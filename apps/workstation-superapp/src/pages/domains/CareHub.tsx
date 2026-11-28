@@ -118,6 +118,8 @@ export const CareHub: React.FC = () => {
             </div>
          </div>
 
+         {/* W1708 review 1 (FU-2006) - none of the four offers "Refine this output" (refinable false): POST /api/v1/refine
+             refuses every refine of a Care tool's draft and sends it back to the tool's form, which the card says */}
          <div className="space-y-12">
             {activeTab === 'care-plan' ? (
               <DomainTool
@@ -126,6 +128,7 @@ export const CareHub: React.FC = () => {
                 endpoint="/api/v1/care/care-plan"
                 resultKey="care_plan"
                 submitLabel="Build care plan"
+                refinable={false}
                 fields={[
                   { name: 'patient_profile', label: 'Patient profile (key: value per line)', type: 'keyvalue', default: 'age: \ncondition: \nmobility: ' },
                   { name: 'care_needs', label: 'Care needs (one per line)', type: 'list', placeholder: 'breathlessness management\nfalls prevention' },
@@ -141,6 +144,7 @@ export const CareHub: React.FC = () => {
                 endpoint="/api/v1/care/risk-assess"
                 resultKey="assessment"
                 submitLabel="Assess risk"
+                refinable={false}
                 renderExtra={(r: any) => r.score && (
                   <div className="p-4 rounded-xl bg-slate-950 border border-slate-900 space-y-2" data-testid="care-score">
                     {/* W457 (P1.9) — the computed score renders FIRST; the narrative below is interpretation only */}
@@ -193,6 +197,7 @@ export const CareHub: React.FC = () => {
                 endpoint="/api/v1/care/safeguarding"
                 resultKey="guidance"
                 submitLabel="Set out the process"
+                refinable={false}
                 fields={[
                   // W950 (P5.13 clause 4) - who the concern is about is asked, never assumed: a child's concern gets
                   // the children's route and nothing is composed
@@ -211,6 +216,7 @@ export const CareHub: React.FC = () => {
                 endpoint="/api/v1/care/handover"
                 resultKey="handover"
                 submitLabel="Compose handover"
+                refinable={false}
                 fields={[
                   { name: 'patient_summary', label: 'Patient summary', type: 'textarea', placeholder: 'e.g. 72yo M, admitted with community-acquired pneumonia, day 2 post-op' },
                   { name: 'current_situation', label: 'Current situation', type: 'textarea', placeholder: 'e.g. rising NEWS2, new confusion, sats 92% on 2L' },

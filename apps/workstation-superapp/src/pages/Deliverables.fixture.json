@@ -931,7 +931,24 @@
     "quality_record_hash": "5d3eb6c4b23e8fdac37d0c1e9dc6f5c8e155626ec86e61d2cb5888eb2d3f8456b4f1db815fda6c3f6881675fed583dd1facf26c44e9ed9241228f0dec910a180"
    }
   },
-  "generated_at": "2026-11-13T23:35:08Z"
+  "generated_at": "2026-11-13T23:35:08Z",
+  "checks": [
+   {
+    "by": "W1195b",
+    "check": "an explicit ask to prepare a reserved instrument",
+    "said": "The instruction and the title it was given were read for an explicit ask to prepare a reserved instrument (W1195b's screen), and none was read. The screen reads words and not the draft, and misses most other ways of asking, so this is not a clearance."
+   },
+   {
+    "by": "W1708",
+    "check": "an explicit ask for a care plan, or a draft from one of the Care page's tools",
+    "said": "The instruction and the title it was given were read for an explicit ask for a care plan (the deliverables' care-plan screen, with a refine's own way of asking), and none was read, and the page did not say the draft came from one of the Care page's tools. The screen reads words and not the draft, and misses most other ways of asking, so this is not a clearance."
+   },
+   {
+    "by": "W671",
+    "check": "religious content",
+    "said": "The religious-content reading (W671): no religious term matched the draft, the instruction or the rewrite - a word list, which can flag and never clear."
+   }
+  ]
  },
  "version": {
   "id": "deliv-e26105bf",
@@ -958,7 +975,33 @@
    "served_by": "verbatim-ingest",
    "is_external": false,
    "source_served_by": "native",
-   "note": "refined content supplied verbatim — not regenerated"
+   "note": "refined content supplied verbatim — not regenerated",
+   "refine": {
+    "refine_id": "26f088629e",
+    "review": {
+     "tier": "unreviewed",
+     "label": "Unreviewed",
+     "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+    },
+    "checks": [
+     {
+      "by": "W1195b",
+      "check": "an explicit ask to prepare a reserved instrument",
+      "said": "The instruction and the title it was given were read for an explicit ask to prepare a reserved instrument (W1195b's screen), and none was read. The screen reads words and not the draft, and misses most other ways of asking, so this is not a clearance."
+     },
+     {
+      "by": "W1708",
+      "check": "an explicit ask for a care plan, or a draft from one of the Care page's tools",
+      "said": "The instruction and the title it was given were read for an explicit ask for a care plan (the deliverables' care-plan screen, with a refine's own way of asking), and none was read, and the page did not say the draft came from one of the Care page's tools. The screen reads words and not the draft, and misses most other ways of asking, so this is not a clearance."
+     },
+     {
+      "by": "W671",
+      "check": "religious content",
+      "said": "The religious-content reading (W671): no religious term matched the draft, the instruction or the rewrite - a word list, which can flag and never clear."
+     }
+    ],
+    "basis": "what the refine's answer said it was - its tier of review and each check it went through, in the refine's own sentences - as the page that saved this version passed them on, checked against the refine's own (the refiner's tier of review as it stood, the refine's own names and sentences for its checks, and a named scholar's approval only where the review store holds one for this exact text); no refine is stored, so that this text is the one that refine returned is not checked, but for a scholar's approval; the text is kept as it was passed on, and nothing refined or screened it again when it was saved"
+   }
   },
   "faith_content": null,
   "quality_assurance": {
@@ -1626,7 +1669,33 @@
      "served_by": "verbatim-ingest",
      "is_external": false,
      "source_served_by": "native",
-     "note": "refined content supplied verbatim — not regenerated"
+     "note": "refined content supplied verbatim — not regenerated",
+     "refine": {
+      "refine_id": "26f088629e",
+      "review": {
+       "tier": "unreviewed",
+       "label": "Unreviewed",
+       "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+      },
+      "checks": [
+       {
+        "by": "W1195b",
+        "check": "an explicit ask to prepare a reserved instrument",
+        "said": "The instruction and the title it was given were read for an explicit ask to prepare a reserved instrument (W1195b's screen), and none was read. The screen reads words and not the draft, and misses most other ways of asking, so this is not a clearance."
+       },
+       {
+        "by": "W1708",
+        "check": "an explicit ask for a care plan, or a draft from one of the Care page's tools",
+        "said": "The instruction and the title it was given were read for an explicit ask for a care plan (the deliverables' care-plan screen, with a refine's own way of asking), and none was read, and the page did not say the draft came from one of the Care page's tools. The screen reads words and not the draft, and misses most other ways of asking, so this is not a clearance."
+       },
+       {
+        "by": "W671",
+        "check": "religious content",
+        "said": "The religious-content reading (W671): no religious term matched the draft, the instruction or the rewrite - a word list, which can flag and never clear."
+       }
+      ],
+      "basis": "what the refine's answer said it was - its tier of review and each check it went through, in the refine's own sentences - as the page that saved this version passed them on, checked against the refine's own (the refiner's tier of review as it stood, the refine's own names and sentences for its checks, and a named scholar's approval only where the review store holds one for this exact text); no refine is stored, so that this text is the one that refine returned is not checked, but for a scholar's approval; the text is kept as it was passed on, and nothing refined or screened it again when it was saved"
+     }
     },
     "quality_assurance": {
      "quality": {
@@ -1976,6 +2045,12 @@
   "status": 404,
   "body": {
    "detail": "Deliverable deliv-e26105bf not found."
+  }
+ },
+ "refine_care_refused": {
+  "status": 409,
+  "body": {
+   "detail": "'W989 made-up brief' is not refined: the words \"Rewrite this as a care plan\" in the instruction were read as asking for a care plan, which a refine does not compose, so nothing was composed. Use the Care page's Care Plan tab (/care?tab=care-plan): it arranges only what is supplied about the person, as a draft organiser no professional has reviewed, says nothing about medicines and doses, risk management, consent and capacity or what to do in a crisis, and says the tier of review its tool has reached. The screen reads words, not what a document is, and misses most other ways of asking, so a request it does not refuse is not cleared."
   }
  }
 }
