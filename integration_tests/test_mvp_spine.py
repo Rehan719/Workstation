@@ -113613,3 +113613,499 @@ def test_w1501_the_owners_afternoon_rulings_of_2026_11_27_are_recorded_where_rea
                 "apps/workstation-superapp/src/components/RatifiedPlanEntry.fixture.json"):
         low = read(rel).lower()
         assert stem not in low and registrar not in low, (rel, "names the domain or the registrar")
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1502 - the release image holds every file a route loads at run time, or the route says in words that it does not
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route_says_so(client, monkeypatch, tmp_path):
+    """W1502 (R9-06; finding 5 of the Owner's live test, after W1251). A census of every runtime file load under
+    agentic_core, held against the image's COPY set as the Dockerfile's last stage and .dockerignore give it:
+    - which modules run: every module app_mvp reaches by import (at the top or inside a function), and every module a
+      string of the tree names (the tables import_module reads); a module nothing reaches is left out, and counted;
+    - every place a reached module names in the tree: a path from its own file (__file__, parents, parent, /, joinpath,
+      with_name, os.path.join), followed through the names, functions and imported names that hold it and into the
+      functions it is handed to, and every path a call reads from the working folder (open, Path, exists, getenv's
+      default, a path keyword, a parameter's default);
+    - each constant target is held by the image, is the data root's (data/, logs/, above the tree), lies in a place
+      registers.NOT_IN_THE_IMAGE names with what its route says, or is in no checkout either; each target the census
+      cannot name (a part given at run time, a root handed on) is in this test's closed table, with what bounds it,
+      and the bound is checked where it is a table;
+    - every program a reached module runs is not a script, and is run inside a handler that catches OSError (the
+      image holds no git); session_forecast.py, the one script a route loads that the image leaves out, is said;
+    - driven: the legal engine reads its rules on the image's layout; the constitution route, in a working folder
+      with neither the canon nor the archive, says the archive in words; the privacy route with no git answers NOT CHECKED; an amendment, a screen and a citation in a place the
+      installation does not hold say so, and say "not in the tree" only where the place is held."""
+    import ast
+    import fnmatch
+    import os
+    import pathlib
+    import re
+    import shutil
+    import agentic_core.api.registers as _regs
+    root = pathlib.Path(__file__).resolve().parents[1]
+    class_name = re.compile(r"\b[A-Z][A-Za-z]*(?:Error|Exception)\b")
+
+    #  1. THE IMAGE'S COPY SET (W1251's reading), with what the pages stage builds
+    stage = (root / "Dockerfile").read_text(encoding="utf-8").split("\nFROM ")[-1]
+    assert stage.startswith("python:") and re.findall(r"(?m)^WORKDIR\s+(\S+)", stage) == ["/app"]
+    assert re.search(r"\bDATA_DIR=/app/data\b", stage), "the image does not set its data root"
+    ignored = {ln.strip().rstrip("/") for ln in (root / ".dockerignore").read_text(encoding="utf-8").splitlines()
+               if ln.strip() and not ln.lstrip().startswith("#")}
+    assert {".git", "data", "_archive", "integration_tests"} <= ignored, ignored
+
+    def _norm(p):
+        p = p[len("/app/"):] if p.startswith("/app/") else ("" if p in ("/app", ".", "./") else p)
+        while p.startswith("./"):
+            p = p[2:]
+        return p.rstrip("/")
+    copies = []
+    for ln in stage.splitlines():
+        m = re.match(r"^COPY\s+(.+)$", ln.strip())
+        if not m:
+            continue
+        parts = [p for p in m.group(1).split() if not p.startswith("--")]
+        if m.group(1).startswith("--from=pages"):
+            copies.append((_norm(parts[-1]), _norm(parts[-1]), "built"))       # built in the pages stage, not the context
+            continue
+        dest = _norm(parts[-1])
+        into = parts[-1].endswith("/") or len(parts) > 2 or dest == ""
+        for s in map(_norm, parts[:-1]):
+            if (root / s).is_dir():
+                copies.append((s, dest, "dir"))
+            else:
+                copies.append((s, (dest + "/" if dest else "") + s.rsplit("/", 1)[-1] if into else dest, "file"))
+
+    def held(rel):
+        segs = rel.split("/")
+        heads = ["/".join(segs[:i]) for i in range(1, len(segs) + 1)]
+        if any(k == "built" and (rel == s or rel.startswith(s + "/")) for s, _, k in copies):
+            return True
+        if any(any(fnmatch.fnmatch(s, p[3:]) for s in segs) if p.startswith("**/") else
+               any(fnmatch.fnmatch(h, p) for h in heads) for p in ignored):
+            return False
+        return any((k == "file" and rel == s == to) or (k == "dir" and to == s and (rel == s or rel.startswith(s + "/")))
+                   for s, to, k in copies)
+    assert held("configs/legal_precision.yaml") and held("apps/workstation-superapp/dist/index.html")
+    assert not held("configs/synthesis_urls.json") and not held("scripts/followups.py") and not held("meta")
+
+    def said(rel):
+        """the place of NOT_IN_THE_IMAGE that holds rel, whose route says it in words"""
+        return next((p for p in _regs.NOT_IN_THE_IMAGE if rel == p or rel.startswith(p + "/")), None)
+
+    #  2. THE MODULES THAT RUN
+    mods, modof, dotted = {}, {}, {}
+    for f in sorted((root / "agentic_core").rglob("*.py")):
+        if "__pycache__" not in f.parts:
+            rel = f.relative_to(root).as_posix()
+            mods[rel] = ast.parse(f.read_text(encoding="utf-8"), filename=rel)
+            d = rel[:-3].replace("/", ".")
+            dotted[rel] = d[:-len(".__init__")] if d.endswith(".__init__") else d
+            modof.setdefault(dotted[rel], rel)
+    named, edges = set(), {}
+    for rel, t in mods.items():
+        me, out = dotted[rel], set()
+        pkg = me.split(".") if rel.endswith("__init__.py") else me.split(".")[:-1]
+        for n in ast.walk(t):
+            if isinstance(n, ast.Import):
+                out |= {a.name for a in n.names}
+            elif isinstance(n, ast.ImportFrom):
+                base = ".".join((pkg[:len(pkg) - n.level + 1] if n.level else []) + ([n.module] if n.module else []))
+                out |= {base} | {f"{base}.{a.name}" for a in n.names}
+            elif isinstance(n, ast.Constant) and isinstance(n.value, str) and "." in n.value:
+                s = n.value.split(":")[0]
+                named |= {s, f"agentic_core.{s}"}
+        edges[rel] = {modof[x] for x in out if x in modof}
+    reached, todo = set(), [modof["agentic_core.app_mvp"]] + [modof[x] for x in named if x in modof]
+    while todo:
+        rel = todo.pop()
+        if rel in reached:
+            continue
+        reached.add(rel)
+        parts = rel[:-3].split("/")
+        todo += [modof[".".join(parts[:i])] for i in range(1, len(parts)) if ".".join(parts[:i]) in modof]
+        todo += sorted(edges[rel])
+    assert 200 < len(reached) < len(mods), (len(reached), len(mods))
+    for rel in ("agentic_core/api/registers.py", "agentic_core/api/change_control.py", "agentic_core/api/compliance.py",
+                "agentic_core/api/method.py", "agentic_core/horizon/verifier.py", "agentic_core/privacy_exposure.py",
+                "agentic_core/api/integration_surface.py", "agentic_core/governance/gaas/__init__.py"):
+        assert rel in reached, ("the census does not see a module the platform runs", rel)
+
+    #  3. THE CENSUS: every place a reached module names in the tree, and every path it reads from the working folder
+    top = {p.name for p in root.iterdir() if not p.name.startswith(".")}
+    up_ = ".."
+
+    def scope_nodes(body):
+        out, stack = [], list(body)
+        while stack:
+            n = stack.pop()
+            out.append(n)
+            if not isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+                stack.extend(ast.iter_child_nodes(n))
+        return out
+    info = {}
+    for rel in reached:
+        t = mods[rel]
+        fns = [n for n in ast.walk(t) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
+        info[rel] = {"scopes": [("<module>", None, scope_nodes(t.body))] + [(f.name, f, scope_nodes(f.body)) for f in fns],
+                     "env": {"a": {}, "s": {}, "d": {}, "m": {}, "f": {}},
+                     "defs": {n.name: n for n in t.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}}
+
+    def fname(f):
+        return f.id if isinstance(f, ast.Name) else (f.attr if isinstance(f, ast.Attribute) else "")
+
+    def sv(n, env):
+        if isinstance(n, ast.Constant) and isinstance(n.value, str):
+            return n.value
+        if isinstance(n, ast.Name):
+            return next((e["s"][n.id] for e in env if n.id in e["s"]), None)
+        if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Add):
+            a, b = sv(n.left, env), sv(n.right, env)
+            return a + b if a is not None and b is not None else None
+        return None
+
+    def segs(n, env):
+        v = sv(n, env)
+        return tuple(x for x in v.split("/") if x not in ("", ".")) if v is not None else (None,)
+
+    def up(v, k=1):
+        for _ in range(k):
+            v = v[:-1] if v and v[-1] != up_ else v + (up_,)
+        return v
+
+    def ev(n, env, rel):
+        """the place in the tree an expression names, as parts from the root (None for a part given at run time)"""
+        if isinstance(n, ast.Name):
+            return tuple(rel.split("/")) if n.id == "__file__" else next((e["a"][n.id] for e in env if n.id in e["a"]), None)
+        if isinstance(n, ast.Attribute):
+            if n.attr == "parent":
+                v = ev(n.value, env, rel)
+                return up(v) if v is not None else None
+            if isinstance(n.value, ast.Name):
+                o = next((e["m"][n.value.id] for e in env if n.value.id in e["m"]), None)
+                return info[o]["env"]["a"].get(n.attr) if o in info else None
+            return None
+        if isinstance(n, ast.Subscript) and isinstance(n.value, ast.Attribute) and n.value.attr == "parents":
+            v, k = ev(n.value.value, env, rel), getattr(n.slice, "value", None)
+            return up(v, k + 1) if v is not None and isinstance(k, int) else None
+        if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Div):
+            v = ev(n.left, env, rel)
+            return v + segs(n.right, env) if v is not None else None
+        if isinstance(n, ast.BoolOp):
+            return next((v for v in (ev(x, env, rel) for x in n.values) if v is not None), None)
+        if isinstance(n, ast.Call):
+            f, name = n.func, fname(n.func)
+            if (name.endswith("Path") or name in ("abspath", "realpath", "normpath", "str", "fspath")) and n.args:
+                return ev(n.args[0], env, rel)
+            if name == "dirname" and n.args:
+                v = ev(n.args[0], env, rel)
+                return up(v) if v is not None else None
+            if name in ("join", "joinpath") and isinstance(f, ast.Attribute) and n.args:
+                v = ev(n.args[0] if name == "join" else f.value, env, rel)
+                for a in ((n.args[1:] if name == "join" else n.args) if v is not None else ()):
+                    v = v + segs(a, env)
+                return v
+            if isinstance(f, ast.Attribute) and name in ("resolve", "absolute", "expanduser"):
+                return ev(f.value, env, rel)
+            if isinstance(f, ast.Attribute) and name == "with_name" and n.args:
+                v = ev(f.value, env, rel)
+                return up(v) + segs(n.args[0], env) if v is not None else None
+            if isinstance(f, ast.Name):
+                return next((e["d"][f.id] for e in env if f.id in e["d"]), None)
+        return None
+
+    def callee(f, env, rel):
+        if isinstance(f, ast.Name):
+            return (rel, info[rel]["defs"][f.id]) if f.id in info[rel]["defs"] else next(
+                (e["f"][f.id] for e in env if f.id in e["f"]), None)
+        if isinstance(f, ast.Attribute) and isinstance(f.value, ast.Name):
+            o = next((e["m"][f.value.id] for e in env if f.value.id in e["m"]), None)
+            return (o, info[o]["defs"][f.attr]) if o in info and f.attr in info[o]["defs"] else None
+        return None
+
+    def bind(nodes, e, env, rel):
+        for n in nodes:
+            if isinstance(n, (ast.Assign, ast.AnnAssign)) and n.value is not None:
+                ts = n.targets if isinstance(n, ast.Assign) else [n.target]
+                if len(ts) == 1 and isinstance(ts[0], ast.Name):
+                    v, s = ev(n.value, env, rel), sv(n.value, env)
+                    if v is not None:
+                        e["a"][ts[0].id] = v
+                    if s is not None:
+                        e["s"][ts[0].id] = s
+            elif isinstance(n, (ast.ImportFrom, ast.Import)) and not getattr(n, "level", 0):
+                for a in n.names:
+                    full = f"{n.module}.{a.name}" if isinstance(n, ast.ImportFrom) else a.name
+                    if full in modof and modof[full] in info:
+                        e["m"][a.asname or full.split(".")[-1 if isinstance(n, ast.ImportFrom) else 0]] = modof[full]
+                    elif isinstance(n, ast.ImportFrom) and modof.get(n.module) in info:
+                        o = info[modof[n.module]]
+                        for k in ("a", "s", "d"):
+                            if a.name in o["env"][k]:
+                                e[k][a.asname or a.name] = o["env"][k][a.name]
+                        if a.name in o["defs"]:
+                            e["f"][a.asname or a.name] = (modof[n.module], o["defs"][a.name])
+    local = {}
+    for _ in range(3):
+        for rel, inf in info.items():
+            e = inf["env"]
+            bind(inf["scopes"][0][2], e, [e], rel)
+            for name, f, nodes in inf["scopes"][1:]:
+                le = local.setdefault((rel, id(f)), {"a": {}, "s": {}, "d": {}, "m": {}, "f": {}})
+                bind(nodes, le, [le, e], rel)
+                vs = {ev(r.value, [le, e], rel) for r in nodes if isinstance(r, ast.Return) and r.value is not None}
+                if len(vs) == 1 and None not in vs and inf["defs"].get(name) is f:
+                    e["d"][name] = vs.pop()
+    not_loads = {"write_text", "write_bytes", "mkdir", "touch", "unlink", "rmdir", "rename", "replace", "relative_to",
+                 "is_relative_to", "as_posix", "name", "stem", "suffix"}
+    found, cwd = [], []                          # (module, function, line, parts)
+
+    def collect(rel, name, nodes, env, depth=0):
+        parent = {}
+        for p in nodes:
+            for c in ast.iter_child_nodes(p):
+                parent.setdefault(id(c), p)
+        for n in nodes:
+            v = ev(n, env, rel) if isinstance(n, ast.expr) else None
+            if v is None:
+                continue
+            p = parent.get(id(n))
+            pp = parent.get(id(p))
+            if (isinstance(p, ast.expr) and not isinstance(p, ast.Call) and ev(p, env, rel) is not None) or (
+                    isinstance(p, ast.Call) and ev(p, env, rel) is not None and (p.args[:1] == [n] or getattr(p.func, "value", None) is n)) or (
+                    isinstance(p, ast.Attribute) and isinstance(pp, ast.Call) and pp.func is p and ev(pp, env, rel) is not None):
+                continue                         # a part of a longer expression, which is the one counted
+            if isinstance(p, (ast.Assign, ast.AnnAssign, ast.Compare)) or (isinstance(p, ast.Return) and name in env[-1]["d"]):
+                continue                         # bound to a name or a function, followed where it is used
+            if (isinstance(p, ast.Attribute) and p.attr in not_loads) or (
+                    isinstance(p, ast.Call) and fname(p.func) == "relative_to" and n in p.args) or (
+                    isinstance(p, ast.Call) and fname(p.func) == "open" and p.args[:1] == [n] and len(p.args) > 1
+                    and set(sv(p.args[1], env) or "r") & set("wax")):
+                continue                         # a write, a comparison or a name: not a load
+            if isinstance(p, ast.Call) and n in p.args and depth < 3 and callee(p.func, env, rel):
+                o, fd = callee(p.func, env, rel)
+                params = fd.args.posonlyargs + fd.args.args
+                if p.args.index(n) < len(params):
+                    le = {"a": {params[p.args.index(n)].arg: v}, "s": {}, "d": {}, "m": {}, "f": {}}
+                    body = next(s[2] for s in info[o]["scopes"] if s[1] is fd)
+                    bind(body, le, [le, info[o]["env"]], o)          # its names, with the handed place bound
+                    collect(o, fd.name, body, [le, info[o]["env"]], depth + 1)
+                    continue                     # followed into the function it is handed to
+            found.append((rel, name, n.lineno, v))
+        if depth:
+            return
+        for n in nodes:
+            if not isinstance(n, ast.Call):
+                continue
+            nm, cands = fname(n.func), []
+            if nm in ("Path", "PurePath", "open", "exists", "isfile", "isdir", "listdir", "scandir", "glob", "iglob",
+                      "getsize", "walk") and n.args and not (nm == "open" and len(n.args) > 1
+                                                              and set(sv(n.args[1], env) or "r") & set("wax")):
+                cands.append(sv(n.args[0], env))
+            if nm == "join" and n.args and all(sv(a, env) is not None for a in n.args):
+                cands.append("/".join(sv(a, env) for a in n.args))
+            if nm in ("getenv", "get") and len(n.args) > 1:
+                cands.append(sv(n.args[1], env))
+            cands += [sv(k.value, env) for k in n.keywords if k.arg and any(w in k.arg.lower() for w in ("path", "file", "dir"))]
+            cwd.extend((rel, name, n.lineno, s.rstrip("/")) for s in cands if s and not s.startswith("/") and s.split("/")[0] in top)
+    for rel, inf in info.items():
+        collect(rel, "<module>", inf["scopes"][0][2], [inf["env"]])
+        for name, f, nodes in inf["scopes"][1:]:
+            collect(rel, name, nodes, [local[(rel, id(f))], inf["env"]])
+            a = f.args
+            pos = a.posonlyargs + a.args
+            for arg, d in list(zip(pos[len(pos) - len(a.defaults):], a.defaults)) + list(zip(a.kwonlyargs, a.kw_defaults)):
+                s = sv(d, [inf["env"]]) if d is not None else None
+                if s and any(w in arg.arg.lower() for w in ("path", "file", "dir")) and s.split("/")[0] in top:
+                    cwd.append((rel, name, f.lineno, s.rstrip("/")))
+    assert len(found) > 60 and len(cwd) >= 5, ("the census found almost nothing, so it shows nothing", len(found), len(cwd))
+
+    #  4. EACH CONSTANT TARGET: held, the data root's, said, or in no checkout either
+    NOT_IN_THE_TREE = {
+        "configs/governance/profiles.yaml": "the industry profiles' file, which no checkout holds; read as absent",
+        "meta/gaas_v5_ueg.json": "a ledger chain from before W472, carried over where one is found; none is tracked",
+    }
+    unheld, seen_absent, variable = [], set(), {}
+    for rel, fn, line, v in found + [(r, f, ln, tuple(x for x in s.split("/") if x)) for r, f, ln, s in cwd]:
+        if None in v or not v:
+            variable.setdefault(f"{rel}::{fn}", []).append(line)
+            continue
+        t = "/".join(v)
+        if held(t) or v[0] in ("data", "logs", up_) or said(t):
+            continue
+        if t in NOT_IN_THE_TREE and not (root / t).exists():
+            seen_absent.add(t)
+            continue
+        unheld.append(f"{rel}:{line} ({fn}) reads {t}")
+    assert unheld == [], ("a route loads a file the image does not hold, and nothing says what it does without it", unheld)
+    assert seen_absent == set(NOT_IN_THE_TREE), ("a place listed as in no checkout is not read, or is held now",
+                                                 set(NOT_IN_THE_TREE) - seen_absent)
+    for rel, why in _regs.NOT_IN_THE_IMAGE.items():
+        assert (root / rel).exists() and not held(rel) and why.strip(), rel
+    partly = {}
+    for s_, to, k in copies:
+        if k == "file" and "/" in s_ and not held(s_.rsplit("/", 1)[0]):
+            partly.setdefault(s_.rsplit("/", 1)[0], set()).add(s_.rsplit("/", 1)[1])
+    assert partly == {k: set(v) for k, v in _regs.PARTLY_IN_THE_IMAGE.items()}, (
+        "the folders the image copies part of are not what registers.PARTLY_IN_THE_IMAGE says", partly)
+    assert said("_archive/agentic_core/constitution/CONSTITUTION_canonical.md") == "_archive"
+
+    #  5. EACH TARGET THE CENSUS CANNOT NAME, IN A CLOSED TABLE WITH WHAT BOUNDS IT
+    _script_names = sorted({f"scripts/{n.args[0].value}.py" for rel in reached for n in ast.walk(mods[rel])
+                            if isinstance(n, ast.Call) and fname(n.func) == "_script" and n.args
+                            and isinstance(n.args[0], ast.Constant)})
+    from agentic_core.api import _review_calibration as _cal
+    bounded = {
+        "agentic_core/api/registers.py::_script": [t for t in _script_names if not (held(t) or said(t))],
+        "agentic_core/api/registers.py::sources": [],        # the check's own ROOT, which is this root
+        "agentic_core/api/_review_calibration.py::load_set": [t for t in _cal.SETS.values() if not held(t)],
+        "agentic_core/catalog/api.py::list_products": [],     # the entries of products/, which the image copies
+        "agentic_core/api/method.py::amendment_faults": [],   # a cited enforcer: not_held_said where its place is not held
+        "agentic_core/api/method.py::screen_for_defect_shapes": [],   # the caller's paths, inside the root, unread said
+        "agentic_core/horizon/verifier.py::_resolve": [],     # the citation's document: not_held_said, NOT ASSESSABLE
+        "agentic_core/plan_followups.py::check": [],          # a route's folder, tested with is_dir; reports only more
+        "agentic_core/plan_followups.py::_exists_exact": [],  # a row's file: not checked here where not held (leg 7)
+        "agentic_core/plan_followups.py::atomic_write": [],   # the register's temporary file beside it: a write
+        "agentic_core/api/registers.py::not_held_said": [],   # a caller's path, inside the root, said where not held
+        "agentic_core/privacy_exposure.py::scan": [],         # the files git lists; with no git, NOT CHECKED (leg 7)
+        #  git's working folder: not a file the image copies; .git is left out, and each run catches OSError (leg 6)
+        "agentic_core/api/method.py::_git": [], "agentic_core/plan_followups.py::_tracked": [],
+        "agentic_core/plan_priority.py::_tracked_files": [], "agentic_core/privacy_exposure.py::tracked": [],
+    }
+    assert set(variable) == set(bounded), ("a runtime load whose target this census cannot name is not in its table, or "
+                                           "the table names one that is gone", sorted(set(variable) ^ set(bounded)))
+    assert {k: v for k, v in bounded.items() if v} == {}, ("a bounded load reaches what the image does not hold", bounded)
+    assert "scripts/session_forecast.py" in _script_names and said("scripts/session_forecast.py")
+    from agentic_core.api.change_control import CAPACITY_NOT_HELD
+    assert CAPACITY_NOT_HELD.startswith("NOT MEASURED: ") and not class_name.search(CAPACITY_NOT_HELD)
+
+    #  6. NO SCRIPT IS RUN, AND A PROGRAM THE IMAGE LACKS IS NEVER A CRASH
+    runs, loaders = [], []
+    for rel in reached:
+        par = {}
+        for p in ast.walk(mods[rel]):
+            for c in ast.iter_child_nodes(p):
+                par[id(c)] = p
+        for n in ast.walk(mods[rel]):
+            if not isinstance(n, ast.Call):
+                continue
+            if fname(n.func) in ("spec_from_file_location", "SourceFileLoader", "run_path", "load_source"):
+                loaders.append(f"{rel}:{n.lineno}")
+            if not (isinstance(n.func, ast.Attribute) and fname(n.func) in (
+                    "run", "Popen", "check_output", "call", "check_call", "create_subprocess_exec", "create_subprocess_shell")
+                    and ast.unparse(n.func.value) in ("subprocess", "asyncio")):
+                continue
+            argv = n.args[0].elts if n.args and isinstance(n.args[0], (ast.List, ast.Tuple)) else n.args[:1]
+            prog = ast.unparse(argv[0]) if argv else "?"
+            caught, q = False, n
+            while id(q) in par and not caught:
+                q2 = par[id(q)]
+                if isinstance(q2, ast.Try) and q in q2.body:
+                    caught = any(h.type is None or re.search(r"\b(OSError|FileNotFoundError|Exception|BaseException)\b",
+                                                             ast.unparse(h.type)) for h in q2.handlers)
+                q = q2
+            runs.append((f"{rel}:{n.lineno}", prog, caught))
+    assert loaders == ["agentic_core/api/registers.py:" + str(next(
+        n.lineno for n in ast.walk(mods["agentic_core/api/registers.py"])
+        if isinstance(n, ast.Call) and fname(n.func) == "spec_from_file_location"))], loaders
+    assert len(runs) >= 8 and any(p == "'git'" for _, p, _ in runs), runs
+    scripts_run = [r for r in runs if re.search(r"\.(py|sh|ps1|bat)'|executable", r[1])]
+    assert scripts_run == [], ("a route runs a script of the tree as a program", scripts_run)
+    uncaught = [w for w, _, c in runs if not c]
+    assert uncaught == [], ("a program is run with nothing to catch its absence, which the image may not hold", uncaught)
+
+    #  7. DRIVEN ON THE IMAGE'S LAYOUT
+    img = tmp_path / "image"
+    for t in ("configs/legal_precision.yaml", "configs/constitutional_genome_v138.yaml", "docs/DELIVERY_METHOD.json",
+              "docs/SOURCES.json"):
+        assert held(t), t
+        (img / t).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(root / t, img / t)
+    (img / "apps/workstation-superapp/dist").mkdir(parents=True)
+    from agentic_core.legal.precision_engine import UKLegalPrecisionEngineImpl
+    monkeypatch.chdir(img)
+    assert len(UKLegalPrecisionEngineImpl(rules_path="configs/legal_precision.yaml").rules) >= 5
+    basis = client.get("/api/v154/constitution/articles").json()["canon_basis"]
+    assert "moved to the archive. " in basis and "_archive/" not in basis, basis
+    monkeypatch.chdir(root)
+    nobin = tmp_path / "nobin"
+    nobin.mkdir()
+    with monkeypatch.context() as mp:
+        mp.setenv("PATH", str(nobin))
+        r = client.get("/api/v1/compliance/privacy-exposure")
+    assert r.status_code == 200 and r.json()["scanned"] is False, (r.status_code, r.text[:300])
+    assert r.json()["basis"].startswith("NOT CHECKED: git cannot be run on this installation, so the tracked files "
+                                        "could not be listed") and not class_name.search(r.json()["basis"]), r.json()["basis"]
+    nh = _regs.not_held_said
+    assert nh("integration_tests/test_mvp_spine.py", img) == ("this installation does not hold integration_tests/, so "
+                                                             "whether integration_tests/test_mvp_spine.py is there could "
+                                                             "not be checked here")
+    assert nh("apps/workstation-superapp/src/App.tsx", img).startswith("this installation does not hold "
+                                                                       "apps/workstation-superapp/src/, so")
+    assert nh("docs/w1502_none.md", img) is None and nh("configs/w1502_none.yaml", img).startswith(
+        "this installation holds only the part of configs/ its routes read, so whether configs/w1502_none.yaml")
+    (img / "scripts").mkdir()
+    for name in _regs.PARTLY_IN_THE_IMAGE["scripts"]:
+        shutil.copyfile(root / "scripts" / name, img / "scripts" / name)
+    assert nh("scripts/followups.py", img).startswith("this installation holds only the part of scripts/")
+    assert nh("scripts/followups.py") is None and nh("configs/w1502_none.yaml") is None, "the full tree holds it all"
+    assert nh("integration_tests/test_mvp_spine.py") is None and nh("../outside", img) is None
+    assert nh("DOCS/w1502_none.md", img) is None, "a held folder named in another case is not a place the image lacks"
+    #  review 1: a checkout holds the Dockerfile and the image does not; on a checkout a missing top-level folder is a
+    #  path not in the tree (misspelt or removed), never a place the installation does not hold
+    assert not held("Dockerfile") and (root / "Dockerfile").is_file(), "the image would read as a checkout"
+    assert nh("integration_test/w1502_none.py") is None, "a checkout's missing top-level folder is not in the tree"
+    import agentic_core.api.method as _method
+    from agentic_core.horizon import verifier as _v
+    lesson = {"id": "W1502-L1", "group": "g", "rule": "r", "defect": "d", "apply": "a",
+              "enforced_by": "integration_tests/test_mvp_spine.py::test_w1502 and docs/w1502_none.md"}
+    req = _method.AmendmentRequest(title="w1502", lessons=[_method.AmendmentLesson(**lesson)])
+    method = {"lessons": [], "about": {"groups": ["g"]}}
+    with monkeypatch.context() as mp:
+        mp.setattr(_method, "_repo_root", lambda: img)
+        mp.setattr(_v, "_ROOT", img)
+        faults = _method.amendment_faults(method, req)
+        out = client.post("/api/v1/method/screen", json={"paths": ["integration_tests/test_mvp_spine.py",
+                                                                  "docs/w1502_none.md"]})
+        c = _v.check_citation_resolves({"document": "integration_tests/test_mvp_spine.py"})
+        c2 = _v.check_citation_resolves({"document": "docs/w1502_none.md"})
+    assert ("W1502-L1 names an enforcer that cannot be checked here: this installation does not hold integration_tests/, "
+            "so whether integration_tests/test_mvp_spine.py is there could not be checked here") in faults, faults
+    assert "W1502-L1 names an enforcer that is not in the tree: docs/w1502_none.md" in faults, faults
+    assert out.status_code == 200, out.text[:300]
+    whys = {u["path"]: u["why"] for u in out.json()["paths_not_read"]}
+    assert whys["integration_tests/test_mvp_spine.py"].startswith("this installation does not hold integration_tests/"), whys
+    assert all(not class_name.search(w) and str(tmp_path) not in w for w in whys.values()), whys
+    assert c["verdict"] == _v.NOT_ASSESSABLE and c["basis"].startswith("this installation does not hold integration_tests/"), c
+    assert c2["verdict"] == _v.UNMET, c2
+    #  the plan's register on the image's layout: a row's file there is not called stale, and is named as not checked
+    import json as _json
+    from agentic_core import plan_followups as _fu
+    reg = _json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
+    row = next(r for r in _fu._rows(reg) if r["status"] == "open")
+    for k in ("files",):
+        next(r for r in reg["items"] if r.get("id") == row["id"])[k] = ["integration_tests/test_mvp_spine.py",
+                                                                       "scripts/followups.py", "docs/w1502_none.md"]
+    prompt, living = _fu.read_doc(_fu.PROMPT), _fu.read_doc(_fu.LIVING)
+    with monkeypatch.context() as mp:
+        mp.setattr(_fu, "ROOT", img)
+        found_here = [p_ for p_ in _fu.check(reg, prompt, living, root=img) if row["id"] in p_ and "names " in p_]
+        said_here = __import__("agentic_core.api.living_plan", fromlist=["x"])._files_not_checked_here(_fu, reg)
+    assert found_here == [f"{row['id']}: names docs/w1502_none.md, which is not in the working tree — the row has gone "
+                          f"stale"], found_here
+    assert {"integration_tests/test_mvp_spine.py", "scripts/followups.py"} <= set(said_here["files_not_checked_here"])
+    assert "docs/w1502_none.md" not in said_here["files_not_checked_here"]
+    assert said_here["files_not_checked_said"].startswith("This installation does not hold "), said_here
+    body = client.get("/api/v1/plan/followups").json()
+    assert body["files_not_checked_here"] == [] and body["files_not_checked_said"] is None, "the full tree holds them"
+    full = _method.AmendmentRequest(title="w1502", lessons=[_method.AmendmentLesson(
+        **{**lesson, "enforced_by": "integration_tests/test_mvp_spine.py"})])
+    assert _method.amendment_faults(method, full) == [], "the full tree holds the suite, and its enforcer is found"
+    typo = _method.AmendmentRequest(title="w1502", lessons=[_method.AmendmentLesson(
+        **{**lesson, "enforced_by": "integration_test/test_w1502_none.py"})])
+    assert _method.amendment_faults(method, typo) == [
+        "W1502-L1 names an enforcer that is not in the tree: integration_test/test_w1502_none.py"], "a checkout's typo"
+    assert _v.check_citation_resolves({"document": "integration_test/w1502_none.md"})["verdict"] == _v.UNMET
+    next(r for r in reg["items"] if r.get("id") == row["id"])["files"] = ["integration_test/w1502_none.py"]
+    assert [p_ for p_ in _fu.check(reg, prompt, living, root=root) if row["id"] in p_ and "names " in p_] == [
+        f"{row['id']}: names integration_test/w1502_none.py, which is not in the working tree — the row has gone stale"]

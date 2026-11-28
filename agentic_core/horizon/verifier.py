@@ -77,6 +77,12 @@ def check_citation_resolves(citation: Dict[str, Any]) -> Dict[str, Any]:
     if r["path"] is None:
         return _verdict(CHECK_RESOLVES, NOT_ASSESSABLE, r["why"])
     if not r["path"].is_file():
+        #  W1502 - a document in a place this installation does not hold (the image holds no test suite and no page
+        #  source) cannot be looked for here: not assessable, never "does not exist"
+        from agentic_core.api.registers import not_held_said
+        _said = not_held_said(str(citation.get("document")).strip(), _ROOT)
+        if _said:
+            return _verdict(CHECK_RESOLVES, NOT_ASSESSABLE, _said)
         return _verdict(CHECK_RESOLVES, UNMET,
                         f"{citation.get('document')!r} names a document that does not exist in this "
                         f"repository, so the citation resolves to nothing")

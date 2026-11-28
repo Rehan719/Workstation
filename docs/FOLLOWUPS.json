@@ -29266,11 +29266,14 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1502",
       "note": "",
       "slot_source": "P4.5: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1502 (W1500)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "test_w1502 counts every runtime file load under agentic_core (paths from a module's own file, followed into the functions a root is handed to; paths from the working folder; programs run) against the Dockerfile's last stage and .dockerignore: each target is copied, the data root's, named in registers.NOT_IN_THE_IMAGE with what its route says, or in no checkout. The image now copies configs/legal_precision.yaml and configs/constitutional_genome_v138.yaml; session_forecast.py stays out and its route says NOT MEASURED (W1251). A planted load of an uncopied script turns it red (blinds_w1502)."
     },
     {
       "id": "FU-1952",
