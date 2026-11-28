@@ -1,0 +1,72 @@
+{
+  "_captured_by": "w1256 capture_config.py: the reconfiguration router on a fresh temporary data root",
+  "update_nested": {
+    "status": 200,
+    "body": {
+      "status": "applied",
+      "change": {
+        "change_id": "ffc45ac2",
+        "section": "domains",
+        "key": "religion",
+        "old_value": {
+          "enabled": true,
+          "priority": "high"
+        },
+        "new_value": {
+          "enabled": false,
+          "priority": "high"
+        },
+        "applied_read_back": {
+          "enabled": false,
+          "priority": "high"
+        },
+        "read_back_matches": true,
+        "read_back_basis": "read back from the settings store after the write: it holds the value given",
+        "reason": "Owner edit from the Anatomy panel",
+        "updated_by": "owner-ui-direct",
+        "applied_at": "2026-11-27T11:50:46Z",
+        "wired": false,
+        "consumer": "stored-only — nothing reads this key back",
+        "governed": false,
+        "history_recorded": true
+      },
+      "note": "this key is stored-only — nothing reads it back, so the write changes no live behaviour"
+    }
+  },
+  "history_after": {
+    "status": 200,
+    "body": {
+      "history": [
+        {
+          "change_id": "ffc45ac2",
+          "section": "domains",
+          "key": "religion",
+          "old_value": {
+            "enabled": true,
+            "priority": "high"
+          },
+          "new_value": {
+            "enabled": false,
+            "priority": "high"
+          },
+          "applied_read_back": {
+            "enabled": false,
+            "priority": "high"
+          },
+          "read_back_matches": true,
+          "read_back_basis": "read back from the settings store after the write: it holds the value given",
+          "reason": "Owner edit from the Anatomy panel",
+          "updated_by": "owner-ui-direct",
+          "applied_at": "2026-11-27T11:50:46Z",
+          "wired": false,
+          "consumer": "stored-only — nothing reads this key back",
+          "governed": false
+        }
+      ],
+      "total": 1,
+      "store_unreadable": null,
+      "capacity": 100,
+      "note": "history is capped at the last 100 changes"
+    }
+  }
+}

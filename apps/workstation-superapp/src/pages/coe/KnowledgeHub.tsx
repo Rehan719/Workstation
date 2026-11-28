@@ -102,9 +102,13 @@ export const KnowledgeHub: React.FC = () => {
         <div>
           <h1 className="text-4xl @[680px]:text-5xl font-black mb-3 tracking-tight neon-text">Centers of Excellence</h1>
           <p className="text-slate-500 font-bold" data-testid="coe-what-this-is">No standing centre of excellence exists on this platform yet. Each card below is one insight computed from your own projects — not a centre, a team or a knowledge base.</p>
+          <p className="text-xs text-slate-500 font-bold mt-2" data-testid="coe-insights-how">The insights below are worked out from your projects each time this page opens, so there is nothing to generate here. To make a report or another output from your own files, open the Synthesis Studio.</p>
         </div>
+        {/* W1256 - this read "Generate Insight" and only opened the Synthesis Studio. No route generates an insight on
+            request: GET /api/v1/intelligence/insights works each one out from the projects every time it is read. So the
+            button is named for what it does. */}
         <Button onClick={() => navigate('/synthesis')} className="bg-aura text-sovereign shrink-0">
-          <Sparkles size={16} /> Generate Insight
+          <Sparkles size={16} /> Open the Synthesis Studio
         </Button>
       </header>
 

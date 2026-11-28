@@ -189,7 +189,7 @@ describe('SynthesisStudio, rendered against the routes it reads', () => {
     await waitFor(() => expect(screen.getByTestId('studio-files-unread').textContent).toBe(
       'The knowledge base could not be read (Failed (HTTP 503): W1021 made up: the registry could not be read whole), '
       + 'so whether it holds any file is not known.'));
-    expect(screen.queryByText(/No files ingested yet/)).toBeNull();
+    expect(screen.queryByText(/No file has been added yet/)).toBeNull();   // W1256 - the empty list's words now
   });
 
   it('lists the history it read, and says an unread history as unread', async () => {

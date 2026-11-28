@@ -11,7 +11,17 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
+import { OBJECT_TEXT, objectTextIn } from './src/audit/objectText';   // W1256
 
+//  W1256 - THE CENSUS: NO RENDERED PAGE SHOWS AN OBJECT AS TEXT. The organism's Anatomy tab printed
+//  "domains.religion = [object Object]" on the live site, and its rendered test passed over it. Every rendered test's
+//  page is read after the test and before it is cleared (src/audit/objectText.ts: its text, a field's value, a title,
+//  aria-label, placeholder or alt), and a test whose page shows that text fails, saying where it was.
 afterEach(() => {
+  const shown = objectTextIn(document.body);
   cleanup();
+  if (shown.length > 0) {
+    throw new Error(`W1256 census: this test's page showed "${OBJECT_TEXT}", an object turned into text, in ${shown.join('; ')}. `
+      + 'Show a value of any shape through components/ValueView.tsx (valueText for one line), or read the field it holds.');
+  }
 });

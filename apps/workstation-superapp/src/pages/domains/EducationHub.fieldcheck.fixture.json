@@ -1,0 +1,35 @@
+{
+  "_captured_by": "w1256 capture.py: the education router, POST /api/v1/education/lesson-plan with a duration that is not a whole number",
+  "lesson_plan_not_a_number": {
+    "status": 422,
+    "body": {
+      "detail": [
+        {
+          "type": "int_parsing",
+          "loc": [
+            "body",
+            "duration_minutes"
+          ],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "input": "sixty"
+        }
+      ]
+    }
+  },
+  "lesson_plan_empty": {
+    "status": 422,
+    "body": {
+      "detail": [
+        {
+          "type": "int_parsing",
+          "loc": [
+            "body",
+            "duration_minutes"
+          ],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "input": ""
+        }
+      ]
+    }
+  }
+}

@@ -131,9 +131,10 @@ export const EducationHub: React.FC = () => {
                 fields={[
                   { name: 'subject', label: 'Subject', type: 'text', placeholder: 'e.g. Introduction to Machine Learning', default: 'Introduction to Machine Learning' },
                   { name: 'level', label: 'Level', type: 'text', placeholder: 'e.g. GCSE / A-Level / University Year 1', default: 'University Year 1' },
-                  { name: 'duration_weeks', label: 'Duration (weeks)', type: 'text', default: '12' },
+                  //  W1256 - the numbers are number fields, in the ranges education.py clamps them to
+                  { name: 'duration_weeks', label: 'Duration (weeks)', type: 'number', min: 4, max: 52, default: '12' },
                   { name: 'framework', label: 'Framework', type: 'select', options: (frameworks && frameworks.length > 0 ? frameworks : ['bloom']), optionLabels: frameworkNames, default: 'bloom' },
-                  { name: 'learning_objectives_count', label: 'Learning objectives', type: 'text', default: '6' },
+                  { name: 'learning_objectives_count', label: 'Learning objectives', type: 'number', min: 3, max: 10, default: '6' },
                 ]}
               />
             ) : activeTab === 'assessment' ? (
@@ -178,7 +179,8 @@ export const EducationHub: React.FC = () => {
                   { name: 'subject', label: 'Subject', type: 'text', placeholder: 'e.g. Biology', default: 'Biology' },
                   { name: 'topic', label: 'Topic', type: 'textarea', placeholder: 'e.g. Photosynthesis — light-dependent reactions' },
                   { name: 'level', label: 'Level', type: 'text', placeholder: 'e.g. GCSE / KS3 / A-Level', default: 'GCSE' },
-                  { name: 'duration_minutes', label: 'Duration (minutes)', type: 'text', default: '60' },
+                  //  W1256 - a number field: a duration typed as words reached the route, which answered with its field check
+                  { name: 'duration_minutes', label: 'Duration (minutes)', type: 'number', min: 20, max: 180, default: '60' },
                   // W949 (P5.12 clause 6) - a pupil is not named: the form says so where the needs are typed
                   { name: 'special_needs', label: 'Needs to plan for (do not name a pupil)', type: 'textarea',
                     placeholder: 'e.g. two learners need large print. Never a name: what you type is sent as typed.' },

@@ -17,11 +17,13 @@ import { ReviewOptions } from './ReviewOptions';   // W925 (P5.15 release)
 export interface DomainField {
   name: string;
   label: string;
-  type?: 'text' | 'textarea' | 'select' | 'keyvalue' | 'list' | 'claims';
+  type?: 'text' | 'textarea' | 'select' | 'keyvalue' | 'list' | 'claims' | 'number';
   options?: string[];
   optionLabels?: Record<string, string>;   // W816 (FU-835) - what a select shows for an option; its value is sent
   placeholder?: string;
   default?: string;
+  min?: number;   // W1256 - a number field's range, said under it and checked before anything is sent
+  max?: number;
 }
 
 // A `keyvalue` field is edited as "key: value" lines and posted as an object under the field name.
@@ -52,6 +54,57 @@ function parseClaims(raw: string): { claim: string; confidence: number; reputati
     const reputation = parts[2] !== undefined && parts[2] !== '' ? parseFloat(parts[2]) : 1.0;
     return { claim, confidence: isNaN(confidence) ? 0.8 : confidence, reputation: isNaN(reputation) ? 1.0 : reputation };
   }).filter((c) => c.claim);
+}
+
+//  W1256 - A NUMBER FIELD SAYS ITS RANGE, AND A NUMBER IT CANNOT TAKE IS SAID BEFORE ANYTHING IS SENT. The Education
+//  hub's duration was a text box: a duration typed as words went to the route, which answered with its field check.
+const rangeWords = (f: DomainField): string =>
+  f.min !== undefined && f.max !== undefined ? ` from ${f.min} to ${f.max}`
+    : f.min !== undefined ? ` of ${f.min} or more` : f.max !== undefined ? ` of ${f.max} or less` : '';
+export const numberRange = (f: DomainField): string => `A whole number${rangeWords(f)}.`;
+export function numberProblem(f: DomainField, raw: string, submitLabel: string): string {
+  const typed = String(raw ?? '').trim();
+  const again = `Nothing was sent: change it and press ${submitLabel} again.`;
+  if (!/^-?\d+$/.test(typed)) {
+    return `“${f.label}” needs a whole number${rangeWords(f)}${typed ? `, and “${typed}” is not one` : ''}. ${again}`;
+  }
+  const n = Number(typed);
+  if ((f.min !== undefined && n < f.min) || (f.max !== undefined && n > f.max)) {
+    return `“${f.label}” needs a whole number${rangeWords(f)}, and ${n} is outside that. ${again}`;
+  }
+  return '';
+}
+
+//  W1256 - A FIELD THE SERVER REFUSED IS SAID BY THE NAME THE FORM GIVES IT. A 422 carries the server's field check, a
+//  list of {loc, msg, type}, and it was shown as it came: "duration_minutes: Input should be a valid integer, unable
+//  to parse string as an integer". Each refused field is named by the form's label for it (its own name, spaced, where
+//  the form has none), with what it needs in plain words and what to do next; a check with no plain reading keeps the
+//  server's words. Any other refusal is said as before.
+const FIELD_NEEDS: Record<string, string> = {
+  int_parsing: 'a whole number', int_type: 'a whole number', int_from_float: 'a whole number',
+  float_parsing: 'a number', float_type: 'a number', bool_parsing: 'yes or no', bool_type: 'yes or no',
+  string_type: 'some text', list_type: 'a list, one item per line', dict_type: 'one entry per line, as key: value',
+  missing: 'to be filled in', string_too_short: 'more text', string_too_long: 'less text',
+};
+export function fieldCheckSentence(e: unknown, fields: DomainField[], submitLabel: string): string {
+  const r = (e as { response?: { status?: number; data?: { detail?: unknown } } } | null)?.response;
+  const checks: any[] = r?.status === 422 && Array.isArray(r.data?.detail) ? (r.data?.detail as any[]) : [];
+  const said = checks.map(c => {
+    const names = (Array.isArray(c?.loc) ? c.loc : []).filter((p: unknown) => typeof p === 'string' && p !== 'body');
+    const name = names.length ? String(names[names.length - 1]) : '';
+    const label = fields.find(f => f.name === name)?.label ?? name.replace(/_/g, ' ');
+    const who = label ? `“${label}”` : 'A field';
+    const ctx = c?.ctx ?? {};
+    const need = c?.type === 'greater_than_equal' ? `a value of ${ctx.ge} or more`
+      : c?.type === 'less_than_equal' ? `a value of ${ctx.le} or less`
+      : c?.type === 'greater_than' ? `a value above ${ctx.gt}`
+      : c?.type === 'less_than' ? `a value below ${ctx.lt}`
+      : FIELD_NEEDS[String(c?.type ?? '')];
+    return need ? `${who} needs ${need}`
+      : `${who} was not accepted${typeof c?.msg === 'string' && c.msg ? ` (the server said: ${c.msg})` : ''}`;
+  });
+  if (said.length === 0) return '';
+  return `The form was not accepted: ${said.join('; ')}. Change ${said.length === 1 ? 'it' : 'them'} and press ${submitLabel} again.`;
 }
 
 interface DomainToolProps {
@@ -135,7 +188,7 @@ export const keepsNothing = (endpoint: string) =>
 export const KEEPS_NOTHING = ('Nothing typed into this form is kept, and neither is its answer: a person\'s own '
   + 'matter is kept only for someone signed in.');
 
-export const DomainTool: React.FC<DomainToolProps> = ({ title, description, endpoint, fields, resultKey, submitLabel = 'Generate', renderExtra, claimable = true }) => {
+const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoint, fields, resultKey, submitLabel = 'Generate', renderExtra, claimable = true }) => {
   //  P3.6 clause (1) — this surface READS the translation; the fallback is the English it hardcoded
   const { t } = useT();
   const navigate = useNavigate();
@@ -177,6 +230,9 @@ export const DomainTool: React.FC<DomainToolProps> = ({ title, description, endp
   const [claimRefused, setClaimRefused] = useState('');
 
   const run = async () => {
+    //  W1256 - a number field is checked here, before anything is sent
+    const unfit = fields.filter(f => f.type === 'number').map(f => numberProblem(f, form[f.name] ?? '', submitLabel)).find(Boolean);
+    if (unfit) { setError(unfit); return; }
     setBusy(true); setError(''); setResult(null);
     setClaimDone(''); setClaimBasis(''); setClaimRefused('');   // W965 - a claim spoke of the answer it was raised on
     setRefinedText(null); setRefineProv(null); setRefineText(''); setRefineCount(0);
@@ -193,6 +249,7 @@ export const DomainTool: React.FC<DomainToolProps> = ({ title, description, endp
         body[f.name] = f.type === 'keyvalue' ? parseKeyValue(form[f.name])
           : f.type === 'list' ? parseList(form[f.name])
           : f.type === 'claims' ? parseClaims(form[f.name])
+          : f.type === 'number' ? Number(String(form[f.name] ?? '').trim())   // W1256 - checked above
           : form[f.name];
       }
       //  P3.6 clause (2) — the reader's own language, sent the standard way. A body field would
@@ -221,7 +278,10 @@ export const DomainTool: React.FC<DomainToolProps> = ({ title, description, endp
         }
       } catch { silenceIsRight('the local history of outputs is browser storage is a per-browser convenience that nothing else depends on')(); }
     } catch (e: any) {
-      setError(axiosDetail(e, errorMessage(e)));   // W1042 - by what it was: the fallback guessed at a backend that was down
+      //  W1256 - a field check (422) is said as a sentence naming each field by the form's label
+      const refusedField = fieldCheckSentence(e, fields, submitLabel);
+      if (refusedField) setError(refusedField);
+      else setError(axiosDetail(e, errorMessage(e)));   // W1042 - by what it was: the fallback guessed at a backend that was down
     }
     setBusy(false);
   };
@@ -361,6 +421,14 @@ export const DomainTool: React.FC<DomainToolProps> = ({ title, description, endp
             <textarea aria-label={f.label} value={form[f.name]} onChange={e => setForm({ ...form, [f.name]: e.target.value })} rows={3}
               placeholder={f.placeholder || (f.type === 'keyvalue' ? 'one per line — key: value' : f.type === 'list' ? 'one item per line' : f.type === 'claims' ? 'one per line — claim | confidence | reputation' : undefined)}
               className={`block w-full mt-1 text-xs bg-slate-950 border border-slate-900 rounded-2xl p-3 text-slate-300 ${(f.type === 'keyvalue' || f.type === 'list' || f.type === 'claims') ? 'font-mono' : ''}`} />
+          ) : f.type === 'number' ? (
+            <>
+              {/* W1256 - a number is typed into a number field, held to the range the route works in */}
+              <input type="number" inputMode="numeric" step={1} min={f.min} max={f.max} aria-label={f.label} value={form[f.name]}
+                onChange={e => setForm({ ...form, [f.name]: e.target.value })} placeholder={f.placeholder}
+                className="block w-full mt-1 text-xs bg-slate-950 border border-slate-900 rounded-xl p-2.5 text-slate-300" />
+              <p className="text-[9px] text-slate-600 mt-1">{numberRange(f)}</p>
+            </>
           ) : (
             <input aria-label={f.label} value={form[f.name]} onChange={e => setForm({ ...form, [f.name]: e.target.value })}
               placeholder={f.placeholder}
@@ -381,7 +449,11 @@ export const DomainTool: React.FC<DomainToolProps> = ({ title, description, endp
       <Button type="button" onClick={run} disabled={busy || !canSubmit} className="bg-aura text-sovereign flex items-center gap-2 text-xs">
         {busy ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />} {submitLabel}
       </Button>
-      {error && <p className="text-vital text-xs font-bold">{error}</p>}
+      {/* W1256 - a disabled button says what it needs */}
+      {!busy && !canSubmit && primaryField && (
+        <p data-testid="tool-needs-input" className="text-[10px] text-slate-500">Type in “{primaryField.label}” first: the “{submitLabel}” button works once that box has something in it.</p>
+      )}
+      {error && <p data-testid="tool-error" className="text-vital text-xs font-bold">{error}</p>}
 
       {result && (
         <Card className="p-6 space-y-3">
@@ -546,3 +618,9 @@ export const DomainTool: React.FC<DomainToolProps> = ({ title, description, endp
     </div>
   );
 };
+
+//  W1256 - ONE FORM PER TOOL. A hub's tabs each render a DomainTool in the same place, so React kept one form for all
+//  of them: what was typed, the answer and the busy state of one tool stayed on the next. On the Religion hub a tafsir
+//  still being composed left the Dialogue tab's button disabled with its question typed in, and a lens chosen for a
+//  hadith was sent as the madhab of a fiqh question. Each tool is its own form now, keyed by the route it posts to.
+export const DomainTool: React.FC<DomainToolProps> = (props) => <DomainToolForm key={props.endpoint} {...props} />;

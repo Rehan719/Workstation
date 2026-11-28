@@ -110690,3 +110690,197 @@ def test_w1254_genesis_asks_before_it_registers_keeps_the_idea_and_says_where_th
         "fireEvent.click(screen.getByRole('button', { name: captured.request.domain }));   // W1254"), (
         "a launch in the older rendered test does not choose its domain first")
     assert old.count("screen.getByText('Establish VSB IDBO Entity')") == old.count("getByLabelText('Name for the enterprise')")
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1256 - five small faults from the live test, and a census that no rendered page shows an object as text
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1256_values_numbers_and_first_steps_are_said_plainly_and_no_rendered_page_shows_an_object_as_text(client):
+    """W1256. The Owner's live test of 2026-11-23..27 found five small faults. Held here:
+    1. THE CENSUS: vitest.setup.ts reads every rendered test's page after the test and before it is cleared with
+       src/audit/objectText.ts (the text, a field's value, a title, aria-label, placeholder or alt) and fails a test
+       whose page shows "[object Object]"; objectText.test.ts holds the reading on made-up pages;
+    2. /organism, Anatomy: components/ValueView.tsx says a value of any shape (a record as a nested list, one line
+       through valueText); the config row draws a nested setting through it, its edit field starts from the JSON the
+       setting is stored as and a change is sent as the values; no config value goes through String();
+    3. /education: DomainTool's number field (min, max, a whole number, checked before anything is sent, sent as a
+       number) and the hub's three numbers in the ranges the education route clamps them to, read from the route; a
+       422's field check said as a sentence naming each field by the form's label - the route's own 422 for a duration
+       it cannot read is the fixture the rendered test serves, read live here;
+    4. /coe: no route generates an insight on request (the insights route is a GET that works them out), so the
+       button says what it does;
+    5. /synthesis: no "Offline"; the first step said, and never "nothing to generate from" while the knowledge base is
+       being read or could not be read; a pasted text sent through the upload route as a .txt file, up to what the
+       studio reads of a file (the registry's preview, read from both routes); W1021's unread case asks for the empty
+       list's new words;
+    6. /religion, Dialogue: DomainTool keys its form by the route it posts to, so the hub's tabs never share one form
+       (a tafsir still running left the Dialogue button disabled); a disabled button says what it needs;
+    7. the rendered tests that hold each, by name, with their fixtures."""
+    import json
+    import pathlib
+    import re
+    root = pathlib.Path(__file__).resolve().parents[1]
+    app = root / "apps/workstation-superapp"
+    src = app / "src"
+    read = lambda rel: _code_only((src / rel).read_text(encoding="utf-8").replace("\r\n", "\n"))
+
+    #  1. the census, wired where every rendered test runs
+    setup = _code_only((app / "vitest.setup.ts").read_text(encoding="utf-8").replace("\r\n", "\n"))
+    assert "import { OBJECT_TEXT, objectTextIn } from './src/audit/objectText';" in setup
+    hook = setup[setup.index("afterEach(() => {"):]
+    assert hook.index("const shown = objectTextIn(document.body);") < hook.index("cleanup();") < hook.index(
+        "if (shown.length > 0) {"), "the page is not read before it is cleared, or a finding does not fail the test"
+    assert "throw new Error(`W1256 census: this test's page showed \"${OBJECT_TEXT}\"" in hook
+    reading = read("audit/objectText.ts")
+    assert "export const OBJECT_TEXT = '[object Object]';" in reading
+    assert "const READ_ATTRIBUTES = ['title', 'aria-label', 'placeholder', 'alt'] as const;" in reading
+    for need in ("const text = node.nodeType === 3 ? node.textContent ?? '' : '';",
+                 "if (text.includes(OBJECT_TEXT)) found.push(",
+                 "if (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) && typeof field.value === 'string'",
+                 "if (found.length === 0 && all.includes(OBJECT_TEXT)) found.push('the page\\'s text');"):
+        assert need in reading, need
+    assert "test(" not in reading and "vitest" not in reading, "the census's reading imports the runner"
+
+    #  2. a value of any shape, and the Anatomy tab's config
+    vv = read("components/ValueView.tsx")
+    for need in ("export function valueText(v: unknown): string {",
+                 "const inner = (x: unknown) => (isPlainValue(x) ? valueText(x) : `(${valueText(x)})`);",
+                 "return entries.length ? entries.map(([k, x]) => `${k}: ${inner(x)}`).join('; ') : 'nothing set';",
+                 "export const ValueView: React.FC<{ value: unknown; depth?: number }> = ({ value, depth = 0 }) => {",
+                 '<ul data-testid="value-list" className="pl-3 space-y-0.5 list-none">',
+                 "<ValueView value={x} depth={depth + 1} />"):
+        assert need in vv, need
+    assert "innerHTML" not in vv and "String(v)" in vv and vv.count("String(") == 2, "a value is turned into text another way"
+    oa = read("pages/organism/OrganismAnatomy.tsx")
+    assert "import { ValueView, isPlainValue, valueText } from '../../components/ValueView';" in oa
+    assert ": <div data-testid=\"config-nested\" className=\"text-[10px] font-bold text-slate-300\">{k.section}.{k.key}:<div className=\"text-white font-normal\"><ValueView value={val} /></div></div>}" in oa
+    for gone in ("String(val)", "String(c.old_value)", "String(c.new_value)", "String(s.coerced_value)",
+                 "String(d.change?.new_value"):
+        assert gone not in oa, ("a config value is turned into text with String() again", gone)
+    assert oa.count("editText(") == 3 and "value: editText(val), nested: !isPlainValue(val)" in oa
+    assert "try { value = JSON.parse(directEdit.value); } catch { value = null; }" in oa
+    assert "section: directEdit.section, key: directEdit.key, value,\n" in oa, "a nested change is not sent as its values"
+    assert "{valueText(c.old_value)} → <span className=\"text-white\">{valueText(c.new_value)}</span>" in oa
+    #  the route stores a value of any shape, so the text in the field would have been written over the setting
+    rc = (root / "agentic_core/organism/reconfiguration.py").read_text(encoding="utf-8")
+    assert "    value: Any\n" in rc and '"religion": {"enabled": True, "priority": "high"},' in rc
+
+    #  3. numbers checked on the page, and a field check said as a sentence
+    dt = read("components/DomainTool.tsx")
+    assert "type?: 'text' | 'textarea' | 'select' | 'keyvalue' | 'list' | 'claims' | 'number';" in dt
+    assert "<input type=\"number\" inputMode=\"numeric\" step={1} min={f.min} max={f.max} aria-label={f.label} value={form[f.name]}" in dt
+    run = dt[dt.index("  const run = async () => {"):dt.index("    setBusy(true); setError(''); setResult(null);")]
+    assert ("const unfit = fields.filter(f => f.type === 'number').map(f => numberProblem(f, form[f.name] ?? '', submitLabel)).find(Boolean);" in run
+            and "if (unfit) { setError(unfit); return; }" in run), "a number field is not checked before anything is sent"
+    assert ": f.type === 'number' ? Number(String(form[f.name] ?? '').trim())" in dt
+    assert "if (!/^-?\\d+$/.test(typed)) {" in dt and "Nothing was sent: change it and press ${submitLabel} again." in dt
+    assert "r?.status === 422 && Array.isArray(r.data?.detail)" in dt
+    assert "const label = fields.find(f => f.name === name)?.label ?? name.replace(/_/g, ' ');" in dt
+    assert "`The form was not accepted: ${said.join('; ')}. Change ${said.length === 1 ? 'it' : 'them'} and press ${submitLabel} again.`" in dt
+    assert "const refusedField = fieldCheckSentence(e, fields, submitLabel);\n      if (refusedField) setError(refusedField);\n      else setError(axiosDetail(e, errorMessage(e)));" in dt
+    assert '{error && <p data-testid="tool-error" className="text-vital text-xs font-bold">{error}</p>}' in dt
+    edu_route = (root / "agentic_core/api/education.py").read_text(encoding="utf-8")
+    hub = read("pages/domains/EducationHub.tsx")
+    for name, clamp in (("duration_minutes", r"min\(max\(req\.duration_minutes, (\d+)\), (\d+)\)"),
+                        ("duration_weeks", r"min\(max\(req\.duration_weeks, (\d+)\), (\d+)\)"),
+                        ("learning_objectives_count", r"min\(max\(req\.learning_objectives_count, (\d+)\), (\d+)\)")):
+        lo, hi = re.search(clamp, edu_route).groups()
+        field = re.search(r"\{ name: '" + name + r"', label: '[^']+', type: '(\w+)', min: (\d+), max: (\d+), default: '(\d+)' \}", hub)
+        assert field and field.groups()[:3] == ("number", lo, hi), (name, "is not a number field in the route's range", lo, hi)
+        assert int(lo) <= int(field.group(4)) <= int(hi), (name, "its default is outside the range")
+    fx = json.loads((src / "pages/domains/EducationHub.fieldcheck.fixture.json").read_text(encoding="utf-8"))
+    live = client.post("/api/v1/education/lesson-plan", json={
+        "subject": "Biology", "topic": "W1256 made up: photosynthesis", "level": "GCSE", "duration_minutes": "sixty"})
+    assert live.status_code == 422 == fx["lesson_plan_not_a_number"]["status"], live.text[:300]
+    said, kept = live.json()["detail"][0], fx["lesson_plan_not_a_number"]["body"]["detail"][0]
+    assert (said["type"], said["loc"], said["msg"]) == (kept["type"], kept["loc"], kept["msg"]) == (
+        "int_parsing", ["body", "duration_minutes"], "Input should be a valid integer, unable to parse string as an integer")
+
+    #  4. no route generates an insight on request, so the button says what it does
+    products = (root / "agentic_core/api/products.py").read_text(encoding="utf-8")
+    assert '@router.get("/api/v1/intelligence/insights")' in products
+    posts = [m for f in (root / "agentic_core").rglob("*.py")
+             for m in re.findall(r"@\w+\.post\(\s*[\"']([^\"']*insight[^\"']*)", f.read_text(encoding="utf-8", errors="replace"))]
+    assert posts == [], ("a route that generates an insight exists now; the button could do what its old label said", posts)
+    kh = read("pages/coe/KnowledgeHub.tsx")
+    assert "<Sparkles size={16} /> Open the Synthesis Studio" in kh and "Generate Insight" not in kh
+    assert 'data-testid="coe-insights-how"' in kh and "so there is nothing to generate here" in kh
+
+    #  5. the studio's first step, and a pasted text as a source
+    ss = read("pages/synthesis/SynthesisStudio.tsx")
+    assert "offline" not in ss.lower(), "the studio says Offline"
+    assert '<div data-testid="studio-first-step">' in ss and "{firstStep.title}</p>" in ss and "{firstStep.say}</p>" in ss
+    assert "title: 'Nothing to generate from yet'" in ss and "why: 'Add a file or paste some text to generate from.' }" in ss
+    assert "{!generating && firstStep.why && (" in ss and 'data-testid="studio-generate-why"' in ss
+    #    until the knowledge base is read, neither the step nor the list says it is empty; an unread one is said as unread
+    assert "const [filesRead, setFilesRead] = useState(false);" in ss and "setFilesUnread(null);\n      setFilesRead(true);" in ss
+    assert ("    !filesRead && filesUnread === null && ingestedFiles.length === 0\n      ? { title: 'Reading the knowledge base',"
+            in ss), "a knowledge base still being read is said as empty"
+    assert "    : filesUnread !== null && ingestedFiles.length === 0\n      ? { title: 'The knowledge base could not be read'," in ss
+    assert "{filesRead ? 'No file has been added yet — upload a file or paste some text below.' : 'Reading the knowledge base…'}" in ss
+    #    W1021's unread case asks for the empty list's words as they are now, not the words this round replaced
+    sst = read("pages/synthesis/SynthesisStudio.test.tsx")
+    assert "expect(screen.queryByText(/No file has been added yet/)).toBeNull();" in sst and "No files ingested yet" not in sst
+    paste = ss[ss.index("  const handlePasteIngest = async () => {"):ss.index("  const deleteFile = async")]
+    assert "formData.append('file', new File([text], `pasted-text-${stamp}.txt`, { type: 'text/plain' }));" in paste
+    assert "const resp = await axios.post('/api/v1/ingest/', formData, {" in paste
+    assert "setSelectedIds(prev => [...prev, resp.data.file_id]);" in paste
+    assert "setErrorMsg(`The pasted text was not added: ${errorMessage(e)}`);" in paste
+    assert "const PASTE_LIMIT = 1000;" in ss and "maxLength={PASTE_LIMIT}" in ss
+    sapi = (root / "agentic_core/synthesis/api.py").read_text(encoding="utf-8")
+    ing = (root / "agentic_core/ingestion/api.py").read_text(encoding="utf-8")
+    assert "REGISTRY_PREVIEW_CHARS886 = 1000 " in sapi and '"extracted_text": extracted_text[:1000],' in ing, (
+        "what the studio reads of a file changed; the paste limit and its sentence follow it")
+    assert "class SynthesisRequest(BaseModel):\n    content_ids: List[str]" in sapi, "the generate route takes text now"
+    assert "if _ext in (\".txt\", \".md\"):" in ing and "status_code=501" in ing
+    px = json.loads((src / "pages/synthesis/SynthesisStudio.paste.fixture.json").read_text(encoding="utf-8"))
+    from agentic_core.ingestion.api import IngestedFile
+    assert set(px["ingest"]["body"]) == set(IngestedFile.model_fields), "the fixture is not the upload route's answer shape"
+    assert px["ingest"]["body"]["status"] == "EXTRACTED" and px["ingest"]["body"]["in_knowledge_base"] is True
+    assert px["ingest"]["body"]["extracted_text"] == px["pasted_text"]
+
+    #  6. one form per tool
+    assert "const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoint, fields, resultKey, submitLabel = 'Generate', renderExtra, claimable = true" in dt
+    assert dt.count("export const DomainTool: React.FC<DomainToolProps> = (props) => <DomainToolForm key={props.endpoint} {...props} />;") == 1
+    assert "export const DomainTool: React.FC<DomainToolProps> = ({" not in dt
+    assert "{!busy && !canSubmit && primaryField && (" in dt and 'data-testid="tool-needs-input"' in dt
+    assert "Type in “{primaryField.label}” first: the “{submitLabel}” button works once that box has something in it." in dt
+    assert "disabled={busy || !canSubmit}" in dt, "the enabling condition this round names changed"
+
+    #  7. the rendered tests, by name, with their fixtures
+    tests = {
+        "components/ValueView.test.tsx": [
+            "says a record and a list in one line, nested values in brackets, and never \"[object Object]\"",
+            "draws a record as a nested list, each name with its value"],
+        "audit/objectText.test.ts": [
+            "finds the text and names the element it is in",
+            "finds it in a field\\'s value and in the attributes read on hover or aloud",
+            "finds it when its two halves are in two text nodes"],
+        "pages/organism/OrganismAnatomy.nested.test.tsx": [
+            "shows each domain\\'s setting as a nested list of its values, never as \"[object Object]\"",
+            "edits a setting of several values as the values it holds, and sends them as values",
+            "says a change of several values in the history in words"],
+        "pages/domains/EducationHub.numbers.test.tsx": [
+            "the lesson\\'s duration is a number field in the route\\'s range, and a duration outside it is said before anything is sent",
+            "sends a whole number as a number, and says the route\\'s own field check as a sentence naming the field",
+            "gives each tab its own form: what was typed on one is not carried to the next"],
+        "pages/domains/ReligionHub.tabs.test.tsx": [
+            "the Dialogue button says what it needs, and is ready once the question is typed, with a tafsir still being composed",
+            "a lens chosen for a hadith is not sent with a fiqh question"],
+        "pages/coe/KnowledgeHub.studio.test.tsx": [
+            "offers to open the Synthesis Studio, says the insights are worked out from the projects, and opens the studio"],
+        "pages/synthesis/SynthesisStudio.firststep.test.tsx": [
+            "with nothing to generate from, says to add a file or paste some text, and never says Offline",
+            "while the knowledge base is still being read, says so and never that there is nothing to generate from",
+            "with a knowledge base it could not read, says so first and never that there is nothing to generate from",
+            "adds a pasted text through the upload route as a plain-text file, selects it, and is ready to generate"],
+    }
+    for rel, names in tests.items():
+        t = (src / rel).read_text(encoding="utf-8")
+        for name in names:
+            assert t.count(f"  it('{name}', async () => {{") + t.count(f"  it('{name}', () => {{") == 1, (rel, name)
+    assert "import refused from './EducationHub.fieldcheck.fixture.json';" in (src / "pages/domains/EducationHub.numbers.test.tsx").read_text(encoding="utf-8")
+    assert "import pasted from './SynthesisStudio.paste.fixture.json';" in (src / "pages/synthesis/SynthesisStudio.firststep.test.tsx").read_text(encoding="utf-8")
+    assert "import changed from './OrganismAnatomy.nested.fixture.json';" in (src / "pages/organism/OrganismAnatomy.nested.test.tsx").read_text(encoding="utf-8")
+    rt = (src / "pages/domains/ReligionHub.tabs.test.tsx").read_text(encoding="utf-8")
+    assert "vi.mock('../../components/DomainTool'" not in rt, "the tabs test stands the real tools in with a stub"
