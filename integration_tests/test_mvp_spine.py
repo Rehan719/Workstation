@@ -63798,7 +63798,9 @@ def test_w692_the_perimeter_is_reported_on_a_surface_and_says_what_it_cannot_see
     assert p["measured"] is True and p["declared_list_present"] is True
     assert p["route_methods"] == p["ask_who_is_calling"] + p["declared_public"] + p["owed"] + p["undecided"]
     assert p["ask_who_is_calling"] > 400 and p["undecided"] == 0 and p["passes"] is True
-    assert p["public_that_write"] == 3
+    #  four since W1671: its set-password route is public on purpose (an invited person has no sign-in yet) and
+    #  writes the account's password hash, under a single-use link
+    assert p["public_that_write"] == 4
     #  it does NOT claim isolation: the count of routes that ask is said not to be that
     assert "not a count of routes that isolate" in p["basis"] and "USES the answer" in p["cannot_see"]
     #  counts only - no address of any route is listed
@@ -104987,8 +104989,9 @@ def test_w1203_a_model_becomes_the_default_only_when_an_administrator_promotes_a
             assert r.get("because") == "built", (rid, r.get("because"))
     ops = [r for r in rows.values() if r.get("title", "").startswith(
         "With sign-in on, any signed-in person can push the promoted local model behind the native floor")]
-    assert len(ops) == 1 and (ops[0]["status"], ops[0]["slot"], ops[0]["severity"]) == ("open", "P4.1", "medium"), (
-        "the operations row W1203's security review found is not registered open", ops)
+    assert len(ops) == 1 and (ops[0]["status"], ops[0].get("closed_by"), ops[0]["slot"], ops[0]["severity"]) in (
+        ("open", None, "P4.1", "medium"), ("done", "W1681", "P4.1", "medium")), (
+        "the operations row W1203's security review found is not registered open, nor closed by W1681 that built it", ops)
     assert ops[0]["source"].startswith("W1203"), ops[0]["source"]
 
 
@@ -116129,6 +116132,11 @@ def test_w1671_an_invited_person_sets_their_own_password_from_a_single_use_link_
         h.addFilter(withheld)
     request.addfinalizer(lambda: [h.removeFilter(withheld) for h in shown_to])
     data_root = pathlib.Path(_config.settings.data_dir).resolve()
+    #  2026-11-28 (the chain's round found it): a round's data root is shared with the tests run before this one, and
+    #  their records hold common words ("w619 a short lease clause" holds "short", a password refused here), so a
+    #  refused value shorter than the platform's least length is looked for only in a file this guard's run made;
+    #  every value long enough to be set is looked for in every file
+    existed = {f.resolve() for f in (data_root.rglob("*") if data_root.is_dir() else []) if f.is_file()}
     store = tmp_path / "users.json"
     monkeypatch.setattr(_config, "data_path", lambda *parts: tmp_path.joinpath(*parts))   # the command's store...
     monkeypatch.setattr(core, "_USER_STORE", store)                                    # ...is the routes' store
@@ -116453,7 +116461,9 @@ def test_w1671_an_invited_person_sets_their_own_password_from_a_single_use_link_
             if f.is_file() and f.stat().st_size < 50_000_000:
                 raw = f.read_bytes()
                 scanned += 1
-                leaked = [i for i, s in enumerate(kept_out) if s.encode("utf-8") in raw]
+                made_here = f.resolve() not in existed
+                leaked = [i for i, s in enumerate(kept_out)
+                          if (made_here or len(s) >= sp.MIN_LENGTH) and s.encode("utf-8") in raw]
                 assert leaked == [], ("a token, a link or a password is written in a file under the data root", f.name,
                                       leaked)
     assert scanned >= 1 and store.is_file(), "the data root was not looked in"

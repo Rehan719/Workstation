@@ -644,7 +644,7 @@ async def import_export(request: Request, owner: dict = Depends(pack_owner)):
                 continue
             added.append({"line_id": "L" + fp[:12], "date": ln["date"], "description": ln["description"],
                           "amount_pence": ln["amount_pence"], "row": ln["row"], "import_id": import_id,
-                          "fingerprint": fp, "imported_at": at, "imported_by": owner.get("username")})
+                          "fingerprint": fp, "imported_at": at, "imported_by": (owner.get("username") if isinstance(owner, dict) else None)})
         if added:
             held["lines"].extend(added)
             _write(held)
@@ -716,7 +716,7 @@ async def confirm(request: Request, owner: dict = Depends(pack_owner)):
                                 f"that entry first, then confirm the line again. Nothing was written.")
         entry = {"entry_id": f"E{len(held['entries']) + 1:05d}", "kind": "confirm", "line_id": line_id,
                  "category": category, "amount_pence": line["amount_pence"], "date": line["date"], "note": note,
-                 "by": owner.get("username"), "at": _now()}
+                 "by": (owner.get("username") if isinstance(owner, dict) else None), "at": _now()}
         held["entries"].append(entry)
         _write(held)
     confirmed = (f"{entry['date']}, {_shown(entry['amount_pence'])}, confirmed as {LABELS[category]} "
@@ -741,7 +741,7 @@ async def reverse(request: Request, owner: dict = Depends(pack_owner)):
             raise _refused(409, "That entry is already reversed, so nothing was written.")
         entry = {"entry_id": f"E{len(held['entries']) + 1:05d}", "kind": "reversal", "line_id": first["line_id"],
                  "category": first["category"], "amount_pence": -first["amount_pence"], "date": first["date"],
-                 "reverses": entry_id, "reason": reason, "by": owner.get("username"), "at": _now()}
+                 "reverses": entry_id, "reason": reason, "by": (owner.get("username") if isinstance(owner, dict) else None), "at": _now()}
         held["entries"].append(entry)
         _write(held)
     reversed_ = (f"{first['date']}, {_shown(first['amount_pence'])}, confirmed as {LABELS[first['category']]} "
