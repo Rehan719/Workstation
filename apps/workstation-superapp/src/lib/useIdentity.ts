@@ -20,8 +20,9 @@ export function useIdentity(): WhoAmI | null {
       //  W930 - whoami says an unknown session itself; a throw it never makes is said the same way, not dropped
       whoami().then(answered).catch(e => answered({ mode: 'unknown', basis: String(e) }));
     };
-    //  setToken dispatches 'ws:identity' before it stores the new token (it clears the last person's data first), so
-    //  the read waits until setToken has returned: asked at once, the server would be asked without the token
+    //  setToken dispatches 'ws:identity' once it has stored the new token (W1687; until then it dispatched before it
+    //  stored it); the read still waits for the code that signed in to run on, so the refresh token a sign-in stores
+    //  next (Login.tsx) is stored too before the server is asked
     const onIdentity = () => {
       setIdentity(null);
       queueMicrotask(read);

@@ -27,16 +27,23 @@ function _clearLocalUserData(): void {
     localStorage.removeItem(REFRESH_KEY);
     localStorage.removeItem('ws_output_history_v1');
     localStorage.removeItem('ws_user_prefs_v1');
-    window.dispatchEvent(new CustomEvent('ws:output-history'));
-    window.dispatchEvent(new CustomEvent('ws:user-prefs'));
-    //  W1076 - and whatever a page holds for the person who was signed in: the avatar's conversation set it aside
-    window.dispatchEvent(new CustomEvent('ws:identity'));
   } catch { silenceIsRight('with no browser storage there is nothing to clear at sign-out')(); }
 }
 
+//  W1687 (FU-1962) - every panel is told that who is signed in has changed only once the token is stored, or removed.
+//  setToken told them first and stored the token after, so a panel that read the token when told found the last one:
+//  App.tsx's workspace sync read nothing at a sign-in made in the page (or, signing in over another sign-in, read with
+//  the last person's token). The same three events, in the same order.
+function _tellWhoChanged(): void {
+  window.dispatchEvent(new CustomEvent('ws:output-history'));
+  window.dispatchEvent(new CustomEvent('ws:user-prefs'));
+  //  W1076 - and whatever a page holds for the person who was signed in: the avatar's conversation set it aside
+  window.dispatchEvent(new CustomEvent('ws:identity'));
+}
+
 export const getToken = (): string | null => localStorage.getItem(KEY);
-export const setToken = (t: string): void => { _clearLocalUserData(); localStorage.setItem(KEY, t); };
-export const clearToken = (): void => { localStorage.removeItem(KEY); _clearLocalUserData(); };
+export const setToken = (t: string): void => { _clearLocalUserData(); localStorage.setItem(KEY, t); _tellWhoChanged(); };
+export const clearToken = (): void => { localStorage.removeItem(KEY); _clearLocalUserData(); _tellWhoChanged(); };
 
 //  W1253 - the refresh token, stored after setToken (which clears the last sign-in's) and replaced at each renewal; a
 //  sign-in that handed out none stores none, and then a session that runs out ends as it did before

@@ -108480,9 +108480,10 @@ def test_w1237_after_a_sign_in_or_sign_out_made_in_the_page_the_sidebar_says_the
     1. lib/useIdentity.ts reads the session on mount, again on every 'ws:identity', and again on every 'storage'
        event for the token or for a cleared store (a sign-in or a sign-out in another tab), removes both listeners
        on unmount, never lets an earlier read's answer replace a later one, says "Reading the session…" while it
-       reads again, and waits for setToken to return before it asks (setToken dispatches before it stores the token);
-    2. setToken and clearToken still dispatch through _clearLocalUserData, setToken before it stores the token, as
-       the hook's comment says;
+       reads again, and waits for setToken to return before it asks (W1687: setToken now dispatches once it has stored
+       the token, and the wait stays);
+    2. setToken and clearToken still dispatch the one 'ws:identity' (W1687, 2026-11-28, changed on purpose: through
+       _tellWhoChanged, setToken once it has stored the token, as the hook's comment now says; it dispatched first);
     3. the sidebar reads the session through the hook and calls whoami() nowhere itself;
     4. no other panel of the shell (components/layout/, App.tsx) reads the session itself;
     5. Sidebar.test.tsx renders a sign-in and a sign-out with no remount, against a route answered by the token stored
@@ -108523,9 +108524,13 @@ def test_w1237_after_a_sign_in_or_sign_out_made_in_the_page_the_sidebar_says_the
     #  2. the dispatch the hook listens for, and the order its comment describes
     auth = _code_only((src / "lib/auth.ts").read_text(encoding="utf-8"))
     assert auth.count("window.dispatchEvent(new CustomEvent('ws:identity'));") == 1
-    assert "export const setToken = (t: string): void => { _clearLocalUserData(); localStorage.setItem(KEY, t); };" in auth, (
-        "setToken changed: the hook says it dispatches before it stores the token; make what it says true")
-    assert "export const clearToken = (): void => { localStorage.removeItem(KEY); _clearLocalUserData(); };" in auth
+    #  W1687 (FU-1962, 2026-11-28), changed on purpose: setToken stores the token, then tells every panel (it told
+    #  them first, so App.tsx's workspace sync found no token at a sign-in made in the page)
+    assert ("export const setToken = (t: string): void => { _clearLocalUserData(); localStorage.setItem(KEY, t); "
+            "_tellWhoChanged(); };") in auth, (
+        "setToken changed: the hook says it dispatches once it has stored the token; make what it says true")
+    assert ("export const clearToken = (): void => { localStorage.removeItem(KEY); _clearLocalUserData(); "
+            "_tellWhoChanged(); };") in auth
     assert "const KEY = 'workstation_token';" in auth, "the rendered test stores the token under another key"
     #  3. the sidebar
     side = _code_only((src / "components/layout/Sidebar.tsx").read_text(encoding="utf-8"))
@@ -110525,7 +110530,9 @@ def test_w1253_a_session_that_runs_out_is_renewed_once_and_one_that_cannot_be_sa
     assert "const REFRESH_KEY = 'workstation_refresh';" in auth
     assert "  try {\n    localStorage.removeItem(REFRESH_KEY);\n    localStorage.removeItem('ws_output_history_v1');" in auth, (
         "the last sign-in's refresh token outlives a change of who is signed in")
-    assert "export const setToken = (t: string): void => { _clearLocalUserData(); localStorage.setItem(KEY, t); };" in auth
+    #  W1687 (FU-1962, 2026-11-28), changed on purpose: the panels are told once the token is stored
+    assert ("export const setToken = (t: string): void => { _clearLocalUserData(); localStorage.setItem(KEY, t); "
+            "_tellWhoChanged(); };") in auth
     ex = auth[auth.index("async function exchange(): Promise<string | null> {"):]
     ex = ex[:ex.index("\n}\n") + 3]
     assert "    r = await sendRaw('/api/v1/auth/refresh', {" in ex and "body: JSON.stringify({ refresh_token: held })," in ex
@@ -120611,3 +120618,208 @@ def test_w1686_real_charges_are_said_off_in_code_pence_are_counted_in_integers_a
     cases = {a["title"]: a["status"] for t in res["testResults"] for a in t["assertionResults"]}
     assert res["numFailedTests"] == 0 and cases and set(cases.values()) == {"passed"}, cases
     assert set(mine) <= set(cases), ("a case of this round's did not run", sorted(set(mine) - set(cases)))
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1687 - after a sign-in, every panel is told once the token is stored, and the server workspace is read once
+#  for each change of who is signed in
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1687_a_sign_in_is_told_once_its_token_is_stored_and_the_workspace_is_read_once_for_each_change_of_who_is_signed_in(
+        client, tmp_path):
+    """W1687 (FU-1962, P4.1: "After sign-in, onIdentity may run before the token is stored, and the workspace sync may
+    re-read without end (not reproduced)", W1237's builder's notes). Reproduced by W1687 at the base with the real App
+    mounted: signed in at boot with a page pinned on the server, the workspace was read 41 times in 300 ms (every read
+    the stub would answer, and one more); after a sign-in made in the page, not once. setToken dispatched the three
+    events a change of who is signed in fires before it stored the token, App.tsx synced the workspace on every
+    'ws:user-prefs', and adopting a workspace that holds preferences fires 'ws:user-prefs' itself. Held here:
+    1. THE ORDER (lib/auth.ts): _clearLocalUserData only clears; _tellWhoChanged dispatches the three events, in their
+       order, and nothing else in the token layer dispatches; setToken clears, stores the token, then tells; clearToken
+       removes it, clears, then tells; a renewal (exchange) stores the renewed token and tells nothing;
+    2. THE SIDEBAR (components/layout/Sidebar.tsx) reads the session through useIdentity, whose read still waits for
+       the code that signed in, and holds no workspace sync: its 'ws:user-prefs' listener re-reads the pinned pages
+       from this browser only; the hook's comment says the order as it now is;
+    3. THE SYNC (components/layout/WorkspaceSync.tsx): one effect, run once ([]), reads at boot and on each
+       'ws:identity', never on 'ws:user-prefs' or 'ws:output-history', and removes its listener on unmount; App.tsx
+       renders it once and calls the sync nowhere itself, its own 'ws:user-prefs' listener setting the document's
+       direction only; the files that call the sync are it, My Work and Genesis, and no file that listens for
+       'ws:user-prefs' calls it (the adoption still fires 'ws:user-prefs', which is why);
+    4. THE RENDERED TEST (WorkspaceSync.test.tsx) mounts the real WorkspaceSync and the real sidebar, stands nothing in
+       with vi.mock, answers each route by the token stored when it is asked, holds the workspace route's answer past
+       CAP reads, and reads each case's count only after a quiet window: one read with the token at a sign-in made in
+       the page, one at boot and none for a preference or a render, one per sign-in and none for a sign-out, none with
+       the last person's token, none once unmounted;
+    5. THE FIXTURE is the routes' own answers (two made-up accounts, captured by w1687_capture.py), keeps no token, and
+       answers no field the live workspace route no longer does;
+    6. that one vitest file is run here, and every case in it passes. Where the frontend's test runner is not installed
+       (the backend CI job installs no node modules) the guard ends skipped after every other check, and the frontend
+       job's vitest run runs the file."""
+    import json
+    import pathlib
+    import re
+    import shutil
+    import subprocess
+
+    import pytest
+    root = pathlib.Path(__file__).resolve().parents[1]
+    FE = "apps/workstation-superapp/src/"
+    read = lambda rel: (root / rel).read_text(encoding="utf-8")  # noqa: E731
+
+    def block(text, head):
+        assert text.count(head) == 1, ("not found once", head)
+        b = text[text.index(head):]
+        return b[:b.index("\n}\n") + 3]
+
+    #  1. THE ORDER
+    auth = _code_only(read(FE + "lib/auth.ts")) + "\n"
+    clear = block(auth, "function _clearLocalUserData(): void {")
+    assert "dispatchEvent" not in clear and "localStorage.removeItem('ws_user_prefs_v1');" in clear, (
+        "the last person's data is cleared and the panels are told in one step, before the token is stored")
+    tell = block(auth, "function _tellWhoChanged(): void {")
+    told = re.findall(r"window\.dispatchEvent\(new CustomEvent\('([\w:-]+)'\)\);", tell)
+    assert told == ["ws:output-history", "ws:user-prefs", "ws:identity"], told
+    assert auth.count("dispatchEvent(") == 3, "something else in the token layer tells the panels"
+    assert ("export const setToken = (t: string): void => { _clearLocalUserData(); localStorage.setItem(KEY, t); "
+            "_tellWhoChanged(); };") in auth, "the panels are told before the token is stored"
+    assert ("export const clearToken = (): void => { localStorage.removeItem(KEY); _clearLocalUserData(); "
+            "_tellWhoChanged(); };") in auth, "the panels are told before the token is removed"
+    assert auth.count("_tellWhoChanged();") == 2, "the panels are told elsewhere: a renewal is no change of who it is"
+    ex = block(auth, "async function exchange(): Promise<string | null> {")
+    assert "_tellWhoChanged" not in ex and "_clearLocalUserData" not in ex and "  localStorage.setItem(KEY, d.access_token);" in ex
+
+    #  2. THE SIDEBAR, AND THE HOOK IT READS THE SESSION THROUGH
+    side = _code_only(read(FE + "components/layout/Sidebar.tsx"))
+    assert "syncWorkspaceFromServer" not in side and "/api/v1/user/workspace" not in side, (
+        "the sidebar reads the workspace itself")
+    assert side.count("useIdentity()") == 1 and "  const identity = useIdentity();" in side
+    pin = side[side.index("  const [pinned, setPinned] = useState<string[]>(getPinned());"):]
+    pin = pin[:pin.index("\n  }, []);\n")]
+    assert "    const refresh = () => setPinned(getPinned());" in pin and pin.count("addEventListener(") == 1 and (
+        "    window.addEventListener('ws:user-prefs', refresh);" in pin), "the sidebar's preference listener reads more"
+    assert re.search(r"\{ name: 'Law',\s+icon: \w+,\s+id: 'law' \}", side), "the page the rendered test pins is gone"
+    hook_raw = read(FE + "lib/useIdentity.ts")
+    on = _code_only(hook_raw)
+    on = on[on.index("    const onIdentity = () => {"):]
+    on = on[:on.index("\n    };") + 1]
+    assert "      queueMicrotask(read);" in on and "read()" not in on
+    assert ("setToken dispatches 'ws:identity' once it has stored the new token" in " ".join(hook_raw.split())
+            and "dispatches 'ws:identity' before it stores" not in hook_raw), "the hook's comment says another order"
+
+    #  3. THE SYNC
+    ws = _code_only(read(FE + "components/layout/WorkspaceSync.tsx")) + "\n"
+    assert "import { syncWorkspaceFromServer } from '../../lib/outputHistory';" in ws
+    assert ws.count("export function WorkspaceSync(): null {") == 1 and ws.count("useEffect(") == 1
+    eff = ws[ws.index("  useEffect(() => {"):]
+    assert "\n  }, []);\n" in eff, "the sync is read again at every render"
+    eff = eff[:eff.index("\n  }, []);\n")]
+    assert eff.count("syncWorkspaceFromServer()") == 2 and "\n    void syncWorkspaceFromServer();\n" in eff
+    assert "    const onIdentity = () => { void syncWorkspaceFromServer(); };" in eff
+    assert eff.count("addEventListener(") == 1 and "    window.addEventListener('ws:identity', onIdentity);" in eff, (
+        "the workspace is read on something other than a change of who is signed in")
+    assert "    return () => window.removeEventListener('ws:identity', onIdentity);" in eff, "the listener outlives it"
+    assert "ws:user-prefs" not in ws and "ws:output-history" not in ws and "storage" not in ws
+    app = _code_only(read(FE + "App.tsx"))
+    assert "import { WorkspaceSync } from './components/layout/WorkspaceSync';" in app
+    assert app.count("<WorkspaceSync />") == 1, "App.tsx renders the sync more than once, or not at all"
+    assert "syncWorkspaceFromServer" not in app, "App.tsx syncs the workspace itself"
+    assert re.findall(r"addEventListener\('ws:user-prefs', (\w+)\)", app) == ["onPrefs"]
+    assert "    const onPrefs = () => { applyDocumentDirection(); };" in app
+    ext = (".ts", ".tsx")
+    files = [p for p in (root / FE).rglob("*") if p.suffix in ext and p.is_file() and ".test." not in p.name]
+    code = {p.relative_to(root / FE).as_posix(): _code_only(p.read_text(encoding="utf-8")) for p in files}
+    callers = sorted(f for f, c in code.items() if "syncWorkspaceFromServer(" in c and f != "lib/outputHistory.ts")
+    assert callers == ["components/layout/WorkspaceSync.tsx", "pages/MyWork.tsx", "pages/synthesis/GenesisJourney.tsx"], (
+        "the workspace is synced from somewhere else", callers)
+    looping = sorted(f for f, c in code.items() if "addEventListener('ws:user-prefs'" in c and "syncWorkspaceFromServer(" in c)
+    assert looping == [], ("a file that hears every change of a preference syncs the workspace, and the sync changes "
+                           "the preferences", looping)
+    oh = _code_only(read(FE + "lib/outputHistory.ts"))
+    assert "      setPrefs({ ...doc.prefs, ...getPrefs() });" in oh, "the adoption no longer fires 'ws:user-prefs': re-read this"
+
+    #  4. THE RENDERED TEST
+    spec = read(FE + "components/layout/WorkspaceSync.test.tsx")
+    for line in ("import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';",
+                 "import captured from './WorkspaceSync.fixture.json';", "import { Sidebar } from './Sidebar';",
+                 "import { WorkspaceSync } from './WorkspaceSync';",
+                 "import { clearToken, setToken } from '../../lib/auth';",
+                 "    <WorkspaceSync />\n    <Sidebar activeTab=\"dashboard\" setActiveTab={() => undefined} />\n",
+                 "    const token = localStorage.getItem('workstation_token');\n",
+                 "      reads.push(token);\n"
+                 "      if (reads.length > CAP) return new Promise<never>(() => undefined);",
+                 "const quiet = () => act(async () => { await new Promise(r => setTimeout(r, WINDOW_MS)); });",
+                 "    await new Promise(r => setTimeout(r, 0));\n"):
+        assert spec.count(line) == 1, ("the rendered test no longer holds this", line)
+    assert "vi.mock(" not in spec, "the rendered test stands a part of the shell in with a stub"
+    cap = int(re.search(r"^const CAP = (\d+);", spec, re.M).group(1))
+    quiet_ms = int(re.search(r"^const WINDOW_MS = (\d+);", spec, re.M).group(1))
+    assert 2 <= cap <= 50 and quiet_ms >= 200, ("the read-count bound or its quiet window is gone", cap, quiet_ms)
+    mine = ("a sign-in made in the page is told once the token is stored, and the workspace is read once, with it",
+            "signed in at boot with preferences saved, the workspace is read once, and not again for a preference or "
+            "a render",
+            "a sign-out reads nothing, and the next sign-in reads that person\\'s workspace once",
+            "signing in as another person over a sign-in never reads with the last person\\'s token, nor shows their "
+            "page",
+            "reads nothing once unmounted")
+
+    def body(name):
+        head = f"  it('{name}', async () => {{"
+        assert spec.count(head) == 1, name
+        s = spec.index(head)
+        return spec[s:spec.index("\n  });\n", s)]
+    want = {0: ("    act(() => setToken(TOKEN_A));", "    expect(heard['ws:identity']).toEqual([TOKEN_A]);",
+                "    expect(heard['ws:user-prefs'][0]).toBe(TOKEN_A);", "    expect(reads).toEqual([TOKEN_A]);",
+                "    expect(asked).toEqual([null, TOKEN_A]);"),
+            1: ("    await quiet();\n    expect(reads).toEqual([TOKEN_A]);\n    //  the person changes a preference",
+                "    fireEvent.click(screen.getByTitle('Unpin'));",
+                "    rerender(shell());\n    rerender(shell());\n    await quiet();\n    expect(reads).toEqual([TOKEN_A]);"),
+            2: ("    act(() => clearToken());", "    act(() => setToken(TOKEN_B));",
+                "    expect(reads).toEqual([TOKEN_A, TOKEN_B]);", "    expect(asked).toEqual([TOKEN_A, null, TOKEN_B]);"),
+            3: ("    act(() => setToken(TOKEN_B));", "    expect(heard['ws:identity']).toEqual([TOKEN_B]);",
+                "    expect(reads).toEqual([TOKEN_A, TOKEN_B]);",
+                "    expect(screen.queryByRole('button', { name: PINNED })).toBeNull();"),
+            4: ("    unmount();", "expect(removed.mock.calls.filter(c => c[0] === 'ws:identity')).toHaveLength(1);",
+                "    act(() => setToken(TOKEN_A));", "    expect(reads).toEqual([]);")}
+    for i, name in enumerate(mine):
+        b = body(name)
+        at = [b.index(line) for line in want[i]]
+        assert at == sorted(at), (name, "out of order")
+        #  every count of the reads that ends a case is read after the quiet window
+        assert b.rindex("    await quiet();") < b.rindex("    expect(reads).toEqual(["), (name, "counted before the window")
+    assert body(mine[1]).count("    expect(reads).toEqual([TOKEN_A]);") == 2 and body(mine[1]).count("rerender(shell());") == 2
+
+    #  5. THE FIXTURE
+    raw = read(FE + "components/layout/WorkspaceSync.fixture.json")
+    fx = json.loads(raw)
+    assert "access_token" not in raw and "refresh_token" not in raw, "the fixture keeps a token"
+    assert (fx["me_signed_out"]["status"], fx["me_a"]["status"], fx["me_b"]["status"]) == (401, 200, 200)
+    assert (fx["me_a"]["body"]["username"], fx["me_b"]["body"]["username"]) == ("w1687-made-up-a", "w1687-made-up-b")
+    a, b = fx["workspace_a"], fx["workspace_b"]
+    assert a["status"] == b["status"] == 200 and fx["workspace_signed_out"]["status"] == 401
+    assert a["body"]["prefs"] == {"pinned": ["law"]} and [r["id"] for r in a["body"]["history"]] == ["out-w1687-made-up-record"]
+    assert b["body"]["prefs"] == {} and b["body"]["history"] == [] and a["body"]["owner_id"] == "w1687-made-up-a"
+    live = client.get("/api/v1/user/workspace")
+    assert live.status_code == 200, live.text[:300]
+    assert set(a["body"]) <= set(live.json()) and set(b["body"]) <= set(live.json()), (
+        "the fixture answers a field the route no longer does", sorted(set(a["body"]) - set(live.json())))
+    assert {"history", "prefs", "count_is_incomplete", "count_basis"} <= set(a["body"]), sorted(a["body"])
+
+    #  6. ...and its rendered test passes: that one file, run here
+    app_dir = root / "apps" / "workstation-superapp"
+    runner = next((p for p in (app_dir / "node_modules/vitest/vitest.mjs", root / "node_modules/vitest/vitest.mjs")
+                   if p.is_file()), None)
+    node = shutil.which("node")
+    if runner is None or node is None:
+        pytest.skip("W1687: every check but the rendered test held; the frontend's test runner is not installed here "
+                    "(the backend CI job installs no node modules), so WorkspaceSync.test.tsx is run by the frontend "
+                    "job's vitest run")
+    report = tmp_path / "w1687_vitest.json"
+    ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--minWorkers=1", "--reporter=json",
+                          f"--outputFile={report}", "src/components/layout/WorkspaceSync.test.tsx"],
+                         cwd=app_dir, capture_output=True, text=True, timeout=600)
+    assert ran.returncode == 0 and report.is_file(), ("the rendered test did not pass", ran.returncode,
+                                                      ran.stdout[-1500:], ran.stderr[-1500:])
+    res = json.loads(report.read_text(encoding="utf-8"))
+    assert [pathlib.Path(t["name"]).name for t in res["testResults"]] == ["WorkspaceSync.test.tsx"], res["testResults"]
+    cases = {c["title"]: c["status"] for t in res["testResults"] for c in t["assertionResults"]}
+    assert res["numFailedTests"] == 0 and cases and set(cases.values()) == {"passed"}, cases
+    assert {n.replace("\\'", "'") for n in mine} <= set(cases), ("a case of this round's did not run",
+                                                                 sorted({n.replace("\\'", "'") for n in mine} - set(cases)))
