@@ -365,7 +365,7 @@ PLATFORM_WIDE = {
 }
 
 ADMIN_READS = "every item: an administrator reads the whole review store"
-SCHOLAR_READS = "every item: you are a scholar on the roster, and a scholar on the roster decides on each"
+SCHOLAR_READS = "every item: this account is a scholar on the roster, and a scholar on the roster decides on each"
 NONE_READ = ("none: an item awaiting or holding a scholar's decision is read by a scholar on the roster and the "
              "administrator only, and no item records who submitted it, so none can be shown as yours")
 
