@@ -318,6 +318,10 @@ const AuditTab: React.FC = () => {
                       {flagWhy(ev) && (
                         <p className={`text-[10px] font-bold mt-0.5 ${isDecision(ev) ? 'text-aura' : 'text-slate-400'}`} data-testid="event-flag-why">{flagWhy(ev)}</p>
                       )}
+                      {/* W1705 - the event's own basis: why it is yours, or who asked for it */}
+                      {typeof ev?.event_basis === 'string' && ev.event_basis && (
+                        <p className="text-[9px] font-bold text-slate-500 mt-0.5" data-testid="event-basis">{ev.event_basis}</p>
+                      )}
                     </div>
                   </div>
                   <div className="flex items-center gap-3">

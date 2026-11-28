@@ -656,7 +656,10 @@ async def orchestrate_objective(oid: str, req: OrchestrateRequest, user: dict | 
                            f"Strategy: {str(plan.get('strategy', ''))[:200]}.")
 
     from agentic_core.ai.native import orchestrator
-    tree = await orchestrator.orchestrate_tree(goal, context=context)
+    from agentic_core.api.ueg import account_to_stamp
+    #  W1705 - the run's ledger event carries the goal (the objective's title): written under the signed-in account
+    tree = await orchestrator.orchestrate_tree(goal, context=context,
+                                               account=account_to_stamp(user if isinstance(user, dict) else None))
 
     decision = (tree.get("decision") or {}).get("recommendation")
     consensus = (tree.get("consensus") or {}).get("choice")

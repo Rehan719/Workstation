@@ -32,7 +32,15 @@ _INTERCEPTOR = UnifiedConstitutionalInterceptorV16Omega("sovereign-node", _UEG)
 #  W1694 (FU-1994 part 1) - WHOSE EVENT IT IS. With sign-in on, GET /ueg/events answers a person with the events of their
 #  own entities only (a cycle's revenue and split name the entity it ran on) and an administrator with every event; an
 #  event that names no entity of theirs - the engine's own, another person's, or one naming no entity at all - is not
-#  theirs. With sign-in off every event is the one person's, as before. What every signed-in account reads alike, and why:
+#  theirs. With sign-in off every event is the one person's, as before.
+#  W1705 - WHO ASKED. POST /intercept records, in every event the gate writes for a signed-in caller, the account as the
+#  server read it (`by`, stamped by_verified) and an entity the payload names when it is the caller's own; a name the
+#  request carries is recorded nowhere as who asked. An event the server stamped as asked for by a person (by_verified:
+#  the gate's since W1705, Change Control's decisions on a review they asked for, of a change they may see) is theirs
+#  too, unless it names another person's entity; one stamped before W1705, or with no stamp, names no one who asked, and
+#  is an administrator's. The listing counts the caller's own events (events_total) beside the summary's whole ledger,
+#  and says each event's basis.
+#  What every signed-in account reads alike, and why:
 PLATFORM_WIDE = {
     "GET /api/v1/gaas/status": (
         "the engine's own state: its node, its circuit breaker and the ledger's summary (how many events of each type, "
@@ -61,11 +69,29 @@ def _named_entities(data, depth: int = 0) -> set:
     return out
 
 
-def _callers_events(nodes: list, user: dict | None, limit: int) -> list:
-    """W1694 - the events of the caller's own entities, oldest first as recent() gives them, at most `limit` (all when
-    it is not positive). An event is the caller's when an entity it names is theirs and none is another person's, each
-    entity's owner read the way W1075 reads it (entity_for_caller, names_anothers_entity, one read per entity)."""
+def _stamped_by(data) -> Optional[str]:
+    """W1705 - the account the server recorded as asking for an event (`by`, where it is stamped by_verified: the gate's
+    events for a signed-in caller since W1705, Change Control's decisions, the breaker's reset), or None: a `by` no
+    server stamped is a label, and decides nothing."""
+    if isinstance(data, dict) and data.get("by_verified") is True and isinstance(data.get("by"), str) and data["by"]:
+        return data["by"]
+    return None
+
+
+def _naming(ids: list, yours: bool = False) -> str:
+    """W1705 - 'it names your entity X' or 'it names the entities X, Y', for an event's basis."""
+    return f"it names {'your' if yours else 'the'} entit{'y' if len(ids) == 1 else 'ies'} {', '.join(ids)}"
+
+
+def _caller_judge(user: dict | None):
+    """W1694, W1705 - whose a constitutional event is, for this caller: a function of an event that answers its basis
+    (why it is the caller's) or None. An event is the caller's when the server stamped them as who asked for it
+    (_stamped_by), or when an entity it names is theirs; never when it names another person's entity. Each entity's
+    owner is read the way W1075 reads it (entity_for_caller, names_anothers_entity), once per entity. W1705 review 1 -
+    a stamped event that records a Change Control change is theirs only when the change is one they may see."""
+    from agentic_core.api.ueg import account_to_stamp
     from agentic_core.api.vsb import entity_for_caller, names_anothers_entity
+    me = account_to_stamp(user)
     judged: dict = {}
 
     def whose(vid: str) -> str:
@@ -73,14 +99,86 @@ def _callers_events(nodes: list, user: dict | None, limit: int) -> list:
             judged[vid] = ("another's" if names_anothers_entity(vid, user) else
                            "theirs" if entity_for_caller(vid, user) is not None else "none")
         return judged[vid]
+
+    seen: dict = {}
+
+    def may_see_change(data) -> bool:
+        """W1705 review 1 - an event that records a Change Control change (cca_id: a decision, a ratification) is the
+        caller's by its stamp only when the change is one they may see (W1077's _caller_may_see_change): POST
+        /api/v1/cca/{cca_id}/review reads no owner, so a person can ask for the review of another person's change by
+        its id, and the decision, stamped as theirs, carries that change's title."""
+        cid = data.get("cca_id")
+        if not cid:
+            return True
+        if cid not in seen:
+            try:
+                from agentic_core.api.change_control import _caller_may_see_change, _load_change
+                seen[cid] = bool(_caller_may_see_change(_load_change(str(cid)), user))
+            except Exception:
+                seen[cid] = False
+        return seen[cid]
+
+    def basis(n) -> Optional[str]:
+        data = n.get("data") if isinstance(n, dict) else None
+        named = {v: whose(v) for v in sorted(_named_entities(data))}
+        if "another's" in named.values():
+            return None
+        mine = [v for v, w in named.items() if w == "theirs"]
+        if me is not None and _stamped_by(data) == me and may_see_change(data):
+            return "you asked for it, as the server stamped your account" + (f"; {_naming(mine, True)}" if mine else "")
+        if mine:
+            return _naming(mine, True)
+        return None
+    return basis
+
+
+def _recorded_as(n) -> str:
+    """W1705 - an event's basis for an administrator, who reads every event: who the server recorded as asking for it,
+    and the entities it names."""
+    data = n.get("data") if isinstance(n, dict) else None
+    by, ents = _stamped_by(data), sorted(_named_entities(data))
+    named = _naming(ents) if ents else ""
+    if by:
+        return f"{by} asked for it, as the server stamped their account" + (f"; {named}" if named else "")
+    return named or "it records no account as asking for it and names no entity: an administrator's to read"
+
+
+def _callers_events(nodes: list, user: dict | None, limit: int) -> list:
+    """W1694 - the caller's own events, oldest first as recent() gives them, at most `limit` (all when it is not
+    positive). W1705 - by _caller_judge: an event of an entity of theirs, or one the server stamped as asked for by
+    them, and never one naming another person's entity."""
+    judge = _caller_judge(user)
     out = []
     for n in reversed(nodes):
         if limit > 0 and len(out) >= limit:
             break
-        named = {whose(v) for v in _named_entities(n.get("data") if isinstance(n, dict) else None)}
-        if "theirs" in named and "another's" not in named:
+        if judge(n):
             out.append(n)
     return list(reversed(out))
+
+
+_STAMP_IDS = 20      # W1705 - the distinct entity ids of a payload judged for the stamp, at most
+
+
+def _caller_stamp(payload, user) -> Optional[Dict[str, Any]]:
+    """W1705 - what the gate's events record of who asked: the signed-in account as the server read it (`by`, stamped
+    by_verified) and the entities of the caller's own the payload names, under vsb_id (one) or entities (more), or
+    None with sign-in off or for a call from code holding no account (the resource fabric's requisition). An entity
+    is the caller's when W1075's entity_for_caller reads it for them (an administrator reaches every one); another
+    person's, or an id naming none, is recorded nowhere, and the answer is the same for both. At most twenty distinct
+    ids the payload names are judged, the first twenty in sorted order."""
+    from agentic_core.api.ueg import account_to_stamp
+    from agentic_core.api.vsb import entity_for_caller
+    who = account_to_stamp(user)
+    if who is None:
+        return None
+    mine = sorted(v for v in sorted(_named_entities(payload))[:_STAMP_IDS] if entity_for_caller(v, user) is not None)
+    stamp: Dict[str, Any] = {"by": who, "by_verified": True}
+    if len(mine) == 1:
+        stamp["vsb_id"] = mine[0]
+    elif mine:
+        stamp["entities"] = [{"vsb_id": v} for v in mine]
+    return stamp
 
 
 class InterceptRequest(BaseModel):
@@ -129,12 +227,20 @@ async def gaas_status():
 
 
 @router.post("/intercept")
-async def gaas_intercept(req: InterceptRequest):
+async def gaas_intercept(req: InterceptRequest, user: dict | None = Depends(get_current_user)):
     """
     Route an action through the constitutional gate. The pre-gate screens the
     intent, the action 'executes' (producing the proposed output), and the
     post-gate screens that output — all recorded to the UEG.
+
+    W1705 - WHO ASKED. With sign-in on, every event the gate writes for this request names the signed-in account as the
+    server read it (`by`, stamped by_verified) and an entity the payload names when it is the caller's own (_caller_stamp);
+    a name the request carries anywhere - a by, an actor, another person's entity - is recorded nowhere as who asked, and
+    the caller reads their own events on GET /ueg/events. The answer says what was recorded (recorded_by,
+    recorded_by_verified, recorded_for_entities). With sign-in off, or a call from code that holds no account (the
+    resource fabric's requisition passes none: a non-dict is read as no account), the events and the answer are as before.
     """
+    stamp = _caller_stamp(req.payload, user if isinstance(user, dict) else None)
     context: Dict[str, Any] = {
         "intent": req.action_type,
         "requires_human": req.requires_human,
@@ -152,7 +258,7 @@ async def gaas_intercept(req: InterceptRequest):
             return req.proposed_output
         return f"Intent '{req.action_type}' was gated. This route runs no action, and no output was proposed."
 
-    result = await _INTERCEPTOR.intercept(context, _action)
+    result = await _INTERCEPTOR.intercept(context, _action, **({"stamp": stamp} if stamp else {}))
 
     # Fire a cognitive nervous signal so the organism registers the governance event.
     try:
@@ -176,6 +282,13 @@ async def gaas_intercept(req: InterceptRequest):
             f"NOT EVALUATED - the breaker on node '{out.get('node')}' was already open when this action "
             f"arrived, so this action was not judged. The reason shown is the reason of the EARLIER trip "
             f"({out.get('reason') or 'not recorded'}); it is not a finding about '{req.action_type}'")
+    if stamp:
+        out["recorded_by"], out["recorded_by_verified"] = stamp["by"], True
+        out["recorded_for_entities"] = ([stamp["vsb_id"]] if "vsb_id" in stamp else
+                                        [e["vsb_id"] for e in stamp.get("entities") or []])
+        out["recorded_basis"] = (
+            "the gate's record of this request names you, as the server read your sign-in, and the entities of yours "
+            "the payload names; a name the request carries is recorded nowhere as who asked")
     return out
 
 
@@ -185,16 +298,33 @@ def gaas_ueg_events(limit: int = 50, user: dict | None = Depends(get_current_use
     """Recent constitutional events from the Unified Event Graph (audit trail). W460 — each event carries
     `flag` (flagged | review | recorded) computed from what the event IS; the stored nodes are untouched.
     W1694 - with sign-in on, a person is answered with the events of their own entities only, and an administrator with
-    every event; with sign-in off, every event, as before. The summary is the whole ledger's (PLATFORM_WIDE)."""
+    every event; with sign-in off, every event, as before. The summary is the whole ledger's (PLATFORM_WIDE).
+    W1705 - a person's own events are also those the server stamped as asked for by them (_caller_judge); with sign-in
+    on the answer counts the set it lists from (events_total: a person's own events, or every event for an
+    administrator; null when the ledger cannot be read whole), so "latest N of M" counts both over the same set, and
+    each event carries its basis (event_basis: why it is the caller's, or for an administrator who asked for it)."""
     from agentic_core.gaas.v5.ueg import classify_event
     #  W1694 - a caller who may read a record naming no one (sign-in off, or an administrator) reads every event
     everyone = user_can_access(user, None)
-    nodes = _UEG.recent(limit) if everyone else _callers_events(_UEG._read().get("nodes") or [], user, limit)
-    recent = [{**n, "flag": classify_event(n.get("data") or {})} for n in nodes]
-    out = {"events": recent, "summary": _UEG.summary()}
-    if auth_enabled():
-        out["events_basis"] = ("every event: an administrator reads the whole ledger" if everyone else
-                               "the events that name an entity of yours; the summary counts the whole ledger")
+    signed = auth_enabled()
+    own = None                     # W1705 - a person's own events, every one: the set events_total counts
+    if everyone:
+        based = [(n, _recorded_as(n) if signed else None) for n in _UEG.recent(limit)]
+    else:
+        judge = _caller_judge(user)
+        own = [(n, b) for n in (_UEG._read().get("nodes") or []) for b in (judge(n),) if b]
+        based = own[-limit:] if limit > 0 else own
+    recent = [{**n, "flag": classify_event(n.get("data") or {}), **({"event_basis": b} if b else {})}
+              for n, b in based]
+    summary = _UEG.summary()
+    out = {"events": recent, "summary": summary}
+    if signed:
+        out["events_total"] = (None if summary.get("unreadable") else
+                               len(own) if own is not None else summary.get("total_events"))
+        out["events_basis"] = ("every event: an administrator reads the whole ledger, and the count is of every event"
+                               if everyone else
+                               "the events that name an entity of yours, and those the server stamped as asked for by "
+                               "you; the count is of all of these, and the summary counts the whole ledger")
     return out
 
 

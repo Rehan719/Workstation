@@ -48,12 +48,16 @@ class VSBUEGLogger:
             return "0" * 128
 
     async def log_event(self, event_type: str, data: Dict[str, Any], actor: str = "SYSTEM", *,
-                        actor_verified: bool = False, actor_claimed: Optional[str] = None) -> str:
+                        actor_verified: bool = False, actor_claimed: Optional[str] = None,
+                        actor_process: Optional[str] = None) -> str:
         """
         Appends a new event to the chain.
         W1694 (FU-1994 part 1) - actor_verified: the server stamped `actor` as the signed-in account that wrote the event
         (POST /api/v1/ueg/log with sign-in on); actor_claimed: an actor the request named, kept beside it as a label that
         decides nothing. Each is in the hashed payload only when given, so every other writer's events are as before.
+        W1705 - actor_process: the platform's own process that wrote the event for that account (a tree run's
+        native.tree, the org cascade's AI CEO, the statistical check's SYSTEM), the label that stood as the event's actor
+        before the account was stamped; a label that decides nothing, in the hashed payload only when given.
         """
         payload = {
             "timestamp": time.time_ns(),
@@ -66,6 +70,8 @@ class VSBUEGLogger:
             payload["actor_verified"] = True
         if actor_claimed is not None:
             payload["actor_claimed"] = actor_claimed
+        if actor_process is not None:
+            payload["actor_process"] = actor_process
 
         payload_str = json.dumps(payload, sort_keys=True, default=_ser_default)
         event_hash = hashlib.sha3_512(payload_str.encode()).hexdigest()

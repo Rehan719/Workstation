@@ -2024,12 +2024,18 @@ async def native_rigor(req: RigorRequest, user: dict | None = Depends(get_curren
     the series that name no account (every one written with sign-in off, or before this round), which no person's post
     reads. Every series a post extends is bounded, and the answer says whose series it read (series_basis) and the
     bound (series_bound, and series_dropped when a new name took an older series' place). With sign-in off the one
-    monitor is read and the answer is as it was."""
+    monitor is read and the answer is as it was.
+
+    W1705 - WHOSE CHECK IT IS. The validation's ledger event, which carries the metric the caller named, is written
+    under the signed-in account (agentic_core/api/ueg.py, account_to_stamp; a non-dict read as no account), so a person
+    reads their own on GET /api/v1/ueg/recent and an administrator every one; with sign-in off as before."""
+    from agentic_core.api.ueg import account_to_stamp
     monitor, whose = _rigor_series(user if isinstance(user, dict) else None)
     if monitor is None:
         raise HTTPException(status_code=401, detail=RIGOR_NO_ACCOUNT)
     dropped = _rigor_bound(monitor, req.metric_name) if whose else None
-    res = await monitor.validate_metric(req.metric_name, req.value, req.baseline)
+    res = await monitor.validate_metric(req.metric_name, req.value, req.baseline,
+                                        account=account_to_stamp(user if isinstance(user, dict) else None))
     out = {"metric": res["metric"], "value": res["value"], "baseline": res["baseline"],
            "n": res["n"],
            "ci_95": list(res["ci_95"]) if res["ci_95"] is not None else None,
@@ -2129,10 +2135,12 @@ async def native_decide(req: DecideRequest):
 
 @router.post("/tree")
 @_states_level("/tree")
-async def native_tree(req: TreeRequest):
+async def native_tree(req: TreeRequest, user: dict | None = Depends(get_current_user)):
     """Autonomous workflow-TREE orchestration: the native swarm decomposes the goal into a dependency
     tree and runs it in-house-first with PARALLEL branches — the living-organism cascade (immune-throttled
-    parallelism + biobus signals + learning loop). Every node reports the OWNED resource that served it."""
+    parallelism + biobus signals + learning loop). Every node reports the OWNED resource that served it.
+    W1705 - the run's ledger event, which carries the goal, is written under the signed-in account
+    (account_to_stamp, a non-dict read as no account); with sign-in off as before."""
     _refuse_nothing_asked(req.goal, "goal")   # W1065
     #  W627 (FU-531) - gated as /complete and /swarm are; the orchestrator itself applies no policy
     from agentic_core.ai.gateway import console_pre_gate, console_post_gate
@@ -2147,10 +2155,12 @@ async def native_tree(req: TreeRequest):
     #  W1682 - (FU-1947) by the one rule, whole (domain=""): the three screens over the goal and the context
     _cls1242c = _cur1242c("person_entered", req.goal, req.context, domain="")
     with _dc899.declared(_cls1242c["data_class"]):                    # W899 (FU-610) - what the nodes carry
+        from agentic_core.api.ueg import account_to_stamp
         res = await orchestrator.orchestrate_tree(
             req.goal, context=req.context, max_parallel=req.max_parallel,
             prefer_external=req.prefer_external, timeout=req.timeout,
-            user_text=(req.goal or None))   # W803 (FU-983 R4[7]) - the goal the person typed
+            user_text=(req.goal or None),   # W803 (FU-983 R4[7]) - the goal the person typed
+            account=account_to_stamp(user if isinstance(user, dict) else None))   # W1705 - whose run it is
     if _cls1242c["kept_in"]:
         res["kept_in"] = _cls1242c["kept_in"]          # W1242c - why no call of it left the platform
     res["governance_checkpoint"] = console_post_gate("tree", str(res.get("final") or ""))

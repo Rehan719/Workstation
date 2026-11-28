@@ -4,7 +4,7 @@
 // verifies, and the constitutional engine's live status. This mounts the real page against the answers its four routes
 // gave on a fresh store (ConstitutionalUI.fixture.json, captured by w985_capture.py), and has the server refuse each
 // read. An unread constitution must never be shown as an empty one.
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -38,6 +38,24 @@ function mount() {
 }
 
 const failures = async () => (await screen.findAllByTestId('read-failure')).map(p => p.textContent);
+
+//  W1705 - the ledger trail is on the history tab, shown once the articles tab has finished leaving
+async function openTrail() {
+  fireEvent.click(screen.getByRole('button', { name: 'history' }));
+  await screen.findByTestId('ueg-trail-count', {}, { timeout: 4000 });
+}
+const trailCount = () => screen.getByTestId('ueg-trail-count').textContent;
+//  W1705 - the answer GET /api/v1/gaas/ueg/events gives a signed-in person (test_w1705 holds these keys on the route):
+//  their own events, each with its basis, counted over the same set (events_total) beside the whole ledger's summary
+const NARROWED_BASIS = 'the events that name an entity of yours, and those the server stamped as asked for by you; the count is of all of these, and the summary counts the whole ledger';
+const EVENT_BASIS = 'you asked for it, as the server stamped your account';
+const narrowed = (own: number, listed: typeof captured.events.events) => ({
+  ...captured.events,
+  events: listed.map(e => ({ ...e, event_basis: EVENT_BASIS })),
+  summary: { ...captured.events.summary, total_events: 61 },
+  events_total: own,
+  events_basis: NARROWED_BASIS,
+});
 
 describe('ConstitutionalUI, rendered against its routes\' own answers', () => {
   afterEach(() => {
@@ -95,5 +113,35 @@ describe('ConstitutionalUI, rendered against its routes\' own answers', () => {
     expect(await failures()).toContain(
       'Could not read the constitutional engine\'s status — Failed (HTTP 503): the engine is restarting');
     expect(screen.getByTestId('gaas-breaker-badge').textContent?.trim()).toBe('UNAVAILABLE');
+  });
+
+  it('with sign-in off the trail counts the one ledger, and says no basis (the route\'s own answer)', async () => {
+    serve();
+    mount();
+    const ev = captured.events;
+    await openTrail();
+    await waitFor(() => expect(trailCount()).toBe(`latest ${ev.events.length} of ${ev.summary.total_events} events`));
+    expect(screen.queryByTestId('ueg-trail-basis')).toBeNull();
+    expect(screen.queryAllByTestId('ueg-event-basis')).toEqual([]);
+  });
+
+  it('a person\'s narrowed answer counts N and M over their own events, says whose, and each event\'s basis', async () => {
+    serve({ '/api/v1/gaas/ueg/events?limit=40': ok(narrowed(3, captured.events.events)) });
+    mount();
+    await openTrail();
+    await waitFor(() => expect(trailCount()).toBe(`latest ${captured.events.events.length} of 3 events`));
+    expect(screen.getByTestId('ueg-trail-basis').textContent?.trim()).toBe(NARROWED_BASIS);
+    expect(screen.getAllByTestId('ueg-event-basis').map(p => p.textContent)).toEqual(
+      captured.events.events.map(() => EVENT_BASIS));
+  });
+
+  it('a person with none of their own is told the ledger holds events, never that none is logged', async () => {
+    serve({ '/api/v1/gaas/ueg/events?limit=40': ok(narrowed(0, [])) });
+    mount();
+    await openTrail();
+    await waitFor(() => expect(screen.getByTestId('ueg-trail-empty').textContent?.trim()).toBe(
+      'The ledger holds 61 events, and none is listed here: the list holds only the events said above.'));
+    expect(trailCount()).toBe('latest 0 of 0 events');
+    expect(screen.queryByText('No constitutional events logged yet.', { exact: false })).toBeNull();
   });
 });

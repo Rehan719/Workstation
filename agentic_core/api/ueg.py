@@ -23,15 +23,30 @@ router = APIRouter(prefix="/api/v1/ueg", tags=["ueg-provenance"])
 
 #  W1694 (FU-1994 part 1) - WHOSE EVENT IT IS. With sign-in on, POST /log records the signed-in account as the event's
 #  actor and stamps it actor_verified; GET /recent answers a person with the events stamped as theirs and an
-#  administrator with every event (user_can_access). An event no signed-in account was stamped on - another writer's (a
-#  cascade, a tree run, a support ticket), or one written with sign-in off - names no owner, and is an administrator's.
-#  With sign-in off every event is the one person's, as before. What every signed-in account reads alike, and why:
+#  administrator with every event (user_can_access). An event no signed-in account was stamped on - one written before
+#  its writer stamped the account, or with sign-in off, or by a run that holds no account - names no owner, and is an
+#  administrator's. With sign-in off every event is the one person's, as before.
+#  W1705 - THE RUNS THAT WRITE A PERSON'S WORDS STAMP THEM AS THEIRS. The native tree run (its goal), the org cascade
+#  (its mission) and the statistical check (its metric) write each event under the signed-in account they ran for
+#  (account_to_stamp), stamped actor_verified, their own label kept as actor_process; support has stamped its events
+#  since W1698. A cascade another route runs in code holds no account, and its event is stamped on none.
+#  What every signed-in account reads alike, and why:
 PLATFORM_WIDE = {
     "GET /api/v1/ueg/verify": (
         "the chain's integrity: whether every entry's hash recomputes and its parent links hold, how many entries there "
         "are, the head's hash and the tail anchor's state; it carries no event's type, actor or data"),
     "GET /api/v1/ueg/recent: merkle_root": "the chain's head, a hash that names no person and carries no words",
 }
+
+
+def account_to_stamp(user) -> str | None:
+    """W1705 - the account a ledger event written for this request is stamped on: with sign-in on, the signed-in
+    account as the server read it (request_owner_id), never a name the request carries; None with sign-in off, or for a
+    call from code that holds no account (FastAPI's Depends marker, or None) - an event stamped on none is an
+    administrator's to read."""
+    if auth_enabled() and isinstance(user, dict) and user.get("username"):
+        return request_owner_id(user)
+    return None
 
 
 def _writer(payload: dict) -> str | None:
@@ -155,7 +170,7 @@ def recent_events(limit: int = 10, user: dict | None = Depends(get_current_user)
                     ev = {"event_type": p.get("event_type"), "actor": p.get("actor"),
                           "timestamp": p.get("timestamp"), "hash": entry.get("hash"),
                           "data": p.get("data")}
-                    for _k in ("actor_verified", "actor_claimed"):     # W1694 - when the event carries them
+                    for _k in ("actor_verified", "actor_claimed", "actor_process"):    # W1694, W1705 - when carried
                         if _k in p:
                             ev[_k] = p[_k]
                     events.append(ev)
@@ -169,7 +184,9 @@ def recent_events(limit: int = 10, user: dict | None = Depends(get_current_user)
            "merkle_root_basis": "the hash of the most recent event - the head of a linear chain. The key keeps its historical name; no Merkle tree is built (W807, FU-851)"}
     if auth_enabled():
         out["events_basis"] = ("every event: an administrator reads the whole ledger" if everyone else
-                               "the events you wrote, as the server stamped them; the head is the whole chain's")
+                               "the events you wrote, and the runs you asked for (a tree run, an org cascade, a "
+                               "statistical check, a support request), as the server stamped them; the head is the "
+                               "whole chain's")
     return out
 
 

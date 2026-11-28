@@ -22,6 +22,10 @@ export const ConstitutionalUI: React.FC = () => {
   const [ueg, setUeg] = useState<any[]>([]);
   // W491 — the chain's real size, so the badge can say what its 40 rows are 40 *of*
   const [uegTotal, setUegTotal] = useState<number | null>(null);
+  // W1705 - whose events these are, as the answer says it (events_basis): with sign-in on a person's own, an
+  // administrator's every one; with sign-in off the answer carries none and the ledger is the one person's
+  const [uegBasis, setUegBasis] = useState<string | null>(null);
+  const [uegLedgerTotal, setUegLedgerTotal] = useState<number | null>(null);   // W1705 - the whole ledger's count
   // W491 (refutation) - the chain's own "I could not be read whole" signal was fetched and thrown away,
   // so an unreadable ledger rendered as "No constitutional events logged yet" - the opposite claim.
   const [uegUnreadable, setUegUnreadable] = useState<string | null>(null);
@@ -66,7 +70,15 @@ export const ConstitutionalUI: React.FC = () => {
     apiJson('/api/v1/gaas/ueg/events?limit=40')
       .then(d => {
         setUeg(Array.isArray(d?.events) ? [...d.events].reverse() : []);
-        setUegTotal(typeof d?.summary?.total_events === 'number' ? d.summary.total_events : null);
+        // W1705 - N and M over the same set. With sign-in on a person is listed their own events while the
+        // summary counts the whole ledger, so "latest N of M" read N of their own beside M of everyone's; the answer
+        // counts the set it lists from (events_total), which M now reads. With sign-in off it carries none, and the
+        // summary's count is the one ledger's, the set listed.
+        setUegTotal(typeof d?.events_total === 'number' ? d.events_total
+          : d?.events_total === null ? null
+          : typeof d?.summary?.total_events === 'number' ? d.summary.total_events : null);
+        setUegBasis(typeof d?.events_basis === 'string' && d.events_basis ? d.events_basis : null);
+        setUegLedgerTotal(typeof d?.summary?.total_events === 'number' ? d.summary.total_events : null);
         setUegUnreadable(d?.summary?.unreadable ? String(d.summary.unreadable) : null);
         clearRead('the ledger events');
       }).catch(noteRead('the ledger events'));
@@ -353,13 +365,24 @@ export const ConstitutionalUI: React.FC = () => {
                           {/* W491 — says what it covers; an unreadable chain shows —, never 0 */}
                           <Badge color="aura"><span data-testid="ueg-trail-count">latest {ueg.length} of {uegTotal ?? '—'} events</span></Badge>
                        </div>
+                       {/* W1705 - whose events these are and what the count counts, as the answer says */}
+                       {uegBasis && (
+                          <p className="text-[10px] text-slate-500 font-bold -mt-4 mb-6 leading-relaxed" data-testid="ueg-trail-basis">
+                             {uegBasis}
+                          </p>
+                       )}
                        {uegUnreadable ? (
                           <p className="text-sm text-amber-400 font-bold" data-testid="ueg-unreadable">
                              The constitutional ledger could not be read whole ({uegUnreadable}), so no events are
                              shown and no count is claimed. This is not the same as no events having been logged.
                           </p>
                        ) : ueg.length === 0 ? (
-                          <p className="text-sm text-slate-500 font-bold">No constitutional events logged yet. Actions routed through the engine appear here.</p>
+                          <p className="text-sm text-slate-500 font-bold" data-testid="ueg-trail-empty">
+                             {/* W1705 - with sign-in on the list is a set the basis above names, so none of it is not none */}
+                             {uegBasis && uegLedgerTotal
+                               ? `The ledger holds ${uegLedgerTotal.toLocaleString()} events, and none is listed here: the list holds only the events said above.`
+                               : 'No constitutional events logged yet. Actions routed through the engine appear here.'}
+                          </p>
                        ) : (
                           <div className="space-y-3">
                              {ueg.map((node: any) => {
@@ -383,6 +406,10 @@ export const ConstitutionalUI: React.FC = () => {
                                        </p>
                                        {/* the classifier's own reason, including "a decision, not a fault" */}
                                        {why && <p className={`text-[10px] font-bold mt-1 ${tone}`}>{why}</p>}
+                                       {/* W1705 - the event's own basis: why it is yours, or who asked for it */}
+                                       {typeof node?.event_basis === 'string' && node.event_basis && (
+                                          <p className="text-[9px] font-bold text-slate-500 mt-1" data-testid="ueg-event-basis">{node.event_basis}</p>
+                                       )}
                                        <p className="text-[8px] font-mono text-slate-700 mt-1 break-all">{String(node.hash ?? '').slice(0, 24)}…</p>
                                     </div>
                                     <Activity size={14} className="text-slate-700 shrink-0 mt-1" />

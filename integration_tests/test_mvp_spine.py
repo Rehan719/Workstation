@@ -123449,7 +123449,9 @@ def test_w1694_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_h
         assert {"economy.cycle_split", "w1694.nested"} <= types and not types & {"w1694.both", "w1694.no_entity"}, types
         assert all(vid["one"] in json.dumps(e["data"]) for e in ev["events"]) and ev["summary"] == \
             json.loads(read("adm", "/api/v1/gaas/status"))["ueg"], "a person's events are not their own entity's"
-        assert set(ev) == {"events", "summary", "events_basis"}
+        #  W1705 (2026-11-28), ON PURPOSE: a person's answer counts the set it lists from (events_total), so "latest N of
+        #  M" counts both over their own events (test_w1705 holds the rest)
+        assert set(ev) == {"events", "summary", "events_basis", "events_total"}
         #  review 1 - the evidence graph: a person's nodes are their own entities' events, an edge only where one is the
         #  next link of the other in the chain (another person's events lie between); the administrator's carry the
         #  gate's record of the first person's words
@@ -129818,3 +129820,335 @@ def test_w1708_a_care_plan_asked_for_in_a_refine_goes_to_the_care_page_and_a_sav
                 "apps/workstation-superapp/src/pages/Deliverables.tsx"):
         text = (root / rel).read_bytes().decode("utf-8")
         assert not re.search(r"(?:AUTH_ENABLED|AI_ALLOW_EXTERNAL|SELF_SERVE_SIGNUP|REAL_MONEY_ENABLED)\s*=", text), rel
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1705 - what the provenance and constitutional ledgers record about who acted
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1705_with_sign_in_on_the_ledgers_name_the_signed_in_account_as_who_acted_and_list_each_person_their_own(
+        client, tmp_path, monkeypatch):
+    """W1705 (P5.1; a records and security round). W1694 made GET /api/v1/ueg/recent list a person the provenance
+    events stamped as theirs, and GET /api/v1/gaas/ueg/events the constitutional events of their own entities; W1698's
+    part 2 registered what that left: the native tree run, the org cascade and the statistical check wrote a person's
+    goal, mission or metric into the provenance ledger under a fixed actor and no account, so with sign-in on the person
+    never read it back as theirs; POST /api/v1/gaas/intercept recorded a caller's action naming no caller or entity;
+    and the Constitution page's "latest N of M" counted N over a person's own events and M over the whole ledger.
+    Held here, through the real routes with sign-in on in this process only (monkeypatch), on a made-up store of two
+    people (one, two) and an administrator, each with their own canary:
+    1. OLDER AND SIGN-IN-OFF ENTRIES: an event as the base wrote it for a person (a tree run's goal under the fixed
+       actor, no stamp) and, with sign-in off, a tree run, a statistical check and an intercepted action are written;
+       with sign-in on they are an administrator's: no person lists them, the administrator does;
+    2. THE THREE WRITERS, AS EACH PERSON: a tree run (POST /api/v1/native-ai/tree), a statistical check (POST
+       /api/v1/native-ai/rigor), the org cascade (POST /api/v1/swarm/cascade) and the business plan's tree run (POST
+       /api/v1/business-plan/objective/{oid}/orchestrate), each carrying the person's canary, write their event under
+       the signed-in account, stamped actor_verified, the writer's own label kept as actor_process;
+    3. LISTED BACK TO THEM ONLY: GET /api/v1/ueg/recent lists each person their own goal, mission and metric and none
+       of the other's, and the administrator everyone's and the older entries;
+    4. THE GATE NAMES THE VERIFIED CALLER: the first person intercepts an action whose body names the second person as
+       `by` and `actor`, claims by_verified, and names the second person's entity beside their own; every event the gate
+       writes for them (an allowed checkpoint, a halt that waits on a human, an output its post screen refuses) names
+       the first person, stamped by_verified, and their own entity only, and the answer says so; the second person
+       naming the first person's entity is recorded with no entity, answered as an id that names none is;
+    5. EACH PERSON THEIR OWN CONSTITUTIONAL EVENTS: GET /api/v1/gaas/ueg/events lists the first person their
+       intercepted actions and their entity's events, each with its basis, and none of the second person's; the second
+       none of the first person's words, name or entity; a `by` no server stamped, an event stamped as the first
+       person's that names the second person's entity, and a Change Control decision stamped as the second person's
+       on a review they asked for of the first person's change (review 1), are neither's; the administrator every
+       event, each saying who asked; the evidence graph (GET /api/v1/evidence/graph) by the same rule;
+    6. THE PAGE'S COUNTS AGREE: events_total counts the set the listing is taken from (a person's own: the listing's
+       length at its widest, unchanged at limit 1; an administrator's: the summary's whole ledger), and the
+       Constitution page reads M from it and shows the answer's basis and each event's; the Governance Hub's log says
+       each event's basis beside W1706's sentence on whose the log is (their rendered tests hold a narrowed answer, with
+       the route's own sentences);
+    7. WITH SIGN-IN OFF every answer and event is as before (the same key sets, no stamp, no basis);
+    8. THE DOORS: every module that writes the provenance ledger, and every call of the org cascade and of the gate
+       from code, is named here, so a new one fails until judged."""
+    import json
+    import pathlib
+    import re
+    import uuid
+
+    from agentic_core.api import constitutional_gaas as gaas
+    from agentic_core.auth import core
+    from agentic_core.ueg.registry import ueg_ledger
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    store = tmp_path / "users.json"
+    monkeypatch.setattr(core, "_USER_STORE", store)
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    run = uuid.uuid4().hex[:6]
+    PW = f"w1705 a made-up password {run}"
+    ONE, TWO, ADM = f"w1705-one-{run}", f"w1705-two-{run}", f"w1705-adm-{run}"
+    names = {"one": ONE, "two": TWO, "adm": ADM}
+    store.write_text(json.dumps({     # the platform's admin (a store without one is not the platform's), two people, an administrator
+        "admin": {"user_id": f"w1705-admin-{run}", "username": "admin", "role": "admin", "password_source": "owner-set",
+                  "hashed_password": core._pwd_ctx.hash(f"w1705 the admin's made-up password {run}"),
+                  "created_at": "2026-11-28T12:00:00Z", "api_keys": []},
+        **{n: {"user_id": f"{n}-id", "username": n, "role": "admin" if k == "adm" else "user",
+               "hashed_password": core._pwd_ctx.hash(PW), "created_at": "2026-11-28T12:00:00Z", "api_keys": []}
+           for k, n in names.items()}}), encoding="utf-8")
+    canary = {k: f"w1705canary{k}{run}" for k in ("one", "two", "off", "old")}
+
+    def tail_payloads():
+        """the provenance chain's tail, read capped (1 MB), as {hash: payload}"""
+        with open(ueg_ledger.log_path, "rb") as f:
+            at = f.seek(max(0, f.seek(0, 2) - (1 << 20)))
+            lines = f.read().decode("utf-8", "replace").splitlines()[(1 if at else 0):]
+        return {e.get("hash"): e.get("payload") for e in (json.loads(ln) for ln in lines if ln.strip())}
+
+    def gate_events_naming(text):
+        """the constitutional ledger's events whose data carries `text`, read whole (the test's own chain)"""
+        return [n for n in gaas._UEG._read().get("nodes") or [] if text in json.dumps(n.get("data"))]
+    try:
+        #  1. OLDER AND SIGN-IN-OFF ENTRIES: as the base wrote a person's tree run, and the one person's own with sign-in off
+        monkeypatch.setenv("AUTH_ENABLED", "false")
+        import asyncio
+        old_hash = asyncio.run(ueg_ledger.log_event("native.tree.run", {"goal": f"{canary['old']} a goal"},
+                                                    actor="native.tree"))
+        off = {"tree": client.post("/api/v1/native-ai/tree", json={"goal": f"{canary['off']} an offline goal"}),
+               "rigor": client.post("/api/v1/native-ai/rigor", json={"metric_name": f"{canary['off']}-metric",
+                                                                     "value": 1.0}),
+               "gate": client.post("/api/v1/gaas/intercept", json={"action_type": f"{canary['off']} intent",
+                                                                    "payload": {"by": ONE}})}
+        assert [r.status_code for r in off.values()] == [200, 200, 200], [(k, r.text[:200]) for k, r in off.items()]
+        assert not {"recorded_by", "recorded_by_verified", "recorded_for_entities", "recorded_basis"} & set(
+            off["gate"].json()), "with sign-in off the gate's answer carries new keys"
+        p_off = tail_payloads()[off["tree"].json()["ueg_hash"]]
+        assert (p_off["actor"], set(p_off) & {"actor_verified", "actor_claimed", "actor_process"}) == (
+            "native.tree", set()), p_off
+        off_gate = gate_events_naming(f"{canary['off']} intent")
+        assert off_gate and not [n for n in off_gate if {"by", "by_verified"} & set(n["data"])], off_gate
+        monkeypatch.setenv("AUTH_ENABLED", "true")
+
+        def sign_in(name):
+            t = client.post("/api/v1/auth/token", data={"username": name, "password": PW})
+            assert t.status_code == 200, (name, t.status_code, t.text[:200])
+            return {"Authorization": f"Bearer {t.json()['access_token']}"}
+        H = {k: sign_in(n) for k, n in names.items()}
+
+        def J(k, path, params=None):
+            r = client.get(path, headers=H[k], params=params or {})
+            assert r.status_code == 200, (k, path, params, r.status_code, r.text[:200])
+            return r.json()
+
+        #  2. THE THREE WRITERS, AS EACH PERSON (and the business plan's tree run, another door to the first)
+        vid, ran = {}, {}
+        for k in ("one", "two"):
+            r = client.post("/api/v1/genesis/establish", headers=H[k], json={
+                "problem": f"w1705 {canary[k]}", "ship_output": False, "name": f"W1705 {canary[k]}"})
+            assert r.status_code == 200, (k, r.text[:300])
+            vid[k] = r.json()["vsb_id"]
+            tree = client.post("/api/v1/native-ai/tree", headers=H[k], json={"goal": f"{canary[k]} a tree goal"})
+            rig = client.post("/api/v1/native-ai/rigor", headers=H[k], json={"metric_name": f"{canary[k]}-metric",
+                                                                             "value": 2.0})
+            assert (tree.status_code, rig.status_code) == (200, 200), (k, tree.text[:200], rig.text[:200])
+            ran[k] = {"native.tree.run": tree.json()["ueg_hash"]}
+        casc = client.post("/api/v1/swarm/cascade", headers=H["one"], json={
+            "mission": f"{canary['one']} a cascade mission", "domain": "general"})
+        assert casc.status_code == 200 and casc.json().get("ueg_hash"), casc.text[:300]
+        ran["one"]["org_cascade"] = casc.json()["ueg_hash"]
+        obj = client.post("/api/v1/business-plan/objective", headers=H["one"], json={
+            "scope": vid["one"], "title": f"{canary['one']} an objective"})
+        assert obj.status_code == 200, obj.text[:300]
+        orch = client.post(f"/api/v1/business-plan/objective/{obj.json()['id']}/orchestrate", headers=H["one"],
+                           json={"scope": vid["one"]})
+        assert orch.status_code == 200 and orch.json()["tree"]["ueg_hash"], orch.text[:300]
+        ran["one"]["plan.tree"] = orch.json()["tree"]["ueg_hash"]
+        pay = tail_payloads()
+        label = {"native.tree.run": "native.tree", "org_cascade": "AI CEO", "plan.tree": "native.tree"}
+        for k in ("one", "two"):
+            for what, h in ran[k].items():
+                p = pay[h]
+                assert (p["actor"], p.get("actor_verified"), p.get("actor_process"), "actor_claimed" in p) == (
+                    names[k], True, label[what], False), (k, what, p)
+                assert canary[k] in json.dumps(p["data"]), (k, what, "the event does not carry the person's words")
+            rig_p = [p for p in pay.values() if p.get("event_type") == "STATISTICAL_VALIDATION"
+                     and (p.get("data") or {}).get("metric") == f"{canary[k]}-metric"]
+            assert [(p["actor"], p.get("actor_verified"), p.get("actor_process")) for p in rig_p] == [
+                (names[k], True, "SYSTEM")], (k, rig_p)
+        assert pay[old_hash]["actor"] == "native.tree" and "actor_verified" not in pay[old_hash]
+        assert ueg_ledger.verify_chain(), "the chain does not verify with the stamped events in it"
+
+        #  3. LISTED BACK TO THEM ONLY, an administrator everyone's and the older entries
+        recent = {k: J(k, "/api/v1/ueg/recent", {"limit": 200}) for k in names}
+        text = {k: json.dumps(v) for k, v in recent.items()}
+        for k, other in (("one", "two"), ("two", "one")):
+            mine = {e["hash"] for e in recent[k]["events"]}
+            assert set(ran[k].values()) <= mine, (k, "a person does not list their own run")
+            assert f"{canary[k]}-metric" in text[k] and f"{canary[k]} a tree goal" in text[k]
+            assert not [c for c in (canary[other], canary["off"], canary["old"], names[other]) if c in text[k]], (
+                k, "a person lists another's goal or mission, or an entry stamped on no account")
+            assert {e["actor"] for e in recent[k]["events"]} == {names[k]}, recent[k]["events"][:3]
+            assert recent[k]["events_basis"].startswith("the events you wrote, and the runs you asked for")
+        assert f"{canary['one']} a cascade mission" in text["one"] and f"{canary['one']} an objective" in text["one"]
+        assert all(c in text["adm"] for c in (canary["one"], canary["two"], canary["off"], canary["old"])), (
+            "the administrator does not list every run and the older entries")
+        listed = {e["hash"]: e for e in recent["one"]["events"]}
+        assert listed[ran["one"]["org_cascade"]]["actor_process"] == "AI CEO"
+
+        #  4. THE GATE NAMES THE VERIFIED CALLER, whatever the body claims
+        prior = {n["id"] for n in gaas._UEG._read().get("nodes") or []}
+        claim = {"action_type": f"{canary['one']} an intent", "by": TWO, "actor": TWO,
+                 "payload": {"by": TWO, "actor": TWO, "by_verified": True, "vsb_id": vid["one"],
+                             "client_vsb_id": vid["two"]}}
+        g1 = client.post("/api/v1/gaas/intercept", headers=H["one"], json=claim)
+        held = client.post("/api/v1/gaas/intercept", headers=H["one"], json={
+            "action_type": f"{canary['one']} waits on a human", "requires_human": True, "human_approved": False})
+        g2 = client.post("/api/v1/gaas/intercept", headers=H["two"], json={
+            "action_type": f"{canary['two']} an intent", "payload": {"by": ONE, "vsb_id": vid["one"]}})
+        g3 = client.post("/api/v1/gaas/intercept", headers=H["two"], json={
+            "action_type": f"{canary['two']} another intent", "payload": {"vsb_id": f"vsb-w1705-none-{run}"}})
+        assert [r.status_code for r in (g1, held, g2, g3)] == [200] * 4, [r.text[:200] for r in (g1, held, g2, g3)]
+        assert (g1.json()["status"], held.json()["status"]) == ("allowed", "blocked"), (g1.json(), held.json())
+        for r, who, ents in ((g1, ONE, [vid["one"]]), (held, ONE, []), (g2, TWO, []), (g3, TWO, [])):
+            a = r.json()
+            assert (a["recorded_by"], a["recorded_by_verified"], a["recorded_for_entities"]) == (who, True, ents), a
+        assert {k: v for k, v in g2.json().items() if k.startswith("recorded")} == {
+            k: v for k, v in g3.json().items() if k.startswith("recorded")}, "another's entity is told from none"
+        ev1 = gate_events_naming(f"{canary['one']} an intent") + gate_events_naming(f"{canary['one']} waits on")
+        assert {n["data"]["type"] for n in ev1} == {"checkpoint", "policy_gate_halt"}, ev1
+        for n in ev1:
+            d = n["data"]
+            assert (d.get("by"), d.get("by_verified")) == (ONE, True) and TWO not in json.dumps(d), d
+            assert vid["two"] not in json.dumps(d) and d.get("vsb_id") == (vid["one"] if "an intent" in d["action"]
+                                                                          else None), d
+        ev2 = gate_events_naming(f"{canary['two']} an intent") + gate_events_naming(f"{canary['two']} another")
+        assert ev2 and all((n["data"].get("by"), n["data"].get("by_verified"), n["data"].get("vsb_id")) == (
+            TWO, True, None) and vid["one"] not in json.dumps(n["data"]) for n in ev2), ev2
+        #  an output the gate's post screen refuses: its failure, which names no action, names who asked
+        part = client.post("/api/v1/gaas/intercept", headers=H["one"], json={
+            "action_type": f"{canary['one']} proposes an output", "proposed_output": "DROP TABLE w1705_made_up;",
+            "payload": {"by": TWO}})
+        assert part.status_code == 200 and part.json()["status"] == "partial", part.text[:300]
+        pv = [n for n in gaas._UEG._read().get("nodes") or [] if (n.get("data") or {}).get("type")
+              == "post_validation_failure" and (n["data"].get("by") in (ONE, TWO) or n["id"] not in prior)]
+        assert [(n["data"].get("by"), n["data"].get("by_verified")) for n in pv] == [(ONE, True)], pv
+        ev1 += pv
+        assert gaas._UEG.verify_chain()["valid"] is True
+
+        #  5. EACH PERSON THEIR OWN CONSTITUTIONAL EVENTS, each with its basis; the evidence graph by the same rule. Beside
+        #  them, a `by` no server stamped, and an event stamped as the first person's that names the second's entity:
+        #  neither is the first person's (a label decides nothing; another person's entity keeps it from both)
+        gaas._UEG.log({"type": "w1705.unverified", "by": ONE, "action": f"{canary['old']} a label"})
+        gaas._UEG.log({"type": "w1705.both", "by": ONE, "by_verified": True, "vsb_id": vid["one"],
+                       "client_vsb_id": vid["two"], "action": f"{canary['old']} both"})
+        #  review 1: a Change Control decision is stamped as asked for by whoever asked for the review, and POST
+        #  /api/v1/cca/{cca_id}/review reads no owner, so the second person can ask for a review of the first person's
+        #  change (one naming no entity) by its id; when a model's marker decides it, the decision, stamped as the
+        #  second person's, carries the first person's title: it is not the second person's to list (a change they may
+        #  not see), and the first person's own review of their own change is theirs
+        from agentic_core.api import change_control as cc
+        _query = cc.gateway.query_meta
+
+        async def _marker(prompt, **kw):
+            return {"output": "[DECISION: APPROVED] a made-up review", "served_by": "w1705-double"}
+        chg = {k: client.post("/api/v1/cca/submit", headers=H["one"], json={
+            "title": f"{canary['one']} a change {k}", "description": "w1705 a made-up change"}) for k in ("one", "two")}
+        assert [r.status_code for r in chg.values()] == [200, 200], [r.text[:200] for r in chg.values()]
+        monkeypatch.setattr(cc.gateway, "query_meta", _marker)
+        dec = {k: client.post(f"/api/v1/cca/{chg[k].json()['cca_id']}/review", headers=H[k], json={})
+               for k in ("one", "two")}
+        monkeypatch.setattr(cc.gateway, "query_meta", _query)
+        assert [(r.status_code, r.json().get("decision")) for r in dec.values()] == [(200, "approved")] * 2, [
+            r.text[:200] for r in dec.values()]
+        gev = {k: J(k, "/api/v1/gaas/ueg/events", {"limit": 5000}) for k in names}
+        assert [e["event_basis"] for e in gev["one"]["events"] if f"{canary['one']} a change one" in json.dumps(e)] == [
+            "you asked for it, as the server stamped your account"], "a person's own review is not listed as theirs"
+        gtext = {k: json.dumps(v["events"]) for k, v in gev.items()}
+        ids = {k: {e["id"] for e in v["events"]} for k, v in gev.items()}
+        assert {n["id"] for n in ev1} <= ids["one"] and not {n["id"] for n in ev2} & ids["one"]
+        assert {n["id"] for n in ev2} <= ids["two"] and not {n["id"] for n in ev1} & ids["two"]
+        assert not [c for c in (canary["one"], ONE, vid["one"], canary["off"], canary["old"]) if c in gtext["two"]], (
+            "the second person lists the first person's intents, name or entity")
+        assert not [c for c in (canary["two"], TWO, vid["two"], canary["off"], canary["old"]) if c in gtext["one"]], (
+            "the first person lists another's event, a label no server stamped, or one naming another's entity")
+        for e in gev["one"]["events"]:
+            b = e.get("event_basis") or ""
+            assert b.startswith("you asked for it, as the server stamped your account") or b.startswith(
+                f"it names your entity {vid['one']}"), e
+        own_gate = [e for e in gev["one"]["events"] if e["id"] in {n["id"] for n in ev1}]
+        assert all(e["event_basis"].startswith("you asked for it") for e in own_gate), own_gate
+        assert any(f"it names your entity {vid['one']}" in e["event_basis"] for e in own_gate), own_gate
+        assert {n["id"] for n in ev1 + ev2 + off_gate} <= ids["adm"]
+        by_id = {e["id"]: e for e in gev["adm"]["events"]}
+        assert all(by_id[n["id"]]["event_basis"].startswith(f"{ONE} asked for it") for n in ev1)
+        assert all(by_id[n["id"]]["event_basis"] == "it records no account as asking for it and names no entity: an "
+                   "administrator's to read" for n in off_gate), [by_id[n["id"]] for n in off_gate]
+        seeded = {e["data"].get("type"): e["event_basis"] for e in gev["adm"]["events"]
+                  if e["data"].get("type") in ("w1705.unverified", "w1705.both")}
+        assert seeded == {"w1705.unverified": "it records no account as asking for it and names no entity: an "
+                                              "administrator's to read",
+                          "w1705.both": f"{ONE} asked for it, as the server stamped their account; it names the "
+                                        f"entities {', '.join(sorted([vid['one'], vid['two']]))}"}, seeded
+        g_one, g_two = J("one", "/api/v1/evidence/graph"), J("two", "/api/v1/evidence/graph")
+        assert any(canary["one"] in n["label"] for n in g_one["nodes"]), "the graph does not show a person's intent"
+        assert not [n for n in g_two["nodes"] if canary["one"] in n["label"]] and canary["one"] not in json.dumps(g_two)
+        assert g_one["nodes_basis"].startswith("the events that name an entity of yours, and those the server stamped")
+
+        #  6. THE PAGE'S COUNTS AGREE: N and M over the same set
+        for k in ("one", "two"):
+            one_of = J(k, "/api/v1/gaas/ueg/events", {"limit": 1})
+            assert gev[k]["events_total"] == len(gev[k]["events"]) == one_of["events_total"] >= 2, (k, gev[k]["events_total"])
+            assert len(one_of["events"]) == 1 and one_of["events"][0]["id"] == gev[k]["events"][-1]["id"], one_of
+            assert gev[k]["events_total"] < gev[k]["summary"]["total_events"], "a person's count is the whole ledger's"
+            assert gev[k]["events_basis"].startswith("the events that name an entity of yours, and those the server")
+        assert gev["adm"]["events_total"] == gev["adm"]["summary"]["total_events"] >= len(gev["adm"]["events"])
+        assert set(gev["one"]) == set(gev["adm"]) == {"events", "summary", "events_basis", "events_total"}
+        app = pathlib.Path(__file__).resolve().parents[1] / "apps/workstation-superapp/src/pages/governance"
+        page = _code_only((app / "ConstitutionalUI.tsx").read_text(encoding="utf-8"))
+        assert "setUegTotal(typeof d?.events_total === 'number' ? d.events_total" in page, "M is not the answer's count"
+        assert "setUegBasis(typeof d?.events_basis === 'string'" in page and 'data-testid="ueg-trail-basis"' in page
+        assert "node?.event_basis" in page and 'data-testid="ueg-event-basis"' in page
+        assert 'data-testid="ueg-trail-empty"' in page and "none is listed here" in page
+        vt = (app / "ConstitutionalUI.test.tsx").read_text(encoding="utf-8")
+        assert all(s in vt for s in ("events_total: own", "ueg-trail-basis", "ueg-event-basis", "ueg-trail-empty",
+                                     "latest ${captured.events.events.length} of 3 events")), "no narrowed answer is rendered"
+        #  the Governance Hub reads the same answer: whose the log is (W1706) and each event's basis (W1705)
+        hub = _code_only((app / "GovernanceHub.tsx").read_text(encoding="utf-8"))
+        assert "ev?.event_basis" in hub and 'data-testid="event-basis"' in hub, "the hub does not say an event's basis"
+        ht = (app / "GovernanceHub.test.tsx").read_text(encoding="utf-8")
+        assert all(s in ht for s in ("event-basis", "events_total: listed.length")), "no narrowed answer is rendered"
+        for t in (vt, ht):
+            assert gev["one"]["events_basis"] in t and "you asked for it, as the server stamped your account" in t, (
+                "a rendered test's narrowed answer is not the route's sentence")
+
+        #  7. WITH SIGN-IN OFF every answer and event is as before
+        monkeypatch.setenv("AUTH_ENABLED", "false")
+        assert set(client.get("/api/v1/gaas/ueg/events", params={"limit": 5}).json()) == {"events", "summary"}
+        assert not [e for e in client.get("/api/v1/gaas/ueg/events", params={"limit": 50}).json()["events"]
+                    if "event_basis" in e]
+        assert set(client.get("/api/v1/ueg/recent").json()) == {"events", "count", "merkle_root", "merkle_root_basis"}
+        assert set(client.get("/api/v1/evidence/graph").json()) == {"nodes", "edges", "source"}
+        t_off = client.post("/api/v1/native-ai/tree", json={"goal": f"{canary['off']} once more"})
+        assert t_off.status_code == 200 and "actor_verified" not in tail_payloads()[t_off.json()["ueg_hash"]]
+        monkeypatch.setenv("AUTH_ENABLED", "true")
+
+        #  8. THE DOORS: every writer of the provenance ledger, and every call of the cascade and the gate from code
+        core_dir = pathlib.Path(__file__).resolve().parents[1] / "agentic_core"
+        writers, cascades, gates = set(), set(), set()
+        for f in sorted(core_dir.rglob("*.py")):
+            src = f.read_text(encoding="utf-8", errors="replace")
+            rel = f.relative_to(core_dir.parent).as_posix()
+            if re.search(r"\bueg_ledger\b", src):
+                writers.add(rel)
+            if re.search(r"(?:await |= )cascade_orchestration\(", src):
+                cascades.add(rel)
+            if re.search(r"(?:await |= )gaas_intercept\(", src):
+                gates.add(rel)
+        assert writers == {"agentic_core/ai/native/orchestrator.py", "agentic_core/api/native_ai.py",
+                           "agentic_core/api/support.py", "agentic_core/api/swarm.py", "agentic_core/api/ueg.py",
+                           "agentic_core/ueg/registry.py"}, sorted(writers)
+        #  each run that writes a person's words reads the account the route read (the monitor's through native_ai)
+        for rel, needle in (("agentic_core/ai/native/orchestrator.py", '"actor_process": "native.tree"} if account'),
+                            ("agentic_core/statistics/live_rigor_monitor.py", '"actor_process": "SYSTEM"} if account'),
+                            ("agentic_core/api/swarm.py", '"actor_process": "AI CEO"} if _for1705'),
+                            ("agentic_core/api/native_ai.py", "account=account_to_stamp(user if isinstance(user, dict)"),
+                            ("agentic_core/api/business_plan.py", "account=account_to_stamp(user if isinstance(user, dict)")):
+            assert needle in (core_dir.parent / rel).read_text(encoding="utf-8"), (rel, needle)
+        #  the cascade other routes run in code, and the fabric's gate requisition, hold no account (registered)
+        assert cascades == {"agentic_core/api/economy.py", "agentic_core/api/resource_fabric.py",
+                            "agentic_core/api/vsb.py"}, sorted(cascades)
+        assert gates == {"agentic_core/api/resource_fabric.py"}, sorted(gates)
+    finally:
+        monkeypatch.setenv("AUTH_ENABLED", "false")
+        client.post("/api/v1/gaas/breaker/reset")                     # the module's breaker is shared: left closed

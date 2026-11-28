@@ -96,12 +96,26 @@ class UnifiedConstitutionalInterceptorV16Omega:
                            self.node_id, exc.__class__.__name__, str(exc)[:120])
             return False
 
-    async def intercept(self, context: Dict[str, Any], action: Callable) -> InterceptionResult:
+    def _halt(self, action_type: str, reason: str, stamp: Optional[Dict[str, Any]]) -> str:
+        """A policy halt for the ledger: as log_policy_halt writes it, with the caller's stamp when one is given."""
+        if stamp:
+            return self.ueg.log({"type": "policy_gate_halt", "node": self.node_id, "action": action_type,
+                                 "reason": reason, **stamp})
+        return self.ueg.log_policy_halt(self.node_id, action_type, reason)
+
+    async def intercept(self, context: Dict[str, Any], action: Callable, *,
+                        stamp: Optional[Dict[str, Any]] = None) -> InterceptionResult:
+        """W1705 - `stamp`: what the calling route recorded of who asked for this interception (the signed-in account
+        as `by`, stamped by_verified, and an entity of theirs the request named), written into every event this
+        interception adds to the ledger. The route builds it from the server's own reading of the account, never from
+        `context`, which carries the request's own words. None (every other caller) writes each event as before; the
+        breaker's own trip is the engine's state, and carries no stamp."""
         action_type = str(context.get("intent") or context.get("action_type") or "generic")
+        _st = dict(stamp) if stamp else {}
 
         # 0. Breaker open → refuse fast
         if self.circuit_breaker.should_halt():
-            logged = self._ueg(lambda: self.ueg.log_policy_halt(self.node_id, action_type, "circuit breaker open"))
+            logged = self._ueg(lambda: self._halt(action_type, "circuit breaker open", stamp))
             return InterceptionResult(status="halted", reason=self.circuit_breaker.trip_reason,
                                       node=self.node_id, ueg_logged=logged)
 
@@ -113,8 +127,8 @@ class UnifiedConstitutionalInterceptorV16Omega:
         _g_in = _guardrails.screen_all(context.get("text") or context.get("prompt")
                                        or context.get("query") or action_type)
         if _g_in["escalate"]:
-            logged = self._ueg(lambda: self.ueg.log_policy_halt(
-                self.node_id, action_type, f"horizon guardrail: {', '.join(_g_in['escalated_by'])}"))
+            logged = self._ueg(lambda: self._halt(
+                action_type, f"horizon guardrail: {', '.join(_g_in['escalated_by'])}", stamp))
             self.circuit_breaker.record_event(success=False, is_violation=False, severe=False,
                                               escalation=True)
             return InterceptionResult(
@@ -126,7 +140,7 @@ class UnifiedConstitutionalInterceptorV16Omega:
         # 1. Pre-execution gate
         pre = self.policy_gate.validate(action_type, context)
         if not pre["allowed"]:
-            logged = self._ueg(lambda: self.ueg.log_policy_halt(self.node_id, action_type, pre["reason"]))
+            logged = self._ueg(lambda: self._halt(action_type, pre["reason"], stamp))
             # W505 (FU-007) — WHICH ARTICLE refused decides what this is. An action waiting for a human
             # approval it declared it needs is an escalation working, not a constitutional violation; it used
             # to be recorded as one, and the breaker then halted every later action on this node until
@@ -151,7 +165,7 @@ class UnifiedConstitutionalInterceptorV16Omega:
             self.circuit_breaker.record_event(success=False)
             self._ueg(lambda: self.ueg.log_constitutional_event({
                 "type": "execution_failure", "node": self.node_id,
-                "action": action_type, "error": str(exc)}))
+                "action": action_type, "error": str(exc), **_st}))
             raise                                     # the action's OWN error, never the ledger's
 
         # 2b. W551 (P2.12) — THE SAME THREE GATES OVER THE OUTPUT. A request can pass every screen and
@@ -162,7 +176,7 @@ class UnifiedConstitutionalInterceptorV16Omega:
         if _g_out["escalate"]:
             logged = self._ueg(lambda: self.ueg.log_constitutional_event({
                 "type": "horizon_guardrail_withheld", "node": self.node_id, "action": action_type,
-                "gates": _g_out["escalated_by"]}))
+                "gates": _g_out["escalated_by"], **_st}))
             self.circuit_breaker.record_event(success=False, is_violation=False, severe=False,
                                               escalation=True)
             return InterceptionResult(
@@ -177,7 +191,7 @@ class UnifiedConstitutionalInterceptorV16Omega:
         if not post["compliant"]:
             logged = self._ueg(lambda: self.ueg.log_constitutional_event({
                 "type": "post_validation_failure", "node": self.node_id,
-                "violations": post["violations"]}))
+                "violations": post["violations"], **_st}))
             return InterceptionResult(status="partial", output=output,
                                       warning="Output violates constitutional rules",
                                       violations=list(post.get("violations") or []),
@@ -187,7 +201,7 @@ class UnifiedConstitutionalInterceptorV16Omega:
         checkpoint_id = f"CHK-{int(time.time() * 1000)}"
         logged = self._ueg(lambda: self.ueg.log_constitutional_event({
             "type": "checkpoint", "checkpoint_id": checkpoint_id, "node": self.node_id,
-            "action": action_type, "latency_ms": round(latency, 2)}))
+            "action": action_type, "latency_ms": round(latency, 2), **_st}))
 
         # W551 (P2.12) — THE LIMITS TRAVEL WITH THE ALLOWED RESULT TOO, and this is the half a first
         # draft of this change missed. If the guardrail report appeared only on an escalation, its
