@@ -29948,11 +29948,14 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1686",
       "note": "",
       "slot_source": "P5.10, clause 8 (triage): a tier-3 row is batched by file into a round already in that file; the assessment left it to the router, which has no route for the ratified-plan entry (W1500)",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1686: components/RatifiedPlanEntry.tsx compares already_entered.sha256, the fingerprint of the version the entry was made from (stamped by /ratified/enter), with shown.sha256, the document's as it is now (both answered by /ratified/preview, which test_w1686 drives on a made-up store). When they differ the page says the document has changed since this entry was made, that the entry was made from an earlier version and what is shown is the document as it is now, and what can be done with what the page already offers: enter it with \"Enter this into the plan\", or, when it cannot be entered now, the reason given below. When either fingerprint is missing it says the page cannot tell, and why, never that nothing changed. RatifiedPlanEntry.test.tsx drives the same fingerprint (no notice), a different one (the notice; entering again sends the document shown and clears it), one that cannot be entered now, an entry with no fingerprint and a preview with none; test_w1686 runs that one vitest file and holds every case passed."
     },
     {
       "id": "FU-1985",
@@ -30009,11 +30012,14 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P3.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1686",
       "note": "",
       "slot_source": "P3.30: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round a round of P3.30 (W1500)",
-      "tier": 1
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1686: agentic_core/api/v310/payments.py names no setting as the way to real charges. One sentence, REAL_CHARGES_OFF, says real charges are off in code (REAL_MONEY_ENABLED is False in agentic_core/economy/owner_payments.py, and no setting turns them on) and that whether they are ever taken is the Owner's to decide; the live_gated status note and the card session's 403 say it, where the 403 said \"Set STRIPE_LIVE_ENABLED=true to enable real charges\" and the note said the setting was what refused them. The payout note says real payouts are off in code as real charges are, the Owner's to decide; the live note, reached only once the Owner turns the constant on, names all three conditions. No switch is changed: REAL_MONEY_ENABLED stays False and is assigned nowhere else in the tree. Pounds become pence by integer arithmetic: pence_from_pounds counts pounds times 100 plus the pence from the digits the amount was written with (text as sent, or a JSON number by its shortest decimal form), where int(max(amount_gbp, 0) * 100) sent 19.99 as 1998 pence and a negative amount as 0; an amount below zero, finer than a penny or not written in digits is refused with 422 in its own sentence, in every mode, nothing charged or created, and so is a card session for nothing (zero, an amount that parsed to zero, or none given); a JSON number is read by its shortest decimal form, so 19.99 sent as a number is 1999 pence and 0.30000000000000004 is refused. No page reads the route; test_payments_status_honest's comment, which said a live key and the one setting were enough, names all three (dated). test_w1686 holds the sentences on the real routes with a live key and the setting on in its process only, the switch set nowhere in the tree, and the conversion case by case, by its source and through the route, JSON numbers sent as literal text."
     },
     {
       "id": "FU-1988",
