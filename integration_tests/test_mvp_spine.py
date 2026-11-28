@@ -116417,7 +116417,9 @@ def test_w1671_an_invited_person_sets_their_own_password_from_a_single_use_link_
     #  passed over, as it holds the made-up passwords it types)
     this = pathlib.Path(__file__).resolve()
     for base, dirs, files in os.walk(root):
-        dirs[:] = [d for d in dirs if d not in (".git", "node_modules")]
+        #  2026-11-28: compiled caches are not files of the repository (they are ignored), and one written during the run
+        #  held the refused short passwords ("short", "None", "null") as words of its own module
+        dirs[:] = [d for d in dirs if d not in (".git", "node_modules", "__pycache__", ".pytest_cache")]
         for name in files:
             f = pathlib.Path(base) / name
             try:
@@ -116427,7 +116429,9 @@ def test_w1671_an_invited_person_sets_their_own_password_from_a_single_use_link_
                 continue
             if fresh:
                 raw = f.read_bytes()
-                leaked = [i for i, s in enumerate(kept_out) if s.encode("utf-8") in raw]
+                #  only what could be a token, a link or a password that was set: a refused value shorter than the
+                #  platform's least length is a common word, and is looked for under the data root above
+                leaked = [i for i, s in enumerate(kept_out) if len(s) >= 12 and s.encode("utf-8") in raw]
                 assert leaked == [], ("a token, a link or a password is written in a file of the repository", f.name,
                                       leaked)
 

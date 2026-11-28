@@ -35,8 +35,10 @@ function serve(status: number, body: unknown) {
 //  routes and says it is the only file that defines any)
 const Where: React.FC = () => {
   const l = useLocation();
-  return <p data-testid="where">{`${l.pathname}${l.search}${l.hash}`}</p>;
+  return <p>{`W1671 stand-in for the page at ${l.pathname}${l.search}${l.hash}`}</p>;
 };
+//  read as text, as Login.session.test.tsx reads its own stand-in: a test id declared only in a test is not the app's (test_w909)
+const where = () => screen.getByText(/^W1671 stand-in for the page at /).textContent;
 
 function mount(address: string) {
   render(
@@ -62,7 +64,7 @@ describe('the set-password page, rendered against the set-password route\'s answ
   it('takes the token out of the address, sends it once in the body, and signs nothing in', async () => {
     const calls = serve(200, SET);
     mount(`/set-password#token=${STAND_IN}`);
-    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/set-password'));
+    await waitFor(() => expect(where()).toBe('W1671 stand-in for the page at /set-password'));
     type('a made-up long password');
     expect(await screen.findByText('Your password is set. Sign in with reviewer@example.com and your new password.'))
       .toBeTruthy();
@@ -74,7 +76,7 @@ describe('the set-password page, rendered against the set-password route\'s answ
     expect(Object.keys(localStorage).map(k => String(localStorage.getItem(k))).filter(v => v.includes(STAND_IN))).toEqual([]);
     expect(document.body.innerHTML).not.toContain(STAND_IN);
     fireEvent.click(screen.getByRole('link', { name: 'Go to the sign-in page' }));
-    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/login'));
+    await waitFor(() => expect(where()).toBe('W1671 stand-in for the page at /login'));
   });
 
   it('a link that cannot be used is said in the route\'s one sentence', async () => {

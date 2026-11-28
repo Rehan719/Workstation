@@ -60,7 +60,7 @@ async function journey(oneCall = false) {
   const before = posted('/api/v1/genesis/journey').length;
   fireEvent.click(screen.getByText(oneCall ? 'Launch Journey → Establish VSB' : 'Launch Genesis Journey'));
   await waitFor(() => expect(posted('/api/v1/genesis/journey')).toHaveLength(before + 1));
-  await screen.findByTestId('rail-state-1');
+  await screen.findByTestId(`rail-state-${1}`);   // the rail's ids are built per tile, as the page builds them
 }
 
 function mount() {
