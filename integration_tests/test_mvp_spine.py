@@ -124493,6 +124493,8 @@ def test_w1698_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_o
         #  another's (read as code, comments left out)
         OTHER_DOORS = {
             "agentic_core/api/qep_children.py": "the reflection tool shows only prompts a scholar approved, as approved",
+            # W1708 (2026-11-28): refine.py reads the review store only to ask whether a scholar approved this exact text
+            "agentic_core/api/refine.py": "a kept record names a scholar's approval only when the review store holds one for that exact text; it hands the caller nothing of the store",
             "agentic_core/api/resource_fabric.py": "the fabric calls fund_status() in process and reads only its totals",
             "agentic_core/api/waiting.py": "a review waits on a scholar by the same rule (_reviewer), a ticket on its asker",
             "agentic_core/horizon/membrane.py": "the observing seam writes consumption records and reads none",
