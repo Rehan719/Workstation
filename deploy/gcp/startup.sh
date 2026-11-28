@@ -25,6 +25,16 @@
 # sign-in as the metadata sets it. A key the metadata server lists but does not hand over is never taken as unset:
 # nothing is started. Nothing that deploys the release machine turns sign-in on: the machine's own metadata does,
 # the Owner's switch (the Owner's ruling of 2026-11-21), with a domain or without one.
+#
+# THE EXTERNAL MODEL (W1258): off unless the machine's own metadata turns it on (key ai-allow-external, the Owner's
+# switch, read as auth-enabled is). Its provider's key is never in the tree or the metadata: the metadata names the
+# provider (ai-key-provider) and the Secret Manager secret that holds the key (ai-key-secret), and the script reads
+# the secret's latest version at every start with the machine's own service account. The key is kept in this shell
+# alone, handed to docker in its environment and to the platform by name, and never printed, logged or traced, and
+# this script writes it to no file. Docker keeps it with the platform's container settings, under /var/lib/docker on
+# the boot disk, where root alone reads them, and `docker inspect` shows it to root (measured with Docker 29.9.2 in
+# W1258's review). A secret that cannot be read starts the platform with the external model off, and the log says
+# why (docs/DEPLOYMENT.md, step 13).
 
 set -u
 
@@ -140,7 +150,7 @@ start_front() {    # IMAGE TAG DOMAIN SIGN-IN   (DOMAIN: one name or several, by
     #  W1202 (FU-1835) - the platform behind the front refuses a write or a stream socket from a page of any origin
     #  but the domain's, and any request whose host name is neither the domain nor the machine's own. W1250: with
     #  several names, every name's origin and every name, each list comma-separated, as the guard reads them
-    docker run --name=workstation --restart=always --detach --network="$FRONT_NET" \
+    with_ai docker run --name=workstation --restart=always --detach --network="$FRONT_NET" \
         --env=FORWARDED_ALLOW_IPS="$FRONT_IP" --env=AUTH_ENABLED="$4" --env=CORS_ORIGINS="$cors" \
         --env=WORKSTATION_PAGE_ORIGINS="$cors" --env=WORKSTATION_SERVED_HOSTS="$hosts" \
         --volume="$MNT":/app/data \
@@ -163,6 +173,79 @@ listed() {
     printf '%s\n' "${attrs:-}" | grep -qxF -- "$1"
 }
 
+#  W1258 - THE EXTERNAL MODEL. main sets these from the machine's metadata and Secret Manager; with none set, as when
+#  the drill sources this script, the platform is started with the external model off
+AI_EXTERNAL=false     # the platform's AI_ALLOW_EXTERNAL: true only when the metadata turns it on and the key was read
+AI_KEY_VAR=""         # ANTHROPIC_API_KEY or OPENAI_API_KEY, as the metadata's ai-key-provider names it
+AI_KEY=""             # the key, read from Secret Manager, kept in this shell alone
+
+#  W1258 - `docker run ARGUMENTS... IMAGE` for the platform, its external-model settings put before the image:
+#  AI_ALLOW_EXTERNAL, and, when it is on, the key's variable by name alone (--env=NAME), which docker fills from its own
+#  environment, exported in a subshell for that one run, so the key is never on a command line. Tracing is off here.
+with_ai() {    # docker run ARGUMENTS... IMAGE
+    { local trace=$- rc; set +x; } 2>/dev/null
+    if [ "$AI_EXTERNAL" = "true" ] && [ -n "$AI_KEY_VAR" ] && [ -n "$AI_KEY" ]; then
+        ( export "$AI_KEY_VAR=$AI_KEY"; "${@:1:$#-1}" --env=AI_ALLOW_EXTERNAL="$AI_EXTERNAL" --env="$AI_KEY_VAR" "${!#}" )
+    else
+        "${@:1:$#-1}" --env=AI_ALLOW_EXTERNAL=false "${!#}"
+    fi
+    rc=$?
+    case "$trace" in *x*) set -x ;; esac
+    return "$rc"
+}
+
+#  W1258 - the external model's key, read from Secret Manager with the machine's own service account: an access token
+#  from the metadata server (instance/service-accounts/default/token), then the secret's latest version, GET
+#  https://secretmanager.googleapis.com/v1/projects/PROJECT/secrets/NAME/versions/latest:access, whose payload.data is
+#  the key in base64. The token reaches curl on its standard input, never its command line. On success AI_KEY holds
+#  the key; on a failure it is empty and the log says why, never what the key or the token is. Tracing is off here.
+read_ai_key() {    # PROJECT SECRET-NAME
+    { local trace=$- token answer status body data said reason why read=1; set +x; } 2>/dev/null
+    AI_KEY=""
+    token=$(metadata instance/service-accounts/default/token | tr -d ' \t\r\n' \
+        | sed -n 's|.*"access_token":"\([^"]*\)".*|\1|p')
+    if [ -z "$token" ]; then
+        log "the external model is off: the machine's service account gave no access token"
+    else
+        answer=$(printf 'Authorization: Bearer %s\n' "$token" | curl -sS -H @- -w '\n%{http_code}' \
+            "https://secretmanager.googleapis.com/v1/projects/$1/secrets/$2/versions/latest:access")
+        status=${answer##*$'\n'}
+        body=${answer%"$status"}
+        if [ "$status" = "000" ] || [ -z "$status" ]; then
+            log "the external model is off: the secret $2 could not be read (no answer from Secret Manager)"
+        elif [ "$status" != "200" ]; then
+            #  an access-denied answer is an unreadable secret: its status and reason are said, in plain words where
+            #  Google's error reasons give them (google/api/error_reason.proto)
+            body=$(printf '%s' "$body" | tr -d ' \t\r\n')
+            said=$(printf '%s' "$body" | sed -n 's|.*"status":"\([A-Z_]*\)".*|\1|p')
+            reason=$(printf '%s' "$body" | sed -n 's|.*"reason":"\([A-Z_]*\)".*|\1|p')
+            case "$reason:$status" in
+                ACCESS_TOKEN_SCOPE_INSUFFICIENT:*) why="the machine's access scopes do not include cloud-platform" ;;
+                SERVICE_DISABLED:*) why="the Secret Manager API is not enabled in the project" ;;
+                *:403) why="the machine's service account may not read it (the Secret Accessor role on it)" ;;
+                *:404) why="Secret Manager has no such secret, or no version of it" ;;
+                *) why="" ;;
+            esac
+            log "the external model is off: the secret $2 could not be read (Secret Manager answered" \
+                "$status${said:+ $said}${reason:+ $reason})${why:+: $why}"
+        else
+            data=$(printf '%s' "$body" | tr -d ' \t\r\n' | sed -n 's|.*"data":"\([A-Za-z0-9+/=_-]*\)".*|\1|p')
+            AI_KEY=$(printf '%s' "$data" | base64 -d 2>/dev/null) || AI_KEY=""
+            #  the line ending Enter leaves after a typed or pasted key is not the key: $( ) drops its newline, and this
+            #  the carriage return a Windows terminal puts before it; a key of more than one line is still refused
+            AI_KEY=${AI_KEY%$'\r'}
+            if ! [[ "$AI_KEY" =~ ^[[:graph:]]+$ ]]; then
+                AI_KEY=""
+                log "the external model is off: the secret $2 holds no key (its latest version is empty, or is" \
+                    "not one line of printable characters)"
+            fi
+        fi
+    fi
+    [ -n "$AI_KEY" ] && read=0
+    case "$trace" in *x*) set -x ;; esac
+    return "$read"
+}
+
 main() {
     prepare_disk "$DISK" || exit 1
     mkdir -p "$MNT"
@@ -174,7 +257,7 @@ main() {
     iptables -A INPUT -j ACCEPT
     iptables -A FORWARD -j ACCEPT
 
-    local project tag image attrs domain="" auth=false
+    local project tag image attrs domain="" auth=false external=false provider="" secret_name=""
     project=$(metadata project/project-id) || exit 1
     tag=$(metadata instance/attributes/image-tag) || { log "no image-tag in the machine's metadata: not started"; exit 1; }
     image="$REGION-docker.pkg.dev/$project/workstation/workstation:$tag"
@@ -215,6 +298,64 @@ main() {
             "started, and what is running, the front included if one runs, is left as it was"
         exit 1
     fi
+    #  W1258 - THE EXTERNAL MODEL COMES FROM THE MACHINE'S OWN METADATA (key ai-allow-external), read as auth-enabled
+    #  is: true turns it on, unset or false leaves it off, and anything else is refused. Turned on, the metadata names
+    #  whose key it is (ai-key-provider) and the secret that holds it (ai-key-secret), each read or the script stops;
+    #  the key is read from Secret Manager before anything running is stopped, and one that cannot be read leaves the
+    #  external model off
+    if listed ai-allow-external; then
+        external=$(metadata instance/attributes/ai-allow-external) || { log "the machine's ai-allow-external could" \
+            "not be read: not started, and the running platform is left as it was"; exit 1; }
+        external=$(printf '%s' "$external" | tr 'A-Z' 'a-z')
+    fi
+    case "$external" in
+        true) ;;
+        ""|false) external=false ;;
+        *) log "the machine's ai-allow-external is neither true nor false: not started, and the running platform" \
+               "is left as it was"
+           exit 1 ;;
+    esac
+    if [ "$external" = "true" ]; then
+        if listed ai-key-provider; then
+            provider=$(metadata instance/attributes/ai-key-provider) || { log "the machine's ai-key-provider could" \
+                "not be read: not started, and the running platform is left as it was"; exit 1; }
+            provider=$(printf '%s' "$provider" | tr 'A-Z' 'a-z')
+        fi
+        case "$provider" in
+            anthropic) AI_KEY_VAR=ANTHROPIC_API_KEY ;;
+            openai) AI_KEY_VAR=OPENAI_API_KEY ;;
+            *) log "the machine's ai-key-provider is neither anthropic nor openai: not started, and the running" \
+                   "platform is left as it was"
+               exit 1 ;;
+        esac
+        if listed ai-key-secret; then
+            secret_name=$(metadata instance/attributes/ai-key-secret) || { log "the machine's ai-key-secret could" \
+                "not be read: not started, and the running platform is left as it was"; exit 1; }
+        fi
+        #  a provider's key pasted where the secret's name goes would pass the name check, and then be logged and sent
+        #  in Secret Manager's address on curl's command line: both providers' keys begin sk-, and such a value is
+        #  refused without being said (W1258's review)
+        case "$secret_name" in
+            sk-*) log "the machine's ai-key-secret looks like a provider's key, not a secret's name: not started, and" \
+                      "the running platform is left as it was; take it out of the metadata and replace that key at" \
+                      "its provider"
+                  exit 1 ;;
+        esac
+        if ! [[ "$secret_name" =~ ^[A-Za-z0-9_-]{1,255}$ ]]; then
+            log "the machine's ai-key-secret is not a Secret Manager secret's name: not started, and the running" \
+                "platform is left as it was"
+            exit 1
+        fi
+        if read_ai_key "$project" "$secret_name"; then
+            AI_EXTERNAL=true
+            log "the external model is on: $AI_KEY_VAR is read from the secret $secret_name"
+        else
+            AI_KEY_VAR=""
+        fi
+    fi
+    #  W1258 - the registry sign-in below is the machine's own service account's, which docker-credential-gcr takes
+    #  from the metadata server: Artifact Registry Reader on the repository and a scope that reads storage
+    #  (cloud-platform does) are what it needs, on the default account or the dedicated one (docs/DEPLOYMENT.md step 13)
 
     export HOME=/home/appuser    # where the registry sign-in is kept
     docker-credential-gcr configure-docker --registries "$REGION-docker.pkg.dev" || exit 1
@@ -234,7 +375,7 @@ main() {
     #  site reading its ordinary answers; WORKSTATION_PAGE_ORIGINS has the platform refuse a write or a stream socket
     #  from a page of any other origin, and any host name but the machine's own (W1202). Sign-in follows the
     #  metadata here too.
-    docker run --name=workstation --restart=always --detach \
+    with_ai docker run --name=workstation --restart=always --detach \
         --publish=127.0.0.1:8000:8000 --env=AUTH_ENABLED="$auth" --env=CORS_ORIGINS=http://localhost:8800 \
         --env=WORKSTATION_PAGE_ORIGINS=http://localhost:8800,http://127.0.0.1:8800 \
         --volume="$MNT":/app/data \
@@ -245,7 +386,7 @@ main() {
 
 # Run, it starts the platform. Sourced (as test_w1134 does, with WORKSTATION_STARTUP_SOURCED=1), it only defines
 # the steps above, so the disk step can be driven on its own against disk images, and main() and the front with
-# docker, the metadata server and the host's firewall stood in for (test_w1191, test_w1250).
+# docker, the metadata server and the host's firewall stood in for (test_w1191, test_w1250, test_w1258).
 if [ "${WORKSTATION_STARTUP_SOURCED:-}" != "1" ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
     main "$@"
 fi

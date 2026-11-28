@@ -43,14 +43,15 @@ until the Owner acts:
   the meeting log is one for every scope and every person, and holds the minutes of meetings kept on the platform.
 - The gateway sends it to a provider only when the external-AI switch, `AI_ALLOW_EXTERNAL`, is on and that
   provider's key is set in the platform's environment. The switch is off by default, and nothing in this repository
-  turns it on. Turning it on is the Owner's act, as setting the key, choosing the model and setting the spend cap
-  at the provider are. This platform does not read the provider's cap; it keeps its own hourly cap on external
-  calls (W869), which is not the Owner's spend cap.
+  turns it on of itself: on the release machine the startup script turns it on only when the machine's own
+  metadata does (W1258, below). Turning it on is the Owner's act, as setting the key, choosing the model and
+  setting the spend cap at the provider are. This platform does not read the provider's cap; it keeps its own
+  hourly cap on external calls (W869), which is not the Owner's spend cap.
 - Until then the chat answers with its notice, and says the Owner has chosen this way.
-- NOT BUILT: `deploy/gcp/startup.sh` starts the platform with neither a provider's key nor the switch in its
-  environment, so on the release machine turning the model on also needs the startup script to pass them, kept on
-  the machine and out of the repository, the metadata and the logs, as the sign-in secret is (step 7). That is a
-  change still to make, and the Owner's to approve.
+- BUILT IN W1258: `deploy/gcp/startup.sh` turns the switch on, and passes the provider's key, only when the
+  machine's own metadata turns the external model on and the key is read at boot from Secret Manager; otherwise
+  the platform starts with the switch off. The key is kept out of the repository, the metadata and the logs, and
+  step 13 of the Google Cloud deploy lists what the Owner sets.
 
 **The records (OWNER RULING 2026-11-22).** The Board's directives and the workstation business plan held on the
 Owner's machine are copied to the release machine's data disk. The startup script mounts that disk at
@@ -242,11 +243,31 @@ none):
 - [le-challenges] https://raw.githubusercontent.com/letsencrypt/website/main/content/en/docs/challenge-types.md (2026-02-12)
 - [caddy-cli] https://raw.githubusercontent.com/caddyserver/website/master/src/docs/markdown/command-line.md (no date shown)
 - [caddy-sites] https://raw.githubusercontent.com/caddyserver/website/master/src/docs/markdown/caddyfile/concepts.md (no date shown)
+- [sm-enable] https://docs.cloud.google.com/secret-manager/docs/configuring-secret-manager (2026-11-12)
+- [sm-create] https://docs.cloud.google.com/sdk/gcloud/reference/secrets/create (2026-07-28)
+- [sm-grant] https://docs.cloud.google.com/sdk/gcloud/reference/secrets/add-iam-policy-binding (2026-05-27)
+- [sm-roles] https://docs.cloud.google.com/secret-manager/docs/access-control (2026-11-10)
+- [sm-access] https://docs.cloud.google.com/secret-manager/docs/reference/rest/v1/projects.secrets.versions/access (2025-05-14)
+- [sm-payload] https://docs.cloud.google.com/secret-manager/docs/reference/rest/v1/SecretPayload (2025-05-14)
+- [vm-token] https://docs.cloud.google.com/compute/docs/access/authenticate-workloads (2026-11-10)
+- [vm-scopes] https://docs.cloud.google.com/compute/docs/instances/change-service-account (2026-11-10)
+- [vm-sa] https://docs.cloud.google.com/sdk/gcloud/reference/compute/instances/set-service-account (2026-05-27)
+- [sa-default] https://docs.cloud.google.com/compute/docs/access/service-accounts (2026-11-18)
+- [sa-create] https://docs.cloud.google.com/sdk/gcloud/reference/iam/service-accounts/create (2026-05-27)
+- [sa-users] https://docs.cloud.google.com/compute/docs/access/create-enable-service-accounts-for-instances (2026-11-10)
+- [proj-iam] https://docs.cloud.google.com/sdk/gcloud/reference/projects/add-iam-policy-binding (2026-05-27)
+- [ar-repo-iam] https://docs.cloud.google.com/sdk/gcloud/reference/artifacts/repositories/add-iam-policy-binding (2026-10-27)
+- [ar-access] https://docs.cloud.google.com/artifact-registry/docs/access-control (2026-11-10)
+- [logging-roles] https://docs.cloud.google.com/logging/docs/access-control (2026-11-25)
+- [monitoring-roles] https://docs.cloud.google.com/monitoring/access-control (2026-11-23)
+- [dcg] https://raw.githubusercontent.com/GoogleCloudPlatform/docker-credential-gcr/master/README.md (no date shown)
+- [sa-wait] https://docs.cloud.google.com/iam/docs/service-accounts-create (2026-11-17)
 
 [caddy-https], [caddy-proxy], [caddy-headers] and [le-challenges], for step 12 (W1140), are the sources
 caddyserver.com and letsencrypt.org are built from, read there because this environment's network refuses both
 sites; the image's page is Docker Hub's. The last two, for step 12's several names (W1250), were read the same way,
-on 2026-11-27.
+on 2026-11-27. [sm-enable] to [sa-wait], for step 13 (W1258), were read on 2026-11-27: Google's pages there, and the
+credential helper's README from the source it is published from.
 
 THE SHAPE, AND WHY
 - One e2-micro machine in us-central1 runs the release channel. The free tier gives one non-preemptible e2-micro a
@@ -378,8 +399,9 @@ which the OS carries [cos-run], and starts the platform with its records on the 
 in this round on disk images: a blank disk is formatted once, a formatted one is kept byte for byte, and a disk
 holding anything else, a short one or a missing one is refused, untouched, and the platform is not started
 (test_w1134). The labels are the cost labels: a budget can be narrowed to them with --filter-labels [budget-cli].
-NOT READ HERE: the roles the machine's service account needs to pull from the repository; if the pull is refused,
-that grant is what is missing. The script's output is read on the machine with
+The pull needs Artifact Registry Reader on the repository and a scope that reads storage [ar-access], read in
+W1258; step 13 gives the machine an account of its own holding that role. If the pull is refused, that grant is
+what is missing. The script's output is read on the machine with
 `sudo journalctl -u google-startup-scripts.service` [startup]. Then the data disk takes step 5's schedule
 [snapshots]:
 
@@ -723,6 +745,99 @@ settings a start for two names gives the platform.
 - Caddy held 172.30.0.2 and the platform was given 172.30.0.128. For a request on either name, and for one that
   wrote its own X-Forwarded-For of 203.0.113.7, the platform's log gave 172.30.0.1, the address Caddy saw; started
   without the setting, it gave Caddy's own 172.30.0.2.
+
+**Step 13. The external model, only when the Owner turns it on: its key in Secret Manager, never in the tree or the metadata (W1258)**
+[sm-enable] [sm-create] [sm-grant] [sm-roles] [sm-access] [sm-payload] [vm-token] [vm-scopes] [vm-sa] [sa-default]
+[sa-create] [sa-users] [sa-wait] [proj-iam] [ar-repo-iam] [ar-access] [logging-roles] [monitoring-roles] [dcg] [vm]
+
+The platform answers from its own models; it uses an external provider only with AI_ALLOW_EXTERNAL on and the
+provider's key set. On the release machine both come from the Owner. The machine's own metadata turns the external
+model on (key ai-allow-external, read as auth-enabled is: true or false, unset is false, and anything else is refused
+and nothing starts), and names whose key it is (ai-key-provider: anthropic or openai, anything else refused) and the
+Secret Manager secret that holds it (ai-key-secret). The key is never in the tree or in the metadata, and the
+startup script writes it to no file. At every start with the external model on, the startup script asks the
+metadata server for the access token of the machine's own service account [vm-token], then reads the secret's
+latest version, `GET
+https://secretmanager.googleapis.com/v1/projects/PROJECT_ID/secrets/SECRET_ID/versions/latest:access`, where latest
+"is an alias to the most recently created SecretVersion" and the answer's `payload.data` is the key, "A
+base64-encoded string" [sm-access] [sm-payload]. The platform is given the key in its environment, by name, and the
+script never prints, logs or traces it. Docker keeps a container's environment with its settings, so the key is in
+the platform's container settings under /var/lib/docker, on the boot disk, where root alone reads them, and
+`sudo docker inspect workstation` shows it (measured with Docker 29.9.2 in W1258's review): whoever is root on the
+machine can read it there, as they can read the secret itself with the machine's token. Step 5's snapshots are of
+the data disk alone and never hold it. A secret that cannot be read starts the platform with the external model
+off, and the log says why: an access-denied answer is one, whether the account lacks the role, the machine lacks
+the scope or the API is not enabled.
+
+What the Owner sets, once. Two APIs: Secret Manager's [sm-enable], and IAM's, which creating the account below needs
+first ("Enable the IAM API, if it is not already enabled" [sa-wait]) and step 2 does not enable. Then the secret,
+holding the key alone: `--data-file=-` has the
+command "read the secret data from stdin" [sm-create], from what is typed or pasted and then ended, in bash with
+Enter and Ctrl-D, so the key is never in a file (NOT READ HERE: how PowerShell or the Command Prompt end it; Ctrl-Z
+and then Enter is the usual way). The startup script drops the line ending Enter leaves after the key, a newline or
+a carriage return and a newline, and refuses a key of more than one line:
+
+```bash
+gcloud services enable secretmanager.googleapis.com iam.googleapis.com
+gcloud secrets create SECRET_ID --data-file=-
+```
+
+The machine's own service account. Step 7 attaches the project's default service account [vm], which "might
+automatically be granted the Editor role" [sa-default] (on the release machine's project it holds it, read with
+gcloud on 2026-11-27), with the default access scopes [vm]. Those scopes leave Secret Manager out: reading a secret
+"Requires the following OAuth scope: https://www.googleapis.com/auth/cloud-platform" [sm-access]. With that scope
+the machine's token carries every role its account holds, to anything on the machine that reaches the metadata
+server, so the release machine moves to an account of its own, workstation-vm, holding only what it uses: Artifact
+Registry Reader on the repository, to "View and get artifacts" [ar-access]; Logs Writer, to "write log entries"
+[logging-roles]; Monitoring Metric Writer, "for service accounts and agents" [monitoring-roles]; and the Secret
+Manager Secret Accessor role on the one secret, where it gives access to "only that secret" [sm-roles]. Its address
+is workstation-vm@PROJECT_ID.iam.gserviceaccount.com [sa-users] [sa-create] [ar-repo-iam] [proj-iam] [sm-grant]:
+
+```bash
+gcloud iam service-accounts create workstation-vm --display-name="Workstation release machine"
+```
+
+Then a minute's wait before its roles: "After you create a service account, you might need to wait for 60 seconds or
+more before you use the service account" [sa-wait], and a grant made to it sooner can fail; one that fails so is run
+again after the wait. Google's page lists what the one who does this needs: Compute Instance Admin (v1), Create
+Service Accounts and Project IAM Admin on the project, and Service Account User on the account to attach it
+[sa-users]. If gcloud refuses one of these commands for want of a permission, that role is what is missing.
+
+```bash
+gcloud artifacts repositories add-iam-policy-binding workstation --location=us-central1 --member="serviceAccount:workstation-vm@PROJECT_ID.iam.gserviceaccount.com" --role="roles/artifactregistry.reader"
+gcloud projects add-iam-policy-binding PROJECT_ID --member="serviceAccount:workstation-vm@PROJECT_ID.iam.gserviceaccount.com" --role="roles/logging.logWriter"
+gcloud projects add-iam-policy-binding PROJECT_ID --member="serviceAccount:workstation-vm@PROJECT_ID.iam.gserviceaccount.com" --role="roles/monitoring.metricWriter"
+gcloud secrets add-iam-policy-binding SECRET_ID --member="serviceAccount:workstation-vm@PROJECT_ID.iam.gserviceaccount.com" --role="roles/secretmanager.secretAccessor"
+```
+
+Then the machine is moved onto that account, with the cloud-platform scope, which the set-service-account page
+advises, with "only the required IAM roles" on the account [vm-sa]. "To change a VM's service account and access
+scopes, you must first stop the VM" [vm-scopes]: the platform is down until the machine starts again, and the
+startup script runs at that boot.
+
+```bash
+gcloud compute instances stop workstation --zone=us-central1-a
+gcloud compute instances set-service-account workstation --zone=us-central1-a --service-account=workstation-vm@PROJECT_ID.iam.gserviceaccount.com --scopes=cloud-platform
+gcloud compute instances start workstation --zone=us-central1-a
+```
+
+The image is pulled as before, now as that account. The startup script's `docker-credential-gcr`, "On Google
+Compute Engine", "fetches the credentials of the _service account_ associated with the VM from the metadata server"
+[dcg]. A machine that pulls "must have both Artifact Registry permissions and storage access scope configured", and
+cloud-platform is one of the scopes that page gives for Docker [ar-access]: the reader role on the repository and
+that scope are all the pull needs. NOT READ HERE: whether the platform's container reaches the metadata server.
+
+Then the three metadata keys, PROVIDER being anthropic or openai and SECRET_ID the secret's name, never the key (a
+value that begins as both providers' keys begin is refused without being logged), and the startup script run again
+as in step 8:
+
+```bash
+gcloud compute instances add-metadata workstation --zone=us-central1-a --metadata=ai-key-provider=PROVIDER,ai-key-secret=SECRET_ID,ai-allow-external=true
+sudo google_metadata_script_runner startup
+```
+
+The log then says that the external model is on, naming the key's variable and the secret, never the key. With
+ai-allow-external set to false, or removed, the external model is off from the next start.
 
 ## Payments & money safety (READ BEFORE LAUNCH)
 

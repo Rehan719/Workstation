@@ -93180,7 +93180,11 @@ def test_w1134_fu603_the_google_cloud_deploy_is_written_from_googles_pages_and_n
     assert '-H "Metadata-Flavor: Google"' in script
     assert 'image="$REGION-docker.pkg.dev/$project/workstation/workstation:$tag"' in script
     assert 'REGION="${WORKSTATION_REGION:-us-central1}"' in script
-    assert not re.search(r"(?i)(api[_-]?key|secret|passw|BEGIN [A-Z ]*PRIVATE KEY|sk_live)", script), "a key in the script"
+    #  W1258: the script names the external model's key variables and the Secret Manager secret it reads the key from
+    #  at boot; it holds no key: no key-shaped value, no literal given to a key or a secret, no password
+    assert not re.search(r"(?i)(passw|BEGIN [A-Z ]*PRIVATE KEY|sk_live|sk-(proj-|ant-)?[A-Za-z0-9_\-]{20}|AIza[0-9A-Za-z_\-]{20})",
+                         script), "a key in the script"
+    assert not re.search(r"(?i)(api[_-]?key|secret)[\"']?[ \t]*[=:][ \t]*[\"']?[A-Za-z0-9_\-]{12,}", script), "a key in the script"
 
     # == THE DISK STEP, DRIVEN: only a blank disk is ever formatted ==
     bash = shutil.which("bash")
@@ -99472,7 +99476,9 @@ fi
     sec = read("docs/DEPLOYMENT.md").split("## The Google Cloud deploy, step by step (P4.5)", 1)[1].split("\n## ", 1)[0]
     flat = " ".join(sec.split())
     numbers = [int(n) for n in re.findall(r"^\*\*Step (\d+)\. ", sec, re.M)]
-    assert numbers == list(range(1, 13)), ("the steps were renumbered", numbers)
+    #  W1258: step 13, the external model's key, follows the twelve
+    assert numbers[:12] == list(range(1, 13)) and numbers == list(range(1, len(numbers) + 1)), (
+        "the steps were renumbered", numbers)
     steps = dict(zip(numbers, re.split(r"^\*\*Step \d+\. ", sec, flags=re.M)[1:]))
     blocks = [" ".join(b.replace("\\\n", " ").split()) for b in re.findall(r"```bash\n(.*?)```", sec, re.S)]
     users_cmd = ("sudo docker exec workstation python -c \"import json; [print(n, u.get('role'), u.get('created_at', "
@@ -107957,7 +107963,10 @@ def test_w1234_the_owners_reports_of_2026_11_22_close_five_rows_record_the_crede
     s10 = flat(dep.split("**Step 10.", 1)[1].split("**Step 11.", 1)[0])
     assert ("SET UP AND DRIVEN, 2026-11-22 (FU-1095, closed W1234): the uptime check reads https://DOMAIN/health every "
             "five minutes from five regions") in s10 and "stopped at 19:57:18 UTC" in s10, "step 10's record"
-    s12 = flat(dep.split("**Step 12.", 1)[1].split("\n## ", 1)[0])
+    #  CHANGED ON PURPOSE by W1258 (2026-11-28): step 13, the external model's key, now follows step 12 in the same
+    #  section, and its commands name the release machine's service account by its placeholder address; what W1234
+    #  wrote is step 12, so step 12 ends where step 13 starts
+    s12 = flat(dep.split("**Step 12.", 1)[1].split("\n## ", 1)[0].split("**Step 13.", 1)[0])
     assert "The domain is the Owner's: it was registered on 2026-11-22 (FU-1289, closed W1234)." in s12, "step 12"
     assert "DONE ON THE RELEASE MACHINE, 2026-11-22 (FU-1289, closed W1234)" in s12, "step 12's record"
     assert "The domain is the Owner's to buy" not in dep and "Nothing here has been run against a Google account" not in dep
@@ -109197,9 +109206,9 @@ def test_w1241_the_ceo_asks_for_an_external_model_and_declares_its_class_and_not
     7. the notice says the Owner has chosen the external way, and the chat's fixture is that answer; the switch is
        read and never set in the module;
     8. docs/DEPLOYMENT.md records both rulings in the Owner's words, that turning the switch on stays the Owner's act,
-       that the startup script passes no key or switch yet, and the copy of the two record files to the folder the
-       startup script mounts as the container's /app/data, owned by the image's user, with its check; it names no
-       model and no personal path, and sets no switch."""
+       that the startup script turns the switch on and passes the key only from the machine's metadata (W1258), and
+       the copy of the two record files to the folder the startup script mounts as the container's /app/data, owned
+       by the image's user, with its check; it names no model and no personal path, and sets no switch."""
     import json
     import os
     import pathlib
@@ -109376,10 +109385,11 @@ def test_w1241_the_ceo_asks_for_an_external_model_and_declares_its_class_and_not
                  "declared)",
                  "Nor is such a call handed the C-Suite's minuted debate: the chat is handed it only while the switch "
                  "is off or no provider's key is set",
-                 "The switch is off by default, and nothing in this repository turns it on. Turning it on is the "
-                 "Owner's act,",
-                 "NOT BUILT: `deploy/gcp/startup.sh` starts the platform with neither a provider's key nor the switch "
-                 "in its environment",
+                 "The switch is off by default, and nothing in this repository turns it on of itself: on the release "
+                 "machine the startup script turns it on only when the machine's own metadata does (W1258, below). "
+                 "Turning it on is the Owner's act,",
+                 "BUILT IN W1258: `deploy/gcp/startup.sh` turns the switch on, and passes the provider's key, only when "
+                 "the machine's own metadata turns the external model on and the key is read at boot from Secret Manager",
                  "**The records (OWNER RULING 2026-11-22).**",
                  "gcloud compute scp data/board_directives.json data/business_plans/workstation.json workstation:/tmp/ "
                  "\\ --zone=us-central1-a",
@@ -109396,8 +109406,9 @@ def test_w1241_the_ceo_asks_for_an_external_model_and_declares_its_class_and_not
     assert 'MNT="${WORKSTATION_MNT:-/mnt/disks/data}"' in st and '--volume="$MNT":/app/data' in st, (
         "the startup script mounts the data disk elsewhere now: the copy step names the wrong folder")
     assert 'chown 1000:1000 "$MNT"' in st, "the image's user is no longer uid 1000 in the startup script"
-    assert "ANTHROPIC_API_KEY" not in st and "AI_ALLOW_EXTERNAL" not in st, (
-        "the startup script now passes a key or the switch: the NOT BUILT line is false")
+    #  W1258: the startup script passes the switch and the key only from the machine's own metadata (step 13)
+    assert "listed ai-allow-external" in st and "\n**Step 13. The external model" in dep, (
+        "the section says W1258 built the startup script's switch, and it is not there")
     assert "data_path(\"board_directives.json\")" in (root / "agentic_core/api/board.py").read_text(encoding="utf-8")
     assert "data_path(\"business_plans\")" in (root / "agentic_core/api/business_plan.py").read_text(encoding="utf-8")
     for no in ("AI_ALLOW_EXTERNAL=", "/home/", "C:\\", "Users/", "~/"):
@@ -111763,3 +111774,330 @@ if [ -n "${W1250_FRONT:-}" ]; then start_front w1250-image w1250-tag "$W1250_DOM
                  "That run was on the tree before W1202: neither the image nor the script carried the request guard, "
                  "so the drill's writes from a page on each name, added since, were not taken"):
         assert said in rec, ("the drill's record does not say", said)
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1258 - the release machine turns the external model on from its metadata, its key read from Secret Manager
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1258_the_external_model_follows_the_machines_metadata_and_its_key_is_read_from_secret_manager(tmp_path):
+    """W1258 (P4.3, P4.5). The release machine could not turn the external model on without a key in the tree or in
+    plain metadata. Now the startup script reads the metadata key ai-allow-external exactly as W1191 reads
+    auth-enabled, and passes it to the platform as AI_ALLOW_EXTERNAL; when it is on, ai-key-provider names the key's
+    variable and ai-key-secret the Secret Manager secret, and the key is read at boot with the machine's own service
+    account (a token from the metadata server, then versions/latest:access, its payload base64-decoded). Held here,
+    DRIVEN: main() with the metadata server and Secret Manager stood in for at curl itself, the script's own metadata()
+    asking them, and docker stood in for:
+    - absent, false and FALSE leave the external model off and ask for no token; true with each provider passes
+      AI_ALLOW_EXTERNAL=true and the key's variable by name alone, docker holding the key in its own environment for
+      the platform's run and for no other docker call, behind the front as without it;
+    - a value neither true nor false, a provider neither anthropic nor openai, a secret's name that is not one, and a
+      listed key that cannot be read each stop the script before any docker call, saying so;
+    - a secret that cannot be read starts the platform with AI_ALLOW_EXTERNAL=false and logs that the external model
+      is off and why, in plain words: an access-denied answer (for want of the role, of the cloud-platform scope or of
+      the API), no such secret, no answer, an empty payload, no token;
+    - a key typed on Windows, ended by a carriage return and a newline, is read as the key, and a key of two lines is
+      refused (W1258's review);
+    - the token reaches curl on its standard input; and the key, its base64 and the token appear in no output, no
+      trace under bash -x, no docker argument and no curl argument;
+    read as code, the script sets AI_ALLOW_EXTERNAL true only from the metadata and touches the key in five places,
+    and the image is pulled as before, as the machine's own service account; and step 13 of the guide lists what the
+    Owner sets: the API and the secret, a service account of the machine's own with its four roles, the move onto it
+    with the cloud-platform scope (the machine stopped and started), and the three metadata keys, and says that
+    Docker keeps the key with the platform's container settings, where root reads it (measured in W1258's review);
+    and no part of the guide still says that the startup script passes neither a provider's key nor the switch (W1241's
+    NOT BUILT line, which the apply brings up to date where W1241 is in the tree, W1258's review)."""
+    import base64
+    import hashlib
+    import os
+    import pathlib
+    import re
+    import shutil
+    import subprocess
+    import sys
+    root = pathlib.Path(__file__).resolve().parents[1]
+    read = lambda rel: (root / rel).read_text(encoding="utf-8")  # noqa: E731
+    script_path = root / "deploy" / "gcp" / "startup.sh"
+    script = read("deploy/gcp/startup.sh")
+    stand_in = "w1258-stand-in-not-a-key-7f3a9c"
+    payload = base64.b64encode((stand_in + "\n").encode()).decode()
+    access = "w1258-stand-in-access-5e1d0b"
+    pasted = "sk-" + "w1258-stand-in-" * 3    # shaped as a provider's key begins, built here and never a key
+    digest = hashlib.sha256(stand_in.encode()).hexdigest()
+    image = "us-central1-docker.pkg.dev/w1258-project/workstation/workstation:w1258-tag"
+    secret_url = "https://secretmanager.googleapis.com/v1/projects/w1258-project/secrets/w1258-key/versions/latest:access"
+    bash = shutil.which("bash")
+    if sys.platform.startswith("linux"):
+        assert bash and shutil.which("sha256sum") and shutil.which("base64"), "the round's own machine must drive it"
+    if os.name != "nt" and bash:
+        stub_dir = tmp_path / "w1258-bin"
+        stub_dir.mkdir()
+        (stub_dir / "curl").write_text(f"#!{bash}\n" + r'''
+for a in "$@"; do printf '%s\037' "$a"; done >> "$W1258_CURL_LOG"
+printf '\n' >> "$W1258_CURL_LOG"
+url=""; fmt=""; header=""
+while [ $# -gt 0 ]; do
+    case "$1" in
+        http://*|https://*) url=$1 ;;
+        -H) [ "$2" = "@-" ] && header=$(cat); shift ;;
+        -w) fmt=$2; shift ;;
+    esac
+    shift
+done
+md=http://metadata.google.internal/computeMetadata/v1
+case "$url" in
+    "$md/project/project-id") printf w1258-project ;;
+    "$md/instance/attributes/") printf '%s\n' $W1258_ATTRS ;;
+    "$md/instance/attributes/"*)
+        k=${url##*/}
+        case " $W1258_ATTRS " in *" $k "*) ;; *) exit 22 ;; esac
+        [ "${W1258_UNREAD:-}" = "$k" ] && exit 22
+        v="W1258_V_${k//-/_}"; printf '%s' "${!v-}" ;;
+    "$md/instance/service-accounts/default/token")
+        [ "${W1258_SM:-}" = "notoken" ] && exit 22
+        printf '{\n  "access_token": "%s",\n  "expires_in": 3599,\n  "token_type": "Bearer"\n}' "$W1258_ACCESS" ;;
+    https://secretmanager.googleapis.com/*)
+        [ "$header" = "Authorization: Bearer $W1258_ACCESS" ] && printf 'the header came on stdin\n' >> "$W1258_CURL_LOG"
+        code=200
+        case "${W1258_SM:-ok}" in
+            down) [ -n "$fmt" ] && printf '\n000'; exit 7 ;;
+            denied) code=403; body='{"error": {"code": 403, "message": "Permission denied", "status": "PERMISSION_DENIED"}}' ;;
+            scope|disabled)
+                code=403; reason=ACCESS_TOKEN_SCOPE_INSUFFICIENT; [ "$W1258_SM" = disabled ] && reason=SERVICE_DISABLED
+                body=$(printf '{\n  "error": {\n    "code": 403,\n    "message": "Request denied.",\n    "status": "PERMISSION_DENIED",\n    "details": [\n      {\n        "@type": "type.googleapis.com/google.rpc.ErrorInfo",\n        "reason": "%s",\n        "domain": "googleapis.com"\n      }\n    ]\n  }\n}' "$reason") ;;
+            notfound) code=404; body='{"error": {"code": 404, "message": "Secret not found", "status": "NOT_FOUND"}}' ;;
+            empty) body='{"name": "projects/1/secrets/w1258-key/versions/2", "payload": {"data": "", "dataCrc32c": "0"}}' ;;
+            *) body=$(printf '{\n  "name": "projects/1/secrets/w1258-key/versions/3",\n  "payload": {\n    "data": "%s",\n    "dataCrc32c": "1"\n  }\n}' "$W1258_PAYLOAD") ;;
+        esac
+        printf '%s' "$body"
+        [ -n "$fmt" ] && printf '\n%s' "$code" ;;
+    *) exit 22 ;;
+esac
+exit 0
+''', encoding="utf-8")
+        os.chmod(stub_dir / "curl", 0o755)
+        driver = r'''
+source "$1"
+docker() {
+    local a v seen=""
+    for a in "$@"; do printf '%s\037' "$a"; done >> "$W1258_LOG"
+    for v in ANTHROPIC_API_KEY OPENAI_API_KEY; do
+        [ -n "${!v+set}" ] && seen="$seen$v=$(printf '%s' "${!v}" | sha256sum | cut -c1-64);"
+    done
+    printf 'docker-env:%s\n' "$seen" >> "$W1258_LOG"
+    case "$1 ${2:-}" in "network inspect"|"image inspect") return 1 ;; esac
+    return 0
+}
+docker-credential-gcr() { return 0; }
+iptables() { return 0; }
+mount() { return 0; }
+chown() { return 0; }
+prepare_disk() { return 0; }
+main
+'''
+        keep = ("W1258_", "WORKSTATION_", "ANTHROPIC_", "OPENAI_", "AI_")
+        base = {k: v for k, v in os.environ.items() if not k.startswith(keep)}
+        boots = []
+
+        def boot(values=None, sm=None, unread=None, trace=False, data=payload):
+            values = dict(values or {})
+            n = len(boots)
+            log, curl_log = tmp_path / f"w1258-docker-{n}.log", tmp_path / f"w1258-curl-{n}.log"
+            env = dict(base, WORKSTATION_STARTUP_SOURCED="1", WORKSTATION_MNT=str(tmp_path / "mnt"),
+                       WORKSTATION_FRONT_DIR=str(tmp_path / f"w1258-front-{n}"), W1258_LOG=str(log),
+                       W1258_CURL_LOG=str(curl_log), W1258_ACCESS=access, W1258_PAYLOAD=data,
+                       W1258_ATTRS=" ".join(["image-tag", "startup-script", *values]), W1258_V_image_tag="w1258-tag",
+                       PATH=str(stub_dir) + os.pathsep + base.get("PATH", ""))
+            env.update({"W1258_V_" + k.replace("-", "_"): v for k, v in values.items()})
+            env.update({k: v for k, v in (("W1258_SM", sm), ("W1258_UNREAD", unread)) if v is not None})
+            r = subprocess.run([bash, *(["-x"] if trace else []), "-c", driver, "bash", str(script_path)],
+                               capture_output=True, text=True, env=env, timeout=60, stdin=subprocess.DEVNULL)
+            calls = []
+            for ln in (log.read_text(encoding="utf-8").splitlines() if log.exists() else []):
+                *args, seen = ln.split("\x1f")
+                calls.append((args, seen[len("docker-env:"):]))
+            asked = curl_log.read_text(encoding="utf-8") if curl_log.exists() else ""
+            boots.append(r)
+            for shown in (stand_in, payload, data, access, pasted):     # in no output, no trace, no docker or curl argument
+                assert shown not in r.stdout + r.stderr, ("the key or the token is in the script's output", values)
+                assert shown not in "".join(a for c in calls for a in c[0]) + asked, ("passed on a command line", values)
+            return r, calls, asked
+
+        def platform(calls):
+            runs = [c for c in calls if c[0][:1] == ["run"] and "--name=workstation" in c[0]]
+            assert len(runs) == 1, calls
+            return runs[0]
+
+        def ai(run):
+            return [a for a in run if "ALLOW_EXTERNAL" in a or "API_KEY" in a]
+
+        #  OFF: absent, false, FALSE - the platform is told false, and no token is asked for
+        for values in ({}, {"ai-allow-external": "false"}, {"ai-allow-external": "FALSE"},
+                       {"ai-allow-external": "false", "ai-key-provider": "anthropic", "ai-key-secret": "w1258-key"}):
+            r, calls, asked = boot(values)
+            assert r.returncode == 0, (values, r.stdout[-600:], r.stderr[-600:])
+            run, seen = platform(calls)
+            assert ai(run) == ["--env=AI_ALLOW_EXTERNAL=false"] and run[-2:] == ["--env=AI_ALLOW_EXTERNAL=false", image], run
+            assert seen == "" and "service-accounts" not in asked and "secretmanager" not in asked, (values, seen, asked)
+            assert "external model" not in r.stdout, r.stdout
+        #  ON, with each provider: the key's variable by name, its value in docker's environment for that run alone
+        for provider, var in (("anthropic", "ANTHROPIC_API_KEY"), ("openai", "OPENAI_API_KEY"), ("Anthropic", "ANTHROPIC_API_KEY")):
+            values = {"ai-allow-external": "true", "ai-key-provider": provider, "ai-key-secret": "w1258-key"}
+            r, calls, asked = boot(values, trace=provider == "anthropic")
+            assert r.returncode == 0, (provider, r.stdout[-600:], r.stderr[-600:])
+            run, seen = platform(calls)
+            assert ai(run) == ["--env=AI_ALLOW_EXTERNAL=true", f"--env={var}"] and run[-1] == image, run
+            assert seen == f"{var}={digest};", ("docker was not given the key the secret holds", seen)
+            assert sum(1 for _, s in calls if s) == 1, ("another docker call was given the key", calls)
+            assert f"workstation-startup: the external model is on: {var} is read from the secret w1258-key" in (
+                r.stdout.splitlines()), r.stdout
+            lines = asked.splitlines()
+            token_asks = [ln for ln in lines if ln.split("\x1f")[:3] == ["-fsS", "http://metadata.google.internal/"
+                          "computeMetadata/v1/instance/service-accounts/default/token", "-H"]]
+            assert len(token_asks) == 1 and "Metadata-Flavor: Google" in token_asks[0], lines
+            sm = [ln.split("\x1f")[:-1] for ln in lines if "secretmanager" in ln]
+            assert sm == [["-sS", "-H", "@-", "-w", "\\n%{http_code}", secret_url]], sm
+            assert "the header came on stdin" in lines, ("the token did not reach curl on its standard input", lines)
+        #  ...behind the front too, and Caddy is given neither the setting nor the key
+        values = {"domain": "example.com,example.co.uk", "auth-enabled": "true", "ai-allow-external": "true",
+                  "ai-key-provider": "anthropic", "ai-key-secret": "w1258-key"}
+        r, calls, _ = boot(values)
+        assert r.returncode == 0, (r.stdout[-600:], r.stderr[-600:])
+        run, seen = platform(calls)
+        caddy = [c for c in calls if c[0][:1] == ["run"] and "--name=caddy" in c[0]]
+        assert ai(run) == ["--env=AI_ALLOW_EXTERNAL=true", "--env=ANTHROPIC_API_KEY"] and seen == f"ANTHROPIC_API_KEY={digest};"
+        assert len(caddy) == 1 and not ai(caddy[0][0]) and caddy[0][1] == "", caddy
+        assert "--env=CORS_ORIGINS=https://example.com,https://example.co.uk" in run, run
+        #  ...and a key typed on Windows, ended by a carriage return and a newline, is the key without them (W1258's
+        #  review), while a key of more than one line is refused
+        on = {"ai-allow-external": "true", "ai-key-provider": "anthropic", "ai-key-secret": "w1258-key"}
+        r, calls, _ = boot(on, data=base64.b64encode((stand_in + "\r\n").encode()).decode())
+        run, seen = platform(calls)
+        assert ai(run) == ["--env=AI_ALLOW_EXTERNAL=true", "--env=ANTHROPIC_API_KEY"] and seen == f"ANTHROPIC_API_KEY={digest};", (
+            "a key typed on Windows was not read as the key", run, seen, r.stdout[-400:])
+        r, calls, _ = boot(on, data=base64.b64encode((stand_in + "\r\n" + stand_in + "\r\n").encode()).decode())
+        run, seen = platform(calls)
+        assert ai(run) == ["--env=AI_ALLOW_EXTERNAL=false"] and seen == "", ("a key of two lines was taken", run, seen)
+        assert ("workstation-startup: the external model is off: the secret w1258-key holds no key (its latest version is "
+                "empty, or is not one line of printable characters)") in r.stdout.splitlines(), r.stdout
+
+        #  REFUSED: nothing is started, no docker call is made, and the log says what was refused
+        for values, unread, sentence in (
+                ({"ai-allow-external": "yes"}, None, "the machine's ai-allow-external is neither true nor false: not started"),
+                ({"ai-allow-external": "1"}, None, "the machine's ai-allow-external is neither true nor false: not started"),
+                ({"ai-allow-external": "true"}, None, "the machine's ai-key-provider is neither anthropic nor openai: not "
+                                                      "started"),
+                ({**on, "ai-key-provider": "claude"}, None, "the machine's ai-key-provider is neither anthropic nor openai"),
+                ({**on, "ai-key-secret": "w1258/key"}, None, "the machine's ai-key-secret is not a Secret Manager secret's "
+                                                             "name: not started"),
+                ({k: v for k, v in on.items() if k != "ai-key-secret"}, None, "the machine's ai-key-secret is not a Secret "
+                                                                              "Manager secret's name: not started"),
+                (on, "ai-allow-external", "the machine's ai-allow-external could not be read: not started"),
+                (on, "ai-key-provider", "the machine's ai-key-provider could not be read: not started"),
+                (on, "ai-key-secret", "the machine's ai-key-secret could not be read: not started"),
+                #  W1258's review: a provider's key pasted where the secret's name goes is refused, and never said
+                ({**on, "ai-key-secret": pasted}, None, "the machine's ai-key-secret looks like a provider's key, not a "
+                                                        "secret's name: not started")):
+            r, calls, asked = boot(values, unread=unread)
+            assert r.returncode == 1 and calls == [] and f"workstation-startup: {sentence}" in r.stdout, (
+                values, unread, r.stdout, calls)
+            assert "secretmanager" not in asked, (values, asked)
+        #  A SECRET THAT CANNOT BE READ: the platform starts with the external model off, and the log says why
+        for sm, why in (("denied", "the secret w1258-key could not be read (Secret Manager answered 403 PERMISSION_DENIED): "
+                                   "the machine's service account may not read it (the Secret Accessor role on it)"),
+                        ("scope", "the secret w1258-key could not be read (Secret Manager answered 403 PERMISSION_DENIED "
+                                  "ACCESS_TOKEN_SCOPE_INSUFFICIENT): the machine's access scopes do not include cloud-platform"),
+                        ("disabled", "the secret w1258-key could not be read (Secret Manager answered 403 PERMISSION_DENIED "
+                                     "SERVICE_DISABLED): the Secret Manager API is not enabled in the project"),
+                        ("notfound", "the secret w1258-key could not be read (Secret Manager answered 404 NOT_FOUND): Secret "
+                                     "Manager has no such secret, or no version of it"),
+                        ("down", "the secret w1258-key could not be read (no answer from Secret Manager)"),
+                        ("empty", "the secret w1258-key holds no key (its latest version is empty, or is not one line of "
+                                  "printable characters)"),
+                        ("notoken", "the machine's service account gave no access token")):
+            r, calls, asked = boot(on, sm=sm, trace=sm == "denied")
+            assert r.returncode == 0, (sm, r.stdout[-600:], r.stderr[-600:])
+            run, seen = platform(calls)
+            assert ai(run) == ["--env=AI_ALLOW_EXTERNAL=false"] and seen == "", (sm, run, seen)
+            assert f"workstation-startup: the external model is off: {why}" in r.stdout.splitlines(), (sm, r.stdout)
+            assert "the external model is on" not in r.stdout, (sm, r.stdout)
+            assert ("secretmanager" in asked) == (sm != "notoken"), (sm, asked)
+        assert len(boots) == 27, len(boots)
+
+    #  READ AS CODE: AI_ALLOW_EXTERNAL is never set true in the script, only passed from the metadata's value, and the
+    #  key is touched in five places, none of them a print
+    code = "\n".join(ln.split(" #", 1)[0] for ln in script.splitlines() if not ln.lstrip().startswith("#"))
+    assert not re.search(r"AI_ALLOW_EXTERNAL\W{0,3}=\W{0,3}true", code, re.I), "the script turns the external model on"
+    assert re.findall(r"\bAI_EXTERNAL=\S+", code) == ["AI_EXTERNAL=false", "AI_EXTERNAL=true"], re.findall(r"AI_EXTERNAL=\S+", code)
+    assert 'if read_ai_key "$project" "$secret_name"; then\n            AI_EXTERNAL=true\n' in code, "on without the key read"
+    uses = [ln.strip() for ln in code.splitlines() if re.search(r"\$\{?AI_KEY\b", ln)]
+    assert uses == ['if [ "$AI_EXTERNAL" = "true" ] && [ -n "$AI_KEY_VAR" ] && [ -n "$AI_KEY" ]; then',
+                    '( export "$AI_KEY_VAR=$AI_KEY"; "${@:1:$#-1}" --env=AI_ALLOW_EXTERNAL="$AI_EXTERNAL" --env="$AI_KEY_VAR" "${!#}" )',
+                    "AI_KEY=${AI_KEY%$'\\r'}", 'if ! [[ "$AI_KEY" =~ ^[[:graph:]]+$ ]]; then', '[ -n "$AI_KEY" ] && read=0'], uses
+    for fn in ("with_ai() {", "read_ai_key() {"):
+        body = script.split("\n" + fn, 1)[1].split("\n}\n", 1)[0]
+        assert body.split("\n", 2)[1].lstrip().startswith("{ local trace=$-") and body.split("\n", 2)[1].endswith(
+            "; set +x; } 2>/dev/null"), (fn, "traces before it turns tracing off")
+        assert body.rstrip().splitlines()[-2:][0].strip() == 'case "$trace" in *x*) set -x ;; esac', fn
+    main = script.split("\nmain() {\n", 1)[1].split("\n}\n", 1)[0]
+    assert main.index("read_ai_key") < main.index("docker stop") and main.count("with_ai docker run ") == 1
+    #  the image is pulled as before, as the machine's own service account: no key file, no other token source
+    assert 'docker-credential-gcr configure-docker --registries "$REGION-docker.pkg.dev" || exit 1' in main
+    assert main.index('docker-credential-gcr configure-docker') < main.index('docker pull "$image"') < main.index("docker stop")
+    assert not re.search(r"GOOGLE_APPLICATION_CREDENTIALS|--token-source|gcr-login|docker login|_json_key", script)
+    front = script.split("start_front() {", 1)[1].split("\n}\n", 1)[0]
+    assert front.count("with_ai docker run --name=workstation") == 1 and "with_ai docker run --name=caddy" not in front
+
+    #  THE GUIDE: step 13, what the Owner sets, and no key
+    sec = read("docs/DEPLOYMENT.md").split("## The Google Cloud deploy, step by step (P4.5)", 1)[1].split("\n## ", 1)[0]
+    thirteen = re.split(r"^\*\*Step \d+\. ", sec, flags=re.M)[13]
+    assert thirteen.startswith("The external model, only when the Owner turns it on"), thirteen[:120]
+    blocks = [" ".join(b.replace("\\\n", " ").split()) for b in re.findall(r"```bash\n(.*?)```", thirteen, re.S)]
+    member = "--member=\"serviceAccount:workstation-vm@PROJECT_ID.iam.gserviceaccount.com\""
+    assert blocks == [
+        "gcloud services enable secretmanager.googleapis.com iam.googleapis.com gcloud secrets create SECRET_ID "
+        "--data-file=-",
+        'gcloud iam service-accounts create workstation-vm --display-name="Workstation release machine"',
+        f'gcloud artifacts repositories add-iam-policy-binding workstation --location=us-central1 {member} '
+        '--role="roles/artifactregistry.reader" '
+        f'gcloud projects add-iam-policy-binding PROJECT_ID {member} --role="roles/logging.logWriter" '
+        f'gcloud projects add-iam-policy-binding PROJECT_ID {member} --role="roles/monitoring.metricWriter" '
+        f'gcloud secrets add-iam-policy-binding SECRET_ID {member} --role="roles/secretmanager.secretAccessor"',
+        "gcloud compute instances stop workstation --zone=us-central1-a gcloud compute instances set-service-account "
+        "workstation --zone=us-central1-a --service-account=workstation-vm@PROJECT_ID.iam.gserviceaccount.com "
+        "--scopes=cloud-platform gcloud compute instances start workstation --zone=us-central1-a",
+        "gcloud compute instances add-metadata workstation --zone=us-central1-a --metadata=ai-key-provider=PROVIDER,"
+        "ai-key-secret=SECRET_ID,ai-allow-external=true sudo google_metadata_script_runner startup"], blocks
+    flat = " ".join(thirteen.split())
+    for said in ("The key is never in the tree or in the metadata, and the startup script writes it to no file",
+                 "Docker keeps a container's environment with its settings, so the key is in the platform's container "
+                 "settings under /var/lib/docker, on the boot disk, where root alone reads them, and `sudo docker inspect "
+                 "workstation` shows it",
+                 "Step 5's snapshots are of the data disk alone and never hold it",
+                 "The startup script drops the line ending Enter leaves after the key, a newline or a carriage return and "
+                 "a newline, and refuses a key of more than one line",
+                 "`GET https://secretmanager.googleapis.com/v1/projects/PROJECT_ID/secrets/SECRET_ID/versions/latest:access`",
+                 '"A base64-encoded string" [sm-access] [sm-payload]', 'access to "only that secret" [sm-roles]',
+                 '"Requires the following OAuth scope: https://www.googleapis.com/auth/cloud-platform" [sm-access]',
+                 '"To change a VM\'s service account and access scopes, you must first stop the VM" [vm-scopes]',
+                 '"might automatically be granted the Editor role" [sa-default]',
+                 '("Enable the IAM API, if it is not already enabled" [sa-wait])',
+                 '"After you create a service account, you might need to wait for 60 seconds or more before you use the '
+                 'service account" [sa-wait]',
+                 "an account of its own, workstation-vm, holding only what it uses",
+                 '"fetches the credentials of the _service account_ associated with the VM from the metadata server" [dcg]',
+                 '"must have both Artifact Registry permissions and storage access scope configured"',
+                 "an access-denied answer is one, whether the account lacks the role, the machine lacks the scope or the "
+                 "API is not enabled",
+                 "A secret that cannot be read starts the platform with the external model off, and the log says why"):
+        assert said in flat, ("step 13 does not say", said)
+    seven = " ".join(re.split(r"^\*\*Step \d+\. ", sec, flags=re.M)[7].split())
+    assert "The pull needs Artifact Registry Reader on the repository and a scope that reads storage [ar-access]" in seven
+    assert "NOT READ HERE: the roles the machine's service account needs to pull" not in seven
+    #  W1241's NOT BUILT line, where W1241 is in the tree, says what is built now (W1258's review)
+    assert "starts the platform with neither a provider's key nor the switch" not in " ".join(
+        read("docs/DEPLOYMENT.md").split()), "the guide still says the startup script passes no key and no switch"
+    #  ... nor, beside the startup script that turns it on from the metadata, that nothing here turns it on (W1241's
+    #  second review)
+    assert "nothing in this repository turns it on. " not in " ".join(read("docs/DEPLOYMENT.md").split()), (
+        "the guide still says nothing in this repository turns the switch on, beside the startup script that does")
+    assert not re.search(r"\bsk-|AIza|ai-key-secret=[a-z]", thirteen), "step 13 holds a key or a secret's real name"
