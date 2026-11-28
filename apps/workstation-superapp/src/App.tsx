@@ -108,7 +108,7 @@ import { HorizonCompanion } from './pages/governance/HorizonCompanion';
 import { Login } from './pages/Login';
 import { SetPassword } from './pages/SetPassword';   // W1671 - the page an invitation's link opens
 import { installAuth, sendSignedOutToLogin } from './lib/auth';
-import { syncWorkspaceFromServer } from './lib/outputHistory';
+import { WorkspaceSync } from './components/layout/WorkspaceSync';   // W1687 - the server workspace, once per sign-in
 import { applyDocumentDirection } from './lib/i18n';
 
 // W296 - the bearer token rides on every /api call app-wide (honest no-op when auth is off)
@@ -123,11 +123,12 @@ function App() {
   const [runTutorial, setRunTutorial] = useState(false);
 
   useEffect(() => {
-    // §9 — adopt the signed-in user's server-side workspace (no-op in auth-off mode)
-    syncWorkspaceFromServer();
+    //  §9 — the signed-in person's server-side workspace is adopted by <WorkspaceSync /> below, at boot and once at each
+    //  change of who is signed in (W1687, FU-1962). Adopted here on every 'ws:user-prefs', it ran at a sign-in before
+    //  the token was stored, and adopting preferences fires 'ws:user-prefs' itself, so it was read again without end.
     applyDocumentDirection();      // §14 (W370) — genuine RTL layout for Arabic/Urdu
-    const onIdentity = () => { syncWorkspaceFromServer(); applyDocumentDirection(); };
-    window.addEventListener('ws:user-prefs', onIdentity);
+    const onPrefs = () => { applyDocumentDirection(); };
+    window.addEventListener('ws:user-prefs', onPrefs);
     try {
       if (!localStorage.getItem('ws_tour_seen_v1')) setRunTutorial(true);
     } catch { silenceIsRight('with no browser storage the tour is skipped rather than shown on every load')(); }
@@ -135,7 +136,7 @@ function App() {
     window.addEventListener('ws:start-tour', start);
     return () => {
       window.removeEventListener('ws:start-tour', start);
-      window.removeEventListener('ws:user-prefs', onIdentity);
+      window.removeEventListener('ws:user-prefs', onPrefs);
     };
   }, []);
 
@@ -158,6 +159,7 @@ function App() {
     <ErrorBoundary>
     {/* W793 (FU-984 R5[6]) - PlayfulEffectsManager is archived: it fetched XP from a stub router nothing else used */}
     <Joyride steps={steps} run={runTutorial} callback={onTour} continuous showProgress showSkipButton />
+    <WorkspaceSync />
     <Shell>
       {() => (
         <ErrorBoundary>

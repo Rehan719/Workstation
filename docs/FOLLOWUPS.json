@@ -29534,11 +29534,14 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1687",
       "note": "",
       "slot_source": "P4.1: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round a reproduction in lane L3 (W1500)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1687: reproduced first, then fixed. The reproduction, at the base (_int_v45d), with the real App mounted (its Shell stood in by a stub), GET /api/v1/user/workspace answered with the route's own shape, each answer in a later task, and every read counted and held past 40: signed in at boot with a page pinned in the server workspace, the workspace was read 41 times in 300 ms (every read the stub would answer, and one more); after a sign-in made in the page, not once (a first run that answered at once never yielded and was killed out of memory). The order at the base: setToken called _clearLocalUserData, which dispatched 'ws:output-history', 'ws:user-prefs' and 'ws:identity', each heard at once, and only then stored the token; App.tsx's onIdentity, on 'ws:user-prefs', called syncWorkspaceFromServer, which found no token (or, over another sign-in, the last person's) and read nothing (or read with it); adopting a workspace whose preferences are not empty calls setPrefs, which dispatches 'ws:user-prefs', which App.tsx heard again, without end. The sidebar's own read of the session (useIdentity, W1237) already waited for setToken and saw the token, and Sidebar.tsx holds no workspace sync: it is unchanged. Built: lib/auth.ts's setToken clears, stores the token, then tells every panel (_tellWhoChanged, the same three events in their order), and clearToken removes the token, clears, then tells; a renewal tells nothing. The sync is components/layout/WorkspaceSync.tsx, rendered once by App.tsx, read at boot and on each 'ws:identity', never on 'ws:user-prefs'; App.tsx's own preference listener sets the document's direction only. WorkspaceSync.test.tsx mounts the real WorkspaceSync and the real sidebar against the session and workspace routes' captured answers (two made-up accounts) and counts the reads, each answered in a later task and held past 20, after a 300 ms quiet window: a sign-in made in the page is told with the token stored and reads once with it; signed in at boot with a page pinned, one read and none for a preference's change or two renders; a sign-out none and the next sign-in one; a sign-in over another never with the last person's token; none once unmounted. Run against the base's behaviour (the sync moved verbatim, the base's auth.ts) all five cases were red; after the fix all five pass. test_w1237's and test_w1253's pins on setToken's order changed on purpose. test_w1687 holds the order in auth.ts, the sidebar's and the sync's listeners, and runs that one vitest file."
     },
     {
       "id": "FU-1963",
@@ -30382,6 +30385,23 @@
       "note": "",
       "slot_source": "P5.13, as FU-1985 (decision 17 of the assessment, accepted 2026-11-27): an explicit ask for a care plan through a general route meets the Care form's checks or is sent to the Care page",
       "tier": 2
+    },
+    {
+      "id": "FU-2007",
+      "title": "A workspace read answered after a change of who is signed in is adopted into the next person's browser store and pushed to their server workspace",
+      "why": "Found in W1687 (2026-11-28), beside FU-1962, and driven once on W1687's tree with the real WorkspaceSync and sidebar mounted: signed in at boot as one made-up account, its workspace answer held while it signed out and a second signed in, then let go. syncWorkspaceFromServer in apps/workstation-superapp/src/lib/outputHistory.ts asks signedIn() once, before it reads GET /api/v1/user/workspace, and never after the answer comes: the first account's history and its pinned page were adopted into the browser store setToken had just cleared for the second, shown in the second account's sidebar, and pushed by scheduleWorkspacePush (every write of the local history schedules one) 1.2 s later into the second account's server workspace, under its token. The window is one read's round trip: WorkspaceSync reads at boot and once per change of who is signed in, My Work and Genesis once on mount. lib/auth.ts's exchange already refuses an answer that belongs to a session that is gone (getToken() !== from). ACCEPT: the sync keeps the token it asked with and adopts nothing, writes nothing and pushes nothing when the token stored has changed by the time its answer is read; a rendered test holds the first account's answer across a sign-out and a sign-in and finds nothing of theirs on the second account's page, in this browser's store or in any push. Blind: drop the check, and it is red.",
+      "source": "W1687 (the workspace sync's read across a change of who is signed in, driven on W1687's tree)",
+      "found": "2026-11-28",
+      "files": [
+        "apps/workstation-superapp/src/lib/outputHistory.ts"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1, as FU-1962 (W1687): what the shell does when who is signed in changes is that item's readiness for sign-in on"
     }
   ],
   "routes": [
