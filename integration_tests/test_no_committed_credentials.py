@@ -7,23 +7,15 @@ This test reads every tracked file and fails on a key-shaped value, so the next 
 It reports the path, the line and the KIND, and never prints a value.
 """
 import pathlib
-import re
 import subprocess
 
+#  W1680 - THE SCREEN'S OWN SHAPES, never a copy: the ten key shapes are agentic_core/privacy_exposure.py's
+#  CREDENTIAL_SHAPES, the one list the commit hook, the push hook (scripts/privacy_check.py --push) and the platform's
+#  route read, so this test and the hooks cannot drift apart. Each pattern there is written so that it does not match
+#  its own source text.
+from agentic_core.privacy_exposure import CREDENTIAL_SHAPES as SHAPES
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-#  each pattern is written so that it does not match its own source text
-SHAPES = [
-    ("an AI provider key", re.compile(r"sk-(?:proj-|ant-)?[A-Za-z0-9_\-]{32,}")),
-    ("a payment provider key", re.compile(r"(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}")),
-    ("a webhook signing secret", re.compile(r"whsec_[A-Za-z0-9]{24,}")),
-    ("a Google API key", re.compile(r"AIza[0-9A-Za-z_\-]{35}")),
-    ("a Google sign-in client secret", re.compile(r"GOCSPX-[A-Za-z0-9_\-]{20,}")),
-    ("a database address with a password", re.compile(r"mongodb(?:\+srv)?://[^\s:/@<]+:[^\s@/<]{4,}@")),
-    ("a source-host token", re.compile(r"gh[pousr]_[A-Za-z0-9]{36,}")),
-    ("a cloud access key id", re.compile(r"AKIA[0-9A-Z]{16}")),
-    ("a private key block", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----")),
-    ("a service-account file", re.compile(r'"type"\s*:\s*"service_account"')),
-]
 #  a file that holds the SHAPE on purpose, as a phrase its own screen must recognise - by exact path and kind
 ALLOWED = {("scripts/screen_phrasings.py", "a private key block")}
 REDACTED = ["_archive/docs/archive/AI-Driven Quranic Education Platfor SAVED.txt",

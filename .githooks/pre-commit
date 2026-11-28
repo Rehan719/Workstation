@@ -1,0 +1,10 @@
+#!/bin/sh
+# workstation privacy check (W732)
+# W1680 - the commit check. Committed as .githooks/pre-commit, which git runs once core.hooksPath is .githooks
+# (python scripts/install_privacy_hook.py sets it), and written to <git common dir>/hooks/pre-commit as well. A hook
+# that was there before is kept as pre-commit.before-privacy and runs first.
+COMMON="$(git rev-parse --git-common-dir)" || exit 2
+if [ -x "$COMMON/hooks/pre-commit.before-privacy" ]; then "$COMMON/hooks/pre-commit.before-privacy" "$@" || exit $?; fi
+TOP="$(git rev-parse --show-toplevel)" || exit 2
+PY="$TOP/venv/Scripts/python.exe"; [ -x "$PY" ] || PY="$TOP/venv/bin/python"; [ -x "$PY" ] || PY=python
+exec "$PY" "$TOP/scripts/privacy_check.py" --staged
