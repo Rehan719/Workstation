@@ -281,8 +281,10 @@ def _ai_text_carries1508(a: Dict[str, Any]) -> tuple:
 #  religious-content screen has read what it sends; an education tool's route decides by the person's tick
 #  (education_class); a call with no domain bound declares nothing of its own, as before. confirmable: every education
 #  tool's call is made inside its route's own declared_exactly(education_class), which carries the person's tick (W1261).
-@_dc1508.declares_by_domain(_ai_text_carries1508, confirmable=True)
+#  2026-11-28: the run's span stays the outermost wrapper (test_w847 reads ai_text's own code as the span's), and the
+#  declaration is made inside it, around the call itself
 @_spans_run847("ai_call")          # W847 (FU-1121) - the model attempt inside is held, not spent twice
+@_dc1508.declares_by_domain(_ai_text_carries1508, confirmable=True)
 async def ai_text(prompt: str, agent: str, timeout: float = 30.0,
                   owner_id: str | None = None, augment: bool = False,
                   realm: str = "", domain: str = "",
