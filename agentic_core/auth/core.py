@@ -11,7 +11,8 @@ Design:
 
 JWT flow:
   POST /api/v1/auth/token       — username + password → access_token + refresh_token
-  POST /api/v1/auth/refresh     — refresh_token → new access_token
+  POST /api/v1/auth/refresh     — refresh_token → new access_token + new refresh_token; the one given is retired,
+                                  and sent again it ends its sign-in (W1503)
   POST /api/v1/auth/register    — create a new user account
   GET  /api/v1/auth/me          — return current user info
   POST /api/v1/auth/api-key     — generate a long-lived API key for the caller
@@ -228,6 +229,98 @@ def _refuse_a_token_from_before_ids(payload: dict) -> None:
         raise HTTPException(status_code=401, detail=("This sign-in was issued before tokens carried the account's "
                                                      "id: sign in again."), headers={"WWW-Authenticate": "Bearer"})
 
+
+#  W1503 (FU-1897) - A SIGN-IN THAT CAN BE ENDED. Every sign-in is a chain: the sign-in route starts one, and each
+#  refresh hands out the chain's next refresh token and retires the one it was given. The account record holds, read
+#  and written whole under the store's lock, its token generation (TOKEN_GEN) and, for each live chain, the one
+#  refresh token id that may still be used (REFRESH_CHAINS: chain id -> {"jti", "exp", "started_at", "renewed_at"}).
+#  Every token carries the generation it was issued under and its chain, a refresh token its own id (jti) too. So a
+#  refresh token is refused once used; sent again (a copy is in use: the person's, or one a thief holds) it ends its
+#  chain, so neither it nor the token issued in its place renews again, and the chain's access tokens are refused
+#  from their next request. A password change raises the generation and drops every chain (end_every_sign_in), so
+#  every token issued before it is refused, access and refresh alike.
+TOKEN_GEN = "token_gen"
+REFRESH_CHAINS = "refresh_chains"
+CHAINS_KEPT = 20                 # an account's live sign-ins; past this the one renewed longest ago is ended
+BEFORE_ENDING = "This sign-in was issued before a sign-in could be ended: sign in again."
+ENDED_BY_PASSWORD = "This sign-in was ended by a change of the account's password: sign in again."
+SIGN_IN_ENDED = "This sign-in has ended: sign in again."
+REPLAYED = ("This refresh token was already used, so the sign-in it belongs to is ended, wherever it was used: "
+            "sign in again.")
+
+
+def _token_gen(user: dict):
+    """W1503 - the account's token generation: 0 for an account that never had one, and None for a stored value that
+    is not a whole number, which no token matches."""
+    gen = user.get(TOKEN_GEN, 0)
+    return gen if isinstance(gen, int) and not isinstance(gen, bool) and gen >= 0 else None
+
+
+def _live_chains(user: dict, now: float) -> dict:
+    """W1503 - the account's chains that have not run out: a chain lives as long as the last token issued in it."""
+    held = user.get(REFRESH_CHAINS)
+    if not isinstance(held, dict):
+        return {}
+    return {cid: rec for cid, rec in held.items()
+            if isinstance(rec, dict) and isinstance(rec.get("jti"), str) and isinstance(rec.get("exp"), (int, float))
+            and not isinstance(rec.get("exp"), bool) and rec["exp"] > now}
+
+
+def _sign_in_ended(payload: dict, user: dict) -> str | None:
+    """W1503 - why a token of this account admits no more, or None while its sign-in is live. Read after
+    _same_account, so it speaks only of the account the token was issued to."""
+    gen = payload.get("gen")
+    if not isinstance(payload.get("chain"), str) or not isinstance(gen, int) or isinstance(gen, bool) or (
+            payload.get("type") == "refresh" and not isinstance(payload.get("jti"), str)):
+        return BEFORE_ENDING
+    held = _token_gen(user)
+    if held is None or gen != held:
+        return ENDED_BY_PASSWORD
+    if payload["chain"] not in _live_chains(user, time.time()):
+        return SIGN_IN_ENDED
+    return None
+
+
+def _ended(why: str) -> HTTPException:
+    return HTTPException(status_code=401, detail=why, headers={"WWW-Authenticate": "Bearer"})
+
+
+def end_every_sign_in(user: dict) -> None:
+    """W1503 (FU-1897) - ends every sign-in the account holds, on its record, which the caller writes whole under the
+    store's lock: the generation is raised, so every token issued before is refused, and every chain is dropped."""
+    user[TOKEN_GEN] = (_token_gen(user) or 0) + 1
+    user[REFRESH_CHAINS] = {}
+
+
+def _chain_exp(now: float) -> float:
+    return now + max(_REFRESH_TTL, _ACCESS_TTL) * 60
+
+
+def _start_chain(user: dict) -> tuple[str, str]:
+    """W1503 - a new chain on the account record (the caller holds the store's lock and writes the record): its id
+    and its first refresh token's id. Chains that ran out are dropped, and past CHAINS_KEPT the chain renewed longest
+    ago is ended."""
+    now = time.time()
+    if _token_gen(user) is None:                  # a generation no token can match: started again, every chain ended
+        end_every_sign_in(user)
+    chains = _live_chains(user, now)
+    chain, jti = secrets.token_urlsafe(18), secrets.token_urlsafe(18)
+    stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    chains[chain] = {"jti": jti, "exp": _chain_exp(now), "started_at": stamp, "renewed_at": None}
+    while len(chains) > CHAINS_KEPT:
+        chains.pop(min(chains, key=lambda c: chains[c]["exp"]))
+    user[REFRESH_CHAINS] = chains
+    return chain, jti
+
+
+def _pair(user: dict, chain: str, jti: str) -> "TokenResponse":
+    """W1503 - a sign-in's two tokens: each carries the account's id and generation and its chain, the refresh token
+    its own id too."""
+    marks = {"gen": _token_gen(user), "chain": chain}
+    access = _make_token({**_claims(user, "access"), **marks}, _ACCESS_TTL)          # W1198b - each carries the id
+    refresh = _make_token({**_claims(user, "refresh"), **marks, "jti": jti}, _REFRESH_TTL)
+    return TokenResponse(access_token=access, refresh_token=refresh, expires_in=_ACCESS_TTL * 60)
+
 # ── Dependency: current user ──────────────────────────────────────────────────
 
 API_KEY_MARK = "wstn_"
@@ -307,6 +400,9 @@ async def get_current_user(token: Optional[str] = Depends(_oauth2_scheme), reque
     user = _get_user(sub)
     if not user or not _same_account(payload, user):        # W1198b - only the account it was issued to
         raise HTTPException(status_code=401, detail="User not found.")
+    _why1503 = _sign_in_ended(payload, user)                 # W1503 - its sign-in ended by a replay or a password change
+    if _why1503:
+        raise _ended(_why1503)
 
     _refuse_a_write_by_a_reader(user, request)
     return user
@@ -438,6 +534,7 @@ async def login(request: Request, form: OAuth2PasswordRequestForm = Depends()):
                 users = _load_users()
                 users["admin"]["hashed_password"] = _pwd_ctx.hash(env_pw)
                 users["admin"]["password_source"] = "env"
+                end_every_sign_in(users["admin"])        # W1503 - a password change ends every sign-in
                 _save_users(users)
                 user = users["admin"]
     if not user or not _pwd_ctx.verify(form.password, user["hashed_password"]):
@@ -449,9 +546,18 @@ async def login(request: Request, form: OAuth2PasswordRequestForm = Depends()):
             headers={"WWW-Authenticate": "Bearer"},
         )
     _ATTEMPTS.pop(_name865, None)                 # W865 - a successful sign-in clears its name's count
-    access = _make_token(_claims(user, "access"), _ACCESS_TTL)          # W1198b - each carries the account's id
-    refresh = _make_token(_claims(user, "refresh"), _REFRESH_TTL)
-    return TokenResponse(access_token=access, refresh_token=refresh, expires_in=_ACCESS_TTL * 60)
+    #  W1503 (FU-1897) - the sign-in starts a chain on the account record: read again, whole, under the store's lock,
+    #  and written with it; an account changed since its password was checked is not signed in to
+    with _users_mutation():
+        users = _load_users()
+        held = users.get(form.username)
+        if not isinstance(held, dict) or held.get("user_id") != user.get("user_id") \
+                or held.get("hashed_password") != user.get("hashed_password"):
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Incorrect username or password.",
+                                headers={"WWW-Authenticate": "Bearer"})
+        chain, jti = _start_chain(held)
+        _save_users(users)
+    return _pair(held, chain, jti)
 
 
 @router.post("/refresh", response_model=TokenResponse)
@@ -461,12 +567,32 @@ async def refresh(req: RefreshRequest):
         raise HTTPException(status_code=400, detail="Not a refresh token.")
     _refuse_a_token_from_before_ids(payload)         # W1198b - the refresh token's too
     username = payload.get("sub")
-    user = _get_user(username)
-    if not user or not _same_account(payload, user):        # W1198b - a refresh token is its account's alone
-        raise HTTPException(status_code=401, detail="User not found.")
-    access = _make_token(_claims(user, "access"), _ACCESS_TTL)
-    new_refresh = _make_token(_claims(user, "refresh"), _REFRESH_TTL)
-    return TokenResponse(access_token=access, refresh_token=new_refresh, expires_in=_ACCESS_TTL * 60)
+    #  W1503 (FU-1897) - A REFRESH TOKEN IS RETIRED ON USE: the account's record is read, checked and written whole
+    #  under the store's lock, so of two uses of one token only the first is answered
+    with _users_mutation():
+        users = _load_users()
+        user = users.get(username) if isinstance(username, str) else None
+        if not isinstance(user, dict) or not _same_account(payload, user):   # W1198b - its account's alone
+            raise HTTPException(status_code=401, detail="User not found.")
+        why = _sign_in_ended(payload, user)
+        if why:
+            raise _ended(why)
+        chains = _live_chains(user, time.time())
+        chain = chains.get(payload["chain"])
+        if chain is None:                             # it ran out between the two readings of the clock
+            raise _ended(SIGN_IN_ENDED)
+        if chain["jti"] != payload["jti"]:
+            #  a retired refresh token sent again: a copy is in use, so the chain is ended for whoever holds it
+            chains.pop(payload["chain"])
+            user[REFRESH_CHAINS] = chains
+            _save_users(users)
+            raise _ended(REPLAYED)
+        jti = secrets.token_urlsafe(18)
+        chain.update(jti=jti, exp=_chain_exp(time.time()),
+                     renewed_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+        user[REFRESH_CHAINS] = chains
+        _save_users(users)
+    return _pair(user, payload["chain"], jti)
 
 
 #  W864 (FU-1152) - NAMES NO PERSON MAY HOLD. Records made while sign-in was off are owned under the label 'default'

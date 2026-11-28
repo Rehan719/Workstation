@@ -16,6 +16,9 @@ BEFORE agentic_core.auth.core is imported, because importing it makes the first 
 would replace a store it could not read with one holding only the admin. Nothing is ever written over a store that
 was not read whole, or over one another user owns: written by the command's user, it would become one the
 platform could no longer read (W1198).
+
+Setting the password ends every sign-in the account held, in the same write (W1503, FU-1897): every token issued
+before it, access and refresh, is refused from its next request, so whoever was signed in signs in again.
 """
 from __future__ import annotations
 
@@ -115,10 +118,12 @@ def main(argv=None) -> int:
             acct["hashed_password"] = hashed
             acct["password_source"] = SET_BY_OWNER
             acct["password_set_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+            core.end_every_sign_in(acct)                # W1503 (FU-1897) - every token issued before is refused
             core._save_users(users)
     except HTTPException as exc:
         return _refuse(f"the users store is busy ({exc.detail})")
-    print(f"The password for {username} is set. Only its hash is stored, in the users store on the data disk.")
+    print(f"The password for {username} is set. Only its hash is stored, in the users store on the data disk. "
+          f"Every sign-in the account held is ended: whoever was signed in signs in again.")
     return 0
 
 
