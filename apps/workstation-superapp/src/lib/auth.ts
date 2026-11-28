@@ -79,6 +79,10 @@ export function signInAddress(ended: boolean): string {
  *  held has ended, and the sign-in page says so. */
 export function goToSignIn(ended: boolean): void {
   if (window.location.pathname === '/login') return;
+  //  W1671 - the page an invitation's link opens is for a person with no sign-in yet: it is never sent away from, however
+  //  its address is written (the router matches it in any case and with a closing '/'), so its token never rides into
+  //  ?next=, which the browser sends to the server and its access log (review 2)
+  if (window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/set-password') return;
   if (getToken() || getRefreshToken()) clearToken();
   window.location.assign(signInAddress(ended));
 }

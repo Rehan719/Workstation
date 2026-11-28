@@ -105,6 +105,7 @@ import { Support } from './pages/support/Support';
 import { HorizonGuardrails } from './pages/governance/HorizonGuardrails';
 import { HorizonCompanion } from './pages/governance/HorizonCompanion';
 import { Login } from './pages/Login';
+import { SetPassword } from './pages/SetPassword';   // W1671 - the page an invitation's link opens
 import { installAuth, sendSignedOutToLogin } from './lib/auth';
 import { syncWorkspaceFromServer } from './lib/outputHistory';
 import { applyDocumentDirection } from './lib/i18n';
@@ -246,6 +247,7 @@ function App() {
           <Route path="/landing"    element={<Navigate to="/" replace />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/login"    element={<Login />} />
+          <Route path="/set-password" element={<SetPassword />} />
 
           {/* ── Extended (wired, reachable by URL) ───────────────────── */}
           <Route path="/cognitive-introspection" element={<CognitiveIntrospection />} />

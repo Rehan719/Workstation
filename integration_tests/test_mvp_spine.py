@@ -62714,9 +62714,12 @@ def test_w683_every_mounted_route_asks_or_is_declared_public_and_the_strict_chec
     stale = [f"{r['method']} {r['path']}" for r in rows if r["stale_declaration"]]
     assert not stale, f"declared public and yet asks - the list is stale: {stale}"
     assert ap.verdict(rows, has, strict=True) == 0, [r for r in rows if r["state"] == "OWED"]
-    #  a public route that WRITES is one of the three by which a caller comes to have a token, and nothing else
+    #  a public route that WRITES is one of the three by which a caller comes to have a token, or the route the page an
+    #  invitation's link opens sets the person's own password with, which takes the link's token and hands out none
+    #  (W1671, changed on purpose); nothing else
     public_writes = sorted(r["path"] for r in rows if r["state"] == "public" and r["writes"])
-    assert public_writes == ["/api/v1/auth/refresh", "/api/v1/auth/signup", "/api/v1/auth/token"], public_writes
+    assert public_writes == ["/api/v1/auth/refresh", "/api/v1/auth/set-password", "/api/v1/auth/signup",
+                             "/api/v1/auth/token"], public_writes
     #  every declared line names a route that is really mounted (a line for a route that is gone is dead weight)
     import json as _json
     #  (the two page routes are mounted only where the pages have been built - not on the build server, and not
@@ -115926,3 +115929,496 @@ def test_w1670_the_first_outside_reviewer_is_an_owner_row_with_its_checklist_and
     assert _mr.external_allowed() is False and _op.REAL_MONEY_ENABLED is False, "the external or real-money switch is on"
     env = read(".env.example")
     assert "\nAI_ALLOW_EXTERNAL=false\n" in env and "\nAUTH_ENABLED=false " in env, "the example environment sets a switch"
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1671 - an administrator invites a person, who sets their own password from a single-use link
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1671_an_invited_person_sets_their_own_password_from_a_single_use_link_never_kept_logged_or_shown_twice(
+        client, tmp_path, monkeypatch, capsys, caplog, request):
+    """W1671 (P4.1, a security round; the Owner's request of 2026-11-27, item 2): the smallest safe invite flow. An
+    administrator invites a person by name, email address and role (POST /api/v1/auth/invite) and is answered once with
+    a single-use set-password link; the server sends no email; the person sets their own password from the link (POST
+    /api/v1/auth/set-password) and then signs in normally. Held here, through the real routes on a made-up store, with
+    sign-in on in this process only (monkeypatch):
+    1. SIGN-IN OFF: both routes refuse with their own reason, and nothing is written;
+    2. THE PERIMETER: the invitation asks who is calling and is an administrator's alone; the set-password route is
+       public on purpose, declared in docs/PUBLIC_ROUTES.json with its reason;
+    3. AN INVITATION: an invited account under the email address, with no password, which cannot sign in; the link
+       is answered once, not cached, its token 32 random bytes, URL-safe, in the link's fragment; the store holds only
+       its SHA-256, with the account's id and an expiry 72 hours ahead; no other answer carries the token or its hash;
+       only "reviewer" until W1672; a name, an address, a role or a field the route does not take, an account that
+       is not waiting for its password, or an address another account holds written another way, is refused with
+       nothing written; a store that cannot be read whole is never written over;
+    4. INVITED AGAIN while unused: the account is kept and the link replaced, the old one refused;
+    5. THE LINK: the password rules are read first; a used, expired, unknown or malformed token, one whose stored
+       account id is not its account's, one for an account with a password, and one for an account whose access was
+       revoked (W1672's mark; review 1), or one holding a character no issued token holds (review 2), get one
+       refusal, the same body, and write nothing, and such an account is not invited again; a password longer than the
+       hasher takes, or one the hasher cannot encode, is refused in a sentence (reviews 1 and 2); every token is drawn
+       from secrets.token_urlsafe with 32 bytes or more (review 2); the hashes are compared in constant time; a write
+       that fails leaves the link working; of two
+       uses at once only one sets a password; once used the password is set, the link retired, every sign-in ended
+       and nothing signed in; the person then signs in normally; the set_password command retires a link too;
+    6. NEVER KEPT: no token, link or password typed is in any log record, the printed output, any file under the
+       data root, or any file of the repository written while the guard ran (review 1);
+    7. THE PAGES: the invite panel in Settings, shown to administrators only, the link once with the words; the page
+       at /set-password, which the sign-in redirect leaves alone however its address is written (review 2) and which
+       takes the token out of the address; their
+       rendered tests, whose sentences are the route's own;
+    8. self-serve sign-up stays off and its route unchanged; AUTH_ENABLED stays off in the tree.
+    The guard's own failures say which check failed and never show a token, a link or a password: what holds one is
+    compared first, and only the outcome is asserted (`kept`, `leaked`); a log line that holds one is kept from
+    pytest's report and the console (`_Withheld`), and held in the guard's own capture, which fails on it."""
+    import asyncio
+    import base64
+    import hashlib
+    import inspect
+    import json
+    import logging
+    import os
+    import pathlib
+    import re
+    import threading
+    import time as _time
+
+    from fastapi import HTTPException
+    from starlette.requests import Request as _Req
+
+    from agentic_core import config as _config
+    from agentic_core.app_mvp import app as _app
+    from agentic_core.auth import core
+    from agentic_core.auth import invite as inv
+    from agentic_core.auth import set_password as sp
+    root = pathlib.Path(__file__).resolve().parents[1]
+    read = lambda rel: (root / rel).read_text(encoding="utf-8")  # noqa: E731
+    if not core._AUTH_DEPS_OK:
+        import pytest
+        pytest.skip("auth crypto deps not installed")
+    caplog.set_level(logging.DEBUG)
+    began = _time.time()                       # review 1 - a file of the repository written from here on is read
+    issued, typed = [], []                     # every token handed out and every password typed, looked for at the end
+
+    class _Withheld(logging.Filter):
+        """Keeps from pytest's report and the console a log line that holds a password typed here or anything shaped
+        like a token (43 URL-safe characters in a row: a token is logged before the guard knows it); the guard's own
+        capture, caplog, is not filtered, and the guard fails on what it holds."""
+        def filter(self, record):
+            try:
+                said = f"{record.getMessage()} {record.args!r}"
+            except Exception:                  # noqa: BLE001 - a record that cannot be said is not shown
+                return False
+            return not (any(s in said for s in typed) or re.search(r"[A-Za-z0-9_-]{43}", said))
+    withheld = _Withheld()
+    shown_to = [h for h in logging.getLogger().handlers if h is not caplog.handler]
+    for h in shown_to:
+        h.addFilter(withheld)
+    request.addfinalizer(lambda: [h.removeFilter(withheld) for h in shown_to])
+    data_root = pathlib.Path(_config.settings.data_dir).resolve()
+    store = tmp_path / "users.json"
+    monkeypatch.setattr(_config, "data_path", lambda *parts: tmp_path.joinpath(*parts))   # the command's store...
+    monkeypatch.setattr(core, "_USER_STORE", store)                                    # ...is the routes' store
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    for k in ("AUTH_ENABLED", "ADMIN_PASSWORD", "SELF_SERVE_SIGNUP_ENABLED"):
+        monkeypatch.delenv(k, raising=False)
+    admin_pw, user_pw = "w1671 the made-up admin password", "w1671 the made-up user password"
+    store.write_text(json.dumps({
+        "admin": {"user_id": "w1671-admin-id", "username": "admin", "role": "admin", "password_source": "owner-set",
+                  "hashed_password": core._pwd_ctx.hash(admin_pw), "created_at": "2026-11-27T20:00:00Z",
+                  "api_keys": []},
+        "w1671-user": {"user_id": "w1671-user-id", "username": "w1671-user", "role": "user",
+                       "hashed_password": core._pwd_ctx.hash(user_pw), "created_at": "2026-11-27T20:00:00Z",
+                       "api_keys": []}}), encoding="utf-8")
+    held = lambda: json.loads(store.read_text(encoding="utf-8"))  # noqa: E731
+    same = lambda raw: store.read_bytes() == raw  # noqa: E731
+    holds = lambda text, s: s in text  # noqa: E731   - asserted as a plain True/False, so a failure shows no secret
+    sha = lambda t: hashlib.sha256(t.encode("utf-8")).hexdigest()  # noqa: E731
+    typed += [admin_pw, user_pw]
+    REVIEWER = "reviewer@example.com"
+    ask = {"name": "A Made-up Reviewer", "email": "  Reviewer@Example.COM ", "role": "reviewer"}
+    WAITING = ("An account already holds this email address and is not one waiting to set its password: nothing was "
+               "changed.")
+    invite = lambda body, **kw: client.post("/api/v1/auth/invite", json=body, **kw)  # noqa: E731
+    setpw = lambda body: client.post("/api/v1/auth/set-password", json=body)  # noqa: E731
+    #  review 2 - a body sent as bytes, its JSON escaped to ASCII, so a lone surrogate reaches the route as one
+    setpw_raw = lambda body: client.post(  # noqa: E731
+        "/api/v1/auth/set-password", content=json.dumps(body).encode("ascii"),
+        headers={"Content-Type": "application/json"})
+    #  review 2 - every token is drawn from the secrets module with 32 bytes or more: a token derived from what is known
+    #  (the address and the time) has the same shape and would pass every other check here
+    import secrets as _secrets
+    real_draw, drawn = _secrets.token_urlsafe, []
+
+    def _draw(nbytes=None):
+        got = real_draw(nbytes)
+        drawn.append((nbytes, got))
+        return got
+    monkeypatch.setattr(_secrets, "token_urlsafe", _draw)
+
+    def bearer(name, pw):
+        got = client.post("/api/v1/auth/token", data={"username": name, "password": pw})
+        assert got.status_code == 200, (name, got.status_code)
+        return {"Authorization": f"Bearer {got.json()['access_token']}"}
+
+    def refused(answer, status, detail, what):
+        got = (answer.status_code, answer.json().get("detail"))
+        said = "(an answer that carries a link)" if "link" in answer.json() else answer.text[:300]
+        assert got == (status, detail), (what, said)
+
+    def token_of(answer):
+        assert answer.status_code == 200, answer.text[:300]      # a refusal: it carries no link
+        link = answer.json()["link"]
+        fragment = link.startswith("/set-password#token=")
+        assert fragment, ("the link is not the page's address with the token in its fragment", link.split("#")[0][:20])
+        tok = link[len("/set-password#token="):]
+        issued.append(tok)
+        return tok
+
+    def use(tok, pw, again=None):
+        typed.append(pw)
+        return setpw({"token": tok, "password": pw, "password_again": pw if again is None else again})
+
+    #  1. SIGN-IN OFF: there is no account to invite a person into, and nothing is written
+    before = store.read_bytes()
+    refused(invite(ask), 409, inv.NOTHING_TO_INVITE_INTO, "an invitation with sign-in off")
+    refused(use("w1671" * 10, "w1671 a made-up password"), 409, inv.NO_ACCOUNT_TO_SET, "a link with sign-in off")
+    refused(setpw({}), 409, inv.NO_ACCOUNT_TO_SET, "an empty body with sign-in off")
+    assert same(before), "a route wrote with sign-in off"
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+
+    #  2. THE PERIMETER: an administrator's alone; the set-password route public on purpose
+    admin, user = bearer("admin", admin_pw), bearer("w1671-user", user_pw)
+    before = store.read_bytes()
+    assert invite(ask).status_code == 401, "an invitation with no caller"
+    refused(invite(ask, headers=user), 403, "Admin access required.", "a user's invitation")
+    assert same(before), "a refused caller's invitation wrote"
+    rows = {(r["method"], r["path"]): r for r in _w683_perimeter().measure()[0]}
+    assert rows[("POST", "/api/v1/auth/invite")]["state"] == "asks", rows[("POST", "/api/v1/auth/invite")]
+    public = rows[("POST", "/api/v1/auth/set-password")]
+    assert (public["state"], public["writes"]) == ("public", True), public
+    declared = [d for d in json.loads(read("docs/PUBLIC_ROUTES.json"))["routes"]
+                if d["path"].startswith("/api/v1/auth/")]
+    line = [d for d in declared if d["path"] == "/api/v1/auth/set-password"]
+    assert len(line) == 1 and (line[0]["method"], line[0]["decision"]) == ("POST", "public") and \
+        "hands out no token" in line[0]["why"], line
+    assert not [d for d in declared if d["path"] == "/api/v1/auth/invite"], "the invitation is declared public"
+
+    #  3. AN INVITATION: an invited account with no password, and its link answered once
+    t0 = _time.time()
+    made = invite(ask, headers=admin)
+    first = token_of(made)
+    body = made.json()
+    shown = {k: v for k, v in body.items() if k != "link"}
+    assert (body["status"], body["username"], body["name"], body["role"], body["email_sent"],
+            body["replaced_an_unused_link"]) == ("invited", REVIEWER, "A Made-up Reviewer", "reviewer", False,
+                                                 False), shown
+    assert body["said"] == inv.SEND_IT_YOURSELF == ("Send this link from your own email. It works once and expires in "
+                                                    "72 hours.")
+    assert made.headers.get("cache-control") == "no-store", dict(made.headers)
+    random32 = bool(re.fullmatch(r"[A-Za-z0-9_-]{43,}", first)) and \
+        len(base64.urlsafe_b64decode(first + "=" * (-len(first) % 4))) >= 32
+    assert random32, ("the token is not 32 random bytes, URL-safe", len(first))
+    rec = held()[REVIEWER]
+    link = rec[inv.LINK_FIELD]
+    assert (rec["status"], rec["hashed_password"], rec["role"], rec["display_name"], rec["username"], rec["email"],
+            rec["invited_by"]) == ("invited", None, "reviewer", "A Made-up Reviewer", REVIEWER, REVIEWER, "admin"), rec
+    hashed = link["token_sha256"] == sha(first)
+    assert hashed and link["account_id"] == rec["user_id"], ("the store does not hold the token's SHA-256 with the "
+                                                             "account's id", link)
+    assert t0 + 72 * 3600 - 5 <= link["exp"] <= _time.time() + 72 * 3600 + 5, link["exp"] - t0
+    #  review 1 - the message shows the answer without its link (the whole answer would show the token)
+    assert body["expires_at"] == link["expires_at"] and body["expires_in_hours"] == 72, (shown, link)
+    kept = holds(store.read_text(encoding="utf-8"), first)
+    assert not kept, "the store holds the token itself"
+    for i, pw in enumerate(("None", "null", REVIEWER, "w1671 any made-up password")):
+        refused(client.post("/api/v1/auth/token", data={"username": REVIEWER, "password": pw}), 401,
+                "Incorrect username or password.", ("an invited account signed in", i))
+    for i, got in enumerate((client.get("/api/v1/auth/users", headers=admin),
+                             client.get("/api/v1/auth/me", headers=admin),
+                             client.get("/api/v1/auth/config"), client.get("/api/v1/auth/status"))):
+        kept = holds(got.text, first) or holds(got.text, link["token_sha256"])
+        assert got.status_code == 200 and not kept, ("another answer carries the token or its hash", i)
+    assert inv.INVITE_ROLES == ("reviewer",), "a role W1672 has not set is offered"
+    for name in ("member@example.com", "Clash@Example.com"):
+        typed.append("w1671 a member's made-up password")
+        assert client.post("/api/v1/auth/register", headers=admin, json={
+            "username": name, "password": "w1671 a member's made-up password", "role": "user"}).status_code == 200
+    before = store.read_bytes()
+    for i, wrong in enumerate(({**ask, "role": "admin"}, {**ask, "role": "user"}, {**ask, "role": "viewer"},
+                               {**ask, "role": ""}, {**ask, "email": "not an address"}, {**ask, "email": "a@b"},
+                               {**ask, "name": "  "}, {**ask, "name": "x" * 101}, {**ask, "password": "w1671 smuggled"},
+                               {"name": "x", "email": REVIEWER})):
+        got = invite(wrong, headers=admin)
+        carries = "link" in got.json()
+        assert got.status_code == 422 and not carries, ("an invitation the route does not take", i, got.status_code)
+    refused(invite({**ask, "email": "member@example.com"}, headers=admin), 409, WAITING, "an account with a password")
+    refused(invite({**ask, "email": "clash@example.com"}, headers=admin), 409, "An account already holds this email "
+            "address written another way: nothing was changed.", "an address held written another way")
+    assert same(before), "a refused invitation wrote"
+    _app.dependency_overrides[core.require_admin] = lambda: {"username": "admin", "role": "admin"}
+    try:                                   # the store is torn, so no caller could be read from it: the admin stood in
+        store.write_text("{not json", encoding="utf-8")
+        refused(invite({**ask, "email": "torn@example.com"}, headers=admin), 503,
+                "The users store could not be read whole, so nothing was changed.", "an invitation over a torn store")
+        assert store.read_text(encoding="utf-8") == "{not json", "a store that could not be read whole was written over"
+    finally:
+        _app.dependency_overrides.pop(core.require_admin, None)
+        store.write_bytes(before)
+
+    #  4. INVITED AGAIN while unused: the account kept, the link replaced
+    again = invite({**ask, "name": "A Made-up Reviewer Again"}, headers=admin)
+    second = token_of(again)
+    replaced = again.json()["replaced_an_unused_link"] is True and second != first
+    assert replaced, "the link was not replaced"
+    rec2 = held()[REVIEWER]
+    hashed = rec2[inv.LINK_FIELD]["token_sha256"] == sha(second)
+    assert hashed and (rec2["user_id"], rec2["display_name"]) == (rec["user_id"], "A Made-up Reviewer Again"), rec2
+    kept = holds(store.read_text(encoding="utf-8"), sha(first))
+    assert not kept, "the replaced link's hash is kept"
+
+    #  5. THE LINK: the rules first, then one refusal for every link that cannot be used
+    for tok in (second, "w1671-not-a-token-" * 3):
+        refused(use(tok, "short"), 422,
+                f"The password is shorter than {sp.MIN_LENGTH} characters: nothing was changed.", "a short password")
+        refused(use(tok, "w1671 long enough one", "w1671 long enough two"), 422,
+                "The two passwords differ: nothing was changed.", "two passwords")
+        #  review 1 - longer than the hasher takes was a 500 from a live link: refused in a sentence, before the token
+        before = store.read_bytes()
+        refused(use(tok, "w1671 " + "x" * inv.MAX_LENGTH), 422,
+                f"The password is longer than {inv.MAX_LENGTH} characters: nothing was changed.", "a password too long")
+        assert same(before), "a password too long wrote"
+        #  review 2 - an unpaired surrogate cannot be encoded for the hasher: it was a 500 from a live link and the
+        #  link's refusal from an unknown one, so the answer told which the token was (its text before the surrogate
+        #  is looked for at the end, the whole cannot be encoded to be looked for)
+        typed.append("w1671 a made-up password, then ")
+        odd = "w1671 a made-up password, then \ud800"
+        refused(setpw_raw({"token": tok, "password": odd, "password_again": odd}), 422, inv.UNENCODABLE,
+                "a password the hasher cannot encode")
+        assert same(before), "a password the hasher cannot encode wrote"
+    from passlib.utils import MAX_PASSWORD_SIZE
+    assert sp.MIN_LENGTH == 12 and inv.MAX_LENGTH <= MAX_PASSWORD_SIZE
+    assert core._pwd_ctx.hash("x" * inv.MAX_LENGTH), "a password as long as the route takes cannot be hashed"
+    for i, bad in enumerate((b"not json", b"[]", b'""', json.dumps({"token": second}).encode(),
+                             json.dumps({"token": second, "password": 123456789012345,
+                                         "password_again": 123456789012345}).encode())):
+        refused(client.post("/api/v1/auth/set-password", content=bad, headers={"Content-Type": "application/json"}),
+                422, inv.NOT_A_REQUEST, ("not a request", i))          # review 1: an index, not the body's token
+    pw = "w1671 the reviewer's made-up password"
+    before = store.read_bytes()
+    for i, tok in enumerate((first, "w1671" + second[5:], second[:-1], second + "x", "x" * 31, "x" * 257, 12345, None,
+                             ["a"], "")):
+        got = use(tok, pw)
+        assert (got.status_code, got.json()) == (400, {"detail": inv.LINK_REFUSED}), ("a link that cannot be used", i,
+                                                                                      got.text[:200])
+    #  review 2 - a token holding a character secrets.token_urlsafe never gives (a lone surrogate was a 500), sent
+    #  with the live token's length and its first characters
+    for i, tok in enumerate((second[:42] + "\ud800", second[:42] + "=", second[:41] + " x", second[:42] + "\u00e9")):
+        got = setpw_raw({"token": tok, "password": pw, "password_again": pw})
+        assert (got.status_code, got.json()) == (400, {"detail": inv.LINK_REFUSED}), ("a token of no issued shape", i,
+                                                                                      got.status_code)
+    assert same(before), "a refused link wrote"
+    real = held()
+    for what, change in (("an expired link", lambda a: a[inv.LINK_FIELD].update(exp=_time.time() - 1)),
+                         ("another account's id", lambda a: a[inv.LINK_FIELD].update(account_id="w1671-another-id")),
+                         ("an account with a password", lambda a: a.update(hashed_password=core._pwd_ctx.hash(pw))),
+                         #  review 1 - W1672's revoke marks the record and keeps the account: the link stops with it
+                         ("an account whose access was revoked",
+                          lambda a: a.update({inv.REVOKED_MARK: {"at": "2026-11-27T21:00:00Z", "by": "admin"}}))):
+        kept = held()
+        change(kept[REVIEWER])
+        store.write_text(json.dumps(kept), encoding="utf-8")
+        snap = store.read_bytes()
+        got = use(second, pw)
+        assert (got.status_code, got.json()) == (400, {"detail": inv.LINK_REFUSED}), (what, got.text[:200])
+        assert same(snap), (what, "a refused link wrote")
+        if what == "an account whose access was revoked":
+            refused(invite(ask, headers=admin), 409, WAITING, "an invitation over an account whose access was revoked")
+            assert same(snap), "an invitation over an account whose access was revoked wrote"
+        store.write_text(json.dumps(real), encoding="utf-8")
+    #  the mark is W1672's: once core carries it, the two names are one
+    assert inv.REVOKED_MARK == "access_revoked" and getattr(core, "REVOKED", inv.REVOKED_MARK) == inv.REVOKED_MARK
+    found = inspect.getsource(inv._held_link)
+    assert 'hmac.compare_digest(held.encode("utf-8"), given)' in found and "== given" not in found and \
+        "given ==" not in found, "the stored hashes are not compared in constant time"
+    real_save = core._save_users
+
+    def broken(users):
+        raise OSError("w1671 a made-up disk failure")
+    monkeypatch.setattr(core, "_save_users", broken)
+    refused(use(second, pw), 503, "The password could not be saved, so nothing was changed and the link still works: "
+            "try again later.", "a write that failed")
+    monkeypatch.setattr(core, "_save_users", real_save)
+    rec3 = held()[REVIEWER]
+    kept = rec3[inv.LINK_FIELD]["token_sha256"] == sha(second) and rec3["hashed_password"] is None
+    assert kept, "a write that failed used the link or set a password"
+    #  two uses of one link at once: one sets a password, one is refused, as the record is read again under the lock
+    twice = token_of(invite({**ask, "email": "twice@example.com"}, headers=admin))
+    real_ctx, results = core._pwd_ctx, {}
+
+    class _Slow:
+        def hash(self, secret):
+            _time.sleep(0.4)                 # a window in which both uses have read the link before either writes
+            return real_ctx.hash(secret)
+
+        def verify(self, *a):
+            return real_ctx.verify(*a)
+    monkeypatch.setattr(core, "_pwd_ctx", _Slow())
+
+    def at_once(p):
+        raw = json.dumps({"token": twice, "password": p, "password_again": p}).encode()
+
+        async def receive():
+            return {"type": "http.request", "body": raw, "more_body": False}
+        req = _Req({"type": "http", "method": "POST", "path": "/api/v1/auth/set-password", "query_string": b"",
+                    "headers": [(b"content-type", b"application/json")]}, receive)
+        try:
+            results[p] = asyncio.run(inv.set_password_from_link(req)).status_code
+        except HTTPException as exc:
+            results[p] = (exc.status_code, exc.detail)
+    pair = ["w1671 the first made-up password", "w1671 the second made-up password"]
+    typed.extend(pair)
+    both = [threading.Thread(target=at_once, args=(p,)) for p in pair]
+    [t.start() for t in both]
+    [t.join(30) for t in both]
+    monkeypatch.setattr(core, "_pwd_ctx", real_ctx)
+    won = [p for p, r in results.items() if r == 200]
+    outcomes = sorted(str(r) for r in results.values())
+    #  review 1 - computed first: a failing len(won) would show the passwords typed
+    one_won = len(won) == 1 and list(results.values()).count((400, inv.LINK_REFUSED)) == 1
+    assert one_won, outcomes
+    acct = held()["twice@example.com"]
+    set_by_winner = real_ctx.verify(won[0], acct["hashed_password"])
+    assert set_by_winner and inv.LINK_FIELD not in acct, "the password set is not the one whose use was answered"
+    #  the link used: the password set, the link retired, every sign-in ended, nothing signed in
+    done = use(second, pw)
+    assert done.status_code == 200, done.text[:300]
+    assert done.json() == {"status": "password set", "username": REVIEWER, "signed_in": False,
+                           "said": inv.SIGNED_IN_NOTHING}, done.json()
+    assert "set-cookie" not in done.headers and done.headers.get("cache-control") == "no-store", dict(done.headers)
+    acct = held()[REVIEWER]
+    set_to_it = core._pwd_ctx.verify(pw, acct["hashed_password"])
+    assert set_to_it and inv.LINK_FIELD not in acct and \
+        (acct["status"], acct["password_source"], acct.get("token_gen"), acct.get("refresh_chains")) == (
+            "active", inv.SET_BY_LINK, 1, {}), {k: v for k, v in acct.items() if k != "hashed_password"}
+    got = use(second, pw)
+    assert (got.status_code, got.json()) == (400, {"detail": inv.LINK_REFUSED}), "a link worked twice"
+    me = client.get("/api/v1/auth/me", headers=bearer(REVIEWER, pw)).json()
+    assert (me["username"], me["role"]) == (REVIEWER, "reviewer"), me
+    refused(invite(ask, headers=admin), 409, WAITING, "an invitation over an account that set its password")
+    #  the set_password command retires the link of an account it sets the password of
+    by_cmd = token_of(invite({**ask, "email": "command@example.com"}, headers=admin))
+    typed.append("w1671 the password the command set")
+    asked = iter(["w1671 the password the command set"] * 2)
+    monkeypatch.setattr(sp.getpass, "getpass", lambda prompt="": next(asked))
+    assert sp.main(["command@example.com"]) == 0
+    acct = held()["command@example.com"]
+    assert inv.LINK_FIELD not in acct and acct["status"] == "active", acct
+    got = use(by_cmd, "w1671 a made-up password after the command")
+    assert (got.status_code, got.json()) == (400, {"detail": inv.LINK_REFUSED}), "a link worked after the command"
+
+    #  6. NEVER KEPT: no token, link or password in a log record, the printed output or a file under the data root
+    kept_out = [t for t in issued] + [f"/set-password#token={t}" for t in issued] + typed
+    four = len(issued) == 4 and all(len(t) >= 43 for t in issued)       # review 1: len(issued) would show the tokens
+    assert four, "four tokens were not issued, each of 43 characters or more"
+    #  review 2 - computed first: the draws hold the tokens
+    from_secrets = all(any(got == t and isinstance(n, int) and n >= 32 for n, got in drawn) for t in issued)
+    assert from_secrets, "a token was not drawn from secrets.token_urlsafe with 32 bytes or more"
+    printed = capsys.readouterr()
+    logged = caplog.text + "\n".join(f"{r.getMessage()} {r.args!r}" for r in caplog.records)
+    assert caplog.records, "nothing was captured from the log, so the log was not looked at"
+    leaked = [i for i, s in enumerate(kept_out) if holds(logged, s)]
+    assert leaked == [], ("a token, a link or a password is in a log record", leaked)
+    leaked = [i for i, s in enumerate(kept_out) if holds(printed.out, s) or holds(printed.err, s)]
+    assert leaked == [], ("a token, a link or a password was printed", leaked)
+    roots = {tmp_path.resolve(), data_root}
+    if os.environ.get("WORKSTATION_UEG_PATH"):
+        roots.add(pathlib.Path(os.environ["WORKSTATION_UEG_PATH"]).resolve().parent)
+    scanned = 0
+    for base in sorted(roots):
+        for f in (base.rglob("*") if base.is_dir() else []):
+            if f.is_file() and f.stat().st_size < 50_000_000:
+                raw = f.read_bytes()
+                scanned += 1
+                leaked = [i for i, s in enumerate(kept_out) if s.encode("utf-8") in raw]
+                assert leaked == [], ("a token, a link or a password is written in a file under the data root", f.name,
+                                      leaked)
+    assert scanned >= 1 and store.is_file(), "the data root was not looked in"
+    #  review 1 - nor in a file of the repository written while this ran: code that writes beside itself or into the
+    #  working directory is not under the data root (only files changed since the guard began are read; this file is
+    #  passed over, as it holds the made-up passwords it types)
+    this = pathlib.Path(__file__).resolve()
+    for base, dirs, files in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in (".git", "node_modules")]
+        for name in files:
+            f = pathlib.Path(base) / name
+            try:
+                fresh = f.is_file() and f.stat().st_mtime >= began - 2 and f.stat().st_size < 50_000_000 and \
+                    f.resolve() != this
+            except OSError:
+                continue
+            if fresh:
+                raw = f.read_bytes()
+                leaked = [i for i, s in enumerate(kept_out) if s.encode("utf-8") in raw]
+                assert leaked == [], ("a token, a link or a password is written in a file of the repository", f.name,
+                                      leaked)
+
+    #  7. THE PAGES
+    src = root / "apps/workstation-superapp/src"
+    code = lambda rel: _code_only((src / rel).read_text(encoding="utf-8").replace("\r\n", "\n"))  # noqa: E731
+    app_tsx = code("App.tsx")
+    assert '<Route path="/set-password" element={<SetPassword />} />' in app_tsx and \
+        "import { SetPassword } from './pages/SetPassword';" in app_tsx
+    auth_ts = code("lib/auth.ts")
+    go = auth_ts[auth_ts.index("export function goToSignIn(ended: boolean): void {"):]
+    go = go[:go.index("\n}\n")]
+    assert "  if (window.location.pathname.replace(/\\/+$/, '').toLowerCase() === '/set-password') return;" in go and \
+        go.index("=== '/set-password') return;") < go.index("clearToken()"), "the sign-in redirect leaves the page"
+    assert inv.LINK_PATH == "/set-password#token=", (
+        "the token is not in the link's fragment: a browser would send it to the server, and its access log")
+    settings = code("pages/Settings.tsx")
+    assert "import InvitePanel from '../components/InvitePanel';" in settings and settings.count("<InvitePanel />") == 1
+    panel = code("components/InvitePanel.tsx")
+    assert f"export const SEND_IT_YOURSELF = '{inv.SEND_IT_YOURSELF}';" in panel
+    assert "export const INVITE_ROLES = ['reviewer'] as const;" in panel
+    assert "if (!who || who.mode !== 'authenticated' || who.role !== 'admin') return null;" in panel
+    assert "apiJson<Invited>('/api/v1/auth/invite', {" in panel and "method: 'POST'" in panel
+    assert "const link = made ? `${window.location.origin}${made.link}` : '';" in panel
+    page = code("pages/SetPassword.tsx")
+    assert f"export const MIN_LENGTH = {sp.MIN_LENGTH};" in page
+    assert "nav(`${loc.pathname}${loc.search}`, { replace: true });" in page and \
+        "apiJson<{ username?: string }>('/api/v1/auth/set-password', {" in page
+    assert "body: { token, password, password_again: again }," in page
+    for t in (panel, page):
+        assert "localStorage" not in t and "sessionStorage" not in t and "console." not in t, (
+            "a page keeps or prints the link")
+    assert "lib/auth" not in page, "the set-password page reaches the sign-in layer, which signs a person in"
+    pt = (src / "components/InvitePanel.test.tsx").read_text(encoding="utf-8")
+    st = (src / "pages/SetPassword.test.tsx").read_text(encoding="utf-8")
+    for t, names in ((pt, ("is shown to no one but an administrator",
+                           "an administrator invites a reviewer and is shown the link once, with a copy button and the "
+                           "words to send it",
+                           "a refused invitation says the server\\'s reason and shows no link",
+                           "a copy the browser refuses is said, and the link stays on screen to copy by hand",
+                           "inviting the same email address again says the earlier link no longer works")),
+                     (st, ("takes the token out of the address, sends it once in the body, and signs nothing in",
+                           "a link that cannot be used is said in the route\\'s one sentence",
+                           "a password too short, or typed two ways, is refused before anything is sent",
+                           "an address with no link says so and offers no form",
+                           "the sign-in redirect leaves a visitor on the set-password page, and only there"))):
+        for name in names:
+            assert t.count(f"  it('{name}', ") == 1, name
+    assert f"const LINK_REFUSED = '{inv.LINK_REFUSED}';" in st, "the rendered test's refusal is not the route's"
+    assert not re.search(r"<Route\b", pt + st), (
+        "a rendered test of this round defines a route, where the README says App.tsx alone does")
+    assert "toBe('Send this link from your own email. It works once and expires in 72 hours.')" in pt
+
+    #  8. SELF-SERVE SIGN-UP STAYS OFF, AND THE SWITCH STAYS OFF IN THE TREE
+    refused(client.post("/api/v1/auth/signup", json={"username": "w1671-self", "password": "w1671 self-serve"}), 403,
+            "Self-serve signup is not enabled — accounts are Owner-curated. Ask the Owner for access.", "self-serve")
+    assert client.get("/api/v1/auth/config").json()["self_serve_signup_enabled"] is False
+    assert "invite" not in inspect.getsource(core.self_serve_signup).lower(), "the sign-up route was changed"
+    assert 'os.getenv("SELF_SERVE_SIGNUP_ENABLED", "false").lower() == "true"' in read("agentic_core/auth/core.py")
+    for rel in ("agentic_core/auth/core.py", "agentic_core/config.py"):
+        assert 'os.getenv("AUTH_ENABLED", "false").lower() == "true"' in read(rel), (rel, "its default is not off")
+    for rel in (".env.example", "render.yaml"):
+        assert not re.search(r"SELF_SERVE_SIGNUP_ENABLED\s*[:=]\s*['\"]?true", read(rel), re.I), rel
