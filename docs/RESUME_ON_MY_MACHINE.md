@@ -3,7 +3,7 @@
 When you want to continue locally, open Claude Code (Claude Opus 5.5) **in your local clone** (`~\Workstation`)
 and paste the block below as your first message. Nothing else is needed.
 
-Updated 2026-11-22 (W1131, W1164, W1184, W1187, W1188, W1190, W1191, W1192, W1193, W1193b, W1193c, W1199, W1193d, W1234). The cloud session works in 8-hour cycles into December, until the plan's
+Updated 2026-11-27 (W1131, W1164, W1184, W1187, W1188, W1190, W1191, W1192, W1193, W1193b, W1193c, W1199, W1193d, W1234, W1260). The cloud session works in 8-hour cycles into December, until the plan's
 build items are closed and the final audit has run (2026-12-31 at the latest), and pushes to `main-l1fsqo`. While
 it runs, the local session works on a branch of its own (step 1), so the two never push to the same branch.
 
@@ -152,11 +152,36 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   not yet rotated, your act, later; the teacher-interview record format W1201 defines accepted, and it may be
   written into the notes template; and your own rows, which you will return to. W1193d recorded each where the work
   reads it; your acts stay on the list below, and none is closed.
+- **Ruled on 2026-11-27:** nine recommendations, each taken as recommended, in your words "I want to go with your
+  recommendations.": PR #469 merged now, your act, later rounds going in a new pull request (it was merged into main
+  that day, f5379530); model C, "free to build, flat fee to operate", adopted as the launch hypothesis: the Quran
+  platform, every Domain and the whole journey up to establishing an entity free, an established commercial entity
+  that would pay £12 a month or £120 a year from its 4th operating month, charitable, non-distributing and paused
+  entities nothing, AI work included up to a fair-use ceiling and then the floor, with no overage bills, no default
+  profit share and no default generation fee, the 25% share and the £99 fee kept as superseded options, nothing
+  charged until a named reviewer's pass, a solicitor's view, an accountant's view on VAT and your real-money switch,
+  last, the price test comparing £8, £12 and £18 in interviews (FU-1839), and no retroactive change to the virtual
+  fee postings already in ledgers; the external model a small one from the provider the gateway already supports
+  (Anthropic), with a £20 monthly cap set at the provider and the platform's hourly cap kept, turned on only after
+  W1242, W1242c and W1258 are deployed (FU-1943); religion and care on the floor even with the switch on, and
+  education on the external model only when the person confirms the learners are adults and no child's data is
+  entered, children's education staying on the floor; Retry 9's build-first hold adopted only for customer-facing
+  contact (the teacher interviews, FU-1818; the Cambridge Muslim College letter, FU-1838; the price test, FU-1839;
+  and any invitations) until the site passes a retest of your live walk-through, and not for the permission letters,
+  sent that day, or the solicitor; the solicitor's engagement (FU-1817) started now, with two or three fixed-fee
+  quotes to review the Law pages and the terms; this week, the live Google API key and the n8n key rotated, any
+  leaked database password checked for reuse and changed where it is, and the openQuran archive's key revoked if you
+  remember its provider (FU-1942); the restore drill (FU-1288) after the graceful shutdown (W1235) is deployed, at a
+  quiet hour; and the TEST records on the live store kept until the retest, then removed or kept as a demo by you,
+  the cloud session never deleting an entity. W1260 recorded each where the work reads it; your acts are on the list
+  below, and nothing is charged.
 - **Still yours:**
   - Merge the open pull request from `main-l1fsqo` when you are ready, or ask the cloud session to merge it
     once green, as you did for PR #463, PR #465 and PR #466.
     On the morning of 2026-11-22 you told it to merge PR #467 once W1193c has landed and CI is green; the fresh pull
     request it then opens carries the build rounds.
+    On 2026-11-27 you ruled that PR #469 be merged now, your act; it was merged into main that day (f5379530), and
+    later rounds go in a new pull request.
   - The row in step 5: FU-1165, a step there.
   - One line in `.env` on your machine for the legal matter's folder (step 3 of the prompt), if the local
     session has not added it.
@@ -168,6 +193,7 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     You sent it on 2026-11-27, at 11:05 UK time, to the paper's four authors; no answer had come at the first check,
     and the row stays open until a written answer is held.
   - At the first deploy, restoring the data disk once from its snapshot, watching (FU-1288).
+    As you ruled on 2026-11-27, it is made after W1235 (the graceful shutdown) is deployed, at a quiet hour.
   - At the first deploy, setting the admin password on the release machine and switching sign-in on in its own
     settings (P4.1; the setting W1191 adds), so that it answers from its first boot with its domain, HTTPS and
     sign-in on; the password and the signing secret stay on the machine, never in the repository. Since W1191 the
@@ -191,10 +217,14 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     As you ruled on the evening of 2026-11-22, two more written questions go to it: the Law page's partnership_deed
     template, which stays held meanwhile, and NICE's terms on quoting NG249 1.1.1 verbatim, with nothing changing
     now.
+    As you ruled on 2026-11-27, it starts now, with two or three fixed-fee quotes to review the Law pages and the
+    terms; the hold on customer-facing contact does not apply to it.
   - Five to eight short interviews with teachers or tutors before the first offer is chosen (FU-1818). Each ends
     by showing both outputs, labelled, as you ruled on 2026-11-22.
     As you accepted on the evening of 2026-11-22, the interview record format W1201 defines is accepted, and it may
     be written into the notes template.
+    As you ruled on 2026-11-27, the interviews are customer-facing contact, held until the site passes a retest of
+    your live walk-through.
   - Filing the record of the 27 lessons you ratified on 2026-11-22 on the store that holds Change Control, through
     POST /api/v1/method/amendment (FU-1907).
   - Running the credential history scan (W1208) on a full mirror clone on this machine, as you accepted on the
@@ -208,8 +238,23 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     send it from your own address.
     As you accepted on the evening of 2026-11-22, you fill the blanks and send it as drafted; that is your act,
     later.
+    As you ruled on 2026-11-27, the letter to Cambridge Muslim College stays held, as customer-facing contact, until
+    the site passes a retest of your live walk-through.
   - After the first deploy, the channel test and the price test the canvas names first, each your act; the same
     row carries three measures the metrics document defers, not yet scheduled (FU-1839).
+  - The price test (FU-1839), as you ruled on 2026-11-27: model C is the launch hypothesis, and the test compares
+    £8, £12 and £18, in interviews; it is customer-facing contact, held until the site passes a retest of your live
+    walk-through.
+  - This week, as you ruled on 2026-11-27: rotating the live Google API key and the n8n key, checking whether any
+    leaked database password is reused anywhere and changing it where it is, and revoking the openQuran archive's
+    key if you remember its provider (FU-1942). Tell the cloud session the date, by kind and never by value.
+  - Creating the external model's key at the provider and setting a monthly spend cap of £20 there, once W1242,
+    W1242c and W1258 are deployed (FU-1943), as you ruled on 2026-11-27: a small model from the provider the gateway
+    already supports (Anthropic), the platform's hourly cap kept. The key is held only where the release machine
+    reads it, never in chat or a file, and the switch stays yours; the cloud session gives the exact names and
+    values then.
+  - The TEST records on the live store, kept until the retest of your live walk-through, as you ruled on 2026-11-27;
+    after it you remove them or keep them as a demo. The cloud session never deletes an entity.
 - **Settled on 2026-11-20:** the five places that named your Windows home folder (FU-1286, closed W1180), each
   as you accepted that day: `venv/` was untracked on your machine (7afa4aa9, merged into `main-l1fsqo` at
   07fb9817), the folder kept on your disk; the three permissions in `.claude/settings.json` were removed in the

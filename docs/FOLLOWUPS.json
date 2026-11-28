@@ -22581,7 +22581,7 @@
       "slot": "P4.3",
       "status": "done",
       "closed_by": "W755",
-      "note": "OWNER RULING 2026-11-22 (W1242), amending the ruling of 2026-11-06 recorded in slot_source and close_note above, which are kept: the Owner wrote, in chat, after the recommendations were put, \"I want to go with all your recommendations\". With the external switch on and no in-house model reachable, both the query and the stream path try the external provider before the floor; the in-house model is still tried first wherever one is up, except for a query that asks for an external (prefer_external, the native-AI console's and the resource fabric's own option), which still has the allowed externals ahead of it, as before; the W899 class check and the hourly cap still apply to every call. Built in W1242 (gateway.py, orchestrator.py, genesis.py).",
+      "note": "OWNER RULING 2026-11-22 (W1242), amending the ruling of 2026-11-06 recorded in slot_source and close_note above, which are kept: the Owner wrote, in chat, after the recommendations were put, \"I want to go with all your recommendations\". With the external switch on and no in-house model reachable, both the query and the stream path try the external provider before the floor; the in-house model is still tried first wherever one is up, except for a query that asks for an external (prefer_external, the native-AI console's and the resource fabric's own option), which still has the allowed externals ahead of it, as before; the W899 class check and the hourly cap still apply to every call. Built in W1242 (gateway.py, orchestrator.py, genesis.py). OWNER RULING 2026-11-27 (the recommendations accepted) (W1260), rulings 3 and 4, the rulings of 2026-11-06 and 2026-11-22 above kept: the Owner wrote, in chat, \"I want to go with your recommendations.\" Ruled: The external model is a small model from the provider the gateway already supports (Anthropic); a monthly spend cap of £20 is set at the provider, and the platform's hourly external cap stays; it is turned on only after W1242, W1242c and W1258 are deployed. Religion and care stay on the floor even with the external switch on. Education may use the external model only when the person confirms the learners are adults and no child's data is entered; children's education stays on the floor.",
       "slot_source": "Owner ruling 2026-11-06 (W754): accepted as recommended: option (a), the in-house-first order, built in P4.3 before the switch flips",
       "tier": 3,
       "because": "built",
@@ -26208,7 +26208,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": ""
+      "note": "OWNER RULING 2026-11-27 (the recommendations accepted), ruling 8: the restore drill (FU-1288) is made after W1235 (the graceful shutdown) is deployed, at a quiet hour."
     },
     {
       "id": "FU-1289",
@@ -26771,7 +26771,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": ""
+      "note": "OWNER RULING 2026-11-27 (the recommendations accepted), ruling 6: the solicitor's engagement (FU-1817) starts now, with two or three fixed-fee quotes to review the Law pages and the terms. The hold on customer-facing contact (ruling 5) does not apply to the solicitor."
     },
     {
       "id": "FU-1818",
@@ -26785,7 +26785,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": ""
+      "note": "OWNER RULING 2026-11-27 (the recommendations accepted), ruling 5: the interviews are customer-facing contact, held until the site passes a retest of the Owner's live walk-through. Retry 9's build-first hold (the outside build-and-release strategy of 2026-11-24 that the Owner forwarded, which held letters, outside engagement and invitations until the build was complete) is adopted ONLY for customer-facing contact, until the site passes a retest of the Owner's live walk-through: the teacher interviews (FU-1818), the Cambridge Muslim College letter (FU-1838, already held), the price test (FU-1839) and any invitations. It does not apply to the permission letters, sent on 2026-11-27, or to the solicitor."
     },
     {
       "id": "FU-1819",
@@ -27163,7 +27163,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "The Owner's choice of 2026-11-22 (W1234): Cambridge Muslim College is to be asked first; its contact page (https://www.cambridgemuslimcollege.ac.uk/about/contact/, read 2026-11-22) gives info@cambridgemuslimcollege.ac.uk. The Markfield Institute of Higher Education is the second candidate; Ebrahim College could not be verified. Neither page read mentions tajwid, and neither institute's scholarly fit has been assessed. Nothing has been sent and the College has agreed to nothing, so the row stays open. OWNER RULINGS 2026-11-22 (W1236, the QEP restart; the recommendations accepted): one engagement may cover several tracks, provided each approval is entered under the named person who gave it and that person is rostered for that track; and a hifz method source is reviewed, before any default portion is proposed, by the scholar or institute engaged under this row, recorded under a named person."
+      "note": "The Owner's choice of 2026-11-22 (W1234): Cambridge Muslim College is to be asked first; its contact page (https://www.cambridgemuslimcollege.ac.uk/about/contact/, read 2026-11-22) gives info@cambridgemuslimcollege.ac.uk. The Markfield Institute of Higher Education is the second candidate; Ebrahim College could not be verified. Neither page read mentions tajwid, and neither institute's scholarly fit has been assessed. Nothing has been sent and the College has agreed to nothing, so the row stays open. OWNER RULINGS 2026-11-22 (W1236, the QEP restart; the recommendations accepted): one engagement may cover several tracks, provided each approval is entered under the named person who gave it and that person is rostered for that track; and a hifz method source is reviewed, before any default portion is proposed, by the scholar or institute engaged under this row, recorded under a named person. OWNER RULING 2026-11-27 (the recommendations accepted), ruling 5: the letter stays held, as customer-facing contact, until the site passes a retest of the Owner's live walk-through. Retry 9's build-first hold (the outside build-and-release strategy of 2026-11-24 that the Owner forwarded, which held letters, outside engagement and invitations until the build was complete) is adopted ONLY for customer-facing contact, until the site passes a retest of the Owner's live walk-through: the teacher interviews (FU-1818), the Cambridge Muslim College letter (FU-1838, already held), the price test (FU-1839) and any invitations. It does not apply to the permission letters, sent on 2026-11-27, or to the solicitor."
     },
     {
       "id": "FU-1839",
@@ -27177,7 +27177,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": ""
+      "note": "OWNER RULING 2026-11-27 (the recommendations accepted), rulings 2 and 5: model C is the launch hypothesis, and the price test compares £8, £12 and £18, in interviews; the £99 named above is kept as a superseded option. The test is customer-facing contact, held until the site passes a retest of the Owner's live walk-through. Ruling 2: model C, free to build, flat fee to operate, is adopted as the launch HYPOTHESIS. The Quran platform (QEP), every Domain and the whole journey up to establishing an entity stay free. An established commercial entity would pay £12 a month or £120 a year from its 4th operating month; charitable, non-distributing and paused entities pay nothing. AI work is included up to a fair-use ceiling; past it the entity runs on the floor, with no overage bills. There is no default profit share and no default generation fee: the 25% share and the £99 fee are kept as superseded options, not deleted. NOTHING IS CHARGED until four gates are met: a named reviewer's pass on what is generated, a solicitor's view, an accountant's view on VAT, and the Owner's real-money switch, last. The price test (FU-1839) compares £8, £12 and £18, in interviews, and is held under the hold on customer-facing contact. No retroactive change: virtual platform-fee postings already in ledgers stay as recorded history."
     },
     {
       "id": "FU-1840",
@@ -29085,6 +29085,73 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P4.2, the Owner's ruling of 2026-11-22 and ruling 3 of 2026-11-27 (W1242c): what a call that may leave carries is settled before the external switch is turned on"
+    },
+    {
+      "id": "FU-1942",
+      "title": "OWNER: this week, rotate the live Google API key and the n8n key, check whether any leaked database password is reused anywhere and change it where it is, and revoke the openQuran archive key if its provider is remembered",
+      "why": "OWNER RULING 2026-11-27 (the recommendations accepted), ruling 7, the Owner's words: I want to go with your recommendations. Ruled: this week, the Owner rotates the live Google API key and the n8n key; checks whether any leaked database password is reused anywhere, and changes it where it is; and revokes the openQuran archive's key if its provider is remembered. FU-1837, which held the credentials W729 redacted, was closed by W1234 on the Owner's word of 2026-11-22, so this row carries the ruling. FU-1837's close records, by kind and never by value, that on 2026-11-22 the live Google API key was deleted at Google, which can restore it for 30 days, and that the n8n value, the encryption key, was blanked, with no service to revoke it at; and it leaves two points UNCONFIRMED: whether the leaked database passwords were used anywhere else, and the key in the openQuran archive's .env, whose provider was not identified. Proposed by the round design, not ruled: the row closes when the Owner tells the cloud session the date each step was done, by kind and never by value.",
+      "source": "W1260 (the Owner's rulings of 2026-11-27)",
+      "found": "2026-11-28",
+      "files": [],
+      "severity": "high",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "OWNER (the Owner's accounts): the keys and passwords are held at their providers, which only the Owner can reach"
+    },
+    {
+      "id": "FU-1943",
+      "title": "OWNER: create the external model's key at the provider and set a monthly spend cap of £20 there, once W1242, W1242c and W1258 are deployed",
+      "why": "OWNER RULING 2026-11-27 (the recommendations accepted), ruling 3, the Owner's words: I want to go with your recommendations. Ruled: the external model is a small model from the provider the gateway already supports (Anthropic); a monthly spend cap of £20 is set at the provider, and the platform's hourly external cap stays; it is turned on only after W1242, W1242c and W1258 are deployed. Ruling 4 bounds what may go out: religion and care stay on the floor even with the external switch on. Education may use the external model only when the person confirms the learners are adults and no child's data is entered; children's education stays on the floor. W1241 recorded the Owner's ruling of 2026-11-22 that the external model is used with the Owner's own key and a spend cap the Owner sets at the provider (docs/DEPLOYMENT.md), W1242 the ruling of that day under which a declared call may go out with the switch on and no in-house model reachable, and W1258 has the release machine read the key at boot from Secret Manager, never from the tree or plain metadata. The step: at the provider, create the key, held only where the release machine reads it, never in chat, a file or the repository, and set the monthly cap; the external switch on the release machine stays the Owner's. The cloud session gives the exact names and values when W1242, W1242c and W1258 are deployed, and no round sets the switch in the tree.",
+      "source": "W1260 (the Owner's rulings of 2026-11-27)",
+      "found": "2026-11-28",
+      "files": [],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "OWNER (the Owner's provider account and cloud project): the key and its cap are held there"
+    },
+    {
+      "id": "FU-1944",
+      "title": "No price catalogue or quote engine holds model C, the launch hypothesis the Owner adopted on 2026-11-27, beside the superseded options, and the fee mode is not selectable",
+      "why": "OWNER RULING 2026-11-27 (the recommendations accepted), ruling 2: model C, free to build, flat fee to operate, is adopted as the launch HYPOTHESIS. The Quran platform (QEP), every Domain and the whole journey up to establishing an entity stay free. An established commercial entity would pay £12 a month or £120 a year from its 4th operating month; charitable, non-distributing and paused entities pay nothing. AI work is included up to a fair-use ceiling; past it the entity runs on the floor, with no overage bills. There is no default profit share and no default generation fee: the 25% share and the £99 fee are kept as superseded options, not deleted. NOTHING IS CHARGED until four gates are met: a named reviewer's pass on what is generated, a solicitor's view, an accountant's view on VAT, and the Owner's real-money switch, last. The price test (FU-1839) compares £8, £12 and £18, in interviews, and is held under the hold on customer-facing contact. No retroactive change: virtual platform-fee postings already in ledgers stay as recorded history. Today the 25% platform fee is a constant (agentic_core/economy/metabolism.py, PLATFORM_FEE_RATE) taken first in each virtual cycle (W1124), and the generation price of 99 pounds is a constant shown as set and not charged (agentic_core/economy/generation_price.py); nothing holds model C. The design the cloud session made on 2026-11-27 builds it as one tracked, versioned price catalogue with no runtime writer: the ruled terms as its first version and model C as its second, each version pinned by its digest; the 25% fee, the 99 pounds, the credit and P5.2's price formula become modes a version selects, the ruled version giving every output it gives today; every new record names the version it was made under, and a record made before reads as unrecorded and is never rewritten, so the virtual fee postings already in ledgers stay as history; a quote engine in integer pence, VAT said as not determined until the accountant has answered. No checkout, payment provider call, agreement flow or invoice is built, and no switch is changed: whatever the catalogue would bill is shown and never charged until the four gates are met (a named reviewer's pass, a solicitor's view, an accountant's view on VAT and the Owner's real-money switch, last), each the Owner's to arrange. W1260 changed no fee code.",
+      "source": "W1260 (the Owner's rulings of 2026-11-27)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/economy/metabolism.py",
+        "agentic_core/economy/generation_price.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.2, the Owner's ruling 2 of 2026-11-27 (W1260): P5.2 is the open item for a price derived and never typed, and P5.16, which ruled what is charged, is done"
+    },
+    {
+      "id": "FU-1945",
+      "title": "An education request cannot yet use the external model on the person's confirmation that the learners are adults and no child's data is entered, as the Owner ruled on 2026-11-27",
+      "why": "OWNER RULING 2026-11-27 (the recommendations accepted), ruling 4: religion and care stay on the floor even with the external switch on. Education may use the external model only when the person confirms the learners are adults and no child's data is entered; children's education stays on the floor. W1242 (the ruling of 2026-11-22) has the Genesis journey declare person_entered except in the religion, care and education domains and for a problem the religious subject screen flags, which declare nothing (agentic_core/api/genesis.py, journey_data_class), and the Education tools' own calls declare no class (agentic_core/api/education.py). A call that declares nothing is never sent out, but declaring nothing keeps a class an outer caller declared (agentic_core/ai/data_class.py, declared), so today an education request stays on the floor, whoever its learners are, only where no outer caller has declared a class. The rule to build: an education request may leave only when the person confirms, for that request, that the learners are adults and that no child's data is entered, and the religious-content screen flags nothing it carries; a request for children's education stays on the floor whatever is ticked; otherwise it stays on the floor, even inside a class an outer caller declared, and says why. Religion and care stay on the floor even with the switch on, whatever an outer caller declared. Round W1261 builds it; it has not landed.",
+      "source": "W1260 (the Owner's rulings of 2026-11-27)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/api/genesis.py",
+        "agentic_core/api/education.py",
+        "agentic_core/ai/data_class.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.2, the Owner's ruling 4 of 2026-11-27 (W1260): what a journey's calls may carry out is settled before the invited stage opens, as the rows W1242 placed here are"
     }
   ],
   "routes": [

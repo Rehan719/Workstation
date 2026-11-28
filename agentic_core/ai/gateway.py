@@ -334,6 +334,13 @@ class ModelGateway:
     (W899) and the hourly cap (W335, W869) still apply to every call, so a call that declares no class still never
     goes out.
 
+    OWNER RULING 2026-11-27 (W1260), the ruling above kept: the Owner wrote, in chat, "I want to go with your
+    recommendations." The external model is a small model from the provider this gateway already supports
+    (Anthropic), with a monthly spend cap of 20 pounds set at the provider; the hourly external cap stays; the
+    switch is turned on only after W1242, W1242c and W1258 are deployed. Religion and care stay on the floor even
+    with the switch on; education may use the external model only when the person confirms the learners are adults
+    and no child's data is entered, and children's education stays on the floor. Nothing here sets the switch.
+
     W899 (FU-610): on both paths an external provider is sent a call only when the call declares the class of what
     it carries and that class is not barred. The check runs before the provider's client is built
     (ai/data_class.py).

@@ -66066,13 +66066,15 @@ def test_w725_the_ratified_documents_name_the_platform_and_claim_no_protection_t
         #  W1192: the canvas was changed a second time, on the Owner's word of 2026-11-22 (the platform's fee and
         #  the owner's share). W1193c: on the Owner's word of the morning of 2026-11-22 the canvas changed a third
         #  time (a dated note on the generation price's credit) and the business plan a second (the platform's fee
-        #  and the owner's share). The counts are held here and nowhere else
+        #  and the owner's share). The counts are held here and nowhere else. W1260: on the Owner's word of
+        #  2026-11-27 (model C the launch hypothesis) the canvas changed a fourth time (dated notes in the one page
+        #  and under Revenue) and the business plan a third (a dated note under Concept)
         if rel.endswith("BUSINESS_MODEL_CANVAS.md"):
-            assert (f"Changed three times since, with the Owner's word: on 2026-10-14, the line on the name, {where}; "
+            assert (f"Changed four times since, with the Owner's word: on 2026-10-14, the line on the name, {where}; "
                     "on 2026-11-22, the platform's fee and the owner's share,") in opening, opening[-320:]
         else:
-            assert (f"Changed twice since, with the Owner's word: on 2026-10-14, the line on the name, {where}; and on "
-                    "2026-11-22, the platform's fee and the owner's share, under Concept,") in opening, opening[-260:]
+            assert (f"Changed three times since, with the Owner's word: on 2026-10-14, the line on the name, {where}; "
+                    "on 2026-11-22, the platform's fee and the owner's share, under Concept,") in opening, opening[-260:]
         assert "**Ratified by the Owner on 2026-10-13**" in opening
         #  nothing is claimed that is not held, and the stale sentence is gone
         low = flat.lower()
@@ -111205,3 +111207,266 @@ def test_w1255_every_page_that_shows_a_composed_answer_renders_it_through_the_sh
                 "pages/developers/Generator.test.tsx", "components/employment/ApplicationStudio.test.tsx"):
         assert "el?.tagName === 'PRE'" not in tests_in(rel) and "el?.tagName === 'P' && el.textContent ===" not in tests_in(rel), (
             rel, "a test still reads the answer as one block of raw text")
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1260 - the Owner's nine rulings of 2026-11-27, recorded where the work reads them; nothing is charged
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+_W1260_RM = "OWNER RULING 2026-11-27 (the recommendations accepted)"
+_W1260_TITLES = {
+    "creds": "OWNER: this week, rotate the live Google API key and the n8n key, check whether any leaked database",
+    "key": "OWNER: create the external model's key at the provider and set a monthly spend cap of £20 there",
+    "catalogue": "No price catalogue or quote engine holds model C, the launch hypothesis the Owner adopted on 2026-11-27",
+    "education": "An education request cannot yet use the external model on the person's confirmation that the learners",
+}
+
+
+def test_w1260_the_owners_nine_rulings_of_2026_11_27_are_recorded_where_the_work_reads_them_and_nothing_is_charged():
+    """W1260 (records). On 2026-11-27 the Owner accepted the nine recommendations put in chat ("I want to go with your
+    recommendations."). Held here:
+    1. four rows: two OWNER rows (the credentials of ruling 7, since W1234 closed FU-1837; the external model's key and
+       its £20 cap at the provider, ruling 3), a row of P5.2 for the price catalogue and quote engine for model C
+       (ruling 2), which charges nothing until the four gates are met, and a row of P4.2 for the education rule of
+       ruling 4; FU-1817, FU-1818, FU-1838, FU-1839 and FU-1288 each carry their ruling in a dated note, FU-1124 rulings
+       3 and 4;
+    2. the plan: the Owner's list carries the day's paragraph (naming no row), a dated line under each of the five
+       rows' entries while each is open, and the two OWNER rows; P4.2, P4.3, P5.2, P5.6, P5.7, P5.12, P5.13, P5.16 and
+       P5.17 and FU-1124's ruling each carry their ruling, dated;
+    3. the business plan, the canvas and the cost model each carry a dated note that model C is the launch hypothesis,
+       quoting the earlier figures as superseded options (the canvas's payer and price hypothesis among them, the
+       cost model's note marking only its fee lines), each stating the four gates whole and the flat fee only as what
+       an entity would pay, and the earlier figures are still where they were; the two ratified documents count the
+       note in their change line, and the plan's reader reads it;
+    4. the local notes carry the day's bullet, the updated line, and the Owner's acts on the Still-yours list;
+    5. the gateway's docstring carries rulings 3 and 4 beside W1242's ruling;
+    6. no sentence the round wrote says that anything is charged, the flat fee is only ever what an entity would pay,
+       and the real-money switch is off;
+    7. nothing the round touched names the domain (put together here from two parts, never spelt out whole)."""
+    import json
+    import pathlib
+    import re
+    root = pathlib.Path(__file__).resolve().parents[1]
+    flat = lambda t: " ".join(t.split())   # noqa: E731
+    read = lambda rel: (root / rel).read_text(encoding="utf-8")   # noqa: E731
+    reg = json.loads(read("docs/FOLLOWUPS.json"))["items"]
+    rows = {r["id"]: r for r in reg}
+    fable = read("docs/FABLE_DELIVERY_PROMPT.md")
+    raw_still = fable.split("STILL WITH THE OWNER", 1)[1].split("THAT IS THE WHOLE LIST.", 1)[0]
+    still = flat(raw_still)
+    notes_raw = read("docs/RESUME_ON_MY_MACHINE.md")
+    yours = flat(notes_raw.split("- **Still yours:**", 1)[1].split("\n- **", 1)[0])
+    written = []   # every text this round wrote, for legs 6 and 7
+
+    #  1. the rows
+    mine = {}
+    for k, t in _W1260_TITLES.items():
+        hit = [r for r in reg if r["title"].startswith(t) and str(r.get("source")).startswith("W1260 (")]
+        assert len(hit) == 1, (k, "is not registered once", len(hit))
+        mine[k] = hit[0]
+        written.append(hit[0]["why"])
+    for k, (slot, gated, sev) in {"creds": ("OWNER", True, "high"), "key": ("OWNER", True, "medium"),
+                                  "catalogue": ("P5.2", False, "medium"), "education": ("P4.2", False, "medium")}.items():
+        r = mine[k]
+        assert (r["slot"], r["owner_gated"], r["severity"]) == (slot, gated, sev), (k, r["slot"], r["owner_gated"])
+        assert _W1260_RM in r["why"] and r.get("slot_source"), (k, "no dated ruling, or no reason for its place")
+    for s in ("rotates the live Google API key and the n8n key", "checks whether any leaked database password is "
+              "reused anywhere, and changes it where it is", "revokes the openQuran archive's key if its provider is "
+              "remembered", "was closed by W1234"):
+        assert s in mine["creds"]["why"], ("the credentials row does not say", s)
+    for s in ("a small model from the provider the gateway already supports (Anthropic)", "a monthly spend cap of £20 "
+              "is set at the provider", "the platform's hourly external cap stays", "turned on only after W1242, "
+              "W1242c and W1258 are deployed", "never in chat, a file or the repository"):
+        assert s in mine["key"]["why"], ("the key row does not say", s)
+    for s in ("model C, free to build, flat fee to operate, is adopted as the launch HYPOTHESIS", "NOTHING IS CHARGED "
+              "until four gates are met: a named reviewer's pass on what is generated, a solicitor's view, an "
+              "accountant's view on VAT, and the Owner's real-money switch, last.", "the 25% share and the £99 fee "
+              "are kept as superseded options, not deleted", "virtual platform-fee postings already in ledgers stay as "
+              "recorded history", "W1260 changed no fee code"):
+        assert s in mine["catalogue"]["why"], ("the catalogue row does not say", s)
+    assert ("Education may use the external model only when the person confirms the learners are adults and no "
+            "child's data is entered; children's education stays on the floor.") in mine["education"]["why"]
+    assert "agentic_core/ai/data_class.py" in mine["education"]["files"]
+    #  declaring nothing keeps an outer caller's class, so the rule holds inside one, and children's education stays in
+    for s in ("a request for children's education stays on the floor whatever is ticked", "otherwise it stays on the "
+              "floor, even inside a class an outer caller declared", "declaring nothing keeps a class an outer caller "
+              "declared"):
+        assert s in mine["education"]["why"], ("the education row does not say", s)
+    for rid, s in (("FU-1817", "starts now, with two or three fixed-fee quotes to review the Law pages and the terms"),
+                   ("FU-1818", "the interviews are customer-facing contact, held until the site passes a retest of the "
+                               "Owner's live walk-through"),
+                   ("FU-1838", "the letter stays held, as customer-facing contact"),
+                   ("FU-1839", "the price test compares £8, £12 and £18, in interviews"),
+                   ("FU-1288", "after W1235 (the graceful shutdown) is deployed, at a quiet hour")):
+        note = rows[rid]["note"]
+        assert _W1260_RM in note and s in note.split(_W1260_RM, 1)[1], (rid, "its note does not say", s)
+        assert rows[rid]["slot"] == "OWNER" and rows[rid]["owner_gated"] is True, rid
+        written.append(note.split(_W1260_RM, 1)[1])
+    n24 = rows["FU-1124"]["note"]
+    n24_at = f"{_W1260_RM} (W1260)"
+    assert "OWNER RULING 2026-11-22 (W1242)" in n24 and n24.index("OWNER RULING 2026-11-22 (W1242)") < n24.index(
+        n24_at), "FU-1124's note does not keep the earlier ruling before this one"
+    for s in ("a monthly spend cap of £20 is set at the provider", "Religion and care stay on the floor even with the "
+              "external switch on."):
+        assert s in n24, ("FU-1124's note does not say", s)
+    written.append(n24.split(n24_at, 1)[1])
+
+    #  2. the plan: the Owner's list, FU-1124's ruling and the items
+    head = "(Nine put to the Owner on 2026-11-27 were accepted the same day, each as recommended"
+    assert still.count(head) == 1, "the list does not carry the day's paragraph once"
+    para = still[still.index(head):]
+    para = para[:para.index("nothing is charged.)") + len("nothing is charged.)")]
+    assert not re.search(r"\bFU-\d+\b", para), ("the list's paragraph names a row", re.findall(r"FU-\d+", para))
+    for s in ("PR #469 merged now, the Owner's act", "the 25% share and the £99 fee kept as superseded options",
+              "Retry 9's build-first hold adopted only for customer-facing contact", "the cloud session never deleting "
+              "an entity"):
+        assert s in para, ("the list's paragraph does not say", s)
+    written.append(para)
+    for rid, head, line in (
+            ("FU-1817", "FU-1817 (W1174):", "Ruled on 2026-11-27: it starts now, with two or three fixed-fee quotes"),
+            ("FU-1818", "FU-1818 (W1174):", "Ruled on 2026-11-27: the interviews are customer-facing contact"),
+            ("FU-1838", "FU-1838 (W1192):", "Ruled on 2026-11-27: the letter stays held"),
+            ("FU-1839", "FU-1839 (W1192):", "Ruled on 2026-11-27: model C is the launch hypothesis, and the price test "
+                                            "compares £8, £12 and £18"),
+            ("FU-1288", "FU-1288 (W1137):", "Ruled on 2026-11-27: after W1235 (the graceful shutdown) is deployed")):
+        if rows[rid]["status"] != "open":
+            continue
+        assert line in still, (rid, "the list does not carry its line")
+        seg = still[still.index(head) + len(head):still.index(line)]
+        assert not re.search(r"FU-\d+ \(W\d+[a-z]?\):", seg), (rid, "the line is not under its own entry")
+        written.append(still[still.index(line):].split(".", 1)[0])
+    for k in ("creds", "key"):
+        r = mine[k]
+        assert (f"{r['id']} (W1260):" in still) == (r["status"] == "open"), (k, "its place on the list and its status")
+        assert (f"({r['id']})" in yours) == (r["status"] == "open"), (k, "its place in the notes and its status")
+
+    def item(slot):
+        m = re.search(r"\n " + re.escape(slot) + r" ", fable)
+        n = re.compile(r"\n P\d+\.\d+ ").search(fable, m.end())
+        return flat(fable[m.start():n.start()])
+    for slot, s in (
+            ("P4.2", "(ruling 5) any invitation is customer-facing contact, held until the site passes a retest of the "
+                     "Owner's live walk-through"),
+            ("P4.2", "The TEST records on the live store stay until the retest; after it the Owner removes them or keeps "
+                     "them as a demo. The cloud session never deletes an entity."),
+            ("P4.3", "(ruling 3) The external model is a small model from the provider the gateway already supports"),
+            ("P5.2", f"{mine['catalogue']['id']} carries the price catalogue and quote engine that hold model C"),
+            ("P5.6", "model C is the launch hypothesis, and the price test (FU-1839) compares £8, £12 and £18, in "
+                     "interviews; the £99 named above is kept as a superseded option"),
+            ("P5.7", "the teacher interviews (FU-1818) and the price test (FU-1839)"),
+            ("P5.12", "education may use the external model only when the person confirms the learners are adults"),
+            ("P5.13", "care stays on the floor even with the external switch on"),
+            ("P5.16", "NINETY-NINE POUNDS, ONCE and 25% OF ITS PROFIT taken first, are kept as superseded options"),
+            ("P5.17", "religion stays on the floor even with the external switch on")):
+        body = item(slot)
+        assert _W1260_RM in body and s in body.split(_W1260_RM, 1)[1], (slot, "does not carry its ruling", s[:60])
+        written.append(body.split(_W1260_RM, 1)[1])
+    assert f"{mine['education']['id']} carries the rule for education" in item("P4.2")
+    _at = fable.index("    · FU-1124: option (a), the in-house-first order.")
+    ruled = flat(fable[_at:fable.index("\n    · ", _at + 10)])
+    assert "OWNER RULING 2026-11-27 (W1260), the rulings above kept" in ruled and ruled.index(
+        "OWNER RULING 2026-11-22 (W1242)") < ruled.index("OWNER RULING 2026-11-27 (W1260)"), "FU-1124's ruling"
+    written.append(ruled.split("OWNER RULING 2026-11-27 (W1260)", 1)[1])
+
+    #  3. the business documents: the note, the earlier figures kept and quoted as superseded, the change lines
+    for rel, notes_, quoted in (
+            ("docs/business/BUSINESS_PLAN.md", ("**Noted on 2026-11-27, on the Owner's word, the bullet above kept as it "
+                                               "was:**",), ("25% of its profit first",)),
+            ("docs/business/BUSINESS_MODEL_CANVAS.md", ("Noted on 2026-11-27, on the Owner's word, the paragraph above "
+                                                       "kept as it was:", "- Noted on 2026-11-27, on the Owner's word, "
+                                                       "the two lines above kept as they were:", "- Noted on 2026-11-27, "
+                                                       "on the Owner's word, the lines above kept as they were:"),
+             ("A founder pays once", "25% of its profit first", "GBP 99 once",
+              "A founder will pay once for a governed enterprise", "a founder who has an enterprise generated",
+              "the generation price is waived")),
+            ("docs/business/COST_MODEL.md", (f"- {_W1260_RM}: model C,",),
+             ("The once-only price is ninety-nine pounds", "a quarter × the entity's profit for the cycle"))):
+        doc = flat(read(rel))
+        said, rest = "", doc
+        for n in notes_:
+            assert doc.count(n) == 1, (rel, "the note is not there once", n[:50])
+            one = doc[doc.index(n):]
+            one = one[:one.index("[owner-defined, 2026-11-27]") + len("[owner-defined, 2026-11-27]")]
+            assert "model C, \"free to build, flat fee to operate\", is the launch hypothesis" in one, (rel, n[:40])
+            assert "superseded options, not deleted" in one and "Nothing is charged until four gates are met" in one
+            #  the four gates whole, and the flat fee as what an entity would pay, from its 4th operating month
+            assert ("Nothing is charged until four gates are met: a named reviewer's pass on what is generated, a "
+                    "solicitor's view, an accountant's view on VAT, and the Owner's real-money switch, last.") in one, (
+                rel, "the note does not state the four gates whole", n[:50])
+            assert "would pay £12 a month or £120 a year from its 4th operating month" in one, (rel, n[:50])
+            said += one
+            rest = rest.replace(one, "")
+            written.append(one)
+        for q in quoted:
+            assert f"\"{q}\"" in said, (rel, "the note does not quote the superseded figure", q)
+            assert q in rest, (rel, "the superseded figure is gone from where it was", q)
+    bp = read("docs/business/BUSINESS_PLAN.md")
+    cv = read("docs/business/BUSINESS_MODEL_CANVAS.md")
+    cm = flat(read("docs/business/COST_MODEL.md"))
+    cnote = cm[cm.index(f"- {_W1260_RM}: model C,"):]
+    assert ("the once-only price, its credit and the platform's quarter share in the bullets above, with the formulas "
+            "built on them, are kept as superseded options") in cnote and "the bullets above are kept as superseded" not in \
+        cnote, "the cost model's note marks lines model C keeps as superseded, or does not name the fee lines"
+    rev = flat(cv.split("\n## 5. Revenue", 1)[1].split("\n## ", 1)[0])
+    assert rev.index("A founder will pay once for a governed enterprise [hypothesis]") < rev.index(
+        "- Noted on 2026-11-27, on the Owner's word, the lines above kept as they were:"), (
+        "the canvas's Revenue note does not follow the block's price hypothesis, so it leaves that line unmarked")
+    seg = flat(cv.split("\n## 1. Customer segments", 1)[1].split("\n## ", 1)[0])
+    assert seg.index("**Beneficiary who does not pay:**") < seg.index("- Noted on 2026-11-27, on the Owner's word, the two "
+                                                                   "lines above kept as they were:"), (
+        "the canvas's Customer segments note does not follow the payer lines it marks")
+    for text, where in ((bp, "under Concept"), (cv, "in the one page, under Customer segments and under Revenue")):
+        assert ("and on 2026-11-27, a dated note that model C, free to build and a flat fee to operate, is the launch "
+                f"hypothesis, {where}, the earlier figures kept as superseded options.") in flat(text.split("\n## ", 1)[0])
+    from agentic_core.api import ratified_plan as _rp
+    pv = _rp.preview(root)
+    assert pv["document_faults"] == [], pv["document_faults"]
+    assert any(c["on"] == "2026-11-27" and "launch hypothesis" in c["what"] for c in (pv["changes"] or [])), pv["changes"]
+    assert "the earlier figures kept as superseded options" in json.dumps(pv["changes"])
+
+    #  4. the local notes
+    upd = re.search(r"Updated (20\d\d-\d\d-\d\d) \(([^)]*)\)\.", flat(notes_raw))
+    assert upd and upd.group(1) >= "2026-11-27" and "W1260" in upd.group(2).split(", "), "the notes' updated line"
+    nhead = "- **Ruled on 2026-11-27:**"
+    assert notes_raw.count(nhead) == 1, "the notes do not carry the day's bullet once"
+    nruled = flat(nhead + notes_raw.split(nhead, 1)[1].split("\n- **", 1)[0])
+    for s in ("in your words \"I want to go with your recommendations.\"", "the 25% share and the £99 fee kept as "
+              "superseded options", "the cloud session never deleting an entity", "nothing is charged."):
+        assert s in nruled, ("the notes' bullet does not say", s)
+    written.append(nruled)
+    for rid, s in (("FU-1817", "As you ruled on 2026-11-27, it starts now"), ("FU-1288", "As you ruled on 2026-11-27, "
+                   "it is made after W1235"), ("FU-1839", "The price test (FU-1839), as you ruled on 2026-11-27: model C is the launch hypothesis")):
+        if rows[rid]["status"] == "open":
+            assert s in yours, (rid, "the notes' line")
+    assert "The TEST records on the live store, kept until the retest of your live walk-through" in yours
+
+    #  5. the gateway's docstring, beside W1242's ruling
+    gw = read("agentic_core/ai/gateway.py")
+    assert gw.index("OWNER RULING 2026-11-22 (W1242): the Owner wrote, in chat") < gw.index(
+        "OWNER RULING 2026-11-27 (W1260), the ruling above kept"), "the gateway's note is not beside W1242's"
+    gwn = flat(gw[gw.index("OWNER RULING 2026-11-27 (W1260)"):])
+    gwn = gwn[:gwn.index("Nothing here sets the switch.") + len("Nothing here sets the switch.")]
+    assert "education may use the external model only when the person confirms the learners are adults" in gwn
+    written.append(gwn)
+
+    #  6. no sentence this round wrote says that anything is charged; the real-money switch is off
+    deny = re.compile(r"\b(?:nothing|not|no|never|until|unless|before|would)\b", re.I)
+    for text in written:
+        for sentence in re.split(r"(?<=[.;:])\s+", text):
+            if re.search(r"\bcharg(?:e|ed|es|ing)\b", sentence, re.I):
+                assert deny.search(sentence), ("a sentence W1260 wrote says something is charged", sentence[:120])
+        #  the flat fee is only ever what an entity would pay, never a sum it pays or is charged
+        ft = flat(text)
+        for m in re.finditer("£12 a month", ft):
+            assert ft[:m.start()].endswith("would pay "), ("a sentence W1260 wrote has the flat fee paid",
+                                                         ft[max(0, m.start() - 80):m.end()])
+    from agentic_core.economy import owner_payments as _op
+    assert _op.REAL_MONEY_ENABLED is False, "the real-money switch is on"
+
+    #  7. nothing the round touched names the domain
+    stem = "workstation" + "idbo"
+    for rel in ("docs/FOLLOWUPS.json", "docs/FABLE_DELIVERY_PROMPT.md", "docs/WORKSTATION_IDBO_LIVING_PLAN.md",
+                "docs/RESUME_ON_MY_MACHINE.md", "docs/business/BUSINESS_PLAN.md", "docs/business/BUSINESS_MODEL_CANVAS.md",
+                "docs/business/COST_MODEL.md", "agentic_core/ai/gateway.py",
+                "apps/workstation-superapp/src/components/RatifiedPlanEntry.fixture.json"):
+        assert stem not in read(rel).lower(), (rel, "names the domain")
+    assert all(stem not in t.lower() for t in written)

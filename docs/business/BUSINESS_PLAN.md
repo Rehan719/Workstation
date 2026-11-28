@@ -1,12 +1,13 @@
 # Workstation - business plan for Workstation itself
 
 **Ratified by the Owner on 2026-10-13**, whole and without change. It is written from the whole vision
-(`docs/WORKSTATION_IDBO_WHOLE_VISION.md`), the Owner's own canon, in the order the vision gives a plan:
-executive summary, concept, vision, mission, strategy, aims, objectives. A change to this text from here on
-needs the Owner's word. Ratifying it did not enter it into the product's own plan; the Owner enters that
-through the plan's own edit page (ruling of 2026-10-10). Changed twice since, with the Owner's word: on
-2026-10-14, the line on the name, under Risks; and on 2026-11-22, the platform's fee and the owner's share,
-under Concept, the earlier words kept beside it.
+(`docs/WORKSTATION_IDBO_WHOLE_VISION.md`), the Owner's own canon, in the order the vision gives a plan: executive
+summary, concept, vision, mission, strategy, aims, objectives. A change to this text from here on needs the
+Owner's word. Ratifying it did not enter it into the product's own plan; the Owner enters that through the plan's
+own edit page (ruling of 2026-10-10). Changed three times since, with the Owner's word: on 2026-10-14, the line on
+the name, under Risks; on 2026-11-22, the platform's fee and the owner's share, under Concept, the earlier words
+kept beside it; and on 2026-11-27, a dated note that model C, free to build and a flat fee to operate, is the
+launch hypothesis, under Concept, the earlier figures kept as superseded options.
 
 **How to read the tags.** Each statement ends with one tag: [owner-defined] the Owner said it, in the vision or
 in a ruling · [observed] true of the product today · [inference] reasoned, not measured · [hypothesis] to be
@@ -42,6 +43,16 @@ market.
   causes, in virtual money until the Owner directs real rails [owner-defined: the vision, section 12; ruling of
   2026-10-12; amended by the Owner on 2026-11-22]. Before 2026-11-22 this read: "it pays its owner a share,
   reinvests in itself and gives to causes, in virtual money until the Owner directs real rails."
+- **Noted on 2026-11-27, on the Owner's word, the bullet above kept as it was:** model C, "free to build, flat fee
+  to operate", is the launch hypothesis. The Quran Education Platform, every Domain and the whole journey up to
+  establishing an entity stay free; an established commercial entity would pay £12 a month or £120 a year from its
+  4th operating month, and a charitable, non-distributing or paused entity pays nothing; AI work is included up to
+  a fair-use ceiling, past which the entity runs on the floor, with no overage bills. There is no default profit
+  share and no default generation fee: the platform's "25% of its profit first" in the bullet above, and the
+  generation fee of GBP 99, are kept as superseded options, not deleted. Nothing is charged until four gates are
+  met: a named reviewer's pass on what is generated, a solicitor's view, an accountant's view on VAT, and the
+  Owner's real-money switch, last. No retroactive change: virtual platform-fee postings already in the books stay
+  as recorded history. [owner-defined, 2026-11-27]
 
 ## Vision
 
