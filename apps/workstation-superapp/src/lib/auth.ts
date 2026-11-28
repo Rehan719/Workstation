@@ -11,6 +11,7 @@ import axios from 'axios';
 import type { AxiosResponse, InternalAxiosRequestConfig } from 'axios';   // W1253 - an axios call sent again
 import { bodyOrNull } from './api';   // W960 (FU-1181)
 import { bodyDetail } from './api';   // W1013 - a refusal's reason, in the one reading
+import { sameSignIn } from './sameSignIn';   // W1691 - the same-sign-in rule W1688's read and push ask
 
 const KEY = 'workstation_token';
 //  W1253 - the refresh token the sign-in hands out beside the access token (lib/auth.ts renews a session with it)
@@ -126,6 +127,14 @@ async function exchange(): Promise<string | null> {
   //  signed in or out while the exchange was out: what it answered belongs to a session that is gone
   if (getRefreshToken() !== held || getToken() !== from) return null;
   const d = r.ok ? await bodyOrNull<{ access_token?: string; refresh_token?: string }>(r) : null;
+  //  W1691 - and asked again after the last wait, before anything is stored or removed. The body is read after the
+  //  headers, and a sign-out, or another person's sign-in, can come while it is read (in this page, or in another tab,
+  //  which shares this storage): the renewed tokens were stored over the next person's, so this browser, every tab of
+  //  it, went on as the last person though every panel had been told of the next; after a sign-out alone it was signed
+  //  back in; and an answer with no token in it removed the next person's refresh token. A renewal is for the sign-in
+  //  it started under: the same refresh token (every sign-in, sign-out and renewal replaces it) and the same sign-in by
+  //  W1688's rule (lib/sameSignIn.ts). When either has changed it stores nothing, removes nothing and tells nobody.
+  if (getRefreshToken() !== held || !sameSignIn(from, getToken())) return null;
   if (!d?.access_token) {
     localStorage.removeItem(REFRESH_KEY);   // refused (run out, or its account removed): it renews nothing now
     return null;
@@ -272,6 +281,15 @@ export async function whoami(): Promise<WhoAmI> {
  *  or none: when one was held, the sign-in page says it ended. The page the visitor asked for goes with them as
  *  ?next=, now that the sign-in page reads it (goToSignIn). */
 export async function sendSignedOutToLogin(): Promise<void> {
+  //  W1691 - the sign-in the probe asks about; with no browser storage there is none, and nothing to send anywhere
+  let asked: string | null;
+  try { asked = getToken(); } catch { return; }
   const who = await whoami();
+  //  W1691 - asked again once the answer is in. A sign-in made while the probe was out (in another tab, which shares
+  //  this storage) is not the session the answer was about: it was cleared, and the page sent to sign in. Now it is
+  //  left as it is, and the page stays. A renewal while the probe was out is the same sign-in (lib/sameSignIn.ts), and
+  //  with nobody signed in now the answer holds for now as well, so the page goes to sign in as before.
+  const now = getToken();
+  if (now && !sameSignIn(asked, now)) return;
   if (who.mode === 'anonymous') goToSignIn(!!(getToken() || getRefreshToken()));
 }

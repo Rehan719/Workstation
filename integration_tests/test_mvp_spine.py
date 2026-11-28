@@ -120863,16 +120863,23 @@ def test_w1688_a_workspace_answer_that_lands_after_a_change_of_who_is_signed_in_
 
     #  1. WHO A READ OR A PUSH WAS FOR
     oh = _code_only(read(FE + "lib/outputHistory.ts")) + "\n"
-    acc = block(oh, "function accountOf(t: string | null): string | null {")
+    #  W1691 (2026-11-28, changed on purpose): the rule and the reading of the account moved to lib/sameSignIn.ts, which
+    #  imports nothing, so lib/auth.ts's renewal asks the same rule without an import cycle (test_w1691)
+    sia = _code_only(read(FE + "lib/sameSignIn.ts")) + "\n"
+    acc = block(sia, "function accountOf(t: string | null): string | null {")
     for line in ("  if (!t) return null;", "    const part = (t.split('.')[1] ?? '').replace(/-/g, '+').replace(/_/g, '/');",
                  "    const uid = claims?.uid ?? claims?.sub;", "    return typeof uid === 'string' && uid ? uid : null;",
                  "  } catch { return null; }"):
         assert acc.count(line) == 1, ("the account a token was issued to is read otherwise", line)
     same = block(oh, "function stillSignedInAs(asked: string | null): boolean {")
+    #  W1691 (2026-11-28, changed on purpose): stillSignedInAs reads the token held and asks lib/sameSignIn.ts's rule
     assert same.splitlines()[1:] == [
-        "  let now: string | null;", "  try { now = getToken(); } catch { return false; }", "  if (now === asked) return true;",
-        "  const was = accountOf(asked);", "  return was !== null && was === accountOf(now);", "}"], (
-        "who a read or a push was for is compared otherwise", same)
+        "  let now: string | null;", "  try { now = getToken(); } catch { return false; }", "  return sameSignIn(asked, now);",
+        "}"], ("who a read or a push was for is compared otherwise", same)
+    rule = block(sia, "export function sameSignIn(asked: string | null, now: string | null): boolean {")
+    assert rule.splitlines()[1:] == [
+        "  if (now === asked) return true;", "  const was = accountOf(asked);",
+        "  return was !== null && was === accountOf(now);", "}"], ("who a read or a push was for is compared otherwise", rule)
     #  W1690 (2026-11-28, changed on purpose): and once by stillSignedIn, the check an AI answer's save asks (test_w1690)
     assert oh.count("stillSignedInAs(") == 4, ("stillSignedInAs is asked somewhere this guard does not know",
                                                oh.count("stillSignedInAs("))
@@ -121123,7 +121130,11 @@ def test_w1690_an_ai_answer_that_comes_after_a_change_of_who_is_signed_in_is_set
     still = block(oh, "export function stillSignedIn(asked: SignIn | null | undefined): boolean {")
     assert still.splitlines()[1:] == ["  return !!asked && stillSignedInAs(asked.token);", "}"], (
         "an answer's sign-in is compared otherwise than the read's and the push's (W1688's stillSignedInAs)", still)
-    assert oh.count("function accountOf(") == 1 and oh.count("atob(") == 1, "the account a token names is read twice"
+    #  W1691 (2026-11-28, changed on purpose): the account a token names is read in lib/sameSignIn.ts alone, the rule
+    #  stillSignedInAs and lib/auth.ts's renewal both ask (test_w1691); outputHistory.ts reads no account itself
+    sia = _code_only(read(FE + "lib/sameSignIn.ts"))
+    assert oh.count("function accountOf(") == 0 and oh.count("atob(") == 0, "the account a token names is read here too"
+    assert sia.count("function accountOf(") == 1 and sia.count("atob(") == 1, "the account a token names is read twice"
     save = block(oh, "export function saveOutput(")
     assert save.startswith("export function saveOutput(rec: Omit<OutputRecord, 'id' | 'ts'> & { id?: string; ts?: number },"
                            "\n                           asked: SignIn): OutputRecord | null {\n"
@@ -121426,6 +121437,326 @@ def test_w1690_an_ai_answer_that_comes_after_a_change_of_who_is_signed_in_is_set
                                                       ran.stdout[-1500:], ran.stderr[-1500:])
     res = json.loads(report.read_text(encoding="utf-8"))
     assert [pathlib.Path(t["name"]).name for t in res["testResults"]] == ["DomainTool.signin.test.tsx"], res["testResults"]
+    cases = {c["title"]: c["status"] for t in res["testResults"] for c in t["assertionResults"]}
+    assert res["numFailedTests"] == 0 and cases and set(cases.values()) == {"passed"}, cases
+    assert {n.replace("\\'", "'") for n in mine} <= set(cases), ("a case of this round's did not run",
+                                                                 sorted({n.replace("\\'", "'") for n in mine} - set(cases)))
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1691 - a session renewal whose answer is read after a change of who is signed in stores nothing, removes nothing
+#  and tells nobody; the boot probe answered after another sign-in clears nothing and sends nobody to sign in
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1691_a_renewal_answered_after_a_change_of_who_is_signed_in_stores_nothing_removes_nothing_and_tells_nobody(
+        tmp_path):
+    """W1691 (P4.1, medium, security): the row W1690's part 2 registered, "A session renewal whose answer is read after
+    a change of who is signed in stores the last person's renewed token over the next person's sign-in", found here by
+    its title. lib/auth.ts's exchange asked once the answer's headers were in, then waited for the body and stored the
+    renewed tokens (or removed the refresh token) without asking again. Driven on W1690's tree (the token layer
+    installed, the refresh route's body held while A signed out and B signed in, then let go): A's renewed token and
+    refresh token were stored over B's, A's call was sent again under A's renewed token and the session route then named
+    A, though every panel had last been told of B's sign-in. The boot probe cleared another tab's new sign-in. Held here:
+    1. ONE RULE, AND NO CYCLE: W1688's same-sign-in rule (the same token, or one issued to the same account) and the
+       reading of a token's account live in lib/sameSignIn.ts, which imports nothing; lib/outputHistory.ts's
+       stillSignedInAs and lib/auth.ts both ask it, neither holds a copy, and lib/auth.ts imports nothing that imports
+       it back;
+    2. THE RENEWAL asks after its last wait, before every store or removal (the same refresh token, and the same
+       sign-in by that rule), returns at once when either changed, and waits for nothing after; W1253's check before
+       the body's wait stays; the renewal tells nobody (no event, no clear), and W1687's order holds (clear, store,
+       tell);
+    3. THE BOOT PROBE keeps the sign-in it asks about before its wait and, once answered, does nothing when another
+       sign-in is held now;
+    4. EVERY OTHER STORE OR REMOVAL OF A TOKEN: the files that can store or remove one are the four this guard knows;
+       the sidebar's sign-out and the sign-in page's sign-out remove before any wait; the sign-in page's sign-in stores
+       the answer to its own sign-in through setToken; auth.ts's stores and removals are the ones counted here; each way
+       to the sign-in page asks after its wait; a call sent again after a renewal carries the token that renewal gave;
+    5. THE UNIT TEST (lib/session.race.test.ts) drives the real token layer, stands nothing in with vi.mock, holds the
+       refresh route's body (or the session route's answer) and lets it go, bounds the calls, lets every hold go after
+       each case, records every panel's event with the token stored when it was heard; nine cases, each in its order:
+       A's renewal after B's sign-in (B's tokens stay, A's call not sent again, nobody told, the session B's), after a
+       sign-out (still signed out), an answer that cannot be read after B's sign-in (B's refresh token stays), after A
+       signed in again (the new sign-in's tokens stay), after another tab stored B's token alone (B's token stays), the
+       ordinary renewal (stored, sent again, nobody told), and the boot probe after another tab's sign-in, with nobody
+       signed in, and after its own sign-in was signed out; its tokens are in the claims' shape the server issues;
+    6. THE ROW, found by its title, on P4.1 with the file it names, open or closed by W1691; and the two rows the
+       review registered (2026-11-28, by title), each on P4.1, low, with the file it names;
+    7. that one vitest file is run here, and every case in it passes. Where the frontend's test runner is not installed
+       (the backend CI job installs no node modules) the guard ends skipped after every other check, and the frontend
+       job's vitest run runs the file."""
+    import json
+    import pathlib
+    import re
+    import shutil
+    import subprocess
+
+    import pytest
+    root = pathlib.Path(__file__).resolve().parents[1]
+    FE = "apps/workstation-superapp/src/"
+    read = lambda rel: (root / rel).read_text(encoding="utf-8")  # noqa: E731
+
+    def block(text, head):
+        assert text.count(head) == 1, ("not found once", head)
+        b = text[text.index(head):]
+        return b[:b.index("\n}\n") + 3]
+
+    #  1. ONE RULE, AND NO CYCLE
+    sia = _code_only(read(FE + "lib/sameSignIn.ts")) + "\n"
+    assert not re.search(r"^\s*(?:import|export)\b[^;\n]*\bfrom\b", sia, re.M) and "require(" not in sia, (
+        "lib/sameSignIn.ts imports something: it is the module both import, so it imports nothing")
+    rule = block(sia, "export function sameSignIn(asked: string | null, now: string | null): boolean {")
+    assert rule.splitlines()[1:] == [
+        "  if (now === asked) return true;", "  const was = accountOf(asked);",
+        "  return was !== null && was === accountOf(now);", "}"], ("the same sign-in is told otherwise", rule)
+    acc = block(sia, "function accountOf(t: string | null): string | null {")
+    #  review 2 (2026-11-28): and the claims themselves, whose reading W1688's blinds held in lib/outputHistory.ts, where
+    #  this round moved it from; read as nothing, no renewal would be recognised, and no case here would see it
+    for line in ("  if (!t) return null;", "    const part = (t.split('.')[1] ?? '').replace(/-/g, '+').replace(/_/g, '/');",
+                 "    const claims = JSON.parse(atob(part.padEnd(Math.ceil(part.length / 4) * 4, '=')));",
+                 "    const uid = claims?.uid ?? claims?.sub;", "    return typeof uid === 'string' && uid ? uid : null;",
+                 "  } catch { return null; }"):
+        assert acc.count(line) == 1, ("the account a token was issued to is read otherwise", line)
+    assert sia.count("atob(") == 1 and sia.count("function ") == 2, "lib/sameSignIn.ts holds more than the rule"
+    oh = _code_only(read(FE + "lib/outputHistory.ts")) + "\n"
+    auth = _code_only(read(FE + "lib/auth.ts")) + "\n"
+    for rel, text in (("lib/outputHistory.ts", oh), ("lib/auth.ts", auth)):
+        assert text.count("import { sameSignIn } from './sameSignIn';") == 1, (rel, "does not import the rule")
+        assert "function accountOf(" not in text and "atob(" not in text and "function sameSignIn(" not in text, (
+            rel, "holds a copy of the rule")
+    same = block(oh, "function stillSignedInAs(asked: string | null): boolean {")
+    assert same.splitlines()[1:] == [
+        "  let now: string | null;", "  try { now = getToken(); } catch { return false; }", "  return sameSignIn(asked, now);",
+        "}"], ("W1688's read, push and W1690's saves no longer ask the one rule", same)
+    assert oh.count("sameSignIn(") == 1 and auth.count("sameSignIn(") == 2, (
+        "the rule is asked somewhere this guard does not know", oh.count("sameSignIn("), auth.count("sameSignIn("))
+    imported = re.compile(r"""(?:^|\n)\s*(?:import|export)\s[^;]*?from\s+['"](\.[^'"]+)['"]""")
+
+    def deps(p):
+        out = []
+        for spec in imported.findall(p.read_text(encoding="utf-8")):
+            base = (p.parent / spec).resolve()
+            for cand in (base.with_name(base.name + ".ts"), base.with_name(base.name + ".tsx"), base / "index.ts", base):
+                if cand.is_file():
+                    out.append(cand)
+                    break
+        return out
+    auth_path = (root / FE / "lib/auth.ts").resolve()
+    seen, todo = set(), deps(auth_path)
+    while todo:
+        p = todo.pop()
+        if p not in seen:
+            seen.add(p)
+            todo.extend(deps(p))
+    assert (root / FE / "lib/sameSignIn.ts").resolve() in seen and auth_path not in seen, (
+        "lib/auth.ts imports a module that imports it back: an import cycle", sorted(str(p) for p in seen))
+
+    #  2. THE RENEWAL
+    ex = block(auth, "async function exchange(): Promise<string | null> {")
+    check = "  if (getRefreshToken() !== held || !sameSignIn(from, getToken())) return null;\n"
+    assert ex.count(check) == 1, "the renewal does not ask, once, whether the sign-in and the refresh token are still held"
+    last_wait, at = ex.rindex("await "), ex.index(check)
+    assert last_wait < at and ex[ex.index("\n", last_wait) + 1:at] == "", (
+        "the renewal's check is not made straight after its last wait", ex[last_wait:at + len(check)])
+    head, tail = ex[:at], ex[at + len(check):]
+    assert "await" not in tail, "the renewal waits again after its check, so who is signed in may change before it stores"
+    for store in ("localStorage.setItem(", "localStorage.removeItem(", "setRefreshToken(", "setToken(", "clearToken("):
+        assert store not in head, ("the renewal stores or removes a token before its last check", store)
+    assert [m.group(0) for m in re.finditer(r"localStorage\.(?:setItem|removeItem)\(|setRefreshToken\(", tail)] == [
+        "localStorage.removeItem(", "localStorage.setItem(", "setRefreshToken("], "the renewal stores or removes otherwise"
+    assert ("    localStorage.removeItem(REFRESH_KEY);" in tail
+            and "  localStorage.setItem(KEY, d.access_token);\n  setRefreshToken(d.refresh_token ?? held);" in tail)
+    assert ex.index("  if (getRefreshToken() !== held || getToken() !== from) return null;\n") < last_wait, (
+        "W1253's check before the body's wait is gone")
+    for tell in ("dispatchEvent(", "_tellWhoChanged", "_clearLocalUserData", "setToken(", "clearToken(", "goToSignIn("):
+        assert tell not in ex, ("the renewal tells the panels, or clears, as a change of who is signed in would", tell)
+    assert ("export const setToken = (t: string): void => { _clearLocalUserData(); localStorage.setItem(KEY, t); "
+            "_tellWhoChanged(); };") in auth and ("export const clearToken = (): void => { localStorage.removeItem(KEY); "
+                                                  "_clearLocalUserData(); _tellWhoChanged(); };") in auth, "W1687's order"
+    assert auth.count("_tellWhoChanged();") == 2 and auth.count("dispatchEvent(") == 3, "the panels are told elsewhere"
+
+    #  3. THE BOOT PROBE
+    pr = block(auth, "export async function sendSignedOutToLogin(): Promise<void> {")
+    steps = ("  let asked: string | null;\n  try { asked = getToken(); } catch { return; }\n",
+             "  const who = await whoami();\n",
+             "  const now = getToken();\n  if (now && !sameSignIn(asked, now)) return;\n"
+             "  if (who.mode === 'anonymous') goToSignIn(!!(getToken() || getRefreshToken()));\n")
+    assert all(pr.count(s) == 1 for s in steps) and [pr.index(s) for s in steps] == sorted(pr.index(s) for s in steps), (
+        "the boot probe does not keep its sign-in before its wait and ask after it, before it sends anyone anywhere", pr)
+    assert pr.count("await ") == 1 and pr.count("goToSignIn(") == 1
+
+    #  4. EVERY OTHER STORE OR REMOVAL OF A TOKEN
+    files = [p for p in (root / FE).rglob("*") if p.suffix in (".ts", ".tsx") and p.is_file() and ".test." not in p.name]
+    code = {p.relative_to(root / FE).as_posix(): _code_only(p.read_text(encoding="utf-8")) for p in files}
+    assert len(code) > 100, ("this read almost nothing", len(code))
+    setters = re.compile(r"import \{[^}]*\b(?:setToken|clearToken|setRefreshToken)\b[^}]*\} from '[./]*(?:lib/)?auth'")
+    holders = sorted(f for f, c in code.items()
+                     if setters.search(c) or "'workstation_token'" in c or "'workstation_refresh'" in c)
+    assert holders == ["components/layout/Sidebar.tsx", "lib/auth.ts", "lib/useIdentity.ts", "pages/Login.tsx"], (
+        "a token is stored or removed from a file this guard has not read", holders)
+    hook = code["lib/useIdentity.ts"]
+    assert "setItem(" not in hook and "removeItem(" not in hook, "the identity hook writes the token it only reads"
+    side = code["components/layout/Sidebar.tsx"]
+    assert side.count("clearToken(") == 1 and "onClick={() => { clearToken(); window.location.assign('/login'); }}" in side, (
+        "the sidebar's sign-out waits before it removes the token")
+    login = code["pages/Login.tsx"]
+    lg = login[login.index("  const login = async () => {"):]
+    lg = lg[:lg.index("\n  };\n")]
+    #  the sign-in stores the answer to the sign-in the person asked for, through setToken (it clears the last person's
+    #  data and tells every panel), and nothing else stores a token on the page
+    assert ("      const d = await r.json();\n      setToken(d.access_token);\n      setRefreshToken(d.refresh_token);" in lg
+            and login.count("setToken(") == 1 and login.count("setRefreshToken(") == 1), "the sign-in stores otherwise"
+    assert "  const logout = async () => { clearToken(); setWho(await whoami()); };" in login and login.count(
+        "clearToken(") == 1, "the sign-in page's sign-out waits before it removes the token"
+    assert auth.count("localStorage.setItem(") == 3 and auth.count("localStorage.removeItem(") == 6, (
+        "lib/auth.ts stores or removes a token somewhere this guard has not counted",
+        auth.count("localStorage.setItem("), auth.count("localStorage.removeItem("))
+    clear = block(auth, "function _clearLocalUserData(): void {")
+    srt = auth[auth.index("export const setRefreshToken = (r: string | null | undefined): void => {"):]
+    srt = srt[:srt.index("\n};\n") + 4]
+    for b, sets, removes in ((clear, 0, 3), (srt, 1, 1), (ex, 1, 1)):
+        assert (b.count("localStorage.setItem("), b.count("localStorage.removeItem(")) == (sets, removes), b[:80]
+    e401 = block(auth, "function ended401(sentWith: string | null | undefined, url: string): void {")
+    asks = e401.index("  if (!fires401(url) || getToken() !== (sentWith ?? null)) return;")
+    assert "await" not in e401 and asks < e401.index("  goToSignIn(!!sentWith);"), (
+        "a 401 sends the page to sign in without asking whether its sign-in is still held")
+    assert auth.count("goToSignIn(") == 3 and auth.count("  goToSignIn(!!sentWith);") == 1
+    ia = block(auth, "export function installAuth(): void {")
+    assert "      ...init, headers: { ...(init?.headers as Record<string, string> ?? {}), Authorization: `Bearer ${fresh}` }," in ia, (
+        "a call sent again after a renewal no longer carries the token that renewal gave")
+
+    #  5. THE UNIT TEST
+    spec = read(FE + "lib/session.race.test.ts")
+    for line in ("import { afterEach, describe, expect, it, vi } from 'vitest';",
+                 "  const claims = btoa(JSON.stringify({ sub, uid, type: 'access', w1691_issued: issued }))",
+                 "const A_RAN_OUT = tokenFor('w1691-made-up-uid-a', NAME_A, 'first');",
+                 "const A_RENEWED = tokenFor('w1691-made-up-uid-a', NAME_A, 'renewed');",
+                 "const A_AGAIN = tokenFor('w1691-made-up-uid-a', NAME_A, 'signed-in-again');",
+                 "const B_TOKEN = tokenFor('w1691-made-up-uid-b', NAME_B, 'first');",
+                 "const TAKES: Record<string, string> = { [A_RENEWED]: NAME_A, [A_AGAIN]: NAME_A, [B_TOKEN]: NAME_B };",
+                 "const PANELS = ['ws:output-history', 'ws:user-prefs', 'ws:identity'];",
+                 "  holds.push(() => give(after));",
+                 "const hear = (e: Event) => { told.push({ what: e.type, token: localStorage.getItem('workstation_token') }); };",
+                 "    if (calls.length > 20) return reply(503, { detail: 'W1691 stand-in: a call was sent again and again' });",
+                 "      if (sent.refresh_token !== A_REFRESH) return reply(401, EXPIRED);",
+                 "        json: () => { state.bodyAsked = true; return opts.body === 'held' ? body.promise : Promise.resolve(RENEWAL); },",
+                 "    if (url === ME && opts.probe === 'held') { state.probeAsked = true; await probe.promise; }",
+                 "    bodyCannotBeRead: () => body.give(Promise.reject(new SyntaxError('W1691 stand-in: the body is not JSON'))),",
+                 "  const auth = await import('./auth');", "  auth.installAuth();",
+                 "  PANELS.forEach(p => window.addEventListener(p, hear));",
+                 "    holds.splice(0).forEach(go => go());\n    await new Promise(r => setTimeout(r, 0));"):
+        assert spec.count(line) == 1, ("the unit test no longer holds this", line)
+    assert "vi.mock(" not in spec and spec.count("\n  it('") == 9, "the unit test stands a part in, or holds other cases"
+    m = re.search(r"^const RENEWAL = \{ access_token: A_RENEWED, refresh_token: \w+, token_type: 'bearer', expires_in: \d+ \};$",
+                  spec, re.M)
+    assert m, "the refresh route's stand-in does not answer in the route's shape"
+    mine = ("a renewal answered after A signed out and B signed in stores nothing: B\\'s sign-in stays B\\'s, and nobody is told",
+            "a renewal answered after A signed out stores nothing: the browser stays signed out, and nobody is told",
+            "a renewal whose answer cannot be read, after A signed out and B signed in, removes nothing: B\\'s refresh token stays",
+            "a renewal answered after A signed out and signed in again keeps the new sign-in\\'s tokens",
+            "a renewal answered after another tab stored B\\'s token and left the refresh token as it was keeps B\\'s token",
+            "the ordinary renewal, answered while A is still signed in, stores the renewed tokens, sends the call again with "
+            "them, and tells nobody",
+            "the boot probe answered after another tab signed B in clears nothing and sends nobody to sign in",
+            "the boot probe answered while nobody signed in still sends the visitor to sign in",
+            "the boot probe answered after the sign-in it asked about was signed out still sends the page to sign in")
+
+    def case(name):
+        head = f"  it('{name}', async () => {{"
+        assert spec.count(head) == 1, name
+        s = spec.index(head)
+        return spec[s:spec.index("\n  });\n", s)]
+    held = ("    const srv = server({ body: 'held' });", "    const auth = await boot(A_RAN_OUT, A_REFRESH);",
+            "    const pending = window.fetch(DATA);", "    await vi.waitFor(() => expect(srv.state.bodyAsked).toBe(true));")
+    probe = ("    const srv = server({ probe: 'held' });", "    const probe = auth.sendSignedOutToLogin();",
+             "    await vi.waitFor(() => expect(srv.state.probeAsked).toBe(true));")
+    b_in = ("    auth.clearToken();", "    auth.setToken(B_TOKEN);", "    auth.setRefreshToken(B_REFRESH);")
+    want = {0: held + b_in + (
+                "    expect(told.filter(t => t.what === 'ws:identity').map(t => t.token)).toEqual([null, B_TOKEN]);",
+                "    const before = told.length;", "    srv.letGoBody(RENEWAL);", "    const res = await pending;",
+                "    expect([auth.getToken(), auth.getRefreshToken()]).toEqual([B_TOKEN, B_REFRESH]);",
+                "    expect(told.slice(before)).toEqual([]);", "    expect(res.status).toBe(401);",
+                "    expect(srv.calls.map(c => [c.url, c.auth])).toEqual([[DATA, `Bearer ${A_RAN_OUT}`], [RENEW, null]]);",
+                "    expect(assign).not.toHaveBeenCalled();",
+                "    expect(await auth.whoami()).toEqual({ mode: 'authenticated', username: NAME_B, role: 'user' });"),
+            1: held + ("    auth.clearToken();", "    const before = told.length;", "    srv.letGoBody(RENEWAL);",
+                       "    const res = await pending;",
+                       "    expect([auth.getToken(), auth.getRefreshToken()]).toEqual([null, null]);",
+                       "    expect(told.slice(before)).toEqual([]);", "    expect(res.status).toBe(401);",
+                       "    expect(await auth.whoami()).toEqual({ mode: 'anonymous' });"),
+            2: held + b_in + ("    const before = told.length;", "    srv.bodyCannotBeRead();", "    const res = await pending;",
+                              "    expect([auth.getToken(), auth.getRefreshToken()]).toEqual([B_TOKEN, B_REFRESH]);",
+                              "    expect(told.slice(before)).toEqual([]);"),
+            3: held + ("    auth.clearToken();", "    auth.setToken(A_AGAIN);", "    auth.setRefreshToken(A_REFRESH_AGAIN);",
+                       "    srv.letGoBody(RENEWAL);", "    await pending;",
+                       "    expect([auth.getToken(), auth.getRefreshToken()]).toEqual([A_AGAIN, A_REFRESH_AGAIN]);",
+                       "    expect(told.slice(before)).toEqual([]);"),
+            4: held + ("    localStorage.setItem('workstation_token', B_TOKEN);", "    srv.letGoBody(RENEWAL);",
+                       "    await pending;",
+                       "    expect([auth.getToken(), auth.getRefreshToken()]).toEqual([B_TOKEN, A_REFRESH]);",
+                       "    expect(told).toEqual([]);"),
+            5: held + ("    srv.letGoBody(RENEWAL);", "    const res = await pending;", "    expect(res.status).toBe(200);",
+                       "    expect([auth.getToken(), auth.getRefreshToken()]).toEqual([A_RENEWED, A_REFRESH_RENEWED]);",
+                       "      [DATA, `Bearer ${A_RAN_OUT}`], [RENEW, null], [DATA, `Bearer ${A_RENEWED}`]]);",
+                       "    expect(told).toEqual([]);", "    expect(assign).not.toHaveBeenCalled();"),
+            6: probe[:1] + ("    const auth = await boot(null, null);",) + probe[1:] + b_in[1:] + (
+                "    const before = told.length;", "    srv.letGoProbe();", "    await probe;",
+                "    expect([auth.getToken(), auth.getRefreshToken()]).toEqual([B_TOKEN, B_REFRESH]);",
+                "    expect(told.slice(before)).toEqual([]);", "    expect(assign).not.toHaveBeenCalled();"),
+            7: probe[:1] + ("    const auth = await boot(null, null);",) + probe[1:] + (
+                "    srv.letGoProbe();", "    await probe;", "    expect(assign).toHaveBeenCalledTimes(1);",
+                "    expect(assign).toHaveBeenCalledWith('/login?next=%2Fmy-work');"),
+            8: probe[:1] + ("    const auth = await boot(A_RAN_OUT, A_REFRESH);",) + probe[1:] + (
+                "    auth.clearToken();", "    srv.letGoProbe();", "    await probe;",
+                "    expect(assign).toHaveBeenCalledWith('/login?next=%2Fmy-work');",
+                "    expect(srv.calls.map(c => c.url)).toEqual([ME]);")}
+    for i, name in enumerate(mine):
+        b = case(name)
+        for line in want[i]:
+            assert b.count(line) == 1, (name, "does not hold this once", line)
+        at = [b.index(line) for line in want[i]]
+        assert at == sorted(at), (name, "out of order")
+    #  the tokens are in the shape the server issues: its claims name the account by its uid, as lib/sameSignIn.ts reads
+    import agentic_core.auth.core as _ac1691
+    claims = _ac1691._claims({"username": "w1691-made-up", "user_id": "w1691-made-up-uid", "role": "user"}, "access")
+    assert (claims.get("sub"), claims.get("uid"), claims.get("type")) == ("w1691-made-up", "w1691-made-up-uid", "access"), (
+        "the server's tokens no longer name the account by its uid: lib/sameSignIn.ts reads it", claims)
+    assert {"access_token", "refresh_token", "token_type", "expires_in"} <= set(_ac1691.TokenResponse.model_fields)
+
+    #  6. THE ROW, found by its title (its id is whatever the register gave it)
+    title = ("A session renewal whose answer is read after a change of who is signed in stores the last person's renewed "
+             "token over the next person's sign-in")
+    rows = [r for r in json.loads(read("docs/FOLLOWUPS.json"))["items"] if isinstance(r, dict) and r.get("title") == title]
+    assert len(rows) == 1, ("the row this round builds is not on the register once", len(rows))
+    row = rows[0]
+    assert (row["slot"], row["files"]) == ("P4.1", [FE + "lib/auth.ts"]), row
+    assert (row["status"], row.get("closed_by")) in (("open", None), ("done", "W1691")), (row["status"], row.get("closed_by"))
+    #  review 2 (2026-11-28): the two rows part 2 registers, found by their titles
+    items = [r for r in json.loads(read("docs/FOLLOWUPS.json"))["items"] if isinstance(r, dict)]
+    for left_title, left_file in (
+            ("A call answered 401 after another tab renewed the same sign-in is not sent again, and the boot probe "
+             "answered so signs the person out of every tab", FE + "lib/auth.ts"),
+            ("An avatar message waits for its grounding read before it is sent, and is sent under whoever is signed in "
+             "by then", FE + "hooks/useAvatarSession.ts")):
+        left = [r for r in items if r.get("title") == left_title]
+        assert len(left) == 1 and (left[0]["slot"], left[0]["files"], left[0]["severity"]) == ("P4.1", [left_file], "low"), (
+            "a row the review registered is not on the register once, as registered", left_title, left)
+
+    #  7. ...and its unit test passes: that one file, run here
+    app_dir = root / "apps" / "workstation-superapp"
+    runner = next((p for p in (app_dir / "node_modules/vitest/vitest.mjs", root / "node_modules/vitest/vitest.mjs")
+                   if p.is_file()), None)
+    node = shutil.which("node")
+    if runner is None or node is None:
+        pytest.skip("W1691: every check but the unit test held; the frontend's test runner is not installed here (the "
+                    "backend CI job installs no node modules), so lib/session.race.test.ts is run by the frontend job's "
+                    "vitest run")
+    report = tmp_path / "w1691_vitest.json"
+    ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--minWorkers=1", "--reporter=json",
+                          f"--outputFile={report}", "src/lib/session.race.test.ts"],
+                         cwd=app_dir, capture_output=True, text=True, timeout=600)
+    assert ran.returncode == 0 and report.is_file(), ("the unit test did not pass", ran.returncode,
+                                                      ran.stdout[-1500:], ran.stderr[-1500:])
+    res = json.loads(report.read_text(encoding="utf-8"))
+    assert [pathlib.Path(t["name"]).name for t in res["testResults"]] == ["session.race.test.ts"], res["testResults"]
     cases = {c["title"]: c["status"] for t in res["testResults"] for c in t["assertionResults"]}
     assert res["numFailedTests"] == 0 and cases and set(cases.values()) == {"passed"}, cases
     assert {n.replace("\\'", "'") for n in mine} <= set(cases), ("a case of this round's did not run",
