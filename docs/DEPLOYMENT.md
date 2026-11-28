@@ -1032,3 +1032,12 @@ is another. A newer push to a pull request cancels its run still in progress; a 
 from the job times measured on the public runners in November; once the repository is private, the session reads
 the first runs' job times against them. `documentation_sync.yml` runs weekly, on Sundays, and when started by hand,
 and on no push.
+
+Read on 2026-11-28 by the Owner's local session, on GitHub's own documentation pages, and cited here (W1696): a run
+started by hand is offered only once the workflow's `workflow_dispatch` trigger is on the default branch (`gh` can
+start it on another branch with `--ref`); a concurrency group cancels the waiting run for the newest (the report's
+words: queue: single; queue: max up to 100); and GitHub Free includes $12 a month of compute for private
+repositories, as money and not minutes, a Linux 2-core minute at $0.006 and a Windows 2-core minute at $0.010. The
+first is why the merge that first brings this workflow to `main` cannot be preceded by a run started by hand; the
+second is why only the newest waiting run is kept, as the Owner accepted for `main` on 2026-11-28; the third is why
+a Windows minute costs more than a Linux one.

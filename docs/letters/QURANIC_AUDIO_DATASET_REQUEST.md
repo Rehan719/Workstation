@@ -8,11 +8,12 @@ went with no copy and no attachment (W1259). The e-mail was the text below the l
 and, after the greeting, a line greeting the four authors by name; its body did not carry the To, From and Reply to
 lines, which stay here as the record of whom it went to, with the From and Reply to placeholders left as they were.
 The draft it was sent from was saved through a mail connector that stamps a header marking the drafts it creates as
-AI-generated, so the recipients may see that mark. No answer had arrived at the first check after sending, and
-FU-1283 stays open until a written answer is held. Until a written answer is held that names a licence permitting
-this use and confirms that every recording used is an adult's, given with consent to reuse, nothing from the dataset
-is downloaded or used. The register of sources (docs/SOURCES.json, row quranic-audio-dataset) says the dataset
-permits nothing yet, and scripts/sources_check.py fails if any code reaches its address.
+AI-generated, so the recipients may see that mark. No answer had arrived at the first check after sending, nor by
+the Owner's local session's report of 2026-11-28; FU-1283, the Owner's act of sending, closes as sent in W1696, on
+the Owner's ruling of that day (decision 6: send now). Until a written answer is held that names a licence
+permitting this use and confirms that every recording used is an adult's, given with consent to reuse, nothing from
+the dataset is downloaded or used. The register of sources (docs/SOURCES.json, row quranic-audio-dataset) says the
+dataset permits nothing yet, and scripts/sources_check.py fails if any code reaches its address.
 
 ---
 

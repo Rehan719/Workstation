@@ -6,12 +6,13 @@ The e-mail was the text below the line with the Owner's name filled in and, afte
 it to reach the library's maintainers; its body did not carry the To, From and Reply to lines, which stay here as
 the record of whom it went to, with the From and Reply to placeholders left as they were. The draft it was sent from
 was saved through a mail connector that stamps a header marking the drafts it creates as AI-generated, so the
-recipients may see that mark. No answer had arrived at the first check after sending, and FU-1188 stays open until a
-written answer is held; Tarteel's community Discord, asking there for a private message, stays the other route. It
-is not posted as a public GitHub issue, and the address for security reports is not used. Until a written answer
-granting permission is held, nothing from the library is used. The register of sources (docs/SOURCES.json, row
-tarteel-qul-data) says the data permits nothing yet, and scripts/sources_check.py fails if any code reaches the
-library's address.
+recipients may see that mark. No answer had arrived at the first check after sending, nor by the Owner's local
+session's report of 2026-11-28; FU-1188, the Owner's act of sending, closes as sent in W1696, on the Owner's ruling
+of that day (decision 6: send now); Tarteel's community Discord, asking there for a private message, stays the other
+route. It is not posted as a public GitHub issue, and the address for security reports is not used.
+Until a written answer granting permission is held, nothing from the library is used. The register of sources
+(docs/SOURCES.json, row tarteel-qul-data) says the data permits nothing yet, and scripts/sources_check.py fails if
+any code reaches the library's address.
 
 ---
 

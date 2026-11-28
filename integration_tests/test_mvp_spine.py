@@ -80779,10 +80779,16 @@ def test_w948_fu1066_each_quran_source_says_what_it_permits_one_not_to_be_used_i
     #  the letters are the Owner's to send (the round closes FU-1066 after this guard runs)
     items = {r["id"]: r for r in json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
     owner = [r for r in items.values() if r["title"].startswith("OWNER: send the two letters asking written permission")]
-    assert len(owner) == 1 and owner[0]["status"] == "open" and owner[0].get("owner_gated") and owner[0]["slot"] == "OWNER"
+    #  W1696 (2026-11-28), ON PURPOSE: the Owner sent the letters on 2026-11-27 and ruled "send now"
+    #  on 2026-11-28 (decision 6), so the row closes as sent in W1696's close step; closed, it is off the Owner list (close_extra_1696.sh)
+    assert len(owner) == 1 and owner[0].get("owner_gated") and owner[0]["slot"] == "OWNER"
     prompt = (root / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
     listed = prompt.split("THAT IS THE WHOLE LIST.", 1)[0]
-    assert f"{owner[0]['id']} (W948): send the two letters" in listed
+    if owner[0]["status"] == "open":
+        assert f"{owner[0]['id']} (W948): send the two letters" in listed
+    else:
+        assert (owner[0]["status"], owner[0]["closed_by"]) == ("done", "W1696"), owner[0]["status"]
+        assert owner[0]["id"] not in listed.split("STILL WITH THE OWNER", 1)[1], "a closed row is still asked for"
 
 
 def test_w949_p512_marking_says_what_the_screen_did_not_clear_a_clamped_duration_is_said_and_the_form_says_not_to_name_a_pupil(client, monkeypatch):
@@ -92734,12 +92740,20 @@ def test_w1131_the_local_prompt_names_every_row_waiting_on_the_owner_and_keeps_o
     #  the summary and the steps agree: each row the summary sends to step 5 is a step of its own there
     step5 = notes.split("5. First, the rows only this machine can do", 1)[1].split("6. Then continue the plan", 1)[0]
     sent = re.search(r"The rows? in step 5: (.+?)\.", flat)   # W1188: one row is left
-    assert sent, "the summary does not say which rows step 5 carries"
-    ids = re.findall(r"FU-\d+", sent.group(1))
-    #  W1164 - the rows step 5 names are open ones: four the local session did on 2026-11-20 stood there after
-    assert ids and all(rid in waiting for rid in ids), (ids, waiting)
-    missing = [rid for rid in ids if not re.search(r"- " + re.escape(rid) + r":", step5)]
-    assert missing == [], ("the summary sends a row to step 5 and step 5 has no step for it", missing)
+    #  W1696 (2026-11-28), ON PURPOSE: FU-1165, step 5's last row, closes in W1696's close step, and the
+    #  second entity's birth is finished on the server, no step on this machine: the summary then says no row is
+    #  in step 5, and step 5 holds no step
+    if sent is None and "No row is in step 5 now:" in flat:
+        assert [(r["status"], r.get("closed_by")) for r in reg if r["id"] == "FU-1165"] == [("done", "W1696")], (
+            "the summary says step 5 is empty, and FU-1165 is not closed by W1696")
+        assert not re.findall(r"^   - (FU-\d+):", step5, re.M), "the summary says step 5 is empty, and it is not"
+    else:
+        assert sent, "the summary does not say which rows step 5 carries"
+        ids = re.findall(r"FU-\d+", sent.group(1))
+        #  W1164 - the rows step 5 names are open ones: four the local session did on 2026-11-20 stood there after
+        assert ids and all(rid in waiting for rid in ids), (ids, waiting)
+        missing = [rid for rid in ids if not re.search(r"- " + re.escape(rid) + r":", step5)]
+        assert missing == [], ("the summary sends a row to step 5 and step 5 has no step for it", missing)
 
     for frag in ("it may still be pushing to main-l1fsqo, so do not push there",
                  "a branch of your own", "open its own pull request", "Never push to main without me"):
@@ -92797,15 +92811,23 @@ def test_w1132_fu1067_the_recordings_request_is_drafted_its_source_permits_nothi
     reg = json.loads((root / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
     ask = [r for r in reg if r.get("title", "").startswith("OWNER: send the request to the Quranic Audio Dataset's authors")
            and "docs/letters/QURANIC_AUDIO_DATASET_REQUEST.md" in (r.get("why") or "")]
-    assert len(ask) == 1 and ask[0]["status"] == "open" and ask[0].get("owner_gated") and ask[0]["slot"] == "OWNER", ask
+    #  W1696 (2026-11-28), ON PURPOSE: the Owner sent the request on 2026-11-27 and ruled "send now"
+    #  on 2026-11-28 (decision 6), so the row closes as sent in W1696's close step; closed, it is off the plan's list and the notes'
+    #  Still-yours list (close_extra_1696.sh)
+    assert len(ask) == 1 and ask[0].get("owner_gated") and ask[0]["slot"] == "OWNER", ask
     rid = ask[0]["id"]
     fp = (root / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
     still = fp.split("STILL WITH THE OWNER", 1)[1].split("THAT IS THE WHOLE LIST.", 1)[0]
-    assert re.search(re.escape(rid) + r" \(W1132\): send the request drafted in docs/letters/QURANIC_AUDIO_DATASET_REQUEST",
-                     " ".join(still.split())), "the plan's list does not ask the Owner to send it"
     notes = (root / "docs" / "RESUME_ON_MY_MACHINE.md").read_text(encoding="utf-8")
-    assert f"Sending the request to the Quranic Audio Dataset's authors, also in `docs/letters/` ({rid})" in notes, (
-        "the local notes do not name it")
+    if ask[0]["status"] == "open":
+        assert re.search(re.escape(rid) + r" \(W1132\): send the request drafted in docs/letters/QURANIC_AUDIO_DATASET_REQUEST",
+                         " ".join(still.split())), "the plan's list does not ask the Owner to send it"
+        assert f"Sending the request to the Quranic Audio Dataset's authors, also in `docs/letters/` ({rid})" in notes, (
+            "the local notes do not name it")
+    else:
+        assert (ask[0]["status"], ask[0]["closed_by"]) == ("done", "W1696"), ask[0]["status"]
+        yours = notes.split("- **Still yours:**", 1)[1].split("\n- **", 1)[0]
+        assert rid not in still and f"({rid})" not in yours, "the closed row is still asked for"
 
 
 def test_w1133_fu1055_the_departments_thirteen_headings_are_each_set_against_the_education_tools():
@@ -95786,7 +95808,10 @@ def test_w1164_the_owners_ten_decisions_of_2026_11_20_are_recorded_and_the_water
         r = reg[rid]
         #  W1180 - FU-1286 closed once each of its five places was settled
         #  W1234 - FU-1289 closed once the Owner registered the domain (2026-11-22)
-        assert r["status"] == ("done" if rid in ("FU-1286", "FU-1289") else "open") and r["owner_gated"] is True, rid
+        #  W1696 (2026-11-28), ON PURPOSE: FU-1188 closes as sent in W1696's close step
+        assert r["status"] == ("done" if rid in ("FU-1286", "FU-1289") or (rid == "FU-1188" and r.get("closed_by") ==
+                                                                           "W1696") else "open"), rid
+        assert r["owner_gated"] is True, rid
         assert r["why"].count("RECOMMENDED (accepted 2026-11-20):") == n and "RECOMMENDED:" not in r["why"], rid
     assert "(ledger_v14_W639_375c5ffb.json), opened only on a go-ahead that names it. DONE W1175" \
            in reg["FU-1286"]["why"], "the audit record is not named"   # W1175
@@ -95796,7 +95821,10 @@ def test_w1164_the_owners_ten_decisions_of_2026_11_20_are_recorded_and_the_water
 
     #  3. the plan's list of what is with the Owner
     fp = " ".join((root / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8").split())
-    for said in ("Recommended, and accepted on 2026-11-20: send both as drafted.",
+    #  W1696 (2026-11-28), ON PURPOSE: FU-1188's entry, which carries the first line, leaves the list
+    #  once W1696's close step has closed the row as sent
+    for said in (*(("Recommended, and accepted on 2026-11-20: send both as drafted.",)
+                   if reg["FU-1188"]["status"] == "open" else ()),
                  "(Ten put to the Owner on the afternoon of 2026-11-20 were accepted the same day, each as recommended:",
                  "the 8-hour cycles run into December, until the plan's build items are closed and the final audit has "
                  "run, 2026-12-31 at the latest;", "opened on the go-ahead that named it the same day:"):   # W1175
@@ -95812,7 +95840,10 @@ def test_w1164_the_owners_ten_decisions_of_2026_11_20_are_recorded_and_the_water
     step5 = notes.split("5. First, the rows only this machine can do", 1)[1].split("6. Then continue the plan", 1)[0]
     steps = re.findall(r"^   - (FU-\d+):", step5, re.M)
     #  W1180: FU-1286 closed; W1188: FU-1054 closed on its first run; W1192: the lessons sitting joined, after it
-    assert steps[:1] == ["FU-1165"], steps
+    #  W1696 (2026-11-28), ON PURPOSE: FU-1165 closes in W1696's close step, its step then a settled note
+    assert reg["FU-1165"]["status"] == "open" or (reg["FU-1165"]["status"], reg["FU-1165"].get("closed_by")) == (
+        "done", "W1696"), (reg["FU-1165"]["status"], reg["FU-1165"].get("closed_by"))
+    assert steps[:1] == (["FU-1165"] if reg["FU-1165"]["status"] == "open" else []), steps
     assert all(reg[s]["status"] == "open" for s in steps), steps
     assert "register my two ventures, Atmospheric Harvest Solutions and Aerius Energy Harvest, fresh in the new books" \
            in " ".join(step5.split()), "step 5 does not carry the Owner's answer on the two ventures"
@@ -97144,8 +97175,13 @@ def test_w1180_fu1286_is_closed_once_each_of_its_five_places_is_settled():
     #  W1192: the lessons sitting joined step 5 after FU-1165, so the summary names two rows
     assert "FU-1286" not in re.findall(r"^   - (FU-\d+):", step5, re.M) and "git rm -r --cached venv" not in step5
     #  W1234 - FU-1840 closed, so the summary names FU-1165 alone
-    assert re.search(r"The rows? in step 5: FU-1165", flat) and "FU-1286" not in flat.split(
-        " in step 5:", 1)[1].split(".", 1)[0]
+    #  W1696 (2026-11-28), ON PURPOSE: FU-1165 closes in W1696's close step, and the summary then says no
+    #  row is in step 5
+    _sum1180 = (flat.split(" in step 5:", 1)[1] if " in step 5:" in flat else
+                flat.split("No row is in step 5 now:", 1)[1])
+    assert (re.search(r"The rows? in step 5: FU-1165", flat) or ("No row is in step 5 now:" in flat and (
+        reg["FU-1165"]["status"], reg["FU-1165"].get("closed_by")) == ("done", "W1696"))) and (
+        "FU-1286" not in _sum1180.split(".", 1)[0])
     assert ("**Settled on 2026-11-20:** the five places that named your Windows home folder (FU-1286, closed W1180)"
             in flat), "the notes do not say the row is closed"
     yours = flat.split("**Still yours:**", 1)[1].split("**Settled on 2026-11-20:**", 1)[0]
@@ -98665,7 +98701,12 @@ def test_w1188_fu1054_is_closed_on_the_care_reviewers_first_run_and_what_it_miss
     notes = (root / "docs/RESUME_ON_MY_MACHINE.md").read_text(encoding="utf-8")
     step5 = notes.split("5. First, the rows only this machine can do", 1)[1].split("6. Then continue the plan", 1)[0]
     #  W1192: the lessons sitting joined step 5 after FU-1165
-    assert "   - FU-1054:" not in step5 and re.findall(r"^   - (FU-\d+):", step5, re.M)[:1] == ["FU-1165"], step5[:300]
+    #  W1696 (2026-11-28), ON PURPOSE: FU-1165 closes in W1696's close step, its step then a settled note
+    _open1165 = reg["FU-1165"]["status"] == "open"
+    assert _open1165 or (reg["FU-1165"]["status"], reg["FU-1165"].get("closed_by")) == ("done", "W1696"), (
+        reg["FU-1165"]["status"], reg["FU-1165"].get("closed_by"))
+    assert "   - FU-1054:" not in step5 and re.findall(r"^   - (FU-\d+):", step5, re.M)[:1] == (
+        ["FU-1165"] if _open1165 else []), step5[:300]
     flat = " ".join(notes.split())
     for said in ("(FU-1054's step here was done on 2026-11-21 and the row is closed (W1188): the run, cal-8c7430765c, "
                  f"was committed from this machine (c657e2a7) and merged in the cloud session at {MERGE}.",
@@ -98673,7 +98714,7 @@ def test_w1188_fu1054_is_closed_on_the_care_reviewers_first_run_and_what_it_miss
                  "stays uncalibrated.",
                  f"what it missed is {miss['id']}: the cloud session makes its three fixes, and the second run is "
                  "made from this machine before 2027-01-10, with a larger local model, as I ruled that afternoon.)",  # W1190
-                 " in step 5: FU-1165",   # W1192: the lessons sitting joined step 5; W1234: it left again
+                 " in step 5: FU-1165" if _open1165 else "No row is in step 5 now:",   # W1192, W1234; W1696
                  "**Settled on 2026-11-21:** the Care reviewer's first calibration run (FU-1054, closed W1188), made on "
                  "your machine through the agent's own door with the local model (llama3.2): run cal-8c7430765c left "
                  f"five cases unanswered, caught {s['caught']} of {s['planted_cases']} planted cases and raised "
@@ -99061,10 +99102,17 @@ def test_w1190_the_owners_six_decisions_of_the_afternoon_of_2026_11_21_are_recor
               f"session says its three fixes have landed, and before 2027-01-10 ({miss}, P5.15).",
               f"and what it missed is {miss}: the cloud session makes its three fixes, and the second run is made from "
               "this machine before 2027-01-10, with a larger local model, as I ruled that afternoon.)",
-              "Sending the two permission letters in `docs/letters/` (FU-1188), in the week from 21 November.",
-              "(FU-1283), in the week from 21 November."):
+              #  W1696 (2026-11-28), ON PURPOSE: each line leaves the notes once W1696's close step closes
+              #  its row as sent
+              *(("Sending the two permission letters in `docs/letters/` (FU-1188), in the week from 21 November.",)
+                if reg["FU-1188"]["status"] == "open" else ()),
+              *(("(FU-1283), in the week from 21 November.",) if reg["FU-1283"]["status"] == "open" else ())):
         assert s in notes, ("the local notes do not say", s[:90])
         said.append(s)
+    #  W1696 (2026-11-28), ON PURPOSE: FU-1188 and FU-1283 are open, or closed as sent by W1696 (review 1)
+    for _rid in ("FU-1188", "FU-1283"):
+        assert reg[_rid]["status"] == "open" or (reg[_rid]["status"], reg[_rid].get("closed_by")) == ("done", "W1696"), (
+            _rid, reg[_rid]["status"], reg[_rid].get("closed_by"))
     for stale in ("which now proceeds without waiting on you", "Merge PR #466 ", "carried by **PR #466**",
                   "(PR #466 from 2026-11-21) is merged", "which the cloud session works on.)",
                   "once its domain and HTTPS are live"):
@@ -100029,7 +100077,12 @@ def test_w1192_the_owners_twenty_decisions_of_2026_11_22_are_recorded_where_the_
               "with its reasons.",
               *((f"On 2026-11-22 you accepted doing it that day. {BRANCHES}",) if C_OPEN else ())):
         holds(still, s, "the plan's list")
-    assert still.index("FU-1283 (W1132):") < still.index(f"{S} (W1192):") < still.index("(The five places"), "the scholar"
+    #  W1696 (2026-11-28), ON PURPOSE: FU-1283 closes as sent in W1696's close step, and its entry
+    #  leaves the list
+    assert reg["FU-1283"]["status"] == "open" or (reg["FU-1283"]["status"], reg["FU-1283"].get("closed_by")) == (
+        "done", "W1696"), (reg["FU-1283"]["status"], reg["FU-1283"].get("closed_by"))
+    assert (still.index("FU-1283 (W1132):") if reg["FU-1283"]["status"] == "open" else 0) < still.index(
+        f"{S} (W1192):") < still.index("(The five places"), "the scholar"
     assert (still.index("FU-1817 (W1174):") < still.index("Ruled on 2026-11-22: it also carries")
             < still.index("FU-1818 (W1174):") < still.index("Ruled on 2026-11-22: each interview ends")
             < (still.index("FU-1837 (W1191):") if C_OPEN else len(still))), "a ruling of the day is not under its own row"
@@ -100160,7 +100213,11 @@ def test_w1192_the_owners_twenty_decisions_of_2026_11_22_are_recorded_where_the_
     assert upd and upd.group(1) >= "2026-11-22" and "W1192" in upd.group(2).split(", "), "the notes' updated line"
     step5 = notes_raw.split("5. First, the rows only this machine can do", 1)[1].split("6. Then continue the plan", 1)[0]
     steps5 = re.findall(r"^   - (FU-\d+):", step5, re.M)
-    assert steps5[:1] == ["FU-1165"] and (L in steps5) == L_OPEN, steps5     # W1234: the lessons' step done
+    #  W1696 (2026-11-28), ON PURPOSE: FU-1165 closes in W1696's close step, its step then a settled note
+    _open1165 = reg["FU-1165"]["status"] == "open"
+    assert _open1165 or (reg["FU-1165"]["status"], reg["FU-1165"].get("closed_by")) == ("done", "W1696"), (
+        reg["FU-1165"]["status"], reg["FU-1165"].get("closed_by"))
+    assert steps5[:1] == (["FU-1165"] if _open1165 else []) and (L in steps5) == L_OPEN, steps5     # W1234
     step = flat(f"- {L}:" + step5.split(f"   - {L}:", 1)[1].split("\n   (", 1)[0]) if L_OPEN else ""
     no_pronoun(step, "step 5")
     assert not L_OPEN or step == (f"- {L}: as I ruled on 2026-11-22, read your notes on this machine and list each lesson derived since "
@@ -100180,7 +100237,8 @@ def test_w1192_the_owners_twenty_decisions_of_2026_11_22_are_recorded_where_the_
         no_pronoun(bullet, "the notes' Still-yours list")
         assert bullet == whole, ("the notes' Still-yours list", bullet[:120])
     yours = flat(yours_raw)
-    for s in (f"The rows in step 5: FU-1165 and {L}, each a step there." if L_OPEN else "in step 5: FU-1165",
+    for s in (f"The rows in step 5: FU-1165 and {L}, each a step there." if L_OPEN else
+              "in step 5: FU-1165" if _open1165 else "No row is in step 5 now:",   # W1696, on purpose
               "release, and where other people's data may be kept. As you ruled on 2026-11-22, it also carries written "
               "questions on the project's licence and title and on the investment-side perimeter, and is to review with "
               "you the data protection impact assessment to be drafted before any health-related wellbeing entry.",
@@ -108642,7 +108700,11 @@ def test_w1259_the_three_letters_say_they_were_sent_on_2026_11_27_and_their_rows
         said = f"SENT BY THE OWNER ON 2026-11-27, at {at} UK time, from the Owner's own address"
         assert said in h, (name, "the header does not say when it was sent", h[:200])
         assert "No answer had arrived at the first check after sending" in h, (name, "the first check")
-        assert ("FU-1188 stays open" if key != "qad" else "FU-1283 stays open") in h, (name, "its row")
+        #  W1696 (2026-11-28), ON PURPOSE: the Owner ruled "send now" on 2026-11-28, so each row closes as sent
+        #  in W1696's close step, and its letter's header says so; nothing is used until a written answer
+        _row1259 = "FU-1188" if key != "qad" else "FU-1283"
+        assert (f"{_row1259} stays open" in h or f"{_row1259}, the Owner's act of sending, closes as sent in W1696" in h), (
+            name, "its row")
         assert "Until a written answer" in h and rule in h, (name, "the rule that nothing is used before an answer")
         assert "stamps a header marking the drafts it creates as AI-generated" in h, (name, "the connector's mark")
         new_sentences.append(h)
@@ -108678,8 +108740,10 @@ def test_w1259_the_three_letters_say_they_were_sent_on_2026_11_27_and_their_rows
     }
     for rid, line in notes_of.items():
         r = reg[rid]
-        assert (r["status"], r["slot"], r["owner_gated"], r["closed_by"]) == ("open", "OWNER", True, None), (
-            rid, "sending is not permission: the row stays open until a written answer is held", r["status"])
+        #  W1696 (2026-11-28), ON PURPOSE: the row, the Owner's act of sending, closes as sent in W1696's
+        #  close step; sending is still not permission, which the sources rows below hold
+        assert (r["status"], r["slot"], r["owner_gated"], r["closed_by"]) in (("open", "OWNER", True, None), (
+            "done", "OWNER", True, "W1696")), (rid, r["status"], r.get("closed_by"))
         assert r["note"].count(line) == 1, (rid, "its note does not carry the dated line of the send once")
         assert set(re.findall(address, r["note"])) <= institutional, (rid, "an address not an institution's")
     assert reg["FU-1838"]["status"] == "open", "the scholar row is held, as the Owner ruled"
@@ -108700,8 +108764,10 @@ def test_w1259_the_three_letters_say_they_were_sent_on_2026_11_27_and_their_rows
     s1283 = ("SENT BY YOU ON 2026-11-27 at 11:05:27, UK time, from your own address to the paper's four authors, its "
              "first author first, at the addresses its author block gives; none is written in the tree (W1259). No "
              "answer had come at the first check; the row stays open until a written answer is held.")
-    for head, s in (("FU-1188 (W948): send the two letters", s1188),
-                    ("FU-1283 (W1132): send the request drafted", s1283)):
+    #  W1696 (2026-11-28), ON PURPOSE: a closed row's entry leaves the list (close_extra_1696.sh)
+    for head, s in [(h, s) for h, s, rid in (("FU-1188 (W948): send the two letters", s1188, "FU-1188"),
+                                             ("FU-1283 (W1132): send the request drafted", s1283, "FU-1283"))
+                    if reg[rid]["status"] == "open"]:
         assert fstill.count(s) == 1 and fstill.count(head) == 1, (head, "the plan's list does not say it was sent")
         between = fstill[fstill.index(head) + len(head):fstill.index(s)]
         assert fstill.index(head) < fstill.index(s) and not re.search(r"FU-\d+ \(W\d+[a-z]?\):", between), (
@@ -108709,11 +108775,15 @@ def test_w1259_the_three_letters_say_they_were_sent_on_2026_11_27_and_their_rows
         new_sentences.append(s)
     notes = read("docs/RESUME_ON_MY_MACHINE.md")
     yours = flat(notes.split("- **Still yours:**", 1)[1].split("\n- **", 1)[0])
-    for s in ("(FU-1188), in the week from 21 November. You sent both on 2026-11-27, at 11:05 and 11:06 UK time; no "
-              "answer had come at the first check, and the row stays open until a written answer is held.",
-              "(FU-1283), in the week from 21 November. You sent it on 2026-11-27, at 11:05 UK time, to the paper's "
-              "four authors; no answer had come at the first check, and the row stays open until a written answer is "
-              "held."):
+    #  W1696 (2026-11-28), ON PURPOSE: a closed row's line leaves the notes' Still-yours list
+    for s, rid in (("(FU-1188), in the week from 21 November. You sent both on 2026-11-27, at 11:05 and 11:06 UK time; no "
+                    "answer had come at the first check, and the row stays open until a written answer is held.", "FU-1188"),
+                   ("(FU-1283), in the week from 21 November. You sent it on 2026-11-27, at 11:05 UK time, to the paper's "
+                    "four authors; no answer had come at the first check, and the row stays open until a written answer is "
+                    "held.", "FU-1283")):
+        if reg[rid]["status"] != "open":
+            assert f"({rid})" not in yours, (rid, "is closed and still in the notes' Still-yours list")
+            continue
         assert s in yours, ("the local notes do not say it was sent", s[:60])
         new_sentences.append(s)
     brand = flat(read("docs/business/NAME_AND_BRAND_SCREEN.md").split("## 2. What the Owner holds", 1)[1].split(
@@ -125319,3 +125389,585 @@ def test_w1700_a_page_left_open_acts_only_for_its_person_a_401_after_another_tab
         assert res["numFailedTests"] == 0 and cases and set(cases.values()) == {"passed"}, (rel, cases)
         assert {n.replace("\\'", "'") for n in names} == set(cases), (rel, "a case did not run, or another ran",
                                                                       sorted(set(cases) ^ {n.replace("\\'", "'") for n in names}))
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1696 - the Owner's two rulings of 2026-11-28 and the local session's reports of that day, recorded where read
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+_W1696_MARK = "(W1696)"
+_W1696_RL = ("OWNER RULING 2026-11-28 (about 07:30 UK time, in chat: the fourteen decisions and four defaults of that "
+             "morning's update accepted) (W1696)")
+_W1696_RL2 = ("OWNER RULING 2026-11-28 (about 10:55 UK time, in chat: build complete, and the seven decisions of that "
+              "morning's later update accepted) (W1696)")
+_W1696_UPD = "UPDATED 2026-11-28 (W1685, recorded by W1696)"
+_W1696_LISTED = "Ruled on 2026-11-28 (about 07:30 UK time) (W1696)"
+_W1696_LISTED2 = "Ruled on 2026-11-28 (about 10:55 UK time) (W1696)"
+_W1696_SERIOUS = ("\"serious\" is a safety, legal or religious rule broken; one person seeing or changing another's data; "
+                  "money wrong; data lost; a role unable to do its main task; or anything a guard says cannot happen. "
+                  "Everything else is a row that does not reset the dry count.")
+_W1696_WORDS2 = ("For build complete my preference is to close all open items and rows as much as possible before audit "
+                 "other than that I want to go with your recommendations.")
+_W1696_T = {
+    "BIRTH": ("Finish the second protected entity's birth on the server after the first deploy, where a larger model can "
+              "serve its design, commercialisation and operations stages"),
+    "PAYADDR": ("The payments route's checkout sends a payer back to a fixed outside address, not the platform's own, "
+                "after paying or cancelling"),
+    "STORED": ("A deliverable stored before W1685 is not read by the deliverables' screens: its text is still shown and "
+               "exported as composed, and only a regenerate is read"),
+}
+_W1696_SLOT = {"BIRTH": ("OWNER", True, "low", []), "PAYADDR": ("P3.30", False, "low", ["agentic_core/api/v310/payments.py"]),
+               "STORED": ("P5.18", False, "low", ["agentic_core/api/deliverables.py"])}
+_W1696_ACC = {
+    "BIRTH": "ACCEPT: met when the Owner, or a session on the Owner's word, reports by kind and date the second protected "
+             "entity's birth finished on the server after the first deploy",
+    "PAYADDR": "ACCEPT: met when the checkout's success and cancel addresses come from the platform's own configuration "
+               "or the request's own origin",
+    "STORED": "ACCEPT: met when every deliverable already stored is read once by the same screens",
+}
+#  rows of rounds still queued when W1696 was built, by the title (or the opening of the title) their rounds give them
+_W1696_PREFIX = {
+    "SHARED": "The platform's shared records are read and written by every signed-in account: the agent hub",
+    "GENESIS": "The Genesis journey outside its kept domains and the ticked Education forms read only part of the one rule",
+    "REFINE": "A care plan asked for in a refine (POST /api/v1/refine) is composed with none of the Care form's checks",
+    "RE": "The deliverables do not read an ask for teaching whose document is named after 'RE'",
+    "LIST": "The teaching routes' list names no other faith, not the name of God and not fasting",
+}
+#  review 2: W1698's high row (decision 3 of 10:55, which W1701 builds), registered where W1698 has landed; and the
+#  round that closes each queued round's row this round reads, where that row is closed
+_W1696_HIGH = ("Horizon's intent records, reflection tags, lessons and the Owner's archive, and the fund's portfolio and "
+               "report, are read or written by every signed-in account")
+_W1696_CLOSED_BY = {"GENESIS": "W1697", "SHARED": "W1698", "RE": "W1699", "HIGH": "W1701"}
+
+
+def test_w1696_the_owners_two_rulings_of_2026_11_28_and_the_local_reports_are_recorded_where_the_work_reads_them_and_three_rows_close(
+        monkeypatch):
+    """W1696 (records). The Owner's ruling of 2026-11-28 about 07:30 UK time ("I want to go with your
+    recommendations.": fourteen decisions and four defaults), the Owner's ruling of about 10:55 ("For build complete my
+    preference is to close all open items and rows as much as possible before audit ...": seven decisions), and the
+    local session's reports of about 08:30, 10:15 and 11:00, by kind and date. followups.py adds no note to an open row,
+    so each row's note is written beside its id where the ruling is recorded. Held here, before the chain's close step
+    and after it:
+    1. three rows, each found once by its title, with its slot, owner gate, severity, files, a W1696 source and its
+       ACCEPT at the end: the second protected entity's birth, finished on the server after the first deploy (OWNER,
+       decision 6 of 10:55); the checkout's fixed outside addresses (P3.30); deliverables stored before W1685, not
+       read again (P5.18); FU-1188, FU-1283 and FU-1165 open with their dated lines, or closed by W1696 as done,
+       their close notes saying what was done and when, and then off the Owner list and Still yours, settled there;
+    2. the plan: each ruling's dated entry, starting with the form test_w1501 reads ("OWNER RULING 2026-11-28"), the
+       10:55 one after the 07:30 one, at each item it governs, with each decision's words (decision 10's definition of
+       serious beside the testers' row, decision 1's build complete beside FU-1086, decision 2 beside the Genesis row,
+       decision 3 beside W1698's high row where W1698 has registered it, decisions 4 and 5 beside the teaching list's
+       row), and W1685's UPDATED lines at P5.12, P5.13 and P5.18; an open item names only its own rows or OWNER rows;
+       each queued round's row these name that another round closes is open or done by that round (review 2);
+    3. the Owner list: a dated line beside each OWNER row's id that a decision or a report governs (the solicitor's
+       quotes, the scholar letter, the trade mark booking, PR #470 for the lessons' record, the switch and the key,
+       the reviewer and the invitations, the ICO fee, Self Assessment, the interviews, the small items), the birth
+       row's entry while it is open, and both rulings' paragraphs, naming no row; every open owner row is on it and no
+       closed one;
+    4. the local notes: the updated line, both rulings' bullets before Still yours, the Still-yours lines, the birth
+       row's line; step 5 and its summary in either state;
+    5. .env.example and pyproject.toml no longer say that a setting is the way to real charges, and say they are off in
+       code, which the code holds; docs/DEPLOYMENT.md cites the three facts read on GitHub's documentation that day
+       where W1678's merge rule states them; the three letters' headers say their rows close as sent;
+    6. docs/SOURCES.json holds each GOV.UK page the sole-trader pack read, with its page, its date and the pack's
+       module as its user, the register's check finding nothing, each page current on 2026-11-28 and ageing to not
+       recently checked after the register's days; the formation workpack records decisions 11 and 9 and stands as a
+       business document;
+    7. nothing the round wrote holds a credential's shape or a private marker (the base's privacy check), a host
+       beyond the sources rows' pages, an e-mail or network address, a telephone number, a postcode, a bank detail, a
+       person by a title, a firm's name (the list the base's test_w1262 holds), a personal circumstance (W1683's
+       list), a gendered pronoun, a model id, or a switch set; and no switch is set."""
+    import datetime
+    import json
+    import pathlib
+    import re
+    import sys
+    from agentic_core import plan_followups as _fu
+    root = pathlib.Path(__file__).resolve().parents[1]
+    flat = lambda t: " ".join(t.split())   # noqa: E731
+    read = lambda rel: (root / rel).read_text(encoding="utf-8")   # noqa: E731
+    reg = json.loads(read("docs/FOLLOWUPS.json"))["items"]
+    rows = {r["id"]: r for r in reg}
+    fable = read("docs/FABLE_DELIVERY_PROMPT.md")
+    notes = read("docs/RESUME_ON_MY_MACHINE.md")
+    written, sourced = [], []
+
+    def titled(title, exact=True):
+        hit = [r for r in reg if (r.get("title") == title if exact else str(r.get("title", "")).startswith(title))]
+        assert len(hit) == 1, ("a row is not registered once by its title", title[:60], len(hit))
+        return hit[0]
+
+    def holds(text, says, what):
+        for s in says:
+            assert s in text, (what, "does not say", s[:90])
+
+    #  1. the rows: three registered, three closing
+    ids = {k: titled(t)["id"] for k, t in _W1696_T.items()}
+    for k, rid in ids.items():
+        r = rows[rid]
+        slot, gated, sev, files = _W1696_SLOT[k]
+        #  each waits on the work or the Owner: a round that closes one on its ACCEPT changes this leg on purpose
+        assert (r["slot"], bool(r["owner_gated"]), r["severity"], r["status"]) == (slot, gated, sev, "open"), (k, r["status"])
+        assert (r.get("files") or []) == files and r["source"].startswith("W1696 ("), (k, r.get("files"), r["source"])
+        assert r.get("slot_source", "").startswith(slot), (k, r.get("slot_source", "")[:60])
+        assert _W1696_ACC[k] in r["why"] and r["why"].rindex("ACCEPT: ") > len(r["why"]) // 2, (k, "no ACCEPT at its end")
+        written += [r["title"], r["why"], r["source"], r["slot_source"]]
+    holds(flat(rows[ids["BIRTH"]]["why"]), (
+        "both are named, 2 of 2, and the retirement check refuses removal (named_in_a_ruling)",
+        "The first entity's birth is complete (registered - not operating). The second's did not complete: body pending, "
+        "at the concept stage, its design, commercialisation and operations body parts pending",
+        f"{_W1696_RL2}, decision 6: the second protected entity stays named and protected; its birth is finished on the "
+        "server after the first deploy, where a larger model can serve those stages.", "No session deletes an entity."),
+        "the birth row")
+    holds(rows[ids["PAYADDR"]]["why"], ("names its success_url and cancel_url as one fixed outside address",
+                                        "REAL_MONEY_ENABLED is False"), "the checkout row")
+    holds(rows[ids["STORED"]]["why"], ("A deliverable stored before W1685 with such an ask in its brief is not read "
+                                       "again", "only a regenerate of it is read"), "the stored deliverables row")
+    closing = {"FU-1188": ("the two letters asking written permission", "were sent by the Owner on 2026-11-27 by e-mail",
+                           "Sending is not permission", "kfgqpc-recitations-fonts, tarteel-qul-data"),
+               "FU-1283": ("the request to the audio dataset's four authors was sent by the Owner on 2026-11-27",
+                           "Sending is not permission", "quranic-audio-dataset"),
+               "FU-1165": ("named through PUT /api/v1/economy/protected-entities with owner_confirms", "2 of 2",
+                           "(named_in_a_ruling)", "a QMS gate logged coverage 0.5 on the first",
+                           "the second's did not complete (body pending", "its birth is finished on the server after the "
+                           "first deploy")}
+    closed = {}
+    for rid, says in closing.items():
+        r = rows[rid]
+        assert (r["slot"], r["owner_gated"]) == ("OWNER", True), rid
+        if r["status"] == "open":
+            closed[rid] = False
+            continue
+        assert (r["status"], r["closed_by"]) == ("done", "W1696"), (rid, "is closed by another round", r.get("closed_by"))
+        holds(flat(r.get("close_note") or ""), says, (rid, "its close note"))
+        closed[rid] = True
+        written.append(r["close_note"])
+
+    #  2. the plan's items: each ruling's dated entry, the 10:55 one after the 07:30 one; W1685's lines
+    for k, (head, exact) in {"REV": (_W1670_TITLE, True), "PASS": (_W1683_T["PASS"], True), "GO": (_W1683_T["GO"], True),
+                             "ICO": (_W1683_T["ICO"], True), "SA": (_W1683_T["SA"], True),
+                             "PACK": (_W1683_T["PACK"], True), "FILE": (_W1684_TITLE_FILE, True),
+                             "SEARCH": (_W1684_TITLE_SEARCH, True),
+                             **{p: (t, False) for p, t in _W1696_PREFIX.items()}}.items():
+        ids[k] = titled(head, exact)["id"]
+    high = [r for r in reg if r.get("title") == _W1696_HIGH]
+    assert len(high) <= 1, ("W1698's high row is registered more than once", len(high))
+    if high:
+        ids["HIGH"] = high[0]["id"]
+    for k, by in _W1696_CLOSED_BY.items():   # what the entries say of these rows holds in either order of the chain
+        if k in ids:
+            r = rows[ids[k]]
+            assert r["status"] == "open" or (r["status"], r.get("closed_by")) == ("done", by), (k, r["status"],
+                                                                                              r.get("closed_by"))
+    open_slots = {i["slot"] for i in _fu.plan_items(fable) if not i["done"]}
+
+    def item(slot):
+        m = re.search(r"\n " + re.escape(slot) + r" ", fable)
+        assert m, (slot, "has no item")
+        pos = fable.index("\n", m.start() + 1) + 1
+        while fable.startswith("      ", pos):
+            pos = fable.index("\n", pos) + 1
+        return fable[m.start():pos]
+
+    def entries(slot):
+        """This round's entries at an item, each from its dated words to the next of them or the item's end."""
+        raw = item(slot)
+        body = flat(raw)
+        got = {}
+        for key, head in (("RL", _W1696_RL), ("RL2", _W1696_RL2), ("UPD", _W1696_UPD)):
+            assert body.count(head) <= 1, (slot, key, "more than once")
+            if head in body:
+                #  each starts a line of the item, so test_w1501 and any guard that slices at the next dated entry
+                #  read it as an entry of its own
+                assert re.search(r"\n      " + re.escape(head[:36]), raw), (slot, key, "does not start a line")
+                got[key] = body.index(head)
+        out = {}
+        for key, at in got.items():
+            nxt = min([v for v in got.values() if v > at] + [len(body)])
+            out[key] = body[at:nxt]
+        if "RL" in got and "RL2" in got:
+            assert got["RL"] < got["RL2"], (slot, "the 10:55 entry is not after the 07:30 one")
+        return out
+
+    want = {
+        "P4.1": {"RL": (f"decision 12: the first outside reviewer ({ids['REV']}) waits for the dry AI tester passes AND "
+                        "for the fix of the shared records every signed-in account reads and writes (P5.1), and is "
+                        "invited about mid-January.", "Decision 8: the ICO data protection fee, £47 by direct debit, is "
+                        f"paid before the outside reviewer; it is not needed for the AI testers ({ids['ICO']})."),
+                 "RL2": ("decision 7: the outside reviewer's role keeps its narrow floor, with no agent hub or internal "
+                         f"ledgers, even for the reviewer's own records ({ids['REV']}).", "the outside reviewer about "
+                         "late January to early February.")},
+        "P4.2": {"RL": (f"decision 10: in the AI tester passes ({ids['PASS']}), {_W1696_SERIOUS}",
+                        f"late January to February ({ids['GO']}).", f"Decision 7: the external switch stays off until "
+                        f"{ids['GENESIS']} is fixed and W1682's safety fixes are deployed"),
+                 "RL2": (f"decision 2: the call on {ids['GENESIS']} is confirmed: care, health and children's material "
+                         "named in an adult or business request stays on the platform, its reason said",
+                         #  review 1: W1697 closes the Genesis row in its close step, before this round lands
+                         "(the in-house model only, for those requests); W1697 builds that call and closes the row.",
+                         f"the real invitations in February ({ids['GO']}).")},
+        "P4.3": {"RL": (f"decision 7: the external switch stays OFF until {ids['GENESIS']} is fixed and the queued safety "
+                        "fixes (W1682: FU-1941, FU-1947) are deployed; then the key with the £20 cap (FU-1943); the key "
+                        "rotated before 27 December (FU-1946). The switch stays the Owner's, and no round sets it.",)},
+        "P5.1": {"RL": (f"this item's fix of the shared records every signed-in account reads and writes ({ids['SHARED']})",
+                        "the reviewer about mid-January, the invitations late January to February."),
+                 #  review 2: beside W1698's high row where the tree holds it (it does where W1698 has landed)
+                 "RL2": ("decision 3: the Owner's archive and the Owner's own fields", "run on the Owner's local install "
+                         "only; on the public server those routes answer not found to everyone, and other people's "
+                         "records are scoped per person. Round W1701 builds it, with W1698's high row" + (
+                             f" ({ids['HIGH']})." if "HIGH" in ids else "."))},
+        "P5.9": {"RL": (f"decision 11: the sole-trader pack ({ids['PACK']}) runs on the Owner's local install only, its "
+                        "records on the Owner's machine, and is off on the public server unless the Owner turns it on.",
+                        "Decision 9: no Self Assessment action until trading income nears £1,000 in a tax year "
+                        f"({ids['SA']})", "is of a personal kind, kept privately and not written in the tree.")},
+        #  review 2: W1699 closes the RE row before this round lands; the line says so true in either order
+        "P5.12": {"UPD": ("an explicit ask for religious teaching for learners meets the teaching routes' own rule before "
+                          "anything is composed", "(FU-1986, closed in W1685)", "W1685's screen did not read an ask for "
+                          f"teaching whose document is named after 'RE'; W1699 builds that reading and closes its row "
+                          f"({ids['RE']})."),
+                  "RL2": ("decision 4: the teaching screen's over-refusals (17 of 48 ordinary lessons that name a listed "
+                          "word) are accepted for now, and revisited with what the teacher interviews (FU-1818, in "
+                          "December) say.", "Decision 5: religious teaching for another faith is not composed, the "
+                          "person told plainly that the platform has no reviewer for that faith yet; revisited if anyone "
+                          f"asks.", f"this item's row on the teaching list ({ids['LIST']}).")},
+        "P5.13": {"UPD": ("an explicit ask for a care plan is refused before anything is composed, with a sentence "
+                          "sending the person to the Care page's Care Plan tab", "(FU-1985, closed in W1685)",
+                          f"rides this item ({ids['REFINE']}).")},
+        "P5.18": {"UPD": ("FU-1906's first part, the row staying open for its other routes", "A deliverable stored "
+                          f"before W1685 is not read again", f"only a regenerate is read ({ids['STORED']}).")},
+        "P5.22": {"RL2": (f"decision 1, in the Owner's words \"{_W1696_WORDS2}\": build complete means closing all open "
+                          "plan items and rows as much as possible before this audit (FU-1086).", "every row a build "
+                          "round can close is closed first; rows that need the Owner, a deploy, an outside party or real "
+                          "use are carried into the audit with a dated note of what each waits for; the audit starts "
+                          "when no buildable row is left; if a week finds more rows than it closes, the Owner is told "
+                          "with the numbers.", "build complete about 15-22 December", "real invitations in February.")},
+    }
+    for slot, keys in want.items():
+        got = entries(slot)
+        assert set(got) == set(keys), (slot, "this round's entries", sorted(got))
+        for key, says in keys.items():
+            holds(got[key], says, (slot, key))
+            written.append(got[key])
+            if slot in open_slots:   # an open item names only its own rows or OWNER rows (W473)
+                for rid in set(re.findall(r"\bFU-\d+\b", got[key])):
+                    if rows[rid]["status"] == "open":
+                        assert rows[rid]["slot"] in (slot, "OWNER"), (slot, "names", rid, "which rides", rows[rid]["slot"])
+
+    #  3. the Owner list
+    raw_still = fable.split("STILL WITH THE OWNER", 1)[1].split("THAT IS THE WHOLE LIST.", 1)[0]
+    still = flat(raw_still)
+    nxt_entry = re.compile(r"\n    (?:FU-\d+ \(W\d+[a-z]?\):|\((?!W\d)[A-Z])")
+
+    def entry(head):
+        assert raw_still.count("\n    " + head) == 1, (head, "is not on the Owner list once")
+        a = raw_still.index("\n    " + head) + 1
+        return flat(raw_still[a:nxt_entry.search(raw_still, a + len(head)).start()])
+
+    lines = {
+        "FU-1838 (W1192):": (f"{_W1696_LISTED}, decision 6: send now; it was sent on 27 November, as above. Reported by "
+                             "your local session that day: no answer yet; the roster stays empty until a scholar "
+                             "engages. The row stays open.",),
+        "FU-1288 (W1137):": (f"{_W1696_LISTED}, decision 14: a small item, at the first deploy.",),
+        "FU-1817 (W1174):": (f"{_W1696_LISTED}, decision 5: one engagement scoped to the Law pages, terms and privacy, "
+                             "before anyone but you is invited; two or three fixed-fee quotes; the questions of who owns "
+                             "AI-written code (CDPA s.9(3)) and of the licence only at little or no extra cost.",
+                             "two firms asked for a call and you asked for written quotes first; your second reply goes "
+                             "on Monday 1 December; written quotes received: none."),
+        "FU-1818 (W1174):": (f"{_W1696_LISTED}, decision 13: the interviews start in December.",
+                             f"{_W1696_LISTED2}, decision 4: the teaching screen's over-refusals (17 of 48 ordinary "
+                             "lessons that name a listed word) are accepted for now"),
+        "FU-1839 (W1192):": (f"{_W1696_LISTED}, decision 14: a small item, after the deploy.",),
+        "FU-1907 (W1234):": (f"{_W1696_LISTED}, decision 14: a small item, when convenient.", "it waits until PR #470 is "
+                             "merged into main (1 December, decision 2) and local-owner takes main, and is then filed."),
+        "FU-1943 (W1260):": (f"{_W1696_LISTED}, decision 7: the external switch stays off until {ids['GENESIS']} is "
+                             "fixed and the queued safety fixes (W1682: FU-1941, FU-1947) are deployed; then the key, "
+                             "with the £20 cap; rotated before 27 December (FU-1946).",),
+        "FU-1946 (W1262):": (f"{_W1696_LISTED}, decision 7: the key is rotated before 27 December",),
+        f"{ids['REV']} (W1670):": (f"{_W1696_LISTED}, decision 12: this invitation waits for the dry AI tester passes "
+                                   "AND the fix of the shared records every signed-in account reads and writes "
+                                   f"({ids['SHARED']}): the reviewer about mid-January. Decision 8: the ICO data "
+                                   f"protection fee is paid before it ({ids['ICO']}).", f"{_W1696_LISTED2}, decision 7: "
+                                   "the reviewer's role keeps its narrow floor, with no agent hub or internal ledgers, "
+                                   "even for their own records."),
+        f"{ids['GO']} (W1683):": (f"{_W1696_LISTED}, decision 12: the real invitations wait for the dry AI tester passes "
+                                  f"AND the fix of the shared records ({ids['SHARED']}): late January to February.",
+                                  f"{_W1696_LISTED2}, decision 1, its timeline estimate"),
+        f"{ids['ICO']} (W1683):": (f"{_W1696_LISTED}, decision 8: £47 by direct debit, before the outside reviewer; it "
+                                   "is not needed for the AI testers.", "not yet paid; the row is unchanged."),
+        f"{ids['SA']} (W1683):": (f"{_W1696_LISTED}, decision 9: no action until trading income nears £1,000 in a tax "
+                                  "year;", "is of a personal kind, kept privately and not written here."),
+        f"{ids['FILE']} (W1684):": (f"{_W1696_LISTED}, decision 4: book the free 30-minute attorney session this week "
+                                    "(a reminder on 3 December), with the ten questions, the form of the mark among "
+                                    f"them; file in your own name by about 19 December (£385), the register searched "
+                                    f"again two days before ({ids['SEARCH']}).", "at 10:28 UK time one was sent, any "
+                                    "time offered, and the firm's reply is awaited, nothing booked yet;",
+                                    "No firm is named here."),
+        f"{ids['SEARCH']} (W1684):": (f"{_W1696_LISTED}, decision 4: the search is made two days before the filing",),
+    }
+    for head, says in lines.items():
+        e = entry(head)
+        holds(e, says, (head, "its line on the Owner list"))
+        at = e.index("Ruled on 2026-11-28 (about ")
+        assert _W1696_MARK not in e[:at], (head, "this round's line is not at the end of its entry")
+        written.append(e[at:])
+    if not closed["FU-1165"]:
+        e = entry("FU-1165 (W833):")
+        holds(e, ("Reported by your local session on 2026-11-28 (W1696): on your authorisation both of your own "
+                  "enterprises were established fresh on your local install", "2 of 2, and removing either is refused",
+                  f"it is finished on the server after the first deploy ({ids['BIRTH']})", "a small item for when "
+                  "convenient (decision 14); the row closes in W1696's close step."), "FU-1165's line")
+        written.append(e[e.index("Reported by your local session on 2026-11-28 (W1696)"):])
+    for rid, head, rest in (("FU-1188", "FU-1188 (W948):", "nothing from either is used until a written answer grants "
+                             "it."), ("FU-1283", "FU-1283 (W1132):", "nothing from the dataset is used until a written "
+                                      "answer grants it.")):
+        if not closed[rid]:
+            e = entry(head)
+            holds(e, (f"{_W1696_LISTED}, decision 6: send now.", "sent by you on 27 November by e-mail, as above, and no "
+                      "answer yet. The row, your act of sending, closes as sent in W1696's close step;", rest), head)
+            written.append(e[e.index(_W1696_LISTED):])
+    settled = {"FU-1165": "(Your two protected entities are named, and that row is closed (W1696)",
+               "FU-1188": "(The permission letters are sent, and their two rows are closed (W1696)"}
+    for rid, opener in settled.items():
+        if closed[rid]:
+            assert ("FU-1165" if rid == "FU-1165" else "FU-1188") not in raw_still, (rid, "is closed and still asked for")
+            s = still[still.index(opener):]
+            s = s[:s.index(".)") + 2]
+            assert not re.search(r"\bFU-\d+\b", s), (rid, "the settled note names a row")
+            written.append(s)
+        else:
+            assert opener not in still, (rid, "is open and settled on the list")
+    if closed["FU-1283"]:
+        assert "FU-1283" not in raw_still, ("FU-1283", "is closed and still asked for")
+    if rows[ids["BIRTH"]]["status"] == "open":
+        e = entry(f"{ids['BIRTH']} (W1696):")
+        holds(e, ("reported on 2026-11-28 (about 11:00 UK time) by your local session", "(registered - not operating)",
+                  "body pending, at the concept stage", f"{_W1696_LISTED2}, decision 6: it stays named and protected, and "
+                  "its birth is finished on the server after the first deploy, where a larger model can serve those "
+                  "stages", "No entity is deleted."), "the birth row's entry")
+        written.append(e)
+    paras = {
+        "07:30": ("(Fourteen decisions and four defaults put to you in the update of 2026-11-28, about 07:15 UK time",
+                  "Nothing is filed, sent or paid by a round.)",
+                  ("in your words \"I want to go with your recommendations.\"", "before 1 December",
+                   "PR #470 merged on 1 December once every check is green", "the private-repository switch on 2 to 4 "
+                   "December", "set the $20 budget with stop-usage", "W1679 landing that day", "by about 19 December "
+                   "(£385)", "(CDPA s.9(3))", "the scholar letter and the permission letters sent now", "rotated before 27 "
+                   "December", "£47 by direct debit, before the outside reviewer, and not needed for the AI testers",
+                   "nears £1,000 in a tax year", _W1696_SERIOUS, "The sole-trader pack runs on your local install only",
+                   "the reviewer about mid-January and the invitations late January to February", "the teacher "
+                   "interviews start in December", "the Contributor Covenant credit wording; CI keeping only the newest "
+                   "waiting run on main; the cloud session setting core.hooksPath in its own clone; and the README's "
+                   "\"access is by invitation, from the Owner\"")),
+        "10:55": ("(Seven more put to you that morning were accepted at about 10:55 in your words",
+                  "even for their own records.)",
+                  (f"\"{_W1696_WORDS2}\"", "every row a build round can close closed first", "you told with the numbers "
+                   "if a week finds more rows than it closes", "the outside reviewer about late January to early "
+                   "February and real invitations in February", "care, health and children's material named in an adult "
+                   "or business request stays on the platform", "your archive and your own fields run on your local "
+                   "install only", "the teaching screen's over-refusals accepted for now", "religious teaching for "
+                   "another faith not composed", "its birth finished on the server after the first deploy", "the outside "
+                   "reviewer's role keeping its narrow floor")),
+    }
+    at = {}
+    for k, (start, end, says) in paras.items():
+        assert still.count(start) == 1, (k, "the ruling's paragraph is not on the list once")
+        p = still[still.index(start):]
+        p = p[:p.index(end) + len(end)]
+        holds(p, says, (k, "the ruling's paragraph"))
+        assert not re.search(r"\bFU-\d+\b", p), (k, "the paragraph names a row")
+        at[k] = still.index(start)
+        written.append(p)
+    assert still.index("(The consolidated report of your local session of 28 November") < at["07:30"] < at["10:55"] < (
+        still.index("(Six that stood here were RULED on 2026-11-19")), "the paragraphs' order"
+    gated = [r for r in reg if r.get("owner_gated") or r.get("slot") == "OWNER"]
+    assert [r["id"] for r in gated if r["status"] == "open" and r["id"] not in raw_still] == [], "an open owner row is " \
+        "not on the list"
+    assert [r["id"] for r in gated if r["status"] != "open" and r["id"] in raw_still] == [], "a closed owner row is " \
+        "still on the list"
+
+    #  4. the local notes
+    upd = re.search(r"Updated (20\d\d-\d\d-\d\d) \(([^)]*)\)\.", flat(notes))
+    assert upd and upd.group(1) >= "2026-11-28" and "W1696" in upd.group(2).split(", "), "the notes' updated line"
+    b1, b2 = "- **Ruled on 28 November, about 07:30, and reported that day:**", "- **Ruled on 28 November, about 10:55:**"
+    assert notes.count(b1) == 1 and notes.count(b2) == 1 and notes.index(
+        "- **Asked and ruled on the evening of 2026-11-27, and ruled on 28 November:**") < notes.index(b1) < (
+        notes.index(b2)) < notes.index("- **Still yours:**"), "the notes' bullets"
+    nb1 = flat(notes.split(b1, 1)[1].split("\n- **", 1)[0])
+    nb2 = flat(notes.split(b2, 1)[1].split("\n- **", 1)[0])
+    holds(nb1, ("in your words \"I want to go with your recommendations.\"", "what counts as serious in the AI tester "
+                "passes (P4.2)", "the four letters sent by you on 27 November by e-mail, no answer yet",
+                f"a trade mark booking e-mail sent at 10:28 UK time, its reply awaited ({ids['FILE']})",
+                "three facts read on GitHub's own documentation pages"), "the 07:30 bullet")
+    holds(nb2, (f"in your words \"{_W1696_WORDS2}\"", "build complete about 15-22 December", "your second protected "
+                f"entity's birth finished on the server after the first deploy ({ids['BIRTH']})"), "the 10:55 bullet")
+    written += [nb1, nb2]
+    yours_raw = notes.split("- **Still yours:**", 1)[1].split("\n- **", 1)[0]
+    yours = flat(yours_raw)
+    for s in ("As you ruled on 2026-11-28 (decision 2, W1696): PR #470 is merged on 1 December once every check is green",
+              "As you ruled on 2026-11-28 (decision 14, W1696): a small item, at the first deploy.",
+              "As you ruled on 2026-11-28 (decision 5, W1696): one engagement scoped to the Law pages, terms and privacy",
+              "As you ruled on 2026-11-28 (decision 13, W1696): the interviews start in December.",
+              "As you ruled at about 10:55 that day (decision 4, W1696): the teaching screen's over-refusals are accepted",
+              "As you ruled on 2026-11-28 (decision 14, W1696): when convenient.",
+              "As you ruled on 2026-11-28 (decision 6, W1696): send now; it was sent on 27 November",
+              "As you ruled on 2026-11-28 (decision 14, W1696): a small item, after the deploy.",
+              f"As you ruled on 2026-11-28 (decision 7, W1696): the external switch stays off until {ids['GENESIS']}",
+              "As you ruled on 2026-11-28 (decision 7, W1696): rotated before 27 December.",
+              f"As you ruled on 2026-11-28 (decision 12, W1696): it waits for the dry AI tester passes and the fix of the "
+              f"shared records ({ids['SHARED']})",
+              "As you ruled at about 10:55 that day (decisions 7 and 1, W1696): the reviewer's role keeps its narrow floor",
+              "As you ruled at about 10:55 that day (decision 1, W1696): the estimate puts the real invitations in "
+              "February.",
+              "As you ruled on 2026-11-28 (decision 8, W1696): £47 by direct debit, before the outside reviewer",
+              "As you ruled on 2026-11-28 (decision 9, W1696): no action until trading income nears £1,000",
+              "As you ruled on 2026-11-28 (decision 4, W1696): the free session booked this week",
+              f"- On the server after the first deploy: finishing the birth of your second protected entity, where a "
+              f"larger model can serve its design, commercialisation and operations stages ({ids['BIRTH']})"):
+        assert yours.count(s) == 1, ("the notes' Still-yours list does not say once", s[:80])
+        w = yours[yours.index(s):]
+        written.append(w[:w.find(" - ", 1) if " - " in w[1:] else len(w)])
+    step5 = notes.split("5. First, the rows only this machine can do", 1)[1].split("6. Then continue the plan", 1)[0]
+    steps = re.findall(r"^   - (FU-\d+):", step5, re.M)
+    if not closed["FU-1165"]:
+        assert steps == ["FU-1165"] and "The row in step 5: FU-1165, a step there." in yours, (steps, "step 5")
+        holds(yours, ("As your local session reported on 2026-11-28, FU-1165 is done: both entities named, 2 of 2, and "
+                      "removing either refused; it closes in W1696's close step. Finishing the second's birth is not a "
+                      f"step here: as you ruled that morning, it is made on the server after the first deploy "
+                      f"({ids['BIRTH']}).",), "the step-5 summary")
+        for rid, s in (("FU-1188", "As you ruled on 2026-11-28 (decision 6, W1696), sent: no answer yet"),
+                       ("FU-1283", "As you ruled on 2026-11-28 (decision 6, W1696), sent: no answer yet")):
+            assert f"({rid})" in yours and yours.count(s) == 2, (rid, "its Still-yours line")
+    else:
+        assert steps == [] and "No row is in step 5 now: FU-1165's step was done on 2026-11-28 and the row is closed " \
+            "(W1696)." in yours, (steps, "step 5 after the close")
+        s5 = flat(step5)
+        holds(s5, ("(FU-1165's step here, to register my two ventures,", "was done on 2026-11-28 and the row is closed "
+                   "(W1696): both are named, 2 of 2", "it is finished on the server after the first deploy, which is no "
+                   "step on this machine.)"), "step 5's settled note")
+        for rid in ("FU-1165", "FU-1188", "FU-1283"):
+            assert f"({rid})" not in yours, (rid, "is closed and still in the notes' Still-yours list")
+        sn = flat(notes.split("- **Settled on 2026-11-28:**", 1)[1].split("\n- **", 1)[0])
+        holds(sn, ("three rows, each closed in W1696", "(FU-1188)", "(FU-1283)", "(FU-1165)",
+                   f"the second's birth still to be finished on the server after the first deploy ({ids['BIRTH']}, "
+                   "open)"), "the settled "
+              "bullet")
+        written += [s5[s5.index("(FU-1165's step here"):], sn]
+    waiting = [r["id"] for r in reg if r.get("status") == "open" and (r.get("owner_gated") or r.get("slot") == "OWNER")]
+    assert [rid for rid in waiting if not re.search(re.escape(rid) + r"(?!\d)", notes)] == [], "an open owner row is " \
+        "not named in the notes"
+
+    #  5. the reworded lines, the merge rule's three facts, the letters
+    env, py = read(".env.example"), read("pyproject.toml")
+    assert "until you deliberately go live" not in env and "\n# STRIPE_LIVE_ENABLED=false " in env, ".env.example"
+    said = lambda t: flat(re.sub(r"(?m)^#\s?", "", t))   # noqa: E731 - a comment's words, read across its lines
+    holds(said(env), ("leave false; no setting is a way to real charges", "Real charges are off in code (W1696): "
+                      "REAL_MONEY_ENABLED is False in agentic_core/economy/owner_payments.py, and no setting turns them "
+                      "on."), ".env.example")
+    assert "three deliberate steps" not in py and "so activating" not in py, "pyproject.toml still says how to go live"
+    holds(said(py), ("Payment rails are OPTIONAL and deliberately NOT declared here.", "Real charges are off in code "
+                     "(W1696): REAL_MONEY_ENABLED is False in agentic_core/economy/owner_payments.py, and no setting turns "
+                     "them on"), "pyproject.toml")
+    written += [env[env.index("# STRIPE_LIVE_ENABLED=false"):env.index("to decide.", env.index("(W1696)")) + 10],
+                py[py.index("# Payment rails are OPTIONAL"):py.index("See agentic_core/api/v310/payments.py.")]]
+    dep = read("docs/DEPLOYMENT.md")
+    rule = dep.split("\n## Verify before deploy\n", 1)[1].split("\n## ", 1)[0].split(
+        "\n### Windows before each merge (W1678, 2026-11-28)\n", 1)[1]
+    cite = "Read on 2026-11-28 by the Owner's local session, on GitHub's own documentation pages, and cited here (W1696):"
+    assert flat(rule).count(cite) == 1 and flat(rule).index("and on no push.") < flat(rule).index(cite), "the cite"
+    c = flat(rule)[flat(rule).index(cite):]
+    holds(c, ("a run started by hand is offered only once the workflow's `workflow_dispatch` trigger is on the default "
+              "branch", "a concurrency group cancels the waiting run for the newest (the report's words: queue: single; "
+              "queue: max up to 100)", "GitHub Free includes $12 a month of compute for private repositories, as money "
+              "and not minutes, a Linux 2-core minute at $0.006 and a Windows 2-core minute at $0.010."), "the cite")
+    written.append(c)
+    for rel, rid in (("docs/letters/KFGQPC_PERMISSION_REQUEST.md", "FU-1188"),
+                     ("docs/letters/QUL_DATA_PERMISSION_REQUEST.md", "FU-1188"),
+                     ("docs/letters/QURANIC_AUDIO_DATASET_REQUEST.md", "FU-1283")):
+        raw = read(rel)
+        h = flat(raw.split("\n\n---\n\n", 1)[0])
+        #  test_w948 reads these words from the letter as stored, so no line break falls inside them
+        assert "SENT BY THE OWNER ON 2026-11-27" in raw and "Until a written answer" in raw, (rel, "a line break")
+        s = (f"No answer had arrived at the first check after sending, nor by the Owner's local session's report of "
+             f"2026-11-28; {rid}, the Owner's act of sending, closes as sent in W1696, on the Owner's ruling of that day "
+             "(decision 6: send now)")
+        assert s in h and f"{rid} stays open" not in h, (rel, "the header does not say its row closes as sent")
+        written.append(s)
+
+    #  6. the sources register: the pages the pack read, ageing as checked; the workpack
+    sys.path.insert(0, str(root / "scripts"))
+    import sources_check as _sc
+    from agentic_core.api import sole_trader_pages as _stp
+    src = _sc.load()
+    assert _sc.row_problems(src) == [], _sc.row_problems(src)[:3]
+    page_rows = {}
+    for key, pg in _stp.PAGES.items():
+        hit = [r for r in src["rows"] if r.get("page") == pg["url"]]
+        if pg.get("status") != "READ":
+            assert hit == [], (key, "a page not read is a row")
+            continue
+        assert len(hit) == 1, (key, "the page the pack read is not a row of the sources register once", len(hit))
+        r = hit[0]
+        assert (r["status"], r["read_on"], r["used_by"], r["names"]) == ("current", pg["read_on"],
+                                                                        ["agentic_core/api/sole_trader_pages.py"], []), r
+        assert pg["read_on"] == "2026-11-28" and "round W1692" in r["read_by"] and "W1696" in r["read_by"], r["read_by"]
+        assert pg["first_published"] in r["says"] and pg["last_updated"] in r["says"], (key, "the page's dates")
+        page_rows[r["id"]] = r
+        sourced += [r["says"], r["read_by"]]
+    assert len(page_rows) == 8, sorted(page_rows)
+    now = _sc.row_standing(src, today=datetime.date(2026, 11, 28))
+    later = _sc.row_standing(src, today=datetime.date(2026, 11, 28) + datetime.timedelta(days=src["review_days"] + 1))
+    assert all(now[i]["recently_checked"] is True and later[i]["recently_checked"] is False for i in page_rows), (
+        "the pages do not age as checked")
+    plan_slots = {i["slot"] for i in _fu.plan_items(fable)}
+    work = read("docs/business/FORMATION_WORKPACK.md")
+    got = _w703_faults(work, root, plan_slots, set(rows))
+    assert got == [], ("the formation workpack does not stand as a business document", got)
+    route = work.split("\n## The Owner's route, ruled on 2026-11-28: sole trader first\n", 1)[1].split("\n### ", 1)[0]
+    for s in ("- The Owner ruled on 2026-11-28 (decision 11 of that morning's update, accepted about 07:30 UK time; "
+              "W1696): the sole-trader pack runs on the Owner's local install only, its records on the Owner's machine, "
+              "and it is off on the public server unless the Owner turns it on (`docs/SOLE_TRADER_PACK.md`). "
+              "[owner-defined, 2026-11-28]", "- The same ruling (decision 9): no Self Assessment action until trading "
+              "income nears £1,000 in a tax year. [owner-defined, 2026-11-28]"):
+        assert route.count(s + "\n") == 1, ("the workpack's route does not record", s[:70])
+        written.append(s)
+
+    #  7. nothing private, by the base's own privacy check and lists; no switch set
+    from agentic_core import privacy_exposure as _px
+    markers = _px.load_markers()
+    firms = [" ".join(n.split()[:2]).lower() for n, _num in _W1262_FIRMS]
+    stem = "workstation" + "idbo"
+    for n, text in enumerate(written + sourced):
+        here = n < len(written)
+        low = text.lower()
+        assert _px.scan_one("w1696-written.md", text.encode("utf-8"), markers) == [], ("the privacy check", text[:120])
+        assert stem not in low and "github.com" not in low, ("the domain or a host", text[:120])
+        assert not re.search(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", text), ("an e-mail address", text[:120])
+        assert not re.search(r"\b\d{1,3}(?:\.\d{1,3}){3}\b", text), ("a network address", text[:120])
+        assert not re.search(r"(?<![\w.-])(?:\+44\s?\d|0\d)[\d \-]{8,13}\d\b", text), ("a telephone number", text[:120])
+        assert not re.search(r"\b[A-Z]{1,2}\d[A-Z\d]?\s+\d[A-Z]{2}\b", text), ("a postcode", text[:120])
+        assert not re.search(r"\b\d{2}-\d{2}-\d{2}\b|\b\d{8}\b|\bGB\d{2}\s?[A-Z]{4}", text), ("a bank detail", text[:120])
+        assert not re.search(r"\b[\w-]+/Workstation\b", text), ("a repository's owner", text[:120])
+        assert not re.search(r"\b(?:Mr|Mrs|Ms|Miss|Dr)\.?\s+[A-Z][a-z]+", text), ("a person named", text[:120])
+        assert not re.search(r"\b(?:he|him|his|himself|she|her|hers|herself)\b", low), ("a gendered pronoun", text[:120])
+        assert not re.search(r"\bclaude-[a-z0-9-]*\d", low), ("a model id", text[:120])
+        assert not [f for f in firms if f in low], ("a firm's name", text[:120])
+        #  review 1: the local reports' own private words, which the apply refuses too: the enterprises' descriptions
+        #  and the Owner's machine's memory (the names the row already holds are kept where test_w1164 reads them)
+        assert not [w for w in ("water and energy", "7.7 gb", "legal name:") if w in low], ("a reported detail", text[:120])
+        assert not re.search(r"\b(?:AUTH_ENABLED|SELF_SERVE_SIGNUP\w*|AI_ALLOW_EXTERNAL|REAL_MONEY_ENABLED)\b\s*[=:]",
+                             text), ("a switch is set in the round's words", text[:120])
+        if here:   # a sources row names its page's host, and quotes the page's own words on the trading allowance
+            assert not re.search(r"\b[a-z0-9-]+\.(?:co\.uk|org\.uk|com|net|org|io|ai|dev|uk|gov)\b", low), (
+                "a host", text[:120])
+            assert not re.search(_W1683_CIRCUMSTANCE, low), ("a personal circumstance", text[:120])
+    for rel in ("docs/FOLLOWUPS.json", "docs/FABLE_DELIVERY_PROMPT.md", "docs/RESUME_ON_MY_MACHINE.md",
+                "docs/DEPLOYMENT.md", "docs/SOURCES.json", ".env.example", "pyproject.toml",
+                "docs/business/FORMATION_WORKPACK.md"):
+        assert stem not in read(rel).lower(), (rel, "names the domain")
+    for name in ("AUTH_ENABLED", "SELF_SERVE_SIGNUP_ENABLED", "AI_ALLOW_EXTERNAL", "REAL_MONEY_ENABLED"):
+        monkeypatch.delenv(name, raising=False)
+    from agentic_core.config import Settings
+    from agentic_core.auth import core as _auth
+    from agentic_core.ai.native import model_resource as _mr
+    from agentic_core.economy import owner_payments as _op
+    assert Settings().auth_enabled is False and _auth.self_serve_signup_enabled() is False, "a sign-in switch is on"
+    assert _mr.external_allowed() is False and _op.REAL_MONEY_ENABLED is False, "the external or real-money switch is on"
+    assert "\nAI_ALLOW_EXTERNAL=false\n" in env and "\nAUTH_ENABLED=false " in env, "the example environment sets a switch"
