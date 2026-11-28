@@ -18,7 +18,7 @@ from typing import Any, Dict, Optional
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
-from agentic_core.auth.core import auth_enabled, require_admin
+from agentic_core.auth.core import auth_enabled, get_current_user, require_admin, user_can_access
 
 from agentic_core.gaas.v5 import UnifiedConstitutionalInterceptorV16Omega, UEGLogger
 
@@ -28,6 +28,59 @@ router = APIRouter(prefix="/api/v1/gaas", tags=["constitutional-gaas"])
 # meta/ so the audit trail survives restarts.
 _UEG = UEGLogger()
 _INTERCEPTOR = UnifiedConstitutionalInterceptorV16Omega("sovereign-node", _UEG)
+
+#  W1694 (FU-1994 part 1) - WHOSE EVENT IT IS. With sign-in on, GET /ueg/events answers a person with the events of their
+#  own entities only (a cycle's revenue and split name the entity it ran on) and an administrator with every event; an
+#  event that names no entity of theirs - the engine's own, another person's, or one naming no entity at all - is not
+#  theirs. With sign-in off every event is the one person's, as before. What every signed-in account reads alike, and why:
+PLATFORM_WIDE = {
+    "GET /api/v1/gaas/status": (
+        "the engine's own state: its node, its circuit breaker and the ledger's summary (how many events of each type, "
+        "and the chain's root hash); it lists no event and names no person or entity"),
+    "GET /api/v1/gaas/ueg/verify": (
+        "the chain's integrity: whether every hash recomputes, how many events there are, the root hash and the tail "
+        "anchor's state; it carries no event's data"),
+    "GET /api/v1/gaas/ueg/events: summary": (
+        "the whole ledger's summary, as the status gives it: counts per event type and the root hash, naming no "
+        "person, entity or words"),
+}
+
+
+def _named_entities(data, depth: int = 0) -> set:
+    """W1694 - the entity ids an event's data names: every text under a key vsb_id, or one ending _vsb_id, at any depth
+    to four - the key W1075 and W1077 read a record's entity by."""
+    out: set = set()
+    if depth > 4:
+        return out
+    items = data.items() if isinstance(data, dict) else enumerate(data) if isinstance(data, list) else ()
+    for k, v in items:
+        if isinstance(v, str) and v and isinstance(k, str) and (k == "vsb_id" or k.endswith("_vsb_id")):
+            out.add(v)
+        elif isinstance(v, (dict, list)):
+            out |= _named_entities(v, depth + 1)
+    return out
+
+
+def _callers_events(nodes: list, user: dict | None, limit: int) -> list:
+    """W1694 - the events of the caller's own entities, oldest first as recent() gives them, at most `limit` (all when
+    it is not positive). An event is the caller's when an entity it names is theirs and none is another person's, each
+    entity's owner read the way W1075 reads it (entity_for_caller, names_anothers_entity, one read per entity)."""
+    from agentic_core.api.vsb import entity_for_caller, names_anothers_entity
+    judged: dict = {}
+
+    def whose(vid: str) -> str:
+        if vid not in judged:
+            judged[vid] = ("another's" if names_anothers_entity(vid, user) else
+                           "theirs" if entity_for_caller(vid, user) is not None else "none")
+        return judged[vid]
+    out = []
+    for n in reversed(nodes):
+        if limit > 0 and len(out) >= limit:
+            break
+        named = {whose(v) for v in _named_entities(n.get("data") if isinstance(n, dict) else None)}
+        if "theirs" in named and "another's" not in named:
+            out.append(n)
+    return list(reversed(out))
 
 
 class InterceptRequest(BaseModel):
@@ -42,7 +95,7 @@ class InterceptRequest(BaseModel):
 
 @router.get("/status")
 async def gaas_status():
-    """Live engine status: version, circuit-breaker state, and UEG summary."""
+    """Live engine status: version, circuit-breaker state, and UEG summary. W1694 - platform-wide (PLATFORM_WIDE)."""
     return {
         "engine": "agentic_core.gaas.v5",
         "interceptor": "UnifiedConstitutionalInterceptorV16Omega",
@@ -127,17 +180,26 @@ async def gaas_intercept(req: InterceptRequest):
 
 
 @router.get("/ueg/events")
-async def gaas_ueg_events(limit: int = 50):
+async def gaas_ueg_events(limit: int = 50, user: dict | None = Depends(get_current_user)):
     """Recent constitutional events from the Unified Event Graph (audit trail). W460 — each event carries
-    `flag` (flagged | review | recorded) computed from what the event IS; the stored nodes are untouched."""
+    `flag` (flagged | review | recorded) computed from what the event IS; the stored nodes are untouched.
+    W1694 - with sign-in on, a person is answered with the events of their own entities only, and an administrator with
+    every event; with sign-in off, every event, as before. The summary is the whole ledger's (PLATFORM_WIDE)."""
     from agentic_core.gaas.v5.ueg import classify_event
-    recent = [{**n, "flag": classify_event(n.get("data") or {})} for n in _UEG.recent(limit)]
-    return {"events": recent, "summary": _UEG.summary()}
+    #  W1694 - a caller who may read a record naming no one (sign-in off, or an administrator) reads every event
+    everyone = user_can_access(user, None)
+    nodes = _UEG.recent(limit) if everyone else _callers_events(_UEG._read().get("nodes") or [], user, limit)
+    recent = [{**n, "flag": classify_event(n.get("data") or {})} for n in nodes]
+    out = {"events": recent, "summary": _UEG.summary()}
+    if auth_enabled():
+        out["events_basis"] = ("every event: an administrator reads the whole ledger" if everyone else
+                               "the events that name an entity of yours; the summary counts the whole ledger")
+    return out
 
 
 @router.get("/ueg/verify")
 async def gaas_ueg_verify():
-    """Recompute the SHA3-512 hash-chain and confirm the audit log is untampered."""
+    """Recompute the SHA3-512 hash-chain and confirm the audit log is untampered. W1694 - platform-wide (PLATFORM_WIDE)."""
     return _UEG.verify_chain()
 
 

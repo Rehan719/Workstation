@@ -12,12 +12,33 @@ import json
 import os
 from typing import Any, Dict, List
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
+from agentic_core.auth.core import auth_enabled, get_current_user, request_owner_id, user_can_access
 from agentic_core.ueg.registry import ueg_ledger
 
 router = APIRouter(prefix="/api/v1/ueg", tags=["ueg-provenance"])
+
+#  W1694 (FU-1994 part 1) - WHOSE EVENT IT IS. With sign-in on, POST /log records the signed-in account as the event's
+#  actor and stamps it actor_verified; GET /recent answers a person with the events stamped as theirs and an
+#  administrator with every event (user_can_access). An event no signed-in account was stamped on - another writer's (a
+#  cascade, a tree run, a support ticket), or one written with sign-in off - names no owner, and is an administrator's.
+#  With sign-in off every event is the one person's, as before. What every signed-in account reads alike, and why:
+PLATFORM_WIDE = {
+    "GET /api/v1/ueg/verify": (
+        "the chain's integrity: whether every entry's hash recomputes and its parent links hold, how many entries there "
+        "are, the head's hash and the tail anchor's state; it carries no event's type, actor or data"),
+    "GET /api/v1/ueg/recent: merkle_root": "the chain's head, a hash that names no person and carries no words",
+}
+
+
+def _writer(payload: dict) -> str | None:
+    """W1694 - who wrote a ledger event, as the server stamped it (POST /log with sign-in on), or None: an actor no
+    signed-in account was stamped on is a label, never an owner."""
+    if isinstance(payload, dict) and payload.get("actor_verified") is True and payload.get("actor"):
+        return str(payload.get("actor"))
+    return None
 
 
 @router.get("/verify")
@@ -34,28 +55,46 @@ async def verify_chain():
 
 
 @router.get("/recent")
-async def recent_events(limit: int = 10):
-    """Most-recent ledger events (event type · actor · timestamp · hash). Real, from the chain file."""
+async def recent_events(limit: int = 10, user: dict | None = Depends(get_current_user)):
+    """Most-recent ledger events (event type · actor · timestamp · hash). Real, from the chain file.
+    W1694 - with sign-in on, a person is answered with the events they wrote and an administrator with every event;
+    with sign-in off, every event, as before."""
     path = ueg_ledger.log_path
+    want = max(1, min(limit, 200))
+    #  W1694 - a caller who may read a record naming no one (sign-in off, or an administrator) reads every event
+    everyone = user_can_access(user, None)
     events: List[Dict[str, Any]] = []
     if os.path.exists(path):
         try:
             with open(path, "r", encoding="utf-8") as f:
                 lines = f.readlines()
-            for line in lines[-max(1, min(limit, 200)):]:
+            for line in (lines[-want:] if everyone else reversed(lines)):
+                if not everyone and len(events) >= want:
+                    break
                 try:
                     entry = json.loads(line)
                     p = entry.get("payload", {})
-                    events.append({"event_type": p.get("event_type"), "actor": p.get("actor"),
-                                   "timestamp": p.get("timestamp"), "hash": entry.get("hash"),
-                                   "data": p.get("data")})
+                    if not everyone and not user_can_access(user, _writer(p)):
+                        continue      # W1694 - another person's event, or one stamped on no account
+                    ev = {"event_type": p.get("event_type"), "actor": p.get("actor"),
+                          "timestamp": p.get("timestamp"), "hash": entry.get("hash"),
+                          "data": p.get("data")}
+                    for _k in ("actor_verified", "actor_claimed"):     # W1694 - when the event carries them
+                        if _k in p:
+                            ev[_k] = p[_k]
+                    events.append(ev)
                 except json.JSONDecodeError:
                     continue
         except OSError:
             pass
-    events.reverse()  # newest first
-    return {"events": events, "count": len(events), "merkle_root": ueg_ledger.merkle_root,
-            "merkle_root_basis": "the hash of the most recent event - the head of a linear chain. The key keeps its historical name; no Merkle tree is built (W807, FU-851)"}
+    if everyone:
+        events.reverse()  # newest first (the filtered walk above reads newest first already)
+    out = {"events": events, "count": len(events), "merkle_root": ueg_ledger.merkle_root,
+           "merkle_root_basis": "the hash of the most recent event - the head of a linear chain. The key keeps its historical name; no Merkle tree is built (W807, FU-851)"}
+    if auth_enabled():
+        out["events_basis"] = ("every event: an administrator reads the whole ledger" if everyone else
+                               "the events you wrote, as the server stamped them; the head is the whole chain's")
+    return out
 
 
 class UEGLog(BaseModel):
@@ -65,7 +104,23 @@ class UEGLog(BaseModel):
 
 
 @router.post("/log")
-async def log_event(req: UEGLog):
-    """Append a custom event to the owned provenance chain (real SHA3-512 hash-chained write)."""
-    h = await ueg_ledger.log_event(req.event_type, req.data, actor=req.actor)
-    return {"hash": h, "algo": "sha3_512", "chain_valid": ueg_ledger.verify_chain()}
+async def log_event(req: UEGLog, user: dict | None = Depends(get_current_user)):
+    """Append a custom event to the owned provenance chain (real SHA3-512 hash-chained write).
+
+    W1694 (FU-1994 part 1) - WHO WROTE IT. With sign-in on, the event's actor is the signed-in account
+    (request_owner_id), stamped actor_verified in the hashed payload. An actor the request names is KEPT, as
+    actor_claimed beside it, never as who wrote it: the hub's rule since W443 is that a caller-supplied name is a label,
+    never an identity, and an event may name the agent or process a person wrote it for; refusing it would refuse every
+    caller that names one. It decides nothing: GET /recent reads whose an event is from the stamp only. With sign-in off
+    (one person) the actor the request names is recorded, as before."""
+    if not auth_enabled():
+        h = await ueg_ledger.log_event(req.event_type, req.data, actor=req.actor)
+        return {"hash": h, "algo": "sha3_512", "chain_valid": ueg_ledger.verify_chain()}
+    if not isinstance(user, dict) or not user.get("username"):
+        raise HTTPException(status_code=401, detail=(
+            "Sign in to write to the provenance ledger: an event records who wrote it. Nothing was written."))
+    who = request_owner_id(user)
+    claimed = req.actor if "actor" in req.model_fields_set else None
+    h = await ueg_ledger.log_event(req.event_type, req.data, actor=who, actor_verified=True, actor_claimed=claimed)
+    return {"hash": h, "algo": "sha3_512", "chain_valid": ueg_ledger.verify_chain(), "actor": who,
+            "actor_verified": True, "actor_claimed": claimed}

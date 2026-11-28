@@ -18,6 +18,13 @@ W443 truth pass — what this IS and IS NOT:
     rule (no separators of either kind); the acting principal is stamped
     server-side into every stored record — a caller-supplied sender name is a
     LABEL, never an identity.
+  • Whose records (W1694, FU-1994 part 1): with sign-in on, a person reads, is
+    streamed and moves only their own hub records (a message's posted_by, a
+    registration's registered_by, a work-order's filed_by) and an administrator
+    every one, by the platform's rule (user_can_access, through _may_read); a
+    record made with sign-in off ('local') is an administrator's. With sign-in
+    off (one person) every record is theirs, as before. PLATFORM_WIDE names what
+    every account reads alike, and why.
 
 Stores (all under data_path, the platform store conventions):
     agent_messages/{timestamp}_{sender_id}.json
@@ -61,13 +68,29 @@ _post_counter = 0
 _SSE_CLIENTS: list[asyncio.Queue] = []
 
 
-async def _broadcast(payload: dict) -> int:
-    """Push a dict to every connected SSE queue; returns how many clients actually
-    received it. A full (slow) client's queue is marked dropped — the client gets a
-    one-time 'gap' event on its next drain instead of silently missing history."""
+async def _broadcast(payload: dict, owner: str | None) -> int:
+    """Push a dict to every connected SSE queue whose subscriber may read it; returns how
+    many clients actually received it. A full (slow) client's queue is marked dropped — the
+    client gets a one-time 'gap' event on its next drain instead of silently missing history.
+    W1694 - `owner` is the owner of the hub record the event carries (_hub_owner), and each
+    queue holds who subscribed (hub_reader): a subscriber is sent the event only when it may
+    read that record (_may_read), so a second person's stream carries none of the first
+    person's messages, registrations or work-orders. With sign-in off, every subscriber."""
     serialised = json.dumps(payload, default=str)
     delivered = 0
+    #  W1694 review 1 - each subscriber is judged by its account as the accounts store holds it at this event, never by
+    #  the copy taken when it subscribed: a stream whose account was removed, revoked or had every sign-in ended since
+    #  is ended (_reader_now, _end_stream), and an account whose role changed is judged by its role now
+    accounts = _accounts_now() if (_SSE_CLIENTS and auth_enabled()) else {}
     for q in list(_SSE_CLIENTS):
+        reader = getattr(q, "hub_reader", None)
+        if auth_enabled():
+            reader = _reader_now(reader, accounts)
+            if reader is None:
+                _end_stream(q)
+                continue
+        if not _may_read(reader, owner):
+            continue
         try:
             q.put_nowait(serialised)
             delivered += 1
@@ -95,8 +118,68 @@ def _owner_for_access(record: dict) -> str | None:
     """W443 refuter catch: records stamped 'local' (created while auth was OFF) must map to the
     platform's legacy-record convention — admin-only under auth — not to a claimable username
     literally called 'local'."""
-    owner = record.get("registered_by")
-    return None if owner in (None, "local") else str(owner)
+    return _hub_owner(record.get("registered_by"))
+
+
+def _hub_owner(name) -> str | None:
+    """W1694 - the owner of a hub record from the principal the server stamped on it (a message's posted_by, a
+    registration's registered_by, a work-order's filed_by): a record stamped 'local' (made with sign-in off) or naming no
+    one is the platform's legacy record, an administrator's under sign-in, never a claimable username."""
+    return None if name in (None, "", "local") else str(name)
+
+
+def _may_read(user, owner: str | None) -> bool:
+    """W1694 (FU-1994 part 1) - may this caller read, be streamed or move a hub record whose owner is `owner`? The
+    platform's rule, user_can_access: with sign-in off every record is the one person's; with it on an administrator
+    reads every record and a person their own. Under sign-in a caller with no account reads none (every hub op asks for
+    one, _require_hub_user)."""
+    if not auth_enabled():
+        return True
+    return isinstance(user, dict) and user_can_access(user, owner)
+
+
+#  W1694 review 1 - A STREAM IS READ BY THE ACCOUNT THAT OPENED IT, AS THAT ACCOUNT STANDS. The queue keeps who
+#  subscribed, and the account can change while the stream is open; W1672's one-step revoke refuses every token the
+#  account held, and a stream opened before it was still sent events.
+_STREAM_ENDED = object()            # put on a subscriber's queue to end its stream
+_ENDED_FRAME = ('data: {"event": "ended", "note": "the account that opened this stream was removed, its access was '
+                'revoked or its sign-ins were ended since, so the stream has ended; sign in again to subscribe"}\n\n')
+
+
+def _accounts_now() -> dict:
+    """W1694 review 1 - the accounts store as it is now, read once per event (an unreadable store reads as none, so
+    every stream is ended rather than judged by an old copy)."""
+    from agentic_core.auth import core as _core
+    accounts = _core._load_users()
+    return accounts if isinstance(accounts, dict) else {}
+
+
+def _reader_now(reader, accounts: dict):
+    """W1694 review 1 - the account that opened a stream, as the accounts store holds it now, or None when it is no
+    longer that account as it was: removed, or another account under its name; its access revoked; or every sign-in
+    it held ended since (a password change, or the revoke). A stream is judged by the account's role now."""
+    from agentic_core.auth import core as _core
+    if not isinstance(reader, dict) or not isinstance(accounts, dict):
+        return None
+    now = accounts.get(reader.get("username"))
+    if not isinstance(now, dict) or now.get("user_id") != reader.get("user_id"):
+        return None                 # removed, or another account under its name
+    if _core.access_revoked(now) or _core._token_gen(now) != _core._token_gen(reader):
+        return None                 # its access revoked, or every sign-in it held ended since it subscribed
+    return now
+
+
+def _end_stream(q) -> None:
+    """W1694 review 1 - a stream whose account is not as it was is taken off the bus and told that it ended."""
+    try:
+        _SSE_CLIENTS.remove(q)
+    except ValueError:
+        pass
+    setattr(q, "hub_ended", True)
+    try:
+        q.put_nowait(_STREAM_ENDED)
+    except asyncio.QueueFull:
+        pass                        # its generator reads hub_ended at its next read or heartbeat
 
 
 def _require_hub_user(user: dict | None, action: str) -> str:
@@ -201,8 +284,9 @@ def _msg_path(timestamp_str: str, sender_id: str) -> Path:
     return _MSG_DIR / f"{safe_ts}_{sender_id}.json"
 
 
-def _load_all_messages(channel: Optional[str] = None, limit: int = 100) -> list[dict]:
-    """Load messages from disk, newest-first, with optional channel filter."""
+def _load_all_messages(channel: Optional[str] = None, limit: int = 100, user: dict | None = None) -> list[dict]:
+    """Load messages from disk, newest-first, with optional channel filter. W1694 - only the messages `user` may read
+    (_may_read on the server-stamped posted_by), so the limit counts the caller's own."""
     files = sorted(_MSG_DIR.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)
     results: list[dict] = []
     for f in files:
@@ -214,6 +298,8 @@ def _load_all_messages(channel: Optional[str] = None, limit: int = 100) -> list[
             continue  # corrupt or partially written file — skip
         if channel and data.get("channel") != channel:
             continue
+        if not isinstance(data, dict) or not _may_read(user, _hub_owner(data.get("posted_by", "local"))):
+            continue          # W1694 - another person's message is not listed
         results.append(data)
     return results
 
@@ -253,6 +339,14 @@ def _count_write_and_maybe_sweep() -> None:
 
 router = APIRouter(prefix="/hub", tags=["Agent Collaboration Hub"])
 
+#  W1694 (FU-1994 part 1) - WHAT EVERY SIGNED-IN ACCOUNT READS ALIKE ON THE HUB, and why it names no person. Every other
+#  thing the hub holds is a person's record, read, streamed and moved by its owner and an administrator only (_may_read).
+PLATFORM_WIDE = {
+    "GET /api/v1/hub/agents: platform_roster": (
+        "the swarm's role definitions (agentic_core/api/swarm.py, _AGENTS), which the platform's code defines: they are "
+        "no person's record and name no person"),
+}
+
 
 # ── Messages ──────────────────────────────────────────────────────────────────
 
@@ -286,13 +380,15 @@ async def post_message(req: PostMessageRequest,
         try:
             with store_lock(reg_path):
                 rec = read_json_strict(reg_path, None, expect=dict)          # W472 — a registration it cannot read whole is left alone
-                if isinstance(rec, dict):
+                #  W1694 - only the caller's own registration is touched: a sender_id is a label any caller may write,
+                #  and another person's registration is theirs to change
+                if isinstance(rec, dict) and _may_read(user, _owner_for_access(rec)):
                     rec["last_active"] = msg.timestamp
                     atomic_write_json(reg_path, rec)
         except (OSError, TimeoutError, StoreUnavailable):
             pass  # non-fatal; the message itself is already persisted, and an unreadable registration is not rewritten
 
-    delivered = await _broadcast({"event": "message", "data": msg.model_dump()})
+    delivered = await _broadcast({"event": "message", "data": msg.model_dump()}, _hub_owner(principal))   # W1694
 
     # W443 — organism telemetry stays honest: a motor signal means communication, and
     # communication requires a receiver. A message nobody received fires nothing (the
@@ -316,7 +412,7 @@ async def list_messages(
     against the schema is skipped like a corrupt file, never a 500 for the listing."""
     _require_hub_user(user, "read messages")
     out: list[HubMessage] = []
-    for r in _load_all_messages(channel=channel, limit=limit):
+    for r in _load_all_messages(channel=channel, limit=limit, user=user):     # W1694 - the caller's own
         try:
             out.append(HubMessage(**r))
         except Exception:
@@ -336,6 +432,8 @@ async def stream_messages(
     so it knows history was missed. A 15s heartbeat keeps proxies alive."""
     _require_hub_user(user, "subscribe to the stream")
     client_queue: asyncio.Queue = asyncio.Queue(maxsize=256)
+    #  W1694 - who subscribed: _broadcast sends this queue only the events of records this subscriber may read
+    setattr(client_queue, "hub_reader", user)
     _SSE_CLIENTS.append(client_queue)
 
     async def event_generator() -> AsyncIterator[str]:
@@ -343,6 +441,9 @@ async def stream_messages(
             while True:
                 try:
                     raw = await asyncio.wait_for(client_queue.get(), timeout=15.0)
+                    if raw is _STREAM_ENDED or getattr(client_queue, "hub_ended", False):
+                        yield _ENDED_FRAME          # W1694 review 1 - its account is not as it was (_end_stream)
+                        return
                     if getattr(client_queue, "dropped_events", False):
                         setattr(client_queue, "dropped_events", False)
                         yield 'data: {"event": "gap", "note": "events were dropped while this client was slow"}\n\n'
@@ -353,6 +454,9 @@ async def stream_messages(
                             continue
                     yield f"data: {raw}\n\n"
                 except asyncio.TimeoutError:
+                    if getattr(client_queue, "hub_ended", False):     # W1694 review 1 - ended while the queue was full
+                        yield _ENDED_FRAME
+                        return
                     yield ": heartbeat\n\n"
         except asyncio.CancelledError:
             pass
@@ -416,7 +520,7 @@ async def register_agent(req: RegisterAgentRequest,
         metadata=MessageMetadata(action="agent_registered"),
     )
     atomic_write_json(_msg_path(system_msg.timestamp, system_msg.sender_id), system_msg.model_dump())
-    await _broadcast({"event": "agent_registered", "data": record.model_dump()})
+    await _broadcast({"event": "agent_registered", "data": record.model_dump()}, _hub_owner(principal))   # W1694
     _count_write_and_maybe_sweep()
     return record
 
@@ -437,6 +541,8 @@ async def list_agents(user: dict | None = Depends(get_current_user)) -> dict:
         roster = []
     registered = []
     for r in _load_all_agents():
+        if not isinstance(r, dict) or not _may_read(user, _owner_for_access(r)):
+            continue          # W1694 - another person's registration is not listed (the roster is PLATFORM_WIDE)
         try:
             registered.append(AgentRecord(**r).model_dump())
         except Exception:
@@ -466,7 +572,7 @@ async def deregister_agent(agent_id: str,
     if auth_enabled() and not user_can_access(user, _owner_for_access(rec)):
         raise HTTPException(status_code=404, detail=f"Agent '{agent_id}' is not registered.")
     reg_path.unlink(missing_ok=True)
-    await _broadcast({"event": "agent_left", "data": rec})
+    await _broadcast({"event": "agent_left", "data": rec}, _owner_for_access(rec))   # W1694
     return {"status": "deregistered", "agent_id": agent_id, "by": principal}
 
 
@@ -528,7 +634,7 @@ async def create_handoff(req: HandoffRequest,
                       notification_msg.model_dump())
     delivered = await _broadcast({"event": "handoff_created", "data": {
         **notification_msg.model_dump(), "handoff_id": handoff_id,
-    }})
+    }}, _hub_owner(principal))   # W1694
     _count_write_and_maybe_sweep()
 
     return {
@@ -549,13 +655,24 @@ async def list_handoffs(limit: int = Query(default=50, ge=1, le=200),
     promised and never built (handoffs were write-only files nobody could see)."""
     _require_hub_user(user, "list handoffs")
     files = sorted(_HANDOFF_DIR.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)
+    #  W1694 - with sign-in off, or for an administrator, every work-order, as before; a person is listed their own, and
+    #  total_on_disk counts their own: another person's is neither listed nor counted
+    everyone = _may_read(user, None)
     rows: list[dict] = []
-    for f in files[:limit]:
+    held = 0
+    for f in (files[:limit] if everyone else files):
         try:
-            rows.append(json.loads(f.read_text(encoding="utf-8")))
+            rec = json.loads(f.read_text(encoding="utf-8"))
         except (json.JSONDecodeError, OSError):
             continue
-    return {"handoffs": rows, "total_on_disk": len(files),
+        if not everyone:
+            if not isinstance(rec, dict) or not _may_read(user, _hub_owner(rec.get("filed_by"))):
+                continue
+            held += 1
+            if len(rows) >= limit:
+                continue
+        rows.append(rec)
+    return {"handoffs": rows, "total_on_disk": len(files) if everyone else held,
             "note": "records only — no executor is subscribed; statuses move via POST /hub/handoffs/{id}/status"}
 
 
@@ -579,6 +696,8 @@ async def update_handoff_status(handoff_id: str, req: HandoffStatusRequest,
             _unreadable.append(f"{f.name} ({_e.__class__.__name__})")
             continue
         if rec.get("handoff_id") == handoff_id:
+            if not isinstance(rec, dict) or not _may_read(user, _hub_owner(rec.get("filed_by"))):
+                continue          # W1694 - another person's work-order is answered as one that does not exist
             now = _iso_now()
             # re-read INSIDE the lock — the scan's read is only a locator, never the write base
             # (a concurrent status update would otherwise be lost to read-modify-write)
@@ -608,12 +727,16 @@ async def update_handoff_status(handoff_id: str, req: HandoffStatusRequest,
                     {"status": req.status, "at": now, "by": principal, "note": req.note})
                 atomic_write_json(f, rec)
             await _broadcast({"event": "handoff_status", "data": {
-                "handoff_id": handoff_id, "status": req.status, "by": principal}})
+                "handoff_id": handoff_id, "status": req.status, "by": principal}},
+                _hub_owner(rec.get("filed_by")))   # W1694 - the work-order's owner, whoever moved it
             return {"handoff_id": handoff_id, "status": req.status, "by": principal}
     if _unreadable:
+        #  W1694 - a file that cannot be read cannot be told whose it is, and its name carries an agent label: the names
+        #  are said to an administrator (or with sign-in off), the count to everyone
+        _named = f": {', '.join(_unreadable[:5])}" if _may_read(user, None) else ""
         raise HTTPException(
             status_code=503,
             detail=f"No handoff with id '{handoff_id}' was found among the handoffs that could be "
-                   f"read, and {len(_unreadable)} could NOT be read, so it may be one of them: "
-                   f"{', '.join(_unreadable[:5])}")
+                   f"read, and {len(_unreadable)} could NOT be read, so it may be one of them"
+                   f"{_named}")
     raise HTTPException(status_code=404, detail=f"No handoff with id '{handoff_id}'.")
