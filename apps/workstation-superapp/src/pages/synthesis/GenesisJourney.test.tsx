@@ -221,6 +221,8 @@ describe('GenesisJourney, the stage rail and the rank stage, rendered', () => {
     expect(est.no_model.saved.startsWith(`What was saved: your own words, in the entity ${est.vsb_id}, which is registered`)).toBe(true);
     //  W1254 - the name is asked before an enterprise is registered
     fireEvent.change(screen.getByLabelText('Name for the enterprise'), { target: { value: 'W1254 made up: Street Tools' } });
+    //  W1504 - the captured journey was answered by the fallback alone: the second confirmation is given first
+    fireEvent.click(screen.getByRole('checkbox', { name: 'I understand that no AI model wrote any of this, and I want to establish the enterprise anyway' }));
     fireEvent.click(screen.getByText('Establish VSB IDBO Entity'));
     await waitFor(() => expect(screen.getByTestId('genesis-no-model-saved').textContent).toBe(est.no_model.saved));
     expect(screen.getByTestId('genesis-no-model-said').textContent).toBe(est.no_model.said);

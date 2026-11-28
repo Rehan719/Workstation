@@ -297,6 +297,12 @@ export const GenesisJourney: React.FC = () => {
   //  tick only while the idea on the page is still that one, so an idea changed after the journey asks again.
   const [adultLearners, setAdultLearners] = useState(false);
   const [journeyAdult, setJourneyAdult] = useState<string | null>(null);
+  //  W1504 (R9-07) - A SECOND, EXPLICIT CONFIRMATION BEFORE AN ENTERPRISE IS ESTABLISHED FROM A JOURNEY NO MODEL WROTE.
+  //  When every call of the journey was served by the fallback (its answer carries no_model), the establish button
+  //  waits until the person ticks, for that journey, that they want it established anyway; the server refuses it
+  //  without (409). `floorConfirmedFor` is the id of the journey the tick was given for, so the next journey asks
+  //  again. Never kept.
+  const [floorConfirmedFor, setFloorConfirmedFor] = useState<string | null>(null);
   useEffect(() => { setAdultLearners(false); setJourneyAdult(null); }, [domain]);
 
   useEffect(() => {
@@ -537,8 +543,13 @@ export const GenesisJourney: React.FC = () => {
     setExporting('');
   };
 
+  //  W1504 - every call of this journey served by the fallback, and whether the second confirmation was given for it
+  const floorOnly = !!result?.no_model;
+  const floorConfirmed = floorOnly && floorConfirmedFor !== null && floorConfirmedFor === (result?.journey_id ?? '');
+  const floorUnconfirmed = floorOnly && !floorConfirmed;
   const establish = async () => {
     if (!result || !enterpriseName.trim()) return;   // W1254 - the name is asked before an enterprise is registered
+    if (floorUnconfirmed) return;   // W1504 - nothing is registered from a journey no model wrote until it is confirmed
     setEstablishing(true);
     setBirthStages([]);
     const cands = result?.stage_5_model_simulate_rank?.candidates ?? [];
@@ -561,6 +572,8 @@ export const GenesisJourney: React.FC = () => {
       //  W1261 - the confirmation the journey was sent with, for its own establishment of the same idea; never a later
       //  journey's, and not once the idea on the page has been changed
       adult_learners_confirmed: domain === 'education' && journeyAdult !== null && journeyAdult === problem,
+      //  W1504 - the second confirmation, given for this journey; true only when every call was served by the fallback
+      floor_served_confirmed: floorConfirmed,
       ...(enterpriseName.trim() ? { name: enterpriseName.trim() } : {}),
     });
     try {
@@ -1501,8 +1514,42 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                       )}
                     </div>
                   )}
+                  {/* W1504 (R9-07) - a journey no model wrote is established only on a second confirmation, asked
+                      here in plain words before the button; the server refuses it without (409) */}
+                  {result.status !== 'blocked_by_screen' && floorOnly && (
+                    <div role="group" aria-label="Establish although no model wrote this" data-testid="genesis-floor-confirm"
+                      className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/5 space-y-2">
+                      {(result as any).established_vsb?.needs_confirmation && (
+                        <p data-testid="genesis-floor-confirm-not-registered" className="text-[11px] text-amber-200 leading-relaxed">
+                          It was not registered on completion: an enterprise is established from a journey no model wrote
+                          only after this second confirmation.
+                        </p>
+                      )}
+                      <p data-testid="genesis-floor-confirm-said" className="text-[11px] font-bold text-amber-200 leading-relaxed">
+                        No AI model wrote any of this journey. Every step above is the fallback, which repeats your own
+                        words under its headings.
+                      </p>
+                      <p data-testid="genesis-floor-confirm-what" className="text-[11px] text-slate-300 leading-relaxed">
+                        An enterprise established from it keeps only your own words, registered with its body pending: the
+                        sections a model would write wait for one. So establishing it asks you to confirm a second time.
+                      </p>
+                      <label className="flex items-start gap-2 cursor-pointer select-none">
+                        <input type="checkbox" checked={floorConfirmed} className="accent-highlight w-4 h-4 mt-0.5"
+                          aria-label="I understand that no AI model wrote any of this, and I want to establish the enterprise anyway"
+                          onChange={e => setFloorConfirmedFor(e.target.checked ? (result.journey_id ?? '') : null)} />
+                        <span className="text-[11px] text-slate-200 leading-relaxed">
+                          I understand that no AI model wrote any of this, and I want to establish the enterprise anyway.
+                        </span>
+                      </label>
+                      {!floorConfirmed && (
+                        <p data-testid="genesis-floor-confirm-needed" className="text-[10px] text-amber-300 leading-relaxed">
+                          Tick the box to establish it. Nothing is registered until you do.
+                        </p>
+                      )}
+                    </div>
+                  )}
                   <Button onClick={establish}
-                    disabled={establishing || result.status === 'blocked_by_screen' || !enterpriseName.trim()}
+                    disabled={establishing || result.status === 'blocked_by_screen' || !enterpriseName.trim() || floorUnconfirmed}
                     title={result.status === 'blocked_by_screen'
                       ? 'Blocked by the §11 screen — every candidate was vetoed, so there is no approach to establish'
                       : undefined}

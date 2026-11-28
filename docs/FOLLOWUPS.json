@@ -29288,11 +29288,14 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1504",
       "note": "",
       "slot_source": "P5.1: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1504 (W1500)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "test_w1504 drives POST /api/v1/genesis/establish and /establish/stream on a journey run here on the floor: without floor_served_confirmed (JSON true only) each is refused 409 before anything is registered, with the plain reason, the count of calls and the field to send, the platform's own record of the journey winning over a claimed provenance; with it both establish. The one-call journey (establish true) registers nothing unconfirmed and says why (its basis says the establishment waits for the confirmation), and establishes confirmed; a journey a model answered part of is asked nothing more. The Genesis page asks the confirmation in plain words before the button, for the one journey it is given for, and sends it (GenesisJourney.floor.test.tsx). Sixteen route and page blinds turn test_w1504 red (blinds_w1504), eight turn the rendered test red (blinds_w1504_vitest). Not asked: an establishment that names no journey the platform holds (the caller's own writing)."
     },
     {
       "id": "FU-1953",

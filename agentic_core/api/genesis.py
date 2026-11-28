@@ -290,6 +290,54 @@ def _no_model_notice(provenance: Dict[str, Any], established_vsb: Any, cls: Dict
             "local_model_up": _local, "external_model_ready": _ext, "external_ai": cls}
 
 
+#  W1504 (R9-07, the retest's finding 2) - A SECOND, EXPLICIT CONFIRMATION BEFORE AN ENTITY IS ESTABLISHED FROM A JOURNEY
+#  NO MODEL WROTE. When every call of a journey was served by the floor, its stages are the fallback's frames around the
+#  founder's own words (W1242b), and an entity established from it keeps only those words with its body pending. The
+#  establishment is then made only on a second confirmation, floor_served_confirmed (JSON true only, never stored):
+#  POST /establish and its stream refuse without it (409) when the platform's own record of the journey the request
+#  names (W668) shows every call floor-served, and the one-call journey registers nothing without it and says why. A
+#  request that names no journey the platform holds is the caller's own writing (W668): its provenance is the caller's
+#  statement, and it is not asked.
+FLOOR_UNCONFIRMED1504 = "floor_served_unconfirmed"
+
+
+def _floor_count1504(provenance: Any) -> int:
+    """W1504 - how many calls the floor served, when it served every call of the journey (what the no-model notice says
+    as all_calls_floor_served), else 0. served_by is read as _no_model_notice reads it: a count map, or one server
+    named as a string."""
+    sb = provenance.get("served_by") if isinstance(provenance, dict) else None
+    sb = {sb: 1} if isinstance(sb, str) else (sb if isinstance(sb, dict) else {})
+    by_a_model = [k for k, n in sb.items() if k != "native" and n]
+    try:
+        floor = int(sb.get("native") or 0)
+    except (TypeError, ValueError):
+        return 0
+    return floor if floor > 0 and not by_a_model else 0
+
+
+def _floor_refusal1504(n: int) -> Dict[str, Any]:
+    """W1504 - what an establishment that was not confirmed is answered, in plain words first."""
+    return {"error": FLOOR_UNCONFIRMED1504,
+            "message": (f"Not established: no AI model wrote any of this journey. All {n} of its calls were answered by "
+                        "the fallback, which repeats your own words under its headings, so an entity established from "
+                        "it keeps only your own words, and the sections a model would write wait for one. To establish "
+                        "it anyway, confirm that this is what you want and ask again."),
+            "all_calls_floor_served": n, "confirm_with": "floor_served_confirmed"}
+
+
+def _refuse_unconfirmed_floor1504(req: Any) -> None:
+    """W1504 - the two-step establishment of a journey whose every call the floor served, without the second
+    confirmation, is refused here, before anything is written. Read from the platform's own record of that journey
+    (W668), after _apply_journey_record has found it."""
+    if getattr(req, "floor_served_confirmed", False) is True:
+        return
+    if (req.__dict__.get("_w668_evidence_source") or {}).get("source") != "journey_record":
+        return
+    n = _floor_count1504((_read_journey(getattr(req, "journey_id", "") or "") or {}).get("ai_provenance"))
+    if n:
+        raise HTTPException(status_code=409, detail=_floor_refusal1504(n))
+
+
 def _score_candidate(text: str, sections: List[str]) -> Dict[str, float]:
     """§4.5 — score a candidate solution on REAL MEASURED proxies (honest, never fabricated): section
     coverage, specificity (detail density), and structure. Returns 0–1 sub-scores + a weighted composite."""
@@ -420,6 +468,9 @@ class JourneyRequest(BaseModel):
     #  W1261 - the person's confirmation, for THIS journey, that the learners are adults and no child's details were
     #  entered (components/AdultLearnersConfirm.tsx); read only for the education domain, and never stored
     adult_learners_confirmed: StrictBool = False
+    #  W1504 - the person's second confirmation that an entity is to be established from THIS journey although no model
+    #  wrote any of it; read only when every call was served by the floor, and never stored
+    floor_served_confirmed: StrictBool = False
 
 
 async def _q_meta(prompt: str, agent: str, user_text: str | None = None) -> tuple:
@@ -1125,9 +1176,17 @@ async def genesis_journey(req: JourneyRequest, user: dict | None = Depends(get_c
         established_vsb = {"error": "not established — every candidate was vetoed by the §11 screen ("
                                     + ", ".join(_vetoed) + "); no approach was selected to establish",
                            "blocked_by_screen": True}
+    elif req.establish and req.floor_served_confirmed is not True and _floor_count1504(provenance):
+        #  W1504 - every call of this journey was served by the floor: nothing is registered without the second
+        #  confirmation, and the answer says why (the page asks it, then establishes in a second step)
+        established_vsb = {"error": ("not established: no AI model wrote any of this journey, and establishing an "
+                                     "entity from it needs a second confirmation"),
+                           "needs_confirmation": FLOOR_UNCONFIRMED1504,
+                           **{k: v for k, v in _floor_refusal1504(_floor_count1504(provenance)).items() if k != "error"}}
     elif req.establish:
         try:
             established_vsb = await genesis_establish(EstablishRequest(
+                floor_served_confirmed=req.floor_served_confirmed,   # W1504 - the journey's own second confirmation
                 problem=req.problem, domain=req.domain, realm=req.realm, name=req.name,
                 #  W643 (FU-631, ledger v14 R2) - THE PRODUCT IS PASSED ONLY WHEN THE CALLER CHOSE ONE. The
                 #  journey recorded "chosen by the caller" and then built this request without the product,
@@ -1258,7 +1317,11 @@ async def genesis_journey(req: JourneyRequest, user: dict | None = Depends(get_c
             ("an entity record was created and persisted; `enterprise_operating` "
              "says whether it is operating, from its derived status")
             if (established_vsb and not (isinstance(established_vsb, dict) and established_vsb.get("error"))) else
-            ("NO entity record was created: establishing one was attempted and failed - see `established_vsb`"
+            #  W1504 - an establishment held for the second confirmation was not attempted, and is not said as failed
+            ("NO entity record was created: establishing one waits for the second confirmation, because no AI model "
+             "wrote any of this journey - see `established_vsb`"
+             if isinstance(established_vsb, dict) and established_vsb.get("needs_confirmation") else
+             "NO entity record was created: establishing one was attempted and failed - see `established_vsb`"
              if established_vsb else
              "NO entity record was created: this journey did not establish an enterprise")),
         #  W1242 (OWNER RULING 2026-11-22) - what the journey's calls declared, and why; and, when no model answered
@@ -1309,6 +1372,9 @@ class EstablishRequest(BaseModel):
     review_gates: list = []
     #  W1261 - the confirmation the journey this establishes was sent with (education only; never stored)
     adult_learners_confirmed: StrictBool = False
+    #  W1504 - the second confirmation, for an establishment of a journey whose every call the floor served (the
+    #  platform's own record of it says so); without it that establishment is refused (409). Never stored
+    floor_served_confirmed: StrictBool = False
 
 
 def _attach_delivery_swarm(entity: dict, vsb_id: str, name: str, problem: str,
@@ -1776,6 +1842,7 @@ async def genesis_establish(req: EstablishRequest, user: dict | None = Depends(g
     req.owner_id = _own753["owner_id"]
     _apply_journey_record(req)         # W668 - the platform's record first, so the veto reads the real candidate
     _refuse_vetoed_candidate(req)      # W485 — a vetoed approach establishes nothing
+    _refuse_unconfirmed_floor1504(req)   # W1504 - a journey no model wrote is established only on a second confirmation
     import uuid as _uuid
     import time as _time
     from agentic_core.api import vsb as vsb_mod
@@ -2054,6 +2121,7 @@ async def genesis_establish_stream(req: EstablishRequest, user: dict | None = De
     req.owner_id = _own753["owner_id"]
     _apply_journey_record(req)         # W668 - the platform's record first (both paths)
     _refuse_vetoed_candidate(req)      # W485 — a vetoed approach establishes nothing (both paths)
+    _refuse_unconfirmed_floor1504(req)   # W1504 - refused before the stream starts, so the page reads a real 409
     # W452 (refuter F1) — a bad gate id must be a REAL 400: raised inside the generator it arrived
     # after the 200 headers as an empty stream the page read as success.
     birth_gates = _birth_gates(req)
