@@ -30605,10 +30605,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1703",
       "note": "",
-      "slot_source": "P5.1: tenant isolation under sign-in, the class of FU-1994 (W1694's reviews saw it beside that row's part 1), as FU-1262 and FU-1263"
+      "slot_source": "P5.1: tenant isolation under sign-in, the class of FU-1994 (W1694's reviews saw it beside that row's part 1), as FU-1262 and FU-1263",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"With sign-in on, the agent hub's retention sweep keeps the newest records across every account, so one person's posts delete another person's oldest messages and work-orders\". Built in W1703 (2026-11-28) and held by test_w1703. The sweep in agentic_core/api/agent_hub.py (_sweep_store, run off the event loop every _SWEEP_EVERY writes) keeps each owner's newest _MAX_MESSAGE_FILES messages and _MAX_HANDOFF_FILES work-orders (5000 and 2000), never the store's newest: a record's owner is the principal the server stamped on it (posted_by, filed_by), each account's records are counted on their own, an administrator's as theirs, the records made with sign-in off as one owner's and the files the hub cannot read as another's, as the code says where the caps are set; _OwnerIndex knows each file's owner without reading the store. With sign-in on an account named 'local', the name the hub writes on the records made with sign-in off, is refused every hub op (403), so its posts cannot be counted with those records and remove them (W1703's review 1 probed six such posts at a cap of four removing all three), and a sweep counts only the files it removed itself, so a file another worker's sweep removed first is not counted twice. What a sweep removes is recorded per owner beside the stores (agent_hub_retention.json, read and written whole under its lock) and said in GET /api/v1/hub/handoffs' retention key with sign-in on: to a person their own counts and the rule, to an administrator every owner's. test_w1703 lowers the caps, sweeps after every write and has the second person post and file far past them; every record of the first person's, of the administrator's and of the ones made with sign-in off is still on disk and listed, each owner is told what was removed of theirs, and the administrator's writes past the cap remove only the administrator's oldest. It fails on the base, where the second person's posts removed the first person's; it also holds the account named 'local' refused, with the records made with sign-in off kept, and a removal counted once. With sign-in off every answer is as before."
     },
     {
       "id": "FU-2017",
@@ -30623,10 +30626,13 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1703",
       "note": "",
-      "slot_source": "P4.1: sign-in on, a long-lived connection that outlives the sign-in that opened it, as FU-1896's stream socket (W1694's review 2)"
+      "slot_source": "P4.1: sign-in on, a long-lived connection that outlives the sign-in that opened it, as FU-1896's stream socket (W1694's review 2)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"An open hub stream outlives the sign-in that opened it: an access token past its expiry, a sign-in ended by a replayed refresh token and a revoked API key leave it fed\". Built in W1703 (2026-11-28) and held by test_w1703. GET /api/v1/hub/stream (agentic_core/api/agent_hub.py) takes the bearer, the dependency get_current_user itself reads, and holds what the stream was opened with through agentic_core/auth/held_sign_in.py (new): held() keeps an access token's claims (its account's name and id, its generation, chain and expiry) or an API key's id, never a credential, and ended() judges them by core's own rules (_same_account, access_revoked, _sign_in_ended) against the accounts store as it is. The stream is judged at each event and at each heartbeat (_STREAM_CHECK_S, 15 seconds): an access token past its expiry, a sign-in ended (a replayed refresh token ends its chain) and a revoked API key each end it with an {\"event\": \"ended\"} frame whose note says why, and W1694's judgement of its account as it stands is kept beside it; a stream whose account became a reviewer's since it subscribed ends too, in core's words, as get_current_user refuses the route to a reviewer (review 1). The row names agentic_core/auth/core.py for the helper; W1706 edits core.py in the same wave, so the helper is its own module beside it, which FU-1896's stream socket can call the same way (held() when it accepts, ended() on each frame and at an interval; FU-1896 stays open). test_w1703 opens the first person's streams with an access token, a second sign-in, an API key and a short-lived token, ends three of those sign-ins the three ways and reads on the next event each ended frame with its sentence while the live stream is fed; then, with nothing posted and the interval lowered, three more streams ending the same three ways end within seconds, a live one sent heartbeats only; and a stream opened through the real route with an API key ends when the key is revoked, and one whose account becomes a reviewer's ends saying so. It fails on the base."
     },
     {
       "id": "FU-2018",
@@ -30640,10 +30646,13 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1703",
       "note": "",
-      "slot_source": "P5.1: tenant isolation under sign-in, the class of FU-1994 (W1694's reviews saw it beside that row's part 1), as FU-1262 and FU-1263"
+      "slot_source": "P5.1: tenant isolation under sign-in, the class of FU-1994 (W1694's reviews saw it beside that row's part 1), as FU-1262 and FU-1263",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The agent hub tells a person of others' presence: a post's delivered_to_live_subscribers counts administrators' open streams, and registering an agent id another person holds answers that it is held\". Built in W1703 (2026-11-28) and held by test_w1703. With sign-in on, POST /api/v1/hub/message and /hub/claude-code-handoff tell a person how many of their own streams received a post (the streams their account opened) and an administrator every stream, and delivered_basis says which; the motor signal still counts every receiver. Agent ids are held per account: with sign-in on a registration is written in its registrant's own name (agent_registry/{agent_id}@{account key}.json, the key a hash of the account's name; one made with sign-in off, or before W1703, in the one namespace stays its owner's), so the second person registering the first person's agent id gets a registration of their own and is told nothing of the first person's, and removing an id they hold none of is answered in the words an id no one holds is answered in (404 \"Agent '...' is not registered.\"); an administrator removes their own, else the one other registration of the id, and names whose with registered_by when several accounts hold it, which the answer then names. test_w1703 reads both as the second person; test_w1694's pins on the old counts and on the 409 are moved by W1703's part 2, with the reason. The hub page's sentence over the count is a row of its own, registered by W1703's part 2. With sign-in off every answer is as before."
     },
     {
       "id": "FU-2019",
@@ -31105,6 +31114,24 @@
       "note": "",
       "slot_source": "P5.1, as the venture cut's row (\"A cycle's venture candidates are cut to the first 40 projects and living entities before the owner's view is read, so other people's records crowd out the owner's own\", W1695, W1704): what the harvest of a cycle's venture candidates reads and says, under sign-in and without it",
       "tier": 2
+    },
+    {
+      "id": "FU-2042",
+      "title": "With sign-in on, the agent hub page tells a person that no live subscriber received their post when another account's stream may have: since W1703 the count it shows is the person's own streams",
+      "why": "Found in W1703 (2026-11-28). W1703 (FU-2018) makes POST /api/v1/hub/message and /hub/claude-code-handoff answer a person with how many of their own streams received a post (delivered_to_live_subscribers), so no person learns from it that another account, an administrator's among them, is subscribed, and the answer's delivered_basis says so. apps/workstation-superapp/src/components/organism/AgentHubPanel.tsx renders the count without the basis: 0 as \"Stored — no live subscribers received it (nothing on the platform consumes hub messages by itself).\" and N as \"Delivered live to N subscriber(s)\", so with sign-in on a person whose post an administrator's stream received reads that no live subscriber received it. With sign-in on the page holds no stream of its own (an EventSource sends no bearer, so it polls), so a person's count is 0 unless an API client of theirs holds one. With sign-in off the count is every stream, as before, and the sentence is true. ACCEPT: the page shows delivered_basis when the answer carries it and says the count as the person's own streams; its rendered test (AgentHubPanel.test.tsx, whose number of cases a spine test pins) gains a case for an answer that carries the basis.",
+      "source": "W1703 (FU-2018: the page that reads the count W1703 narrows)",
+      "found": "2026-11-28",
+      "files": [
+        "apps/workstation-superapp/src/components/organism/AgentHubPanel.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1, as FU-2018 (W1694 review 2, W1703): what a person is told of another account's presence on the hub is the isolation rows' kind",
+      "tier": 1
     }
   ],
   "routes": [
