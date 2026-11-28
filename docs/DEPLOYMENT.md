@@ -632,6 +632,18 @@ be shown them (FU-1891). Then the accounts are checked again, as above. A users 
 read whole, unreadable or another user's is not edited. The platform is not restarted on it before the data disk is
 restored (step 9): its boot replaces a store it cannot read with one holding only the admin account (FU-1834).
 
+An invited account whose access is to end, a reviewer's (W1672), is revoked in one step and kept: on the Accounts page,
+with "Revoke access", or with a command on the machine:
+
+```bash
+sudo docker exec -it workstation python -m agentic_core.auth.revoke_access NAME
+```
+
+It shows the account as remove_account does and asks for the name again. From its write the account cannot sign in,
+and every sign-in token and API key it held is refused from its next request. It refuses an administrator's account
+and every store remove_account refuses. The account and its records stay, marked as a reviewer's; removing the account
+itself is remove_account's.
+
 Then, with the admin's password set (step 7), the machine is told its domain and that sign-in is on, together, and
 its startup script is run again as in step 8:
 

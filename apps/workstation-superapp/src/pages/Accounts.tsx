@@ -1,0 +1,101 @@
+// W1672 - the administrator's accounts page: every account with its role and whether its access is revoked, and
+// "Revoke access" for each that is not an administrator's. Revoking is one step on the server (POST
+// /api/v1/auth/users/{name}/revoke): sign-in is refused from then on, every sign-in token and API key the account held
+// is refused from its next request, and the account and its records are kept. The page asks once before it revokes,
+// and says what the route answered. Anyone but an administrator is refused the list by the route, and the page says
+// the route's reason.
+import React, { useCallback, useEffect, useState } from 'react';
+import { apiJson, errorMessage } from '../lib/api';
+
+type Account = {
+  username: string; role: string; created_at?: string; api_keys_count?: number;
+  access_revoked?: boolean; revoked_at?: string | null;
+};
+type Revoked = { revoked_at: string | null; already_revoked: boolean; sign_ins_ended: number; api_keys_revoked: number };
+
+export const Accounts: React.FC = () => {
+  const [accounts, setAccounts] = useState<Account[] | null>(null);
+  const [readError, setReadError] = useState('');
+  const [asking, setAsking] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [said, setSaid] = useState<Record<string, { done: boolean; text: string }>>({});
+
+  const read = useCallback(() => {
+    apiJson<{ users: Account[] }>('/api/v1/auth/users')
+      .then(d => { setAccounts(d.users); setReadError(''); })
+      .catch(e => { setAccounts(null); setReadError(errorMessage(e)); });
+  }, []);
+  useEffect(() => { read(); }, [read]);
+
+  const revoke = async (name: string) => {
+    setAsking(null);
+    setBusy(name);
+    try {
+      const r = await apiJson<Revoked>(`/api/v1/auth/users/${encodeURIComponent(name)}/revoke`, { method: 'POST' });
+      setSaid(s => ({ ...s, [name]: { done: true, text: r.already_revoked
+        ? `Already revoked (${r.revoked_at ?? 'when not recorded'}): nothing was changed.`
+        : `Revoked: ${name} can no longer sign in; ${r.sign_ins_ended} sign-in(s) ended and ${r.api_keys_revoked} API key(s) revoked. The account and its records are kept.` } }));
+      read();
+    } catch (e) {
+      setSaid(s => ({ ...s, [name]: { done: false, text: `Not revoked: ${errorMessage(e)}` } }));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <div className="space-y-6 pb-24">
+      <header>
+        <h1 className="text-3xl font-black text-white tracking-tighter">Accounts</h1>
+        <p className="text-xs text-slate-500 font-semibold">
+          Every account and its role. Revoking access ends it in one step: the account can no longer sign in, and
+          every sign-in and key it held is refused. The account and its records are kept.
+        </p>
+      </header>
+      {readError ? (
+        <p data-testid="accounts-read-failed" className="text-sm text-amber-400 break-words">
+          The accounts could not be read: {readError}
+        </p>
+      ) : accounts === null ? (
+        <p className="text-sm text-slate-500">Reading the accounts…</p>
+      ) : (
+        <ul className="space-y-3">
+          {accounts.map(a => (
+            <li key={a.username} data-testid={`account-${a.username}`} className="rounded-xl border border-slate-800 p-4 space-y-2">
+              <p className="text-sm font-black text-white break-words">{a.username}</p>
+              <p className="text-xs text-slate-400">
+                Role {a.role}; made {a.created_at || 'when not recorded'}; {a.api_keys_count ?? 0} API key(s);{' '}
+                {a.access_revoked ? `access revoked ${a.revoked_at || '(when not recorded)'}` : 'can sign in'}
+              </p>
+              {a.role !== 'admin' && !a.access_revoked && asking !== a.username && (
+                <button type="button" disabled={busy === a.username} onClick={() => setAsking(a.username)}
+                  className="text-[10px] font-black uppercase tracking-[0.2em] text-vital">
+                  Revoke access
+                </button>
+              )}
+              {asking === a.username && (
+                <div data-testid="revoke-ask" className="space-y-2">
+                  <p className="text-xs text-slate-300">
+                    Revoke {a.username}'s access? They can no longer sign in, and every sign-in and key they hold is
+                    refused. Their account and records are kept.
+                  </p>
+                  <div className="flex gap-3">
+                    <button type="button" onClick={() => revoke(a.username)}
+                      className="text-[10px] font-black uppercase tracking-[0.2em] text-vital">Yes, revoke access</button>
+                    <button type="button" onClick={() => setAsking(null)}
+                      className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Keep access</button>
+                  </div>
+                </div>
+              )}
+              {said[a.username] && (
+                <p data-testid="revoke-said" className={`text-xs break-words ${said[a.username].done ? 'text-emerald-400' : 'text-amber-400'}`}>
+                  {said[a.username].text}
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+};

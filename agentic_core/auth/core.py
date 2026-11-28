@@ -16,7 +16,10 @@ JWT flow:
   POST /api/v1/auth/register    — create a new user account
   GET  /api/v1/auth/me          — return current user info
   POST /api/v1/auth/api-key     — generate a long-lived API key for the caller
-  GET  /api/v1/auth/users       — list users (admin only)
+  GET  /api/v1/auth/users       — list users (admin only), each with whether its access is revoked
+  POST /api/v1/auth/users/{username}/revoke — admin only: the account's access revoked in one step (W1672)
+
+Roles: admin, user, viewer (reads only) and reviewer (W1672: an invited tester; not an administrator).
 
 User store: data/users.json (file-based; SQLite migration is Phase 5b).
 Passwords are bcrypt-hashed. Never stored in plaintext.
@@ -269,6 +272,8 @@ def _live_chains(user: dict, now: float) -> dict:
 def _sign_in_ended(payload: dict, user: dict) -> str | None:
     """W1503 - why a token of this account admits no more, or None while its sign-in is live. Read after
     _same_account, so it speaks only of the account the token was issued to."""
+    if access_revoked(user):                         # W1672 - a revoked account's tokens all end, with this reason
+        return ACCESS_REVOKED
     gen = payload.get("gen")
     if not isinstance(payload.get("chain"), str) or not isinstance(gen, int) or isinstance(gen, bool) or (
             payload.get("type") == "refresh" and not isinstance(payload.get("jti"), str)):
@@ -333,6 +338,8 @@ def _user_for_api_key(raw_key: str) -> dict | None:
     _require_auth_deps()
     prefix = raw_key[:API_KEY_PREFIX_LEN]
     for user in _load_users().values():
+        if access_revoked(user):                     # W1672 - no key of a revoked account admits, marked or not
+            continue
         for rec in (user.get("api_keys") or []):
             if not isinstance(rec, dict) or rec.get("key_prefix") != prefix or rec.get("revoked"):
                 continue
@@ -360,6 +367,153 @@ def _refuse_a_write_by_a_reader(user: dict, request) -> None:
             "This account can read and cannot change anything: its role is read-only."))
 
 
+#  W1672 - THE REVIEWER ROLE (the Owner's request of 2026-11-27, about 20:05: the first outside reviewer). A reviewer
+#  signs in, uses and tries the product areas and leaves feedback. It is not an administrator, so require_admin and
+#  every inline administrator check refuse it as they refuse any account that is not one, and user_can_access shows
+#  it its own records only. Here, at the caller dependency every asking route passes through, it is refused what no
+#  tester is given, by route template and method: moving money, real or virtual; the platform's settings and
+#  switches; removing or restoring an entity; signing with the platform's attestation key; reading or writing the
+#  platform's shared records (review 2). No route sets an outside AI key or a deploy setting (they are set on
+#  the machine), so there is none to refuse. A record whose owner is a reviewer's account is marked (reviewer_mark),
+#  and the account's access is revoked in one step (revoke_access): sign-in ends, every token and key is refused at
+#  once, and the account and its records are kept.
+REVIEWER_ROLE = "reviewer"
+ROLES = ("admin", "user", READ_ONLY_ROLE, REVIEWER_ROLE)
+REVIEWER_MARK = "owner_role"
+REVIEWER_REFUSAL = ("A reviewer's account may not {what}: it is for trying the platform and leaving feedback. Nothing "
+                    "was changed.")
+REVIEWER_REFUSED = (
+    ("move money, real or virtual (a payment, a payout, an allocation from the Capital Fund, a transfer, a settlement, "
+     "a purchase, a contribution, or a metabolic cycle, which pays into the shared Capital Fund)", (
+        ("POST", "/api/v310/payments/create-session"),
+        ("POST", "/api/v310/payments/payout"),
+        ("POST", "/api/v1/economy/owner-payments/payout"),
+        ("POST", "/api/v1/fund/allocate"),
+        ("POST", "/api/v1/fund/allocations/{allocation_id}/reverse"),
+        ("POST", "/api/v1/economy/transfer"),
+        ("POST", "/api/v1/economy/transfers/{transfer_id}/complete"),
+        ("POST", "/api/v1/economy/transfers/reconcile"),
+        ("POST", "/api/v1/economy/contracts/{cid}/settle"),
+        ("POST", "/api/v1/marketplace/listings/{listing_id}/purchase"),
+        ("POST", "/api/v1/qep/contribute/zakat"),
+        ("POST", "/api/v1/qep/contribute/sponsor-a-student"),
+        #  review 1 - a cycle pays its entity's capital-fund share into the shared Capital Fund every entity draws on
+        #  (probed: a reviewer's cycle of 100,000 WST raised the fund by 12,000), and its answer named every person's
+        #  projects and entities, read as venture candidates for no one (the P5.1 row part 2 registers)
+        ("POST", "/api/v1/economy/cycle"),
+    )),
+    ("change the platform's settings or switches", (
+        ("POST", "/api/v1/organism/config/update"),
+        ("POST", "/api/v1/organism/config/reset"),
+        #  review 1 - implementing an approved change applies the configuration it carries: a key no live consumer
+        #  reads is any account's to implement, and a LOW change is approved at its filing once the health gate can
+        #  decide, so this was the same act as config/update by another door
+        ("POST", "/api/v1/cca/{cca_id}/implement"),
+        #  review 1 - "Owner-invoked" by its own words: it changes which models the platform routes everyone's calls to
+        ("POST", "/api/v1/operations/model-health/rebaseline"),
+        #  review 2 - the other half of FU-1904: model_health scores the outcome rows a caller writes, so five failed
+        #  model_attempt rows put the promoted model behind the floor for everyone; no page calls it
+        ("POST", "/api/v1/operations/record"),
+    )),
+    ("remove or restore an entity", (
+        ("POST", "/api/v1/economy/living-vsbs/{vsb_id}/propose-removal"),
+        ("POST", "/api/v1/economy/living-vsbs/{vsb_id}/propose-restore"),
+    )),
+    #  review 1 - the attestation key is the platform's: it signs the gate verdicts, and this route signed any payload
+    #  for any account, so a tester could hand round a verdict the platform never gave, verified as the platform's
+    ("sign with the platform's attestation key", (
+        ("POST", "/api/v1/attestation/sign"),
+    )),
+    #  review 2 - THE PLATFORM'S SHARED RECORDS. Each of these reads or writes one store every account shares, unscoped:
+    #  the agent hub's messages, agents and work-orders name who posted them and what they said; the two event ledgers
+    #  carry every person's entity events (a cycle's revenue and split) and any event /ueg/log was given, under any
+    #  actor; the scholars' queue and pack carry the Owner's proposed prompts; a run's used_well and what_was_formed are
+    #  the Owner's own words, and any account could rewrite them. Probed with a user's and the Owner's canaries: each
+    #  read answered a second account with them. Refused to a reviewer here (reads and writes alike); every other
+    #  account keeps them (the P5.1 row part 2 registers)
+    ("read or write the platform's shared records, which hold other people's and the Owner's (the agent hub, the "
+     "event ledgers, the scholars' review queue and pack, and a run's Owner fields)", (
+        ("GET", "/api/v1/hub/messages"),
+        ("GET", "/api/v1/hub/stream"),
+        ("GET", "/api/v1/hub/agents"),
+        ("GET", "/api/v1/hub/handoffs"),
+        ("POST", "/api/v1/hub/message"),
+        ("POST", "/api/v1/hub/agents/register"),
+        ("DELETE", "/api/v1/hub/agents/{agent_id}"),
+        ("POST", "/api/v1/hub/claude-code-handoff"),
+        ("POST", "/api/v1/hub/handoffs/{handoff_id}/status"),
+        ("GET", "/api/v1/ueg/recent"),
+        ("POST", "/api/v1/ueg/log"),
+        ("GET", "/api/v1/gaas/ueg/events"),
+        ("GET", "/api/v1/scholar-review/queue"),
+        ("GET", "/api/v1/scholar-review/pack"),
+        ("GET", "/api/v1/scholar-review/pack.md"),
+        ("GET", "/api/v1/horizon/consumption"),
+        ("POST", "/api/v1/horizon/consumption/owner-field"),
+    )),
+)
+_REVIEWER_REFUSED_AT = {(m, p): what for what, routes in REVIEWER_REFUSED for m, p in routes}
+#  review 1 - W1671's single-use set-password link (invite.LINK_FIELD), taken off the record at a revocation
+INVITE_LINK = "set_password_link"
+REVOKED = "access_revoked"
+ACCESS_REVOKED = ("This account's access was revoked by the platform's administrator: it can no longer sign in, and "
+                  "its sign-in tokens and keys are refused.")
+
+
+def is_reviewer(user) -> bool:
+    return isinstance(user, dict) and user.get("role") == REVIEWER_ROLE
+
+
+def _refuse_what_a_reviewer_may_not(user: dict, request) -> None:
+    """W1672 - the acts refused to a reviewer whatever the route's own checks say, read from the route the request
+    matched (its template, so an id in the path changes nothing) and its method. A direct call from code passes no
+    request, and nothing is judged."""
+    if request is None or not is_reviewer(user):
+        return
+    route = (getattr(request, "scope", None) or {}).get("route")
+    what = _REVIEWER_REFUSED_AT.get((str(getattr(request, "method", "")).upper(), getattr(route, "path", None)))
+    if what:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=REVIEWER_REFUSAL.format(what=what))
+
+
+def reviewer_mark(record):
+    """W1672 - a record whose owner (owner_id) is a reviewer's account carries owner_role "reviewer", so it is told
+    apart from a real user's. Read from the users store at the write, with sign-in on; a mark once written is kept.
+    Returns the record, so a store writes reviewer_mark(record)."""
+    if isinstance(record, dict) and record.get(REVIEWER_MARK) != REVIEWER_ROLE and auth_enabled():
+        owner = record.get("owner_id")
+        if isinstance(owner, str) and owner and is_reviewer(_load_users().get(owner)):
+            record[REVIEWER_MARK] = REVIEWER_ROLE
+    return record
+
+
+def access_revoked(user) -> bool:
+    """W1672 - whether the account's access was revoked. Any value but none is read as revoked."""
+    return isinstance(user, dict) and bool(user.get(REVOKED))
+
+
+def revoke_access(user: dict, by: str) -> dict:
+    """W1672 - ACCESS REVOKED IN ONE STEP, on the account's record, which the caller writes whole under the store's
+    lock: the record is marked revoked (when, and by whom), every sign-in it held is ended (end_every_sign_in: every
+    token issued before is refused, access and refresh alike), every API key it held is marked revoked and an unused
+    set-password link (W1671's, on an invited account) is taken off. Sign-in is refused from then on. The account is
+    kept, and so is everything it made: its records stay its own and marked."""
+    stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    chains = len(_live_chains(user, time.time()))
+    user[REVOKED] = {"at": stamp, "by": str(by or "-")}
+    end_every_sign_in(user)
+    #  review 1 - the link goes in the same write: W1671 refuses a revoked account's link as well, and neither is
+    #  relied on alone
+    link = user.pop(INVITE_LINK, None)
+    keys = 0
+    for rec in (user.get("api_keys") if isinstance(user.get("api_keys"), list) else []):
+        if isinstance(rec, dict) and not rec.get("revoked"):
+            rec["revoked"], rec["revoked_at"] = True, stamp
+            keys += 1
+    return {"revoked_at": stamp, "sign_ins_ended": chains, "api_keys_revoked": keys,
+            "set_password_link_retired": link is not None}
+
+
 async def get_current_user(token: Optional[str] = Depends(_oauth2_scheme), request: Request = None) -> dict | None:
     """
     Returns the current user dict, or None if auth is disabled.
@@ -385,6 +539,7 @@ async def get_current_user(token: Optional[str] = Depends(_oauth2_scheme), reque
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="API key not recognised.",
                                 headers={"WWW-Authenticate": "Bearer"})
         _refuse_a_write_by_a_reader(user, request)
+        _refuse_what_a_reviewer_may_not(user, request)     # W1672
         return user
 
     payload = _decode_token(token)
@@ -405,6 +560,7 @@ async def get_current_user(token: Optional[str] = Depends(_oauth2_scheme), reque
         raise _ended(_why1503)
 
     _refuse_a_write_by_a_reader(user, request)
+    _refuse_what_a_reviewer_may_not(user, request)         # W1672 - what no tester is given
     return user
 
 
@@ -555,6 +711,8 @@ async def login(request: Request, form: OAuth2PasswordRequestForm = Depends()):
                 or held.get("hashed_password") != user.get("hashed_password"):
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Incorrect username or password.",
                                 headers={"WWW-Authenticate": "Bearer"})
+        if access_revoked(held):                      # W1672 - a revoked account is never signed in to
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=ACCESS_REVOKED)
         chain, jti = _start_chain(held)
         _save_users(users)
     return _pair(held, chain, jti)
@@ -629,7 +787,7 @@ async def register(req: RegisterRequest, _admin: dict = Depends(require_admin)):
             "user_id": str(uuid.uuid4()),
             "username": req.username,
             "hashed_password": _pwd_ctx.hash(req.password),
-            "role": req.role if req.role in ("admin", "user", "viewer") else "user",
+            "role": req.role if req.role in ROLES else "user",          # W1672 - a reviewer too
             "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "api_keys": [],
         }
@@ -788,11 +946,44 @@ async def list_users(_admin: dict = Depends(require_admin)):
                 "role": u["role"],
                 "created_at": u.get("created_at", ""),
                 "api_keys_count": len(u.get("api_keys", [])),
+                #  W1672 - whether the account's access was revoked, and when
+                "access_revoked": access_revoked(u),
+                "revoked_at": (u.get(REVOKED) or {}).get("at") if isinstance(u.get(REVOKED), dict) else None,
             }
             for u in users.values()
         ],
         "total": len(users),
     }
+
+
+@router.post("/users/{username}/revoke")
+async def revoke_account_access(username: str, admin: dict = Depends(require_admin)):
+    """W1672 - REVOKE ACCESS, IN ONE STEP. Admin only. Under the store's lock the account's record is read whole,
+    marked revoked, its every sign-in ended and its every API key marked revoked, and written (revoke_access): from
+    that write it cannot sign in and every token and key it held is refused. The account and its records are kept.
+    An administrator's access is never revoked here, and an account already revoked is said as such, nothing
+    written. The answer carries no token. The same over SSH: python -m agentic_core.auth.revoke_access NAME."""
+    with _users_mutation():
+        users = _load_users()
+        acct = users.get(username)
+        if not isinstance(acct, dict):
+            raise HTTPException(status_code=404, detail=f"No account is named {username!r}. Nothing was changed.")
+        if acct.get("role") == "admin":
+            raise HTTPException(status_code=409, detail=(
+                "An administrator's access is not revoked here: the Owner signs in with an administrator's account. "
+                "Nothing was changed."))
+        already = access_revoked(acct)
+        done = None if already else revoke_access(acct, (admin or {}).get("username") or "admin")
+        if done:
+            _save_users(users)
+    held = acct.get(REVOKED) if isinstance(acct.get(REVOKED), dict) else {}
+    return {"username": username, "role": acct.get("role"), "access_revoked": True, "already_revoked": already,
+            "revoked_at": held.get("at"), "revoked_by": held.get("by"),
+            "sign_ins_ended": (done or {}).get("sign_ins_ended", 0), "api_keys_revoked": (done or {}).get(
+                "api_keys_revoked", 0),
+            "kept": ("The account is kept, and so is everything it made, under its name and, for a reviewer, marked as "
+                     "a reviewer's. To remove the account itself: python -m agentic_core.auth.remove_account NAME, on "
+                     "the machine.")}
 
 
 @router.get("/status")

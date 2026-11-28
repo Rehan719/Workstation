@@ -1,0 +1,24 @@
+// W1672 - the reviewer role, on the page side. An administrator's pages are shown in the sidebar only to an
+// administrator, and with sign-in off to the one person, the Owner; a reviewer, and any other account, is not shown
+// them, and the server refuses their routes whoever asks (require_admin). While the session is being read, or when it
+// cannot be read, they are not shown.
+import type { WhoAmI } from './auth';
+
+export const REVIEWER_ROLE = 'reviewer';
+
+/** The sidebar ids of the administrator's pages: the accounts (W1672), the entity control the archived admin panel
+ *  left, the organism (half its reads are the platform's own state, admin-only since W505) and sovereign evolution
+ *  (every read admin-only). test_w1672 holds that every sidebar page whose reads are all admin-only is listed here. */
+export const ADMIN_PAGES: readonly string[] = ['accounts', 'admin', 'organism', 'sovereign-evolution'];
+
+/** Whether the session is one an administrator's pages are shown to. */
+export function seesAdminPages(identity: WhoAmI | null): boolean {
+  if (!identity) return false;
+  if (identity.mode === 'auth-off') return true;
+  return identity.mode === 'authenticated' && identity.role === 'admin';
+}
+
+/** Whether the sidebar shows the page with this id to this session. */
+export function shownTo(identity: WhoAmI | null, id: string): boolean {
+  return !ADMIN_PAGES.includes(id) || seesAdminPages(identity);
+}

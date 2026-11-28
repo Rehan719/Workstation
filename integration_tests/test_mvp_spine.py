@@ -116438,3 +116438,560 @@ def test_w1671_an_invited_person_sets_their_own_password_from_a_single_use_link_
         assert 'os.getenv("AUTH_ENABLED", "false").lower() == "true"' in read(rel), (rel, "its default is not off")
     for rel in (".env.example", "render.yaml"):
         assert not re.search(r"SELF_SERVE_SIGNUP_ENABLED\s*[:=]\s*['\"]?true", read(rel), re.I), rel
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1672 - the reviewer role, refused what no tester is given, and access revoked in one step
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_is_revoked_in_one_step(
+        client, tmp_path, monkeypatch, capsys, caplog):
+    """W1672 (P4.1; a security round). The Owner's request of 2026-11-27, about 20:05: an outside reviewer with a role
+    that is not an administrator's; no administrator's page or route, no other person's data and no Owner record, no
+    entity removed, no money moved, no switch, outside key or deploy setting touched; what they make kept apart and
+    marked as a reviewer's; access revoked in one step. Held here, through the real routes with sign-in on in this
+    process only (monkeypatch), on a made-up store of an administrator (the Owner's stand-in), a user and two reviewers:
+    1. THE ADMINISTRATOR'S ROUTES, A CENSUS: every mounted route whose dependency tree holds require_admin is driven,
+       method by method, as the reviewer and answers 403 "Admin access required."; the Accounts page calls only such
+       routes; and every sidebar page whose every route call is admin-only is one of roles.ts's ADMIN_PAGES, which the
+       sidebar shows only to an administrator (and with sign-in off), so a new administrator's route or page that
+       lacks the check fails here;
+    2. THE FLOOR: each act REVIEWER_REFUSED names is mounted, asks who is calling, and is refused to the reviewer, by
+       a token and by an API key, with its own sentence, and not so refused to the user; a census over every mounted
+       write route that names money, a setting or an entity's end holds that each is refused to the reviewer, is
+       admin-only, or is declared here with why it is not that act; no route handler writes the environment, so no
+       outside key or deploy setting is set by any route; no route deletes an entity;
+    3. TWO ACCOUNTS' ISOLATION AND THE OWNER'S RECORDS: the reviewer and the user each read their own entity and are
+       answered for the other's, and for the administrator's, exactly as for an id that names none, and neither
+       lists the other's; each lists its own feedback only, the administrator everyone's;
+    4. THE MARK: the reviewer's entity (both entity stores) and feedback carry owner_role "reviewer", the user's and
+       the administrator's do not; request_owner_id's callers are a census, each file marked or the open row's;
+    5. AN ENTITY'S REMOVAL REFUSED: proposing the reviewer's own entity's removal or restore is refused, and the entity
+       stays;
+    6. REVOKE IN ONE STEP: the administrator revokes the reviewer through the route and the second reviewer through
+       revoke_access over the command line; every token of every sign-in, the refresh tokens and the API key are
+       refused at once with the revocation's reason, sign-in is refused, the middleware sets no user, the account and
+       its records stay, marked; a second revoke writes nothing; the route refuses the reviewer, an administrator's
+       account and a name no account holds; the command refuses an administrator, a mismatch and a store it cannot
+       read; the user is untouched;
+    7. SECRETS: no token, key or password is in any log record, any printed line, any answer but the one that issued
+       it, or any file under the data root or the store's folder;
+    8. the switches stay off in the tree; the rendered tests and their fixtures are the routes' own answers.
+    Review 1 added: a reviewer's metabolic cycle is refused and the shared Capital Fund is unchanged by it (its answer
+    named every person's projects and entities: the P5.1 row part 2 registers); implementing a change, the model-health
+    baseline and the attestation signer are refused to a reviewer; every inline role check under agentic_core compares
+    with "admin" only, so a reviewer is refused each as any account that is not an administrator's; a revocation takes
+    an invited account's set-password link off its record; and once W1671 is in the tree its invitation roles are
+    roles core knows, never an administrator's, and its revoked mark and link field are core's.
+    Review 2 added: the outcome rows the model health scores (FU-1904's other half) are refused to a reviewer; the
+    platform's shared records (the agent hub, the two event ledgers, the scholars' queue and pack, a run's Owner fields)
+    are refused to a reviewer, read and written; and after a user and the Owner write into each, every GET route that
+    takes no required parameter answers the reviewer with none of their names, entity ids or words."""
+    import importlib.util
+    import inspect
+    import json
+    import logging
+    import pathlib
+    import re
+    import time
+    import uuid
+
+    from fastapi.routing import APIRoute
+
+    from agentic_core import config as _config
+    from agentic_core.api import _ai_provenance as _prov
+    from agentic_core.api import synthesis_studio as _studio
+    from agentic_core.api import vsb as _vsb
+    from agentic_core import app_mvp as _app
+    from agentic_core.auth import core
+    from agentic_core.auth import revoke_access as rv
+    root = pathlib.Path(__file__).resolve().parents[1]
+    src = root / "apps/workstation-superapp/src"
+    read = lambda rel: (root / rel).read_text(encoding="utf-8")  # noqa: E731
+    if not core._AUTH_DEPS_OK:
+        import pytest
+        pytest.skip("auth crypto deps not installed")
+    caplog.set_level(logging.DEBUG)
+    store = tmp_path / "users.json"
+    monkeypatch.setattr(core, "_USER_STORE", store)
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    monkeypatch.delenv("ADMIN_PASSWORD", raising=False)
+    run = uuid.uuid4().hex[:6]
+    PW = f"w1672 a made-up password {run}"
+    OWNER, ANN, REV, REV2 = (f"w1672-owner-{run}", f"w1672-ann-{run}", f"w1672-reviewer-{run}",
+                             f"w1672-reviewer-two-{run}")
+    store.write_text(json.dumps({     # the platform's admin (a store without one is not the platform's) and its stand-in
+        "admin": {"user_id": f"w1672-admin-{run}", "username": "admin", "role": "admin", "password_source": "owner-set",
+                  "hashed_password": core._pwd_ctx.hash(f"w1672 the admin's made-up password {run}"),
+                  "created_at": "2026-11-27T21:00:00Z", "api_keys": []},
+        OWNER: {"user_id": f"{OWNER}-id", "username": OWNER, "role": "admin", "hashed_password": core._pwd_ctx.hash(PW),
+                "created_at": "2026-11-27T21:00:00Z", "api_keys": []},
+        ANN: {"user_id": f"{ANN}-id", "username": ANN, "role": "user", "hashed_password": core._pwd_ctx.hash(PW),
+              "created_at": "2026-11-27T21:00:00Z", "api_keys": []}}), encoding="utf-8")
+    secrets_seen = [PW]
+    held = lambda: json.loads(store.read_text(encoding="utf-8"))  # noqa: E731
+
+    def sign_in(name, pw=PW):
+        r = client.post("/api/v1/auth/token", data={"username": name, "password": pw})
+        assert r.status_code == 200, (name, r.status_code, r.text[:200])
+        secrets_seen.extend([r.json()["access_token"], r.json()["refresh_token"]])
+        return r.json()
+
+    bearer = lambda t: {"Authorization": f"Bearer {t}"}  # noqa: E731
+    owner = bearer(sign_in(OWNER)["access_token"])
+    for name in (REV, REV2):        # the register route takes the role
+        r = client.post("/api/v1/auth/register", headers=owner, json={"username": name, "password": PW, "role": "reviewer"})
+        assert (r.status_code, r.json().get("role")) == (200, "reviewer"), r.text[:200]
+    assert held()[REV]["role"] == "reviewer" and core.REVIEWER_ROLE in core.ROLES
+    ann_pair, rev_pair, rev_pair_2, rev2_pair = sign_in(ANN), sign_in(REV), sign_in(REV), sign_in(REV2)
+    ann, rev, rev2 = bearer(ann_pair["access_token"]), bearer(rev_pair["access_token"]), bearer(rev2_pair["access_token"])
+    me = lambda h: client.get("/api/v1/auth/me", headers=h)  # noqa: E731
+    assert me(rev).json()["role"] == "reviewer"
+    key = client.post("/api/v1/auth/api-key", headers=rev).json()["api_key"]
+    secrets_seen.append(key)
+    by_key = bearer(key)
+
+    def filled(path):
+        return re.sub(r"\{[^}]+\}", "w1672-x", path)
+
+    def tree(dep, seen=None):
+        seen = seen if seen is not None else set()
+        if id(dep) in seen:
+            return set()
+        seen.add(id(dep))
+        out = {getattr(getattr(dep, "call", None), "__name__", "")}
+        for d in getattr(dep, "dependencies", None) or []:
+            out |= tree(d, seen)
+        return out
+
+    routes = [r for r in client.app.routes if isinstance(r, APIRoute)]
+    ops = {(m, r.path): r for r in routes for m in (r.methods or ()) if m not in ("HEAD", "OPTIONS")}
+    admin_ops = sorted(op for op, r in ops.items() if core.require_admin.__name__ in tree(r.dependant))
+
+    #  1. THE ADMINISTRATOR'S ROUTES, A CENSUS
+    assert len(admin_ops) >= 55 and ("POST", "/api/v1/auth/users/{username}/revoke") in admin_ops, len(admin_ops)
+    wrong = []
+    for method, path in admin_ops:
+        r = client.request(method, filled(path), headers=rev)
+        if (r.status_code, r.json().get("detail")) != (403, "Admin access required."):
+            wrong.append((method, path, r.status_code, r.text[:120]))
+    assert wrong == [], ("an administrator's route answered the reviewer", wrong)
+
+    def matched(api):
+        return sorted({(m, p) for (m, p) in ops if re.fullmatch(re.sub(r"\\\{[^}]+\\\}", "[^/]+", re.escape(p)), api)})
+    accounts = _code_only((src / "pages/Accounts.tsx").read_text(encoding="utf-8"))
+    calls = re.findall(r"apiJson<[^>]*>\(\s*[`']([^`'$]+)", accounts) + re.findall(r"[`'](/api/[^`']*)\$\{", accounts)
+    assert calls and all(c.startswith("/api/v1/auth/users") for c in calls), calls
+    assert {("GET", "/api/v1/auth/users"), ("POST", "/api/v1/auth/users/{username}/revoke")} <= set(admin_ops)
+    roles_ts = (src / "lib/roles.ts").read_text(encoding="utf-8")
+    admin_pages = re.findall(r"'([\w-]+)'", roles_ts[roles_ts.index("export const ADMIN_PAGES"):].split(";", 1)[0])
+    assert sorted(admin_pages) == ["accounts", "admin", "organism", "sovereign-evolution"], admin_pages
+    app_tsx = (src / "App.tsx").read_text(encoding="utf-8")
+    imports = {m.group(2) or m.group(1): m.group(3) for m in re.finditer(
+        r"import \{ (\w+)(?: as (\w+))? \} from '\./(pages/[^']+)'", app_tsx)}
+    page_of = {m.group(1): m.group(2) for m in re.finditer(r'<Route path="/([\w-]+)"\s+element=\{<(\w+) />\}', app_tsx)}
+    side = _code_only((src / "components/layout/Sidebar.tsx").read_text(encoding="utf-8"))
+    ids = re.findall(r"id: '([\w-]+)' \}", side)
+    assert "accounts" in ids and page_of.get("accounts") == "Accounts", "the Accounts page is not in the sidebar and routed"
+
+    def reached(rel, seen):
+        p = src / (rel + ".tsx")
+        if not p.exists() or p in seen:
+            return
+        seen.add(p)
+        for m in re.finditer(r"from '(\.\.?/[^']+)'", p.read_text(encoding="utf-8")):
+            q = (p.parent / m.group(1)).resolve().relative_to(src.resolve())
+            if str(q).startswith(("components", "pages")):
+                reached(str(q), seen)
+    all_admin = []
+    for pid in ids:
+        f = imports.get(page_of.get(pid, ""))
+        if not f:
+            continue
+        seen = set()
+        reached(f, seen)
+        apis = {a.rstrip("/") for p in seen for a in re.findall(r"['`](/api/[^'`?$]+)", p.read_text(encoding="utf-8"))}
+        hit = [op for a in apis for op in matched(a)]
+        if hit and all(op in admin_ops for op in hit):
+            all_admin.append(pid)
+    assert "accounts" in all_admin and "sovereign-evolution" in all_admin, all_admin
+    assert not set(all_admin) - set(admin_pages), ("a page whose every route is admin-only is shown to a reviewer",
+                                                   sorted(set(all_admin) - set(admin_pages)))
+    assert "const pinnedItems = pinned.map(id => itemById[id]).filter(Boolean).filter(i => shownTo(identity, i.id));" \
+        in side and "{shownNavItems.map((item: any) => {" in side and "filteredNavItems.map((item: any)" not in side
+    assert ("{ ...item, subItems: item.subItems?.filter(sub => shownTo(identity, sub.id)) }" in side
+            and side.count("useIdentity()") == 1), "the sidebar shows an administrator's page to a reviewer"
+    assert ("if (identity.mode === 'auth-off') return true;" in roles_ts
+            and "return identity.mode === 'authenticated' && identity.role === 'admin';" in roles_ts
+            and "if (!identity) return false;" in roles_ts)
+
+    #  2. THE FLOOR, BY A TOKEN AND BY A KEY; and the census of the acts no tester is given
+    floor = {(m, p): what for what, rs in core.REVIEWER_REFUSED for m, p in rs}
+    assert len(floor) == 38 and {w for w in floor.values()} == {w for w, _r in core.REVIEWER_REFUSED}
+    #  review 1 - the cycle (it pays into the shared fund), implementing a change (it applies its configuration), the
+    #  model-health baseline (it changes which models serve everyone) and the attestation signer (the platform's key)
+    assert {("POST", "/api/v1/economy/cycle"), ("POST", "/api/v1/cca/{cca_id}/implement"),
+            ("POST", "/api/v1/operations/model-health/rebaseline"), ("POST", "/api/v1/attestation/sign")} <= set(floor)
+    #  review 2 - the outcome rows the model health scores (FU-1904's other half), and the platform's shared records:
+    #  the agent hub, the two event ledgers, the scholars' queue and pack, and a run's Owner fields, read and written
+    SHARED = {("GET", "/api/v1/hub/messages"), ("GET", "/api/v1/hub/stream"), ("GET", "/api/v1/hub/agents"),
+              ("GET", "/api/v1/hub/handoffs"), ("POST", "/api/v1/hub/message"), ("POST", "/api/v1/hub/agents/register"),
+              ("DELETE", "/api/v1/hub/agents/{agent_id}"), ("POST", "/api/v1/hub/claude-code-handoff"),
+              ("POST", "/api/v1/hub/handoffs/{handoff_id}/status"), ("GET", "/api/v1/ueg/recent"),
+              ("POST", "/api/v1/ueg/log"), ("GET", "/api/v1/gaas/ueg/events"), ("GET", "/api/v1/scholar-review/queue"),
+              ("GET", "/api/v1/scholar-review/pack"), ("GET", "/api/v1/scholar-review/pack.md"),
+              ("GET", "/api/v1/horizon/consumption"), ("POST", "/api/v1/horizon/consumption/owner-field")}
+    assert ("POST", "/api/v1/operations/record") in floor and SHARED <= set(floor), sorted(SHARED - set(floor))
+    assert len({floor[op] for op in SHARED}) == 1, "the shared records are refused under more than one sentence"
+    #  every hub route is the shared board's: a hub route added later is refused with it or fails here
+    assert sorted(op for op in ops if op[1].startswith("/api/v1/hub/") and op not in floor) == [], "a hub route is open"
+    for (method, path), what in sorted(floor.items()):
+        assert (method, path) in ops, ("a refused act names no mounted route", method, path)
+        assert core.get_current_user.__name__ in tree(ops[(method, path)].dependant), ("not seen at the floor", path)
+        said = core.REVIEWER_REFUSAL.format(what=what)
+        for how, h in (("token", rev), ("key", by_key)):
+            r = client.request(method, filled(path), headers=h)
+            assert (r.status_code, r.json().get("detail")) == (403, said), (how, method, path, r.text[:160])
+        if "stream" in path:            # review 2 - served to the user it would not end: the refusal above is the act
+            continue
+        r = client.request(method, filled(path), headers=ann)
+        assert said not in r.text, ("the user is refused as a reviewer", path)
+    #  review 1 - "cycle" (a metabolic cycle pays into the shared fund) and the levers whose names say no setting:
+    #  implementing a change, a baseline, the attestation key, the immune reflex, the breaker and the heartbeat
+    money = re.compile(r"pay|purchase|transfer|settle|allocat|/fund/|zakat|sponsor|wallet|withdraw|deposit|refund|"
+                       r"invoice|charge|donat|cycle")
+    setting = re.compile(r"config|setting|switch|lever|toggle|flag|secret|api-key|provider|deploy|implement|baseline|"
+                         r"attest|immune|breaker|heartbeat")
+    ending = re.compile(r"remov|restore|retire|deregister|delet|purge|erase|lifecycle")
+    NOT_THE_ACT = {   # a write route the patterns name that is not the act refused, and why
+        ("POST", "/api/v1/fund/report"): "writes a report of the fund; it moves nothing",
+        ("POST", "/api/v1/optimizer/allocate"): "allocates the optimiser's resources, not money",
+        ("POST", "/api/v1/scholar-review/roster/{scholar_id}/retire"): "takes a scholar off the review roster",
+        ("POST", "/api/v1/vbs/qms/defects/{defect_id}/close-source-retired"): "closes a defect whose source was retired",
+        ("POST", "/api/v1/bto/configure"): "configures a product to order, not the platform",
+        ("POST", "/api/v1/organism/config/ai-suggest"): "asks for a suggestion and applies nothing",
+        ("POST", "/api/v1/auth/api-key"): "the caller's own platform key, refused with the account at a revocation",
+        ("DELETE", "/api/v1/auth/api-key/{key_id}"): "revokes one of the caller's own keys",
+        ("POST", "/api/v1/economy/living-vsbs/{vsb_id}/lifecycle"): "dormancy and waking; retirement is refused here "
+                                                                    "to everyone (P3.26)",
+        ("POST", "/api/v1/entity-specialists/{vsb_id}/{specialist_id}/retire"): "retires a specialist, not the entity",
+        ("POST", "/api/v1/attestation/verify"): "recomputes a signature over the payload it is given and signs nothing",
+    }
+    unclassified = []
+    for (method, path), r in sorted(ops.items()):
+        if method == "GET" or not (money.search(path) or setting.search(path) or ending.search(path)
+                                   or (method == "DELETE" and re.search(r"\{(vsb_id|entity_id|vid)\}", path))):
+            continue
+        if (method, path) not in floor and (method, path) not in admin_ops and (method, path) not in NOT_THE_ACT:
+            unclassified.append((method, path))
+    assert unclassified == [], ("a write route names money, a setting or an end, and a reviewer is not refused it: add "
+                                "it to REVIEWER_REFUSED, or to NOT_THE_ACT with why it is not that act", unclassified)
+    assert [op for op in NOT_THE_ACT if op not in ops] == [], "a declaration names a route that is not mounted"
+    assert [op for op in ops if op[0] == "DELETE" and re.search(r"\{(vsb_id|entity_id|vid)\}", op[1])] == [], (
+        "a route deletes an entity")
+    env_write = re.compile(r"os\.environ\[[^\]]+\]\s*=[^=]|os\.putenv\(|os\.environ\.(update|setdefault|pop)\(|setenv\(")
+    writes_env = sorted({r.path for r in routes if env_write.search(_code_only(inspect.getsource(r.endpoint)))})
+    assert writes_env == [], ("a route handler writes the environment (an outside key or a deploy setting)", writes_env)
+    #  review 1 - EVERY INLINE ROLE CHECK under agentic_core compares with "admin" only, so a reviewer is refused each one
+    #  as any account that is not an administrator's: a check naming another role, or testing membership, could admit it
+    role_of = r"""(?:\.get\(\s*["']role["']\s*\)|\[\s*["']role["']\s*\]|\brole)"""
+    role_cmp = re.compile(role_of + r"""\s*(==|!=)\s*["']([\w-]+)["']""")
+    role_in = re.compile(role_of + r"""\s+(?:not\s+)?in\s*[(\[{]""")
+    NOT_AN_ACCOUNTS_ROLE = {("agentic_core/reactor/religion/qep_flagship.py", "Learner")}   # a circle member's role
+    compared, tested = set(), []
+    for p in sorted((root / "agentic_core").rglob("*.py")):
+        rel = p.relative_to(root).as_posix()
+        if rel == "agentic_core/auth/core.py":
+            continue
+        t = p.read_text(encoding="utf-8", errors="replace")
+        compared |= {(rel, m.group(2)) for m in role_cmp.finditer(t)} - NOT_AN_ACCOUNTS_ROLE
+        tested += [rel for _m in role_in.finditer(t)]
+    assert {v for _rel, v in compared} == {"admin"} and len(compared) >= 10 and tested == [], (sorted(compared), tested)
+    #  review 1 - W1671's invitation, once it is in the tree: its roles are core's and never an administrator's, and it
+    #  reads core's revoked mark and the link field revoke_access takes off
+    if importlib.util.find_spec("agentic_core.auth.invite") is not None:
+        from agentic_core.auth import invite as _invite
+        assert core.REVIEWER_ROLE in _invite.INVITE_ROLES and set(_invite.INVITE_ROLES) <= set(core.ROLES) - {"admin"}
+        assert (_invite.REVOKED_MARK, _invite.LINK_FIELD) == (core.REVOKED, core.INVITE_LINK)
+    #  the floor reads the route's template, so an id in the path changes nothing; a direct call is not judged
+    assert inspect.getsource(core.get_current_user).count("_refuse_what_a_reviewer_may_not(user, request)") == 2
+    import asyncio
+    assert asyncio.run(core.get_current_user(rev_pair["access_token"], None))["username"] == REV
+
+    #  3. TWO ACCOUNTS' ISOLATION, AND THE OWNER'S RECORDS
+    canary = uuid.uuid4().hex[:10]
+
+    def establish(h, who):
+        r = client.post("/api/v1/genesis/establish", headers=h, json={
+            "problem": f"w1672 {who} canary {canary}", "ship_output": False, "name": f"W1672 {who} {canary}"})
+        assert r.status_code == 200, (who, r.text[:300])
+        return r.json()["vsb_id"]
+    vid = {"rev": establish(rev, "reviewer"), "ann": establish(ann, "user"), "owner": establish(owner, "owner")}
+    missing = client.get("/api/v1/studio/vsb/w1672-no-such-entity", headers=rev)
+    twin_missing = client.get("/api/v220/twin/blueprint/w1672-no-such-entity", headers=rev)
+    for reader, h, others in (("rev", rev, ("ann", "owner")), ("ann", ann, ("rev", "owner"))):
+        own = client.get(f"/api/v1/studio/vsb/{vid[reader]}", headers=h)
+        assert own.status_code == 200 and canary in own.text, (reader, own.text[:200])
+        for o in others:
+            r = client.get(f"/api/v1/studio/vsb/{vid[o]}", headers=h)
+            assert (r.status_code, canary in r.text) == (missing.status_code, False), (reader, o, r.status_code)
+            t = client.get(f"/api/v220/twin/blueprint/{vid[o]}", headers=h)
+            assert canary not in t.text and t.status_code == twin_missing.status_code, (reader, o, "twin", t.status_code)
+        listed = {e.get("entity_id") for e in client.get("/api/v1/studio/vsb", headers=h).json()["entities"]}
+        assert vid[reader] in listed and not listed & {vid[o] for o in others}, (reader, listed)
+    assert canary in client.get(f"/api/v1/studio/vsb/{vid['rev']}", headers=owner).text, "the Owner cannot read it"
+    #  review 1 - a reviewer's cycle on its own entity is refused and the shared fund stays as it was: a cycle paid the
+    #  entity's capital-fund share into it, and its answer named the other person's and the Owner's entities
+    fund = lambda: client.get("/api/v1/fund/status", headers=owner).json().get("total_capital")  # noqa: E731
+    fund_held = fund()
+    r = client.post("/api/v1/economy/cycle", headers=rev, json={"vsb_id": vid["rev"], "revenue": 100000.0})
+    assert (r.status_code, r.json().get("detail"), canary in r.text) == (403, core.REVIEWER_REFUSAL.format(
+        what=floor[("POST", "/api/v1/economy/cycle")]), False), r.text[:200]
+    assert fund_held is not None and fund() == fund_held, "a reviewer's cycle moved the shared Capital Fund"
+    fed = {}
+    for who, h in (("rev", rev), ("ann", ann), ("owner", owner)):
+        r = client.post("/api/v200/contribute/feedback", headers=h, json={"text": f"w1672 {who} {canary}", "page": "/law"})
+        assert r.status_code == 200 and r.json()["status"] == "kept", r.text[:200]
+        fed[who] = r.json()["feedback_id"]
+    mine = lambda h: {f["feedback_id"] for f in client.get("/api/v200/contribute/feedback", headers=h).json()["feedback"]}  # noqa: E731
+    assert (mine(rev), mine(ann)) == ({fed["rev"]}, {fed["ann"]}) and set(fed.values()) <= mine(owner)
+    for body, why in (({"text": "  "}, "The feedback has no text, so nothing was kept."),
+                      ({"text": "w1672", "page": "law"}, "The page must be this site's address of a page, starting "
+                                                         "with / and at most 300 characters, so nothing was kept.")):
+        r = client.post("/api/v200/contribute/feedback", headers=rev, json=body)
+        assert (r.status_code, r.json().get("detail")) == (422, why), r.text[:200]
+    #  review 2 - THE PLATFORM'S SHARED RECORDS, SWEPT. The user and the Owner write where every account reads: the
+    #  agent hub, the two event ledgers (a cycle's events, and /ueg/log), the scholars' queue (the Owner's proposed
+    #  prompt) and a run's Owner field. Then every GET route that takes no required parameter is called as the reviewer,
+    #  and none answers with the user's or the Owner's name, entity id or words. W1077's census swept the same routes
+    #  with no record in these stores, so it could not see them
+    from agentic_core.horizon import consumption as _cons
+    words = {"ann": f"user canary {canary}", "owner": f"owner canary {canary}"}
+    for who, h in (("ann", ann), ("owner", owner)):
+        for path, body in (
+                ("/api/v1/hub/message", {"sender_id": f"w1672-{who}-agent", "sender_role": "STRATEGY",
+                                         "content": f"{words[who]} hub", "channel": "general"}),
+                ("/api/v1/hub/agents/register", {"agent_id": f"w1672-{who}-agent-{run}", "role": "STRATEGY",
+                                                 "capability_tags": [words[who]]}),
+                ("/api/v1/hub/claude-code-handoff", {"from_agent": f"w1672-{who}-agent", "to_agent": "w1672-b",
+                                                     "task_title": f"{words[who]} handoff", "task_description": "w1672",
+                                                     "acceptance_criteria": [], "priority": "low"}),
+                ("/api/v1/ueg/log", {"event_type": "w1672.shared", "data": {"note": words[who]}, "actor": who})):
+            r = client.post(path, headers=h, json=body)
+            assert r.status_code in (200, 201), (who, path, r.status_code, r.text[:200])
+    r = client.post("/api/v1/economy/cycle", headers=ann, json={"vsb_id": vid["ann"], "revenue": 50.0})
+    assert r.status_code == 200, r.text[:200]
+    r = client.post("/api/v1/scholar-review/reflection-prompts", headers=owner, json={"text": f"{words['owner']} prompt"})
+    assert r.status_code == 200, r.text[:200]
+    run_rec = _cons.save(_cons.build(intent_id=None))
+    r = client.post("/api/v1/horizon/consumption/owner-field", headers=owner, json={
+        "consumption_id": run_rec["consumption_id"], "field": "used_well", "text": f"{words['owner']} used well"})
+    assert r.status_code == 200, r.text[:200]
+    #  the seeds are where the sweep looks: the administrator reads every one of them
+    for path, who in (("/api/v1/hub/messages", "ann"), ("/api/v1/hub/agents", "ann"), ("/api/v1/hub/handoffs", "ann"),
+                      ("/api/v1/ueg/recent", "ann"), ("/api/v1/scholar-review/queue", "owner"),
+                      ("/api/v1/scholar-review/pack", "owner"), ("/api/v1/horizon/consumption", "owner")):
+        assert words[who] in client.get(path, headers=owner, params={"limit": 200}).text, ("no seed in", path)
+    assert vid["ann"] in client.get("/api/v1/gaas/ueg/events", headers=owner, params={"limit": 200}).text
+    marks = {ANN, OWNER, vid["ann"], vid["owner"], *words.values(), f"W1672 user {canary}", f"W1672 owner {canary}"}
+    SHARED_NOT_A_LEAK = {"/api/v1/fund/status": "the shared fund names its largest set-asides by entity id, with no "
+                                               "name or owner (the P5.1 row part 2 registers)"}
+    swept, seen_by_reviewer = 0, []
+    for route in routes:
+        if "GET" not in (route.methods or ()) or any(s in route.path for s in ("stream", "/sse", "/ws")):
+            continue
+        dep = route.dependant
+        if dep.path_params or [q for q in dep.query_params if q.field_info.is_required()]:
+            continue
+        swept += 1
+        r = client.get(route.path, headers=rev)
+        hit = sorted(m for m in marks if m in r.text)
+        if hit and route.path not in SHARED_NOT_A_LEAK:
+            seen_by_reviewer.append((route.path, r.status_code, hit))
+    assert swept >= 200 and seen_by_reviewer == [], ("the reviewer read another person's or the Owner's records",
+                                                     swept, seen_by_reviewer)
+
+    #  4. THE MARK
+    rec = lambda v: json.loads(_vsb._vsb_path(v).read_text(encoding="utf-8"))  # noqa: E731
+    assert rec(vid["rev"]).get("owner_role") == "reviewer" and rec(vid["rev"])["owner_id"] == REV
+    assert "owner_role" not in rec(vid["ann"]) and "owner_role" not in rec(vid["owner"])
+    #  the studio's entity store, whose doors are retired (410), saves through the same mark
+    for owned_by, mark in ((REV, "reviewer"), (ANN, None)):
+        eid = f"w1672-studio-{owned_by}"
+        _studio._save_vsb({"entity_id": eid, "owner_id": owned_by, "name": f"W1672 {canary}"})
+        assert json.loads(_studio._vsb_path(eid).read_text(encoding="utf-8")).get("owner_role") == mark, owned_by
+    kept = {r["feedback_id"]: r for r in json.loads(pathlib.Path(_config.data_path("feedback.json")).read_text("utf-8"))}
+    assert (kept[fed["rev"]].get("owner_role"), kept[fed["rev"]]["owner_id"], kept[fed["rev"]]["page"]) == (
+        "reviewer", REV, "/law") and "owner_role" not in kept[fed["ann"]] and "owner_role" not in kept[fed["owner"]]
+    stamping = sorted({p.relative_to(root).as_posix() for p in (root / "agentic_core").rglob("*.py")
+                       if "request_owner_id(" in p.read_text(encoding="utf-8", errors="replace")
+                       and p.name != "core.py"})
+    MARKED = {"agentic_core/api/v200/contribute.py"}
+    rows = {r.get("id"): r for r in json.loads(read("docs/FOLLOWUPS.json"))["items"]}
+    open_row = [r for r in rows.values() if r.get("title", "").startswith(
+        "A reviewer's records outside the entity and feedback stores carry no reviewer mark")]
+    assert len(open_row) == 1 and open_row[0]["slot"] == "P4.1", "the stores not yet marked are no row's"
+    if open_row[0]["status"] == "open":
+        assert len(stamping) >= 15 and MARKED <= set(stamping), stamping
+    else:
+        assert open_row[0].get("closed_by") != "W1672", "W1672 closed the row it registered"
+    #  review 1 - the cycle's leak to every person (a reviewer's cycle is refused above) and the acts open to every
+    #  account that a reviewer is refused, each a registered row
+    for prefix, slot in (("A metabolic cycle names every person's projects and living entities", "P5.1"),
+                         ("The attestation signer is open to every signed-in account", "P4.1"),
+                         ("The platform's shared records are read and written by every signed-in account", "P5.1")):
+        found = [r for r in rows.values() if r.get("title", "").startswith(prefix)]
+        assert len(found) == 1 and found[0]["slot"] == slot, (prefix, len(found))
+    for f in ("agentic_core/api/vsb.py", "agentic_core/api/synthesis_studio.py"):
+        assert "atomic_write_json(_vsb_path(" in read(f) and re.search(
+            r"atomic_write_json\(_vsb_path\([^)]*\), reviewer_mark\((vsb|entity)\)\)", read(f)), f
+
+    #  5. AN ENTITY'S REMOVAL REFUSED, AND THE ENTITY STAYS
+    for act in ("propose-removal", "propose-restore"):
+        r = client.post(f"/api/v1/economy/living-vsbs/{vid['rev']}/{act}", headers=rev, json={"why": "w1672"})
+        assert (r.status_code, r.json()["detail"]) == (403, core.REVIEWER_REFUSAL.format(
+            what="remove or restore an entity")), r.text[:200]
+    assert client.get(f"/api/v1/studio/vsb/{vid['rev']}", headers=rev).status_code == 200 and _vsb._vsb_path(
+        vid["rev"]).exists()
+
+    #  6. REVOKE IN ONE STEP: the route
+    seen_users = []
+    monkeypatch.setattr(_prov, "set_request_user", lambda name: seen_users.append(name))
+    if hasattr(_app, "set_request_user"):
+        monkeypatch.setattr(_app, "set_request_user", lambda name: seen_users.append(name))
+    assert client.post(f"/api/v1/auth/users/{ANN}/revoke", headers=rev).status_code == 403
+    for name, status_detail in ((OWNER, (409, "An administrator's access is not revoked here: the Owner signs in with "
+                                               "an administrator's account. Nothing was changed.")),
+                                (f"w1672-gone-{run}", (404, f"No account is named 'w1672-gone-{run}'. Nothing was "
+                                                            f"changed."))):
+        r = client.post(f"/api/v1/auth/users/{name}/revoke", headers=owner)
+        assert (r.status_code, r.json().get("detail")) == status_detail, r.text[:200]
+    #  review 1 - an unused set-password link (W1671's, written here by hand as an invitation writes it) goes with the
+    #  revocation, in the same write
+    linked = held()
+    linked[REV][core.INVITE_LINK] = {"token_sha256": "0" * 64, "account_id": linked[REV].get("user_id"),
+                                     "exp": time.time() + 3600}
+    store.write_text(json.dumps(linked), encoding="utf-8")
+    before = store.read_bytes()
+    done = client.post(f"/api/v1/auth/users/{REV}/revoke", headers=owner)
+    assert done.status_code == 200, done.text[:200]
+    d = done.json()
+    assert (d["access_revoked"], d["already_revoked"], d["sign_ins_ended"], d["api_keys_revoked"], d["revoked_by"]) == (
+        True, False, 2, 1, OWNER), d
+    assert [k.get("revoked") for k in held()[REV]["api_keys"]] == [True], "the revoke left the account's key unmarked"
+    assert core.INVITE_LINK not in held()[REV], "the revocation left the account's set-password link"
+    assert not [s for s in secrets_seen if s in done.text], "the revoke answer carries a token or key"
+    assert store.read_bytes() != before
+    for what, h in (("an access token of one sign-in", rev), ("of the other", bearer(rev_pair_2["access_token"])),
+                    ("the API key", by_key)):
+        r = me(h)
+        assert r.status_code == 401, (what, r.status_code)
+        if what != "the API key":
+            assert r.json()["detail"] == core.ACCESS_REVOKED, (what, r.text[:200])
+    #  ...and a key of a revoked account admits no one even where its own mark was lost (a store edited by hand)
+    unmarked = held()
+    unmarked[REV]["api_keys"][0]["revoked"] = False
+    store.write_text(json.dumps(unmarked), encoding="utf-8")
+    assert me(by_key).status_code == 401, "a revoked account's key admitted once its own mark was gone"
+    for p in (rev_pair, rev_pair_2):
+        r = client.post("/api/v1/auth/refresh", json={"refresh_token": p["refresh_token"]})
+        assert (r.status_code, r.json()["detail"]) == (401, core.ACCESS_REVOKED), r.text[:200]
+    r = client.post("/api/v1/auth/token", data={"username": REV, "password": PW})
+    assert (r.status_code, r.json()["detail"]) == (403, core.ACCESS_REVOKED), r.text[:200]
+    r = client.post("/api/v1/auth/token", data={"username": REV, "password": "w1672 not the password"})
+    assert (r.status_code, r.json()["detail"]) == (401, "Incorrect username or password."), "a revoked account is said to "
+    seen_users.clear()
+    assert client.get("/health", headers=rev).status_code == 200 and client.get("/health", headers=by_key).status_code \
+        == 200 and [n for n in seen_users if n] == [], ("the middleware set the revoked account as the caller", seen_users)
+    acct = held()[REV]
+    assert (acct["role"], bool(acct.get("access_revoked")), acct.get("refresh_chains"), acct.get("token_gen")) == (
+        "reviewer", True, {}, 1), acct.get("access_revoked")
+    listed = {u["username"]: u for u in client.get("/api/v1/auth/users", headers=owner).json()["users"]}
+    assert (listed[REV]["access_revoked"], listed[REV]["revoked_at"], listed[ANN]["access_revoked"]) == (
+        True, d["revoked_at"], False), listed[REV]
+    assert rec(vid["rev"]).get("owner_role") == "reviewer" and fed["rev"] in mine(owner), "the records were not kept"
+    again = store.read_bytes()
+    r2 = client.post(f"/api/v1/auth/users/{REV}/revoke", headers=owner)
+    assert (r2.status_code, r2.json()["already_revoked"], store.read_bytes()) == (200, True, again), r2.text[:200]
+    assert me(ann).json().get("username") == ANN, "a revoke ended another person's sign-in"
+    #  ...the command over SSH: the store read where the command reads it, the name typed again
+    real_dp = _config.data_path
+    monkeypatch.setattr(_config, "data_path", lambda *parts: store if parts == ("users.json",) else real_dp(*parts))
+    typed = iter([REV2, "w1672 not the name", OWNER])
+    monkeypatch.setattr("builtins.input", lambda prompt="": next(typed))
+    capsys.readouterr()
+    assert rv.main([REV2]) == 0
+    said = capsys.readouterr()
+    assert (f"Revoked the access of {REV2} (role reviewer): it can no longer sign in, and every sign-in token and API "
+            f"key it held is refused from its next request (1 sign-in(s) ended, 0 API key(s) revoked). The account and "
+            f"its records are kept.") in said.out, said.out
+    r = me(rev2)
+    assert (r.status_code, r.json()["detail"]) == (401, core.ACCESS_REVOKED), r.text[:200]
+    assert rv.main([REV2]) == 0 and "already revoked" in capsys.readouterr().out
+    #  review 1 - a mark written by hand as a bare true is a revocation too, said without its time, never a traceback
+    bare = held()
+    bare[REV2][core.REVOKED] = True
+    store.write_text(json.dumps(bare), encoding="utf-8")
+    assert rv.main([REV2]) == 0 and f"{REV2}'s access was already revoked (-)" in capsys.readouterr().out
+    held_now = store.read_bytes()
+    monkeypatch.setattr("builtins.input", lambda prompt="": "w1672 not the name")
+    for args, why in (([OWNER], "an administrator"), ([ANN], "the name typed again is not the account's"),
+                      (["admin"], "the admin account's access is never revoked"),
+                      ([f"w1672-gone-{run}"], "holds no account named"), ([], "usage")):
+        code = rv.main(args)
+        out = capsys.readouterr()
+        assert code in (1, 2) and why in out.err, (args, code, out.err[-200:])
+    assert store.read_bytes() == held_now and held()[ANN].get("access_revoked") is None
+    monkeypatch.setattr(_config, "data_path", real_dp)
+    guide = read("docs/DEPLOYMENT.md")
+    block = "```bash\nsudo docker exec -it workstation python -m agentic_core.auth.revoke_access NAME\n```"
+    assert guide.count(block) == 1 and guide.index("agentic_core.auth.remove_account NAME") < guide.index(block) < \
+        guide.index("--metadata=domain=DOMAIN,auth-enabled=true"), "step 12 does not give the revoke command once"
+    src_rv = _code_only(inspect.getsource(rv))
+    assert src_rv.index("_revocable(store, username)") < src_rv.index("from agentic_core.auth import core          #")
+    assert "core.revoke_access(acct, BY)" in src_rv and "with core._users_mutation():" in src_rv
+
+    #  7. SECRETS: in no log record, printed line, other answer or file
+    logged = "\n".join(f"{r.getMessage()} {r.exc_text or ''}" for r in caplog.records)
+    assert not [s for s in secrets_seen if s in logged], "a token, key or password reached a log record"
+    printed = capsys.readouterr()
+    assert not [s for s in secrets_seen if s in printed.out + printed.err], "a token, key or password was printed"
+    data_root = pathlib.Path(_config.data_path("feedback.json")).parent
+    leaks = []
+    for base in (data_root, tmp_path):
+        for f in base.rglob("*"):
+            if f.is_file() and f.stat().st_size < 5_000_000:
+                blob = f.read_bytes()
+                leaks += [f.name for s in secrets_seen if s.encode() in blob]
+    assert leaks == [], ("a token, key or password is in a file", sorted(set(leaks)))
+
+    #  8. THE SWITCHES, AND THE RENDERED TESTS' FIXTURES AS THE ROUTES ANSWER
+    for rel in ("agentic_core/auth/core.py", "agentic_core/config.py"):
+        assert 'os.getenv("AUTH_ENABLED", "false").lower() == "true"' in read(rel), rel
+    assert 'os.getenv("SELF_SERVE_SIGNUP_ENABLED", "false").lower() == "true"' in read("agentic_core/auth/core.py")
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    r = client.post("/api/v1/organism/config/reset")
+    assert core.REVIEWER_REFUSAL.split("{")[0] not in r.text, "with sign-in off a reviewer's refusal was said"
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    sfx = json.loads((src / "components/layout/Sidebar.reviewer.fixture.json").read_text(encoding="utf-8"))
+    afx = json.loads((src / "pages/Accounts.fixture.json").read_text(encoding="utf-8"))
+    assert sfx["me_reviewer"]["body"]["role"] == "reviewer" and set(sfx["me_reviewer"]["body"]) == set(me(owner).json())
+    assert sfx["feedback_refused"] == {"status": 422, "body": {"detail": (
+        "The feedback is 4001 characters long, more than the 4000 kept, so nothing was kept: send it in parts.")}}
+    assert client.post("/api/v200/contribute/feedback", headers=owner, json={"text": "w" * 4001}).json() == \
+        sfx["feedback_refused"]["body"]
+    assert set(sfx["feedback_kept"]["body"]) == set(client.post("/api/v200/contribute/feedback", headers=owner, json={
+        "text": "w1672", "page": "/law"}).json()) and sfx["feedback_kept"]["body"]["owner_role"] == "reviewer"
+    assert sfx["me_off"]["body"]["auth_enabled"] is False and afx["users_refused"] == {
+        "status": 403, "body": {"detail": "Admin access required."}}
+    assert afx["revoke_missing"]["body"]["detail"] == "No account is named 'w1672-gone'. Nothing was changed."
+    assert set(afx["revoke"]["body"]) == set(d) and afx["revoke"]["body"]["kept"] == d["kept"]
+    assert set(afx["users_before"]["body"]["users"][0]) == set(listed[REV]) and [
+        (u["username"], u["role"], u["access_revoked"]) for u in afx["users_after"]["body"]["users"]] == [
+        ("w1672-owner", "admin", False), ("w1672-reviewer", "reviewer", True), ("w1672-ann", "user", False)]
+    for fx in (sfx, afx):
+        text = json.dumps(fx)
+        assert "hashed_password" not in text and "access_token" not in text and not re.search(r"eyJ[\w-]{20,}", text)
+    for rel, names in (("components/layout/Sidebar.reviewer.test.tsx", 6), ("pages/Accounts.test.tsx", 5)):
+        t = (src / rel).read_text(encoding="utf-8")
+        assert t.count("\n  it('") == names and "import captured from './" in t, (rel, t.count("\n  it('"))

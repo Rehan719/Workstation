@@ -437,9 +437,9 @@
    "file": "agentic_core/api/v200/contribute.py",
    "function": "submit_feedback",
    "key": "status",
-   "literal": "ingested",
+   "literal": "kept",
    "occurrences": 1,
-   "reason": "said after the submission is appended to the process's list, which received beside it counts"
+   "reason": "said after the feedback, marked with who left it, is appended to the store and the store written whole under its lock"
   },
   {
    "file": "agentic_core/api/v250/treaties.py",
