@@ -444,3 +444,38 @@ def declares_by_domain(read: _Callable1508[[Dict[str, Any]], Any], confirmable: 
         _declared_by_domain1508.w1508_reads = read
         return _declared_by_domain1508
     return _wrap
+
+
+# ═══ W1682 - THE PERSON'S SAVED PROFILE IS READ BY THE ONE RULE BEFORE ANY CALL CARRYING IT MAY LEAVE (FU-1941) ═══════
+#  The gateway puts the person's own saved profile (ai/user_context.py: about them, their situation, their goals and
+#  constraints, and what success looks like to them) before every prompt, on the query path and on the stream path:
+#  under sign-in for the person a call names, and in single-user mode for every call, since the one profile is read
+#  under "default". No screen read it, so with the external switch on a profile that named religious content, a child
+#  or a care or health matter left with every declared call (a Genesis journey, the AI CEO's chat). It is read here by
+#  the one rule (domain_class, with no domain) as the person's own words are, and the gateway keeps every call made
+#  with a profile the rule flags on the platform (kept_here), whatever the call declares; its answer says why. The
+#  reason names the kind of material the rule found and never the words it found it by: a reason is shown, logged and
+#  kept, and what a person saved about themselves goes no further than the prompt it was saved for.
+def profile_kept_in(profile_text: Any) -> Optional[str]:
+    """W1682 (FU-1941) - why no call carrying `profile_text` (the preamble the gateway puts before a prompt) may leave
+    the platform, in a sentence for the answer, or None when the one rule lets it go or there is no profile. The rule
+    decides (domain_class over the text, with no domain: the religious-content, children's-stage and care-and-health
+    screens, in its own order); the sentence is made from the rule's own clauses with the words they quote left out."""
+    _text1682 = str(profile_text if profile_text is not None else "")
+    if not _text1682.strip():
+        return None
+    _rule1682 = domain_class("person_entered", None, _text1682)     # the one rule, as over the person's own words
+    if _rule1682["data_class"] is not None:
+        return None
+    _why1682 = str(_rule1682.get("kept_in") or "")
+    _found1682 = [said for clause, said in (
+        ("names religious content (", "names religious content"),
+        ("holds Arabic-script text", "holds Arabic-script text, which the religious-content screen cannot read"),
+        ("names a child or a children's stage of education (", "names a child or a children's stage of education"),
+        ("names care or health material (", "names care or health material"),
+        ("could not be run", "could not be read by the religious-content screen")) if clause in _why1682]
+    return ("no call of this request was sent outside the platform: your saved profile, which this platform puts "
+            "before the prompt, " + (" and ".join(_found1682) or "holds material the one rule keeps on the platform")
+            + ", and the one rule keeps such material on the platform whatever a call declares (the Owner's ruling 4 "
+            "of 2026-11-27). It was served on the platform; nothing was refused. The profile's own words are not "
+            "repeated here")

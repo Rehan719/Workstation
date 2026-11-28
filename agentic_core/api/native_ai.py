@@ -1615,7 +1615,9 @@ async def native_complete(req: CompleteRequest):
     #  flags the prompt: since W1242 a declared call can leave with the switch on and no in-house model, whether or not
     #  it asks. A flagged prompt is served on the platform and the answer says why (kept_in); nothing is refused
     from agentic_core.religious_domain.subject_screen import class_unless_religious as _cur1242c
-    _cls1242c = _cur1242c(req.data_class or "person_entered", req.prompt)
+    #  W1682 - (FU-1947) by the one rule, whole (domain="": the console has no domain of its own): the
+    #  religious-content, children's-stage and care-and-health screens over the prompt
+    _cls1242c = _cur1242c(req.data_class or "person_entered", req.prompt, domain="")
     with _dc899.declared(_cls1242c["data_class"]):          # W899 (FU-610) - what the prompt carries
         res = await orchestrator.complete(req.prompt, agent=req.agent, timeout=req.timeout,
                                           prefer_external=req.prefer_external, prefer=req.model,
@@ -1668,8 +1670,9 @@ async def native_swarm(req: SwarmRequest):
     #  W1242c - the stages carry the context and their own instructions: nothing is declared when the
     #  religious-content screen flags any of them, so no call of the run leaves the platform, and the answer says why
     from agentic_core.religious_domain.subject_screen import class_unless_religious as _cur1242c
+    #  W1682 - (FU-1947) by the one rule, whole (domain=""): the three screens over the context and the stages
     _cls1242c = _cur1242c("person_entered", req.context,
-                          *[f"{s.get('role')}: {s.get('instruction')}" for s in stages])
+                          *[f"{s.get('role')}: {s.get('instruction')}" for s in stages], domain="")
     with _dc899.declared(_cls1242c["data_class"]):                    # W899 (FU-610) - what the stages carry
         res = await orchestrator.swarm(req.agent, stages, context=req.context, prefer_external=req.prefer_external,
                                        user_text=((req.context or "").strip() or None))
@@ -2026,7 +2029,8 @@ async def native_tree(req: TreeRequest):
     #  W1242c - the nodes carry the goal and the context: nothing is declared when the religious-content screen flags
     #  either, so no node of the tree leaves the platform, and the answer says why
     from agentic_core.religious_domain.subject_screen import class_unless_religious as _cur1242c
-    _cls1242c = _cur1242c("person_entered", req.goal, req.context)
+    #  W1682 - (FU-1947) by the one rule, whole (domain=""): the three screens over the goal and the context
+    _cls1242c = _cur1242c("person_entered", req.goal, req.context, domain="")
     with _dc899.declared(_cls1242c["data_class"]):                    # W899 (FU-610) - what the nodes carry
         res = await orchestrator.orchestrate_tree(
             req.goal, context=req.context, max_parallel=req.max_parallel,
