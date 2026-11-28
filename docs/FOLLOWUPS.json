@@ -30282,6 +30282,36 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P5.9 (an entity's money on paper): the pack applies that item's clauses to the Owner's own business, a declared profile (clause 1), a book of record corrected by reversal (clause 3) and a calendar of what is owed and when, holding only what the Owner enters, that computes no tax and files nothing (clause 4), so its guards, each driven red, serve P5.9's ACCEPT for those three clauses only (every clause has a guard driven red); the ACCEPT's invoice, settlement and reconciliation legs between registered test entities are not the pack's. P5.9's BOUNDARY, that no real currency is posted or summed, stays for every entity's books; the pack's real figures are the Owner's alone, behind sign-in and never in the tree, as the Owner's direction of 28 November asks (proposed by the round design, not ruled)"
+    },
+    {
+      "id": "FU-2002",
+      "title": "File the UK word mark (IDBO, or WORKSTATION IDBO as the attorney advises) in classes 9, 35, 41, 42, number kept outside the repository",
+      "why": "OWNER RULING 2026-11-28 (R2, the trade mark; from the Owner's local session's report of about 01:15 UK time) (W1684): the Owner files the UK word mark IDBO in their own name, in classes 9, 35, 41 and 42, online at the UK IPO, signing in, paying and submitting themselves; no session files it with the Owner's credentials. First comes a free 30-minute session with a trade mark attorney: CITMA's free clinics are temporarily closed, as the local session reported on 2026-11-28, so a CITMA-directory member's free 30 minutes or a Business & IP Centre clinic, whichever comes first; the Owner's brief of nine questions is kept in the Owner's own files, not in the repository. The form of the mark (IDBO alone, or WORKSTATION IDBO) is decided after the session, as a tenth question, as the Owner said on 2026-11-28 (about 00:25). Two days before filing, the register is searched again (its own row). The fee, as the local session reported it, is £385 online: £205 for the first class and £60 for each of the other three, since 1 April 2026. The name has been public since 2026-11-22, so the trigger for filing set on 2026-10-14 has arrived. The draft specification for the session is docs/business/TRADE_MARK_SPECIFICATION_DRAFT.md, with classes 44 and 45 put to the attorney as questions; the steps are in docs/business/NAME_AND_BRAND_SCREEN.md, section 4. The application number is kept outside the repository, and the cloud session is told only that the mark is filed, and its classes; after publication the Owner watches the two-month opposition window. There is no deed and no TM16 until a company exists (docs/business/FORMATION_WORKPACK.md, the Owner's ruling R4 of 2026-11-28). The Owner asked on 2026-11-28 (P3) for this row with an ACCEPT; its words are proposed by the round design. ACCEPT: met when the Owner reports the mark filed and its classes, the application number held outside the repository.",
+      "source": "W1684 (the Owner's ruling R2 of 2026-11-28: the UK trade mark)",
+      "found": "2026-11-28",
+      "files": [],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "OWNER (the Owner's own act, at the UK IPO, in the Owner's own name): filing the mark, paying its fee and holding its number are the Owner's alone"
+    },
+    {
+      "id": "FU-2003",
+      "title": "Search the UK trade mark register again two days before filing the mark",
+      "why": "OWNER RULING 2026-11-28 (R2, the trade mark; from the Owner's local session's report of about 01:15 UK time) (W1684): two days before the filing (its own row), the UK trade mark register is searched again for the mark in classes 9, 35, 41 and 42: the readings of 2026-10-13 and 2026-10-14 are the last recorded, and this environment's network was refused the register on 2026-11-20. The Owner searches in their own browser, or the Owner's local session does in it; the cloud session cannot reach the register. The search is for the form the attorney advises (IDBO alone, or WORKSTATION IDBO). What it finds is reported by kind (an identical or similar earlier mark and its classes), and nothing is filed on a result the Owner has not read. The Owner asked on 2026-11-28 (P3) for this row; its ACCEPT is proposed by the round design. ACCEPT: met when the Owner reports the search done, its date, two days or fewer before the filing, and what it found in classes 9, 35, 41 and 42, by kind.",
+      "source": "W1684 (the Owner's ruling R2 of 2026-11-28: the search before filing)",
+      "found": "2026-11-28",
+      "files": [],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "OWNER (the Owner's own act, in the Owner's own browser): the register refused this environment's network on 2026-11-20, and the search is for the form the attorney advises"
     }
   ],
   "routes": [
