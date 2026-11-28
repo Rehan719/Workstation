@@ -250,6 +250,14 @@ class GeneratorRequest(BaseModel):
     model: str = "auto"              # §6 user design control: auto | native | local | ollama:<name>
 
 
+from agentic_core.ai import data_class as _dc1508      # W1508 - the one per-domain rule
+
+
+#  W1508 - THE GENERATOR DECLARES WHAT IT CARRIES, by the one per-domain rule (ai/data_class.declares_by_domain): its
+#  domain, then the religious-content screen over the specification, the artefact type and the format. It declared
+#  nothing, so a fabric composition's Generator stage took the composition's class, a care generator's included; it now
+#  stays on the platform by its domain, and says why (kept_in).
+@_dc1508.declares_by_domain(lambda a: (a.get("domain"), (a.get("spec"), a.get("artefact_type"), a.get("fmt"))))
 async def run_generator(artefact_type: str, spec: str, domain: str = "general",
                         fmt: str = "markdown", prefer: str = "auto") -> dict:
     """Generate one targeted artefact on the OWNED native swarm (§6), returning it with provenance.

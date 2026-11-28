@@ -231,6 +231,14 @@ _STAGE_PROMPTS: dict[str, str] = {
 }
 
 
+from agentic_core.ai import data_class as _dc1508      # W1508 - the one per-domain rule
+
+
+#  W1508 - THE LABORATORY'S CASCADE DECLARES WHAT IT CARRIES, by the one per-domain rule (ai/data_class.declares_by_domain):
+#  its domain, then the religious-content screen over the challenge and the solution's name. The fabric runs it as a
+#  composition's laboratory, inside the composition's class: a religion or care laboratory now stays on the platform
+#  whatever that class is, and says why (kept_in).
+@_dc1508.declares_by_domain(lambda a: (a.get("domain"), (a.get("challenge"), a.get("solution_name"))))
 async def run_lab_cascade(challenge: str, realm: str = "enterprise", domain: str = "general",
                           solution_name: str = "", max_stages: int = 3) -> dict:
     """Run the §7 Laboratory's concept→commercialisation cascade NON-streaming and WITHOUT spawning a

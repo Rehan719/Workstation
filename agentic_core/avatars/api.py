@@ -97,6 +97,7 @@ class ChatResponse(BaseModel):
     # transmitted to it and the call failed — and that wording suppressed the one fact the user
     # most needs on that path: their image left the platform.
     #   read | failed_external | blocked_by_policy | no_vision_model | none (no image sent)
+    #   | refused_before_transmission (W1508 - W899's preflight refused it, so the image was not sent)
     image_status: str = "none"
     # P3.5 clause (2) — WHY, when the status is no_vision_model. A status is a label; the clause asks for
     # "an accurate reason naming what is missing", and `image_status` names only the outcome. This carries
@@ -565,7 +566,16 @@ async def chat(request: ChatRequest, user: dict | None = Depends(get_current_use
             # ATTEMPTED — a failed call still sent the image externally.
             from agentic_core.ai.native.model_resource import external_allowed
             openai_key = os.getenv("OPENAI_API_KEY")
-            if openai_key and external_allowed():
+            #  W1508 - W899'S PREFLIGHT FIRST, as for every external call (the census's direct walk, test_w1508): this
+            #  client was built with the switch on and a key set whatever the image or the message carried. The avatar
+            #  declares no class, so the image is not sent, and the reply says why.
+            from agentic_core.ai import data_class as _dc1508
+            _pf1508v = _dc1508.preflight("openai") if (openai_key and external_allowed()) else None
+            if _pf1508v is not None and not _pf1508v["send"]:
+                image_status = "refused_before_transmission"
+                image_note = ("(Image attached and received, and NOT sent externally, so it was not analysed: "
+                              + str(_pf1508v["why"]) + ".)")
+            elif openai_key and external_allowed():
                 image_is_external = True   # transmission attempted = the image left the platform
                 try:
                     from openai import AsyncOpenAI
@@ -808,6 +818,13 @@ async def transcribe(file: UploadFile = File(...)):
             "External voice transcription is unavailable: requires a configured OPENAI_API_KEY "
             "AND AI_ALLOW_EXTERNAL=true (Owner-gated). The browser's own speech recognition is "
             "the in-house path — nothing was sent externally."))
+    #  W1508 - and W899's preflight, as for every external call: the recording declares no class, so it is not sent
+    from agentic_core.ai import data_class as _dc1508
+    _pf1508t = _dc1508.preflight("openai")
+    if not _pf1508t["send"]:
+        raise HTTPException(status_code=503, detail=(
+            "External voice transcription was not used and the recording was not sent: " + str(_pf1508t["why"])
+            + ". The browser's own speech recognition is the in-house path - nothing was sent externally."))
     try:
         from openai import AsyncOpenAI
         client = AsyncOpenAI(api_key=openai_key)
@@ -833,6 +850,13 @@ async def speak(request: SpeakRequest):
             "External voice output is unavailable: requires a configured OPENAI_API_KEY AND "
             "AI_ALLOW_EXTERNAL=true (Owner-gated). The browser's speechSynthesis is the in-house "
             "path — nothing was sent externally."))
+    #  W1508 - and W899's preflight, as for every external call: the text to speak declares no class, so it is not sent
+    from agentic_core.ai import data_class as _dc1508
+    _pf1508s = _dc1508.preflight("openai")
+    if not _pf1508s["send"]:
+        raise HTTPException(status_code=503, detail=(
+            "External voice output was not used and the text was not sent: " + str(_pf1508s["why"])
+            + ". The browser's speechSynthesis is the in-house path - nothing was sent externally."))
     try:
         from openai import AsyncOpenAI
         client = AsyncOpenAI(api_key=openai_key)
