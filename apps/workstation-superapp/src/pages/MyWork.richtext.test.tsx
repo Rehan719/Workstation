@@ -10,7 +10,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { RichText } from '../components/RichText';
-import { saveOutput } from '../lib/outputHistory';
+import { saveOutput, signInNow } from '../lib/outputHistory';   // W1690 - a save names its sign-in
 import { MyWork } from './MyWork';
 
 const TITLE = 'W1255 made up: a plan for a tool library';
@@ -31,7 +31,7 @@ describe('MyWork, an opened item rendered as formatted text', () => {
     localStorage.clear();
     saveOutput({ kind: 'domain-tool', title: TITLE, domain: 'education', endpoint: '/api/v1/education/lesson-plan',
                  input: ASKED, output: OUTPUT, provenance: { served_by: 'native', is_external: false },
-                 versions: [{ output: PRIOR, refinedAt: 1764201600000 }], refineCount: 1 });
+                 versions: [{ output: PRIOR, refinedAt: 1764201600000 }], refineCount: 1 }, signInNow());
   });
 
   it('renders the saved output and a prior version with no markdown marker left, and what was asked as typed', async () => {

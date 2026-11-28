@@ -110762,7 +110762,8 @@ def test_w1254_genesis_asks_before_it_registers_keeps_the_idea_and_says_where_th
     assert launch.index("const savedAs = `out-genesis-") < launch.index("fetch('/api/v1/genesis/journey'")
     assert "running: { recordId: savedAs, startedAt: Date.now() }" in launch
     #  what comes back is kept for the account that sent it, even when a 401 cleared the sign-in first
-    assert "    const owner = genesisPerson();\n" in launch and launch.count(", owner);") == 4, launch.count(", owner);")
+    #  W1690 (2026-11-28, changed on purpose): five, the fifth the run let go for its account when its answer is set aside
+    assert "    const owner = genesisPerson();\n" in launch and launch.count(", owner);") == 5, launch.count(", owner);")
     assert "export function rememberGenesis(part: Partial<GenesisMemory>, by: string | null = genesisPerson()): boolean {" in lib
     assert "saveOutput({ id: savedAs, kind: 'genesis'," in launch
     assert "const kept = listOutputs().some(r => r.id === savedAs);" in launch
@@ -120872,7 +120873,8 @@ def test_w1688_a_workspace_answer_that_lands_after_a_change_of_who_is_signed_in_
         "  let now: string | null;", "  try { now = getToken(); } catch { return false; }", "  if (now === asked) return true;",
         "  const was = accountOf(asked);", "  return was !== null && was === accountOf(now);", "}"], (
         "who a read or a push was for is compared otherwise", same)
-    assert oh.count("stillSignedInAs(") == 3, ("stillSignedInAs is asked somewhere this guard does not know",
+    #  W1690 (2026-11-28, changed on purpose): and once by stillSignedIn, the check an AI answer's save asks (test_w1690)
+    assert oh.count("stillSignedInAs(") == 4, ("stillSignedInAs is asked somewhere this guard does not know",
                                                oh.count("stillSignedInAs("))
     m = re.search(r"\nconst SET_ASIDE = ((?:'[^'\n]*'\s*\+?\s*)+);\n", oh)
     assert m, "the sentence said for an answer set aside is gone"
@@ -121049,6 +121051,381 @@ def test_w1688_a_workspace_answer_that_lands_after_a_change_of_who_is_signed_in_
                                                       ran.stdout[-1500:], ran.stderr[-1500:])
     res = json.loads(report.read_text(encoding="utf-8"))
     assert [pathlib.Path(t["name"]).name for t in res["testResults"]] == ["WorkspaceSync.race.test.tsx"], res["testResults"]
+    cases = {c["title"]: c["status"] for t in res["testResults"] for c in t["assertionResults"]}
+    assert res["numFailedTests"] == 0 and cases and set(cases.values()) == {"passed"}, cases
+    assert {n.replace("\\'", "'") for n in mine} <= set(cases), ("a case of this round's did not run",
+                                                                 sorted({n.replace("\\'", "'") for n in mine} - set(cases)))
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1690 - an AI answer that comes after a change of who is signed in is set aside: not kept in My Work, not shown,
+#  not pushed, and said beside the button that asked for it
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1690_an_ai_answer_that_comes_after_a_change_of_who_is_signed_in_is_set_aside_not_kept_shown_or_pushed(
+        tmp_path):
+    """W1690 (P4.1, medium, privacy): the row W1688's part 2 registered, "An AI answer that comes after a change of who
+    is signed in is saved into the next person's My Work and pushed to their server workspace", found here by its
+    title. DomainTool's run and refine and the Genesis journey's launch sent their request, waited, and saved what came
+    back with saveOutput, and never asked again. Driven with the real WorkspaceSync and DomainTool mounted (a request
+    held while A signed out and B signed in, then answered): A's answer and what A typed went into B's store, and the
+    one PUT, under B's token, carried them into B's server workspace. Held here:
+    1. THE CHOKE POINT (lib/outputHistory.ts): saveOutput takes the sign-in its answer was asked under (a SignIn, not
+       optional) and its first act is to ask stillSignedIn, before anything is built, written, told or pushed;
+       signInNow keeps the token as it is when called; stillSignedIn is W1688's check (stillSignedInAs: the same token
+       or one issued to the same account), called, not copied; the sentence a page says (ANSWER_SET_ASIDE); and no
+       other path adds to My Work's store (its key is named only there and in the sign-in's clear; write( is called by
+       the save, the remove, the clear and the workspace read alone);
+    2. EVERY SAVE SITE, found by grep (every saveOutput( in the app's sources): its async function keeps the sign-in
+       (const X = signInNow();) once, before its first wait; asks if (!stillSignedIn(X)) straight after its last wait
+       before the save, and that branch says ANSWER_SET_ASIDE and returns, saving and showing nothing; does not wait
+       between the check and the save; and hands X to saveOutput as its last argument. DomainTool's run and refine and
+       the Genesis launch are among them, so a new site without the check fails here;
+    3. EACH PAGE SAYS IT BESIDE ITS BUTTON: the run's sentence right after its button, the rewrite's right after the
+       Refine row, the launch's right after the Launch button; each is cleared as its request starts; the launch lets
+       the sending account's record of the run go (rememberGenesis with owner) before it returns;
+    4. THE RENDERED TEST (components/DomainTool.signin.test.tsx) mounts the real WorkspaceSync with the real DomainTool
+       or the real Genesis page, stands nothing in with vi.mock, holds the tool's, the rewrite's and the journey's
+       request and lets it go, bounds the reads, records every PUT with its token and body and reads them only after
+       the push's own wait; nine cases, each in its order: A's care plan after B's sign-in (nothing of A's stored,
+       shown or put; said beside the button; two PUTs, A's own and B's own empty one), the ordinary case and a renewal
+       (kept, shown, pushed under the token held), a rewrite after B's sign-in (said beside Refine), the Genesis launch
+       after B's sign-in with the page open and after the page was left, the Genesis ordinary case and a renewal, and
+       the store itself with a sign-in no longer held; the tokens are in the claims' shape the server issues;
+    5. THE ROWS, found by title: this round's on P4.1 with the two files it names, open or closed by W1690; part 2's
+       (the renewal's exchange) open on P4.1;
+    6. that one vitest file is run here, and every case in it passes. Where the frontend's test runner is not installed
+       (the backend CI job installs no node modules) the guard ends skipped after every other check, and the frontend
+       job's vitest run runs the file."""
+    import json
+    import pathlib
+    import re
+    import shutil
+    import subprocess
+
+    import pytest
+    root = pathlib.Path(__file__).resolve().parents[1]
+    FE = "apps/workstation-superapp/src/"
+    read = lambda rel: (root / rel).read_text(encoding="utf-8")  # noqa: E731
+    flat = lambda t: " ".join(t.split())  # noqa: E731
+
+    def block(text, head, end="\n}\n"):
+        assert text.count(head) == 1, ("not found once", head)
+        b = text[text.index(head):]
+        return b[:b.index(end) + len(end)]
+
+    #  1. THE CHOKE POINT
+    oh = _code_only(read(FE + "lib/outputHistory.ts")) + "\n"
+    assert oh.count("export interface SignIn { readonly token: string | null }") == 1
+    now = block(oh, "export function signInNow(): SignIn {")
+    assert now.splitlines()[1:] == [
+        "  try { return Object.freeze({ token: getToken() }); } catch { return Object.freeze({ token: null }); }", "}"], (
+        "the sign-in an answer is asked under is not the token held when it is asked", now)
+    still = block(oh, "export function stillSignedIn(asked: SignIn | null | undefined): boolean {")
+    assert still.splitlines()[1:] == ["  return !!asked && stillSignedInAs(asked.token);", "}"], (
+        "an answer's sign-in is compared otherwise than the read's and the push's (W1688's stillSignedInAs)", still)
+    assert oh.count("function accountOf(") == 1 and oh.count("atob(") == 1, "the account a token names is read twice"
+    save = block(oh, "export function saveOutput(")
+    assert save.startswith("export function saveOutput(rec: Omit<OutputRecord, 'id' | 'ts'> & { id?: string; ts?: number },"
+                           "\n                           asked: SignIn): OutputRecord | null {\n"
+                           "  if (!stillSignedIn(asked)) return null;\n  const record: OutputRecord = {\n"), (
+        "saveOutput does not take the sign-in its answer was asked under, or does not ask about it first", save[:400])
+    assert save.count("stillSignedIn(") == 1 and save.count("write(next);") == 1
+    assert oh.count("localStorage.setItem(") == 1 and block(oh, "function write(records: OutputRecord[]) {").count(
+        "localStorage.setItem(KEY, ") == 1, "My Work's store is set somewhere else in its own module"
+    m = re.search(r"\nexport const ANSWER_SET_ASIDE = ((?:'[^'\n]*'\s*\+?\s*)+);\n", oh)
+    assert m, "the sentence said for an answer set aside is gone"
+    said = "".join(re.findall(r"'([^'\n]*)'", m.group(1)))
+    assert said == ("Who is signed in changed while this answer was on its way, so it was set aside: it is not shown, "
+                    "not kept in My Work and not saved to the account signed in now."), said
+    assert sorted(re.findall(r"\b(\w*)write\(", oh)) == ["", "", "", "", ""] and oh.count("function write(") == 1, (
+        "My Work's store is written from somewhere this guard does not know")
+    for fn, n in (("export function removeOutput(", 1), ("export function clearOutputs(", 1),
+                  ("export async function syncWorkspaceFromServer(", 1)):
+        assert block(oh, fn).count("write(") == n, fn
+
+    #  2. EVERY SAVE SITE, found by grep
+    files = [p for p in (root / FE).rglob("*") if p.suffix in (".ts", ".tsx") and p.is_file() and ".test." not in p.name]
+    code = {p.relative_to(root / FE).as_posix(): _code_only(p.read_text(encoding="utf-8")) for p in files}
+    assert len(code) > 100, ("this read almost nothing", len(code))
+    assert not [f for f, c in code.items() if re.search(r"\bsaveOutput\s+as\b", c)], "saveOutput is saved under a name"
+    assert sorted(f for f, c in code.items() if "ws_output_history_v1" in c) == ["lib/auth.ts", "lib/outputHistory.ts"]
+    assert "localStorage.removeItem('ws_output_history_v1');" in code["lib/auth.ts"], "the sign-in's clear names it otherwise"
+    head_re = re.compile(r"^( *)(?:(?:export )?const (\w+) = async \([^)\n]*\)(?:: [^=\n]+)? => \{|"
+                         r"(?:export )?async function (\w+)\([^)\n]*\)[^{\n]*\{)$", re.M)
+
+    def last_arg(c, at):
+        """The last top-level argument of the call whose name starts at `at`."""
+        i, depth, quote, args, cur = c.index("(", at), 0, "", [], ""
+        while True:
+            ch = c[i]
+            if not quote and c.startswith("//", i):      # a comment at the end of a line is no part of an argument
+                i = c.index("\n", i)
+                continue
+            if quote:
+                cur += ch
+                if ch == quote and c[i - 1] != "\\":
+                    quote = ""
+            elif ch in "'\"`":
+                quote, cur = ch, cur + ch
+            elif ch in "([{":
+                depth += 1
+                cur += ch if depth > 1 else ""
+            elif ch in ")]}":
+                depth -= 1
+                if depth == 0:
+                    args.append(cur)
+                    return args[-1].strip(), i
+                cur += ch
+            elif ch == "," and depth == 1:
+                args.append(cur)
+                cur = ""
+            else:
+                cur += ch
+            i += 1
+
+    sites = set()
+    for rel, c in sorted(code.items()):
+        if rel == "lib/outputHistory.ts":
+            continue
+        for call in re.finditer(r"\bsaveOutput\(", c):
+            heads = [h for h in head_re.finditer(c, 0, call.start())]
+            assert heads, (rel, "saves an answer outside an async function: keep its sign-in as its request starts and "
+                                "ask stillSignedIn when it comes (W1690)")
+            h = heads[-1]
+            indent, name = h.group(1), h.group(2) or h.group(3)
+            end = c.find(f"\n{indent}}}", h.end())
+            assert end > call.start(), (rel, name, "the save is not inside the async function before it")
+            body = c[h.end():call.start()]
+            kept = re.findall(r"\n\s*const (\w+) = signInNow\(\);", body)
+            assert len(kept) == 1, (rel, name, "does not keep, once, the sign-in its request is asked under", kept)
+            x = kept[0]
+            first_wait = body.find("await ")
+            assert first_wait != -1 and body.index(f"const {x} = signInNow();") < first_wait, (
+                rel, name, "the sign-in is kept after the request has gone, not as it starts")
+            last_wait = body.rindex("await ")
+            check = re.compile(r"await [^;]*;\s*if \(!stillSignedIn\(" + x + r"\)\) \{")
+            got = [g for g in check.finditer(body) if g.start() == last_wait]
+            assert got, (rel, name, "does not ask stillSignedIn straight after its last wait, before anything is shown")
+            o = got[0].end() - 1
+            depth, i = 0, o
+            while True:
+                depth += {"{": 1, "}": -1}.get(body[i], 0)
+                if depth == 0:
+                    break
+                i += 1
+            branch = body[o:i + 1]
+            assert "ANSWER_SET_ASIDE" in branch and "return;" in branch, (rel, name, "the set-aside is not said", branch)
+            assert "saveOutput(" not in branch and "setResult(" not in branch, (rel, name, branch)
+            assert "await " not in body[got[0].end():], (rel, name, "waits again between the check and the save")
+            arg, _close = last_arg(c, call.start())
+            assert arg == x, (rel, name, "does not hand saveOutput the sign-in it kept", arg)
+            sites.add((rel, name))
+    assert {("components/DomainTool.tsx", "run"), ("components/DomainTool.tsx", "refine"),
+            ("pages/synthesis/GenesisJourney.tsx", "launch")} <= sites, sorted(sites)
+
+    #  3. EACH PAGE SAYS IT BESIDE ITS BUTTON
+    dt, gj = code["components/DomainTool.tsx"], code["pages/synthesis/GenesisJourney.tsx"]
+    assert "import { ANSWER_SET_ASIDE, signInNow, stillSignedIn } from '../lib/outputHistory';" in dt
+    assert "import { ANSWER_SET_ASIDE, signInNow, stillSignedIn } from '../../lib/outputHistory';" in gj
+    run = block(dt, "  const run = async () => {", "\n  };\n")
+    refine = block(dt, "  const refine = async () => {", "\n  };\n")
+    launch = block(gj, "  const launch = async (idea: string) => {", "\n  };\n")
+    for fn, lines in ((run, ("    setAside(''); setRefineAside('');",
+                             "      const askedAs = signInNow();",
+                             "      if (!stillSignedIn(askedAs)) { setAside(ANSWER_SET_ASIDE); setBusy(false); return; }\n"
+                             "      setResult(r.data);",
+                             "            askedAs);", "          if (rec) setHistoryId(rec.id);")),
+                      (refine, ("    setRefineAside('');", "      const askedAs = signInNow();",
+                                "      if (!stillSignedIn(askedAs)) { setRefineAside(ANSWER_SET_ASIDE); setRefining(false); return; }",
+                                "            refineCount: (prior?.refineCount ?? 0) + 1 }, askedAs);")),
+                      (launch, ("    setAnswerAside('');", "    const askedAs = signInNow();",
+                                "      const data = await res.json();\n      if (!stillSignedIn(askedAs)) {\n"
+                                "        rememberGenesis({ running: null }, owner);\n        setHere(null);\n"
+                                "        setAnswerAside(ANSWER_SET_ASIDE);\n        setRunning(false);\n        return;\n"
+                                "      }\n      setResult(data);",
+                                "          vsb_id: data?.established_vsb?.vsb_id }, askedAs);"))):
+        at = [fn.index(line) if fn.count(line) == 1 else -1 for line in lines]
+        assert -1 not in at and at == sorted(at), ("a save site no longer holds this, once and in order",
+                                                   [lines[k] for k, a in enumerate(at) if a == -1], at)
+    assert ("{submitLabel} </Button> {aside && <p role=\"status\" className=\"text-[10px] font-bold text-amber-400 "
+            "leading-relaxed\">{aside}</p>}") in flat(dt), "the run's set-aside is not said beside its button"
+    assert ("Refine </Button> </div> {refineAside && <p role=\"status\" className=\"text-[10px] font-bold text-amber-400 "
+            "leading-relaxed\">{refineAside}</p>}") in flat(dt), "the rewrite's set-aside is not said beside Refine"
+    assert ("'Launch Genesis Journey')} </Button> {answerAside && <p role=\"status\" className=\"text-amber-400 text-xs "
+            "font-bold leading-relaxed\">{answerAside}</p>}") in flat(gj), "the launch's set-aside is not said beside it"
+    assert flat(dt).count("{aside}") == 1 and flat(dt).count("{refineAside}") == 1 and flat(gj).count("{answerAside}") == 1
+    for rel in ("pages/MyWork.test.tsx", "pages/MyWork.richtext.test.tsx", "pages/synthesis/GenesisJourney.memory.test.tsx"):
+        t = read(FE + rel)
+        assert t.count("saveOutput(") == t.count("signInNow());"), (rel, "a made-up save does not name its sign-in")
+
+    #  4. THE RENDERED TEST
+    spec = read(FE + "components/DomainTool.signin.test.tsx")
+    for line in ("import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';",
+                 "import tool from './DomainTool.fixture.json';", "import captured from './layout/WorkspaceSync.fixture.json';",
+                 "import journeyAnswers from '../pages/synthesis/GenesisJourney.fixture.json';",
+                 "import delivered from '../pages/Deliverables.fixture.json';", "import { DomainTool } from './DomainTool';",
+                 "import { WorkspaceSync } from './layout/WorkspaceSync';",
+                 "import { GenesisJourney } from '../pages/synthesis/GenesisJourney';",
+                 "import { clearToken, setToken } from '../lib/auth';",
+                 "import { saveOutput, signInNow } from '../lib/outputHistory';",
+                 "    sent.push({ what, token: localStorage.getItem(TOKEN_KEY) });\n"
+                 "    if (holding.has(what)) await new Promise<void>(go => { waiting[what] = go; });",
+                 "      reads.push(token);\n      if (reads.length > CAP) return new Promise<never>(() => undefined);",
+                 "      const body = JSON.parse(String(init.body)) as Put['body'];\n      puts.push({ token, body });\n",
+                 "    } else if (url === JOURNEY && init?.method === 'POST') {\n      await held('journey');",
+                 "    await new Promise(r => setTimeout(r, 0));\n",
+                 "    if (url === ENDPOINT) { await held('tool');", "    if (url === REFINE) { await held('refine');",
+                 "const settle = () => act(async () => { await new Promise(r => setTimeout(r, SETTLE_MS)); });",
+                 "  const claims = btoa(JSON.stringify({ sub, uid, type: 'access', w1690_issued: issued }))",
+                 "const TOKEN_A = tokenFor(UID_A, captured.me_a.body.username, 'first');",
+                 "const TOKEN_A_RENEWED = tokenFor(UID_A, captured.me_a.body.username, 'renewed');",
+                 "const TOKEN_B = tokenFor(UID_B, captured.me_b.body.username, 'first');",
+                 "const A_BODY = { history: captured.workspace_a.body.history, prefs: captured.workspace_a.body.prefs };",
+                 "const EMPTY_BODY = { history: [], prefs: {} };",
+                 "  await waitFor(() => expect(stored(HISTORY)).toEqual([RECORD]));\n  await settle();\n"
+                 "  expect(puts).toEqual([{ token: TOKEN_A, body: A_BODY }]);",
+                 "  act(() => clearToken());\n  act(() => setToken(TOKEN_B));\n"
+                 "  await waitFor(() => expect(stored(HISTORY)).toEqual([]));",
+                 "    <WorkspaceSync />\n    <DomainTool title=\"Care plan\""):
+        assert spec.count(line) == 1, ("the rendered test no longer holds this", line)
+    assert "vi.mock(" not in spec, "the rendered test stands a part of the page in with a stub"
+    cap = int(re.search(r"^const CAP = (\d+);", spec, re.M).group(1))
+    settle_ms = int(re.search(r"^const SETTLE_MS = (\d+);", spec, re.M).group(1))
+    delay = int(re.search(r"\n  \}, (\d+)\);\n\}\n$", block(oh, "export function scheduleWorkspacePush(): void {")).group(1))
+    assert 2 <= cap <= 50 and settle_ms >= delay + 200, ("the read bound is gone, or the PUTs are read before the push "
+                                                          "is due", cap, settle_ms, delay)
+    m = re.search(r"^const SET_ASIDE = ((?:'[^'\n]*'\s*\+?\s*)+);", spec, re.M)
+    assert m and "".join(re.findall(r"'([^'\n]*)'", m.group(1))) == said, "the rendered test looks for another sentence"
+    mine = ("a care plan asked by A and answered after A signed out and B signed in is not kept, shown or pushed",
+            "the care plan for the person still signed in is kept, shown and pushed, as before",
+            "a care plan whose token is renewed while it is out is the same person\\'s, and is kept and pushed",
+            "a rewrite asked by A and answered after B signed in is not kept, shown or pushed, and is said beside Refine",
+            "a Genesis journey launched by A and answered after B signed in is not kept, shown or pushed",
+            "a Genesis journey left running when A leaves the page, answered after B signed in, is not kept or pushed",
+            "a Genesis journey for the person still signed in is kept, shown and pushed, as before",
+            "a Genesis journey whose token is renewed while it is out is the same person\\'s, and is kept and pushed",
+            "My Work keeps nothing saved for a sign-in no longer held, whichever page saves it")
+
+    def body(name):
+        head = f"  it('{name}', async () => {{"
+        assert spec.count(head) == 1, name
+        s = spec.index(head)
+        return spec[s:spec.index("\n  }, 20000);\n", s)]
+    two = "    expect(puts).toEqual([{ token: TOKEN_A, body: A_BODY }, { token: TOKEN_B, body: EMPTY_BODY }]);"
+    want = {0: ("    localStorage.setItem(TOKEN_KEY, TOKEN_A);", "    render(careTool());", "    await bootedAsA(puts);",
+                "    hold('tool');", "    await askCarePlan();",
+                "    await waitFor(() => expect(sent).toEqual([{ what: 'tool', token: TOKEN_A }]));",
+                "    await aSignsOutAndBSignsIn();", "    await act(async () => { letGo('tool'); });",
+                "    await waitFor(() => expect(screen.getByText(SET_ASIDE)).toBeInTheDocument());", "    await settle();",
+                "    expect(reads).toEqual([TOKEN_A, TOKEN_B]);",
+                "    expect(screen.getByText(SET_ASIDE).previousElementSibling).toBe(build());",
+                "    expect(screen.queryByRole('heading', { name: 'Result' })).toBeNull();",
+                "    expect(document.body.textContent).not.toContain(SHOWN);", "    expect(stored(HISTORY)).toEqual([]);",
+                "    expect(localStorage.getItem(PREFS)).toBeNull();", two,
+                "    expect(JSON.stringify(puts.slice(1))).not.toContain(TYPED);"),
+            1: ("    await bootedAsA(puts);", "    hold('tool');", "    await askCarePlan();",
+                "    await act(async () => { letGo('tool'); });",
+                "    await waitFor(() => expect(screen.getByRole('heading', { name: 'Result' })).toBeInTheDocument());",
+                "    expect(screen.getByText(SHOWN)).toBeInTheDocument();", "    expect(screen.queryByText(SET_ASIDE)).toBeNull();",
+                "    await settle();", "      [['domain-tool', 'Care plan', ENDPOINT, TYPED], [RECORD.kind, RECORD.title, undefined, RECORD.input]]);",
+                "    expect(puts).toEqual([{ token: TOKEN_A, body: A_BODY },\n"
+                "                          { token: TOKEN_A, body: { history: kept, prefs: captured.workspace_a.body.prefs } }]);"),
+            2: ("    await bootedAsA(puts);", "    hold('tool');", "    await askCarePlan();",
+                "    act(() => { localStorage.setItem(TOKEN_KEY, TOKEN_A_RENEWED); });",
+                "    await act(async () => { letGo('tool'); });", "    expect(screen.queryByText(SET_ASIDE)).toBeNull();",
+                "    await settle();", "    expect(kept.map(r => r.input)).toEqual([TYPED, RECORD.input]);",
+                "    expect(puts).toEqual([{ token: TOKEN_A, body: A_BODY },\n"
+                "                          { token: TOKEN_A_RENEWED, body: { history: kept, prefs: captured.workspace_a.body.prefs } }]);"),
+            3: ("    await bootedAsA(puts);", "    await askCarePlan();", "    await settle();\n    expect(puts.length).toBe(2);",
+                "    hold('refine');",
+                "    await waitFor(() => expect(sent).toEqual([{ what: 'tool', token: TOKEN_A }, { what: 'refine', token: TOKEN_A }]));",
+                "    await aSignsOutAndBSignsIn();", "    await act(async () => { letGo('refine'); });",
+                "    await waitFor(() => expect(screen.getByText(SET_ASIDE)).toBeInTheDocument());\n    await settle();",
+                "    expect(screen.getByText(SET_ASIDE).previousElementSibling?.contains(screen.getByRole('button', { name: /Refine/ }))).toBe(true);",
+                "    expect(document.body.textContent).not.toContain('refined ×1');", "    expect(stored(HISTORY)).toEqual([]);",
+                "    expect(puts.map(p => p.token)).toEqual([TOKEN_A, TOKEN_A, TOKEN_B]);",
+                "    expect(puts[2]).toEqual({ token: TOKEN_B, body: EMPTY_BODY });",
+                "    expect(JSON.stringify(puts)).not.toContain(JSON.stringify(REWRITE).slice(1, 120));"),
+            4: ("    render(<MemoryRouter><WorkspaceSync /></MemoryRouter>);", "    await bootedAsA(puts);", "    hold('journey');",
+                "    await launchJourney();", "    await aSignsOutAndBSignsIn();", "    await act(async () => { letGo('journey'); });",
+                "    await waitFor(() => expect(screen.getByText(SET_ASIDE)).toBeInTheDocument());", "    await settle();",
+                "    expect(screen.getByText(SET_ASIDE).previousElementSibling).toBe(launchButton());",
+                "    expect(screen.queryByText(JOURNEY_SHOWN)).toBeNull();", "    expect(stored(HISTORY)).toEqual([]);", two,
+                "    expect(memoryOf(UID_A)?.running).toBeNull();", "    expect(memoryOf(UID_B)).toBeNull();"),
+            5: ("    await bootedAsA(puts);", "    hold('journey');", "    await launchJourney();", "    page.unmount();",
+                "    await aSignsOutAndBSignsIn();", "    await act(async () => { letGo('journey'); });",
+                "    await waitFor(() => expect(memoryOf(UID_A)?.running).toBeNull());", "    await settle();",
+                "    expect(stored(HISTORY)).toEqual([]);", two),
+            6: ("    await bootedAsA(puts);", "    hold('journey');", "    await launchJourney();",
+                "    await act(async () => { letGo('journey'); });",
+                "    await waitFor(() => expect(screen.getByText(JOURNEY_SHOWN)).toBeInTheDocument());", "    await settle();",
+                "    expect(kept.map(r => [r.kind, r.input])).toEqual([['genesis', IDEA], [RECORD.kind, RECORD.input]]);",
+                "    expect(puts).toEqual([{ token: TOKEN_A, body: A_BODY },\n"
+                "                          { token: TOKEN_A, body: { history: kept, prefs: captured.workspace_a.body.prefs } }]);"),
+            7: ("    await bootedAsA(puts);", "    hold('journey');", "    await launchJourney();",
+                "    act(() => { localStorage.setItem(TOKEN_KEY, TOKEN_A_RENEWED); });",
+                "    await act(async () => { letGo('journey'); });", "    await settle();",
+                "    expect(puts.map(p => p.token)).toEqual([TOKEN_A, TOKEN_A_RENEWED]);",
+                "    expect(puts[1].body.history).toEqual(kept);"),
+            8: ("    const askedAsA = signInNow();", "    act(() => clearToken());", "    act(() => setToken(TOKEN_B));",
+                "    expect(saveOutput(late, askedAsA)).toBeNull();", "    expect(saveOutput(late, undefined as never)).toBeNull();",
+                "    expect(localStorage.getItem(HISTORY)).toBeNull();", "    await settle();",
+                "    expect(puts).toEqual([{ token: TOKEN_B, body: { history: [own], prefs: {} } }]);")}
+    for i, name in enumerate(mine):
+        b = body(name)
+        for line in want[i]:
+            assert b.count(line) == 1, (name, "does not hold this once", line)
+        at = [b.index(line) for line in want[i]]
+        assert at == sorted(at), (name, "out of order")
+        #  every case's PUTs are read only after the push's own wait, and its last reads after its last wait
+        waits = [w.start() for w in re.finditer(r"    await settle\(\);", b)]
+        reads_ = [r.start() for r in re.finditer(r"expect\((?:JSON\.stringify\()?puts\b", b)]
+        assert waits and reads_ and waits[0] < reads_[0] and waits[-1] < reads_[-1], (name, "PUTs read before the wait")
+    #  the tokens are in the shape the server issues: its claims name the account by its uid
+    import agentic_core.auth.core as _ac1690
+    claims = _ac1690._claims({"username": "w1690-made-up", "user_id": "w1690-made-up-uid", "role": "user"}, "access")
+    assert (claims.get("sub"), claims.get("uid"), claims.get("type")) == ("w1690-made-up", "w1690-made-up-uid", "access"), (
+        "the server's tokens no longer name the account by its uid: lib/outputHistory.ts's accountOf reads it", claims)
+    fx = json.loads(read(FE + "components/layout/WorkspaceSync.fixture.json"))
+    assert fx["me_a"]["body"]["user_id"] != fx["me_b"]["body"]["user_id"] and fx["workspace_b"]["body"]["history"] == []
+    tl = json.loads(read(FE + "components/DomainTool.fixture.json"))
+    assert tl["care_plan_echo"]["endpoint"] == "/api/v1/care/care-plan" and tl["care_plan_echo"]["body"]["disclaimer"]
+    assert json.loads(read(FE + "pages/Deliverables.fixture.json"))["refine"]["refined"]
+
+    #  5. THE ROWS, found by title (their ids are whatever the register gave them)
+    items = [r for r in json.loads(read("docs/FOLLOWUPS.json"))["items"] if isinstance(r, dict)]
+    title = ("An AI answer that comes after a change of who is signed in is saved into the next person's My Work and "
+             "pushed to their server workspace")
+    rows = [r for r in items if r.get("title") == title]
+    assert len(rows) == 1, ("the row this round builds is not on the register once", len(rows))
+    row = rows[0]
+    assert (row["slot"], row["files"], row["severity"]) == (
+        "P4.1", [FE + "components/DomainTool.tsx", FE + "pages/synthesis/GenesisJourney.tsx"], "medium"), row
+    assert (row["status"], row.get("closed_by")) in (("open", None), ("done", "W1690")), (row["status"], row.get("closed_by"))
+    left = [r for r in items if r.get("title") == (
+        "A session renewal whose answer is read after a change of who is signed in stores the last person's renewed "
+        "token over the next person's sign-in")]
+    #  review 2 (2026-11-28): medium, not low - inside its window the next person acts as the last
+    assert len(left) == 1 and (left[0]["slot"], left[0]["files"], left[0]["severity"]) == (
+        "P4.1", [FE + "lib/auth.ts"], "medium"), left
+
+    #  6. ...and its rendered test passes: that one file, run here
+    app_dir = root / "apps" / "workstation-superapp"
+    runner = next((p for p in (app_dir / "node_modules/vitest/vitest.mjs", root / "node_modules/vitest/vitest.mjs")
+                   if p.is_file()), None)
+    node = shutil.which("node")
+    if runner is None or node is None:
+        pytest.skip("W1690: every check but the rendered test held; the frontend's test runner is not installed here "
+                    "(the backend CI job installs no node modules), so DomainTool.signin.test.tsx is run by the "
+                    "frontend job's vitest run")
+    report = tmp_path / "w1690_vitest.json"
+    ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--minWorkers=1", "--reporter=json",
+                          f"--outputFile={report}", "src/components/DomainTool.signin.test.tsx"],
+                         cwd=app_dir, capture_output=True, text=True, timeout=900)
+    assert ran.returncode == 0 and report.is_file(), ("the rendered test did not pass", ran.returncode,
+                                                      ran.stdout[-1500:], ran.stderr[-1500:])
+    res = json.loads(report.read_text(encoding="utf-8"))
+    assert [pathlib.Path(t["name"]).name for t in res["testResults"]] == ["DomainTool.signin.test.tsx"], res["testResults"]
     cases = {c["title"]: c["status"] for t in res["testResults"] for c in t["assertionResults"]}
     assert res["numFailedTests"] == 0 and cases and set(cases.values()) == {"passed"}, cases
     assert {n.replace("\\'", "'") for n in mine} <= set(cases), ("a case of this round's did not run",

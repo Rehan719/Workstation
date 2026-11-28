@@ -30419,10 +30419,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1690",
       "note": "",
-      "slot_source": "P4.1, as FU-1962 (W1687) and W1688: what the shell does when who is signed in changes is that item's readiness for sign-in on"
+      "slot_source": "P4.1, as FU-1962 (W1687) and W1688: what the shell does when who is signed in changes is that item's readiness for sign-in on",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1690: reproduced first, then fixed at one choke point. saveOutput (apps/workstation-superapp/src/lib/outputHistory.ts), the one way an answer is added to My Work's store, now takes the sign-in its request was sent under (a SignIn, kept by the page with signInNow as its request starts) and its first act is to ask stillSignedIn, which calls W1688's same-sign-in check (stillSignedInAs: the same token, or one issued to the same account, so a renewal is the same person): an answer that comes after a change of who is signed in is set aside before anything is written, so nothing of it is kept in this browser and nothing is pushed. Every caller of saveOutput in the app, found by grep, is one of the three the row names: DomainTool's run and refine (components/DomainTool.tsx) and the Genesis journey's launch (pages/synthesis/GenesisJourney.tsx). Each keeps the sign-in as its request starts, asks stillSignedIn straight after its last wait, before anything of the answer is shown, and when that sign-in is no longer held shows nothing, keeps nothing and says, beside the button that asked (the tool's button, Refine, Launch), \"Who is signed in changed while this answer was on its way, so it was set aside: it is not shown, not kept in My Work and not saved to the account signed in now.\"; the launch, which keeps running after the person leaves the page, lets the sending account's record of the run go so the journey is not said to be running for ever. Reproduced on W1688's tree with the real WorkspaceSync and the real DomainTool or Genesis page mounted against the routes' captured answers: a care plan asked by A, held while A signed out and B signed in, then answered, was in B's store with what A typed and in the one PUT under B's token; a rewrite and a Genesis journey the same, the journey also with its page left. Every other read-then-save across a wait into a per-person browser store in the app's sources was read: the drafts and the Genesis memory are kept under the account that typed or sent them, the preferences are saved on a click, and the workspace read and push are W1688's; the one left, the session renewal's exchange in lib/auth.ts, is registered by w1690_part2_apply.py (medium: inside its window the next person acts as the last). components/DomainTool.signin.test.tsx (new) mounts the real WorkspaceSync with the real DomainTool or Genesis page and records every PUT with its token and body: across a sign-out and another account's sign-in nothing of A's is in B's store, page or PUTs (two PUTs, A's own before and B's own empty one), for a care plan, a rewrite and a journey with its page open or left; the ordinary case and a renewal still save and push; the store keeps nothing for a sign-in no longer held. Against W1688's tree five of the nine were red (the four that cross a change of who is signed in, by what they found kept and put, and the store's own case, whose signInNow was not there yet); after the fix all nine pass. test_w1690 holds the choke point, the check at every save site found by grep, the sentences beside their buttons, the rendered test's lines and both rows, and runs that one vitest file."
     },
     {
       "id": "FU-2009",
@@ -30443,6 +30446,23 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P4.1, as FU-1962 (W1687) and W1688: what the shell does when who is signed in changes is that item's readiness for sign-in on"
+    },
+    {
+      "id": "FU-2010",
+      "title": "A session renewal whose answer is read after a change of who is signed in stores the last person's renewed token over the next person's sign-in",
+      "why": "Found in W1690 (2026-11-28) by reading every read-then-save across a wait into a per-person browser store in apps/workstation-superapp/src; not driven. W1688 and W1690 keep the workspace read, the push and every AI answer saved to My Work for the sign-in they were made for. lib/auth.ts's exchange, the silent renewal a 401 starts (W1253), sends the stored refresh token and, once the answer's headers are in, asks whether the sign-in and the refresh token it was asked under are still held (getRefreshToken() !== held || getToken() !== from); it then waits again, for the answer's body (bodyOrNull), and acts on what it read without asking again: it stores the renewed access token (localStorage.setItem) and the renewed refresh token (setRefreshToken), or, for a renewal refused, removes the refresh token held by then. A sign-out and another person's sign-in in that wait (in another tab, which shares this storage, or in this page) would have the first person's renewed token stored over the second person's: this browser, every tab of it, then signed in as the first person, with the second person's stores just cleared, so what the second person does next is kept for and pushed to the first person's account; a refused renewal would remove the second person's refresh token, so their session could not be renewed. The window is one body read of a small answer, after a 401; medium all the same (review 2, 2026-11-28), since inside it the next person acts as the last. lib/auth.ts is pinned by test_w1237, test_w1253 and test_w1687, and W1690 does not edit it. ACCEPT: the exchange asks again after its last wait, before it stores or removes anything, whether the sign-in and the refresh token it was asked under are still held, and stores and removes nothing when they are not; a test holds the refresh route's body across a sign-out and another account's sign-in and finds the second account's token and refresh token kept. Blind: drop the second check, and it is red.",
+      "source": "W1690 (every read-then-save across a wait into a per-person browser store, read in the app's sources)",
+      "found": "2026-11-28",
+      "files": [
+        "apps/workstation-superapp/src/lib/auth.ts"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1, as FU-1962 (W1687), W1688 and W1690: what the shell does when who is signed in changes is that item's readiness for sign-in on"
     }
   ],
   "routes": [

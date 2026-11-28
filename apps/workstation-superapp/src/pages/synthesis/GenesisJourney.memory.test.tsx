@@ -11,7 +11,7 @@ import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { listOutputs, saveOutput } from '../../lib/outputHistory';
+import { listOutputs, saveOutput, signInNow } from '../../lib/outputHistory';   // W1690 - a save names its sign-in
 import captured from './GenesisJourney.fixture.json';
 import { GenesisJourney } from './GenesisJourney';
 
@@ -139,7 +139,8 @@ describe('Genesis keeps what the person typed and says where the result is kept 
       + 'running, and its result will be saved in My Work and shown here when it finishes\\. If the page was reloaded or '
       + 'closed, the result was not saved: run the journey again\\.$')));
     expect(linkTo()).toBe('/my-work');
-    saveOutput({ id, kind: 'genesis', title: 'Genesis: W1254 made up', output: 'W1254 made up: what the page that sent it saved' });
+    saveOutput({ id, kind: 'genesis', title: 'Genesis: W1254 made up', output: 'W1254 made up: what the page that sent it saved' },
+               signInNow());
     await waitFor(() => expect(said()).toMatch(
       /^Your journey finished while you were away\. Your result is saved in My Work: "Genesis: W1254 made up", saved /));
     expect(linkTo()).toBe(`/my-work?item=${id}`);
