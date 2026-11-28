@@ -142,14 +142,16 @@
   },
   {
    "id": "quran-children-and-scholar",
-   "holds": "the children's tools, the Quran platform's intelligence and the scholar's review",
+   "holds": "the children's tools, the Quran platform's intelligence and the scholar's review, and each children's tool's screen, held behind the gate",
    "modules": [
     "agentic_core.api.qep_children",
     "agentic_core.api.qep_intelligence",
     "agentic_core.api.qep_analytics",
     "agentic_core.api.scholar_review"
    ],
-   "pages": []
+   "pages": [
+    "./pages/children"
+   ]
   },
   {
    "id": "domain-pages-and-review",

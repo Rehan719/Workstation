@@ -451,5 +451,236 @@
    "route": "/api/v1/scholar-review/pack",
    "cause_established": false
   }
+ },
+ "pack_1813": {
+  "status": 200,
+  "body": {
+   "pack_hash": "bf6d5f095973863f14ccbe179dfae262",
+   "state": "awaiting_review",
+   "basis": "no scholar has decided on this pack",
+   "decision": null,
+   "sections": {
+    "rules": [
+     {
+      "id": "R1",
+      "rule": "W1813 made up: rule 1 every children's tool keeps"
+     },
+     {
+      "id": "R2",
+      "rule": "W1813 made up: rule 2 every children's tool keeps"
+     },
+     {
+      "id": "R3",
+      "rule": "W1813 made up: rule 3 every children's tool keeps"
+     },
+     {
+      "id": "R4",
+      "rule": "W1813 made up: rule 4 every children's tool keeps"
+     },
+     {
+      "id": "R5",
+      "rule": "W1813 made up: rule 5 every children's tool keeps"
+     },
+     {
+      "id": "R6",
+      "rule": "W1813 made up: rule 6 every children's tool keeps"
+     },
+     {
+      "id": "R7",
+      "rule": "W1813 made up: rule 7 every children's tool keeps"
+     }
+    ],
+    "tools": [
+     {
+      "id": "memorisation-practice",
+      "name": "W1813 made-up tool 1",
+      "run_by": "W1813 made up: run by of tool 1",
+      "what_a_child_sees": "W1813 made up: what a child sees of tool 1",
+      "steps": [
+       "W1813 made up: step 1 of tool 1",
+       "W1813 made up: step 2 of tool 1",
+       "W1813 made up: step 3 of tool 1",
+       "W1813 made up: step 4 of tool 1",
+       "W1813 made up: step 5 of tool 1",
+       "W1813 made up: step 6 of tool 1"
+      ],
+      "wording": [
+       "W1813 made up: wording 1 of tool 1",
+       "W1813 made up: wording 2 of tool 1",
+       "W1813 made up: wording 3 of tool 1",
+       "W1813 made up: wording 4 of tool 1",
+       "W1813 made up: wording 5 of tool 1"
+      ],
+      "arabic_from": "W1813 made up: arabic from of tool 1",
+      "receives": "W1813 made up: receives of tool 1",
+      "retains": "W1813 made up: retains of tool 1",
+      "screen": "/children/memorisation-practice",
+      "routes": [
+       "GET /api/v1/qep/children/memorisation/{surah_number}/{ayah_number}",
+       "GET /api/v1/qep/children/memorisation/{surah_number}/{ayah_number}/next"
+      ]
+     },
+     {
+      "id": "own-past-challenge",
+      "name": "W1813 made-up tool 2",
+      "run_by": "W1813 made up: run by of tool 2",
+      "what_a_child_sees": "W1813 made up: what a child sees of tool 2",
+      "steps": [
+       "W1813 made up: step 1 of tool 2",
+       "W1813 made up: step 2 of tool 2",
+       "W1813 made up: step 3 of tool 2",
+       "W1813 made up: step 4 of tool 2",
+       "W1813 made up: step 5 of tool 2"
+      ],
+      "wording": [
+       "W1813 made up: wording 1 of tool 2",
+       "W1813 made up: wording 2 of tool 2",
+       "W1813 made up: wording 3 of tool 2",
+       "W1813 made up: wording 4 of tool 2"
+      ],
+      "arabic_from": "W1813 made up: arabic from of tool 2",
+      "receives": "W1813 made up: receives of tool 2",
+      "retains": "W1813 made up: retains of tool 2",
+      "screen": "/children/own-past-challenge",
+      "routes": [
+       "POST /api/v1/qep/children/challenge/{child}/practised",
+       "GET /api/v1/qep/children/challenge/{child}",
+       "DELETE /api/v1/qep/children/challenge/{child}"
+      ]
+     },
+     {
+      "id": "teaching-aids",
+      "name": "W1813 made-up tool 3",
+      "run_by": "W1813 made up: run by of tool 3",
+      "what_a_child_sees": "W1813 made up: what a child sees of tool 3",
+      "steps": [
+       "W1813 made up: step 1 of tool 3",
+       "W1813 made up: step 2 of tool 3",
+       "W1813 made up: step 3 of tool 3",
+       "W1813 made up: step 4 of tool 3",
+       "W1813 made up: step 5 of tool 3"
+      ],
+      "wording": [
+       "W1813 made up: wording 1 of tool 3",
+       "W1813 made up: wording 2 of tool 3",
+       "W1813 made up: wording 3 of tool 3",
+       "W1813 made up: wording 4 of tool 3"
+      ],
+      "arabic_from": "W1813 made up: arabic from of tool 3",
+      "receives": "W1813 made up: receives of tool 3",
+      "retains": "W1813 made up: retains of tool 3",
+      "screen": "/children/teaching-aids",
+      "routes": [
+       "GET /api/v1/qep/children/teaching/sheet/{surah_number}"
+      ]
+     },
+     {
+      "id": "private-reflection",
+      "name": "W1813 made-up tool 4",
+      "run_by": "W1813 made up: run by of tool 4",
+      "what_a_child_sees": "W1813 made up: what a child sees of tool 4",
+      "steps": [
+       "W1813 made up: step 1 of tool 4",
+       "W1813 made up: step 2 of tool 4",
+       "W1813 made up: step 3 of tool 4",
+       "W1813 made up: step 4 of tool 4"
+      ],
+      "wording": [
+       "W1813 made up: wording 1 of tool 4",
+       "W1813 made up: wording 2 of tool 4"
+      ],
+      "arabic_from": "W1813 made up: arabic from of tool 4",
+      "receives": "W1813 made up: receives of tool 4",
+      "retains": "W1813 made up: retains of tool 4",
+      "screen": "/children/private-reflection",
+      "routes": [
+       "GET /api/v1/qep/children/reflection/prompts"
+      ]
+     },
+     {
+      "id": "self-check-in",
+      "name": "W1813 made-up tool 5",
+      "run_by": "W1813 made up: run by of tool 5",
+      "what_a_child_sees": "W1813 made up: what a child sees of tool 5",
+      "steps": [
+       "W1813 made up: step 1 of tool 5",
+       "W1813 made up: step 2 of tool 5",
+       "W1813 made up: step 3 of tool 5",
+       "W1813 made up: step 4 of tool 5"
+      ],
+      "questions": [
+       {
+        "id": "feel",
+        "question": "W1813 made up: question 1 of tool 5",
+        "answers": [
+         "W1813 made up: answer 1",
+         "W1813 made up: answer 2",
+         "W1813 made up: answer 3",
+         "W1813 made up: answer 4"
+        ]
+       },
+       {
+        "id": "help",
+        "question": "W1813 made up: question 2 of tool 5",
+        "answers": [
+         "W1813 made up: answer 1",
+         "W1813 made up: answer 2",
+         "W1813 made up: answer 3"
+        ]
+       }
+      ],
+      "wording": [
+       "W1813 made up: wording 1 of tool 5",
+       "W1813 made up: wording 2 of tool 5",
+       "W1813 made up: wording 3 of tool 5"
+      ],
+      "arabic_from": "W1813 made up: arabic from of tool 5",
+      "receives": "W1813 made up: receives of tool 5",
+      "retains": "W1813 made up: retains of tool 5",
+      "screen": "/children/self-check-in",
+      "routes": [
+       "GET /api/v1/qep/children/check-in/questions"
+      ]
+     }
+    ],
+    "learner_content": [
+     {
+      "content_key": "children-reflection:176df9b439e62657",
+      "surface": "children-reflection-prompt",
+      "reference": "",
+      "body": "W1813 made up: a reflection prompt a scholar approved",
+      "body_hash": "176df9b439e62657384438cec2cf998d",
+      "state": "approved"
+     },
+     {
+      "content_key": "w1813-lesson-c8616c",
+      "surface": "qep-lesson",
+      "reference": "",
+      "body": "W1813 made up: a learner text awaiting the scholar",
+      "body_hash": "ab01748e829eb45a0ae31f004707c4f5",
+      "state": "in_review"
+     }
+    ]
+   },
+   "counts": {
+    "rules": 7,
+    "tools": 5,
+    "learner_content": 2
+   },
+   "whole": "one decision covers everything in this pack; a change to any part re-opens review",
+   "learner_content_basis": "every item: this account is a scholar on the roster, and a scholar on the roster decides on each",
+   "children_tools": {
+    "open": false,
+    "pack_hash": "bf6d5f095973863f14ccbe179dfae262",
+    "pack_state": "awaiting_review",
+    "released": false,
+    "basis": "HELD: the scholar's approval pack is awaiting review: no scholar has decided on this pack; and no dated release record of the Owner's names this pack (only the Owner's command on the machine writes one)"
+   },
+   "footing": {
+    "authentication": "on",
+    "who_adds_a_scholar": "an administrator",
+    "who_decides": "only the account whose username is the scholar's id"
+   }
+  }
  }
 }

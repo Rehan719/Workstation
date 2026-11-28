@@ -67323,6 +67323,8 @@ def test_w739_the_scholar_sees_and_decides_the_childrens_tools_as_one_pack(clien
     assert _ap.children_tools_open()["open"] is False
     import agentic_core.auth.core as _auth
     monkeypatch.setattr(_auth, "auth_enabled", lambda: True)
+    assert _ap.children_tools_open()["open"] is False      # W1728 - approved, and not yet released by the Owner
+    _w1728_the_owner_releases_the_current_pack()   # W1728 - the gate's third condition, the Owner's release
     assert _ap.children_tools_open()["open"] is True
     #     ...and ANY change to the pack re-opens review and holds the tools again
     _sr.submit(f"w739-lesson2-{_tag}", "qep-lesson", "w739 a second lesson text")
@@ -80437,6 +80439,7 @@ def test_w944_p521_a_childs_challenge_is_against_their_own_past_only_and_opens_o
     ok = client.post("/api/v1/scholar-review/pack/decide", headers=hs,
                      json={"scholar_id": sid, "decision": "approve", "seen_hash": seen})
     assert ok.status_code == 200, ok.text[:200]
+    _w1728_the_owner_releases_the_current_pack()   # W1728 - the gate's third condition, the Owner's release
     assert _ap.children_tools_open()["open"] is True
 
     #  the adult notes portions practised by child 1 on days in three weeks
@@ -80521,6 +80524,7 @@ def _w945_signed_in_and_open(client, monkeypatch, tag):
     ok = client.post("/api/v1/scholar-review/pack/decide", headers=hs,
                      json={"scholar_id": sid, "decision": "approve", "seen_hash": seen})
     assert ok.status_code == 200, ok.text[:200]
+    _w1728_the_owner_releases_the_current_pack()   # W1728 - the gate's third condition, the Owner's release
     assert _ap945.children_tools_open()["open"] is True
     return ha
 
@@ -80643,6 +80647,7 @@ def test_w946_p521_a_reflection_prompt_is_a_persons_words_a_scholar_approved_and
     seen = client.get("/api/v1/scholar-review/pack", headers=hs).json()["pack_hash"]
     assert client.post("/api/v1/scholar-review/pack/decide", headers=hs,
                        json={"scholar_id": sid, "decision": "approve", "seen_hash": seen}).status_code == 200
+    _w1728_the_owner_releases_the_current_pack()   # W1728 - the gate's third condition, the Owner's release
     assert _ap.children_tools_open()["open"] is True
 
     shown = client.get(f"{prefix}/reflection/prompts", headers=ha)
@@ -132011,3 +132016,672 @@ def test_w1807_guidance_and_one_judgment_are_shown_word_for_word_from_their_publ
         rows = [x for x in items if x.get("title", "").startswith(start)]
         assert len(rows) == 1 and rows[0]["slot"] == "P5.20" and (
             rows[0]["status"] == "open" or rows[0].get("closed_by") in ("W1722", "W1807")), (start, rows)
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  M07 (W1728, then W1813; P5.21, a children's round) - the children's gate opens only on the Owner's dated release
+#  record and each tool says what it receives and retains; the pack is decided whole and every built tool is held on
+#  a screen that says why in the gate's own sentence
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+def _w1728_the_owner_releases_the_current_pack():
+    """W1728 - the Owner's dated release of the current pack, through the Owner's writer (agentic_core/owner_records.py,
+    the function its command on the machine calls), every condition attested yes today. An older test that opens the
+    children's gate for real writes this after the scholar's approval, as the Owner would."""
+    import time
+    from agentic_core import owner_records as _or1728
+    from agentic_core.religious_domain import approval_pack as _ap1728
+    today = time.strftime("%Y-%m-%d", time.gmtime())
+    return _or1728.record("children-release", "release",
+                          {k: {"answer": "yes", "on": today} for k in _ap1728.RELEASE_ATTESTATIONS})
+
+
+def _w1728_stores(client, monkeypatch, tmp_path, tag):
+    """W1728/W1813 - this test's own users, review store, roster, pack decisions and release records, with sign-in on
+    in this process only (monkeypatch): an administrator, a parent, a scholar on the roster, a reviewer (W1672's role)
+    and a viewer. Returns (headers by kind, names by kind)."""
+    import json
+    from agentic_core.api import scholar_review as sr
+    from agentic_core.auth import core
+    from agentic_core.religious_domain import approval_pack as ap
+    store = tmp_path / "users.json"
+    monkeypatch.setattr(core, "_USER_STORE", store)
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    monkeypatch.setattr(sr, "_review_path", lambda: tmp_path / "scholar_review.json")
+    monkeypatch.setattr(sr, "_roster_path", lambda: tmp_path / "scholar_roster.json")
+    monkeypatch.setattr(ap, "_store_path", lambda: tmp_path / "scholar_pack_decisions.json")
+    monkeypatch.setattr(ap, "_release_path", lambda: tmp_path / "owner_release_records.json")
+    pw = f"w1728 a made-up password {tag}"
+    roles = {"adm": "admin", "adult": "user", "sch": "user", "rev": core.REVIEWER_ROLE, "view": core.READ_ONLY_ROLE}
+    names = {k: f"w1728-{k}-{tag}" for k in roles}
+    store.write_text(json.dumps({
+        "admin": {"user_id": f"w1728-admin-{tag}", "username": "admin", "role": "admin", "password_source": "owner-set",
+                  "hashed_password": core._pwd_ctx.hash(f"w1728 the admin's made-up password {tag}"),
+                  "created_at": "2026-11-28T09:00:00Z", "api_keys": []},
+        **{n: {"user_id": f"{n}-id", "username": n, "role": roles[k], "hashed_password": core._pwd_ctx.hash(pw),
+               "created_at": "2026-11-28T09:00:00Z", "api_keys": []} for k, n in names.items()}}), encoding="utf-8")
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    heads = {}
+    for k, n in names.items():
+        t = client.post("/api/v1/auth/token", data={"username": n, "password": pw})
+        assert t.status_code == 200, (k, t.status_code, t.text[:200])
+        heads[k] = {"Authorization": f"Bearer {t.json()['access_token']}"}
+    sr.add_scholar(names["sch"], "W1728 Made-up Scholar", "stated for the guard", added_by="test_w1728")
+    return heads, names
+
+
+def test_w1728_the_childrens_gate_opens_only_on_a_dated_owner_release_record_and_each_tool_says_what_it_receives_and_retains(
+        client, monkeypatch, tmp_path):
+    """W1728 (P5.21, FU-1929, medium; a children's round, two reviews). children_tools_open() opened on sign-in and the
+    current pack's approval alone; the rulings of 2026-10-13, 2026-11-20 and 2026-11-22 set more conditions (a named
+    safeguarding lead, the regulator's children's-data code read and registered, P5.12's four learner-facing headings,
+    an independent safeguarding review) and asked for a dated Owner release record as a code condition; and no tool's
+    entry said what it receives and retains. Held here, through the real routes, with sign-in on in this process only
+    (monkeypatch) and every store this test's own:
+    1. sign-in on, a scholar on the roster, the current pack approved by the scholar's own account: HELD, the basis
+       naming the missing release record, and a children's route answers 423 with it;
+    2. a release written by the Owner's writer (agentic_core/owner_records.py, the function its command calls) for the
+       current pack, dated after the approval, every condition attested yes: open, and the route answers 200;
+    3. a record for another fingerprint, one dated before the approval, one naming another approval, one missing an
+       attestation, one with an attestation answered no, one dated after itself, one carrying a field the gate does
+       not read, and a withdrawal: each held, each said; the writer refuses a release on a pack not approved, an
+       attestation missing, answered no, undated or dated tomorrow, and writes nothing;
+    4. a later change to the pack (a learner text) holds the tools again, and a new approval is held until the Owner
+       releases that pack;
+    5. nothing but the Owner's command writes a record: no module under agentic_core imports the writer, no route's
+       module is it, and the store's name is in the gate's module only; an administrator, a parent, a reviewer and a
+       viewer, each driving every pack route and every children's route, leave the release store byte for byte; the
+       command refuses a fingerprint not typed again; the seam W1950 fills opens nothing for any account in this tree;
+    6. every tool's entry has receives and retains, as_document and pack.md print both, and the card draws them;
+    7. THE CENSUS: each tool's routes, driven with the gate open, write under the data root exactly what its retains
+       says: the challenge its children_practice file, the two verse tools the shared Quran text cache only, the
+       reflection and the check-in nothing;
+    8. FU-1929, found by its title, open on P5.21 or closed by W1728; no switch is set in any file this round wrote."""
+    import ast
+    import inspect
+    import json
+    import pathlib
+    import re
+    import time
+    import types
+    import uuid
+    from fastapi.routing import APIRoute
+    from agentic_core import owner_records as orec
+    from agentic_core.api import qep_children as qc
+    from agentic_core.api import scholar_review as sr
+    from agentic_core.app_mvp import app
+    from agentic_core.auth import core
+    from agentic_core.config import data_path
+    from agentic_core.religious_domain import api as qep
+    from agentic_core.religious_domain import approval_pack as ap
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    root = pathlib.Path(__file__).resolve().parents[1]
+    tag = uuid.uuid4().hex[:6]
+    prefix = ap.CHILDREN_PREFIX
+    H, N = _w1728_stores(client, monkeypatch, tmp_path, tag)
+    rel_store = ap._release_path()
+
+    #  the verse fetch answers made-up tokens (no Arabic is typed here); the fetch and its cache run as they do
+    class _Resp:
+        def __init__(self, url):
+            self.url = url
+
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {"data": {"text": "tok1 tok2 tok3 tok4"}}
+
+    class _Client:
+        def __init__(self, *a, **k):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *a):
+            return False
+
+        async def get(self, url, *a, **k):
+            return _Resp(url)
+    monkeypatch.setattr(qep, "httpx", types.SimpleNamespace(AsyncClient=_Client))
+    cache = data_path("quran_cache", f"w1728-{tag}")
+    cache.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(qep, "_QURAN_CACHE", cache)
+
+    def gate():
+        return ap.children_tools_open()
+
+    def approve(who="sch"):
+        seen = client.get("/api/v1/scholar-review/pack", headers=H[who]).json()["pack_hash"]
+        return client.post("/api/v1/scholar-review/pack/decide", headers=H[who],
+                           json={"scholar_id": N[who], "decision": "approve", "seen_hash": seen})
+
+    def tool_route():
+        return client.get(f"{prefix}/check-in/questions", headers=H["adult"])
+
+    #  1. APPROVED, NO RELEASE: HELD, AND SAID
+    sr.submit(f"w1728-lesson-{tag}", "qep-lesson", "w1728 a made-up lesson text for review")
+    assert approve().status_code == 200
+    g = gate()
+    assert g["open"] is False and g["pack_state"] == "approved" and g["released"] is False, g
+    assert "sign-in is off" not in g["basis"] and "no dated release record of the Owner's names this pack" in g["basis"]
+    r = tool_route()
+    assert r.status_code == 423 and r.json()["detail"] == g["basis"], (r.status_code, r.text[:300])
+    assert client.get("/api/v1/scholar-review/pack", headers=H["sch"]).json()["children_tools"]["basis"] == g["basis"]
+
+    #  2. THE OWNER'S RELEASE, BY THE WRITER: OPEN
+    good = _w1728_the_owner_releases_the_current_pack()
+    assert set(good) == {"kind", "action", "pack_hash", "approval_at", "at", "attestations", "by"}, sorted(good)
+    assert good["pack_hash"] == g["pack_hash"] and good["by"] == orec.BY and good["action"] == "release"
+    g2 = gate()
+    assert g2["open"] is True and g2["released"] is True and good["at"] in g2["basis"], g2
+    assert tool_route().status_code == 200
+    assert json.loads(rel_store.read_text(encoding="utf-8")) == [good]
+
+    #  3. EACH RECORD THAT IS NOT THE OWNER'S RELEASE OF THIS APPROVAL OF THIS PACK: HELD
+    day0 = good["at"][:10]
+    bad = {
+        "another fingerprint": ({**good, "pack_hash": "0" * 32}, "no dated release record of the Owner's names this pack"),
+        "dated before the approval": ({**good, "at": "2000-01-01T00:00:00Z",
+                                       "attestations": {k: {"answer": "yes", "on": "2000-01-01"}
+                                                        for k in ap.RELEASE_ATTESTATIONS}},
+                                      "is not dated on or after the approval it names"),
+        "another approval": ({**good, "approval_at": "2000-01-01T00:00:00Z"},
+                             "does not name the approval the pack holds now"),
+        "undated": ({**good, "at": ""}, "is not dated on or after the approval it names"),
+        "an attestation missing": ({**good, "attestations": {k: v for k, v in good["attestations"].items()
+                                                             if k != "independent_safeguarding_review_done"}},
+                                   "does not attest, dated, that an independent safeguarding review is done"),
+        "an attestation answered no": ({**good, "attestations": {**good["attestations"], "safeguarding_lead_named":
+                                                                 {"answer": "no", "on": day0}}},
+                                       "does not attest, dated, that a safeguarding lead is named"),
+        "an attestation dated after the record": (
+            {**good, "attestations": {**good["attestations"], "learner_headings_built": {"answer": "yes",
+                                                                                         "on": "2999-01-01"}}},
+            "that P5.12's four learner-facing headings are built"),
+        "an attestation undated": ({**good, "attestations": {**good["attestations"], "learner_headings_built":
+                                                             {"answer": "yes", "on": ""}}},
+                                   "that P5.12's four learner-facing headings are built"),
+        "an attestation with a detail": (
+            {**good, "attestations": {**good["attestations"], "safeguarding_lead_named":
+                                      {"answer": "yes", "on": day0, "who": "w1728 made-up detail"}}},
+            "that a safeguarding lead is named"),
+        "a condition no ruling set": ({**good, "attestations": {**good["attestations"], "w1728_other": {
+            "answer": "yes", "on": day0}}}, "attests more than the conditions"),
+        "a field the gate does not read": ({**good, "name": "w1728 made-up detail"},
+                                           "carries more than a release record holds"),
+        "not the release kind": ({**good, "kind": "w1728-other"}, "no dated release record of the Owner's names"),
+        "dated after now": ({**good, "at": "2999-01-01T00:00:00Z"}, "is dated after now, so it is not read yet"),
+    }
+    for what, (rec, said) in bad.items():
+        rel_store.write_text(json.dumps([rec]), encoding="utf-8")
+        h = gate()
+        assert h["open"] is False and said in h["basis"], (what, h["basis"])
+        rr = tool_route()
+        assert rr.status_code == 423 and rr.json()["detail"] == h["basis"], (what, rr.status_code)
+    #     a store that cannot be read releases nothing: held and said, the route 423, the scholar's pack still answers
+    for raw in (b"[{not json", b"\xef\xbb\xbf" + json.dumps([good]).encode("utf-8"), b"{}", b""):
+        rel_store.write_bytes(raw)
+        h = gate()
+        assert h["open"] is False and "the Owner's release records cannot be read" in h["basis"], (raw[:9], h)
+        rr = tool_route()
+        assert rr.status_code == 423 and rr.json()["detail"] == h["basis"], (raw[:9], rr.status_code)
+        assert client.get("/api/v1/scholar-review/pack", headers=H["sch"]).status_code == 200, raw[:9]
+    rel_store.write_text(json.dumps([good]), encoding="utf-8")
+    assert gate()["open"] is True
+    #     the latest record decides: a withdrawal by the Owner's writer holds the tools again
+    w = orec.record("children-release", "withdraw")
+    assert set(w) == {"kind", "action", "pack_hash", "at", "by"} and w["pack_hash"] == good["pack_hash"], w
+    h = gate()
+    assert h["open"] is False and "the Owner's release of this pack was withdrawn" in h["basis"], h
+    assert tool_route().status_code == 423
+    _w1728_the_owner_releases_the_current_pack()
+    assert gate()["open"] is True
+    #     the writer refuses, and writes nothing, what the gate would not read as the Owner's release
+    before = rel_store.read_bytes()
+    today = good["at"][:10]
+    yes = {k: {"answer": "yes", "on": today} for k in ap.RELEASE_ATTESTATIONS}
+    for what, att in (("one missing", {k: v for k, v in yes.items() if k != "safeguarding_lead_named"}),
+                      ("one answered no", {**yes, "learner_headings_built": {"answer": "no", "on": today}}),
+                      ("one undated", {**yes, "learner_headings_built": {"answer": "yes", "on": "soon"}}),
+                      ("one dated after today", {**yes, "learner_headings_built": {"answer": "yes", "on": "2999-01-01"}}),
+                      ("one no condition", {**yes, "w1728_other": {"answer": "yes", "on": today}}),
+                      ("none", {})):
+        with pytest.raises(orec.Refused):
+            orec.record("children-release", "release", att)
+        assert rel_store.read_bytes() == before, what
+    for kind, action in (("w1728-other", "release"), ("children-release", "approve")):
+        with pytest.raises(orec.Refused):
+            orec.record(kind, action, yes)
+    with pytest.raises(orec.Refused):
+        orec.record("children-release", "withdraw", yes)
+    assert rel_store.read_bytes() == before
+    #     the command asks for the fingerprint again, and refuses one not typed again
+    monkeypatch.setattr("builtins.input", lambda *_a: "0" * 32)
+    argv = ["children-release", "release"] + [f"--attest={k}=yes:{today}" for k in ap.RELEASE_ATTESTATIONS]
+    assert orec.main(argv) == 2 and rel_store.read_bytes() == before
+    monkeypatch.setattr("builtins.input", lambda *_a: gate()["pack_hash"])
+    assert orec.main(argv) == 0 and len(json.loads(rel_store.read_text(encoding="utf-8"))) == len(
+        json.loads(before)) + 1
+    #     the pack moves (a new learner text, approved) after its fingerprint was typed: refused, nothing written
+    before = rel_store.read_bytes()
+
+    def _the_pack_moves_while_typed(*_a):
+        typed = gate()["pack_hash"]
+        sr.submit(f"w1728-moved-{tag}", "qep-lesson", "w1728 a made-up text that moves the pack")
+        assert approve().status_code == 200
+        return typed
+    monkeypatch.setattr("builtins.input", _the_pack_moves_while_typed)
+    assert orec.main(argv) == 2 and rel_store.read_bytes() == before
+    #     review 2 - stopped (ctrl-C) while the record is written: the Owner is told whether it was, never "nothing
+    #     was written" over a record in the store; a store that cannot be read is refused, said, and left as it was
+    import contextlib
+    import io
+    from agentic_core import config as _cfg1728
+    _real_write = _cfg1728.atomic_write_json
+
+    def _stopped_after(p_, d_, **k_):
+        _real_write(p_, d_, **k_)
+        raise KeyboardInterrupt
+
+    def _stopped_before(p_, d_, **k_):
+        raise KeyboardInterrupt
+    for stop, grows, says in ((_stopped_before, 0, "nothing was written"), (_stopped_after, 1, "the record WAS written")):
+        n0 = len(ap.release_records())
+        monkeypatch.setattr("builtins.input", lambda *_a: ap.assemble()["pack_hash"])
+        monkeypatch.setattr(_cfg1728, "atomic_write_json", stop)
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said):
+            assert orec.main(argv) == 130
+        monkeypatch.setattr(_cfg1728, "atomic_write_json", _real_write)
+        assert len(ap.release_records()) == n0 + grows and says in said.getvalue(), (grows, said.getvalue())
+    rel_store.write_bytes(b"[{not json")
+    for act in (["children-release", "show"], argv):
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said):
+            assert orec.main(act) == 2
+        assert "cannot be read whole" in said.getvalue() and rel_store.read_bytes() == b"[{not json", said.getvalue()
+    #     the store as it was before the stopped writes (this test's own), so the legs below read no release of it
+    rel_store.write_bytes(before)
+    h = gate()
+    assert h["open"] is False and h["pack_state"] == "approved" and "no dated release record of the Owner's names" in \
+        h["basis"], h
+
+    #  4. A LATER CHANGE HOLDS THE TOOLS AGAIN; A NEW APPROVAL WAITS FOR THE OWNER'S RELEASE OF THAT PACK
+    sr.submit(f"w1728-lesson2-{tag}", "qep-lesson", "w1728 a second made-up lesson text")
+    h = gate()
+    assert h["open"] is False and h["pack_state"] == "changed_since_approval" and h["released"] is False, h
+    assert approve().status_code == 200
+    h = gate()
+    assert h["open"] is False and h["pack_state"] == "approved" and "no dated release record of the Owner's names" in \
+        h["basis"], h
+    _w1728_the_owner_releases_the_current_pack()
+    assert gate()["open"] is True
+    #     a second approval of the same pack (a later decision) is not the one released: held until released again
+    time.sleep(1.05)                         # a decision is stamped to the second: this one is a later second
+    assert approve().status_code == 200
+    assert "does not name the approval the pack holds now" in gate()["basis"]
+    _w1728_the_owner_releases_the_current_pack()
+    assert gate()["open"] is True
+
+    #  5. NOTHING BUT THE OWNER'S COMMAND WRITES A RECORD
+    importers, named = [], []
+    for f in sorted((root / "agentic_core").rglob("*.py")):
+        if "__pycache__" in f.parts:
+            continue
+        rel = f.relative_to(root).as_posix()
+        text = f.read_text(encoding="utf-8")
+        if "owner_records" in text and rel != "agentic_core/owner_records.py":
+            for n in ast.walk(ast.parse(text, filename=rel)):
+                if isinstance(n, ast.Import) and any(a.name == "agentic_core.owner_records" for a in n.names):
+                    importers.append(rel)
+                if isinstance(n, ast.ImportFrom) and (n.module == "agentic_core.owner_records" or (
+                        n.module == "agentic_core" and any(a.name == "owner_records" for a in n.names))):
+                    importers.append(rel)
+            if re.search(r"importlib|__import__|run_module|run_path", text) and "owner_records" in _code_only(text):
+                importers.append(rel)
+        if ap.RELEASE_STORE in text and rel != "agentic_core/religious_domain/approval_pack.py":
+            named.append(rel)
+    assert importers == [] and named == [], (importers, named)
+    assert not [r_.path for r_ in app.routes if isinstance(r_, APIRoute)
+                and getattr(r_.endpoint, "__module__", "") == "agentic_core.owner_records"]
+    assert ap.RELEASE_STORE not in orec.__doc__ and "def record(" in inspect.getsource(orec)
+    gate_code = _code_only(inspect.getsource(ap.released) + inspect.getsource(ap.release_records))
+    assert not re.search(r"atomic_write|write_text|write_bytes|open\(", gate_code), "the gate writes"
+    #     every account, every pack route and every children's route: the store byte for byte
+    before = rel_store.read_bytes()
+    mounted = sorted({(m, r_.path) for r_ in app.routes if isinstance(r_, APIRoute)
+                      and (r_.path.startswith(prefix + "/") or r_.path.startswith("/api/v1/scholar-review/pack"))
+                      for m in r_.methods})
+    assert len(mounted) >= 10, mounted
+    for who in ("adm", "adult", "rev", "view", "sch"):
+        seen = client.get("/api/v1/scholar-review/pack", headers=H[who]).json().get("pack_hash", "")
+        for m, path in mounted:
+            url = re.sub(r"\{[^}]+\}", "2", path)
+            body = {"scholar_id": N[who], "decision": "approve", "seen_hash": seen, "notes": "w1728",
+                    "action": "release", "kind": "children-release", "attestations": yes,
+                    "surah_number": 1, "from_ayah": 2, "to_ayah": 2}
+            client.request(m, url, headers=H[who], json=body if m in ("POST", "PUT", "PATCH") else None)
+        assert rel_store.read_bytes() == before, ("a route wrote a release record", who)
+    #     the scholar's approval just above is a new decision: held unless stamped in the second of the one released,
+    #     and only the Owner's release opens it again
+    g5 = gate()
+    assert g5["open"] is True or "does not name the approval the pack holds now" in g5["basis"], g5
+    _w1728_the_owner_releases_the_current_pack()
+    assert gate()["open"] is True
+    #     the seam W1950 fills: no account kind opens the hold in this tree, and the router asks the gate for no one
+    for u in (None, {}, {"username": N["rev"], "role": core.REVIEWER_ROLE}, {"username": "admin", "role": "admin"},
+              *({"username": "x", "kind": k} for k in ap.REVIEW_ACCOUNT_KINDS),
+              *({"username": "x", "account_kind": k} for k in ap.REVIEW_ACCOUNT_KINDS)):
+        assert ap.review_account_opens(u) is False, u
+    assert "gate = _ap.children_tools_open()\n" in inspect.getsource(qc._held)
+
+    #  6. RECEIVES AND RETAINS, IN EACH ENTRY, THE DOCUMENT AND THE CARD
+    pack_md = client.get("/api/v1/scholar-review/pack.md", headers=H["sch"]).text
+    for t in ap.CHILDREN_TOOLS:
+        assert str(t.get("receives") or "").strip() and str(t.get("retains") or "").strip(), t["id"]
+        assert f"What it receives: {t['receives']}" in pack_md and f"What it retains: {t['retains']}" in pack_md, t["id"]
+        assert f"What it receives: {t['receives']}" in ap.as_document()
+    card = _code_only((root / "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.tsx").read_text(
+        encoding="utf-8"))
+    assert 'data-testid="pack-tool-receives">What it receives: {t.receives}</p>' in card
+    assert 'data-testid="pack-tool-retains">What it retains: {t.retains}</p>' in card
+
+    #  7. THE CENSUS: WHAT EACH TOOL WRITES IS WHAT ITS RETAINS SAYS
+    droot = data_path()
+
+    def files():
+        return {p.relative_to(droot).as_posix(): p.stat().st_mtime_ns for p in droot.rglob("*") if p.is_file()}
+
+    calls = {
+        "memorisation-practice": [("GET", f"{prefix}/memorisation/1/2"), ("GET", f"{prefix}/memorisation/1/2/next"),
+                                  ("GET", f"{prefix}/memorisation/1/3?reveal=true")],
+        "own-past-challenge": [("POST", f"{prefix}/challenge/3/practised"), ("GET", f"{prefix}/challenge/3"),
+                               ("POST", f"{prefix}/challenge/3/practised")],
+        "teaching-aids": [("GET", f"{prefix}/teaching/sheet/1?from_ayah=4&to_ayah=5"),
+                          ("GET", f"{prefix}/teaching/sheet/1?from_ayah=6&to_ayah=6&first_words=true")],
+        "private-reflection": [("GET", f"{prefix}/reflection/prompts")],
+        "self-check-in": [("GET", f"{prefix}/check-in/questions")],
+    }
+    kept_in = {"memorisation-practice": f"quran_cache/w1728-{tag}/", "teaching-aids": f"quran_cache/w1728-{tag}/",
+               "own-past-challenge": "children_practice/"}
+    said_in = {"memorisation-practice": "quran_cache/", "teaching-aids": "quran_cache/",
+               "own-past-challenge": "children_practice/"}
+    assert {t["id"] for t in ap.CHILDREN_TOOLS} == set(calls), "a tool is not in the census"
+    for t in ap.CHILDREN_TOOLS:
+        b = files()
+        for m, url in calls[t["id"]]:
+            rr = client.request(m, url, headers=H["adult"],
+                                json={"surah_number": 1, "from_ayah": 2, "to_ayah": 3} if m == "POST" else None)
+            assert rr.status_code == 200, (t["id"], url, rr.status_code, rr.text[:200])
+        a = files()
+        wrote = sorted(k for k in a if b.get(k) != a[k])
+        if t["id"] in kept_in:
+            assert wrote and all(k.startswith(kept_in[t["id"]]) for k in wrote), (t["id"], wrote)
+            assert said_in[t["id"]] in t["retains"] and not t["retains"].startswith("nothing"), t["id"]
+        else:
+            assert wrote == [] and t["retains"].startswith("nothing"), (t["id"], wrote)
+        if t["id"] == "own-past-challenge":
+            kept = json.loads((droot / wrote[0]).read_text(encoding="utf-8"))
+            assert set(kept) == {"children"} and [sorted(e) for e in kept["children"]["3"]] == [
+                ["from_ayah", "on", "surah", "to_ayah"]] * 2, kept
+            assert N["adult"] not in wrote[0] and N["adult"] not in json.dumps(kept)
+            assert client.delete(f"{prefix}/challenge/3", headers=H["adult"]).json()["removed"] == 2
+            assert "the adult removes the child's record" in t["retains"] or "until the adult removes" in t["retains"]
+        if t["id"] in ("memorisation-practice", "teaching-aids"):
+            assert all(set(json.loads((droot / k).read_text(encoding="utf-8"))) == {"fetched_at", "data"}
+                       for k in wrote), "the cache kept more than the edition's answer"
+
+    #  8. THE REGISTER, AND NO SWITCH SET
+    items = [r_ for r_ in json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+             if isinstance(r_, dict)]
+    rows = [r_ for r_ in items if str(r_.get("title", "")).startswith(
+        "The children's gate opens on sign-in and the pack's approval alone, with no dated Owner release record")]
+    assert len(rows) == 1 and rows[0]["slot"] == "P5.21" and (
+        rows[0]["status"] == "open" or (rows[0]["status"], rows[0].get("closed_by")) == ("done", "W1728")), [
+        (r_.get("id"), r_.get("status"), r_.get("closed_by")) for r_ in rows]
+    for rel in ("agentic_core/religious_domain/approval_pack.py", "agentic_core/owner_records.py",
+                "agentic_core/api/qep_children.py"):
+        text = (root / rel).read_bytes().decode("utf-8")
+        assert not re.search(r"(?:AUTH_ENABLED|AI_ALLOW_EXTERNAL|SELF_SERVE_SIGNUP|REAL_MONEY_ENABLED|"
+                             r"SOLE_TRADER_PACK_ENABLED)\s*=", text), rel
+        assert not re.search("[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]", text), rel
+
+
+def test_w1813_the_childrens_pack_is_decided_whole_and_every_tool_is_held_on_a_screen_that_says_why(
+        client, monkeypatch, tmp_path):
+    """W1813 (P5.21 clauses 1, 2 and 4; two rows registered by its part 2 and closed with M07, as W1728; a children's
+    round, two reviews). The pack's return with notes, a one-word change re-opening review, the pack document's learner texts and
+    a decision by an account that is not the scholar's were not driven, and no children's tool had a screen: the five
+    built tools were routes only. Held here, through the real routes, with sign-in on in this process only and every
+    store this test's own:
+    1. CLAUSES 1-2 DRIVEN: (a) the scholar's return with notes and section notes on the current fingerprint reads
+       returned, names the scholar, keeps the notes, and leaves every tool held; (b) one word of a rule, one word of a
+       tool's wording and a learner text's body under the same key each move the fingerprint, read changed since
+       approval, hold every route, and a decision on the fingerprint read before the change is refused; (c) pack.md
+       carries a learner text's body and no religion-research text; (d) the card draws its own learner texts (and the
+       rendered test that holds it is there, against the recaptured answer, nothing in it approved, no Arabic); (e) a
+       decision by an administrator, a reviewer, a parent or a viewer, even naming the scholar, is 403 and records
+       nothing;
+    2. THE HELD SCREENS: every built tool names its screen (/children/<id>), App.tsx routes it to its page in
+       pages/children/, and the card links it; closed, each tool's route answers 423 with the gate's own sentence,
+       which is what the screens' fixture holds, and no page types the gate's sentence or any of its tool's words;
+       open (in this process only), each route's screen is what the fixture holds, and says who runs the tool, its
+       steps and where any Arabic comes from, from the pack; each screen has its rendered test;
+    3. the two rows registered, found by title, open on P5.21 or closed by W1728 (the round W1813 landed in); no switch set, no Arabic typed."""
+    import json
+    import pathlib
+    import re
+    import types
+    import uuid
+    from agentic_core.api import scholar_review as sr
+    from agentic_core.auth import core
+    from agentic_core.religious_domain import api as qep
+    from agentic_core.religious_domain import approval_pack as ap
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    root = pathlib.Path(__file__).resolve().parents[1]
+    FE = root / "apps/workstation-superapp/src"
+    tag = uuid.uuid4().hex[:6]
+    prefix = ap.CHILDREN_PREFIX
+    H, N = _w1728_stores(client, monkeypatch, tmp_path, tag)
+    ARABIC = re.compile("[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]")
+    fx = json.loads((FE / "pages/children/ChildrenScreens.fixture.json").read_text(encoding="utf-8"))
+    main_urls = {"memorisation-practice": "memorisation", "own-past-challenge": "challenge", "teaching-aids": "sheet",
+                 "private-reflection": "reflection", "self-check-in": "check_in"}
+    assert set(main_urls) == {t["id"] for t in ap.CHILDREN_TOOLS}, "a built tool has no screen in the census"
+
+    class _Resp:
+        def __init__(self, url):
+            self.url = url
+
+        def raise_for_status(self):
+            if self.url.endswith("/ayah/1:3/quran-uthmani"):
+                raise RuntimeError("w1813 a verse the stand-in source does not serve")
+
+        def json(self):
+            return {"data": {"text": "tok1 tok2 tok3 tok4"}}
+
+    class _Client:
+        def __init__(self, *a, **k):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *a):
+            return False
+
+        async def get(self, url, *a, **k):
+            return _Resp(url)
+    monkeypatch.setattr(qep, "httpx", types.SimpleNamespace(AsyncClient=_Client))
+    monkeypatch.setattr(qep, "_QURAN_CACHE", tmp_path / "quran_cache")
+    (tmp_path / "quran_cache").mkdir()
+
+    def pack(who="sch"):
+        return client.get("/api/v1/scholar-review/pack", headers=H[who]).json()
+
+    def decide(decision, seen, who="sch", scholar=None, **kw):
+        return client.post("/api/v1/scholar-review/pack/decide", headers=H[who], json={
+            "scholar_id": scholar or N["sch"], "decision": decision, "seen_hash": seen, **kw})
+
+    def all_held():
+        g = ap.children_tools_open()
+        for tid, k in main_urls.items():
+            r = client.get(fx["held"][k]["url"], headers=H["adult"])
+            assert r.status_code == 423 and r.json()["detail"] == g["basis"], (tid, r.status_code, r.text[:200])
+        return g
+
+    #  1a. A RETURN WITH NOTES, ON THE CURRENT FINGERPRINT
+    sr.submit(f"w1813-lesson-{tag}", "qep-lesson", "w1813 made up: a learner text the scholar reads")
+    sr.submit(f"religion-research:w1813-{tag}", "religion-research", "w1813 made up: an adult research text")
+    p0 = pack()
+    r = decide("return", p0["pack_hash"], notes="w1813 made up: change rule four",
+               section_notes={"rules": "w1813 made up: on the rules", "tools": "w1813 made up: on the tools"})
+    assert r.status_code == 200, r.text[:200]
+    p1 = pack()
+    assert (p1["state"], p1["pack_hash"]) == ("returned", p0["pack_hash"]) and N["sch"] in p1["basis"], p1["basis"]
+    assert p1["decision"]["notes"] == "w1813 made up: change rule four" and p1["decision"]["section_notes"] == {
+        "rules": "w1813 made up: on the rules", "tools": "w1813 made up: on the tools"}, p1["decision"]
+    g = all_held()
+    assert g["pack_state"] == "returned" and "returned by" in g["basis"], g
+
+    #  1b. ONE WORD CHANGED ANYWHERE RE-OPENS REVIEW, AND THE OLD FINGERPRINT'S DECISION IS REFUSED
+    def one_word(where, change):
+        before = pack()
+        assert decide("approve", before["pack_hash"]).status_code == 200
+        assert pack()["state"] == "approved"
+        with monkeypatch.context() as m:
+            change(m)
+            after = pack()
+            assert after["pack_hash"] != before["pack_hash"], where
+            assert after["state"] == "changed_since_approval", (where, after["state"])
+            g_ = all_held()
+            assert g_["pack_state"] == "changed_since_approval" and g_["open"] is False, where
+            stale = decide("approve", before["pack_hash"])
+            assert stale.status_code == 409 and "changed after it was read" in stale.json()["detail"], where
+            assert pack()["state"] == "changed_since_approval", where
+
+    rules = [dict(x) for x in ap.RULES]
+    rules[3]["rule"] = rules[3]["rule"].replace("leaderboards", "tables", 1)
+    assert rules[3]["rule"] != ap.RULES[3]["rule"]
+    one_word("a rule", lambda m: m.setattr(ap, "RULES", rules))
+    tools = json.loads(json.dumps(ap.CHILDREN_TOOLS))
+    tools[0]["wording"][0] = tools[0]["wording"][0].replace("memory", "heart", 1)
+    assert tools[0]["wording"][0] != ap.CHILDREN_TOOLS[0]["wording"][0]
+    one_word("a tool's wording", lambda m: m.setattr(ap, "CHILDREN_TOOLS", tools))
+    review = tmp_path / "scholar_review.json"
+    kept = review.read_bytes()
+
+    def reword(m):
+        sr.submit(f"w1813-lesson-{tag}", "qep-lesson", "w1813 made up: a learner text the scholar read")
+    one_word("a learner text's body under the same key", reword)
+    review.write_bytes(kept)
+
+    #  1c. THE DOCUMENT CARRIES THE LEARNER TEXT AND NO RESEARCH TEXT
+    doc = client.get("/api/v1/scholar-review/pack.md", headers=H["sch"]).text
+    assert "w1813 made up: a learner text the scholar reads" in doc and "an adult research text" not in doc
+    assert f"religion-research:w1813-{tag}" not in doc and f"### w1813-lesson-{tag} (qep-lesson)" in doc
+    assert all(f"Its screen: {t['screen']} (held, like the tool, until the gate opens)" in doc for t in ap.CHILDREN_TOOLS)
+
+    #  1d. THE CARD DRAWS ITS OWN LEARNER TEXTS, HELD BY ITS RENDERED TEST AGAINST THE RECAPTURED ANSWER
+    card = _code_only((FE / "components/qep/ChildrenApprovalPack.tsx").read_text(encoding="utf-8"))
+    assert ": pack.sections.learner_content.map(i => (" in card and 'data-testid="pack-learner-text"' in card
+    assert '<p className="text-[11px] text-slate-300 whitespace-pre-wrap mt-1">{i.body}</p>' in card
+    assert "onClick={() => window.location.assign(t.screen!)}" in card and 'data-testid="pack-tool-screen"' in card
+    vt = (FE / "components/qep/ChildrenApprovalPack.sections.test.tsx").read_text(encoding="utf-8")
+    assert vt.count("\n  it('") == 3 and "captured.pack_1813.body" in vt
+    raw = (FE / "components/qep/ChildrenApprovalPack.fixture.json").read_text(encoding="utf-8")
+    assert not ARABIC.search(raw), "the card's fixture holds Arabic"
+    p13 = json.loads(raw)["pack_1813"]["body"]
+    assert p13["state"] != "approved" and p13["sections"]["learner_content"], p13["state"]
+    assert all(i["body"].startswith("W1813 made up: ") for i in p13["sections"]["learner_content"])
+    assert all(t["name"].startswith("W1813 made-up tool ") and t["receives"].startswith("W1813 made up: ")
+               and t["screen"] == next(x["screen"] for x in ap.CHILDREN_TOOLS if x["id"] == t["id"])
+               for t in p13["sections"]["tools"])
+
+    #  1e. A DECISION BY ANY ACCOUNT BUT THE SCHOLAR'S OWN IS REFUSED, AND RECORDS NOTHING
+    decisions = tmp_path / "scholar_pack_decisions.json"
+    before = decisions.read_bytes()
+    seen = pack()["pack_hash"]
+    for who in ("adm", "rev", "adult", "view"):
+        #     a viewer is refused every write before the route (read-only); the others by the route itself
+        said = "its role is read-only" if who == "view" else "nobody decides on a scholar's behalf"
+        rr = decide("approve", seen, who=who)
+        assert rr.status_code == 403 and said in rr.json()["detail"], (who, rr.status_code, rr.text[:200])
+        #     an account deciding as itself is no scholar on the roster: refused, and nothing recorded either
+        rr = decide("approve", seen, who=who, scholar=N[who])
+        assert rr.status_code == (403 if who == "view" else 409) and (
+            said if who == "view" else "not on the scholar roster") in rr.json()["detail"], (who, rr.status_code)
+    assert decisions.read_bytes() == before
+    assert decide("approve", seen).status_code == 200
+
+    #  2. THE HELD SCREENS: ONE PER BUILT TOOL, ROUTED, LINKED, HELD IN THE GATE'S OWN SENTENCE
+    app_tsx = (FE / "App.tsx").read_text(encoding="utf-8")
+    pages = {"memorisation-practice": "MemorisationPractice", "own-past-challenge": "OwnPastChallenge",
+             "teaching-aids": "TeachingAids", "private-reflection": "PrivateReflection", "self-check-in": "SelfCheckIn"}
+    frame = _code_only((FE / "pages/children/ChildrenToolScreen.tsx").read_text(encoding="utf-8"))
+    assert "if (e instanceof ApiError && e.status === 423) return { state: 'held', said: e.detail };" in frame
+    held_arm = frame[frame.index("if (read.state === 'held') {"):frame.index("if (read.state === 'refused')")]
+    assert "{read.said}" in held_arm and "children" not in held_arm.replace('data-testid="children-tool-held', ""), (
+        "the held screen draws more than the gate's sentence")
+    gate_words = ("HELD", "sign-in is off", "release record", "approval pack is", "no children's tool opens")
+    for t in ap.CHILDREN_TOOLS:
+        comp = pages[t["id"]]
+        assert t["screen"] == f"{ap.CHILDREN_SCREENS}/{t['id']}", t["id"]
+        assert re.search(rf'<Route path="{re.escape(t["screen"])}"\s+element={{<{comp} />}} />', app_tsx), t["id"]
+        assert f"import {{ {comp} }} from './pages/children/{comp}';" in app_tsx, comp
+        src = (FE / f"pages/children/{comp}.tsx").read_text(encoding="utf-8")
+        code = _code_only(src)
+        assert "useTool<" in code and "<ChildrenToolScreen read={read}>" in code, comp
+        assert not ARABIC.search(src), comp
+        for typed in gate_words:
+            assert typed not in code, (comp, "types the gate's sentence", typed)
+        for words in [t["name"], t["run_by"], t["arabic_from"], *t["steps"], *t["wording"],
+                      *(q["question"] for q in t.get("questions") or []),
+                      *(a for q in t.get("questions") or [] for a in q["answers"])]:
+            for piece in re.split(r"[{}]", words):
+                assert len(piece.strip()) < 12 or piece.strip() not in code, (comp, "types its tool's words", piece)
+        assert (FE / f"pages/children/{comp}.test.tsx").is_file(), comp
+        vt_ = (FE / f"pages/children/{comp}.test.tsx").read_text(encoding="utf-8")
+        assert "held, draws only the gate\\'s sentence" in vt_ and "expect(document.body.textContent).toBe(" in vt_, comp
+    #     closed now (approved, sign-in on, no Owner release): each route's 423 is the fixture's, word for word
+    g = ap.children_tools_open()
+    assert g["open"] is False and g["pack_state"] == "approved", g
+    for tid, k in main_urls.items():
+        rr = client.get(fx["held"][k]["url"], headers=H["adult"])
+        assert (rr.status_code, rr.json()) == (fx["held"][k]["status"], fx["held"][k]["body"]) == (
+            423, {"detail": g["basis"]}), (tid, rr.status_code, rr.text[:200])
+    #     open in this process only: each route's screen is the fixture's, and the pack's own words
+    _w1728_the_owner_releases_the_current_pack()
+    assert ap.children_tools_open()["open"] is True
+    for k, a in fx["open"].items():
+        rr = client.get(a["url"], headers=H["adult"])
+        assert rr.status_code == 200 == a["status"], (k, rr.status_code, rr.text[:200])
+        got = rr.json()
+        if "screen" in a["body"]:
+            tool = next(t for t in ap.CHILDREN_TOOLS if t["id"] == got["screen"]["tool"])
+            assert {x: got["screen"][x] for x in ("run_by", "steps", "arabic_from", "wording", "name")} == {
+                x: tool[x] for x in ("run_by", "steps", "arabic_from", "wording", "name")}, k
+            if k != "challenge":
+                assert got["screen"] == a["body"]["screen"], (k, "the screens' fixture is not the route's answer")
+        for f in ("shown", "word", "text", "verses", "missing", "questions", "source", "edition"):
+            if f in a["body"]:
+                assert got[f] == a["body"][f], (k, f)
+    raw = (FE / "pages/children/ChildrenScreens.fixture.json").read_text(encoding="utf-8")
+    assert not ARABIC.search(raw) and "tok1" in raw, "the screens' fixture holds Arabic, or no stand-in verse"
+
+    #  3. THE REGISTER, AND NO SWITCH SET
+    items = [r_ for r_ in json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+             if isinstance(r_, dict)]
+    for title in ("The approval pack's return with notes, a one-word change re-opening review, the pack document's "
+                  "learner texts and a decision by an account that is not the scholar's are not driven",
+                  "No children's tool has a screen: the five built tools are routes only, and nothing a child would "
+                  "see is drawn for the scholar to read"):
+        rows = [r_ for r_ in items if str(r_.get("title", "")).startswith(title)]
+        assert len(rows) == 1 and (rows[0]["slot"], rows[0]["severity"]) == ("P5.21", "medium") and (
+            rows[0]["status"] == "open" or (rows[0]["status"], rows[0].get("closed_by")) == ("done", "W1728")), [
+            (r_.get("id"), r_.get("status"), r_.get("closed_by")) for r_ in rows]
+    for f in sorted((FE / "pages/children").iterdir()):
+        text = f.read_text(encoding="utf-8")
+        assert not re.search(r"(?:AUTH_ENABLED|AI_ALLOW_EXTERNAL|SELF_SERVE_SIGNUP|REAL_MONEY_ENABLED|"
+                             r"SOLE_TRADER_PACK_ENABLED)\s*=", text), f.name

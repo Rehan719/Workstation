@@ -45,10 +45,16 @@ MEMORISATION = "memorisation-practice"
 _EDITION = "quran-uthmani"           # the edition the adult practice routes fetch, named on every answer
 
 
+def _said(tool: dict) -> dict:
+    """W1813 - what each tool's screen draws beside its wording: who runs it, its steps and where any Arabic comes
+    from, from the tool's own entry in the pack, never a second copy."""
+    return {"run_by": tool["run_by"], "steps": list(tool["steps"]), "arabic_from": tool["arabic_from"]}
+
+
 def _screen(tool_id: str) -> dict:
     """What the adult's screen shows beside the verse: the tool's own entry in the pack, never a second copy."""
     tool = next(t for t in _ap.CHILDREN_TOOLS if t["id"] == tool_id)
-    return {"tool": tool["id"], "name": tool["name"], "wording": list(tool["wording"])}
+    return {"tool": tool["id"], "name": tool["name"], "wording": list(tool["wording"]), **_said(tool)}
 
 
 _NOTHING_KEPT = ("nothing about the child, the verse or how the practice went is recorded; the child is not "
@@ -140,7 +146,7 @@ def _view(slot: str, children: dict) -> dict:
     counts = {"this_week": this_week, "last_week": earlier[0]["portions"]}
     return {"child": int(slot), "this_week": this_week, "earlier_weeks": earlier,
             "screen": {"tool": tool["id"], "name": tool["name"], "wording": list(tool["wording"]),
-                       "sentences": [w.format(**counts) for w in tool["wording"]]},
+                       "sentences": [w.format(**counts) for w in tool["wording"]], **_said(tool)},
             "practised": days,
             "compared_with": "this child's own earlier weeks, and nobody else",
             "kept_basis": ("which portion was practised and on which day, for you and this numbered child only; the "
@@ -229,7 +235,7 @@ async def children_teaching_sheet(surah_number: int, from_ayah: int, to_ayah: in
     return {"surah": surah_number, "from_ayah": from_ayah, "to_ayah": to_ayah, "first_words": bool(first_words),
             "verses": verses, "missing": missing, "complete": not missing, **_qep._corpus_provenance(_EDITION),
             "screen": {"tool": tool["id"], "name": tool["name"], "wording": list(tool["wording"]),
-                       "sentences": [w.format(**fill) for w in tool["wording"]]},
+                       "sentences": [w.format(**fill) for w in tool["wording"]], **_said(tool)},
             "kept": False, "kept_basis": "nothing about the teacher's class or any child is recorded"}
 
 
@@ -259,7 +265,7 @@ async def children_reflection_prompts(user: dict | None = Depends(get_current_us
                          "approved_at": r["reviewed_at"]} for r in approved],
             "not_shown": waiting,
             "not_shown_basis": "prompts no scholar has approved are not shown, and nothing is put in their place",
-            "screen": {"tool": tool["id"], "name": tool["name"], "wording": list(tool["wording"])},
+            "screen": {"tool": tool["id"], "name": tool["name"], "wording": list(tool["wording"]), **_said(tool)},
             "received": False,
             "received_basis": ("what the child writes stays on this device: no route here takes a reflection, so "
                                "none is sent, read, judged or kept")}
@@ -279,7 +285,7 @@ async def children_check_in_questions(user: dict | None = Depends(get_current_us
     tool = next(t for t in _ap.CHILDREN_TOOLS if t["id"] == CHECK_IN)
     return {"questions": [{"id": q["id"], "question": q["question"], "answers": list(q["answers"])}
                           for q in tool["questions"]],
-            "screen": {"tool": tool["id"], "name": tool["name"], "wording": list(tool["wording"])},
+            "screen": {"tool": tool["id"], "name": tool["name"], "wording": list(tool["wording"]), **_said(tool)},
             "received": False,
             "received_basis": ("the child's answers stay on the screen: no route here takes one, so none is sent or "
                                "kept"),
