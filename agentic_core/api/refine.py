@@ -35,6 +35,8 @@ _RELIGION_SOURCES = ("/api/v1/religion/", "/api/v1/qep/", "/api/qep/")
 
 #  Words that mark religious content and are not in the teaching-subject list (which names subjects a curriculum
 #  teaches). A word list can FLAG and never clear: an unmatched text was not reviewed, and the response says so.
+#  W1689 (2026-11-28) - ramadan, salah, prophet, ayah and surah are in the teaching-subject list now too; they stay
+#  here, so each reading holds them on its own.
 _RELIGIOUS_WORDS = ("fatwa", "halal", "haram", "ramadan", "interfaith", "mufti", "imam", "mosque", "masjid",
                     "salah", "zakat", "hajj", "umrah", "ayah", "surah", "prophet", "scripture", "bible", "torah",
                     "gospel", "theology", "religious ruling", "madhab", "madhhab", "ijma", "qiyas")

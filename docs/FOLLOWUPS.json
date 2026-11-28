@@ -30500,6 +30500,59 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P4.1, as FU-1962 (W1687), W1688, W1690 and W1691: what the shell does when who is signed in changes is that item's readiness for sign-in on"
+    },
+    {
+      "id": "FU-2013",
+      "title": "The teaching routes' list names no other faith, not the name of God and not fasting, Eid, zakat, the Hajj or umrah, nor tawhid, du'a, dhikr or another Islamic subject by a word it does not hold, and reads no Arabic script, so a lesson on any of them is composed for learners",
+      "why": "Found in W1689's build (2026-11-28). The teaching routes' screen (religious_domain/subject_screen.screen_subject, through refuse_if_religious_teaching, called by the four teaching routes in agentic_core/api/education.py and by the deliverables once they read an explicit ask for teaching for learners) refuses what its list flags and sends it to the reviewed curriculum path (POST /api/v1/qep/curriculum), where composed teaching is withheld until a named scholar approves its exact text: the ruling of 2026-10-10. W1689 folded what it reads (a curly apostrophe, a transliteration's marks) and added wudu, salah or prayer, Ramadan, the Prophet, a surah and an ayah with their common spellings. The list still names no other faith's scripture or practice but prayer, not the name of God, and not fasting, Eid, zakat, the Hajj or umrah; nor, as W1689's review 1 found, an Islamic subject by a word it does not hold (tawhid, du'a, dhikr, the adhan, the shahadah, the five pillars, deen, akhlaq), the Qur'an by a part or a primer (Juz Amma, Noorani Qaida) or the Prophet by name alone; a subject named only as Religious Education or world religions is not read; and the screen reads no Arabic script (W1242c's screen for an external call flags it, since it cannot read it; this one drops it). Probed on 2026-11-28 with no model, POST /api/v1/education/lesson-plan with subject RE and the topic 'the 99 names of Allah', 'the Bible's story of creation', 'zakat', 'the Hajj', 'Eid al-Fitr', 'fasting in the holy month', four plain Arabic letters, 'Religious Education: world faiths' or 'Tawheed for Year 4' answered 200 each and composed a lesson plan. SUBJECT_SCREEN_LIMITS states each of these where the screen is defined, and test_w1689 holds them as stated. THE DECISION FIRST, for another faith: the reviewed path's roster is for the platform's Islamic teaching, so whether another faith's teaching for learners is withheld for a scholar of that faith, sent to the same path, or composed as general teaching is the Owner's to say; until then prayer and a prophet, which the list reads whatever faith they belong to ('Christian prayer', 'the prophets of the Hebrew Bible'), send such a lesson to that path already (W1689's review 2). Two older pins hold words out of the list on purpose and change with the fix: test_w1242c holds that the curriculum screen does not hold the name of God (the Owner's genesis attempt of 2026-11-22 is not flagged by it), and refine's guards drive zakat and the Hajj as words only refine's own list holds (test_rel_refine_a_rewrite_of_religious_content_follows_the_scholar_rule, test_rel_refine_the_gate_reads_the_rewrite_and_a_withheld_rewrite_is_not_saved). ACCEPT: the list names the name of God, zakat, the Hajj, umrah, Eid and the fast, and the Islamic subjects SUBJECT_SCREEN_LIMITS says no word of it names, by words a lesson uses (each matched as a whole word where it is short or has another sense), and Arabic script in a field the screen reads is flagged; another faith's teaching follows the Owner's decision; the teaching routes and the deliverables are driven with each, and general documents about religion that name them are still composed; SUBJECT_SCREEN_LIMITS and the deliverables' TEACHING_SCREEN say what is read after.",
+      "source": "W1689 (the teaching routes' screen, 2026-11-28)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/religious_domain/subject_screen.py",
+        "agentic_core/api/education.py",
+        "agentic_core/api/deliverables.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.12",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.12, as FU-689 and FU-1986: learner-facing religious teaching composed by a route that should withhold it until a named scholar approves it is that item's class"
+    },
+    {
+      "id": "FU-2014",
+      "title": "The assessment route does not read its learning objectives with the teaching screen, nor the lesson plan its notes or marking feedback its rubric, so religious teaching asked there is composed for learners",
+      "why": "Found in W1689's build (2026-11-28). The four teaching routes (agentic_core/api/education.py) pass the teaching screen (religious_domain/subject_screen.refuse_if_religious_teaching) some of their fields only: the curriculum its subject, level and framework; the lesson plan its subject, topic and level, not the teacher's notes (special educational needs and prior knowledge), which reach the prompt as material; the assessment its subject, topic and level, not the learning objectives being assessed, which reach the prompt as material; marking feedback its subject and task, not the rubric, nor its level, which the other three routes read (W1689's review 2; the student's work is not read, by W659's choice: a history essay that mentions a faith is not a request for religious teaching). Probed on 2026-11-28 with no model: POST /api/v1/education/assessment with subject RE, topic 'Year 2 check' and the objectives 'Perform wudu in the right order' and 'Name the five daily prayers' answered 200 and composed a quiz on them; POST /api/v1/education/lesson-plan with topic 'Year 3 next steps' and the prior knowledge 'The class has learned wudu; this lesson moves on to salah' answered 200; POST /api/v1/education/feedback with the rubric 'Marks for each step of wudu in order' answered 200, and with the level 'Islamic studies' and a geography task 200 too. W1689 widened the list and folded what it reads, but did not change which fields each route passes (education.py is W1682's file in this wave). test_w1261 relies on two of these fields being unread: it drives a lesson plan whose prior knowledge names a surah and an assessment whose objective names an ayah, both served on the floor because the route's own refusal screen does not read them, so that pin changes on purpose with the fix. ACCEPT: the assessment's learning objectives, the lesson plan's notes and marking feedback's rubric and level are read with the subject by the same function, before anything is composed (or the route says in its answer which fields it did not read), each driven both ways (a religious objective, note or rubric refused with the referral; a secular one composed); SUBJECT_SCREEN_LIMITS says which fields are read after.",
+      "source": "W1689 (the teaching routes' screen, 2026-11-28)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/api/education.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.12",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.12, as FU-689 and FU-1986: learner-facing religious teaching composed by a route that should withhold it until a named scholar approves it is that item's class"
+    },
+    {
+      "id": "FU-2015",
+      "title": "The deliverables do not read an ask for teaching whose document is named after 'RE' ('Write a Year 7 RE lesson on prayer'), since 're' stops the ask's reach as 'regarding', so religious teaching asked so is composed for learners",
+      "why": "Found in W1689's review 2 (2026-11-28). The deliverables (POST /api/v1/deliverables/produce and /{id}/regenerate) hold an explicit ask for teaching for learners under the teaching routes' rule (W1685: api/deliverables.teaching_asked, then religious_domain/subject_screen.refuse_if_religious_teaching), and the ask is read only when it reaches the document's name past at most five words, none of them a word that turns to another subject (_BREAK1685). That set holds 're' (as in 'a note re the budget'), and the fold reads 'RE', the name schools give Religious Education, as 're', so the reach stops before the document. Probed on 2026-11-28 with no model: teaching_asked read none of 'Write a GCSE RE lesson plan on Islam', 'Write a Year 7 RE lesson on prayer', 'Write an RE worksheet on wudu for Year 2', 'Create a Year 4 RE unit on Ramadan for my class', 'Plan an RE lesson on salah' and 'RE lesson plan on the Quran for Year 5', so each is composed as a general document, though 'Write a lesson plan for RE on Ramadan' and 'Write a Religious Education lesson on prayer' are read and refused; the four teaching routes, which read every request as teaching, refuse each subject. TEACHING_SCREEN says so since W1689's review 2. The reader is W1685's, so its guard (test_w1685) is driven with the fix. ACCEPT: 'RE' before a teaching document's name does not stop the reach, while 're' meaning regarding still turns to another subject ('Write something re the lesson plans' is not read as asking for one), each driven both ways at produce and at regenerate; TEACHING_SCREEN says what is read after.",
+      "source": "W1689 (the teaching routes' screen, 2026-11-28)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/api/deliverables.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.12",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.12, as FU-689 and FU-1986: learner-facing religious teaching composed by a route that should withhold it until a named scholar approves it is that item's class"
     }
   ],
   "routes": [
