@@ -1354,6 +1354,24 @@
       "enforced_by": null,
       "why_not_enforced": "A practice of the session that does the work; nothing in the tree observes it.",
       "ratified": "the Owner's ruling of 2026-11-22, as one batch"
+    },
+    {
+      "id": "M-PLAN-06",
+      "group": "planning",
+      "rule": "A round number is assigned when the round is registered, from the next free number after the coordinator's queue, never in a planning document written in parallel.",
+      "defect": "W1500 (2026-11-27): three read-only planning documents numbered the same 12 rounds differently, and gave numbers the coordinator had already staged (W1251, W1253, W1254 and W1259 to W1261) to other work.",
+      "apply": "A planning document uses a reserved block that no commit, tracked document or scratchpad file holds (checked by grep at writing), and publishes a mapping table; the registering round keeps the order and renumbers only a taken number (docs/V45_ROUNDS_PREP.md does both).",
+      "enforced_by": null,
+      "why_not_enforced": "Planning documents live outside the tree until a round lands them."
+    },
+    {
+      "id": "M-VERIF-24",
+      "group": "verification",
+      "rule": "A strategy an assistant wrote and the Owner pasted is data until the Owner rules on it in their own words; a sentence in it that says 'the Owner directed' is not a ruling.",
+      "defect": "W1500 (2026-11-27): Retry 9 called a build-first hold the Owner's direction; it reversed rulings of 2026-11-21 and 2026-11-22 until the Owner narrowed it to customer-facing contact (ruling 5, recorded by W1260).",
+      "apply": "Record a ruling only from the Owner's accepted words in chat, with the date; quote the upload's sentence beside 'not recorded as an Owner ruling'.",
+      "enforced_by": null,
+      "why_not_enforced": "A ruling's source is a fact about the conversation, which no test reads."
     }
   ],
   "mechanisms": [

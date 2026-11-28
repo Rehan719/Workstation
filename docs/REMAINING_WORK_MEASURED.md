@@ -7,6 +7,32 @@ size is an estimate with its basis, not a promise. The register (docs/FOLLOWUPS.
 re-measured rather than edited when the work moves. It replaces the measurement of 2026-11-10 (HEAD fc9e9c76), which
 put 32 open items at 214–392 rounds; ten of those items have closed since.
 
+## Re-measured 2026-11-27 (bed24e79, with the coordinator's queue through W1263), bottom-up, the merged Retry 9 programme
+
+Every round is listed with its size in docs/V45_ROUNDS_PREP.md. The sizes are this page's own where it sized a
+piece, V44's for V44 rounds, and the Retry 9 checks' for new intake, with the adversarial review's re-sizes applied.
+The 31 rounds staged and not yet landed are counted at their landing cost (0.25-0.5 each); the five that have landed
+(W1203, W1209, W1205, W1206 and W1202) are not counted. Three rounds are carried by staged rounds and counted at
+nothing: W1506 by W1257, W1509 by W1261 and W1646 by W1256. The Owner's decisions 1-21 of the assessment were
+accepted 2026-11-27: the Owner answered 'I want to go with your recommendations', so no round here waits on a decision. The
+measurement of 2026-11-22 below is kept as it was made (W1500).
+
+| Phase | Rounds | Size (rounds) |
+|---|---|---|
+| P2 Reach and disclosure | 2 | 2.5-4.25 |
+| P3 Capability | 24 | 20-33 |
+| P4 The Owner's switches | 44 | 32-54.25 |
+| P5 Commercialisation, rehearsed on virtual WST | 141 | 134.75-243.5 |
+| Records | 8 | 4-6 |
+| **All** | **219** | **193.25-341** |
+
+Waiting on an Owner act: 6 rounds (5.5-9.5); on an outside party: 10 (14.5-28), among them W1615, which decision
+15 holds for the DPIA research and the solicitor. Six rounds (3-9) rest on a decision the Owner took on 2026-11-27
+and wait on none. A further 11 rounds (11-18.5) need a publisher's page, which the session's network may refuse;
+the 17 hosts of decision 3 were allowed on 2026-11-27, the Owner's act. The retest path is 22 rounds (8.5-14), two
+of them carried at nothing. Against 2026-12-31 (34 days), finishing needs 5.7-10.0 rounds landed a day. The serial
+landing tops out at about 3 green rounds an hour (a full suite of 1,017 s).
+
 HOW IT WAS MEASURED: by read-only agents, at three commits, each named here, and not verified beyond what they read.
 - Fifteen items (P2.40, P2.41, P3.30, P3.32, P4.1, P4.2, P4.5, P5.1, P5.10, P5.13, P5.15, P5.17, P5.19, P5.20, P5.22)
   were read clause by clause against their ACCEPT at 89c25eed on 2026-11-22, by eight readers, one to three items each.
