@@ -1,6 +1,7 @@
 {
   "name": "workstation-monorepo",
   "private": true,
+  "license": "UNLICENSED",
   "workspaces": [
     "apps/workstation-superapp",
     "packages/*"

@@ -183,6 +183,10 @@ money records are built now, driven with sign-in on in a test process (2026-11-2
 the tree. The remaining work, re-measured on 2026-11-22, is 147.75–288.5 rounds (`docs/REMAINING_WORK_MEASURED.md`).
 These figures are dated; the generated block is the current one.
 
+## Licence
+
+All rights reserved: nothing in this repository may be used, copied, modified or distributed without the Owner's written permission (`LICENSE`). Versions published before 2026-11-28 were released under the Apache License 2.0 and remain under it for those who obtained them.
+
 ---
 
 *Previous session documentation has been moved to `_archive/`.*

@@ -1,6 +1,7 @@
 {
   "name": "mjm-intelligence-engine-ui",
   "version": "1.0.0",
+  "license": "UNLICENSED",
   "private": true,
   "scripts": {
     "dev": "vite",

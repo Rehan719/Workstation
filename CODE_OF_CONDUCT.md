@@ -17,5 +17,9 @@ Examples of behavior that contributes to creating a positive environment include
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the project team. All complaints will be reviewed and investigated and will result in a response that is deemed necessary and appropriate to the circumstances.
 
+## Attribution
+
+This Code of Conduct is adapted from the Contributor Covenant, version 1.4: the pledge, the standards and the enforcement paragraph above follow its wording. The covenant's pages state no licence for its text.
+
 ---
 *Ratified by the Sovereign Inter-Republic Council.*
