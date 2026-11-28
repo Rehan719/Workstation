@@ -467,13 +467,10 @@ _CEO_DATA_CLASS = "person_entered"
 #  no record it carries is of a domain kept here and the religious-content screen flags nothing it sends; otherwise it
 #  declares nothing, and a call that declares nothing is never sent out (agentic_core/ai/data_class.py). Care is kept
 #  by its domain: no screen here reads care material in free text. A screen can flag, never clear.
-_CEO_KEPT_IN_DOMAINS = {
-    "religion": "religious content is not sent outside the platform",
-    "religious": "religious content is not sent outside the platform",
-    "care": "care and health material is not sent outside the platform",
-    "health": "care and health material is not sent outside the platform",
-    "education": "education material may carry children's data, which is not sent outside the platform",
-}
+#  W1508 - the table is the one per-domain rule's view (ai/data_class.kept_in_domains): the chat carries no person's
+#  confirmation, so education is kept in with religion and care
+from agentic_core.ai import data_class as _dc1508
+_CEO_KEPT_IN_DOMAINS = _dc1508.kept_in_domains()
 
 
 def _scope_domain(scope: str) -> Optional[str]:

@@ -77302,7 +77302,9 @@ def test_w899_fu610_an_external_call_declares_what_it_carries_and_a_barred_class
     assert r1["served_by"] == "anthropic" and r1["is_external"] is True, r1.get("served_by")
     d1 = r1["data_class"]
     assert d1["declared"] == "person_entered" and d1["external"] == "sent", d1
-    assert d1["checks"] and d1["checks"][-1]["send"] is True and d1["barred"] == ["legal_matter"], d1
+    #  W1508 (2026-11-27), ON PURPOSE: the Owner's ruling 4 is written into the register beside the legal matter
+    assert d1["checks"] and d1["checks"][-1]["send"] is True and d1["barred"] == sorted(_dc.BARRED), d1
+    assert "legal_matter" in d1["barred"] and len(d1["barred"]) == 4, d1["barred"]
 
     #  2. over HTTP: a call that declares the legal matter is not sent; the floor answers, and the reply says why
     sent.clear()
@@ -93793,7 +93795,8 @@ def test_w1143_no_document_a_round_wrote_gives_the_owner_a_pronoun_the_owner_has
         #  W1195 - the reserved-instrument screen's determiners, a regex: it gives no person a pronoun
         "agentic_core/legal/specialist.py": ["|our|his|her|their|"],
         #  W1261 - the children's-stage screen's possessives, a regex: it gives no person a pronoun
-        "agentic_core/ai/data_class.py": ["(?:my|our|your|their|his|her)"],
+        #  W1508 (2026-11-27), ON PURPOSE: the care-and-health screen's possessives, a regex: no person's pronoun
+        "agentic_core/ai/data_class.py": ["(?:my|our|your|their|his|her)", "(?:my|his|her|their|our|your)"],
         #  W1160 - the publisher's data file for article 7 of the Scotland Order 1994, kept word for word: its
         #  description of the Order, as the publisher gives it
         "integration_tests/fixtures/statute_order_article_unapplied.xml": [
@@ -112934,7 +112937,9 @@ def test_w1261_education_leaves_only_on_the_persons_confirmation_and_religion_an
             return [await _probe(req=_est("education", concept=c))
                     for c in ("w1261: evening classes for adults", "w1261: a booklet for a Year 6 class")]
     assert asyncio.run(_est_under_outer()) == ["person_entered", None], "an establishment named a children's stage and left"
-    assert set(_gen._KEPT_IN_DOMAINS) == {"religion", "care"}, _gen._KEPT_IN_DOMAINS
+    #  W1508 (2026-11-27), ON PURPOSE: the table is the one per-domain rule's view for a journey that carries the
+    #  tick; the other names a record may carry (religious, health) are kept too, and education is still the tick's
+    assert set(_gen._KEPT_IN_DOMAINS) == {"religion", "religious", "care", "health"}, _gen._KEPT_IN_DOMAINS
     from agentic_core.api import resource_fabric as _rf
     from agentic_core.api.v138 import ceo as _ceo
     for _tbl in (_rf._KEPT_DOMAINS1242C, _ceo._CEO_KEPT_IN_DOMAINS):
@@ -113402,7 +113407,11 @@ def test_w1501_the_owners_afternoon_rulings_of_2026_11_27_are_recorded_where_rea
 
     def noted(rid):
         r = rows[rid]
-        assert r["status"] == "open" and r.get("closed_by") is None, (rid, r["status"], "the ruling closes nothing")
+        #  W1508 (2026-11-27), ON PURPOSE (added 2026-11-28): W1508 builds the bars the Owner's decision on FU-1937
+        #  asked for and closes that row in its close step; the ruling's note on the row stands
+        assert (r["status"] == "open" and r.get("closed_by") is None) or (
+            rid == "FU-1937" and r["status"] == "done" and r.get("closed_by") == "W1508"), (
+            rid, r["status"], "the ruling closes nothing")
         assert (r.get("note") or "").count(rm) == 1, (rid, "does not carry this round's note once")
         said = r["note"].split(rm, 1)[1]
         written.append(said)
@@ -114961,3 +114970,680 @@ def test_w1507_an_in_house_model_that_is_up_serves_first_whatever_the_caller_ask
     mine = spine[spine.index("\ndef test_w1507_"):]
     mine = mine[:mine.index("\ndef ", 10)] if "\ndef " in mine[10:] else mine
     assert _setter not in mine and 'environ["AI_ALLOW_' + 'EXTERNAL"]' not in mine, "this guard sets the Owner's switch"
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1508 - one per-domain rule for every AI journey that declares what it carries; the census of every caller
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1508_every_journey_declares_by_one_per_domain_rule_and_religion_care_children_and_the_legal_matter_stay(
+        client, monkeypatch, tmp_path):
+    """W1508 (FU-1937, staged W1242's row 1; the Owner's ruling 4 of 2026-11-27 and decision 7 of the Retry 9
+    assessment, accepted that afternoon): religious content, care and health material and children's education never
+    leave the platform, beside the legal matter, by ONE per-domain rule in agentic_core/ai/data_class.py that every
+    caller reads; one census over every caller of the gateway. Held here:
+    1. the register of barred classes holds ruling 4's three classes beside the legal matter, each with its words, and
+       a call that declares one is not sent;
+    2. the one table: each domain's clause; education the one domain the person's tick lets out; the three tables that
+       held the kept-in domains (Genesis, the AI CEO, the fabric's entity cascade) are the table's views, assigned from
+       it, and a Genesis journey of "health" or "religious" is now kept in as the CEO and the fabric kept them;
+    3. the rule for one call (domain_class; class_unless_religious given a domain) and kept_here, under which nothing
+       is sent whatever it declares;
+    4. THE CENSUS (an AST walk of agentic_core): every caller of the gateway, the orchestrator or ai_text that declares
+       a class reads the rule; a planted caller that declares without it fails the census and a planted one that reads
+       it passes; each reader reaches the table;
+    5. DRIVEN with the switch on in this process only (a placeholder key and a stand-in provider that records every
+       call; the tree's switch never set): a law tool's call goes out, over HTTP and in-process; a care tool's, a
+       religion tool's, a care laboratory's, a care forge run's and a care generator's do not, and each says why; a law
+       tool run inside a kept call does not; a care tool inside an outer declared class does not;
+    6. RECORDED at the gateway: what each journey declares, router by router; education's route class stands;
+    7. a care entity's own cascade keeps every call made inside it on the platform (kept_here), whatever it declares;
+    8. the gap of 2026-11-27: an establishment's caller-supplied stage verifications are read by the religious-content
+       screen, in-process and over HTTP with the switch on; a journey run here on the floor leaves a record whose
+       verifications flag nothing;
+    9. the register holds W1508's row for the callers that still declare nothing, the entity organs first.
+    W1508's review added: the rule for one call reads the children's-stage screen and a care-and-health screen after
+    the religious-content screen (a law, employment, forge or Generator call that names a child or a care matter stays
+    in, and says why); a forge, laboratory or Generator of the education domain carries no tick and is kept in over an
+    outer class; a forge Reactor stage's own domain is read; the census knows the orchestrator by an imported name and
+    lists every provider client built outside the gateway, failing on one built without W899's preflight; and the
+    avatar's image reading, voice transcription and spoken reply, which build that client themselves, pass the
+    preflight and so build none (driven with the switch on in this process only). W1508's second review added: a
+    domain is free text past the six and a call sends it, so it is kept by its whole name or its own words ("care
+    services", "religious studies", "mental health support") and the screens read its words ("healthcare", "nursing
+    agency", "Islamic finance"), driven through the Generator, the laboratory and the forge; and the census knows the
+    orchestrator's ensemble, ai_text under another name and a request written to a provider's own address."""
+    import ast
+    import asyncio
+    import importlib
+    import json
+    import pathlib
+    import sys
+    import types
+    from agentic_core.ai import data_class as _dc
+    from agentic_core.ai import gateway as _g
+    from agentic_core.api import genesis as _gen
+    from agentic_core.api import resource_fabric as _rf
+    from agentic_core.api import synthesis_studio as _studio
+    from agentic_core.api import forge as _fg
+    from agentic_core.api import products as _prod
+    from agentic_core.api import care as _care, religion as _rel, law as _law, employment as _emp
+    from agentic_core.api import education as _edu, science as _sci
+    from agentic_core.api.v138 import ceo as _ceo
+    from agentic_core.religious_domain import subject_screen as _ss
+    from agentic_core.organism.self_healing import self_healer as _sh
+    _o = importlib.import_module("agentic_core.ai.native.orchestrator")      # the MODULE (W734's note)
+    _mr = importlib.import_module("agentic_core.ai.native.model_resource")
+    root = pathlib.Path(__file__).resolve().parents[1]
+    R4 = "the Owner's ruling 4 of 2026-11-27: "
+    REL, CARE = "religious content is not sent outside the platform", "care and health material is not sent outside the platform"
+    EDU = "education material may carry children's data, which is not sent outside the platform"
+    plain = "w1508: name one risk of a late delivery for a bakery cooperative"
+
+    #  1. THE REGISTER OF BARRED CLASSES
+    assert sorted(_dc.BARRED) == ["care_health", "children_education", "legal_matter", "religious_content"], sorted(_dc.BARRED)
+    assert set(_dc.BARRED) <= set(_dc.CLASSES) and "person_entered" in _dc.CLASSES and "person_entered" not in _dc.BARRED
+    assert _dc.BARRED["legal_matter"].startswith("the Owner's ruling of 2026-10-03c: the legal-matter folder is never sent")
+    for cls, said in (("religious_content", REL), ("care_health", CARE), ("children_education", EDU)):
+        assert _dc.BARRED[cls].startswith(R4 + said), (cls, _dc.BARRED[cls])
+        pf = _dc.preflight("anthropic", cls)
+        assert pf["send"] is False and pf["barred_class"] == cls and said in pf["why"], pf
+    assert "only on the person's own confirmation" in _dc.BARRED["children_education"]
+    assert _dc.preflight("anthropic", "person_entered")["send"] is True
+    assert _dc.provenance("person_entered", [], False)["barred"] == sorted(_dc.BARRED)
+
+    #  2. THE ONE TABLE, AND EVERY CALLER'S TABLE IS ITS VIEW
+    assert _dc.KEPT_IN_DOMAINS == {"religion": "religious_content", "religious": "religious_content",
+                                   "care": "care_health", "health": "care_health",
+                                   "education": "children_education"}, _dc.KEPT_IN_DOMAINS
+    assert _dc.LEAVES_ON_CONFIRMATION == {"education": "education_class"}
+    for d, said in (("religion", REL), ("Religious ", REL), ("care", CARE), ("HEALTH", CARE), ("education", EDU)):
+        assert _dc.kept_in(d) == said, (d, _dc.kept_in(d))
+    assert _dc.kept_in("education", confirmable=True) is None and _dc.kept_in("care", confirmable=True) == CARE
+    for d in ("science", "law", "employment", "enterprise", "general", "", None):
+        assert _dc.kept_in(d) is None, d
+    full, tick = _dc.kept_in_domains(), _dc.kept_in_domains(confirmable=True)
+    assert set(full) == set(_dc.KEPT_IN_DOMAINS) and set(tick) == set(full) - {"education"}, (full, tick)
+    assert _gen._KEPT_IN_DOMAINS == tick and _ceo._CEO_KEPT_IN_DOMAINS == full and _rf._KEPT_DOMAINS1242C == full
+    for rel, name, call in (("agentic_core/api/genesis.py", "_KEPT_IN_DOMAINS", "kept_in_domains(confirmable=True)"),
+                            ("agentic_core/api/v138/ceo.py", "_CEO_KEPT_IN_DOMAINS", "kept_in_domains()"),
+                            ("agentic_core/api/resource_fabric.py", "_KEPT_DOMAINS1242C", "kept_in_domains()")):
+        tree = ast.parse((root / rel).read_bytes().decode("utf-8"))
+        given = [ast.unparse(n.value) for n in tree.body if isinstance(n, ast.Assign)
+                 and any(isinstance(t, ast.Name) and t.id == name for t in n.targets)]
+        assert len(given) == 1 and given[0].endswith("." + call), (rel, "the table is not the rule's view", given)
+    for d in ("health", "religious", "religion", "care"):
+        jc = _gen.journey_data_class(d, plain)
+        assert jc["data_class"] is None and f"its domain is {d}" in jc["basis"], (d, jc)
+    assert _gen.journey_data_class("education", plain)["data_class"] is None
+    assert _gen.journey_data_class("education", plain, True)["data_class"] == "person_entered"
+    assert _gen.journey_data_class("science", plain)["data_class"] == "person_entered"
+    assert _ceo._ceo_call_class(["health"], plain)["data_class"] is None
+    assert _ceo._ceo_call_class(["education"], plain)["kept"].endswith(EDU)
+    off = _dc.education_class(False, plain)
+    assert ("no call of this request leaves the platform: " + EDU + ". Ticking \"") in off["basis"], off["basis"]
+
+    #  3. THE RULE FOR ONE CALL, AND kept_here
+    for d, said in (("religion", REL), ("care", CARE), ("health", CARE), ("education", EDU)):
+        r = _dc.domain_class("person_entered", d, plain)
+        assert r["data_class"] is None and r["kept_by_domain"] is True and r["kept_in"] == (
+            "nothing was declared, so no call of this request was sent outside the platform: its domain is "
+            f"{d}, and {said}. It was served on the platform; nothing was refused"), r
+        assert _ss.class_unless_religious("person_entered", plain, domain=d) == {
+            "data_class": None, "kept_in": r["kept_in"]}
+    ok = _dc.domain_class("person_entered", "science", plain)
+    assert ok == {"data_class": "person_entered", "kept_in": None, "kept_by_domain": False}, ok
+    fl = _dc.domain_class("person_entered", "law", "w1508: the fiqh of trade")
+    assert fl["data_class"] is None and fl["kept_by_domain"] is False and "names religious content (fiqh)" in fl["kept_in"]
+    assert _dc.domain_class(None, "science", plain)["data_class"] is None
+    assert _ss.class_unless_religious("person_entered", plain) == {"data_class": "person_entered", "kept_in": None}
+    #    W1508's review: a domain that does not keep a call in does not let a child or care and health material out
+    for d, text, named, said in (
+            ("law", "w1508: my son's school exclusion appeal", "names a child or a children's stage of education (my son)",
+             "children's data is not sent outside the platform"),
+            ("employment", "w1508: my sickness absence after a diagnosis", "names care or health material (sickness)", CARE),
+            ("enterprise", "w1508: a rota for a care home's night shift", "names care or health material (care home)", CARE),
+            ("science", "w1508: lesson ideas for kids", "names a child or a children's stage of education (for kids)",
+             "children's data is not sent outside the platform")):
+        r = _dc.domain_class("person_entered", d, plain, text)
+        assert r == {"data_class": None, "kept_by_domain": False, "kept_in": (
+            f"nothing was declared, so no call of this request was sent outside the platform: what it sends {named}, "
+            f"and {said}. It was served on the platform; nothing was refused")}, (d, r)
+        assert _ss.class_unless_religious("person_entered", text, domain=d)["data_class"] is None, d
+    assert _dc.care_health_named("w1508: health and safety for a bakery, customer care, a system health check") == ""
+    assert _dc.care_health_named(["w1508", {"note": "my GP said"}]) == "GP"
+    assert _dc.domain_class("person_entered", "law", plain, "w1508: a deposit for wear and tear")["data_class"] == "person_entered"
+    #    W1508's second review: a domain is free text past the six, and a call sends its domain too; it is kept by its
+    #    whole name or by its own words, and the screens read the domain's words with what the call sends
+    for d, said in (("elderly care", CARE), ("Religious Studies", REL), ("health tech", CARE), ("adult education", EDU)):
+        assert _dc.kept_in(d) == said, (d, _dc.kept_in(d))
+    assert _dc.kept_in("adult education", confirmable=True) is None and _dc.kept_in("lawful enterprise") is None
+    for d, named in (("healthcare", "names care or health material (healthcare)"),
+                     ("childcare", "names care or health material (childcare)"),
+                     ("special needs tutoring", "names care or health material (special needs)"),
+                     ("Islamic finance", "names religious content")):
+        r = _dc.domain_class("person_entered", d, plain)
+        assert r["data_class"] is None and r["kept_by_domain"] is False and named in r["kept_in"], (d, r)
+    with _dc.declared("person_entered"):
+        with _dc.kept_here("w1508: an outer call kept on the platform"):
+            k = _dc.preflight("anthropic")
+            assert k["send"] is False and k["why"].endswith("w1508: an outer call kept on the platform"), k
+            assert _dc.preflight("anthropic", "person_entered")["send"] is False
+            with _dc.kept_here(None):
+                assert _dc.preflight("anthropic")["send"] is False, "an empty mark undid an outer one"
+        assert _dc.preflight("anthropic")["send"] is True and _dc._KEPT_HERE.get() is None
+
+    #  4. THE CENSUS OF EVERY CALLER OF THE GATEWAY
+    def census1508(root):
+        """W1508 - THE CENSUS OF EVERY CALLER OF THE GATEWAY (an AST walk of agentic_core). A caller is a module that calls
+        the gateway (query_meta, query, stream_meta, stream), the orchestrator (complete, orchestrate_tree, swarm) or the
+        domain tools' ai_text. A declaration is a call of declared or declared_exactly, a _DECLARED.set, or a data_class=
+        handed to the gateway or the orchestrator, whose class is not None and not a data_class the function was itself
+        given (a pass-through: the gateway, the orchestrator and _within_class pass their caller's class on). A function
+        decorated with declares_by_domain declares by the rule, and so does a domain tool router that binds its domain to
+        ai_text (functools.partial(ai_text, domain=...)), since ai_text declares by it. A declaration reads the rule when
+        its class is taken from one of the rule's readers (KEPT_IN_DOMAINS, kept_in, kept_in_domains, domain_class,
+        declares_by_domain and education_class in agentic_core/ai/data_class.py, and subject_screen.class_unless_religious):
+        the names in its expression, and what the function that holds it assigned to them, followed to a fixed point,
+        reach a reader directly, through an import's other name, or through a module-level function or name that does
+        (followed to a fixed point too). The gateway and the native orchestrator are walked for declarations as well, and
+        are not counted as callers: they pass each caller's class on. W1508's review: the gateway or the orchestrator is
+        known by the name a module imports it under too (`from agentic_core.ai.native import orchestrator as _native`), and
+        a module outside the gateway and the native layer that builds an external provider's client itself (AsyncOpenAI,
+        OpenAI, AsyncAnthropic, Anthropic) is listed under direct; one whose function builds it without calling W899's
+        preflight there is listed under unchecked. Returns {callers, by_rule, undeclared, unruled, direct, unchecked}:
+        unruled lists each declaration that reads no rule, as (module, line, function); direct and unchecked each client
+        built, as (module, line, function). W1508's second review: the orchestrator's ensemble is a call of it (it runs
+        complete for each member, a member being any provider asked for); ai_text is known by the name a module imports it
+        under too; and a provider's client is also one built by the Azure, Bedrock or Vertex names, or a request written to a
+        provider's own address (a string naming its API host)."""
+        import ast
+        gw = {"query_meta", "query", "stream_meta", "stream"}
+        orc = {"complete", "orchestrate_tree", "swarm", "ensemble"}
+        providers = {"AsyncOpenAI", "OpenAI", "AsyncAnthropic", "Anthropic", "AzureOpenAI", "AsyncAzureOpenAI",
+                     "AnthropicBedrock", "AsyncAnthropicBedrock", "AnthropicVertex", "AsyncAnthropicVertex"}
+        hosts = ("api.anthropic.com", "api.openai.com", "openai.azure.com", "generativelanguage.googleapis.com",
+                 "api.mistral.ai", "api.cohere", "api.groq.com", "openrouter.ai", "api.together")
+        readers = {"KEPT_IN_DOMAINS", "kept_in", "kept_in_domains", "domain_class", "declares_by_domain",
+                   "education_class", "class_unless_religious"}
+
+        def refs(node):
+            return ({x.id for x in ast.walk(node) if isinstance(x, ast.Name)}
+                    | {x.attr for x in ast.walk(node) if isinstance(x, ast.Attribute)})
+
+        def fname(call):
+            f = call.func
+            return f.attr if isinstance(f, ast.Attribute) else (f.id if isinstance(f, ast.Name) else "")
+
+        def passed_on(v):
+            return isinstance(v, ast.Constant) and v.value is None or isinstance(v, ast.Name) and v.id == "data_class"
+
+        out = {"callers": [], "by_rule": [], "undeclared": [], "unruled": [], "direct": [], "unchecked": []}
+        for p in sorted((root / "agentic_core").rglob("*.py")):
+            rel = p.relative_to(root).as_posix()
+            if rel == "agentic_core/ai/data_class.py":            # the rule itself
+                continue
+            try:
+                tree = ast.parse(p.read_bytes().decode("utf-8"))
+            except (SyntaxError, UnicodeDecodeError, ValueError):
+                continue
+            mine = set(readers) | {a.asname or a.name for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)
+                                   for a in n.names if a.name in readers}
+            gw_as = {a.asname or a.name for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)
+                     and n.module == "agentic_core.ai.gateway" for a in n.names if a.name == "gateway"}
+            orc_as = {a.asname or a.name for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)
+                      and n.module in ("agentic_core.ai.native", "agentic_core.ai.native.orchestrator")
+                      for a in n.names if a.name == "orchestrator"}
+            ait = {"ai_text", "_ai_text"} | {a.asname or a.name for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)
+                                             and n.module == "agentic_core.api._ai_provenance" for a in n.names
+                                             if a.name == "ai_text"}
+            native = rel == "agentic_core/ai/gateway.py" or rel.startswith("agentic_core/ai/native/")
+            tops = {}
+            for n in tree.body:
+                if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                    tops[n.name] = n
+                elif isinstance(n, (ast.Assign, ast.AnnAssign)):
+                    for t in (n.targets if isinstance(n, ast.Assign) else [n.target]):
+                        if isinstance(t, ast.Name):
+                            tops[t.id] = n
+            reach, grew = set(mine), True
+            while grew:
+                grew = False
+                for name, node in tops.items():
+                    if name not in reach and refs(node) & reach:
+                        reach.add(name)
+                        grew = True
+            calls = declares = ruled_any = False
+            units = [n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
+            units += [m for c in tree.body if isinstance(c, ast.ClassDef) for m in c.body
+                      if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef))]
+            units += [tree]
+            seen = set()
+            for unit in units:
+                if not native:                      # W1508's review - a provider's client built here, and its preflight
+                    _nodes = ([x for st in tree.body if not isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef,
+                                                                             ast.ClassDef)) for x in ast.walk(st)]
+                              if unit is tree else list(ast.walk(unit)))
+                    _built = [c for c in _nodes if isinstance(c, ast.Call) and fname(c) in providers
+                              or isinstance(c, ast.Constant) and isinstance(c.value, str)
+                              and any(h in c.value for h in hosts)]
+                    _checked = any(isinstance(c, ast.Call) and fname(c) == "preflight" for c in _nodes)
+                    for c in _built:
+                        out["direct"].append((rel, c.lineno, getattr(unit, "name", "<module>")))
+                        if not _checked:
+                            out["unchecked"].append((rel, c.lineno, getattr(unit, "name", "<module>")))
+                assigned = {}                       # name -> the values assigned to it in this unit
+                for a in ast.walk(unit):
+                    if isinstance(a, (ast.Assign, ast.AnnAssign)) and a.value is not None:
+                        for t in (a.targets if isinstance(a, ast.Assign) else [a.target]):
+                            if isinstance(t, ast.Name):
+                                assigned.setdefault(t.id, []).append(a.value)
+
+                def reads(value):
+                    """the declared class's own chain: the names in its expression, and what this unit assigned them,
+                    followed to a fixed point; it reads the rule when one of them reaches a reader"""
+                    got, todo = set(), [value]
+                    while todo:
+                        names = refs(todo.pop())
+                        for nm in names - got:
+                            got.add(nm)
+                            todo.extend(assigned.get(nm, []))
+                    return bool(got & reach)
+                for n in ast.walk(unit):
+                    if id(n) in seen:
+                        continue
+                    if unit is tree and isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                        continue
+                    seen.add(id(n))
+                    decl = val = None
+                    if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and any(
+                            isinstance(d, ast.Call) and fname(d) == "declares_by_domain" for d in n.decorator_list):
+                        declares = ruled_any = True
+                    if not isinstance(n, ast.Call):
+                        continue
+                    name = fname(n)
+                    base = ast.unparse(n.func.value) if isinstance(n.func, ast.Attribute) else ""
+                    if (name in gw and (base.endswith("gateway") or base in gw_as)) or (
+                            name in orc and ("orchestrator" in base or base in orc_as)) or name in ait:
+                        calls = True
+                    if name == "partial" and n.args and fname(ast.Call(func=n.args[0], args=[], keywords=[])) in ait and any(
+                            k.arg == "domain" for k in n.keywords):
+                        declares = ruled_any = True
+                    if name in ("declared", "declared_exactly") and n.args and not passed_on(n.args[0]):
+                        decl, val = n, n.args[0]
+                    elif name == "set" and base.endswith("_DECLARED") and n.args and not passed_on(n.args[0]):
+                        decl, val = n, n.args[0]
+                    elif name in gw or name in orc:
+                        for k in n.keywords:
+                            if k.arg == "data_class" and not passed_on(k.value):
+                                decl, val = n, k.value
+                    if decl is not None:
+                        declares = True
+                        if reads(val):
+                            ruled_any = True
+                        else:
+                            out["unruled"].append((rel, decl.lineno, getattr(unit, "name", "<module>")))
+            if calls and not native:
+                out["callers"].append(rel)
+                if declares and ruled_any:
+                    out["by_rule"].append(rel)
+                elif not declares:
+                    out["undeclared"].append(rel)
+        return out
+
+
+    cen = census1508(root)
+    assert cen["unruled"] == [], ("a caller of the gateway declares a class without reading the one per-domain rule",
+                                  cen["unruled"])
+    assert len(cen["callers"]) >= 45, ("the census walked too little of the tree", len(cen["callers"]))
+    must = {"agentic_core/api/" + f for f in (
+        "genesis.py", "v138/ceo.py", "resource_fabric.py", "native_ai.py", "education.py", "_ai_provenance.py",
+        "synthesis_studio.py", "forge.py", "products.py", "care.py", "religion.py", "law.py", "employment.py")}
+    assert must <= set(cen["by_rule"]), ("a journey no longer declares by the rule", sorted(must - set(cen["by_rule"])))
+    assert set(cen["by_rule"]) | set(cen["undeclared"]) == set(cen["callers"])
+    #    the census fails on a planted caller that declares a class without reading the rule, and passes one that reads it
+    plant = tmp_path / "plant"
+    (plant / "agentic_core/api").mkdir(parents=True)
+    (plant / "agentic_core/api/planted.py").write_text(
+        "from agentic_core.ai import data_class as _dc\nfrom agentic_core.ai.gateway import gateway\n\n\n"
+        "async def leaks(prompt):\n    with _dc.declared('person_entered'):\n"
+        "        return await gateway.query_meta(prompt)\n\n\n"
+        "async def streams(prompt):\n    async for e in gateway.stream_meta(prompt, data_class='person_entered'):\n"
+        "        yield e\n\n\n"
+        "async def ruled(prompt, domain):\n"
+        "    with _dc.declared(_dc.domain_class('person_entered', domain, prompt)['data_class']):\n"
+        "        return await gateway.query_meta(prompt)\n\n\n"
+        "async def passes_on(prompt, data_class=None):\n    with _dc.declared(data_class):\n"
+        "        return await gateway.query_meta(prompt)\n\n\n"
+        "async def mixed(prompt, domain):\n    why = _dc.kept_in(domain)\n    with _dc.declared('person_entered'):\n"
+        "        return await gateway.query_meta(prompt + str(why))\n", encoding="utf-8")
+    #    W1508's review: a caller that knows the orchestrator by another name is a caller, and a provider's client built
+    #    outside the gateway and the native layer is listed, and fails when its function passes no preflight
+    (plant / "agentic_core/api/planted2.py").write_text(
+        "from agentic_core.ai.native import orchestrator as _native\nfrom agentic_core.ai import data_class as _dc\n\n\n"
+        "async def aliased(goal):\n    return await _native.swarm('w1508', [], context=goal)\n\n\n"
+        "async def sends_itself(text):\n    from openai import AsyncOpenAI\n    return AsyncOpenAI(api_key='x')\n\n\n"
+        "async def sends_checked(text):\n    from openai import AsyncOpenAI\n    if not _dc.preflight('openai')['send']:\n"
+        "        return None\n    return AsyncOpenAI(api_key='x')\n", encoding="utf-8")
+    #    W1508's second review: a caller of the orchestrator's ensemble alone, a caller of ai_text under another name,
+    #    and a request written to a provider's own address are each found
+    (plant / "agentic_core/api/planted3.py").write_text(
+        "from agentic_core.ai.native import orchestrator\n\n\nasync def votes(goal):\n"
+        "    return await orchestrator.ensemble(goal)\n", encoding="utf-8")
+    (plant / "agentic_core/api/planted4.py").write_text(
+        "from agentic_core.api._ai_provenance import ai_text as _ask\n\n\nasync def asks(goal):\n"
+        "    return await _ask(goal, 'w1508')\n", encoding="utf-8")
+    (plant / "agentic_core/api/planted5.py").write_text(
+        "async def posts_itself(text):\n    import httpx\n"
+        "    return await httpx.AsyncClient().post('https://api.anthropic.com/v1/messages', json={})\n", encoding="utf-8")
+    pc = census1508(plant)
+    #    a function that reads the rule for something else, and declares a class it did not take from it, fails too
+    assert [(u[1], u[2]) for u in pc["unruled"]] == [(6, "leaks"), (11, "streams"), (27, "mixed")], pc
+    assert "agentic_core/api/planted2.py" in pc["undeclared"], ("a caller under another name was missed", pc)
+    assert [(u[1], u[2]) for u in pc["unchecked"] if u[0].endswith("planted2.py")] == [(11, "sends_itself")], pc
+    assert [(u[1], u[2]) for u in pc["direct"] if u[0].endswith("planted2.py")] == [
+        (11, "sends_itself"), (18, "sends_checked")], pc["direct"]
+    assert {"agentic_core/api/planted3.py", "agentic_core/api/planted4.py"} <= set(pc["undeclared"]), (
+        "a caller of the ensemble, or of ai_text under another name, was missed", pc["undeclared"])
+    assert ("agentic_core/api/planted5.py", 3, "posts_itself") in pc["unchecked"], (
+        "a request written to a provider's own address was missed", pc["unchecked"])
+    #    in the tree: the transformation route's swarm (orchestrator imported as _native) is a caller, and every provider
+    #    client built outside the gateway and the native layer (the avatar's three) passes the preflight first
+    assert "agentic_core/api/transformation_orchestration.py" in cen["undeclared"], cen["undeclared"]
+    assert cen["unchecked"] == [], ("a provider's client is built without W899's preflight", cen["unchecked"])
+    assert {d[0] for d in cen["direct"]} >= {"agentic_core/avatars/api.py"} and len(cen["direct"]) >= 3, cen["direct"]
+    #    each reader reaches the table (an AST walk of the rule's two modules)
+    for rel, names in (("agentic_core/ai/data_class.py", {"kept_in", "kept_in_domains", "domain_class",
+                                                          "declares_by_domain", "education_class"}),
+                       ("agentic_core/religious_domain/subject_screen.py", {"class_unless_religious"})):
+        tree = ast.parse((root / rel).read_bytes().decode("utf-8"))
+        defs = {n.name: n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+        reach, grew = {"KEPT_IN_DOMAINS", "domain_class"} if "subject_screen" in rel else {"KEPT_IN_DOMAINS"}, True
+        while grew:
+            grew = False
+            for nm, node in defs.items():
+                if nm not in reach and ({x.id for x in ast.walk(node) if isinstance(x, ast.Name)}
+                                        | {x.attr for x in ast.walk(node) if isinstance(x, ast.Attribute)}) & reach:
+                    reach.add(nm)
+                    grew = True
+        assert names <= reach, (rel, "a reader no longer reads the table", sorted(names - reach))
+    sdc = (root / "agentic_core/ai/data_class.py").read_bytes().decode("utf-8")
+    sub = [n for n in ast.walk(ast.parse((root / "agentic_core/religious_domain/subject_screen.py").read_bytes().decode(
+        "utf-8"))) if isinstance(n, ast.FunctionDef) and n.name == "class_unless_religious"][0]
+    assert "_dc1508.domain_class(data_class, domain, *parts)" in ast.unparse(sub), "class_unless_religious ignores a domain"
+    assert sdc.count("kept = _KEPT_HERE.get()") == 1 and sdc.index("kept = _KEPT_HERE.get()") < sdc.index(
+        "if cls is None:\n        return {\"provider\": provider"), "preflight does not read the mark before the class"
+
+    #  5. DRIVEN, the switch on in THIS process only: a placeholder key and a stand-in provider that records each call
+    with monkeypatch.context() as mp:
+        sent = []
+
+        class _Messages:
+            async def create(self, **kw):
+                sent.append("query")
+                return types.SimpleNamespace(content=[types.SimpleNamespace(text="w1508 external reply.")], usage=None)
+
+        class _Anthropic:
+            def __init__(self, api_key=None, **_k):
+                self.messages = _Messages()
+        fa = types.ModuleType("anthropic")
+        fa.AsyncAnthropic = _Anthropic
+        mp.setitem(sys.modules, "anthropic", fa)
+        mp.setattr(_mr, "external_allowed", lambda: True)           # the Owner's switch, never set here
+        mp.setenv("AI_DISABLE_LOCAL", "1")
+        mp.setenv("ANTHROPIC_API_KEY", "w1508-placeholder-not-a-key")   # this test's environment only
+        mp.delenv("OPENAI_API_KEY", raising=False)
+        mp.setenv("EXTERNAL_MAX_CALLS_PER_HOUR", "100")
+        mp.setattr(_o.NativeOrchestrator, "_external_calls", [])
+        mp.setattr(_o, "_reorder_by_health", lambda order: order)
+        mp.setattr(_o, "_breaker_open", lambda name: False)
+        mp.setattr(_sh, "is_open", lambda endpoint, *_a, **_k: False)
+        mp.setattr(_sh, "record_failure", lambda endpoint, *_a, **_k: None)
+        mp.setattr(_sh, "record_success", lambda endpoint, *_a, **_k: None)
+        mp.setattr(_g.gateway, "anthropic_key", "w1508-placeholder-not-a-key")
+        mp.setattr(_g.gateway, "openai_key", None)
+
+        def tool(mod, prompt=plain):
+            sent.clear()
+            return asyncio.run(mod.ai_text(prompt, "w1508_probe", user_text="w1508 the person's own words"))
+
+        t, p = tool(_law)
+        assert sent == ["query"] and p["is_external"] is True and "kept_in" not in p, ("a law tool's call did not go out", sent, p)
+        t, p = tool(_emp)
+        assert sent == ["query"] and p["is_external"] is True, ("an employment tool's call did not go out", sent, p)
+        for mod, d, said in ((_care, "care", CARE), (_rel, "religion", REL)):
+            t, p = tool(mod)
+            assert sent == [] and p["is_external"] is False and p["served_by"] == "native", (d, "a tool left", sent, p)
+            assert p["kept_in"].endswith(f"its domain is {d}, and {said}. It was served on the platform; nothing was refused")
+        t, p = tool(_law, "w1508: the fiqh of a trade contract")
+        assert sent == [] and "names religious content (fiqh)" in p["kept_in"], (sent, p)
+        t, p = tool(_edu)
+        assert sent == [], "an education tool left with no tick"
+        t, p = tool(_sci)
+        assert sent == [], "a tool with no domain bound declared a class of its own"
+
+        async def _inside_kept():
+            with _dc.kept_here("w1508: an outer call kept on the platform"):
+                return await _law.ai_text(plain, "w1508_probe")
+        sent.clear()
+        asyncio.run(_inside_kept())
+        assert sent == [], "a law tool run inside a kept call left the platform"
+
+        async def _inside_class(mod):
+            with _dc.declared("person_entered"):
+                return await mod.ai_text(plain, "w1508_probe")
+        sent.clear()
+        _p = asyncio.run(_inside_class(_care))[1]
+        assert sent == [] and "its domain is care" in _p["kept_in"], ("a care tool took an outer class and left", sent)
+        #    over HTTP: the law research route goes out, the care plan route does not
+        sent.clear()
+        lr = client.post("/api/v1/law/research", json={"question": "w1508 can a landlord keep a deposit for wear and tear?"})
+        assert lr.status_code == 200 and sent == ["query"], (lr.status_code, sent, lr.text[:300])
+        assert lr.json()["ai_provenance"]["is_external"] is True
+        sent.clear()
+        cr = client.post("/api/v1/care/care-plan", json={})
+        assert cr.status_code == 200 and sent == [], (cr.status_code, sent, cr.text[:300])
+        assert "its domain is care" in cr.json()["ai_provenance"]["kept_in"], cr.json()["ai_provenance"]
+        #    the laboratory, the forge and the generator, by their domains
+        for d, out in (("science", ["query"]), ("religion", []), ("health", [])):
+            sent.clear()
+            lab = asyncio.run(_studio.run_lab_cascade("w1508 a delivery van rota", domain=d, max_stages=1))
+            assert sent == out and (("kept_in" in lab) is (not out)), (d, sent, lab.get("kept_in"))
+        sent.clear()
+        fr = asyncio.run(_fg._execute(_fg.ForgeRunRequest(objective="w1508 a delivery van rota", domain="care")))
+        assert sent == [] and "its domain is care" in fr["kept_in"] and fr["ai_provenance"]["any_external"] is False, sent
+        sent.clear()
+        fe = asyncio.run(_fg._execute(_fg.ForgeRunRequest(objective="w1508 a delivery van rota", domain="enterprise")))
+        assert sent and set(sent) == {"query"} and "kept_in" not in fe, ("an enterprise forge run did not go out", sent)
+        sent.clear()
+        gc = asyncio.run(_prod.run_generator("content", "w1508 a rota for night visits", domain="care"))
+        assert sent == [] and gc["is_external"] is False and "its domain is care" in gc["kept_in"], (sent, gc)
+        sent.clear()
+        gg = asyncio.run(_prod.run_generator("content", "w1508 a rota for van drivers", domain="general"))
+        assert sent == ["query"] and gg["is_external"] is True, ("a general generator did not go out", sent, gg)
+        #    W1508's second review: a free-text domain, which their prompts carry (a composition hands its usage area
+        #    on as the Generator's and the laboratory's domain), is read by its words and by the screens
+        for name, run, why in (
+                ("generator", lambda: _prod.run_generator("content", "w1508 a weekly newsletter",
+                                                          domain="mental health support"),
+                 "its domain is mental health support, and " + CARE),
+                ("generator", lambda: _prod.run_generator("content", "w1508 a weekly newsletter",
+                                                          domain="nursing agency"),
+                 "names care or health material (nursing)"),
+                ("laboratory", lambda: _studio.run_lab_cascade("w1508 a delivery van rota", domain="healthcare",
+                                                               max_stages=1),
+                 "names care or health material (healthcare)"),
+                ("forge", lambda: _fg._execute(_fg.ForgeRunRequest(objective="w1508 a delivery van rota",
+                                                                   domain="care services")),
+                 "its domain is care services, and " + CARE),
+                ("forge", lambda: _fg._execute(_fg.ForgeRunRequest(objective="w1508 a delivery van rota",
+                                                                   domain="religious studies")),
+                 "its domain is religious studies, and " + REL),
+                ("generator", lambda: _prod.run_generator("content", "w1508 a product sheet", domain="Islamic finance"),
+                 "names religious content")):
+            sent.clear()
+            fr2 = asyncio.run(run())
+            assert sent == [] and why in str(fr2.get("kept_in") or ""), (name, why, sent, fr2.get("kept_in"))
+        #    W1508's review: a child or care and health material named in a law, employment, forge or Generator call
+        #    keeps it on the platform, and the answer says why
+        t, p = tool(_law, "w1508: my mother has dementia and her care home raised its fees")
+        assert sent == [] and "names care or health material (dementia)" in p["kept_in"], (sent, p.get("kept_in"))
+        t, p = tool(_emp, "w1508: flexible hours for my son's school run")
+        assert sent == [] and "names a child or a children's stage of education (my son)" in p["kept_in"], (sent, p)
+        sent.clear()
+        fc = asyncio.run(_fg._execute(_fg.ForgeRunRequest(objective="w1508 a rota for a care home's night shift",
+                                                          domain="enterprise")))
+        assert sent == [] and "names care or health material (care home)" in fc["kept_in"], (sent, fc.get("kept_in"))
+        #    a forge Reactor stage's own domain is read: a care reactor stage keeps the run in
+        sent.clear()
+        fs = asyncio.run(_fg._execute(_fg.ForgeRunRequest(objective="w1508 a delivery van rota", domain="enterprise",
+                                                          stages=[_fg.StageConfig(type="reactor", config={"domain": "care"})])))
+        assert sent == [] and "its domain is care" in fs["kept_in"], (sent, fs.get("kept_in"))
+        #    the forge, the laboratory and the Generator carry no tick: an education run is kept in, over an outer class
+        async def _in_outer(coro_fn):
+            with _dc.declared("person_entered"):
+                return await coro_fn()
+        sent.clear()
+        ge = asyncio.run(_in_outer(lambda: _prod.run_generator("content", "w1508 a rota for van drivers", domain="education")))
+        assert sent == [] and "its domain is education, and " + EDU in ge["kept_in"], (sent, ge.get("kept_in"))
+        sent.clear()
+        le = asyncio.run(_in_outer(lambda: _studio.run_lab_cascade("w1508 a delivery van rota", domain="education",
+                                                                   max_stages=1)))
+        assert sent == [] and "its domain is education" in le["kept_in"], (sent, le.get("kept_in"))
+        #    the avatar's own provider calls (its image reading, voice transcription and spoken reply) pass W899's
+        #    preflight first: the avatar declares no class, so none builds the client, and each says why
+        from agentic_core.avatars import api as _av
+        with monkeypatch.context() as mp2:
+            opened = []
+
+            class _OpenAI:
+                def __init__(self, api_key=None, **_k):
+                    opened.append("client")
+            fo = types.ModuleType("openai")
+            fo.AsyncOpenAI = _OpenAI
+            mp2.setitem(sys.modules, "openai", fo)
+            mp2.setenv("OPENAI_API_KEY", "w1508-placeholder-not-a-key")     # this test's environment only
+
+            async def _no_vision(*_a, **_k):
+                return None
+            mp2.setattr(_av, "_ollama_vision", _no_vision)
+            tr = client.post("/api/v1/avatar/transcribe", files={"file": ("w1508.webm", b"w1508", "audio/webm")})
+            assert tr.status_code == 503 and "declared no data class" in tr.json()["detail"], (tr.status_code, tr.text[:300])
+            sp = client.post("/api/v1/avatar/speak", json={"text": "w1508 a reply to speak"})
+            assert sp.status_code == 503 and "declared no data class" in sp.json()["detail"], (sp.status_code, sp.text[:300])
+            import base64 as _b64
+            ch = client.post("/api/v1/avatar/chat", json={"message": "w1508 what is in this image?", "context": "general",
+                                                          "image_base64": _b64.b64encode(b"w1508").decode()})
+            assert ch.status_code == 200, ch.text[:300]
+            assert (ch.json()["image_status"], ch.json()["image_is_external"]) == ("refused_before_transmission", False), ch.json()
+            assert opened == [], ("an avatar call built an external provider's client", opened)
+
+        #  6. RECORDED AT THE GATEWAY: what each journey's calls declare (no model is asked here)
+        seen = []
+
+        async def _rec(prompt, agent="assistant", **_kw):
+            seen.append((_dc.current(), _dc.preflight("anthropic")["send"], _dc._KEPT_HERE.get() is not None))
+            return {"output": "## w1508\nrecorded", "served_by": "native", "is_external": False}
+        mp.setattr(_g.gateway, "query_meta", _rec)
+        for mod, want in ((_care, (None, False, True)), (_rel, (None, False, True)), (_law, ("person_entered", True, False)),
+                          (_emp, ("person_entered", True, False)), (_edu, (None, False, False)),
+                          (_sci, (None, False, False))):
+            seen.clear()
+            asyncio.run(mod.ai_text(plain, "w1508_probe"))
+            assert seen == [want], (mod.__name__, seen)
+        #    what the person supplied as material is read too: a law tool whose material names religious content stays
+        seen.clear()
+        _pm = asyncio.run(_law.ai_text(plain, "w1508_probe", material="w1508: a lease clause on the tafsir lessons room"))
+        assert seen == [(None, False, True)] and "names religious content (tafsir)" in _pm[1]["kept_in"], seen
+
+        async def _edu_ticked():
+            with _dc.declared_exactly("person_entered"):            # the education route's own class, on the tick
+                return await _edu.ai_text(plain, "w1508_probe")
+        seen.clear()
+        asyncio.run(_edu_ticked())
+        assert seen == [("person_entered", True, False)], ("the education route's own class was overridden", seen)
+        seen.clear()
+        asyncio.run(_rf._run_form(_rf._FORM_BY_ID["form_care_plan"], {}))
+        assert seen and set(seen) == {(None, False, True)}, seen
+
+    #  7. A CARE ENTITY'S OWN CASCADE KEEPS EVERY CALL MADE INSIDE IT, whatever that call declares
+    est = {"problem": "w1508: a tool library's loans and returns", "domain": "science", "ship_output": False,
+           "ai_provenance": {"served_by": "native"}}
+    _care_e = client.post("/api/v1/genesis/establish", json={**est, "domain": "care"})
+    assert _care_e.status_code == 200, _care_e.text[:300]
+    _cid = client.get(f"/api/v1/vsb/{_care_e.json()['vsb_id']}").json()["native_swarm"]["cascade_id"]
+    inside = []
+
+    async def _probe_swarm(agent, stages, **_kw):
+        with _dc.declared_exactly("person_entered"):            # a stage that declares itself out
+            inside.append((_dc._KEPT_HERE.get(), _dc.preflight("anthropic")["send"]))
+        return {"final": "w1508 probe", "trace": []}
+    with monkeypatch.context() as mp:
+        mp.setattr(_o.orchestrator, "swarm", _probe_swarm)
+        _run = client.post("/api/v1/resources/swarm/run", json={"swarm_id": _cid})
+    assert _run.status_code == 200 and len(inside) == 1, (_run.status_code, inside, _run.text[:300])
+    assert inside[0][1] is False and "an entity of the care domain, and " + CARE in inside[0][0], inside
+
+    #  8. THE STAGE VERIFICATIONS A CALLER SUPPLIES ARE READ (the gap found on 2026-11-27)
+    assert "stage_verifications" in _gen._CARRIED_TEXTS1242C
+    flagged = {"concept": {"verified": True, "score": 0.7, "basis": "w1508 a weekly tafsir circle's notes"}}
+    rq = _gen.EstablishRequest(problem="w1508 a van rota", domain="science", stage_verifications=flagged)
+    sc = _gen._carried_flagged1242c(rq)
+    assert sc and "names religious content (tafsir)" in sc["names"], sc
+    ec = _gen._establish_class1242c(_gen.journey_data_class("science", rq.problem), rq)
+    assert ec["data_class"] is None and "carries beside its problem names religious content (tafsir)" in ec["basis"], ec
+    rq2 = _gen.EstablishRequest(problem="w1508 a van rota", domain="science", stage_verifications={
+        "concept": {"verified": True, "score": 0.7, "basis": "coverage/specificity/structure proxies over model-served text"}})
+    assert _gen._carried_flagged1242c(rq2) is None
+    #    a journey run here on the floor: its record's verifications flag nothing, so the record keeps nothing in itself
+    jr = client.post("/api/v1/genesis/journey", json={"problem": "w1508: a tool library's loans and returns",
+                                                       "domain": "science"})
+    assert jr.status_code == 200, jr.text[:300]
+    rec = _gen._read_journey(jr.json()["journey_id"])
+    assert isinstance(rec, dict) and rec.get("stage_verifications"), "the journey left no record"
+    assert _ss.screen_religious_content(*_gen._carried_words1242c(rec["stage_verifications"]))["flagged"] is False
+    #    over HTTP, the switch on in this process: the establishment sends nothing out and says why
+    with monkeypatch.context() as mp:
+        sent2 = []
+
+        class _M2:
+            async def create(self, **kw):
+                sent2.append("query")
+                return types.SimpleNamespace(content=[types.SimpleNamespace(text="w1508 external reply.")], usage=None)
+
+        class _A2:
+            def __init__(self, api_key=None, **_k):
+                self.messages = _M2()
+        fa2 = types.ModuleType("anthropic")
+        fa2.AsyncAnthropic = _A2
+        mp.setitem(sys.modules, "anthropic", fa2)
+        mp.setattr(_mr, "external_allowed", lambda: True)
+        mp.setenv("AI_DISABLE_LOCAL", "1")
+        mp.setenv("ANTHROPIC_API_KEY", "w1508-placeholder-not-a-key")
+        mp.setenv("EXTERNAL_MAX_CALLS_PER_HOUR", "100")
+        mp.setattr(_o.NativeOrchestrator, "_external_calls", [])
+        mp.setattr(_o, "_reorder_by_health", lambda order: order)
+        mp.setattr(_o, "_breaker_open", lambda name: False)
+        mp.setattr(_sh, "is_open", lambda endpoint, *_a, **_k: False)
+        mp.setattr(_sh, "record_failure", lambda endpoint, *_a, **_k: None)
+        mp.setattr(_sh, "record_success", lambda endpoint, *_a, **_k: None)
+        mp.setattr(_g.gateway, "anthropic_key", "w1508-placeholder-not-a-key")
+        kept = client.post("/api/v1/genesis/establish", json={**est, "stage_verifications": flagged})
+        assert kept.status_code == 200 and sent2 == [], ("an establishment whose verifications name religious content left",
+                                                         sent2, kept.text[:300])
+        assert "carries beside its problem names religious content (tafsir)" in kept.json()["no_model"]["how"], kept.json()
+
+    #  9. THE REGISTER: the callers that still declare nothing, the entity organs first
+    reg = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
+    mine = [r for r in reg["items"] if isinstance(r, dict) and r.get("source") == "W1508 (the one per-domain rule, 2026-11-27)"]
+    assert len(mine) == 1 and (mine[0]["status"], mine[0]["slot"]) == ("open", "P4.2"), [r.get("id") for r in mine]
+    assert mine[0]["files"][:4] == ["agentic_core/api/deliverables.py", "agentic_core/api/board.py",
+                                    "agentic_core/api/business_plan.py", "agentic_core/avatars/api.py"], mine[0]["files"]
+    assert f"{len(mine[0]['files'])} callers declare no class at all" in mine[0]["why"]
+    #    and the round set no switch: none of its files writes the Owner's switch
+    for rel in ("agentic_core/ai/data_class.py", "agentic_core/api/_ai_provenance.py", "agentic_core/api/forge.py",
+                "agentic_core/api/products.py", "agentic_core/api/synthesis_studio.py", "agentic_core/avatars/api.py",
+                "agentic_core/religious_domain/subject_screen.py", "agentic_core/api/genesis.py"):
+        src = (root / rel).read_bytes().decode("utf-8")
+        for setter in ('environ["AI_ALLOW_' + 'EXTERNAL"]', "environ['AI_ALLOW_" + "EXTERNAL']",
+                       "setenv(" + '"AI_ALLOW_' + 'EXTERNAL"'):     # written in parts: this guard sets no switch either
+            assert setter not in src, (rel, setter)

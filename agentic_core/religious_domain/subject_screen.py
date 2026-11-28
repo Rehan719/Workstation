@@ -205,13 +205,20 @@ def screen_religious_content(*parts: Any) -> Dict[str, Any]:
             "basis": ("no term of this screen's list appeared and no Arabic-script text was found. " + CANNOT_CLEAR)}
 
 
-def class_unless_religious(data_class: Any, *parts: Any) -> Dict[str, Any]:
+def class_unless_religious(data_class: Any, *parts: Any, domain: Any = None) -> Dict[str, Any]:
     """W1242c - THE CLASS A CALL WITH NO DOMAIN OF ITS OWN DECLARES: the native-AI console and the resource fabric
     declare person_entered around what a person typed or saved (W899), and since W1242 a declared call can leave with
     the Owner's switch on and no in-house model reachable, whether or not it asks. `parts` are the texts the call
     sends. data_class is the class given when this screen flags none of them, and None when it flags any or could not
     be run on them: nothing is declared, so no call of it is sent outside the platform (ai/data_class.py). It refuses
-    nothing: the call is served on the platform. kept_in says why, in a sentence for the answer, or is None."""
+    nothing: the call is served on the platform. kept_in says why, in a sentence for the answer, or is None.
+
+    W1508 - a call that has a domain of its own passes it (domain=): the one per-domain rule then decides
+    (ai/data_class.domain_class), its domain first and this screen after. With none, this screen alone decides."""
+    if domain is not None:                         # W1508 - the one per-domain rule, which reads this screen in turn
+        from agentic_core.ai import data_class as _dc1508
+        _r1508 = _dc1508.domain_class(data_class, domain, *parts)
+        return {"data_class": _r1508["data_class"], "kept_in": _r1508["kept_in"]}
     if data_class is None:
         return {"data_class": None, "kept_in": None}
     try:

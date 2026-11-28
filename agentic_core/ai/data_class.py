@@ -15,7 +15,10 @@ leaving. This is that half of the switch's pre-flight (P4.3). The switch itself 
     whatever it declared: the folder's one reader marks the call (agentic_core/legal/bundle.py).
   * The reply says what was declared and what each check decided.
 
-Which other classes are barred is the Owner's to say (docs/REMAINING_WORK_MEASURED.md, P4.3)."""
+Which other classes are barred is the Owner's to say (docs/REMAINING_WORK_MEASURED.md, P4.3). The Owner said on
+2026-11-27 (ruling 4, written into this register by decision 7 of the Retry 9 assessment, W1508): religious content,
+care and health material and children's education are barred beside it, and one per-domain rule (KEPT_IN_DOMAINS, at
+the end of this module) names the domains whose material each is, for every caller."""
 from __future__ import annotations
 
 import contextlib
@@ -34,6 +37,31 @@ BARRED: Dict[str, str] = {
     "legal_matter": ("the Owner's ruling of 2026-10-03c: the legal-matter folder is never sent to any external "
                      "service"),
 }
+
+#  W1508 - THE OWNER'S RULING 4 OF 2026-11-27, WRITTEN INTO THIS REGISTER (decision 7 of the Retry 9 assessment, accepted
+#  that afternoon: "I want to go with your recommendations"). Religious content and care and health material stay on
+#  the platform even with the external switch on, and so does children's education: education leaves only on the
+#  person's own confirmation, for the one request, that the learners are adults and no child's details were entered
+#  (education_class, W1261). Each is a class beside the legal matter, so a call that declares one is not sent; the one
+#  per-domain rule at the end of this module names the domains whose material each is, and the clause each says.
+KEPT_IN_SAID: Dict[str, str] = {
+    "religious_content": "religious content is not sent outside the platform",
+    "care_health": "care and health material is not sent outside the platform",
+    "children_education": "education material may carry children's data, which is not sent outside the platform",
+}
+CLASSES["religious_content"] = ("religious content: material of the religion domain, or text the religious-content "
+                                "screen flags (agentic_core/religious_domain/subject_screen.py)")
+CLASSES["care_health"] = ("care and health material: material of the care domain, or notes on a person's health, "
+                          "disabilities or special educational needs")
+CLASSES["children_education"] = ("children's education: education material not confirmed, for the one request it came "
+                                 "with, as for adult learners with no child's details entered")
+BARRED["religious_content"] = ("the Owner's ruling 4 of 2026-11-27: " + KEPT_IN_SAID["religious_content"]
+                               + ", even with the external switch on")
+BARRED["care_health"] = ("the Owner's ruling 4 of 2026-11-27: " + KEPT_IN_SAID["care_health"]
+                         + ", even with the external switch on")
+BARRED["children_education"] = ("the Owner's ruling 4 of 2026-11-27: " + KEPT_IN_SAID["children_education"]
+                                + "; education leaves only on the person's own confirmation that the learners are adults "
+                                  "and no child's details were entered (W1261)")
 
 _DECLARED: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar("w899_data_class", default=None)
 _LEGAL_READ: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar("w899_legal_matter_read", default=None)
@@ -137,8 +165,9 @@ def education_class(confirmed: Any, *texts: Any, what: str = "this request", car
     ticked = confirmed is True
     if not ticked:
         return {"data_class": None, "may_leave": False, "adult_learners_confirmed": False,
-                "basis": (f"nothing is declared, so no call of {what} leaves the platform: education material may "
-                          "carry children's data, which is not sent outside the platform. Ticking \""
+                #  W1508 - the clause is the one per-domain rule's (kept_in), word for word as it was
+                "basis": (f"nothing is declared, so no call of {what} leaves the platform: {kept_in('education')}. "
+                          "Ticking \""
                           f"{ADULT_LEARNERS_CONFIRMATION}\" before sending, only when it is true, lets an external "
                           f"model be used for {what}; children's education stays on the platform"),
                 "said": (f"Answered on this platform only. Education material may carry children's data, so {what} "
@@ -200,6 +229,11 @@ def preflight(provider: str, data_class: Optional[str] = None) -> Dict[str, Any]
         return {"provider": provider, "declared": cls, "send": False, "barred_class": "legal_matter",
                 "why": (f"not sent: this call read {legal!r} from the legal matter's folder, and "
                         f"{BARRED['legal_matter']}")}
+    #  W1508 - a call made inside one kept on the platform (kept_here) stays there, whatever it declares
+    kept = _KEPT_HERE.get()
+    if kept is not None:
+        return {"provider": provider, "declared": cls, "send": False, "barred_class": None,
+                "why": f"not sent: it was made inside a call kept on the platform - {kept}"}
     if cls is None:
         return {"provider": provider, "declared": None, "send": False, "barred_class": None,
                 "why": "not sent: the call declared no data class, and an external call must say what it carries"}
@@ -227,3 +261,186 @@ def provenance(data_class: Optional[str], checks: List[Dict[str, Any]], is_exter
             "legal_matter_read": _LEGAL_READ.get() is not None,
             "external": external, "checks": [dict(c) for c in checks],
             "barred": sorted(BARRED)}
+
+
+# ═══ W1508 - THE ONE PER-DOMAIN RULE: WHICH DOMAINS' MATERIAL STAYS ON THE PLATFORM ═══════════════════════════════════
+#  The kept-in domains lived in three tables: the Genesis journey's (_KEPT_IN_DOMAINS), the AI CEO's
+#  (_CEO_KEPT_IN_DOMAINS) and the resource fabric's entity cascade's (_KEPT_DOMAINS1242C). Each is now this one's view
+#  (kept_in_domains), and every other caller with a domain of its own reads it through domain_class or
+#  declares_by_domain. A domain here names the barred class its material is: a call of that domain declares nothing,
+#  whatever its text says, so it is never sent out (preflight), and it says why in the clause KEPT_IN_SAID gives. The
+#  two names a record may carry for each (religion and religious, care and health) are read alike. Education is the one
+#  domain the person's own confirmation lets leave (LEAVES_ON_CONFIRMATION): a caller that carries the person's tick for
+#  its one request reads education_class; any other caller keeps education on the platform. A domain not here (science,
+#  law, employment, enterprise...) may leave declared person_entered, and only once the religious-content screen has read
+#  what the call sends; the legal matter is kept by its own mark, whatever is declared (mark_legal_matter_read). A
+#  census (test_w1508) walks every caller of the gateway, and a caller that declares a class without reading this rule
+#  fails it.
+import functools as _functools1508
+import inspect as _inspect1508
+from typing import Callable as _Callable1508
+
+KEPT_IN_DOMAINS: Dict[str, str] = {
+    "religion": "religious_content",
+    "religious": "religious_content",
+    "care": "care_health",
+    "health": "care_health",
+    "education": "children_education",
+}
+LEAVES_ON_CONFIRMATION: Dict[str, str] = {"education": "education_class"}
+
+
+def _domain_of1508(domain: Any) -> str:
+    return str(domain if domain is not None else "").strip().lower()
+
+
+def _kept_name1508(d: str) -> Optional[str]:
+    """W1508 (its second review) - the table's name a domain is: the whole domain, or else the first of its own words the
+    table holds ("elderly care", "religious studies", "health tech", "adult education"). A domain is free text past
+    the six (taxonomy.normalise_domain lets it through), and a composition hands its usage area on as its stages'
+    domain, so a care service named in words of its own was not kept in by its domain."""
+    if d in KEPT_IN_DOMAINS:
+        return d
+    return next((w for w in _re1261.findall(r"[a-z]+", d) if w in KEPT_IN_DOMAINS), None)
+
+
+def kept_in(domain: Any, confirmable: bool = False) -> Optional[str]:
+    """W1508 - why material of `domain` stays on the platform, as the clause a reply says ("religious content is not
+    sent outside the platform"), or None when the rule keeps nothing in by that domain. `confirmable` is True only for a
+    caller that carries the person's own confirmation for its one request (W1261): a domain that confirmation can let
+    out is then left to education_class. W1508's second review: a domain is read by its whole name or by its words."""
+    name = _kept_name1508(_domain_of1508(domain))
+    if name is None or (confirmable and name in LEAVES_ON_CONFIRMATION):
+        return None
+    return KEPT_IN_SAID[KEPT_IN_DOMAINS[name]]
+
+
+def kept_in_domains(confirmable: bool = False) -> Dict[str, str]:
+    """W1508 - every domain the rule keeps in, with its clause: the table a caller with domains of its own reads."""
+    return {d: kept_in(d, confirmable) for d in KEPT_IN_DOMAINS if kept_in(d, confirmable)}
+
+
+_KEPT_HERE: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar("w1508_kept_here", default=None)
+
+
+@contextlib.contextmanager
+def kept_here(why: Optional[str]) -> Iterator[None]:
+    """W1508 - KEEP EVERY CALL MADE INSIDE ON THE PLATFORM. A caller that keeps its own material in marks the calls made
+    inside it, so a call another caller makes there (a domain tool a cascade's stage runs, a resource a composition
+    requisitions) is not sent out, whatever it declares (preflight). None or "" marks nothing. The mark ends with the
+    block; the innermost reason is the one said."""
+    if not why:
+        yield
+        return
+    token = _KEPT_HERE.set(str(why))
+    try:
+        yield
+    finally:
+        _KEPT_HERE.reset(token)
+
+
+#  W1508 (its review) - THE CARE AND HEALTH SCREEN, for a call whose own domain does not keep it in. A domain kept care
+#  material in, and no screen of free text read it (FU-1947), so a law, employment, enterprise forge, laboratory or
+#  Generator call that named a person's sickness, a diagnosis or a care home was declared person_entered and could
+#  leave: the Owner's ruling 4 keeps health and care material on the platform whatever the domain. It names care and
+#  its settings (a care plan, a care home, social care, a carer), health conditions and records, medicine and its
+#  places (a diagnosis, medication, a hospital, a patient, a GP), disability and special educational needs, mental
+#  health, pregnancy, injury and the like, whole words, any case. It flags generously, as CHILDREN_STAGE does: a
+#  business text about a care home's rota stays on the platform too. "Health and safety", "customer care" and a
+#  system's "health check" are not on it. Like the religious-content screen it can flag, never clear. Its second review
+#  added childcare and special needs.
+CARE_HEALTH = _re1261.compile(
+    r"\b(?:care\s+(?:plans?|homes?|packages?|needs|workers?|assessments?|settings?|leavers?|recipients?)"
+    r"|social\s+care|(?:personal|nursing|residential|domiciliary|respite|palliative|elderly|dementia|foster|kinship)\s+care"
+    r"|end[\s-]+of[\s-]+life|carers?|care[\s-]?givers?|caring\s+for\s+(?:my|his|her|their|our|your)"
+    r"|nurs(?:e|es|ing)|hospices?|palliative|health\s?care|child[\s-]?care|ill[\s-]+health|mental[\s-]+health"
+    r"|occupational\s+health"
+    r"|health\s+(?:conditions?|records?|needs|data|problems?|issues?|visitors?|services?)"
+    r"|(?:my|his|her|their|our|your)\s+health|medical(?:ly)?|medications?|medicines?|prescri(?:bed|ptions?)"
+    r"|diagnos(?:is|es|ed)|symptoms?|illness(?:es)?|sickness|sick\s+(?:leave|pay|notes?)|off\s+sick|signed\s+off"
+    r"|disab(?:led|ility|ilities)|special\s+(?:educational\s+)?needs|autis(?:m|tic)|adhd|dyslexi(?:a|c)|dementia"
+    r"|alzheimer(?:'s|’s|s)?|depression|anxiety\s+disorders?|panic\s+attacks?|eating\s+disorders?"
+    r"|therap(?:y|ies|ist|ists)|counsell?ing|patients?|hospitals?|clinical|gp|general\s+practitioners?"
+    r"|safeguarding|vulnerable\s+adults?|wheelchairs?|pregnan(?:t|cy|cies)|miscarriage|injur(?:y|ies|ed)|cancer"
+    r"|diabet(?:es|ic)|epilep(?:sy|tic)|surgery|diseases?|self[\s-]+harm|suicid(?:e|al)|addiction|substance\s+misuse)\b",
+    _re1261.IGNORECASE)
+
+
+def care_health_named(*texts: Any) -> str:
+    """W1508 (its review) - the first care or health term any of `texts` names, as written, or "" for none."""
+    for t in texts:
+        for part in (t if isinstance(t, (list, tuple)) else [t]):
+            m = CARE_HEALTH.search(str(part if part is not None else ""))
+            if m:
+                return m.group(0).strip()
+    return ""
+
+
+def domain_class(data_class: Optional[str], domain: Any, *texts: Any) -> Dict[str, Any]:
+    """W1508 - THE RULE FOR ONE CALL WITH A DOMAIN OF ITS OWN: {"data_class", "kept_in", "kept_by_domain"}.
+
+    data_class is the class given, or None (nothing is declared, so nothing leaves) when the call's domain is kept in
+    (kept_in, with no confirmation carried: a caller that carries one reads education_class), or when the
+    religious-content screen flags what it sends or could not be run on it (subject_screen.class_unless_religious),
+    or (W1508's review) when what it sends names a child or a children's stage of education (children_stage_named,
+    W1261) or care or health material (care_health_named): a law, employment or enterprise call does not keep a
+    person's sickness, a care home or their child's school on the platform by its domain, and these screens do.
+    kept_in says why, in a sentence for the answer, or is None; kept_by_domain is True when the domain kept it.
+    W1508's second review: the domain is kept by its whole name or by its own words (kept_in), and the screens read the
+    domain's words with the texts, since a call sends its domain too (the Generator's and the laboratory's prompts
+    carry it, and a composition hands its usage area on as its stages' domain)."""
+    d = _domain_of1508(domain)
+    why = kept_in(d)
+    if data_class is not None and why:
+        return {"data_class": None, "kept_by_domain": True,
+                "kept_in": (f"nothing was declared, so no call of this request was sent outside the platform: its "
+                            f"domain is {d}, and {why}. It was served on the platform; nothing was refused")}
+    said = texts + (d,)                    # W1508 (its second review) - the domain's own words are sent too
+    from agentic_core.religious_domain.subject_screen import class_unless_religious
+    out = {**class_unless_religious(data_class, *said), "kept_by_domain": False}
+    if out["data_class"] is not None:
+        #  W1508 (its review) - a child or care and health material named in what it sends keeps the call in too
+        child, care = children_stage_named(*said), care_health_named(*said)
+        if child or care:
+            out = {"data_class": None, "kept_by_domain": False, "kept_in": (
+                "nothing was declared, so no call of this request was sent outside the platform: what it sends "
+                + (f"names a child or a children's stage of education ({child}), and children's data is not sent "
+                   "outside the platform" if child else
+                   f"names care or health material ({care}), and {KEPT_IN_SAID['care_health']}")
+                + ". It was served on the platform; nothing was refused")}
+    return out
+
+
+def declares_by_domain(read: _Callable1508[[Dict[str, Any]], Any], confirmable: bool = False):
+    """W1508 - THE RULE AS A DECORATOR, for a coroutine function whose calls have a domain of their own. `read` is given
+    the function's arguments, bound by name with their defaults, and returns (domain, texts): the call's domain and the
+    texts it sends. With no domain, nothing of its own is declared (its caller's declaration stands, as before).
+    `confirmable` is True only for a function every call of whose confirmable domain is made inside a route that
+    carries the person's own tick (ai_text: the education routes declare exactly their education_class, W1261); for
+    it, a domain only that confirmation lets out is left to the route. Any other function (the forge, the laboratory,
+    the Generator) carries no tick, so its education run is kept in like any kept domain (W1508's review: it stepped
+    aside and took any outer class). Otherwise exactly domain_class's class is declared, over any outer declaration; a
+    call it keeps in is kept here too (kept_here), so nothing made inside it leaves; and a kept answer (a dict, or a
+    (text, provenance) pair) carries kept_in, the sentence that says why."""
+    def _wrap(fn):
+        sig = _inspect1508.signature(fn)
+
+        @_functools1508.wraps(fn)
+        async def _declared_by_domain1508(*args, **kwargs):
+            bound = sig.bind_partial(*args, **kwargs)
+            bound.apply_defaults()
+            domain, texts = read(dict(bound.arguments))
+            d = _domain_of1508(domain)
+            if not d or (confirmable and d in LEAVES_ON_CONFIRMATION):
+                return await fn(*args, **kwargs)
+            cls = domain_class("person_entered", d, *(texts or ()))
+            with declared_exactly(cls["data_class"]), kept_here(cls["kept_in"]):
+                out = await fn(*args, **kwargs)
+            if cls["kept_in"]:
+                said = out[1] if isinstance(out, tuple) and len(out) == 2 else out
+                if isinstance(said, dict):
+                    said.setdefault("kept_in", cls["kept_in"])
+            return out
+        _declared_by_domain1508.w1508_reads = read
+        return _declared_by_domain1508
+    return _wrap

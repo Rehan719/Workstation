@@ -45,10 +45,10 @@ router = APIRouter(prefix="/api/v1/genesis", tags=["genesis-journey"])
 #  the platform's prompts composed around it, which is person_entered. Three domains are kept in whatever the text
 #  says, and so is a problem the religious subject screen flags (a screen that can flag, never clear): they declare
 #  nothing, so their calls never go out, and the answer says why.
-_KEPT_IN_DOMAINS = {
-    "religion": "religious content is not sent outside the platform",
-    "care": "care and health material is not sent outside the platform",
-}
+#  W1508 - the table is the one per-domain rule's view (ai/data_class.kept_in_domains), for a journey that carries the
+#  person's own tick: religion and care, with the names a record may also carry for them (religious, health), kept in
+#  whatever the text says; education is left to the tick (W1261, below)
+_KEPT_IN_DOMAINS = _dc1242.kept_in_domains(confirmable=True)
 #  W1261 (THE OWNER'S RULING 4 OF 2026-11-27, the Owner writing in chat "I want to go with your recommendations") -
 #  EDUCATION LEAVES ONLY ON THE PERSON'S CONFIRMATION. Until that ruling education was the third domain kept in above
 #  ("education material may carry children's data, which is not sent outside the platform"). Now an education journey
@@ -130,6 +130,11 @@ async def _within_class(agen, data_class):
 #  stream, and the establishment's no-model notice says why.
 _CARRIED_TEXTS1242C = ("name", "concept", "design", "commercialisation", "research", "operations",
                        "selected_candidate")
+#  W1508 (the gap found on 2026-11-27) - THE STAGE VERIFICATIONS ARE CARRIED TOO. A caller may supply them (W304); with no
+#  journey record named they are the caller's own writing, stored on the entity as its journey's record, which the
+#  entity's later calls carry, and the screen did not read them. They are read like the texts above: keys and values,
+#  a framework id passed over only as a key; once the platform's own record is applied they are its record's.
+_CARRIED_TEXTS1242C = _CARRIED_TEXTS1242C + ("stage_verifications",)
 
 
 def _framework_ids1242c() -> frozenset:

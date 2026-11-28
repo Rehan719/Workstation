@@ -263,8 +263,25 @@ def review_said(tool: str) -> Dict[str, Any]:
 
 
 from agentic_core.api.operational_excellence import spans_run as _spans_run847
+from agentic_core.ai import data_class as _dc1508     # W1508 - the one per-domain rule
 
 
+def _ai_text_carries1508(a: Dict[str, Any]) -> tuple:
+    """W1508 - WHAT A DOMAIN TOOL'S CALL CARRIES: the domain its router binds (W637), and the texts it sends: the
+    instruction, the person's own words, their material and what frames it."""
+    ctx = a.get("context")
+    return a.get("domain"), (a.get("prompt"), a.get("user_text"), a.get("material"),
+                             ctx.get("material") if isinstance(ctx, dict) else ctx)
+
+
+#  W1508 - THE DOMAIN TOOLS DECLARE WHAT THEY CARRY, by the one per-domain rule (ai/data_class.declares_by_domain). They
+#  declared nothing, so with the switch on every one stayed on the floor and none said why, and one run inside a
+#  composition took the composition's class, a care tool's included. Now a care or religion tool declares nothing over
+#  any outer class and keeps what it runs on the platform; a law or employment tool declares person_entered once the
+#  religious-content screen has read what it sends; an education tool's route decides by the person's tick
+#  (education_class); a call with no domain bound declares nothing of its own, as before. confirmable: every education
+#  tool's call is made inside its route's own declared_exactly(education_class), which carries the person's tick (W1261).
+@_dc1508.declares_by_domain(_ai_text_carries1508, confirmable=True)
 @_spans_run847("ai_call")          # W847 (FU-1121) - the model attempt inside is held, not spent twice
 async def ai_text(prompt: str, agent: str, timeout: float = 30.0,
                   owner_id: str | None = None, augment: bool = False,

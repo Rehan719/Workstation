@@ -3694,13 +3694,9 @@ async def delete_swarm(sid: str, user: dict | None = Depends(get_current_user)):
 #  W1242c (its review; the Owner's ruling 4 of 2026-11-27) - THE DOMAINS WHOSE ENTITY'S CASCADE DECLARES NOTHING, each
 #  with why: those Genesis keeps on the platform, with the two names the AI CEO also reads (W1239). Education is here
 #  whatever an education journey may later be ticked for: a cascade's run carries no person's confirmation
-_KEPT_DOMAINS1242C = {
-    "religion": "religious content is not sent outside the platform",
-    "religious": "religious content is not sent outside the platform",
-    "care": "care and health material is not sent outside the platform",
-    "health": "care and health material is not sent outside the platform",
-    "education": "education material may carry children's data, which is not sent outside the platform",
-}
+#  W1508 - the table is the one per-domain rule's view (ai/data_class.kept_in_domains)
+from agentic_core.ai import data_class as _dc1508
+_KEPT_DOMAINS1242C = _dc1508.kept_in_domains()
 
 
 @router.post("/swarm/run")
@@ -3789,7 +3785,9 @@ async def run_swarm(req: RunSwarmRequest, user: dict | None = Depends(get_curren
                                      + (f"the cascade belongs to an entity of the {_dom1242c} domain, and {_why1242c}"
                                         if _dom1242c else _why1242c)
                                      + ". It was served on the platform; nothing was refused")}
-    with _dc899.declared(_cls1242c["data_class"]):            # W899 (FU-610) - what the saved swarm's stages carry
+    #  W1508 - a cascade kept on the platform keeps every call made inside it there (data_class.kept_here): a domain
+    #  tool or a laboratory a stage runs declares by its own domain, and is not sent out of a kept cascade by it
+    with _dc899.declared(_cls1242c["data_class"]), _dc899.kept_here(_cls1242c["kept_in"]):  # W899 (FU-610) - what the saved swarm's stages carry
         res = await orchestrator.swarm(req.agent, stages, context=context,
                                        prefer_external=req.prefer_external, timeout=req.timeout,
                                        user_text=((req.context or "").strip() or None))
