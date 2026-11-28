@@ -10,7 +10,8 @@ substrate the platform learns from: resources that perform are surfaced and can 
 Honest by construction: only real, recorded runs are aggregated — nothing is fabricated, and
 an empty store reports zero (never invented numbers).
 
-  POST /api/v1/operations/record      — record an outcome (also callable in-process)
+  POST /api/v1/operations/record      — record an outcome by hand: with sign-in on, an administrator's (W1707);
+                                         the run paths record theirs in process, through record_outcome
   GET  /api/v1/operations/outcomes     — recent outcomes (?resource= / ?vsb_id= / ?kind=)
   GET  /api/v1/operations/rankings     — per-resource aggregates, ranked
   GET  /api/v1/operations/summary      — platform-wide operational summary
@@ -527,7 +528,28 @@ class RecordRequest(BaseModel):
 
 
 @router.post("/record")
-async def record(req: RecordRequest, user: dict | None = Depends(get_current_user)):
+async def record(req: RecordRequest, user: dict | None = Depends(get_current_user),
+                 admin: dict = Depends(require_admin)):
+    """Record an outcome by hand. W1707 - AN ADMINISTRATOR'S, through require_admin.
+
+    It took a row of any kind, resource and outcome from any signed-in account, stamped reported_by "caller" (W672),
+    and four readers read every row alike: GET /failures listed and counted a caller's route_failure row as an
+    unhandled exception the platform recorded; GET /degradation built its windows from it; board.py's
+    _live_intelligence and _director_grounding put it in the Chief's directive and the finance director's figure; and
+    swarm.py's measured block, which each appraisal of an org cascade judges against, counted a row naming a cascade
+    tier. So with sign-in on any signed-in person could write failures the platform never had and runs it never made,
+    read as the platform's own. No page and no code calls this route: the platform writes its own rows in process,
+    through record_outcome. With sign-in on an account that is not an administrator's is refused 403 before anything
+    is written, so the rows in the store are the platform's own and an administrator's, which every reader of the store
+    counts as the platform's own. With sign-in off the one person is the Owner, and require_admin answers as their
+    administrator, as it does on every administrator's route, so the route is as it was.
+
+    The row is still stamped reported_by "caller", so what an administrator says served a run scores no model (W1681).
+    A row already in the store says who wrote it: reported_by "platform" is the platform's code (record_outcome stamps
+    every in-process row so; only this route passes "caller"), "caller" is this route and is read as an
+    administrator's, whoever wrote it before W1707, and a row with no reported_by was recorded before W672 and is read
+    as the platform's (W1681).
+    """
     #  W1075 - an outcome filed against another person's entity by whoever named its id
     from agentic_core.api.vsb import names_anothers_entity
     if names_anothers_entity(req.vsb_id, user):

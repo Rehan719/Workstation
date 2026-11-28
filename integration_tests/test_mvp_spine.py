@@ -88271,8 +88271,10 @@ def test_w1075_fu1262_with_sign_in_on_no_route_reads_or_writes_another_persons_e
               "vsb", "entity", "parent_vsb", "child_vsb", "source_vsb", "target_id", "client_vsb", "provider_vsb"}
     #  read or recorded as named when the id names no entity; another person's entity is refused as not found
     AS_NAMED = {("GET", "/api/v1/cycles"), ("POST", "/api/v1/swarm/cascade"), ("POST", "/api/v1/mgmt/nonconformance"),
-                ("POST", "/api/v1/cca/submit"), ("POST", "/api/v1/deliverables/produce"),
-                ("POST", "/api/v1/operations/record")}
+                ("POST", "/api/v1/cca/submit"), ("POST", "/api/v1/deliverables/produce")}
+    #  W1707 (2026-11-28) - CHANGED ON PURPOSE: POST /api/v1/operations/record is an administrator's now, so it
+    #  records nothing for a person, whatever id they name: it answers the second person as it answers an id that names
+    #  no entity (403, the same sentence), which the census's general case below holds, and no longer as not found.
     #  a field named for a scope that is no entity id: only that nothing of the entity is said is held
     NOT_AN_ENTITY = {("POST", "/api/v1/mgmt/ems/generate")}   # the environmental scope, free text
     VOLATILE = re.compile(r'"(timestamp|generated_at|read_at|checked_at|measured_at|at|now|ts|elapsed_ms|duration_ms|'
@@ -88303,8 +88305,11 @@ def test_w1075_fu1262_with_sign_in_on_no_route_reads_or_writes_another_persons_e
     assert est.status_code == 200, est.text[:300]
     vid = est.json()["vsb_id"]
     #  the first person's records in the stores kept per entity
-    for path, body in (("/api/v1/operations/record", {"kind": f"w1075 {canary}", "resource": "w1075", "vsb_id": vid}),
-                       ("/api/v1/economy/cycle", {"vsb_id": vid, "revenue": 50.0}),
+    #  W1707 (2026-11-28) - CHANGED ON PURPOSE: the outcome row naming the first person's entity is the
+    #  platform's own, recorded in process as the run paths record theirs: the record route is an administrator's now
+    from agentic_core.api.operational_excellence import record_outcome as _ro1707
+    _ro1707(f"w1075 {canary}", "w1075", vsb_id=vid)
+    for path, body in (("/api/v1/economy/cycle", {"vsb_id": vid, "revenue": 50.0}),
                        ("/api/v1/deliverables/produce", {"type": "report", "title": f"w1075 {canary}",
                                                          "brief": "a made-up brief", "vsb_id": vid}),
                        ("/api/v1/cca/submit", {"title": f"w1075 {canary}", "description": "a made-up change", "vsb_id": vid}),
@@ -88500,8 +88505,11 @@ def test_w1077_fu1263_with_sign_in_on_no_listing_hands_a_person_another_persons_
     vid = est.json()["vsb_id"]
     #  the first person's records in the stores the listings read
     seeded = {}
-    for k, path, body in (("outcome", "/api/v1/operations/record", {"kind": f"w1077 {canary}", "resource": "w1077", "vsb_id": vid}),
-                          ("cycle", "/api/v1/economy/cycle", {"vsb_id": vid, "revenue": 50.0}),
+    #  W1707 (2026-11-28) - CHANGED ON PURPOSE: the outcome row naming the first person's entity is the
+    #  platform's own, recorded in process as the run paths record theirs: the record route is an administrator's now
+    from agentic_core.api.operational_excellence import record_outcome as _ro1707
+    seeded["outcome"] = _ro1707(f"w1077 {canary}", "w1077", vsb_id=vid)
+    for k, path, body in (("cycle", "/api/v1/economy/cycle", {"vsb_id": vid, "revenue": 50.0}),
                           ("change", "/api/v1/cca/submit", {"title": f"w1077 {canary}", "description": "a made-up change",
                                                             "vsb_id": vid}),
                           ("objective", "/api/v1/business-plan/objective", {"scope": vid, "title": f"w1077 objective {canary}"}),
@@ -119843,7 +119851,11 @@ def test_w1681_a_callers_outcome_rows_score_no_model_and_the_model_health_baseli
     #  1. A CALLER'S ROWS SCORE NOTHING
     served = _oe.record_outcome("model_attempt", "model:native", served_by="native", success=True)   # the floor served
     assert served["reported_by"] == "platform"
-    sent = [record(member) for _ in range(5)]
+    #  W1707 (2026-11-28) - CHANGED ON PURPOSE: the record route is an administrator's now (with sign-in on, an
+    #  account that is not one is refused and nothing is written; test_w1707 holds it), so the caller's rows this test
+    #  writes through it are an administrator's: still stamped reported_by caller, kept and listed as caller-reported,
+    #  scoring no model and pushing none of the platform's rows out of the store, which is what this test holds.
+    sent = [record(owner) for _ in range(5)]
     assert all(s["reported_by"] == "caller" and s["served_by"] == PROMOTED and s["success"] is False for s in sent), (
         "a caller's row is not stamped as the caller's", sent)
     kept = json.loads(outcomes.read_text(encoding="utf-8"))
@@ -119860,8 +119872,8 @@ def test_w1681_a_callers_outcome_rows_score_no_model_and_the_model_health_baseli
                         params={"kind": "model_attempt"}).json()["outcomes"]
     assert sorted(o["id"] for o in listed if o["reported_by"] == "caller") == sorted(s["id"] for s in sent), (
         "a caller's rows are not listed, or not said as caller-reported", listed)
-    record(member, success=True, duration_ms=900)                                               # a caller's success
-    record(member, kind="model_quality", resource="cascade_qms_verdict", success=True)          # a caller's verdict
+    record(owner, success=True, duration_ms=900)                                                # a caller's success
+    record(owner, kind="model_quality", resource="cascade_qms_verdict", success=True)           # a caller's verdict
     assert PROMOTED not in _oe.model_health(), "a caller's success or verdict scores the promoted model"
     assert _oe.last_successful_server() == {"served_by": "native", "at": served["created_at"], "attempts_since": 0}, (
         "a caller's row is read as what served, or as an attempt since", _oe.last_successful_server())
@@ -119925,7 +119937,9 @@ def test_w1681_a_callers_outcome_rows_score_no_model_and_the_model_health_baseli
         return out
     ops = {(m, r.path): r for r in client.app.routes if isinstance(r, APIRoute) for m in (r.methods or ())}
     assert core.require_admin in tree(ops[("POST", "/api/v1/operations/model-health/rebaseline")].dependant)
-    assert core.require_admin not in tree(ops[("POST", "/api/v1/operations/record")].dependant)
+    #  W1707 (2026-11-28) - CHANGED ON PURPOSE: the record route asks for require_admin now; no page or code
+    #  calls it, and the platform writes its own rows in process (a caller's row is an administrator's)
+    assert core.require_admin in tree(ops[("POST", "/api/v1/operations/record")].dependant)
     assert core.get_current_user in tree(ops[("POST", "/api/v1/operations/record")].dependant)
     floor = {op for _what, rs in core.REVIEWER_REFUSED for op in rs}
     assert {("POST", "/api/v1/operations/record"), ("POST", "/api/v1/operations/model-health/rebaseline")} <= floor
@@ -119942,7 +119956,8 @@ def test_w1681_a_callers_outcome_rows_score_no_model_and_the_model_health_baseli
     own = [_oe.record_outcome("model_attempt", f"model:{CAPPED}", served_by=CAPPED, duration_ms=25, success=i < 8)
            for i in range(13)]                                             # eight successes, then five failures
     assert _reorder_by_health([CAPPED, "native"]) == [CAPPED, "native"]
-    theirs = [record(member, kind="deliverable", resource="w1681-flood", served_by="native", success=True)
+    #  W1707 (2026-11-28) - the flood is an administrator's caller rows now (the record route is theirs)
+    theirs = [record(owner, kind="deliverable", resource="w1681-flood", served_by="native", success=True)
               for _ in range(15)]                                          # enough to push the eight successes out
     kept = json.loads(capped.read_text(encoding="utf-8"))
     assert [r["id"] for r in kept if r["reported_by"] == "platform"] == [r["id"] for r in own], (
@@ -119968,7 +119983,7 @@ def test_w1681_a_callers_outcome_rows_score_no_model_and_the_model_health_baseli
     fx = json.loads((root / "apps/workstation-superapp/src/pages/OperationalExcellence.fixture.json").read_text(
         encoding="utf-8"))
     monkeypatch.setattr(_oe, "_STORE", tmp_path / "one_caller_row.json")
-    record(member, resource="model:w1681-caller-model", served_by="w1681-caller-model")
+    record(owner, resource="model:w1681-caller-model", served_by="w1681-caller-model")   # W1707: an administrator's
     got = view(member)
     #  (review 1) what the page reads of it, compared whole; the rest by its keys, so a later change to the rule's
     #  wording, which the page does not show, does not leave this fixture stale
@@ -128086,3 +128101,280 @@ def test_w1693_the_sole_trader_pack_names_its_boxes_and_says_what_is_due_and_whe
     allow = json.loads(read("docs/LITERAL_OUTCOMES.json"))
     allow = dict(allow, entries=[e for e in allow["entries"] if e.get("file") == "agentic_core/api/sole_trader.py"])
     assert lo.check(found, allow, set()) == [] and not [u for u in unread if "sole_trader" in u], lo.check(found, allow, set())
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1707 - with sign-in on, only an administrator writes the operations record by hand, so a person's rows reach no
+#  count the platform reads as its own and no other person's listing (the record route's two rows, W1681 part 2)
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1707_with_sign_in_on_a_persons_outcome_rows_reach_no_count_of_the_platforms_and_no_other_persons_listing(
+        client, monkeypatch, tmp_path):
+    """W1707 (P4.1, a security round: the two rows W1681's part 2 registered on POST /api/v1/operations/record, found
+    by title). With sign-in on, the record route took a row of any kind from any signed-in account, stamped
+    reported_by "caller" (W672), and four readers read every row of the store alike: GET /operations/failures listed and
+    counted a person's route_failure row as an unhandled exception the platform recorded; the degradation detector built
+    its windows from a person's rows; the board's prompt lines (the Chief's "Recent operations" and the finance
+    director's figure) counted them; and the measured block each appraisal of an org cascade judges against counted a
+    person's row naming a cascade tier. No page and no code calls the route (the platform writes its own rows in
+    process, through record_outcome), so the write is made an administrator's. Held here through the real routes, with
+    sign-in on in this process only (monkeypatch), on a made-up users store of an administrator and two ordinary
+    accounts, A and B, and on this test's own outcome store, each with its canary:
+    1. THE PLATFORM'S OWN ROWS ARE COUNTED: a real unhandled failure an ordinary account's request meets, recorded by
+       the platform's 500 handler (reported_by platform), the run paths' rows through record_outcome, and two rows from
+       before this round, one written through the route (reported_by caller, read as an administrator's) and one from
+       before rows said who wrote them (no reported_by, read as the platform's): each is counted by every reader;
+    2. B'S ROWS ARE REFUSED AND WRITE NOTHING: B's route_failure row and outcome rows (a run's, a cascade tier's and a
+       model attempt), by B's token and by B's issued API key, and A's, are refused 403 "Admin access required.";
+       record_outcome is never called and the store is byte for byte as it was, so the failures list (as A, as B and
+       as the administrator), the degradation detector, the outcomes list, the summary, the rankings and the
+       model-health view as A, the board's two prompt lines and the appraisal's measured block (driven through its own
+       code: an org cascade, every tier answered by a stub, run on a copy of the store) answer as before, and no
+       answer carries A's or B's canary;
+    3. AN ADMINISTRATOR'S ROWS ARE THE PLATFORM'S OWN: the administrator's route_failure row and outcome rows are kept,
+       stamped reported_by caller (so what an administrator says served a run scores no model, W1681), and counted:
+       the failures list lists and counts the failure, and the detector's window, the board's two lines and the
+       appraisal's block each count the rows (so each reader does read the store);
+    4. the census the decision rests on: no page calls the record route; its dependency tree holds require_admin and
+       the caller dependency, and W1672's floor still names it; with sign-in off it takes a row with no token, as
+       before (require_admin's stand-in administrator: the one person is the Owner);
+    5. THE REGISTER: the two rows are on P4.1 and name operational_excellence.py; each is open, or closed by W1707."""
+    import asyncio
+    import json
+    import pathlib
+    import re
+    import uuid
+
+    from fastapi.routing import APIRoute
+    from fastapi.testclient import TestClient
+
+    from agentic_core.api import board as _board
+    from agentic_core.api import operational_excellence as _oe
+    from agentic_core.api import swarm as _swm
+    from agentic_core.app_mvp import app as _app
+    from agentic_core.auth import core
+    root = pathlib.Path(__file__).resolve().parents[1]
+    if not core._AUTH_DEPS_OK:
+        import pytest
+        pytest.skip("auth crypto deps not installed")
+
+    #  this test's own stores: the outcome record and the users
+    outcomes, users = tmp_path / "operations_outcomes.json", tmp_path / "users.json"
+    monkeypatch.setattr(_oe, "_STORE", outcomes)
+    monkeypatch.setattr(core, "_USER_STORE", users)
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    monkeypatch.delenv("ADMIN_PASSWORD", raising=False)
+    run = uuid.uuid4().hex[:6]
+    PW = f"w1707 a made-up password {run}"
+    ADMIN, A, B = f"w1707-admin-{run}", f"w1707-a-{run}", f"w1707-b-{run}"
+    canary = {k: f"w1707-{k}-canary-{run}" for k in ("admin", "a", "b", "older")}
+
+    def account(name, role):
+        return {"user_id": f"{name}-id", "username": name, "role": role, "hashed_password": core._pwd_ctx.hash(PW),
+                "created_at": "2026-11-28T00:00:00Z", "api_keys": []}
+    users.write_text(json.dumps({     # the platform's admin record (a store without one is not the platform's)
+        "admin": {"user_id": f"w1707-platform-admin-{run}", "username": "admin", "role": "admin",
+                  "password_source": "owner-set",
+                  "hashed_password": core._pwd_ctx.hash(f"w1707 the admin's made-up password {run}"),
+                  "created_at": "2026-11-28T00:00:00Z", "api_keys": []},
+        ADMIN: account(ADMIN, "admin"), A: account(A, "user"), B: account(B, "user")}), encoding="utf-8")
+
+    def sign_in(name):
+        r = client.post("/api/v1/auth/token", data={"username": name, "password": PW})
+        assert r.status_code == 200, (name, r.status_code)
+        return {"Authorization": f"Bearer {r.json()['access_token']}"}
+    adm, a, b = sign_in(ADMIN), sign_in(A), sign_in(B)
+    assert [client.get("/api/v1/auth/me", headers=h).json()["role"] for h in (adm, a, b)] == ["admin", "user", "user"]
+    _key = client.post("/api/v1/auth/api-key", headers=b)
+    assert _key.status_code == 200, _key.status_code
+    b_key = {"Authorization": f"Bearer {_key.json()['api_key']}"}     # B's issued key: B, by another door
+
+    #  1. THE PLATFORM'S OWN ROWS, and two from before this round, as the record route and the older writers left them
+    outcomes.write_text(json.dumps([
+        {"id": f"op-w1707older{run}", "kind": "route_failure", "resource": f"/api/v1/{canary['older']}",
+         "served_by": "platform", "reported_by": "caller", "is_external": False, "duration_ms": 0, "produced": False,
+         "quality_gate": None, "success": False, "quality_verdict": None, "ref": "POST W1707OlderRecord",
+         "created_at": "2026-11-27T09:00:00Z"},
+        {"id": f"op-w1707prew672{run}", "kind": "deliverable", "resource": "w1707-before-rows-said-who-wrote-them",
+         "served_by": "native", "duration_ms": 30, "success": True, "created_at": "2026-10-01T09:00:00Z"}]),
+        encoding="utf-8")
+
+    class W1707PlatformFault(RuntimeError):
+        """a fault in the platform's own code, met by an ordinary account's request"""
+
+    def _fault(*_a, **_k):
+        raise W1707PlatformFault("w1707 a made-up fault")
+    loose = TestClient(_app, raise_server_exceptions=False)     # W583's way: the handler's 500 is answered, not raised
+    with monkeypatch.context() as m:
+        m.setattr(_oe, "model_health", _fault)
+        r = loose.get("/api/v1/operations/model-health", headers=a)
+    assert r.status_code == 500 and r.json().get("failure_class") == "W1707PlatformFault", (r.status_code, r.text[:200])
+    for i in range(6):
+        _oe.record_outcome("deliverable", "w1707-platform-deliverable", served_by="native", duration_ms=20 + i)
+    for _ in range(2):
+        _oe.record_outcome("ai_call", "agent:cascade_w1707_platform", served_by="native", duration_ms=20)
+    stored = json.loads(outcomes.read_text(encoding="utf-8"))
+    assert len(stored) == 11 and [x.get("reported_by") for x in stored[:3]] == ["caller", None, "platform"], stored[:3]
+    assert stored[2]["kind"] == "route_failure" and stored[2]["ref"] == "GET W1707PlatformFault", stored[2]
+    assert [_oe.is_caller_reported(x) for x in stored[:3]] == [True, False, False], "W1681's reading of the rows moved"
+
+    def lines():
+        """the board's two prompt lines over the record: the Chief's 'Recent operations' and the finance director's"""
+        chief = [ln for ln in _board._live_intelligence("workstation").splitlines() if "Recent operations" in ln]
+        return chief, _board._director_grounding("dir_finance")
+
+    def appraisal():
+        """the measured block each appraisal of an org cascade judges against, through its own code: a cascade, every
+        tier answered by a stub (no model), run on a copy of the record so its own tier rows stay out of the record"""
+        seen = []
+
+        async def _stub(prompt, agent=None, **_k):
+            seen.append(prompt)
+            return {"output": "## Appraisal\nw1707 stub\n## Development Action\nw1707 stub", "served_by": "native"}
+        copy = tmp_path / f"w1707_cascade_{uuid.uuid4().hex[:6]}.json"
+        copy.write_bytes(outcomes.read_bytes())
+        with monkeypatch.context() as m:
+            m.setattr(_swm.gateway, "query_meta", _stub)
+            m.setattr(_oe, "_STORE", copy)
+            asyncio.run(_swm.cascade_orchestration(_swm.CascadeRequest(mission="w1707 the appraisal's measured block"),
+                                                   user=None))
+        tier = sorted({ln for p in seen if "Measured outcomes for THIS run" in p for ln in p.splitlines()
+                       if "Recent cascade-tier call success rate" in ln})
+        assert len(tier) == 1, ("the appraisals are not told one measured cascade-tier figure", tier)
+        return tier[0]
+
+    def counted(text, pattern):
+        m = re.search(pattern, text)
+        assert m, (pattern, text)
+        return int(m.group(1))
+
+    def readings():
+        """what the platform's counts and the listings answer: the failures list as each account, the rest as A"""
+        got = {}
+        for who, h in (("a", a), ("b", b), ("admin", adm)):
+            r = client.get("/api/v1/operations/failures", headers=h, params={"limit": 200})
+            assert r.status_code == 200, (who, r.status_code)
+            got[f"failures as {who}"] = r.json()
+        for path, params in (("/api/v1/operations/degradation", None), ("/api/v1/operations/outcomes", {"limit": 2000}),
+                             ("/api/v1/operations/outcomes", {"kind": "model_attempt", "limit": 2000}),
+                             ("/api/v1/operations/summary", None), ("/api/v1/operations/rankings", None),
+                             ("/api/v1/operations/model-health", None)):
+            r = client.get(path, headers=a, params=params)
+            assert r.status_code == 200, (path, r.status_code)
+            got[f"{path} {params or ''} as a"] = r.json()
+        got["the board's lines"] = lines()
+        got["the appraisal's measured block"] = appraisal()
+        return got
+
+    before = readings()
+    raw = outcomes.read_bytes()
+    f0 = before["failures as a"]
+    assert (f0["total_failures"], f0["ledger_rows"], f0["state"]) == (2, 11, "failures_recorded"), f0
+    assert sorted((x["failure_class"], x["route"]) for x in f0["failures"]) == [
+        ("W1707OlderRecord", f"/api/v1/{canary['older']}"), ("W1707PlatformFault", "/api/v1/operations/model-health")], (
+        "the platform's own failure, or the older row an administrator's, is not listed as the platform's", f0)
+    assert before["failures as b"] == f0 and before["failures as admin"] == f0, "the failures list differs by account"
+    chief, finance = before["the board's lines"]
+    assert counted(chief[0], r"Recent operations: (\d+) runs") == 11 and counted(
+        finance, r"recent operational rows: (\d+),") == 11, ("the board does not count every row of the record", chief)
+    assert before["/api/v1/operations/degradation  as a"]["samples"] == 11, before["/api/v1/operations/degradation  as a"]
+    calls0 = counted(before["the appraisal's measured block"], r"over (\d+) calls")
+
+    #  2. B'S ROWS ARE REFUSED AND WRITE NOTHING, by a token and by a key; and A's
+    claims = [
+        {"kind": "route_failure", "resource": f"/api/v1/{canary['b']}", "served_by": "platform", "success": False,
+         "ref": "POST W1707PersonsClaim"},
+        {"kind": "deliverable", "resource": canary["b"], "duration_ms": 900000, "success": False},
+        {"kind": "ai_call", "resource": f"agent:cascade_{canary['b']}", "duration_ms": 900000, "success": False},
+        {"kind": "model_attempt", "resource": f"model:{canary['b']}", "served_by": canary["b"], "success": False}]
+    called = []
+    with monkeypatch.context() as m:
+        _writer = _oe.record_outcome
+        m.setattr(_oe, "record_outcome", lambda *x, **k: called.append((x, k)) or _writer(*x, **k))
+        for h in (b, b_key):
+            for body in claims:
+                r = client.post("/api/v1/operations/record", headers=h, json=body)
+                assert (r.status_code, r.json().get("detail")) == (403, "Admin access required."), (
+                    "a person who is not an administrator wrote the operations record", body["kind"], r.status_code,
+                    r.text[:200])
+        r = client.post("/api/v1/operations/record", headers=a,
+                        json={**claims[0], "resource": f"/api/v1/{canary['a']}"})
+        assert (r.status_code, r.json().get("detail")) == (403, "Admin access required."), (r.status_code, r.text[:200])
+        r = client.post("/api/v1/operations/record", json=claims[0])
+        assert r.status_code == 401, (r.status_code, r.text[:200])
+    assert called == [], ("a refused row reached the writer", called)
+    assert outcomes.read_bytes() == raw, "a refused row changed the record"
+    after = readings()
+    assert after == before, ("a person's refused rows moved what the platform counts or lists",
+                             [k for k in before if after[k] != before[k]])
+    for what, answer in after.items():
+        text = json.dumps(answer)
+        assert canary["b"] not in text and canary["a"] not in text, (what, "a person's row is read")
+
+    #  3. AN ADMINISTRATOR'S ROWS ARE THE PLATFORM'S OWN
+    mine = [
+        {"kind": "route_failure", "resource": f"/api/v1/{canary['admin']}", "served_by": "platform", "success": False,
+         "ref": "POST W1707AdministratorsRecord"},
+        {"kind": "deliverable", "resource": canary["admin"], "duration_ms": 40, "success": True},
+        {"kind": "ai_call", "resource": f"agent:cascade_{canary['admin']}", "duration_ms": 40, "success": False}]
+    kept = []
+    for body in mine:
+        r = client.post("/api/v1/operations/record", headers=adm, json=body)
+        assert r.status_code == 200 and r.json()["reported_by"] == "caller", (r.status_code, r.text[:200])
+        kept.append(r.json()["id"])
+    stored = json.loads(outcomes.read_text(encoding="utf-8"))
+    assert [x["id"] for x in stored[-3:]] == kept and len(stored) == 14, "an administrator's row is not kept as sent"
+    now = readings()
+    f2 = now["failures as a"]
+    assert (f2["total_failures"], f2["ledger_rows"]) == (3, 14), f2
+    assert (f2["failures"][0]["route"], f2["failures"][0]["failure_class"]) == (
+        f"/api/v1/{canary['admin']}", "W1707AdministratorsRecord"), ("an administrator's failure is not listed", f2)
+    assert now["failures as b"] == f2 and now["failures as admin"] == f2
+    chief, finance = now["the board's lines"]
+    assert counted(chief[0], r"Recent operations: (\d+) runs") == 14 and counted(
+        finance, r"recent operational rows: (\d+),") == 14, ("the board does not count an administrator's rows", chief)
+    assert now["/api/v1/operations/degradation  as a"]["samples"] == 14, now["/api/v1/operations/degradation  as a"]
+    assert counted(now["the appraisal's measured block"], r"over (\d+) calls") == calls0 + 1, (
+        "the appraisal's measured block does not count an administrator's cascade-tier row",
+        before["the appraisal's measured block"], now["the appraisal's measured block"])
+    assert now["the appraisal's measured block"] != before["the appraisal's measured block"]
+
+    #  4. THE CENSUS THE DECISION RESTS ON; the route's dependencies, the floor, and sign-in off
+    src = root / "apps/workstation-superapp/src"
+    posting = re.compile(r"""(?:apiJson|apiFetch|fetch|post|request)\s*(?:<[^>]*>)?\(\s*[`'"][^`'"]*operations/record""")
+    page = (src / "pages/OperationalExcellence.tsx").read_text(encoding="utf-8")
+    assert re.search(posting.pattern.replace("record", "failures"), page), "the census's pattern finds no call at all"
+    pages = [str(p.relative_to(root)) for p in sorted(src.rglob("*.ts*")) if ".test." not in p.name
+             and posting.search(p.read_text(encoding="utf-8"))]
+    assert pages == [], ("a page writes the operations record by hand, and the route is an administrator's", pages)
+
+    def tree(dep, seen=None):
+        seen = seen if seen is not None else set()
+        if id(dep) in seen:
+            return set()
+        seen.add(id(dep))
+        out = {getattr(dep, "call", None)}
+        for d in getattr(dep, "dependencies", None) or []:
+            out |= tree(d, seen)
+        return out
+    ops = {(m, r.path): r for r in client.app.routes if isinstance(r, APIRoute) for m in (r.methods or ())}
+    asks = tree(ops[("POST", "/api/v1/operations/record")].dependant)
+    assert core.require_admin in asks and core.get_current_user in asks, asks
+    assert ("POST", "/api/v1/operations/record") in {op for _what, rs in core.REVIEWER_REFUSED for op in rs}
+    monkeypatch.setenv("AUTH_ENABLED", "false")              # sign-in off: the one person is the Owner
+    r = client.post("/api/v1/operations/record", json={"kind": "deliverable", "resource": "w1707-sign-in-off"})
+    assert r.status_code == 200 and r.json()["reported_by"] == "caller", (r.status_code, r.text[:200])
+    assert json.loads(outcomes.read_text(encoding="utf-8"))[-1]["id"] == r.json()["id"]
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+
+    #  5. THE REGISTER, by title
+    reg = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+    for title in ("With sign-in on, any signed-in person can write route_failure rows through POST /operations/record, "
+                  "and GET /operations/failures lists and counts them as failures the platform recorded",
+                  "With sign-in on, any signed-in person can write outcome rows through POST /operations/record that "
+                  "the degradation detector, the board's prompt lines and the appraisal's measured block count as the "
+                  "platform's own runs"):
+        rows = [x for x in reg if isinstance(x, dict) and x.get("title") == title]
+        assert len(rows) == 1 and rows[0]["slot"] == "P4.1", (title, rows)
+        assert "agentic_core/api/operational_excellence.py" in rows[0]["files"], rows[0]
+        assert (rows[0]["status"], rows[0].get("closed_by")) in (("open", None), ("done", "W1707")), rows[0]
