@@ -14,6 +14,9 @@ import uuid
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
+from pydantic import StrictBool      # W1261 - a tick arrives as JSON true; nothing else counts as one
+
+from agentic_core.ai import data_class as _dc1261       # W1261 - what an education request may carry out, and why
 
 import functools
 
@@ -95,6 +98,8 @@ class CurriculumRequest(BaseModel):
     framework: str = "bloom"
     learning_objectives_count: int = 6
     realm: str = ""          # W505 (P2.5) — the taxonomy realm; empty means "unchanged"
+    #  W1261 - the person's confirmation for THIS request (components/AdultLearnersConfirm.tsx): JSON true, or not given
+    adult_learners_confirmed: StrictBool = False
 
 
 @router.post("/curriculum", openapi_extra={"x-review-tool": "education_curriculum"})
@@ -138,8 +143,13 @@ async def design_curriculum(req: CurriculumRequest):
         "Be specific and practical. Each week entry should be actionable for a teacher."
     )
 
-    curriculum, provenance = await ai_text(prompt, "education_curriculum", realm=req.realm,
-        user_text=person_said(req.subject))
+    #  W1261 (the Owner's ruling 4 of 2026-11-27) - what this request carries may leave the platform only when the
+    #  person ticked the confirmation for it and nothing it sends names religious content (data_class.education_class);
+    #  otherwise nothing is declared, over any outer declaration, so no call of it is sent out
+    _ext1261 = _dc1261.education_class(req.adult_learners_confirmed, req.subject, req.level, req.framework)
+    with _dc1261.declared_exactly(_ext1261["data_class"]):
+        curriculum, provenance = await ai_text(prompt, "education_curriculum", realm=req.realm,
+            user_text=person_said(req.subject))
 
     return {
         "curriculum_id": uuid.uuid4().hex[:10],
@@ -152,6 +162,7 @@ async def design_curriculum(req: CurriculumRequest):
         "curriculum": (curriculum or "") + "\n\n_" + FOR_WHOM + " Framework: " + FRAMEWORK_HELD + "."
                       + ((" Adjusted: " + "; ".join(_adjusted) + ".") if _adjusted else "") + "_",
         "ai_provenance": provenance,
+        "external_ai": _ext1261,                 # W1261 - whether this request could leave the platform, and why
         #  P3.10 — the screen's result travels WITH the output. It did not clear this subject; it only
         #  failed to flag it, and those are different facts. A reader who sees a curriculum served here
         #  should not infer that anything certified it as outside the scholar gate's scope.
@@ -238,6 +249,8 @@ class LessonPlanRequest(BaseModel):
     special_needs: str = ""
     prior_knowledge: str = ""
     realm: str = ""          # W505 (P2.5) — the taxonomy realm; empty means "unchanged"
+    #  W1261 - the person's confirmation for THIS request (components/AdultLearnersConfirm.tsx): JSON true, or not given
+    adult_learners_confirmed: StrictBool = False
 
 
 @router.post("/lesson-plan", openapi_extra={"x-review-tool": "education_lesson_plan"})
@@ -278,8 +291,13 @@ async def generate_lesson_plan(req: LessonPlanRequest):
         "Format timings as [MM:SS] inline. Be specific and practical."
     )
 
-    plan, provenance = await ai_text(prompt, "education_lesson_plan", realm=req.realm,
-        user_text=person_said(req.topic, req.subject), **_mat954)
+    #  W1261 - as the curriculum route: the person's tick, and every text this request sends, screened; notes on
+    #  the learners' special educational needs are care and health material, kept on the platform whatever is ticked
+    _ext1261 = _dc1261.education_class(req.adult_learners_confirmed, req.subject, req.topic, req.level,
+                                       req.special_needs, req.prior_knowledge, care_notes=req.special_needs)
+    with _dc1261.declared_exactly(_ext1261["data_class"]):
+        plan, provenance = await ai_text(prompt, "education_lesson_plan", realm=req.realm,
+            user_text=person_said(req.topic, req.subject), **_mat954)
     plan = _edu_with_cut(plan, provenance)                       # W954 (P5.12 clause 1)
 
     return {
@@ -295,6 +313,7 @@ async def generate_lesson_plan(req: LessonPlanRequest):
         "screen_note": SCREEN_NOT_CLEARED,
         "disclaimer": disclaimer_for(provenance, _LESSON_CLAIM, _LESSON_NOTE),
         "ai_provenance": provenance,
+        "external_ai": _ext1261,                 # W1261 - whether this request could leave the platform, and why
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
 
@@ -307,6 +326,8 @@ class FeedbackRequest(BaseModel):
     subject: str = "general"
     tone: str = "constructive"      # constructive | encouraging | rigorous
     realm: str = ""          # W505 (P2.5) — the taxonomy realm; empty means "unchanged"
+    #  W1261 - the person's confirmation for THIS request (components/AdultLearnersConfirm.tsx): JSON true, or not given
+    adult_learners_confirmed: StrictBool = False
 
 
 @router.post("/feedback", openapi_extra={"x-review-tool": "education_feedback"})
@@ -349,9 +370,13 @@ async def marking_feedback(req: FeedbackRequest):
     )
 
     #  W680 - the work is handed to the helper as MATERIAL: marked as data, cut there and the cut recorded.
-    feedback, provenance = await ai_text(prompt, "education_feedback", realm=req.realm,
-        user_text=person_said(req.task, req.subject),
-        material=_work, material_label="STUDENT WORK", material_limit=WORK_LIMIT, context=_ctx958 or None)
+    #  W1261 - as the curriculum route: the person's tick, and every text this request sends, the work included
+    _ext1261 = _dc1261.education_class(req.adult_learners_confirmed, _work, req.task, req.level, req.rubric,
+                                       req.subject, req.tone)
+    with _dc1261.declared_exactly(_ext1261["data_class"]):
+        feedback, provenance = await ai_text(prompt, "education_feedback", realm=req.realm,
+            user_text=person_said(req.task, req.subject),
+            material=_work, material_label="STUDENT WORK", material_limit=WORK_LIMIT, context=_ctx958 or None)
     #  W958 - a task or rubric not read whole: the marking against it would be against something else
     _ctx_rec958 = (provenance or {}).get("context_material") or {}
     _ctx_cut958 = _ctx_rec958.get("read_whole") is False
@@ -403,6 +428,7 @@ async def marking_feedback(req: FeedbackRequest):
         "work_read": {"chars": len(_work), "read_chars": min(len(_work), WORK_LIMIT), "read_whole": not _cut},
         "screen_note": SCREEN_NOT_CLEARED,
         "ai_provenance": note_withheld(provenance, sections_withheld),
+        "external_ai": _ext1261,                 # W1261 - whether this request could leave the platform, and why
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "disclaimer": disclaimer_for(provenance, _FEEDBACK_CLAIM, _FEEDBACK_NOTE),     # W956 (P5.12 clause 5)
     }
@@ -415,6 +441,8 @@ class AssessmentRequest(BaseModel):
     assessment_type: str = "quiz"  # quiz | rubric | exam | project_brief | formative
     learning_objectives: list[str] = []
     realm: str = ""          # W505 (P2.5) — the taxonomy realm; empty means "unchanged"
+    #  W1261 - the person's confirmation for THIS request (components/AdultLearnersConfirm.tsx): JSON true, or not given
+    adult_learners_confirmed: StrictBool = False
 
 
 @router.post("/assessment", openapi_extra={"x-review-tool": "education_assessment"})
@@ -449,8 +477,12 @@ async def create_assessment(req: AssessmentRequest):
         "- Free of ambiguity"
     )
 
-    assessment, provenance = await ai_text(prompt, "education_assessment", realm=req.realm,
-        user_text=person_said(req.topic, req.subject), **_mat954)
+    #  W1261 - as the curriculum route: the person's tick, and every text this request sends, screened
+    _ext1261 = _dc1261.education_class(req.adult_learners_confirmed, req.subject, req.topic, req.level,
+                                       list(req.learning_objectives or []))
+    with _dc1261.declared_exactly(_ext1261["data_class"]):
+        assessment, provenance = await ai_text(prompt, "education_assessment", realm=req.realm,
+            user_text=person_said(req.topic, req.subject), **_mat954)
     assessment = _edu_with_cut(assessment, provenance)          # W954 (P5.12 clause 1)
 
     return {
@@ -464,5 +496,6 @@ async def create_assessment(req: AssessmentRequest):
         "screen_note": SCREEN_NOT_CLEARED,
         "disclaimer": disclaimer_for(provenance, _ASSESSMENT_CLAIM, _ASSESSMENT_NOTE),
         "ai_provenance": provenance,
+        "external_ai": _ext1261,                 # W1261 - whether this request could leave the platform, and why
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }

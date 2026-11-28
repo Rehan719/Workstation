@@ -21,6 +21,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from agentic_core.api._ai_provenance import no_reply_evidence as _no_reply_evidence   # W710
 from agentic_core.api._ai_provenance import reply_evidence as _reply_evidence   # W698: the level travels with the record
 from pydantic import BaseModel
+from pydantic import StrictBool      # W1261 - the education tick arrives as JSON true; nothing else counts as one
 
 from agentic_core.ai.gateway import gateway
 from agentic_core.ai import data_class as _dc1242       # W1242 - the class of what the journey sends, declared
@@ -47,13 +48,22 @@ router = APIRouter(prefix="/api/v1/genesis", tags=["genesis-journey"])
 _KEPT_IN_DOMAINS = {
     "religion": "religious content is not sent outside the platform",
     "care": "care and health material is not sent outside the platform",
-    "education": "education material may carry children's data, which is not sent outside the platform",
 }
+#  W1261 (THE OWNER'S RULING 4 OF 2026-11-27, the Owner writing in chat "I want to go with your recommendations") -
+#  EDUCATION LEAVES ONLY ON THE PERSON'S CONFIRMATION. Until that ruling education was the third domain kept in above
+#  ("education material may carry children's data, which is not sent outside the platform"). Now an education journey
+#  declares person_entered only when the person ticks, for that journey, the confirmation that the learners are adults
+#  and no child's details were entered, and the religious-content screen flags nothing in it
+#  (data_class.education_class); otherwise it declares nothing, stays on the platform and says why and how to tick it.
+#  Religion and care are unchanged: kept in, whatever is ticked.
 
 
-def journey_data_class(domain: Any, problem: Any) -> Dict[str, Any]:
-    """W1242 - the class a journey's calls declare, or None (nothing declared, so nothing leaves), and why."""
+def journey_data_class(domain: Any, problem: Any, adult_learners_confirmed: Any = False) -> Dict[str, Any]:
+    """W1242 - the class a journey's calls declare, or None (nothing declared, so nothing leaves), and why.
+    W1261 - an education journey reads the person's tick for this journey (JSON true only)."""
     d = str(domain or "").strip().lower()
+    if d == "education":                 # W1261 - the Owner's ruling 4 of 2026-11-27
+        return _dc1242.education_class(adult_learners_confirmed, problem, what="this journey")
     if d in _KEPT_IN_DOMAINS:
         return {"data_class": None, "may_leave": False,
                 "basis": f"nothing is declared, so no call of this journey leaves the platform: its domain is {d}, "
@@ -83,8 +93,9 @@ def _declares_journey_class(fn):
     @functools.wraps(fn)
     async def _inner(*args, **kwargs):
         req = kwargs.get("req", args[0] if args else None)
-        with _dc1242.declared(journey_data_class(getattr(req, "domain", None),
-                                                 getattr(req, "problem", None))["data_class"]):
+        #  W1261 - declared EXACTLY: a kept journey declares nothing even inside an outer caller's class
+        with _dc1242.declared_exactly(journey_data_class(getattr(req, "domain", None), getattr(req, "problem", None),
+                                                         getattr(req, "adult_learners_confirmed", False))["data_class"]):
             #  W1242c - and nothing is declared over an establishment whose request carries, beside its problem, what
             #  the religious-content screen flags (_CARRIED_TEXTS1242C); the mark is undone as the route returns
             _tok1242c = _dc1242._DECLARED.set(None) if _carried_flagged1242c(req) else None
@@ -186,7 +197,17 @@ def _carried_screened1242c(req: Any) -> Any:
         return None
     from agentic_core.religious_domain.subject_screen import screen_religious_content
     scr = screen_religious_content(*texts)
-    return scr if scr.get("flagged") else None
+    if scr.get("flagged"):
+        return scr
+    #  W1261 (the Owner's ruling 4 of 2026-11-27) - children's education stays on the platform whatever is ticked: an
+    #  education establishment's other texts are read for a children's stage of education as its problem is
+    #  (data_class.children_stage_named); a screen that can flag, never clear
+    if str(getattr(req, "domain", "") or "").strip().lower() == "education":
+        _stage1261 = _dc1242.children_stage_named(*texts)
+        if _stage1261:
+            return {"flagged": True, "names": f"names a children's stage of education ({_stage1261})",
+                    "why": "children's education stays on the platform, whether or not the box is ticked"}
+    return None
 
 
 def _establish_class1242c(cls: Dict[str, Any], req: Any) -> Dict[str, Any]:
@@ -197,8 +218,9 @@ def _establish_class1242c(cls: Dict[str, Any], req: Any) -> Dict[str, Any]:
         return cls
     return {"data_class": None, "may_leave": False,
             "basis": ("nothing is declared, so no call of this establishment leaves the platform: what the request "
-                      "carries beside its problem " + str(scr.get("names")) + ", and religious content is not sent "
-                      "outside the platform")}
+                      "carries beside its problem " + str(scr.get("names")) + ", and "
+                      #  W1261 - the screen's own reason: religious content, or a children's stage of education
+                      + str(scr.get("why") or "religious content is not sent outside the platform"))}
 
 
 def _kept_in_stream1242c(stream_fn, req: Any):
@@ -395,6 +417,9 @@ class JourneyRequest(BaseModel):
     entity_type: str = "waqf_ltd_hybrid"   # legal/economic form when establishing
     # §4 (W302) — the one continuous workflow ships the newborn's WHOLE living body at birth
     ship_output: bool = True
+    #  W1261 - the person's confirmation, for THIS journey, that the learners are adults and no child's details were
+    #  entered (components/AdultLearnersConfirm.tsx); read only for the education domain, and never stored
+    adult_learners_confirmed: StrictBool = False
 
 
 async def _q_meta(prompt: str, agent: str, user_text: str | None = None) -> tuple:
@@ -1123,6 +1148,7 @@ async def genesis_journey(req: JourneyRequest, user: dict | None = Depends(get_c
                                     if (stage_5 or {}).get("candidates") else {}),
                 stage_verifications=stage_verifications,
                 journey_id=journey_id,       # W668 - the one-call path names its own journey
+                adult_learners_confirmed=req.adult_learners_confirmed,   # W1261 - the journey's own confirmation
                 ai_provenance={**provenance, "body_served_by": body_served_by(provenance)},    # W449 — the entity knows who served its body (F2)
                 review_gates=list(req.review_gates or [])),   # W452 — gates set at birth
                 user=user if isinstance(user, dict) else None)   # W302+W304 - the whole journey flows
@@ -1237,8 +1263,8 @@ async def genesis_journey(req: JourneyRequest, user: dict | None = Depends(get_c
              "NO entity record was created: this journey did not establish an enterprise")),
         #  W1242 (OWNER RULING 2026-11-22) - what the journey's calls declared, and why; and, when no model answered
         #  any of them, the plain notice the page shows first
-        "external_ai": journey_data_class(req.domain, req.problem),
-        "no_model": _no_model_notice(provenance, established_vsb, journey_data_class(req.domain, req.problem)),
+        "external_ai": journey_data_class(req.domain, req.problem, req.adult_learners_confirmed),
+        "no_model": _no_model_notice(provenance, established_vsb, journey_data_class(req.domain, req.problem, req.adult_learners_confirmed)),
         # W485 — a journey whose every candidate was vetoed did not complete.
         "status": ("blocked_by_screen" if _blocked else "complete"),
         **({"blocked_by_screen": {
@@ -1281,6 +1307,8 @@ class EstablishRequest(BaseModel):
     # W452 (P1.4) — Mode 3 human review gates configured at establishment (stage ids from the
     # lifecycle); a gated stage is PENDING at birth, and a pending gate holds the birth-ship.
     review_gates: list = []
+    #  W1261 - the confirmation the journey this establishes was sent with (education only; never stored)
+    adult_learners_confirmed: StrictBool = False
 
 
 def _attach_delivery_swarm(entity: dict, vsb_id: str, name: str, problem: str,
@@ -2007,7 +2035,7 @@ async def genesis_establish(req: EstablishRequest, user: dict | None = Depends(g
         #  established from (the platform's own record of it when the request names one), the plain notice, naming the
         #  entity that now keeps the founder's words
         "no_model": _no_model_notice(req.ai_provenance or {}, {"vsb_id": vsb_id, "body_pending": body_pending},
-                                     _establish_class1242c(journey_data_class(req.domain, req.problem), req)),
+                                     _establish_class1242c(journey_data_class(req.domain, req.problem, req.adult_learners_confirmed), req)),
     }
 
 
@@ -2252,12 +2280,12 @@ async def genesis_establish_stream(req: EstablishRequest, user: dict | None = De
             "deliverable": _deliverable_line(entity),   # W631 (FU-552)
             #  W1242c - the streamed answer carries the same notice as the blocking one
             "no_model": _no_model_notice(req.ai_provenance or {}, {"vsb_id": vsb_id, "body_pending": body_pending},
-                                         _establish_class1242c(journey_data_class(req.domain, req.problem), req)),
+                                         _establish_class1242c(journey_data_class(req.domain, req.problem, req.adult_learners_confirmed), req)),
         })
 
     #  W1242c - and nothing is declared over its body when the screen flags what the request carries beside its problem
     _stream = _kept_in_stream1242c(_stream, req)
     #  W1242 - the stream's calls carry the class its request declares, declared where the stream runs
-    return StreamingResponse(_within_class(_stream(), journey_data_class(req.domain, req.problem)["data_class"]),
+    return StreamingResponse(_within_class(_stream(), journey_data_class(req.domain, req.problem, req.adult_learners_confirmed)["data_class"]),
                              media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})

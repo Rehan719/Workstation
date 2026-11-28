@@ -19,6 +19,7 @@ import { Technical } from '../../components/TechnicalDetails';   // W1257 - the 
 import { qualityBarPlain } from '../../lib/plainWords';   // W1257 - the quality bar in plain words
 import { RichText } from '../../components/RichText';   // W1255 - a stage's text is rendered, never raw markdown
 import { getPrefs } from '../../lib/userPrefs';
+import { AdultLearnersConfirm } from '../../components/AdultLearnersConfirm';   // W1261 (the Owner's ruling 4 of 2026-11-27)
 import {
   Sparkles, Loader2, AlertCircle, ChevronDown, ChevronUp,
   Lightbulb, Layers, Rocket, ShieldCheck, Brain, Eye, FileText, Presentation,
@@ -288,6 +289,15 @@ export const GenesisJourney: React.FC = () => {
   const [entityTypes, setEntityTypes] = useState<{ id: string; name: string; description: string }[]>([]);
   const [entityType, setEntityType] = useState('waqf_ltd_hybrid');
   const [establishOnComplete, setEstablishOnComplete] = useState(false);   // §5 — one continuous workflow → living enterprise
+  //  W1261 (the Owner's ruling 4 of 2026-11-27) - AN EDUCATION JOURNEY MAY USE AN EXTERNAL AI MODEL ONLY ON THE PERSON'S
+  //  CONFIRMATION that the learners are adults and no child's details were entered. The box starts unticked, is shown
+  //  for the education domain only, and is never kept (not in a draft, not in what the page remembers, not in My Work).
+  //  It goes with the one journey it is ticked for: unticked as that journey is sent, and when the domain changes.
+  //  `journeyAdult` is the idea that journey was sent with ticked, or null: its own two-step establishment carries the
+  //  tick only while the idea on the page is still that one, so an idea changed after the journey asks again.
+  const [adultLearners, setAdultLearners] = useState(false);
+  const [journeyAdult, setJourneyAdult] = useState<string | null>(null);
+  useEffect(() => { setAdultLearners(false); setJourneyAdult(null); }, [domain]);
 
   useEffect(() => {
     apiJson('/api/v1/economy/entity-types')
@@ -414,6 +424,11 @@ export const GenesisJourney: React.FC = () => {
     if (!idea.trim()) return;
     setRunning(true);
     setError('');
+    //  W1261 - the confirmation is this journey's alone: read once as it is sent, then the box is unticked
+    const adultSent = domain === 'education' && adultLearners;
+    setJourneyAdult(adultSent ? idea : null);
+    setAdultLearners(false);
+    const withAdultLearners = (b: Record<string, unknown>) => JSON.stringify({ ...b, adult_learners_confirmed: adultSent });
     setResult(null);
     setVsb(null);
     //  W1254 - the result's place in My Work, fixed before the journey is sent and kept with it, so a journey left
@@ -431,7 +446,7 @@ export const GenesisJourney: React.FC = () => {
         headers: { 'Content-Type': 'application/json' },
         // §5 — when "establish on completion" is on, ONE continuous workflow takes the challenge all the way
         // to a living VSB enterprise (W222 seam); else the journey stops at the blueprint (two-step establish).
-        body: JSON.stringify(establishOnComplete
+        body: withAdultLearners(establishOnComplete
           ? { problem: idea, domain, realm, establish: true, entity_type: entityType, ...(product ? { product } : {}),
               ...(enterpriseName.trim() ? { name: enterpriseName.trim() } : {}) }   // W450 — the founder's name, when given
           : { problem: idea, domain, realm, ...(product ? { product } : {}) }),
@@ -543,6 +558,9 @@ export const GenesisJourney: React.FC = () => {
       // W450 — the two-step path carries the journey's provenance too, so a floor-served field
       // becomes an honest pending state in the body instead of scaffold
       ai_provenance: (result as any)?.ai_provenance ?? {},
+      //  W1261 - the confirmation the journey was sent with, for its own establishment of the same idea; never a later
+      //  journey's, and not once the idea on the page has been changed
+      adult_learners_confirmed: domain === 'education' && journeyAdult !== null && journeyAdult === problem,
       ...(enterpriseName.trim() ? { name: enterpriseName.trim() } : {}),
     });
     try {
@@ -935,6 +953,10 @@ export const GenesisJourney: React.FC = () => {
             )}
           </div>
         </div>
+        {/* W1261 - for an education journey only: the person's confirmation, unticked until they tick it */}
+        {domain === 'education' && (
+          <AdultLearnersConfirm checked={adultLearners} onChange={setAdultLearners} what="journey" testId="adult-learners" />
+        )}
         <div>
           <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 mb-2 block">Product (optional)</label>
           <div className="flex flex-wrap gap-2" data-testid="genesis-product-picker">

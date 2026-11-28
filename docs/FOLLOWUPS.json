@@ -29148,10 +29148,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1261",
       "note": "",
-      "slot_source": "P4.2, the Owner's ruling 4 of 2026-11-27 (W1260): what a journey's calls may carry out is settled before the invited stage opens, as the rows W1242 placed here are"
+      "slot_source": "P4.2, the Owner's ruling 4 of 2026-11-27 (W1260): what a journey's calls may carry out is settled before the invited stage opens, as the rows W1242 placed here are",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W1261 built the Owner's ruling 4 of 2026-11-27: agentic_core/ai/data_class.py holds education_class (person_entered only on a JSON-true tick, with nothing the religious-content screen flags, no children's stage of education named and no special-needs notes given, else nothing, said in plain words) and declared_exactly (nothing declared over an outer declaration); the four Education forms (agentic_core/api/education.py) and the Genesis journey's education domain (agentic_core/api/genesis.py, every journey path and an establishment's other texts) declare through it; religion and care stay kept in whatever is ticked, and the fabric's and the AI CEO's entity tables keep education. The box is components/AdultLearnersConfirm.tsx, unticked by default and never kept. Guard test_w1261, blinds red."
     },
     {
       "id": "FU-1946",
@@ -29167,6 +29170,25 @@
       "closed_by": null,
       "note": "",
       "slot_source": "OWNER (the Owner's provider account and cloud project): the key and its secret are held there, for P4.3's external model, and only the Owner reaches them"
+    },
+    {
+      "id": "FU-1947",
+      "title": "The resource fabric, the native-AI console and the AI CEO declare person_entered over what only the religious-content screen has read, so with the external switch on a care matter or children's education named in what they send can leave",
+      "why": "MEASURED W1261 (re-measured on W1242c's second review, 2026-11-27): with the Owner's external switch on and no in-house model reachable, a call that declares a class that may leave is sent out (W1242). Three callers declare person_entered over what they carry once only the religious-content screen has read it. The resource fabric, around a composition's run, a saved swarm's run and its native_orchestrator resource (agentic_core/api/resource_fabric.py, subject_screen.class_unless_religious, W1242c), keeps an entity's own cascade in by its domain (_KEPT_DOMAINS1242C: religion, care, health, education) but reads no domain for a composition or the resource. The native-AI console, around its complete, swarm and tree routes (agentic_core/api/native_ai.py, the same screen; complete declares the class its caller names, person_entered when none), reads no domain. The AI CEO, around its chat and its C-Suite meeting (agentic_core/api/v138/ceo.py, _CEO_DATA_CLASS, W1239), keeps a call in by the domains of the records it carries (_CEO_KEPT_IN_DOMAINS) and the same screen. No screen in the three reads care material or a children's stage of education in free text, so an objective, a prompt or a question that names a care matter or children's education, outside an entity of those domains, is declared person_entered and can leave. The Owner's ruling 4 of 2026-11-27 keeps religion and care on the floor even with the switch on, and lets education use the external model only when the person confirms the learners are adults and no child's data is entered; children's education stays on the floor. A domain form or a Genesis journey a composition runs now declares exactly and stays on the floor unless it may leave (W1261); the swarm's, the console's and the AI CEO's own model calls do not. The Education forms and an education journey sent ticked (W1261) have no care screen either: their texts are read for religious content and a children's stage, and only the lesson plan's special-needs notes are kept in as care and health material, so a care matter named in a ticked topic, task or learner's work can leave too. Each needs a care screen and the children's-stage screen (data_class.children_stage_named, W1261) before a class is declared, and its answer needs to say why when it is kept in. The Owner's ruling 3 of 2026-11-27 turns the switch on after W1242, W1242c and W1258 are deployed; while this row is open, these three callers can carry such content out once it is on.",
+      "source": "W1261 (the Owner's ruling 4 of 2026-11-27)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/api/resource_fabric.py",
+        "agentic_core/api/native_ai.py",
+        "agentic_core/api/v138/ceo.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.2, the Owner's ruling 4 of 2026-11-27 (W1261): religion and care stay on the floor even with the external switch on, and education leaves only on the person's confirmation, before the invited stage opens"
     }
   ],
   "routes": [

@@ -93784,6 +93784,8 @@ def test_w1143_no_document_a_round_wrote_gives_the_owner_a_pronoun_the_owner_has
         "apps/workstation-superapp/src/lib/i18n.tsx": ["'fa', 'he']"],
         #  W1195 - the reserved-instrument screen's determiners, a regex: it gives no person a pronoun
         "agentic_core/legal/specialist.py": ["|our|his|her|their|"],
+        #  W1261 - the children's-stage screen's possessives, a regex: it gives no person a pronoun
+        "agentic_core/ai/data_class.py": ["(?:my|our|your|their|his|her)"],
         #  W1160 - the publisher's data file for article 7 of the Scotland Order 1994, kept word for word: its
         #  description of the Order, as the publisher gives it
         "integration_tests/fixtures/statute_order_article_unapplied.xml": [
@@ -109678,7 +109680,10 @@ def test_w1242_with_the_switch_on_and_no_in_house_model_a_declared_call_tries_th
     assert gsrc.count("\n@_declares_journey_class ") == 2 and (
         '@router.post("/journey")\n@_declares_journey_class ' in gsrc
         and '@router.post("/establish")\n@_declares_journey_class ' in gsrc), "a route runs its calls undeclared"
-    assert "StreamingResponse(_within_class(_stream(), journey_data_class(req.domain, req.problem)[\"data_class\"])," in gsrc
+    #  CHANGED ON PURPOSE by W1261 (the Owner's ruling 4 of 2026-11-27): the stream's class also reads the person's
+    #  confirmation that the learners are adults, which only an education journey reads
+    assert ("StreamingResponse(_within_class(_stream(), journey_data_class(req.domain, req.problem, "
+            "req.adult_learners_confirmed)[\"data_class\"]),") in gsrc
     #    and the class is in force where the calls run: inside the decorated route, and inside the stream's body
 
     async def _route_probe(req, user=None):
@@ -112677,3 +112682,361 @@ if [ -n "${W1263_FRONT:-}" ]; then start_front w1263-image w1263-tag "$W1263_DOM
                         ("app_mvp.py", "\n".join(ln for ln in app.splitlines() if "site_hosts" in ln or "W1263" in ln))):
         found = set(shaped.findall(text))
         assert found <= {UK, COM, "co.uk", "www.sitemaps.org", "www.w3.org"}, (where, found)
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1261 - the Owner's ruling 4 of 2026-11-27: education may use the external model only when the person confirms the
+#  learners are adults and no child's data is entered; religion and care stay on the floor whatever is ticked
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1261_education_leaves_only_on_the_persons_confirmation_and_religion_and_care_never(client, monkeypatch):
+    """W1261. The Owner wrote on 2026-11-27, in chat: "I want to go with your recommendations". The fourth: religion
+    and care stay on the floor even with the switch on; education may use the external model only when the person
+    confirms the learners are adults and no child's data is entered; children's education stays on the floor. Driven
+    IN THIS PROCESS ONLY, as test_w1242 drives it: the Owner's switch is read through model_resource.external_allowed,
+    which this test replaces (it never sets the switch); the key is a placeholder in this test's environment; the
+    provider is a fake client that records every call, so nothing is sent anywhere. Held here:
+    1. the decision, read directly: only a JSON true tick with nothing the religious-content screen flags and no
+       children's stage of education named declares person_entered, which the preflight sends; an unticked, a
+       non-boolean, a flagged or a children's-stage request declares nothing, says why in plain words (and, unticked,
+       how to tick), and is not sent; nothing declared overrides an outer declaration;
+    2. the four Education tools through the gateway, switch on and no local model: ticked, each reaches the provider;
+       unticked, each stays on the floor and its answer says why and how to tick; flagged, or naming a children's
+       stage, it stays on the floor whatever the tick; a tick that is not JSON true is refused; inside an outer declaration, an unticked request
+       still declares nothing;
+    3. care and religion: their tools take no tick and stay on the floor with one sent; their journeys stay on the
+       floor ticked, as does a flagged education journey; the journey route's class reads the tick for education only,
+       and over an outer declaration;
+    4. a ticked education journey reaches the provider, and an unticked one stays on the floor and its notice says how
+       to tick;
+    5. the pages: the one sentence, typed twice, is the same; the box is unticked by default on the Education tools and
+       on Genesis, sent with one request or journey and unticked as it goes, unticked when the form or the domain
+       changes, never kept; a journey's own establishment carries it only for the idea that journey was sent with;
+       the rendered tests hold it; test_w1242 says why its stream pin changed;
+    6. (rebuilt on W1242c's second review) an education establishment's other texts are read for a children's stage
+       too, after the religious-content screen, whose reason wins; a science establishment's are not; the Genesis
+       journey's table gives education up and keeps religion and care, while the fabric's entity cascade
+       (_KEPT_DOMAINS1242C) and the AI CEO (_CEO_KEPT_IN_DOMAINS), which carry no person's confirmation, keep education;
+       no composition carries the tick (the fabric lists no such field), and the lesson plan's special-needs notes
+       keep it on the floor as care and health material;
+       W1260's row for this rule is closed by W1261, and the row it leaves names what the three callers now screen."""
+    import asyncio
+    import importlib
+    import json
+    import pathlib
+    import re
+    import sys
+    import types
+    from agentic_core.ai import data_class as _dc
+    from agentic_core.api import education as _edu
+    from agentic_core.api import genesis as _gen
+    _o = importlib.import_module("agentic_core.ai.native.orchestrator")     # the MODULE (W734's note)
+    _mr = importlib.import_module("agentic_core.ai.native.model_resource")
+    root = pathlib.Path(__file__).resolve().parents[1]
+    src = root / "apps/workstation-superapp/src"
+    C = _dc.ADULT_LEARNERS_CONFIRMATION
+    sent = []
+
+    class _Messages:
+        async def create(self, **kw):
+            sent.append("query")
+            return types.SimpleNamespace(content=[types.SimpleNamespace(text="w1261 external reply.")], usage=None)
+
+    class _Anthropic:
+        def __init__(self, api_key=None, **_k):
+            self.messages = _Messages()
+    fa = types.ModuleType("anthropic")
+    fa.AsyncAnthropic = _Anthropic
+    monkeypatch.setitem(sys.modules, "anthropic", fa)
+    switch = {"on": True}
+    monkeypatch.setattr(_mr, "external_allowed", lambda: switch["on"])     # the Owner's switch, never set here
+    monkeypatch.setenv("AI_DISABLE_LOCAL", "1")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "w1261-placeholder-not-a-key")   # this test's environment only
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.setenv("EXTERNAL_MAX_CALLS_PER_HOUR", "1000")
+    monkeypatch.setattr(_o.NativeOrchestrator, "_external_calls", [])
+    monkeypatch.setattr(_o, "_reorder_by_health", lambda order: order)    # no earlier record decides the order
+    monkeypatch.setattr(_o, "_breaker_open", lambda name: False)
+
+    #  1. THE DECISION, read directly
+    plain, flagged = "w1261: photosynthesis for an adult evening class", "w1261: tajweed for adult learners"
+    _abjad = chr(0x627) + chr(0x628) + chr(0x62C) + chr(0x62F)      # four plain letters of the alphabet, no word
+    for tick, text, cls in ((True, plain, "person_entered"), (False, plain, None), (None, plain, None),
+                            ("true", plain, None), (1, plain, None), (True, flagged, None),
+                            (True, ["w1261 a list", "and the ayah of the week"], None),
+                            (True, "w1261: a sign that reads " + _abjad, None),
+                            #  a children's stage of education named is children's education, whatever is ticked
+                            (True, "w1261: fractions for Primary KS2", None), (True, ["w1261 fractions", "a Year 6 class"], None),
+                            (True, "w1261: a reading club for learners aged 9", None), (True, "Year 4", None),
+                            #  review: a school year after a preposition, someone's pupils, kids, teenagers
+                            (True, "w1261: fractions for Year 6", None), (True, "w1261: revision for my pupils", None),
+                            (True, "w1261: coding for kids", None), (True, "w1261: study skills for teenagers", None),
+                            #  review 2: a child's own details, and the other common ways of naming children's education
+                            (True, "w1261: homework help for my child", None), (True, "w1261: feedback on my daughter's essay", None),
+                            (True, "w1261: children's reading", None), (True, "w1261: phonics for 5th grade", None), (True, "w1261: fifth grade science", None),
+                            (True, "w1261: high school chemistry", None), (True, "w1261: reading for teens", None),
+                            (True, "w1261: a Y6 SATs revision", None), (True, "w1261: the pupils will learn fractions", None),
+                            (True, "w1261: childcare costs for a small business", "person_entered"),
+                            (True, "w1261: a minor key for adult music learners", "person_entered"),
+                            (True, "w1261: GCSE maths resit to grade 4 for adults", "person_entered"),
+                            (True, "w1261: the eye and pupil dilation for adult nurses", "person_entered"),
+                            (True, "w1261: statistics for University Year 1", "person_entered"),
+                            (True, "w1261: GCSE maths resit for adult learners", "person_entered")):
+        r = _dc.education_class(tick, text)
+        assert r["data_class"] == cls and r["may_leave"] is (cls is not None), (tick, text, r)
+        assert _dc.preflight("anthropic", r["data_class"])["send"] is (cls is not None), (tick, text)
+    off = _dc.education_class(False, plain)
+    assert "children's data" in off["basis"] and C in off["basis"] and "Ticking" in off["basis"], off
+    assert off["said"].startswith("Answered on this platform only.") and f'unless you tick "{C}"' in off["said"], off
+    fl = _dc.education_class(True, flagged)
+    assert "names religious content (tajweed)" in fl["basis"] and "even with the box ticked" in fl["said"], fl
+    assert _dc.education_class(True, plain)["adult_learners_confirmed"] is True and off["adult_learners_confirmed"] is False
+    ks = _dc.education_class(True, "w1261", "Primary KS2")
+    assert "names a children's stage of education (KS2)" in ks["basis"] and "even with the" in ks["said"], ks
+    assert _dc.children_stage_named("w1261 adult evening class", ["GCSE", "University Year 1"]) == "", "a false flag"
+    #  review: notes on the learners' special educational needs are care and health material, kept in whatever is ticked
+    sn = _dc.education_class(True, plain, care_notes="w1261 one learner has epilepsy")
+    assert sn["data_class"] is None and "care and health material" in sn["said"] and "even with the box ticked" in sn["said"], sn
+    assert _dc.education_class(True, plain, care_notes="  ")["data_class"] == "person_entered"
+    with _dc.declared("person_entered"):
+        with _dc.declared(None):
+            assert _dc.current() == "person_entered"
+        with _dc.declared_exactly(None):
+            assert _dc.current() is None, "nothing declared did not override the outer declaration"
+        assert _dc.current() == "person_entered"
+
+    #  2. THE EDUCATION TOOLS, through the gateway: the switch on, no local model
+    def post(path, body):
+        r = client.post(path, json=body)
+        assert r.status_code == 200, (path, r.status_code, r.text[:300])
+        return r.json()
+    forms = {
+        "/api/v1/education/lesson-plan": {"subject": "Biology", "topic": "w1261 photosynthesis", "level": "adult evening class"},
+        "/api/v1/education/curriculum": {"subject": "w1261 bookkeeping", "level": "adult learners"},
+        "/api/v1/education/assessment": {"subject": "Biology", "topic": "w1261 respiration", "level": "adult",
+                                          "learning_objectives": ["explain respiration"]},
+        "/api/v1/education/feedback": {"student_work": "w1261 an adult learner's answer on respiration",
+                                        "task": "Explain respiration", "subject": "Biology"},
+    }
+    for path, body in forms.items():
+        sent.clear()
+        on = post(path, {**body, "adult_learners_confirmed": True})
+        assert sent and set(sent) == {"query"}, (path, "a ticked request did not reach the provider", sent)
+        assert on["ai_provenance"]["served_by"] == "anthropic" and on["external_ai"]["data_class"] == "person_entered", (
+            path, on["ai_provenance"]["served_by"], on["external_ai"])
+        sent.clear()
+        un = post(path, body)
+        assert sent == [] and un["ai_provenance"]["served_by"] == "native", (path, "an unticked request left", sent)
+        assert un["external_ai"] == _dc.education_class(False), (path, un["external_ai"])
+    lesson = "/api/v1/education/lesson-plan"
+    #    flagged, each in a field its route's own refusal screen does not read, so the request is served, on the floor
+    for path, extra, term in (("/api/v1/education/curriculum", {"level": "adult evening class, inshallah from May"},
+                               "inshallah"),
+                              (lesson, {"prior_knowledge": "they know the surah al-fatiha"}, "surah"),
+                              ("/api/v1/education/assessment", {"learning_objectives": ["recite an ayah with meaning"]},
+                               "ayah"),
+                              ("/api/v1/education/feedback", {"student_work": "w1261 my answer quotes a hadith on care"},
+                               "hadith")):
+        sent.clear()
+        fr = post(path, {**forms[path], **extra, "adult_learners_confirmed": True})
+        assert sent == [] and fr["ai_provenance"]["served_by"] == "native", (path, "a flagged ticked request left", sent)
+        assert fr["external_ai"]["data_class"] is None and f"names religious content ({term})" in fr["external_ai"]["basis"], (
+            path, fr["external_ai"])
+    #    naming a children's stage, ticked, in the level the form sends: on the floor, and said
+    for path in forms:
+        sent.clear()
+        cr = post(path, {**forms[path], "level": "Primary KS2", "adult_learners_confirmed": True})
+        assert sent == [] and cr["ai_provenance"]["served_by"] == "native", (path, "a children's-stage request left", sent)
+        assert "children's stage of education (KS2)" in cr["external_ai"]["said"], (path, cr["external_ai"])
+    #    review: the lesson plan's special-needs notes keep it on the floor, ticked
+    sent.clear()
+    snr = post(lesson, {**forms[lesson], "special_needs": "w1261 one learner uses a wheelchair",
+                        "adult_learners_confirmed": True})
+    assert sent == [] and snr["ai_provenance"]["served_by"] == "native", ("special-needs notes left", sent)
+    assert "care and health material" in snr["external_ai"]["said"], snr["external_ai"]
+    for odd in ("yes", "true", 1):
+        r = client.post(lesson, json={**forms[lesson], "adult_learners_confirmed": odd})
+        assert r.status_code == 422, (odd, "a tick that is not JSON true was taken", r.status_code)
+    assert sent == []
+
+    async def _nested():
+        with _dc.declared("person_entered"):          # as the orchestrator's tree runs a fabric form inside its class
+            return await _edu.generate_lesson_plan(_edu.LessonPlanRequest(**forms[lesson]))
+    nr = asyncio.run(_nested())
+    assert sent == [] and nr["ai_provenance"]["served_by"] == "native", ("an unticked request left under an outer class",
+                                                                         sent)
+
+    #  3. CARE AND RELIGION stay on the floor whatever is ticked
+    for path, body in (("/api/v1/care/care-plan", {"care_needs": ["w1261 mobility after a fall"]}),
+                       ("/api/v1/religion/interfaith", {"topic": "w1261 shared ethics of care for neighbours"})):
+        sent.clear()
+        r = client.post(path, json={**body, "adult_learners_confirmed": True})
+        assert r.status_code == 200 and sent == [], (path, r.status_code, sent)
+        assert "external_ai" not in r.json(), (path, "a care or religion tool reads the education tick")
+    for dom, tick, problem, cls in (("education", True, plain, "person_entered"), ("education", False, plain, None),
+                                    ("education", None, plain, None), ("education", True, flagged, None),
+                                    ("care", True, plain, None), ("religion", True, plain, None),
+                                    ("science", False, plain, "person_entered"), ("science", True, flagged, None),
+                                    ("education", True, "w1261: an after-school club for primary school children", None)):
+        jc = _gen.journey_data_class(dom, problem, tick)
+        assert jc["data_class"] == cls, (dom, tick, problem, jc)
+    assert _gen.journey_data_class("education", plain)["data_class"] is None, "an education journey left with no tick"
+    assert "no call of this journey leaves the platform" in _gen.journey_data_class("education", plain)["basis"]
+    assert "religious content is not sent outside the platform" in _gen.journey_data_class("religion", plain, True)["basis"]
+
+    @_gen._declares_journey_class
+    async def _probe(req):
+        return _dc.current()
+
+    async def _under_outer():
+        with _dc.declared("person_entered"):
+            return {(d, t): await _probe(req=types.SimpleNamespace(domain=d, problem=plain, adult_learners_confirmed=t))
+                    for d, t in (("religion", True), ("care", True), ("education", False), ("education", True),
+                                 ("science", False))}
+    assert asyncio.run(_under_outer()) == {("religion", True): None, ("care", True): None, ("education", False): None,
+                                           ("education", True): "person_entered", ("science", False): "person_entered"}
+
+    #  6. AN ESTABLISHMENT'S OTHER TEXTS, and the tables that keep an entity's work in by its domain
+    def _est(domain, **kw):
+        return _gen.EstablishRequest(problem=plain, domain=domain, adult_learners_confirmed=True, **kw)
+    _jc = _gen.journey_data_class("education", plain, True)
+    assert _jc["data_class"] == "person_entered", _jc
+    assert _gen._establish_class1242c(_jc, _est("education", concept="w1261: evening classes for adults")) == _jc
+    kc = _gen._establish_class1242c(_jc, _est("education", concept="w1261: a booklet for a Year 6 class"))
+    assert kc["data_class"] is None and "names a children's stage of education (Year 6 class)" in kc["basis"], kc
+    assert "children's education stays on the platform, whether or not the box is ticked" in kc["basis"], kc
+    rc = _gen._establish_class1242c(_jc, _est("education", concept="w1261: a Year 6 class on the meaning of an ayah"))
+    assert rc["data_class"] is None and "religious content is not sent outside the platform" in rc["basis"], (
+        "the children's stage was read before the religious-content screen", rc)
+    _sc = _gen.journey_data_class("science", plain, False)
+    assert _gen._establish_class1242c(_sc, _est("science", concept="w1261: a booklet for a Year 6 class")) == _sc, (
+        "a science establishment's texts were read for a children's stage")
+
+    async def _est_under_outer():
+        with _dc.declared("person_entered"):
+            return [await _probe(req=_est("education", concept=c))
+                    for c in ("w1261: evening classes for adults", "w1261: a booklet for a Year 6 class")]
+    assert asyncio.run(_est_under_outer()) == ["person_entered", None], "an establishment named a children's stage and left"
+    assert set(_gen._KEPT_IN_DOMAINS) == {"religion", "care"}, _gen._KEPT_IN_DOMAINS
+    from agentic_core.api import resource_fabric as _rf
+    from agentic_core.api.v138 import ceo as _ceo
+    for _tbl in (_rf._KEPT_DOMAINS1242C, _ceo._CEO_KEPT_IN_DOMAINS):
+        assert {"religion", "religious", "care", "health", "education"} <= set(_tbl), (
+            "an entity table no longer keeps education, care or religion in", sorted(_tbl))
+    #  review: a composition never carries the tick - the fabric hands a form only the fields it lists, so a saved
+    #  composition or swarm cannot keep a person's confirmation and send it with every later run
+    _edu_forms = [f for f in _rf._FORMS if f.get("domain") == "education"]
+    assert len(_edu_forms) == 4 and not [f["id"] for f in _edu_forms if "adult_learners_confirmed" in f["fields"]], (
+        "a composition can carry the education tick", [f["id"] for f in _edu_forms])
+    for _d, _want in ((["education"], None), (["care"], None), (["religion"], None), (["science"], "person_entered")):
+        assert _ceo._ceo_call_class(_d, plain)["data_class"] == _want, (_d, _ceo._ceo_call_class(_d, plain))
+
+    def journey(domain, tick, problem="w1261: an evening course in household budgeting for adult learners"):
+        sent.clear()
+        r = client.post("/api/v1/genesis/journey", json={"problem": problem, "domain": domain,
+                                                         "adult_learners_confirmed": tick})
+        assert r.status_code == 200, r.text[:300]
+        return r.json()
+    for dom in ("care", "religion"):
+        j = journey(dom, True)
+        assert sent == [] and set(j["ai_provenance"]["served_by"]) == {"native"}, (dom, sent)
+        assert j["external_ai"]["data_class"] is None, (dom, j["external_ai"])
+
+    #  4. AN EDUCATION JOURNEY leaves ticked, and unticked stays on the floor and says how to tick
+    jt = journey("education", True)
+    assert sent and set(sent) == {"query"} and jt["external_ai"]["data_class"] == "person_entered", (sent, jt["external_ai"])
+    assert jt["ai_provenance"]["served_by"].get("anthropic", 0) >= 1 and jt["no_model"] is None
+    ju = journey("education", False)
+    assert sent == [] and set(ju["ai_provenance"]["served_by"]) == {"native"}, sent
+    assert ju["external_ai"] == _gen.journey_data_class(
+        "education", "w1261: an evening course in household budgeting for adult learners", False), ju["external_ai"]
+    assert ju["no_model"]["said"].startswith("No AI model can be used for this journey:") and C in ju["no_model"]["how"], (
+        ju["no_model"])
+    assert _gen.EstablishRequest(problem="x", domain="education").adult_learners_confirmed is False
+    gsrc = (root / "agentic_core/api/genesis.py").read_text(encoding="utf-8")
+    assert gsrc.count("req.adult_learners_confirmed") == 6 and (
+        "adult_learners_confirmed=req.adult_learners_confirmed,   # W1261" in gsrc), "a journey path drops the tick"
+    assert ('getattr(req, "adult_learners_confirmed", False))["data_class"]):' in gsrc
+            and "with _dc1242.declared_exactly(journey_data_class(" in gsrc)
+    esrc = (root / "agentic_core/api/education.py").read_text(encoding="utf-8")
+    assert esrc.count("adult_learners_confirmed: StrictBool = False") == 4 and esrc.count('"external_ai": _ext1261,') == 4
+    assert esrc.count("with _dc1261.declared_exactly(_ext1261[\"data_class\"]):") == 4
+
+    #  5. THE PAGES
+    tsx = (src / "components/AdultLearnersConfirm.tsx").read_text(encoding="utf-8")
+    m = re.search(r'export const ADULT_LEARNERS_CONFIRMATION = "([^"]+)";', tsx)
+    assert m and m.group(1) == C, ("the page's sentence is not the server's", m and m.group(1), C)
+    tool = (src / "components/DomainTool.tsx").read_text(encoding="utf-8")
+    for line in ("  const [adultOk, setAdultOk] = useState(false);\n",
+                 "  useEffect(() => { setAdultOk(false); }, [endpoint]);\n",
+                 "      if (adultLearners) { body.adult_learners_confirmed = adultOk; setAdultOk(false); }\n",
+                 "      {adultLearners && <AdultLearnersConfirm checked={adultOk} onChange={setAdultOk} what=\"request\" />}\n"):
+        assert tool.count(line) == 1, ("the form tool's confirmation is not as built", line)
+    assert [len(re.findall(rf"\b{w}\b", tool)) for w in ("adultOk", "setAdultOk")] == [3, 4], (
+        "the form tool's tick is read or kept somewhere else")
+    assert tool.index("{adultLearners && <AdultLearnersConfirm") < tool.index("<Button type=\"button\" onClick={run}")
+    hub = (src / "pages/domains/EducationHub.tsx").read_text(encoding="utf-8")
+    assert hub.count("\n                adultLearners\n") == 4 == hub.count("<DomainTool"), "an Education form has no box"
+    page = (src / "pages/synthesis/GenesisJourney.tsx").read_text(encoding="utf-8")
+    for line in ("  const [adultLearners, setAdultLearners] = useState(false);\n",
+                 "  const [journeyAdult, setJourneyAdult] = useState<string | null>(null);\n",
+                 "  useEffect(() => { setAdultLearners(false); setJourneyAdult(null); }, [domain]);\n",
+                 "    const adultSent = domain === 'education' && adultLearners;\n",
+                 "    setJourneyAdult(adultSent ? idea : null);\n    setAdultLearners(false);\n",
+                 "        body: withAdultLearners(establishOnComplete\n",
+                 "      adult_learners_confirmed: domain === 'education' && journeyAdult !== null && journeyAdult === problem,\n",
+                 "        {domain === 'education' && (\n          <AdultLearnersConfirm checked={adultLearners} "
+                 "onChange={setAdultLearners} what=\"journey\" testId=\"adult-learners\" />\n        )}\n"):
+        assert page.count(line) == 1, ("Genesis's confirmation is not as built", line)
+    #    nothing else reads or keeps it: no draft, no memory, no saved output, no browser storage
+    assert [len(re.findall(rf"\b{w}\b", page)) for w in ("adultLearners", "setAdultLearners", "journeyAdult",
+                                                         "setJourneyAdult", "adultSent")] == [3, 4, 4, 3, 3], (
+        "Genesis's tick is read or kept somewhere else")
+    for rel in ("lib/drafts.ts", "lib/outputHistory.ts", "lib/genesisIdea.ts"):
+        if (src / rel).is_file():
+            _lib = (src / rel).read_text(encoding="utf-8").lower()
+            assert "adult_learners" not in _lib and "adultlearners" not in _lib and "journeyadult" not in _lib, (
+                rel, "keeps the tick")
+    for rel, names in (("pages/domains/EducationHub.adult.test.tsx",
+                        ("is unticked when a form opens, sent with one request only, and unticked again as that request goes",
+                         "is unticked again when the person moves to another form, and each form shows it")),
+                       ("pages/synthesis/GenesisJourney.adult.test.tsx",
+                        ("shows for education only, unticked, goes with one journey and its establishment, and is "
+                         "unticked as it is sent",
+                         "goes with an establishment only while the idea is the one its journey was sent with",
+                         "is unticked when the domain changes, and no other domain shows it or sends it ticked"))):
+        spec = (src / rel).read_text(encoding="utf-8")
+        for name in names:
+            assert spec.count(f"  it('{name}', async () => {{") == 1, (rel, name)
+    spine = pathlib.Path(__file__).read_text(encoding="utf-8")
+    w1242 = spine[spine.index("\ndef test_w1242_with_the_switch_on_and_no_in_house_model"):]
+    w1242 = w1242[:w1242.index("\ndef ", 10)]
+    assert "CHANGED ON PURPOSE by W1261 (the Owner's ruling 4 of 2026-11-27)" in w1242
+    _setter = "setenv(" + '"AI_ALLOW_' + 'EXTERNAL"'
+    for rel in ("agentic_core/ai/data_class.py", "agentic_core/api/education.py", "agentic_core/api/genesis.py"):
+        _t = (root / rel).read_text(encoding="utf-8")
+        assert _setter not in _t and 'environ["AI_ALLOW_' + 'EXTERNAL"] =' not in _t, (rel, "sets the Owner's switch")
+    assert _setter not in spine[spine.index("\ndef test_w1261_"):], "this guard sets the Owner's switch"
+    assert json.dumps(_dc.education_class(True, plain)).count(C) == 1
+    #  the gap this round leaves is registered, open, where the invited stage is settled
+    reg = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
+    mine = [r for r in reg["items"] if isinstance(r, dict) and "W1261" in str(r.get("source"))]
+    assert len(mine) == 1 and mine[0]["title"].startswith(
+        "The resource fabric, the native-AI console and the AI CEO declare person_entered over what only the "
+        "religious-content screen has read"), [r.get("title") for r in mine]
+    for s in ("subject_screen.class_unless_religious", "_KEPT_DOMAINS1242C", "_CEO_KEPT_IN_DOMAINS",
+              "No screen in the three reads care material or a children's stage of education in free text",
+              "have no care screen either", "special-needs notes are kept in"):
+        assert s in mine[0]["why"], ("the row does not say", s)
+    for rel, mark in (("agentic_core/api/resource_fabric.py", '_cur1242c("person_entered", '),
+                      ("agentic_core/api/native_ai.py", '_cur1242c("person_entered", '),
+                      ("agentic_core/api/v138/ceo.py", '_CEO_DATA_CLASS = "person_entered"')):
+        _t = (root / rel).read_text(encoding="utf-8")
+        assert mark in _t and "children_stage" not in _t, (rel, "the row is no longer what the file says")
+    done = [r for r in reg["items"] if isinstance(r, dict) and str(r.get("title", "")).startswith(
+        "An education request cannot yet use the external model on the person's confirmation") and
+        str(r.get("source", "")).startswith("W1260 (")]
+    assert len(done) == 1 and (done[0]["status"], done[0].get("closed_by"), done[0].get("because")) == (
+        "done", "W1261", "built"), [(r.get("status"), r.get("closed_by")) for r in done]
+    assert (mine[0]["status"], mine[0]["slot"], mine[0]["severity"]) == ("open", "P4.2", "high"), mine[0]
+    assert mine[0]["files"] == ["agentic_core/api/resource_fabric.py", "agentic_core/api/native_ai.py",
+                                "agentic_core/api/v138/ceo.py"], mine[0]["files"]

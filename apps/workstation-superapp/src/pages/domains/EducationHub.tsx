@@ -121,6 +121,8 @@ export const EducationHub: React.FC = () => {
          </div>
 
          <div className="space-y-12">
+            {/* W1261 (the Owner's ruling 4 of 2026-11-27) - each form asks, unticked, whether the learners are adults and
+                no child's details were entered: only then may its request use an external AI model */}
             {activeTab === 'curriculum' ? (
               <DomainTool
                 title={T['curriculum'].title}
@@ -128,6 +130,7 @@ export const EducationHub: React.FC = () => {
                 endpoint="/api/v1/education/curriculum"
                 resultKey="curriculum"
                 submitLabel="Design curriculum"
+                adultLearners
                 fields={[
                   { name: 'subject', label: 'Subject', type: 'text', placeholder: 'e.g. Introduction to Machine Learning', default: 'Introduction to Machine Learning' },
                   { name: 'level', label: 'Level', type: 'text', placeholder: 'e.g. GCSE / A-Level / University Year 1', default: 'University Year 1' },
@@ -144,6 +147,7 @@ export const EducationHub: React.FC = () => {
                 endpoint="/api/v1/education/assessment"
                 resultKey="assessment"
                 submitLabel="Build assessment"
+                adultLearners
                 fields={[
                   { name: 'subject', label: 'Subject', type: 'text', placeholder: 'e.g. Biology', default: 'Biology' },
                   { name: 'topic', label: 'Topic', type: 'text', placeholder: 'e.g. Photosynthesis', default: 'Photosynthesis' },
@@ -159,6 +163,7 @@ export const EducationHub: React.FC = () => {
                 endpoint="/api/v1/education/feedback"
                 resultKey="feedback"
                 submitLabel="Mark & give feedback"
+                adultLearners
                 fields={[
                   { name: 'student_work', label: "Student's work", type: 'textarea', placeholder: "paste the student's answer / essay / response here" },
                   { name: 'task', label: 'Task / question', type: 'textarea', placeholder: 'e.g. Explain the causes of the First World War (12 marks)' },
@@ -175,6 +180,7 @@ export const EducationHub: React.FC = () => {
                 endpoint="/api/v1/education/lesson-plan"
                 resultKey="lesson_plan"
                 submitLabel="Generate lesson plan"
+                adultLearners
                 fields={[
                   { name: 'subject', label: 'Subject', type: 'text', placeholder: 'e.g. Biology', default: 'Biology' },
                   { name: 'topic', label: 'Topic', type: 'textarea', placeholder: 'e.g. Photosynthesis — light-dependent reactions' },

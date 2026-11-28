@@ -1,5 +1,5 @@
 import { silenceIsRight } from './ReadFailures';   // W961 (FU-1181)
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { provenanceBadge, qmsChip, provenanceLine, axiosDetail, apiJson, errorMessage } from '../lib/api';
 import { sha256Hex } from '../lib/fingerprint';   // W965 (FU-1190)
 import { useT } from '../lib/i18n';
@@ -13,6 +13,7 @@ import { isSignedIn, listOutputs, saveOutput } from '../lib/outputHistory';
 import { getPrefs } from '../lib/userPrefs';
 import { ServingNow } from './ServingNow';   // W737 (FU-1020, FU-1013)
 import { ReviewOptions } from './ReviewOptions';   // W925 (P5.15 release)
+import { AdultLearnersConfirm } from './AdultLearnersConfirm';   // W1261 (the Owner's ruling 4 of 2026-11-27)
 import { RichText } from './RichText';   // W1255 - an answer is rendered as formatted text, never as raw markdown
 
 export interface DomainField {
@@ -121,6 +122,9 @@ interface DomainToolProps {
   // W965 (FU-1190) - a person can say an answer is wrong (a claim, P5.3). Off only where the route declares no
   // tool, as the Resource Fabric's engine runs do: there is no tool for a claim to name.
   claimable?: boolean;
+  // W1261 (the Owner's ruling 4 of 2026-11-27) - an Education form: the person's confirmation that the learners are
+  // adults and no child's details were entered, unticked by default, sent with one request and unticked as it goes
+  adultLearners?: boolean;
 }
 
 /**
@@ -189,7 +193,7 @@ export const keepsNothing = (endpoint: string) =>
 export const KEEPS_NOTHING = ('Nothing typed into this form is kept, and neither is its answer: a person\'s own '
   + 'matter is kept only for someone signed in.');
 
-const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoint, fields, resultKey, submitLabel = 'Generate', renderExtra, claimable = true }) => {
+const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoint, fields, resultKey, submitLabel = 'Generate', renderExtra, claimable = true, adultLearners = false }) => {
   //  P3.6 clause (1) — this surface READS the translation; the fallback is the English it hardcoded
   const { t } = useT();
   const navigate = useNavigate();
@@ -201,6 +205,10 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Record<string, any> | null>(null);
   const [error, setError] = useState('');
+  //  W1261 - the confirmation for the next request only: unticked by default, unticked again as each request is sent
+  //  and when the form changes (the hub keeps one form mounted across its tabs), and never saved or handed on
+  const [adultOk, setAdultOk] = useState(false);
+  useEffect(() => { setAdultOk(false); }, [endpoint]);
 
   // W457 — the primary field is the first textarea OR key-value field in declaration order: the Care risk
   // tool's observations are a key-value field and its textarea is the OPTIONAL clinical context, so the
@@ -253,6 +261,8 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
           : f.type === 'number' ? Number(String(form[f.name] ?? '').trim())   // W1256 - checked above
           : form[f.name];
       }
+      //  W1261 - the tick goes with this one request, and is cleared as it is sent
+      if (adultLearners) { body.adult_learners_confirmed = adultOk; setAdultOk(false); }
       //  P3.6 clause (2) — the reader's own language, sent the standard way. A body field would
       //  have to be declared on each of the six tools' Pydantic models or it is silently dropped;
       //  a header needs none, and the middleware captures it once for every route.
@@ -449,6 +459,8 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
         </div>
       )}
 
+      {/* W1261 - before the button: the confirmation an Education request may leave the platform on */}
+      {adultLearners && <AdultLearnersConfirm checked={adultOk} onChange={setAdultOk} what="request" />}
       <Button type="button" onClick={run} disabled={busy || !canSubmit} className="bg-aura text-sovereign flex items-center gap-2 text-xs">
         {busy ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />} {submitLabel}
       </Button>
@@ -555,6 +567,10 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
             <p data-testid="domain-floor-note" className="text-[10px] text-amber-400 leading-relaxed border border-amber-500/30 rounded-lg p-2">
               {(effectiveProv as any).floor_note}
             </p>
+          )}
+          {/* W1261 - whether this request could be sent to an external AI model, and why, in the route's own words */}
+          {typeof result.external_ai?.said === 'string' && result.external_ai.said && (
+            <p data-testid="domain-external-ai" className="text-[10px] text-slate-400 leading-relaxed border border-slate-800 rounded-lg p-2">{result.external_ai.said}</p>
           )}
           {(effectiveProv as any)?.profile_state === 'not_usable_by_floor' && (
             <p data-testid="domain-profile-not-usable" className="text-[10px] text-amber-400 leading-relaxed border border-amber-500/30 rounded-lg p-2">
