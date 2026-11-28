@@ -62214,9 +62214,10 @@ def test_w678_the_method_says_how_far_it_trails_the_work(client, monkeypatch):
     monkeypatch.setattr(_m, "_git", lambda *a: "Merge pull request #1 from a/b\n")
     assert _m._method_currency(_lessons)["state"] == _m.NOT_ASSESSABLE
     # the route carries it, whatever this checkout's history is
-    monkeypatch.setattr(_m, "_git", lambda *a: "feat(W999): far ahead\n")
+    #  W1500 - a history ahead of every round a lesson cites (W1500's lessons cite W1500)
+    monkeypatch.setattr(_m, "_git", lambda *a: "feat(W9999): far ahead\n")
     loop = client.get("/api/v1/method/learning").json()
-    assert loop["currency"]["latest_round_the_history_declares"] == 999, loop.get("currency")
+    assert loop["currency"]["latest_round_the_history_declares"] == 9999, loop.get("currency")
     assert loop["currency"]["rounds_since_the_method_last_learned"] > 0 and "not how many" in loop["currency"]["basis"]
     # the page prints the measure and its basis
     import pathlib as _pl
@@ -100217,7 +100218,10 @@ def test_w1193_section_35_and_the_rows_the_v44_assessment_keeps_are_recorded_and
     doc = read("docs/INSTRUMENT_CELL_BRIEF_ASSESSMENT.md")
     assert doc.count("\n## 35. Addendum (W1193)") == 1 and doc.index("\n## 34. ") < doc.index("\n## 35. ")
     sec = doc.split("\n## 35. Addendum (W1193)", 1)[1]
-    assert "\n## 36." not in sec, "something follows section 35"
+    #  W1500 - section 36 (Retry 9 and the forwarded pricing directive) follows section 35; section 35 is read up
+    #  to its heading, and section 36 is there once
+    assert sec.count("\n## 36. ") <= 1 and "\n## 37." not in sec, "more than one section follows section 35"
+    sec = sec.split("\n## 36. ", 1)[0]
     parts = ["### How they were read", "### The counts", "### What they get wrong about this platform",
              "### What they get right that the tree did not yet carry", "### What follows",
              "### The standing answer for later prompts in this line", "### What is deliberately not proposed",
@@ -113040,3 +113044,285 @@ def test_w1261_education_leaves_only_on_the_persons_confirmation_and_religion_an
     assert (mine[0]["status"], mine[0]["slot"], mine[0]["severity"]) == ("open", "P4.2", "high"), mine[0]
     assert mine[0]["files"] == ["agentic_core/api/resource_fabric.py", "agentic_core/api/native_ai.py",
                                 "agentic_core/api/v138/ceo.py"], mine[0]["files"]
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1500 - Retry 9 and the forwarded pricing directive: section 36, the rounds document, the re-measure, two lessons
+#  and the assessment's rows
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+_W1500_SRC = "W1500 (the Retry 9 assessment of 2026-11-27, section 36: "
+_W1500_ACCEPTED = "accepted 2026-11-27: the Owner answered 'I want to go with your recommendations'"
+_W1500_PREMISE = "not recorded as an Owner ruling; put to the Owner and narrowed by ruling 5"
+#  (the row's title, its slot, the round in docs/V45_ROUNDS_PREP.md whose table row names it, or None)
+_W1500_ROWS = [
+    ("The Anatomy tab prints a proposal's value as [object Object]", "P3.30", "W1505"),
+    ("Education shows a raw validation error for a non-number duration; /coe Generate Insight only opens /synthesis; "
+     "the Religion Dialogue action stays disabled with its question filled", "P5.12", "W1505"),
+    ("The floor's internal notes and lens names reach person-facing answers", "P3.32", "W1510"),
+    ("No test holds that the release image contains every file a route loads at run time", "P4.5", "W1502"),
+    ("Genesis can establish an entity when every stage was floor-served, with no second confirmation", "P5.1", "W1504"),
+    ("A caller's prefer_external puts an external model ahead of a running in-house model on the query path", "P3.32",
+     "W1507"),
+    ("Serving by the configured OLLAMA_MODEL name is not said as configured and unpromoted, and the licence family "
+     "shown is a metadata tag", "P3.32", "W1512"),
+    ("The AI CEO's caller-supplied reasoning is stored as internal reasoning", "P3.32", "W1513"),
+    ("A Change Control decision records no digest of the body the decider read", "P3.30", "W1520"),
+    ("Whether the two HomeostaticRegulator classes and the Ziegler-Nichols path are reached is not established",
+     "P3.30", "W1521"),
+    ("No test plants instructions in an upload, a retrieved document or a prior model output", "P4.1", "W1534"),
+    ("The erasure answer does not say that a prompt sent to an external provider is beyond the platform's reach",
+     "P4.2", "W1228"),
+    ("No guard holds QEP decision 10: the written-recall similarity is shown at the moment of the check and never "
+     "stored", "P5.17", "W1547"),
+    ("The tajweed lesson and curriculum doors may queue model-written Arabic for a scholar", "P5.17", "W1548"),
+    ("After sign-in, onIdentity may run before the token is stored, and the workspace sync may re-read without end "
+     "(not reproduced)", "P4.1", None),
+    ("About 92 fixture-capture scripts live only in the cloud session's scratchpad", "P5.1", "W1640"),
+    ("The document-control ledger has no tamper anchor outside its own file", "P3.30", "W1519"),
+    ("A save that fails after a seal leaves a sealed record of a change that was never saved", "P3.30", "W1519"),
+    ("The blinds tool does not restore its edit on SIGTERM or exit", "P5.1", "W1641"),
+    ("test_w708 and the spine's gateway.query_meta = _real restores leave the method on the shared instance", "P5.1",
+     "W1641"),
+    ("The C-Suite debate record is one list for the whole platform, read into every entity's CEO prompt and served "
+     "whole", "P4.1", "W1526"),
+    ("A GMP record has no owner: a second person can overwrite or read it by its id, and the lock covers only the "
+     "write", "P4.1", "W1527"),
+    ("The deliverables store is read tolerantly, written unlocked and capped at 300 rows for the whole platform, signed "
+     "versions included", "P5.10", "W1528"),
+    ("The founder cannot change whether their own entity may be tended after birth", "P4.1", "W1542"),
+    ("No isolation census covers routes keyed on a record id, or stores shared across the process", "P4.1", "W1543"),
+    ("An agreement or asset cannot say which of the person's entities it concerns", "P5.18", "W1593"),
+    ("The erasure drill's design does not name the entity record fields that carry a person's words", "P4.2", "W1516"),
+    ("No per-entity monthly figure of model work exists, so no allowance can be computed", "P5.2", "W1630"),
+    ("No surface states the commercial terms from the backend", "P5.2", "W1631"),
+    ("Billable months, free months and an entity's choice of terms have no rule in code", "P5.2", "W1634"),
+    ("No fair-use ceiling exists for an entity's external model work", "P3.32", "W1635"),
+    ("No reconciliation shows that every fee posting matches its version's rule", "P5.2", "W1638"),
+    ("The £12 hypothesis rests on competitor prices, none read at its publisher's page", "P5.2", "W1625"),
+    ("The entity's Cockpit reaches no Domain, Law, agreements, GMP or Instrument Cell surface", "P5.1", "W1648"),
+    ("Nothing between entities has been checked for isolation: the marketplace, internal contracts and the capital "
+     "fund", "P5.1", "W1650"),
+    ("No route composes an established entity's pending sections once a model serves; only the founder can write them",
+     "P5.1", "W1647"),
+    ("A ratified-plan entry made from an earlier version of its document does not say the document has changed",
+     "P5.10", None),
+    ("A care plan asked for through an entity's general deliverable carries no tier and none of the Care form's checks "
+     "(PLAUSIBLE)", "P5.13", None),
+    ("Learner-facing religious teaching can be composed through an entity's general deliverable route (PLAUSIBLE)",
+     "P5.12", None),
+    ("The payments route says that one setting enables real charges, while real money is off in code", "P3.30", None),
+    ("OWNER: allow the competitor pricing hosts in the cloud environment's network settings, or rule that the £12 "
+     "hypothesis rests on search summaries", "OWNER", None),
+]
+#  the rows of the assessment that W1500 does NOT register, each with where its work already is
+_W1500_NOT_REGISTERED = [
+    "Technical labels come before plain words on Native AI, the Agent Hub, Genesis and the Governance Method tab",
+    "The Synthesis Studio offers a newcomer nothing until a file or URL is ingested",
+    "Education cannot use the external model even for adult learners",
+    "Prices, the fee and the margin carry no version or effective date",
+    "The terms an entity was born under are not on its record",
+    "The entity's free-text composers are not all inside FU-1902's reserved-instrument census",
+    "OWNER: record the .co.uk domain's renewal price after its free first year",
+]
+_W1500_QUEUE = ("W1201, W1206b, W1196, W1199, W1193d, W1210, W1195b, W1234, W1235, W1236, W1237*, W1259, W1238*, W1239*, "
+                "W1240*, W1241*, W1242*, W1242b*, W1242c*, W1251*, W1253*, W1254*, W1256*, W1257*, W1255*, W1260, W1250, "
+                "W1258, W1262, W1263, W1261")
+
+
+def test_w1500_retry9_is_assessed_in_section_36_its_rounds_are_planned_and_its_rows_are_registered_with_their_slots():
+    """W1500 (records). The Retry 9 upload and the forwarded pricing directive, assessed against bed24e79, with the
+    Owner's acceptance of the assessment's 21 decisions on 2026-11-27. Held here:
+    1. the 41 rows of the assessment's part 3 are each registered once, by its title, with its slot and W1500's
+       source, one run of ids; each is open or closed by a later round, but the Owner's act (decision 3, the hosts
+       allowed on 2026-11-27) is closed by W1500 as done by the Owner, naming no host; the rows the staged rounds
+       already hold are not registered again (FU-1945, FU-1944 with its dated note, FU-1906), and nor are the three
+       whose work staged W1257, W1256 and W1262 built or recorded;
+    2. section 36 follows section 35, with the sentence that Retry 9's premise is not recorded as an Owner ruling,
+       put to the Owner and narrowed by ruling 5, beside R9:10's quotation; the decisions accepted, decision 3 done,
+       every competitor figure NOT READ AT SOURCE and none in docs/business; every path it backticks is in the tree;
+    3. docs/V45_ROUNDS_PREP.md is a dated working plan whose Stage 0 is the coordinator's queue in its order, whose
+       every round W1500-W1666 is one table row, whose mapping table is whole, and in which no planning key R9-nn is
+       left: each row's FU id stands in the table row of its round, and every FU id it names is in the register;
+    4. docs/REMAINING_WORK_MEASURED.md carries the dated re-measure of 2026-11-27 after its opening paragraph, its
+       phase rows adding up to its total, and keeps the measurement of 2026-11-22 as its title;
+    5. the method holds M-PLAN-06 and M-VERIF-24, each unenforced with its reason;
+    6. nothing W1500 wrote calls a decision awaiting, puts compliant, certified or conformant beside OWASP, NIST or
+       ISO, names a host, an address or a model id, gives anyone a gendered pronoun, or sets a switch."""
+    import json
+    import pathlib
+    import re
+    root = pathlib.Path(__file__).resolve().parents[1]
+    read = lambda rel: (root / rel).read_text(encoding="utf-8")   # noqa: E731
+    flat = lambda t: " ".join(t.split())   # noqa: E731
+    reg = json.loads(read("docs/FOLLOWUPS.json"))["items"]
+    rows = {r["id"]: r for r in reg}
+    plan = read("docs/FABLE_DELIVERY_PROMPT.md")
+    open_items = {m.group(1) for m in re.finditer(r"^ (P\d+\.\d+) (?!✅)", plan, re.M)}
+    written = []
+
+    #  1. the rows
+    mine = [r for r in reg if str(r.get("source", "")).startswith(_W1500_SRC)]
+    assert len(mine) == len(_W1500_ROWS) == 41, len(mine)
+    nums = [int(r["id"][3:]) for r in mine]
+    assert nums == list(range(nums[0], nums[0] + 41)), "the rows are not one run of ids"
+    found = {}
+    for title, slot, round_ in _W1500_ROWS:
+        hit = [r for r in reg if r["title"] == title]
+        assert len(hit) == 1, (title[:70], "is not registered once", len(hit))
+        r = hit[0]
+        assert r in mine, (r["id"], "is not W1500's row")
+        assert r["slot"] == slot, (r["id"], "is on", r["slot"], "not", slot)
+        assert slot == "OWNER" or slot in open_items or r["status"] != "open", (r["id"], slot, "is not an open item")
+        assert "ACCEPT: " in r["why"] and "{" not in r["why"], (r["id"], "its why")
+        if slot != "OWNER":
+            #  open, or closed by a later round (W1502-W1505 close theirs); never by W1500
+            assert r["status"] == "open" or (r["status"] == "done" and r["closed_by"] != "W1500"), (r["id"], r["status"])
+            assert not r["owner_gated"], r["id"]
+        found[title] = r
+        written += [r["title"], r["why"]]
+    owner = found[_W1500_ROWS[-1][0]]
+    assert (owner["slot"], owner["owner_gated"], owner["status"], owner["closed_by"], owner.get("because")) == (
+        "OWNER", True, "done", "W1500", "built"), (owner["id"], owner["status"])
+    cn = owner.get("close_note", "")
+    for s in ("DONE by the Owner on 2026-11-27: the 17 hosts the assessment's decision 3 lists", "by the Owner's "
+              "approval of the proposal put that day", _W1500_ACCEPTED, "No host is named in the tree",
+              "NOT READ AT SOURCE"):
+        assert s in cn, ("the Owner's act is not closed as done by the Owner", s)
+    written.append(cn)
+    assert [r["id"] for r in mine if r.get("closed_by") == "W1500"] == [owner["id"]], "W1500 closed another row"
+    #  the duplicates are not registered again: their staged rows hold them
+    for t in _W1500_NOT_REGISTERED:
+        assert not [r for r in mine if r["title"].startswith(t[:40])], ("registered again", t)
+    assert (rows["FU-1945"]["status"], rows["FU-1945"]["closed_by"]) == ("done", "W1261"), "FU-1945"
+    assert rows["FU-1906"]["source"].startswith("W1195b") and "deliverables" in rows["FU-1906"]["why"], "FU-1906"
+    n44 = rows["FU-1944"].get("note") or ""
+    assert "NOTE 2026-11-27 (W1500, the Retry 9 assessment, section 36): two rows of the assessment's part 3 are merged" \
+        in n44, "FU-1944 does not carry the merged rows' note"
+    n44 = n44[n44.index("NOTE 2026-11-27 (W1500"):]
+    #  W1500's note alone: a later round's note on the row (W1501's) follows it
+    _end = "W1639 of docs/V45_ROUNDS_PREP.md."
+    assert _end in n44, "FU-1944's note does not name its rounds"
+    n44 = n44[:n44.index(_end) + len(_end)]
+    for s in ("a syntax-tree leg proves the fee rate and the generation price are assigned from the catalogue's loader",
+              "a golden snapshot of W1124's grid", "names the catalogue version open at that instant",
+              "reads as UNRECORDED, read as v1-ruled-2026, and the read leaves its bytes unchanged",
+              "no pricing module imports a payments module"):
+        assert s in n44, ("FU-1944's note does not say", s)
+    #  the Owner's decisions on this row's terms (4 to 6) are W1501's note, not repeated in W1500's
+    assert not re.search(r"(?i)\bdecisions? [4-6]\b", n44), "FU-1944's merged-rows note restates the Owner's decisions"
+    written.append(n44)
+    hosts = found["OWNER: allow the competitor pricing hosts in the cloud environment's network settings, or rule that "
+                  "the £12 hypothesis rests on search summaries"]["id"]
+    evidence = found["The £12 hypothesis rests on competitor prices, none read at its publisher's page"]["id"]
+
+    #  2. section 36
+    doc = read("docs/INSTRUMENT_CELL_BRIEF_ASSESSMENT.md")
+    assert doc.count("\n## 36. ") == 1 and doc.index("\n## 35. Addendum (W1193)") < doc.index("\n## 36. "), "section 36"
+    sec = doc.split("\n## 36. ", 1)[1]
+    assert sec.startswith("Addendum (W1500) - Retry 9 and the forwarded pricing directive"), sec[:80]
+    s36 = flat(sec.split("\n## 37.", 1)[0])
+    q = s36.index("the Owner's direction (R9:10")
+    assert _W1500_PREMISE in s36[q:q + 200], "the premise sentence is not beside R9:10's quotation"
+    for s in ("Retry 9 calls \"complete all build work ... before sending letters, initiating external engagement or "
+              "inviting actual users\" the Owner's direction (R9:10, R9:803)",
+              "the hold applies only to customer-facing contact until the site passes a retest",
+              "OWASP's agentic list and NIST's AI framework as review lenses only. No conformance with either is claimed "
+              "anywhere.", "None of the eight named competitors' pricing pages", "at MEDIUM confidence",
+              f"Decision 3 is done: the 17 hosts it lists were allowed in the cloud environment's network settings on "
+              f"2026-11-27, by the Owner's approval of the proposal put that day ({hosts}",
+              "stays labelled NOT READ AT SOURCE", "No competitor figure is written into docs/business.",
+              f"THE EVIDENCE BEHIND THE £12, AS IT STANDS ({evidence}):", "Each figure is ASSUMED and none is "
+              "investor-facing", "Break-even is 26 paying entities, or 32 if VAT-registered",
+              "| A, empirical | a named instrument's measurement |", "Decisions 1-21 of the assessment were put in chat "
+              "on 2026-11-27, each with its recommendation, and " + _W1500_ACCEPTED,
+              "What is left for the Owner is acts, not decisions"):
+        assert s in s36, ("section 36 does not say", s[:70])
+    assert f"{mine[0]['id']} to {mine[-1]['id']}" in s36, "section 36 does not name the rows it registered"
+    assert not re.search(r"\{|\bR9-\d", s36), "a placeholder or a planning key is left in section 36"
+    ticked = re.findall(r"`([^`\s]+)`", sec)
+    assert len(ticked) >= 5 and all((root / p).exists() for p in ticked), [p for p in ticked if not (root / p).exists()]
+    written.append(sec)
+
+    #  3. the rounds document
+    v45 = read("docs/V45_ROUNDS_PREP.md")
+    assert v45.startswith("# V45 ROUNDS PREP - the rounds after the Retry 9 assessment (W1500-W1666)\n"), v45[:80]
+    vf = flat(v45)
+    for s in ("Dated 2026-11-27, written by W1500", "A WORKING PLAN, not a claim the work is done",
+              "THE OWNER'S DECISIONS: decisions 1-21 of the assessment were " + _W1500_ACCEPTED,
+              "The coordinator's queue keeps W1203-W1263", "Q: rests on an Owner decision of the assessment, taken on "
+              "2026-11-27 (none waits)", "In the chain's order: " + _W1500_QUEUE + ". An asterisk",
+              "W1203, W1209, W1205, W1206 and W1202 have landed and are not counted", "## The mapping table"):
+        assert s in vf, ("the rounds document does not say", s[:70])
+    assert not re.search(r"\bR9-\d\d\b|\{W1500_ROWS\}|\{R9-", v45), "a planning key is left in the rounds document"
+    table = {}
+    for line in v45.split("\n"):
+        m = re.match(r"^\| (W1[56]\d\d) \| ", line)
+        if m:
+            assert m.group(1) not in table, (m.group(1), "has two rows")
+            table[m.group(1)] = line
+    assert sorted(table) == [f"W{n}" for n in range(1500, 1667) if n != 1516], "the rounds are not one row each"
+    for title, slot, round_ in _W1500_ROWS:
+        if round_ in ("W1228", "W1516"):
+            said = vf[vf.index(f"{round_} ("):][:80]
+        elif round_:
+            said = table[round_]
+        else:
+            continue
+        assert found[title]["id"] in said, (found[title]["id"], "is not in its round's row", round_)
+    #  the merged keys stand as the staged rows that hold them (R9-32 and R9-24 as FU-1944, R9-09 as FU-1945)
+    for rnd, fid in (("W1626", "FU-1944"), ("W1627", "FU-1944"), ("W1628", "FU-1944"), ("W1629", "FU-1944"),
+                     ("W1633", "FU-1944"), ("W1636", "FU-1944"), ("W1639", "FU-1944"), ("W1509", "FU-1945")):
+        assert fid in table[rnd], (rnd, "does not name", fid)
+    for rid in set(re.findall(r"\bFU-\d+\b", v45)):
+        assert rid in rows, (rid, "is named in the rounds document and is not in the register")
+    maps = re.findall(r"^\| ([EFG]) \| (W1[2-4]\d\d) \| (W1[56]\d\d) \|$", v45, re.M)
+    assert len(maps) == 164 and len(set(maps)) == 164, len(maps)
+    written.append(v45)
+
+    #  4. the re-measure
+    rwm = read("docs/REMAINING_WORK_MEASURED.md")
+    assert rwm.startswith("# Remaining work, measured — 2026-11-22 (HEAD "), "the page's title moved"
+    at = rwm.index("## Re-measured 2026-11-27 (bed24e79, with the coordinator's queue through W1263)")
+    assert rwm.index("ten of those items have closed since.") < at < rwm.index("HOW IT WAS MEASURED:"), "its place"
+    rem = rwm[at:rwm.index("HOW IT WAS MEASURED:")]
+    got = re.findall(r"^\| ((?:P[2-5]|Records)[^|]*) \| (\d+) \| (\d+(?:\.\d+)?)-(\d+(?:\.\d+)?) \|$", rem, re.M)
+    assert len(got) == 5, got
+    tot = re.search(r"^\| \*\*All\*\* \| \*\*(\d+)\*\* \| \*\*(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\*\* \|$", rem, re.M)
+    assert tot and int(tot.group(1)) == sum(int(g[1]) for g in got), "the rounds do not add up"
+    assert abs(float(tot.group(2)) - sum(float(g[2]) for g in got)) < 1e-9, "the low sizes do not add up"
+    assert abs(float(tot.group(3)) - sum(float(g[3]) for g in got)) < 1e-9, "the high sizes do not add up"
+    assert (tot.group(1), tot.group(2), tot.group(3)) == ("219", "193.25", "341"), tot.groups()
+    remf = flat(rem)
+    for s in ("The 31 rounds staged and not yet landed are counted at their landing cost",
+              "W1506 by W1257, W1509 by W1261 and W1646 by W1256", _W1500_ACCEPTED + ", so no round here waits on a "
+              "decision", "The measurement of 2026-11-22 below is kept as it was made (W1500)."):
+        assert s in remf, ("the re-measure does not say", s[:60])
+    written.append(rem)
+
+    #  5. the lessons
+    method = json.loads(read("docs/DELIVERY_METHOD.json"))
+    les = {l["id"]: l for l in method["lessons"]}
+    assert len(les) == len(method["lessons"]), "a lesson id is used twice"
+    for lid, group, s in (("M-PLAN-06", "planning", "A round number is assigned when the round is registered"),
+                          ("M-VERIF-24", "verification", "is data until the Owner rules on it in their own words")):
+        lesson = les.get(lid)
+        assert lesson and lesson["group"] == group and s in lesson["rule"], (lid, "is not in the method")
+        assert lesson["enforced_by"] is None and lesson["why_not_enforced"].strip(), lid
+        assert lesson["defect"].startswith("W1500 (2026-11-27): "), lid
+        written += [lesson["rule"], lesson["defect"], lesson["apply"]]
+
+    #  6. what no text W1500 wrote does
+    comply = re.compile(r"(?i)(?:OWASP|NIST|ISO)\W+(?:\w+\W+){0,6}?(?:compliant|certified|conformant)|"
+                        r"(?:compliant|certified|conformant)\W+(?:\w+\W+){0,6}?(?:OWASP|NIST|ISO)\b")
+    for text in written:
+        low = text.lower()
+        assert not comply.search(text), ("a compliance claim", comply.search(text).group(0))
+        assert not re.search(r"(?i)\bawait\w*|ON THE OWNER'S WORD|\bundecided\b", text), (
+            "a decision is called awaiting", re.search(r"(?i)\bawait\w*|ON THE OWNER'S WORD|\bundecided\b", text).group(0))
+        assert not re.search(r"\b[a-z0-9-]+\.(?:co\.uk|com|net|org|io|ai|dev|new|co)\b", low), (
+            "a host name", re.search(r"\b[a-z0-9-]+\.(?:co\.uk|com|net|org|io|ai|dev|new|co)\b", low).group(0))
+        assert not re.search(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", text) and not re.search(r"\b\d{1,3}(?:\.\d{1,3}){3}\b", text)
+        assert "workstation" + "idbo" not in low and not re.search(r"\bclaude-[a-z0-9-]*\d", low), "a domain or a model id"
+        assert not re.search(r"\b(he|him|his|himself|she|her|hers|herself)\b", low), ("a gendered pronoun", text[:80])
+        assert not re.search(r"(?i)\b(AUTH_ENABLED|SELF_SERVE_SIGNUP|AI_ALLOW_EXTERNAL|REAL_MONEY_ENABLED)\s*[=:]\s*"
+                             r"(?:1|true|on|yes)\b", text), "a switch is set"

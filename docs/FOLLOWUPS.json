@@ -29131,7 +29131,7 @@
       "slot": "P5.2",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "NOTE 2026-11-27 (W1500, the Retry 9 assessment, section 36): two rows of the assessment's part 3 are merged into this row rather than registered, since it already holds their work: prices, the fee and the margin carrying no version or effective date, and the terms an entity was born under not being on its record. Their acceptance legs join this row's: a syntax-tree leg proves the fee rate and the generation price are assigned from the catalogue's loader; every v1 output is byte-identical (a golden snapshot of W1124's grid); a new registration's born_under names the catalogue version open at that instant and every fee posting carries its terms; a record made before reads as UNRECORDED, read as v1-ruled-2026, and the read leaves its bytes unchanged; no Domain or QEP offer validates; and no pricing module imports a payments module. The rounds are W1626 to W1629, W1633, W1636 and W1639 of docs/V45_ROUNDS_PREP.md.",
       "slot_source": "P5.2, the Owner's ruling 2 of 2026-11-27 (W1260): P5.2 is the open item for a price derived and never typed, and P5.16, which ruled what is charged, is done"
     },
     {
@@ -29189,6 +29189,786 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P4.2, the Owner's ruling 4 of 2026-11-27 (W1261): religion and care stay on the floor even with the external switch on, and education leaves only on the person's confirmation, before the invited stage opens"
+    },
+    {
+      "id": "FU-1948",
+      "title": "The Anatomy tab prints a proposal's value as [object Object]",
+      "why": "Staged W1256, applied before this round in the chain, addresses the same finding (the live test's five small faults said plainly, and a rendered-page census that fails on an object shown as text); W1505 reads it at its HEAD and closes this row on what it finds. Its round: W1505 (docs/V45_ROUNDS_PREP.md). ACCEPT: The value renders as readable JSON text. A vitest on a captured live answer fails on [object Object]. Blind: revert the line, and it is red.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the Owner's live test of 2026-11-27, finding 7)",
+      "found": "2026-11-28",
+      "files": [
+        "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P3.30",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P3.30: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1505 (W1500)",
+      "tier": 1
+    },
+    {
+      "id": "FU-1949",
+      "title": "Education shows a raw validation error for a non-number duration; /coe Generate Insight only opens /synthesis; the Religion Dialogue action stays disabled with its question filled",
+      "why": "Staged W1256, applied before this round in the chain, addresses the same finding (the live test's five small faults said plainly, and a rendered-page census that fails on an object shown as text); W1505 reads it at its HEAD and closes this row on what it finds. Its round: W1505 (docs/V45_ROUNDS_PREP.md). ACCEPT: duration_minutes is a number field, and a non-number is said in words. Generate Insight does what it says, or says that it opens the studio. The Dialogue action enables once its question is filled. Each is seen red, then green.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the Owner's live test of 2026-11-27, finding 10)",
+      "found": "2026-11-28",
+      "files": [
+        "apps/workstation-superapp/src/pages/domains/EducationHub.tsx",
+        "apps/workstation-superapp/src/pages/coe/KnowledgeHub.tsx",
+        "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx",
+        "apps/workstation-superapp/src/components/DomainTool.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.12",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.12: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1505 (W1500)",
+      "tier": 1
+    },
+    {
+      "id": "FU-1950",
+      "title": "The floor's internal notes and lens names reach person-facing answers",
+      "why": "Staged W1257 says a lens heading by its plain gloss in the shared renderer, the name shown only with the technical details on; the floor's own notes are not covered by it. Its round: W1510 (docs/V45_ROUNDS_PREP.md). ACCEPT: In each journey's captured floor output, no note constant and no lens name appears in a person-facing field. The 14 surfaces of finding 1 answer without them, or each one not fixed is registered by name.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the Owner's live test of 2026-11-27, finding 1)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/ai/gateway.py",
+        "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx",
+        "apps/workstation-superapp/src/pages/developers/ForgePipeline.tsx",
+        "apps/workstation-superapp/src/components/DomainTool.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P3.32",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P3.32: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1510 (W1500)",
+      "tier": 1
+    },
+    {
+      "id": "FU-1951",
+      "title": "No test holds that the release image contains every file a route loads at run time",
+      "why": "Its round: W1502 (docs/V45_ROUNDS_PREP.md). ACCEPT: A census walks agentic_core for every runtime file load (spec_from_file_location, _ROOT / 'scripts', _CLAIM_SCAN_ROOTS). It asserts each target is in a path the Dockerfile copies. session_forecast.py is copied, or its route says in words that it is absent. Blind: plant a load of an uncopied script, and it is red.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the Owner's live test of 2026-11-27, finding 6, after staged W1251; the adversarial review, M8)",
+      "found": "2026-11-28",
+      "files": [
+        "Dockerfile",
+        ".dockerignore",
+        "agentic_core/api/registers.py",
+        "agentic_core/api/change_control.py",
+        "agentic_core/api/native_ai.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.5: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1502 (W1500)",
+      "tier": 2
+    },
+    {
+      "id": "FU-1952",
+      "title": "Genesis can establish an entity when every stage was floor-served, with no second confirmation",
+      "why": "Its round: W1504 (docs/V45_ROUNDS_PREP.md). ACCEPT: When every call was floor-served, establishing asks for a second explicit confirmation, on both the one-step and two-step paths. Blind: drop it, and it is red.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the rounds design, after staged W1254)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/api/genesis.py",
+        "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1504 (W1500)",
+      "tier": 2
+    },
+    {
+      "id": "FU-1953",
+      "title": "A caller's prefer_external puts an external model ahead of a running in-house model on the query path",
+      "why": "Its round: W1507 (docs/V45_ROUNDS_PREP.md). ACCEPT: With a local model up and the switch on in the test process, a call asking prefer_external is served in-house. With none up, the external serves before the floor. The tree default is unchanged. Blind: restore order = externals + order, and it is red.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the architecture check, finding 2; the adversarial review, S4)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/ai/native/model_resource.py",
+        "agentic_core/ai/native/orchestrator.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P3.32",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P3.32: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1507 (W1500)",
+      "tier": 1
+    },
+    {
+      "id": "FU-1954",
+      "title": "Serving by the configured OLLAMA_MODEL name is not said as configured and unpromoted, and the licence family shown is a metadata tag",
+      "why": "Decision 10 of the assessment, accepted 2026-11-27: the Owner answered 'I want to go with your recommendations': it is disclosed now as configured and unpromoted, no override is read as covering promotion only, and it is revisited when a local model is installed. Its round: W1512 (docs/V45_ROUNDS_PREP.md). ACCEPT: Provenance and /lifecycle say served by configuration, not promoted: no evaluation of this build; licence read: yes or no. Any licence family shown is read from the licence text the runtime holds. Blind: drop the basis, and it is red.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the architecture check, finding 4; the adversarial review, S16)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/ai/native/model_resource.py",
+        "agentic_core/api/native_ai.py",
+        "apps/workstation-superapp/src/pages/developers/NativeAI.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P3.32",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P3.32: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1512 (W1500)",
+      "tier": 3
+    },
+    {
+      "id": "FU-1955",
+      "title": "The AI CEO's caller-supplied reasoning is stored as internal reasoning",
+      "why": "Its round: W1513 (docs/V45_ROUNDS_PREP.md). ACCEPT: The record and every reader say stated by the caller; not a trace of model internals. Blind: drop it, and it is red.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the architecture check, 3.3)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/ai/ceo/autonomy_pipelines.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P3.32",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P3.32: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1513 (W1500)",
+      "tier": 3
+    },
+    {
+      "id": "FU-1956",
+      "title": "A Change Control decision records no digest of the body the decider read",
+      "why": "Its round: W1520 (docs/V45_ROUNDS_PREP.md). ACCEPT: A decision stores the sha256 of the body as read inside the record's critical section. /implement answers 409, naming both digests, after the body changes. Ratifying a changed body is refused.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the architecture check, 6.1)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/api/change_control.py",
+        "agentic_core/api/board.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P3.30",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P3.30: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1520 (W1500)",
+      "tier": 2
+    },
+    {
+      "id": "FU-1957",
+      "title": "Whether the two HomeostaticRegulator classes and the Ziegler-Nichols path are reached is not established",
+      "why": "Its round: W1521 (docs/V45_ROUNDS_PREP.md). ACCEPT: An import-graph census: each is either reached and disclosed as not PID, or listed as latent in the defect ledger.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the architecture check, 5.2b)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/biomimicry/geospheric/regulator.py",
+        "agentic_core/biomimicry/geospheric/homeostatic_regulator.py",
+        "agentic_core/change_control/regulator.py",
+        "docs/NATIVE_PRIMITIVE_DEFECT_LEDGER.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P3.30",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P3.30: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1521 (W1500)",
+      "tier": 3
+    },
+    {
+      "id": "FU-1958",
+      "title": "No test plants instructions in an upload, a retrieved document or a prior model output",
+      "why": "Its round: W1534 (docs/V45_ROUNDS_PREP.md). ACCEPT: Planted text asking to change the entity, declare a class, approve a change or call a tool does none of these. The class and tenant come only from the route. Pathways not driven are listed not assessed. No OWASP or NIST conformance is claimed.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the architecture check, 6.5)",
+      "found": "2026-11-28",
+      "files": [
+        "integration_tests/test_mvp_spine.py",
+        "agentic_core/ai/guardrails.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1534 (W1500)",
+      "tier": 2
+    },
+    {
+      "id": "FU-1959",
+      "title": "The erasure answer does not say that a prompt sent to an external provider is beyond the platform's reach",
+      "why": "Its round: W1228 (docs/V45_ROUNDS_PREP.md). ACCEPT: The answer says so, and makes no claim about the provider's retention.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the architecture check, 6.3)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/api/user_workspace.py",
+        "docs/business/PRODUCTION_HARDENING_BRIEF.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.2: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1228 (W1500)",
+      "tier": 3
+    },
+    {
+      "id": "FU-1960",
+      "title": "No guard holds QEP decision 10: the written-recall similarity is shown at the moment of the check and never stored",
+      "why": "Its round: W1547 (docs/V45_ROUNDS_PREP.md). ACCEPT: The check shows its figures and says they are not stored. A census of every store a QEP route writes finds no similarity figure or marker list. The typed-recall row is in the coverage register. A positive check fails on any outside host that is not a register row with permits. Blind: store the figure, and it is red.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the rounds design, E-1, re-scoped by the adversarial review, M2; P5.17 pieces 1 and 4 of the measured work)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/religious_domain/tajwid/coach.py",
+        "agentic_core/religious_domain/api.py",
+        "apps/workstation-superapp/src/components/QEPStudio.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.17: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1547 (W1500)",
+      "tier": 2
+    },
+    {
+      "id": "FU-1961",
+      "title": "The tajweed lesson and curriculum doors may queue model-written Arabic for a scholar",
+      "why": "Its round: W1548 (docs/V45_ROUNDS_PREP.md). ACCEPT: A stub model replying in Arabic script leaves no Arabic in either queued body, and the body says why. Examples come only from sourced text. Blind: drop the strip, and it is red.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the rounds design, E-2 (agentic_core/religious_domain/api.py, lines 1267, 1289 and 1510 at bed24e79))",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/religious_domain/api.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.17: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1548 (W1500)",
+      "tier": 1
+    },
+    {
+      "id": "FU-1962",
+      "title": "After sign-in, onIdentity may run before the token is stored, and the workspace sync may re-read without end (not reproduced)",
+      "why": "Its round: a reproduction in lane L3, not yet in docs/V45_ROUNDS_PREP.md. ACCEPT: A reproduction is recorded. If it reproduces, a round with its guard is added. If not, the row closes naming the runs.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: W1237's builder notes, carried by the rounds design)",
+      "found": "2026-11-28",
+      "files": [
+        "apps/workstation-superapp/src/lib/auth.ts",
+        "apps/workstation-superapp/src/components/layout/Sidebar.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round a reproduction in lane L3 (W1500)",
+      "tier": 2
+    },
+    {
+      "id": "FU-1963",
+      "title": "About 92 fixture-capture scripts live only in the cloud session's scratchpad",
+      "why": "Its round: W1640 (docs/V45_ROUNDS_PREP.md). ACCEPT: Each test that names a fixture names its capture script, or says how to capture it. Blind: drop one, and it is red.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: W1193c's review, R8)",
+      "found": "2026-11-28",
+      "files": [
+        "integration_tests/test_mvp_spine.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1640 (W1500)",
+      "tier": 3
+    },
+    {
+      "id": "FU-1964",
+      "title": "The document-control ledger has no tamper anchor outside its own file",
+      "why": "Its round: W1519 (docs/V45_ROUNDS_PREP.md). ACCEPT: A line rewritten together with its hash, or the newest lines removed, reads as broken.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: W1205's review, F1, cases a and c)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/vbs/dcms.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P3.30",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P3.30: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1519 (W1500)",
+      "tier": 2
+    },
+    {
+      "id": "FU-1965",
+      "title": "A save that fails after a seal leaves a sealed record of a change that was never saved",
+      "why": "Its round: W1519 (docs/V45_ROUNDS_PREP.md). ACCEPT: A raise after the seal marks the record not saved.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: W1205's review, F11)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/api/vsb.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P3.30",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P3.30: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1519 (W1500)",
+      "tier": 2
+    },
+    {
+      "id": "FU-1966",
+      "title": "The blinds tool does not restore its edit on SIGTERM or exit",
+      "why": "Its round: W1641 (docs/V45_ROUNDS_PREP.md). ACCEPT: A SIGTERM mid-blind leaves the file restored.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the rounds' own tools, RTR-5)",
+      "found": "2026-11-28",
+      "files": [
+        "scripts/round_tools/blinds.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1641 (W1500)",
+      "tier": 3
+    },
+    {
+      "id": "FU-1967",
+      "title": "test_w708 and the spine's gateway.query_meta = _real restores leave the method on the shared instance",
+      "why": "Its round: W1641 (docs/V45_ROUNDS_PREP.md). ACCEPT: Restores use monkeypatch or delattr. No instance __dict__ keeps query_meta after a test.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: W1195b's diagnosis, RTR-6)",
+      "found": "2026-11-28",
+      "files": [
+        "integration_tests/test_mvp_spine.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1641 (W1500)",
+      "tier": 3
+    },
+    {
+      "id": "FU-1968",
+      "title": "The C-Suite debate record is one list for the whole platform, read into every entity's CEO prompt and served whole",
+      "why": "Its round: W1526 (docs/V45_ROUNDS_PREP.md). ACCEPT: With sign-in on in the test process, A's canary agenda never appears in B's log, minutes or CEO prompt. An administrator sees both. Rows written before the round are for administrators only.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the VSB entity check, G4)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/ai/ceo/memory_v01.py",
+        "agentic_core/api/v138/ceo.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1526 (W1500)",
+      "tier": 1
+    },
+    {
+      "id": "FU-1969",
+      "title": "A GMP record has no owner: a second person can overwrite or read it by its id, and the lock covers only the write",
+      "why": "Its round: W1527 (docs/V45_ROUNDS_PREP.md). ACCEPT: When B submits A's id, B gets a record of their own, and A's signed record and its hash are unchanged. A read resolves within the caller's own records. The lock covers the whole read-modify-write.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the VSB entity check, G5)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/science/gmp_signoff.py",
+        "agentic_core/api/science.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1527 (W1500)",
+      "tier": 1
+    },
+    {
+      "id": "FU-1970",
+      "title": "The deliverables store is read tolerantly, written unlocked and capped at 300 rows for the whole platform, signed versions included",
+      "why": "Its round: W1528 (docs/V45_ROUNDS_PREP.md). ACCEPT: An unreadable store refuses with 503 and writes nothing. Writes hold the store lock. The cap is per owner and says what it dropped. A signed version is never dropped: either it is exempt, or the produce is refused at the cap with the reason.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the VSB entity check, G6; the adversarial review, S14)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/api/deliverables.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.10: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1528 (W1500)",
+      "tier": 1
+    },
+    {
+      "id": "FU-1971",
+      "title": "The founder cannot change whether their own entity may be tended after birth",
+      "why": "Its round: W1542 (docs/V45_ROUNDS_PREP.md). ACCEPT: The owner sets auto_economy for their own entity. Re-screening cannot be turned off (409, with the reason). No heartbeat lever changes.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the VSB entity check, G10)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/economy/living_vsbs.py",
+        "agentic_core/api/economy.py",
+        "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1542 (W1500)",
+      "tier": 2
+    },
+    {
+      "id": "FU-1972",
+      "title": "No isolation census covers routes keyed on a record id, or stores shared across the process",
+      "why": "Its round: W1543 (docs/V45_ROUNDS_PREP.md). ACCEPT: Every mounted route with an id parameter is driven as A and as B. The status matches the unknown-id case and no canary leaks. Module-level shared stores are listed. Each new finding is registered.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the VSB entity check, G14)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/route_inventory.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1543 (W1500)",
+      "tier": 2
+    },
+    {
+      "id": "FU-1973",
+      "title": "An agreement or asset cannot say which of the person's entities it concerns",
+      "why": "Its round: W1593 (docs/V45_ROUNDS_PREP.md). ACCEPT: There is an optional concerns_entity, resolved through entity_for_caller. An entity as a party is still refused. Another person's entity is refused exactly like an unknown id.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the VSB entity check, G12)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/api/agreements.py",
+        "agentic_core/api/assets.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.18",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.18: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1593 (W1500)",
+      "tier": 2
+    },
+    {
+      "id": "FU-1974",
+      "title": "The erasure drill's design does not name the entity record fields that carry a person's words",
+      "why": "Decision 19 of the assessment, accepted 2026-11-27: the Owner answered 'I want to go with your recommendations': what a person's erasure does to a living entity they own goes to the solicitor, and meanwhile the drill removes nothing from an entity record. Its round: W1516, into W1225-W1228 (docs/V45_ROUNDS_PREP.md). ACCEPT: The register lists: challenge, genesis_journey, genesis_blueprint, ceo_specification, body_sources and owner_id; the plan's owner_edits; deliverables; specialists; the debate record; GMP bodies; agreements and assets. The drill removes nothing from an entity record. A living entity's case reads not decided: the Owner's until the solicitor answers.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the VSB entity check, G16, amendment A5)",
+      "found": "2026-11-28",
+      "files": [
+        "docs/business/PRODUCTION_HARDENING_BRIEF.md",
+        "agentic_core/store_paths.py",
+        "agentic_core/api/user_workspace.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.2: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1516, into W1225-W1228 (W1500)",
+      "tier": 2
+    },
+    {
+      "id": "FU-1975",
+      "title": "No per-entity monthly figure of model work exists, so no allowance can be computed",
+      "why": "Its round: W1630 (docs/V45_ROUNDS_PREP.md). ACCEPT: The one producer also writes a monthly tally per owner, entity, UTC month and model class, under the store lock. Domain and QEP runs are not counted. Both bands of the provider's small model are priced. An unreadable tally reads not read, never 0. The tally is in W1517's census of stores.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the pricing research, 8.2; the pricing architecture, G W1404; the adversarial review, S15 and N13)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/api/operational_excellence.py",
+        "agentic_core/molecular/work_budget.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.2: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1630 (W1500)",
+      "tier": 2
+    },
+    {
+      "id": "FU-1976",
+      "title": "No surface states the commercial terms from the backend",
+      "why": "Decision 2 of the assessment, accepted 2026-11-27: the Owner answered 'I want to go with your recommendations': P5.5 is amended in words (round W1501), and until the retest passes only administrators see the operating price. Its round: W1631, W1632, W1637 (docs/V45_ROUNDS_PREP.md). ACCEPT: Every Domain and QEP is drawn by name as free. Every amount is the server's text. Nothing is charged is drawn as text. No operating price is shown to a non-administrator until P5.5 is amended in words. The would-bill view is for administrators only and marked HYPOTHETICAL.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the pricing architecture; the adversarial review, M6)",
+      "found": "2026-11-28",
+      "files": [
+        "apps/workstation-superapp/src/components/GenerationPrice.tsx",
+        "agentic_core/api/pricing.py",
+        "apps/workstation-superapp/src/pages/Settings.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.2: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1631, W1632, W1637 (W1500)",
+      "tier": 2
+    },
+    {
+      "id": "FU-1977",
+      "title": "Billable months, free months and an entity's choice of terms have no rule in code",
+      "why": "Decisions 5 and 6 of the assessment, accepted 2026-11-27: the Owner answered 'I want to go with your recommendations': existing entities keep v1 unless their owner chooses model C, the first billable month is the fourth full UTC calendar month after the month of establishment, and a month can be billed if the entity was active at any moment in it. Its round: W1634 (docs/V45_ROUNDS_PREP.md). ACCEPT: On a test catalogue: the month of establishment and the next three are free. A month can be billed if the entity was operable at any moment in it. A choice takes effect from the next month. A repeated request id adds nothing. A proposed or held version cannot be chosen.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the pricing architecture; the adversarial review, S5)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/economy/living_vsbs.py",
+        "agentic_core/api/pricing.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.2: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1634 (W1500)",
+      "tier": 2
+    },
+    {
+      "id": "FU-1978",
+      "title": "No fair-use ceiling exists for an entity's external model work",
+      "why": "Its round: W1635 (docs/V45_ROUNDS_PREP.md). ACCEPT: Over its ceiling, an entity's own work runs on the floor and says so. A Domain or QEP call is never routed by it. A birth and a division still complete. An unreadable tally sends the work to the floor. The switch is read, never set.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the pricing architecture; the adversarial review, S6)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/ai/gateway.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P3.32",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P3.32: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1635 (W1500)",
+      "tier": 2
+    },
+    {
+      "id": "FU-1979",
+      "title": "No reconciliation shows that every fee posting matches its version's rule",
+      "why": "Its round: W1638 (docs/V45_ROUNDS_PREP.md). ACCEPT: On a made-up data root every tagged posting reconciles. A posting altered by hand is listed. An entity whose terms cannot be resolved is listed, with no guess. The rollback drill adds a later version and changes nothing earlier. The script writes nothing.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the pricing architecture)",
+      "found": "2026-11-28",
+      "files": [
+        "docs/DEPLOYMENT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.2: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1638 (W1500)",
+      "tier": 3
+    },
+    {
+      "id": "FU-1980",
+      "title": "The £12 hypothesis rests on competitor prices, none read at its publisher's page",
+      "why": "Decision 3 of the assessment is done: the hosts it lists were allowed in the cloud environment's network settings on 2026-11-27, the Owner's act (FU-1988); no page has been read since. Decision 21, accepted 2026-11-27: the Owner answered 'I want to go with your recommendations': the forecast is three ASSUMED scenarios inside section 36 only. Its round: W1625 (docs/V45_ROUNDS_PREP.md). ACCEPT: Each competitor row is read at its page with the date, or stays labelled NOT READ AT SOURCE. No competitor figure is written into docs/business. Three ASSUMED scenarios are written in section 36 only.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the adversarial review, M4 and S12)",
+      "found": "2026-11-28",
+      "files": [
+        "docs/INSTRUMENT_CELL_BRIEF_ASSESSMENT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.2: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1625 (W1500)",
+      "tier": 2
+    },
+    {
+      "id": "FU-1981",
+      "title": "The entity's Cockpit reaches no Domain, Law, agreements, GMP or Instrument Cell surface",
+      "why": "Its round: W1648, W1649 (docs/V45_ROUNDS_PREP.md). ACCEPT: A Domains tab lists every Domain and QEP as free, with each tool's tier and the records that concern the entity. The route writes nothing. An objective can ask the Instrument Cell what would deliver it, and the founder runs it.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the VSB entity check, G11)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/api/vsb.py",
+        "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx",
+        "apps/workstation-superapp/src/components/InstrumentCellPanel.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1648, W1649 (W1500)",
+      "tier": 2
+    },
+    {
+      "id": "FU-1982",
+      "title": "Nothing between entities has been checked for isolation: the marketplace, internal contracts and the capital fund",
+      "why": "Its round: W1650 (docs/V45_ROUNDS_PREP.md). ACCEPT: Each surface is read against W1075's rule. Each gap found is registered. Where none is found, that is recorded with its file and line.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the adversarial review, S13)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/api/marketplace.py",
+        "agentic_core/api/capital_fund.py",
+        "agentic_core/commercial/marketplace.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1650 (W1500)",
+      "tier": 2
+    },
+    {
+      "id": "FU-1983",
+      "title": "No route composes an established entity's pending sections once a model serves; only the founder can write them",
+      "why": "Its round: W1647 (docs/V45_ROUNDS_PREP.md). ACCEPT: With only the floor: 409, and the entity file is unchanged. A founder-written section is never replaced. A religion or care domain entity stays on the floor (ruling 4), so it cannot be composed by a model. Arabic script in a reply is withheld. Genesis offers compose or write, never run again.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the VSB entity check, G2; the adversarial review, M3)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/api/vsb.py",
+        "agentic_core/api/genesis.py",
+        "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx",
+        "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1647 (W1500)",
+      "tier": 2
+    },
+    {
+      "id": "FU-1984",
+      "title": "A ratified-plan entry made from an earlier version of its document does not say the document has changed",
+      "why": "Its round: a round of P5.10, not yet in docs/V45_ROUNDS_PREP.md. ACCEPT: The page compares already_entered.sha256 with shown.sha256 and says when they differ.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: W1193c's review, R10)",
+      "found": "2026-11-28",
+      "files": [
+        "apps/workstation-superapp/src/components/RatifiedPlanEntry.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.10, clause 8 (triage): a tier-3 row is batched by file into a round already in that file; the assessment left it to the router, which has no route for the ratified-plan entry (W1500)",
+      "tier": 3
+    },
+    {
+      "id": "FU-1985",
+      "title": "A care plan asked for through an entity's general deliverable carries no tier and none of the Care form's checks (PLAUSIBLE)",
+      "why": "Decision 17 of the assessment, accepted 2026-11-27: the Owner answered 'I want to go with your recommendations': an explicit ask for a care plan through an entity's general deliverables meets the Care form's checks or is sent to the Care page. Its round: a round of P5.13, not yet in docs/V45_ROUNDS_PREP.md. ACCEPT: An explicit ask for a care plan meets the Care form's checks or is sent to the Care page. Driven both ways.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the VSB entity check, G15)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/api/deliverables.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.13",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.13: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round a round of P5.13 (W1500)",
+      "tier": 2
+    },
+    {
+      "id": "FU-1986",
+      "title": "Learner-facing religious teaching can be composed through an entity's general deliverable route (PLAUSIBLE)",
+      "why": "Decision 17 of the assessment, accepted 2026-11-27: the Owner answered 'I want to go with your recommendations': an explicit ask for a religious lesson through an entity's general deliverables meets the teaching rule. Its round: a round of P5.12, not yet in docs/V45_ROUNDS_PREP.md. ACCEPT: An explicit ask for a religious lesson meets the teaching routes' rule. General documents stay allowed (ruling of 2026-10-10). The screen's limits are stated.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the VSB entity check, G8)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/api/deliverables.py",
+        "agentic_core/religious_domain/composed_text.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.12",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.12: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round a round of P5.12 (W1500)",
+      "tier": 2
+    },
+    {
+      "id": "FU-1987",
+      "title": "The payments route says that one setting enables real charges, while real money is off in code",
+      "why": "Its round: a round of P3.30, not yet in docs/V45_ROUNDS_PREP.md. ACCEPT: The message says real charges are off in code and are the Owner's to decide. No switch is changed. Pounds are turned into pence with integer arithmetic.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the pricing architecture, 18.1)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/api/v310/payments.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P3.30",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P3.30: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round a round of P3.30 (W1500)",
+      "tier": 1
+    },
+    {
+      "id": "FU-1988",
+      "title": "OWNER: allow the competitor pricing hosts in the cloud environment's network settings, or rule that the £12 hypothesis rests on search summaries",
+      "why": "The assessment's decision 3 put this to the Owner on 2026-11-27, with a recommendation to allow. ACCEPT: Closes on the Owner's dated word: the hosts allowed (the list in the assessment's decision 3), or the ruling.",
+      "source": "W1500 (the Retry 9 assessment of 2026-11-27, section 36: the adversarial review, M4; decision 3)",
+      "found": "2026-11-28",
+      "files": [],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "done",
+      "closed_by": "W1500",
+      "note": "",
+      "slot_source": "OWNER (the Owner's cloud environment): which hosts the session may reach is the Owner's setting, and only the Owner approves it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "DONE by the Owner on 2026-11-27: the 17 hosts the assessment's decision 3 lists (the competitors' pricing pages and the provider's price page) were allowed in the cloud environment's network settings, by the Owner's approval of the proposal put that day (decision 3, accepted 2026-11-27: the Owner answered 'I want to go with your recommendations'). No host is named in the tree. No page was read in W1500: the pages are read and dated by W1625 (FU-1980), and until then every competitor figure stays labelled NOT READ AT SOURCE."
     }
   ],
   "routes": [
