@@ -3,7 +3,7 @@
 When you want to continue locally, open Claude Code (Claude Opus 5.5) **in your local clone** (`~\Workstation`)
 and paste the block below as your first message. Nothing else is needed.
 
-Updated 2026-11-28 (W1131, W1164, W1184, W1187, W1188, W1190, W1191, W1192, W1193, W1193b, W1193c, W1199, W1193d, W1234, W1260, W1262, W1501, W1670, W1683, W1684, W1696). The cloud session works in 8-hour cycles into December, until the plan's
+Updated 2026-11-28 (W1131, W1164, W1184, W1187, W1188, W1190, W1191, W1192, W1193, W1193b, W1193c, W1199, W1193d, W1234, W1260, W1262, W1501, W1670, W1683, W1684, W1696, W1740). The cloud session works in 8-hour cycles into December, until the plan's
 build items are closed and the final audit has run (2026-12-31 at the latest), and pushes to `main-l1fsqo`. While
 it runs, the local session works on a branch of its own (step 1), so the two never push to the same branch.
 
@@ -259,6 +259,32 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   for another faith not composed, said plainly; your second protected entity's birth finished on the server after
   the first deploy (FU-2032); and the outside reviewer's role kept to its narrow floor. W1696 recorded each where
   the work reads it.
+- **Ruled on 28 November, about 14:15:** in your words "Owner decisions I want to go with your recommendations, also
+  for testers I want AI Agent reviewers to be carrying out tasks on Workstation that you can replicate for calibration
+  for verification and QC of Workstations functionality": the practice passes count as the two clean passes, and what
+  a real model writes is judged in the live pass, at most 100 answers; the eleven main tasks as drafted; the consent
+  wording approved for made-up tester accounts only, by one command of yours; a festival, "God" or "Muhammad" read as
+  teaching only with its story or faith, revisited after the teacher interviews; the Care tool asking what a clinical
+  score is for, no answer counting as care; the NEWS2 chart not shown to the reviewing model and no licence asked; the
+  old test-stall item closed as not reproduced, with a watchdog in CI; the page-test clean-up closed after about three
+  more rounds, the rest one low item; your own install answering this computer only, a setting adding a device; the
+  seventeen smaller details and the outside readings going ahead. The AI agent testers carry out real tasks, each run
+  replayable for calibration, verification and quality control, and a finding counts only if it reproduces on replay.
+  W1740 recorded each where the work reads it.
+- **Ruled on 28 November, from about 15:35 to 22:20:** about 15:35, the legal review moved to the new year (documents
+  by Friday 8 January 2027), the outside reviewer and the invitations after it; about 17:00, the eight-hour cycles
+  extended to 28 February 2027, in your words "Yes to; 28 Feb 2027, at the same steady pace, so the work carries
+  straight on"; about 17:15, in your words "I want a complete product as per vision, so complete before audit"; about
+  19:10, every plan item built in full before the audit and the whole vision realised; about 19:15, the vision's
+  features no item charters built before the audit too; about 19:25, much bigger rounds; about 19:45, speed first, two
+  reviews only where a miss could harm or leak and one for records, legal wording, documents, pages and tests; about
+  20:45, no further letters until the product is complete and the legal review after build complete, every built
+  feature on for you and named reviewers, nothing public, and recitation scoring, AI Ask-a-Scholar, AI with Qur'an
+  Arabic and child accounts built and calibrated, not excluded; about 21:40, on your question, recitation scoring and
+  AI Ask-a-Scholar labelled AI generated and calibrated autonomously against trusted sources, as recommended unless
+  you say otherwise; about 21:50, children given those two too, guardians informed at sign-up; about 22:20, three
+  accounts of yours (the administrator, an adult learner and a made-up child learner) in place of a grants system.
+  W1740 recorded each where the work reads it.
 - **Still yours:**
   - Merge the open pull request from `main-l1fsqo` when you are ready, or ask the cloud session to merge it
     once green, as you did for PR #463, PR #465 and PR #466.
@@ -283,6 +309,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     says its three fixes have landed, and before 2027-01-10 (FU-1831, P5.15).
     As you ruled on the evening of 2026-11-22, it also waits for FU-1822 (whether the reviewer may be shown the
     NEWS2 table), settled first, in 0.5-1 round, before 2027-01-10; the run's step is not yet in step 5.
+    As you ruled at about 14:15 that day (item 6, W1740): the NEWS2 chart is not shown to the reviewing model and no
+    licence is asked, which settles that row's question first (FU-1822); the second run goes ahead on the set as it
+    stands, before 2027-01-10.
   - What no round takes (ruling of 2026-11-19): the deploy on your Google Cloud project, the external-model key,
     and real money, which stays off until a compliance and KYC review by qualified people. On the evening of
     2026-11-20 you recorded outside models and real money as dated boundaries (P4.3, P4.6), so P4 completes
@@ -307,6 +336,13 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     questions only at little or no extra cost. Your local session reported that day: two of the firms asked for a
     call and you asked for written quotes first; your second reply goes on Monday 1 December; written quotes
     received: none. The row stays open.
+    As you ruled at about 14:15 that day (item 3, W1740): the opt-in wording is approved by you after the solicitor,
+    and the question whether a learner's dated consent may be kept, without content, after they delete their record is
+    asked within this engagement.
+    As you directed at about 15:35 that day (W1740): the legal review moves to the new year, the documents together by
+    Friday 8 January 2027; you sent the acceptance that afternoon. As you ruled at about 20:45 that day (W1740): no
+    further letters until the product is complete; the legal review follows build complete, and you tell the solicitor
+    nearer the time.
   - Five to eight short interviews with teachers or tutors before the first offer is chosen (FU-1818). Each ends
     by showing both outputs, labelled, as you ruled on 2026-11-22.
     As you accepted on the evening of 2026-11-22, the interview record format W1201 defines is accepted, and it may
@@ -316,6 +352,8 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     As you ruled on 2026-11-28 (decision 13, W1696): the interviews start in December.
     As you ruled at about 10:55 that day (decision 4, W1696): the teaching screen's over-refusals are accepted for
     now, and revisited with what these interviews say.
+    As you ruled at about 14:15 that day (item 4, W1740): a festival, "God" or "Muhammad" triggers the teaching screen
+    only with its story or faith, revisited after these interviews.
   - Filing the record of the 27 lessons you ratified on 2026-11-22 on the store that holds Change Control, through
     POST /api/v1/method/amendment (FU-1907).
     As you ruled on 2026-11-28 (decision 14, W1696): when convenient. Your local session reported that day that it
@@ -374,16 +412,26 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     As you ruled at about 10:55 that day (decisions 7 and 1, W1696): the reviewer's role keeps its narrow floor,
     with no agent hub or internal ledgers, even for their own records; the estimate puts the invitation about late
     January to early February.
+    As you directed at about 15:35 that day (W1740): the outside reviewer comes only after the legal review, which
+    since about 20:45 follows build complete.
   - In January 2027, once two AI tester passes in a row have found nothing serious and the live pass has run after
     the redeploy: your go for the first real invitations to the eleven roles (FU-1998). Until you say go, no round
     sends one.
     As you ruled on 2026-11-28 (decision 12, W1696): the invitations wait for the dry AI passes and the fix of the
     shared records (FU-1994): late January to February.
     As you ruled at about 10:55 that day (decision 1, W1696): the estimate puts the real invitations in February.
+    As you ruled at about 14:15 that day (W1740): the passes count only calibrated testers and findings that reproduce
+    on replay; for the live pass, ten made-up tester accounts made from your machine, their passwords never in the
+    repository or chat, a made-up word you are given kept in a record of your own, the accounts revoked after it. As
+    you directed at about 15:35 that day (W1740): every outside invitation waits until after the legal review. As you
+    ruled at about 20:45 that day (W1740): the invitations wait until after the legal review, which follows build
+    complete; nothing is released to the public meanwhile.
   - Before the first outside user, the first outside reviewer included: paying the ICO data protection fee
     (FU-1999), yourself, on the ICO's own page. Tell the cloud session the date, never a reference.
     As you ruled on 2026-11-28 (decision 8, W1696): £47 by direct debit, before the outside reviewer; not needed for
     the AI testers. Not yet paid, as your local session reported that day.
+    As your local session reported at about 15:36 that day (W1740): a question to the ICO fee team was sent;
+    registration waits for its reply.
   - Once trading income passes £1,000 in a tax year: registering for Self Assessment (FU-2000), yourself, with HMRC;
     a company is formed instead on the first trigger (R4). Tell the cloud session the date, never the reference.
     As you ruled on 2026-11-28 (decision 9, W1696): no action until trading income nears £1,000 in a tax year; a
@@ -399,6 +447,13 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - On the server after the first deploy: finishing the birth of your second protected entity, where a larger model
     can serve its design, commercialisation and operations stages (FU-2032), as you ruled on 2026-11-28 (W1696); it
     stays named and protected, and no entity is deleted.
+  - Once round W1729 lands: one command of yours approving the draft consent wording for made-up tester accounts only,
+    so the AI passes can run, as you ruled at about 14:15 on 28 November (item 3, W1740).
+  - When convenient: asking the Quran Foundation, through your developer account, whether a commentary may be shown
+    word for word; nothing is shown meanwhile, as you ruled at about 14:15 on 28 November (W1740).
+  - Once round W1950 lands: making your three accounts by your command, the existing administrator, an adult learner
+    and a made-up child learner with your adult account as guardian, as you ruled at about 22:20 on 28 November
+    (W1740); reviewers later get the same kinds by the same command.
 - **Settled on 2026-11-20:** the five places that named your Windows home folder (FU-1286, closed W1180), each
   as you accepted that day: `venv/` was untracked on your machine (7afa4aa9, merged into `main-l1fsqo` at
   07fb9817), the folder kept on your disk; the three permissions in `.claude/settings.json` were removed in the

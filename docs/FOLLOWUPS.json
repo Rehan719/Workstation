@@ -28053,10 +28053,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.8",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1740",
       "note": "OWNER RULING 2026-11-27 (afternoon; the recommendations accepted) (W1501), decision 15: the wellbeing record (round W1615) waits for this assessment's research and for the solicitor (FU-1817).",
-      "slot_source": "P5.8, the Owner's ruling of 2026-11-22: clause 3 waits on this draft"
+      "slot_source": "P5.8, the Owner's ruling of 2026-11-22: clause 3 waits on this draft",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A data protection impact assessment is to be drafted before any health-related wellbeing entry, as the Owner ruled on 2026-11-22, and no row holds the draft\". Drafted in W1756 (inside merged round M01, landed as W1740, 2026-11-28): docs/compliance/DPIA_WELLBEING_DRAFT.md, headed \"DRAFT - FOR THE OWNER'S AND THE SOLICITOR'S REVIEW; NOT A COMPLETED ASSESSMENT\", in the ICO's seven steps in the ICO's order (the need; the processing; consultation; necessity and proportionality; the risks, each with a likelihood and a severity judged by the drafter and labelled so; the measures, each with the file that would hold it; sign-off left blank for the Owner), then a screening of five other processings as questions for the solicitor (the optional outside AI provider, the religious-data opt-in, the children's tools, the request log, the Care tools). Every statement of law cites a row of docs/SOURCES.json, five rows added for the pages read that day by the round (the ICO's DPIA guidance, when one is needed and how to do one; UK GDPR Articles 9 and 35; the Data Protection Act 2018, Schedule 1, Part 1); no lawful basis, Article 9 condition or retention period is chosen and nothing is called compliant; no health field and no wellbeing record were added. test_w1756 holds it (the steps in order, every Article, Schedule and Act cited to a read row, the word screen, the screening's five files each ending in a question, no health field in any wellbeing code). The row's ACCEPT is the draft landing; its review is the solicitor's (FU-1817, open) and the Owner's, and P5.8 clause 3 (round W1802) still waits for that review before any health-related entry."
     },
     {
       "id": "FU-1884",
@@ -31203,6 +31206,23 @@
       "note": "",
       "slot_source": "P5.1, as FU-1994 and the rows W1705 builds (W1694, W1698, W1705): a store a signed-in person's words reach is the isolation rows' kind",
       "tier": 2
+    },
+    {
+      "id": "FU-2046",
+      "title": "The deliverables' free-text fields have no length cap, so the teaching screen reads a field of any size before it answers",
+      "why": "Measured by W1699's review 2 on 2026-11-28 and put on that day's arising list: the free-text fields a deliverable is asked for with (the brief and the other text fields of POST /api/v1/deliverables/produce, agentic_core/api/deliverables.py) have no length cap, and the teaching screen W1699 widened reads a 600 KB field in about 4 to 13 seconds (2.7 to 7 seconds before W1699) before anything answers, while a 40 KB field is read in under a second; so one request can hold a worker for that long, and with sign-in on any signed-in person can send it. W1734 caps the store's rows per owner, not a field's length. Round W1752 is briefed to close it. ACCEPT: met when each free-text field of the deliverables' requests has a stated cap and a request over it is refused, naming the field, before any screen runs, driven by a guard with a 600 KB field refused (no screen called) and a field at the cap read as before.",
+      "source": "W1740 (the arising list of 2026-11-28: W1699 review 2's finding on the deliverables' free-text fields, registered by the records round of that day's rulings)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/api/deliverables.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1 (as the arising list says): a request any signed-in person can send holds a server worker, which is the sign-in readiness work's to bound before the switch"
     }
   ],
   "routes": [

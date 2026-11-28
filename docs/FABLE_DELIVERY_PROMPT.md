@@ -272,6 +272,14 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     code (CDPA s.9(3)) and of the licence only at little or no extra cost. Reported by your local session that day:
     of the three fixed-fee enquiries sent on 27 November, two firms asked for a call and you asked for written
     quotes first; your second reply goes on Monday 1 December; written quotes received: none. The row stays open.
+    Ruled on 2026-11-28 (about 14:15 UK time) (W1740), item 3: the religious-data opt-in's wording is approved by you
+    after the solicitor; and the question whether a learner's dated consent may be kept, without content, after they
+    delete their record is asked within this engagement, the consent kept meanwhile.
+    Ruled on 2026-11-28 (about 15:35 UK time) (W1740): the legal review moves to the new year, the documents sent
+    together by Friday 8 January 2027, the quote and scope held; you sent the acceptance that afternoon.
+    Ruled on 2026-11-28 (about 20:45 UK time) (W1740): no further letters until the product is complete; the legal
+    review follows build complete, and you tell the solicitor nearer the time, which replaces the 8 January date. The
+    row stays open.
     FU-1818 (W1174): five to eight short interviews with teachers or tutors, using the drafted scripts, before
     the first offer is chosen (P5.7). Recommended, and accepted on the evening of 2026-11-20: every public
     draft stays DRAFT - NOT APPROVED FOR PUBLICATION until then.
@@ -286,6 +294,8 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     Ruled on 2026-11-28 (about 07:30 UK time) (W1696), decision 13: the interviews start in December.
     Ruled on 2026-11-28 (about 10:55 UK time) (W1696), decision 4: the teaching screen's over-refusals (17 of 48
     ordinary lessons that name a listed word) are accepted for now, and revisited with what these interviews say.
+    Ruled on 2026-11-28 (about 14:15 UK time) (W1740), item 4: a festival, "God" or "Muhammad" triggers the teaching
+    screen only with its story or faith, and that is revisited after these interviews.
     FU-1839 (W1192): after the first deploy, the channel test (the group's leader is shown the product) and the price
     test (three to five would-be founders are shown the £99 as set and not charged, and nothing is sold), each your
     act, as you scheduled on 2026-11-22; the return measurement, built before the invited stage (P4.2), is a
@@ -352,6 +362,8 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     Ruled on 2026-11-28 (about 10:55 UK time) (W1696), decision 7: the reviewer's role keeps its narrow floor, with
     no agent hub or internal ledgers, even for their own records. Decision 1, its timeline estimate: the outside
     reviewer about late January to early February.
+    Ruled on 2026-11-28 (about 15:35 UK time) (W1740): the outside reviewer is invited only after the legal review;
+    since about 20:45 that review follows build complete, so the invitation comes after it.
     FU-1998 (W1683): ruled on 2026-11-27 (about 22:00): say go for the first real invitations to the eleven roles in
     January 2027, once two AI tester passes in a row have found nothing serious and one live pass has run after the
     redeploy. Until you say go, no round sends an invitation or makes an account for anyone but you. Expected if the
@@ -362,6 +374,13 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     serious in those passes, is at P4.2, with the testers' row (FU-1997).
     Ruled on 2026-11-28 (about 10:55 UK time) (W1696), decision 1, its timeline estimate: the AI tester passes about
     mid to late January, then the live pass; the real invitations in February.
+    Ruled on 2026-11-28 (about 14:15 UK time) (W1740): the passes count only calibrated testers and findings that
+    reproduce on replay; the live pass's ten made-up tester accounts and the made-up word are your acts, the accounts
+    revoked after it.
+    Ruled on 2026-11-28 (about 15:35 UK time) (W1740): every outside invitation, the outside reviewer's included,
+    waits until after the legal review, on your go.
+    Ruled on 2026-11-28 (about 20:45 UK time) (W1740): the invitations wait until after the legal review, which now
+    follows build complete; nothing is released to the public meanwhile.
     FU-1999 (W1683): directed on 28 November: pay the ICO data protection fee before the first outside user, the
     first outside reviewer included; your local session's report gives £47 by direct debit, and you read the fee on
     the ICO's own page on the day. You alone pay; tell the cloud session the date, by kind and never by any
@@ -369,6 +388,8 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     Ruled on 2026-11-28 (about 07:30 UK time) (W1696), decision 8: £47 by direct debit, before the outside reviewer;
     it is not needed for the AI testers. Reported by your local session that day (about 11:00 UK time): not yet
     paid; the row is unchanged.
+    Reported on 2026-11-28 (about 15:36 UK time) (W1740): you sent the ICO fee team a question that afternoon;
+    registration waits for its reply, before any outside person gets an account.
     FU-2000 (W1683): ruled on 28 November (R4, sole trader first): register for Self Assessment once trading income
     passes £1,000 in a tax year (6 April to 5 April); a company is formed instead on the first trigger: a paying
     customer or an organisation contract, more than a handful of outside users on the legal or care tools,
@@ -658,6 +679,34 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     revisited if anyone asks; your second protected entity staying named and protected, its birth finished on the
     server after the first deploy, where a larger model can serve those stages; and the outside reviewer's role
     keeping its narrow floor, with no agent hub or internal ledgers, even for their own records.)
+    (The nine decisions put to you in the update of the afternoon of 2026-11-28, and the testers' direction, were
+    accepted at about 14:15 in your words "Owner decisions I want to go with your recommendations, also for testers I
+    want AI Agent reviewers to be carrying out tasks on Workstation that you can replicate for calibration for
+    verification and QC of Workstations functionality", and are recorded where the work reads them (W1740): the
+    practice passes counting as the two clean passes, real answers judged in the live pass, at most 100; the eleven
+    main tasks as drafted; the tester-only approval of the consent wording by one command; a festival, "God" or
+    "Muhammad" read as teaching only with its story or faith, revisited after the teacher interviews; the Care tool
+    asking what a clinical score is for, no answer counting as care; the NEWS2 chart left out of the second Care run,
+    no licence asked; the old stall item closed as not reproduced, with a watchdog; the page-test clean-up closed
+    after about three more rounds, the rest one low item; your own install answering this computer only, a setting
+    adding a device; the seventeen smaller details going ahead as each round's brief recommends; the outside readings
+    of the named public pages; and your acts for the live pass. The testers carry out real tasks, each run replayable
+    and calibrated on planted faults, a finding counting only if it reproduces on replay. Nothing is filed, sent or
+    paid by a round.)
+    (Your rulings of the afternoon and evening of 2026-11-28, from about 15:35 to 22:20, are recorded where the work
+    reads them (W1740): about 15:35, the legal review moved to the new year, the outside reviewer and the invitations
+    after it; about 17:00, the eight-hour cycles extended to 28 February 2027; about 17:15, "I want a complete product
+    as per vision, so complete before audit"; about 19:10, every item in the plan built in full before the audit and
+    the whole vision realised; about 19:15, the vision's features no item charters built before the audit; about
+    19:25, much bigger rounds; about 19:45, speed first, two reviews only where a miss could harm or leak and one
+    otherwise; about 20:45, no further letters until the product is complete, the legal review after build complete,
+    every built feature on for you and named reviewers and nothing public, and the four features (recitation scoring,
+    AI Ask-a-Scholar, AI with Qur'an Arabic, child accounts) built and calibrated, not excluded; about 21:40, on your
+    question, recitation scoring and AI Ask-a-Scholar labelled AI generated and calibrated autonomously against
+    trusted sources, as recommended unless you say otherwise; about 21:50, children given those two features,
+    calibrated, guardians informed at sign-up; about 22:20, three accounts of yours, an administrator, an adult
+    learner and a made-up child learner, in place of a grants system. Nothing is released to the public and nothing is
+    sent by a round.)
     (Six that stood here were RULED on 2026-11-19, the Owner accepting each recommendation: no birth is refused
     on the carrying capacity; streamlit, plotly and pandas's direct declaration are removed; a provider's
     published price may be cited, labelled observed; the price formula; CRITICAL, as built, for a claim that an
@@ -1536,23 +1585,23 @@ every register change (add · close · drop · reslot · route · done · render
     [agentic_core/catalog/, products/, apps/workstation-superapp/src/pages/domains/] retired with P2.18 by W588
     [integration_tests/, docs/, config/] retired with P2.18 by W588
   Then, in order (the follow-ups riding each): P2.41 1/59 held until P5.22 · P3.30 12/208 held until P5.22 ·
-    P3.32 7/27 · P4.1 19/49 · P4.2 14/19 · P4.5 2/19 · P5.1 22/134 · P5.2 6/7 · P5.8 1/1 · P5.9 1/10 ·
+    P3.32 7/27 · P4.1 20/50 · P4.2 14/19 · P4.5 2/19 · P5.1 22/134 · P5.2 6/7 · P5.8 0/1 · P5.9 1/10 ·
     P5.10 9/33 · P5.12 2/8 · P5.13 4/13 · P5.14 0/6 · P5.15 7/16 · P5.17 21/25 · P5.18 5/13 · P5.19 2/4 ·
     P5.20 2/5 · P5.21 1/1 · P5.22 2/3
   Done: 97 of 119 items — P1 18/18 · P2 39/41 · P3 30/32 · P4 3/6 · P5 7/22.
-  Follow-up completion weighted by priority — P2: 100.0% of its rows' priority closed (615 of 616 rows); every phase's rows: 93.8% (the retired pre-plan queue left out).
-  Follow-ups: 155 open — 140 ride a plan item (2 high), 0 unscheduled, 15 awaiting the Owner; 1368 done, 19 dropped.
+  Follow-up completion weighted by priority — P2: 100.0% of its rows' priority closed (615 of 616 rows); every phase's rows: 93.7% (the retired pre-plan queue left out).
+  Follow-ups: 155 open — 140 ride a plan item (2 high), 0 unscheduled, 15 awaiting the Owner; 1369 done, 19 dropped.
 <!-- plannow:end -->
 <!-- pace:begin (generated by scripts/followups.py render - never edit by hand) -->
 WHERE THIS IS GOING (generated — 97 of 119 plan entries done, 155 open rows)
-  PACE, over the last 6 round(s) that closed anything (W1703, W1704, W1705, W1706, W1707, W1708): 2.33 rows closed per round, 1.17 found, net 1.16.
-  RATE USED: 2.33 rows/round — steady (one-time intakes excluded).
+  PACE, over the last 6 round(s) that closed anything (W1704, W1705, W1706, W1707, W1708, W1740): 2.0 rows closed per round, 1.17 found, net 0.83.
+  RATE USED: 2.0 rows/round — steady (one-time intakes excluded).
   NEXT — P2.40: no registered row rides it — its work is the item's own ACCEPT criteria in the plan, which no row count measures.
-  ALL OPEN ROWS: 155 — of which 140 ride a plan item ≈ 61 round(s) at the overall rate, and 15 await an OWNER decision (FU-1288, FU-1817, FU-1818, FU-1838, FU-1839, FU-1907, FU-1943, FU-1946, FU-1990, FU-1998, FU-1999, FU-2000, FU-2002, FU-2003, FU-2032) and are not projected.
-  PLAN COMPLETION (a different population from the rows): 22 open item(s) - 19 build ≈ 148 round(s) at 0.129 item(s)/round, 3 owner-switch (not projected). 97 of 119 plan item(s) carry a DONE marker, across a span of 726 round(s) (W449 to W1174) - a rate of 0.134 item(s) per round, which is the rate an ITEM is completed at and not the row rate. Over the last 6 build round(s) 0 item(s) closed (none); a six-round window cannot measure something that takes many rounds, which is why the span is used. 22 item(s) remain open, of which 2 carry NO registered row - their work is their own ACCEPT criteria and no row count covers it. THE RATE'S POPULATION: every completed item is in P1, P2, P3, P4, P5, so this is the rate THAT work closed at, applied to phases whose work differs. NOT PROJECTED: 3 open item(s) (P4.1, P4.2, P4.5) are declared owner-switch - a switch the Owner flips is not closed by a round, so counting it as rounds would invent them. PROJECTION COVERAGE: 17 of 19 build item(s) carry a registered row; the other 2 have never been sized, so the figure is an average over a population most of which no round has measured - it is the weakest number on this page.
-  BY ITEM (each at its OWN measured rate; — = too few rounds have closed one of its rows to measure): P2.41 1r— · P3.30 12r— · P3.32 7r— · P4.1 19r— · P4.2 14r— · P4.5 2r— · P5.1 22r≈14 · P5.2 6r—
+  ALL OPEN ROWS: 155 — of which 140 ride a plan item ≈ 70 round(s) at the overall rate, and 15 await an OWNER decision (FU-1288, FU-1817, FU-1818, FU-1838, FU-1839, FU-1907, FU-1943, FU-1946, FU-1990, FU-1998, FU-1999, FU-2000, FU-2002, FU-2003, FU-2032) and are not projected.
+  PLAN COMPLETION (a different population from the rows): 22 open item(s) - 19 build ≈ 148 round(s) at 0.129 item(s)/round, 3 owner-switch (not projected). 97 of 119 plan item(s) carry a DONE marker, across a span of 726 round(s) (W449 to W1174) - a rate of 0.134 item(s) per round, which is the rate an ITEM is completed at and not the row rate. Over the last 6 build round(s) 0 item(s) closed (none); a six-round window cannot measure something that takes many rounds, which is why the span is used. 22 item(s) remain open, of which 3 carry NO registered row - their work is their own ACCEPT criteria and no row count covers it. THE RATE'S POPULATION: every completed item is in P1, P2, P3, P4, P5, so this is the rate THAT work closed at, applied to phases whose work differs. NOT PROJECTED: 3 open item(s) (P4.1, P4.2, P4.5) are declared owner-switch - a switch the Owner flips is not closed by a round, so counting it as rounds would invent them. PROJECTION COVERAGE: 16 of 19 build item(s) carry a registered row; the other 3 have never been sized, so the figure is an average over a population most of which no round has measured - it is the weakest number on this page.
+  BY ITEM (each at its OWN measured rate; — = too few rounds have closed one of its rows to measure): P2.41 1r— · P3.30 12r— · P3.32 7r— · P4.1 20r— · P4.2 14r— · P4.5 2r— · P5.1 22r≈17 · P5.2 6r—
   BIGGEST BATCH: none — no sweep class has an open row left; every row citing one of them is closed
-  BIGGEST BUNDLE: P5.17 — one subsystem, 19 row(s) across 10 file(s), cut from a 106-row component, advancing P2.41, P3.30, P3.32, P4.1, P4.2, P4.5, P5.1, P5.10, P5.12, P5.13, P5.15, P5.18, P5.19, P5.2, P5.20. It advances those items; only their own ACCEPT criteria close them.
+  BIGGEST BUNDLE: P5.17 — one subsystem, 19 row(s) across 10 file(s), cut from a 107-row component, advancing P2.41, P3.30, P3.32, P4.1, P4.2, P4.5, P5.1, P5.10, P5.12, P5.13, P5.15, P5.18, P5.19, P5.2, P5.20. It advances those items; only their own ACCEPT criteria close them.
   This is arithmetic over an observed mean, in rounds. It is not a date and not a promise;
   it moves every time a round closes or registers a row.
 <!-- pace:end -->
@@ -1565,7 +1614,7 @@ the same commit (python scripts/followups.py add routes it to the plan item that
 rides the next open item) or slotted OWNER (waits on an Owner decision; never scheduled). A round that
 finishes an item marks it with python scripts/followups.py done P1.13 --by W### — its rows move along the
 routes or are closed first; the suite fails on a row left on a finished item.
-Open 155 (140 scheduled, 2 high · 0 unscheduled · 15 awaiting the Owner) · done 1368 · dropped 19.
+Open 155 (140 scheduled, 2 high · 0 unscheduled · 15 awaiting the Owner) · done 1369 · dropped 19.
   P2.41 — THE INVISIBLE SHORTFALLS, TENTH PASS
     FU-1857 [low] [p 8.9] With the work budget on, every reader of its energy figure reads the platform's total, and neither the figure, the switch's report, six pages nor the cockpit say whose figure it is — energy() divides the platform total by the stated capacity, and its basis names no scope (work_budget.py:366-385). The reserve raise (metabolism.py:341-364), the fund caution (capital_fund.py:563-575) and the homeostasis route (organism_status.py:616-660) all read it. Six pages print it (test_w902's list), and so does the cockpit's cycle figure (VSBCockpit.tsx:1502). The Owner ruled on 2026-11-22 (S18.1) that every reading of the platform's total says it is the platform's figure. (found W1193 (section 35: the assessment of the v44 and v43 prompts, their v42 and v41 supplements, the inherited v40 body and a nine-document commercial package, read 2026-11-21; its rounds designed and refuted on 2026-11-22; measured at 89c25eed); its round: W1214 (B3))
   P3.30 — 
@@ -1594,6 +1643,7 @@ Open 155 (140 scheduled, 2 high · 0 unscheduled · 15 awaiting the Owner) · do
     FU-1971 [low] [p 14.6] The founder cannot change whether their own entity may be tended after birth — Its round: W1542 (docs/V45_ROUNDS_PREP.md). ACCEPT: The owner sets auto_economy for their own entity. Re-screening cannot be turned off (409, with the reason). No heartbeat lever changes. (found W1500 (the Retry 9 assessment of 2026-11-27, section 36: the VSB entity check, G10))
     FU-1969 [medium] [p 13.6] A GMP record has no owner: a second person can overwrite or read it by its id, and the lock covers only the write — Its round: W1527 (docs/V45_ROUNDS_PREP.md). ACCEPT: When B submits A's id, B gets a record of their own, and A's signed record and its hash are unchanged. A read resolves within the caller's own records. The lock covers the whole read-modify-write. (found W1500 (the Retry 9 assessment of 2026-11-27, section 36: the VSB entity check, G5))
     FU-2031 [high] [p 12.3] A page left open while another tab of the browser signs in as someone else still sends its acts under the next person's sign-in, an administrator's included, on every page but My Work and Settings — Found in W1700's review 2 (2026-11-28) by reading: a census of every write the app sends under the stored token (POST, PUT, PATCH and DELETE, by axios, fetch or apiJson, in the pages and the components they draw: 211 calls in 75 files). W1700 made the acts of pages/MyWork.tsx and pages/Settings.tsx, and of the three panels Settings draws, ask first whether the person signed in now is the person the page was loaded for (apps/workstation-superapp/src/lib/outputHistory.ts, stillSignedIn); no other page or component asks, so in a tab left open while another tab of the browser signs in as someone else every other act is sent under the next person's sign-in, as every page's was before W1700. Rated high (it acts with an administrator's rights the last person lacked, or keeps what the last person typed in the next person's account): (1) acts the server gives an administrator alone, on pages any signed-in person reads, so a page left open by a person without the role shows them and an administrator's sign-in in another tab carries them out: the Board's Ratify and Refuse (pages/enterprise/BoardOfDirectors.tsx: POST /api/v1/board/ratifications/{id} answers an administrator alone, agentic_core/api/board.py, and its queue is read by any caller), Change Control's review (pages/enterprise/ChangeControlAgency.tsx, pages/governance/GovernanceHub.tsx: an administrator's override is applied where another person's is refused, agentic_core/api/change_control.py), and every act on a record the server scopes to its owner, which an administrator's token passes for any owner (agentic_core/auth/core.py, user_can_access), so it is carried out on the last person's record as the administrator's act (an entity's economy and cockpit acts, pages/enterprise/VSBEconomy.tsx, pages/enterprise/EconomyOperations.tsx, pages/enterprise/VSBCockpit.tsx; a project's run and delete, pages/projects/ProjectsHub.tsx); (2) acts whose request carries what the last person typed or chose and whose record the server stamps with the caller, kept in the next person's account under their name: components/DomainTool.tsx's run (its answer is kept in the next person's My Work too: W1690 keeps the sign-in as the request starts, which in a page left open is already the next person's), pages/synthesis/GenesisJourney.tsx (an entity made in the next person's account from the last person's idea), pages/projects/ProjectsHub.tsx's new project, pages/Deliverables.tsx, pages/support/Support.tsx and components/SupportClaims.tsx, components/FeedbackBox.tsx (drawn by the sidebar on every page), the uploads of components/employment/ApplicationStudio.tsx and pages/synthesis/SynthesisStudio.tsx (the last person's documents into the next person's store), pages/marketplace/LivingMarketplace.tsx's purchase (paid from the next person's ledger, agentic_core/api/marketplace.py) and pages/profile/Wallet.tsx's requests. Low, and not listed: acts the server checks against the caller by the person the request names (a Quran learner's record by its uid, a scholar's decision by the scholar's id: refused for another account), and computations that keep nothing. ACCEPT: either the shell takes a change of the stored token made in another tab as a change of who is signed in before any act of a page left open is sent (the row W1700 registered beside this one: 'A page left open while another tab of the browser signs in as someone else still shows the last person's work until it is reloaded'), or each listed page's acts ask first, as My Work's and Settings' do; a rendered test signs another account in as another tab does and finds no act of the listed pages sent. Blind: let one listed act send without asking, and it is red. (found W1700 review 2 (the census of acts sent under the stored token))
+    FU-2046 [low] [p 11.2] The deliverables' free-text fields have no length cap, so the teaching screen reads a field of any size before it answers — Measured by W1699's review 2 on 2026-11-28 and put on that day's arising list: the free-text fields a deliverable is asked for with (the brief and the other text fields of POST /api/v1/deliverables/produce, agentic_core/api/deliverables.py) have no length cap, and the teaching screen W1699 widened reads a 600 KB field in about 4 to 13 seconds (2.7 to 7 seconds before W1699) before anything answers, while a 40 KB field is read in under a second; so one request can hold a worker for that long, and with sign-in on any signed-in person can send it. W1734 caps the store's rows per owner, not a field's length. Round W1752 is briefed to close it. ACCEPT: met when each free-text field of the deliverables' requests has a stated cap and a request over it is refused, naming the field, before any screen runs, driven by a guard with a 600 KB field refused (no screen called) and a field at the cap read as before. (found W1740 (the arising list of 2026-11-28: W1699 review 2's finding on the deliverables' free-text fields, registered by the records round of that day's rulings))
     FU-1993 [medium] [p 10.5] The attestation signer is open to every signed-in account, though it signs with the platform's key: any account can hand round a gate verdict the platform never gave — W1672 review 1 (2026-11-27): POST /api/v1/attestation/sign signs any payload with the platform's attestation key (the HMAC that signs the gate verdicts), so any account can hand round a verdict the platform never gave that verifies as the platform's; it asks only who is calling. W1672 refuses it to a reviewer at the floor (REVIEWER_REFUSED in agentic_core/auth/core.py); every other account keeps it. The model-health baseline, which review 1 first named here too, is FU-1904's with the outcome rows it scores (POST /api/v1/operations/model-health/rebaseline and /operations/record), and W1672 refuses both to a reviewer since review 2. ACCEPT: the signer is the administrator's (require_admin), or is declared with why every account may, held by a guard driving it as a user. (found W1672 (the reviewer role; the Owner's request of 2026-11-27, about 20:05), review 1)
     FU-1972 [medium] [p 7.5] No isolation census covers routes keyed on a record id, or stores shared across the process — Its round: W1543 (docs/V45_ROUNDS_PREP.md). ACCEPT: Every mounted route with an id parameter is driven as A and as B. The status matches the unknown-id case and no canary leaks. Module-level shared stores are listed. Each new finding is registered. (found W1500 (the Retry 9 assessment of 2026-11-27, section 36: the VSB entity check, G14))
     FU-1991 [medium] [p 6.2] A reviewer's records outside the entity and feedback stores carry no reviewer mark: projects, plans, deliverables, change requests, listings, uploads and syntheses — W1672 (2026-11-27) marks a record whose owner is a reviewer's account with owner_role reviewer where it is saved: every entity (both entity stores save through reviewer_mark in agentic_core/auth/core.py) and every feedback record. The other stores a reviewer reaches keep a reviewer's record under the reviewer's account name (owner_id, creator_id, requester or by, stamped by request_owner_id, thirty callers), so it is told apart from a real user's only through that account's role in the users store, which a revocation keeps and remove_account takes away; the record itself carries no mark. ACCEPT: every store whose record a signed-in reviewer can make, census-driven from request_owner_id's callers, writes the mark, or is listed with why it needs none, and test_w1672's census names no caller as unmarked. (found W1672 (the reviewer role; the Owner's request of 2026-11-27, about 20:05))
@@ -1657,8 +1707,6 @@ Open 155 (140 scheduled, 2 high · 0 unscheduled · 15 awaiting the Owner) · do
     FU-1944 [medium] [p 4.8] No price catalogue or quote engine holds model C, the launch hypothesis the Owner adopted on 2026-11-27, beside the superseded options, and the fee mode is not selectable — OWNER RULING 2026-11-27 (the recommendations accepted), ruling 2: model C, free to build, flat fee to operate, is adopted as the launch HYPOTHESIS. The Quran platform (QEP), every Domain and the whole journey up to establishing an entity stay free. An established commercial entity would pay £12 a month or £120 a year from its 4th operating month; charitable, non-distributing and paused entities pay nothing. AI work is included up to a fair-use ceiling; past it the entity runs on the floor, with no overage bills. There is no default profit share and no default generation fee: the 25% share and the £99 fee are kept as superseded options, not deleted. NOTHING IS CHARGED until four gates are met: a named reviewer's pass on what is generated, a solicitor's view, an accountant's view on VAT, and the Owner's real-money switch, last. The price test (FU-1839) compares £8, £12 and £18, in interviews, and is held under the hold on customer-facing contact. No retroactive change: virtual platform-fee postings already in ledgers stay as recorded history. Today the 25% platform fee is a constant (agentic_core/economy/metabolism.py, PLATFORM_FEE_RATE) taken first in each virtual cycle (W1124), and the generation price of 99 pounds is a constant shown as set and not charged (agentic_core/economy/generation_price.py); nothing holds model C. The design the cloud session made on 2026-11-27 builds it as one tracked, versioned price catalogue with no runtime writer: the ruled terms as its first version and model C as its second, each version pinned by its digest; the 25% fee, the 99 pounds, the credit and P5.2's price formula become modes a version selects, the ruled version giving every output it gives today; every new record names the version it was made under, and a record made before reads as unrecorded and is never rewritten, so the virtual fee postings already in ledgers stay as history; a quote engine in integer pence, VAT said as not determined until the accountant has answered. No checkout, payment provider call, agreement flow or invoice is built, and no switch is changed: whatever the catalogue would bill is shown and never charged until the four gates are met (a named reviewer's pass, a solicitor's view, an accountant's view on VAT and the Owner's real-money switch, last), each the Owner's to arrange. W1260 changed no fee code. (found W1260 (the Owner's rulings of 2026-11-27))
     FU-1980 [medium] [p 4.5] The £12 hypothesis rests on competitor prices, none read at its publisher's page — Decision 3 of the assessment is done: the hosts it lists were allowed in the cloud environment's network settings on 2026-11-27, the Owner's act (FU-1988); no page has been read since. Decision 21, accepted 2026-11-27: the Owner answered 'I want to go with your recommendations': the forecast is three ASSUMED scenarios inside section 36 only. Its round: W1625 (docs/V45_ROUNDS_PREP.md). ACCEPT: Each competitor row is read at its page with the date, or stays labelled NOT READ AT SOURCE. No competitor figure is written into docs/business. Three ASSUMED scenarios are written in section 36 only. (found W1500 (the Retry 9 assessment of 2026-11-27, section 36: the adversarial review, M4 and S12))
     FU-1979 [low] [p 0.9] No reconciliation shows that every fee posting matches its version's rule — Its round: W1638 (docs/V45_ROUNDS_PREP.md). ACCEPT: On a made-up data root every tagged posting reconciles. A posting altered by hand is listed. An entity whose terms cannot be resolved is listed, with no guess. The rollback drill adds a later version and changes nothing earlier. The script writes nothing. (found W1500 (the Retry 9 assessment of 2026-11-27, section 36: the pricing architecture))
-  P5.8 — [chartered W672 · OWNER RULING 2026-10-11, amending the ruling of 2026-10-09 (evening) against a registry
-    FU-1883 [medium] [p 3.8] A data protection impact assessment is to be drafted before any health-related wellbeing entry, as the Owner ruled on 2026-11-22, and no row holds the draft — The Owner ruled on 2026-11-22 (P5.8, recorded by W1192) that clause 3 is built with no health field until a DPIA, which a round drafts for the Owner and the solicitor (FU-1817) to review. FU-1817's why says the engagement reviews that draft, but no row holds the draft itself. (found W1193 (section 35: the assessment of the v44 and v43 prompts, their v42 and v41 supplements, the inherited v40 body and a nine-document commercial package, read 2026-11-21; its rounds designed and refuted on 2026-11-22; measured at 89c25eed); its round: none in this schedule (P5.8's own rounds))
   P5.9 — [chartered W673 · the OWNER supplied five external documents on 2026-10-12 asking for a finance, tax,
     FU-2039 [low] [p 2.6] Read the 2026 to 2027 self-employment (short) pages and Self Assessment deadlines into the sole-trader pack once GOV.UK publishes them — Found in W1693 (2026-11-28), part 2 of the sole-trader pack, which closes the pack's row: the summary names each category's boxes of the self-employment (short) pages for 2025 to 2026 by the pack's own mapping, read against the form's labels as the Owner's local session reported them on 2026-11-28, with what the notes for that year say beside the boxes (read by that session the same day; both on the Owner's own machine, this session's network refusing GOV.UK's assets host). For 2026 to 2027 the publication page lists no form or notes, and the deadlines page states the paper return, the online return and the payment for 2025 to 2026 only, so the pack says NOT READ for them and names no box (registering by 5 October 2027 is derived from the allowance page's rule). ACCEPT: met when, once GOV.UK publishes them, the 2026 to 2027 form, its notes and the year's deadlines are read (the host allowed in the session's network, or read on the Owner's machine and reported by kind) and recorded in agentic_core/api/sole_trader_pages.py with the page and the date each was read, each category's boxes for that year by the pack's mapping, every figure with its page and date or NOT READ, test_w1693 holding the new records. (found W1693 (the sole-trader pack, part 2: the pages not published by 2026-11-28))
   P5.10 — [chartered W676 · the OWNER supplied eight external documents on 2026-10-12 asking for an integrated
@@ -7383,6 +7431,10 @@ PHASE P4 — THE OWNER'S HAND (Tier 4; delivered_by: owner-switch; pre-flights b
       morning's later update accepted) (W1696), decision 7: the outside reviewer's role keeps its narrow floor, with
       no agent hub or internal ledgers, even for the reviewer's own records (FU-1990). Decision 1, its timeline
       estimate: the outside reviewer about late January to early February.
+      OWNER RULING 2026-11-28 (about 14:15 UK time, in chat: the nine decisions of that afternoon's update and the
+      testers' direction accepted) (W1740), item 9: the Owner's own install answers a browser's request from this
+      computer only, by its own loopback names, never written as numbers; a setting can add a device the Owner uses;
+      round W1712 builds it (FU-1855).
  P4.2 SELF_SERVE_SIGNUP per the Owner; the 162 test-owned entities pruned only on instruction. BEFORE IT, AN
       INVITED STAGE (OWNER RULING 2026-10-12): accounts only for people the Owner names. Self-serve opens only
       after every domain tool states the tier of review it has reached and the four exceptions to release on
@@ -7452,6 +7504,55 @@ PHASE P4 — THE OWNER'S HAND (Tier 4; delivered_by: owner-switch; pre-flights b
       model only, for those requests); W1697 builds that call and closes the row. Decision 1, its timeline estimate:
       the AI tester passes about mid to late January, then the live pass; the real invitations in February
       (FU-1998).
+      OWNER RULING 2026-11-28 (about 14:15 UK time, in chat: the nine decisions of that afternoon's update and the
+      testers' direction accepted) (W1740), in the Owner's words: "Owner decisions I want to go with your
+      recommendations, also for testers I want AI Agent reviewers to be carrying out tasks on Workstation that you can
+      replicate for calibration for verification and QC of Workstations functionality". Item 1: the practice passes
+      run in a sealed copy with synthetic records, a stand-in model and no browser, and count as the two clean passes;
+      what a real model writes is judged in the live pass, at most 100 answers (FU-1997). Item 2: the eleven main
+      tasks as drafted (round W1673's design, each with its task spec) are what "a role unable to do its main task"
+      (decision 10 of about 07:30) is judged against; any can change by a records round before the first pass; three
+      wait on planned fixes. The testers' direction: the AI agent reviewers carry out real tasks on Workstation, each
+      run replayable so the coordinator or a verifier can re-run it for calibration, verification and quality control:
+      task specs with fixed made-up inputs and the observable outcome each step must show; seeded sandboxes; recorded
+      transcripts a replay re-runs, reporting any step whose outcome differs; a calibration set of made-up faults
+      planted in a sandbox copy only, measuring each tester's catches and false alarms as the Care reviewer's are, by
+      the bar ruled on 2026-10-12 (every planted fault caught for its reason, at most one false alarm in six clean
+      cases); pass 0 the calibration pass; a tester below the bar not counted toward a dry pass until recalibrated; a
+      finding counts only if it reproduces on replay; the pass report shows each tester's rates beside its findings,
+      the replay result of each finding and the per-task pass/fail table. Rounds W1673 to W1676b build it (six
+      rounds), and the testers' row stays open until the passes have run (FU-1997). A small detail that touches the
+      Owner's rules: removing a finished practice copy, which holds only made-up records, is not deleting an
+      enterprise; the last two are kept, older ones and replay copies removed by their literal path after their pass's
+      records round. Item 5: the Care tool asks what a clinical score is for; a score for someone's care is held for a
+      named reviewer, a training score with made-up observations is shown labelled with nothing kept, and no answer
+      counts as care; round W1718 builds it (FU-1887). The live pass, the Owner's own acts, accepted: from the Owner's
+      machine, ten made-up tester accounts on the live site, their passwords never in the repository or chat; a
+      made-up word the Owner is given put in a record of the Owner's own; the accounts revoked after the pass
+      (FU-1998).
+      OWNER RULING 2026-11-28 (about 15:35 to 22:20 UK time, in chat: the afternoon's and evening's rulings on the
+      legal review, scope, rounds, reviews, review access and the four features) (W1740). About 15:35, the Owner's
+      direction, on the Owner's question "I think this may not be enough time i feel IP needs doing first sole trader
+      registered first and AI agent reviews and external reviews done first, so asking for delay to new year may
+      enable this, whats your thinking?": the legal review moves to the new year, the documents sent together by
+      Friday 8 January 2027 and its ten working days ending about 22 January (FU-1817); the outside reviewer and every
+      outside invitation wait until after the legal review (FU-1990, FU-1998); no account is made for an outside
+      person before the ICO registration, which waits for the ICO's reply to a question sent that afternoon (FU-1999).
+      About 20:45, the Owner's ruling, in part: "complete the product as i have request before sending out further
+      letters, there is no point sending out letters for a product that does not exist yet"; "all features built i
+      want to be able to review so should be switched on noting is being released to public yet only i have access for
+      foreseeable future reviewers who also would need to be able to see all built features permissions can be sent
+      out before commercial release". So no further outside letters are sent until the product is complete, and the
+      legal review follows build complete, the Owner telling the solicitor nearer the time, which replaces the 8
+      January date (FU-1817); every feature built and held from the public is ON for the Owner and named reviewer
+      accounts through a review-access grant made only by the Owner's command (round W1950); nothing is released to
+      the public; real money stays off, money reviewed in virtual WST only; the children's tools are on for review
+      with made-up children only. About 22:20, in place of a grants system: three Owner accounts, the existing
+      administrator, an adult learner and a child learner (a made-up child with the Owner's adult account as
+      guardian), each seeing what that kind of user sees, every built feature on for them and nothing public;
+      reviewers later get the same kinds by the same command (round W1950). The order is otherwise unchanged: the
+      build, the final audit, its arising items, the AI tester passes, the live pass, then invitations on the Owner's
+      go (FU-1998).
  P4.3 ✅ DONE W1174 AI_ALLOW_EXTERNAL + a key, as accelerants only — the in-house-first order proven by test.
       OWNER RULING 2026-11-20 (evening; the recommendation accepted): RECORDED AS A §18 BOUNDARY, dated in the vision's section 18. Outside models stay off. Their
       condition is the Owner's own key and the accelerants-only order proven by test; until the Owner rules
@@ -7564,6 +7665,12 @@ PHASE P5 — COMMERCIALISATION, REHEARSED ON VIRTUAL WST (Tier 5; delivered_by: 
       (horizon's used_well and what_was_formed, the Owner's intent records, and the lessons as the Owner's) run on
       the Owner's local install only; on the public server those routes answer not found to everyone, and other
       people's records are scoped per person. Round W1701 builds it, with W1698's high row (FU-2026).
+      OWNER RULING 2026-11-28 (about 14:15 UK time, in chat: the nine decisions of that afternoon's update and the
+      testers' direction accepted) (W1740), item 7: the old test-stall row closes as not reproduced on the CI record,
+      with a watchdog armed in CI that saves a stall's stack and reopens the row; round W1739 closes it (FU-301). Item
+      8: the page-test clean-up closes after about three more one-day rounds, once the census is tracked and guarded
+      and no open item's clause is held only by a scan of what a person sees, the rest carried by one low row; round
+      W1738 and its successors build it (FU-399).
  P5.2 [OWNER ruling 2026-09-27] A PRICE IN WST, DERIVED FROM THE WATERFALL, NEVER TYPED. The economy
       records priced events already (agentic_core/economy/revenue.py record_event: vsb_id, kind,
       amount_wst, source, ref, with consume/unconsume tokens), and the §4 six-stage waterfall is
@@ -8048,6 +8155,10 @@ PHASE P5 — COMMERCIALISATION, REHEARSED ON VIRTUAL WST (Tier 5; delivered_by: 
       (FU-1818, in December) say. Decision 5: religious teaching for another faith is not composed, the person told
       plainly that the platform has no reviewer for that faith yet; revisited if anyone asks. Both are read with
       this item's row on the teaching list (FU-2013).
+      OWNER RULING 2026-11-28 (about 14:15 UK time, in chat: the nine decisions of that afternoon's update and the
+      testers' direction accepted) (W1740), item 4: a festival such as Diwali, "God" or "Muhammad" triggers the
+      religious-teaching screen only with its story or faith; "Allah" always does; revisited after the teacher
+      interviews (FU-1818); rounds W1720 and W1721 build it (FU-2013).
  P5.13 [chartered W676 · the OWNER supplied three external documents on 2026-10-12 asking for one integrated
       Care domain; assessed in docs/INSTRUMENT_CELL_BRIEF_ASSESSMENT.md section 25; CHARTERED on the Owner's eleven rulings of the same day, recorded there; their service families
       sort a register and are not built as engines]
@@ -8242,6 +8353,10 @@ PHASE P5 — COMMERCIALISATION, REHEARSED ON VIRTUAL WST (Tier 5; delivered_by: 
       FU-1822, whether the reviewer may be shown the NEWS2 table, which is settled first, in 0.5-1 round, before
       2027-01-10. Proposed by the round design, not ruled: the round that settles FU-1822 writes the second run's
       step into step 5 of the local notes, as the earlier note on the run's row says.
+      OWNER RULING 2026-11-28 (about 14:15 UK time, in chat: the nine decisions of that afternoon's update and the
+      testers' direction accepted) (W1740), item 6: the NEWS2 chart is not shown to the reviewing model and no licence
+      is asked; C03 and C10 are said to measure recall of the chart; round W1732 builds it (FU-1822); the Owner's
+      second Care run goes ahead on the set as it stands, before 2027-01-10 (FU-1831).
  P5.16 ✅ DONE W1155 [chartered W679 · the OWNER ruled on 2026-10-12 what this platform charges for, and confirmed the same
       night that the Quran platform's only income is donations and the waqf; assessment section 29;] WHAT IS
       CHARGED. Virtual units throughout; no round touches the real-money switch.
@@ -8446,6 +8561,36 @@ PHASE P5 — COMMERCIALISATION, REHEARSED ON VIRTUAL WST (Tier 5; delivered_by: 
       REPORTED 2026-11-27 (the Owner's local session, that afternoon, UK time) (W1262): the Owner sent the Cambridge
       Muslim College letter (FU-1838) at 11:53:59 that day, the Owner's own act ahead of ruling 5's hold, which from
       then no longer covers it; the row stays open until the College answers.
+      OWNER RULING 2026-11-28 (about 14:15 UK time, in chat: the nine decisions of that afternoon's update and the
+      testers' direction accepted) (W1740), item 3: the made-up learners' progress is kept only after the
+      religious-data opt-in, on wording the Owner approves after the solicitor (FU-1817); the Owner approves the draft
+      wording for synthetic tester accounts only, by one command, so the AI passes can run; round W1729 builds it
+      (FU-1930). The outside readings: rounds may read, before the audit, the translation's 1930 edition and its
+      translator's death (to show it is public domain), Tanzil's licence and the Quran text service's terms and
+      layout, the Owner approving the sites if asked (FU-1889); and the four found along the way are built as planned:
+      the two saved API answers removed with no history rewrite, the credits added (FU-1921), the layout said "not
+      mapped" until checked (FU-1922), consent first and the recall score never stored: rounds W1724, W1725, W1726 and
+      W1729.
+      OWNER RULING 2026-11-28 (about 15:35 to 22:20 UK time, in chat: the afternoon's and evening's rulings on the
+      legal review, scope, rounds, reviews, review access and the four features) (W1740). About 20:45, in the Owner's
+      words: "scoring a recitation, ask an AI 'Ask-a-Scholar', an AI composing Qur'an Arabic, child accounts on the
+      live site features i feel are critical for AI mediated Quran Education Platform so must be carefully calibrated
+      validated verified not excluded"; and "i want to see a completed product as per vision and additional content to
+      plan". The four earlier exclusions are reversed: recitation scoring, AI Ask-a-Scholar, AI composition involving
+      Qur'an Arabic (in its safe form: the Arabic shown is always the verified source text, checked byte for byte, and
+      any Arabic a model outputs that does not match it is blocked and logged) and child accounts are built,
+      calibrated, validated and verified, held from the public and on for review-access accounts; the Fitrah Spectrum
+      is built in full (its self-report form and the vision's form, calibrated). A later round charters them as plan
+      items, not this one; their effects were applied to the measure of the vision's work by about 21:00. About 21:40
+      the Owner asked whether recitation scoring and AI Ask-a-Scholar may be labelled AI generated and calibrated
+      autonomously against trusted sources to save complexity, cost and time; the recommendation applies unless the
+      Owner says otherwise (rounds W1951 to W1955): each labelled AI generated, a person's review optional while
+      access is review-only, autonomous calibration against licence-checked references (word-level errors by the known
+      text; tajwid rules against open-licensed reference recitations with synthesised errors; answers checked sentence
+      by sentence against their cited sources), a ruling on a person's own case still refused, a rule below its
+      threshold not shown, revisited before any public release. About 21:50, in the Owner's words: "Children should
+      get these features to aid their learning, again features should be calibrated validated verification and
+      guardians informed on signup as with adult users" (P5.21).
  P5.18 [chartered W711 · the OWNER asked on 2026-10-13 that seven external documents on legal operations,
       contracts, premises and asset finance be critiqued, verified and added to the plan; assessment
       section 31;] THE ENTERPRISE'S OWN AGREEMENTS, AS RECORDS THAT SAY ONLY WHAT IS TRUE OF THEM.
@@ -8626,6 +8771,9 @@ PHASE P5 — COMMERCIALISATION, REHEARSED ON VIRTUAL WST (Tier 5; delivered_by: 
       SEQUENCE: clause 1 first (the sources are open and already rows in part); clause 6 with it; clause 2
       when each work's terms have been read; clauses 3 and 4 with the clause they check; clause 5 next;
       clause 7 as documents; clause 8 when a scholar is named.
+      OWNER RULING 2026-11-28 (about 14:15 UK time, in chat: the nine decisions of that afternoon's update and the
+      testers' direction accepted) (W1740): the Owner asks the Quran Foundation, through the developer account and
+      when convenient, whether a commentary may be shown word for word; nothing is shown meanwhile (FU-1081).
  P5.21 [chartered W739 · the OWNER ruled on 2026-10-14: "I want the tools built so that the scholar can see what
       to approve as a whole"] THE CHILDREN'S EDUCATION AND QURAN TOOLS, BUILT AND HELD, WITH ONE APPROVAL PACK.
       MEASURED FIRST: no children's tool exists; the scholar gate approves one text at a time, so a scholar could
@@ -8667,6 +8815,16 @@ PHASE P5 — COMMERCIALISATION, REHEARSED ON VIRTUAL WST (Tier 5; delivered_by: 
       the tool receives or retains."; the restart's later item (a) gives each tool's entry what it receives and what
       it retains, which re-opens review (row FU-1929). OWNER RULING 2026-11-22 (decision 11): guardian relationships
       are held behind this gate; a guardian is a separately governed link, not an RBAC role.
+      OWNER RULING 2026-11-28 (about 15:35 to 22:20 UK time, in chat: the afternoon's and evening's rulings on the
+      legal review, scope, rounds, reviews, review access and the four features) (W1740). About 20:45 the Owner ruled
+      that child accounts and the children's tools are built, calibrated, validated and verified, not excluded, on for
+      review with made-up children only, nothing public; and about 21:50, in the Owner's words: "Children should get
+      these features to aid their learning, again features should be calibrated validated verification and guardians
+      informed on signup as with adult users": children get recitation scoring and AI Ask-a-Scholar, calibrated and
+      verified; a guardian is informed at sign-up, the consent names each feature, and the guardian can switch each
+      off; child-mode limits apply. This item's gate and its approval pack are unchanged, and a grant never skips an
+      approval step. About 22:20: the child learner the Owner reviews as is a made-up child with the Owner's adult
+      account as guardian (P4.2).
  P5.22 [chartered W754 · OWNER RULING 2026-11-06, accepting FU-1086's recommendation] THE FINAL AUDIT — UNCAPPED,
       CENSUS-PARTITIONED. The Owner's ruling of 2026-10-12 (the final audit is uncapped and census-partitioned; its
       instrument is built, guarded and calibrated in its own round; it runs after Phase 5 and the sign-in readiness
@@ -8708,6 +8866,25 @@ PHASE P5 — COMMERCIALISATION, REHEARSED ON VIRTUAL WST (Tier 5; delivered_by: 
       the numbers. The timeline estimate: build complete about 15-22 December; this audit about 22 December to early
       January; its arising items early to mid January; the AI tester passes mid to late January, then the live pass;
       the outside reviewer about late January to early February; real invitations in February.
+      OWNER RULING 2026-11-28 (about 15:35 to 22:20 UK time, in chat: the afternoon's and evening's rulings on the
+      legal review, scope, rounds, reviews, review access and the four features) (W1740). About 17:00, the Owner
+      extended the eight-hour work cycles to 28 February 2027, in the Owner's words "Yes to; 28 Feb 2027, at the same
+      steady pace, so the work carries straight on"; the end date is to be revisited with the measure of the vision's
+      work. About 17:15, in the Owner's words: "I want a complete product as per vision, so complete before audit":
+      every open item's remaining clause work is built before this audit, the new-feature clauses included, found low
+      rows built and not carried, the audit's gate unchanged (every Phase 5 build item closed first), and the Owner
+      told if a week finds more rows than it closes. About 19:10, in the Owner's words: "yes to question one about
+      scope I want 'complete as per vision' so yes every item in the plan built in full before the audit. I want
+      complete vision realised please". About 19:15 the Owner chose that the vision's features no item charters are
+      built before this audit too, each in the form the Owner's rules allow; a later round charters them as items, not
+      this one. About 19:25, in the Owner's words: "I think you can have much bigger rounds to shorten time line":
+      rounds of 3 to 5 builder-days. About 19:45, in the Owner's words: "yes go with your recommendation, I want you
+      to optimise for speed efficiency shortening time to completion": two reviews only where a miss could harm or
+      leak (children, care, isolation between accounts or entities, money, religious-content release), one review for
+      records, legal wording, documents, pages and tests, a round with two reviews at most 4 to 5 builder-days. About
+      20:45, every built feature reviewable and nothing public, and the product completed before further letters
+      (P4.2). The timeline estimate of about 10:55 above therefore no longer holds: build complete follows the
+      vision's work, an estimate and not a ruled date.
  COMPLETE when P5.1–P5.5 hold AND the whole rehearsal has run once on virtual WST with every figure
    in its summary computed from a store — at which point P4.6 is a rail swap and not a leap.
 

@@ -2058,6 +2058,116 @@
    "read_by": "round W1693, the publisher's own text (its data file at legislation.gov.uk) of sections 1200, 1201, 1202 and 1204 as they stand (the version it serves, valid from 2026-07-16), read whole",
    "says": "Part 41, chapter 2 (business names of an individual or a partnership). Section 1200: the chapter applies to an individual or partnership carrying on business in the United Kingdom under a business name, a name other than the individual's surname with no addition but a forename or initial (paraphrased). Section 1201: the information required is the individual's name and an address at which service of any document relating to the business will be effective, in the United Kingdom where there is a place of business there. Section 1202: it is stated in legible characters on business letters, written orders for goods or services, invoices and receipts, and written demands for payment, and given by written notice to anyone who asks. Section 1204: a notice of it is displayed at premises where the business is carried on and to which customers or suppliers have access.",
    "not_read": "the rest of the Act, section 1203 (large partnerships) and any regulations under sections 1202 and 1204"
+  },
+  {
+   "id": "ico-dpia-when",
+   "names": [
+    "ICO DPIA guidance: when do we need to do a DPIA"
+   ],
+   "used_by": [
+    "docs/compliance/DPIA_WELLBEING_DRAFT.md"
+   ],
+   "kind": "regulator guidance",
+   "nation": [
+    "England",
+    "Wales",
+    "Scotland",
+    "Northern Ireland"
+   ],
+   "status": "current",
+   "page": "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/accountability-and-governance/data-protection-impact-assessments-dpias/when-do-we-need-to-do-a-dpia/",
+   "read_on": "2026-11-28",
+   "read_by": "round W1756 (merged round M01), the page read whole as text",
+   "says": "Article 35(3) names three kinds of processing that always need a DPIA, among them large-scale processing of the special categories of Article 9(1). The European guidelines' nine criteria may indicate likely high risk (among them sensitive or highly personal data, vulnerable data subjects and innovative technology); in most cases two together indicate a DPIA is needed. The ICO's own list adds, among others, innovative technology including AI, the targeting of children or other vulnerable individuals, and tracking. The overview page says the guidance is under review because of the Data (Use and Access) Act. This is the reader's summary and is not legal advice.",
+   "not_read": "the WP29 guidelines (WP248) the page cites; the ICO's sample DPIA template"
+  },
+  {
+   "id": "ico-dpia-how",
+   "names": [
+    "ICO DPIA guidance: how do we do a DPIA"
+   ],
+   "used_by": [
+    "docs/compliance/DPIA_WELLBEING_DRAFT.md"
+   ],
+   "kind": "regulator guidance",
+   "nation": [
+    "England",
+    "Wales",
+    "Scotland",
+    "Northern Ireland"
+   ],
+   "status": "current",
+   "page": "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/accountability-and-governance/data-protection-impact-assessments-dpias/how-do-we-do-a-dpia/",
+   "read_on": "2026-11-28",
+   "read_by": "round W1756 (merged round M01), the page read whole as text, with the guidance's overview page (its contents and its note that it is under review)",
+   "says": "Seven steps: identify the need for a DPIA; describe the processing (its nature, scope, context and purposes); consider consultation (seek and document the views of individuals unless there is a good reason not to); assess necessity and proportionality (including the lawful basis, function creep, data quality, minimisation, privacy information, individuals' rights, processors and international transfers); identify and assess risks, by both likelihood and severity, with a structured matrix; identify measures to mitigate them; sign off and record outcomes, including the residual risk and whether the ICO must be consulted (a high risk that remains is consulted on before the processing). A DPO's advice is sought where one exists. The overview page dated its latest update 20 November 2026 and says the guidance is under review because of the Data (Use and Access) Act. This is the reader's summary and is not legal advice.",
+   "not_read": "the matrix itself (a picture, not read as text); the sample template; the pages on consulting the ICO"
+  },
+  {
+   "id": "uk-gdpr-article-35",
+   "names": [
+    "UK GDPR Article 35"
+   ],
+   "used_by": [
+    "docs/compliance/DPIA_WELLBEING_DRAFT.md"
+   ],
+   "kind": "statute",
+   "nation": [
+    "England",
+    "Wales",
+    "Scotland",
+    "Northern Ireland"
+   ],
+   "status": "current",
+   "page": "https://www.legislation.gov.uk/eur/2016/679/article/35",
+   "read_on": "2026-11-28",
+   "read_by": "round W1756 (merged round M01), the publisher's own text of the article as it stands, read whole",
+   "says": "Article 35(1): where a type of processing, in particular using new technologies, is likely to result in a high risk to the rights and freedoms of natural persons, the controller shall carry out an assessment before the processing (paraphrased). 35(2): the data protection officer's advice is sought, where one is designated. 35(3)(b): an assessment is required in particular for processing on a large scale of special categories of data referred to in Article 9(1). 35(7): it contains at least a systematic description of the processing and its purposes, an assessment of necessity and proportionality, an assessment of the risks, and the measures envisaged. 35(9): where appropriate, the views of data subjects are sought.",
+   "not_read": "the article's amendments' own instruments; Article 36 (prior consultation)"
+  },
+  {
+   "id": "uk-gdpr-article-9",
+   "names": [
+    "UK GDPR Article 9"
+   ],
+   "used_by": [
+    "docs/compliance/DPIA_WELLBEING_DRAFT.md"
+   ],
+   "kind": "statute",
+   "nation": [
+    "England",
+    "Wales",
+    "Scotland",
+    "Northern Ireland"
+   ],
+   "status": "current",
+   "page": "https://www.legislation.gov.uk/eur/2016/679/article/9",
+   "read_on": "2026-11-28",
+   "read_by": "round W1756 (merged round M01), the publisher's own text of the article as it stands, read whole",
+   "says": "Article 9(1): processing of personal data revealing racial or ethnic origin, political opinions, religious or philosophical beliefs or trade union membership, of genetic data, biometric data for uniquely identifying a person, data concerning health or a person's sex life or sexual orientation is prohibited. 9(2): paragraph 1 does not apply if the processing is based on Article 6(1) and one of the listed conditions applies, among them (a) the data subject's explicit consent for one or more specified purposes.",
+   "not_read": "Article 6 (the lawful bases), read by no round here"
+  },
+  {
+   "id": "dpa-2018-schedule-1",
+   "names": [
+    "Data Protection Act 2018, Schedule 1"
+   ],
+   "used_by": [
+    "docs/compliance/DPIA_WELLBEING_DRAFT.md"
+   ],
+   "kind": "statute",
+   "nation": [
+    "England",
+    "Wales",
+    "Scotland",
+    "Northern Ireland"
+   ],
+   "status": "current",
+   "page": "https://www.legislation.gov.uk/ukpga/2018/12/schedule/1",
+   "read_on": "2026-11-28",
+   "read_by": "round W1756 (merged round M01), the publisher's own text of the schedule as it stands (up to date, the page says, with changes in force on or before 27 November 2026), its Part 1 read",
+   "says": "Schedule 1 sets out the conditions for processing special categories of personal data; Part 1 is headed conditions relating to employment, health and research, and several conditions require an appropriate policy document (Part 4). Which condition, if any, bears on a person's own wellbeing record is not concluded here: it is a question for the solicitor.",
+   "not_read": "Parts 2 to 4 in full"
   }
  ]
 }
