@@ -113402,6 +113402,10 @@ def test_w1501_the_owners_afternoon_rulings_of_2026_11_27_are_recorded_where_rea
         if before:
             assert before in body and body.index(before) < body.index(rm), (slot, "the earlier ruling is not kept above")
         said = body.split(rm, 1)[1]
+        #  W1670 (2026-11-27), ON PURPOSE (added 2026-11-28): what this round wrote ends where the next dated entry
+        #  begins; W1670's request at P4.1 follows decision 13 and is W1670's to hold (test_w1670)
+        nxt = re.search(r"OWNER (?:RULING|REQUEST|DIRECTION|WORD) \d{4}-\d{2}-\d{2}", said)
+        said = said[:nxt.start()] if nxt else said
         written.append(said)
         return said
 
@@ -115647,3 +115651,278 @@ def test_w1508_every_journey_declares_by_one_per_domain_rule_and_religion_care_c
         for setter in ('environ["AI_ALLOW_' + 'EXTERNAL"]', "environ['AI_ALLOW_" + "EXTERNAL']",
                        "setenv(" + '"AI_ALLOW_' + 'EXTERNAL"'):     # written in parts: this guard sets no switch either
             assert setter not in src, (rel, setter)
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1670 - the Owner's request of 2026-11-27 (about 20:05) for the first outside reviewer, early January 2027
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+_W1670_RQ = "OWNER REQUEST 2026-11-27 (about 20:05, from the Owner's local session) (W1670)"
+_W1670_TITLE = "Invite the first outside reviewer, early January 2027, after the final audit"
+_W1670_ACCEPT = ("ACCEPT: met when the Owner's live retest passes, the invite flow (W1671) and the reviewer role (W1672) "
+                 "are live, and the Owner has the day's checklist.")
+_W1670_HEADING = "DRAFT, not published: awaiting the Owner's approval; replaced by the solicitor-reviewed terms"
+_W1670_CHECK = "docs/OUTSIDE_REVIEWER_CHECKLIST.md"
+_W1670_NOTICE = "docs/business/INVITED_TESTER_NOTICE_DRAFT.md"
+
+
+def test_w1670_the_first_outside_reviewer_is_an_owner_row_with_its_checklist_and_a_notice_held_as_a_draft(monkeypatch):
+    """W1670 (records). The Owner asked on 2026-11-27, about 20:05, for one outside reviewer to be invited in early
+    January 2027, after the final audit, and for the hold on invitations to stand until the Owner says go. Held here:
+    1. one OWNER row, found by its title, owner-gated and open, whose why carries the ACCEPT the Owner gave (the live
+       retest, the invite flow W1671 and the reviewer role W1672 live, and the day's checklist), the two documents,
+       the hold, and FU-1817's acceptance of 2026-11-20 that no one but the Owner is invited until the solicitor has
+       answered, which the plan's list still carries while that row is open;
+    2. the checklist, one page: the four [CONFIRM] lines settled and the reply sent; once they reply yes, sign in as
+       administrator, the invite page (W1671), the reviewer role, the single-use link valid 72 hours, sent from the
+       Owner's own email, in that order; the revoke in one step (W1672); the hold until the Owner says go; self-serve
+       sign-up off; and FU-1817's acceptance as the default: while the solicitor's review is in progress the invitation
+       waits, unless the Owner's go says this one goes ahead of it; and P4.2's two pre-flights of the invited stage
+       (FU-1863, FU-1878), whether one outside reviewer is that stage being the Owner's to say;
+    3. the notice: headed DRAFT, not published, as a business document stands (the W703 rules), its tester-facing text
+       saying each thing asked (an early version; AI answers that can be wrong and are not legal, medical or other
+       professional advice; what is kept, account, entries and feedback, and where; deletion by email, the
+       administrator's command removing the account), in plain words, with nothing about prices or charges; its one
+       [CONFIRM] strikes the outside-model sentence while FU-1947's gap stands with the switch on, and its grounds say
+       a person's erasure through every store (FU-1863) is not built; where it says the records are (us-central1, the
+       14-day backups) is where the deploy guide puts them, and that an administrator reads everything is
+       user_can_access's rule;
+    4. nothing reads the notice: no page, route, script or configuration names it, and no page holds its words;
+    5. P4.1, the plan's Owner list and the local notes each carry the request, dated, naming the row, and say the
+       invitations stay held until the Owner says go;
+    6. nothing the round wrote names a person, an e-mail address, a host or domain, a network address or a
+       telephone number, or gives anyone a gendered pronoun;
+    7. no switch is set: sign-in, self-serve sign-up, the external model and real money read off with nothing set."""
+    import json
+    import pathlib
+    import re
+    import subprocess
+    from agentic_core import plan_followups as _fu
+    root = pathlib.Path(__file__).resolve().parents[1]
+    flat = lambda t: " ".join(t.split())   # noqa: E731
+    read = lambda rel: (root / rel).read_text(encoding="utf-8")   # noqa: E731
+    reg = json.loads(read("docs/FOLLOWUPS.json"))["items"]
+    rows = {r["id"]: r for r in reg}
+    written = []
+
+    def before(text, *parts):
+        """Each part is in the text once, and in this order."""
+        at = []
+        for p in parts:
+            assert text.count(p) == 1, ("not said once", p[:70], text.count(p))
+            at.append(text.index(p))
+        assert at == sorted(at), ("not in order", [p[:40] for p in parts])
+
+    #  1. the row
+    hit = [r for r in reg if r.get("title") == _W1670_TITLE]
+    assert len(hit) == 1, ("the reviewer's row is not registered once by its title", len(hit))
+    row = hit[0]
+    rid = row["id"]
+    #  the invitation is the Owner's act: a round that closes the row on the Owner's word changes this leg on purpose
+    assert (row["slot"], row["owner_gated"], row["status"]) == ("OWNER", True, "open"), (rid, row["slot"], row["status"])
+    assert row["source"].startswith("W1670 (") and row.get("slot_source", "").startswith("OWNER ("), (rid, row["source"])
+    why = row["why"]
+    assert why.startswith(_W1670_RQ + ":") and why.endswith(_W1670_ACCEPT), (rid, "its why is not dated or has no ACCEPT")
+    for s in (_W1670_CHECK, _W1670_NOTICE, "The hold on invitations stands until the Owner says go, in January.",
+              "four [CONFIRM] lines", "an account is offered only once the reviewer replies yes",
+              "valid 72 hours, which the Owner sends from their own email: the server sends no email",
+              "self-serve sign-up stays off", "it is revoked in one step",
+              "no one but the Owner is invited until the solicitor's engagement has answered"):
+        assert s in why, (rid, "its why does not say", s)
+    written += [row["title"], why, row["slot_source"], row["source"]]
+    fable = read("docs/FABLE_DELIVERY_PROMPT.md")
+    raw_still = fable.split("STILL WITH THE OWNER", 1)[1].split("THAT IS THE WHOLE LIST.", 1)[0]
+    still = flat(raw_still)
+    if rows["FU-1817"]["status"] == "open":
+        assert "no one but you is invited, until it has answered" in still, "the list lost FU-1817's acceptance"
+
+    #  2. the checklist
+    check = read(_W1670_CHECK)
+    assert len(check.splitlines()) <= 70, ("the checklist is longer than one page", len(check.splitlines()))
+    fc = flat(check)
+    assert f"(row {rid}, W1670," in fc and "**The hold stands until you say go.**" in fc, "the checklist's opening"
+    assert "It names no person, no email address and no domain" in fc, "the checklist does not say it names no one"
+    day = check.split("## On the day", 1)[1].split("\n## ", 1)[0]
+    confirm = day.split("four [CONFIRM] lines", 1)[1].split("A line that is not true that day", 1)[0]
+    lines = [ln.strip() for ln in confirm.splitlines() if ln.strip().startswith("- ")]
+    assert len(lines) == 4, ("the reply's [CONFIRM] lines are not four", lines)
+    for ln, s in zip(lines, ("the UK (.co.uk) site is live", "the final audit's result", "the November live-test gaps "
+                             "fixed and retested", "the solicitor's review, done or in progress")):
+        assert ln.startswith("- " + s), ("a [CONFIRM] line is not the Owner's", ln[:70], s)
+    before(flat(day), "settle its four [CONFIRM] lines", "Send the reply from your own email",
+           "When they reply yes", "sign in to the live site as administrator", "open the invite page (W1671)",
+           "the reviewer role, never administrator", "copy the single-use link the page shows",
+           "valid for 72 hours", "send it from your own email",
+           "never paste it into a chat, a file or the repository",
+           "Tell the cloud session the date the account was made, never their name or email address.")
+    later = flat(check.split("## Later: taking the access away", 1)[1].split("\n## ", 1)[0])
+    assert later.startswith("Revoking the reviewer is one step, on the page W1672 builds"), later[:100]
+    assert "(docs/DEPLOYMENT.md, step 12)" in later and "It removes the account only" in later, later[:300]
+    guide = read("docs/DEPLOYMENT.md")
+    s12 = guide.split("**Step 12. ", 1)[1].split("**Step 13. ", 1)[0]
+    assert "python -m agentic_core.auth.remove_account NAME" in s12, "the account's removal left step 12"
+    pre = flat(check.split("## Before the day", 1)[1].split("\n## ", 1)[0])
+    assert "**Step 8. A release, and a rollback, are the same two commands**" in guide, "the release step moved"
+    for s in ("Your live retest has passed", "The invite page (W1671) and the reviewer role (W1672) are live",
+              "both rounds have landed, and the release that carries them is deployed (docs/DEPLOYMENT.md, step 8)",
+              #  P4.2's pre-flights of the invited stage (2026-11-22): whether one reviewer is that stage is the Owner's
+              "P4.2 puts accounts for people you name behind two pre-flights that rounds build",
+              "drilled on made-up accounts (FU-1863), and the return measurement (FU-1878)",
+              "Whether one outside reviewer is that stage is yours to say when you say go; if it is, the invitation "
+              "waits for both rows to close.",
+              "The final audit has run (P5.22)", _W1670_NOTICE, "It is published only on your word",
+              "no one but you is invited until the solicitor's engagement has answered (FU-1817)",
+              "where another person's data may be kept is one of its questions (P4.5)",
+              #  the accepted hold is the default: an invitation ahead of the solicitor is the Owner's word, never assumed
+              "If the review is still in progress on the day, the invitation waits for it, unless you say, when you say "
+              "go, that this one goes ahead of it; the record then carries your word."):
+        assert s in pre, ("the checklist's before-the-day steps do not say", s)
+    stays = flat(check.split("## What stays as it is", 1)[1])
+    assert stays.startswith("Self-serve sign-up stays off.") and "Nothing in this checklist turns a switch on." in stays
+    written.append(check)
+
+    #  3. the notice: headed as a draft, standing as every business document does, saying what was asked in plain words
+    notice = read(_W1670_NOTICE)
+    assert notice.split("\n", 1)[0] == "# " + _W1670_HEADING, ("the notice is not headed as a draft", notice[:120])
+    opening = flat(notice.split("\n## ", 1)[0])
+    for s in ("**DRAFT until the Owner ratifies it.**", f"Written by W1670 (row {rid})", "Nothing shows it yet",
+              "it is shown to no one until the Owner approves it", "The terms a solicitor has reviewed (row FU-1817) "
+              "replace it once they exist", "says nothing about prices or charges"):
+        assert s in opening, ("the notice's opening does not say", s)
+    from agentic_core.app_mvp import app as _app1670
+    plan_slots = {i["slot"] for i in _fu.plan_items(fable)}
+    routes = {(m, r.path) for r in _app1670.routes for m in (getattr(r, "methods", None) or ())}
+    assert _w703_faults(notice, root, plan_slots, set(rows), routes) == [], _w703_faults(notice, root, plan_slots,
+                                                                                       set(rows), routes)
+    tester = notice.split("## The notice, as an invited tester reads it", 1)[1].split("\n## ", 1)[0]
+    quoted = [ln for ln in tester.strip().splitlines()]
+    assert quoted and all(ln == ">" or ln.startswith("> ") for ln in quoted), "the tester's text is not one quoted block"
+    said = flat(" ".join(ln[2:] for ln in quoted))
+    for s in ("This is an early version of the platform.", "**AI answers can be wrong.**",
+              "Nothing it writes is legal, medical, financial or other professional advice",
+              "**What is kept about you, and where**", "- Your account: your name and the email address you were "
+              "invited at, your role", "Your password itself is not kept.", "- What you enter:", "- Your feedback:",
+              "- Where: on the platform's own server", "each kept for 14 days", "- Who can read it: the platform's "
+              "administrator can read everything kept on it", "**Deleting your account**",
+              "Email the person who invited you and ask for your account to be deleted.",
+              "The platform's administrator removes it with a command on the server, and you can no longer sign in.",
+              "That command removes your account only",
+              "a machine rented from Google Cloud in its us-central1 region, in the United States",
+              "Requests about religion, care or children's education are never sent.",
+              "A copy can stay in the daily backups for up to 14 days after anything is removed."):
+        assert s in said, ("the tester's text does not say", s)
+    #  where the notice says the records are is where the deploy guide puts the machine and its backups
+    for s in ("gcloud compute instances create workstation --zone=us-central1-a", "--storage-location=us-central1",
+              "**Step 5. The backup: a daily snapshot of the data disk, kept 14 days**"):
+        assert s in guide, ("the deploy guide no longer puts the records where the notice says", s)
+    assert not re.search(r"\b(?:prices?|pricing|charg\w*|fees?|pay\w*|paid|costs?|free|subscri\w*|money|refund\w*)\b"
+                         r"|[£$€]", said, re.I), ("the tester's text speaks of money", said[:200])
+    #  plain words: no row, round, file, code or route, and no sentence past 40 words
+    assert not re.search(r"\bFU-\d+|\bW\d{3,}\b|`|docs/|\.py\b|/api/|\bAPI\b|_", said), ("the tester's text is not plain",
+                                                                                          said[:200])
+    long_ones = [s for s in re.split(r"(?<=[.:;?!])\s+", re.sub(r"\[CONFIRM:[^\]]*\]", "", said)) if len(s.split()) > 40]
+    assert long_ones == [], ("a sentence in the tester's text is too long", long_ones[:2])
+    assert said.count("[CONFIRM:") == 1, "the notice's line for the Owner to settle is not one"
+    #  the outside-model sentence is not yet true with the switch on (FU-1947): the [CONFIRM] says so and strikes it
+    held = said[said.index("[CONFIRM:"):]
+    held = held[:held.index("]") + 1]
+    assert ("while it is on, the sentence before this one is true only once the gap named under \"What each line "
+            "rests on\" is closed, and until then it is struck.]") in held, ("the [CONFIRM] does not hold the "
+                                                                       "outside-model line back", held)
+    rests = notice.split("## What each line rests on", 1)[1]
+    for s in ("[deferred: W1671 builds the invite page]", "[deferred: W1672 builds the reviewer role]",
+              "[observed: `agentic_core/auth/remove_account.py`]", "[observed: `docs/DEPLOYMENT.md`, steps 5 and 7]",
+              "Row FU-1947 records three callers",
+              "No command yet removes a person's entries from every store their data reaches",
+              "a person's erasure through every store is row FU-1863, not built yet",
+              "a request to remove the entries as well is carried out by hand",
+              "An administrator can read every record the platform keeps: with sign-in on, user_can_access lets an "
+              "administrator see everything"):
+        assert s in flat(rests), ("the notice does not say what it rests on", s)
+    assert "with auth enabled: admins see everything" in flat(read("agentic_core/auth/core.py")).lower(), (
+        "user_can_access no longer lets an administrator see everything: the notice's who-can-read line is stale")
+    #  read flat, so a later round that reflows the command's docstring (W1672's revoke) does not trip it on line breaks
+    assert "The person's records in the platform's other stores are not touched." in flat(read(
+        "agentic_core/auth/remove_account.py")), "the command now removes more than the account: the notice is stale"
+    written.append(notice)
+
+    #  4. nothing reads the notice, and no page holds its words
+    listed = subprocess.run(["git", "-C", str(root), "ls-files", "-co", "--exclude-standard", "-z"], capture_output=True)
+    files = [f for f in listed.stdout.decode("utf-8", "replace").split("\0") if f]
+    assert listed.returncode == 0 and len(files) > 1000, ("the tree's files could not be listed", listed.returncode)
+    names, holds, scanned = [], [], 0
+    marks = ("AI answers can be wrong.", "Email the person who invited you and ask for your account to be deleted.")
+    for rel in files:
+        if rel.startswith(("docs/", "integration_tests/", "tests/", "_archive/")) or "node_modules/" in rel:
+            continue
+        if pathlib.Path(rel).suffix.lower() not in (".py", ".ts", ".tsx", ".js", ".mjs", ".cjs", ".json", ".html",
+                                                    ".sh", ".yml", ".yaml", ".toml", ".md"):
+            continue
+        try:
+            text = (root / rel).read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        scanned += 1
+        if "INVITED_TESTER_NOTICE" in text:
+            names.append(rel)
+        if ("can be" in text or "invited you" in text) and any(m in flat(text) for m in marks):
+            holds.append(rel)
+    assert scanned > 500, ("too few files were read to mean anything", scanned)
+    assert names == [], ("code or configuration names the notice, so it could be published", names)
+    assert holds == [], ("a page or script holds the notice's words, so it is published unapproved", holds)
+
+    #  5. the plan's P4.1, its Owner list and the local notes
+    m = re.search(r"\n P4\.1 ", fable)
+    p41 = flat(fable[m.start():re.compile(r"\n P\d+\.\d+ ").search(fable, m.end()).start()])
+    assert p41.count(_W1670_RQ) == 1, "P4.1 does not carry the request once"
+    line = p41[p41.index(_W1670_RQ):]
+    line = line[:line.index("no switch is set.") + len("no switch is set.")]
+    for s in (f"with a reviewer role and not as an administrator ({rid})", "valid 72 hours",
+              "the reviewer role (W1672, revoked in one step)", _W1670_CHECK, _W1670_NOTICE,
+              "Self-serve sign-up stays off.", "Invitations stay held until the Owner says go, in January; no round "
+              "sends one, and no switch is set."):
+        assert s in line, ("P4.1's line does not say", s)
+    written.append(line)
+    head = f"{rid} (W1670): requested on 2026-11-27 (about 20:05):"
+    assert still.count(head) == 1, "the plan's Owner list has not the row's entry once"
+    entry = still[still.index(head):]
+    entry = entry[:entry.index("no round sends one.") + len("no round sends one.")]
+    assert not re.search(r"FU-\d+ \(W\d+[a-z]?\):", entry[len(head):]), "the entry runs into another"
+    for s in ("invite the first outside reviewer in early January 2027, after the final audit", "valid 72 hours, from "
+              "your own email", _W1670_CHECK, _W1670_NOTICE, "Invitations stay held until you say go, in January"):
+        assert s in entry, ("the list's entry does not say", s)
+    written.append(entry)
+    notes = read("docs/RESUME_ON_MY_MACHINE.md")
+    upd = re.search(r"Updated (20\d\d-\d\d-\d\d) \(([^)]*)\)\.", flat(notes))
+    assert upd and "W1670" in upd.group(2).split(", "), "the notes' updated line"
+    yours = flat(notes.split("- **Still yours:**", 1)[1].split("\n- **", 1)[0])
+    ny = yours[yours.index("In early January 2027, after the final audit: inviting the first outside reviewer"):]
+    ny = ny[:ny.index("Invitations stay held until you say go.") + len("Invitations stay held until you say go.")]
+    assert f"({rid})" in ny and "the single-use link, valid 72 hours, sent from your own email" in ny, ny[:200]
+    written.append(ny)
+
+    #  6. no person, e-mail address, host, network address or telephone number; no gendered pronoun
+    stem = "workstation" + "idbo"
+    for text in written:
+        low = text.lower()
+        assert stem not in low, ("the domain is named", text[:120])
+        assert not re.search(r"\b[a-z0-9-]+\.(?:co\.uk|com|net|org|io|ai|dev)\b", low), ("a host name", text[:120])
+        assert not re.search(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", text), ("an e-mail address", text[:120])
+        assert not re.search(r"\b\d{1,3}(?:\.\d{1,3}){3}\b", text), ("a network address", text[:120])
+        assert not re.search(r"(?<![\w.-])(?:\+44\s?\d|0\d)[\d \-]{8,13}\d\b", text), ("a telephone number", text[:120])
+        assert not re.search(r"\b(?:Mr|Mrs|Ms|Miss|Dr)\.?\s+[A-Z][a-z]+", text), ("a person named", text[:120])
+        assert not re.search(r"\b(?:he|him|his|himself|she|her|hers|herself)\b", low), ("a gendered pronoun", text[:120])
+        assert "instructor" not in low and "former" not in low, ("the reviewer is described", text[:120])
+        assert not re.search(r"\b(?:AUTH_ENABLED|SELF_SERVE_SIGNUP\w*|AI_ALLOW_EXTERNAL|REAL_MONEY_ENABLED)\b\s*[=:]",
+                             text), ("a switch is set in the round's words", text[:120])
+
+    #  7. no switch is set
+    for name in ("AUTH_ENABLED", "SELF_SERVE_SIGNUP_ENABLED", "AI_ALLOW_EXTERNAL", "REAL_MONEY_ENABLED"):
+        monkeypatch.delenv(name, raising=False)
+    from agentic_core.config import Settings
+    from agentic_core.auth import core as _auth
+    from agentic_core.ai.native import model_resource as _mr
+    from agentic_core.economy import owner_payments as _op
+    assert Settings().auth_enabled is False and _auth.self_serve_signup_enabled() is False, "a sign-in switch is on"
+    assert _mr.external_allowed() is False and _op.REAL_MONEY_ENABLED is False, "the external or real-money switch is on"
+    env = read(".env.example")
+    assert "\nAI_ALLOW_EXTERNAL=false\n" in env and "\nAUTH_ENABLED=false " in env, "the example environment sets a switch"
