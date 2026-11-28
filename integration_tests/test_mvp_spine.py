@@ -3839,12 +3839,24 @@ def test_orchestrator_adapts_to_model_health(client):
     # The learning APPLICATION: a model resource with a clearly-poor recorded track record is
     # deprioritised below the always-available native floor (so we stop wasting time on it).
     # Native is never demoted; infra-level model_attempt records stay out of the user-facing views.
-    from agentic_core.api.operational_excellence import model_health
+    from agentic_core.api.operational_excellence import model_health, record_outcome
     from agentic_core.ai.native.orchestrator import _reorder_by_health
+    #  W1681 (2026-11-28, FU-1904) - CHANGED ON PURPOSE, reversing W672's designed behaviour. These six failed
+    #  attempts were written through POST /operations/record, and a caller's rows scored a model's health: with
+    #  sign-in on, any signed-in person could write five and put the promoted local model behind the floor for
+    #  everyone. A caller's rows are now kept, stamped caller-reported, and score no model; the platform's own recorded
+    #  attempts (record_outcome, as the orchestrator's _record_model writes them) still demote it.
+    _before = (model_health().get("flaky") or {}).get("runs", 0)
+    _order = _reorder_by_health(["flaky", "native"])
     for _ in range(6):
-        client.post("/api/v1/operations/record",
-                    json={"kind": "model_attempt", "resource": "model:flaky", "served_by": "flaky",
-                          "duration_ms": 25000, "success": False})
+        r = client.post("/api/v1/operations/record",
+                        json={"kind": "model_attempt", "resource": "model:flaky", "served_by": "flaky",
+                              "duration_ms": 25000, "success": False})
+        assert r.status_code == 200 and r.json()["reported_by"] == "caller", r.text[:300]
+    assert (model_health().get("flaky") or {}).get("runs", 0) == _before, "a caller's attempts scored a model"
+    assert _reorder_by_health(["flaky", "native"]) == _order, "a caller's attempts moved a model"
+    for _ in range(6):
+        record_outcome("model_attempt", "model:flaky", served_by="flaky", duration_ms=25, success=False)
     h = model_health()
     assert h["flaky"]["runs"] >= 6 and h["flaky"]["success_rate"] < 0.6
     order = _reorder_by_health(["flaky", "native"])
@@ -53710,12 +53722,21 @@ def test_w672_a_figure_or_a_ledger_row_says_what_it_counts(client, monkeypatch):
     assert _s0["caller_reported_runs"] == 1 and _s0["in_house_rate_excluding_caller_reported"] is None, (
         "a rate over no platform row is a number", _s0)
     monkeypatch.undo()
-    #    the designed behaviour an older test holds: a caller-reported attempt still scores a model's health
+    #    W1681 (2026-11-28, FU-1904) - CHANGED ON PURPOSE: this leg held the designed behaviour W672 kept, that a
+    #    caller-reported attempt still scores a model's health. W1681 reverses it: with sign-in on, any signed-in person
+    #    could write failed attempts over this route and put the promoted local model behind the floor for everyone. A
+    #    caller's attempt is still accepted and kept, stamped and listed as caller-reported, and scores no model; the
+    #    platform's own recorded attempt still does.
     for _ in range(3):
-        assert client.post("/api/v1/operations/record", json={
-            "kind": "model_attempt", "resource": "model:w672", "served_by": "w672flaky",
-            "success": False}).status_code == 200
-    assert _oe.model_health()["w672flaky"]["runs"] >= 3, "caller-reported attempts no longer reach model health"
+        _ra = client.post("/api/v1/operations/record", json={
+            "kind": "model_attempt", "resource": "model:w672", "served_by": "w672flaky", "success": False})
+        assert _ra.status_code == 200 and _ra.json()["reported_by"] == "caller", _ra.text[:300]
+    assert "w672flaky" not in _oe.model_health(), "a caller-reported attempt still scores a model's health"
+    _kept = client.get("/api/v1/operations/outcomes", params={"kind": "model_attempt", "resource": "model:w672"}).json()
+    assert len(_kept["outcomes"]) >= 3 and all(o["reported_by"] == "caller" for o in _kept["outcomes"]), (
+        "a caller's attempt is not kept, or not said as caller-reported", _kept)
+    _oe.record_outcome("model_attempt", "model:w672", served_by="w672flaky", success=False)
+    assert _oe.model_health()["w672flaky"]["runs"] >= 1, "the platform's own attempt no longer scores the model"
     _op = _page("pages/OperationalExcellence.tsx")
     assert 'data-testid="ops-in-house-basis"' in _op and "{summary.in_house_rate_basis}" in _op
     assert "{summary?.in_house_rate_basis && (" in _op, "the basis line is behind a gate that is not its own field"
@@ -76743,6 +76764,11 @@ def test_w890_a_test_doubles_rows_move_out_of_the_operations_record_and_back(mon
     monkeypatch.setattr(q, "_busy", lambda: "")             # no backend answers in this test
 
     # 1. the writer is named, it is the one the rule's test doubles come from, and it writes into this run's store
+    #    W1681 (2026-11-28, FU-1904) - the writer now writes its "flaky" attempts through both doors: six through POST
+    #    /operations/record, which a caller's rows no longer score (reversing W672's designed behaviour: with sign-in
+    #    on, any signed-in person could put the promoted local model behind the floor that way), and six through the
+    #    platform's own record_outcome, which still demote it. Every one is served by "flaky" in this run's store, so
+    #    the writer named is the same, and the move below takes its rows whichever door wrote them.
     spine = (root / "integration_tests" / "test_mvp_spine.py").read_text(encoding="utf-8")
     writer = spine.split("def test_orchestrator_adapts_to_model_health(")[1].split("\ndef ")[0]
     assert '"served_by": "flaky"' in writer and "/api/v1/operations/record" in writer, "the writer is not the one named"
@@ -104959,8 +104985,9 @@ def test_w1203_a_model_becomes_the_default_only_when_an_administrator_promotes_a
             assert r.get("because") == "built", (rid, r.get("because"))
     ops = [r for r in rows.values() if r.get("title", "").startswith(
         "With sign-in on, any signed-in person can push the promoted local model behind the native floor")]
-    assert len(ops) == 1 and (ops[0]["status"], ops[0]["slot"], ops[0]["severity"]) == ("open", "P4.1", "medium"), (
-        "the operations row W1203's security review found is not registered open", ops)
+    assert len(ops) == 1 and (ops[0]["status"], ops[0].get("closed_by"), ops[0]["slot"], ops[0]["severity"]) in (
+        ("open", None, "P4.1", "medium"), ("done", "W1681", "P4.1", "medium")), (
+        "the operations row W1203's security review found is not registered open, nor closed by W1681 that built it", ops)
     assert ops[0]["source"].startswith("W1203"), ops[0]["source"]
 
 
@@ -116614,9 +116641,17 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
     #  1. THE ADMINISTRATOR'S ROUTES, A CENSUS
     assert len(admin_ops) >= 55 and ("POST", "/api/v1/auth/users/{username}/revoke") in admin_ops, len(admin_ops)
     wrong = []
+    #  W1681 (2026-11-28, FU-1904) - CHANGED ON PURPOSE: the model-health baseline now asks for require_admin of every
+    #  caller, and it stays on the reviewer's floor, which the router's caller dependency reads before the route's own
+    #  check. So the reviewer is refused it by the floor, in the floor's own sentence, and every other administrator's
+    #  route answers "Admin access required." as before.
+    on_floor = {(m, p): what for what, rs in core.REVIEWER_REFUSED for m, p in rs}
+    assert ("POST", "/api/v1/operations/model-health/rebaseline") in [op for op in admin_ops if op in on_floor]
     for method, path in admin_ops:
         r = client.request(method, filled(path), headers=rev)
-        if (r.status_code, r.json().get("detail")) != (403, "Admin access required."):
+        said = (core.REVIEWER_REFUSAL.format(what=on_floor[(method, path)]) if (method, path) in on_floor
+                else "Admin access required.")
+        if (r.status_code, r.json().get("detail")) != (403, said):
             wrong.append((method, path, r.status_code, r.text[:120]))
     assert wrong == [], ("an administrator's route answered the reviewer", wrong)
 
@@ -119575,3 +119610,247 @@ def test_w1680_a_push_is_screened_for_what_the_remote_lacks_by_the_screens_own_s
     names = re.compile(r"governance[/\\]+credentials|master\.key|vault\.json")
     reads = [n for n in live if names.search((root / n).read_text(encoding="utf-8", errors="replace"))]
     assert len(live) > 500 and reads == [], ("a live module names the removed key-and-vault files", len(live), reads)
+
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1681 - a caller's outcome rows score no model, and the model-health baseline is an administrator's (FU-1904)
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1681_a_callers_outcome_rows_score_no_model_and_the_model_health_baseline_is_an_administrators(
+        client, monkeypatch, tmp_path):
+    """W1681 (P4.1, a security round: FU-1904, found in W1203's security review). With sign-in on, any signed-in person
+    could push the promoted local model behind the native floor: POST /api/v1/operations/record stamps a caller's row
+    reported_by "caller" (W672), and model_health and last_successful_server read rows by kind alone, so five failed
+    model_attempt rows from anyone demoted it for everyone; and POST /operations/model-health/rebaseline, behind the
+    router's get_current_user only, let anyone clear a model's scored history. W1672 refused both to a reviewer; this
+    round fixes them for every account that is not an administrator's. Held here through the real routes, with sign-in
+    on in this process only (monkeypatch), on a made-up users store of an administrator and an ordinary user, and on
+    this test's own outcome and baseline stores:
+    1. A CALLER'S ROWS SCORE NOTHING: five failed caller-reported model_attempt rows for the promoted local model
+       ("ollama", the name the orchestrator records it under), sent by the ordinary user, are accepted and kept, each
+       stamped and listed as caller-reported, and do not move it behind the floor: model_health does not score them,
+       _reorder_by_health keeps the order, the model-health view neither lists nor flags it and says how many caller
+       rows it counted for no model; a caller's success row and a caller's measured-quality row neither make it the
+       last server that served nor score it, and a caller's failures are not counted as attempts since;
+    2. THE PLATFORM'S OWN STILL DO: five of the platform's own failed attempts (record_outcome, as the orchestrator's
+       _record_model writes them) put it behind the floor, flagged on the view, and count as attempts since the last
+       serve; a row that carries no reported_by (recorded before rows said who reported them) is scored as before;
+    3. THE BASELINE IS AN ADMINISTRATOR'S: the ordinary user is refused 403 "Admin access required." and no baseline
+       is written, nor without a token (401), and the model stays behind the floor; an administrator sets it, the rows
+       are kept, and the model is scored from the baseline on; with sign-in off it is set with no token at all
+       (require_admin's stand-in administrator: the one person is the Owner); the route's dependency tree holds
+       require_admin, the record route's does not (it still accepts a caller's row), and the reviewer's floor (W1672)
+       still names both;
+    1b. (review 1) NOR DO A CALLER'S ROWS PUSH THE PLATFORM'S OUT OF THE STORE: on a store of its own with small caps,
+       the ordinary user's rows of another kind, enough under one cap over both to push the model's older successes
+       out and put it behind the floor on its recent failures, leave every platform row in place, score and order
+       unchanged; the caller's newest rows are kept within their own cap, a caller's row of another kind is not
+       counted as a model row, and the platform's own rows are kept within theirs, newest kept, pushing out no
+       caller's row, the two kept in the order they were written (review 2); and the Learning Loop page says how
+       many of a caller's model rows were counted for no model, in the route's words, its rendered test serving the
+       route's own answer over one caller-reported attempt;
+    4. THE REGISTER: FU-1904 is on P4.1 and names operational_excellence.py; it is open, or closed by W1681."""
+    import json
+    import pathlib
+    import uuid
+
+    from fastapi.routing import APIRoute
+
+    from agentic_core.ai.native.orchestrator import _reorder_by_health
+    from agentic_core.api import operational_excellence as _oe
+    from agentic_core.auth import core
+    root = pathlib.Path(__file__).resolve().parents[1]
+    if not core._AUTH_DEPS_OK:
+        import pytest
+        pytest.skip("auth crypto deps not installed")
+
+    #  this test's own stores: the outcome record, the baselines and the users
+    outcomes, baselines, users = tmp_path / "operations_outcomes.json", tmp_path / "baselines.json", tmp_path / "users.json"
+    monkeypatch.setattr(_oe, "_STORE", outcomes)
+    monkeypatch.setattr(_oe, "_BASELINE_STORE", baselines)
+    monkeypatch.setattr(core, "_USER_STORE", users)
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    monkeypatch.delenv("ADMIN_PASSWORD", raising=False)
+    run = uuid.uuid4().hex[:6]
+    PW = f"w1681 a made-up password {run}"
+    OWNER, MEMBER = f"w1681-owner-{run}", f"w1681-member-{run}"
+    users.write_text(json.dumps({
+        "admin": {"user_id": f"w1681-admin-{run}", "username": "admin", "role": "admin", "password_source": "owner-set",
+                  "hashed_password": core._pwd_ctx.hash(f"w1681 the admin's made-up password {run}"),
+                  "created_at": "2026-11-28T00:00:00Z", "api_keys": []},
+        OWNER: {"user_id": f"{OWNER}-id", "username": OWNER, "role": "admin", "hashed_password": core._pwd_ctx.hash(PW),
+                "created_at": "2026-11-28T00:00:00Z", "api_keys": []},
+        MEMBER: {"user_id": f"{MEMBER}-id", "username": MEMBER, "role": "user",
+                 "hashed_password": core._pwd_ctx.hash(PW), "created_at": "2026-11-28T00:00:00Z", "api_keys": []}}),
+        encoding="utf-8")
+
+    def sign_in(name):
+        r = client.post("/api/v1/auth/token", data={"username": name, "password": PW})
+        assert r.status_code == 200, (name, r.status_code)
+        return {"Authorization": f"Bearer {r.json()['access_token']}"}
+    owner, member = sign_in(OWNER), sign_in(MEMBER)
+    assert client.get("/api/v1/auth/me", headers=member).json()["role"] == "user"
+    PROMOTED = "ollama"            # the name the orchestrator's _record_model records the promoted local model under
+    ORDER = [PROMOTED, "native"]
+
+    def record(h, **row):
+        body = {"kind": "model_attempt", "resource": f"model:{PROMOTED}", "served_by": PROMOTED, "duration_ms": 25000,
+                "success": False, **row}
+        r = client.post("/api/v1/operations/record", headers=h, json=body)
+        assert r.status_code == 200, (r.status_code, r.text[:200])
+        return r.json()
+
+    def view(h=owner):
+        r = client.get("/api/v1/operations/model-health", headers=h)
+        assert r.status_code == 200, r.text[:200]
+        return r.json()
+
+    #  1. A CALLER'S ROWS SCORE NOTHING
+    served = _oe.record_outcome("model_attempt", "model:native", served_by="native", success=True)   # the floor served
+    assert served["reported_by"] == "platform"
+    sent = [record(member) for _ in range(5)]
+    assert all(s["reported_by"] == "caller" and s["served_by"] == PROMOTED and s["success"] is False for s in sent), (
+        "a caller's row is not stamped as the caller's", sent)
+    kept = json.loads(outcomes.read_text(encoding="utf-8"))
+    assert [r["id"] for r in kept[1:]] == [s["id"] for s in sent], "a caller's row was not kept as sent"
+    assert PROMOTED not in _oe.model_health(), ("a caller's failed attempts score the promoted model",
+                                                _oe.model_health().get(PROMOTED))
+    assert _reorder_by_health(list(ORDER)) == ORDER, "five caller-reported failures moved the promoted model"
+    v = view(member)
+    assert not [m for m in v["models"] if m["name"] == PROMOTED], ("the view scores a caller's rows", v["models"])
+    assert v["caller_reported_rows"] == 5 and v["caller_reported_basis"].startswith(
+        "5 model attempt or measured-quality row(s) were written through POST /operations/record"), v
+    assert "counted for no model" in v["caller_reported_basis"] and "kept and listed as caller-reported" in v["rule"], v
+    listed = client.get("/api/v1/operations/outcomes", headers=member,
+                        params={"kind": "model_attempt"}).json()["outcomes"]
+    assert sorted(o["id"] for o in listed if o["reported_by"] == "caller") == sorted(s["id"] for s in sent), (
+        "a caller's rows are not listed, or not said as caller-reported", listed)
+    record(member, success=True, duration_ms=900)                                               # a caller's success
+    record(member, kind="model_quality", resource="cascade_qms_verdict", success=True)          # a caller's verdict
+    assert PROMOTED not in _oe.model_health(), "a caller's success or verdict scores the promoted model"
+    assert _oe.last_successful_server() == {"served_by": "native", "at": served["created_at"], "attempts_since": 0}, (
+        "a caller's row is read as what served, or as an attempt since", _oe.last_successful_server())
+    assert view()["caller_reported_rows"] == 7
+    assert _reorder_by_health(list(ORDER)) == ORDER
+
+    #  2. THE PLATFORM'S OWN STILL DO
+    for _ in range(5):
+        _oe.record_outcome("model_attempt", f"model:{PROMOTED}", served_by=PROMOTED, duration_ms=25, success=False)
+    h = _oe.model_health()[PROMOTED]
+    assert (h["runs"], h["window_runs"], h["success_rate"]) == (5, 5, 0.0), ("the platform's own attempts, and only "
+                                                                            "they, score the model", h)
+    assert _reorder_by_health(list(ORDER)) == ["native", PROMOTED], "the platform's own failures no longer demote it"
+    flagged = next(m for m in view()["models"] if m["name"] == PROMOTED)
+    assert flagged["deprioritised"] is True and flagged["runs"] == 5, flagged
+    assert _oe.last_successful_server()["attempts_since"] == 5, "the platform's own failures are not attempts since"
+    with open(outcomes, "r+", encoding="utf-8") as f:        # a row from before rows said who reported them
+        rows = json.load(f)
+        rows.append({"id": "op-w1681legacy", "kind": "model_attempt", "resource": "model:w1681-legacy",
+                     "served_by": "w1681-legacy", "success": False, "created_at": served["created_at"]})
+        f.seek(0), f.truncate(), json.dump(rows, f)
+    assert _oe.model_health()["w1681-legacy"]["runs"] == 1, "a row with no reported_by is no longer the platform's"
+
+    #  3. THE BASELINE IS AN ADMINISTRATOR'S
+    ask = {"model": PROMOTED, "reason": "w1681 the failures measured a since-fixed defect"}
+    r = client.post("/api/v1/operations/model-health/rebaseline", headers=member, json=ask)
+    assert (r.status_code, r.json().get("detail")) == (403, "Admin access required."), (r.status_code, r.text[:200])
+    r = client.post("/api/v1/operations/model-health/rebaseline", json=ask)
+    assert r.status_code == 401, (r.status_code, r.text[:200])
+    assert not baselines.exists(), "a refused baseline was written"
+    assert _reorder_by_health(list(ORDER)) == ["native", PROMOTED], "a refused baseline moved the model"
+    with open(outcomes, "r+", encoding="utf-8") as f:        # the model's rows dated long ago: the baseline is after them
+        rows = json.load(f)
+        for row in rows:
+            if row.get("served_by") == PROMOTED:
+                row["created_at"] = "2000-01-01T00:00:00Z"
+        f.seek(0), f.truncate(), json.dump(rows, f)
+    before = len(rows)
+    r = client.post("/api/v1/operations/model-health/rebaseline", headers=owner, json=ask)
+    assert r.status_code == 200, (r.status_code, r.text[:200])
+    assert r.json()["baseline"]["reason"] == ask["reason"] and r.json()["history"].startswith("preserved"), r.json()
+    assert json.loads(baselines.read_text(encoding="utf-8"))[PROMOTED]["reason"] == ask["reason"]
+    assert len(json.loads(outcomes.read_text(encoding="utf-8"))) == before, "a baseline removed recorded rows"
+    assert PROMOTED not in _oe.model_health() and _reorder_by_health(list(ORDER)) == ORDER, (
+        "the administrator's baseline does not score the model from the baseline on")
+    _oe.record_outcome("model_attempt", f"model:{PROMOTED}", served_by=PROMOTED, duration_ms=25, success=True)
+    assert _oe.model_health()[PROMOTED]["runs"] == 1
+    monkeypatch.setenv("AUTH_ENABLED", "false")              # sign-in off: the one person is the Owner
+    r = client.post("/api/v1/operations/model-health/rebaseline", json={"model": "w1681-auth-off", "reason": "w1681 off"})
+    assert r.status_code == 200 and "w1681-auth-off" in json.loads(baselines.read_text(encoding="utf-8")), r.text[:200]
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+
+    def tree(dep, seen=None):
+        seen = seen if seen is not None else set()
+        if id(dep) in seen:
+            return set()
+        seen.add(id(dep))
+        out = {getattr(dep, "call", None)}
+        for d in getattr(dep, "dependencies", None) or []:
+            out |= tree(d, seen)
+        return out
+    ops = {(m, r.path): r for r in client.app.routes if isinstance(r, APIRoute) for m in (r.methods or ())}
+    assert core.require_admin in tree(ops[("POST", "/api/v1/operations/model-health/rebaseline")].dependant)
+    assert core.require_admin not in tree(ops[("POST", "/api/v1/operations/record")].dependant)
+    assert core.get_current_user in tree(ops[("POST", "/api/v1/operations/record")].dependant)
+    floor = {op for _what, rs in core.REVIEWER_REFUSED for op in rs}
+    assert {("POST", "/api/v1/operations/record"), ("POST", "/api/v1/operations/model-health/rebaseline")} <= floor
+
+    #  1b (review 1). NOR DO A CALLER'S ROWS PUSH THE PLATFORM'S OUT OF THE STORE. One cap over both let the ordinary
+    #  user write rows of any kind until the platform's oldest fell out: cut to just past the model's older successes,
+    #  it went behind the floor on its recent failures; flooded whole, its scored history was gone, with no baseline.
+    #  Driven on a store of its own with small caps (the real ones are 2000 and 500).
+    capped = tmp_path / "capped.json"
+    monkeypatch.setattr(_oe, "_STORE", capped)
+    monkeypatch.setattr(_oe, "_CAP", 20)
+    monkeypatch.setattr(_oe, "_CALLER_CAP", 4)
+    CAPPED = "w1681-capped"
+    own = [_oe.record_outcome("model_attempt", f"model:{CAPPED}", served_by=CAPPED, duration_ms=25, success=i < 8)
+           for i in range(13)]                                             # eight successes, then five failures
+    assert _reorder_by_health([CAPPED, "native"]) == [CAPPED, "native"]
+    theirs = [record(member, kind="deliverable", resource="w1681-flood", served_by="native", success=True)
+              for _ in range(15)]                                          # enough to push the eight successes out
+    kept = json.loads(capped.read_text(encoding="utf-8"))
+    assert [r["id"] for r in kept if r["reported_by"] == "platform"] == [r["id"] for r in own], (
+        "a caller's rows pushed the platform's own out of the store", len(kept))
+    assert [r["id"] for r in kept if r["reported_by"] == "caller"] == [r["id"] for r in theirs[-4:]], (
+        "a caller's rows are not kept within their own cap, newest kept", [r["id"] for r in kept])
+    assert _oe.model_health()[CAPPED]["runs"] == 13, _oe.model_health().get(CAPPED)
+    assert _reorder_by_health([CAPPED, "native"]) == [CAPPED, "native"], "a caller's flood moved the model"
+    assert view(member)["caller_reported_rows"] == 0, "a caller's row of another kind counted as a model row"
+    more = [_oe.record_outcome("model_attempt", "model:w1681-later", served_by="w1681-later", duration_ms=25)
+            for _ in range(10)]
+    kept = json.loads(capped.read_text(encoding="utf-8"))
+    assert [r["id"] for r in kept if r["reported_by"] == "platform"] == [r["id"] for r in (own + more)[-20:]], (
+        "the platform's own rows are not kept within their cap, newest kept")
+    assert [r["id"] for r in kept if r["reported_by"] == "caller"] == [r["id"] for r in theirs[-4:]], (
+        "the platform's rows pushed a caller's out")
+    #  (review 2) and the two are kept in the order they were written, not one pool after the other: the readers of
+    #  the last rows (the outcomes list, newest first, and the windows FU-1904's sibling rows name) read that order
+    assert [r["id"] for r in kept] == [r["id"] for r in own[3:] + theirs[-4:] + more], (
+        "the rows kept are not in the order they were written", [r["id"] for r in kept])
+
+    #  the Learning Loop says it: its rendered test serves the route's own answer over one caller-reported attempt
+    fx = json.loads((root / "apps/workstation-superapp/src/pages/OperationalExcellence.fixture.json").read_text(
+        encoding="utf-8"))
+    monkeypatch.setattr(_oe, "_STORE", tmp_path / "one_caller_row.json")
+    record(member, resource="model:w1681-caller-model", served_by="w1681-caller-model")
+    got = view(member)
+    #  (review 1) what the page reads of it, compared whole; the rest by its keys, so a later change to the rule's
+    #  wording, which the page does not show, does not leave this fixture stale
+    PAGE_READS = ("models", "caller_reported_rows", "caller_reported_basis")
+    assert set(fx["models_caller"]) <= set(got) and all(fx["models_caller"][k] == got[k] for k in PAGE_READS), (
+        "the page's fixture is not the route's own answer over a caller's row", got)
+    page = (root / "apps/workstation-superapp/src/pages/OperationalExcellence.tsx").read_text(encoding="utf-8")
+    shown = page[page.index("{callerModelBasis && ("):].split(")}", 1)[0]
+    assert 'data-testid="model-caller-reported"' in shown and "{callerModelBasis}" in shown, shown
+    assert "&& typeof m.caller_reported_basis === 'string' ? m.caller_reported_basis : ''" in page
+    rendered = (root / "apps/workstation-superapp/src/pages/OperationalExcellence.test.tsx").read_text(encoding="utf-8")
+    assert "ok(captured.models_caller)" in rendered and "getByTestId('model-caller-reported').textContent" in rendered
+
+    #  4. THE REGISTER
+    row = next(r for r in json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+               if r.get("id") == "FU-1904")
+    assert row["slot"] == "P4.1" and "agentic_core/api/operational_excellence.py" in row["files"], row
+    assert "push the promoted local model behind the native floor" in row["title"], row["title"]
+    assert (row["status"], row.get("closed_by")) in (("open", None), ("done", "W1681")), (row["status"], row.get("closed_by"))

@@ -62,6 +62,7 @@ export const OperationalExcellence: React.FC = () => {
   const [rankingsBasis, setRankingsBasis] = useState('');   // W873 (FU-1039) - what the ranking ranks
   const [outcomes, setOutcomes] = useState<Outcome[]>([]);
   const [models, setModels] = useState<ModelHealth[]>([]);
+  const [callerModelBasis, setCallerModelBasis] = useState('');   // W1681 (FU-1904) - a caller's model rows
   const [failures, setFailures] = useState<Failures | null>(null);   // W583 (P3.25)
   const { failures: readFailures, note: noteRead } = useReadFailures();
   const [loading, setLoading] = useState(true);
@@ -77,7 +78,12 @@ export const OperationalExcellence: React.FC = () => {
         setRankingsBasis(typeof r.basis === 'string' ? r.basis : 'What this ranking ranks was not stated by the server.');
       }).catch(noteRead('the rankings')),
       apiJson('/api/v1/operations/outcomes?limit=40').then(o => setOutcomes(o.outcomes || [])).catch(noteRead('the outcomes')),
-      apiJson('/api/v1/operations/model-health').then(m => setModels(m.models || [])).catch(noteRead('the model health')),
+      apiJson('/api/v1/operations/model-health').then(m => {
+        setModels(m.models || []);
+        //  W1681 (FU-1904) - the model rows a caller wrote are kept and score no model: how many, in the route's words
+        setCallerModelBasis(typeof m.caller_reported_rows === 'number' && m.caller_reported_rows > 0
+          && typeof m.caller_reported_basis === 'string' ? m.caller_reported_basis : '');
+      }).catch(noteRead('the model health')),
       apiJson('/api/v1/operations/failures?limit=20')
         .then(f => setFailures(f && typeof f === 'object' && 'state' in f ? (f as Failures) : null))
         .catch(noteRead('the failures')),
@@ -231,6 +237,12 @@ export const OperationalExcellence: React.FC = () => {
             </table>
           </Card>
         </div>
+      )}
+
+      {/* W1681 (FU-1904) - the model rows a caller wrote through POST /operations/record are kept and score no model:
+          how many, said in the route's own words, whether or not any model is measured */}
+      {callerModelBasis && (
+        <p data-testid="model-caller-reported" className="text-[9px] text-amber-400">{callerModelBasis}</p>
       )}
 
       {/* W583 (P3.25) — WHAT THE PLATFORM RECORDS WHEN IT FAILS. Until this item, an uncaught 500 left no

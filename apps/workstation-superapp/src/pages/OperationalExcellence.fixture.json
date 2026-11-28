@@ -170,5 +170,12 @@
   "state": "none_recorded",
   "basis": "no failure has been recorded across 3 outcome row(s), so recording is working and nothing reached the handler - this IS a statement about reliability",
   "recording_since": "2026-11-13T22:55:37Z"
+ },
+ "models_caller": {
+  "models": [],
+  "total_attempts": 0,
+  "caller_reported_rows": 1,
+  "caller_reported_basis": "1 model attempt or measured-quality row(s) were written through POST /operations/record. What served each, and whether it succeeded, is the caller's claim and not something this platform observed, so they are kept, listed among the outcomes of their kind stamped reported_by caller, and counted for no model here or in the router's score (W1681).",
+  "rule": "A non-native model is flagged here when its windowed runs >= 5 and windowed success_rate < 0.25 — the router's own demotion test (orchestrator._reorder_by_health). The router additionally grants a demoted model one probation retry after 10 minutes untried, which this flag does not model: while that retry is pending the router is trying the model although the flag still reads 'deprioritised'. Rows counted are recorded attempts AND measured-quality verdicts (kind=model_attempt / model_quality, the same window the router scores); a resource disabled by configuration or refused by the spend policy is never attempted, so it is skipped and recorded nowhere. Only the rows the platform recorded about its own runs are counted: a row written through POST /operations/record is the caller's claim, kept and listed as caller-reported, and counted for no model (W1681)."
  }
 }
