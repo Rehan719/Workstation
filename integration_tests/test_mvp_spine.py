@@ -66070,11 +66070,13 @@ def test_w725_the_ratified_documents_name_the_platform_and_claim_no_protection_t
         #  and the owner's share). The counts are held here and nowhere else. W1260: on the Owner's word of
         #  2026-11-27 (model C the launch hypothesis) the canvas changed a fourth time (dated notes in the one page
         #  and under Revenue) and the business plan a third (a dated note under Concept)
+        #  W1501 (2026-11-27, afternoon): on the Owner's word (decision 1, the five gates) the canvas changed a fifth
+        #  time (a dated note under Revenue) and the business plan a fourth (a dated note under Concept)
         if rel.endswith("BUSINESS_MODEL_CANVAS.md"):
-            assert (f"Changed four times since, with the Owner's word: on 2026-10-14, the line on the name, {where}; "
+            assert (f"Changed five times since, with the Owner's word: on 2026-10-14, the line on the name, {where}; "
                     "on 2026-11-22, the platform's fee and the owner's share,") in opening, opening[-320:]
         else:
-            assert (f"Changed three times since, with the Owner's word: on 2026-10-14, the line on the name, {where}; "
+            assert (f"Changed four times since, with the Owner's word: on 2026-10-14, the line on the name, {where}; "
                     "on 2026-11-22, the platform's fee and the owner's share, under Concept,") in opening, opening[-260:]
         assert "**Ratified by the Owner on 2026-10-13**" in opening
         #  nothing is claimed that is not held, and the stale sentence is gone
@@ -111449,9 +111451,13 @@ def test_w1260_the_owners_nine_rulings_of_2026_11_27_are_recorded_where_the_work
     assert seg.index("**Beneficiary who does not pay:**") < seg.index("- Noted on 2026-11-27, on the Owner's word, the two "
                                                                    "lines above kept as they were:"), (
         "the canvas's Customer segments note does not follow the payer lines it marks")
+    #  W1501 (2026-11-27, afternoon): each change line now lists W1501's note after this one, so the words end in
+    #  "; and again on 2026-11-27, ..." where they ended in a full stop; W1260's words up to there are held whole
     for text, where in ((bp, "under Concept"), (cv, "in the one page, under Customer segments and under Revenue")):
-        assert ("and on 2026-11-27, a dated note that model C, free to build and a flat fee to operate, is the launch "
-                f"hypothesis, {where}, the earlier figures kept as superseded options.") in flat(text.split("\n## ", 1)[0])
+        _said = ("and on 2026-11-27, a dated note that model C, free to build and a flat fee to operate, is the launch "
+                 f"hypothesis, {where}, the earlier figures kept as superseded options")
+        _open = flat(text.split("\n## ", 1)[0])
+        assert (_said + ".") in _open or (_said + "; and again on 2026-11-27, ") in _open, (where, _open[-300:])
     from agentic_core.api import ratified_plan as _rp
     pv = _rp.preview(root)
     assert pv["document_faults"] == [], pv["document_faults"]
@@ -113326,3 +113332,284 @@ def test_w1500_retry9_is_assessed_in_section_36_its_rounds_are_planned_and_its_r
         assert not re.search(r"\b(he|him|his|himself|she|her|hers|herself)\b", low), ("a gendered pronoun", text[:80])
         assert not re.search(r"(?i)\b(AUTH_ENABLED|SELF_SERVE_SIGNUP|AI_ALLOW_EXTERNAL|REAL_MONEY_ENABLED)\s*[=:]\s*"
                              r"(?:1|true|on|yes)\b", text), "a switch is set"
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1501 - the Owner's rulings of the afternoon of 2026-11-27 (the 21 decisions of the Retry 9 assessment and the
+#  afternoon's three), recorded where the work reads them; nothing charged, every switch off
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+_W1501_RM = "OWNER RULING 2026-11-27 (afternoon; the recommendations accepted) (W1501)"
+_W1501_GATES = ("a named reviewer's pass on what is generated; a solicitor's view on consumer status, subscription duties "
+                "and the regulatory line; an accountant's view on VAT and the books; a scholar's view on the fee's form; "
+                "and then the Owner's real-money switch, last.")
+_W1501_PRECAUTION = "the precaution the Owner accepted was taken on 2026-11-27"
+
+
+def test_w1501_the_owners_afternoon_rulings_of_2026_11_27_are_recorded_where_read_five_gates_nothing_charged(monkeypatch):
+    """W1501 (records). On the afternoon of 2026-11-27 the Owner wrote "I want to go with your recommendations.",
+    taken under the standing instruction of 2026-11-10 as covering the afternoon's three decisions (a1-a3) and the 21
+    decisions of the Retry 9 assessment. Held here, each after the words W1260 and W1262 wrote, which stand:
+    1. each of the 21 decisions where it is read, one leg each: the plan's items P3.32, P4.1, P4.2, P4.3, P4.5, P5.2,
+       P5.5, P5.8, P5.9, P5.12, P5.13, P5.16 and P5.22, and the register's rows FU-1817, FU-1818, FU-1839, FU-1863,
+       FU-1883, FU-1887, FU-1931, FU-1937 and FU-1944, each row still open;
+    2. a1 and a2 at P4.5 and in step 12 of docs/DEPLOYMENT.md, a3 on FU-1943 and at the end of step 13, part 2G's
+       section after step 13; the precaution only as "the precaution the Owner accepted was taken on 2026-11-27";
+    3. the five gates stated whole at P5.16, P5.2, FU-1839, in the cost model, the canvas, the business plan and the
+       local notes, W1260's four kept where they were; each ratified document's change line counts its note, and the
+       business plan's reader reads the change;
+    4. the Owner's list carries the afternoon's paragraph (naming no row) and a dated line under four entries; the
+       local notes the afternoon's bullet;
+    5. no sentence this round wrote has anything charged, and every switch is off where the tree sets it;
+    6. nothing written names an account, a domain, an e-mail address or a network address, and no touched file names
+       the domain."""
+    import json
+    import pathlib
+    import re
+    root = pathlib.Path(__file__).resolve().parents[1]
+    flat = lambda t: " ".join(t.split())   # noqa: E731
+    read = lambda rel: (root / rel).read_text(encoding="utf-8")   # noqa: E731
+    rm = _W1501_RM
+    rows = {r["id"]: r for r in json.loads(read("docs/FOLLOWUPS.json"))["items"]}
+    fable = read("docs/FABLE_DELIVERY_PROMPT.md")
+    written = []   # every text this round wrote, for legs 5 and 6
+
+    def item(slot):
+        """A plan item's own lines, flattened: its header to the first line not indented six spaces."""
+        m = re.search(r"\n " + re.escape(slot) + r" ", fable)
+        assert m, (slot, "has no item")
+        pos = fable.index("\n", m.start() + 1) + 1
+        while fable.startswith("      ", pos):
+            pos = fable.index("\n", pos) + 1
+        return flat(fable[m.start():pos])
+
+    def ruled(slot, before=None):
+        """What this round wrote at an item, after the words that stand above it (W1260's or W1262's, when named)."""
+        body = item(slot)
+        assert body.count(rm) == 1, (slot, "does not carry this round's ruling once")
+        if before:
+            assert before in body and body.index(before) < body.index(rm), (slot, "the earlier ruling is not kept above")
+        said = body.split(rm, 1)[1]
+        written.append(said)
+        return said
+
+    def noted(rid):
+        r = rows[rid]
+        assert r["status"] == "open" and r.get("closed_by") is None, (rid, r["status"], "the ruling closes nothing")
+        assert (r.get("note") or "").count(rm) == 1, (rid, "does not carry this round's note once")
+        said = r["note"].split(rm, 1)[1]
+        written.append(said)
+        return said
+
+    w1260, w1262 = "OWNER RULING 2026-11-27 (the recommendations accepted)", "REPORTED 2026-11-27 (the Owner's local session"
+    p316, p32, p42, p43 = ruled("P5.16", w1260), ruled("P5.2", w1260), ruled("P4.2", w1260), ruled("P4.3", w1262)
+    p45, p55, p332, p41 = ruled("P4.5", w1262), ruled("P5.5"), ruled("P3.32"), ruled("P4.1")
+    p58, p59, p512, p513, p522 = ruled("P5.8"), ruled("P5.9"), ruled("P5.12", w1260), ruled("P5.13", w1260), ruled("P5.22")
+    n17, n18, n39, n44 = noted("FU-1817"), noted("FU-1818"), noted("FU-1839"), noted("FU-1944")
+
+    #  1. the 21 decisions, each where it is read
+    #  decision 1: the gates are the union, five in all
+    assert ("the gates before anything is charged under the launch hypothesis are the union of clause 2's list, clause "
+            f"7's and the morning's, five in all: {_W1501_GATES} They replace the four the morning's ruling names, whose "
+            "words are kept.") in p316, "decision 1"
+    #  decision 2: P5.5 amended in words; administrators only until the retest
+    assert (", decision 2, amending the ruling of 2026-09-27, its words above kept: the operating fee of P5.16's ruling of "
+            "2026-11-27 may be shown as a hypothesis under test, labelled \"not offered and not charged\"") in p55 and (
+        "it is shown to administrators only, and to nobody else.") in p55, "decision 2"
+    #  decision 3: the competitors' pages read at source before the effective date
+    assert ("none read at its publisher's page; their hosts are to be allowed in the cloud environment, as recommended, "
+            "each put to the Owner in the cloud environment's network approval prompt, and each page is read at its "
+            "publisher and dated (round W1625) before the effective date is set") in p316, "decision 3"
+    #  decision 4: new entities only, on the day W1636 lands
+    assert "the terms open to new entities only, on the day round W1636 lands, after decisions 1 to 3 and not before" in \
+        p316 and "the terms open to new entities only, on the day round W1636 lands" in n44, "decision 4"
+    #  decision 5: existing entities keep v1 unless their owner chooses
+    assert ("an entity established before then keeps the superseded terms (version v1) unless its owner chooses model C"
+            in p316 and "keeps the superseded terms (version v1) unless its owner chooses model C" in n44), "decision 5"
+    #  decision 6: the counting rules
+    counting = ("the first billable month is the fourth full UTC calendar month after the month of establishment, and a "
+                "month can be billed if the entity was active at any moment in it")
+    assert counting in p316 and counting in n44, "decision 6"
+    #  decision 7: ruling 4 into data_class.py's register of barred classes
+    #  review 2: "is to be written" at P4.3 too, beside what the register holds today
+    assert ("ruling 4 is to be written into agentic_core/ai/data_class.py's register of barred classes: religious "
+            "content and health or care material never leave the platform") in p43 and "round W1508 writes the bars" in \
+        p43 and "Today that register bars the legal matter alone" in p43 and (
+        "religious content and health or care material never leave the platform") in noted("FU-1937") and (
+        "Today that register bars the legal matter alone; round W1508 writes the bars there") in noted("FU-1937"), \
+        "decision 7"
+    #  decision 8: what passing the retest means
+    retest = ("the site passes the Owner's retest when the nineteen rounds the Retry 9 assessment marks R (the retest path) "
+              "are landed and deployed, and the Owner's walk of findings 1 to 10 of 2026-11-27 finds none of them again")
+    assert retest in p42 and f"Decision 8: {retest}" in n18 and "(decision 8, P4.2)" in n39, "decision 8"
+    #  decision 9: the pieces waiting on others carry into January with dated reasons
+    assert ("carry into January with dated reasons, as the ruling above does for the letters and the Care run: W1556, "
+            "W1558, W1559, W1560, W1563, W1572 and W1573 (a scholar, a grant or the Quran Foundation), and W1539 and "
+            "W1614 (the solicitor)") in p522, "decision 9"
+    #  decision 10: the configured model disclosed as configured and unpromoted
+    assert ("serving by the configured OLLAMA_MODEL name is disclosed now as configured and unpromoted (round W1512): the "
+            "ruling of 2026-11-22 above, with no administrator override, is read as covering promotion only") in p332, \
+        "decision 10"
+    #  decision 11: per-journey evaluation sets not now
+    assert "per-journey evaluation sets (round W1514) are not built now, and are revisited when a local model is " \
+        "chosen" in p332, "decision 11"
+    #  decision 12: the development and beta channels deferred to the invited stage
+    assert "the development and beta channels are deferred, by this ruling, until the invited stage (round W1545)" in \
+        p45, "decision 12"
+    #  decision 13: account recovery by an administrator's command over SSH only
+    assert ("account recovery is an administrator's command over SSH only" in p41 and "no recovery by e-mail" in p41
+            and "account recovery is an administrator's command over SSH only" in noted("FU-1931")), "decision 13"
+    #  decision 14: the clinical-score hold
+    assert ("a clinical score used in someone's direct care is held for a named person until it is reviewed" in p42 and
+            "the score is held for a named person until it is reviewed" in noted("FU-1887")), "decision 14"
+    #  decision 15: the wellbeing record waits for the research and the solicitor
+    assert ("the wellbeing record (round W1615) waits for the data protection impact assessment's research (FU-1883) and "
+            "for the solicitor (FU-1817)") in p58 and "waits for this assessment's research and for the solicitor" in \
+        noted("FU-1883"), "decision 15"
+    #  decision 16: the AI CEO never acts without the founder's click until after the final audit
+    assert ("an entity's AI CEO never acts without the founder's click until after the final audit (P5.22): it advises, "
+            "every act stays founder-triggered") in p42, "decision 16"
+    #  decision 17: explicit asks through an entity's deliverables meet the teaching rule or the Care checks
+    assert ("an explicit ask for a religious lesson made through an entity's general deliverables meets the teaching rule"
+            in p512 and "an explicit ask for a care plan made through an entity's general deliverables meets the Care "
+            "form's checks or is sent to the Care page" in p513), "decision 17"
+    #  decision 18: one plain sentence to invited founders, its wording to the solicitor
+    assert ("invited founders are told in one plain sentence that an administrator can read every entity, its wording "
+            "put to the solicitor (FU-1817)") in p42 and "the one plain sentence telling invited founders that an " \
+        "administrator can read every entity" in n17, "decision 18"
+    #  decision 19: erasure and entity records to the solicitor; the drill removes nothing meanwhile
+    assert ("meanwhile the erasure drill removes nothing from an entity record (FU-1863)" in p42 and "what a person's "
+            "erasure does to a living entity they own" in n17 and "the erasure drill reports and removes nothing from an "
+            "entity record" in noted("FU-1863")), "decision 19"
+    #  decision 20: agreement acceptance, cancellation and refunds declined until the solicitor answers
+    assert ("agreement acceptance, cancellation and refunds are declined until the solicitor (FU-1817) answers" in p316
+            and "agreement acceptance, cancellation and refunds, which are declined until the solicitor answers" in n17), \
+        "decision 20"
+    #  decision 21: the forecast as three ASSUMED scenarios inside section 36 only
+    assert ("the forecast the pricing directive asked for is three scenarios, each figure ASSUMED, written only in section "
+            "36 of docs/INSTRUMENT_CELL_BRIEF_ASSESSMENT.md (round W1625), never in docs/business") in p59, "decision 21"
+    #  part 1F's lines: the price test as a stated preference (proposed, not ruled), and W1201 first
+    assert "Proposed by the round design, not ruled: the test asks about £8, £12 and £18 as a stated preference" in n39
+    assert "W1201 closed FU-1876 first" in n18 and rows["FU-1876"]["status"] == "done"
+    assert "Proposed by the round design, not ruled:" in p32 and "version v1-ruled-2026 of one tracked catalogue" in p32
+
+    #  2. the afternoon's three, and the precaution
+    guide = read("docs/DEPLOYMENT.md")
+    sec = guide.split("## The Google Cloud deploy, step by step (P4.5)", 1)[1].split("\n## ", 1)[0]
+    s12 = sec.split("**Step 12. ", 1)[1].split("\n**Step 13. ", 1)[0]
+    s13 = sec.split("\n**Step 13. ", 1)[1]
+    a12 = flat(s12.split("RULED 2026-11-27, IN THE AFTERNOON (W1501; the Owner's decisions a1 and a2", 1)[1])
+    assert s12.index("THE UK (.co.uk) DOMAIN, REPORTED 2026-11-27 (W1262") < s12.index("RULED 2026-11-27, IN THE "
+                                                                                        "AFTERNOON (W1501")
+    assert ("The .com's www name is given an A record at its DNS host, DNS only, naming the release machine's static "
+            "address. The Owner's local session reported it added that day at 12:22:30 UK time") in a12, "a1, step 12"
+    assert "(Decision a1) the .com's www name is given an A record at its DNS host, DNS only" in p45, "a1, P4.5"
+    assert ("Search Console: one Domain property per domain, each verified by a DNS TXT record at that domain's DNS host"
+            in a12 and "(Decision a2) one Search Console Domain property per domain, each verified by a DNS TXT record"
+            in p45), "a2"
+    #  review 2: the offer to let Search Console write the record was declined, and nothing was submitted or kept
+    assert ("one DNS host's offer to let Search Console sign in to it and write the record itself was declined, no "
+            "sitemap was submitted, and the verification token is not recorded here") in a12, "a2, what was declined"
+    assert "\n\n**Step 13. " in sec, "step 13 is not set off by a blank line"
+    a13 = flat(s13.split("RULED 2026-11-27, IN THE AFTERNOON (W1501; the Owner's decision a3", 1)[1])
+    assert s13.index("PREPARED BY THE OWNER AHEAD OF THE DEPLOY, REPORTED 2026-11-27 (W1262)") < s13.index(
+        "RULED 2026-11-27, IN THE AFTERNOON (W1501; the Owner's decision a3"), "step 13's order"
+    a3 = ("the Editor role is removed from the project's default compute service account if nothing else uses it, which "
+          "is checked first")
+    assert a3 in a13 and a3 in noted("FU-1943"), "a3"
+    g2 = a13.split("### The external model, as ruled on 2026-11-27", 1)
+    assert len(g2) == 2 and ("It is turned on only after W1242, W1242c and W1258 are deployed, and only by the Owner, as "
+                             "step 13 above sets out") in g2[1] and "The tree's default stays off." in g2[1], "part 2G"
+    written += [a12, a13]
+    assert noted("FU-1942") == f": {_W1501_PRECAUTION}. The row stays open on its two points.", "the precaution"
+
+    #  3. the five gates whole, W1260's four kept where they were
+    assert _W1501_GATES in p32 and _W1501_GATES in n39, "the gates at P5.2 or FU-1839"
+    assert "NOTHING IS CHARGED until four gates are met" in item("P5.2").split(rm, 1)[0], "W1260's words at P5.2"
+    bp, cv = read("docs/business/BUSINESS_PLAN.md"), read("docs/business/BUSINESS_MODEL_CANVAS.md")
+    cm = flat(read("docs/business/COST_MODEL.md"))
+    concept = flat(bp.split("\n## Concept", 1)[1].split("\n## ", 1)[0])
+    revenue = flat(cv.split("\n## 5. Revenue", 1)[1].split("\n## ", 1)[0])
+    for text, head, w1260_head in (
+            (concept, "- **Noted on 2026-11-27, in the afternoon, on the Owner's word, the note above kept as it was:**",
+             "- **Noted on 2026-11-27, on the Owner's word, the bullet above kept as it was:**"),
+            (revenue, "- Noted on 2026-11-27, in the afternoon, on the Owner's word, the notes of that morning kept as "
+                      "they were:", "- Noted on 2026-11-27, on the Owner's word, the lines above kept as they were:"),
+            (cm, "- OWNER RULING 2026-11-27, in the afternoon (the recommendations accepted):", f"- {w1260}: model C,")):
+        assert text.count(head) == 1 and text.count(w1260_head) == 1 and text.index(w1260_head) < text.index(head), head
+        note = text.split(head, 1)[1].split("[owner-defined, 2026-11-27]", 1)[0]
+        assert "the gates before anything is charged are five" in note and _W1501_GATES in note, (head, "the gates")
+        assert "Nothing is charged." in note, head
+        written.append(note)
+    assert "the first billable month is the fourth full UTC calendar month after the month of establishment" in cm
+    assert "the ceiling's level is not set. No competitor's figure is stated in this document." in cm
+    assert ("; and again on 2026-11-27, a dated note under Revenue that the gates before anything is charged are five."
+            in flat(cv.split("\n## ", 1)[0]) and "Changed five times since" in flat(cv.split("\n## ", 1)[0]))
+    from agentic_core.api import ratified_plan as _rp
+    pv = _rp.preview(root)
+    assert pv["document_faults"] == [] and pv["changes"][-1] == {
+        "on": "2026-11-27", "what": "a dated note under Concept that the gates before anything is charged are five"} and \
+        len(pv["changes"]) == 4, pv["changes"]
+
+    #  4. the Owner's list and the local notes
+    raw_still = fable.split("STILL WITH THE OWNER", 1)[1].split("THAT IS THE WHOLE LIST.", 1)[0]
+    still = flat(raw_still)
+    phead = "(Three put to the Owner on the afternoon of 2026-11-27, with the twenty-one decisions of the Retry 9 assessment"
+    assert still.count(phead) == 1, "the list does not carry the afternoon's paragraph once"
+    para = still[still.index(phead):]
+    para = para[:para.index("(W1501), and nothing is charged.)") + len("(W1501), and nothing is charged.)")]
+    assert not re.search(r"\bFU-\d+\b", para) and f"and {_W1501_PRECAUTION}." in para, "the list's paragraph"
+    written.append(para)
+    for head, line in (("FU-1817 (W1174):", "added to your written questions"), ("FU-1839 (W1192):", "the test waits "
+                       "until the site passes your retest"), ("FU-1942 (W1260):", _W1501_PRECAUTION),
+                       ("FU-1943 (W1260):", "remove the Editor role")):
+        assert raw_still.count("\n    " + head) == 1, (head, "is not on the list once")
+        at = raw_still.index("\n    " + head) + 1
+        nxt = re.compile(r"\n    (?:FU-\d+ \(W\d+[a-z]?\):|\([A-Z])").search(raw_still, at + len(head))
+        entry = flat(raw_still[at:nxt.start()])
+        assert f"Ruled on the afternoon of 2026-11-27 (W1501): " in entry and line in entry, (head, "its line")
+        written.append(entry.split("(W1501): ", 1)[1])
+    notes = read("docs/RESUME_ON_MY_MACHINE.md")
+    nhead = "- **Ruled on the afternoon of 2026-11-27:**"
+    assert notes.count(nhead) == 1 and notes.index("- **Reported on the afternoon of 2026-11-27,**") < notes.index(
+        nhead) < notes.index("- **Still yours:**"), "the notes' bullet"
+    nb = flat(notes.split(nhead, 1)[1].split("\n- **", 1)[0])
+    assert _W1501_GATES in nb and _W1501_PRECAUTION in nb, "the notes' bullet"
+    upd = re.search(r"Updated (20\d\d-\d\d-\d\d) \(([^)]*)\)\.", flat(notes))
+    assert upd and "W1501" in upd.group(2).split(", "), "the notes' updated line"
+    written.append(nb)
+
+    #  5. nothing charged; every switch off where the tree sets it
+    deny = re.compile(r"\b(?:nothing|not|no|never|until|unless|before|would)\b", re.I)
+    for text in written:
+        for sentence in re.split(r"(?<=[.;:])\s+", text):
+            if re.search(r"\bcharg(?:e|ed|es|ing)\b", sentence, re.I):
+                assert deny.search(sentence), ("a sentence W1501 wrote has something charged", sentence[:120])
+        assert "£12 a month" not in text, ("the flat fee is stated as paid", text[:120])
+    for name in ("AUTH_ENABLED", "SELF_SERVE_SIGNUP_ENABLED", "AI_ALLOW_EXTERNAL", "REAL_MONEY_ENABLED"):
+        monkeypatch.delenv(name, raising=False)
+    from agentic_core.config import Settings
+    from agentic_core.auth import core as _auth
+    from agentic_core.ai.native import model_resource as _mr
+    from agentic_core.economy import owner_payments as _op
+    assert Settings().auth_enabled is False and _auth.self_serve_signup_enabled() is False, "a sign-in switch is on"
+    assert _mr.external_allowed() is False and _op.REAL_MONEY_ENABLED is False, "the external or real-money switch is on"
+    env = read(".env.example")
+    assert "\nAI_ALLOW_EXTERNAL=false\n" in env and "\nAUTH_ENABLED=false " in env, "the example environment sets a switch"
+
+    #  6. no account, domain, e-mail address or network address named; no touched file names the domain
+    for text in written:
+        low = text.lower()
+        assert not re.search(r"\b[a-z0-9-]+\.(?:co\.uk|com|net|org|io|ai|dev|new)\b", low), ("a host name", text[:120])
+        assert not re.search(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", text), ("an e-mail address", text[:120])
+        assert not re.search(r"\b\d{1,3}(?:\.\d{1,3}){3}\b", text), ("a network address", text[:120])
+        assert not re.search(r"\b(he|him|his|she|her|hers)\b", low), ("a gendered pronoun", text[:120])
+        for word in ("password", "two-step", "2-step", "mail account", "outlook", "gmail", "cloudflare", "names.co",
+                     "workstation-vm"):
+            assert word not in low, ("the precaution or an account is named", word, text[:120])
+    stem, registrar = "workstation" + "idbo", "names" + ".co" + ".uk"
+    for rel in ("docs/FOLLOWUPS.json", "docs/FABLE_DELIVERY_PROMPT.md", "docs/WORKSTATION_IDBO_LIVING_PLAN.md",
+                "docs/RESUME_ON_MY_MACHINE.md", "docs/DEPLOYMENT.md", "docs/business/BUSINESS_PLAN.md",
+                "docs/business/BUSINESS_MODEL_CANVAS.md", "docs/business/COST_MODEL.md",
+                "apps/workstation-superapp/src/components/RatifiedPlanEntry.fixture.json"):
+        low = read(rel).lower()
+        assert stem not in low and registrar not in low, (rel, "names the domain or the registrar")

@@ -272,6 +272,10 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     unchanged, to three SRA-regulated firms found that day on the SRA's register and the Law Society's listing:
     Lawdit Solicitors Limited (SRA 382025), LegalVision Law UK Ltd (SRA 837339) and Harper James Limited (SRA
     612099). The row stays open until a quote is accepted.
+    Ruled on the afternoon of 2026-11-27 (W1501): added to your written questions: the subscription-contract duties
+    of an operating fee and whether a founder paying it is a consumer; what a person's erasure does to a living
+    entity they own; the one plain sentence telling invited founders that an administrator can read every entity;
+    and agreement acceptance, cancellation and refunds, declined until the solicitor answers.
     FU-1818 (W1174): five to eight short interviews with teachers or tutors, using the drafted scripts, before
     the first offer is chosen (P5.7). Recommended, and accepted on the evening of 2026-11-20: every public
     draft stays DRAFT - NOT APPROVED FOR PUBLICATION until then.
@@ -291,6 +295,9 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     Ruled on 2026-11-27: model C is the launch hypothesis, and the price test compares £8, £12 and £18, in
     interviews, the £99 above being kept as a superseded option; the test is customer-facing contact, held until the
     site passes a retest of your live walk-through.
+    Ruled on the afternoon of 2026-11-27 (W1501): the test waits until the site passes your retest, which it passes
+    when the retest-path rounds are landed and deployed and your walk finds none of findings 1 to 10 again (P4.2);
+    until then the operating fee is shown to administrators only.
     FU-1907 (W1234): file the record of the batch of 27 lessons you ratified on 2026-11-22 on the store that holds
     Change Control, through POST /api/v1/method/amendment with that ruling, as the batch of 2026-10-13 was filed.
     FU-1942 (W1260): this week, as you ruled on 2026-11-27, rotate the live Google API key and the n8n key; check
@@ -301,6 +308,8 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     deleted on 2026-11-22 and nothing uses it, and no n8n API key ever existed, n8n's own local encryption key
     having been blanked that day. Still open: whether a leaked database password was reused anywhere, which you
     cannot recall, so it stays unconfirmed; and the openQuran archive's key, whose provider is still unknown.
+    Ruled on the afternoon of 2026-11-27 (W1501): the precaution the Owner accepted was taken on 2026-11-27; the two
+    points above stay open.
     FU-1943 (W1260): create the external model's key at the provider and set a monthly spend cap of £20 there, as
     you ruled on 2026-11-27: a small model from the provider the gateway already supports (Anthropic), the
     platform's hourly cap kept, turned on only after W1242, W1242c and W1258 are deployed. The key is held only
@@ -310,6 +319,8 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     that day's mid-market rate; the key is in a Secret Manager secret of one version; a service account of the
     machine's own holds step 13's four roles; the machine is not yet moved onto it, and its metadata is untouched.
     The key expires on 2026-12-27 (FU-1946).
+    Ruled on the afternoon of 2026-11-27 (W1501): once the machine is moved onto its own service account, remove the
+    Editor role from the project's default compute service account if nothing else uses it, checking first.
     FU-1946 (W1262): before 2026-12-27, when the external model's key expires, create a new key at the provider and
     add it to its Secret Manager secret as a new version, never in chat, a file or the repository; the startup
     script reads the latest version at every start. Tell the cloud session the date, never the value.
@@ -456,6 +467,30 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     service account holding step 13's four roles, the release machine not yet moved, and the provider's key expiring
     on 2026-12-27; and the Owner's wish for search, the UK domain first in the UK and the .com elsewhere, which a
     later round builds. Nothing on this list is closed by them.)
+    (Three put to the Owner on the afternoon of 2026-11-27, with the twenty-one decisions of the Retry 9 assessment,
+    were accepted that afternoon, each as recommended, in the Owner's words "I want to go with your
+    recommendations.", under the Owner's standing instruction of 2026-11-10: a www record for the .com at its DNS
+    host, DNS only, naming the release machine's address, which the local session added that day; one Search Console
+    Domain property per domain, verified by a DNS TXT record at each DNS host, both verified that day; and, once the
+    machine is moved onto its own service account, the Editor role removed from the default compute account if
+    nothing else uses it, checked first; and the precaution the Owner accepted was taken on 2026-11-27. Of the
+    twenty-one: the gates before anything is charged five, a scholar's view on the fee's form added; the operating
+    fee shown as a hypothesis under test, labelled not offered and not charged, to administrators only until the
+    retest; the competitors' pages read at their publishers before the effective date; the terms open to new
+    entities only, on the day round W1636 lands, an existing entity keeping the superseded terms unless its owner
+    chooses; the fourth full calendar month after establishment the first billable one, and a month billable if the
+    entity was active at any moment in it; ruling 4 written into the register of barred classes; the retest passed
+    when the retest-path rounds are landed and deployed and the Owner's walk finds none of findings 1 to 10 again;
+    the pieces waiting on a scholar, a grant, the Quran Foundation or the solicitor carried into January with dated
+    reasons; the configured model disclosed as configured and unpromoted; per-journey evaluation sets, and the
+    development and beta channels, deferred; account recovery by an administrator's command over SSH only; a
+    clinical score in direct care held for a named person until reviewed; the wellbeing record waiting for the
+    impact assessment's research and the solicitor; the AI CEO never acting without the founder's click until after
+    the final audit; an explicit ask through an entity's deliverables meeting the teaching rule or the Care form's
+    checks; invited founders told in one sentence that an administrator can read every entity; what erasure does to
+    a living entity put to the solicitor, the drill removing nothing meanwhile; agreement acceptance, cancellation
+    and refunds declined until the solicitor answers; and the forecast as three ASSUMED scenarios in the
+    assessment's section 36 only. Each is recorded where the work reads it (W1501), and nothing is charged.)
     (Six that stood here were RULED on 2026-11-19, the Owner accepting each recommendation: no birth is refused
     on the carrying capacity; streamlit, plotly and pandas's direct declaration are removed; a provider's
     published price may be cited, labelled observed; the price formula; CRITICAL, as built, for a claim that an
@@ -7089,6 +7124,11 @@ PHASE P3 — CAPABILITY (Tier 3; delivered_by: build; ESTIMATED ~11 rounds — N
       fetched for it. An upload's removal answer says what may remain elsewhere: a generation that read the file
       kept its prompt in the interaction log and in the AI's recall memory. chromadb stays declared until round
       W1230 removes it.
+      OWNER RULING 2026-11-27 (afternoon; the recommendations accepted) (W1501): (decision 10) serving by the
+      configured OLLAMA_MODEL name is disclosed now as configured and unpromoted (round W1512): the ruling of
+      2026-11-22 above, with no administrator override, is read as covering promotion only, and is revisited when a
+      local model is installed; the live site runs none. (Decision 11) per-journey evaluation sets (round W1514) are
+      not built now, and are revisited when a local model is chosen.
  MILESTONE M3: fidelity workflow re-run → zero STUB/MISSING/DOC_OVERCLAIM; every PARTIAL
    disclosed; the then-current ledger holds only the ratified boundaries. (Reworded on the Owner's ruling of
    2026-10-09: this line named "ledger v6", an edition seven editions old.)
@@ -7137,6 +7177,9 @@ PHASE P4 — THE OWNER'S HAND (Tier 4; delivered_by: owner-switch; pre-flights b
       only on the machine's own 127.0.0.1:8000, reached through an SSH tunnel; with one it starts the public front
       only when the machine's own metadata turns sign-in on (auth-enabled=true), refusing otherwise and leaving the
       running platform as it was; test_w1191 holds it.
+      OWNER RULING 2026-11-27 (afternoon; the recommendations accepted) (W1501), decision 13: account recovery is an
+      administrator's command over SSH only, as an account's removal is (W1198), with no recovery by e-mail, which
+      would need a mail provider (FU-1931; round W1535).
  P4.2 SELF_SERVE_SIGNUP per the Owner; the 162 test-owned entities pruned only on instruction. BEFORE IT, AN
       INVITED STAGE (OWNER RULING 2026-10-12): accounts only for people the Owner names. Self-serve opens only
       after every domain tool states the tier of review it has reached and the four exceptions to release on
@@ -7165,6 +7208,19 @@ PHASE P4 — THE OWNER'S HAND (Tier 4; delivered_by: owner-switch; pre-flights b
       entity. (Ruling 4) Religion and care stay on the floor even with the external switch on. Education may use the
       external model only when the person confirms the learners are adults and no child's data is entered;
       children's education stays on the floor. FU-1945 carries the rule for education (round W1261 builds it).
+      OWNER RULING 2026-11-27 (afternoon; the recommendations accepted) (W1501), the rulings above kept: (decision
+      8) the site passes the Owner's retest when the nineteen rounds the Retry 9 assessment marks R (the retest
+      path) are landed and deployed, and the Owner's walk of findings 1 to 10 of 2026-11-27 finds none of them
+      again; the hold on customer-facing contact lasts until then. The invited stage therefore waits on three
+      things: the solicitor's engagement (FU-1817), the sign-in readiness round (W1540) and the retest. (Decision
+      14) a clinical score used in someone's direct care is held for a named person until it is reviewed, as the
+      piece for this item in docs/REMAINING_WORK_MEASURED.md designs the hold, one that keeps a person, driven both
+      ways (FU-1887; round W1536). (Decision 16) an entity's AI CEO never acts without the founder's click until
+      after the final audit (P5.22): it advises, every act stays founder-triggered, and a HIGH change goes through
+      Change Control. (Decision 18) invited founders are told in one plain sentence that an administrator can read
+      every entity, its wording put to the solicitor (FU-1817). (Decision 19) what a person's erasure does to a
+      living entity they own is put to the solicitor (FU-1817); meanwhile the erasure drill removes nothing from an
+      entity record (FU-1863).
  P4.3 ✅ DONE W1174 AI_ALLOW_EXTERNAL + a key, as accelerants only — the in-house-first order proven by test.
       OWNER RULING 2026-11-20 (evening; the recommendation accepted): RECORDED AS A §18 BOUNDARY, dated in the vision's section 18. Outside models stay off. Their
       condition is the Owner's own key and the accelerants-only order proven by test; until the Owner rules
@@ -7181,6 +7237,14 @@ PHASE P4 — THE OWNER'S HAND (Tier 4; delivered_by: owner-switch; pre-flights b
       key held in a Secret Manager secret of one version, and a dedicated service account holding the four roles of
       docs/DEPLOYMENT.md step 13; the release machine is not yet moved onto it, and the switch is not set. The
       provider's key expires on 2026-12-27 (FU-1946).
+      OWNER RULING 2026-11-27 (afternoon; the recommendations accepted) (W1501), decision 7, the rulings above kept:
+      ruling 4 is to be written into agentic_core/ai/data_class.py's register of barred classes: religious content
+      and health or care material never leave the platform, beside the legal matter, barred since 2026-10-03. Today
+      that register bars the legal matter alone, and religion and care are kept on the platform by each journey's
+      own table (W1242, W1242c, W1261); round W1508 writes the bars into the register, with one per-domain rule for
+      every AI journey. Education leaves only on the person's adult-learner confirmation, which W1261 built.
+      Proposed by the round design, not ruled: a caller's prefer_external never puts an external model ahead of a
+      running in-house model (round W1507).
  P4.4 ✅ DONE W1174 Managed Postgres — migration dry-run script and rollback proven on a copy first. DEFERRED BY THE OWNER
       (2026-10-12) AND RECORDED AS A BOUNDARY until a measured need exists: the file store with its locks is
       what runs, and nothing measured calls for more. The database dependencies that nothing imports are
@@ -7214,6 +7278,13 @@ PHASE P4 — THE OWNER'S HAND (Tier 4; delivered_by: owner-switch; pre-flights b
       only the .com until W1250 is deployed, and the outage alert's uptime check still checks one name. The Owner's
       wish for search: the UK domain first in the UK and the .com elsewhere, the same site on both, each page
       canonical on its own host; a later round (W1263) builds it, and it had not landed when this was recorded.
+      OWNER RULING 2026-11-27 (afternoon; the recommendations accepted) (W1501): (decision 12) the development and
+      beta channels are deferred, by this ruling, until the invited stage (round W1545). (Decision a1) the .com's
+      www name is given an A record at its DNS host, DNS only, naming the release machine's address; the Owner's
+      local session reported it added at 12:22:30 that day, and HTTPS on that name waits until the front is given
+      it. (Decision a2) one Search Console Domain property per domain, each verified by a DNS TXT record at its DNS
+      host; the local session reported both verified that day, with no sitemap submitted (docs/DEPLOYMENT.md, step
+      12).
  P4.6 ✅ DONE W1174 REAL_MONEY_ENABLED only after compliance/KYC review. (Its other half is done: the Owner rotated the
       Stripe keys and expired the old ones on 2026-10-09. The switch itself is untouched and stays the Owner's.)
       OWNER RULING 2026-11-19: the switch stays off. Its condition is a compliance and KYC review by qualified people,
@@ -7275,6 +7346,15 @@ PHASE P5 — COMMERCIALISATION, REHEARSED ON VIRTUAL WST (Tier 5; delivered_by: 
       formula above is not changed by it. The code that computes the 25% fee (W1124) is not changed by W1260: the
       fee mode becomes selectable in a later build round. FU-1944 carries the price catalogue and quote engine that
       hold model C beside the superseded options; nothing is charged under either until the four gates are met.
+      OWNER RULING 2026-11-27 (afternoon; the recommendations accepted) (W1501): (decision 1) the gates before
+      anything is charged are five, as P5.16's ruling of the same afternoon states them: a named reviewer's pass on
+      what is generated; a solicitor's view on consumer status, subscription duties and the regulatory line; an
+      accountant's view on VAT and the books; a scholar's view on the fee's form; and then the Owner's real-money
+      switch, last. The ruling above names four, and its words are kept. The terms' effective date and counting
+      rules are P5.16's (decisions 4 to 6; FU-1944). Proposed by the round design, not ruled: the price catalogue,
+      the quote engine, the usage tally, the fair-use ceiling and the pricing surfaces ride this item (rounds W1624
+      to W1639; the ceiling, W1635, rides P3.32), and today's terms become version v1-ruled-2026 of one tracked
+      catalogue, unchanged in every figure, before anything else moves.
  P5.3 ✅ DONE W1155 [OWNER ruling 2026-09-27] SUPPORT OPERATIONS: WHO ANSWERS WHEN AN AUTONOMOUS ENTITY IS WRONG.
       An autonomous entity that produces work for a paying tenant will be wrong sometimes, and today
       nothing in the platform says who answers or what is recorded. Build the path: a tenant raises
@@ -7309,6 +7389,11 @@ PHASE P5 — COMMERCIALISATION, REHEARSED ON VIRTUAL WST (Tier 5; delivered_by: 
       real-money rail while §18 stands. ACCEPT: the exclusions are served from one place the pricing
       surface reads, so a priced deliverable cannot name an excluded capability; a guard proves an
       attempt to price one is refused with a reason; and the refusal names the ruling it rests on.
+      OWNER RULING 2026-11-27 (afternoon; the recommendations accepted) (W1501), decision 2, amending the ruling of
+      2026-09-27, its words above kept: the operating fee of P5.16's ruling of 2026-11-27 may be shown as a
+      hypothesis under test, labelled "not offered and not charged", as the £99 is shown as set and not yet charged.
+      It is not sold or offered as a paid tier while section 18 stands. Until the site passes the Owner's retest
+      (P4.2's ruling of the same afternoon), it is shown to administrators only, and to nobody else.
  P5.6 ✅ DONE W1154 [chartered W658 · OWNER asked 2026-10-10 that the business strategy work in three external prompts be
       verified and added to the plan; they are assessed in docs/INSTRUMENT_CELL_BRIEF_ASSESSMENT.md section 13]
       WORKSTATION'S OWN BUSINESS CASE, WRITTEN DOWN, EVERY STATEMENT LABELLED. MEASURED FIRST: nothing in the
@@ -7436,6 +7521,9 @@ PHASE P5 — COMMERCIALISATION, REHEARSED ON VIRTUAL WST (Tier 5; delivered_by: 
       built with no health field: health-related wellbeing entries wait for a data protection impact assessment,
       which a round drafts for the Owner and the solicitor (FU-1817) to review. Real payroll stays behind the
       real-money boundary (P4.6).
+      OWNER RULING 2026-11-27 (afternoon; the recommendations accepted) (W1501), decision 15: the wellbeing record
+      (round W1615) waits for the data protection impact assessment's research (FU-1883) and for the solicitor
+      (FU-1817).
  P5.9 [chartered W673 · the OWNER supplied five external documents on 2026-10-12 asking for a finance, tax,
       invoice, funding and capital-stewardship capability; they are assessed in
       docs/INSTRUMENT_CELL_BRIEF_ASSESSMENT.md section 20, and their vocabulary, autonomy levels and phases
@@ -7506,6 +7594,9 @@ PHASE P5 — COMMERCIALISATION, REHEARSED ON VIRTUAL WST (Tier 5; delivered_by: 
       is to be built now, driven with sign-in on in a test process only, and may start before P5.1, P5.2 and P5.8
       close. Invoices naming any party outside the Owner's own registered entities still wait for sign-in on, as its
       BOUNDARY and ruling 6 of 2026-10-12 hold.
+      OWNER RULING 2026-11-27 (afternoon; the recommendations accepted) (W1501), decision 21: the forecast the
+      pricing directive asked for is three scenarios, each figure ASSUMED, written only in section 36 of
+      docs/INSTRUMENT_CELL_BRIEF_ASSESSMENT.md (round W1625), never in docs/business.
  P5.10 [chartered W676 · the OWNER supplied eight external documents on 2026-10-12 asking for an integrated
       quality, R&D and production capability; they are assessed in docs/INSTRUMENT_CELL_BRIEF_ASSESSMENT.md
       section 22; their vocabulary, modes, risk classes and control states are NOT adopted; CHARTERED on the
@@ -7679,6 +7770,9 @@ PHASE P5 — COMMERCIALISATION, REHEARSED ON VIRTUAL WST (Tier 5; delivered_by: 
       OWNER RULING 2026-11-27 (the recommendations accepted), ruling 4: education may use the external model only
       when the person confirms the learners are adults and no child's data is entered; children's education stays on
       the floor. Ruling 2: every Domain stays free.
+      OWNER RULING 2026-11-27 (afternoon; the recommendations accepted) (W1501), decision 17: an explicit ask for a
+      religious lesson made through an entity's general deliverables meets the teaching rule; a general document
+      stays allowed, as ruled on 2026-10-10, and the screen's limits are stated.
  P5.13 [chartered W676 · the OWNER supplied three external documents on 2026-10-12 asking for one integrated
       Care domain; assessed in docs/INSTRUMENT_CELL_BRIEF_ASSESSMENT.md section 25; CHARTERED on the Owner's eleven rulings of the same day, recorded there; their service families
       sort a register and are not built as engines]
@@ -7734,6 +7828,9 @@ PHASE P5 — COMMERCIALISATION, REHEARSED ON VIRTUAL WST (Tier 5; delivered_by: 
       Owner's to arrange.
       OWNER RULING 2026-11-27 (the recommendations accepted), ruling 4: care stays on the floor even with the
       external switch on. Ruling 2: every Domain stays free.
+      OWNER RULING 2026-11-27 (afternoon; the recommendations accepted) (W1501), decision 17: an explicit ask for a
+      care plan made through an entity's general deliverables meets the Care form's checks or is sent to the Care
+      page.
  P5.14 [chartered W677 · the OWNER supplied three external documents on 2026-10-12 asking that what the work
       together has taught be built into Workstation for its own collaborative workflows; read against the
       tree, the publishers' pages and this machine's own record in assessment section 27; CHARTERED on the
@@ -7925,6 +8022,26 @@ PHASE P5 — COMMERCIALISATION, REHEARSED ON VIRTUAL WST (Tier 5; delivered_by: 
       above, NINETY-NINE POUNDS, ONCE and 25% OF ITS PROFIT taken first, are kept as superseded options, not
       deleted. The code that computes the 25% fee (W1124) is not changed by W1260: the fee mode becomes selectable
       in a later build round.
+      OWNER RULING 2026-11-27 (afternoon; the recommendations accepted) (W1501), the ruling above of the same
+      morning kept: the Owner wrote, in chat, "I want to go with your recommendations.", taken under the Owner's
+      standing instruction of 2026-11-10 as covering the decisions of the Retry 9 assessment, each as recommended.
+      (Decision 1) the gates before anything is charged under the launch hypothesis are the union of clause 2's
+      list, clause 7's and the morning's, five in all: a named reviewer's pass on what is generated; a solicitor's
+      view on consumer status, subscription duties and the regulatory line; an accountant's view on VAT and the
+      books; a scholar's view on the fee's form; and then the Owner's real-money switch, last. They replace the four
+      the morning's ruling names, whose words are kept. (Decision 3) the evidence for the £12 is search summaries of
+      competitors' pages, none read at its publisher's page; their hosts are to be allowed in the cloud environment,
+      as recommended, each put to the Owner in the cloud environment's network approval prompt, and each page is
+      read at its publisher and dated (round W1625) before the effective date is set. (Decisions 4 and 5) the terms
+      open to new entities only, on the day round W1636 lands, after decisions 1 to 3 and not before; an entity
+      established before then keeps the superseded terms (version v1) unless its owner chooses model C. (Decision 6)
+      the first billable month is the fourth full UTC calendar month after the month of establishment, and a month
+      can be billed if the entity was active at any moment in it. (Decision 20) agreement acceptance, cancellation
+      and refunds are declined until the solicitor (FU-1817) answers. This reverses, for operating an established
+      commercial entity only, the decline of subscriptions in sections 33 and 35 of
+      docs/INSTRUMENT_CELL_BRIEF_ASSESSMENT.md; it never applies to a Domain or to the Quran platform. Nothing is
+      charged, and the real-money switch stays off. The rounds that build it ride P5.2 (W1624 to W1639), because
+      this item is done.
  P5.17 [chartered W683 · the OWNER asked on 2026-10-12 that their five earlier Quran-platform repositories be
       read for lessons and salvage, said that recitation, memorisation and competitions are wanted beside
       learning and teaching, and ruled twice that night on their shapes; assessment section 30;] THE QURAN
@@ -8286,6 +8403,10 @@ PHASE P5 — COMMERCIALISATION, REHEARSED ON VIRTUAL WST (Tier 5; delivered_by: 
       row for the Care reviewer's first calibration run, which waits on the Owner's second calibration run before
       2027-01-10.
       BUILT (W970–W977, 2026-11-13): (1) and (2) by W970 (scripts/audit_census_partition.py, the slices in docs/AUDIT_SLICES.json); (6) by W972 (scripts/ledger_blobs.py, the pins in docs/LEDGER_BLOBS.json); (3), (4), (5) and (7) by W973 (scripts/audit_completeness.py); and the workflow that gives each slice one assessor and one refuter, uncapped, in one named configuration, by W977 (scripts/workflows/fidelity_audit_final.js). Each is guarded by its round's test; the audit has not run. NOT YET: the calibration against planted defects (P5.10 clause 5), then the two runs, one in each configuration, after Phase 5's build items close and the sign-in readiness round: in December, by the ruling above. FU-1086 stays open until both have run.
+      OWNER RULING 2026-11-27 (afternoon; the recommendations accepted) (W1501), decision 9: the build pieces that
+      wait on others at the final audit carry into January with dated reasons, as the ruling above does for the
+      letters and the Care run: W1556, W1558, W1559, W1560, W1563, W1572 and W1573 (a scholar, a grant or the Quran
+      Foundation), and W1539 and W1614 (the solicitor).
  COMPLETE when P5.1–P5.5 hold AND the whole rehearsal has run once on virtual WST with every figure
    in its summary computed from a store — at which point P4.6 is a rail swap and not a leap.
 
