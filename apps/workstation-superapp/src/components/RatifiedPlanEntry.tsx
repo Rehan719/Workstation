@@ -13,8 +13,23 @@ type Shown = {
   fields: Record<string, string>; aims: string[];
   objectives: { title: string; plan_item: string; kpi: string; measure_as_ratified: string }[];
   not_entered: string[]; canvas: string; can_enter: boolean; cannot_because: string | null;
-  already_entered: { entered_at: string; entered_by: string; basis: string } | null;
+  //  W1686 (FU-1984): sha256 is the fingerprint of the version the entry was made from (the route's stamp)
+  already_entered: { entered_at: string; entered_by: string; basis: string; sha256?: string } | null;
   edited_since?: string[]; edited_since_basis?: string;
+};
+
+//  W1686 (FU-1984) - AN ENTRY MADE FROM AN EARLIER VERSION OF ITS DOCUMENT SAYS THE DOCUMENT HAS CHANGED. The route's
+//  stamp keeps the fingerprint of the document the entry was made from (already_entered.sha256, written by
+//  /ratified/enter) and the preview gives the fingerprint of the document as it is now (shown.sha256). They are
+//  compared here: when they differ the page says the document has changed since the entry was made, and what can be
+//  done with what the page offers; when either is missing it says it cannot tell, and never takes that as unchanged.
+type AgainstDocument = 'same' | 'changed' | 'no entry fingerprint' | 'no document fingerprint';
+const entryAgainstDocument = (s: Shown): AgainstDocument | null => {
+  if (!s.already_entered) return null;
+  const was = s.already_entered.sha256, now = s.sha256;
+  if (typeof now !== 'string' || !now) return 'no document fingerprint';
+  if (typeof was !== 'string' || !was) return 'no entry fingerprint';
+  return was === now ? 'same' : 'changed';
 };
 
 export const RatifiedPlanEntry: React.FC<{ onEntered: () => void }> = ({ onEntered }) => {
@@ -39,6 +54,8 @@ export const RatifiedPlanEntry: React.FC<{ onEntered: () => void }> = ({ onEnter
     } catch (e) { setRefusal(errorMessage(e)); }
     setBusy('');
   };
+
+  const against = shown ? entryAgainstDocument(shown) : null;
 
   return (
     <Card className="p-5 border-slate-800" data-testid="ratified-plan-entry">
@@ -76,6 +93,21 @@ export const RatifiedPlanEntry: React.FC<{ onEntered: () => void }> = ({ onEnter
             <p data-testid="ratified-already" className="text-[10px] text-slate-400">
               Entered {shown.already_entered.entered_at} by {shown.already_entered.entered_by}. {shown.already_entered.basis}.
               {shown.edited_since && shown.edited_since.length > 0 && ` Edited by hand since: ${shown.edited_since.join(', ')}.`}
+            </p>
+          )}
+          {against === 'changed' && (
+            <p data-testid="ratified-changed-since-entry" className="text-[11px] text-amber-300/90">
+              The document has changed since this entry was made: the entry was made from an earlier version of it, and what is shown above is the document as it is now.
+              {shown.can_enter
+                ? ' To enter the document as it is now, use "Enter this into the plan" below.'
+                : ' It cannot be entered now, for the reason given below.'}
+            </p>
+          )}
+          {(against === 'no entry fingerprint' || against === 'no document fingerprint') && (
+            <p data-testid="ratified-change-unknown" className="text-[11px] text-amber-300/90">
+              This page cannot tell whether the document has changed since this entry was made: {against === 'no entry fingerprint'
+                ? 'the entry does not record which version of the document it was made from'
+                : 'the preview does not say which version of the document it shows'}.
             </p>
           )}
           {shown.can_enter

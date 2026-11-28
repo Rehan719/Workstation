@@ -3348,7 +3348,9 @@ def test_payments_status_honest(client):
     assert b["mode"] in ("simulation", "test", "live", "live_gated")
     assert isinstance(b["stripe_configured"], bool)
     # SAFETY INVARIANT: live charges are enabled IFF mode is exactly "live"
-    # (requires BOTH a live key AND STRIPE_LIVE_ENABLED=true). A live key alone → "live_gated".
+    # (requires ALL THREE: REAL_MONEY_ENABLED=True in code, a live key and STRIPE_LIVE_ENABLED=true). While the code
+    # constant is False, a live key is "live_gated" whatever the settings say.
+    # W1686 (2026-11-28), changed on purpose: this said a live key and the one setting were enough (FU-1987).
     assert b["live_charges_enabled"] == (b["mode"] == "live")
     if b["mode"] == "simulation":
         assert b["stripe_configured"] is False
@@ -120294,3 +120296,318 @@ def test_w1685_the_deliverables_refuse_a_reserved_instrument_send_a_care_plan_to
         assert s in crow["today"], ("the coverage row does not say", s)
     assert crow["today"].endswith("(W1194, W1195, W1195b, W1685)"), crow["today"][-120:]
     _dv._save(kept)
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1686 - real charges are said off in code and the Owner's to decide, pence are counted in integers, and a
+#  ratified-plan entry made from an earlier version of its document says the document has changed
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1686_real_charges_are_said_off_in_code_pence_are_counted_in_integers_and_a_stale_entry_says_its_document_changed(
+        client, monkeypatch, tmp_path):
+    """W1686 (FU-1987, P3.30; FU-1984, P5.10; the Retry 9 assessment of 2026-11-27, section 36). Held here:
+    1. THE WORDING (FU-1987): with a live key and STRIPE_LIVE_ENABLED=true set in this process only (monkeypatch), the
+       payments route still answers live_gated, and its status note, its refusal of a card session (403) and its
+       payout note each say that real charges are off in code (REAL_MONEY_ENABLED is False) and are the Owner's to
+       decide, naming no setting as the way to them; every string in the module that names STRIPE_LIVE_ENABLED names
+       REAL_MONEY_ENABLED too; the payment provider's library is never reached (a stand-in answers for it here);
+    2. THE SWITCH: REAL_MONEY_ENABLED is False and is assigned once in the tree, to the constant False, in
+       agentic_core/economy/owner_payments.py; no module, script or test assigns it, or sets it by setattr, setenv,
+       putenv or setdefault, but a test through monkeypatch; no configuration file sets it to anything true;
+    3. THE PENCE: pence_from_pounds counts pounds times 100 plus the pence, in integers, from the digits the amount was
+       written with: "12.34" is 1234, "0.1" is 10, and a JSON number counts by its shortest decimal form (19.99 is
+       1999, where the old float multiply gave 1998; 1e2 is 10000; 0.1 + 0.2 is refused); below zero, finer than a
+       penny, or not digits, is refused in its own sentence, and zero however written ("-0" too) is 0, never "below
+       zero"; its source multiplies no float, calls no float() and divides nothing, and nothing else in the module
+       multiplies; the route sends Stripe the pence it counted, refuses a bad amount with 422 in every mode (the live
+       one included) with nothing created, and refuses a card session for nothing (zero, an amount that parsed to
+       zero, or none given) in its own sentence; JSON numbers are driven as the literal text a caller sends;
+    4. THE ENTRY (FU-1984): on a made-up store, the preview route answers an entry's stamp with the fingerprint of the
+       version entered (already_entered.sha256) beside the document's own (sha256), and leaves out the hand-edit list
+       when they differ; the page compares the two, says when they differ, and says it cannot tell when either is
+       missing; its rendered test drives the same fingerprint (no notice), a different one (the notice, and entering
+       again clears it), one that cannot be entered now, and the two missing ones; that one vitest file is run here,
+       and every case in it passes. Where the frontend's test runner is not installed (the backend CI job installs no
+       node modules) the guard ends skipped after every other check, and the frontend job's vitest run runs the file."""
+    import ast
+    import json
+    import pathlib
+    import re
+    import shutil
+    import subprocess
+    import types
+
+    import pytest
+
+    from agentic_core.api import business_plan as _bp
+    from agentic_core.api import ratified_plan as _rp
+    from agentic_core.api.v310 import payments as pay
+    from agentic_core.economy import owner_payments as _op
+    root = pathlib.Path(__file__).resolve().parents[1]
+    read = lambda rel: (root / rel).read_text(encoding="utf-8")  # noqa: E731
+    flat = lambda t: " ".join(t.split())  # noqa: E731
+    FE = "apps/workstation-superapp/src/components/"
+    SWITCH = "REAL_MONEY_" + "ENABLED"
+
+    #  1. THE WORDING
+    off = ("Real charges are off in code: REAL_MONEY_ENABLED is False in agentic_core/economy/owner_payments.py, and no "
+           "setting turns them on. Whether real charges are ever taken is the Owner's to decide.")
+    assert pay.REAL_CHARGES_OFF == off, pay.REAL_CHARGES_OFF
+    assert _op.REAL_MONEY_ENABLED is False, "the real-money switch is on in the tree, so the route's sentence is untrue"
+    created = []
+
+    def _create(**kw):
+        created.append(kw)
+        return {"id": f"cs_w1686_{len(created)}", "url": "https://example.com/w1686/checkout"}
+    stand_in = types.SimpleNamespace(checkout=types.SimpleNamespace(Session=types.SimpleNamespace(create=_create)))
+    monkeypatch.setattr(pay, "_stripe", lambda: stand_in)          # the provider's library is never reached from here
+    real_mode = pay._mode
+    monkeypatch.setenv("STRIPE_SECRET_KEY", "sk_" + "live_" + "w1686")
+    monkeypatch.setenv("STRIPE_LIVE_ENABLED", "true")
+    st = client.get("/api/v310/payments/status")
+    assert st.status_code == 200, st.text[:300]
+    st = st.json()
+    assert (st["mode"], st["live_charges_enabled"]) == ("live_gated", False), (st["mode"], st["live_charges_enabled"])
+    assert st["note"] == "A live Stripe key is present, but nothing is charged. " + off, st["note"]
+    card = client.post("/api/v310/payments/create-session", json={"item_id": "w1686", "amount_gbp": "12.34"})
+    assert card.status_code == 403, (card.status_code, card.text[:300])
+    assert card.json()["detail"] == ("A live Stripe key is present, but nothing was charged and no session was created. "
+                                     + off), card.json()["detail"]
+    #  the amount is read first in this mode too: a bad one is refused for what it is, before the live refusal
+    early = client.post("/api/v310/payments/create-session", json={"item_id": "w1686", "amount_gbp": "1.005"})
+    assert early.status_code == 422 and early.json()["detail"] == pay.FINER_THAN_A_PENNY, (early.status_code,
+                                                                                         early.text[:300])
+    payout = client.post("/api/v310/payments/payout", params={"user_id": "w1686-made-up", "amount": 1})
+    assert payout.status_code == 200 and payout.json()["status"] == "simulated", payout.text[:300]
+    assert payout.json()["note"] == pay.PAYOUT_SIMULATED == (
+        "Payout simulated: no real money moved. Real payouts are off in code as real charges are (REAL_MONEY_ENABLED "
+        "is False, and no setting turns them on); whether either is ever made is the Owner's to decide."), \
+        payout.json()["note"]
+    assert pay._NOTES["live"] == (
+        "LIVE: real charges are on, by the Owner's decision: REAL_MONEY_ENABLED is True in code (a reviewed code "
+        "change), with a live key and STRIPE_LIVE_ENABLED=true."), pay._NOTES["live"]
+    assert created == [], "the provider was asked for a session while real money is off"
+    pay_src = read("agentic_core/api/v310/payments.py")
+    pay_tree = ast.parse(pay_src)
+    said = [n.value for n in ast.walk(pay_tree) if isinstance(n, ast.Constant) and isinstance(n.value, str)]
+    naming = [s for s in said if "STRIPE_LIVE_ENABLED" in s and s != "STRIPE_LIVE_ENABLED"]
+    assert naming and not [s for s in naming if SWITCH not in s], (
+        "a message names the setting as the way to real charges, without the code switch that keeps them off",
+        [s[:100] for s in naming if SWITCH not in s])
+    assert not [s for s in said if re.search(r"(?i)\bto enable real charges\b|\breal charges enabled\b|"
+                                             r"\breal payouts require\b", s)], "the old wording is back"
+
+    #  2. THE SWITCH, set nowhere in the tree
+    out = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, check=True).stdout
+    files = [f for f in out.decode("utf-8").split("\0") if f and not f.startswith("docs/fidelity_runs/")]
+    assert len(files) > 1000, ("git listed too few tracked files to mean anything", len(files))
+    truthy = re.compile(r"(?i)\b" + SWITCH + r"\b[\"'`]?\s*[:=]\s*[\"'`]?\s*(?:true|1|yes|on)\b")
+    setters = ("setattr", "setenv", "putenv", "setdefault")
+    assigned, set_by, configured, unparsed, parsed = [], [], [], [], 0
+    for rel in files:
+        try:
+            text = (root / rel).read_bytes().decode("utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        if SWITCH not in text:
+            continue
+        if rel.endswith(".py"):
+            try:
+                tree = ast.parse(text)
+            except SyntaxError:
+                unparsed.append(rel)
+                continue
+            parsed += 1
+            for n in ast.walk(tree):
+                targets = (n.targets if isinstance(n, ast.Assign) else
+                           [n.target] if isinstance(n, (ast.AnnAssign, ast.AugAssign)) else [])
+                for t in targets:
+                    for x in ast.walk(t):
+                        if ((isinstance(x, ast.Name) and x.id == SWITCH) or (isinstance(x, ast.Attribute)
+                                                                            and x.attr == SWITCH)
+                                or (isinstance(x, ast.Subscript) and isinstance(x.slice, ast.Constant)
+                                    and x.slice.value == SWITCH)):
+                            assigned.append((rel, ast.unparse(n.value) if n.value is not None else None))
+                if (isinstance(n, ast.Call) and ast.unparse(n.func).rsplit(".", 1)[-1] in setters
+                        and any(isinstance(a, ast.Constant) and a.value == SWITCH
+                                for a in [*n.args, *(k.value for k in n.keywords)])):
+                    set_by.append((rel, ast.unparse(n.func)))
+        elif not rel.endswith(".md"):                       # a document's prose sets nothing; a configuration file can
+            configured += [(rel, i) for i, line in enumerate(text.splitlines(), 1)
+                           if not line.lstrip().startswith(("#", "//", ";")) and truthy.search(line)]
+    assert unparsed == [] and parsed >= 3, (unparsed, parsed)
+    assert assigned == [("agentic_core/economy/owner_payments.py", "False")], ("the real-money switch is assigned "
+                                                                              "somewhere else, or to something else",
+                                                                              assigned)
+    assert all(rel.startswith("integration_tests/") and func in ("monkeypatch.setattr", "monkeypatch.setenv")
+               for rel, func in set_by), ("the real-money switch is set other than by a test's monkeypatch", set_by)
+    assert configured == [], ("a configuration file sets the real-money switch on", configured)
+
+    #  3. THE PENCE
+    pfp = pay.pence_from_pounds
+    assert int(19.99 * 100) == 1998, "the float multiply this replaced"
+    for given, pence in (("12.34", 1234), ("0.1", 10), ("0.10", 10), ("12", 1200), ("0", 0), ("1.50", 150),
+                         ("19.99", 1999), (" 7.05 ", 705), ("2.500", 250), ("999999999.99", 99999999999),
+                         (12.34, 1234), (0.1, 10), (19.99, 1999), (0.29, 29), (12, 1200), (12.0, 1200), (1e2, 10000),
+                         (100, 10000), ("-0", 0), ("-0.00", 0), (-0.0, 0), (0.0, 0)):
+        got = pfp(given)
+        assert type(got) is int and got == pence, (given, got, pence)
+    for given, why in (("1.005", pay.FINER_THAN_A_PENNY), (1.005, pay.FINER_THAN_A_PENNY),
+                       ("0.001", pay.FINER_THAN_A_PENNY), (0.00001, pay.FINER_THAN_A_PENNY),
+                       ("-1", pay.NEGATIVE_AMOUNT), (-1, pay.NEGATIVE_AMOUNT), (-0.01, pay.NEGATIVE_AMOUNT),
+                       ("-0.5", pay.NEGATIVE_AMOUNT), ("abc", pay.NOT_AN_AMOUNT), ("", pay.NOT_AN_AMOUNT),
+                       ("1e2", pay.NOT_AN_AMOUNT), ("1,000", pay.NOT_AN_AMOUNT), (".5", pay.NOT_AN_AMOUNT),
+                       ("1.", pay.NOT_AN_AMOUNT), ("1234567890", pay.NOT_AN_AMOUNT), (1e20, pay.NOT_AN_AMOUNT),
+                       (0.1 + 0.2, pay.FINER_THAN_A_PENNY), ("-0.001", pay.NEGATIVE_AMOUNT),
+                       ("-abc", pay.NOT_AN_AMOUNT), ("-", pay.NOT_AN_AMOUNT), ("--1", pay.NOT_AN_AMOUNT),
+                       (float("nan"), pay.NOT_AN_AMOUNT), (float("inf"), pay.NOT_AN_AMOUNT),
+                       (True, pay.NOT_AN_AMOUNT), (None, pay.NOT_AN_AMOUNT), ([1], pay.NOT_AN_AMOUNT)):
+        with pytest.raises(ValueError) as refused:
+            pfp(given)
+        assert str(refused.value) == why, (given, str(refused.value))
+    assert pay.NEGATIVE_AMOUNT.startswith("The amount in pounds is below zero.")
+    assert pay.FINER_THAN_A_PENNY.startswith("The amount in pounds has more than two decimal places")
+    assert pay.NOT_AN_AMOUNT.startswith("The amount in pounds is not pounds and pence written in digits")
+    assert pay.NO_AMOUNT.startswith("The amount in pounds is zero, or none was given.")
+    assert all(s.endswith("Nothing was charged and no session was created.") or s.endswith(
+        "so nothing was charged and no session was created.") for s in (pay.NEGATIVE_AMOUNT, pay.FINER_THAN_A_PENNY,
+                                                                        pay.NOT_AN_AMOUNT, pay.NO_AMOUNT))
+    fn = next(n for n in ast.walk(pay_tree) if isinstance(n, ast.FunctionDef) and n.name == "pence_from_pounds")
+    ops = [ast.unparse(n) for n in ast.walk(fn) if isinstance(n, ast.BinOp)]
+    assert ops == ["int(pounds) * 100 + int(pence.ljust(2, '0'))", "int(pounds) * 100"], ("the pence are not counted "
+                                                                                          "in integers alone", ops)
+    assert not [n for n in ast.walk(fn) if isinstance(n, ast.Constant) and isinstance(n.value, float)], "a float"
+    assert not [n for n in ast.walk(fn) if isinstance(n, ast.Call) and ast.unparse(n.func) == "float"], "float()"
+    mults = [ast.unparse(n) for n in ast.walk(pay_tree)
+             if isinstance(n, ast.BinOp) and isinstance(n.op, (ast.Mult, ast.Div, ast.FloorDiv))]
+    assert mults == ["int(pounds) * 100"], ("something else in the module multiplies or divides an amount", mults)
+    sess = flat(_code_only(pay_src))
+    assert '"unit_amount": pence}' in sess and "pence = pence_from_pounds(session.amount_gbp)" in sess, (
+        "the session is not sent the pence counted")
+    assert "if pence < 1: raise HTTPException(status_code=422, detail=NO_AMOUNT)" in sess, "a session for nothing"
+    assert "amount_gbp: Union[StrictStr, StrictInt, StrictFloat] = 0" in sess, "the amount is not taken as written"
+    #  the route, in test mode, with the stand-in for the provider: it is sent the pence counted, a bad amount nothing
+    monkeypatch.setattr(pay, "_mode", lambda: "test")
+    for given, pence in (("12.34", 1234), (12.34, 1234), ("0.1", 10), (0.1, 10), (19.99, 1999), ("7", 700)):
+        r = client.post("/api/v310/payments/create-session", json={"item_id": "w1686", "amount_gbp": given})
+        assert r.status_code == 200 and r.json()["status"] == "session_created", (given, r.text[:300])
+        unit = created[-1]["line_items"][0]["price_data"]["unit_amount"]
+        assert type(unit) is int and unit == pence, (given, unit, pence)
+    asked = len(created)
+    for given, why in (("1.005", pay.FINER_THAN_A_PENNY), (1.005, pay.FINER_THAN_A_PENNY), ("-1", pay.NEGATIVE_AMOUNT),
+                       (-1, pay.NEGATIVE_AMOUNT), (-0.5, pay.NEGATIVE_AMOUNT), ("12,34", pay.NOT_AN_AMOUNT)):
+        r = client.post("/api/v310/payments/create-session", json={"item_id": "w1686", "amount_gbp": given})
+        assert r.status_code == 422 and r.json()["detail"] == why, (given, r.status_code, r.text[:300])
+    for given in (True, None, [1]):
+        r = client.post("/api/v310/payments/create-session", json={"item_id": "w1686", "amount_gbp": given})
+        assert r.status_code == 422, (given, r.status_code)
+    #  a card session for nothing: zero however written, an amount not given, and one that parsed to zero
+    for given in ("0", 0, "0.00", "-0", -0.0, 0.0):
+        r = client.post("/api/v310/payments/create-session", json={"item_id": "w1686", "amount_gbp": given})
+        assert r.status_code == 422 and r.json()["detail"] == pay.NO_AMOUNT, (given, r.status_code, r.text[:300])
+    r = client.post("/api/v310/payments/create-session", json={"item_id": "w1686"})
+    assert r.status_code == 422 and r.json()["detail"] == pay.NO_AMOUNT, r.text[:300]
+    #  JSON numbers as the literal text a caller sends, parsed by the route itself (a float before it is counted)
+    as_sent = lambda n: client.post("/api/v310/payments/create-session", content=(  # noqa: E731
+        '{"item_id": "w1686", "amount_gbp": ' + n + '}').encode("utf-8"), headers={"content-type": "application/json"})
+    for literal, why in (("0.30000000000000004", pay.FINER_THAN_A_PENNY), ("1e-400", pay.NO_AMOUNT),
+                         ("-0.0", pay.NO_AMOUNT), ("-1e2", pay.NEGATIVE_AMOUNT)):
+        r = as_sent(literal)
+        assert r.status_code == 422 and r.json()["detail"] == why, (literal, r.status_code, r.text[:300])
+    assert len(created) == asked, "a refused amount reached the provider"
+    for literal, pence in (("19.99", 1999), ("1e2", 10000), ("1E1", 1000), ("0.07", 7)):
+        r = as_sent(literal)
+        assert r.status_code == 200 and r.json()["status"] == "session_created", (literal, r.text[:300])
+        unit = created[-1]["line_items"][0]["price_data"]["unit_amount"]
+        assert type(unit) is int and unit == pence, (literal, unit, pence)
+    asked = len(created)
+    #  ...and with no key, in simulation, a bad amount is refused the same way and a good one is simulated
+    monkeypatch.setattr(pay, "_mode", real_mode)
+    monkeypatch.delenv("STRIPE_SECRET_KEY", raising=False)
+    assert client.get("/api/v310/payments/status").json()["mode"] == "simulation"
+    r = client.post("/api/v310/payments/create-session", json={"item_id": "w1686", "amount_gbp": "1.005"})
+    assert r.status_code == 422 and r.json()["detail"] == pay.FINER_THAN_A_PENNY, r.text[:300]
+    r = client.post("/api/v310/payments/create-session", json={"item_id": "w1686"})
+    assert r.status_code == 422 and r.json()["detail"] == pay.NO_AMOUNT, r.text[:300]
+    r = client.post("/api/v310/payments/create-session", json={"item_id": "w1686", "amount_gbp": "12.34"})
+    assert r.status_code == 200 and r.json()["status"] == "simulated_session", r.text[:300]
+    r = client.post("/api/v310/payments/create-session",
+                    json={"item_id": "w1686", "price_wst": 1.0, "payment_method": "wst_balance"})
+    assert r.status_code in (200, 503) and (r.status_code == 503 or r.json()["mode"] == "wst_ledger"), r.text[:300]
+    assert len(created) == asked
+
+    #  4. THE ENTRY: the route answers both fingerprints, on a made-up store
+    monkeypatch.setattr(_bp, "_STORE", tmp_path / "business_plans")
+    fx = json.loads(read(FE + "RatifiedPlanEntry.fixture.json"))
+    stamp = fx["preview_entered"]["body"]["already_entered"]            # the stamp /ratified/enter wrote, captured
+    doc = _rp.preview(root)["sha256"]
+    assert re.fullmatch(r"[0-9a-f]{64}", doc), doc
+    enter_src = flat(_code_only(read("agentic_core/api/business_plan.py")))
+    assert ('plan["entered_from_ratified_document"] = { "document": shown["document"], "sha256": shown["sha256"],'
+            in enter_src), "the entry's stamp no longer keeps the fingerprint of the version entered"
+    for was, same in ((doc, True), ("0" * 64, False)):
+        plan = _bp._load(_bp.RATIFIED_SCOPE)
+        plan["entered_from_ratified_document"] = dict(stamp, sha256=was)
+        _bp._save(plan)
+        pv = client.get("/api/v1/business-plan/ratified/preview")
+        assert pv.status_code == 200, pv.text[:300]
+        pv = pv.json()
+        assert pv["sha256"] == doc and pv["already_entered"]["sha256"] == was, (pv["sha256"], pv["already_entered"])
+        assert ("edited_since" in pv) is same, ("the hand-edit list is not answered only for the version entered",
+                                                sorted(pv))
+    #  the page compares them, and says what it finds
+    page = flat(_code_only(read(FE + "RatifiedPlanEntry.tsx")))
+    for code in ("already_entered: { entered_at: string; entered_by: string; basis: string; sha256?: string } | null;",
+                 "if (!s.already_entered) return null;",
+                 "const was = s.already_entered.sha256, now = s.sha256;",
+                 "if (typeof now !== 'string' || !now) return 'no document fingerprint';",
+                 "if (typeof was !== 'string' || !was) return 'no entry fingerprint';",
+                 "return was === now ? 'same' : 'changed';",
+                 "const against = shown ? entryAgainstDocument(shown) : null;",
+                 "{against === 'changed' && ( <p data-testid=\"ratified-changed-since-entry\"",
+                 "The document has changed since this entry was made: the entry was made from an earlier version of "
+                 "it, and what is shown above is the document as it is now. {shown.can_enter ? ' To enter the document "
+                 "as it is now, use \"Enter this into the plan\" below.' : ' It cannot be entered now, for the reason "
+                 "given below.'}",
+                 "{(against === 'no entry fingerprint' || against === 'no document fingerprint') && ( <p "
+                 "data-testid=\"ratified-change-unknown\"",
+                 "This page cannot tell whether the document has changed since this entry was made: {against === 'no "
+                 "entry fingerprint' ? 'the entry does not record which version of the document it was made from' : "
+                 "'the preview does not say which version of the document it shows'}."):
+        assert code in page, ("the page no longer compares the two fingerprints, or says otherwise", code[:90])
+    assert page.count("entryAgainstDocument") == 2 and page.count("ratified-changed-since-entry") == 1
+    spec = read(FE + "RatifiedPlanEntry.test.tsx")
+    mine = ("an entry made from the document as it now is says nothing of a change",
+            "an entry made from an earlier version says the document has changed, and entering it again clears that",
+            "an entry made from an earlier version that cannot be entered now points to the reason below",
+            "an entry that does not record its version says the page cannot tell whether the document has changed",
+            "a preview that does not say which version it shows says the page cannot tell")
+    for name in mine:
+        assert spec.count(f"  it('{name}', ") == 1, name
+    for line in ("expect(p.already_entered.sha256).toBe(p.sha256);",
+                 "expect(screen.queryByTestId('ratified-changed-since-entry')).toBeNull();",
+                 "await waitFor(() => expect(screen.getByTestId('ratified-changed-since-entry').textContent).toBe(",
+                 "`${CHANGED} To enter the document as it is now, use \"Enter this into the plan\" below.`));",
+                 "`${CHANGED} It cannot be entered now, for the reason given below.`));",
+                 "await waitFor(() => expect(screen.getByTestId('ratified-change-unknown').textContent).toBe(",
+                 "expect(sent[1]).toEqual({ url: ENTER, method: 'POST', body: { sha256: now.sha256 } });"):
+        assert line in spec, ("the rendered test no longer reads this", line)
+    #  ...and its rendered test passes: that one file, run here
+    app = root / "apps" / "workstation-superapp"
+    runner = next((p for p in (app / "node_modules/vitest/vitest.mjs", root / "node_modules/vitest/vitest.mjs")
+                   if p.is_file()), None)
+    node = shutil.which("node")
+    if runner is None or node is None:
+        pytest.skip("W1686: every check but the rendered test held; the frontend's test runner is not installed here "
+                    "(the backend CI job installs no node modules), so RatifiedPlanEntry.test.tsx is run by the "
+                    "frontend job's vitest run")
+    report = tmp_path / "w1686_vitest.json"
+    ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--minWorkers=1", "--reporter=json",
+                          f"--outputFile={report}", "src/components/RatifiedPlanEntry.test.tsx"],
+                         cwd=app, capture_output=True, text=True, timeout=600)
+    assert ran.returncode == 0 and report.is_file(), ("the rendered test did not pass", ran.returncode,
+                                                      ran.stdout[-1500:], ran.stderr[-1500:])
+    res = json.loads(report.read_text(encoding="utf-8"))
+    assert [pathlib.Path(t["name"]).name for t in res["testResults"]] == ["RatifiedPlanEntry.test.tsx"], res["testResults"]
+    cases = {a["title"]: a["status"] for t in res["testResults"] for a in t["assertionResults"]}
+    assert res["numFailedTests"] == 0 and cases and set(cases.values()) == {"passed"}, cases
+    assert set(mine) <= set(cases), ("a case of this round's did not run", sorted(set(mine) - set(cases)))

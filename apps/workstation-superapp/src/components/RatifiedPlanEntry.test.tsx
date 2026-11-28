@@ -152,4 +152,86 @@ describe('RatifiedPlanEntry, the Owner\'s ratified plan entered by one action, r
       + ` Edited by hand since: ${ed.edited_since.join(', ')}.`));
     expect(ed.edited_since).toEqual(['strategy']);
   });
+
+  //  W1686 (FU-1984) - AN ENTRY MADE FROM AN EARLIER VERSION OF ITS DOCUMENT. The route keeps the entry's stamp as it
+  //  was written, with the fingerprint of the version entered (already_entered.sha256), beside the fingerprint of the
+  //  document as it now is (sha256); it compares hand edits only against the version entered, so it sends no
+  //  edited_since when the two differ. That answer is the captured one with the document's fingerprint moved on.
+  const changedSinceEntry = () => {
+    const body: Record<string, unknown> = { ...captured.preview_entered.body, sha256: 'f'.repeat(64) };
+    delete body.edited_since;
+    delete body.edited_since_basis;
+    return body;
+  };
+  const CHANGED = 'The document has changed since this entry was made: the entry was made from an earlier version of '
+    + 'it, and what is shown above is the document as it is now.';
+
+  it('an entry made from the document as it now is says nothing of a change', async () => {
+    const p = captured.preview_entered.body;
+    expect(p.already_entered.sha256).toBe(p.sha256);
+    serve([captured.preview_entered]);
+    mount();
+    fireEvent.click(screen.getByTestId('ratified-preview'));
+    await waitFor(() => expect(screen.getByTestId('ratified-already').textContent).toBe(
+      `Entered ${p.already_entered.entered_at} by ${p.already_entered.entered_by}. ${p.already_entered.basis}.`));
+    expect(screen.queryByTestId('ratified-changed-since-entry')).toBeNull();
+    expect(screen.queryByTestId('ratified-change-unknown')).toBeNull();
+  });
+
+  it('an entry made from an earlier version says the document has changed, and entering it again clears that', async () => {
+    const was = captured.preview_entered.body.already_entered;
+    const now = changedSinceEntry();
+    expect(now.sha256).not.toBe(was.sha256);
+    const sent = serve([{ status: 200, body: now }, captured.preview_entered], captured.entered);
+    const entered = mount();
+    fireEvent.click(screen.getByTestId('ratified-preview'));
+    await waitFor(() => expect(screen.getByTestId('ratified-changed-since-entry').textContent).toBe(
+      `${CHANGED} To enter the document as it is now, use "Enter this into the plan" below.`));
+    expect(screen.getByTestId('ratified-already').textContent).toBe(
+      `Entered ${was.entered_at} by ${was.entered_by}. ${was.basis}.`);
+    expect(screen.queryByTestId('ratified-change-unknown')).toBeNull();
+    expect(screen.getByTestId('ratified-enter').textContent).toBe('Enter this into the plan');
+    fireEvent.click(screen.getByTestId('ratified-enter'));
+    await waitFor(() => expect(screen.getByTestId('ratified-said').textContent).toBe(
+      `${captured.entered.body.stamp.basis}. ${captured.entered.body.objectives_added} objective(s) added.`));
+    expect(sent[1]).toEqual({ url: ENTER, method: 'POST', body: { sha256: now.sha256 } });
+    expect(entered).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(screen.queryByTestId('ratified-changed-since-entry')).toBeNull());
+  });
+
+  it('an entry made from an earlier version that cannot be entered now points to the reason below', async () => {
+    const off = captured.preview_off.body;
+    serve([{ status: 200, body: { ...changedSinceEntry(), can_enter: false, cannot_because: off.cannot_because } }]);
+    mount();
+    fireEvent.click(screen.getByTestId('ratified-preview'));
+    await waitFor(() => expect(screen.getByTestId('ratified-changed-since-entry').textContent).toBe(
+      `${CHANGED} It cannot be entered now, for the reason given below.`));
+    expect(screen.getByTestId('ratified-cannot').textContent).toBe(`Cannot be entered now: ${off.cannot_because}.`);
+    expect(screen.queryByTestId('ratified-enter')).toBeNull();
+  });
+
+  it('an entry that does not record its version says the page cannot tell whether the document has changed', async () => {
+    const p = captured.preview_entered.body;
+    const stamp: Record<string, unknown> = { ...p.already_entered };
+    delete stamp.sha256;
+    serve([{ status: 200, body: { ...p, already_entered: stamp } }]);
+    mount();
+    fireEvent.click(screen.getByTestId('ratified-preview'));
+    await waitFor(() => expect(screen.getByTestId('ratified-change-unknown').textContent).toBe(
+      'This page cannot tell whether the document has changed since this entry was made: the entry does not record '
+      + 'which version of the document it was made from.'));
+    expect(screen.queryByTestId('ratified-changed-since-entry')).toBeNull();
+  });
+
+  it('a preview that does not say which version it shows says the page cannot tell', async () => {
+    const body: Record<string, unknown> = { ...captured.preview_entered.body };
+    delete body.sha256;
+    serve([{ status: 200, body }]);
+    mount();
+    fireEvent.click(screen.getByTestId('ratified-preview'));
+    await waitFor(() => expect(screen.getByTestId('ratified-change-unknown').textContent).toBe(
+      'This page cannot tell whether the document has changed since this entry was made: the preview does not say '
+      + 'which version of the document it shows.'));
+    expect(screen.queryByTestId('ratified-changed-since-entry')).toBeNull();
+  });
 });
