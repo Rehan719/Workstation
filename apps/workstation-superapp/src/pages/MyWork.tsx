@@ -1,6 +1,6 @@
 import { silenceIsRight } from '../components/ReadFailures';   // W961 (FU-1181)
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Card, Button } from '@workstation/ui';
 import { Copy, Download, Trash2, Check, FolderOpen, Clock, Sparkles } from 'lucide-react';
 import {
@@ -21,8 +21,11 @@ import { provenanceBadge, provenanceMapBadge, provenanceLine } from '../lib/api'
 // actually in play, and clears BOTH tiers when the user clears.
 export const MyWork: React.FC = () => {
   const navigate = useNavigate();
+  //  W1254 - a link to one result (the Genesis page's "Open it in My Work") names it: it is opened, and said
+  const [sp] = useSearchParams();
+  const askedFor = sp.get('item');
   const [records, setRecords] = useState<OutputRecord[]>([]);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(askedFor);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState('');
@@ -47,6 +50,12 @@ export const MyWork: React.FC = () => {
     window.addEventListener('ws:output-history', h);
     return () => { cancelled = true; window.removeEventListener('ws:output-history', h); };
   }, [signedIn]);
+
+  //  W1254 - the result a link was made for is brought into view once it is listed
+  const askedListed = !!askedFor && records.some(r => r.id === askedFor);
+  useEffect(() => {
+    if (askedListed) document.getElementById(`work-${askedFor}`)?.scrollIntoView?.({ block: 'center' });
+  }, [askedListed]);
 
   const clearAll = async () => {
     // Clearing must reach the tier the work actually lives in, or it comes back on the next sync.
@@ -101,6 +110,19 @@ export const MyWork: React.FC = () => {
               Workspace sync failed — showing what is stored in this browser. {syncError}
             </p>
           )}
+          {/* W1254 - the result a link was made for: opened below, or said not to be here, with what that means */}
+          {askedFor && (
+            <p role="status" data-testid="mywork-asked" className="text-[11px] font-bold text-sky-300 mt-2 leading-relaxed">
+              {(() => {
+                const rec = records.find(r => r.id === askedFor);
+                if (rec) return `Opened below: ${rec.title.replace(/[.!?]+$/, '')}.`;
+                if (syncing) return 'Looking for the result you were sent here for…';
+                return 'The result you were sent here for is not in My Work. If its journey is still running on the '
+                  + 'Genesis page, it appears here once it finishes. If that page was reloaded or closed before it '
+                  + 'finished, the result was not saved, and the journey can be run again.';
+              })()}
+            </p>
+          )}
         </div>
         {records.length > 0 && (
           <Button type="button" onClick={() => setAskingClear(true)}
@@ -145,7 +167,7 @@ export const MyWork: React.FC = () => {
           {records.map(rec => {
             const open = openId === rec.id;
             return (
-              <Card key={rec.id} className="p-5">
+              <Card key={rec.id} id={`work-${rec.id}`} className={`p-5${rec.id === askedFor ? ' border-sky-500/40' : ''}`}>
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   <button type="button" onClick={() => setOpenId(open ? null : rec.id)} className="flex items-center gap-3 min-w-0 text-left flex-1">
                     <div className="w-9 h-9 rounded-xl bg-aura/10 flex items-center justify-center shrink-0"><Sparkles size={15} className="text-aura" /></div>

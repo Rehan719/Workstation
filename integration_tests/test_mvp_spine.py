@@ -19125,7 +19125,8 @@ def test_w485_a_veto_stops_the_journey_and_a_pack_says_whose_text_it_screened(cl
         assert "not run" in sv["basis"], (stage, sv)
     assert "No deliverable" in r["deliverable"], r["deliverable"]
     gj_src = (root / "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx").read_text(encoding="utf-8")
-    assert "disabled={establishing || result.status === 'blocked_by_screen'}" in gj_src
+    #  CHANGED ON PURPOSE by W1254: the button also waits for the enterprise's name, asked before it is registered
+    assert "disabled={establishing || result.status === 'blocked_by_screen' || !enterpriseName.trim()}" in gj_src
     assert 'data-testid="establish-blocked"' in gj_src
 
     # ── 2. the board pack says WHOSE text it screened (FU-101, ledger v5 R2.3) ───────────────────
@@ -110560,3 +110561,132 @@ def test_w1253_a_session_that_runs_out_is_renewed_once_and_one_that_cannot_be_sa
     assert "installAuth();" in text["pages/synthesis/GenesisJourney.draft.test.tsx"], (
         "the case where a session ends as the journey is sent no longer runs through the real token layer")
     assert "import captured from './VSBCockpit.chat.fixture.json';" in text["pages/enterprise/VSBCockpit.draft.test.tsx"]
+
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1254 - Genesis asks before it starts, chooses no domain for the person, asks the name before an enterprise is
+#  registered, keeps what was typed for the person signed in, and says where the result is kept in My Work
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1254_genesis_asks_before_it_registers_keeps_the_idea_and_says_where_the_result_is():
+    """W1254. Found on the live site (the Owner's report of 2026-11-27): Genesis took "TEST: something to help people",
+    asked nothing, and registered an enterprise from it ("body pending"), asking for a name only afterwards; the idea
+    and the result were lost on a refresh; the results were in My Work and Genesis never said so; the domain started on
+    Science. Held here:
+    1. the rule (lib/genesisIdea.ts) is stated in IDEA_RULE and read here from its own word lists: the reported one-liner
+       has no word of its own and leaves out who, what and where, so it is asked about; the idea the journey route was
+       captured answering leaves out nothing; no model is asked;
+    2. the page sends nothing until the rule, a chosen domain and (for the one-call establish) a name are met, and
+       "Go ahead anyway" passes the questions only; no domain is preselected; the two-step establish waits for a name;
+    3. the idea, domain, name and result are kept per account in localStorage (never sessionStorage), and Start over
+       lets them go; the result's id in My Work is fixed before the journey is sent and is the id saveOutput keeps;
+       the page says while it runs and once it is saved where the result is, with a link to that item; a journey that
+       finished while the person was away is found in My Work and offered; My Work opens the item a link names;
+    4. the rendered tests: the rule on the two ideas, the questions, the domain, the name on both paths, what is kept,
+       the saved link, the journey that finished while away, another account's never shown, My Work's item; and the
+       older rendered test chooses the captured domain before each launch."""
+    import json
+    import pathlib
+    import re
+    root = pathlib.Path(__file__).resolve().parents[1]
+    src = root / "apps/workstation-superapp/src"
+    lib = (src / "lib/genesisIdea.ts").read_text(encoding="utf-8")
+    page = (src / "pages/synthesis/GenesisJourney.tsx").read_text(encoding="utf-8")
+    code = _code_only(page)
+    mw = _code_only((src / "pages/MyWork.tsx").read_text(encoding="utf-8"))
+
+    #  1. the rule, read from its own lists and run on the report's one-liner and the captured idea
+    assert "export const IDEA_RULE = 'Genesis asks first when an idea does not yet say enough to plan from: when, leaving aside a '" in lib
+    assert "  const thin = ownWords.length < 3 || missing.length >= 2;\n" in lib
+    assert "  const questions = !thin ? [] : missing.length ? missing.map(k => QUESTIONS[k]) : [QUESTIONS.more];\n" in lib
+    for word in ("fetch(", "apiJson", "gateway", "/api/"):
+        assert word not in _code_only(lib), ("the rule asks something outside the page", word)
+
+    def wordset(name):
+        m = re.search(r"const " + name + r" = new Set\(\((.*?)\)\.split\(' '\)\);", lib, re.S)
+        assert m, name
+        return set(" ".join(re.findall(r"'([^']*)'", m.group(1))).split())
+
+    stop, filler, who, what, where = (wordset(n) for n in ("STOP", "FILLER", "WHO", "WHAT", "WHERE"))
+    assert {"something", "help", "people"} <= filler and "people" not in who
+
+    def check(text):
+        body = re.sub(r"^\s*[^\W_]{1,12}\s*:\s*", "", text)
+        ws = [re.sub(r"'s?$", "", w) for w in re.findall(r"[^\W_][\w'-]*", body.lower())]
+        own = {w for w in ws if len(w) >= 3 and not w.isdigit() and w not in stop and w not in filler}
+        has = lambda s: any(w in s or any(p in s for p in w.split("-")) for w in ws)
+        named = re.search(r"\b(?:in|at|across|around|near|throughout)\s+(?:the\s+)?[A-Z]", body)
+        missing = [k for k, s in (("who", who), ("what", what), ("where", where))
+                   if not has(s) and not (k == "where" and named)]
+        return len(own) < 3 or len(missing) >= 2, sorted(own), missing
+
+    assert check("TEST: something to help people") == (True, [], ["who", "what", "where"])
+    fx = json.loads((src / "pages/synthesis/GenesisJourney.fixture.json").read_text(encoding="utf-8"))
+    thin, own, missing = check(fx["request"]["problem"])
+    assert (thin, missing) == (False, []) and {"neighbourhood", "tool", "member"} <= set(own), (own, missing)
+
+    #  2. nothing is sent until the check is met; no domain is preselected; the name comes first on both paths
+    dom = code[code.index("  const [domain, setDomain] = useState<string>(() => {"):]
+    dom = dom[:dom.index("  });\n") + 6]
+    assert "'science'" not in dom and "return DOMAINS.includes(d) ? d : '';" in dom, dom
+    assert "  const needsName = establishOnComplete && !enterpriseName.trim();\n" in code
+    assert code.count("    if (check.thin || !domain || needsName) { setAsking(true); return; }\n") == 1
+    assert "    if (!domain || needsName || !answered) return;\n" in code and "    if (!domain || needsName) return;\n" in code
+    anyway = code[code.index("  const goAheadAnyway = () => {"):]
+    anyway = anyway[:anyway.index("\n  };\n")]
+    assert "const idea = withAnswers(problem, check.questions, answers);" in anyway and "void launch(idea);" in anyway, (
+        "going ahead anyway drops the answers already typed")
+    assert code.count("void launch(") == 3 and "onClick={run}" in code, "the journey is sent from a path that skips the check"
+    assert code.count("fetch('/api/v1/genesis/journey'") == 1
+    assert "? { problem: idea, domain, realm, establish: true," in code and ": { problem: idea, domain, realm," in code
+    assert "    if (!result || !enterpriseName.trim()) return;" in code
+    assert "disabled={establishing || result.status === 'blocked_by_screen' || !enterpriseName.trim()}" in code
+    assert '<input aria-label="Name for the enterprise" value={enterpriseName}' in code
+    assert 'data-testid="genesis-asking-anyway" onClick={goAheadAnyway} disabled={!domain || needsName}' in code
+    assert "(optional — asked again if none can be composed)" not in code
+
+    #  3. kept per account; the result's id fixed before sending; said where it is, with its link; My Work opens it
+    assert "const PREFIX = 'ws_genesis_memory_v1:';" in lib and "localStorage.getItem(PREFIX + by)" in lib
+    assert "localStorage.setItem(PREFIX + by, JSON.stringify(next));" in lib and "sessionStorage" not in lib
+    assert "const uid = claims?.uid ?? claims?.sub;" in lib
+    assert "    rememberGenesis({ idea: problem, domain, name: enterpriseName });\n" in code
+    assert "    forgetGenesis();\n" in code and 'data-testid="genesis-start-over" onClick={startOver}' in code
+    launch = code[code.index("  const launch = async (idea: string) => {"):code.index("  const exportJourney = async")]
+    assert launch.index("const savedAs = `out-genesis-") < launch.index("fetch('/api/v1/genesis/journey'")
+    assert "running: { recordId: savedAs, startedAt: Date.now() }" in launch
+    #  what comes back is kept for the account that sent it, even when a 401 cleared the sign-in first
+    assert "    const owner = genesisPerson();\n" in launch and launch.count(", owner);") == 4, launch.count(", owner);")
+    assert "export function rememberGenesis(part: Partial<GenesisMemory>, by: string | null = genesisPerson()): boolean {" in lib
+    assert "saveOutput({ id: savedAs, kind: 'genesis'," in launch
+    assert "const kept = listOutputs().some(r => r.id === savedAs);" in launch
+    assert "rememberGenesis(kept ? { resultId: savedAs, running: null, seen: mounted.current } : { running: null }, owner);" in launch
+    for said in ("'Your result is saved in My Work.'",
+                 "'Genesis is working on your journey. Your result will be saved in My Work as soon as it finishes,",
+                 "'Your journey finished while you were away. Your result is saved in My Work'"):
+        assert said in code, said
+    assert "const to = linkId ? `/my-work?item=${encodeURIComponent(linkId)}` : '/my-work';" in code
+    assert "window.addEventListener('ws:output-history', later);" in code and "const later = () => queueMicrotask(look);" in code
+    #  signed in, the workspace is read before a result is said not to be there; "while you were away" holds for the visit
+    assert "    let read = !isSignedIn();\n" in code and "      if (!rec && !read) return;\n" in code
+    assert "    let away = false;\n" in code and "        away = true;\n" in code
+    assert "  const askedFor = sp.get('item');" in mw and "useState<string | null>(askedFor)" in mw
+    assert 'data-testid="mywork-asked"' in mw
+
+    #  4. the rendered tests
+    def cases(rel):
+        return re.findall(r"^  it\('((?:[^'\\]|\\.)*)'", (src / rel).read_text(encoding="utf-8"), re.M)
+    assert len(cases("lib/genesisIdea.test.ts")) == 11
+    ask = cases("pages/synthesis/GenesisJourney.ask.test.tsx")
+    assert "the reported one-liner: three questions, and nothing sent or registered until a domain, a name and \"Go ahead anyway\"" in ask
+    assert "the two-step establish asks the name first, and registers nothing without one" in ask and len(ask) == 7
+    assert '"Go ahead anyway" sends the answers already typed, and leaves out the questions left empty' in ask
+    mem = cases("pages/synthesis/GenesisJourney.memory.test.tsx")
+    assert "a journey left running finishes while the person is away: it is saved in My Work and offered on return" in mem
+    assert "never shows one account\\'s idea to another" in mem and len(mem) == 7
+    assert "a journey refused because the session ended is not said, once signed in again, as one still running" in mem
+    assert "opens the item named in the address and says so" in cases("pages/MyWork.test.tsx")
+    old = (src / "pages/synthesis/GenesisJourney.test.tsx").read_text(encoding="utf-8")
+    assert old.count("fireEvent.click(screen.getByText('Launch Genesis Journey'));") == old.count(
+        "fireEvent.click(screen.getByRole('button', { name: captured.request.domain }));   // W1254"), (
+        "a launch in the older rendered test does not choose its domain first")
+    assert old.count("screen.getByText('Establish VSB IDBO Entity')") == old.count("getByLabelText('Name for the enterprise')")

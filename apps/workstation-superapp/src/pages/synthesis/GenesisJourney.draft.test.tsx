@@ -59,14 +59,20 @@ describe('GenesisJourney\'s idea box keeps what was typed across a sign-in (W125
     cleanup();
     mount();
     expect(box().value).toBe(IDEA);
-    await waitFor(() => expect(screen.getByTestId('genesis-draft-restored').textContent).toBe(SAID));
+    await waitFor(() => expect(screen.getByTestId('genesis-restored').textContent).toBe(
+      'What you typed here last time is back in the box. To clear it, choose Start over.'));
+    expect(screen.queryByTestId('genesis-draft-restored')).toBeNull();   // W1254 - said once, by the page's memory
+    fireEvent.click(screen.getByRole('button', { name: 'science' }));   // W1254 - no domain is chosen for the person
     fireEvent.click(screen.getByText('Launch Genesis Journey'));
     await screen.findByTestId(`rail-state-${1}`);   // the rail's ids are built per tile, as the page builds them
     expect(screen.queryByTestId('genesis-draft-restored')).toBeNull();
     expect(sessionStorage.getItem(KEPT)).toBeNull();
     cleanup();
     mount();
-    expect(box().value).toBe('');
+    //  W1254 - the idea is kept for the person after the journey ran (lib/genesisIdea.ts), with Start over; this tab's
+    //  draft was let go, and its line with it
+    expect(box().value).toBe(IDEA);
+    expect(screen.queryByTestId('genesis-draft-restored')).toBeNull();
   }, 15000);   // a whole page, mounted more than once: more than the default five seconds on a loaded runner
 
   it('never shows one account\'s idea to another: it is dropped unread', async () => {
@@ -91,6 +97,7 @@ describe('GenesisJourney\'s idea box keeps what was typed across a sign-in (W125
     installAuth();   // the real token layer, over the routes above (the last case here: it stays installed)
     mount();
     fireEvent.change(box(), { target: { value: IDEA } });
+    fireEvent.click(screen.getByRole('button', { name: 'science' }));   // W1254 - no domain is chosen for the person
     fireEvent.click(screen.getByText('Launch Genesis Journey'));
     await waitFor(() => expect(assign).toHaveBeenCalledWith('/login?session=ended&next=%2Fgenesis'));
     expect(localStorage.getItem('workstation_token')).toBeNull();
@@ -98,6 +105,8 @@ describe('GenesisJourney\'s idea box keeps what was typed across a sign-in (W125
     localStorage.setItem('workstation_token', tokenFor('w1253-made-up-uid-a'));   // signed in again
     mount();
     expect(box().value).toBe(IDEA);
-    await waitFor(() => expect(screen.getByTestId('genesis-draft-restored').textContent).toBe(SAID));
+    await waitFor(() => expect(screen.getByTestId('genesis-restored').textContent).toBe(
+      'What you typed here last time is back in the box, with the domain you chose. To clear them, choose Start over.'));
+    expect(screen.queryByTestId('genesis-draft-restored')).toBeNull();   // W1254 - said once, by the page's memory
   }, 15000);   // a whole page, mounted more than once: more than the default five seconds on a loaded runner
 });

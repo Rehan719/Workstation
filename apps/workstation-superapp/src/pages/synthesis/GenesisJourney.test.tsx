@@ -46,6 +46,7 @@ async function runJourney() {
     </MemoryRouter>,
   );
   fireEvent.change(screen.getByPlaceholderText(/Describe the problem to solve/), { target: { value: captured.request.problem } });
+  fireEvent.click(screen.getByRole('button', { name: captured.request.domain }));   // W1254 - no domain is chosen for the person
   fireEvent.click(screen.getByText('Launch Genesis Journey'));
   await screen.findByTestId(`rail-state-${1}`);          // the rail's ids are built per tile, as the page builds them
 }
@@ -56,6 +57,7 @@ const why = (i: number) => screen.getByTestId(`rail-why-${i}`).textContent;
 describe('GenesisJourney, the stage rail and the rank stage, rendered', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    localStorage.clear();   // W1254 - the page keeps the idea, domain, name and result for the person: one case's is not the next's
   });
 
   // W1111 (FU-399 part 100) - what a floor journey produced and what served it, in the journey's own words: the product
@@ -73,6 +75,7 @@ describe('GenesisJourney, the stage rail and the rank stage, rendered', () => {
       'Recorded only: the product is saved with this journey and its entity, but no stage runs differently by product yet.');
     fireEvent.click(within(picker).getByTitle(PRODUCT_LABELS[captured.request.product]));
     fireEvent.change(screen.getByPlaceholderText(/Describe the problem to solve/), { target: { value: captured.request.problem } });
+    fireEvent.click(screen.getByRole('button', { name: captured.request.domain }));   // W1254 - no domain is chosen for the person
     fireEvent.click(screen.getByText('Launch Genesis Journey'));
     expect([j.status, j.enterprise_established]).toEqual(['complete', false]);
     await waitFor(() => expect(screen.getByTestId('journey-complete-heading').textContent).toBe(
@@ -203,6 +206,8 @@ describe('GenesisJourney, the stage rail and the rank stage, rendered', () => {
     expect(screen.getByTestId('genesis-no-model-saved').textContent).toBe(j.no_model.saved);
     const est = captured.establish;
     expect(est.no_model.saved.startsWith(`What was saved: your own words, in the entity ${est.vsb_id}, which is registered`)).toBe(true);
+    //  W1254 - the name is asked before an enterprise is registered
+    fireEvent.change(screen.getByLabelText('Name for the enterprise'), { target: { value: 'W1254 made up: Street Tools' } });
     fireEvent.click(screen.getByText('Establish VSB IDBO Entity'));
     await waitFor(() => expect(screen.getByTestId('genesis-no-model-saved').textContent).toBe(est.no_model.saved));
     expect(screen.getByTestId('genesis-no-model-said').textContent).toBe(est.no_model.said);
