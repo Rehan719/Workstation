@@ -29316,11 +29316,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P3.32",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1507",
       "note": "",
       "slot_source": "P3.32: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1507 (W1500)",
-      "tier": 1
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "A caller's prefer_external no longer puts an external model ahead of a running in-house model on the query path: model_resource.select lists an asked-for external after the local model and before the floor (an unasked one stays after the floor, the default order unchanged), and the orchestrator's _in_house_first keeps every external that stands ahead of the floor behind a reachable in-house model after the recorded health has sorted the order, so an in-house model that is up is tried first whatever the caller asks; an answer that asked carries a prefer_external note saying where the in-house model stood and why, and so does each swarm stage, tree node and fabric orchestrator stage that asked. With none reachable, the switch on, a key and a declared class, the external serves before the floor (W1242); religion, care and children's education stay on the floor. test_w1507 holds it with the switch replaced in the test process, a stub local model and a fake provider; restoring `order = externals + order` turns it red, as do 25 other blinds (blinds_w1507)."
     },
     {
       "id": "FU-1954",
