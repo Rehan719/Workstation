@@ -28298,7 +28298,7 @@
       "slot": "P4.1",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "W1503 (2026-11-27): two of the fix's three legs are built, and the token version. A refresh token is retired on use: each refresh hands out the next token of its sign-in, and a retired one sent again ends that sign-in, its access tokens included. A password change (set_password, or the login's adoption of ADMIN_PASSWORD) raises the account's token_gen and ends every sign-in, so every token issued before it is refused. Both are read and written under the users store's lock (agentic_core/auth/core.py). Open on one leg: no route ends a person's sign-ins on request (sign out everywhere); it would call end_every_sign_in for the caller.",
       "slot_source": "P4.1: sign-in on, whose sessions cannot be ended (W1198b's review)"
     },
     {

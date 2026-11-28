@@ -114109,3 +114109,236 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
     next(r for r in reg["items"] if r.get("id") == row["id"])["files"] = ["integration_test/w1502_none.py"]
     assert [p_ for p_ in _fu.check(reg, prompt, living, root=root) if row["id"] in p_ and "names " in p_] == [
         f"{row['id']}: names integration_test/w1502_none.py, which is not in the working tree — the row has gone stale"]
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1503 - a refresh token is retired on use, a replay ends its sign-in, and a password change ends every sign-in
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1503_fu1897_a_refresh_token_is_retired_on_use_a_replay_ends_its_sign_in_and_a_password_change_ends_every_one(
+        client, tmp_path, monkeypatch, capsys):
+    """W1503 (FU-1897's rotation and password-change legs; the retest path of sign-in, a security round). The refresh
+    route issued a new refresh token without retiring the one it was given, and set_password left every token valid.
+    Held here, through the real routes with sign-in on in this process only (monkeypatch), on a made-up store:
+    1. ROTATION: each refresh answers a new refresh token and retires the one given; a run of refreshes keeps one
+       chain on the account record, whose stored id is the last token's and whose life each renewal extends, and the
+       store never holds a token itself;
+    2. A REPLAY: the retired token sent again is refused 401 with its own reason and ends its chain, so the token
+       issued in its place and the chain's access tokens are refused from their next request; another sign-in of the
+       same account is untouched;
+    3. TWO USES AT ONCE: of two refreshes of one token sent together, one is answered and one refused, as the record
+       is read, checked and written under the store's lock;
+    4. A PASSWORD CHANGE (set_password, and the login's ADMIN_PASSWORD adoption): every token issued before it, access
+       and refresh, of every sign-in, is refused with its own reason; the record's generation is raised and its chains
+       dropped in the same write; a sign-in on the old password checked against the record read before the change is
+       refused; a sign-in after it works, and the command says sign-ins were ended;
+    5. a token issued before this round (no generation, no chain), and a chain that ran out or was ended past
+       CHAINS_KEPT, are refused; a chain that ran out is dropped at the next write;
+    6. the request-user middleware sets no user for an ended sign-in; AUTH_ENABLED stays off in the tree; FU-1897
+       is not closed by this round, whose sign-out-everywhere leg is not built."""
+    import asyncio
+    import inspect
+    import json
+    import pathlib
+    import re
+    import threading
+    import time as _time
+
+    from fastapi import HTTPException
+
+    from agentic_core import config as _config
+    from agentic_core.auth import core
+    from agentic_core.auth import set_password as sp
+    from agentic_core.api import _ai_provenance as _prov
+    from agentic_core import app_mvp as _app
+    root = pathlib.Path(__file__).resolve().parents[1]
+    read = lambda rel: (root / rel).read_text(encoding="utf-8")  # noqa: E731
+    if not core._AUTH_DEPS_OK:
+        import pytest
+        pytest.skip("auth crypto deps not installed")
+    store = tmp_path / "users.json"
+    monkeypatch.setattr(_config, "data_path", lambda *parts: tmp_path.joinpath(*parts))   # the command's store...
+    monkeypatch.setattr(core, "_USER_STORE", store)                                    # ...is the routes' store
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    monkeypatch.delenv("ADMIN_PASSWORD", raising=False)
+    password, later = "w1503 a made-up password", "w1503 the made-up password after"
+    store.write_text(json.dumps({"w1503-ann": {
+        "user_id": "w1503-ann-id", "username": "w1503-ann", "hashed_password": core._pwd_ctx.hash(password),
+        "role": "user", "created_at": "2026-11-27T10:00:00Z", "api_keys": []}}), encoding="utf-8")
+    bearer = lambda t: {"Authorization": f"Bearer {t}"}  # noqa: E731
+    held = lambda: json.loads(store.read_text(encoding="utf-8"))  # noqa: E731
+
+    def signed_in(name="w1503-ann", pw=password):
+        got = client.post("/api/v1/auth/token", data={"username": name, "password": pw})
+        assert got.status_code == 200, (name, got.status_code, got.text[:200])
+        return got.json()
+
+    def renewed(tok):
+        got = client.post("/api/v1/auth/refresh", json={"refresh_token": tok})
+        assert got.status_code == 200, ("a live refresh token was refused", got.status_code, got.text[:200])
+        return got.json()
+
+    def refused(answer, detail, what):
+        assert (answer.status_code, answer.json().get("detail")) == (401, detail), (what, answer.status_code,
+                                                                                     answer.text[:200])
+
+    me = lambda tok: client.get("/api/v1/auth/me", headers=bearer(tok))  # noqa: E731
+    again = lambda tok: client.post("/api/v1/auth/refresh", json={"refresh_token": tok})  # noqa: E731
+
+    #  1. ROTATION
+    first = signed_in()
+    c1 = core._decode_token(first["refresh_token"])
+    assert core._decode_token(first["access_token"]).get("chain") == c1["chain"] and isinstance(c1.get("jti"), str)
+    assert c1.get("gen") == 0 == core._decode_token(first["access_token"]).get("gen"), c1
+    started = held()["w1503-ann"]["refresh_chains"][c1["chain"]]
+    run = [first]
+    for _ in range(3):
+        run.append(renewed(run[-1]["refresh_token"]))
+    claims = [core._decode_token(p["refresh_token"]) for p in run]
+    assert len({c["jti"] for c in claims}) == 4 and {c["chain"] for c in claims} == {c1["chain"]}, claims
+    chains = held()["w1503-ann"]["refresh_chains"]
+    assert list(chains) == [c1["chain"]] and chains[c1["chain"]]["jti"] == claims[-1]["jti"], chains
+    assert chains[c1["chain"]]["exp"] > started["exp"] and chains[c1["chain"]]["renewed_at"], (
+        "a renewal did not extend its sign-in, which would end a week after it began however often it was renewed",
+        started, chains)
+    assert me(run[-1]["access_token"]).json().get("username") == "w1503-ann"
+    assert not [p for p in run for t in p.values() if isinstance(t, str) and t in store.read_text(encoding="utf-8")], (
+        "the store holds a token itself")
+
+    #  2. A REPLAY: the first retired token sent again is refused with its own reason and ends the chain, so every
+    #  other token of it, the one issued in its place and its access tokens, is refused from its next request
+    refused(again(run[0]["refresh_token"]), core.REPLAYED, "a retired refresh token sent again")
+    refused(again(run[0]["refresh_token"]), core.SIGN_IN_ENDED, "a retired token once its chain is ended")
+    refused(again(run[1]["refresh_token"]), core.SIGN_IN_ENDED, "another retired token of the ended chain")
+    refused(again(run[-1]["refresh_token"]), core.SIGN_IN_ENDED, "the token issued in the retired one's place")
+    refused(me(run[-1]["access_token"]), core.SIGN_IN_ENDED, "the ended chain's access token")
+    assert c1["chain"] not in held()["w1503-ann"].get("refresh_chains", {}), "the replay left its chain on the record"
+    #  ...and the first answer to a replay is its own reason, while another sign-in of the account is untouched
+    phone, laptop = signed_in(), signed_in()
+    turned = renewed(laptop["refresh_token"])
+    refused(again(laptop["refresh_token"]), core.REPLAYED, "a retired refresh token sent again")
+    refused(again(turned["refresh_token"]), core.SIGN_IN_ENDED, "the token issued in place of a replayed one")
+    refused(me(turned["access_token"]), core.SIGN_IN_ENDED, "the access token of a chain a replay ended")
+    assert me(phone["access_token"]).json().get("username") == "w1503-ann", "a replay ended another sign-in"
+    phone = renewed(phone["refresh_token"])
+
+    #  3. TWO USES AT ONCE: one answered, one refused, as the record is read and written under the store's lock
+    shared = signed_in()["refresh_token"]
+    slow_load, results = core._load_users, []
+
+    def slowly():
+        users = slow_load()
+        _time.sleep(0.4)                              # a window for the other use to read the same record
+        return users
+    monkeypatch.setattr(core, "_load_users", slowly)
+
+    def use():
+        try:
+            results.append(asyncio.run(core.refresh(core.RefreshRequest(refresh_token=shared))).refresh_token)
+        except HTTPException as exc:
+            results.append((exc.status_code, exc.detail))
+    both = [threading.Thread(target=use) for _ in range(2)]
+    [t.start() for t in both]
+    [t.join(30) for t in both]
+    monkeypatch.setattr(core, "_load_users", slow_load)
+    answered = [r for r in results if isinstance(r, str)]
+    assert len(answered) == 1 and (401, core.REPLAYED) in results, ("two uses of one refresh token", results)
+    refused(again(answered[0]), core.SIGN_IN_ENDED, "the answer to one of two uses of a token at once")
+    for fn, found in ((core.login, "held = users.get(form.username)"),
+                      (core.refresh, "user = users.get(username) if isinstance(username, str) else None")):
+        src = inspect.getsource(fn)
+        locked = re.search(r"\n( +)with _users_mutation\(\):\n\1    users = _load_users\(\)\n\1    "
+                           + re.escape(found) + r"\n((?:\1    .*\n|\n)*)", src)
+        assert locked and "_save_users(users)" in locked.group(2), (
+            fn.__name__, "the record is not read again, checked and written whole under the store's lock")
+
+    #  4. A PASSWORD CHANGE ends every sign-in, in the same write
+    other = signed_in()
+    before_change = (phone, other)
+    read_before_change = held()["w1503-ann"]
+    asked = iter([later, later])
+    monkeypatch.setattr(sp.getpass, "getpass", lambda prompt="": next(asked))
+    assert sp.main(["w1503-ann"]) == 0
+    said = capsys.readouterr().out
+    assert "Every sign-in the account held is ended: whoever was signed in signs in again." in said, said
+    rec = held()["w1503-ann"]
+    assert (rec.get("token_gen"), rec.get("refresh_chains")) == (1, {}) and rec.get("password_set_at"), rec
+    for p in before_change:
+        refused(me(p["access_token"]), core.ENDED_BY_PASSWORD, "an access token issued before the password change")
+        refused(again(p["refresh_token"]), core.ENDED_BY_PASSWORD, "a refresh token issued before the change")
+    #  ...and a sign-in whose old password was checked against the record as it was read before the change (the two
+    #  racing) is refused when its chain is written, so the old password never starts a sign-in after the change
+    real_get = core._get_user
+    monkeypatch.setattr(core, "_get_user", lambda name: dict(read_before_change) if name == "w1503-ann"
+                        else real_get(name))
+    raced = client.post("/api/v1/auth/token", data={"username": "w1503-ann", "password": password})
+    monkeypatch.setattr(core, "_get_user", real_get)
+    assert (raced.status_code, raced.json().get("detail")) == (401, "Incorrect username or password."), (
+        "the old password, checked against the record read before the change, started a sign-in", raced.text[:200])
+    assert held()["w1503-ann"]["refresh_chains"] == {}, "a sign-in on the old password wrote a chain"
+    after = signed_in(pw=later)
+    assert core._decode_token(after["access_token"]).get("gen") == 1
+    assert me(renewed(after["refresh_token"])["access_token"]).json().get("username") == "w1503-ann"
+    code = inspect.getsource(sp.main)
+    assert code.index("_account(core._USER_STORE, username)") < code.index("core.end_every_sign_in(acct)") < \
+        code.index("core._save_users(users)"), "the password change does not end the sign-ins in its own write"
+    #  ...a generation raised by hand, with the chains left as they were, still refuses the tokens issued before it
+    kept = held()
+    kept["w1503-ann"]["token_gen"] = 2
+    store.write_text(json.dumps(kept), encoding="utf-8")
+    refused(me(after["access_token"]), core.ENDED_BY_PASSWORD, "a token of an earlier generation, its chain kept")
+    #  ...and the login's adoption of ADMIN_PASSWORD for an admin made with a random password is a password change
+    kept = held()
+    kept["admin"] = {"user_id": "w1503-admin-id", "username": "admin", "role": "admin", "api_keys": [],
+                     "hashed_password": core._pwd_ctx.hash("w1503 a random stand-in"), "password_source": "random-unset",
+                     "created_at": "2026-11-27T10:00:00Z", "token_gen": 4}
+    store.write_text(json.dumps(kept), encoding="utf-8")
+    monkeypatch.setenv("ADMIN_PASSWORD", "w1503 the admin's made-up password")
+    admin = signed_in("admin", "w1503 the admin's made-up password")
+    assert (held()["admin"]["password_source"], held()["admin"]["token_gen"]) == ("env", 5), held()["admin"]
+    assert core._decode_token(admin["access_token"]).get("gen") == 5 and me(admin["access_token"]).status_code == 200
+
+    #  5. A TOKEN FROM BEFORE, A CHAIN THAT RAN OUT, AND THE OLDEST PAST CHAINS_KEPT
+    old = {"sub": "w1503-ann", "uid": "w1503-ann-id"}
+    refused(me(core._make_token({**old, "type": "access", "role": "user"}, 5)), core.BEFORE_ENDING,
+            "an access token issued before a sign-in could be ended")
+    refused(again(core._make_token({**old, "type": "refresh"}, 5)), core.BEFORE_ENDING,
+            "a refresh token issued before a sign-in could be ended")
+    kept = held()
+    kept["w1503-ann"]["token_gen"] = 1
+    kept["w1503-ann"]["refresh_chains"]["w1503-ran-out"] = {"jti": "w1503-ran-out-jti", "exp": _time.time() - 1,
+                                                             "started_at": "2026-11-20T10:00:00Z", "renewed_at": None}
+    store.write_text(json.dumps(kept), encoding="utf-8")
+    ran_out = core._make_token({**old, "type": "refresh", "gen": 1, "chain": "w1503-ran-out",
+                                "jti": "w1503-ran-out-jti"}, 5)
+    refused(again(ran_out), core.SIGN_IN_ENDED, "a refresh token whose chain ran out")
+    signed_in(pw=later)                       # the next write, with the account far below CHAINS_KEPT
+    assert "w1503-ran-out" not in held()["w1503-ann"]["refresh_chains"], "a chain that ran out was kept at a write"
+    many = [signed_in(pw=later) for _ in range(core.CHAINS_KEPT + 1)]
+    chains = held()["w1503-ann"]["refresh_chains"]
+    assert len(chains) == core.CHAINS_KEPT and "w1503-ran-out" not in chains, sorted(chains)
+    refused(again(many[0]["refresh_token"]), core.SIGN_IN_ENDED, "the sign-in renewed longest ago, past CHAINS_KEPT")
+    assert renewed(many[-1]["refresh_token"])["access_token"]
+
+    #  6. THE MIDDLEWARE, THE SWITCH AND THE REGISTER
+    seen = []
+    monkeypatch.setattr(_prov, "set_request_user", lambda name: seen.append(name))
+    if hasattr(_app, "set_request_user"):
+        monkeypatch.setattr(_app, "set_request_user", lambda name: seen.append(name))
+    for what, tok, user in (("a live sign-in's access token", signed_in(pw=later)["access_token"], "w1503-ann"),
+                            ("an ended sign-in's access token", many[0]["access_token"], None),
+                            ("an access token from before the password change", other["access_token"], None)):
+        seen.clear()
+        assert client.get("/health", headers=bearer(tok)).status_code == 200, what
+        assert [n for n in seen if n] == ([user] if user else []), (what, seen)
+    for rel in ("agentic_core/auth/core.py", "agentic_core/config.py"):
+        assert 'os.getenv("AUTH_ENABLED", "false").lower() == "true"' in read(rel), (rel, "its default is not off")
+    row = {r.get("id"): r for r in json.loads(read("docs/FOLLOWUPS.json"))["items"]}["FU-1897"]
+    assert row["status"] == "open" or row.get("closed_by") != "W1503", (
+        "W1503 closed FU-1897, whose sign-out-everywhere leg it does not build")
+    if row["status"] == "open":
+        note = " ".join((row.get("note") or "").split())
+        for said in ("W1503 (2026-11-27): two of the fix's three legs are built, and the token version.",
+                     "Open on one leg: no route ends a person's sign-ins on request (sign out everywhere); it would call "
+                     "end_every_sign_in for the caller."):
+            assert note.count(said) == 1, ("FU-1897's note does not say, once, what W1503 built and what remains", said)

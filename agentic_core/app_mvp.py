@@ -155,6 +155,7 @@ async def _horizon_observe(request, call_next):
         if _authz.lower().startswith("bearer "):
             from agentic_core.auth.core import auth_enabled as _ae619, _decode_token as _dt619, _get_user as _gu619
             from agentic_core.auth.core import _same_account as _same619
+            from agentic_core.auth.core import _sign_in_ended as _ended1503     # W1503 - an ended sign-in sets none
             if _ae619():
                 _tok619 = _authz.split(" ", 1)[1].strip()
                 #  W683 - an issued key is resolved by the same function the route's own dependency uses, so a
@@ -167,7 +168,7 @@ async def _horizon_observe(request, call_next):
                     _pl = _dt619(_tok619) or {}
                     _sub = _pl.get("sub")
                     _u = _gu619(_sub) if _sub else None
-                    if _u and (_pl.get("type") != "access" or not _same619(_pl, _u)):
+                    if _u and (_pl.get("type") != "access" or not _same619(_pl, _u) or _ended1503(_pl, _u)):
                         _u = None
                 if _u and _u.get("username"):
                     set_request_user(_u["username"])
