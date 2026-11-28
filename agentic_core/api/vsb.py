@@ -503,18 +503,26 @@ def _version_control_commit(root, vsb_id: str, surface: str, qa: Dict[str, Any] 
                 "message": msg, "no_changes": "nothing to commit" in (c.stdout + c.stderr)}
     except Exception as exc:
         import hashlib
+        from agentic_core.config import StoreUnavailable as _SU1517, read_json_strict as _strict1517
         chain_path = root / "versions.json"
+        #  W1517 (FU-1916) - THE HASH CHAIN IS READ WHOLE OR LEFT AS IT IS. A chain that could not be read was started
+        #  again from nothing and written over the old one, so every earlier entry was lost without a word. Now this
+        #  generation's entry is not added, the answer says why, and versions.json keeps its bytes.
         try:
-            chain = json.loads(chain_path.read_text(encoding="utf-8")) if chain_path.exists() else []
-        except Exception:
-            chain = []
+            chain = _strict1517(chain_path, list, expect=list)
+            if chain and not (isinstance(chain[-1], dict) and isinstance(chain[-1].get("hash"), str)):
+                raise _SU1517(chain_path, "its last entry carries no hash")
+        except _SU1517 as _why1517:
+            return {"mechanism": "hash-chain", "commit": None, "commits_total": None, "message": msg,
+                    "recorded": False, "note": (f"git unavailable ({str(exc)[:60]}), and {_why1517}: this "
+                                                "generation's entry was not added to versions.json")}
         prev = chain[-1]["hash"] if chain else None
         entry = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "surface": surface,
                  "message": msg, "prev": prev,
                  "hash": hashlib.sha3_512(json.dumps({"surface": surface, "msg": msg, "prev": prev},
                                                      sort_keys=True).encode()).hexdigest()[:32]}
         chain.append(entry)
-        chain_path.write_text(json.dumps(chain, indent=2), encoding="utf-8")
+        atomic_write_json(chain_path, chain)   # W1517 (FU-1916) - written whole by replace
         return {"mechanism": "hash-chain", "commit": entry["hash"][:12], "commits_total": len(chain),
                 "message": msg, "note": f"git unavailable ({str(exc)[:60]})"}
 
@@ -677,9 +685,13 @@ def _manifest_history(vsb_id: str, kind: str = "manifest") -> list:
         return []
     try:
         prior = json.loads(p.read_text(encoding="utf-8"))
-    except Exception:
-        return []
-    hist = list(prior.get("manifest_history") or [])
+        hist = list(prior.get("manifest_history") or [])
+    except Exception as e:
+        #  W1517 (FU-1916) - SAID, NEVER A SILENT START AGAIN: each generation's manifest supersedes the last whole,
+        #  by design, and carries the history forward. One that could not be read was answered as no history, so the
+        #  lineage started again without a word; the history now says its earlier entries could not be read.
+        return [{"history_not_read": (f"the earlier {kind} manifest could not be read whole ({type(e).__name__}), "
+                                      "so the entries before this generation are not carried")}]
     hist.append({"generated_at": prior.get("generated_at"),
                  "file_count": prior.get("file_count"),
                  "qms_gate_passed": ((prior.get("quality_assurance") or {}).get("quality") or {}).get("qms_gate_passed"),
@@ -878,7 +890,7 @@ async def generate_vsb_repo(vsb_id: str, user: dict | None = Depends(get_current
     (root / "manifest.json").write_bytes(json.dumps(manifest, indent=2).encode("utf-8"))
     manifest["version_control"] = _version_control_commit(root, vsb_id, "repo", qa)   # W289 — a real commit per generation
     _REPO_STORE.mkdir(parents=True, exist_ok=True)
-    (_REPO_STORE / f"{vsb_id}.manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    atomic_write_json(_REPO_STORE / f"{vsb_id}.manifest.json", manifest)   # W1517 (FU-1916) - written whole by replace
     try:
         biobus.fire_signal("motor", "vsb.repo.generate", f"{vsb.get('name')}: {len(written)} files", 0.6)
     except Exception:
@@ -1421,11 +1433,11 @@ async def generate_vsb_website(vsb_id: str, user: dict | None = Depends(get_curr
                  "deployed/hosted."),
         "copy_basis": dict(copy_basis), "template_note": copy["_template_note"],     # W670 (R2.8) - new fields
     }
-    (root / "web" / "site.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    atomic_write_json(root / "web" / "site.json", manifest)   # W1517 (FU-1916) - written whole by replace
     _REPO_STORE.mkdir(parents=True, exist_ok=True)
     manifest["version_control"] = _version_control_commit(root, vsb_id, "website", qa)   # W289
     manifest["manifest_history"] = _manifest_history(vsb_id, "website")
-    (_REPO_STORE / f"{vsb_id}.website.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    atomic_write_json(_REPO_STORE / f"{vsb_id}.website.json", manifest)   # W1517 (FU-1916) - written whole by replace
     try:
         biobus.fire_signal("motor", "vsb.website.generate", f"{name}: {manifest['page_count']} pages", 0.6)
     except Exception:
@@ -1655,11 +1667,11 @@ async def generate_vsb_webapp(vsb_id: str, user: dict | None = Depends(get_curre
                  "app's. No build step; it loads data.json, so it needs to be served rather than opened as a "
                  "file. NOT a server/backend app, not deployed/hosted."),
     }
-    (root / "webapp" / "app.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    atomic_write_json(root / "webapp" / "app.json", manifest)   # W1517 (FU-1916) - written whole by replace
     _REPO_STORE.mkdir(parents=True, exist_ok=True)
     manifest["version_control"] = _version_control_commit(root, vsb_id, "webapp", qa)   # W289
     manifest["manifest_history"] = _manifest_history(vsb_id, "webapp")
-    (_REPO_STORE / f"{vsb_id}.webapp.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    atomic_write_json(_REPO_STORE / f"{vsb_id}.webapp.json", manifest)   # W1517 (FU-1916) - written whole by replace
     try:
         biobus.fire_signal("motor", "vsb.webapp.generate", f"{vsb.get('name')}: {len(written)} files", 0.6)
     except Exception:
@@ -1810,11 +1822,11 @@ async def generate_vsb_mobile(vsb_id: str, user: dict | None = Depends(get_curre
                  "TEMPLATE app, the same viewer as the web app's, showing this entity's data. Installable + "
                  "offline-capable when hosted. NOT a compiled native iOS/Android app, not deployed/hosted."),
     }
-    (root / "mobile" / "app.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    atomic_write_json(root / "mobile" / "app.json", manifest)   # W1517 (FU-1916) - written whole by replace
     _REPO_STORE.mkdir(parents=True, exist_ok=True)
     manifest["version_control"] = _version_control_commit(root, vsb_id, "mobile", qa)   # W289
     manifest["manifest_history"] = _manifest_history(vsb_id, "mobile")
-    (_REPO_STORE / f"{vsb_id}.mobile.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    atomic_write_json(_REPO_STORE / f"{vsb_id}.mobile.json", manifest)   # W1517 (FU-1916) - written whole by replace
     try:
         biobus.fire_signal("motor", "vsb.mobile.generate", f"{vsb.get('name')}: {len(written)} files", 0.6)
     except Exception:
@@ -2412,8 +2424,8 @@ async def generate_vsb_board_pack(vsb_id: str, user: dict | None = Depends(get_c
     root.mkdir(parents=True, exist_ok=True)
     # W471 — one file per ASSEMBLY: named by the second alone, two assemblies in one second overwrote each other
     # and the history under-counted (three assemblies read as two)
-    (root / f"{ts.replace(':', '-')}-{uuid.uuid4().hex[:6]}.json").write_text(json.dumps(pack, indent=2), encoding="utf-8")
-    (root / "latest.json").write_text(json.dumps(pack, indent=2), encoding="utf-8")
+    atomic_write_json(root / f"{ts.replace(':', '-')}-{uuid.uuid4().hex[:6]}.json", pack)   # W1517 (FU-1916) - written whole by replace
+    atomic_write_json(root / "latest.json", pack)   # W1517 (FU-1916) - written whole by replace
     try:
         biobus.fire_signal("cognitive", "vsb.board_pack", f"{name}: board pack assembled", 0.6)
     except Exception:
@@ -3836,7 +3848,7 @@ async def ship_vsb_repo(vsb_id: str, user: dict | None = Depends(get_current_use
         "stale": False,
         "shipped_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
-    (_REPO_STORE / f"{vsb_id}.ship.json").write_text(json.dumps(unified, indent=2), encoding="utf-8")
+    atomic_write_json(_REPO_STORE / f"{vsb_id}.ship.json", unified)   # W1517 (FU-1916) - written whole by replace
     try:
         from agentic_core.gaas.v5 import UEGLogger
         UEGLogger().log({"type": "vsb.repo.ship", "vsb_id": vsb_id,
@@ -3867,7 +3879,7 @@ def mark_repo_stale(vsb_id: str, reason: str) -> bool:
         ship["stale"] = True
         ship["stale_since"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         ship["stale_reason"] = str(reason)[:200]
-        p.write_text(json.dumps(ship, indent=2), encoding="utf-8")
+        atomic_write_json(p, ship)   # W1517 (FU-1916) - written whole by replace
         # §13 (W319) — the stale mark is a recorded organism event, never a silent write-only flag.
         try:
             from agentic_core.gaas.v5 import UEGLogger
@@ -3947,7 +3959,7 @@ async def run_repo_cascade(vsb_id: str, req: RepoCascadeRequest, user: dict | No
     }
     runs_dir = root / "resources" / "runs"
     runs_dir.mkdir(parents=True, exist_ok=True)
-    (runs_dir / f"{summary['run_id']}.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    atomic_write_json(runs_dir / f"{summary['run_id']}.json", summary)   # W1517 (FU-1916) - written whole by replace
     vc = _version_control_commit(root, vsb_id, f"cascade:{summary['run_id']}",
                                  {"quality": run.get("quality") or {}})
     return {"vsb_id": vsb_id, "repo_run": summary, "version_control": vc,
@@ -4123,7 +4135,7 @@ async def evolve_vsb(vsb_id: str, req: EvolveRequest, user: dict | None = Depend
                 _ship["stale_reason"] = (f"evolution cycle {vsb['evolution_cycles_run']} filed proposals "
                                          f"(refresh_repo=false; generation stays "
                                          f"{int(vsb.get('generation', 0))} until an apply lands)")
-                _ship_p.write_text(json.dumps(_ship, indent=2), encoding="utf-8")
+                atomic_write_json(_ship_p, _ship)   # W1517 (FU-1916) - written whole by replace
                 repo_refresh = {"action": "marked_stale"}
             except Exception as exc:
                 repo_refresh = {"action": "stale_mark_failed", "error": str(exc)[:160]}

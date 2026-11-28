@@ -465,15 +465,22 @@ async def user_recs(user_id: str = "default"):
 
 @router.post("/api/v260/user/activity")
 async def user_activity(req: Activity):
-    p = _store(f"activity_{req.user_id}.json")
-    log = []
-    if p.exists():
-        try:
-            log = json.loads(p.read_text(encoding="utf-8"))
-        except Exception:
-            pass
+    #  W1517 (FU-1913) - THE ACTIVITY LOG IS READ WHOLE OR REFUSED, AND WRITTEN WHOLE BY REPLACE. A log that could not
+    #  be read was taken as empty and written over with this one action, so every earlier one was lost without a
+    #  word; and it was written in place, so a kill mid-write left it truncated. The user id names one file in this
+    #  folder: an id that would name a file anywhere else is refused before anything is read or written.
+    from agentic_core.config import StoreUnavailable, atomic_write_json, read_json_strict
+    name = f"activity_{req.user_id}.json"
+    p = _store(name)
+    if p.name != name or p.parent != _DATA:
+        raise HTTPException(status_code=422, detail=("The user id names a file outside the activity folder, so "
+                                                     "nothing was read or written."))
+    try:
+        log = read_json_strict(p, list, expect=list)
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}: this activity was not recorded") from None
     log.append({"action": req.action, "detail": req.detail, "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
-    p.write_text(json.dumps(log[-200:], indent=2), encoding="utf-8")
+    atomic_write_json(p, log[-200:])
     return {"recorded": True, "total": len(log)}
 
 
@@ -758,5 +765,7 @@ async def bounty_submit(req: BountySubmission):
              "description": req.description, "reporter": req.reporter, "status": "received",
              "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     subs.append(entry)
-    p.write_text(json.dumps(subs[-200:], indent=2), encoding="utf-8")
+    #  W1517 (FU-1913) - written whole by replace (atomic_write_json), never emptied in place first
+    from agentic_core.config import atomic_write_json
+    atomic_write_json(p, subs[-200:])
     return entry

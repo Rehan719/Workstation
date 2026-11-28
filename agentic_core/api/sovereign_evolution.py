@@ -95,8 +95,11 @@ def _previous_cycle() -> Dict[str, Any]:
 
 
 def _save_roadmap(data: Dict[str, Any]) -> None:
-    _ROADMAP.parent.mkdir(parents=True, exist_ok=True)
-    _ROADMAP.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    #  W1517 (FU-1915) - WRITTEN WHOLE BY REPLACE (atomic_write_json: a temporary file in the same folder, flushed
+    #  and fsynced, then os.replace). Each cycle's roadmap supersedes the last whole, by design; write_text emptied
+    #  the file first, so a kill mid-write left no roadmap at all. A write that fails now leaves the last one whole.
+    from agentic_core.config import atomic_write_json
+    atomic_write_json(_ROADMAP, data)
 
 
 def _introspect() -> Dict[str, Any]:

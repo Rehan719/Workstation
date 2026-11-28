@@ -125,6 +125,12 @@ def atomic_write_json(path, data, indent: int = 2) -> None:
     try:
         with _os.fdopen(fd, "w", encoding="utf-8") as f:
             _json.dump(data, f, indent=indent)
+            #  W1517 (FU-1912 to FU-1920) - FLUSHED AND FSYNCED BEFORE IT IS PUT IN PLACE: the temporary file's bytes
+            #  reach the disk before os.replace names it the store, so a machine that stops just after the replace
+            #  does not find the store named and empty. A write that fails anywhere before the replace removes the
+            #  temporary file and leaves the old file whole.
+            f.flush()
+            _os.fsync(f.fileno())
         # W348/W349 — Windows os.replace raises PermissionError under reader/writer contention
         # (a sharing violation, transient): the Round-10 concurrency audit measured 170/200
         # writes DYING on it (money-shaped loss — purchases charged-then-crashed, recognised
