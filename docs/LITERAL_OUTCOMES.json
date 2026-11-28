@@ -346,6 +346,14 @@
    "reason": "said after the plan binding's review is written and saved, with the target's status read back beside it"
   },
   {
+   "file": "agentic_core/api/sole_trader.py",
+   "function": "summary",
+   "key": "status",
+   "literal": "NOT READ",
+   "occurrences": 2,
+   "reason": "said only of what no page read gives: the boxes for a tax year with no form read, and a deadline the GOV.UK page does not state for that year, each beside why"
+  },
+  {
    "file": "agentic_core/api/swarm.py",
    "function": "cascade_orchestration",
    "key": "outcome",
