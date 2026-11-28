@@ -437,9 +437,9 @@
    "file": "agentic_core/api/v200/contribute.py",
    "function": "submit_feedback",
    "key": "status",
-   "literal": "ingested",
+   "literal": "kept",
    "occurrences": 1,
-   "reason": "said after the submission is appended to the process's list, which received beside it counts"
+   "reason": "said after the feedback, marked with who left it, is appended to the store and the store written whole under its lock"
   },
   {
    "file": "agentic_core/api/v250/treaties.py",
@@ -552,6 +552,14 @@
    "literal": "created",
    "occurrences": 1,
    "reason": "said after the account is saved to the user store"
+  },
+  {
+   "file": "agentic_core/auth/invite.py",
+   "function": "set_password_from_link",
+   "key": "status",
+   "literal": "password set",
+   "occurrences": 1,
+   "reason": "said after the account's new password hash is saved and its link retired in the same write, under the store's lock"
   },
   {
    "file": "agentic_core/catalog/bto.py",
