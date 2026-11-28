@@ -103,11 +103,44 @@ function signedIn(): boolean {
 //  W1169 (P5.11 clause 9) - whether a person is signed in, as every save here reads it
 export const isSignedIn = (): boolean => signedIn();
 
+//  W1688 - WHO A READ OR A PUSH WAS FOR. Both go out now and land later: the read's answer after a round trip, the push
+//  1.2 s after the write that scheduled it. Who is signed in can change meanwhile (a sign-out and another person's
+//  sign-in in this page, or in another tab of this browser, which shares this storage), and setToken and clearToken
+//  clear this browser's history and preferences for the next person (lib/auth.ts). So each keeps the token it was asked
+//  under and asks again, once its answer is in or its time has come, whether that sign-in is still the one held: the
+//  same token, or one issued to the same account (a renewal stores a new token for the same person: lib/auth.ts,
+//  exchange). The account is the token's uid, read as lib/drafts.ts reads it (W1198b), not checked: the server checks
+//  the token on every call. A token whose account cannot be read matches only itself.
+function accountOf(t: string | null): string | null {
+  if (!t) return null;
+  try {
+    const part = (t.split('.')[1] ?? '').replace(/-/g, '+').replace(/_/g, '/');
+    const claims = JSON.parse(atob(part.padEnd(Math.ceil(part.length / 4) * 4, '=')));
+    const uid = claims?.uid ?? claims?.sub;
+    return typeof uid === 'string' && uid ? uid : null;
+  } catch { return null; }
+}
+function stillSignedInAs(asked: string | null): boolean {
+  let now: string | null;
+  try { now = getToken(); } catch { return false; }
+  if (now === asked) return true;
+  const was = accountOf(asked);
+  return was !== null && was === accountOf(now);
+}
+//  W1688 - said (lastSyncError, which My Work shows) when a read's answer came after a change of who is signed in
+const SET_ASIDE = 'Who is signed in changed while the saved work was being read, so what the server sent was set aside: '
+  + 'nothing of it is shown, kept in this browser or saved to the account signed in now.';
+
 /** Push the local workspace to the server (debounced). No-op when signed out. */
 export function scheduleWorkspacePush(): void {
   if (!signedIn()) return;
+  const askedWith = getToken();   // W1688 - the sign-in this push is for
   if (_pushTimer) clearTimeout(_pushTimer);
   _pushTimer = setTimeout(async () => {
+    //  W1688 - sent only while that sign-in is held. The PUT replaces the workspace with what this browser holds when
+    //  it goes, and after a change of who is signed in that is the next person's (cleared, or not yet read): it went
+    //  under their token, over what the server holds for them, before their own read of it was answered.
+    if (!stillSignedInAs(askedWith)) return;
     try {
       const res = await fetch(WORKSPACE_URL, {
         method: 'PUT',
@@ -127,6 +160,7 @@ export function scheduleWorkspacePush(): void {
  *  Returns the number of records adopted, or null when signed out / unavailable. */
 export async function syncWorkspaceFromServer(): Promise<number | null> {
   if (!signedIn()) return null;
+  const askedWith = getToken();   // W1688 - the sign-in this read is asked under
   try {
     const res = await fetch(WORKSPACE_URL);
     if (!res.ok) {
@@ -134,6 +168,14 @@ export async function syncWorkspaceFromServer(): Promise<number | null> {
       return null;
     }
     const doc = await res.json();
+    //  W1688 - asked again now the answer is in, before anything of it is adopted or pushed. An answer that came after
+    //  a change of who is signed in is the last person's workspace: adopted, it was written into the store setToken had
+    //  just cleared for the next person, shown in their sidebar, and pushed (every write of the history schedules a
+    //  push) into their server workspace under their token. It is set aside, and My Work says so.
+    if (!stillSignedInAs(askedWith)) {
+      _lastSyncError = SET_ASIDE;
+      return null;
+    }
     const serverHistory: OutputRecord[] = Array.isArray(doc.history) ? doc.history : [];
     // Union by id, newest first — a record made offline on this device is never dropped.
     const merged = [...serverHistory, ...read()]

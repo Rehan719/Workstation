@@ -120823,3 +120823,247 @@ def test_w1687_a_sign_in_is_told_once_its_token_is_stored_and_the_workspace_is_r
     assert res["numFailedTests"] == 0 and cases and set(cases.values()) == {"passed"}, cases
     assert {n.replace("\\'", "'") for n in mine} <= set(cases), ("a case of this round's did not run",
                                                                  sorted({n.replace("\\'", "'") for n in mine} - set(cases)))
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1688 - a workspace answer that lands after a change of who is signed in is set aside, and no push crosses one
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1688_a_workspace_answer_that_lands_after_a_change_of_who_is_signed_in_is_set_aside_and_no_push_crosses_it(
+        client, tmp_path):
+    """W1688 (P4.1, medium, privacy): the row W1687's part 2 registered, "A workspace read answered after a change of
+    who is signed in is adopted into the next person's browser store and pushed to their server workspace", found here
+    by its title. syncWorkspaceFromServer (lib/outputHistory.ts) asked who is signed in once, before its read. Driven on
+    W1687's tree with the real WorkspaceSync and sidebar mounted (signed in at boot as A, A's answer held while A signed
+    out and B signed in, then let go): A's record and pinned page were in B's store, shown in B's sidebar, and in the one
+    PUT, under B's token. The push had the same gap: B's push, due while A's read was out, went under A's token with an
+    empty history, over A's saved record. Held here:
+    1. WHO A READ OR A PUSH WAS FOR (lib/outputHistory.ts): stillSignedInAs is the same token, or a token issued to the
+       same account (the token's uid, read as lib/drafts.ts reads it: a renewal stores a new token for the same
+       person); a token whose account cannot be read matches only itself; the sentence said for an answer set aside;
+    2. THE SYNC keeps the token its read is asked under, before the read, and asks again after the last wait, before
+       anything of the answer is used, adopted, written, told or pushed; when the sign-in is no longer held it says
+       so (lastSyncError) and returns, and nothing after the check waits again;
+    3. THE PUSH keeps the token it is scheduled under, and its first act when its time comes is to ask again, before
+       it reads this browser's history or sends its PUT;
+    4. EVERY OTHER WRITE: the workspace route is named in no other file of the app; the push is its one PUT; the
+       server copy's clear asks with no wait before its DELETE; the sync's three callers; My Work says the sync's
+       outcome (lastSyncError) where it says sync outcomes;
+    5. THE RENDERED TEST (WorkspaceSync.race.test.tsx) mounts the real WorkspaceSync, sidebar and My Work, stands
+       nothing in with vi.mock, holds a read and lets it go, records every PUT with its token and body, bounds the
+       reads, and waits past the push's own wait before it reads the PUTs; five cases, each in its order: A's answer
+       after B's sign-in (nothing of A's stored, shown or put; B's own push only), the ordinary case (adopted, shown,
+       pushed), B's push due under A's sign-in (no PUT), a token renewed while the read is out (adopted), My Work with
+       another tab's sign-in (said, nothing listed, no PUT); the tokens are in the claims' shape the server issues;
+    6. THE ROW, found by its title, on P4.1 with the file it names, open or closed by W1688;
+    7. that one vitest file is run here, and every case in it passes. Where the frontend's test runner is not installed
+       (the backend CI job installs no node modules) the guard ends skipped after every other check, and the frontend
+       job's vitest run runs the file."""
+    import json
+    import pathlib
+    import re
+    import shutil
+    import subprocess
+
+    import pytest
+    root = pathlib.Path(__file__).resolve().parents[1]
+    FE = "apps/workstation-superapp/src/"
+    read = lambda rel: (root / rel).read_text(encoding="utf-8")  # noqa: E731
+
+    def block(text, head):
+        assert text.count(head) == 1, ("not found once", head)
+        b = text[text.index(head):]
+        return b[:b.index("\n}\n") + 3]
+
+    #  1. WHO A READ OR A PUSH WAS FOR
+    oh = _code_only(read(FE + "lib/outputHistory.ts")) + "\n"
+    acc = block(oh, "function accountOf(t: string | null): string | null {")
+    for line in ("  if (!t) return null;", "    const part = (t.split('.')[1] ?? '').replace(/-/g, '+').replace(/_/g, '/');",
+                 "    const uid = claims?.uid ?? claims?.sub;", "    return typeof uid === 'string' && uid ? uid : null;",
+                 "  } catch { return null; }"):
+        assert acc.count(line) == 1, ("the account a token was issued to is read otherwise", line)
+    same = block(oh, "function stillSignedInAs(asked: string | null): boolean {")
+    assert same.splitlines()[1:] == [
+        "  let now: string | null;", "  try { now = getToken(); } catch { return false; }", "  if (now === asked) return true;",
+        "  const was = accountOf(asked);", "  return was !== null && was === accountOf(now);", "}"], (
+        "who a read or a push was for is compared otherwise", same)
+    assert oh.count("stillSignedInAs(") == 3, ("stillSignedInAs is asked somewhere this guard does not know",
+                                               oh.count("stillSignedInAs("))
+    m = re.search(r"\nconst SET_ASIDE = ((?:'[^'\n]*'\s*\+?\s*)+);\n", oh)
+    assert m, "the sentence said for an answer set aside is gone"
+    set_aside = "".join(re.findall(r"'([^'\n]*)'", m.group(1)))
+    assert set_aside == ("Who is signed in changed while the saved work was being read, so what the server sent was set "
+                         "aside: nothing of it is shown, kept in this browser or saved to the account signed in now."), set_aside
+
+    #  2. THE SYNC
+    sync = block(oh, "export async function syncWorkspaceFromServer(): Promise<number | null> {")
+    check = "    if (!stillSignedInAs(askedWith)) {\n      _lastSyncError = SET_ASIDE;\n      return null;\n    }\n"
+    assert sync.count(check) == 1 and sync.count("stillSignedInAs(") == 1, (
+        "the sync does not ask once whether its sign-in is still held, or does something else when it is not")
+    at = [sync.index(s) for s in ("  if (!signedIn()) return null;\n", "  const askedWith = getToken();",
+                                  "    const res = await fetch(WORKSPACE_URL);\n", "    const doc = await res.json();\n", check)]
+    assert at == sorted(at), ("the token is not kept before the read, or the check is not made after its last wait", at)
+    head, tail = sync[:at[-1]], sync[at[-1] + len(check):]
+    assert "await" not in tail, "the sync waits again after its check, so who is signed in may change before it adopts"
+    for use in ("serverHistory", "doc.history", "doc.prefs", "write(merged);", "setPrefs(", "scheduleWorkspacePush()",
+                "dispatchEvent("):
+        assert use in tail and use not in head, ("the answer is used, adopted or pushed before the check", use)
+    assert "fetch(" not in tail, "the sync sends something after its check"
+
+    #  3. THE PUSH
+    push = block(oh, "export function scheduleWorkspacePush(): void {")
+    gate = "  _pushTimer = setTimeout(async () => {\n    if (!stillSignedInAs(askedWith)) return;\n    try {\n"
+    assert push.count(gate) == 1 and push.count("stillSignedInAs(") == 1, (
+        "the push does not ask first, when its time comes, whether the sign-in it was scheduled for is still held")
+    at = [push.index(s) for s in ("  if (!signedIn()) return;\n", "  const askedWith = getToken();",
+                                  "  if (_pushTimer) clearTimeout(_pushTimer);\n", gate,
+                                  "      const res = await fetch(WORKSPACE_URL, {\n        method: 'PUT',",
+                                  "        body: JSON.stringify({ history: read(), prefs: getPrefs() }),")]
+    assert at == sorted(at), ("the push is sent, or its body read, before it asks again", at)
+    delay = int(re.search(r"\n  \}, (\d+)\);\n\}\n$", push).group(1))
+    assert 500 <= delay <= 5000, delay
+
+    #  4. EVERY OTHER WRITE TO THE WORKSPACE, AND THE PAGE THAT SAYS THE SYNC'S OUTCOME
+    ext = (".ts", ".tsx")
+    files = [p for p in (root / FE).rglob("*") if p.suffix in ext and p.is_file() and ".test." not in p.name]
+    code = {p.relative_to(root / FE).as_posix(): _code_only(p.read_text(encoding="utf-8")) for p in files}
+    assert len(code) > 100, ("this read almost nothing", len(code))
+    assert sorted(f for f, c in code.items() if "/api/v1/user/workspace" in c) == ["lib/outputHistory.ts"], (
+        "the workspace route is called from another file")
+    assert oh.count("const WORKSPACE_URL = '/api/v1/user/workspace';") == 1 and oh.count("fetch(WORKSPACE_URL") == 3
+    assert oh.count("method: 'PUT'") == 1 and push.count("method: 'PUT'") == 1, "the workspace is PUT outside the push"
+    clr = block(oh, "export async function clearWorkspaceEverywhere(): Promise<void> {")
+    assert "  if (!signedIn()) return;\n  try {\n    const res = await fetch(WORKSPACE_URL, { method: 'DELETE' });" in clr, (
+        "the server copy's clear waits between asking who is signed in and its DELETE")
+    callers = sorted(f for f, c in code.items() if "syncWorkspaceFromServer(" in c and f != "lib/outputHistory.ts")
+    assert callers == ["components/layout/WorkspaceSync.tsx", "pages/MyWork.tsx", "pages/synthesis/GenesisJourney.tsx"], (
+        "the workspace is synced from somewhere this guard does not know", callers)
+    mw = code["pages/MyWork.tsx"]
+    assert "        .then(() => { if (!cancelled) { refresh(); setSyncError(lastSyncError()); } })" in mw, (
+        "My Work no longer says the sync's outcome after its read")
+    assert ("{syncError && ( <p role=\"alert\" className=\"text-[10px] font-bold text-vital mt-1\"> Workspace sync failed — "
+            "showing what is stored in this browser. {syncError} </p>") in " ".join(mw.split()), "My Work does not show it"
+
+    #  5. THE RENDERED TEST
+    spec = read(FE + "components/layout/WorkspaceSync.race.test.tsx")
+    for line in ("import { act, render, screen, waitFor } from '@testing-library/react';",
+                 "import captured from './WorkspaceSync.fixture.json';", "import { Sidebar } from './Sidebar';",
+                 "import { WorkspaceSync } from './WorkspaceSync';", "import { clearToken, setToken } from '../../lib/auth';",
+                 "import { MyWork } from '../../pages/MyWork';",
+                 "    <WorkspaceSync />\n    <Sidebar activeTab=\"dashboard\" setActiveTab={() => undefined} />\n",
+                 "    const token = localStorage.getItem('workstation_token');\n",
+                 "      reads.push(token);\n      if (reads.length > CAP) return new Promise<never>(() => undefined);",
+                 "      if (who && holding.has(who)) await new Promise<void>(go => { waiting[who] = go; });\n",
+                 "    } else if (url === WORKSPACE && init?.method === 'PUT') {\n"
+                 "      const body = JSON.parse(String(init.body)) as { history: unknown[] };\n      puts.push({ token, body });\n",
+                 "    await new Promise(r => setTimeout(r, 0));\n",
+                 "const settle = () => act(async () => { await new Promise(r => setTimeout(r, SETTLE_MS)); });",
+                 "  const claims = btoa(JSON.stringify({ sub, uid, type: 'access', w1688_issued: issued }))",
+                 "const TOKEN_A = tokenFor(captured.me_a.body.user_id, NAME_A, 'first');",
+                 "const TOKEN_A_RENEWED = tokenFor(captured.me_a.body.user_id, NAME_A, 'renewed');",
+                 "const TOKEN_B = tokenFor(captured.me_b.body.user_id, NAME_B, 'first');",
+                 "const A_BODY = { history: captured.workspace_a.body.history, prefs: captured.workspace_a.body.prefs };",
+                 "const EMPTY_BODY = { history: [], prefs: {} };"):
+        assert spec.count(line) == 1, ("the rendered test no longer holds this", line)
+    assert "vi.mock(" not in spec, "the rendered test stands a part of the page in with a stub"
+    cap = int(re.search(r"^const CAP = (\d+);", spec, re.M).group(1))
+    settle_ms = int(re.search(r"^const SETTLE_MS = (\d+);", spec, re.M).group(1))
+    assert 2 <= cap <= 50 and settle_ms >= delay + 200, ("the read bound is gone, or the PUTs are read before the push "
+                                                          "is due", cap, settle_ms, delay)
+    said = re.search(r"^const SET_ASIDE = '([^'\n]+)';", spec, re.M).group(1)
+    assert len(said) > 60 and set_aside.startswith(said), ("the rendered test looks for another sentence", said)
+    mine = ("an answer for A that comes after A signed out and B signed in is not adopted, shown or pushed",
+            "the answer for the person still signed in is adopted, shown and pushed, as before",
+            "a push scheduled for B is never sent under A\\'s sign-in, over what the server holds for A",
+            "a read whose token is renewed while it is out is the same person\\'s, and is adopted",
+            "My Work says so when another tab signs in while its read is out, and lists nothing of the last person\\'s")
+
+    def body(name):
+        head = f"  it('{name}', async () => {{"
+        assert spec.count(head) == 1, name
+        s = spec.index(head)
+        return spec[s:spec.index("\n  }, 15000);\n", s)]
+    want = {0: ("    localStorage.setItem('workstation_token', TOKEN_A);", "    hold('a');", "    render(shell());",
+                "    act(() => clearToken());", "    act(() => setToken(TOKEN_B));",
+                "    await waitFor(() => expect(stored(HISTORY)).toEqual([]));", "    await act(async () => { letGo('a'); });",
+                "    await settle();", "    expect(reads).toEqual([TOKEN_A, TOKEN_B]);",
+                "    expect(screen.queryByRole('button', { name: PINNED })).toBeNull();",
+                "    expect(stored(HISTORY)).toEqual([]);", "    expect(localStorage.getItem(PREFS)).toBeNull();",
+                "    expect(puts).toEqual([{ token: TOKEN_B, body: EMPTY_BODY }]);",
+                "    expect(JSON.stringify(puts)).not.toContain(RECORD.id);"),
+            1: ("    localStorage.setItem('workstation_token', TOKEN_A);", "    hold('a');", "    render(shell());",
+                "    expect(screen.queryByRole('button', { name: PINNED })).toBeNull();",
+                "    await act(async () => { letGo('a'); });",
+                "    await waitFor(() => expect(screen.getByRole('button', { name: PINNED })).toBeInTheDocument());",
+                "    await settle();", "    expect(stored(HISTORY)).toEqual([RECORD]);",
+                "    expect(stored(PREFS)).toEqual(captured.workspace_a.body.prefs);",
+                "    expect(puts).toEqual([{ token: TOKEN_A, body: A_BODY }]);"),
+            2: ("    localStorage.setItem('workstation_token', TOKEN_B);", "    render(shell());",
+                "    await waitFor(() => expect(stored(HISTORY)).toEqual([]));", "    hold('a');",
+                "    act(() => clearToken());", "    act(() => setToken(TOKEN_A));",
+                "    await waitFor(() => expect(reads).toEqual([TOKEN_B, TOKEN_A]));",
+                "    await settle();\n    expect(puts).toEqual([]);\n    await act(async () => { letGo('a'); });",
+                "    await waitFor(() => expect(screen.getByRole('button', { name: PINNED })).toBeInTheDocument());",
+                "    await settle();\n    //  A's own push, of A's own workspace\n"
+                "    expect(puts).toEqual([{ token: TOKEN_A, body: A_BODY }]);"),
+            3: ("    localStorage.setItem('workstation_token', TOKEN_A);", "    hold('a');", "    render(shell());",
+                "    act(() => { localStorage.setItem('workstation_token', TOKEN_A_RENEWED); });",
+                "    await act(async () => { letGo('a'); });",
+                "    await waitFor(() => expect(screen.getByRole('button', { name: PINNED })).toBeInTheDocument());",
+                "    await settle();", "    expect(reads).toEqual([TOKEN_A]);", "    expect(stored(HISTORY)).toEqual([RECORD]);",
+                "    expect(puts).toEqual([{ token: TOKEN_A_RENEWED, body: A_BODY }]);"),
+            4: ("    localStorage.setItem('workstation_token', PLAIN_A);", "    hold('a');",
+                "    render(<MemoryRouter><MyWork /></MemoryRouter>);", "    expect(screen.queryByRole('alert')).toBeNull();",
+                "      localStorage.removeItem(HISTORY);", "      localStorage.setItem('workstation_token', PLAIN_B);",
+                "    await act(async () => { letGo('a'); });",
+                "    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain(SET_ASIDE));",
+                "    expect(screen.queryByText(RECORD.title)).toBeNull();", "    await settle();",
+                "    expect(localStorage.getItem(HISTORY)).toBeNull();", "    expect(puts).toEqual([]);")}
+    for i, name in enumerate(mine):
+        b = body(name)
+        for line in want[i]:
+            assert b.count(line) == 1, (name, "does not hold this once", line)
+        at = [b.index(line) for line in want[i]]
+        assert at == sorted(at), (name, "out of order")
+        #  every case's PUTs are read only after the push's own wait
+        assert b.rindex("    await settle();") < b.rindex("    expect(puts).toEqual(["), (name, "PUTs read before the wait")
+    #  the tokens are in the shape the server issues: its claims name the account by its uid
+    import agentic_core.auth.core as _ac1688
+    claims = _ac1688._claims({"username": "w1688-made-up", "user_id": "w1688-made-up-uid", "role": "user"}, "access")
+    assert (claims.get("sub"), claims.get("uid"), claims.get("type")) == ("w1688-made-up", "w1688-made-up-uid", "access"), (
+        "the server's tokens no longer name the account by its uid: lib/outputHistory.ts's accountOf reads it", claims)
+    fx = json.loads(read(FE + "components/layout/WorkspaceSync.fixture.json"))
+    ua, ub = fx["me_a"]["body"].get("user_id"), fx["me_b"]["body"].get("user_id")
+    assert ua and ub and ua != ub, ("the two made-up accounts are not two", ua, ub)
+    assert fx["workspace_a"]["body"]["history"] and fx["workspace_a"]["body"]["prefs"] == {"pinned": ["law"]}
+    assert fx["workspace_b"]["body"]["history"] == [] and fx["put_a"]["status"] == 200
+
+    #  6. THE ROW, found by its title (its id is whatever the register gave it)
+    title = ("A workspace read answered after a change of who is signed in is adopted into the next person's browser "
+             "store and pushed to their server workspace")
+    rows = [r for r in json.loads(read("docs/FOLLOWUPS.json"))["items"] if isinstance(r, dict) and r.get("title") == title]
+    assert len(rows) == 1, ("the row this round builds is not on the register once", len(rows))
+    row = rows[0]
+    assert (row["slot"], row["files"], row["severity"]) == ("P4.1", [FE + "lib/outputHistory.ts"], "medium"), row
+    assert (row["status"], row.get("closed_by")) in (("open", None), ("done", "W1688")), (row["status"], row.get("closed_by"))
+
+    #  7. ...and its rendered test passes: that one file, run here
+    app_dir = root / "apps" / "workstation-superapp"
+    runner = next((p for p in (app_dir / "node_modules/vitest/vitest.mjs", root / "node_modules/vitest/vitest.mjs")
+                   if p.is_file()), None)
+    node = shutil.which("node")
+    if runner is None or node is None:
+        pytest.skip("W1688: every check but the rendered test held; the frontend's test runner is not installed here "
+                    "(the backend CI job installs no node modules), so WorkspaceSync.race.test.tsx is run by the "
+                    "frontend job's vitest run")
+    report = tmp_path / "w1688_vitest.json"
+    ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--minWorkers=1", "--reporter=json",
+                          f"--outputFile={report}", "src/components/layout/WorkspaceSync.race.test.tsx"],
+                         cwd=app_dir, capture_output=True, text=True, timeout=600)
+    assert ran.returncode == 0 and report.is_file(), ("the rendered test did not pass", ran.returncode,
+                                                      ran.stdout[-1500:], ran.stderr[-1500:])
+    res = json.loads(report.read_text(encoding="utf-8"))
+    assert [pathlib.Path(t["name"]).name for t in res["testResults"]] == ["WorkspaceSync.race.test.tsx"], res["testResults"]
+    cases = {c["title"]: c["status"] for t in res["testResults"] for c in t["assertionResults"]}
+    assert res["numFailedTests"] == 0 and cases and set(cases.values()) == {"passed"}, cases
+    assert {n.replace("\\'", "'") for n in mine} <= set(cases), ("a case of this round's did not run",
+                                                                 sorted({n.replace("\\'", "'") for n in mine} - set(cases)))

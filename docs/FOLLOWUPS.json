@@ -30398,10 +30398,51 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
+      "status": "done",
+      "closed_by": "W1688",
+      "note": "",
+      "slot_source": "P4.1, as FU-1962 (W1687): what the shell does when who is signed in changes is that item's readiness for sign-in on",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1688: syncWorkspaceFromServer (apps/workstation-superapp/src/lib/outputHistory.ts) keeps the token its read is asked under and asks again once the answer is in, after its last wait and before anything of the answer is adopted, written, told or pushed: an answer for a sign-in no longer held is set aside, so nothing of it goes into this browser's store, the sidebar or a push, and lastSyncError says it was set aside, which My Work shows where it says sync outcomes. The same gap was in the push, the one PUT to the workspace route: scheduleWorkspacePush asked who was signed in when it was scheduled and sent 1.2 s later under whoever was signed in then, with what this browser held then, and a PUT replaces the workspace. It now keeps the token it was scheduled under and sends nothing once that sign-in is no longer held. The same sign-in is the same token, or a token issued to the same account (the token's uid, read as lib/drafts.ts reads it), so a renewal is still the same person; a token whose account cannot be read matches only itself. Every other path to the workspace route was checked: the sync's three callers (WorkspaceSync, My Work, Genesis), the server copy's clear (no wait between its check and its DELETE), and the workspace route, called from lib/outputHistory.ts alone. An AI answer saved to My Work after its own request's wait (DomainTool, the Genesis journey) does not ask again: found in review 1 and registered by w1688_part2_apply.py. Reproduced first on W1687's tree with the real WorkspaceSync and sidebar mounted: signed in at boot as A, A's answer held while A signed out and B signed in, then let go: A's record and pinned page were in B's store and B's sidebar, and the one PUT, under B's token, carried both; and B's push, due while A's read was out, went under A's token with an empty history, over A's saved record. WorkspaceSync.race.test.tsx (new, on W1687's captured fixture) mounts the real WorkspaceSync, sidebar and My Work and records every PUT with its token and body: A's late answer leaves nothing of A's in B's store, page or PUTs (one PUT, B's own); the ordinary case still adopts, shows and pushes A's; B's push due under A's sign-in is not sent; a token renewed while the read is out is still adopted; My Work, after another tab's sign-in, says the answer was set aside and lists nothing. Against W1687's tree three of the five were red; after the fix all five pass. test_w1688 holds the check after the last wait and before any adoption or PUT, the push's gate, the one PUT, the rendered test's lines and this row, and runs that one vitest file."
+    },
+    {
+      "id": "FU-2008",
+      "title": "An AI answer that comes after a change of who is signed in is saved into the next person's My Work and pushed to their server workspace",
+      "why": "Found in W1688's review 1 (2026-11-28) and driven once on W1688's tree (a scratch rendered probe, not kept): the real WorkspaceSync and the real DomainTool mounted, signed in as one made-up account, a domain tool's request held while that account signed out and a second signed in, then answered: the answer and what the first account had typed were saved by saveOutput into the browser store setToken had just cleared for the second account, and the push sent them, under the second account's token, into its server workspace. W1688 made the workspace read and the push ask, when their answer is in or their time has come, whether the sign-in they were made for is still held (stillSignedInAs in apps/workstation-superapp/src/lib/outputHistory.ts); the pages that save an AI answer after their request's wait do not ask again: DomainTool's run and refine (apps/workstation-superapp/src/components/DomainTool.tsx) and the Genesis journey's launch (apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx), which is kept running when the person leaves the page, so its answer can come long after a sign-out and another person's sign-in in this page (the sign-in page's own sign-out does not reload it) or in another tab, which shares this browser's storage. ACCEPT: each keeps the sign-in it sent its request under and saves nothing to My Work when that sign-in is no longer held when its answer comes (the same rule as the workspace read: the same token, or one issued to the same account); a rendered test holds a domain tool's and a Genesis journey's answer across a sign-out and another account's sign-in and finds nothing of the first account's in the second's store or in any push. Blind: drop the check, and it is red.",
+      "source": "W1688 review 1 (a domain tool's answer saved across a change of who is signed in, driven on W1688's tree)",
+      "found": "2026-11-28",
+      "files": [
+        "apps/workstation-superapp/src/components/DomainTool.tsx",
+        "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P4.1, as FU-1962 (W1687): what the shell does when who is signed in changes is that item's readiness for sign-in on"
+      "slot_source": "P4.1, as FU-1962 (W1687) and W1688: what the shell does when who is signed in changes is that item's readiness for sign-in on"
+    },
+    {
+      "id": "FU-2009",
+      "title": "A page left open while another tab of the browser signs in as someone else still shows the last person's work and saves its forms for the next",
+      "why": "Found in W1688's review 1 (2026-11-28) by reading; W1687's and W1688's notes named it as an open question. The tabs of one browser share its storage, and setToken in one tab clears the history, the preferences and the token for the next person; another tab hears that only as a 'storage' event, which only the sidebar's session read listens for (apps/workstation-superapp/src/lib/useIdentity.ts, W1237). So a tab the first person left open names the second person in its sidebar while it still shows the first person's records (pages/MyWork.tsx: read on mount and on 'ws:output-history', which is told in its own tab only), pinned pages (components/layout/Sidebar.tsx: on 'ws:user-prefs') and profile and preferences (pages/Settings.tsx: read on mount); a click on Save there writes the first person's profile into the second account (PUT /api/v1/user/profile), and the first person's preferences into this browser's store, which the next push sends to the second account's server workspace. W1688 keeps a read or a push made before such a change from crossing it; these wait for no answer in code: each is a page read for one person and a click by the next. ACCEPT: a change of the stored token made in another tab is taken as a change of who is signed in in this one (components/layout/WorkspaceSync.tsx reads the new person's workspace, and My Work, the sidebar's pinned pages and Settings read again, or the page is reloaded), with a rendered test that changes the token as another tab does and finds nothing of the first person's shown or sent. Blind: hear nothing, and it is red.",
+      "source": "W1688 review 1 (another tab's sign-in, read in My Work, the sidebar and Settings)",
+      "found": "2026-11-28",
+      "files": [
+        "apps/workstation-superapp/src/components/layout/WorkspaceSync.tsx",
+        "apps/workstation-superapp/src/pages/MyWork.tsx",
+        "apps/workstation-superapp/src/pages/Settings.tsx",
+        "apps/workstation-superapp/src/components/layout/Sidebar.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1, as FU-1962 (W1687) and W1688: what the shell does when who is signed in changes is that item's readiness for sign-in on"
     }
   ],
   "routes": [
