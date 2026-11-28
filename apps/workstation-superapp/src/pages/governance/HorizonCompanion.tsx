@@ -138,6 +138,10 @@ export const HorizonCompanion: React.FC = () => {
   // dated note at P3.22), and measured W598: no page read the archive at all, so the statement was in the
   // payload and absent from every screen (the FU-420 class).
   const [archive, setArchive] = useState<any | null>(null);
+  //  W1701 - an archive the route refuses (a production deployment keeps the Owner's archive on the Owner's own
+  //  install, and with sign-in on it is the administrator's) is said in the route's own sentence, never as an index
+  //  that is not reporting
+  const [archiveRefused, setArchiveRefused] = useState('');
   //  W978 - a read of what each run consumed that FAILED is said on each card. It was dropped, so every card said
   //  "No ConsumptionRecord was joined to this run" about records nothing had read.
   const [consumptionErr, setConsumptionErr] = useState('');
@@ -160,7 +164,15 @@ export const HorizonCompanion: React.FC = () => {
       .catch(() => setConsumptionErr('What each run consumed could not be read: the store could not be reached.'));
     // Fetched separately for the same reason: an unreadable index must not blank the records above it.
     axios.get<any>('/api/v1/horizon/archive', { validateStatus: () => true })
-      .then(r => { if (r.status === 200 && r.data) setArchive(r.data); })
+      .then(r => {
+        if (r.status === 200 && r.data) setArchive(r.data);
+        else if (r.status === 403 || r.status === 404) {
+          //  read through bodyDetail, the platform's one reading of a refusal (W1013): a refusal that gives no reason
+          //  leaves the panel saying the index is not reporting
+          const why = bodyDetail(r.data, '').trim();
+          if (why) setArchiveRefused(why);
+        }
+      })
       .catch(() => { /* the panel below then says the index is not reporting, which is true */ });
   }, []);
 
@@ -340,7 +352,11 @@ export const HorizonCompanion: React.FC = () => {
             and files from the top of the answer, where none of them are, so it printed "0 file(s) indexed" whatever the
             index held, with none of its caps and none of the files it could not read. It reads the manifest now, and
             an index never scanned says so: three zeros there would be counts nobody computed. */}
-        {!archive ? (
+        {archiveRefused ? (
+          <p data-testid="horizon-archive-not-served" className="text-[10px] text-slate-400 leading-relaxed">
+            {archiveRefused}
+          </p>
+        ) : !archive ? (
           <p data-testid="horizon-archive-unavailable" className="text-[10px] text-slate-500 leading-relaxed">
             The index is not reporting. That is a statement about reachability, not about what is indexed —
             nothing here should be read as "the archive is empty".
@@ -388,7 +404,8 @@ export const HorizonCompanion: React.FC = () => {
           </>
         )}
         {/* FU-462 — a SEARCH over the index, with located passages and what cannot be cited */}
-        <div className="mt-4"><ArchiveSearchPanel /></div>
+        {/* W1701 - no search is offered over an archive the route refuses */}
+        {!archiveRefused && <div className="mt-4"><ArchiveSearchPanel /></div>}
       </section>
     </div>
   );

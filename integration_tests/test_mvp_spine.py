@@ -124284,6 +124284,11 @@ def test_w1698_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_o
 
         def read(k, path, params=None):
             r = client.get(path, headers=H[k], params=params or {})
+            #  W1701 - with sign-in on the Owner's archive is the administrator's, refused to a person in its own
+            #  sentence (test_w1701 holds who reads it, and where)
+            if path.startswith("/api/v1/horizon/archive") and r.status_code == 403:
+                assert k != "adm" and r.json()["detail"] == hz.ARCHIVE_THE_ADMINISTRATORS, (k, path, r.text[:200])
+                return ""
             assert r.status_code == 200, (k, path, params, r.status_code, r.text[:200])
             return r.text
         seen = [(path, q, hit) for path, q in CALLS
@@ -125971,3 +125976,451 @@ def test_w1696_the_owners_two_rulings_of_2026_11_28_and_the_local_reports_are_re
     assert Settings().auth_enabled is False and _auth.self_serve_signup_enabled() is False, "a sign-in switch is on"
     assert _mr.external_allowed() is False and _op.REAL_MONEY_ENABLED is False, "the external or real-money switch is on"
     assert "\nAI_ALLOW_EXTERNAL=false\n" in env and "\nAUTH_ENABLED=false " in env, "the example environment sets a switch"
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1701 - the Owner's archive and the Owner's own fields stay on the Owner's own install; everyone else's Horizon
+#  records and fund positions are their own (the Owner's ruling of 2026-11-28, decision 3, with W1698's high row)
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1701_the_owners_archive_and_fields_stay_on_the_owners_install_and_each_persons_records_and_positions_are_theirs(
+        client, tmp_path, monkeypatch):
+    """W1701 (a security and records round). The Owner's ruling of 2026-11-28 (decision 3): "the Owner's archive and
+    the Owner's own fields run on the Owner's local install only; on the public server those routes answer not found
+    to everyone; other people's records scoped per person." W1698 found, with sign-in on, a second account reading the
+    first person's Horizon requests and lessons, writing a reflection tag on the first person's record, scanning and
+    reading the Owner's inbox, and reading the first person's allocations, requests and purposes in the fund's
+    portfolio and report. Held here, through the real routes, with sign-in and the machine's ENVIRONMENT set in this
+    process only (monkeypatch), on made-up accounts (one, two and an administrator, the Owner) and this test's own
+    Horizon stores, inbox and fund:
+    1. SEEDED AS ONE: each person's request (POST /observe) and lesson (POST /lessons), each stamped with the account
+       that wrote it, beside a request and a lesson that carry no stamp (as the observing seam's do, and every record
+       written before this round); a file in the Owner's inbox; a run whose Owner field the Owner wrote; each person's
+       entity and the first person's project; an allocation to each person's entity and one to a recipient nobody
+       owns; the first person's allocation request (to their project) and reversal request (of their allocation);
+       the first person's support ticket and rated comment;
+    2. SWEPT AS TWO, on the Owner's own install: every GET route of horizon, capital_fund and support (a census) at its
+       widest answers the second person with none of the first person's or the Owner's words, entity, project,
+       allocation, request or rating, and the Owner's archive is refused them in its own sentence (403);
+    3. EACH ONE THEIR OWN: a person is listed their own requests and lessons (the basis says a record with no owner
+       stamp is the administrator's), the administrator every one; the second person's reflection tag on the first
+       person's record, or on one with no stamp, is answered as an id that names none and writes nothing; the
+       portfolio lists a person their own allocations, requests and reversals (by_domain theirs, the fund's figures the
+       whole fund's), the administrator every one, as with sign-in off; the report's prompt names only the caller's
+       own allocations, the administrator's every one; an allocation asked for another person's entity and a reversal
+       of another person's allocation are answered as ids that name none, and nothing is filed; the second person
+       reads none of the first person's ratings and cannot confirm their ticket;
+    4. ON THE OWNER'S OWN INSTALL the administrator scans, reads and searches the archive and writes the Owner's
+       fields; ON A PRODUCTION MACHINE (ENVIRONMENT production or prod) the archive's three routes and the Owner-field
+       write answer 404 to everyone, the administrator included, in the sentence that says they are kept on the
+       Owner's own install (and what makes a machine one, as the platform's deployment files set it), and change
+       nothing; the consumption listing shows the Owner's fields to no one; each
+       person still reads their own records and the administrator every one; with sign-in off there, the records,
+       lessons, consumption and reflection routes answer 404 too, and a new request is answered with its own record;
+    5. WITH SIGN-IN OFF on the Owner's own install every answer, key set and record is as before, and the report's
+       prompt is the administrator's;
+    6. THE RULE AND THE DOORS: the production rule is the sole-trader pack's, imported, not copied; every horizon route
+       that reads the archive asks _the_owners_archive first, every one that reads or writes the records asks
+       _owners_records_here, the listings read through _readable and the writers stamp; every module outside these
+       that reads the Horizon stores or the fund's allocations is named with why, so a new one fails here; the Horizon
+       page says the route's sentence for a refused archive, typed by no page."""
+    import inspect
+    import json
+    import pathlib
+    import re
+    import uuid
+
+    from fastapi.routing import APIRoute
+
+    from agentic_core.api import capital_fund as cf
+    from agentic_core.api import horizon as hz
+    from agentic_core.api import support as sup
+    from agentic_core.auth import core
+    from agentic_core.horizon import archive as arc
+    from agentic_core.horizon import consumption as cons
+    from agentic_core.horizon import kernel as ker
+    from agentic_core.horizon import muhasabah as muh
+    from agentic_core.support import tickets
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    store = tmp_path / "users.json"
+    monkeypatch.setattr(core, "_USER_STORE", store)
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    #  the Horizon stores, the Owner's inbox and its index, and the fund are this test's own
+    monkeypatch.setattr(ker, "_store", lambda: tmp_path / "intent.json")
+    monkeypatch.setattr(muh, "_store", lambda: tmp_path / "lessons.json")
+    monkeypatch.setattr(arc, "_store", lambda: tmp_path / "asset_index.json")
+    monkeypatch.setattr(arc, "_inbox", lambda: str(tmp_path / "inbox"))
+    monkeypatch.setattr(cons, "_store", lambda: tmp_path / "consumption.json")
+    monkeypatch.setattr(cf, "_FUND_STORE", tmp_path / "capital_fund.json")
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
+    run = uuid.uuid4().hex[:6]
+    PW = f"w1701 a made-up password {run}"
+    names = {k: f"w1701-{k}-{run}" for k in ("one", "two", "adm")}
+    ONE, TWO, ADM = names["one"], names["two"], names["adm"]
+    store.write_text(json.dumps({     # the platform's admin (a store without one is not the platform's), and the three
+        "admin": {"user_id": f"w1701-admin-{run}", "username": "admin", "role": "admin", "password_source": "owner-set",
+                  "hashed_password": core._pwd_ctx.hash(f"w1701 the admin's made-up password {run}"),
+                  "created_at": "2026-11-28T11:00:00Z", "api_keys": []},
+        **{n: {"user_id": f"{n}-id", "username": n, "role": "admin" if k == "adm" else "user",
+               "hashed_password": core._pwd_ctx.hash(PW), "created_at": "2026-11-28T11:00:00Z", "api_keys": []}
+           for k, n in names.items()}}), encoding="utf-8")
+    canary = {k: f"w1701canary{k}{run}" for k in ("one", "two", "owner", "none")}
+    (tmp_path / "inbox").mkdir()
+    (tmp_path / "inbox" / "w1701-note.md").write_text(f"# a note\n{canary['owner']} in the Owner's inbox\n",
+                                                      encoding="utf-8")
+
+    def sign_in(name):
+        t = client.post("/api/v1/auth/token", data={"username": name, "password": PW})
+        assert t.status_code == 200, (name, t.status_code, t.text[:200])
+        return {"Authorization": f"Bearer {t.json()['access_token']}"}
+
+    def said(r, code, sentence):
+        assert (r.status_code, r.json().get("detail")) == (code, sentence), (r.request.url.path, r.status_code,
+                                                                            r.text[:240])
+    try:
+        monkeypatch.setenv("AUTH_ENABLED", "true")
+        H = {k: sign_in(n) for k, n in names.items()}
+
+        #  1. SEEDED AS ONE: each person's request and lesson, and a request and a lesson that carry no stamp
+        iid, lid = {}, {}
+        for k in ("one", "two"):
+            r = client.post("/api/v1/horizon/observe", headers=H[k], json={"raw_text": f"{canary[k]} asked"})
+            assert r.status_code == 200 and r.json()["record"]["owner_id"] == names[k], r.text[:200]
+            iid[k] = r.json()["record"]["intent_id"]
+            r = client.post("/api/v1/horizon/lessons", headers=H[k], json={
+                "trigger": "owner_correction", "evidence": {"said": f"{canary[k]} lesson"},
+                "disposition": "APPLIED_AND_LOGGED"})
+            assert r.status_code == 200 and r.json()["lesson"]["owner_id"] == names[k], r.text[:200]
+            lid[k] = r.json()["lesson"]["lesson_id"]
+        legacy = ker.build_record(ker.observe("user", f"{canary['none']} asked", "api"), None, False, True, "")
+        iid["none"] = ker.save(legacy, ker.decide(legacy))["intent_id"]
+        old = muh.observe("raised_handler", {"said": f"{canary['none']} lesson"})
+        lid["none"] = muh.save(old, muh.route(old, "APPLIED_AND_LOGGED"), None)["lesson_id"]
+        #  a run with no account, whose Owner field the Owner writes on the Owner's own install
+        rid = cons.save(cons.build(run_id=f"w1701-run-{run}"))["consumption_id"]
+        r = client.post("/api/v1/horizon/consumption/owner-field", headers=H["adm"], json={
+            "consumption_id": rid, "field": "used_well", "text": f"{canary['owner']} used well"})
+        assert r.status_code == 200 and r.json()["ok"] is True, r.text[:200]
+        #  each person's entity, the first person's project, and the fund's allocations to them and to nobody's
+        vid = {}
+        for k in ("one", "two"):
+            r = client.post("/api/v1/genesis/establish", headers=H[k], json={
+                "problem": f"w1701 {canary[k]}", "ship_output": False, "name": f"W1701 {canary[k]}"})
+            assert r.status_code == 200, (k, r.text[:300])
+            vid[k] = r.json()["vsb_id"]
+        r = client.post("/api/v1/projects/", headers=H["one"], json={"title": f"W1701 {canary['one']} project",
+                                                                     "description": "a made-up project"})
+        assert r.status_code == 201, r.text[:200]
+        pid_one = r.json()["id"]
+
+        def alloc(k, to, who):
+            return {"allocation_id": f"alloc-w1701{k}{run}", "project_id": to, "project_name": f"{canary[k]} position",
+                    "amount": {"one": 100.0, "two": 70.0, "none": 30.0}[k], "purpose": f"{canary[k]} purpose",
+                    "domain": f"{canary[k]}domain", "realm": f"{canary[k]}realm", "status": "active",
+                    "cca_id": f"cca-w1701{k}{run}", "requested_by": who, "requested_by_verified": who is not None,
+                    "allocated_at": "2026-11-28T11:00:00Z"}
+        #  and one the first person asked for, to a recipient nobody owns: theirs by requested_by alone
+        asked = {**alloc("one", f"w1701-nobody-{run}", ONE), "allocation_id": f"alloc-w1701asked{run}",
+                 "project_name": f"{canary['one']} asked position", "amount": 20.0}
+        cf._save_fund({"total_capital": 10000.0, "currency": "WST", "allocated": 220.0, "available": 9780.0,
+                       "created_at": "2026-11-28T11:00:00Z",
+                       "allocations": [alloc("one", vid["one"], ONE), alloc("two", vid["two"], TWO),
+                                       alloc("none", f"w1701-nobody-{run}", None), asked]})
+        aid = {k: f"alloc-w1701{k}{run}" for k in ("one", "two", "none", "asked")}
+        r = client.post("/api/v1/fund/allocate", headers=H["one"], json={
+            "project_id": pid_one, "project_name": f"{canary['one']} request", "amount": 10.0,
+            "purpose": f"{canary['one']} asks", "domain": f"{canary['one']}domain"})
+        assert r.status_code == 200 and r.json()["status"] == "held", r.text[:300]
+        cca_one = r.json()["cca_id"]
+        r = client.post(f"/api/v1/fund/allocations/{aid['one']}/reverse", headers=H["one"],
+                        json={"reason": f"{canary['one']} asks for this reversal"})
+        assert r.status_code == 200 and r.json()["status"] == "held", r.text[:300]
+        rev_one = r.json()["cca_id"]
+        #  the first person's support ticket and rated comment
+        asked_one = client.post("/api/v1/support/ask", headers=H["one"], json={"query": f"w1701 {canary['one']} help"})
+        assert asked_one.status_code == 200, asked_one.text[:200]
+        tid_one = asked_one.json()["ticket_id"]
+        r = client.post("/api/v1/support/satisfaction", headers=H["one"], json={
+            "subject": f"w1701 one {run}", "rating": 2, "comment": f"{canary['one']} comment"})
+        assert r.status_code == 200, r.text[:200]
+        rating_one = r.json()["rating_id"]
+        own_one = {canary["one"], ONE, vid["one"], pid_one, iid["one"], lid["one"], aid["one"], aid["asked"], cca_one,
+                   rev_one, tid_one, rating_one}
+        nobody = {canary["owner"], canary["none"], iid["none"], lid["none"], aid["none"]}
+
+        #  2. SWEPT AS TWO: every GET route of horizon, capital_fund and support, at its widest
+        MODS = {hz.__name__, cf.__name__, sup.__name__}
+        gets = sorted(r_.path for r_ in client.app.routes if isinstance(r_, APIRoute)
+                      and r_.endpoint.__module__ in MODS and "GET" in (r_.methods or ()))
+        assert gets == ["/api/v1/fund/portfolio", "/api/v1/fund/status", "/api/v1/horizon/archive",
+                        "/api/v1/horizon/archive/search", "/api/v1/horizon/consumption", "/api/v1/horizon/guardrails",
+                        "/api/v1/horizon/lessons", "/api/v1/horizon/records", "/api/v1/horizon/seam",
+                        "/api/v1/horizon/simulation/stage/{number}", "/api/v1/horizon/states",
+                        "/api/v1/support/satisfaction", "/api/v1/support/sla"], gets
+        WIDEST = {"/api/v1/horizon/consumption": [{}, {"limit": cons._CAP}],
+                  "/api/v1/horizon/records": [{}, {"limit": ker._CAP}, {"limit": 0}],
+                  "/api/v1/horizon/lessons": [{}, {"limit": muh._CAP}, {"limit": 0}],
+                  "/api/v1/horizon/archive/search": [{"term": canary["owner"], "limit": 200}],
+                  "/api/v1/support/satisfaction": [{}, {"subject": f"w1701 one {run}"}]}
+        CALLS = [(p.replace("{number}", str(n)), q) for p in gets
+                 for n in ((1, 2, 3, 4) if "{number}" in p else (0,)) for q in WIDEST.get(p, [{}])]
+
+        def read(k, path, params=None):
+            r_ = client.get(path, headers=H[k], params=params or {})
+            assert r_.status_code == 200, (k, path, params, r_.status_code, r_.text[:200])
+            return r_.text
+        seen = []
+        for path, q in CALLS:
+            if path.startswith("/api/v1/horizon/archive"):        # the Owner's: refused to a person, in its sentence
+                said(client.get(path, headers=H["two"], params=q), 403, hz.ARCHIVE_THE_ADMINISTRATORS)
+                continue
+            hit = sorted(m for m in own_one | nobody if m in read("two", path, q))
+            if hit:
+                seen.append((path, q, hit))
+        assert seen == [], ("the second person read the first person's or the Owner's records", seen)
+
+        #  3. EACH ONE THEIR OWN: requests and lessons
+        J = lambda k, path, q=None: json.loads(read(k, path, q))  # noqa: E731
+        for k, other in (("one", "two"), ("two", "one")):
+            recs = J(k, "/api/v1/horizon/records", {"limit": ker._CAP})
+            assert [x["intent_id"] for x in recs["records"]] == [iid[k]], (k, recs["records"])
+            assert recs["records_basis"] == hz.READS_YOURS and "no owner stamp" in recs["records_basis"]
+            les = J(k, "/api/v1/horizon/lessons", {"limit": muh._CAP})
+            assert [x["lesson_id"] for x in les["lessons"]] == [lid[k]] and les["lessons_basis"] == hz.READS_YOURS
+            assert canary[other] not in json.dumps(recs) + json.dumps(les) and canary["none"] not in json.dumps(les)
+        recs = J("adm", "/api/v1/horizon/records", {"limit": ker._CAP})
+        les = J("adm", "/api/v1/horizon/lessons", {"limit": muh._CAP})
+        #  (the observing seam's rows, which carry no stamp, are the administrator's too)
+        assert {x["intent_id"] for x in recs["records"]} >= set(iid.values()) and recs["records_basis"] == hz.READS_ALL
+        assert {x["lesson_id"] for x in les["lessons"]} >= set(lid.values()) and les["lessons_basis"] == hz.READS_ALL
+        #  a reflection tag on another person's record, or on one with no stamp, writes nothing
+        held = (tmp_path / "intent.json").read_bytes()
+        for target in ("one", "none"):
+            for text in (f"{canary['two']} tag", None):
+                r = client.post("/api/v1/horizon/reflection", headers=H["two"],
+                                json={"intent_id": iid[target], "text": text})
+                said(r, 404, f"no intent record {iid[target]}")
+        assert (tmp_path / "intent.json").read_bytes() == held, "a refused reflection tag changed a record"
+        for k, target in (("one", "one"), ("adm", "none")):
+            r = client.post("/api/v1/horizon/reflection", headers=H[k],
+                            json={"intent_id": iid[target], "text": f"w1701 {k}'s own words"})
+            assert r.status_code == 200 and r.json()["reflection_tag_by"] == f"user:{names[k]}", r.text[:200]
+
+        #  the portfolio: each person their own, the administrator every one, as with sign-in off
+        port = {k: J(k, "/api/v1/fund/portfolio") for k in names}
+        for k, theirs in (("one", [aid["one"], aid["asked"]]), ("two", [aid["two"]])):
+            p = port[k]
+            assert [a["allocation_id"] for a in p["allocations"]] == theirs and p["allocation_count"] == len(theirs), p
+            assert set(p["by_domain"]) == {f"{canary[k]}domain"} and set(p["by_realm"]) == {f"{canary[k]}realm"}
+            assert p["listed_basis"] == cf.LISTED_YOURS and p["allocations_basis"].endswith("(listed_basis says which)")
+            assert (p["total_capital"], p["allocated"], p["available"]) == (10000.0, 220.0, 9780.0), p
+        assert [x["cca_id"] for x in port["one"]["allocation_requests"]] == [cca_one]
+        assert [x["cca_id"] for x in port["one"]["reversal_requests"]] == [rev_one]
+        assert port["two"]["allocation_requests"] == [] and port["two"]["reversal_requests"] == []
+        adm_p = port["adm"]
+        assert {a["allocation_id"] for a in adm_p["allocations"]} == set(aid.values()) and \
+            adm_p["listed_basis"] == cf.LISTED_ALL
+        assert cca_one in {x["cca_id"] for x in adm_p["allocation_requests"]} and \
+            rev_one in {x["cca_id"] for x in adm_p["reversal_requests"]}
+        #  the report's prompt names the caller's own allocations only
+        prompts, owners = [], []
+
+        async def meta(prompt, **_kw):
+            prompts.append(prompt)
+            owners.append(_kw.get("owner_id"))          # review 1: the call threads its caller (test_w575's rule)
+            return {"output": "w1701 a made-up report", "served_by": "native", "is_external": False}
+        monkeypatch.setattr(cf.gateway, "query_meta", meta)
+        report = {}
+        for k in ("one", "two", "adm"):
+            r = client.post("/api/v1/fund/report", headers=H[k], json={})
+            assert r.status_code == 200, r.text[:200]
+            report[k] = (prompts[-1], r.json()["named_basis"])
+        assert owners[-3:] == [ONE, TWO, ADM], owners
+        for k, other in (("one", "two"), ("two", "one")):
+            assert f"{canary[k]} position" in report[k][0] and f"{canary[k]} purpose" in report[k][0]
+            assert (f"{canary['one']} asked position" in report[k][0]) is (k == "one"), report[k][0]
+            assert canary[other] not in report[k][0] and canary["none"] not in report[k][0], report[k][0]
+            assert "Total capital: 10000.0 WST" in report[k][0] and report[k][1].startswith("the largest allocations")
+        assert all(f"{canary[k]} purpose" in report["adm"][0] for k in ("one", "two", "none"))
+        #  another person's entity or allocation is an id that names none, and nothing is filed
+        fund_held = (tmp_path / "capital_fund.json").read_bytes()
+        n_requests = len(adm_p["allocation_requests"]) + len(adm_p["reversal_requests"])
+        r = client.post("/api/v1/fund/allocate", headers=H["two"], json={
+            "project_id": vid["one"], "project_name": f"{canary['two']} for one", "amount": 5.0,
+            "purpose": f"{canary['two']} asks for one"})
+        assert r.status_code == 404 and "neither a registered entity nor a project" in r.json()["detail"], r.text[:200]
+        r = client.post("/api/v1/fund/allocate", headers=H["two"], json={
+            "project_id": pid_one, "project_name": f"{canary['two']} for one", "amount": 5.0, "purpose": "w1701 two"})
+        assert r.status_code == 404 and "neither a registered entity nor a project" in r.json()["detail"], r.text[:200]
+        r = client.post(f"/api/v1/fund/allocations/{aid['one']}/reverse", headers=H["two"],
+                        json={"reason": f"{canary['two']} reverses one's allocation"})
+        said(r, 404, f"No allocation '{aid['one']}' is recorded in the fund.")
+        again = J("adm", "/api/v1/fund/portfolio")
+        assert len(again["allocation_requests"]) + len(again["reversal_requests"]) == n_requests, "a refused ask filed"
+        assert (tmp_path / "capital_fund.json").read_bytes() == fund_held
+        #  support (W1698): the second person reads none of the first person's ratings and cannot confirm their ticket
+        held_t = json.dumps(next(t for t in tickets._read() if t.get("id") == tid_one), sort_keys=True)
+        said(client.post("/api/v1/support/confirm", headers=H["two"], json={"ticket_id": tid_one, "resolved": True}),
+             404, f"no ticket {tid_one}")
+        assert json.dumps(next(t for t in tickets._read() if t.get("id") == tid_one), sort_keys=True) == held_t
+        assert rating_one not in read("two", "/api/v1/support/satisfaction") and \
+            rating_one in read("adm", "/api/v1/support/satisfaction")
+
+        #  4. THE SENTENCES say where the Owner's archive and own fields are kept
+        assert hz.ARCHIVE_KEPT_ELSEWHERE.startswith("The Owner's archive is kept on the Owner's own install") and all(
+            "kept on the Owner's own install" in s_ for s_ in (hz.OWNER_FIELDS_KEPT_ELSEWHERE, hz.OWNER_FIELDS_NOT_HERE,
+                                                              hz.RECORDS_KEPT_ELSEWHERE)), hz.ARCHIVE_KEPT_ELSEWHERE
+        #  ...and each refusal says what makes a machine a production deployment (review 1: an Owner's install whose .env
+        #  was copied from .env.example names production, and is refused there), which the platform's own deployment files
+        #  are held to: the image, both compose files and render.yaml set production, and the release machine's start
+        #  script sets no ENVIRONMENT over the image's
+        assert all(s_.endswith(" " + hz.A_PRODUCTION_MACHINE_IS) for s_ in (
+            hz.ARCHIVE_KEPT_ELSEWHERE, hz.OWNER_FIELDS_KEPT_ELSEWHERE, hz.RECORDS_KEPT_ELSEWHERE)), hz.A_PRODUCTION_MACHINE_IS
+        assert "environment setting names production or prod" in hz.A_PRODUCTION_MACHINE_IS
+        top = pathlib.Path(hz.__file__).resolve().parents[2]
+        dep = {rel: (top / rel).read_text(encoding="utf-8") for rel in (
+            "Dockerfile", "docker-compose.yml", "docker-compose.prod.yml", "render.yaml", "deploy/gcp/startup.sh")}
+        assert re.search(r"(?m)^ENV (?:[^\n]*\\\n)*\s+ENVIRONMENT=production\b", dep["Dockerfile"]), (
+            "the image is not production")
+        assert all(re.search(r"(?m)^\s+- ENVIRONMENT=production$", dep[f_]) for f_ in (
+            "docker-compose.yml", "docker-compose.prod.yml")), "a compose file is not production"
+        assert re.search(r"(?m)^\s+- key: ENVIRONMENT\n\s+value: production$", dep["render.yaml"]), "render.yaml"
+        sets = {f_: re.findall(r"(?m)^(?![ \t]*#).*\bENVIRONMENT\b.*$", dep[f_]) for f_ in dep}   # comments left out
+        assert sets["deploy/gcp/startup.sh"] == [], ("the release machine sets ENVIRONMENT over the image's", sets)
+        assert [len(sets[f_]) for f_ in ("Dockerfile", "docker-compose.yml", "docker-compose.prod.yml", "render.yaml")
+                ] == [1, 1, 1, 1], ("a deployment sets ENVIRONMENT twice", sets)
+        #  THE OWNER'S OWN INSTALL: the administrator scans, reads and searches the archive
+        r = client.post("/api/v1/horizon/archive/scan", headers=H["adm"])
+        assert r.status_code == 200 and r.json()["counts"]["INDEXED"] == 1, r.text[:200]
+        assert client.get("/api/v1/horizon/archive", headers=H["adm"]).json()["manifest"]["total"] == 1
+        hit = client.get("/api/v1/horizon/archive/search", headers=H["adm"], params={"term": canary["owner"]}).json()
+        assert [p_["path"] for p_ in hit["passages"]] == ["w1701-note.md"], hit
+        (tmp_path / "inbox" / "w1701-later.md").write_text(f"{canary['owner']} later\n", encoding="utf-8")
+        index = (tmp_path / "asset_index.json").read_bytes()
+        for k in ("one", "two"):
+            said(client.post("/api/v1/horizon/archive/scan", headers=H[k]), 403, hz.ARCHIVE_THE_ADMINISTRATORS)
+        #  A PRODUCTION MACHINE: the archive and the Owner-field write are not served to anyone, and change nothing
+        runs_held = (tmp_path / "consumption.json").read_bytes()
+        for env in ("production", "prod", " Production "):
+            monkeypatch.setenv("ENVIRONMENT", env)
+            for k in names:
+                said(client.post("/api/v1/horizon/archive/scan", headers=H[k]), 404, hz.ARCHIVE_KEPT_ELSEWHERE)
+                said(client.get("/api/v1/horizon/archive", headers=H[k]), 404, hz.ARCHIVE_KEPT_ELSEWHERE)
+                said(client.get("/api/v1/horizon/archive/search", headers=H[k], params={"term": canary["owner"]}),
+                     404, hz.ARCHIVE_KEPT_ELSEWHERE)
+                said(client.post("/api/v1/horizon/consumption/owner-field", headers=H[k], json={
+                    "consumption_id": rid, "field": "used_well", "text": f"w1701 {k} in production"}),
+                    404, hz.OWNER_FIELDS_KEPT_ELSEWHERE)
+        assert (tmp_path / "asset_index.json").read_bytes() == index, "a refused scan changed the index"
+        assert (tmp_path / "consumption.json").read_bytes() == runs_held, "a refused Owner-field write changed a run"
+        runs = J("adm", "/api/v1/horizon/consumption", {"limit": cons._CAP})
+        assert canary["owner"] not in json.dumps(runs) and runs["owner_fields_filled"] is None, runs
+        assert runs["records"] and all(x["owner_fields"] == [] and x["owner_fields_basis"] == hz.OWNER_FIELDS_NOT_HERE
+                                       for x in runs["records"]) and runs["records_basis"].startswith("every run")
+        #  ...and each person still reads their own records there, the administrator every one
+        assert [x["intent_id"] for x in J("two", "/api/v1/horizon/records")["records"]] == [iid["two"]]
+        assert {x["intent_id"] for x in J("adm", "/api/v1/horizon/records", {"limit": 0})["records"]} >= set(iid.values())
+        assert {x["lesson_id"] for x in J("adm", "/api/v1/horizon/lessons", {"limit": 0})["lessons"]} >= set(lid.values())
+        #  with sign-in off there, every caller is taken for the Owner: the Owner's own records are not served
+        monkeypatch.setenv("AUTH_ENABLED", "false")
+        for path in ("/api/v1/horizon/records", "/api/v1/horizon/lessons", "/api/v1/horizon/consumption"):
+            said(client.get(path), 404, hz.RECORDS_KEPT_ELSEWHERE)
+        said(client.post("/api/v1/horizon/reflection", json={"intent_id": iid["one"], "text": "w1701 off"}), 404,
+             hz.RECORDS_KEPT_ELSEWHERE)
+        said(client.get("/api/v1/horizon/archive"), 404, hz.ARCHIVE_KEPT_ELSEWHERE)
+        said(client.post("/api/v1/horizon/consumption/owner-field", json={
+            "consumption_id": rid, "field": "used_well", "text": "w1701 off"}), 404, hz.OWNER_FIELDS_KEPT_ELSEWHERE)
+        r = client.post("/api/v1/horizon/observe", json={"raw_text": "w1701 asked with sign-in off"})
+        assert r.status_code == 200 and "owner_id" not in r.json()["record"], r.text[:200]
+        iid["off"] = r.json()["record"]["intent_id"]
+
+        #  5. WITH SIGN-IN OFF ON THE OWNER'S OWN INSTALL every answer is as before
+        monkeypatch.delenv("ENVIRONMENT", raising=False)
+        recs = client.get("/api/v1/horizon/records", params={"limit": 0}).json()
+        assert {x["intent_id"] for x in recs["records"]} >= set(iid.values()) and "records_basis" not in recs
+        assert set(recs) == {"records", "total", "not_compressed", "observed_not_enforced", "history_cap", "basis"}
+        les = client.get("/api/v1/horizon/lessons", params={"limit": 0}).json()
+        assert {x["lesson_id"] for x in les["lessons"]} >= set(lid.values()) and "lessons_basis" not in les
+        a = client.get("/api/v1/horizon/archive").json()
+        assert set(a) == {"manifest", "recount"} and a["manifest"]["total"] == 1
+        c = client.get("/api/v1/horizon/consumption", params={"limit": cons._CAP}).json()
+        assert f"{canary['owner']} used well" in json.dumps(c) and "records_basis" not in c
+        p_off = client.get("/api/v1/fund/portfolio").json()
+        assert "listed_basis" not in p_off and {a_["allocation_id"] for a_ in p_off["allocations"]} == set(aid.values())
+        assert p_off["allocations_basis"] == "every allocation recorded in the fund store"
+        assert {k: v for k, v in p_off.items() if k != "listed_basis"} == {
+            k: v for k, v in adm_p.items() if k != "listed_basis"}, "the administrator is not answered as sign-in off"
+        r = client.post("/api/v1/fund/report", json={})
+        assert r.status_code == 200 and "named_basis" not in r.json() and prompts[-1] == report["adm"][0]
+        assert owners[-1] is None, owners                # with sign-in off, unattributed, as before
+        r = client.post("/api/v1/horizon/reflection", json={"intent_id": iid["two"], "text": "w1701 the one person"})
+        assert r.status_code == 200, r.text[:200]
+        monkeypatch.setenv("AUTH_ENABLED", "true")
+
+        #  6. THE RULE AND THE DOORS
+        code = _code_only(inspect.getsource(hz))
+        assert "from agentic_core.api.sole_trader import on_a_production_machine" in code and \
+            "ENVIRONMENT" not in code and "getenv(" not in code, "the production rule is copied, not reused"
+        role = re.compile(r"""["']role["']\s*\)?\s*(==|!=|in\b)|\brole\s*(==|!=)""")
+        assert not role.search(code) and not role.search(_code_only(inspect.getsource(cf)))
+        for r_ in client.app.routes:
+            if not (isinstance(r_, APIRoute) and r_.endpoint.__module__ == hz.__name__):
+                continue
+            body = _code_only(inspect.getsource(r_.endpoint))
+            where = f"{'/'.join(sorted(r_.methods))} {r_.path}"
+            if "archive." in body:
+                assert body.index("_the_owners_archive(user)") < body.index("archive."), where
+            if re.search(r"kernel\.(listing|set_reflection_tag)|muhasabah\.listing|consumption\.listing", body):
+                assert "_owners_records_here()" in body, where
+            if re.search(r"kernel\.listing|muhasabah\.listing", body):
+                assert "_readable(" in body, where
+            if re.search(r"kernel\.save\(|muhasabah\.save\(", body):
+                assert re.search(r"(kernel|muhasabah)\.save\(_stamped\(rec, user\)", body), where
+            if "set_owner_field(" in body:
+                assert body.index("_kept_on_the_owners_install(OWNER_FIELDS_KEPT_ELSEWHERE)") < body.index(
+                    "consumption.set_owner_field("), where
+        for fn in (cf.fund_portfolio, cf.generate_fund_report):
+            assert "_yours(" in _code_only(inspect.getsource(fn)) and "user_can_access(" in inspect.getsource(fn)
+        #  every module outside these that reads the Horizon stores or the fund's allocations, and why it hands a person
+        #  nothing of another's (read as code, comments left out)
+        OTHER_DOORS = {
+            "agentic_core/gaas/v5/horizon_guardrails.py": (
+                "a refused gate writes a lesson with no owner stamp (the administrator's): the gates' verdicts, no "
+                "person's text; it reads none"),
+            "agentic_core/horizon/membrane.py": (
+                "the observing seam writes a request's method and path and a raised handler's lesson, with no owner "
+                "stamp (the administrator's); it reads none, and its report gives counts"),
+            "agentic_core/api/resource_fabric.py": (
+                "the fabric calls fund_portfolio() in process, as no account, and takes the allocation count and "
+                "by_domain (each allocation's domain word) beside the fund's totals"),
+            "agentic_core/api/v310/governance.py": "it reads the fund's totals and its allocation count",
+            "agentic_core/api/v310/payments.py": "it reads the fund's available figure",
+            "agentic_core/economy/turnover.py": "it reads the fund's total capital",
+        }
+        root = pathlib.Path(hz.__file__).resolve().parents[1]
+        door = re.compile(r"from agentic_core\.horizon import[^\n]*\b(?:kernel|muhasabah|archive)\b|agentic_core\.horizon"
+                          r"\.(?:kernel|muhasabah|archive)\b|horizon/(?:intent|lessons|asset_index)\.json|horizon/inbox|"
+                          r"_load_fund(?:_or_503)?\(|\bfund_portfolio\(|generate_fund_report\(|_fund_requests\(|"
+                          r"_reversal_requests\(")
+        mine = {"agentic_core/api/horizon.py", "agentic_core/api/capital_fund.py", "agentic_core/horizon/kernel.py",
+                "agentic_core/horizon/muhasabah.py", "agentic_core/horizon/archive.py"}
+        doors = sorted(rel for p_ in root.rglob("*.py") if "__pycache__" not in p_.parts
+                       for rel in [p_.relative_to(root.parent).as_posix()] if rel not in mine
+                       for txt in [p_.read_text(encoding="utf-8", errors="replace")]
+                       if door.search(txt) and door.search(_code_only(txt)))
+        assert doors == sorted(OTHER_DOORS), ("a module reads these stores and is not judged here", doors)
+        #  the Horizon page says the route's sentence for a refused archive, and types none of it
+        app_src = root.parent / "apps/workstation-superapp/src"
+        page = (app_src / "pages/governance/HorizonCompanion.tsx").read_text(encoding="utf-8")
+        spec = (app_src / "pages/governance/HorizonCompanion.test.tsx").read_text(encoding="utf-8")
+        assert "const why = bodyDetail(r.data, '').trim();" in page and "if (why) setArchiveRefused(why);" in page and (
+            'data-testid="horizon-archive-not-served"' in page)       # review 1: read through bodyDetail (test_w1013)
+        assert "{archiveRefused}" in page and "{!archiveRefused && <div" in page
+        assert "own install" not in _code_only(page) and "kept on" not in _code_only(page), (
+            "the page types the route's sentence")
+        assert "await waitFor(() => expect(screen.getByTestId('horizon-archive-not-served').textContent" in spec
+        wallet = (app_src / "pages/profile/Wallet.tsx").read_text(encoding="utf-8")
+        assert "portfolioRes.data.listed_basis" in wallet and 'data-testid="wallet-allocations-listed"' in wallet
+    finally:
+        monkeypatch.setenv("AUTH_ENABLED", "false")
+        monkeypatch.delenv("ENVIRONMENT", raising=False)
