@@ -176,6 +176,8 @@ describe('Genesis asks before it starts (W1254)', () => {
     fireEvent.click(establish);
     expect(posted(fetched, '/api/v1/genesis/establish/stream')).toEqual([]);
     fireEvent.change(screen.getByLabelText('Name for the enterprise'), { target: { value: 'W1254 Made Up Tools' } });
+    //  W1504 - the captured journey was answered by the fallback alone: the second confirmation is given first
+    fireEvent.click(screen.getByRole('checkbox', { name: 'I understand that no AI model wrote any of this, and I want to establish the enterprise anyway' }));
     expect(establish.disabled).toBe(false);
     expect(screen.queryByTestId('genesis-establish-name-needed')).toBeNull();
     fireEvent.click(establish);

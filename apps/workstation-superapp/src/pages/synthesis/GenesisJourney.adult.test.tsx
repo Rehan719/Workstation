@@ -69,6 +69,8 @@ describe('Genesis, the confirmation that the learners are adults, rendered', () 
     //  the journey's own establishment carries what that journey was sent with
     const name = screen.queryByLabelText('Name for the enterprise');
     if (name) fireEvent.change(name, { target: { value: 'w1261 adult learning circle' } });
+    //  W1504 - the captured journey was answered by the fallback alone: the second confirmation is given first
+    fireEvent.click(screen.getByRole('checkbox', { name: 'I understand that no AI model wrote any of this, and I want to establish the enterprise anyway' }));
     fireEvent.click(screen.getByText('Establish VSB IDBO Entity'));
     await waitFor(() => expect(posted('/api/v1/genesis/establish')).toHaveLength(1));
     expect(posted('/api/v1/genesis/establish/stream')[0].adult_learners_confirmed).toBe(true);
@@ -89,6 +91,8 @@ describe('Genesis, the confirmation that the learners are adults, rendered', () 
       { target: { value: `${captured.request.problem} w1261 changed after the journey.` } });
     const name = screen.queryByLabelText('Name for the enterprise');
     if (name) fireEvent.change(name, { target: { value: 'w1261 adult learning circle' } });
+    //  W1504 - the captured journey was answered by the fallback alone: the second confirmation is given first
+    fireEvent.click(screen.getByRole('checkbox', { name: 'I understand that no AI model wrote any of this, and I want to establish the enterprise anyway' }));
     fireEvent.click(screen.getByText('Establish VSB IDBO Entity'));
     await waitFor(() => expect(posted('/api/v1/genesis/establish')).toHaveLength(1));
     expect(posted('/api/v1/genesis/establish/stream')[0].adult_learners_confirmed).toBe(false);

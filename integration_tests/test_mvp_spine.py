@@ -1008,7 +1008,7 @@ def test_genome_consequential_evolution_loop(client):
     from agentic_core.config import data_path
     j = client.post("/api/v1/genesis/journey", json={
         "problem": "w310 genome venture", "domain": "enterprise", "name": "W310 Genome Venture",
-        "establish": True, "ship_output": True}).json()   # W450: a named founder's body ships at birth
+        "establish": True, "floor_served_confirmed": True, "ship_output": True}).json()   # W450: a named founder's body ships at birth
     vid = (j.get("established_vsb") or {}).get("vsb_id")
     assert vid
     ev = client.post(f"/api/v1/vsb/{vid}/evolve", json={"trigger": "w310"}).json()
@@ -1313,7 +1313,7 @@ def test_full_journey_record_survives_establishment(client):
     import pathlib
     j = client.post("/api/v1/genesis/journey", json={
         "problem": "w304 halal orchard co-op", "domain": "care",
-        "establish": True, "ship_output": False}).json()
+        "establish": True, "floor_served_confirmed": True, "ship_output": False}).json()
     vid = (j.get("established_vsb") or {}).get("vsb_id")
     assert vid
     gj = client.get(f"/api/v1/vsb/{vid}").json().get("genesis_journey") or {}
@@ -1370,7 +1370,7 @@ def test_newborn_ships_its_living_body_and_journey_carries_identity(client, monk
     tok = client.post("/api/v1/auth/token", data={"username": "w302-iso", "password": "pw-302"})
     H = {"Authorization": f"Bearer {tok.json()['access_token']}"}
     j = client.post("/api/v1/genesis/journey",
-                    json={"problem": "w302 auth journey", "domain": "care", "establish": True, "name": "W302 Auth Journey"},   # W450: named → ships at birth
+                    json={"problem": "w302 auth journey", "domain": "care", "establish": True, "floor_served_confirmed": True, "name": "W302 Auth Journey"},   # W450: named → ships at birth
                     headers=H).json()
     ev = j.get("established_vsb") or {}
     assert "error" not in ev and ev.get("vsb_id")             # the deferred crash is gone
@@ -5508,7 +5508,7 @@ def test_evolution_auto_apply_loop_end_to_end(client):
     from agentic_core.config import data_path
     j = client.post("/api/v1/genesis/journey", json={
         "problem": "w346 loop venture", "domain": "enterprise", "name": "W346 Loop Venture",
-        "establish": True, "ship_output": True}).json()   # W450: a named founder's body ships at birth
+        "establish": True, "floor_served_confirmed": True, "ship_output": True}).json()   # W450: a named founder's body ships at birth
     vid = (j.get("established_vsb") or {}).get("vsb_id")
     assert vid
     ev = client.post(f"/api/v1/vsb/{vid}/evolve", json={"trigger": "w346"}).json()
@@ -6538,7 +6538,7 @@ def test_genesis_journey_establish_seam(client):
     assert r0.json().get("established_vsb") is None
     # WITH establish, the journey culminates in a living, operational VSB enterprise (one continuous flow)
     r = client.post("/api/v1/genesis/journey", json={"problem": "reduce food waste in care homes",
-                    "domain": "care", "establish": True, "name": "ZeroWaste Care",
+                    "domain": "care", "establish": True, "floor_served_confirmed": True, "name": "ZeroWaste Care",
                     "entity_type": "waqf_ltd_hybrid"})
     assert r.status_code == 200, r.text
     ev = r.json().get("established_vsb") or {}
@@ -8359,7 +8359,7 @@ def test_w434_a_published_vsb_website_carries_no_engine_scaffold(client):
     """
     j = client.post("/api/v1/genesis/journey", json={
         "problem": "Beekeepers in Konya lose hives to varroa mites", "domain": "science",
-        "realm": "developing", "establish": True, "ship_output": True, "name": "Konya Hive Health"}).json()   # W450
+        "realm": "developing", "establish": True, "floor_served_confirmed": True, "ship_output": True, "name": "Konya Hive Health"}).json()   # W450
     vid = (j.get("established_vsb") or {}).get("vsb_id")
     assert vid, "the journey did not establish an entity"
     client.post("/api/v1/vsb/%s/website" % vid)
@@ -9567,7 +9567,7 @@ def test_w449_floor_served_gate_is_not_assessable_both_ways(client):
     # on the floor; a standalone /establish (origin unknown) still gets the measured gate.
     j = client.post("/api/v1/genesis/journey", json={
         "problem": "w449 f2: a halal artisan bakery in Leeds serving students", "domain": "enterprise",
-        "establish": True, "ship_output": False, "name": "Leeds Student Bakery"}).json()   # W450: named → may publish
+        "establish": True, "floor_served_confirmed": True, "ship_output": False, "name": "Leeds Student Bakery"}).json()   # W450: named → may publish
     ent = client.get(f"/api/v1/vsb/{j['established_vsb']['vsb_id']}").json()
     assert "native" in (ent.get("ai_provenance") or {}).get("served_by", {}), ent.get("ai_provenance")
     for leg in ("repo", "webapp", "mobile"):
@@ -9669,7 +9669,7 @@ def test_w450_shipped_body_never_wears_scaffold_or_fallback_name(client):
 
     problem = "I keep 40 beehives in Somerset and lose colonies to varroa every winter and cannot afford lab testing"
     j = client.post("/api/v1/genesis/journey", json={
-        "problem": problem, "domain": "enterprise", "establish": True, "ship_output": True}).json()
+        "problem": problem, "domain": "enterprise", "establish": True, "floor_served_confirmed": True, "ship_output": True}).json()
     est = j["established_vsb"]
     vid = est["vsb_id"]
     # the name: a neutral slug, whole words, no prefix, no trailing space — and PENDING
@@ -10011,7 +10011,7 @@ def test_w452_mode3_review_gates_gate_every_lifecycle_mover_both_ways(client):
     assert rs.status_code == 400 and "unknown review-gate stage" in rs.text
     # …and the journey path forwards the gates
     j = client.post("/api/v1/genesis/journey", json={"problem": "w452 journey gates", "name": "Journey Gated",
-                                                     "establish": True, "ship_output": True, "review_gates": ["launch"]}).json()
+                                                     "establish": True, "floor_served_confirmed": True, "ship_output": True, "review_gates": ["launch"]}).json()
     assert j["established_vsb"]["initial_ship"]["deferred"] == "review gate" and j["established_vsb"]["initial_ship"]["gate"] == "launch"
 
 def test_w453_every_provenance_badge_routes_through_the_helper():
@@ -19074,7 +19074,7 @@ def test_w485_a_veto_stops_the_journey_and_a_pack_says_whose_text_it_screened(cl
     # from a vetoed approach is the veto ignored one surface further on
     rb = client.post("/api/v1/genesis/journey", json={
         "problem": "An online casino with lottery draws and a wine club for members",
-        "domain": "commerce", "establish": True, "name": "W485 Blocked"}).json()
+        "domain": "commerce", "establish": True, "floor_served_confirmed": True, "name": "W485 Blocked"}).json()
     assert rb["status"] == "blocked_by_screen", rb["status"]
     assert (rb["established_vsb"] or {}).get("blocked_by_screen") is True, rb["established_vsb"]
     assert not (rb["established_vsb"] or {}).get("vsb_id"), rb["established_vsb"]
@@ -19126,7 +19126,9 @@ def test_w485_a_veto_stops_the_journey_and_a_pack_says_whose_text_it_screened(cl
     assert "No deliverable" in r["deliverable"], r["deliverable"]
     gj_src = (root / "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx").read_text(encoding="utf-8")
     #  CHANGED ON PURPOSE by W1254: the button also waits for the enterprise's name, asked before it is registered
-    assert "disabled={establishing || result.status === 'blocked_by_screen' || !enterpriseName.trim()}" in gj_src
+    #  CHANGED ON PURPOSE by W1504: and, for a journey no model wrote, for the second confirmation
+    assert ("disabled={establishing || result.status === 'blocked_by_screen' || !enterpriseName.trim() || floorUnconfirmed}"
+            in gj_src)
     assert 'data-testid="establish-blocked"' in gj_src
 
     # ── 2. the board pack says WHOSE text it screened (FU-101, ledger v5 R2.3) ───────────────────
@@ -49827,7 +49829,7 @@ def test_w643_one_call_records_one_fact_about_the_product_and_a_lever_is_not_a_h
     for _body, _want in (({"product": "factory"}, "chosen by the caller"), ({}, "the default")):
         _r = client.post("/api/v1/genesis/journey", json={
             "problem": "Affordable school lunches for a village primary", "domain": "education",
-            "establish": True, "name": "W643 Probe", **_body})
+            "establish": True, "floor_served_confirmed": True, "name": "W643 Probe", **_body})
         assert _r.status_code == 200, _r.text[:300]
         _jr = _r.json()
         _found = _sources(_jr, [])
@@ -49866,7 +49868,7 @@ def test_w644_a_founder_who_writes_a_section_is_no_longer_told_nobody_wrote_it(c
         #  (a bare establish with no concept is born with nothing pending - measured when this leg was written)
         _r = client.post("/api/v1/genesis/journey", json={
             "problem": "Affordable school lunches for a village primary", "domain": "education",
-            "establish": True, "name": name})
+            "establish": True, "floor_served_confirmed": True, "name": name})
         assert _r.status_code == 200, _r.text[:300]
         _ids = []
 
@@ -52888,7 +52890,9 @@ def test_w668_establish_reads_the_journeys_own_record_and_a_status_is_derived_wh
     _cand0 = _s5["candidates"][0]
     assert "tie" not in _cand0 and "candidates_distinct" not in _cand0, "the candidate now carries the tie itself"
     assert _gm._read_journey(_jr["journey_id"]) is not None, "the journey kept no record of what it measured"
+    #  W1504 - the journey ran on the floor, so establishing it from its record needs the second confirmation
     _body = {"problem": "A rota tool for night-shift nurses on two wards", "domain": "care", "name": "W668 Rota",
+             "floor_served_confirmed": True,
              "concept": _jr["phase_1_conceptualisation"]["concept"], "selected_candidate": _cand0,
              "stage_verifications": _jr["stage_verifications"], "ai_provenance": _jr["ai_provenance"]}
     _e1 = client.post("/api/v1/genesis/establish", json={**_body, "journey_id": _jr["journey_id"]})
@@ -71243,7 +71247,8 @@ def test_w797_fu980_r1_the_remaining_disclosures_hold_where_a_person_reads_them(
     # -- R1[2] the evidence file prints no rank for a candidate that was not ranked ---------------------------------
     _est797 = client.post("/api/v1/genesis/establish", json={
         "problem": "w797 a neighbourhood tool library", "domain": "community", "owner_id": "pytest",
-        "journey_id": _j797["journey_id"], "selected_candidate": {"id": _cands797[0]["id"]}}).json()
+        "journey_id": _j797["journey_id"], "selected_candidate": {"id": _cands797[0]["id"]},
+        "floor_served_confirmed": True}).json()   # W1504 - a floor journey's record: the second confirmation
     assert _est797.get("vsb_id"), _est797
     client.post(f"/api/v1/vsb/{_est797['vsb_id']}/repo")
     from agentic_core.api.vsb import _REPO_STORE as _store797
@@ -73273,7 +73278,7 @@ def test_w840_one_persons_journey_from_challenge_to_a_downloadable_operating_ent
 
     # ── 1. THE JOURNEY, stated as floor-served ─────────────────────────────────────────────────────────────
     j = client.post("/api/v1/genesis/journey", json={
-        "problem": "W840 a village bakery cooperative supplying the school", "establish": True,
+        "problem": "W840 a village bakery cooperative supplying the school", "establish": True, "floor_served_confirmed": True,
         "name": "W840 Village Bakery"})
     assert j.status_code == 200, j.text[:300]
     J = j.json()
@@ -109950,7 +109955,8 @@ def test_w1242c_religious_content_stays_in_under_any_domain_and_the_status_says_
     body = {"problem": "w1242c: a tool library's loans and returns", "domain": "science", "realm": "enterprise",
             "concept": j["phase_1_conceptualisation"]["concept"], "design": j["phase_2_design_development"],
             "commercialisation": j["phase_3_commercialisation"], "journey_id": j["journey_id"],
-            "ai_provenance": {"served_by": {"ollama:w1242c-claimed": 14}}}        # the record wins over this claim
+            "ai_provenance": {"served_by": {"ollama:w1242c-claimed": 14}},       # the record wins over this claim
+            "floor_served_confirmed": True}       # W1504 - the record says the floor served every call: confirmed
     #    (2026-11-27) the platform's own record of the journey keys its section 11 verdicts by framework id
     #    ("sharia_halal"): the chosen candidate is read by its values, so that id keeps no establishment in, and words
     #    in the candidate are still read
@@ -110681,7 +110687,9 @@ def test_w1254_genesis_asks_before_it_registers_keeps_the_idea_and_says_where_th
     assert code.count("fetch('/api/v1/genesis/journey'") == 1
     assert "? { problem: idea, domain, realm, establish: true," in code and ": { problem: idea, domain, realm," in code
     assert "    if (!result || !enterpriseName.trim()) return;" in code
-    assert "disabled={establishing || result.status === 'blocked_by_screen' || !enterpriseName.trim()}" in code
+    #  CHANGED ON PURPOSE by W1504: the button also waits for the second confirmation on a journey no model wrote
+    assert ("disabled={establishing || result.status === 'blocked_by_screen' || !enterpriseName.trim() || floorUnconfirmed}"
+            in code)
     assert '<input aria-label="Name for the enterprise" value={enterpriseName}' in code
     assert 'data-testid="genesis-asking-anyway" onClick={goAheadAnyway} disabled={!domain || needsName}' in code
     assert "(optional — asked again if none can be composed)" not in code
@@ -114342,3 +114350,166 @@ def test_w1503_fu1897_a_refresh_token_is_retired_on_use_a_replay_ends_its_sign_i
                      "Open on one leg: no route ends a person's sign-ins on request (sign out everywhere); it would call "
                      "end_every_sign_in for the caller."):
             assert note.count(said) == 1, ("FU-1897's note does not say, once, what W1503 built and what remains", said)
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1504 - Genesis asks a second, explicit confirmation before it establishes from a journey no model wrote
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1504_a_journey_no_model_wrote_is_established_only_on_a_second_confirmation(client, monkeypatch):
+    """W1504 (R9-07, the retest path's finding 2): Genesis established an entity from a journey every call of which
+    the floor served, on one click, with nothing asked beyond the name (W1254). Held here:
+    - DRIVEN, the two-step path on a journey run here on the floor: POST /establish and /establish/stream, naming the
+      journey, are refused 409 without floor_served_confirmed, before anything is registered, with the plain reason,
+      the count of calls and the field to send; the platform's own record of the journey wins over a provenance the
+      request claims; only JSON true is a confirmation; with it, both paths establish, and the entity's notice names
+      it. An establishment that names no journey the platform holds is the caller's own writing and is not asked;
+    - DRIVEN, the one-call path: a journey sent with establish true registers nothing without the confirmation, its
+      established_vsb says why and its no-model notice says no entity was registered; the two-step establishment
+      from its record then needs the confirmation; sent with it, the one call establishes;
+    - DRIVEN, a journey a model answered part of (half its calls said as a model's) is asked nothing more, on either
+      path; _floor_count1504 reads served_by as the no-model notice reads it;
+    - the page asks it before the button, in plain words, for the one journey it is given for, and sends it; the
+      rendered test (GenesisJourney.floor.test.tsx) drives each case, and the three rendered tests that establish the
+      captured floor journey tick it first."""
+    import json
+    import pathlib
+    from agentic_core.api import genesis as _gen
+    from agentic_core.ai.gateway import gateway as _gw
+    root = pathlib.Path(__file__).resolve().parents[1]
+    REASON = ("Not established: no AI model wrote any of this journey. All {n} of its calls were answered by the "
+              "fallback, which repeats your own words under its headings, so an entity established from it keeps only "
+              "your own words, and the sections a model would write wait for one. To establish it anyway, confirm that "
+              "this is what you want and ask again.")
+
+    def names():
+        r = client.get("/api/v1/vsb")
+        assert r.status_code == 200, r.text[:200]
+        return {e.get("name") for e in r.json().get("entities", [])}
+
+    def frames(r):
+        return [json.loads(ln[6:]) for ln in r.text.splitlines() if ln.startswith("data: ")]
+
+    #  0. the count, read as the no-model notice reads served_by
+    fc = _gen._floor_count1504
+    assert [fc({"served_by": {"native": 14}}), fc({"served_by": "native"}), fc({"served_by": {"native": 3, "ollama:x": 0}}),
+            fc({"served_by": {"native": 3, "ollama:x": 1}}), fc({"served_by": {"ollama:x": 2}}), fc({"served_by": {}}),
+            fc({}), fc(None), fc({"served_by": {"native": "many"}}), fc({"served_by": ["native"]})] == [
+        14, 1, 3, 0, 0, 0, 0, 0, 0, 0]
+
+    # ── 1. THE TWO-STEP PATH, on a journey the floor served whole ───────────────────────────────────────────────
+    problem = "w1504: a made-up tool library run from a village hall, lending to members"
+    j = client.post("/api/v1/genesis/journey", json={"problem": problem, "domain": "science"}).json()
+    n = j["ai_provenance"]["served_by"].get("native")
+    assert set(j["ai_provenance"]["served_by"]) == {"native"} and n and j["no_model"]["all_calls_floor_served"] == n, (
+        j["ai_provenance"]["served_by"], j.get("no_model"))
+    assert _gen._read_journey(j["journey_id"]) is not None, "the journey kept no record of what served it"
+    body = {"problem": problem, "domain": "science", "name": "W1504 Made Up Hall", "ship_output": False,
+            "concept": j["phase_1_conceptualisation"]["concept"], "journey_id": j["journey_id"],
+            "ai_provenance": {"served_by": {"ollama:w1504-claimed": n}}}       # the platform's record wins over this
+    for path in ("/api/v1/genesis/establish", "/api/v1/genesis/establish/stream"):
+        for extra in ({}, {"floor_served_confirmed": False}):
+            r = client.post(path, json={**body, **extra})
+            assert r.status_code == 409, (path, extra, r.status_code, r.text[:300])
+            d = r.json()["detail"]
+            assert d == {"error": "floor_served_unconfirmed", "message": REASON.format(n=n), "all_calls_floor_served": n,
+                         "confirm_with": "floor_served_confirmed"}, d
+            assert not frames(r), "the refused stream sent a frame"
+    for bad in ("yes", "true", 1):                                          # only JSON true is a confirmation
+        r = client.post("/api/v1/genesis/establish", json={**body, "floor_served_confirmed": bad})
+        assert r.status_code == 422, (bad, r.status_code, r.text[:200])
+    assert "W1504 Made Up Hall" not in names(), "a refused establishment registered an entity"
+    ok = client.post("/api/v1/genesis/establish", json={**body, "floor_served_confirmed": True})
+    assert ok.status_code == 200, ok.text[:300]
+    vid = ok.json()["vsb_id"]
+    assert ok.json()["no_model"]["saved"].startswith(f"What was saved: your own words, in the entity {vid}, which is "
+                                                     "registered"), ok.json()["no_model"]
+    st = client.post("/api/v1/genesis/establish/stream", json={**body, "name": "W1504 Made Up Hall Two",
+                                                               "floor_served_confirmed": True})
+    assert st.status_code == 200, st.text[:300]
+    done = [f for f in frames(st) if f.get("stage") == "complete"]
+    assert done and done[-1]["data"].get("vsb_id"), frames(st)[-3:]
+    assert {"W1504 Made Up Hall", "W1504 Made Up Hall Two"} <= names()
+    #    no journey the platform holds: the caller's own writing, not asked (the drill's and the soak's shape)
+    own = client.post("/api/v1/genesis/establish", json={"problem": problem, "name": "W1504 Made Up Own Words",
+                                                         "ship_output": False})
+    assert own.status_code == 200, own.text[:300]
+
+    # ── 2. THE ONE-CALL PATH ────────────────────────────────────────────────────────────────────────────────────
+    one = client.post("/api/v1/genesis/journey", json={"problem": problem, "domain": "science", "establish": True,
+                                                       "name": "W1504 Made Up One Call", "ship_output": False}).json()
+    ev = one["established_vsb"]
+    m = one["ai_provenance"]["served_by"]["native"]
+    assert ev == {"error": ("not established: no AI model wrote any of this journey, and establishing an entity from "
+                            "it needs a second confirmation"),
+                  "needs_confirmation": "floor_served_unconfirmed", "message": REASON.format(n=m),
+                  "all_calls_floor_served": m, "confirm_with": "floor_served_confirmed"}, ev
+    assert one["enterprise_established"] is False and "W1504 Made Up One Call" not in names()
+    #    held for the confirmation, not attempted: the basis does not say it failed
+    assert one["enterprise_established_basis"] == (
+        "NO entity record was created: establishing one waits for the second confirmation, because no AI model wrote "
+        "any of this journey - see `established_vsb`"), one["enterprise_established_basis"]
+    assert one["no_model"]["saved"] == (f"What was saved: no entity was registered ({ev['error']}), so your words are "
+                                        "not kept as an enterprise."), one["no_model"]
+    second = {"problem": problem, "domain": "science", "name": "W1504 Made Up One Call", "ship_output": False,
+              "journey_id": one["journey_id"]}
+    assert client.post("/api/v1/genesis/establish", json=second).status_code == 409
+    assert client.post("/api/v1/genesis/establish", json={**second, "floor_served_confirmed": True}).status_code == 200
+    yes = client.post("/api/v1/genesis/journey", json={"problem": problem, "domain": "science", "establish": True,
+                                                       "floor_served_confirmed": True, "name": "W1504 Made Up Confirmed",
+                                                       "ship_output": False}).json()
+    assert yes["enterprise_established"] is True and (yes["established_vsb"] or {}).get("vsb_id"), yes["established_vsb"]
+    assert client.post("/api/v1/genesis/journey", json={"problem": problem, "domain": "science", "establish": True,
+                                                        "floor_served_confirmed": "yes"}).status_code == 422
+
+    # ── 3. A JOURNEY A MODEL ANSWERED PART OF is asked nothing more ─────────────────────────────────────────────
+    real = _gw.query_meta
+    calls = {"n": 0}
+
+    async def half_by_a_model(prompt, *a, **k):
+        res = await real(prompt, *a, **k)
+        calls["n"] += 1
+        return {**res, "served_by": "ollama:w1504-made-up"} if calls["n"] % 2 else res
+    monkeypatch.setattr(_gw, "query_meta", half_by_a_model)
+    jm = client.post("/api/v1/genesis/journey", json={"problem": problem, "domain": "science"}).json()
+    sb = jm["ai_provenance"]["served_by"]
+    assert sb.get("ollama:w1504-made-up") and sb.get("native") and jm["no_model"] is None, sb
+    em = client.post("/api/v1/genesis/establish", json={"problem": problem, "domain": "science", "ship_output": False,
+                                                        "name": "W1504 Made Up Half", "journey_id": jm["journey_id"]})
+    assert em.status_code == 200, em.text[:300]
+    om = client.post("/api/v1/genesis/journey", json={"problem": problem, "domain": "science", "establish": True,
+                                                      "name": "W1504 Made Up Half One Call", "ship_output": False}).json()
+    assert om["enterprise_established"] is True, om["established_vsb"]
+    monkeypatch.setattr(_gw, "query_meta", real)
+
+    # ── 4. THE PAGE ─────────────────────────────────────────────────────────────────────────────────────────────
+    app = root / "apps/workstation-superapp/src/pages/synthesis"
+    code = (app / "GenesisJourney.tsx").read_text(encoding="utf-8")
+    assert "  const floorOnly = !!result?.no_model;\n" in code
+    assert ("  const floorConfirmed = floorOnly && floorConfirmedFor !== null && floorConfirmedFor === "
+            "(result?.journey_id ?? '');\n") in code
+    assert "    if (floorUnconfirmed) return;   // W1504" in code
+    assert "      floor_served_confirmed: floorConfirmed,\n" in code
+    box = code.index('data-testid="genesis-floor-confirm"')
+    button = code.index("                  <Button onClick={establish}\n")
+    assert box < button and code.count('data-testid="genesis-floor-confirm"') == 1, "the confirmation is not before the button"
+    assert ("disabled={establishing || result.status === 'blocked_by_screen' || !enterpriseName.trim() || floorUnconfirmed}"
+            in code)
+    assert "onChange={e => setFloorConfirmedFor(e.target.checked ? (result.journey_id ?? '') : null)}" in code
+    for words in ("No AI model wrote any of this journey. Every step above is the fallback, which repeats your own",
+                  "I understand that no AI model wrote any of this, and I want to establish the enterprise anyway.",
+                  "Tick the box to establish it. Nothing is registered until you do."):
+        assert words in code, words
+    #    the journey's own one-call request never sends it unasked
+    launch = code[code.index("  const launch = async (idea: string) => {"):code.index("  const establish = async () => {")]
+    assert "floor_served_confirmed" not in launch
+    rendered = (app / "GenesisJourney.floor.test.tsx").read_text(encoding="utf-8")
+    assert "import { GenesisJourney } from './GenesisJourney';" in rendered and "captured.journey" in rendered
+    for case in ("says so above the button in plain words, and registers nothing until the person ticks it",
+                 "a journey a model answered asks nothing more",
+                 "the one-call path: the server registered nothing, and the page asks the confirmation before the second step",
+                 "the next journey asks again"):
+        assert case in rendered, case
+    tick = ("fireEvent.click(screen.getByRole('checkbox', { name: 'I understand that no AI model wrote any of this, "
+            "and I want to establish the enterprise anyway' }));")
+    for f, k in (("GenesisJourney.test.tsx", 1), ("GenesisJourney.ask.test.tsx", 1), ("GenesisJourney.adult.test.tsx", 2)):
+        assert (app / f).read_text(encoding="utf-8").count(tick) == k, f
