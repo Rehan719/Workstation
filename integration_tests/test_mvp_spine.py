@@ -118633,3 +118633,350 @@ def test_w1683_the_owners_words_of_27_and_28_november_are_recorded_where_the_wor
     assert _mr.external_allowed() is False and _op.REAL_MONEY_ENABLED is False, "the external or real-money switch is on"
     env = read(".env.example")
     assert "\nAI_ALLOW_EXTERNAL=false\n" in env and "\nAUTH_ENABLED=false " in env, "the example environment sets a switch"
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1684 - the trade mark and the formation workpack: the Owner's ruling R2 and requests P3 and P4(g) of 2026-11-28
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+_W1684_RQ = ("OWNER RULING 2026-11-28 (R2, the trade mark; from the Owner's local session's report of about 01:15 UK "
+             "time) (W1684)")
+_W1684_TITLE_FILE = "File the UK word mark (IDBO, or WORKSTATION IDBO as the attorney advises) in classes 9, 35, 41, 42, number kept outside the repository"
+_W1684_TITLE_SEARCH = "Search the UK trade mark register again two days before filing the mark"
+_W1684_ACCEPT_FILE = ("ACCEPT: met when the Owner reports the mark filed and its classes, the application number held "
+                      "outside the repository.")
+_W1684_ACCEPT_SEARCH = ("ACCEPT: met when the Owner reports the search done, its date, two days or fewer before the "
+                        "filing, and what it found in classes 9, 35, 41 and 42, by kind.")
+_W1684_REPORTED = "as reported by the Owner's local session, read 27-28 Nov; not re-read by this round"
+_W1684_BRAND = "docs/business/NAME_AND_BRAND_SCREEN.md"
+_W1684_SPEC = "docs/business/TRADE_MARK_SPECIFICATION_DRAFT.md"
+_W1684_WORK = "docs/business/FORMATION_WORKPACK.md"
+
+
+def test_w1684_the_trade_mark_is_due_its_specification_is_drafted_and_the_workpack_records_sole_trader_first(
+        monkeypatch):
+    """W1684 (records). The Owner ruled on 2026-11-28 (R2) that, after a free 30-minute attorney session, the Owner
+    files the UK word mark IDBO in their own name in classes 9, 35, 41 and 42; asked (P3) for the name and brand
+    screen to be brought up to date, a specification drafted from what the product does, with classes 44 and 45 put
+    to the attorney, and two OWNER rows; and asked (P4(g)) for the formation workpack to record the route ruled that
+    night (R4, sole trader first), the triggers and the costs read on 27-28 Nov. Held here:
+    1. two OWNER rows, found by their titles, owner-gated and open, each why dated and ending in its ACCEPT; the filing
+       row names the attorney session, the fee as reported, the number kept outside the repository and the opposition
+       window; W1684 closes no row;
+    2. the plan's Owner list carries each row under an entry of its own, and the local notes' Still-yours list names
+       both (test_w594 and test_w1131 name every open owner row there), W1684 in the notes' updated line;
+    3. the name and brand screen stands as a business document (the W703 rules); every bullet a test pins keeps its
+       opening words; both domains are held, said as the .com and the .co.uk, with their renewal dates, each renewing
+       automatically as reported and not read here; its section 4 says the name has been public since 2026-11-22, so
+       the trigger of 2026-10-14 has arrived; the ruling with its fee (205 + 3 x 60 = 385), as reported; CITMA's free
+       clinics closed, as reported and not read here, so a directory member's free 30 minutes or a Business & IP
+       Centre clinic first; and the in-house steps in their order: the fresh search two days before, the Owner's own
+       filing online in their own name, the number kept outside the repository, the opposition window watched, and no
+       deed or TM16 until a company exists;
+    4. the specification opens headed DRAFT for the attorney session and stands as a business document; classes 9,
+       35, 41 and 42 each give one draft text of plain terms separated by semicolons, none claiming a legal, medical,
+       care, financial or advisory service, each term resting on a file that holds it; classes 44 and 45 are not
+       drafted but put to the attorney with the reason (the Care and Law tools give no care, medical or legal service);
+       and the code still says what those reasons rest on;
+    5. the formation workpack keeps every line test_w1149 pins and stands as a business document; it records the
+       route (sole trader first, 2026-11-28), the four triggers, the five costs each marked as reported and not re-read,
+       the in-house route for each filing with the Owner doing each one, and the company pack's contents held for the
+       trigger;
+    6. nothing the round wrote names the domain, a host, a person, an e-mail address, a network address or a
+       telephone number, or gives anyone a gendered pronoun;
+    7. no switch is set: sign-in, the external model and real money read off with nothing set."""
+    import json
+    import pathlib
+    import re
+    from agentic_core import plan_followups as _fu
+    from agentic_core.app_mvp import app as _app1684
+    root = pathlib.Path(__file__).resolve().parents[1]
+    flat = lambda t: " ".join(t.split())   # noqa: E731
+    read = lambda rel: (root / rel).read_text(encoding="utf-8")   # noqa: E731
+    reg = json.loads(read("docs/FOLLOWUPS.json"))["items"]
+    plan_slots = {i["slot"] for i in _fu.plan_items(read("docs/FABLE_DELIVERY_PROMPT.md"))}
+    row_ids = {r["id"] for r in reg}
+    routes = {(m, r.path) for r in _app1684.routes for m in (getattr(r, "methods", None) or ())}
+    written = []
+
+    def section(text, head):
+        assert text.count(head) == 1, ("not one section", head[:60], text.count(head))
+        return text.split(head, 1)[1].split("\n## ", 1)[0]
+
+    def items(text):
+        """The numbered statements of a text, number by number, each read whole and flat."""
+        return [(int(n), flat(b)) for n, b in re.findall(r"^(\d+)\. (.+?)(?=^\d+\. |^\S|\Z)", text, re.M | re.S)]
+
+    def stands(rel):
+        text = read(rel)
+        got = _w703_faults(text, root, plan_slots, row_ids, routes)
+        assert got == [], (rel, "does not stand as a business document", got)
+        return text
+
+    #  1. the two rows
+    ids = {}
+    for title, accept, says in (
+            (_W1684_TITLE_FILE, _W1684_ACCEPT_FILE, (
+                "the Owner files the UK word mark IDBO in their own name, in classes 9, 35, 41 and 42, online at the "
+                "UK IPO, signing in, paying and submitting themselves; no session files it with the Owner's credentials",
+                "First comes a free 30-minute session with a trade mark attorney: CITMA's free clinics are temporarily "
+                "closed, as the local session reported on 2026-11-28",
+                "the Owner's brief of nine questions is kept in the Owner's own files, not in the repository",
+                "The fee, as the local session reported it, is £385 online: £205 for the first class and £60 for each "
+                "of the other three, since 1 April 2026",
+                "The name has been public since 2026-11-22, so the trigger for filing set on 2026-10-14 has arrived",
+                "The application number is kept outside the repository",
+                "after publication the Owner watches the two-month opposition window", _W1684_SPEC, _W1684_BRAND)),
+            (_W1684_TITLE_SEARCH, _W1684_ACCEPT_SEARCH, (
+                "two days before the filing (its own row), the UK trade mark register is searched again for the mark in "
+                "classes 9, 35, 41 and 42", "The Owner searches in their own browser",
+                "nothing is filed on a result the Owner has not read"))):
+        hit = [r for r in reg if r.get("title") == title]
+        assert len(hit) == 1, ("the row is not registered once by its title", title, len(hit))
+        row = hit[0]
+        #  each is the Owner's own act: a round that closes one on the Owner's report changes this leg on purpose
+        assert (row["slot"], row["owner_gated"], row["status"]) == ("OWNER", True, "open"), (row["id"], row["status"])
+        assert row["source"].startswith("W1684 (") and row.get("slot_source", "").startswith("OWNER ("), row["source"]
+        assert row["why"].startswith(_W1684_RQ + ":") and row["why"].endswith(accept), (row["id"], "its why or ACCEPT")
+        for s in says:
+            assert s in row["why"], (row["id"], "its why does not say", s[:70])
+        ids[title] = row["id"]
+        written += [row["title"], row["why"], row["source"], row["slot_source"]]
+    rfile, rsearch = ids[_W1684_TITLE_FILE], ids[_W1684_TITLE_SEARCH]
+    assert not [r["id"] for r in reg if r.get("closed_by") == "W1684"], "W1684 closes no row"
+
+    #  2. the plan's Owner list and the local notes
+    fable = read("docs/FABLE_DELIVERY_PROMPT.md")
+    raw_still = fable.split("STILL WITH THE OWNER", 1)[1].split("THAT IS THE WHOLE LIST.", 1)[0]
+    still = flat(raw_still)
+    for rid, end, says in (
+            (rfile, "watch the two-month opposition window after publication.", (
+                "file the UK word mark IDBO in your own name, in classes 9, 35, 41 and 42, online at the UK IPO",
+                "after a free 30-minute session with a trade mark attorney", "The fee, as reported, is £385",
+                "Keep the application number outside the repository", _W1684_SPEC)),
+            (rsearch, "what was found, by kind.", ("two days before filing, search the UK trade mark register again",
+                                                   "in your own browser"))):
+        head = f"{rid} (W1684):"
+        assert raw_still.count("\n    " + head) == 1, (head, "is not on the plan's Owner list once")
+        entry = still[still.index(head):]
+        entry = entry[:entry.index(end) + len(end)]
+        assert not re.search(r"FU-\d+ \(W\d+[a-z]?\):", entry[len(head):]), (head, "the entry runs into another")
+        for s in says:
+            assert s in entry, (head, "the list's entry does not say", s)
+        written.append(entry)
+    notes = read("docs/RESUME_ON_MY_MACHINE.md")
+    yours = flat(notes.split("- **Still yours:**", 1)[1].split("\n- **", 1)[0])
+    start = "Filing the UK word mark IDBO in your own name, in classes 9, 35, 41 and 42, after a free 30-minute"
+    assert yours.count(start) == 1, "the notes' Still-yours list does not carry the filing once"
+    nline = yours[yours.index(start):]
+    nend = "the application number stays outside the repository."
+    nline = nline[:nline.index(nend) + len(nend)]
+    assert f"({rfile})" in nline and f"({rsearch})" in nline, ("the notes' line does not name both rows", nline)
+    written.append(nline)
+    upd = re.search(r"Updated (20\d\d-\d\d-\d\d) \(([^)]*)\)\.", flat(notes))
+    assert upd and upd.group(1) >= "2026-11-28" and "W1684" in upd.group(2).split(", "), "the notes' updated line"
+
+    #  3. the name and brand screen
+    brand = stands(_W1684_BRAND)
+    #  the licence bullet is held by test_w1201's opening only: W1677 (all rights reserved) rewrites the rest of it, and
+    #  this guard is to stand whether W1677 lands before this round or after it (review 1)
+    for opening in ("- The chosen name, with no mark applied for or registered for it. [owner-defined, 2026-10-14]",
+                    "- No company or other legal form: the formation workpack compares four routes",
+                    "- The project's licence names its copyright holder",
+                    "- A domain, registered by the Owner on 2026-11-22 and renewing on 2027-11-22: its A record",
+                    "- A second domain, the UK (.co.uk) one, registered by the Owner on 2026-11-27 and renewing on "
+                    "2027-11-27: its DNS records were set that day and had not settled when reported",
+                    "- The release machine, deployed in the Owner's cloud project",
+                    "- No permission beyond what each source's own terms grant",
+                    "- No clearance opinion has been obtained and no mark has been applied for.",
+                    "- It clears no name, applies for no mark, buys no domain and lists no account"):
+        assert brand.count("\n" + opening) == 1, ("a bullet a test pins lost its opening words", opening[:70])
+    lines = brand.splitlines()
+    com = [ln for ln in lines if ln.startswith("- A domain, registered by the Owner on 2026-11-22")]
+    uk = [ln for ln in lines if ln.startswith("- A second domain, the UK (.co.uk) one")]
+    assert len(com) == len(uk) == 1, "the two domains are not one bullet each"
+    assert com[0].endswith("It is the .com, and it renews automatically. [observed: reported by the Owner's local "
+                           "session on 2026-11-28; not read here]"), ("the .com's line", com[0][-160:])
+    assert "renewing on 2027-11-27" in uk[0] and uk[0].endswith(
+        "It renews automatically, the registrar's default. [observed: reported by the Owner's local session on "
+        "2026-11-27 and 2026-11-28; not read here]"), ("the .co.uk's line", uk[0][-160:])
+    written += [com[0].split("[observed: `docs/DEPLOYMENT.md`]", 1)[1], uk[0].split("[observed: `docs/DEPLOYMENT.md`]", 1)[1]]
+    how = flat(section(brand, "## How to read this document"))
+    assert ("A statement marked \"reported by the Owner's local session\" was read by that session, in the Owner's own "
+            "browser, and reported on the date given; this document did not read it again.") in how, how[-300:]
+    raw4 = section(brand, "## 4. The trade mark: due now, and the steps to file it in-house\n")
+    s4 = flat(raw4)
+    for s in ("- The name has been public since 2026-11-22, so the trigger for filing set on 2026-10-14 has arrived, "
+              "and the mark is due now. [owner-defined, 2026-11-28]",
+              "- The Owner ruled on 2026-11-28 (R2): first a free 30-minute session with a trade mark attorney; then the "
+              "Owner files the UK word mark IDBO, in their own name, in classes 9, 35, 41 and 42, for £385 online: £205 "
+              "for the first class and £60 for each of the other three (205 + 3 x 60 = 385), the fees since 1 April "
+              "2026, as reported by the Owner's local session; not re-read by this round. [owner-defined, 2026-11-28]",
+              "- CITMA's free clinics are temporarily closed. [observed: reported by the Owner's local session on "
+              "2026-11-28; not read here]",
+              "- So the free session comes first from a CITMA-directory member's free 30 minutes, or from a Business & "
+              "IP Centre clinic.", f"`{_W1684_SPEC}`",
+              "the Owner alone signs in, submits, pays and signs, and that no session files anything with the Owner's "
+              "credentials"):
+        assert s in s4, ("section 4 does not say", s[:70])
+    fee = re.search(r"for £(\d+) online: £(\d+) for the first class and £(\d+) for each of the other (\w+) "
+                    r"\((\d+) \+ (\d) x (\d+) = (\d+)\)", s4)
+    assert fee and fee.group(4) == "three", "the fee is not said in its parts"
+    total, first, each, _n, a, n, b, c = fee.groups()
+    assert int(first) + 3 * int(each) == int(total) == int(a) + int(n) * int(b) == int(c) == 385, fee.groups()
+    steps = items(raw4)
+    assert [n for n, _ in steps] == [1, 2, 3, 4, 5], ("the steps are not five, in order", steps)
+    for (n, said), (opening, also) in zip(steps, (
+            ("Two days before filing, a fresh search of the UK trade mark register for the mark in the four classes",
+             f"(row {rsearch})"),
+            ("The Owner files the UK word mark IDBO online at the UK IPO, in their own name, in classes 9, 35, 41 and "
+             "42, signing in, paying and submitting themselves", f"(row {rfile})"),
+            ("The application number is kept outside the repository", "the cloud session is told only that the mark "
+                                                                     "is filed, and its classes"),
+            ("After the application is published, the Owner watches the two-month opposition window", "NOT CHECKED"),
+            ("No deed and no TM16 until a company exists", f"`{_W1684_WORK}`"))):
+        assert said.startswith(opening) and also in said, (n, "a step is not the Owner's, or out of order", said[:90])
+    assert "- It holds no application number: the number is kept outside the repository" in brand
+    written += [raw4, section(brand, "## 2. What the Owner holds")]
+
+    #  4. the specification
+    spec = stands(_W1684_SPEC)
+    opening = flat(spec.split("\n## ", 1)[0])
+    assert spec.startswith("# DRAFT for the attorney session: ") and "**DRAFT for the attorney session.**" in opening
+    assert f"(row {rfile}, and the search two days before it, row {rsearch})" in opening, opening[:400]
+    for s in ("It claims nothing the product does not do", "Classes 44 and 45 are not drafted: each is put to the "
+              "attorney as a question, with the reason", "It is not legal advice and it files nothing"):
+        assert s in opening, ("the specification's opening does not say", s)
+    assert len([b for b in spec.split("\n- ") if "[" in b]) >= 10, "too few labelled statements"
+    beyond = re.compile(r"\b(?:legal services?|legal advice|medical|clinical|nursing|health ?care services|care services"
+                        r"|financial|insurance|certification|consult\w*|counsell?ing|advisory)\b", re.I)
+    for cls in ("9", "35", "41", "42"):
+        sec = section(spec, f"\n## Class {cls}\n")
+        drafts = [ln for ln in sec.splitlines() if ln.startswith("- Draft text: ")]
+        assert len(drafts) == 1 and drafts[0].endswith(". [owner decision]"), (cls, "not one draft text")
+        terms = [t.strip() for t in drafts[0][len("- Draft text: "):-len(". [owner decision]")].split(";")]
+        assert len(terms) >= 3 and all(terms) and terms[0][0].isupper() and all(t[0].islower() for t in terms[1:]), (
+            cls, "the terms are not plain terms separated by semicolons", terms)
+        for t in terms:
+            assert not beyond.search(t), (cls, "a term claims a service the product does not give", t)
+        rests = [ln for ln in sec.splitlines() if ln.startswith("- ") and not ln.startswith("- Draft text: ")]
+        assert rests and all(re.search(r"\[(?:observed: `[^`]+`|inference)", ln) for ln in rests), (cls, "a term "
+                                                                                                    "rests on nothing")
+        written.append(sec)
+    for cls in ("44", "45"):
+        assert f"## Class {cls}" not in spec, ("a class put to the attorney is drafted", cls)
+    qs = dict(items(section(spec, "\n## Questions for the attorney\n")))
+    q44, q45, form = qs.get(3, ""), qs.get(4, ""), qs.get(5, "")
+    assert q44.startswith("Class 44 (medical, hygienic and care services): should it be claimed at all?") and (
+        "so the business gives no care or medical service and a class 44 term would claim a service it does not "
+        "provide") in q44, q44[:200]
+    assert q45.startswith("Class 45 (legal services): should it be claimed at all?") and (
+        "route a question about a regulated subject to an authorised person without answering it, so the business "
+        "gives no legal service") in q45, q45[:200]
+    assert form.startswith("The form of the mark: IDBO alone") and "IDBO and the longer name cannot share one " \
+        "application" in form, form[:200]
+    #  what the reasons rest on, as the code holds it
+    law, care = read("agentic_core/api/law.py"), read("agentic_core/api/care.py")
+    assert '"method": "routed to an authorised person - not answered"' in law and \
+        "It is not legal advice - consult a qualified solicitor." in law, "the Law tools no longer route and refuse"
+    for s in ("reviewed and validated by a qualified healthcare professional before use",
+              "Clinical judgement by a qualified professional is required.",
+              "contact the children's social care team at the child's local council"):
+        assert s in care, ("the Care tools no longer say", s)
+    from agentic_core.api import education as _edu1684
+    assert _edu1684.FOR_WHOM == "For a teacher or an adult learner.", _edu1684.FOR_WHOM
+    readme = read("README.md")
+    for s in ("Generate Business Model, Tech Spec, Pitch Deck", "Native mobile app (entities ship a PWA scaffold, "
+              "not a store app)", "virtual/simulated only", "docs + website + web app + mobile scaffold + board pack"):
+        assert s in readme, ("the README no longer says what the specification rests on", s)
+    written.append(spec)
+
+    #  5. the formation workpack
+    work = stands(_W1684_WORK)
+    wflat = flat(work)
+    assert "It chooses no route, files nothing, registers nothing" in wflat
+    for head in ("## Route 1. Staying unincorporated while the offer is tested (a sole trader)",
+                 "## Route 2. A company limited by shares", "## Route 3. A community interest company (CIC)",
+                 "## Route 4. A charitable or waqf-oriented arrangement: a later structure needing qualified advice",
+                 "## The worksheet: placeholders only", "## Questions for an accountant", "## Questions for a solicitor",
+                 "## Sources, each read on 2026-11-20", "## Not read, so not said"):
+        assert work.count(head) == 1, head
+    table = [ln for ln in work.splitlines() if ln.startswith("| ")]
+    assert table[0].startswith("| Criterion | 1. Sole trader |") and all(ln.count("|") == 6 for ln in table)
+    for claim in (r"\b(?:has|have|had)\s+(?:chosen|registered|incorporated|filed|formed)\b",
+                  r"\bwill\s+(?:be\s+)?(?:incorporated|registered|formed)\s+as\b", r"\bthe chosen route\b"):
+        assert not re.search(claim, wflat, re.I), ("a filing or a choice is stated as made", claim)
+    route = section(work, "\n## The Owner's route, ruled on 2026-11-28: sole trader first\n")
+    assert ("- The Owner ruled on 2026-11-28 (R4, the addendum of about 01:35 UK time to the local session's report): "
+            "sole trader first, and no company now. [owner-defined, 2026-11-28]") in route
+    trig = route.split("### The triggers: a company is formed on the first of these\n", 1)[1].split("\n### ", 1)[0]
+    assert [said for _, said in items(trig)] == [
+        "A customer's first payment, or an organisation's contract. [owner-defined, 2026-11-28]",
+        "More than a handful of outside users on the legal or care tools. [owner-defined, 2026-11-28]",
+        "Investment, or a partner joining. [owner-defined, 2026-11-28]",
+        "Profits at which a company would pay less tax, modelled in-house. [owner-defined, 2026-11-28]"], trig
+    costs = route.split("### The costs, as reported\n", 1)[1].split("\n### ", 1)[0]
+    cost_lines = [flat(b) for b in re.split(r"\n(?=- )", costs.strip()) if b.startswith("- ")]
+    assert len(cost_lines) == 5, cost_lines
+    for ln, (what, amount) in zip(cost_lines, (
+            ("Incorporating a company online at Companies House", "£100"),
+            ("The confirmation statement, each year", "£50"),
+            ("Recording the mark's transfer to a company at the UK IPO, form TM16", "£60"),
+            ("The ICO's data protection fee", "£52, or £47 by direct debit"),
+            ("HMRC's free online service for a company's Corporation Tax return closed on 31 March 2026", ""))):
+        assert ln.startswith("- " + what) and f"({_W1684_REPORTED})" in ln, ("a cost is not marked as reported", ln)
+        assert not amount or f"{what}: {amount} ({_W1684_REPORTED})" in ln, ("a cost is not as reported", ln)
+    own = route.split("### The in-house route for each filing, and who does it\n", 1)[1].split("\n### ", 1)[0]
+    assert ("the Owner alone signs in, submits, pays and signs, and verifies identity where a service asks; no session "
+            "files anything with the Owner's credentials") in flat(own), own[:400]
+    now, held = own.split("Now, as a sole trader:\n", 1)[1].split("Held for the trigger, as a company:\n", 1)
+    assert [n for n, _ in items(now)] == [1, 2, 3, 4, 5] and [n for n, _ in items(held)] == [6, 7, 8, 9], own
+    for n, said in items(now) + items(held):
+        assert "the Owner" in said.split("[owner-defined", 1)[0], (n, "a filing does not say who does it", said[:90])
+    for s in ("Self Assessment", "self-employment summary", "data protection fee", "UK trade mark application",
+              "business-name disclosure"):
+        assert s in flat(now), ("a filing now is missing", s)
+    for s in ("Incorporation at Companies House", "The confirmation statement", "Corporation Tax return (CT600)",
+              "IP assignment deed signed by the Owner, then the TM16"):
+        assert s in flat(held), ("a filing held for the trigger is missing", s)
+    pack = flat(route.split("### The company pack, held for the trigger\n", 1)[1])
+    for s in ("drafted by a later round and held until the first trigger", "micro-entity accounts (FRS 105)",
+              "the CT600 figures", "the IP assignment deed", "a TM16 checklist", "WebFiling",
+              "the cheapest recognised Corporation Tax software", "the confirmation statement", "the deadlines",
+              "[deferred]"):
+        assert s in pack, ("the company pack does not hold", s)
+    ws = work.split("## The worksheet: placeholders only", 1)[1].split("\n## ", 1)[0]
+    for ln in [x for x in ws.splitlines() if x.startswith("- ")]:
+        assert re.fullmatch(r"\s*\[[^\[\]]+\]\.\s*", ln[2:].split(":", 1)[1].rsplit("[owner decision]", 1)[0]), ln
+    written.append(route)
+
+    #  6. no domain, host, person, address, network address or telephone number; no gendered pronoun
+    stem = "workstation" + "idbo"
+    for rel in (_W1684_BRAND, _W1684_SPEC, _W1684_WORK):
+        assert stem not in read(rel).lower(), (rel, "names the domain")
+    #  the application number is kept outside the repository (review 1): no record this round writes holds a string
+    #  in the form of a UK trade mark application number ("UK" and eight to eleven digits)
+    for rel in ("docs/FOLLOWUPS.json", "docs/FABLE_DELIVERY_PROMPT.md", "docs/RESUME_ON_MY_MACHINE.md", _W1684_BRAND,
+                _W1684_SPEC, _W1684_WORK):
+        hit = re.search(r"\bUK ?\d{8,11}\b", read(rel))
+        assert not hit, (rel, "holds what reads as a trade mark application number", hit and hit.group(0)[:4])
+    for text in written:
+        low = text.lower()
+        assert stem not in low, ("the domain is named", text[:120])
+        assert not re.search(r"\b[a-z0-9-]+\.(?:co\.uk|com|net|org|io|ai|dev)\b", low), ("a host name", text[:120])
+        assert not re.search(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", text), ("an e-mail address", text[:120])
+        assert not re.search(r"\b\d{1,3}(?:\.\d{1,3}){3}\b", text), ("a network address", text[:120])
+        assert not re.search(r"(?<![\w.-])(?:\+44\s?\d|0\d)[\d \-]{8,13}\d\b", text), ("a telephone number", text[:120])
+        assert not re.search(r"\b(?:Mr|Mrs|Ms|Miss|Dr)\.?\s+[A-Z][a-z]+", text), ("a person named", text[:120])
+        assert not re.search(r"\b(?:he|him|his|himself|she|her|hers|herself)\b", low), ("a gendered pronoun", text[:120])
+        assert not re.search(r"[®™]", text), ("a registered or trade mark sign", text[:120])
+        assert not re.search(r"\b(?:AUTH_ENABLED|SELF_SERVE_SIGNUP\w*|AI_ALLOW_EXTERNAL|REAL_MONEY_ENABLED)\b\s*[=:]",
+                             text), ("a switch is set in the round's words", text[:120])
+
+    #  7. no switch is set
+    for name in ("AUTH_ENABLED", "SELF_SERVE_SIGNUP_ENABLED", "AI_ALLOW_EXTERNAL", "REAL_MONEY_ENABLED"):
+        monkeypatch.delenv(name, raising=False)
+    from agentic_core.config import Settings
+    from agentic_core.ai.native import model_resource as _mr
+    from agentic_core.economy import owner_payments as _op
+    assert Settings().auth_enabled is False, "sign-in is on with nothing set"
+    assert _mr.external_allowed() is False and _op.REAL_MONEY_ENABLED is False, "the external or real-money switch is on"

@@ -3,7 +3,7 @@
 When you want to continue locally, open Claude Code (Claude Opus 5.5) **in your local clone** (`~\Workstation`)
 and paste the block below as your first message. Nothing else is needed.
 
-Updated 2026-11-28 (W1131, W1164, W1184, W1187, W1188, W1190, W1191, W1192, W1193, W1193b, W1193c, W1199, W1193d, W1234, W1260, W1262, W1501, W1670, W1683). The cloud session works in 8-hour cycles into December, until the plan's
+Updated 2026-11-28 (W1131, W1164, W1184, W1187, W1188, W1190, W1191, W1192, W1193, W1193b, W1193c, W1199, W1193d, W1234, W1260, W1262, W1501, W1670, W1683, W1684). The cloud session works in 8-hour cycles into December, until the plan's
 build items are closed and the final audit has run (2026-12-31 at the latest), and pushes to `main-l1fsqo`. While
 it runs, the local session works on a branch of its own (step 1), so the two never push to the same branch.
 
@@ -329,6 +329,10 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     (FU-1999), yourself, on the ICO's own page. Tell the cloud session the date, never a reference.
   - Once trading income passes £1,000 in a tax year: registering for Self Assessment (FU-2000), yourself, with HMRC;
     a company is formed instead on the first trigger (R4). Tell the cloud session the date, never the reference.
+  - Filing the UK word mark IDBO in your own name, in classes 9, 35, 41 and 42, after a free 30-minute attorney
+    session (FU-2002), and searching the register again two days before (FU-2003), as you ruled on 2026-11-28. The
+    steps are in `docs/business/NAME_AND_BRAND_SCREEN.md`, section 4, and the draft specification is
+    `docs/business/TRADE_MARK_SPECIFICATION_DRAFT.md`; the application number stays outside the repository.
 - **Settled on 2026-11-20:** the five places that named your Windows home folder (FU-1286, closed W1180), each
   as you accepted that day: `venv/` was untracked on your machine (7afa4aa9, merged into `main-l1fsqo` at
   07fb9817), the folder kept on your disk; the three permissions in `.claude/settings.json` were removed in the
