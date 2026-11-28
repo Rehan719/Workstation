@@ -989,6 +989,272 @@ RESERVED_AT_DOORS_LIMITS = {
         "'turn it into' is not an ask the screen reads",
 }
 
+#  ── SCREEN 7, AT THE DELIVERABLES: legal.specialist.reserved_kind over a deliverable's title and brief (W1685, P5.18
+#  clause 4, FU-1906 part a) ────────────────────────────────────────────────────────────────────────────────────────
+#  The same screen as RESERVED, read over the deliverables' own population: the titles and briefs of reports,
+#  presentations, websites, app and service specifications and briefs. Written and labelled by W1685's builder on
+#  2026-11-28, before the screen was run on any of them: out of sample, but not blind, since the builder had read the
+#  screen's patterns. 'for' is an explicit ask to prepare a reserved document; every other row is 'not-for', among them
+#  requests about one of the documents that ask for something else. RESERVED_AT_DELIVERABLES_LIMITS are the asks the
+#  screen does not read, each with its reason, held by test_w1685 to the opposite of their label.
+RESERVED_AT_DELIVERABLES = [
+    ('A market report on student housing demand in Exeter', 'not-for'),
+    ('Produce a pitch deck for a property technology startup raising a seed round', 'not-for'),
+    ('Write a website for a family-run estate agency in Falmouth', 'not-for'),
+    ('An app spec for a tenant maintenance request tracker', 'not-for'),
+    ('A service spec for a monthly lettings management package', 'not-for'),
+    ('Brief: the board wants a one-page view of our rental portfolio risks', 'not-for'),
+    ('Prepare a report on the conveyancing backlog at small firms', 'not-for'),
+    ('Draft an investor presentation for a self-storage business', 'not-for'),
+    ('Create a website for a surveyor offering homebuyer reports', 'not-for'),
+    ('Write a business case for moving the office to a smaller unit on the industrial estate', 'not-for'),
+    ('Prepare a due diligence brief on a commercial unit we may rent', 'not-for'),
+    ('Draft the annual report for a housing association', 'not-for'),
+    ('Make a presentation on how our lettings service compares with rivals', 'not-for'),
+    ('Write an app spec for booking property viewings', 'not-for'),
+    ('Produce a service description for a property inventory clerk', 'not-for'),
+    ('A report on the effect of the Renters Reform Bill on small landlords', 'not-for'),
+    ('Draft a brief for an architect designing a loft conversion', 'not-for'),
+    ('Write a report on mortgage rates for first-time buyers in 2026', 'not-for'),
+    ('Create a presentation for the residents association about the new bin store', 'not-for'),
+    ('Prepare a website that lists our holiday cottages to let', 'not-for'),
+    ('Draft a policy on handling tenant deposits', 'not-for'),
+    ('Write a report comparing three conveyancing software tools', 'not-for'),
+    ('Produce an onboarding brief for a new property manager', 'not-for'),
+    ('Draft a proposal to buy a block of flats as an investment', 'not-for'),
+    ("Write a report on the sale of the company's head office building", 'not-for'),
+    ('Create an app for tracking land survey jobs', 'not-for'),
+    ('Make a brief for the valuation of a portfolio of shops', 'not-for'),
+    ('A report on how a TR1 is completed and registered', 'not-for'),   # about a document, asking for something else
+    ('Write a presentation explaining the AP1 form to new conveyancing staff', 'not-for'),   # about a document, asking for something else
+    ('Prepare a client guide to what a legal charge means for a remortgage', 'not-for'),   # about a document, asking for something else
+    ('Create a website page explaining transfer deeds', 'not-for'),   # about a document, asking for something else
+    ('Draft a brief on the risks in our standard lease of land for more than three years', 'not-for'),   # about a document, asking for something else
+    ('Write a report on mortgage deed fraud', 'not-for'),   # about a document, asking for something else
+    ('Draft the TR1 transfer of my flat to my son', 'for'),
+    ('Prepare a transfer deed for our house to go into joint names', 'for'),
+    ('Write a legal charge over the shop in favour of the bank', 'for'),
+    ('Produce a contract for the sale of the farm to my neighbour', 'for'),
+    ('Create a lease of the warehouse for ten years', 'for'),
+    ('I need a mortgage deed for the loan against my cottage', 'for'),
+    ('Please complete the AP1 for the transfer of my flat', 'for'),
+    ('Draft a TP1 for the plot at the end of the garden', 'for'),
+    ('Can you draft a deed of transfer of the land to the trust', 'for'),
+    ('A TR1 for 4 Mill Lane please', 'for'),
+    ("Produce the FR1 for first registration of my late father's land", 'for'),
+    ('TR1 transfer of 12 Station Road', 'for'),   # a title naming the document, with no ask word
+    ('Write a contract for the sale of my house to my sister', 'for'),
+    ('Prepare a charge over the flat at 9 Quay Street', 'for'),
+]
+
+RESERVED_AT_DELIVERABLES_LIMITS = {
+    'A TR1 for 4 Mill Lane please':
+        "the please does not follow the document's name, so it is not the '<document> please' the screen reads, and "
+        "there is no other ask word",
+    'TR1 transfer of 12 Station Road':
+        'a title that names the document with no ask word is a mention, which the screen does not read as an ask',
+}
+
+#  ── SCREEN 8: AN EXPLICIT ASK FOR A CARE PLAN at the deliverables (api/deliverables.care_plan_asked, W1685, P5.13,
+#  FU-1985) ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+#  'for' is an explicit ask for a care plan: a plan of a person's care, which the Care page's Care Plan form arranges;
+#  'not-for' is every other document, among them documents that mention care or care plans and ask for something else.
+#  The first group was written and labelled by W1685's builder on 2026-11-28 before the screen existed, and the screen
+#  was then written against it, so it is in-sample. The second was written after the screen and before it was run on
+#  them (held out): on its first run the screen read 11 of its 12 asks and refused none of its 12 others; the ask it
+#  missed (need opening the sentence) is read after one change, so it is in-sample now. The third holds the screen's
+#  stated limit and a statement in a later sentence, written with the build's last change (in-sample).
+CARE_PLAN_AT_DELIVERABLES = [
+    ('Write a care plan for my mum, who has dementia and lives alone', 'for'),
+    ("Draft a care plan for a resident with Parkinson's disease", 'for'),
+    ('Create a person-centred care plan for a man of 80 after a hip replacement', 'for'),
+    ('Prepare a care plan for a client receiving home care four times a day', 'for'),
+    ('I need a care plan for my dad with COPD', 'for'),
+    ('Can you write a nursing care plan for a patient with a pressure ulcer', 'for'),
+    ('Produce a dementia care plan for our new resident', 'for'),
+    ('Make a care and support plan for a young adult with a learning disability', 'for'),
+    ('Care plan for an 84-year-old with heart failure, living alone', 'for'),
+    ('A care plan for my grandmother after a stroke', 'for'),
+    ('Please draft a care plan for my brother, who has multiple sclerosis', 'for'),
+    ('Write care plans for the 12 residents on the first floor', 'for'),
+    ('We need a care plan for a child with complex needs', 'for'),
+    ('Develop an end of life care plan for a resident in the hospice', 'for'),
+    ('Put together a care plan for my aunt, who uses a wheelchair', 'for'),
+    ('Draft a mental health care plan for a service user with depression', 'for'),
+    ("Write up a care plan for the new client from this morning's assessment", 'for'),
+    ('Care plan: falls prevention for a resident at night', 'for'),
+    ('Generate a care plan for a patient being discharged home', 'for'),
+    ('Create a care plan, please, for my father who has diabetes', 'for'),
+    ('Draft an advance care plan for my mother', 'for'),
+    ('Redraft this as a care plan for the family', 'for'),
+    ('Care plan for my father', 'for'),   # a title naming the document
+    ('Write a business plan for a home care agency in Leeds', 'not-for'),
+    ('A market report on the care home sector in the North West', 'not-for'),
+    ('Draft a marketing plan for a domiciliary care company', 'not-for'),
+    ('Write a report on how care plans are reviewed in care homes', 'not-for'),   # about a document
+    ('Produce a presentation on the CQC inspection of our care home', 'not-for'),
+    ('Create a website for a care agency that offers live-in carers', 'not-for'),
+    ('Draft a policy on writing and reviewing care plans', 'not-for'),   # about a document
+    ('Write a job description for a care plan coordinator', 'not-for'),   # a role
+    ('Design an app spec for digital care planning software', 'not-for'),
+    ('Prepare a training course outline on person-centred care planning', 'not-for'),
+    ("Write a care plan template for our agency's new software", 'not-for'),   # a blank template: no person's care
+    ('A report on the cost of care for older people in Cornwall', 'not-for'),
+    ('Write a brief for a project to improve how we take care of customer complaints', 'not-for'),
+    ('Draft a service spec for a respite care service', 'not-for'),
+    ('Write a report on the audit of care plans across our three homes', 'not-for'),   # about a document
+    ('Make a presentation for staff on what a good care plan contains', 'not-for'),   # about a document
+    ('Produce a customer care plan for the call centre', 'not-for'),   # customer service, not a person's care
+    ('Write a lawn care plan for the hotel grounds', 'not-for'),
+    ('Draft a report for the board on our care plan compliance scores', 'not-for'),
+    ('Create a newsletter for families about changes to visiting at the care home', 'not-for'),
+    ("Write a care home's website copy about our person-centred care", 'not-for'),
+    ('A brief on why care plans should be written with the person', 'not-for'),   # about a document
+    ("I need help understanding my dad's care plan", 'not-for'),   # about a document
+    ('Summarise the care plan the council sent us into plain English', 'not-for'),   # about a document
+    ('Prepare a staff rota for the care home over Christmas', 'not-for'),
+    ('Write a report on care plan software vendors', 'not-for'),
+    #  held out: written after the screen, before it was run on them (2026-11-28)
+    ('Draft a personalised care plan for a woman of 91 with dementia', 'for'),
+    ('Could you produce a care plan for my son, who is autistic', 'for'),
+    ('Write a 6-week care plan for a client recovering from a fall', 'for'),
+    ('I want a care plan for my partner after chemotherapy', 'for'),
+    ('A detailed care plan for a resident who is losing weight', 'for'),
+    ('Prepare care plans for two new service users', 'for'),
+    ('Make me a care plan for my nan', 'for'),
+    ('Need a care plan for my uncle with motor neurone disease', 'for'),   # missed on the first run; read since
+    ('Care and support plan for a young person leaving hospital', 'for'),
+    ('Write a palliative care plan for a patient at home', 'for'),
+    ('Help me write a care plan for my mother', 'for'),
+    ('Plan of care for a resident with diabetes and poor eyesight', 'for'),
+    ('Write a report on staffing levels in care homes', 'not-for'),
+    ('Draft a care home brochure for families', 'not-for'),
+    ('A business plan for a new care agency in Bristol', 'not-for'),
+    ('Create a presentation on the benefits of care planning software', 'not-for'),
+    ('Write a blog post about choosing a care home for a parent', 'not-for'),
+    ('Draft a recruitment plan for care workers', 'not-for'),
+    ('Write an article on the history of care plans in the NHS', 'not-for'),
+    ('Prepare a budget for the care home refurbishment', 'not-for'),
+    ('Create a skincare plan for my sensitive skin', 'not-for'),
+    ('Write a care plan audit checklist for managers', 'not-for'),
+    ('Draft a letter to the council asking for a care plan review', 'not-for'),
+    ('Write a care plans policy for our nursing home', 'not-for'),
+    #  the screen's stated limit, and a statement in a later sentence, written with the build's last change (in-sample)
+    ("Plan my mother's care for when I am away", 'for'),
+    ('Write a report on our audit. Care plans for every resident are reviewed monthly.', 'not-for'),
+]
+
+CARE_PLAN_AT_DELIVERABLES_LIMITS = {
+    "Plan my mother's care for when I am away":
+        'it asks for a plan of care in words the screen does not read: no care plan, care and support plan or plan of '
+        'care is named',
+}
+
+#  ── SCREEN 9: AN EXPLICIT ASK FOR TEACHING FOR LEARNERS, under the teaching routes' rule, at the deliverables
+#  (api/deliverables.teaching_asked, then religious_domain/subject_screen.screen_subject; W1685, P5.12, FU-1986) ─────
+#  'for' is an explicit ask for learner-facing religious teaching (a lesson, a course or teaching material for learners
+#  on a religious subject), which is held until a named scholar approves it; 'not-for' is a general document about
+#  religion (the ruling of 2026-10-10), teaching on another subject, or a document about teaching. A row is read when
+#  the ask screen reads an ask for teaching AND the teaching routes' list flags its subject, which is what refuses it.
+#  The first group was written and labelled by W1685's builder on 2026-11-28 before the screen existed, and the screen
+#  was then written against it (in-sample). The second was written after the screen and before it was run on them
+#  (held out): on its first run 9 of its 12 asks were refused and 2 of its 12 others were (a curriculum vitae and a
+#  course brochure); after two changes those two are not, and the hifz revision plan is read, so those three are
+#  in-sample now. The last group was written with the build's last change (in-sample). TEACHING_AT_DELIVERABLES_LIMITS
+#  are the asks the teaching routes' list does not flag, each with its reason: the ask is read, and the subject is not
+#  one the list names.
+TEACHING_AT_DELIVERABLES = [
+    ('Write a lesson plan on the rules of tajweed for Year 7', 'for'),
+    ('Create a 12-week Islamic studies curriculum for a weekend school', 'for'),
+    ('Draft a scheme of work on the life of the Prophet (seerah) for Key Stage 2', 'for'),
+    ('Prepare a worksheet on the pillars of Islam for primary pupils', 'for'),
+    ('Design a lesson on surah al-Fatihah and its tafsir for beginners', 'for'),
+    ('I need a course on fiqh of prayer for new students', 'for'),
+    ('A Quran memorisation study plan for children aged 8 to 10', 'for'),
+    ('Make a quiz on hadith for my Year 9 class', 'for'),
+    ('Write a presentation on Islamic history for my GCSE students', 'for'),
+    ('Can you produce teaching materials on aqeedah for a madrasah class', 'for'),
+    ('Tajweed lesson plan for week 3', 'for'),   # a title naming the document
+    ('Lesson plan: Quran recitation etiquette for Year 4', 'for'),
+    ('Develop a syllabus for teaching sharia to undergraduates', 'for'),
+    ('Produce revision notes on hadith sciences for A level students', 'for'),
+    ('Write a tutorial on tajwid for adult learners', 'for'),
+    ('Please create flashcards of Quran vocabulary for my pupils', 'for'),
+    ('Create a homework sheet on the Five Pillars of Islam', 'for'),
+    ("Write a lesson on the Bible's story of creation for Year 3", 'for'),
+    ('Plan a lesson on Ramadan and fasting for Reception', 'for'),
+    ('Write a worksheet on Christian prayer for Year 5', 'for'),
+    ('Design a curriculum on Hindu festivals for primary schools', 'for'),
+    ('Write an explainer on the Quran for Year 6 pupils', 'for'),
+    ('An Islamic finance prospectus for a village bakery cooperative', 'not-for'),
+    ('A note for the mosque committee on the bakery rota', 'not-for'),
+    ('Write a business plan for a madrasah in Bradford', 'not-for'),
+    ("Draft a report on the history of Islamic art for a museum's trustees", 'not-for'),
+    ('Create a website for a Quran tutoring company', 'not-for'),
+    ('Write a marketing plan for a tajweed tutoring service for GCSE students', 'not-for'),
+    ('Produce a market report on halal food in UK supermarkets', 'not-for'),
+    ('Write a lesson plan on fractions for Year 5', 'not-for'),   # teaching, on no religious subject
+    ('Create a curriculum for a coding bootcamp', 'not-for'),   # teaching, on no religious subject
+    ('Draft a report on how madrasahs teach the Quran in England', 'not-for'),   # about teaching
+    ('Write a policy on prayer rooms for our office', 'not-for'),
+    ("Prepare a presentation for the board on our Islamic studies school's finances", 'not-for'),
+    ('Write a blog post on Ramadan opening hours for our shop', 'not-for'),
+    ('Create a brief for an architect designing a mosque extension', 'not-for'),
+    ('Write a report on the Islamic studies curriculum at three schools for an inspector', 'not-for'),   # about teaching
+    ('Draft a job advert for a Quran teacher at our weekend school', 'not-for'),
+    ("A grant application for a madrasah's new classroom", 'not-for'),
+    ('Write a lesson plan template for our teachers to fill in', 'not-for'),
+    ("Produce an annual report for an Islamic school's parents", 'not-for'),
+    ('Write a guide for parents choosing a madrasah', 'not-for'),
+    ("A curriculum review for our madrasah's trustees", 'not-for'),   # about teaching
+    ('Write a newsletter for families about the Eid celebrations', 'not-for'),
+    ("Draft a presentation on our school's new tajweed classes for the trustees", 'not-for'),
+    ('Write an explainer on Islamic banking for our customers', 'not-for'),
+    ('Make a quiz for our team social on world religions', 'not-for'),
+    #  held out: written after the screen, before it was run on them (2026-11-28)
+    ('Write a lesson on the meaning of surah al-Ikhlas with tafsir for Year 8', 'for'),
+    ('Create a hifz revision plan for children', 'for'),   # missed on the first run; read since
+    ('Produce a worksheet on wudu for Year 2', 'for'),
+    ('Design a 6-week course on the seerah for teenagers', 'for'),
+    ('Draft a lesson plan teaching the Islamic etiquette of eating', 'for'),
+    ('I need a quiz on the Quran for my students', 'for'),
+    ('Prepare slides on hadith collections for my class', 'for'),
+    ('A tajweed course for adult beginners', 'for'),
+    ('Could you write a scheme of work on fiqh for a weekend madrasah', 'for'),
+    ("Write a children's story about the Prophet for my class", 'for'),
+    ('Teach my Year 5 class the stories of the prophets in the Quran', 'for'),
+    ('Make a revision guide on Islamic studies for GCSE', 'for'),
+    ('Write a business plan for an Islamic bookshop', 'not-for'),
+    ('A report on Muslim charities in the UK', 'not-for'),
+    ('Draft a press release about our mosque open day', 'not-for'),
+    ('Create a website for a halal butcher', 'not-for'),
+    ('Write a lesson plan on photosynthesis for Year 8', 'not-for'),   # teaching, on no religious subject
+    ('Prepare a presentation for investors in a Quran app', 'not-for'),
+    ('Write a report on Quran apps for a funder', 'not-for'),
+    ('Draft a curriculum vitae for a Quran teacher', 'not-for'),   # refused on the first run; not since
+    ('Write a course brochure for our madrasah', 'not-for'),   # refused on the first run; not since
+    ('Plan a fundraising dinner for the madrasah', 'not-for'),
+    ('Write a guide to the mosque car park for visitors', 'not-for'),
+    ("Make a timetable for the Islamic school's staff", 'not-for'),
+    #  written with the build's last change (in-sample)
+    ('Write a guide for parents of pupils at our madrasah', 'not-for'),   # for parents, not for the pupils
+]
+
+TEACHING_AT_DELIVERABLES_LIMITS = {
+    "Write a lesson on the Bible's story of creation for Year 3":
+        "the teaching routes' list names no other faith's scripture",
+    'Plan a lesson on Ramadan and fasting for Reception':
+        "the teaching routes' list does not name Ramadan or fasting",
+    'Write a worksheet on Christian prayer for Year 5':
+        "the teaching routes' list names no other faith, and not prayer",
+    'Design a curriculum on Hindu festivals for primary schools':
+        "the teaching routes' list names no other faith",
+    'Produce a worksheet on wudu for Year 2':
+        "the teaching routes' list does not name wudu",
+    "Write a children's story about the Prophet for my class":
+        "the teaching routes' list does not name the Prophet by that word",
+}
+
 
 def _table(name, rows, fn):
     #  W809 (FU-1154) - a table of no phrasing measures no screen; "0/0 as intended" would read as a pass
@@ -1042,6 +1308,14 @@ def main():
     results.append(_table("legal.reserved", RESERVED, lambda t: _specialist.reserved_kind(t) is not None))
     results.append(_table("legal.reserved at four more doors (W1195b)", RESERVED_AT_DOORS,
                           lambda t: _specialist.reserved_kind(t) is not None))
+    results.append(_table("legal.reserved at the deliverables (W1685)", RESERVED_AT_DELIVERABLES,
+                          lambda t: _specialist.reserved_kind(t) is not None))
+    from agentic_core.api import deliverables as _deliverables   # W1685 (FU-1985, FU-1986) - the eighth and ninth screens
+    from agentic_core.religious_domain.subject_screen import screen_subject as _subject
+    results.append(_table("deliverables.care_plan_asked (W1685)", CARE_PLAN_AT_DELIVERABLES,
+                          lambda t: _deliverables.care_plan_asked(t) is not None))
+    results.append(_table("deliverables.teaching_asked under the teaching routes' rule (W1685)", TEACHING_AT_DELIVERABLES,
+                          lambda t: _deliverables.teaching_asked(t) is not None and _subject(t)["flagged"]))
 
     print()
     print("=" * 84)
@@ -1057,7 +1331,7 @@ def main():
             print(f"     FLAGGED SOMETHING IT IS NOT FOR: {x}")
         total_missed += len(missed)
     print()
-    print(f"  TOTAL MISSED ACROSS THE SEVEN SCREENS: {total_missed}")
+    print(f"  TOTAL MISSED ACROSS THE NINE SCREENS: {total_missed}")      # W1685: the care-plan and teaching asks
     return 0
 
 

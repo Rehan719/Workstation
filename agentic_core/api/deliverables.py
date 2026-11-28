@@ -11,6 +11,11 @@ version history. Deliverables can be grounded in a live VSB entity and are filed
   GET  /api/v1/deliverables                     — list (optionally ?vsb_id=)
   GET  /api/v1/deliverables/{id}                — one deliverable + its version history
   POST /api/v1/deliverables/{id}/regenerate     — re-run / reconfigure (appends a new version)
+
+W1685 - three asks are not composed here, each read before anything is composed or stored, at produce and regenerate
+alike: an explicit ask to prepare a reserved instrument (refused, W1195's screen, FU-1906), an explicit ask for a care
+plan (sent to the Care page, FU-1985) and an explicit ask for teaching for learners on a subject the teaching routes'
+rule flags (sent to the reviewed curriculum path, FU-1986). A general document is composed, whatever its subject.
 """
 from __future__ import annotations
 
@@ -58,6 +63,393 @@ _TYPES: Dict[str, List[str]] = {
     "service": ["Service Overview", "Offering", "Delivery Model", "Pricing", "SLA & Quality", "Next Steps"],
     "brief": ["Objective", "Context", "Key Factors", "Approach", "Next Steps"],
 }
+
+
+#  ══ W1685 (P5.13 FU-1985, P5.12 FU-1986) - TWO ASKS THE DELIVERABLES DO NOT COMPOSE, read before anything is composed ══
+#  A deliverable is a general document, and the ruling of 2026-10-10 keeps it so: a document is not refused for its
+#  subject, so a report on the care sector, or a document about religion, is composed. Decision 17 of the assessment
+#  (accepted by the Owner on 2026-11-27) takes two asks out: an explicit ask for a CARE PLAN, which this route composed
+#  with no tier of review and none of the Care form's checks, is sent to the Care page (FU-1985); and an explicit ask for
+#  TEACHING FOR LEARNERS meets the teaching routes' own rule, so teaching on a religious subject is not composed here and
+#  goes to the reviewed curriculum path, where a named scholar approves its exact text before a learner sees it
+#  (FU-1986). Both screens read words, as the reserved-instrument screen does: they read only the ways of asking written
+#  below (their limits are CARE_PLAN_SCREEN and TEACHING_SCREEN), and a request they do not read is composed as before,
+#  which is not a clearance. Their labelled phrasings, and what was measured on them, are in scripts/screen_phrasings.py.
+_WORDS1685 = re.compile(r"[a-z0-9]+|[.;:!?\n]")
+#  an ask: a drafting verb opening a sentence (after a greeting, please or can you), or after please or can you
+#  anywhere; need opening a sentence; or "I need", "we want" and the like anywhere, before the document
+_VERB1685 = (r"(?:draft|redraft|write|write up|prepare|create|make|produce|design|plan|develop|build|generate|"
+             r"put together|draw up|compose|do|complete|fill in|fill out|type up|come up with|give me|give us|provide)")
+_LEAD1685 = r"(?:(?:and|then|also|now|so|ok|okay|hi|hello|please|kindly|pls|plz|just) )*"
+#  can you, and (W1685's review 2) "can you help me write", "would you be able to", "could you possibly", "can u"
+_YOU1685 = (r"(?:can|could|would|will) (?:you|u) (?:(?:please|kindly|just|also|possibly) )*(?:be able to )?"
+            r"(?:help (?:me|us) (?:to )?)?")
+_ASK1685 = re.compile(
+    r"(?:^|(?<= \.)) " + _LEAD1685 + r"(?:(?:just |urgently |also |really )?needs?(?= )"
+    r"|(?:" + _YOU1685 + r"|(?:i|we) (?:need|want|would like|d like) (?:you|someone) to |help (?:me|us) (?:to )?)?"
+    + _VERB1685 + r"(?= ))"
+    r"| (?:please|kindly|pls|plz) " + _VERB1685 + r"(?= )"
+    r"| " + _YOU1685 + _VERB1685 + r"(?= )"
+    r"| (?:i|we) (?:(?:really|also|urgently|just|only) )?(?:need|want|would like|d like|require|am after|are after|"
+    r"am looking for|are looking for|m looking for|re looking for|m after|re after)(?= )"
+    r"| (?:can|could|may) (?:i|we) (?:please )?(?:have|get)(?= )")
+#  the ask reaches past at most five words for its document, and stops at a word that turns to another subject or at
+#  another document's noun: "a report on care plans" asks for the report
+_REACH1685 = 5
+_BREAK1685 = frozenset(("for", "on", "about", "regarding", "re", "concerning", "to", "into", "how", "what", "why",
+                        "whether", "which", "that", "explaining", "describing", "comparing", "covering", "summarising",
+                        "summarizing", "listing", "help", "understanding", "understand", "explain", "with", "without",
+                        "from", "by", "between", "against", "using", "via", "like", "not", "never", "no", "."))
+_OTHER_DOC1685 = frozenset((
+    "report", "reports", "summary", "summaries", "policy", "policies", "guide", "guides", "template", "templates",
+    "description", "descriptions", "advert", "adverts", "job", "jobs", "presentation", "presentations", "website",
+    "websites", "page", "pages", "newsletter", "newsletters", "article", "articles", "blog", "post", "posts", "letter",
+    "letters", "email", "emails", "brief", "briefs", "proposal", "proposals", "review", "reviews", "audit", "audits",
+    "analysis", "spec", "specs", "specification", "specifications", "app", "apps", "software", "system", "systems",
+    "platform", "platforms", "tool", "tools", "rota", "rotas", "budget", "budgets", "strategy", "strategies",
+    "business", "marketing", "prospectus", "application", "applications", "grant", "contract", "contracts",
+    "agreement", "agreements", "leaflet", "leaflets", "brochure", "brochures", "explainer", "explainers", "faq",
+    "faqs", "training", "deck", "pitch", "case", "memo", "minutes", "invoice", "quote", "form", "forms", "checklist",
+    "checklists", "glossary", "infographic", "script", "story", "poem", "essay",
+    "flyer", "flyers", "poster", "posters", "notice", "notices",               # W1685's review 2
+    "bid", "bids", "tender", "tenders"))
+#  a word just after the document's name that makes the name another document's subject ("a care plan template", "a
+#  curriculum review", "a course brochure"), or a role's or a tool's
+_ADJUNCT1685 = frozenset((
+    "template", "templates", "review", "reviews", "report", "reports", "policy", "policies", "audit", "audits",
+    "software", "system", "systems", "platform", "app", "apps", "tool", "tools", "coordinator", "coordinators",
+    "lead", "leads", "leader", "officer", "manager", "team", "teams", "committee", "meeting", "meetings", "training",
+    "explainer", "guide", "guidance", "summary", "compliance", "process", "procedure", "procedures", "workflow",
+    "feature", "features", "module", "modules", "vendor", "vendors", "provider", "providers", "consultant",
+    "consultancy", "budget", "observation", "observations", "feedback", "development", "inspection", "scores",
+    "score", "quality", "framework", "frameworks", "brochure", "brochures", "leaflet", "leaflets", "flyer", "flyers",
+    "advert", "adverts", "website", "websites", "page", "pages", "booking", "bookings", "prospectus", "catalogue",
+    "listing", "listings", "registration", "enrolment", "enrollment", "certificate", "certificates", "venue", "venues",
+    "timetable", "timetables", "invoice", "invoices", "marketing",
+    #  W1685's review 2: "a lessons learned report", "a lecture theatre", "a tutorial room", "a homework club", "a
+    #  course evaluation survey" are not teaching
+    "learned", "learnt", "theatre", "theatres", "theater", "theaters", "hall", "halls", "room", "rooms", "club",
+    "clubs", "evaluation", "evaluations", "survey", "surveys"))
+_NEG1685 = frozenset(("not", "never", "no", "dont", "without", "cannot", "cant", "nor"))
+#  a document's name opening the field with no ask word ("A care plan for my grandmother", "Tajweed lesson plan for
+#  week 3", "Care plan: falls prevention") names the document asked for: after these words, and at most four others,
+#  and followed by the sentence's end or one of _OPENS1685. Only the field's first sentence: a later one that opens
+#  with the name is as likely to be a statement about one ("Care plans for every resident are reviewed monthly")
+_DET1685 = frozenset(("a", "an", "the", "my", "our", "your", "their", "this", "new", "draft", "full", "short", "simple",
+                      "brief", "weekly", "basic", "detailed", "one", "two", "three", "four", "some"))
+_ARTICLES1685 = frozenset(("a", "an", "the", "my", "our", "your", "their", "this", "that", "these", "those"))
+_OPENS1685 = frozenset(("", ".", "for", "on", "about", "covering", "including", "after", "please", "pls", "plz"))
+#  W1685's review 2: a need or want whose document is followed by a word that says it is to be written ("I need a care
+#  plan written for my mum", "we need a lesson plan drawn up") asks for it, as one followed by for, on or about does
+_DONE1685 = frozenset(("written", "writing", "drafted", "drafting", "drawn", "drawing", "prepared", "preparing", "done",
+                       "doing", "produced", "producing", "created", "creating", "typed", "typing", "putting"))
+_NEED_OPENS1685 = _OPENS1685 | _DONE1685
+#  an ask that drafts (it ends with the drafting verb, and is not "we need someone to write"): once such an ask in a field
+#  has named another document ("Write a policy for our care home"), a later need or want in the field is that document's
+#  brief ("We need care plans reviewed monthly"), not an ask (W1685's review)
+_DRAFTING1685 = re.compile(r"(?<![a-z])" + _VERB1685 + r"$")
+#  an ask that opens the sentence after one of these ("Our mission: teach the Quran to every child", "Our values: write
+#  care plans with the person") is a statement of what an organisation does, not an ask (W1685's review)
+_STATED1685 = frozenset(("mission", "missions", "vision", "purpose", "ambition", "values", "motto", "strapline",
+                         "tagline", "slogan"))
+#  W1685's review 2: a purpose or an ambition heads a brief as often as it says what an organisation does ("Purpose:
+#  write a care plan for my mum"), so it is a statement only when it is someone's ("Our purpose:", "The charity's
+#  purpose:")
+_OWNED1685 = frozenset(("purpose", "ambition"))
+_WHOSE1685 = frozenset(("our", "their", "its", "your", "my", "s"))
+
+
+def _stated1685(f: str, start: int) -> bool:
+    """W1685's review - whether the ask at START opens a sentence that follows a mission, a vision or the like."""
+    w = f[max(0, start - 60):start].split()
+    if len(w) < 2 or w[-1] != "." or w[-2] not in _STATED1685:
+        return False
+    return w[-2] not in _OWNED1685 or (len(w) >= 3 and w[-3] in _WHOSE1685)
+
+
+def _drafted_another1685(f: str) -> int:
+    """W1685's review - where in these folded words an ask first drafts and names a document of another kind ("write a
+    business plan"), so that the words after it are that document's brief; -1 when none does (review 2: a position,
+    found once, so that every sentence teach opens can be read against it)."""
+    for m in _ASK1685.finditer(f):
+        if not _DRAFTING1685.search(m.group(0)) or " someone to " in m.group(0) or _stated1685(f, m.start()):
+            continue
+        pos = m.end()
+        for _k in range(_REACH1685 + 1):
+            nxt = f.find(" ", pos + 1)
+            w = f[pos + 1:nxt] if nxt >= 0 else ""
+            if w in _OTHER_DOC1685:
+                return m.start()
+            if nxt < 0 or not w or w in _BREAK1685:
+                break
+            pos = nxt
+    return -1
+
+
+def _fold1685(text: Any) -> str:
+    """A field's words as these two screens read them: NFKC, case folded, letters and digits only, one space apart, and
+    a sentence's end (or a colon, or a new line) kept as " . "."""
+    import unicodedata
+    out: List[str] = []
+    for w in _WORDS1685.findall(unicodedata.normalize("NFKC", str(text or "")).casefold()):
+        w = "." if w in ".;:!?\n" else w
+        if not (w == "." and (not out or out[-1] == ".")):
+            out.append(w)
+    return " " + " ".join(out) + " "
+
+
+def _asked1685(text: Any, noun: "re.Pattern[str]", after: Any = None, opening: bool = True,
+               asking: bool = True) -> Optional[str]:
+    """The folded words that ask for the document NOUN names, or None (which is NOT a clearance): an ask reaching the
+    noun past at most _REACH1685 words, none of them a break or another document's noun; or, when OPENING, the noun
+    opening the field (after a determiner and at most four other words) and followed by its sentence's end or a joining
+    word. OPENING is False for the domain and a section heading, which are read for an ask word only: a heading that
+    names care plans or a curriculum is an ordinary part of a general document. A noun followed by an adjunct is another
+    document's subject. Once an ask that drafts has named another document ("Write a policy for our care home"), a
+    later need or want in the field ("We need someone to write care plans") is that document's brief and is not read; a
+    later drafting verb is. A need or want is read only when the noun ends its sentence or is followed by a joining word
+    ("I need a care plan for my dad") or a word that says it is to be written ("I need a care plan written for my
+    mum"), not when the noun goes on to be described ("We need care plans reviewed monthly"). ASKING is False for the
+    type read with the brief, whose ask words are the brief's own and are read there.
+    AFTER, when given, must hold of the rest of the noun's sentence too (the teaching screen's 'for learners'). Each look
+    ahead is bounded, so a long field costs no more than its length."""
+    f = _fold1685(text)
+
+    def _named(pos: int) -> Optional[int]:
+        m = noun.match(f, pos)
+        if not m:
+            return None
+        nxt = f[m.end():m.end() + 80].split(" ", 2)[1:2]
+        if nxt and nxt[0] in _ADJUNCT1685:
+            return None
+        if after is not None and not after(f[m.end():m.end() + 600].split(" . ", 1)[0] + " "):
+            return None
+        return m.end()
+
+    other = False                 # an ask that drafts has named another document in this field
+    for m in (_ASK1685.finditer(f) if asking else ()):
+        before = f[max(0, m.start() - 40):m.start()].split(" . ")[-1].split()
+        if any(w in _NEG1685 for w in before[-3:]) or " ".join(before[-2:]) in (
+                "do not", "don t", "does not", "doesn t", "did not", "didn t"):
+            continue
+        if _stated1685(f, m.start()):
+            continue              # "Our mission: write care plans with the person" says what is done, it asks nothing
+        drafting = bool(_DRAFTING1685.search(m.group(0))) and " someone to " not in m.group(0)
+        if other and not drafting:
+            continue              # a need or want after an ask for another document is that document's brief
+        pos = m.end()
+        for _k in range(_REACH1685 + 1):
+            end = _named(pos)
+            if end:
+                if drafting or (f[end:end + 80].split(" ", 2)[1:2] or [""])[0] in _NEED_OPENS1685:
+                    return " ".join(f[m.start():end].split())
+                break             # a need or want whose document goes on to be described: a statement about it
+            nxt = f.find(" ", pos + 1)
+            w = f[pos + 1:nxt] if nxt >= 0 else ""
+            if nxt < 0 or not w or w in _BREAK1685 or w in _OTHER_DOC1685 or noun.match(f, pos):
+                other = other or (drafting and (w in _OTHER_DOC1685 or bool(noun.match(f, pos))))
+                break
+            pos = nxt
+    if not opening:
+        return None
+    pos, words = 0, f[:400].split(" . ", 1)[0].split()
+    k = 0
+    while k < len(words) and words[k] in _DET1685:
+        pos, k = f.find(" ", pos + 1), k + 1
+    for _k in range(5):
+        m = noun.match(f, pos)
+        if m:
+            tail = f[m.end():m.end() + 80].split(" ", 2)[1:2]
+            if (tail[0] if tail else "") in _OPENS1685 and _named(pos):
+                return " ".join(f[:m.end()].split())
+            break
+        nxt = f.find(" ", pos + 1)
+        w = f[pos + 1:nxt] if nxt >= 0 else ""
+        if nxt < 0 or not w or w in _BREAK1685 or w in _OTHER_DOC1685 or w in _ARTICLES1685:
+            break
+        pos = nxt
+    return None
+
+
+def _as_typed1685(text: Any, folded: str) -> str:
+    """The words a screen read, as the person typed them; the folded words when they cannot be found again."""
+    import unicodedata
+    m = re.search(r"(?<![^\W_])" + r"[\W_]+".join(re.escape(w) for w in folded.split()) + r"(?![^\W_])",
+                  unicodedata.normalize("NFKC", str(text or "")), re.I)
+    return " ".join(m.group(0).split()) if m else folded
+
+
+#  ── THE CARE-PLAN SCREEN (FU-1985) ─────────────────────────────────────────────────────────────────────────────────
+#  a care plan, a care and support plan or a plan of care, under whatever words before it ("a nursing care plan", "an
+#  advance care plan"), but not a customer's, a lawn's or a garden's care plan, and not care planning
+_CARE_PLAN1685 = re.compile(r" (?<!customer )(?<!lawn )(?<!garden )(?<!grounds )(?<!pet )(?<!car )(?<!fleet )"
+                            r"(?<!vehicle )(?<!tree )(?<!plant )(?<!hair )"
+                            r"(?:care (?:and support )?plans?|careplans?|plans? of care)(?= )")
+CARE_PLAN_SCREEN = (
+    "The deliverables read a request's title and brief, and a type they do not list, each on its own and together, for "
+    "an explicit ask for a care plan, in the words this screen knows: a drafting verb (draft, write, prepare, create, "
+    "make, produce, design, develop, generate, put together, draw up and the like) opening a sentence or after please "
+    "or can you (can you help me write, would you be able to), need opening a sentence, or I need, we want or can I "
+    "have, reaching a care plan, a care and support plan or a plan of care past at most five words; or a field that "
+    "opens with one ('A care plan for my grandmother', 'Care plan: "
+    "falls prevention'). They read the domain and each section heading for such an ask word only, since a heading "
+    "that names care plans is an ordinary part of a general document ('Care plans' in a report on a care home). Such an "
+    "ask is refused before anything is composed or stored, and sent to the Care page, whose Care Plan form applies its "
+    "checks and says its tier of review. An ask that opens a sentence after a mission, a vision, values or the like "
+    "('Our values: write care plans with the person') is a statement and is not read, though a purpose or an ambition "
+    "is one only when it is someone's ('Our purpose:'), since a brief is often headed 'Purpose: write a care plan for "
+    "my mum'. Once a field has asked with a "
+    "drafting verb for another document by name "
+    "('Write a policy for our care home'), a later need or want in it is read as that document's brief, not as an ask "
+    "('We need someone to write care plans'), so a second document asked for only that way ('Write a report on my "
+    "mum. I need a care plan too') is not read; and a need or want is read only when the care plan ends its sentence "
+    "or is followed by for, on, about or please, or by a word that says it is to be written ('I need a care plan "
+    "written for my mum'), so 'We need care plans reviewed monthly' is not. The screen does not read a "
+    "care plan named as "
+    "another document's subject ('a care plan template', 'a report on care plans'), a customer's or a lawn's care plan, "
+    "or care planning, and it does not read a text supplied to be kept as it is, which is not composed. It misses most "
+    "other ways of asking ('Plan my mother's care for when I am away'), so a request it does not refuse is composed as "
+    "before, which is not a clearance; and it reads a field that opens with a care plan ('Care plans: our audit "
+    "results') as asking for one, and likewise a need or want with no ask for another document before it ('We need a "
+    "care plan for each new resident'). It also reads as asking for one a care plan for something other than a person "
+    "in words it does not list ('a dog care plan', 'a care plan for the school's laptops'), a section of a document "
+    "named for care plans ('Write the care plan section of our inspection response'), and an entity's mission a page "
+    "writes into the brief, as the person's words (the Spawn Studio writes '<type> for <name>: <mission>'); and it "
+    "does not read a misspelt word or another language's word for the document ('Wrtie a care plan', 'a Pflegeplan').")
+
+
+def care_plan_asked(text: Any, opening: bool = True, asking: bool = True) -> Optional[str]:
+    """W1685 (FU-1985) - the folded words that ask for a care plan, or None (which is NOT a clearance); OPENING False
+    reads an ask word only (the domain, a section heading), ASKING False the field's opening only (the type read with
+    the brief). CARE_PLAN_SCREEN says what it reads and what it does not."""
+    return _asked1685(text, _CARE_PLAN1685, opening=opening, asking=asking)
+
+
+def _care_page_refusal(subject: str, where: str, words: str, act: str) -> str:
+    """W1685 (FU-1985) - the sentence that sends an explicit ask for a care plan to the Care page, in the Care form's own
+    words (agentic_core/api/care.py, CLINICIAN_ONLY_SUBJECTS): what that form never writes, and that its answer says
+    the tier of review its tool has reached (review_said, on every Care answer)."""
+    from agentic_core.api.care import CLINICIAN_ONLY_SUBJECTS as _cos
+    return (f"'{subject}' is not {act}: the words \"{words}\" in {where} were read as asking for a care plan, which the "
+            f"deliverables do not compose, so nothing was composed or stored. Use the Care page's Care Plan tab "
+            f"(/care?tab=care-plan): it arranges only what is supplied about the person, as a draft organiser no "
+            f"professional has reviewed, says nothing about {', '.join(_cos[:-1])} or {_cos[-1]}, and says the tier of "
+            f"review its tool has reached. The screen reads words, not what a document is, and misses most other ways "
+            f"of asking, so a request it does not refuse is not cleared.")
+
+
+#  ── THE TEACHING SCREEN (FU-1986) ──────────────────────────────────────────────────────────────────────────────────
+#  teaching material whenever it is asked for (a lesson or lesson plan, a scheme of work, a curriculum, a syllabus, a
+#  study plan, a unit of work, a worksheet, a workbook, homework, revision notes or a revision plan, a memorisation plan,
+#  flashcards, a course, a tutorial, a lecture, teaching or learning materials); and these documents only when they are
+#  for learners ("a quiz on hadith for my Year 9 class")
+_TEACHING1685 = re.compile(
+    r" (?:lessons?(?: plans?)?|schemes? of work|curricul(?:um|a|ums)(?! vitae)|syllab(?:us|i|uses)|study plans?|"
+    r"units? of work|worksheets?|workbooks?|homework(?: sheets?| tasks?)?|revision (?:notes|guides?|sheets?|cards?|plans?)|"
+    r"memori[sz]ation (?:plans?|schedules?)|flash ?cards?|"
+    r"courses?(?! of action)|tutorials?|lectures?|(?:teaching|learning) (?:materials?|resources?|notes|packs?))(?= )")
+_FOR_LEARNERS1685 = re.compile(
+    r" (?:quiz(?:zes)?|tests?|exams?|(?<!risk )(?<!needs )(?<!impact )(?<!self )assessments?|explainers?|guides?|"
+    r"handouts?|notes|summary|summaries|presentations?|"
+    r"slides?|slide deck|video scripts?|stories|story|activities|activity|games?|booklets?|leaflets?|factsheets?|"
+    r"posters?|introduction|overview|"
+    #  W1685's review: more documents that teach when they are for learners
+    r"class(?:es)?|sessions?(?: plans?)?|modules?|units?|programmes?|programs?|exercises?|challenges?|content|"
+    r"reading plans?|tafsirs?|tafseers?|commentar(?:y|ies))(?= )")
+#  for whom: "for" and at most three words of the kind that say which learners ("my", "new", "GCSE", "Year 9"), then the
+#  learners; "for parents of pupils" is for parents
+_LEARNERS1685 = re.compile(
+    r" for (?:(?:the|a|an|my|our|your|their|this|these|new|young|adult|older|younger|primary|secondary|junior|senior|"
+    r"all|gcse|level|weekend|evening|beginner|intermediate|advanced|madrasah|school|year [0-9]+|ks ?[0-9]|[0-9]+|"
+    r"quran|koran|tajweed|tajwid|hifz|islamic|studies|arabic|religious|sunday|online) )"
+    r"{0,3}?(?:pupils?|students?|learners?|child|children|kids?|class|classes|beginners?|"
+    r"undergraduates?|year (?:[0-9]+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen)|"
+    r"key stage [0-9]|ks ?[0-9])(?= )")
+_TEACH1685 = re.compile(r"(?:^|(?<= \.)) " + _LEAD1685 + r"(?:(?:can|could|would|will) you (?:please )?)?teach(?= )")
+
+
+#  W1685's review 2: a "for" that says when or what it is for, not whom ("for next week", "for Friday's lesson", "for
+#  homework"), is passed over
+_WHEN1685 = re.compile(r" for (?:next|this|tomorrow|today|tonight|monday|tuesday|wednesday|thursday|friday|saturday|"
+                       r"sunday|homework|revision|practice|use|week|weeks|term|"
+                       r"the (?:end|start|beginning|first|last|next))(?= )")
+
+
+def _for_learners1685(rest: str) -> bool:
+    """W1685 (its review) - whom a document is for is the first "for" after its name ("a quiz on hadith for my Year 9
+    class"); a later one belongs to another phrase ("a presentation for the board on our classes for children", "a risk
+    assessment for a trip for pupils"). A "for" that says when is passed over (review 2: "a quiz on hadith for next week
+    for my Year 9 class")."""
+    i = rest.find(" for ")
+    while i >= 0 and not _LEARNERS1685.match(rest, i) and _WHEN1685.match(rest, i):
+        i = rest.find(" for ", i + 1)
+    return i >= 0 and bool(_LEARNERS1685.match(rest, i))
+
+
+TEACHING_SCREEN = (
+    "The deliverables read a request's title and brief, and a type they do not list, each on its own and together, for "
+    "an explicit ask for teaching for learners, in the words this screen knows: a drafting verb (draft, write, prepare, "
+    "create, make, produce, design, plan, develop and the like) opening a sentence or after please or can you (can you "
+    "help me write, would you be able to), need opening a sentence, or I need, we want or can I have, reaching a "
+    "lesson or lesson plan, a scheme of work, a curriculum, a "
+    "syllabus, a study plan, a unit of work, a worksheet, a workbook, homework, revision notes or a revision plan, a "
+    "memorisation plan, flashcards, a course, a tutorial, a lecture or teaching or learning materials past at most five "
+    "words, or a field that opens with one ('Tajweed lesson plan for week 3'); the same ask reaching a quiz, a test, "
+    "an explainer, a guide, a handout, notes, a presentation, slides, a story, a class or session, a module or unit, a "
+    "programme, exercises, content, a reading plan, a tafsir or commentary or the like that is for pupils, students, "
+    "learners, children, a class, beginners or a year group, the first 'for' after its name saying whom it is for (a "
+    "'for' that says when, 'for next week' or 'for homework', is passed over); or teach opening a sentence, though not "
+    "after a mission, a vision or the like ('Our mission: teach the Quran to every child'), a purpose or an ambition "
+    "only when it is someone's ('Our purpose:'), or after an ask for another document by name unless then, also, "
+    "please or can you leads it, every such sentence read, so an earlier one does not hide a later ask. They "
+    "read the domain and each section heading for such an ask word only, since a "
+    "heading such as 'Curriculum' is an ordinary part of a general document; and, as for a care plan, once a field has "
+    "asked with a drafting verb for another document by name, a later need or want in it is that document's brief "
+    "('Write a funding bid for our madrasah. We need a curriculum for 200 children'), and a need or want is read only "
+    "when the document ends its sentence or is followed by for, on, about or please, or by a word that says it is to "
+    "be written ('I need a lesson plan written on tajweed'). When it reads one, the "
+    "teaching routes' own rule decides (religious_domain/subject_screen.refuse_if_religious_teaching), over the "
+    "request's title, brief, type, domain and section headings and the entity it is grounded in, as typed and again "
+    "with the marks over or under a letter dropped and every apostrophe read as one, so a curly apostrophe or a "
+    "transliteration's marks do not hide a word of its list: teaching on a subject "
+    "that rule flags is refused before anything is composed or stored, and sent to the reviewed curriculum path, where "
+    "a named scholar approves its exact text before a learner sees it; teaching on any other subject is composed, as at "
+    "the teaching routes. That rule's list is short and names Islamic subjects by words such as the Qur'an, Islamic "
+    "studies, Islam, tajweed, tafsir, hadith, sunnah, seerah, fiqh, aqeedah, shariah, hifz and madrasah, so a lesson on "
+    "wudu, prayer, fasting, Ramadan or the Prophet by those words alone, or on another faith's scripture or practice, "
+    "is composed, as it is at the teaching routes. The screen does not read teaching named as another document's "
+    "subject ('a report on the curriculum', 'a curriculum review', 'a course brochure'), a document whose first 'for' "
+    "names parents, trustees or a board, or a text supplied to be kept as it is, which is not composed. It misses most "
+    "other ways of asking, so a request it does not refuse is composed as before, which is not a clearance. Since the "
+    "rule reads every word, a document it reads as for learners is refused whenever a word of the list appears "
+    "anywhere, as a school's or the grounded entity's name too ('a leaflet for children about the madrasah's summer "
+    "fair'); and an entity's mission a page writes into the brief is read as the person's words (the Spawn Studio "
+    "writes '<type> for <name>: <mission>', so a mission that opens with teach is read as asking). Teaching material "
+    "it reads whenever it is asked for is read whoever it is for ('a curriculum overview for parents'), and the first "
+    "'for' after a document's name may belong to another phrase ('a parents' guide to our Quran classes for children' "
+    "is read as for children); and it does not read a misspelt word or another language's word for the lesson ('Wirte "
+    "a lesson plan', 'a dars', 'a halaqa'). A general document "
+    "about religion is not read as teaching and is composed (the ruling of 2026-10-10).")
+
+
+def teaching_asked(text: Any, opening: bool = True, asking: bool = True) -> Optional[str]:
+    """W1685 (FU-1986) - the folded words that ask for teaching for learners, or None (which is NOT a clearance);
+    OPENING False reads an ask word only (the domain, a section heading), ASKING False the field's opening only (the type
+    read with the brief). Whether the teaching is on a religious subject is the teaching routes' rule's to read, never
+    this screen's. TEACHING_SCREEN says what it reads and what it does not."""
+    f = _fold1685(text)
+    another = None
+    #  teach opening a sentence, unless after a mission or the like, or after an ask for another document by name with
+    #  nothing ("then", "also", "please", "can you") to say it is a second ask; every such sentence is read, so a
+    #  mission's teach or a business plan's does not hide a later one (W1685's review 2)
+    for m in (_TEACH1685.finditer(f) if asking else ()):
+        if m.group(0).split()[0] == "teach" and another is None:
+            another = _drafted_another1685(f)
+        if _stated1685(f, m.start()) or (m.group(0).split()[0] == "teach" and 0 <= another < m.start()):
+            continue
+        return " ".join(m.group(0).split())
+    return (_asked1685(text, _TEACHING1685, opening=opening, asking=asking)
+            or _asked1685(text, _FOR_LEARNERS1685, after=_for_learners1685, opening=opening, asking=asking))
 
 
 def _load() -> List[Dict[str, Any]]:
@@ -112,6 +504,66 @@ def _weakest_sections(content: str, secs: List[str]) -> List[str]:
     pass should attack. Measured from the draft, never guessed."""
     low = (content or "").lower()
     return [s for s in secs if str(s).lower() not in low]
+
+
+def _refuse_asks1685(subject: str, act: str, title: Any, brief: Any, d_type: Any, domain: Any, sections: Any,
+                     vsb_id: Any) -> None:
+    """W1685 (P5.18 FU-1906 part a, P5.13 FU-1985, P5.12 FU-1986) - THE THREE ASKS THE DELIVERABLES DO NOT COMPOSE, read
+    by both routes on the path that composes, before anything is composed or stored. A text supplied to be kept as it
+    is composes nothing and is not read. A regenerate passes the brief it is given or the stored one, with the stored
+    title, type and domain, and the sections it is given or the stored ones.
+    1. FU-1906 (part a) - an explicit ask to prepare a reserved instrument, by W1195's screen (legal/specialist.
+       refuse_reserved), over the title, the brief, a type the deliverables do not list, the domain and each section
+       heading, each on its own and together: refused with 409, saying the route's own door sentence.
+    2. FU-1985 - an explicit ask for a care plan (care_plan_asked), over the title, the brief and such a type, each on
+       its own and together, and the domain and each section heading for an ask word only: refused with 409 and sent
+       to the Care page, whose Care Plan form applies the Care checks
+       and says its tier of review. Sending it there, not composing it here through the Care route's function, is the
+       choice the code supports cleanly: that form arranges only a profile and needs the person supplies, in the
+       setting they chose, and a deliverable carries a brief and no such fields; and a deliverable lives on, so a
+       regenerate would improve its draft through this route's general prompt and its export and sign-off would carry
+       none of the Care form's cut or tier (w1685_notes.md says the rest).
+    3. FU-1986 - an explicit ask for teaching for learners (teaching_asked), over the same: the teaching routes' own
+       rule then decides (subject_screen.refuse_if_religious_teaching, the function the four teaching routes call),
+       over every word that reaches the prompt and the entity the deliverable is grounded in: teaching on a subject it
+       flags is refused with its 409 and sent to the reviewed curriculum path, where a named scholar approves the exact
+       text before a learner sees it; teaching on any other subject is composed, as it is at the teaching routes.
+    None of the three is a clearance: a request none of them reads is composed as before."""
+    from agentic_core.legal import specialist as _sp1685
+    secs = [s for s in (sections or []) if isinstance(s, str) and s.strip()]
+    typed = None if d_type in _TYPES else d_type          # a listed type is the catalogue's word, not the person's
+    own = [("the title", title), ("the brief", brief)] + ([("the type", typed)] if typed else [])
+    _sp1685.refuse_reserved(subject, own + [("the domain", domain)] + [("a section heading", s) for s in secs] + [
+        ("the title, brief, type, domain and section headings read together",
+         " ".join(str(x or "") for x in (title, brief, typed, domain, *secs)))], "deliverables", act=act,
+        kept="composed or stored")
+    #  (where, words, asking, opening): the type read with the brief by its opening only, the brief's ask words being
+    #  read in the brief; the domain and a section heading for an ask word only (W1685's review)
+    asks = [(where, words, True, True) for where, words in own + [
+        ("the title and the brief read together", f"{title or ''} {brief or ''}")]] + [
+        ("the type and the brief read together", f"a {d_type or ''} on {brief or ''}", False, True)] + [
+        (where, words, True, False) for where, words in [("the domain", domain)] + [("a section heading", s) for s in secs]]
+    for where, words, asking, opening in asks:
+        said = care_plan_asked(words, opening, asking)
+        if said:
+            raise HTTPException(status_code=409, detail=_care_page_refusal(subject, where, _as_typed1685(words, said),
+                                                                           act))
+    for where, words, asking, opening in asks:
+        said = teaching_asked(words, opening, asking)
+        if said:
+            from agentic_core.religious_domain.subject_screen import refuse_if_religious_teaching
+            from agentic_core.religious_domain.subject_screen import _words as _marks_dropped   # W1242c's reading
+            parts = (title, brief, d_type, domain, *secs, _grounding(vsb_id))
+            try:
+                #  the rule's list over the words as typed, and again with a transliteration's marks dropped and every
+                #  apostrophe read as one: "Qur'an" typed with a curly apostrophe is not in the list as typed
+                refuse_if_religious_teaching("deliverable", subject, *parts,
+                                             _marks_dropped(" ".join(str(x or "") for x in (subject, *parts))))
+            except HTTPException as e:
+                raise HTTPException(status_code=e.status_code, detail={
+                    **e.detail, "read_as_asking_for_teaching": {"words": _as_typed1685(words, said), "in": where},
+                    "screen_basis": TEACHING_SCREEN}) from None
+            return          # teaching on a subject the teaching routes' rule does not flag is composed, as there
 
 
 async def _generate(d_type: str, title: str, brief: str, domain: str,
@@ -306,6 +758,9 @@ async def produce(req: ProduceRequest, user: dict | None = Depends(get_current_u
                                  "source_served_by": req.source_served_by,
                                  "note": "content supplied verbatim by the caller — not regenerated"}}
     else:
+        #  W1685 (FU-1906 part a, FU-1985, FU-1986) - the request's words, read before anything is composed or stored
+        _refuse_asks1685(req.title or _title_of(req.brief), "produced", req.title, req.brief, req.type, req.domain,
+                         req.sections, req.vsb_id)
         gen = await _generate(req.type, req.title, req.brief, req.domain, req.vsb_id,
                               req.sections, realm=req.realm)
     _dur = int((time.perf_counter() - _t0) * 1000)
@@ -1163,6 +1618,10 @@ async def regenerate(deliverable_id: str, req: RegenerateRequest,
                                          "source_served_by": req.source_served_by,
                                          "note": "refined content supplied verbatim — not regenerated"}}
             else:
+                #  W1685 (FU-1906 part a, FU-1985, FU-1986) - what this version would be composed from, read before
+                #  anything is composed or stored: the brief given or the stored one, the stored title, type and domain
+                _refuse_asks1685(d.get("title") or _title_of(brief), "regenerated", d.get("title"), brief,
+                                 d.get("type"), d.get("domain"), sections, d.get("vsb_id"))
                 # §13 (W425) — hand the model the draft it is replacing. Skipped when the brief or
                 # the section structure CHANGED: the user reconfigured the deliverable, so the prior
                 # draft answers a different question and improving it would fight the instruction.

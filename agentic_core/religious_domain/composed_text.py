@@ -20,6 +20,12 @@ refused was not found sound, and composed text with no Arabic script was not fou
 The four TEACHING routes (curriculum, lesson plan, assessment, marking feedback) are different and stricter: they
 refuse a religious subject outright (religious_domain/subject_screen.refuse_if_religious_teaching), because what
 they compose is learner-facing teaching content, which needs a named scholar's approval first (A.12.3).
+
+W1685 (FU-1986; decision 17 of the assessment, accepted by the Owner on 2026-11-27): a general route that composes
+whatever it is asked, the deliverables, applies that same rule to an explicit ask for teaching for learners
+(api/deliverables.teaching_asked, whose limits are TEACHING_SCREEN): teaching asked for there on a subject the teaching
+routes' list flags is refused before anything is composed and sent to the reviewed curriculum path. A general document
+about religion is still composed there, as the ruling of 2026-10-10 says, with the two rules above.
 """
 from __future__ import annotations
 
