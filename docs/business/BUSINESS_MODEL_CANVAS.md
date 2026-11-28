@@ -3,12 +3,13 @@
 **Ratified by the Owner on 2026-10-13**, whole and without change. It is written from the whole vision
 (`docs/WORKSTATION_IDBO_WHOLE_VISION.md`), which is the Owner's own canon, so that it reads as one story. A change
 to this text from here on needs the Owner's word. Ratifying it did not enter it into the product's own plan; the
-Owner enters that through the plan's own edit page (ruling of 2026-10-10). Changed four times since, with the
+Owner enters that through the plan's own edit page (ruling of 2026-10-10). Changed five times since, with the
 Owner's word: on 2026-10-14, the line on the name, under Key resources; on 2026-11-22, the platform's fee and the
 owner's share, in the one page and under Revenue, the earlier words kept beside each; again on 2026-11-22, a dated
 note on the credit for the generation price, under Revenue, the line it notes kept as it was; and on 2026-11-27, a
 dated note that model C, free to build and a flat fee to operate, is the launch hypothesis, in the one page, under
-Customer segments and under Revenue, the earlier figures kept as superseded options.
+Customer segments and under Revenue, the earlier figures kept as superseded options; and again on 2026-11-27, a
+dated note under Revenue that the gates before anything is charged are five.
 
 **How to read the tags.** Each statement ends with one tag in square brackets:
 [owner-defined] the Owner said it, in the vision or in a ruling ·
@@ -146,6 +147,13 @@ Today it runs on the Owner's machine, with its own AI, in virtual money, with no
   interviews, and waits until the site passes a retest of the Owner's live walk-through (row FU-1839). No
   retroactive change: virtual platform-fee postings already in the books stay as recorded history. [owner-defined,
   2026-11-27]
+- Noted on 2026-11-27, in the afternoon, on the Owner's word, the notes of that morning kept as they were: the gates
+  before anything is charged are five, a scholar's view on the fee's form added to the four gates named in those
+  notes: a named reviewer's pass on what is generated; a solicitor's view on consumer status, subscription duties
+  and the regulatory line; an accountant's view on VAT and the books; a scholar's view on the fee's form; and then
+  the Owner's real-money switch, last. The terms open to new entities only, on the day the round that sets them
+  lands; an entity established before then keeps the superseded terms unless its owner chooses the new ones. Nothing
+  is charged. [owner-defined, 2026-11-27]
 
 ## 6. Key resources
 

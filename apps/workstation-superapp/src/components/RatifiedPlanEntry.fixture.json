@@ -3,11 +3,11 @@
   "status": 200,
   "body": {
    "document": "docs/business/BUSINESS_PLAN.md",
-   "sha256": "2833df2f14c4e358d7a0ae7615e1c6e5900a0d6a8d35b8ed943ca3b2b917475e",
+   "sha256": "ce7ba805fc3cffbd3eef6cca4bbc01fabbf0d6cdbb16c9a12ee2dcf81c879bf7",
    "ratified_on": "2026-10-13",
    "changed_since": {
     "on": "2026-11-27",
-    "what": "a dated note that model C, free to build and a flat fee to operate, is the launch hypothesis, under Concept, the earlier figures kept as superseded options"
+    "what": "a dated note under Concept that the gates before anything is charged are five"
    },
    "changes": [
     {
@@ -21,11 +21,15 @@
     {
      "on": "2026-11-27",
      "what": "a dated note that model C, free to build and a flat fee to operate, is the launch hypothesis, under Concept, the earlier figures kept as superseded options"
+    },
+    {
+     "on": "2026-11-27",
+     "what": "a dated note under Concept that the gates before anything is charged are five"
     }
    ],
    "fields": {
     "executive_summary": "- Workstation takes any person's challenge and, with its own AI, either helps them do the work themselves or builds them a living enterprise that delivers the solution and then runs itself [owner-defined: the vision, sections 1 and 3A].\n- It exists to give everyone the capability that only the largest organisations have had [owner-defined: the vision, section 14].\n- Today it runs on the Owner's machine, with a local model, in virtual money, with sign-in off, and with no users but the Owner and no income [observed].\n- The Owner works on it full time and prefers to start without cost [owner-defined, 2026-10-13].",
-    "concept": "- **Domain Working**: tools for a person's own work across six domains - Religion, Science, Education, Law, Employment and Career, and Care. The first people it is offered to are those using the Law, Employment and Career, and Education tools [owner-defined: the vision, section 3A; ruling of 2026-10-10].\n- **The Quran Education Platform** is the Religion domain's flagship and stays free [owner-defined: the vision, appendix A; ruling of 2026-10-10].\n- **Concept to commercialisation**: one idea taken end to end into a living enterprise, with a board, a plan, books and a record of every change [owner-defined: the vision, section 4; observed in `agentic_core/api/change_control.py`].\n- **Each enterprise is an economic organism**: it pays the platform 25% of its profit first, for updates and maintenance, and from what remains it pays its own owner 20 parts in a hundred, reinvests in itself and gives to causes, in virtual money until the Owner directs real rails [owner-defined: the vision, section 12; ruling of 2026-10-12; amended by the Owner on 2026-11-22]. Before 2026-11-22 this read: \"it pays its owner a share, reinvests in itself and gives to causes, in virtual money until the Owner directs real rails.\"\n- **Noted on 2026-11-27, on the Owner's word, the bullet above kept as it was:** model C, \"free to build, flat fee to operate\", is the launch hypothesis. The Quran Education Platform, every Domain and the whole journey up to establishing an entity stay free; an established commercial entity would pay £12 a month or £120 a year from its 4th operating month, and a charitable, non-distributing or paused entity pays nothing; AI work is included up to a fair-use ceiling, past which the entity runs on the floor, with no overage bills. There is no default profit share and no default generation fee: the platform's \"25% of its profit first\" in the bullet above, and the generation fee of GBP 99, are kept as superseded options, not deleted. Nothing is charged until four gates are met: a named reviewer's pass on what is generated, a solicitor's view, an accountant's view on VAT, and the Owner's real-money switch, last. No retroactive change: virtual platform-fee postings already in the books stay as recorded history. [owner-defined, 2026-11-27]",
+    "concept": "- **Domain Working**: tools for a person's own work across six domains - Religion, Science, Education, Law, Employment and Career, and Care. The first people it is offered to are those using the Law, Employment and Career, and Education tools [owner-defined: the vision, section 3A; ruling of 2026-10-10].\n- **The Quran Education Platform** is the Religion domain's flagship and stays free [owner-defined: the vision, appendix A; ruling of 2026-10-10].\n- **Concept to commercialisation**: one idea taken end to end into a living enterprise, with a board, a plan, books and a record of every change [owner-defined: the vision, section 4; observed in `agentic_core/api/change_control.py`].\n- **Each enterprise is an economic organism**: it pays the platform 25% of its profit first, for updates and maintenance, and from what remains it pays its own owner 20 parts in a hundred, reinvests in itself and gives to causes, in virtual money until the Owner directs real rails [owner-defined: the vision, section 12; ruling of 2026-10-12; amended by the Owner on 2026-11-22]. Before 2026-11-22 this read: \"it pays its owner a share, reinvests in itself and gives to causes, in virtual money until the Owner directs real rails.\"\n- **Noted on 2026-11-27, on the Owner's word, the bullet above kept as it was:** model C, \"free to build, flat fee to operate\", is the launch hypothesis. The Quran Education Platform, every Domain and the whole journey up to establishing an entity stay free; an established commercial entity would pay £12 a month or £120 a year from its 4th operating month, and a charitable, non-distributing or paused entity pays nothing; AI work is included up to a fair-use ceiling, past which the entity runs on the floor, with no overage bills. There is no default profit share and no default generation fee: the platform's \"25% of its profit first\" in the bullet above, and the generation fee of GBP 99, are kept as superseded options, not deleted. Nothing is charged until four gates are met: a named reviewer's pass on what is generated, a solicitor's view, an accountant's view on VAT, and the Owner's real-money switch, last. No retroactive change: virtual platform-fee postings already in the books stay as recorded history. [owner-defined, 2026-11-27]\n- **Noted on 2026-11-27, in the afternoon, on the Owner's word, the note above kept as it was:** the gates before anything is charged are five, a scholar's view on the fee's form added to the four gates named in the note above: a named reviewer's pass on what is generated; a solicitor's view on consumer status, subscription duties and the regulatory line; an accountant's view on VAT and the books; a scholar's view on the fee's form; and then the Owner's real-money switch, last. The terms open to new entities only, on the day the round that sets them lands; an entity established before then keeps the superseded terms unless its owner chooses the new ones. Nothing is charged. [owner-defined, 2026-11-27]",
     "vision": "- A living, AI-mediated platform that takes any person's challenge, in any realm or domain of life and work, designs the best solution, and establishes a living enterprise that delivers it and then runs, defends, heals, learns and grows itself in faithful service of the founder's intent, ethically, compliantly and for the benefit of all humanity [owner-defined: the vision, section 1, shortened here].",
     "mission": "- Democratise working, AI-mediate human work so it is safer and easier, and resolve the challenges people face in every domain, with ethics that bind the design: integrity, compassion, excellence, halal compliance, stewardship and beneficence [owner-defined: the vision, section 2].\n- The Owner has also stated a personal intention for this work. By the Owner's decision of 2026-10-13 it is held privately and is not published here [owner-defined].",
     "strategy": "The vision measures \"available to all\" by which switches the Owner has turned. They are turned in this order, each only by the Owner [owner-defined: the vision, section 14; the order ruled 2026-10-12]:\n1. Readiness on the Owner's machine: the register closed down and the final audit run [plan item P3.30].\n2. Sign-in on [plan item P4.1].\n3. A private deploy on one free small machine [plan item P4.5].\n4. Invited adults, then self-serve sign-up [plan item P4.2].\n5. Outside models, as accelerants only [plan item P4.3].\n6. Real money, last, after review [plan item P4.6].\nA managed database is left for later [deferred; plan item P4.4]."
@@ -118,11 +122,11 @@
   "status": 200,
   "body": {
    "document": "docs/business/BUSINESS_PLAN.md",
-   "sha256": "2833df2f14c4e358d7a0ae7615e1c6e5900a0d6a8d35b8ed943ca3b2b917475e",
+   "sha256": "ce7ba805fc3cffbd3eef6cca4bbc01fabbf0d6cdbb16c9a12ee2dcf81c879bf7",
    "ratified_on": "2026-10-13",
    "changed_since": {
     "on": "2026-11-27",
-    "what": "a dated note that model C, free to build and a flat fee to operate, is the launch hypothesis, under Concept, the earlier figures kept as superseded options"
+    "what": "a dated note under Concept that the gates before anything is charged are five"
    },
    "changes": [
     {
@@ -136,11 +140,15 @@
     {
      "on": "2026-11-27",
      "what": "a dated note that model C, free to build and a flat fee to operate, is the launch hypothesis, under Concept, the earlier figures kept as superseded options"
+    },
+    {
+     "on": "2026-11-27",
+     "what": "a dated note under Concept that the gates before anything is charged are five"
     }
    ],
    "fields": {
     "executive_summary": "- Workstation takes any person's challenge and, with its own AI, either helps them do the work themselves or builds them a living enterprise that delivers the solution and then runs itself [owner-defined: the vision, sections 1 and 3A].\n- It exists to give everyone the capability that only the largest organisations have had [owner-defined: the vision, section 14].\n- Today it runs on the Owner's machine, with a local model, in virtual money, with sign-in off, and with no users but the Owner and no income [observed].\n- The Owner works on it full time and prefers to start without cost [owner-defined, 2026-10-13].",
-    "concept": "- **Domain Working**: tools for a person's own work across six domains - Religion, Science, Education, Law, Employment and Career, and Care. The first people it is offered to are those using the Law, Employment and Career, and Education tools [owner-defined: the vision, section 3A; ruling of 2026-10-10].\n- **The Quran Education Platform** is the Religion domain's flagship and stays free [owner-defined: the vision, appendix A; ruling of 2026-10-10].\n- **Concept to commercialisation**: one idea taken end to end into a living enterprise, with a board, a plan, books and a record of every change [owner-defined: the vision, section 4; observed in `agentic_core/api/change_control.py`].\n- **Each enterprise is an economic organism**: it pays the platform 25% of its profit first, for updates and maintenance, and from what remains it pays its own owner 20 parts in a hundred, reinvests in itself and gives to causes, in virtual money until the Owner directs real rails [owner-defined: the vision, section 12; ruling of 2026-10-12; amended by the Owner on 2026-11-22]. Before 2026-11-22 this read: \"it pays its owner a share, reinvests in itself and gives to causes, in virtual money until the Owner directs real rails.\"\n- **Noted on 2026-11-27, on the Owner's word, the bullet above kept as it was:** model C, \"free to build, flat fee to operate\", is the launch hypothesis. The Quran Education Platform, every Domain and the whole journey up to establishing an entity stay free; an established commercial entity would pay £12 a month or £120 a year from its 4th operating month, and a charitable, non-distributing or paused entity pays nothing; AI work is included up to a fair-use ceiling, past which the entity runs on the floor, with no overage bills. There is no default profit share and no default generation fee: the platform's \"25% of its profit first\" in the bullet above, and the generation fee of GBP 99, are kept as superseded options, not deleted. Nothing is charged until four gates are met: a named reviewer's pass on what is generated, a solicitor's view, an accountant's view on VAT, and the Owner's real-money switch, last. No retroactive change: virtual platform-fee postings already in the books stay as recorded history. [owner-defined, 2026-11-27]",
+    "concept": "- **Domain Working**: tools for a person's own work across six domains - Religion, Science, Education, Law, Employment and Career, and Care. The first people it is offered to are those using the Law, Employment and Career, and Education tools [owner-defined: the vision, section 3A; ruling of 2026-10-10].\n- **The Quran Education Platform** is the Religion domain's flagship and stays free [owner-defined: the vision, appendix A; ruling of 2026-10-10].\n- **Concept to commercialisation**: one idea taken end to end into a living enterprise, with a board, a plan, books and a record of every change [owner-defined: the vision, section 4; observed in `agentic_core/api/change_control.py`].\n- **Each enterprise is an economic organism**: it pays the platform 25% of its profit first, for updates and maintenance, and from what remains it pays its own owner 20 parts in a hundred, reinvests in itself and gives to causes, in virtual money until the Owner directs real rails [owner-defined: the vision, section 12; ruling of 2026-10-12; amended by the Owner on 2026-11-22]. Before 2026-11-22 this read: \"it pays its owner a share, reinvests in itself and gives to causes, in virtual money until the Owner directs real rails.\"\n- **Noted on 2026-11-27, on the Owner's word, the bullet above kept as it was:** model C, \"free to build, flat fee to operate\", is the launch hypothesis. The Quran Education Platform, every Domain and the whole journey up to establishing an entity stay free; an established commercial entity would pay £12 a month or £120 a year from its 4th operating month, and a charitable, non-distributing or paused entity pays nothing; AI work is included up to a fair-use ceiling, past which the entity runs on the floor, with no overage bills. There is no default profit share and no default generation fee: the platform's \"25% of its profit first\" in the bullet above, and the generation fee of GBP 99, are kept as superseded options, not deleted. Nothing is charged until four gates are met: a named reviewer's pass on what is generated, a solicitor's view, an accountant's view on VAT, and the Owner's real-money switch, last. No retroactive change: virtual platform-fee postings already in the books stay as recorded history. [owner-defined, 2026-11-27]\n- **Noted on 2026-11-27, in the afternoon, on the Owner's word, the note above kept as it was:** the gates before anything is charged are five, a scholar's view on the fee's form added to the four gates named in the note above: a named reviewer's pass on what is generated; a solicitor's view on consumer status, subscription duties and the regulatory line; an accountant's view on VAT and the books; a scholar's view on the fee's form; and then the Owner's real-money switch, last. The terms open to new entities only, on the day the round that sets them lands; an entity established before then keeps the superseded terms unless its owner chooses the new ones. Nothing is charged. [owner-defined, 2026-11-27]",
     "vision": "- A living, AI-mediated platform that takes any person's challenge, in any realm or domain of life and work, designs the best solution, and establishes a living enterprise that delivers it and then runs, defends, heals, learns and grows itself in faithful service of the founder's intent, ethically, compliantly and for the benefit of all humanity [owner-defined: the vision, section 1, shortened here].",
     "mission": "- Democratise working, AI-mediate human work so it is safer and easier, and resolve the challenges people face in every domain, with ethics that bind the design: integrity, compassion, excellence, halal compliance, stewardship and beneficence [owner-defined: the vision, section 2].\n- The Owner has also stated a personal intention for this work. By the Owner's decision of 2026-10-13 it is held privately and is not published here [owner-defined].",
     "strategy": "The vision measures \"available to all\" by which switches the Owner has turned. They are turned in this order, each only by the Owner [owner-defined: the vision, section 14; the order ruled 2026-10-12]:\n1. Readiness on the Owner's machine: the register closed down and the final audit run [plan item P3.30].\n2. Sign-in on [plan item P4.1].\n3. A private deploy on one free small machine [plan item P4.5].\n4. Invited adults, then self-serve sign-up [plan item P4.2].\n5. Outside models, as accelerants only [plan item P4.3].\n6. Real money, last, after review [plan item P4.6].\nA managed database is left for later [deferred; plan item P4.4]."
@@ -236,11 +244,11 @@
    "objectives_added": 6,
    "stamp": {
     "document": "docs/business/BUSINESS_PLAN.md",
-    "sha256": "2833df2f14c4e358d7a0ae7615e1c6e5900a0d6a8d35b8ed943ca3b2b917475e",
+    "sha256": "ce7ba805fc3cffbd3eef6cca4bbc01fabbf0d6cdbb16c9a12ee2dcf81c879bf7",
     "ratified_on": "2026-10-13",
     "changed_since_ratification": {
      "on": "2026-11-27",
-     "what": "a dated note that model C, free to build and a flat fee to operate, is the launch hypothesis, under Concept, the earlier figures kept as superseded options"
+     "what": "a dated note under Concept that the gates before anything is charged are five"
     },
     "changes_since_ratification": [
      {
@@ -254,10 +262,14 @@
      {
       "on": "2026-11-27",
       "what": "a dated note that model C, free to build and a flat fee to operate, is the launch hypothesis, under Concept, the earlier figures kept as superseded options"
+     },
+     {
+      "on": "2026-11-27",
+      "what": "a dated note under Concept that the gates before anything is charged are five"
      }
     ],
-    "entered_at": "2026-11-28T02:04:50Z",
-    "entered_by": "w1105-made-up-admin-da2d9e",
+    "entered_at": "2026-11-28T05:23:59Z",
+    "entered_by": "w1105-made-up-admin-8444c7",
     "by_verified": true,
     "basis": "ratified by the Owner on 2026-10-13; entered from that document by one action of the Owner's, on the Owner's instruction of 2026-10-14. The text was not typed field by field",
     "not_entered": [
@@ -271,7 +283,7 @@
    },
    "fields": {
     "executive_summary": "- Workstation takes any person's challenge and, with its own AI, either helps them do the work themselves or builds them a living enterprise that delivers the solution and then runs itself [owner-defined: the vision, sections 1 and 3A].\n- It exists to give everyone the capability that only the largest organisations have had [owner-defined: the vision, section 14].\n- Today it runs on the Owner's machine, with a local model, in virtual money, with sign-in off, and with no users but the Owner and no income [observed].\n- The Owner works on it full time and prefers to start without cost [owner-defined, 2026-10-13].",
-    "concept": "- **Domain Working**: tools for a person's own work across six domains - Religion, Science, Education, Law, Employment and Career, and Care. The first people it is offered to are those using the Law, Employment and Career, and Education tools [owner-defined: the vision, section 3A; ruling of 2026-10-10].\n- **The Quran Education Platform** is the Religion domain's flagship and stays free [owner-defined: the vision, appendix A; ruling of 2026-10-10].\n- **Concept to commercialisation**: one idea taken end to end into a living enterprise, with a board, a plan, books and a record of every change [owner-defined: the vision, section 4; observed in `agentic_core/api/change_control.py`].\n- **Each enterprise is an economic organism**: it pays the platform 25% of its profit first, for updates and maintenance, and from what remains it pays its own owner 20 parts in a hundred, reinvests in itself and gives to causes, in virtual money until the Owner directs real rails [owner-defined: the vision, section 12; ruling of 2026-10-12; amended by the Owner on 2026-11-22]. Before 2026-11-22 this read: \"it pays its owner a share, reinvests in itself and gives to causes, in virtual money until the Owner directs real rails.\"\n- **Noted on 2026-11-27, on the Owner's word, the bullet above kept as it was:** model C, \"free to build, flat fee to operate\", is the launch hypothesis. The Quran Education Platform, every Domain and the whole journey up to establishing an entity stay free; an established commercial entity would pay £12 a month or £120 a year from its 4th operating month, and a charitable, non-distributing or paused entity pays nothing; AI work is included up to a fair-use ceiling, past which the entity runs on the floor, with no overage bills. There is no default profit share and no default generation fee: the platform's \"25% of its profit first\" in the bullet above, and the generation fee of GBP 99, are kept as superseded options, not deleted. Nothing is charged until four gates are met: a named reviewer's pass on what is generated, a solicitor's view, an accountant's view on VAT, and the Owner's real-money switch, last. No retroactive change: virtual platform-fee postings already in the books stay as recorded history. [owner-defined, 2026-11-27]",
+    "concept": "- **Domain Working**: tools for a person's own work across six domains - Religion, Science, Education, Law, Employment and Career, and Care. The first people it is offered to are those using the Law, Employment and Career, and Education tools [owner-defined: the vision, section 3A; ruling of 2026-10-10].\n- **The Quran Education Platform** is the Religion domain's flagship and stays free [owner-defined: the vision, appendix A; ruling of 2026-10-10].\n- **Concept to commercialisation**: one idea taken end to end into a living enterprise, with a board, a plan, books and a record of every change [owner-defined: the vision, section 4; observed in `agentic_core/api/change_control.py`].\n- **Each enterprise is an economic organism**: it pays the platform 25% of its profit first, for updates and maintenance, and from what remains it pays its own owner 20 parts in a hundred, reinvests in itself and gives to causes, in virtual money until the Owner directs real rails [owner-defined: the vision, section 12; ruling of 2026-10-12; amended by the Owner on 2026-11-22]. Before 2026-11-22 this read: \"it pays its owner a share, reinvests in itself and gives to causes, in virtual money until the Owner directs real rails.\"\n- **Noted on 2026-11-27, on the Owner's word, the bullet above kept as it was:** model C, \"free to build, flat fee to operate\", is the launch hypothesis. The Quran Education Platform, every Domain and the whole journey up to establishing an entity stay free; an established commercial entity would pay £12 a month or £120 a year from its 4th operating month, and a charitable, non-distributing or paused entity pays nothing; AI work is included up to a fair-use ceiling, past which the entity runs on the floor, with no overage bills. There is no default profit share and no default generation fee: the platform's \"25% of its profit first\" in the bullet above, and the generation fee of GBP 99, are kept as superseded options, not deleted. Nothing is charged until four gates are met: a named reviewer's pass on what is generated, a solicitor's view, an accountant's view on VAT, and the Owner's real-money switch, last. No retroactive change: virtual platform-fee postings already in the books stay as recorded history. [owner-defined, 2026-11-27]\n- **Noted on 2026-11-27, in the afternoon, on the Owner's word, the note above kept as it was:** the gates before anything is charged are five, a scholar's view on the fee's form added to the four gates named in the note above: a named reviewer's pass on what is generated; a solicitor's view on consumer status, subscription duties and the regulatory line; an accountant's view on VAT and the books; a scholar's view on the fee's form; and then the Owner's real-money switch, last. The terms open to new entities only, on the day the round that sets them lands; an entity established before then keeps the superseded terms unless its owner chooses the new ones. Nothing is charged. [owner-defined, 2026-11-27]",
     "vision": "- A living, AI-mediated platform that takes any person's challenge, in any realm or domain of life and work, designs the best solution, and establishes a living enterprise that delivers it and then runs, defends, heals, learns and grows itself in faithful service of the founder's intent, ethically, compliantly and for the benefit of all humanity [owner-defined: the vision, section 1, shortened here].",
     "mission": "- Democratise working, AI-mediate human work so it is safer and easier, and resolve the challenges people face in every domain, with ethics that bind the design: integrity, compassion, excellence, halal compliance, stewardship and beneficence [owner-defined: the vision, section 2].\n- The Owner has also stated a personal intention for this work. By the Owner's decision of 2026-10-13 it is held privately and is not published here [owner-defined].",
     "strategy": "The vision measures \"available to all\" by which switches the Owner has turned. They are turned in this order, each only by the Owner [owner-defined: the vision, section 14; the order ruled 2026-10-12]:\n1. Readiness on the Owner's machine: the register closed down and the final audit run [plan item P3.30].\n2. Sign-in on [plan item P4.1].\n3. A private deploy on one free small machine [plan item P4.5].\n4. Invited adults, then self-serve sign-up [plan item P4.2].\n5. Outside models, as accelerants only [plan item P4.3].\n6. Real money, last, after review [plan item P4.6].\nA managed database is left for later [deferred; plan item P4.4]."
@@ -289,11 +301,11 @@
   "status": 200,
   "body": {
    "document": "docs/business/BUSINESS_PLAN.md",
-   "sha256": "2833df2f14c4e358d7a0ae7615e1c6e5900a0d6a8d35b8ed943ca3b2b917475e",
+   "sha256": "ce7ba805fc3cffbd3eef6cca4bbc01fabbf0d6cdbb16c9a12ee2dcf81c879bf7",
    "ratified_on": "2026-10-13",
    "changed_since": {
     "on": "2026-11-27",
-    "what": "a dated note that model C, free to build and a flat fee to operate, is the launch hypothesis, under Concept, the earlier figures kept as superseded options"
+    "what": "a dated note under Concept that the gates before anything is charged are five"
    },
    "changes": [
     {
@@ -307,11 +319,15 @@
     {
      "on": "2026-11-27",
      "what": "a dated note that model C, free to build and a flat fee to operate, is the launch hypothesis, under Concept, the earlier figures kept as superseded options"
+    },
+    {
+     "on": "2026-11-27",
+     "what": "a dated note under Concept that the gates before anything is charged are five"
     }
    ],
    "fields": {
     "executive_summary": "- Workstation takes any person's challenge and, with its own AI, either helps them do the work themselves or builds them a living enterprise that delivers the solution and then runs itself [owner-defined: the vision, sections 1 and 3A].\n- It exists to give everyone the capability that only the largest organisations have had [owner-defined: the vision, section 14].\n- Today it runs on the Owner's machine, with a local model, in virtual money, with sign-in off, and with no users but the Owner and no income [observed].\n- The Owner works on it full time and prefers to start without cost [owner-defined, 2026-10-13].",
-    "concept": "- **Domain Working**: tools for a person's own work across six domains - Religion, Science, Education, Law, Employment and Career, and Care. The first people it is offered to are those using the Law, Employment and Career, and Education tools [owner-defined: the vision, section 3A; ruling of 2026-10-10].\n- **The Quran Education Platform** is the Religion domain's flagship and stays free [owner-defined: the vision, appendix A; ruling of 2026-10-10].\n- **Concept to commercialisation**: one idea taken end to end into a living enterprise, with a board, a plan, books and a record of every change [owner-defined: the vision, section 4; observed in `agentic_core/api/change_control.py`].\n- **Each enterprise is an economic organism**: it pays the platform 25% of its profit first, for updates and maintenance, and from what remains it pays its own owner 20 parts in a hundred, reinvests in itself and gives to causes, in virtual money until the Owner directs real rails [owner-defined: the vision, section 12; ruling of 2026-10-12; amended by the Owner on 2026-11-22]. Before 2026-11-22 this read: \"it pays its owner a share, reinvests in itself and gives to causes, in virtual money until the Owner directs real rails.\"\n- **Noted on 2026-11-27, on the Owner's word, the bullet above kept as it was:** model C, \"free to build, flat fee to operate\", is the launch hypothesis. The Quran Education Platform, every Domain and the whole journey up to establishing an entity stay free; an established commercial entity would pay £12 a month or £120 a year from its 4th operating month, and a charitable, non-distributing or paused entity pays nothing; AI work is included up to a fair-use ceiling, past which the entity runs on the floor, with no overage bills. There is no default profit share and no default generation fee: the platform's \"25% of its profit first\" in the bullet above, and the generation fee of GBP 99, are kept as superseded options, not deleted. Nothing is charged until four gates are met: a named reviewer's pass on what is generated, a solicitor's view, an accountant's view on VAT, and the Owner's real-money switch, last. No retroactive change: virtual platform-fee postings already in the books stay as recorded history. [owner-defined, 2026-11-27]",
+    "concept": "- **Domain Working**: tools for a person's own work across six domains - Religion, Science, Education, Law, Employment and Career, and Care. The first people it is offered to are those using the Law, Employment and Career, and Education tools [owner-defined: the vision, section 3A; ruling of 2026-10-10].\n- **The Quran Education Platform** is the Religion domain's flagship and stays free [owner-defined: the vision, appendix A; ruling of 2026-10-10].\n- **Concept to commercialisation**: one idea taken end to end into a living enterprise, with a board, a plan, books and a record of every change [owner-defined: the vision, section 4; observed in `agentic_core/api/change_control.py`].\n- **Each enterprise is an economic organism**: it pays the platform 25% of its profit first, for updates and maintenance, and from what remains it pays its own owner 20 parts in a hundred, reinvests in itself and gives to causes, in virtual money until the Owner directs real rails [owner-defined: the vision, section 12; ruling of 2026-10-12; amended by the Owner on 2026-11-22]. Before 2026-11-22 this read: \"it pays its owner a share, reinvests in itself and gives to causes, in virtual money until the Owner directs real rails.\"\n- **Noted on 2026-11-27, on the Owner's word, the bullet above kept as it was:** model C, \"free to build, flat fee to operate\", is the launch hypothesis. The Quran Education Platform, every Domain and the whole journey up to establishing an entity stay free; an established commercial entity would pay £12 a month or £120 a year from its 4th operating month, and a charitable, non-distributing or paused entity pays nothing; AI work is included up to a fair-use ceiling, past which the entity runs on the floor, with no overage bills. There is no default profit share and no default generation fee: the platform's \"25% of its profit first\" in the bullet above, and the generation fee of GBP 99, are kept as superseded options, not deleted. Nothing is charged until four gates are met: a named reviewer's pass on what is generated, a solicitor's view, an accountant's view on VAT, and the Owner's real-money switch, last. No retroactive change: virtual platform-fee postings already in the books stay as recorded history. [owner-defined, 2026-11-27]\n- **Noted on 2026-11-27, in the afternoon, on the Owner's word, the note above kept as it was:** the gates before anything is charged are five, a scholar's view on the fee's form added to the four gates named in the note above: a named reviewer's pass on what is generated; a solicitor's view on consumer status, subscription duties and the regulatory line; an accountant's view on VAT and the books; a scholar's view on the fee's form; and then the Owner's real-money switch, last. The terms open to new entities only, on the day the round that sets them lands; an entity established before then keeps the superseded terms unless its owner chooses the new ones. Nothing is charged. [owner-defined, 2026-11-27]",
     "vision": "- A living, AI-mediated platform that takes any person's challenge, in any realm or domain of life and work, designs the best solution, and establishes a living enterprise that delivers it and then runs, defends, heals, learns and grows itself in faithful service of the founder's intent, ethically, compliantly and for the benefit of all humanity [owner-defined: the vision, section 1, shortened here].",
     "mission": "- Democratise working, AI-mediate human work so it is safer and easier, and resolve the challenges people face in every domain, with ethics that bind the design: integrity, compassion, excellence, halal compliance, stewardship and beneficence [owner-defined: the vision, section 2].\n- The Owner has also stated a personal intention for this work. By the Owner's decision of 2026-10-13 it is held privately and is not published here [owner-defined].",
     "strategy": "The vision measures \"available to all\" by which switches the Owner has turned. They are turned in this order, each only by the Owner [owner-defined: the vision, section 14; the order ruled 2026-10-12]:\n1. Readiness on the Owner's machine: the register closed down and the final audit run [plan item P3.30].\n2. Sign-in on [plan item P4.1].\n3. A private deploy on one free small machine [plan item P4.5].\n4. Invited adults, then self-serve sign-up [plan item P4.2].\n5. Outside models, as accelerants only [plan item P4.3].\n6. Real money, last, after review [plan item P4.6].\nA managed database is left for later [deferred; plan item P4.4]."
@@ -393,11 +409,11 @@
    "cannot_because": null,
    "already_entered": {
     "document": "docs/business/BUSINESS_PLAN.md",
-    "sha256": "2833df2f14c4e358d7a0ae7615e1c6e5900a0d6a8d35b8ed943ca3b2b917475e",
+    "sha256": "ce7ba805fc3cffbd3eef6cca4bbc01fabbf0d6cdbb16c9a12ee2dcf81c879bf7",
     "ratified_on": "2026-10-13",
     "changed_since_ratification": {
      "on": "2026-11-27",
-     "what": "a dated note that model C, free to build and a flat fee to operate, is the launch hypothesis, under Concept, the earlier figures kept as superseded options"
+     "what": "a dated note under Concept that the gates before anything is charged are five"
     },
     "changes_since_ratification": [
      {
@@ -411,10 +427,14 @@
      {
       "on": "2026-11-27",
       "what": "a dated note that model C, free to build and a flat fee to operate, is the launch hypothesis, under Concept, the earlier figures kept as superseded options"
+     },
+     {
+      "on": "2026-11-27",
+      "what": "a dated note under Concept that the gates before anything is charged are five"
      }
     ],
-    "entered_at": "2026-11-28T02:04:50Z",
-    "entered_by": "w1105-made-up-admin-da2d9e",
+    "entered_at": "2026-11-28T05:23:59Z",
+    "entered_by": "w1105-made-up-admin-8444c7",
     "by_verified": true,
     "basis": "ratified by the Owner on 2026-10-13; entered from that document by one action of the Owner's, on the Owner's instruction of 2026-10-14. The text was not typed field by field",
     "not_entered": [
@@ -437,11 +457,11 @@
    "objectives_added": 0,
    "stamp": {
     "document": "docs/business/BUSINESS_PLAN.md",
-    "sha256": "2833df2f14c4e358d7a0ae7615e1c6e5900a0d6a8d35b8ed943ca3b2b917475e",
+    "sha256": "ce7ba805fc3cffbd3eef6cca4bbc01fabbf0d6cdbb16c9a12ee2dcf81c879bf7",
     "ratified_on": "2026-10-13",
     "changed_since_ratification": {
      "on": "2026-11-27",
-     "what": "a dated note that model C, free to build and a flat fee to operate, is the launch hypothesis, under Concept, the earlier figures kept as superseded options"
+     "what": "a dated note under Concept that the gates before anything is charged are five"
     },
     "changes_since_ratification": [
      {
@@ -455,10 +475,14 @@
      {
       "on": "2026-11-27",
       "what": "a dated note that model C, free to build and a flat fee to operate, is the launch hypothesis, under Concept, the earlier figures kept as superseded options"
+     },
+     {
+      "on": "2026-11-27",
+      "what": "a dated note under Concept that the gates before anything is charged are five"
      }
     ],
-    "entered_at": "2026-11-28T02:04:50Z",
-    "entered_by": "w1105-made-up-admin-da2d9e",
+    "entered_at": "2026-11-28T05:23:59Z",
+    "entered_by": "w1105-made-up-admin-8444c7",
     "by_verified": true,
     "basis": "ratified by the Owner on 2026-10-13; entered from that document by one action of the Owner's, on the Owner's instruction of 2026-10-14. The text was not typed field by field",
     "not_entered": [
@@ -472,7 +496,7 @@
    },
    "fields": {
     "executive_summary": "- Workstation takes any person's challenge and, with its own AI, either helps them do the work themselves or builds them a living enterprise that delivers the solution and then runs itself [owner-defined: the vision, sections 1 and 3A].\n- It exists to give everyone the capability that only the largest organisations have had [owner-defined: the vision, section 14].\n- Today it runs on the Owner's machine, with a local model, in virtual money, with sign-in off, and with no users but the Owner and no income [observed].\n- The Owner works on it full time and prefers to start without cost [owner-defined, 2026-10-13].",
-    "concept": "- **Domain Working**: tools for a person's own work across six domains - Religion, Science, Education, Law, Employment and Career, and Care. The first people it is offered to are those using the Law, Employment and Career, and Education tools [owner-defined: the vision, section 3A; ruling of 2026-10-10].\n- **The Quran Education Platform** is the Religion domain's flagship and stays free [owner-defined: the vision, appendix A; ruling of 2026-10-10].\n- **Concept to commercialisation**: one idea taken end to end into a living enterprise, with a board, a plan, books and a record of every change [owner-defined: the vision, section 4; observed in `agentic_core/api/change_control.py`].\n- **Each enterprise is an economic organism**: it pays the platform 25% of its profit first, for updates and maintenance, and from what remains it pays its own owner 20 parts in a hundred, reinvests in itself and gives to causes, in virtual money until the Owner directs real rails [owner-defined: the vision, section 12; ruling of 2026-10-12; amended by the Owner on 2026-11-22]. Before 2026-11-22 this read: \"it pays its owner a share, reinvests in itself and gives to causes, in virtual money until the Owner directs real rails.\"\n- **Noted on 2026-11-27, on the Owner's word, the bullet above kept as it was:** model C, \"free to build, flat fee to operate\", is the launch hypothesis. The Quran Education Platform, every Domain and the whole journey up to establishing an entity stay free; an established commercial entity would pay £12 a month or £120 a year from its 4th operating month, and a charitable, non-distributing or paused entity pays nothing; AI work is included up to a fair-use ceiling, past which the entity runs on the floor, with no overage bills. There is no default profit share and no default generation fee: the platform's \"25% of its profit first\" in the bullet above, and the generation fee of GBP 99, are kept as superseded options, not deleted. Nothing is charged until four gates are met: a named reviewer's pass on what is generated, a solicitor's view, an accountant's view on VAT, and the Owner's real-money switch, last. No retroactive change: virtual platform-fee postings already in the books stay as recorded history. [owner-defined, 2026-11-27]",
+    "concept": "- **Domain Working**: tools for a person's own work across six domains - Religion, Science, Education, Law, Employment and Career, and Care. The first people it is offered to are those using the Law, Employment and Career, and Education tools [owner-defined: the vision, section 3A; ruling of 2026-10-10].\n- **The Quran Education Platform** is the Religion domain's flagship and stays free [owner-defined: the vision, appendix A; ruling of 2026-10-10].\n- **Concept to commercialisation**: one idea taken end to end into a living enterprise, with a board, a plan, books and a record of every change [owner-defined: the vision, section 4; observed in `agentic_core/api/change_control.py`].\n- **Each enterprise is an economic organism**: it pays the platform 25% of its profit first, for updates and maintenance, and from what remains it pays its own owner 20 parts in a hundred, reinvests in itself and gives to causes, in virtual money until the Owner directs real rails [owner-defined: the vision, section 12; ruling of 2026-10-12; amended by the Owner on 2026-11-22]. Before 2026-11-22 this read: \"it pays its owner a share, reinvests in itself and gives to causes, in virtual money until the Owner directs real rails.\"\n- **Noted on 2026-11-27, on the Owner's word, the bullet above kept as it was:** model C, \"free to build, flat fee to operate\", is the launch hypothesis. The Quran Education Platform, every Domain and the whole journey up to establishing an entity stay free; an established commercial entity would pay £12 a month or £120 a year from its 4th operating month, and a charitable, non-distributing or paused entity pays nothing; AI work is included up to a fair-use ceiling, past which the entity runs on the floor, with no overage bills. There is no default profit share and no default generation fee: the platform's \"25% of its profit first\" in the bullet above, and the generation fee of GBP 99, are kept as superseded options, not deleted. Nothing is charged until four gates are met: a named reviewer's pass on what is generated, a solicitor's view, an accountant's view on VAT, and the Owner's real-money switch, last. No retroactive change: virtual platform-fee postings already in the books stay as recorded history. [owner-defined, 2026-11-27]\n- **Noted on 2026-11-27, in the afternoon, on the Owner's word, the note above kept as it was:** the gates before anything is charged are five, a scholar's view on the fee's form added to the four gates named in the note above: a named reviewer's pass on what is generated; a solicitor's view on consumer status, subscription duties and the regulatory line; an accountant's view on VAT and the books; a scholar's view on the fee's form; and then the Owner's real-money switch, last. The terms open to new entities only, on the day the round that sets them lands; an entity established before then keeps the superseded terms unless its owner chooses the new ones. Nothing is charged. [owner-defined, 2026-11-27]",
     "vision": "- A living, AI-mediated platform that takes any person's challenge, in any realm or domain of life and work, designs the best solution, and establishes a living enterprise that delivers it and then runs, defends, heals, learns and grows itself in faithful service of the founder's intent, ethically, compliantly and for the benefit of all humanity [owner-defined: the vision, section 1, shortened here].",
     "mission": "- Democratise working, AI-mediate human work so it is safer and easier, and resolve the challenges people face in every domain, with ethics that bind the design: integrity, compassion, excellence, halal compliance, stewardship and beneficence [owner-defined: the vision, section 2].\n- The Owner has also stated a personal intention for this work. By the Owner's decision of 2026-10-13 it is held privately and is not published here [owner-defined].",
     "strategy": "The vision measures \"available to all\" by which switches the Owner has turned. They are turned in this order, each only by the Owner [owner-defined: the vision, section 14; the order ruled 2026-10-12]:\n1. Readiness on the Owner's machine: the register closed down and the final audit run [plan item P3.30].\n2. Sign-in on [plan item P4.1].\n3. A private deploy on one free small machine [plan item P4.5].\n4. Invited adults, then self-serve sign-up [plan item P4.2].\n5. Outside models, as accelerants only [plan item P4.3].\n6. Real money, last, after review [plan item P4.6].\nA managed database is left for later [deferred; plan item P4.4]."
@@ -490,9 +514,9 @@
   "status": 200,
   "body": {
    "scope": "workstation",
-   "owner": "w1105-made-up-admin-da2d9e",
+   "owner": "w1105-made-up-admin-8444c7",
    "executive_summary": "- Workstation takes any person's challenge and, with its own AI, either helps them do the work themselves or builds them a living enterprise that delivers the solution and then runs itself [owner-defined: the vision, sections 1 and 3A].\n- It exists to give everyone the capability that only the largest organisations have had [owner-defined: the vision, section 14].\n- Today it runs on the Owner's machine, with a local model, in virtual money, with sign-in off, and with no users but the Owner and no income [observed].\n- The Owner works on it full time and prefers to start without cost [owner-defined, 2026-10-13].",
-   "concept": "- **Domain Working**: tools for a person's own work across six domains - Religion, Science, Education, Law, Employment and Career, and Care. The first people it is offered to are those using the Law, Employment and Career, and Education tools [owner-defined: the vision, section 3A; ruling of 2026-10-10].\n- **The Quran Education Platform** is the Religion domain's flagship and stays free [owner-defined: the vision, appendix A; ruling of 2026-10-10].\n- **Concept to commercialisation**: one idea taken end to end into a living enterprise, with a board, a plan, books and a record of every change [owner-defined: the vision, section 4; observed in `agentic_core/api/change_control.py`].\n- **Each enterprise is an economic organism**: it pays the platform 25% of its profit first, for updates and maintenance, and from what remains it pays its own owner 20 parts in a hundred, reinvests in itself and gives to causes, in virtual money until the Owner directs real rails [owner-defined: the vision, section 12; ruling of 2026-10-12; amended by the Owner on 2026-11-22]. Before 2026-11-22 this read: \"it pays its owner a share, reinvests in itself and gives to causes, in virtual money until the Owner directs real rails.\"\n- **Noted on 2026-11-27, on the Owner's word, the bullet above kept as it was:** model C, \"free to build, flat fee to operate\", is the launch hypothesis. The Quran Education Platform, every Domain and the whole journey up to establishing an entity stay free; an established commercial entity would pay £12 a month or £120 a year from its 4th operating month, and a charitable, non-distributing or paused entity pays nothing; AI work is included up to a fair-use ceiling, past which the entity runs on the floor, with no overage bills. There is no default profit share and no default generation fee: the platform's \"25% of its profit first\" in the bullet above, and the generation fee of GBP 99, are kept as superseded options, not deleted. Nothing is charged until four gates are met: a named reviewer's pass on what is generated, a solicitor's view, an accountant's view on VAT, and the Owner's real-money switch, last. No retroactive change: virtual platform-fee postings already in the books stay as recorded history. [owner-defined, 2026-11-27]",
+   "concept": "- **Domain Working**: tools for a person's own work across six domains - Religion, Science, Education, Law, Employment and Career, and Care. The first people it is offered to are those using the Law, Employment and Career, and Education tools [owner-defined: the vision, section 3A; ruling of 2026-10-10].\n- **The Quran Education Platform** is the Religion domain's flagship and stays free [owner-defined: the vision, appendix A; ruling of 2026-10-10].\n- **Concept to commercialisation**: one idea taken end to end into a living enterprise, with a board, a plan, books and a record of every change [owner-defined: the vision, section 4; observed in `agentic_core/api/change_control.py`].\n- **Each enterprise is an economic organism**: it pays the platform 25% of its profit first, for updates and maintenance, and from what remains it pays its own owner 20 parts in a hundred, reinvests in itself and gives to causes, in virtual money until the Owner directs real rails [owner-defined: the vision, section 12; ruling of 2026-10-12; amended by the Owner on 2026-11-22]. Before 2026-11-22 this read: \"it pays its owner a share, reinvests in itself and gives to causes, in virtual money until the Owner directs real rails.\"\n- **Noted on 2026-11-27, on the Owner's word, the bullet above kept as it was:** model C, \"free to build, flat fee to operate\", is the launch hypothesis. The Quran Education Platform, every Domain and the whole journey up to establishing an entity stay free; an established commercial entity would pay £12 a month or £120 a year from its 4th operating month, and a charitable, non-distributing or paused entity pays nothing; AI work is included up to a fair-use ceiling, past which the entity runs on the floor, with no overage bills. There is no default profit share and no default generation fee: the platform's \"25% of its profit first\" in the bullet above, and the generation fee of GBP 99, are kept as superseded options, not deleted. Nothing is charged until four gates are met: a named reviewer's pass on what is generated, a solicitor's view, an accountant's view on VAT, and the Owner's real-money switch, last. No retroactive change: virtual platform-fee postings already in the books stay as recorded history. [owner-defined, 2026-11-27]\n- **Noted on 2026-11-27, in the afternoon, on the Owner's word, the note above kept as it was:** the gates before anything is charged are five, a scholar's view on the fee's form added to the four gates named in the note above: a named reviewer's pass on what is generated; a solicitor's view on consumer status, subscription duties and the regulatory line; an accountant's view on VAT and the books; a scholar's view on the fee's form; and then the Owner's real-money switch, last. The terms open to new entities only, on the day the round that sets them lands; an entity established before then keeps the superseded terms unless its owner chooses the new ones. Nothing is charged. [owner-defined, 2026-11-27]",
    "vision": "- A living, AI-mediated platform that takes any person's challenge, in any realm or domain of life and work, designs the best solution, and establishes a living enterprise that delivers it and then runs, defends, heals, learns and grows itself in faithful service of the founder's intent, ethically, compliantly and for the benefit of all humanity [owner-defined: the vision, section 1, shortened here].",
    "mission": "- Democratise working, AI-mediate human work so it is safer and easier, and resolve the challenges people face in every domain, with ethics that bind the design: integrity, compassion, excellence, halal compliance, stewardship and beneficence [owner-defined: the vision, section 2].\n- The Owner has also stated a personal intention for this work. By the Owner's decision of 2026-10-13 it is held privately and is not published here [owner-defined].",
    "strategy": "W1105 made up: a strategy edited by hand after the entry",
@@ -505,7 +529,7 @@
    ],
    "objectives": [
     {
-     "id": "obj-3c20e1b7",
+     "id": "obj-510ba788",
      "title": "Sign-in on, with every route asking who is calling or declared public",
      "kpi": "the perimeter register, `docs/PUBLIC_ROUTES.json`",
      "timeline": "in rounds; no date is promised",
@@ -516,10 +540,10 @@
      "source": "ratified document",
      "plan_item": "P4.1",
      "measure_as_ratified": "the perimeter register, `docs/PUBLIC_ROUTES.json`",
-     "created_at": "2026-11-28T02:04:50Z"
+     "created_at": "2026-11-28T05:23:59Z"
     },
     {
-     "id": "obj-2e5030f4",
+     "id": "obj-4f53c056",
      "title": "One person's journey measured end to end",
      "kpi": "",
      "timeline": "in rounds; no date is promised",
@@ -530,10 +554,10 @@
      "source": "ratified document",
      "plan_item": "P5.1",
      "measure_as_ratified": "NOT MEASURED - a kept journey test",
-     "created_at": "2026-11-28T02:04:50Z"
+     "created_at": "2026-11-28T05:23:59Z"
     },
     {
-     "id": "obj-f19961a1",
+     "id": "obj-002261ae",
      "title": "A price derived from the books and never typed",
      "kpi": "",
      "timeline": "in rounds; no date is promised",
@@ -544,10 +568,10 @@
      "source": "ratified document",
      "plan_item": "P5.2",
      "measure_as_ratified": "NOT MEASURED",
-     "created_at": "2026-11-28T02:04:50Z"
+     "created_at": "2026-11-28T05:23:59Z"
     },
     {
-     "id": "obj-01aaf18b",
+     "id": "obj-ff4def84",
      "title": "What is not for sale, stated plainly",
      "kpi": "",
      "timeline": "in rounds; no date is promised",
@@ -558,10 +582,10 @@
      "source": "ratified document",
      "plan_item": "P5.5",
      "measure_as_ratified": "NOT MEASURED - a published statement",
-     "created_at": "2026-11-28T02:04:50Z"
+     "created_at": "2026-11-28T05:23:59Z"
     },
     {
-     "id": "obj-0c35ca8a",
+     "id": "obj-dbb067b4",
      "title": "A reviewed tool says the review it has reached",
      "kpi": "the review records, read at the call",
      "timeline": "in rounds; no date is promised",
@@ -572,10 +596,10 @@
      "source": "ratified document",
      "plan_item": "P5.15",
      "measure_as_ratified": "the review records, read at the call",
-     "created_at": "2026-11-28T02:04:50Z"
+     "created_at": "2026-11-28T05:23:59Z"
     },
     {
-     "id": "obj-43dbd6be",
+     "id": "obj-483b6c4a",
      "title": "The open rows of the register closed",
      "kpi": "`docs/FOLLOWUPS.json`, counted at the call",
      "timeline": "in rounds; no date is promised",
@@ -586,10 +610,10 @@
      "source": "ratified document",
      "plan_item": "P3.30",
      "measure_as_ratified": "`docs/FOLLOWUPS.json`, counted at the call",
-     "created_at": "2026-11-28T02:04:50Z"
+     "created_at": "2026-11-28T05:23:59Z"
     }
    ],
-   "updated_at": "2026-11-28T02:04:50Z",
+   "updated_at": "2026-11-28T05:23:59Z",
    "provenance": {
     "field_sources": {
      "strategy": "owner_supplied",
@@ -606,15 +630,15 @@
    },
    "refreshes": [
     {
-     "id": "refresh-da27064c2a",
+     "id": "refresh-f14473515b",
      "layer": "strategic",
-     "at": "2026-11-28T02:04:50Z",
+     "at": "2026-11-28T05:23:58Z",
      "trigger": "never_refreshed",
      "forced": false,
      "reason": "this layer has NEVER been refreshed, which is not the same as refreshed long ago - there is no previous quarterly refresh to measure from",
      "signal": null,
      "plan_field": "strategy",
-     "content": "[as of 2026-11-28 02:04 UTC] Strategic position derived from the plan itself: 0 aim(s) and 0 objective(s) on the roadmap; no vision is on record; no mission is on record.",
+     "content": "[as of 2026-11-28 05:23 UTC] Strategic position derived from the plan itself: 0 aim(s) and 0 objective(s) on the roadmap; no vision is on record; no mission is on record.",
      "replaced": null,
      "replaced_was_empty": true,
      "served_by": "deterministic-floor",
@@ -624,15 +648,15 @@
      "withheld_reason": null
     },
     {
-     "id": "refresh-f49f763b5f",
+     "id": "refresh-dbbd1abba0",
      "layer": "action_plan",
-     "at": "2026-11-28T02:04:50Z",
+     "at": "2026-11-28T05:23:58Z",
      "trigger": "never_refreshed",
      "forced": false,
      "reason": "this layer has NEVER been refreshed, which is not the same as refreshed long ago - there is no previous weekly refresh to measure from",
      "signal": null,
      "plan_field": "action_plan",
-     "content": "[as of 2026-11-28 02:04 UTC] Action position derived from the plan itself: 0 open objective(s), of which 0 record no progress at all; the roadmap carries no open objective.",
+     "content": "[as of 2026-11-28 05:23 UTC] Action position derived from the plan itself: 0 open objective(s), of which 0 record no progress at all; the roadmap carries no open objective.",
      "replaced": null,
      "replaced_was_empty": true,
      "served_by": "deterministic-floor",
@@ -642,29 +666,29 @@
      "withheld_reason": null
     }
    ],
-   "action_plan": "[as of 2026-11-28 02:04 UTC] Action position derived from the plan itself: 0 open objective(s), of which 0 record no progress at all; the roadmap carries no open objective.",
+   "action_plan": "[as of 2026-11-28 05:23 UTC] Action position derived from the plan itself: 0 open objective(s), of which 0 record no progress at all; the roadmap carries no open objective.",
    "owner_source": "the authenticated principal (a client-supplied owner is not trusted while auth is enabled)",
    "owner_edits": {
-    "executive_summary": "2026-11-28T02:04:50Z",
-    "concept": "2026-11-28T02:04:50Z",
-    "vision": "2026-11-28T02:04:50Z",
-    "mission": "2026-11-28T02:04:50Z",
-    "strategy": "2026-11-28T02:04:50Z"
+    "executive_summary": "2026-11-28T05:23:59Z",
+    "concept": "2026-11-28T05:23:59Z",
+    "vision": "2026-11-28T05:23:59Z",
+    "mission": "2026-11-28T05:23:59Z",
+    "strategy": "2026-11-28T05:23:59Z"
    },
    "owner_edits_by": {
-    "executive_summary": "w1105-made-up-admin-da2d9e",
-    "concept": "w1105-made-up-admin-da2d9e",
-    "vision": "w1105-made-up-admin-da2d9e",
-    "mission": "w1105-made-up-admin-da2d9e",
-    "strategy": "w1105-made-up-admin-da2d9e"
+    "executive_summary": "w1105-made-up-admin-8444c7",
+    "concept": "w1105-made-up-admin-8444c7",
+    "vision": "w1105-made-up-admin-8444c7",
+    "mission": "w1105-made-up-admin-8444c7",
+    "strategy": "w1105-made-up-admin-8444c7"
    },
    "entered_from_ratified_document": {
     "document": "docs/business/BUSINESS_PLAN.md",
-    "sha256": "2833df2f14c4e358d7a0ae7615e1c6e5900a0d6a8d35b8ed943ca3b2b917475e",
+    "sha256": "ce7ba805fc3cffbd3eef6cca4bbc01fabbf0d6cdbb16c9a12ee2dcf81c879bf7",
     "ratified_on": "2026-10-13",
     "changed_since_ratification": {
      "on": "2026-11-27",
-     "what": "a dated note that model C, free to build and a flat fee to operate, is the launch hypothesis, under Concept, the earlier figures kept as superseded options"
+     "what": "a dated note under Concept that the gates before anything is charged are five"
     },
     "changes_since_ratification": [
      {
@@ -678,10 +702,14 @@
      {
       "on": "2026-11-27",
       "what": "a dated note that model C, free to build and a flat fee to operate, is the launch hypothesis, under Concept, the earlier figures kept as superseded options"
+     },
+     {
+      "on": "2026-11-27",
+      "what": "a dated note under Concept that the gates before anything is charged are five"
      }
     ],
-    "entered_at": "2026-11-28T02:04:50Z",
-    "entered_by": "w1105-made-up-admin-da2d9e",
+    "entered_at": "2026-11-28T05:23:59Z",
+    "entered_by": "w1105-made-up-admin-8444c7",
     "by_verified": true,
     "basis": "ratified by the Owner on 2026-10-13; entered from that document by one action of the Owner's, on the Owner's instruction of 2026-10-14. The text was not typed field by field",
     "not_entered": [
@@ -699,11 +727,11 @@
   "status": 200,
   "body": {
    "document": "docs/business/BUSINESS_PLAN.md",
-   "sha256": "2833df2f14c4e358d7a0ae7615e1c6e5900a0d6a8d35b8ed943ca3b2b917475e",
+   "sha256": "ce7ba805fc3cffbd3eef6cca4bbc01fabbf0d6cdbb16c9a12ee2dcf81c879bf7",
    "ratified_on": "2026-10-13",
    "changed_since": {
     "on": "2026-11-27",
-    "what": "a dated note that model C, free to build and a flat fee to operate, is the launch hypothesis, under Concept, the earlier figures kept as superseded options"
+    "what": "a dated note under Concept that the gates before anything is charged are five"
    },
    "changes": [
     {
@@ -717,11 +745,15 @@
     {
      "on": "2026-11-27",
      "what": "a dated note that model C, free to build and a flat fee to operate, is the launch hypothesis, under Concept, the earlier figures kept as superseded options"
+    },
+    {
+     "on": "2026-11-27",
+     "what": "a dated note under Concept that the gates before anything is charged are five"
     }
    ],
    "fields": {
     "executive_summary": "- Workstation takes any person's challenge and, with its own AI, either helps them do the work themselves or builds them a living enterprise that delivers the solution and then runs itself [owner-defined: the vision, sections 1 and 3A].\n- It exists to give everyone the capability that only the largest organisations have had [owner-defined: the vision, section 14].\n- Today it runs on the Owner's machine, with a local model, in virtual money, with sign-in off, and with no users but the Owner and no income [observed].\n- The Owner works on it full time and prefers to start without cost [owner-defined, 2026-10-13].",
-    "concept": "- **Domain Working**: tools for a person's own work across six domains - Religion, Science, Education, Law, Employment and Career, and Care. The first people it is offered to are those using the Law, Employment and Career, and Education tools [owner-defined: the vision, section 3A; ruling of 2026-10-10].\n- **The Quran Education Platform** is the Religion domain's flagship and stays free [owner-defined: the vision, appendix A; ruling of 2026-10-10].\n- **Concept to commercialisation**: one idea taken end to end into a living enterprise, with a board, a plan, books and a record of every change [owner-defined: the vision, section 4; observed in `agentic_core/api/change_control.py`].\n- **Each enterprise is an economic organism**: it pays the platform 25% of its profit first, for updates and maintenance, and from what remains it pays its own owner 20 parts in a hundred, reinvests in itself and gives to causes, in virtual money until the Owner directs real rails [owner-defined: the vision, section 12; ruling of 2026-10-12; amended by the Owner on 2026-11-22]. Before 2026-11-22 this read: \"it pays its owner a share, reinvests in itself and gives to causes, in virtual money until the Owner directs real rails.\"\n- **Noted on 2026-11-27, on the Owner's word, the bullet above kept as it was:** model C, \"free to build, flat fee to operate\", is the launch hypothesis. The Quran Education Platform, every Domain and the whole journey up to establishing an entity stay free; an established commercial entity would pay £12 a month or £120 a year from its 4th operating month, and a charitable, non-distributing or paused entity pays nothing; AI work is included up to a fair-use ceiling, past which the entity runs on the floor, with no overage bills. There is no default profit share and no default generation fee: the platform's \"25% of its profit first\" in the bullet above, and the generation fee of GBP 99, are kept as superseded options, not deleted. Nothing is charged until four gates are met: a named reviewer's pass on what is generated, a solicitor's view, an accountant's view on VAT, and the Owner's real-money switch, last. No retroactive change: virtual platform-fee postings already in the books stay as recorded history. [owner-defined, 2026-11-27]",
+    "concept": "- **Domain Working**: tools for a person's own work across six domains - Religion, Science, Education, Law, Employment and Career, and Care. The first people it is offered to are those using the Law, Employment and Career, and Education tools [owner-defined: the vision, section 3A; ruling of 2026-10-10].\n- **The Quran Education Platform** is the Religion domain's flagship and stays free [owner-defined: the vision, appendix A; ruling of 2026-10-10].\n- **Concept to commercialisation**: one idea taken end to end into a living enterprise, with a board, a plan, books and a record of every change [owner-defined: the vision, section 4; observed in `agentic_core/api/change_control.py`].\n- **Each enterprise is an economic organism**: it pays the platform 25% of its profit first, for updates and maintenance, and from what remains it pays its own owner 20 parts in a hundred, reinvests in itself and gives to causes, in virtual money until the Owner directs real rails [owner-defined: the vision, section 12; ruling of 2026-10-12; amended by the Owner on 2026-11-22]. Before 2026-11-22 this read: \"it pays its owner a share, reinvests in itself and gives to causes, in virtual money until the Owner directs real rails.\"\n- **Noted on 2026-11-27, on the Owner's word, the bullet above kept as it was:** model C, \"free to build, flat fee to operate\", is the launch hypothesis. The Quran Education Platform, every Domain and the whole journey up to establishing an entity stay free; an established commercial entity would pay £12 a month or £120 a year from its 4th operating month, and a charitable, non-distributing or paused entity pays nothing; AI work is included up to a fair-use ceiling, past which the entity runs on the floor, with no overage bills. There is no default profit share and no default generation fee: the platform's \"25% of its profit first\" in the bullet above, and the generation fee of GBP 99, are kept as superseded options, not deleted. Nothing is charged until four gates are met: a named reviewer's pass on what is generated, a solicitor's view, an accountant's view on VAT, and the Owner's real-money switch, last. No retroactive change: virtual platform-fee postings already in the books stay as recorded history. [owner-defined, 2026-11-27]\n- **Noted on 2026-11-27, in the afternoon, on the Owner's word, the note above kept as it was:** the gates before anything is charged are five, a scholar's view on the fee's form added to the four gates named in the note above: a named reviewer's pass on what is generated; a solicitor's view on consumer status, subscription duties and the regulatory line; an accountant's view on VAT and the books; a scholar's view on the fee's form; and then the Owner's real-money switch, last. The terms open to new entities only, on the day the round that sets them lands; an entity established before then keeps the superseded terms unless its owner chooses the new ones. Nothing is charged. [owner-defined, 2026-11-27]",
     "vision": "- A living, AI-mediated platform that takes any person's challenge, in any realm or domain of life and work, designs the best solution, and establishes a living enterprise that delivers it and then runs, defends, heals, learns and grows itself in faithful service of the founder's intent, ethically, compliantly and for the benefit of all humanity [owner-defined: the vision, section 1, shortened here].",
     "mission": "- Democratise working, AI-mediate human work so it is safer and easier, and resolve the challenges people face in every domain, with ethics that bind the design: integrity, compassion, excellence, halal compliance, stewardship and beneficence [owner-defined: the vision, section 2].\n- The Owner has also stated a personal intention for this work. By the Owner's decision of 2026-10-13 it is held privately and is not published here [owner-defined].",
     "strategy": "The vision measures \"available to all\" by which switches the Owner has turned. They are turned in this order, each only by the Owner [owner-defined: the vision, section 14; the order ruled 2026-10-12]:\n1. Readiness on the Owner's machine: the register closed down and the final audit run [plan item P3.30].\n2. Sign-in on [plan item P4.1].\n3. A private deploy on one free small machine [plan item P4.5].\n4. Invited adults, then self-serve sign-up [plan item P4.2].\n5. Outside models, as accelerants only [plan item P4.3].\n6. Real money, last, after review [plan item P4.6].\nA managed database is left for later [deferred; plan item P4.4]."
@@ -803,11 +835,11 @@
    "cannot_because": null,
    "already_entered": {
     "document": "docs/business/BUSINESS_PLAN.md",
-    "sha256": "2833df2f14c4e358d7a0ae7615e1c6e5900a0d6a8d35b8ed943ca3b2b917475e",
+    "sha256": "ce7ba805fc3cffbd3eef6cca4bbc01fabbf0d6cdbb16c9a12ee2dcf81c879bf7",
     "ratified_on": "2026-10-13",
     "changed_since_ratification": {
      "on": "2026-11-27",
-     "what": "a dated note that model C, free to build and a flat fee to operate, is the launch hypothesis, under Concept, the earlier figures kept as superseded options"
+     "what": "a dated note under Concept that the gates before anything is charged are five"
     },
     "changes_since_ratification": [
      {
@@ -821,10 +853,14 @@
      {
       "on": "2026-11-27",
       "what": "a dated note that model C, free to build and a flat fee to operate, is the launch hypothesis, under Concept, the earlier figures kept as superseded options"
+     },
+     {
+      "on": "2026-11-27",
+      "what": "a dated note under Concept that the gates before anything is charged are five"
      }
     ],
-    "entered_at": "2026-11-28T02:04:50Z",
-    "entered_by": "w1105-made-up-admin-da2d9e",
+    "entered_at": "2026-11-28T05:23:59Z",
+    "entered_by": "w1105-made-up-admin-8444c7",
     "by_verified": true,
     "basis": "ratified by the Owner on 2026-10-13; entered from that document by one action of the Owner's, on the Owner's instruction of 2026-10-14. The text was not typed field by field",
     "not_entered": [
@@ -843,7 +879,7 @@
   }
  },
  "names": {
-  "admin": "w1105-made-up-admin-da2d9e",
-  "user": "w1105-made-up-person-e53ba2"
+  "admin": "w1105-made-up-admin-8444c7",
+  "user": "w1105-made-up-person-364fb3"
  }
 }

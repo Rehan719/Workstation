@@ -821,6 +821,16 @@ THE UK (.co.uk) DOMAIN, REPORTED 2026-11-27 (W1262, from the Owner's local sessi
   alternates; and one Search Console property per domain, verified by the Owner at each DNS host, or by a tag or
   file the app serves. A later round (W1263) builds it; it had not landed when this was recorded.
 
+RULED 2026-11-27, IN THE AFTERNOON (W1501; the Owner's decisions a1 and a2, the recommendations accepted):
+- The .com's www name is given an A record at its DNS host, DNS only, naming the release machine's static address.
+  The Owner's local session reported it added that day at 12:22:30 UK time, the .com's apex record unchanged, and a
+  public resolver giving the new answer 14 seconds later. HTTPS on the www name waits until the front is given that
+  name.
+- Search Console: one Domain property per domain, each verified by a DNS TXT record at that domain's DNS host. The
+  local session reported both added and verified that day; one DNS host's offer to let Search Console sign in to it
+  and write the record itself was declined, no sitemap was submitted, and the verification token is not recorded
+  here.
+
 **Step 13. The external model, only when the Owner turns it on: its key in Secret Manager, never in the tree or the metadata (W1258)**
 [sm-enable] [sm-create] [sm-grant] [sm-roles] [sm-access] [sm-payload] [vm-token] [vm-scopes] [vm-sa] [sa-default]
 [sa-create] [sa-users] [sa-wait] [proj-iam] [ar-repo-iam] [ar-access] [logging-roles] [monitoring-roles] [dcg] [vm]
@@ -922,6 +932,22 @@ is granted on the repository alone) and the Secret Manager Secret Accessor role 
 NOT yet moved onto it: its account, scopes and metadata were not touched, and wait for W1242, W1242c and W1258 to be
 deployed. The provider's key EXPIRES on 2026-12-27: before then a new key is made at the provider and added to the
 secret as a new version, which the startup script reads at the next start (FU-1946).
+
+RULED 2026-11-27, IN THE AFTERNOON (W1501; the Owner's decision a3, the recommendation accepted): once the machine
+is moved onto its own service account, the Editor role is removed from the project's default compute service account
+if nothing else uses it, which is checked first. Until then the default account keeps the role, as read above.
+
+### The external model, as ruled on 2026-11-27
+
+A small Anthropic model, on the Owner's own key, with a £20 monthly spend cap set at the provider; the platform's
+hourly external cap stays (the Owner's ruling 3 of the morning of 2026-11-27, W1260). It is turned on only after
+W1242, W1242c and W1258 are deployed, and only by the Owner, as step 13 above sets out: the key goes only into
+Secret Manager, never into chat or a file; the machine reads it at boot; and the Owner sets the three metadata keys.
+The tree's default stays off. Religious content and health or care material never leave the platform, and Education
+leaves only on the person's adult-learner confirmation (ruling 4; W1261 built the confirmation, and the afternoon's
+decision 7 writes the bars into the register of barred classes, round W1508). Proposed by the round design, not
+ruled: the £20 cap is shared by every entity and the AI CEO, so a fair-use ceiling that cannot be read sends the
+work to the floor (round W1635).
 
 ## Payments & money safety (READ BEFORE LAUNCH)
 

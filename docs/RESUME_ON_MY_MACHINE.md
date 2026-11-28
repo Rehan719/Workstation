@@ -3,7 +3,7 @@
 When you want to continue locally, open Claude Code (Claude Opus 5.5) **in your local clone** (`~\Workstation`)
 and paste the block below as your first message. Nothing else is needed.
 
-Updated 2026-11-27 (W1131, W1164, W1184, W1187, W1188, W1190, W1191, W1192, W1193, W1193b, W1193c, W1199, W1193d, W1234, W1260, W1262). The cloud session works in 8-hour cycles into December, until the plan's
+Updated 2026-11-27 (W1131, W1164, W1184, W1187, W1188, W1190, W1191, W1192, W1193, W1193b, W1193c, W1199, W1193d, W1234, W1260, W1262, W1501). The cloud session works in 8-hour cycles into December, until the plan's
 build items are closed and the final audit has run (2026-12-31 at the latest), and pushes to `main-l1fsqo`. While
 it runs, the local session works on a branch of its own (step 1), so the two never push to the same branch.
 
@@ -191,6 +191,19 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   moved (FU-1943), and the provider's key expires on 2026-12-27 (FU-1946); and your wish for search, the UK domain
   first in the UK and the .com elsewhere, is built by a later round (W1263). W1262 recorded each where the work
   reads it.
+- **Ruled on the afternoon of 2026-11-27:** the three decisions of that afternoon and the twenty-one of the Retry 9
+  assessment, each taken as recommended, in your words "I want to go with your recommendations.": a www record for
+  the .com, which your local session added that day; one Search Console Domain property per domain, both verified
+  that day; the Editor role taken off the default compute account once the machine has its own, if nothing else uses
+  it (FU-1943); and the precaution the Owner accepted was taken on 2026-11-27 (FU-1942). The gates before anything
+  is charged are five: a named reviewer's pass on what is generated; a solicitor's view on consumer status,
+  subscription duties and the regulatory line; an accountant's view on VAT and the books; a scholar's view on the
+  fee's form; and then the Owner's real-money switch, last. The operating fee is shown to administrators only until
+  the retest, which the site passes when the retest-path rounds are landed and deployed and your walk finds none of
+  findings 1 to 10 again; the terms open to new entities only, on the day round W1636 lands; and the solicitor's
+  written questions gain the operating fee's duties, what erasure does to a living entity, the one sentence for
+  invited founders, and agreement acceptance, cancellation and refunds (FU-1817). W1501 recorded each where the work
+  reads it, and nothing is charged.
 - **Still yours:**
   - Merge the open pull request from `main-l1fsqo` when you are ready, or ask the cloud session to merge it
     once green, as you did for PR #463, PR #465 and PR #466.
