@@ -56,11 +56,22 @@ _KEPT_IN_DOMAINS = _dc1242.kept_in_domains(confirmable=True)
 #  and no child's details were entered, and the religious-content screen flags nothing in it
 #  (data_class.education_class); otherwise it declares nothing, stays on the platform and says why and how to tick it.
 #  Religion and care are unchanged: kept in, whatever is ticked.
+#  W1697 (FU-1996; the Owner's ruling 4 of 2026-11-27, and the Owner's decision 7 of 2026-11-28, which keeps the
+#  external switch off until that row is fixed) - OUTSIDE THE KEPT DOMAINS, THE REST OF THE ONE RULE. A journey or an
+#  establishment read only the table above and the religious-content screen, so a care matter or a child named in a
+#  science or enterprise journey ("a fatigue study for night nurses", "a booklet for a Year 6 class") was declared
+#  person_entered and could leave with the switch on. The safer reading is taken (the coordinator's call): a domain kept
+#  by its own words, a child or a children's stage of education, and care or health material named in what a journey
+#  sends, or in what an establishment carries beside its problem, keep it on the platform, and its answer says why
+#  (data_class.why_kept: the one rule decides). An education journey reads the same through education_class.
 
 
 def journey_data_class(domain: Any, problem: Any, adult_learners_confirmed: Any = False) -> Dict[str, Any]:
     """W1242 - the class a journey's calls declare, or None (nothing declared, so nothing leaves), and why.
-    W1261 - an education journey reads the person's tick for this journey (JSON true only)."""
+    W1261 - an education journey reads the person's tick for this journey (JSON true only).
+    W1697 (FU-1996) - outside the kept domains the rest of the one rule is read after the religious-content screen
+    (data_class.why_kept): the domain by its own words, then a child or a children's stage of education, or care or
+    health material, named in the problem or the domain's words."""
     d = str(domain or "").strip().lower()
     if d == "education":                 # W1261 - the Owner's ruling 4 of 2026-11-27
         return _dc1242.education_class(adult_learners_confirmed, problem, what="this journey")
@@ -78,6 +89,15 @@ def journey_data_class(domain: Any, problem: Any, adult_learners_confirmed: Any 
         return {"data_class": None, "may_leave": False,
                 "basis": ("nothing is declared, so no call of this journey leaves the platform: the problem "
                           + str(_scr.get("names")) + ", and religious content is not sent outside the platform")}
+    #  W1697 (FU-1996) - and the rest of the one rule: a domain kept by its own words ("elderly care", "adult
+    #  education"), a child or a children's stage of education, or care or health material, named in the problem or the
+    #  domain's words, which the journey's prompts carry; the journey declares nothing and its answer says why
+    _kept1697 = _dc1242.why_kept(d, problem)
+    if _kept1697:
+        return {"data_class": None, "may_leave": False,
+                "basis": ("nothing is declared, so no call of this journey leaves the platform: "
+                          + ("" if _kept1697["by"] == "domain" else "what the journey sends ")
+                          + _kept1697["names"] + ", and " + _kept1697["why"])}
     return {"data_class": "person_entered", "may_leave": True,
             "basis": ("declared person_entered: the journey sends the founder's own business text with the "
                       "platform's own prompts composed around it. An external provider is sent it only with the "
@@ -212,6 +232,13 @@ def _carried_screened1242c(req: Any) -> Any:
         if _stage1261:
             return {"flagged": True, "names": f"names a children's stage of education ({_stage1261})",
                     "why": "children's education stays on the platform, whether or not the box is ticked"}
+    #  W1697 (FU-1996) - and the rest of the one rule, in every domain (a kept domain declares nothing already): a child
+    #  or a children's stage of education, or care or health material, named in what the request carries beside its
+    #  problem keeps the establishment on the platform, and its notice says why (data_class.why_kept, with no domain:
+    #  the journey's class reads the domain and the problem)
+    _kept1697 = _dc1242.why_kept(None, *texts)
+    if _kept1697:
+        return {"flagged": True, "names": _kept1697["names"], "why": _kept1697["why"], "by": _kept1697["by"]}
     return None
 
 

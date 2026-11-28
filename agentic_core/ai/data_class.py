@@ -141,14 +141,40 @@ CHILDREN_STAGE = _re1261.compile(
     r"|\A\s*(?:year|yr|grade)\s*(?:[1-9]|1[0-3])\b", _re1261.IGNORECASE)
 
 
+#  W1697's review 2 (FU-1996) - THE RULE'S TWO OTHER SCREENS READ A TEXT AS THE RELIGIOUS-CONTENT SCREEN DOES, TOO. That
+#  screen reads a text folded (subject_screen._words: a mark over or under a letter dropped, a full-width or styled
+#  letter read as itself and, since W1689, a character that is not seen, a soft hyphen or a zero-width space, dropped);
+#  this one and the care-and-health screen read it only as written, so "night nurses" typed with an accent, in
+#  full-width letters or pasted with a soft hyphen inside a word (text copied from a PDF or a web page often carries
+#  one) was care material the rule did not see, and it left with the switch on from every caller of the rule, while
+#  "tafsir" written the same way stayed. Each now reads a text as written first, as before, and only when that finds
+#  nothing, any text holding a character outside ASCII as that screen folds it (its fold, reused, not copied). A text
+#  of ASCII alone is read as written alone, so no reading made before changes and an identifier ("year_6_class_id") is
+#  not split into words. Like every screen of the rule it can flag, never clear.
+def _folded_named1697(rx: Any, texts: Any) -> str:
+    """W1697's review 2 - the first term `rx` finds in any of `texts` that holds a character outside ASCII, read as
+    the religious-content screen folds a text (subject_screen._words), or "" for none."""
+    from agentic_core.religious_domain.subject_screen import _words
+    for t in texts:
+        for part in (t if isinstance(t, (list, tuple)) else [t]):
+            _raw1697 = str(part if part is not None else "")
+            if _raw1697.isascii():
+                continue
+            m = rx.search(_words(_raw1697))
+            if m:
+                return m.group(0).strip()
+    return ""
+
+
 def children_stage_named(*texts: Any) -> str:
-    """W1261 - the first children's stage of education any of `texts` names, as written, or "" for none."""
+    """W1261 - the first children's stage of education any of `texts` names, as written, or "" for none.
+    W1697's review 2 - and, when none is named as written, as the religious-content screen folds a text."""
     for t in texts:
         for part in (t if isinstance(t, (list, tuple)) else [t]):
             m = CHILDREN_STAGE.search(str(part if part is not None else ""))
             if m:
                 return m.group(0).strip()
-    return ""
+    return _folded_named1697(CHILDREN_STAGE, texts)
 
 
 def education_class(confirmed: Any, *texts: Any, what: str = "this request", care_notes: Any = "") -> Dict[str, Any]:
@@ -158,7 +184,9 @@ def education_class(confirmed: Any, *texts: Any, what: str = "this request", car
                  counts), the religious-content screen flags none of `texts` and none names a children's stage of
                  education (children_stage_named), and no `care_notes` are given (a lesson plan's notes on its
                  learners' special educational needs: care and health material, which the Owner's ruling keeps on
-                 the platform whatever is ticked); otherwise None, so no call leaves.
+                 the platform whatever is ticked), and, since W1697 (FU-1996), the one rule finds nothing it keeps in
+                 any of `texts` (why_kept: care or health material named in a topic, task, rubric or learner's work,
+                 as in any other field); otherwise None, so no call leaves.
     may_leave  : whether data_class is one that may leave. adult_learners_confirmed: what the request said.
     said       : what the page shows, in plain words: why it stays on the platform and how the box is ticked, or that
                  it may go. basis: the same for the record, in the journey's words."""
@@ -203,13 +231,26 @@ def education_class(confirmed: Any, *texts: Any, what: str = "this request", car
                 "said": ("Answered on this platform only: what was sent includes notes on the learners' special "
                          "educational needs, which are care and health material, and care and health material is "
                          "never sent to an external AI model, even with the box ticked.")}
+    #  W1697 (FU-1996; the Owner's ruling 4 of 2026-11-27 bars care and health material from leaving, and the Owner's
+    #  decision 7 of 2026-11-28 keeps the external switch off until that row is fixed) - THE REST OF THE ONE RULE, over
+    #  every text the request sends. The screens above read religious content, a children's stage and a lesson plan's care
+    #  notes; care or health material named in a ticked topic, task, rubric or learner's work ("childcare costs for a
+    #  small business", "the eye and pupil dilation for adult nurses") was declared person_entered and could leave. The
+    #  safer reading is taken (the coordinator's call): it stays on the platform whatever is ticked, and says why.
+    _kept1697 = why_kept(None, *texts)
+    if _kept1697:
+        return {"data_class": None, "may_leave": False, "adult_learners_confirmed": True,
+                "basis": (f"nothing is declared, so no call of {what} leaves the platform: it {_kept1697['names']}, "
+                          f"and {_kept1697['why']}, whether or not \"{ADULT_LEARNERS_CONFIRMATION}\" is ticked"),
+                "said": (f"Answered on this platform only: what was sent {_kept1697['names']}, and "
+                         f"{_kept1697['why']}, even with the box ticked.")}
     return {"data_class": "person_entered", "may_leave": True, "adult_learners_confirmed": True,
             "basis": (f"declared person_entered: the person confirmed \"{ADULT_LEARNERS_CONFIRMATION}\" for {what}. "
                       "An external provider is sent it only with the Owner's external-AI switch on, a provider's key "
                       "set and no in-house model reachable, inside the hourly cap on external calls. The "
-                      "religious-content screen did not flag it and it names no children's stage of education, "
-                      "which is not a finding that it holds nothing religious or about children: a screen can flag, "
-                      "never clear"),
+                      "religious-content screen did not flag it, and it names no children's stage of education and "
+                      "no care or health material, which is not a finding that it holds nothing religious, about "
+                      "children or about care: a screen can flag, never clear"),
             "said": (f"You confirmed that the learners are adults and that you entered no child's details, so {what} "
                      "may be sent to an external AI model, if this server has one turned on and no model of its own "
                      f"is running. The confirmation was for {what} only and is not kept.")}
@@ -367,13 +408,15 @@ CARE_HEALTH = _re1261.compile(
 
 
 def care_health_named(*texts: Any) -> str:
-    """W1508 (its review) - the first care or health term any of `texts` names, as written, or "" for none."""
+    """W1508 (its review) - the first care or health term any of `texts` names, as written, or "" for none.
+    W1697's review 2 - and, when none is named as written, as the religious-content screen folds a text
+    (_folded_named1697, above children_stage_named)."""
     for t in texts:
         for part in (t if isinstance(t, (list, tuple)) else [t]):
             m = CARE_HEALTH.search(str(part if part is not None else ""))
             if m:
                 return m.group(0).strip()
-    return ""
+    return _folded_named1697(CARE_HEALTH, texts)
 
 
 def domain_class(data_class: Optional[str], domain: Any, *texts: Any) -> Dict[str, Any]:
@@ -479,3 +522,51 @@ def profile_kept_in(profile_text: Any) -> Optional[str]:
             + ", and the one rule keeps such material on the platform whatever a call declares (the Owner's ruling 4 "
             "of 2026-11-27). It was served on the platform; nothing was refused. The profile's own words are not "
             "repeated here")
+
+
+# ═══ W1697 - THE GENESIS JOURNEY AND THE TICKED EDUCATION FORMS READ THE WHOLE RULE (FU-1996) ═════════════════════════
+#  Since W1682 the saved profile and the fabric's, the native-AI console's and the AI CEO's calls are read by the one
+#  rule (domain_class) before any of them may leave. Two callers read only part of it: the Genesis journey and its
+#  establishment, outside their kept domains, read the table's view and the religious-content screen alone, so a care
+#  matter or a child named in a science or enterprise journey ("a fatigue study for night nurses", "a booklet for a Year
+#  6 class") was declared person_entered; and the ticked Education forms (education_class, W1261) read the
+#  religious-content and children's-stage screens and a lesson plan's care notes, so a care matter named in a ticked
+#  topic, task or learner's work could leave. The Owner's ruling 4 of 2026-11-27 bars religious_content, care_health and
+#  children_education from leaving (BARRED above), and the Owner's decision 7 of 2026-11-28 keeps the external switch
+#  off until that row is fixed; the safer reading is taken (the coordinator's call): a care matter or a child named in
+#  an adult or business request stays on the platform. Each caller asks the rule here and says why in its own sentence.
+def why_kept(domain: Any, *texts: Any) -> Optional[Dict[str, str]]:
+    """W1697 (FU-1996) - WHY THE ONE RULE KEEPS A CALL ON THE PLATFORM, in parts, for a caller that says it in its own
+    sentence: None when the rule lets the call go, else {"by", "names", "why"}. The decision is domain_class's alone
+    (domain_class("person_entered", domain, *texts), called here); the parts are then read from the rule's own
+    functions, in its order and over what it reads (the texts, and the domain's own words): by "domain" (names "its
+    domain is ...", why the clause kept_in gives), by "religious_content" (the religious-content screen's own clause, or
+    that it could not be run), by "children_education" (children_stage_named) or by "care_health" (care_health_named).
+    A reason the rule gives that none of these names (a screen added to it later) is "other": the call is still kept,
+    and a sentence is still given. No word list is copied: each screen is the rule's own."""
+    _rule1697 = domain_class("person_entered", domain, *texts)            # the one rule decides
+    if _rule1697["data_class"] is not None:
+        return None
+    _d1697 = _domain_of1508(domain)
+    if _rule1697.get("kept_by_domain"):
+        return {"by": "domain", "names": f"its domain is {_d1697}", "why": str(kept_in(_d1697))}
+    _said1697 = texts + (_d1697,)                       # what the rule's screens read: the texts and the domain's words
+    from agentic_core.religious_domain.subject_screen import screen_religious_content
+    try:
+        _scr1697 = screen_religious_content(*_said1697)
+    except Exception as exc:                            # noqa: BLE001 - a screen that could not run keeps the call in
+        return {"by": "religious_content", "why": "what a screen cannot read is not sent outside the platform",
+                "names": f"could not be read by the religious-content screen ({type(exc).__name__})"}
+    if _scr1697.get("flagged"):
+        return {"by": "religious_content", "names": str(_scr1697.get("names")),
+                "why": KEPT_IN_SAID["religious_content"]}
+    _child1697 = children_stage_named(*_said1697)
+    if _child1697:
+        return {"by": "children_education", "names": f"names a child or a children's stage of education ({_child1697})",
+                "why": "children's data is not sent outside the platform"}
+    _care1697 = care_health_named(*_said1697)
+    if _care1697:
+        return {"by": "care_health", "names": f"names care or health material ({_care1697})",
+                "why": KEPT_IN_SAID["care_health"]}
+    return {"by": "other", "names": "holds material the one rule keeps on the platform",
+            "why": "the one rule keeps such material on the platform (the Owner's ruling 4 of 2026-11-27)"}
