@@ -30459,10 +30459,47 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
+      "status": "done",
+      "closed_by": "W1691",
+      "note": "",
+      "slot_source": "P4.1, as FU-1962 (W1687), W1688 and W1690: what the shell does when who is signed in changes is that item's readiness for sign-in on",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1691: reproduced first, then fixed. lib/auth.ts's exchange (the silent renewal a 401 starts, W1253) asked whether the sign-in and the refresh token it was asked under were still held once the answer's headers were in, then waited for the body and stored the renewed tokens, or removed the refresh token, without asking again. Reproduced on W1690's tree with the real token layer installed (lib/session.race.test.ts, the refresh route's body held, then let go): after A signed out and B signed in, A's renewed token and refresh token were stored over B's, A's call was sent again under A's renewed token, and the session route then named A, though every panel had last been told of B's sign-in; after a sign-out alone the renewal signed the browser back in as A; after A signed out and in again it replaced the new sign-in's tokens; an answer that could not be read removed B's refresh token. The boot probe (sendSignedOutToLogin) had the same gap: answered after another tab's sign-in, it cleared B's tokens and sent the page to sign in. Built: the renewal now asks again after its last wait, before anything is stored or removed, whether the refresh token is the one it sent and the sign-in is the same by W1688's rule (the same token, or one issued to the same account), and when either has changed it stores nothing, removes nothing and tells nobody; a renewal for the same sign-in still stores and still tells nobody (W1687's order, clear, store, tell, is unchanged). The boot probe keeps the sign-in it asks about and, once answered, does nothing when another sign-in is held now. The rule moved from lib/outputHistory.ts into lib/sameSignIn.ts (new), which imports nothing, so outputHistory.ts's stillSignedInAs and lib/auth.ts ask the one rule without an import cycle. Every other store or removal of a token after a wait was read: the sign-in page's sign-in stores the answer to its own sign-in through setToken, the sign-in page's and the sidebar's sign-outs remove before any wait, ended401 asks right before it sends the page to sign in, and a call sent again carries the token the renewal gave; none is left that stores or removes for a sign-in no longer held. Review 2 registered two low rows by title (w1691_part2_apply.py): a call answered 401 after another tab renewed the same sign-in is not sent again, and the boot probe answered so signs the person out of every tab; an avatar message is sent after its grounding read under whoever is signed in by then. lib/session.race.test.ts (new, nine cases on the token layer): A's renewal after B's sign-in (B's tokens stay, A's call is not sent again, nobody is told, the session is B's), after a sign-out (still signed out), an answer that cannot be read after B's sign-in (B's refresh token stays), after A signed in again (the new sign-in's tokens stay), after another tab stored B's token alone (B's token stays), the ordinary renewal (stored, the call sent again, nobody told), and the boot probe after another tab's sign-in (nothing cleared, nobody sent), with nobody signed in and after its own sign-in was signed out (sent to sign in). Against W1690's tree six of the nine were red; after the fix all nine pass. test_w1688's and test_w1690's pins on where the account is read changed on purpose. test_w1691 holds the rule and its one home, the check after the renewal's last wait and before every store or removal, the probe's check, every file that stores or removes a token, the unit test's lines and this row, and runs that one vitest file."
+    },
+    {
+      "id": "FU-2011",
+      "title": "A call answered 401 after another tab renewed the same sign-in is not sent again, and the boot probe answered so signs the person out of every tab",
+      "why": "Found in W1691's review (2026-11-28) and driven once on W1691's tree (a scratch test on the token layer, not kept): signed in as one made-up account whose access token had run out, a call's 401 held while another tab's renewal stored the account's renewed token and refresh token, then let go. apps/workstation-superapp/src/lib/auth.ts's retryToken sends a refused call again only with a renewal made in its own tab (renewed) and otherwise, when the token held is not the one the call was sent with, returns null; ended401 then does nothing, since the token changed. So the call came back 401 to the page, which says it failed, though the session is good. The boot probe (sendSignedOutToLogin) answered so did worse: its whoami came back 'anonymous', the token held now is the same sign-in by lib/sameSignIn.ts's rule, so it went on to goToSignIn, which cleared the renewed token and refresh token (every tab of the browser signed out) and sent the page to /login?session=ended. Nothing reaches another person: it is the same account throughout. ACCEPT: a call refused after another tab renewed its sign-in is sent again once with the token held now when that token is the same sign-in (W1688's rule, lib/sameSignIn.ts); the boot probe acts on an 'anonymous' answer only when the token held now is the one it asked about, or none; a test holds a call's 401 and the probe's answer across another tab's renewal and finds the call answered and the renewed tokens kept. Blind: send nothing again, and it is red.",
+      "source": "W1691 review (a 401 after another tab renewed the same sign-in, driven on W1691's tree)",
+      "found": "2026-11-28",
+      "files": [
+        "apps/workstation-superapp/src/lib/auth.ts"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.1",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P4.1, as FU-1962 (W1687), W1688 and W1690: what the shell does when who is signed in changes is that item's readiness for sign-in on"
+      "slot_source": "P4.1, as FU-1962 (W1687), W1688, W1690 and W1691: what the shell does when who is signed in changes is that item's readiness for sign-in on"
+    },
+    {
+      "id": "FU-2012",
+      "title": "An avatar message waits for its grounding read before it is sent, and is sent under whoever is signed in by then",
+      "why": "Found in W1691's review (2026-11-28) and driven once on W1691's tree (a scratch rendered test, not kept): the real conversation panel and useAvatarSession mounted, signed in as one made-up account, a message typed and sent, its grounding read (GET /api/v1/vsb) held while that account signed out and a second signed in, then let go: the chat call (POST /api/v1/avatar/chat) was then sent under the second account's token, carrying what the first account typed and the id of the first account's entity. apps/workstation-superapp/src/hooks/useAvatarSession.ts keeps the conversation it was asked in (W1076: asked = conversation.current) and asks about it only when the answer comes; the entity is read inside the call's own arguments (vsb_id: await resolveGroundingVsb()), so the call goes after that read's wait, and the token layer (lib/auth.ts) puts on it the token held as it goes. On the server the call opened an avatar session for the second account and answered the first account's words under the second account's profile; the server grounds nothing in an entity the caller may not read (W1075) and resumes no other account's session (W350). In this tab W1076's mark drops the answer and closes the session it opened; another tab of the browser tells this one nothing, so there the answer is shown on the page left open. ACCEPT: the message keeps the sign-in it is sent under as it starts (lib/outputHistory.ts's signInNow) and, after the grounding read and before the chat call, sends nothing when that sign-in is no longer held (stillSignedIn) or the conversation was set aside; a rendered test holds the grounding read across a sign-out and another account's sign-in and finds no chat call sent. Blind: send after the read without asking, and it is red.",
+      "source": "W1691 review (an avatar message sent after its grounding read, driven on W1691's tree)",
+      "found": "2026-11-28",
+      "files": [
+        "apps/workstation-superapp/src/hooks/useAvatarSession.ts"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1, as FU-1962 (W1687), W1688, W1690 and W1691: what the shell does when who is signed in changes is that item's readiness for sign-in on"
     }
   ],
   "routes": [

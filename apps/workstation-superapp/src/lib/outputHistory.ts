@@ -93,6 +93,7 @@ export function clearOutputs() {
 
 import { silenceIsRight } from '../components/ReadFailures';   // W961 (FU-1181)
 import { getToken } from './auth';
+import { sameSignIn } from './sameSignIn';   // W1691 - the same-sign-in rule, which lib/auth.ts's renewal asks too
 import { refusalOf } from './stream';   // W1025 - a refused sync by its reason, not its status alone
 import { getPrefs, setPrefs } from './userPrefs';
 
@@ -115,23 +116,14 @@ export const isSignedIn = (): boolean => signedIn();
 //  clear this browser's history and preferences for the next person (lib/auth.ts). So each keeps the token it was asked
 //  under and asks again, once its answer is in or its time has come, whether that sign-in is still the one held: the
 //  same token, or one issued to the same account (a renewal stores a new token for the same person: lib/auth.ts,
-//  exchange). The account is the token's uid, read as lib/drafts.ts reads it (W1198b), not checked: the server checks
-//  the token on every call. A token whose account cannot be read matches only itself.
-function accountOf(t: string | null): string | null {
-  if (!t) return null;
-  try {
-    const part = (t.split('.')[1] ?? '').replace(/-/g, '+').replace(/_/g, '/');
-    const claims = JSON.parse(atob(part.padEnd(Math.ceil(part.length / 4) * 4, '=')));
-    const uid = claims?.uid ?? claims?.sub;
-    return typeof uid === 'string' && uid ? uid : null;
-  } catch { return null; }
-}
+//  exchange).
+//  W1691 - the rule itself (sameSignIn, with the reading of the account a token was issued to) is lib/sameSignIn.ts's:
+//  it moved there so that lib/auth.ts's renewal and boot probe ask the same rule, which auth.ts could not import from
+//  this module, which imports auth.ts, without an import cycle. Here the token held now is read and the rule asked.
 function stillSignedInAs(asked: string | null): boolean {
   let now: string | null;
   try { now = getToken(); } catch { return false; }
-  if (now === asked) return true;
-  const was = accountOf(asked);
-  return was !== null && was === accountOf(now);
+  return sameSignIn(asked, now);
 }
 //  W1688 - said (lastSyncError, which My Work shows) when a read's answer came after a change of who is signed in
 const SET_ASIDE = 'Who is signed in changed while the saved work was being read, so what the server sent was set aside: '
