@@ -12,6 +12,7 @@
 //    result's id in My Work, kept in this browser's localStorage under the account signed in (the token's uid), so they
 //    are there again after a refresh, a sign-in or a visit elsewhere. One account's are never read for another.
 import { getToken } from './auth';
+import { accountOf } from './sameSignIn';   // W1700 - the one reading of the account a token was issued to
 import { DOMAINS, DOMAIN_LABELS } from './taxonomy';
 
 export type Aspect = 'who' | 'what' | 'where';
@@ -147,12 +148,7 @@ export function genesisPerson(): string | null {
   let t: string | null;
   try { t = getToken(); } catch { return null; }
   if (!t) return '';
-  try {
-    const part = (t.split('.')[1] ?? '').replace(/-/g, '+').replace(/_/g, '/');
-    const claims = JSON.parse(atob(part.padEnd(Math.ceil(part.length / 4) * 4, '=')));
-    const uid = claims?.uid ?? claims?.sub;
-    return typeof uid === 'string' && uid ? uid : null;
-  } catch { return null; }
+  return accountOf(t);   // W1700 - read in lib/sameSignIn.ts, where every reading of a token's account is made
 }
 
 /** What was kept for an account (the one signed in now, unless another is named), or null. */

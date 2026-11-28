@@ -8,6 +8,8 @@ import {
   syncWorkspaceFromServer, lastSyncError, type OutputRecord,
 } from '../lib/outputHistory';
 import { getToken } from '../lib/auth';
+import { signInNow, stillSignedIn } from '../lib/outputHistory';   // W1700 - the sign-in this page was loaded for
+import { SignInChanged } from '../components/SignInChanged';   // W1700 - said when another tab's sign-in stops an act
 import { AskPerson } from '../components/AskPerson';   // W1034 - clearing every saved output asks first
 import { provenanceBadge, provenanceMapBadge, provenanceLine } from '../lib/api';
 import { RichText } from '../components/RichText';   // W1255 - a saved output is rendered, never raw markdown
@@ -31,6 +33,20 @@ export const MyWork: React.FC = () => {
   const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState('');
   const [askingClear, setAskingClear] = useState(false);   // W1034
+  //  W1700 - THE PERSON THIS PAGE WAS LOADED FOR. A page left open while another tab of this browser signs in as someone
+  //  else (the tabs share this storage, and this page is told nothing) still shows the last person's records, and "Clear
+  //  all" cleared whoever was signed in when it was clicked: this browser's copy of the next person's work and, by its
+  //  DELETE, their server workspace. A remove acted for them too. Each act now asks first, before anything is done,
+  //  whether the person signed in now is the one this page was loaded for (lib/outputHistory.ts's stillSignedIn: the
+  //  same token, or one issued to the same account, read through lib/sameSignIn.ts); when not, it does nothing and says
+  //  why, with a link that reloads the page.
+  const [loadedFor] = useState(signInNow);
+  const [signInMoved, setSignInMoved] = useState(false);
+  const stillTheirs = (): boolean => {
+    const theirs = stillSignedIn(loadedFor);
+    setSignInMoved(!theirs);
+    return theirs;
+  };
 
   const signedIn = (() => { try { return !!getToken(); } catch { return false; } })();
 
@@ -59,6 +75,7 @@ export const MyWork: React.FC = () => {
   }, [askedListed]);
 
   const clearAll = async () => {
+    if (!stillTheirs()) return;   // W1700 - first, before anything is cleared
     // Clearing must reach the tier the work actually lives in, or it comes back on the next sync.
     if (signedIn) {
       try { await clearWorkspaceEverywhere(); } catch { setSyncError(lastSyncError() || 'Could not clear your server workspace.'); }
@@ -111,6 +128,8 @@ export const MyWork: React.FC = () => {
               Workspace sync failed — showing what is stored in this browser. {syncError}
             </p>
           )}
+          {/* W1700 - an act this page did not make, because who is signed in changed since it was loaded */}
+          {signInMoved && <SignInChanged />}
           {/* W1254 - the result a link was made for: opened below, or said not to be here, with what that means */}
           {askedFor && (
             <p role="status" data-testid="mywork-asked" className="text-[11px] font-bold text-sky-300 mt-2 leading-relaxed">
@@ -191,7 +210,7 @@ export const MyWork: React.FC = () => {
                     <button type="button" onClick={() => download(rec)} aria-label="Download" className="text-[8px] font-black uppercase px-2 py-1 rounded bg-slate-800 text-slate-300 hover:text-white flex items-center gap-1"><Download size={11} /></button>
                     {/* W303 - any saved work can become a venture: the bridge carries the OUTPUT */}
                     <button type="button" aria-label="Commercialise via Genesis" onClick={() => { const sid = `seed_${Date.now().toString(36)}`; try { sessionStorage.setItem(`ws_genesis_${sid}`, JSON.stringify({ title: rec.title, domain: rec.domain, input: rec.input || rec.title, output: rec.output })); } catch { silenceIsRight('the seed handed to the Genesis journey is browser storage is a per-browser convenience that nothing else depends on')(); } navigate(`/genesis?seed=${sid}${rec.domain ? `&domain=${encodeURIComponent(rec.domain)}` : ""}`); }} className="text-[8px] font-black uppercase px-2 py-1 rounded bg-highlight/15 text-highlight hover:bg-highlight/25 flex items-center gap-1"><Sparkles size={11} /> Venture</button>
-                    <button type="button" onClick={() => { removeOutput(rec.id); refresh(); }} aria-label="Remove" className="text-[8px] font-black uppercase px-2 py-1 rounded bg-slate-800 text-slate-400 hover:text-vital flex items-center gap-1"><Trash2 size={11} /></button>
+                    <button type="button" onClick={() => { if (!stillTheirs()) return; removeOutput(rec.id); refresh(); }} aria-label="Remove" className="text-[8px] font-black uppercase px-2 py-1 rounded bg-slate-800 text-slate-400 hover:text-vital flex items-center gap-1"><Trash2 size={11} /></button>
                   </div>
                 </div>
                 {rec.input && (

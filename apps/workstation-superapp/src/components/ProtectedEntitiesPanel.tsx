@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { apiJson, errorMessage } from '../lib/api';
+import { signInNow, stillSignedIn } from '../lib/outputHistory';   // W1700 - the sign-in this panel was loaded for
+import { SignInChanged } from './SignInChanged';   // W1700 - said when another tab's sign-in stops an act
 
 type Dict = Record<string, any>;
 
@@ -14,6 +16,19 @@ export const ProtectedEntitiesPanel: React.FC = () => {
   const [confirm, setConfirm] = useState(false);
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
+  //  W1700 - THE PERSON THIS PANEL WAS LOADED FOR (review 1). Settings draws it, with its own read, for whoever is
+  //  signed in when the page opens. A page left open while another tab of this browser signs in as someone else (the
+  //  tabs share this storage, and this panel is told nothing) still shows what it read, and Name these as protected
+  //  sent the Owner's direction under the next person's sign-in. It now asks first, before anything is sent, whether
+  //  the person signed in now is the one this panel was loaded for (lib/outputHistory.ts's stillSignedIn, as Settings'
+  //  own acts ask); when not, it does nothing and says why, with a link that reloads the page.
+  const [loadedFor] = useState(signInNow);
+  const [signInMoved, setSignInMoved] = useState(false);
+  const stillTheirs = (): boolean => {
+    const theirs = stillSignedIn(loadedFor);
+    setSignInMoved(!theirs);
+    return theirs;
+  };
 
   const load = async () => {
     try { setRec(await apiJson<Dict>('/api/v1/economy/protected-entities')); setErr(''); }
@@ -22,6 +37,7 @@ export const ProtectedEntitiesPanel: React.FC = () => {
   useEffect(() => { load(); }, []);
 
   const save = async () => {
+    if (!stillTheirs()) return;   // W1700 - first, before the record is sent
     setMsg(''); setErr('');
     const entities = Object.fromEntries(rows.filter(r => r.id.trim()).map(r => [r.id.trim(), r.why.trim()]));
     try {
@@ -75,6 +91,7 @@ export const ProtectedEntitiesPanel: React.FC = () => {
           className="px-3 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest bg-aura/20 text-aura border border-aura/40 disabled:opacity-40">
           Name these as protected
         </button>
+        {signInMoved && <SignInChanged />}
       </div>
     </div>
   );

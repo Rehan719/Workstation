@@ -6,6 +6,8 @@ import { interfaceLanguages, useT } from '../lib/i18n';
 import { getPrefs, setPrefs, clearPrefs, LANGUAGES, type UserPrefs } from '../lib/userPrefs';
 import { coverageFor, applyDocumentDirection } from '../lib/i18n';
 import { clearWorkspaceEverywhere } from '../lib/outputHistory';
+import { signInNow, stillSignedIn } from '../lib/outputHistory';   // W1700 - the sign-in this page was loaded for
+import { SignInChanged } from '../components/SignInChanged';   // W1700 - said when another tab's sign-in stops an act
 import { errorMessage } from '../lib/api';   // W980 (FU-399 part 13)
 import AvatarClearancePanel from '../components/AvatarClearancePanel';
 import ProtectedEntitiesPanel from '../components/ProtectedEntitiesPanel';
@@ -46,6 +48,22 @@ export const Settings: React.FC = () => {
   const [profErr, setProfErr] = useState('');
   //  W980 (FU-399 part 13) - the profile's READ can fail, and that is not a profile never filled in
   const [profReadErr, setProfReadErr] = useState('');
+  //  W1700 - THE PERSON THIS PAGE WAS LOADED FOR. Its forms are read for whoever is signed in when it opens (the
+  //  preferences from this browser, the profile from the server). A page left open while another tab of this browser
+  //  signs in as someone else (the tabs share this storage, and this page is told nothing) saved them for whoever was
+  //  signed in when a button was clicked: the last person's profile into the next person's account, their preferences
+  //  into the next person's browser store (which the next push sends to that account's workspace), and Delete profile
+  //  and Clear preferences & history removed the next person's. Each act now asks first, before anything is sent or
+  //  written, whether the person signed in now is the one this page was loaded for (lib/outputHistory.ts's
+  //  stillSignedIn: the same token, or one issued to the same account, read through lib/sameSignIn.ts); when not, it
+  //  does nothing and says why beside its button, with a link that reloads the page.
+  const [loadedFor] = useState(signInNow);
+  const [refusedAt, setRefusedAt] = useState<'prefs' | 'profile' | 'data' | null>(null);
+  const stillTheirs = (at: 'prefs' | 'profile' | 'data'): boolean => {
+    const theirs = stillSignedIn(loadedFor);
+    setRefusedAt(theirs ? null : at);
+    return theirs;
+  };
 
   useEffect(() => {
     //  W980 (FU-399 part 13) - A READ THAT FAILED IS SAID. getProfile answered null for a refusal and for an
@@ -60,6 +78,7 @@ export const Settings: React.FC = () => {
   }, []);
 
   const saveProfile = async () => {
+    if (!stillTheirs('profile')) return;   // W1700 - first, before the form is sent
     setProfBusy(true); setProfErr('');
     try {
       const r = await putProfile(profile);
@@ -76,7 +95,10 @@ export const Settings: React.FC = () => {
   };
 
   const update = (patch: Partial<UserPrefs>) => { setLocal(p => ({ ...p, ...patch })); setSaved(false); };
-  const save = () => { setPrefs(prefs); applyDocumentDirection(prefs.language); setSaved(true); setTimeout(() => setSaved(false), 1800); };
+  const save = () => {
+    if (!stillTheirs('prefs')) return;   // W1700 - first, before the preferences are written
+    setPrefs(prefs); applyDocumentDirection(prefs.language); setSaved(true); setTimeout(() => setSaved(false), 1800);
+  };
 
   return (
     <div className="space-y-8 pb-16 max-w-2xl">
@@ -235,6 +257,7 @@ export const Settings: React.FC = () => {
           <Button type="button" onClick={() => window.dispatchEvent(new CustomEvent('ws:start-tour'))}
             className="bg-slate-900 text-slate-300 text-xs">Take the tour</Button>
         </div>
+        {refusedAt === 'prefs' && <SignInChanged />}
       </Card>
 
       {/* §4.2 (W428) — "understand the person". Nothing about the user reached any prompt, and
@@ -318,6 +341,7 @@ export const Settings: React.FC = () => {
           </Button>
           <Button type="button" variant="outline" disabled={profBusy || !preamble}
             onClick={async () => {
+              if (!stillTheirs('profile')) return;   // W1700 - first, before the profile is deleted
               setProfBusy(true); setProfErr('');
               try { await clearProfile(); setProfile(EMPTY_PROFILE); setPreamble(''); }
               catch (e) { setProfErr(errorMessage(e)); }   // W980 - with the server's reason
@@ -327,6 +351,7 @@ export const Settings: React.FC = () => {
             <Trash2 size={14} /> Delete profile
           </Button>
         </div>
+        {refusedAt === 'profile' && <SignInChanged />}
       </Card>
 
       <Card className="p-8 space-y-4">
@@ -348,10 +373,11 @@ export const Settings: React.FC = () => {
           your own account and follow you across devices; in single-user mode they live only in this browser.
           Clearing removes both copies.
         </p>
-        <Button type="button" onClick={() => { clearPrefs(); clearWorkspaceEverywhere(); setLocal({}); }}
+        <Button type="button" onClick={() => { if (!stillTheirs('data')) return; clearPrefs(); clearWorkspaceEverywhere(); setLocal({}); }}
           variant="outline" className="text-[10px] border-slate-800 text-slate-400 w-fit">
           <Trash2 size={14} /> Clear preferences & history
         </Button>
+        {refusedAt === 'data' && <SignInChanged />}
       </Card>
     </div>
   );
