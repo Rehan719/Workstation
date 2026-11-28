@@ -2100,7 +2100,9 @@ async def _run_real_resource_handler(rid: str, config: dict, objective: str, dom
             #  W1242c - nothing is declared when the religious-content screen flags the stage's prompt or the run's
             #  objective, so the stage is served on the platform, and its row says why
             from agentic_core.religious_domain.subject_screen import class_unless_religious as _cur1242c
-            _cls1242c = _cur1242c("person_entered", cfg.get("prompt"), objective)
+            #  W1682 - (FU-1947) by the one rule, whole: the run's domain by its name or its own words, then the
+            #  religious-content, children's-stage and care-and-health screens over the prompt, the objective and it
+            _cls1242c = _cur1242c("person_entered", cfg.get("prompt"), objective, domain=(domain or ""))
             with _dc899.declared(_cls1242c["data_class"]):    # W899 (FU-610) - what a person typed or saved in a design
                 res = await orchestrator.complete(str(cfg.get("prompt") or objective),
                                                   agent=str(cfg.get("agent") or "fabric-composition"),
@@ -3019,8 +3021,11 @@ async def run_composition(cid: str, req: RunCompositionRequest,
     #  W1242c - the stages carry the objective and their own instructions (the resources' configured parameters among
     #  them): nothing is declared when the religious-content screen flags any of them, so no stage leaves the platform
     from agentic_core.religious_domain.subject_screen import class_unless_religious as _cur1242c
+    #  W1682 - (FU-1947) by the one rule, whole: the composition's usage area, which it hands on as its stages' domain,
+    #  read by its name or its own words, then the three screens over the objective, the stages and it
     _cls1242c = _cur1242c("person_entered", objective,
-                          *[f"{s.get('role')}: {s.get('instruction')}" for s in stages])
+                          *[f"{s.get('role')}: {s.get('instruction')}" for s in stages],
+                          domain=(comp.get("usage_area") or ""))
     with _dc899.declared(_cls1242c["data_class"]):            # W899 (FU-610) - what the composition's stages carry
         res = await orchestrator.swarm("composition-run", stages, context=objective,
                                        prefer_external=req.prefer_external, timeout=req.timeout,
@@ -3763,8 +3768,10 @@ async def run_swarm(req: RunSwarmRequest, user: dict | None = Depends(get_curren
     #  W1242c - the stages carry the context (a saved cascade's own text and the entity's grounding among it) and their
     #  own instructions: nothing is declared when the religious-content screen flags any of them, and the answer says why
     from agentic_core.religious_domain.subject_screen import class_unless_religious as _cur1242c
+    #  W1682 - (FU-1947) by the one rule, whole (domain=""): the three screens over the context and the stages; the
+    #  entity a saved cascade is bound to is read below
     _cls1242c = _cur1242c("person_entered", context,
-                          *[f"{s.get('role')}: {s.get('instruction')}" for s in stages])
+                          *[f"{s.get('role')}: {s.get('instruction')}" for s in stages], domain="")
     #  W1242c (its review; the Owner's ruling 4 of 2026-11-27: religion and care stay on the platform, and so does
     #  children's education) - A CASCADE BOUND TO AN ENTITY RUNS THAT ENTITY'S WORK. Genesis gives every entity one,
     #  with its mission and domain as the context, and kept a religion, care or education journey on the platform by
@@ -3777,7 +3784,10 @@ async def run_swarm(req: RunSwarmRequest, user: dict | None = Depends(get_curren
             _dom1242c = str(_v1242c.get("domain") or "").strip().lower() if isinstance(_v1242c, dict) else None
         except Exception:                          # noqa: BLE001 - a record not read is not known to be clear
             _dom1242c = None
-        _why1242c = (_KEPT_DOMAINS1242C.get(_dom1242c) if _dom1242c is not None else
+        #  W1682 - (FU-1947) the entity's domain is free text past the six: read by the one rule (kept_in), by its
+        #  whole name or its own words, so an entity of "care services" is kept as one of "care" is (its words are in
+        #  the live grounding the context carries, which the screens above have read)
+        _why1242c = (_dc899.kept_in(_dom1242c) if _dom1242c is not None else
                      "the record of the entity it belongs to could not be read, so it is kept on the platform")
         if _why1242c:
             _cls1242c = {"data_class": None,

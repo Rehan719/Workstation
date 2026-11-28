@@ -214,7 +214,11 @@ def class_unless_religious(data_class: Any, *parts: Any, domain: Any = None) -> 
     nothing: the call is served on the platform. kept_in says why, in a sentence for the answer, or is None.
 
     W1508 - a call that has a domain of its own passes it (domain=): the one per-domain rule then decides
-    (ai/data_class.domain_class), its domain first and this screen after. With none, this screen alone decides."""
+    (ai/data_class.domain_class), its domain first and this screen after. With none, this screen alone decides.
+
+    W1682 - (FU-1947) a call with no domain of its own passes domain="" and is read by the whole rule: this screen, then
+    the children's-stage and care-and-health screens. domain=None, this screen alone, is the rule's own first step
+    (domain_class reads it so), and test_w1682 holds that no other caller reads it alone."""
     if domain is not None:                         # W1508 - the one per-domain rule, which reads this screen in turn
         from agentic_core.ai import data_class as _dc1508
         _r1508 = _dc1508.domain_class(data_class, domain, *parts)

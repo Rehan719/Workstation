@@ -246,6 +246,28 @@ def _kept_in_stream1242c(stream_fn, req: Any):
     return _kept
 
 
+def _journey_profile_kept1682(user: Any) -> Any:
+    """W1682 (its second review) - why no call of a journey may leave for the saved profile of the person it runs for
+    (data_class.profile_kept_in over the preamble the gateway reads for them), or None. The journey's stages name their
+    owner, so the gateway reads that person's profile for each; the cognitive lenses and the MJM assessment are asked
+    through intelligence._staged_query, which names none, so under sign-in they read no profile and left while the
+    stages were kept, and the journey's answer said that nothing of it had. They are asked under this mark too."""
+    from agentic_core.ai.user_context import load_preamble
+    return _dc1242.profile_kept_in(load_preamble(user.get("username") if isinstance(user, dict) else None))
+
+
+def _profile_class1682(cls: Dict[str, Any], provenance: Any) -> Dict[str, Any]:
+    """W1682 - (FU-1941) THE JOURNEY'S CLASS AS ITS CALLS WERE SENT. The gateway keeps every call made with a saved
+    profile the one rule flags on the platform, whatever the journey declared (data_class.profile_kept_in, kept_here),
+    and the journey's stages record why (ai_provenance's profile_kept_in). So the journey's answer says that nothing of
+    it left, and why, naming no word of the profile; otherwise its class is the one it declared. W1682's second
+    review: only when no call of it left (ai_provenance's any_external), since that is what the answer then says."""
+    why = provenance.get("profile_kept_in") if isinstance(provenance, dict) else None
+    if not why or provenance.get("any_external") or not isinstance(cls, dict) or cls.get("data_class") is None:
+        return cls
+    return {**cls, "data_class": None, "may_leave": False, "basis": str(why)}
+
+
 def _no_model_notice(provenance: Dict[str, Any], established_vsb: Any, cls: Dict[str, Any]) -> Any:
     """W1242 - WHAT THE JOURNEY SAYS WHEN NO MODEL ANSWERED ANY CALL, in plain words: that the steps wrote nothing,
     what was saved, and how a model is added. None when any call was answered by a model (or none was served)."""
@@ -686,6 +708,10 @@ async def genesis_journey(req: JourneyRequest, user: dict | None = Depends(get_c
             # served"; this map can.
             provenance.setdefault("served_by_agent", {})[agent] = sb
             provenance["any_external"] = provenance["any_external"] or bool(res.get("is_external"))
+            #  W1682 - (FU-1941) the saved profile the one rule flagged kept this stage's call on the platform: the
+            #  journey's ai_provenance says why, as the gateway's answer did, naming no word of the profile
+            if res.get("profile_kept_in"):
+                provenance["profile_kept_in"] = res["profile_kept_in"]
             # §4 (W434) — SCRUB BEFORE CHAINING. The owned floor prepends its provenance banner to
             # every completion (engine.py:163), and engine.py:81 `_field` takes the first line after
             # a label as that field's subject. Each stage is interpolated into the next as
@@ -717,12 +743,16 @@ async def genesis_journey(req: JourneyRequest, user: dict | None = Depends(get_c
         # through them even after every _q stage was clean. Scrub at the point they are captured.
         # W479 (FU-121 refutation 2) — the _meta forms: both calls are COUNTED in ai_provenance like every
         # _q stage (they were missing from it), and a failed call's text never feeds the concept prompt.
-        cognitive, _p_cog = await _ai_cognitive_prime_meta(req.problem, req.domain)
+        #  W1682 (its second review) - (FU-1941) this call names no owner, so under sign-in the gateway reads no profile
+        #  for it: it is asked under the mark of the profile of the person the journey runs for, as its stages are
+        with _dc1242.kept_here(_journey_profile_kept1682(user)):
+            cognitive, _p_cog = await _ai_cognitive_prime_meta(req.problem, req.domain)
         cognitive = _public_prose(cognitive)
     except Exception as e:
         cognitive, _p_cog = f"[Cognitive lenses did not run — {e}]", {**_no_reply_evidence(), "served_by": None, "is_external": False, "failed": True}
     try:
-        mjm, _p_mjm = await _ai_mjm_lifecycle_meta(req.problem, req.domain, _usable(cognitive, _p_cog))
+        with _dc1242.kept_here(_journey_profile_kept1682(user)):     # W1682 (its second review) - and this one
+            mjm, _p_mjm = await _ai_mjm_lifecycle_meta(req.problem, req.domain, _usable(cognitive, _p_cog))
         mjm = _public_prose(mjm)
     except Exception as e:
         mjm, _p_mjm = f"[MJM assessment did not run — {e}]", {**_no_reply_evidence(), "served_by": None, "is_external": False, "failed": True}
@@ -1331,8 +1361,11 @@ async def genesis_journey(req: JourneyRequest, user: dict | None = Depends(get_c
              "NO entity record was created: this journey did not establish an enterprise")),
         #  W1242 (OWNER RULING 2026-11-22) - what the journey's calls declared, and why; and, when no model answered
         #  any of them, the plain notice the page shows first
-        "external_ai": journey_data_class(req.domain, req.problem, req.adult_learners_confirmed),
-        "no_model": _no_model_notice(provenance, established_vsb, journey_data_class(req.domain, req.problem, req.adult_learners_confirmed)),
+        #  W1682 - (FU-1941) the class as the calls were sent: a saved profile the one rule flagged kept them all here
+        "external_ai": _profile_class1682(journey_data_class(req.domain, req.problem, req.adult_learners_confirmed),
+                                          provenance),
+        "no_model": _no_model_notice(provenance, established_vsb, _profile_class1682(
+            journey_data_class(req.domain, req.problem, req.adult_learners_confirmed), provenance)),
         # W485 — a journey whose every candidate was vetoed did not complete.
         "status": ("blocked_by_screen" if _blocked else "complete"),
         **({"blocked_by_screen": {

@@ -29111,10 +29111,13 @@
       "severity": "high",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1682",
       "note": "",
-      "slot_source": "P4.2, the Owner's ruling of 2026-11-22 and ruling 3 of 2026-11-27 (W1242c): what a call that may leave carries is settled before the external switch is turned on"
+      "slot_source": "P4.2, the Owner's ruling of 2026-11-22 and ruling 3 of 2026-11-27 (W1242c): what a call that may leave carries is settled before the external switch is turned on",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "The saved profile the gateway puts before every prompt is read by W1508's one rule before any call carrying it may leave: data_class.profile_kept_in runs domain_class over the preamble as over the person's own words (the religious-content, children's-stage and care-and-health screens), on the query path (gateway.query_meta asks the orchestrator inside data_class.kept_here) and on the stream path (each provider's check is made under the same mark). A profile the rule flags keeps every call made with it on the platform whatever the call declares, so a declared Genesis journey's or AI CEO chat's calls are served by the local model or the floor; the answer says why (profile_kept_in on both paths, and on the stream each refused provider's check in its data_class), naming the kind of material and never the profile's words; a Genesis journey's ai_provenance and its answer's class carry the reason, and the AI CEO chat reads the profile by the same rule before its call, declares nothing and says why in its notice; a journey's two calls that name no owner (the cognitive lenses, the MJM assessment) and the C-Suite meeting the chat may call are made under the same mark, so what the answer says (no call of it was sent) holds under sign-in too. Under sign-in the profile is the member's own and an unattributed call reads none. A clean profile and clean text still leave, the profile with them. test_w1682 drives a religious, a children's-stage, a care and an Arabic-script profile on both paths, and the journey and the chat over HTTP, with the switch on in its own process only."
     },
     {
       "id": "FU-1942",
@@ -29215,10 +29218,13 @@
       "severity": "high",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1682",
       "note": "NOTE 2026-11-27 (W1508, the one per-domain rule, its review): the rule for one call with a domain of its own (agentic_core/ai/data_class.domain_class) reads, after its domain and the religious-content screen, the children's-stage screen (data_class.children_stage_named, W1261) and a care-and-health screen (data_class.care_health_named, CARE_HEALTH), so the journeys that declare by it (the domain tools through ai_text, the laboratory cascade, the forge and the Generator) keep a child, a care matter or health material named in what they send on the platform, and say why. This row's three callers do not read the rule yet: the resource fabric's composition run, saved swarm run and native_orchestrator resource and the native-AI console still call subject_screen.class_unless_religious with no domain, and the AI CEO its own _ceo_call_class; each can take the two screens from domain_class. W1508's second review: the Genesis journey and its establishment read the same part of the rule outside their kept domains (the table's view and the religious-content screen, journey_data_class and _carried_flagged1242c), so a care matter or a child named in a science or enterprise journey's problem or carried texts is declared person_entered too; W1242c and W1261 pin that on purpose (a science journey on night nurses' fatigue, a science establishment's booklet for a Year 6 class), so the change is this row's. The rule also reads a domain by its own words and screens them (a free-text domain such as healthcare or care services), which the five callers here do not.",
-      "slot_source": "P4.2, the Owner's ruling 4 of 2026-11-27 (W1261): religion and care stay on the floor even with the external switch on, and education leaves only on the person's confirmation, before the invited stage opens"
+      "slot_source": "P4.2, the Owner's ruling 4 of 2026-11-27 (W1261): religion and care stay on the floor even with the external switch on, and education leaves only on the person's confirmation, before the invited stage opens",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "The resource fabric's three calls (the native_orchestrator resource, a composition's run, a saved swarm's run), the native-AI console's three (complete, swarm, tree) and the AI CEO's class declare person_entered only after W1508's whole rule. Each class_unless_religious call passes a domain (the resource its run's domain, a composition its usage area, the others none), so data_class.domain_class reads the domain by its whole name or its own words and then the religious-content, children's-stage and care-and-health screens; a cascade bound to an entity reads the entity's domain by kept_in; the AI CEO reads a record's domain by kept_in and, after its religious-content screen, the rule's other two screens over what a call carries and the domains' own words. The legal matter stays kept by its folder's mark at the preflight. test_w1682 drives each of the seven sites with a flagged text (nothing sent) and a plain one (sent) with the switch on in its own process only, and holds that no caller outside the rule reads class_unless_religious alone; W1508's census still passes. The two callers that still read only part of the rule, the Genesis journey outside its kept domains and the ticked Education forms (each pinned on purpose by W1242c and W1261), are the row W1682 registered (source \"W1682 (FU-1947's close, 2026-11-28)\"), which W1670's draft notice now names."
     },
     {
       "id": "FU-1948",
@@ -30179,6 +30185,25 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P3.30, as FU-1912 to FU-1920 (W1235): a store written in place, which a kill can truncate, is that item's class"
+    },
+    {
+      "id": "FU-1996",
+      "title": "The Genesis journey outside its kept domains and the ticked Education forms read only part of the one rule, so with the external switch on a care matter or a child named in what they send can leave",
+      "why": "MEASURED W1682 (FU-1947's close, 2026-11-28): since W1682 the saved profile the gateway puts before every prompt (FU-1941) and the resource fabric's, the native-AI console's and the AI CEO's own calls (FU-1947) are read by the one rule in agentic_core/ai/data_class.py (domain_class: a domain by its whole name or its own words, then the religious-content, children's-stage and care-and-health screens) before any call may leave. Two callers still read only part of it. The Genesis journey and its establishment, outside their kept domains, read the table's view and the religious-content screen alone (genesis.journey_data_class and _carried_flagged1242c), so a care matter or a child named in a science or enterprise journey's problem or carried texts is declared person_entered: test_w1242c holds a fatigue study for night nurses, and test_w1261 a science establishment's booklet for a Year 6 class, as person_entered on purpose. The Education forms and an education journey sent ticked (data_class.education_class, W1261) read the religious-content and children's-stage screens and keep only a lesson plan's special-needs notes in as care and health material, so a care matter named in a ticked topic, task or learner's work can leave: test_w1261 holds childcare costs for a small business and the eye and pupil dilation for adult nurses as person_entered. Each can read the rule's care-and-health screen (data_class.care_health_named), and Genesis its children's-stage screen too, once the pinned cases are decided: whether nursing, childcare or a school class named in an adult or business request stays on the platform is the change, and those pins change with it. While this row is open, with the switch on, these two callers can carry such content out.",
+      "source": "W1682 (FU-1947's close, 2026-11-28)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/api/genesis.py",
+        "agentic_core/ai/data_class.py",
+        "agentic_core/api/education.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.2, the Owner's ruling 4 of 2026-11-27 (W1261): religion and care stay on the floor even with the external switch on, and education leaves only on the person's confirmation, before the invited stage opens"
     }
   ],
   "routes": [

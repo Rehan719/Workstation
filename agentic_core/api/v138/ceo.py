@@ -466,7 +466,9 @@ _CEO_DATA_CLASS = "person_entered"
 #  question, the meeting's agenda and the C-Suite's debate are free text. So a call declares _CEO_DATA_CLASS only when
 #  no record it carries is of a domain kept here and the religious-content screen flags nothing it sends; otherwise it
 #  declares nothing, and a call that declares nothing is never sent out (agentic_core/ai/data_class.py). Care is kept
-#  by its domain: no screen here reads care material in free text. A screen can flag, never clear.
+#  by its domain, and W1682 - (FU-1947) since this round a record's domain is read by the one rule (by its whole name
+#  or its own words) and the rule's children's-stage and care-and-health screens read what a call carries too
+#  (_ceo_call_class). A screen can flag, never clear.
 #  W1508 - the table is the one per-domain rule's view (ai/data_class.kept_in_domains): the chat carries no person's
 #  confirmation, so education is kept in with religion and care
 from agentic_core.ai import data_class as _dc1508
@@ -499,10 +501,12 @@ def _ceo_call_class(domains: List[Any], *texts: Any) -> Dict[str, Any]:
                 "basis": f"nothing is declared, so no external provider is sent this call: {why}"}
     if any(d is None for d in domains):
         return _kept("the domain of a record it carries could not be read, so it is kept on the platform")
-    _in = sorted({str(d).strip().lower() for d in domains} & set(_CEO_KEPT_IN_DOMAINS))
+    #  W1682 - (FU-1947) a record's domain is read by the one rule (kept_in): by its whole name or its own words, so a
+    #  record of "elderly care" or "religious studies" is kept as one of "care" or "religion" is
+    _in = sorted({str(d).strip().lower() for d in domains if _dc1508.kept_in(d)})
     if _in:
         return _kept(f"it carries records of the {' and '.join(_in)} domain{'s' if len(_in) > 1 else ''}, and "
-                     + "; ".join(dict.fromkeys(_CEO_KEPT_IN_DOMAINS[d] for d in _in)))
+                     + "; ".join(dict.fromkeys(_dc1508.kept_in(d) for d in _in)))
     try:
         from agentic_core.religious_domain import subject_screen as _ss
         _scr = (getattr(_ss, "screen_religious_content", None) or _ss.screen_subject)(*texts)
@@ -513,10 +517,19 @@ def _ceo_call_class(domains: List[Any], *texts: Any) -> Dict[str, Any]:
         _named = ", ".join(list(_scr.get("matched") or [])[:3]) or "Arabic-script text"
         return _kept(f"what it carries names religious content ({_named}), and religious content is not sent "
                      "outside the platform")
+    #  W1682 - (FU-1947) AND THE ONE RULE'S OTHER SCREENS (data_class.domain_class): a child or a children's stage of
+    #  education, and care or health material, named in what the call carries or in a record's domain ("healthcare").
+    #  The chat declared person_entered over what the religious-content screen alone had read
+    _rule1682 = _dc1508.domain_class(_CEO_DATA_CLASS, None, *texts, *[str(d) for d in domains if d])
+    if _rule1682["data_class"] is None:
+        _w1682 = str(_rule1682.get("kept_in") or "the one rule keeps what it carries on the platform").split(": ", 1)[-1]
+        return _kept(_w1682.replace(". It was served on the platform; nothing was refused", "").replace(
+            "what it sends ", "what it carries ", 1))
     return {"data_class": _CEO_DATA_CLASS, "kept": None,
             "basis": (f"declared {_CEO_DATA_CLASS}: no record it carries is of a domain kept on the platform, and the "
-                      "religious-content screen flagged nothing it sends, which is not a finding that it holds "
-                      "nothing religious: a screen can flag, never clear")}
+                      "one rule's screens (religious content, a child or a children's stage of education, care and "
+                      "health material) flagged nothing it sends, which is not a finding that it holds none of them: a "
+                      "screen can flag, never clear")}
 
 
 def _model_for_this_call() -> dict:
@@ -768,6 +781,11 @@ async def generate_ceo_stream(prompt: str, scope: str, owner_id: Optional[str]):
     names WHO served it and what it was grounded in. The floor's structured answer is an honest
     answer; it is labelled as the floor by the page."""
     # real tool context, when asked for it (measured vitals; a real per-officer meeting)
+    #  W1682 - (FU-1941) THE SAVED PROFILE THE GATEWAY PUTS BEFORE THIS CHAT'S PROMPT, read by the one rule before any
+    #  call of the chat is made (W1682's second review: before the meeting it may call too, whose officers' calls carry
+    #  no profile, so that a chat whose profile is flagged keeps every call of it on the platform, as its notice says)
+    from agentic_core.ai.user_context import load_preamble as _load_preamble1682
+    _prof1682 = _dc1508.profile_kept_in(_load_preamble1682(owner_id))
     tool_output = None
     try:
         low = prompt.lower()
@@ -775,7 +793,9 @@ async def generate_ceo_stream(prompt: str, scope: str, owner_id: Optional[str]):
             tool_output = await tool_registry.call_tool("get_system_vitals")
         elif "meeting" in low or "debate" in low:
             #  W1241's second review - the meeting reads the domain of the entity whose scope this chat answers for
-            tool_output = await tool_registry.call_tool("call_meeting", agenda=prompt, domains=[_scope_domain(scope)])
+            #  W1682 (its second review) - and a meeting called from a chat whose saved profile is flagged is kept here
+            with _dc1508.kept_here(_prof1682):
+                tool_output = await tool_registry.call_tool("call_meeting", agenda=prompt, domains=[_scope_domain(scope)])
     except Exception:
         tool_output = None
     #  W1239 - whether a model can answer this chat (read here, before the grounding, since W1241's second review)
@@ -820,6 +840,12 @@ async def generate_ceo_stream(prompt: str, scope: str, owner_id: Optional[str]):
     #  is kept on the platform, else None, which declares nothing, so no external provider is sent it. An external
     #  model is counted for this call only when the call may go to one.
     _class1239 = _ceo_call_class(list(facts.get("_domains") or []) + [_scope_domain(scope)], full_prompt)
+    #  W1682 - (FU-1941) AND THE SAVED PROFILE THE GATEWAY PUTS BEFORE THIS PROMPT, read by the same rule (above, before
+    #  the meeting): a call whose profile it flags declares nothing, so the chat holds the floor's frame and its notice
+    #  says why, naming no word of the profile (the gateway keeps the call on the platform either way)
+    if _prof1682 and _class1239["data_class"] is not None:
+        _class1239 = {"data_class": None, "kept": _prof1682,
+                      "basis": f"nothing is declared, so no external provider is sent this call: {_prof1682}"}
     _CEO_DATA_CLASS = _class1239["data_class"]
     _hold1239 = not (_model1239["local"] or (_model1239["external"] and _CEO_DATA_CLASS is not None))
     _held1239: list = []
