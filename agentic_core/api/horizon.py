@@ -20,11 +20,48 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from agentic_core.api._ai_provenance import ai_text
-from agentic_core.auth.core import get_current_user
+from agentic_core.auth.core import auth_enabled, get_current_user, user_can_access
 from agentic_core.horizon import kernel
 from agentic_core.api._ai_provenance import (failed_call_evidence as _failed_call_evidence)   # W727
 
 router = APIRouter(prefix="/api/v1/horizon", tags=["horizon-membrane"])
+
+#  W1698 (part 2 of the shared-records row) - WHOSE RUN IT IS, AND WHOSE WORDS. With sign-in on, GET /consumption lists
+#  a person the runs attributed to them (a record's whose_data: the account the run was attributed to) and an
+#  administrator every run; a run attributed to no account is an administrator's, the platform's rule for a record
+#  naming no one (user_can_access). The observing seam threads no account onto a run (whose_data says so on each), so
+#  a person is listed only the runs a caller attributed to them. The Owner's own fields (used_well, what_was_formed) are
+#  the Owner's words about a run: read, written and cleared by the Owner, an administrator, only. With sign-in off every
+#  run and field is the one person's, as before. What every signed-in account reads alike on /consumption, and why:
+PLATFORM_WIDE = {
+    "GET /api/v1/horizon/consumption: states": (
+        "what a consumption record may compute and what measures each figure, the Owner's field names and what is "
+        "never computed: the platform's code (agentic_core/horizon/consumption.py), naming no run and no person"),
+}
+
+OWNER_FIELDS_WITHHELD = (
+    "NOT SHOWN: the Owner's own fields on a run (used_well, what_was_formed) are the Owner's words, read, written and "
+    "cleared by the Owner (an administrator) only")
+OWNER_FIELDS_REFUSED = (
+    "Only the Owner (an administrator) writes or clears the Owner's own fields on a run: they are the Owner's words. "
+    "Nothing was changed.")
+
+
+def _run_person(row) -> Optional[str]:
+    """W1698 - the account a run was attributed to (its whose_data, when that measured one), or None: a run attributed
+    to no account names no owner."""
+    w = row.get("whose_data") if isinstance(row, dict) else None
+    v = w.get("value") if isinstance(w, dict) and w.get("measured") is True else None
+    return v if isinstance(v, str) and v else None
+
+
+def _without_the_owners_fields(row: Dict[str, Any], owner_fields) -> Dict[str, Any]:
+    """W1698 - a run as a reader who is not the Owner reads it: every Owner field, and what is said of it (its basis,
+    who set it and when), left out, and the record says why."""
+    out = {k: v for k, v in row.items() if not any(k == f or k.startswith(f + "_") for f in owner_fields)}
+    out["owner_fields"] = []
+    out["owner_fields_basis"] = OWNER_FIELDS_WITHHELD
+    return out
 
 _COMPRESS_PROMPT = (
     "Compress this request into its intent. Answer ONLY these lines, omitting any you cannot determine:\n"
@@ -447,30 +484,51 @@ class OwnerFieldRequest(BaseModel):
 @router.get("/consumption")
 async def horizon_consumption(limit: int = 50,
                               user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
-    """What runs consumed, with WHAT MEASURED each figure — or that nothing did."""
+    """What runs consumed, with WHAT MEASURED each figure — or that nothing did.
+    W1698 - with sign-in on, a person is listed the runs attributed to them, without the Owner's own fields, and an
+    administrator every run with them; with sign-in off, every run, as before."""
     from agentic_core.horizon import consumption
-    rows = consumption.listing(limit)
+    #  W1698 - an administrator, sign-in off, or a call from code that names no account reads every run and the Owner's
+    #  fields (user_can_access on a record naming no one); a person, the runs attributed to them, newest first, the
+    #  limit counting theirs
+    everyone = user_can_access(user if isinstance(user, dict) else None, None)
+    if everyone:
+        rows = consumption.listing(limit)
+    else:
+        rows = [_without_the_owners_fields(r, consumption.OWNER_FIELDS)
+                for r in consumption.listing(consumption._CAP) if user_can_access(user, _run_person(r))]
+        rows = rows[:limit] if limit > 0 else rows
     _fields = len(consumption.FIELDS)
     _measured = sum(1 for r in rows for f in consumption.FIELDS
                     if isinstance(r.get(f), dict) and r[f].get("measured"))
     _filled = sum(1 for r in rows for f in consumption.OWNER_FIELDS if r.get(f))
-    return {
+    _owner_said = (f"{_filled} Owner field(s) are filled; the rest are the Owner's to write and are computed by "
+                   f"nothing" if everyone else
+                   "The Owner's own fields are not shown: they are the Owner's words, read by the Owner only")
+    out = {
         "records": rows,
         "total": len(rows),
         "measured_fields": _measured,
         "possible_fields": len(rows) * _fields,
-        "owner_fields_filled": _filled,
+        "owner_fields_filled": _filled if everyone else None,
         "basis": (
             f"{_measured} of {len(rows) * _fields} computed field(s) across {len(rows)} record(s) were "
             f"measured; the rest name what did not measure them rather than reporting zero. A MEASURED "
             f"ZERO AND AN UNMEASURED FIELD ARE DIFFERENT STATES and are reported differently — calls=0 "
             f"is a run whose provenance map was present and empty, calls=null is a run nothing "
-            f"instrumented. {_filled} Owner field(s) are filled; the rest are the Owner's to write and "
-            f"are computed by nothing"
+            f"instrumented. {_owner_said}"
             if rows else
-            "no run has been accounted for yet, which is not the same as no run having happened"),
+            "no run has been accounted for yet, which is not the same as no run having happened" if everyone else
+            "no run attributed to you has been accounted for: a run attributed to no account is the administrator's "
+            "to read, and the observing seam attributes none"),
         "states": consumption.states(),
     }
+    if auth_enabled():
+        out["records_basis"] = (
+            "every run: an administrator reads every run and the Owner's own fields" if everyone else
+            "the runs attributed to you (whose_data); a run attributed to no account is the administrator's, and the "
+            "Owner's own fields are not shown")
+    return out
 
 
 @router.post("/consumption/owner-field")
@@ -483,6 +541,11 @@ async def horizon_consumption_owner_field(req: OwnerFieldRequest,
     here by an agent would be the platform's account of what a person formed, asserted in their field.
     """
     from agentic_core.horizon import consumption
+    #  W1698 - with sign-in on, only the Owner (an administrator: user_can_access on a record naming no one) writes or
+    #  clears the Owner's own fields; anyone else is refused before the store is read, and nothing changes. With sign-in
+    #  off the one person is answered as before
+    if auth_enabled() and not (isinstance(user, dict) and user_can_access(user, None)):
+        raise HTTPException(status_code=403, detail=OWNER_FIELDS_REFUSED)
     _uid = (user or {}).get("username")
     res = consumption.set_owner_field(req.consumption_id, req.field, req.text,
                                       f"user:{_uid}" if _uid else "anonymous")

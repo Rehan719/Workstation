@@ -124004,3 +124004,400 @@ def test_w1697_the_genesis_journey_and_the_ticked_education_forms_read_the_whole
         assert _setter not in _t and 'environ["AI_ALLOW_' + 'EXTERNAL"] =' not in _t, (rel, "sets the Owner's switch")
     spine = pathlib.Path(__file__).read_text(encoding="utf-8")
     assert _setter not in spine[spine.index("\ndef test_w1697_"):], "this guard sets the Owner's switch"
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1698 - FU-1994 part 2: the scholars' review queue and pack, a run's consumption and the Owner's fields, the fund's
+#  set-asides, and who confirmed or rated in support
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1698_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_or_the_owners_reviews_runs_or_set_asides(
+        client, tmp_path, monkeypatch):
+    """W1698 (FU-1994 part 2, which closes the row; a security and records round). W1672's review 2 found, with sign-in
+    on, that a second account's GET /api/v1/scholar-review/queue, /pack and /pack.md gave the Owner's proposed
+    reflection prompt and every item awaiting a scholar, GET /api/v1/horizon/consumption listed every run with the
+    Owner's own fields and POST /horizon/consumption/owner-field let any account write or clear them, and GET
+    /api/v1/fund/status named the largest set-asides by entity id. Beside them, POST /api/v1/support/confirm and
+    /satisfaction wrote under whatever source the request named in `by`, the defect W1694 fixed on /ueg/log. Held here,
+    through the real routes with sign-in on in this process only (monkeypatch), on a made-up store of two people (one,
+    two), a scholar on the roster and an administrator (the Owner), with the review store, the roster, the pack's
+    decisions and the consumption store this test's own:
+    1. SEEDED AS ONE, SWEPT AS TWO: the Owner adds the scholar and proposes a prompt; two items from the first person's
+       requests are queued (a composed item and a research tool's, written through the store's writer, as the tools
+       write them: the store records no submitter); the scholar returns the pack with notes; a run is attributed to
+       each person and one to no account, and the Owner writes their fields on each; each person runs a cycle on an
+       entity of theirs, and a ledger nobody can read is left beside them; the first person asks support a question
+       and rates something with a comment (review 1). Every GET route of scholar_review, horizon, capital_fund and
+       support (a census: one added later, a stream among them, is swept or fails here; none of the four serves a
+       stream that W1077's census would skip) is called as the second person at its widest, and answers with none of
+       the first person's name, words, entity, run, ticket or rating, the Owner's prompt or fields, or the scholar's
+       notes;
+    2. EACH ONE WHAT THEY MAY READ: a person reads no item (none is told as theirs) and the pack without its learner
+       content or the decision's notes, said withheld with its count, the fingerprint the whole pack's; the scholar and
+       the administrator read every item and the whole pack; a person is listed the runs attributed to them without
+       the Owner's fields, the administrator every run with them; a person is named their own entities' set-asides
+       only, the administrator every one, as the platform's own call reads them;
+    3. THE OWNER'S FIELDS ARE THE OWNER'S: a person's and the scholar's writes are refused and change nothing; the
+       Owner clears one;
+    4. WHO SAID IT: the second person's confirmation and rating naming the first are recorded as the second person's,
+       on the ticket and the rating and as the ledger's verified actor, the named one kept as a label; the second
+       person's question is stamped as theirs; the first person reads none of these events as theirs; the first
+       person's ticket is confirmed by them and by the administrator, and the second person's confirmation of it is
+       answered as an id that names none and changes nothing; each person is listed the ratings they gave, the
+       administrator every one, the figure every rating's (review 1); a rating is theirs by the server's stamp
+       (given_by_verified), so one written unstamped that names the first person - as every rating before W1698, or
+       with sign-in off, named whatever its request said - is listed to the administrator only (review 2);
+    5. WITH SIGN-IN OFF every answer, key set and record is as before;
+    6. the five modules read ownership through the platform's helpers (user_can_access, the waiting list's scholar
+       rule, entity_for_caller, request_owner_id) and compare no role in what this round wrote, and what each declares
+       platform-wide names a GET route of its own with why, whose fields every account is answered with alike; every
+       other module that reads these stores' records is named with why it hands a person nothing of another's (W1694
+       review 1's census of the other doors, repeated in review 1), so a new reader fails here until it is judged."""
+    import inspect
+    import json
+    import pathlib
+    import re
+    import uuid
+
+    from fastapi.routing import APIRoute
+
+    from agentic_core.api import capital_fund as cf
+    from agentic_core.api import horizon as hz
+    from agentic_core.api import scholar_review as sr
+    from agentic_core.api import support as sup
+    from agentic_core.auth import core
+    from agentic_core.economy import ledger as econ_ledger
+    from agentic_core.horizon import consumption as cons
+    from agentic_core.religious_domain import approval_pack as ap
+    from agentic_core.support import satisfaction as sat
+    from agentic_core.support import tickets
+    from agentic_core.ueg.registry import ueg_ledger
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    store = tmp_path / "users.json"
+    monkeypatch.setattr(core, "_USER_STORE", store)
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    #  the review store, the roster, the pack's decisions and the runs are this test's own
+    monkeypatch.setattr(sr, "_review_path", lambda: tmp_path / "scholar_review.json")
+    monkeypatch.setattr(sr, "_roster_path", lambda: tmp_path / "scholar_roster.json")
+    monkeypatch.setattr(ap, "_store_path", lambda: tmp_path / "scholar_pack_decisions.json")
+    monkeypatch.setattr(cons, "_store", lambda: tmp_path / "consumption.json")
+    run = uuid.uuid4().hex[:6]
+    PW = f"w1698 a made-up password {run}"
+    names = {k: f"w1698-{k}-{run}" for k in ("one", "two", "sch", "adm")}
+    ONE, TWO, SCH, ADM = names["one"], names["two"], names["sch"], names["adm"]
+    store.write_text(json.dumps({     # the platform's admin (a store without one is not the platform's), and the four
+        "admin": {"user_id": f"w1698-admin-{run}", "username": "admin", "role": "admin", "password_source": "owner-set",
+                  "hashed_password": core._pwd_ctx.hash(f"w1698 the admin's made-up password {run}"),
+                  "created_at": "2026-11-28T09:00:00Z", "api_keys": []},
+        **{n: {"user_id": f"{n}-id", "username": n, "role": "admin" if k == "adm" else "user",
+               "hashed_password": core._pwd_ctx.hash(PW), "created_at": "2026-11-28T09:00:00Z", "api_keys": []}
+           for k, n in names.items()}}), encoding="utf-8")
+    canary = {k: f"w1698canary{k}{run}" for k in ("one", "two", "owner", "sch", "none")}
+    broken = econ_ledger._STORE / f"w1698-broken-{canary['none']}_ledger.json"
+
+    def chain_tail():
+        with open(ueg_ledger.log_path, "rb") as f:            # the chain's tail, read capped
+            at = f.seek(max(0, f.seek(0, 2) - (1 << 20)))
+            lines = f.read().decode("utf-8", "replace").splitlines()[(1 if at else 0):]
+        return [json.loads(ln) for ln in lines if ln.strip()]
+
+    def payload_of(event_type, key, value):
+        return next(e["payload"] for e in reversed(chain_tail()) if e["payload"].get("event_type") == event_type
+                    and (e["payload"].get("data") or {}).get(key) == value)
+    try:
+        monkeypatch.setenv("AUTH_ENABLED", "true")
+
+        def sign_in(name):
+            t = client.post("/api/v1/auth/token", data={"username": name, "password": PW})
+            assert t.status_code == 200, (name, t.status_code, t.text[:200])
+            return {"Authorization": f"Bearer {t.json()['access_token']}"}
+        H = {k: sign_in(n) for k, n in names.items()}
+
+        #  1. SEEDED: the Owner's scholar and prompt, the first person's items, the scholar's decision with notes
+        r = client.post("/api/v1/scholar-review/roster", headers=H["adm"], json={
+            "scholar_id": SCH, "name": f"W1698 Scholar {run}", "credential": "stated for the guard"})
+        assert r.status_code == 200, r.text[:200]
+        r = client.post("/api/v1/scholar-review/reflection-prompts", headers=H["adm"],
+                        json={"text": f"{canary['owner']} prompt"})
+        assert r.status_code == 200 and r.json()["state"] == sr.IN_REVIEW, r.text[:200]
+        prompt_key = r.json()["content_key"]
+        composed = sr.submit_if_new(f"w1698:{canary['one']}", "w1698/composed", f"{canary['one']} composed body",
+                                    reference=f"{canary['one']} asked", served_by="native")
+        research = sr.submit_if_new(f"religion-research:w1698:{run}", "religion-research",
+                                    f"{canary['one']} research body", reference=f"tafsir: {canary['one']}",
+                                    served_by="a model")
+        keys = {composed["content_key"], research["content_key"], prompt_key}
+        seen_hash = client.get("/api/v1/scholar-review/pack", headers=H["sch"]).json()["pack_hash"]
+        r = client.post("/api/v1/scholar-review/pack/decide", headers=H["sch"], json={
+            "scholar_id": SCH, "decision": "return", "seen_hash": seen_hash, "notes": f"{canary['sch']} notes",
+            "section_notes": {"learner_content": f"{canary['sch']} on the texts"}})
+        assert r.status_code == 200 and r.json()["decision"]["notes"] == f"{canary['sch']} notes", r.text[:200]
+        #  the runs: attributed to each person, and one to no account (the observing seam's), the Owner's fields on each
+        rid = {"one": cons.save(cons.build(run_id=f"w1698-run-{canary['one']}", whose_data=ONE,
+                                           stores_read=[canary["one"]]))["consumption_id"],
+               "two": cons.save(cons.build(run_id=f"w1698-run-{canary['two']}", whose_data=TWO,
+                                           stores_read=[canary["two"]]))["consumption_id"],
+               "none": cons.save(cons.build(run_id=f"w1698-run-{canary['none']}"))["consumption_id"]}
+        for k, field in (("one", "used_well"), ("two", "used_well"), ("two", "what_was_formed"), ("none", "used_well")):
+            r = client.post("/api/v1/horizon/consumption/owner-field", headers=H["adm"], json={
+                "consumption_id": rid[k], "field": field, "text": f"{canary['owner']} {field} {k}"})
+            assert r.status_code == 200 and r.json()["ok"] is True, r.text[:200]
+        #  each person's entity and cycle, and a ledger nobody can read
+        vid = {}
+        for k in ("one", "two"):
+            r = client.post("/api/v1/genesis/establish", headers=H[k], json={
+                "problem": f"w1698 {canary[k]}", "ship_output": False, "name": f"W1698 {canary[k]}"})
+            assert r.status_code == 200, (k, r.text[:300])
+            vid[k] = r.json()["vsb_id"]
+            r = client.post("/api/v1/economy/cycle", headers=H[k], json={"vsb_id": vid[k], "revenue": 50.0})
+            assert r.status_code == 200, (k, r.text[:300])
+        broken.write_text("{ not json", encoding="utf-8")
+        #  the first person's support ticket and rating (review 1: whose a ticket and a rating are)
+        asked_one = client.post("/api/v1/support/ask", headers=H["one"], json={"query": f"w1698 {canary['one']} help"})
+        assert asked_one.status_code == 200, asked_one.text[:200]
+        tid_one = asked_one.json()["ticket_id"]
+        r = client.post("/api/v1/support/satisfaction", headers=H["one"], json={
+            "subject": f"w1698 one {run}", "rating": 2, "comment": f"{canary['one']} comment"})
+        assert r.status_code == 200 and r.json()["given_by"] == f"user:{ONE}", r.text[:200]
+        rating_one = r.json()["rating_id"]
+        assert next(x for x in sat._read() if x["id"] == rating_one).get("given_by_verified") is True, (
+            "a rating given with sign-in on is not stamped as the signed-in account's")
+        #  review 2 - a rating that names the first person and carries no stamp: what every rating before W1698 (a
+        #  source the request named) and every one given with sign-in off is, written through the store's writer
+        legacy = sat.record_rating(f"w1698 one {run}", 3, f"user:{ONE}", comment=f"{canary['one']} unstamped")["id"]
+        own = {"one": {canary["one"], ONE, vid["one"], rid["one"], composed["content_key"], research["content_key"],
+                       tid_one, rating_one, legacy},
+               "two": {canary["two"], TWO, vid["two"], rid["two"]}}
+        owners = {canary["owner"], canary["sch"], prompt_key, canary["none"], rid["none"]}
+
+        #  the census: every GET route of the four modules
+        MODS = {sr.__name__, hz.__name__, cf.__name__, sup.__name__}
+        gets = sorted(r.path for r in client.app.routes if isinstance(r, APIRoute) and r.endpoint.__module__ in MODS
+                      and "GET" in (r.methods or ()))
+        assert gets == ["/api/v1/fund/portfolio", "/api/v1/fund/status", "/api/v1/horizon/archive",
+                        "/api/v1/horizon/archive/search", "/api/v1/horizon/consumption", "/api/v1/horizon/guardrails",
+                        "/api/v1/horizon/lessons", "/api/v1/horizon/records", "/api/v1/horizon/seam",
+                        "/api/v1/horizon/simulation/stage/{number}", "/api/v1/horizon/states",
+                        "/api/v1/scholar-review/pack", "/api/v1/scholar-review/pack.md",
+                        "/api/v1/scholar-review/queue", "/api/v1/scholar-review/status",
+                        "/api/v1/support/satisfaction", "/api/v1/support/sla"], gets
+        assert [p for p in gets if any(s in p for s in ("stream", "/events", "/sse", "/ws"))] == []
+        WIDEST = {"/api/v1/horizon/consumption": [{}, {"limit": cons._CAP}],
+                  "/api/v1/horizon/records": [{}, {"limit": 2000}], "/api/v1/horizon/lessons": [{}, {"limit": 2000}],
+                  "/api/v1/horizon/archive/search": [{"term": "w1698probe", "limit": 200}],
+                  "/api/v1/support/satisfaction": [{}, {"subject": f"w1698 one {run}"}]}
+        CALLS = [(p.replace("{number}", str(n)), q) for p in gets
+                 for n in ((1, 2, 3, 4) if "{number}" in p else (0,)) for q in WIDEST.get(p, [{}])]
+
+        def read(k, path, params=None):
+            r = client.get(path, headers=H[k], params=params or {})
+            assert r.status_code == 200, (k, path, params, r.status_code, r.text[:200])
+            return r.text
+        seen = [(path, q, hit) for path, q in CALLS
+                for hit in [sorted(m for m in own["one"] | owners if m in read("two", path, q))] if hit]
+        assert seen == [], ("the second person read the first person's, the Owner's or the scholar's records", seen)
+
+        #  2. EACH ONE WHAT THEY MAY READ
+        J = lambda k, path, q=None: json.loads(read(k, path, q))  # noqa: E731
+        queue = {k: J(k, "/api/v1/scholar-review/queue") for k in names}
+        pack = {k: J(k, "/api/v1/scholar-review/pack") for k in names}
+        doc = {k: read(k, "/api/v1/scholar-review/pack.md") for k in names}
+        for k in ("one", "two"):
+            assert (queue[k]["items"], queue[k]["total"], queue[k]["items_basis"]) == ([], 0, sr.NONE_READ), queue[k]
+            p = pack[k]
+            assert (p["sections"]["learner_content"], p["counts"]["learner_content"], p["learner_content_withheld"]) == (
+                [], 0, 2), (k, p["counts"], p.get("learner_content_withheld"))
+            assert p["pack_hash"] == pack["adm"]["pack_hash"] and p["state"] == pack["adm"]["state"] == "returned"
+            assert "notes" not in p["decision"] and "section_notes" not in p["decision"], p["decision"]
+            assert p["learner_content_basis"] in doc[k] and canary["one"] not in doc[k] and \
+                pack["adm"]["pack_hash"] in doc[k], doc[k][-600:]
+        for k, basis in (("sch", sr.SCHOLAR_READS), ("adm", sr.ADMIN_READS)):
+            assert {i["content_key"] for i in queue[k]["items"]} == keys and queue[k]["total"] == 3, queue[k]["total"]
+            assert queue[k]["items_basis"] == basis and pack[k]["learner_content_basis"] == basis
+            assert {i["content_key"] for i in pack[k]["sections"]["learner_content"]} == keys - {research["content_key"]}
+            assert pack[k]["decision"]["notes"] == f"{canary['sch']} notes" and "learner_content_withheld" not in pack[k]
+            assert f"{canary['one']} composed body" in doc[k] and f"{canary['owner']} prompt" in doc[k]
+        runs = {k: J(k, "/api/v1/horizon/consumption", {"limit": cons._CAP}) for k in names}
+        for k in ("one", "two", "sch"):
+            got = runs[k]
+            assert [r["consumption_id"] for r in got["records"]] == ([rid[k]] if k in rid else []), (k, got["records"])
+            assert canary["owner"] not in json.dumps(got) and got["owner_fields_filled"] is None, (k, got)
+            assert not [f for r in got["records"] for f in r if f.startswith(tuple(cons.OWNER_FIELDS))], got["records"]
+            assert all((r["owner_fields"], r["owner_fields_basis"]) == ([], hz.OWNER_FIELDS_WITHHELD)
+                       for r in got["records"]) and got["records_basis"].startswith("the runs attributed to you")
+        adm_runs = {r["consumption_id"]: r for r in runs["adm"]["records"]}
+        assert set(adm_runs) == set(rid.values()) and runs["adm"]["owner_fields_filled"] == 4, runs["adm"]
+        assert adm_runs[rid["two"]]["what_was_formed"] == f"{canary['owner']} what_was_formed two"
+        assert runs["adm"]["records_basis"].startswith("every run")
+        fund = {k: J(k, "/api/v1/fund/status") for k in names}
+        for k in ("one", "two"):
+            rec = fund[k]["set_aside_reconciliation"]
+            assert [r["vsb_id"] for r in rec["largest"]] == [vid[k]], (k, rec["largest"])
+            assert rec["ledgers_unreadable"] == [] and canary["none"] not in rec["basis"], rec["basis"]
+            assert rec["named_basis"].startswith("your own entities"), rec
+        assert fund["sch"]["set_aside_reconciliation"]["largest"] == []
+        adm_rec = fund["adm"]["set_aside_reconciliation"]
+        assert adm_rec["named_basis"].startswith("every ledger") and adm_rec == cf.set_aside_reconciliation(), (
+            "the administrator is not named every entity, as the platform's own call names them")
+        assert broken.name[: -len("_ledger.json")] in adm_rec["ledgers_unreadable"]
+
+        #  3. THE OWNER'S FIELDS ARE THE OWNER'S
+        held = (tmp_path / "consumption.json").read_bytes()
+        for k, target in (("two", "one"), ("two", "two"), ("one", "none"), ("sch", "one")):
+            for text in (f"{canary[k]} written", None):
+                r = client.post("/api/v1/horizon/consumption/owner-field", headers=H[k], json={
+                    "consumption_id": rid[target], "field": "used_well", "text": text})
+                assert (r.status_code, r.json().get("detail")) == (403, hz.OWNER_FIELDS_REFUSED), (k, r.text[:200])
+        assert (tmp_path / "consumption.json").read_bytes() == held, "a refused write changed a run's Owner field"
+        r = client.post("/api/v1/horizon/consumption/owner-field", headers=H["adm"], json={
+            "consumption_id": rid["none"], "field": "used_well", "text": None})
+        assert r.status_code == 200 and r.json()["record"]["used_well"] is None, r.text[:200]
+
+        #  4. WHO SAID IT: the second person names the first
+        asked = client.post("/api/v1/support/ask", headers=H["two"], json={"query": f"w1698 {canary['two']} help"})
+        assert asked.status_code == 200, asked.text[:200]
+        tid = asked.json()["ticket_id"]
+        r = client.post("/api/v1/support/confirm", headers=H["two"], json={"ticket_id": tid, "resolved": True, "by": ONE})
+        assert r.status_code == 200 and (r.json()["confirmed_by"], r.json()["by_verified"], r.json()["by_claimed"]) == (
+            f"user:{TWO}", True, ONE), r.text[:300]
+        assert next(t for t in tickets._read() if t.get("id") == tid)["confirmed_by"] == f"user:{TWO}"
+        rated = client.post("/api/v1/support/satisfaction", headers=H["two"], json={
+            "subject": f"w1698 {run}", "rating": 4, "by": ONE})
+        assert rated.status_code == 200 and (rated.json()["given_by"], rated.json()["by_claimed"]) == (
+            f"user:{TWO}", ONE), rated.text[:300]
+        assert [x["given_by"] for x in sat.ratings(limit=50, subject=f"w1698 {run}")] == [f"user:{TWO}"]
+        events = {"support.answered": payload_of("support.answered", "ticket_id", tid),
+                  "support.confirmed": payload_of("support.confirmed", "ticket_id", tid),
+                  "support.satisfaction_rating": payload_of("support.satisfaction_rating", "rating_id",
+                                                            rated.json()["rating_id"])}
+        for et, p in events.items():
+            claim = None if et == "support.answered" else ONE
+            assert (p["actor"], p.get("actor_verified"), p.get("actor_claimed")) == (TWO, True, claim), (et, p)
+        assert events["support.confirmed"]["data"]["confirmed_by"] == f"user:{TWO}"
+        hashes = lambda k: {e["hash"] for e in J(k, "/api/v1/ueg/recent", {"limit": 200})["events"]}  # noqa: E731
+        support_hashes = {r.json()["ledger"]["ledger_entry"], rated.json()["ledger"]["ledger_entry"],
+                          asked.json()["ledger"]["ledger_entry"]}
+        assert support_hashes <= hashes("two") and not support_hashes & hashes("one"), "whose a support event is"
+        assert ueg_ledger.verify_chain(), "the chain does not verify with the stamped support events in it"
+        #  review 1 - a ticket is confirmed by its asker or an administrator; another person's is an id that names none
+        held_t = json.dumps(next(t for t in tickets._read() if t.get("id") == tid_one), sort_keys=True)
+        r = client.post("/api/v1/support/confirm", headers=H["two"], json={"ticket_id": tid_one, "resolved": True,
+                                                                           "by": ONE})
+        none = client.post("/api/v1/support/confirm", headers=H["two"], json={"ticket_id": f"tkt-w1698{run}",
+                                                                              "resolved": True})
+        assert (r.status_code, r.json()["detail"]) == (404, f"no ticket {tid_one}") and (
+            none.status_code, none.json()["detail"]) == (404, f"no ticket tkt-w1698{run}"), (r.text[:200], none.text[:200])
+        assert json.dumps(next(t for t in tickets._read() if t.get("id") == tid_one), sort_keys=True) == held_t, (
+            "the second person's refused confirmation changed the first person's ticket")
+        for k, resolved in (("one", False), ("adm", True)):
+            r = client.post("/api/v1/support/confirm", headers=H[k], json={"ticket_id": tid_one, "resolved": resolved})
+            assert r.status_code == 200 and (r.json()["confirmed"], r.json()["confirmed_by"]) == (
+                resolved, f"user:{names[k]}"), (k, r.text[:200])
+        #  review 1 - each person is listed the ratings they gave, the administrator every one, the figure every rating's
+        sat_of = {k: J(k, "/api/v1/support/satisfaction") for k in ("one", "two", "adm")}
+        assert [x["id"] for x in sat_of["two"]["recent"]] == [rated.json()["rating_id"]], sat_of["two"]["recent"]
+        assert [x["id"] for x in sat_of["one"]["recent"]] == [rating_one], (
+            "the first person is listed a rating the server never stamped as theirs", sat_of["one"]["recent"])
+        assert {rating_one, rated.json()["rating_id"], legacy} <= {x["id"] for x in sat_of["adm"]["recent"]}
+        assert sat_of["two"]["recent_basis"].startswith("the ratings you gave") and \
+            sat_of["adm"]["recent_basis"].startswith("every rating"), (sat_of["two"].get("recent_basis"),)
+        assert sat_of["two"]["count"] == sat_of["adm"]["count"] >= 2 and canary["one"] not in json.dumps(sat_of["two"])
+
+        #  5. WITH SIGN-IN OFF every answer is as before
+        monkeypatch.setenv("AUTH_ENABLED", "false")
+        q = client.get("/api/v1/scholar-review/queue").json()
+        assert set(q) == {"items", "total", "footing"} and {i["content_key"] for i in q["items"]} == keys, q.keys()
+        p = client.get("/api/v1/scholar-review/pack").json()
+        assert not {"learner_content_basis", "learner_content_withheld"} & set(p) and p["counts"]["learner_content"] == 2
+        assert p["decision"]["notes"] == f"{canary['sch']} notes"
+        assert client.get("/api/v1/scholar-review/pack.md").text == ap.as_document()
+        c = client.get("/api/v1/horizon/consumption", params={"limit": cons._CAP}).json()
+        assert set(c) == {"records", "total", "measured_fields", "possible_fields", "owner_fields_filled", "basis",
+                          "states"} and c["owner_fields_filled"] == 3 and len(c["records"]) == 3, c.keys()
+        assert f"{canary['owner']} used_well one" in json.dumps(c)
+        r = client.post("/api/v1/horizon/consumption/owner-field", json={
+            "consumption_id": rid["one"], "field": "used_well", "text": "w1698 off"})
+        assert r.status_code == 422 and "does not name a user" in r.json()["detail"], r.text[:200]
+        f_off = client.get("/api/v1/fund/status").json()["set_aside_reconciliation"]
+        assert f_off == cf.set_aside_reconciliation() and "named_basis" not in f_off
+        r = client.post("/api/v1/support/confirm", json={"ticket_id": tid, "resolved": False, "by": "w1698-named"})
+        assert r.status_code == 200 and set(r.json()) == {"ticket_id", "confirmed", "confirmed_by", "ledger", "basis"}
+        p_off = payload_of("support.confirmed", "confirmed_by", "w1698-named")
+        assert p_off["actor"] == "w1698-named" and not {"actor_verified", "actor_claimed"} & set(p_off), p_off
+        s_off = client.get("/api/v1/support/satisfaction").json()
+        assert "recent_basis" not in s_off and rating_one in {x["id"] for x in s_off["recent"]}, sorted(s_off)
+        r = client.post("/api/v1/support/satisfaction", json={"subject": f"w1698 off {run}", "rating": 3,
+                                                               "by": "w1698-named"})
+        assert r.status_code == 200 and r.json()["given_by"] == "w1698-named" and "by_verified" not in r.json()
+        assert "given_by_verified" not in next(x for x in sat._read() if x["id"] == r.json()["rating_id"]), (
+            "a rating given with sign-in off is stamped as an account's")
+        monkeypatch.setenv("AUTH_ENABLED", "true")
+
+        #  6. THE PLATFORM'S HELPERS, AND WHAT IS PLATFORM-WIDE
+        role = re.compile(r"""["']role["']\s*\)?\s*(==|!=|in\b)|\brole\s*(==|!=)""")
+        for fn, helpers in ((sr._reader, ("user_can_access(", "_reviewer(")), (sr._pack_for, ("_reader(",)),
+                            (sr.scholar_review_queue, ("_reader(",)),
+                            (hz.horizon_consumption, ("user_can_access(", "_run_person(")),
+                            (hz.horizon_consumption_owner_field, ("user_can_access(",)),
+                            (cf.set_aside_reconciliation, ("user_can_access(", "entity_for_caller(")),
+                            (sup._who, ("request_owner_id(", "auth_enabled(")),
+                            (sup.support_confirm, ("user_can_access(", "_who(")),
+                            (sup.support_satisfaction, ("user_can_access(", "_rater("))):
+            code = _code_only(inspect.getsource(fn))
+            assert all(h_ in code for h_ in helpers) and not role.search(code), (fn.__name__, helpers)
+        for mod in (hz, cf, sup):
+            assert not role.search(_code_only(inspect.getsource(mod))), (mod.__name__, "compares a role")
+        #  review 1 - THE OTHER DOORS: every module outside these that reads the review store, the runs' consumption
+        #  records, the support tickets or ratings, or the fund's set-asides, each with why it hands a person nothing of
+        #  another's (read as code, comments left out)
+        OTHER_DOORS = {
+            "agentic_core/api/qep_children.py": "the reflection tool shows only prompts a scholar approved, as approved",
+            "agentic_core/api/resource_fabric.py": "the fabric calls fund_status() in process and reads only its totals",
+            "agentic_core/api/waiting.py": "a review waits on a scholar by the same rule (_reviewer), a ticket on its asker",
+            "agentic_core/horizon/membrane.py": "the observing seam writes consumption records and reads none",
+            "agentic_core/organism/selection.py": "it reads the satisfaction figure (summary), declared platform-wide",
+            "agentic_core/reactor/religion/qep_authoring/qep_authoring.py": (
+                "its get_pending task lists the queue, and no route reaches a reactor: the factory and registry that "
+                "build one are imported by nothing outside agentic_core/reactor"),
+        }
+        root = pathlib.Path(sr.__file__).resolve().parents[1]
+        door = re.compile(r"_review_path\(|from agentic_core\.horizon import[^\n]*\bconsumption\b|agentic_core\.horizon"
+                          r"\.consumption\b|from agentic_core\.support import[^\n]*\b(?:tickets|satisfaction)\b|"
+                          r"agentic_core\.support\.(?:tickets|satisfaction)\b|set_aside_reconciliation\(|\bfund_status\(")
+        mine = {f"agentic_core/{m}" for m in ("api/scholar_review.py", "religious_domain/approval_pack.py",
+                                              "api/horizon.py", "api/capital_fund.py", "api/support.py")}
+        doors = sorted(rel for p_ in root.rglob("*.py") if "__pycache__" not in p_.parts
+                       for rel in [p_.relative_to(root.parent).as_posix()] if rel not in mine
+                       for txt in [p_.read_text(encoding="utf-8", errors="replace")]
+                       if door.search(txt) and door.search(_code_only(txt)))
+        assert doors == sorted(OTHER_DOORS), ("a module reads these stores and is not judged here", doors)
+        factory = re.compile(r"reactor\.ecosystem|ReactorFactory|ReactorRegistry")
+        assert not [p_ for p_ in root.rglob("*.py") if "reactor" not in p_.relative_to(root).parts[:1]
+                    and factory.search(p_.read_text(encoding="utf-8", errors="replace"))], "a reactor is reachable"
+        answers = {"two": {}, "adm": {}}
+        for mod, prefix in ((sr, "/api/v1/scholar-review/"), (hz, "/api/v1/horizon/"), (cf, "/api/v1/fund/"),
+                            (sup, "/api/v1/support/")):
+            assert mod.PLATFORM_WIDE, mod.__name__
+            for what, why in mod.PLATFORM_WIDE.items():
+                m = re.fullmatch(r"GET (/api/v1/\S+?)(?:: (\w+(?:, \w+)*))?", what)
+                assert m and m.group(1) in gets and m.group(1).startswith(prefix) and len(why) > 40, (what, why)
+                fields = (m.group(2) or "").split(", ") if m.group(2) else []
+                for k in answers:
+                    answers[k][what] = read(k, m.group(1), WIDEST.get(m.group(1), [{}])[-1])
+                if m.group(1).endswith(".md"):       # the document: the whole pack's fingerprint and every rule
+                    assert pack["adm"]["pack_hash"] in answers["two"][what] and all(
+                        r_["rule"] in answers["two"][what] for r_ in ap.RULES), what
+                    continue
+                b, a = (json.loads(answers[k][what]) for k in ("two", "adm"))
+                if not fields:                       # a whole route declared: the same answer to every account
+                    assert b == a, what
+                    continue
+                flat = lambda d: {**d, **{kk: vv for v in d.values() if isinstance(v, dict)  # noqa: E731
+                                          for kk, vv in v.items()}}
+                fb, fa = flat(b), flat(a)
+                assert set(fields) <= set(fb), (what, sorted(set(fields) - set(fb)))
+                #  what every account reads alike is the same answer to each (the organism's posture is read live)
+                assert {f: fb[f] for f in fields if f != "organism"} == {f: fa[f] for f in fields if f != "organism"}, what
+    finally:
+        monkeypatch.setenv("AUTH_ENABLED", "false")
+        broken.unlink(missing_ok=True)

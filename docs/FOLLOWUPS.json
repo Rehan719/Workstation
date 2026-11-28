@@ -30187,11 +30187,14 @@
       "severity": "high",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1698",
       "note": "",
       "slot_source": "P5.1: the isolation rows FU-1262 and FU-1263 (W1075, W1077) are this item's; this is their kind",
-      "tier": 1
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in two rounds. Part 1, built in W1694 (2026-11-28): with sign-in on, the agent hub (agentic_core/api/agent_hub.py) reads, streams and moves a person's own messages, registrations and work-orders only and an administrator's everyone's, through user_can_access (_may_read), a record made with sign-in off an administrator's; POST /api/v1/ueg/log records the signed-in account as the actor, stamped actor_verified, a named actor kept as actor_claimed, and GET /api/v1/ueg/recent answers a person with the events stamped as theirs; GET /api/v1/gaas/ueg/events answers a person with the events of their own entities only (W1075's entity_for_caller and names_anothers_entity), and so does GET /api/v1/evidence/graph (agentic_core/api/integration_surface.py), the same ledger's nodes by another door; GET /api/v1/hub/stream judges each event by the subscriber's account as it stands then and ends the stream of an account removed, revoked or with its sign-ins ended since; what every account reads alike is declared in each module's PLATFORM_WIDE with why; test_w1694, 34 blinds. Part 2, built in W1698 (2026-11-28): with sign-in on, GET /api/v1/scholar-review/queue, /pack and /pack.md give the review store's items, the Owner's proposed reflection prompts among them, to the administrator and to a scholar on the roster from their own account (the platform's rule for whom a review waits on, agentic_core/api/waiting.py's _reviewer) and to no one else, since an item records no submitter; the pack's rules, tools, fingerprint and state stay every account's (PLATFORM_WIDE), and to anyone else its learner content and the decision's notes are withheld, said with how many items it holds (approval_pack.as_document says a withheld section as withheld); GET /api/v1/horizon/consumption lists a person the runs attributed to them (whose_data) without the Owner's own fields, and an administrator every run with them, and POST /api/v1/horizon/consumption/owner-field is refused (403) to anyone but an administrator before the store is read; GET /api/v1/fund/status names to a person their own entities' set-asides and unreadable ledgers only (entity_for_caller), the fund's figures and the reconciliation's totals declared platform-wide; POST /api/v1/support/confirm and /satisfaction record the signed-in account (user:<username> on the ticket and the rating, the ledger's actor stamped actor_verified), a source the request names kept only as actor_claimed, and /support/ask's event is stamped as the asker's; a ticket is confirmed by its asker or an administrator (another person's is answered as an id that names none), and GET /api/v1/support/satisfaction lists a person the ratings they gave (those the server stamped as theirs, given_by_verified; one given before W1698 or with sign-in off is an administrator's), its figure and /support/sla's declared platform-wide. W1672's reviewer floor is kept as it is. With sign-in off every answer, record and event is as before. test_w1698 seeds each store as one person, with the Owner's prompt and fields, a scholar's notes, a ticket and a rating, sweeps every GET route of scholar_review, horizon, capital_fund and support as a second, and holds the scholar, the administrator, the refused writes, support's sources and sign-in off; 44 blinds. Seven findings beside the row are registered on P5.1 by title: the writers that put a person's goal or mission in the ledger with no account, the intercept that names no caller, the Constitution page's latest N of M, horizon's records, lessons and archive and the fund's portfolio and report read or written by every account, the three pages that say what is withheld from a person as nothing being there, an account that may be named anonymous, the asker support records on a ticket asked while sign-in was off, and the children's approval pack's download link, which sends no sign-in."
     },
     {
       "id": "FU-1995",
@@ -30626,10 +30629,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1698",
       "note": "",
-      "slot_source": "P5.1: tenant isolation under sign-in, the class of FU-1994 (W1694's reviews saw it beside that row's part 1), as FU-1262 and FU-1263"
+      "slot_source": "P5.1: tenant isolation under sign-in, the class of FU-1994 (W1694's reviews saw it beside that row's part 1), as FU-1262 and FU-1263",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"With sign-in on, the support ratings are every account's to read, and a rating or a ticket's confirmation records whoever the request names in `by` as who gave it\". Built in W1698 (2026-11-28, FU-1994 part 2, with its reviews 1 and 2) and held by test_w1698. With sign-in on, POST /api/v1/support/satisfaction and POST /api/v1/support/confirm record the signed-in account as who gave or confirmed: user:<username> on the rating's given_by and the ticket's confirmed_by (agentic_core/api/support.py, _who, request_owner_id), and the provenance ledger's support event is written under the account, stamped actor_verified, with a `by` the request named kept beside it only as actor_claimed (said in the answer as by_claimed beside by_verified), as POST /api/v1/ueg/log keeps it; /support/ask's event is stamped as the asker's. A ticket is confirmed by the account that asked it or an administrator (user_can_access on its user_id); another person's is answered 404 with the sentence an id that names no ticket gets, before anything is written. GET /api/v1/support/satisfaction lists a person the ratings they gave and an administrator every one, saying whose (recent_basis): a rating is a person's by the server's stamp (given_by_verified, which agentic_core/support/satisfaction.py's record_rating writes when the route read the account), so one given before W1698 or with sign-in off, which names whatever source its request named, is an administrator's; the satisfaction figure and /support/sla are declared in support.py's PLATFORM_WIDE with why (a mean, counts and a method naming no comment or person, the figure the organism's selection reads). With sign-in off every answer, record and event is as before. test_w1698 asks and rates with a comment as the first person, sweeps support's GET routes as the second, has the second person rate and confirm naming the first (recorded as the second, stamped, the claim kept as a label), refuses the second person's confirmation of the first person's ticket and finds it unchanged, confirms it as its asker and as an administrator, and lists each person their own ratings and an unstamped rating naming the first person to the administrator only; fifteen of W1698's 44 blinds are on these. A ticket asked while sign-in was off names anonymous as its asker, a name an account may hold: registered by W1698 part 2 as its own low row, by title."
     },
     {
       "id": "FU-2020",
@@ -30684,6 +30690,141 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P5.1, as FU-1992 (W1695): the isolation rows FU-1262 and FU-1263 (W1075, W1077) are this item's, and this is how far the owner's view of a cycle's candidates reaches"
+    },
+    {
+      "id": "FU-2023",
+      "title": "The native tree run, the org cascade and the statistical check write a person's goal or mission into the provenance ledger with no account attached",
+      "why": "Found in W1694 (2026-11-28) and registered by W1698. Three writers append what a person asked for to the provenance ledger (agentic_core/ueg/registry.py's ueg_ledger) under a fixed actor and no account: the native tree run (agentic_core/ai/native/orchestrator.py, event native.tree.run, actor native.tree) carries the goal it was given; the org cascade (agentic_core/api/swarm.py, POST /api/v1/swarm/cascade, event org_cascade, actor AI CEO) the mission; the statistical check (agentic_core/statistics/live_rigor_monitor.py, POST /api/v1/native-ai/rigor, event STATISTICAL_VALIDATION, actor SYSTEM) the metric a caller named. W1694 made GET /api/v1/ueg/recent answer a person with the events stamped as theirs (actor_verified, written by POST /ueg/log and, since W1698, by support) and an event stamped on no account an administrator's: with sign-in on each of these is an administrator's, and the person whose goal or mission it carries never reads it as their own. The statistical check's series, one per metric name for every account, is the row beside this one (\"The statistical-rigor monitor keeps one series per metric name for every account, so a person's figures are computed over another person's values\", W1694 review 2), whose ACCEPT keeps a series per account and does not ask for the ledger's event to name it; this row is that event's account. With sign-in off nothing changes. ACCEPT: each writer that runs for a signed-in person stamps the account (request_owner_id, actor_verified), or is declared the platform's own with why; a guard runs each as one person and reads /ueg/recent as them and as a second.",
+      "source": "W1698 (FU-1994 part 2: W1694's notes, items 7 and 8, held for this round)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/ai/native/orchestrator.py",
+        "agentic_core/api/swarm.py",
+        "agentic_core/statistics/live_rigor_monitor.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1, as FU-1994 (W1672 review 2, W1694, W1698): a store a signed-in person's words reach is the isolation rows' kind",
+      "tier": 2
+    },
+    {
+      "id": "FU-2024",
+      "title": "POST /api/v1/gaas/intercept records a caller's action in the constitutional ledger naming no caller or entity",
+      "why": "Found in W1694 (2026-11-28) and registered by W1698. gaas_intercept (agentic_core/api/constitutional_gaas.py) takes no account and routes the caller's action_type and payload through the interceptor, which writes them to the constitutional ledger (agentic_core/gaas/v5/ueg.py) naming no caller and no entity. W1694 made GET /api/v1/gaas/ueg/events answer a person with the events that name an entity of theirs: with sign-in on an intercepted action is an administrator's only, the caller never reads their own, and nothing records who asked. With sign-in off nothing changes. ACCEPT: with sign-in on the event records the signed-in account (and an entity the payload names, when it is the caller's), and a person reads their own intercepted actions on /gaas/ueg/events; a guard intercepts as one person and reads as them and as a second.",
+      "source": "W1698 (FU-1994 part 2: W1694's notes, items 7 and 8, held for this round)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/api/constitutional_gaas.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1, as FU-1994 (W1672 review 2, W1694, W1698): a store a signed-in person's words reach is the isolation rows' kind",
+      "tier": 2
+    },
+    {
+      "id": "FU-2025",
+      "title": "The Constitution page shows \"latest N of M events\" where M counts the whole ledger and N a person's own, and does not show the events' basis",
+      "why": "Found in W1694 (2026-11-28) and registered by W1698. apps/workstation-superapp/src/pages/governance/ConstitutionalUI.tsx shows \"latest {ueg.length} of {uegTotal} events\" (data-testid ueg-trail-count), uegTotal read from summary.total_events. Since W1694, with sign-in on, GET /api/v1/gaas/ueg/events answers a person with the events of their own entities while its summary counts the whole ledger (declared platform-wide), and the answer's events_basis says so; the page shows neither the basis nor whose each count is, so a person reads N of M as N of their own M. With sign-in off both counts are the one ledger's. ACCEPT: the page shows events_basis when the answer carries it and says what M counts; its rendered tests (ConstitutionalUI.test.tsx, GovernanceHub.test.tsx) are changed on purpose, with a case for a narrowed answer.",
+      "source": "W1698 (FU-1994 part 2: W1694's notes, items 7 and 8, held for this round)",
+      "found": "2026-11-28",
+      "files": [
+        "apps/workstation-superapp/src/pages/governance/ConstitutionalUI.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1, as FU-1994 (W1672 review 2, W1694, W1698): a store a signed-in person's words reach is the isolation rows' kind",
+      "tier": 1
+    },
+    {
+      "id": "FU-2026",
+      "title": "Horizon's intent records, reflection tags, lessons and the Owner's archive, and the fund's portfolio and report, are read or written by every signed-in account",
+      "why": "Found in W1698 (2026-11-28), probed with sign-in on and two made-up accounts beside FU-1994's stores. A second account's GET /api/v1/horizon/records gave the words the first person sent to POST /horizon/observe, and its POST /horizon/reflection set the reflection tag (the user's own words, agentic_core/horizon/kernel.py set_reflection_tag) on the first person's intent record; GET /horizon/lessons gave the first person's lesson evidence; POST /horizon/archive/scan indexed the inbox for any account, and GET /horizon/archive and /horizon/archive/search gave the names and passages of the files in it (the Owner's explicit inbox, agentic_core/horizon/archive.py); GET /api/v1/fund/portfolio gave the first person's allocation request (its project name, purpose and requested_by), and POST /api/v1/fund/report puts the five largest allocations' project names and purposes into the prompt of the report it composes for any account (a served model may repeat them; the deterministic floor does not). An intent record and a lesson record no account; an allocation request records its requested_by. W1698's guard sweeps every GET route of horizon and capital_fund as a second person with none of these stores seeded, so it cannot see them. The support part the probe found (a confirmation of another person's ticket by its id, and the listing of every rating with its comment and given_by) was built in W1698's review 1. With sign-in off nothing changes. ACCEPT: with sign-in on, each answers a person with their own records (an administrator everyone's) or is declared platform-wide with why; a reflection tag is written on the caller's own intent record only; the archive is the Owner's (an administrator's) to scan and read, and the Horizon page says a refused read as refused; the fund's report is composed from what the caller may read; held by a guard that seeds each store as one person and sweeps every GET route as a second.",
+      "source": "W1698 (FU-1994 part 2: its probe with sign-in on and two made-up accounts, beside the row's stores)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/api/horizon.py",
+        "agentic_core/horizon/kernel.py",
+        "agentic_core/horizon/archive.py",
+        "agentic_core/api/capital_fund.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1, as FU-1994 (W1672 review 2, W1694, W1698): a store a signed-in person's words reach is the isolation rows' kind",
+      "tier": 1
+    },
+    {
+      "id": "FU-2027",
+      "title": "With sign-in on, the scholar review tab, the children's approval pack and the Horizon page say what is withheld from a person as nothing being there",
+      "why": "Found in W1698's review 1 (2026-11-28). With sign-in on, W1698 gives a person no item of the scholars' review queue and the children's pack with its learner content withheld (GET /api/v1/scholar-review/queue answers items [] with items_basis; /pack answers learner_content [] and counts.learner_content 0 with learner_content_withheld and learner_content_basis), and lists a person only the runs attributed to them on GET /api/v1/horizon/consumption, none of the observing seam's (records_basis says so). The pages read none of these bases: apps/workstation-superapp/src/components/qep/ScholarReviewPanel.tsx says \"Nothing has been composed and submitted for review.\" over a store that holds items, ChildrenApprovalPack.tsx says \"0 learner texts (listed below)\", and pages/governance/HorizonCompanion.tsx says \"Not recorded\" and that no ConsumptionRecord was joined to the run on the card of every run, each of which has one. The answers are true and the sentences on the screen are not: a withheld read said as empty, the class W1069 and W978 fixed on these pages. With sign-in off nothing changes. ACCEPT: each page shows the answer's basis when it carries one and says a withheld section or record as withheld, never as absent; the rendered tests (ScholarReviewPanel, ChildrenApprovalPack and HorizonCompanion) gain a case for a narrowed answer.",
+      "source": "W1698 review 1 (FU-1994 part 2: the pages that read the answers W1698 narrows)",
+      "found": "2026-11-28",
+      "files": [
+        "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.tsx",
+        "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.tsx",
+        "apps/workstation-superapp/src/pages/governance/HorizonCompanion.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1, as FU-1994 (W1672 review 2, W1694, W1698): a store a signed-in person's words reach is the isolation rows' kind",
+      "tier": 1
+    },
+    {
+      "id": "FU-2028",
+      "title": "An account may be named anonymous, the asker support records on a ticket asked while sign-in was off, so with sign-in on that account is shown those tickets as waiting on it and may confirm them",
+      "why": "Found in W1698's review 2 (2026-11-28). With sign-in off, POST /api/v1/support/ask records a ticket's asker (user_id) as \"anonymous\" (agentic_core/api/support.py), and a rating or confirmation that names no source as \"user:anonymous\". W864 (FU-1152) refuses the single-user label and the configured single-user owner as an account's name at register and signup, because user_can_access compares a record's owner with the username; this name is refused nowhere (agentic_core/auth/core.py, _reserved_name_refusal). So once sign-in is on, an account named anonymous (registered by an administrator, or by anyone through self-serve signup once the Owner enables it) is shown every ticket asked while sign-in was off as waiting on its confirmation (agentic_core/api/waiting.py, _tickets through _theirs) and, since W1698, may confirm them (POST /api/v1/support/confirm admits a ticket's asker or an administrator), which moves the resolution rate GET /api/v1/support/sla reports. W1698's review 2 stamps a rating given with sign-in on (given_by_verified) and lists a person only those, so such an account is listed none of the ratings given while sign-in was off; a ticket carries no such stamp. With sign-in off nothing changes. ACCEPT: the name is refused as an account's at register and signup as W864 refuses the single-user label (or a ticket asked while sign-in was off is recorded under W753's single-user owner), held by a guard that registers the name and reads the waiting list and confirms as it.",
+      "source": "W1698 review 2 (FU-1994 part 2: who a ticket's asker and a rating's giver are)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/auth/core.py",
+        "agentic_core/api/support.py",
+        "agentic_core/api/waiting.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1, as FU-1994 (W1672 review 2, W1694, W1698): a store a signed-in person's words reach is the isolation rows' kind",
+      "tier": 2
+    },
+    {
+      "id": "FU-2029",
+      "title": "With sign-in on, the children's approval pack's download link is refused to every account, the scholar's included: a plain link to the pack's document sends no sign-in",
+      "why": "Found in W1698's review 2 (2026-11-28). apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.tsx offers \"Download the whole pack as one document\" as a plain link (an a element whose href is /api/v1/scholar-review/pack.md, with download). A browser following a link sends no Authorization header (the page's calls carry the sign-in through lib/auth.ts's axios and fetch helpers), and the scholar-review router is mounted behind get_current_user (agentic_core/app_mvp.py), so with sign-in on the link is answered 401 to every account, the scholar's among them, whom the document is for, and what is saved is the refusal; so before W1698 too. FU-1062's drive with sign-in on counted the pages' data calls, not what is behind a link or a button. With sign-in off the link works as before. ACCEPT: the pack's document is fetched with the signed-in person's sign-in and saved from the answer, a refused read said as refused; its rendered test (ChildrenApprovalPack.test.tsx) gains a case for it.",
+      "source": "W1698 review 2 (FU-1994 part 2: the pages that read the answers W1698 narrows)",
+      "found": "2026-11-28",
+      "files": [
+        "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1, as FU-1994 (W1672 review 2, W1694, W1698): a store a signed-in person's words reach is the isolation rows' kind",
+      "tier": 1
     }
   ],
   "routes": [

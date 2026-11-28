@@ -25,13 +25,30 @@ from agentic_core.config import atomic_write_json, data_path
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from agentic_core.auth.core import get_current_user
+from agentic_core.auth.core import auth_enabled, get_current_user, user_can_access
 
 from agentic_core.ai.gateway import gateway
 from agentic_core.organism.biobus import biobus
 from agentic_core.api._ai_provenance import (reply_evidence as _reply_evidence)   # W727
 
 router = APIRouter(prefix="/api/v1", tags=["capital-fund"])
+
+#  W1698 (FU-1994 part 2) - WHAT THE FUND'S STATUS NAMES. With sign-in on, the entities named by id on GET
+#  /fund/status - which set the most aside for the fund, and whose ledger could not be read - are the caller's own
+#  (W1075's entity_for_caller), and every one to an administrator; with sign-in off every one, as before. What every
+#  signed-in account reads alike there, and why:
+PLATFORM_WIDE = {
+    "GET /api/v1/fund/status: total_capital, seed_capital_wst, contributed_wst, allocated, available, utilisation_pct,"
+    " allocation_count, fund_health, organism": (
+        "the shared Capital Fund's own figures, the pool every registered entity draws on and every person's page "
+        "shows: its capital, seed and contributions, what is allocated and available, its health and the organism's "
+        "posture; none names an entity or a person"),
+    "GET /api/v1/fund/status: set_aside_wst, received_wst, set_aside_by_simulations_wst, set_aside_by_registered_wst,"
+    " registration_not_known_wst, registered_not_received_wst, ledgers_counted": (
+        "the reconciliation's totals over every ledger, as the fund's own figures are: what cycles set aside for the "
+        "fund, what it received and how much of it simulations and registered entities set aside; sums and a count, "
+        "naming no entity or person"),
+}
 
 _FUND_STORE = data_path("capital_fund.json")
 
@@ -196,7 +213,7 @@ def contribute_from_cycle(vsb_id: str, amount_wst: float) -> dict:
     return entry
 
 
-def set_aside_reconciliation() -> dict:
+def set_aside_reconciliation(user: dict | None = None) -> dict:
     """W876 (FU-1006) - WHERE THE SHARES CYCLES SET ASIDE FOR THE FUND WENT, read from the stores and never guessed.
 
     Every ledger's capital_fund pot is what its cycles set aside for the fund; the fund keeps the running total it
@@ -205,7 +222,12 @@ def set_aside_reconciliation() -> dict:
     paid in (the Owner's ruling of 2026-10-10, said on each such cycle since W658); the cycle ran before W294, when the
     stage only wrote a ledger row; or the write failed, which was silent until W814 and is said on the cycle since.
     The first is counted here by entity, as the roster reads now. The other two cannot be told apart from the stores,
-    so what remains is said as not received, with both causes named."""
+    so what remains is said as not received, with both causes named.
+
+    W1698 (FU-1994 part 2) - the totals are the whole fund's (PLATFORM_WIDE). The entities named by id - the largest
+    set-asides and the ledgers that could not be read - are, to a person, their own entities only (W1075's
+    entity_for_caller), and every one to an administrator, with sign-in off, or to a call from code that names no
+    account."""
     from agentic_core.economy import ledger as _led876
     from agentic_core.economy.living_vsbs import is_registered as _reg876
     rows, unreadable = [], []
@@ -241,13 +263,30 @@ def set_aside_reconciliation() -> dict:
              f"The stores cannot tell those two apart.")
     if unknown:
         basis += f" For {unknown:,.2f} WST the roster could not be read, so whether its scope is registered is not known."
-    if unreadable:
+    #  W1698 - which entities are named: every one to an administrator, with sign-in off or to a call from code that
+    #  names no account (user_can_access on a record naming no one); to a person, their own entities only
+    everyone = user_can_access(user, None)
+    if everyone:
+        named, unread_named = rows, unreadable
+    else:
+        from agentic_core.api.vsb import entity_for_caller
+        named = [r for r in rows if entity_for_caller(r["vsb_id"], user) is not None]
+        unread_named = [v for v in unreadable if entity_for_caller(v, user) is not None]
+    if unreadable and everyone:
         basis += f" {len(unreadable)} ledger(s) could not be read and are not counted: {', '.join(unreadable[:10])}."
-    return {"known": True, "set_aside_wst": set_aside, "received_wst": received,
-            "set_aside_by_simulations_wst": sims, "set_aside_by_registered_wst": registered,
-            "registration_not_known_wst": unknown, "registered_not_received_wst": not_received,
-            "ledgers_counted": len(rows), "ledgers_unreadable": unreadable,
-            "largest": sorted(rows, key=lambda r: -r["set_aside_wst"])[:10], "basis": basis}
+    elif unreadable:
+        basis += (f" {len(unreadable)} ledger(s) could not be read and are not counted"
+                  + (f"; yours among them: {', '.join(unread_named[:10])}." if unread_named else "."))
+    out = {"known": True, "set_aside_wst": set_aside, "received_wst": received,
+           "set_aside_by_simulations_wst": sims, "set_aside_by_registered_wst": registered,
+           "registration_not_known_wst": unknown, "registered_not_received_wst": not_received,
+           "ledgers_counted": len(rows), "ledgers_unreadable": unread_named,
+           "largest": sorted(named, key=lambda r: -r["set_aside_wst"])[:10], "basis": basis}
+    if auth_enabled():
+        out["named_basis"] = (
+            "every ledger's entity: an administrator reads them all" if everyone else
+            "your own entities only: the totals are every ledger's, and another person's entity is not named")
+    return out
 
 
 
@@ -301,8 +340,10 @@ def _load_fund_or_503() -> dict:
 
 
 @router.get("/fund/status")
-async def fund_status():
-    """Return Capital Fund health and overview, including the living organism's §8 posture."""
+async def fund_status(user: dict | None = Depends(get_current_user)):
+    """Return Capital Fund health and overview, including the living organism's §8 posture. W1698 - the figures are the
+    whole fund's (PLATFORM_WIDE); with sign-in on the reconciliation names the caller's own entities only. A call from
+    code (the fabric's reading) passes no account and reads every one."""
     fund = _load_fund_or_503()
     allocation_count = len(fund.get("allocations", []))
     utilisation = round(fund["allocated"] / fund["total_capital"] * 100, 1) if fund["total_capital"] else 0
@@ -332,7 +373,7 @@ async def fund_status():
         "contributed_wst": _contrib,
         "capital_basis": _basis,
         #  W876 (FU-1006) - what cycles set aside for the fund, what it received, and where the rest went
-        "set_aside_reconciliation": set_aside_reconciliation(),
+        "set_aside_reconciliation": set_aside_reconciliation(user if isinstance(user, dict) else None),   # W1698
         "fund_health": "HEALTHY" if utilisation < 80 else "CONSTRAINED" if utilisation < 95 else "DEPLETED",
         # the health is a ratio of allocations to the POOL, and the pool is mostly the seed - so on a
         # freshly seeded store it cannot come out anything but HEALTHY

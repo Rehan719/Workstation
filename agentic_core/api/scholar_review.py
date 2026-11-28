@@ -338,9 +338,75 @@ def gate_status() -> Dict[str, Any]:
 from fastapi import APIRouter, Depends, HTTPException          # noqa: E402
 from pydantic import BaseModel                                 # noqa: E402
 
-from agentic_core.auth.core import auth_enabled, get_current_user   # noqa: E402
+from agentic_core.auth.core import auth_enabled, get_current_user, user_can_access   # noqa: E402
 
 router = APIRouter(prefix="/api/v1/scholar-review", tags=["scholar-review"])
+
+#  W1698 (FU-1994 part 2) - WHO READS THE REVIEW STORE. An item awaiting or holding a scholar's decision (a model's
+#  composition a tool queued, a person's contribution, a reflection prompt the Owner proposed and no scholar has
+#  approved) is read, with sign-in on, by the administrator - the Owner, who adds the scholars and proposes the prompts -
+#  and by a scholar on the roster from their own account, by the rule the platform already reads for whom a review
+#  waits on (agentic_core/api/waiting.py, _reviewer: the account whose username is on the roster). An item records no
+#  account that submitted it, so no other person can be told one as their own, and none is shown to them: a record
+#  naming no one is an administrator's (user_can_access). With sign-in off every item is the one person's, as before.
+#  What every signed-in account reads alike, and why:
+PLATFORM_WIDE = {
+    "GET /api/v1/scholar-review/status": (
+        "the gate's own state: how many items are in each state and which queues are full, the footing, and the "
+        "roster of named scholars who may approve (an approved item names its scholar to whoever it is shown to); it "
+        "carries no item's text, reference or key"),
+    "GET /api/v1/scholar-review/pack: rules, tools, pack_hash, state, basis, whole, children_tools": (
+        "the children's tools as the platform's code states them (the rules every one keeps and each tool as a child "
+        "would meet it, agentic_core/religious_domain/approval_pack.py), and the whole pack's fingerprint and state, "
+        "which the children's tools' gate answers every caller with; none is a person's words"),
+    "GET /api/v1/scholar-review/pack.md: rules, tools, pack_hash, state": (
+        "the same pack as one document: its rules, its tools and the whole pack's fingerprint and state, as the "
+        "platform's code states them; the learner-facing text in it is narrowed as the pack's is"),
+}
+
+ADMIN_READS = "every item: an administrator reads the whole review store"
+SCHOLAR_READS = "every item: you are a scholar on the roster, and a scholar on the roster decides on each"
+NONE_READ = ("none: an item awaiting or holding a scholar's decision is read by a scholar on the roster and the "
+             "administrator only, and no item records who submitted it, so none can be shown as yours")
+
+
+def _reader(user) -> Optional[str]:
+    """W1698 - how this caller reads the review store: "everyone" (sign-in off, or an administrator - user_can_access on
+    a record naming no one), "scholar" (an account on the roster, by waiting._reviewer, the platform's rule for whom a
+    review waits on), or None (no item). A caller that is no account reads none."""
+    if not auth_enabled():
+        return "everyone"
+    if not isinstance(user, dict):
+        return None
+    if user_can_access(user, None):
+        return "everyone"
+    from agentic_core.api.waiting import _reviewer
+    return "scholar" if _reviewer(user, roster()) else None
+
+
+def _pack_for(pack: Dict[str, Any], user) -> Dict[str, Any]:
+    """W1698 (FU-1994 part 2) - the pack as this caller may read it. Its rules, tools, fingerprint and state are the
+    platform's (PLATFORM_WIDE). Its learner content is the review store's items, and the latest decision's notes are the
+    scholar's: with sign-in on both are read by the administrator and a scholar on the roster (_reader), and by no one
+    else, to whom the learner content is said withheld, with how many items it holds. The fingerprint stays the whole
+    pack's, the one a scholar decides on. With sign-in off, the whole pack, as before."""
+    if not auth_enabled():
+        return pack
+    reads = _reader(user)
+    if reads:
+        return {**pack, "learner_content_basis": ADMIN_READS if reads == "everyone" else SCHOLAR_READS}
+    held = len((pack.get("sections") or {}).get("learner_content") or [])
+    dec = pack.get("decision")
+    return {**pack, "sections": {**pack["sections"], "learner_content": []},
+            "counts": {**pack["counts"], "learner_content": 0},
+            "decision": ({k: v for k, v in dec.items() if k not in ("notes", "section_notes")}
+                         if isinstance(dec, dict) else dec),
+            "learner_content_withheld": held,
+            "learner_content_basis": (
+                f"{held} learner-facing item(s) in this pack await or hold a scholar's decision. Their text is read "
+                f"by a scholar on the roster and the administrator only, and no item records who submitted it, so "
+                f"none is shown here, nor the notes of a scholar's decision; the pack's fingerprint and state are the "
+                f"whole pack's")}
 
 
 class ScholarRequest(BaseModel):
@@ -370,10 +436,17 @@ async def scholar_review_status():
 
 
 @router.get("/queue")
-async def scholar_review_queue():
+async def scholar_review_queue(user: dict | None = Depends(get_current_user)):
     recs = _load(_review_path())
-    return {"items": sorted(recs.values(), key=lambda r: str(r.get("submitted_at") or ""), reverse=True),
-            "total": len(recs), "footing": _footing()}
+    #  W1698 (FU-1994 part 2) - with sign-in on, the administrator and a scholar on the roster read every item, and no
+    #  one else any (_reader); total counts what is listed. With sign-in off, every item, as before
+    reads = _reader(user)
+    shown = recs if reads else {}
+    out = {"items": sorted(shown.values(), key=lambda r: str(r.get("submitted_at") or ""), reverse=True),
+           "total": len(shown), "footing": _footing()}
+    if auth_enabled():
+        out["items_basis"] = {"everyone": ADMIN_READS, "scholar": SCHOLAR_READS}.get(reads, NONE_READ)
+    return out
 
 
 @router.post("/roster")
@@ -442,15 +515,17 @@ class PackDecisionRequest(BaseModel):
 
 
 @router.get("/pack")
-def scholar_pack():
+def scholar_pack(user: dict | None = Depends(get_current_user)):
     from agentic_core.religious_domain.approval_pack import assemble, children_tools_open
-    return {**assemble(), "children_tools": children_tools_open(), "footing": _footing()}
+    #  W1698 - the pack as this caller may read it (_pack_for)
+    return {**_pack_for(assemble(), user), "children_tools": children_tools_open(), "footing": _footing()}
 
 
 @router.get("/pack.md", response_class=PlainTextResponse)
-def scholar_pack_document():
-    from agentic_core.religious_domain.approval_pack import as_document
-    return PlainTextResponse(as_document(), media_type="text/markdown; charset=utf-8")
+def scholar_pack_document(user: dict | None = Depends(get_current_user)):
+    from agentic_core.religious_domain.approval_pack import as_document, assemble
+    #  W1698 - the same pack as one document, narrowed as the pack is (_pack_for)
+    return PlainTextResponse(as_document(_pack_for(assemble(), user)), media_type="text/markdown; charset=utf-8")
 
 
 @router.post("/pack/decide")

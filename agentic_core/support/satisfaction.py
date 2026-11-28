@@ -61,7 +61,7 @@ def _read() -> List[Dict[str, Any]]:
 
 
 def record_rating(subject: str, rating: int, given_by: str,
-                  comment: Optional[str] = None) -> Dict[str, Any]:
+                  comment: Optional[str] = None, *, given_by_verified: bool = False) -> Dict[str, Any]:
     """Record a rating a PERSON gave about something this platform did.
 
     `subject` names what was rated — a product, a route, an answer, the platform. `given_by` identifies
@@ -78,6 +78,10 @@ def record_rating(subject: str, rating: int, given_by: str,
         and an unattributable rating is indistinguishable from an invented one.
     None of these is recorded as a zero or clamped into range. Absence of a rating is simply not
     recording one.
+
+    W1698 (FU-1994 part 2, review 2) - `given_by_verified`: the route read `given_by` as the signed-in account (with
+    sign-in on), so the row carries given_by_verified and the ratings listing names it as that account's. It is
+    written only when given, so every other row is as before; a row without it names a source as its request did.
     """
     if isinstance(rating, bool) or not isinstance(rating, int):
         raise TypeError(
@@ -109,6 +113,8 @@ def record_rating(subject: str, rating: int, given_by: str,
         #  record_rating is the only writer and it refuses anything that is not a person's integer.
         "signal": "explicit-rating-by-a-person",
     }
+    if given_by_verified:                # W1698 (review 2) - the server's stamp, written only when given
+        r["given_by_verified"] = True
     with store_lock(_store()):
         rows = _read()
         rows.append(r)
