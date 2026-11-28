@@ -43,7 +43,19 @@ the entries and once over the lines' live confirmations, and a ledger whose two 
 computes no tax.
 
 THE RECORDS live under the data root, in a folder of their own (sole_trader_pack/), written whole by the tree's atomic
-write helper under the store's lock and read strictly; the folder is ignored by git."""
+write helper under the store's lock and read strictly; the folder is ignored by git.
+
+W1693 (P5.9, part 2 of 2): THE SHORT PAGES' BOXES - for the tax year 2025 to 2026, whose form the Owner's local session
+read on 2026-11-28, the summary names each category's box by the pack's mapping (read against the form's labels as
+reported; the notes, read the same day, explain no box beyond its label) and gives the boxes' figures on each basis,
+with the actual expenses and with the trading allowance, with what the notes say beside a box; boxes a category spans
+together are given together; any other year stays NOT READ. And three
+read-only routes, behind the same gate: THE CHECKLIST the Owner works through (the ICO fee, the business-name
+disclosure, registering for Self Assessment, the Owner's own check before any trading income), THE DEADLINES CALENDAR
+(the dates the pages read gave, each with its page, what passed and what is to come on the machine's date, no reminder
+sent), and THE COMPANY PACK, drafted and held behind the four triggers of the Owner's ruling R4 and never acted on by
+the platform. Each says what is due from what the Owner entered (the ledger's confirmed income) and the pages read;
+none writes, files, pays or sends anything."""
 import datetime as _dt
 import hashlib
 import io
@@ -767,10 +779,13 @@ def _window(tax_year: str):
 
 
 def _page(pid: str) -> dict:
-    """The page a figure was read from: its address, its title and the date it was read, or why it was not read."""
-    p = pages.PAGES[pid]
+    """The page a figure was read from: its address, its title and the date it was read, or why it was not read.
+    W1693: part 2's pages too (pages.DUE_PAGES), and who read a page another session read (read_by)."""
+    p = pages.PAGES[pid] if pid in pages.PAGES else pages.DUE_PAGES[pid]
     out = {"page": p["url"], "page_title": p["title"], "page_status": p["status"]}
     out.update({"read_on": p["read_on"]} if p["status"] == "READ" else {"tried_on": p["tried_on"], "page_why": p["why"]})
+    if p.get("read_by"):
+        out["read_by"] = p["read_by"]
     return out
 
 
@@ -833,7 +848,7 @@ async def summary(tax_year: str = ""):
         if c["category"].startswith(EXPENSE):
             expense_rows.append({"category": c["category"], "label": c["label"], "page": c["page"],
                                  "read_on": c["read_on"], "total_pence": -per_entries[c["category"]],
-                                 "short_pages_box": box_said})
+                                 "short_pages_box": _box_of(box, c["category"])})
     expenses = sum(r["total_pence"] for r in expense_rows)
     allowance = _figure(tax_year, "trading-allowance")
     profit_expenses = income - expenses
@@ -899,12 +914,13 @@ async def summary(tax_year: str = ""):
         "tax_year": tax_year, "from": start, "to": end,
         "counted": "confirmed entries only; a line waiting for the Owner's category is not counted",
         "income": {"category": INCOME, "label": "Income from the trade", "total_pence": income,
-                   "short_pages_box": box_said},
+                   "short_pages_box": _box_of(box, INCOME)},
         "expenses": expense_rows, "expenses_total_pence": expenses,
         "not_on_the_pages": {"personal_pence": shown["personal"], "transfer_pence": shown["transfer"]},
         "allowance_compared": compared,
         "checks": checks, "rates": rates, "deadlines": deadlines,
         "short_pages": dict(_page("short-pages"), words=pages.SHORT_PAGES_WORDS, box=box_said),
+        "boxes": _boxes(box, income, expense_rows, compared),
         "tie_out": {
             "lines": {"count": len(lines), "total_pence": _sum(lines)},
             "confirmed": {"count": len(confirmed), "total_pence": _sum(confirmed)},
@@ -920,3 +936,319 @@ async def summary(tax_year: str = ""):
         "computes": "No tax is computed: the totals, the thresholds and the deadlines are shown as the pages give them.",
         "said": SAID,
     }
+
+
+# ── W1693 (part 2): the short pages' boxes, the checklist, the deadlines calendar and the company pack ─────────────
+
+def _slug(category: str) -> str:
+    return category[len(EXPENSE):] if category.startswith(EXPENSE) else category
+
+
+def _box_of(box: dict, category: str) -> dict:
+    """W1693 - the box of the short pages a category's total goes in: for a tax year whose form was read, its boxes by
+    the pack's mapping, their labels as reported and why; for one whose form was not read, NOT READ with why."""
+    said = {"status": box["status"], "why": box["why"]}
+    if box["status"] != "READ":
+        return said
+    boxes = list(box["map"][_slug(category)])
+    said.update(boxes=boxes, labels=[box["labels"][b] for b in boxes], reason=box["reasons"][_slug(category)],
+                mapping=box["mapping"])
+    if len(boxes) > 1:
+        said["split"] = box["split"]
+    return said
+
+
+_BOX_ORDER = [b for b, _label in pages.SA103S_BOXES_2025_26]
+_EXPENSE_BOXES = _BOX_ORDER[_BOX_ORDER.index("11"):_BOX_ORDER.index("20") + 1]
+
+
+def _row(box: dict, number: str, pence, said: str, sources=()) -> dict:
+    """A box with its figure; review 1: with what the notes say of it, where they say more than its label."""
+    row = {"box": number, "label": box["labels"][number], "pence": pence, "from": list(sources), "said": said}
+    if box.get("notes_say", {}).get(number):
+        row["notes"] = box["notes_say"][number]
+    return row
+
+
+def _net(box: dict, profit: int, basis: str) -> list:
+    """Boxes 21 and 22: the profit on a basis as the summary gives it (the income less what the basis deducts), in box
+    21 when above nought and box 22 when below; nought in neither."""
+    if profit > 0:
+        return [_row(box, "21", profit, f"{_money(profit)}: the profit {basis}, above nought"),
+                _row(box, "22", None, f"nothing: the profit {basis} is above nought")]
+    if profit < 0:
+        return [_row(box, "21", None, f"nothing: the profit {basis} is below nought"),
+                _row(box, "22", -profit, f"{_money(-profit)}: the profit {basis}, below nought, as a loss")]
+    return [_row(box, n, None, f"nothing: the profit {basis} is nought") for n in ("21", "22")]
+
+
+def _boxes(box: dict, income: int, expense_rows: list, compared: dict) -> dict:
+    """W1693 - the short pages' boxes with their figures, for a tax year whose form was read; for any other, NOT READ
+    and no box. On the two bases the summary compares: with the actual expenses (boxes 9, 11 to 20, and 21 or 22) and
+    with the trading allowance (boxes 9, 10.1, and 21 or 22: the allowance page says no other expense or allowance is
+    deducted when it is claimed). An expense box is given its own figure where the categories mapped to it are its
+    alone; boxes a category spans are given their categories' total together. Review 2: box 9 (the turnover) gets
+    no figure in a year whose confirmed income is below nought. Integer pence; no tax is computed."""
+    if box["status"] != "READ":
+        return {"status": box["status"], "why": box["why"]}
+    by = {_slug(r["category"]): r["total_pence"] for r in expense_rows}
+    expenses = sum(by.values())
+    #  review 2 - box 9 is the turnover, the takings: a year whose confirmed income is below nought (refunds of sales
+    #  above the year's takings) gives it no figure, since no page read says how such a year is entered; the income is
+    #  said, and boxes 21 and 22 stay the summary's profit
+    nine = (_row(box, "9", income, f"{_money(income)}: the income from the trade, confirmed", [INCOME]) if income >= 0
+            else _row(box, "9", None, f"nothing: the income from the trade confirmed for this year is {_money(income)}, "
+                                      f"below nought (refunds above the takings), and box 9 is the turnover; no page "
+                                      f"read says how such a year is entered, so the pack gives box 9 no figure and "
+                                      f"the Owner checks it with HMRC", [INCOME]))
+    head = [nine, _row(box, "10", None, "nothing: the pack keeps no category for any other business income")]
+    rows, groups = [], []
+    for numbers, slugs in pages.BOX_GROUPS:
+        cats = [EXPENSE + s for s in slugs]
+        total = sum(by[s] for s in slugs)
+        named = ", ".join(LABELS[c] for c in cats)
+        if len(numbers) == 1:
+            rows.append(_row(box, numbers[0], total, f"{_money(total)}: {named}", cats))
+            continue
+        together = f"boxes {', '.join(numbers[:-1])} and {numbers[-1]} together"
+        #  review 2 - a group of several categories is said as theirs, with the boxes they share
+        shared = [n for n in numbers if sum(n in box["map"][s] for s in slugs) > 1]
+        why = (box["group"]["several"].format(shared=f"box {shared[0]}" if len(shared) == 1 else
+                                              f"boxes {', '.join(shared[:-1])} and {shared[-1]}")
+               if len(slugs) > 1 else box["group"]["one"])
+        groups.append({"boxes": list(numbers), "pence": total, "from": cats,
+                       "said": f"{_money(total)} for {together}: {named}. {why}"})
+        rows += [_row(box, n, None, f"with {together}: {_money(total)}", cats) for n in numbers]
+    rows.sort(key=lambda r: _BOX_ORDER.index(r["box"]))
+    actual = (head + [_row(box, "10.1", None, "nothing on this basis: the actual expenses are deducted instead")]
+              + rows + [_row(box, "20", expenses, f"{_money(expenses)}: every allowable expense, confirmed",
+                             [r["category"] for r in expense_rows])]
+              + _net(box, compared["profit_with_expenses_pence"], "with the actual expenses"))
+    bases = [{"basis": "with the actual expenses", "rows": actual}]
+    if "profit_with_allowance_pence" in compared:
+        deducted = compared["allowance_deducted_pence"]
+        bases.append({"basis": "with the trading allowance", "rows": (
+            head + [_row(box, "10.1", deducted, f"{_money(deducted)}: the trading allowance deducted, if the Owner "
+                                                f"claims it")]
+            + [_row(box, n, None, "nothing on this basis: no other expense or allowance is deducted when the allowance "
+                                  "is claimed, the allowance page says") for n in _EXPENSE_BOXES]
+            + _net(box, compared["profit_with_allowance_pence"], "with the trading allowance"))})
+    rule = pages.SA103S_BOX20_ONLY
+    below = income < rule["pence"]
+    #  review 1 - not below the edge, the form's rule as reported does not apply, and the pack does not split a
+    #  category, so the boxes it gives together are said as given together, for the Owner to divide
+    together = " and ".join(f"boxes {', '.join(g['boxes'][:-1])} and {g['boxes'][-1]}" for g in groups)
+    box20 = dict(rule, **_page(rule["page"]), against="income from the trade, confirmed", figure_pence=income,
+                 test="below", meets=below, position="below it" if below else "not below it",
+                 said=(f"Income from the trade {_money(income)} is {'below' if below else 'not below'} "
+                       f"{_money(rule['pence'])}: " + (f"the notes say “{rule['words']}” (as the Owner's local "
+                                                       f"session read them)." if below else
+                                                       "the notes' rule lets box 20 alone stand only below it, so it "
+                                                       "does not apply at this income: the pack gives each "
+                                                       "expense box its own figure"
+                                                       + (f" but {together}, which it gives together, for the Owner to "
+                                                          f"divide by the lines' descriptions, since it does not split a "
+                                                          f"category" if together else "") + ".")))
+    return {"status": box["status"], "why": box["why"], "form": _page(box["form"]), "notes": _page(box["notes"]),
+            "mapping": box["mapping"], "bases": bases, "groups": groups, "box20_only": box20,
+            "notes_general": box.get("notes_general"),
+            "computes": "No tax is computed: each box is given the pack's totals, as the summary shows them."}
+
+
+def _today() -> str:
+    """The machine's date, read at each call."""
+    return _dt.date.today().isoformat()
+
+
+def _ruled(rid: str) -> dict:
+    return dict(pages.RULINGS[rid], id=rid)
+
+
+def _sourced(rec: dict) -> dict:
+    """W1693 - one of part 2's records with its source said: its page (the address, the title and the date it was
+    read), the Owner's ruling it rests on, or NOT READ with why."""
+    out = {k: v for k, v in rec.items() if k not in ("page", "ruling", "figures", "rules", "not_read")}
+    if rec.get("page"):
+        out.update(_page(rec["page"]))
+    if rec.get("ruling"):
+        out["ruling"] = _ruled(rec["ruling"])
+    for k in ("figures", "rules"):
+        if k in rec:
+            out[k] = [_sourced(x) for x in rec[k]]
+    if "not_read" in rec:
+        out["not_read"] = ([_page(pid) for pid in rec["not_read"]] if isinstance(rec["not_read"], tuple)
+                           else rec["not_read"])
+    return out
+
+
+def _untied(held: dict) -> None:
+    """W1693 - as the summary refuses a ledger that does not tie, so does part 2, before anything is said: an entry that
+    differs from its line, or (review 1) a tax year whose entries and whose lines' live confirmations give any category
+    different totals, the summary's own test, made for every tax year the ledger holds (a duplicated confirmation, or a
+    reversal that answers no entry, ties entry by entry and not in sum)."""
+    by_line = {ln["line_id"]: ln for ln in held["lines"]}
+    bad = [e["entry_id"] for e in held["entries"] if e.get("line_id") not in by_line
+           or e["amount_pence"] != (1 if e.get("kind") == "confirm" else -1) * by_line[e["line_id"]]["amount_pence"]
+           or e["date"] != by_line[e["line_id"]]["date"]]
+    if bad:
+        raise _refused(409, f"The ledger does not tie (entries {', '.join(bad[:5])} differ from their lines), so "
+                            f"nothing is said of what is due. Nothing was changed.")
+    live = _live(held)
+    by_entries, by_lines = {}, {}
+    for e in held["entries"]:
+        key = (tax_year_of(e["date"]), e["category"])
+        by_entries[key] = by_entries.get(key, 0) + e["amount_pence"]
+    for ln in held["lines"]:
+        e = live.get(ln["line_id"])
+        if e:
+            key = (tax_year_of(ln["date"]), e["category"])
+            by_lines[key] = by_lines.get(key, 0) + ln["amount_pence"]
+    differ = {key for key in set(by_entries) | set(by_lines) if by_entries.get(key, 0) != by_lines.get(key, 0)}
+    years = sorted({y for y, _c in differ})
+    if years:
+        raise _refused(409, f"The ledger does not tie: its entries and its lines give different totals for "
+                            f"{', '.join(years)}, so nothing is said of what is due. Nothing was changed.")
+
+
+def _year_income(held: dict, tax_year: str) -> dict:
+    """W1693 - a tax year's confirmed income from the trade, from what the Owner entered, summed twice (over the
+    year's entries and over its lines' live confirmations); a ledger whose two sums differ is refused."""
+    start, end = _window(tax_year)
+    live = _live(held)
+    by_entries = _sum(e for e in held["entries"] if start <= e["date"] <= end and e["category"] == INCOME)
+    by_lines, waiting = 0, 0
+    for ln in held["lines"]:
+        if not start <= ln["date"] <= end:
+            continue
+        e = live.get(ln["line_id"])
+        if e is None:
+            waiting += 1
+        elif e["category"] == INCOME:
+            by_lines += ln["amount_pence"]
+    if by_entries != by_lines:
+        raise _refused(409, f"The ledger does not tie: the income of {tax_year} is {_money(by_entries)} over its "
+                            f"entries and {_money(by_lines)} over its lines, so nothing is said of what is due. "
+                            f"Nothing was changed.")
+    return {"income_pence": by_entries, "waiting": waiting}
+
+
+_REGISTER_WHAT = "Tell HMRC you need to complete a return (register for Self Assessment)"
+
+
+def _register(held: dict, tax_year: str) -> dict:
+    """W1693 - whether, on the ledger's confirmed income, the year's gross trading income is more than the threshold
+    the allowance page gives (its own test), and by when the page says to register."""
+    got = _year_income(held, tax_year)
+    income, f = got["income_pence"], _figure(tax_year, "register-threshold")
+    out = {"tax_year": tax_year, "income_pence": income, "waiting": got["waiting"], "threshold": f}
+    wait = (f" {got['waiting']} line(s) of the year wait for the Owner's category and are not counted."
+            if got["waiting"] else "")
+    if "pence" not in f:
+        out["said"] = (f"Confirmed income from the trade for {tax_year}: {_money(income)}; the pack records no "
+                       f"threshold for {tax_year}, so nothing is said of registering.{wait}")
+        return out
+    meets = income > f["pence"]
+    by = [d for d in pages.DEADLINES.get(tax_year, ()) if d["what"].startswith(_REGISTER_WHAT) and d.get("date")]
+    reg = dict(by[0], **_page(by[0]["page"])) if by else None
+    out.update(test="more than", meets=meets, position="above it" if meets else "not above it", register_by=reg)
+    out["said"] = (f"Confirmed income from the trade for {tax_year}: {_money(income)}, {out['position']} "
+                   f"({_money(f['pence'])}): "
+                   + ((f"more than it, the page says to register for Self Assessment, by {reg['date']}." if reg else
+                       "more than it, the page says to register for Self Assessment.") if meets else
+                      "the threshold is not passed on these figures, and the Owner's ruling takes no action until the "
+                      "year's trading income nears it.") + wait)
+    return out
+
+
+def _years(held: dict) -> list:
+    return sorted(set(pages.TAX_YEARS) | {tax_year_of(ln["date"]) for ln in held["lines"]})
+
+
+def _income_seen(held: dict) -> dict:
+    """W1693 - whether the Owner has confirmed any income from the trade, in any year: the lines paid in that are
+    confirmed as income, and the earliest date among them."""
+    live = _live(held)
+    got = sorted(ln["date"] for ln in held["lines"] if ln["amount_pence"] > 0
+                 and (live.get(ln["line_id"]) or {}).get("category") == INCOME)
+    return {"count": len(got), "earliest": got[0] if got else None}
+
+
+def _seen_said(seen: dict, then: str) -> str:
+    if not seen["count"]:
+        return "No line of the ledger is confirmed as income from the trade yet."
+    return (f"{seen['count']} line(s) paid in are confirmed as income from the trade, the earliest dated "
+            f"{seen['earliest']}: {then}")
+
+
+@router.get("/checklist")
+async def checklist():
+    """W1693 - the checklist the Owner works through: each item with when and how, its pages and the dates they were
+    read (or NOT READ), the ruling it rests on, and what the ledger says of it. Nothing on it is done by the platform,
+    and it keeps no tick."""
+    held = _read()
+    _untied(held)
+    seen = _income_seen(held)
+    items = []
+    for it in pages.CHECKLIST:
+        item = _sourced(it)
+        if it["id"] == "self-assessment":
+            item["from_the_ledger"] = [_register(held, y) for y in _years(held)]
+        elif it["id"] == "own-check":
+            item["from_the_ledger"] = dict(seen, said=_seen_said(
+                seen, "the ruling puts this check before any trading income, so it is due now if it has not been made."))
+        items.append(item)
+    return {"items": items, "kept": pages.CHECKLIST_KEPT, "said": SAID}
+
+
+@router.get("/calendar")
+async def calendar():
+    """W1693 - the deadlines calendar for the Owner's own install: every date the pages read gave, each with its page
+    and the date it was read, in date order, said as passed or to come on the machine's date; what the pages give no
+    date for, and the ruling's events, undated; what was not read, NOT READ; and, from the ledger, whether each year's
+    threshold for registering is passed. Read here only: no reminder is sent."""
+    held = _read()
+    _untied(held)
+    today = _today()
+    dated, undated, not_read = [], [], []
+    for y in pages.TAX_YEARS:
+        for d in pages.DEADLINES[y]:
+            rec = dict(d, tax_year=y, **_page(d["page"]))
+            if d.get("date"):
+                rec["when"] = "passed" if d["date"] < today else ("today" if d["date"] == today else "to come")
+                dated.append(rec)
+            elif d.get("status") == "NOT READ":
+                not_read.append(rec)
+            else:
+                undated.append(rec)
+    dated.sort(key=lambda r: (r["date"], r["tax_year"]))
+    undated += [_sourced(u) for u in pages.UNDATED]
+    not_read.append(dict(pages.CALENDAR_NOT_READ))
+    return {"on": today, "dated": dated, "undated": undated, "not_read": not_read,
+            "registering": [_register(held, y) for y in pages.TAX_YEARS], "reminders": pages.REMINDERS, "said": SAID}
+
+
+@router.get("/company-pack")
+async def company_pack():
+    """W1693 - the company pack, drafted and held: what incorporating would take (docs/business/FORMATION_WORKPACK.md),
+    each cost with its page and the date it was read, behind the four triggers of the Owner's ruling R4, with the
+    trigger check the Owner reads. The platform acts on none of it."""
+    held = _read()
+    _untied(held)
+    seen = _income_seen(held)
+    triggers = []
+    for t in pages.COMPANY_TRIGGERS:
+        rec = _sourced(t)
+        reads = pages.TRIGGER_READS[t["n"]]
+        rec["reads"] = (_seen_said(seen, "a customer's first payment is this trigger, so the Owner reads it now.")
+                        if reads == "ledger" else reads)
+        triggers.append(rec)
+    recorded = pages.TRIGGERS_RECORDED
+    check = (f"As recorded on {recorded['on']} ({recorded['by']}): {recorded['recorded']}. "
+             + ("The ledger now holds income from the trade confirmed by the Owner, so the first trigger is the "
+                "Owner's to read again." if seen["count"] else "The ledger holds no income from the trade confirmed by "
+                                                                "the Owner."))
+    return {"held": pages.COMPANY_HELD, "ruling": _ruled("R4"), "source": pages.WORKPACK, "triggers": triggers,
+            "recorded": recorded, "trigger_check": check, "takes": [_sourced(x) for x in pages.COMPANY_TAKES],
+            "steps": [_sourced(s) for s in pages.COMPANY_STEPS],
+            "contents": [{"what": w, "held": h} for w, h in pages.COMPANY_CONTENTS],
+            "deadlines": _page("company-deadlines"), "said": SAID}

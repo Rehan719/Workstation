@@ -104,6 +104,7 @@ for it was not read in this round, and the copy is not yet driven on the release
    | `CORS_ORIGINS` | — | Your frontend origin(s), e.g. `https://<app>.vercel.app`. |
    | `AUTH_ENABLED` / `JWT_SECRET` / `ADMIN_PASSWORD` | `false` / auto / — | Set before a public launch. |
    | `DATA_DIR` | `data` | **All** persistent stores resolve through `config.data_path()` and honour `DATA_DIR` (locked by `test_data_dir_configurable`). Point it at a Render disk / mounted volume so data survives redeploys. Default (`data/`) is unchanged. |
+   | `SOLE_TRADER_PACK_ENABLED` | off (unset) | The Owner's sole-trader pack (`/api/v1/sole-trader/...`, `docs/SOLE_TRADER_PACK.md`): read at each call, and on only when it holds the word true (case and spaces aside; `1`, `yes` and `on` are off), and then for the administrator alone, with sign-in on. With sign-in off on a production machine (`ENVIRONMENT` production or prod) the pack answers 404 whatever this says; on the Owner's own install with sign-in off it is not read. Set nowhere in this repository: by the Owner's ruling of 2026-11-28 (decision 11) the pack runs on the Owner's own install and is off on the public server unless the Owner turns it on. |
 
 3. **Payments are virtual/simulated by default and safe.** See the safety section below — do **not**
    set a live Stripe key.

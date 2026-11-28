@@ -1906,7 +1906,7 @@
    "page": "https://www.gov.uk/government/publications/self-assessment-self-employment-short-sa103s",
    "read_on": "2026-11-28",
    "read_by": "round W1692, its content record read at GOV.UK's content API on 2026-11-28, as agentic_core/api/sole_trader_pages.py records it; entered in this register by round W1696, not read again",
-   "says": "The content record gives it as first published 2014-04-23 and last updated 2026-04-06. It lists the self-employment (short) form and its notes for the tax years up to 2025 to 2026 and none for 2026 to 2027. The form and the notes themselves, PDF files on another host, were not read that day: the network of the session that read the page refused that host, so no box number is taken from them."
+   "says": "The content record gives it as first published 2014-04-23 and last updated 2026-04-06. It lists the self-employment (short) form and its notes for the tax years up to 2025 to 2026 and none for 2026 to 2027. The form and the notes themselves, PDF files on another host, were not read by that session: its network refused that host. The form and the notes were read the same day on the Owner's own machine (their own rows, gov-uk-sa103s-form-2025-26 and gov-uk-sa103s-notes-2025-26)."
   },
   {
    "id": "gov-uk-expenses-self-employed",
@@ -2003,6 +2003,61 @@
    "read_on": "2026-11-28",
    "read_by": "round W1692, its content record read at GOV.UK's content API on 2026-11-28, as agentic_core/api/sole_trader_pages.py records it; entered in this register by round W1696, not read again",
    "says": "The content record gives it as first published 2012-07-03 and last updated 2015-02-10. For 2026 to 2027: 'If your profits are £7,105 or more a year'; 'If your profits are more than £12,570 a year, you must pay Class 4 contributions.'; '6% on profits over £12,570 up to £50,270'; '2% on profits over £50,270'. It agrees with the rates page."
+  },
+  {
+   "id": "gov-uk-sa103s-form-2025-26",
+   "names": [],
+   "used_by": [
+    "agentic_core/api/sole_trader_pages.py"
+   ],
+   "kind": "official guidance",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://assets.publishing.service.gov.uk/media/69c12ae013101e9908704a53/SA103S-2026.pdf",
+   "read_on": "2026-11-28",
+   "read_by": "the Owner's local session, on the Owner's own machine, reported by kind on 2026-11-28 (about 11:00 UK time), as agentic_core/api/sole_trader_pages.py records it; entered in this register by round W1693, whose session's network refused the file's host that day",
+   "says": "The self-employment (short) form for the tax year 2025 to 2026, a file the publication page lists (its row gov-uk-sa103s-short-pages), with no date of its own. Its boxes and their labels, in short, as reported: box 9 turnover; box 10 any other business income; box 10.1 trading income allowance; boxes 11 goods for resale/used, 12 car, van and travel, 13 wages and staff costs, 14 rent, rates, power and insurance, 15 repairs and maintenance, 16 accountancy, legal and professional fees, 17 interest and bank/card charges, 18 phone, fax, stationery and office costs, 19 other allowable expenses; box 20 total allowable expenses (boxes 11-19); box 21 net profit; box 22 net loss; and that turnover below £90,000 may give total expenses in box 20 only. Its notes were read the same day (their own row, gov-uk-sa103s-notes-2025-26)."
+  },
+  {
+   "id": "gov-uk-sa103s-notes-2025-26",
+   "names": [],
+   "used_by": [
+    "agentic_core/api/sole_trader_pages.py"
+   ],
+   "kind": "official guidance",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://assets.publishing.service.gov.uk/media/69ce15395cf899414a0bc69f/SA103S_Notes_2026.pdf",
+   "read_on": "2026-11-28",
+   "read_by": "the Owner's local session, on the Owner's own machine, with a PDF text tool, reported by kind on 2026-11-28 (about 14:30 UK time), as agentic_core/api/sole_trader_pages.py records it; entered in this register by round W1693's first review, whose session's network refused the file's host that day",
+   "says": "The self-employment (short) notes for the tax year 2025 to 2026, a file the publication page lists (its row gov-uk-sa103s-short-pages), with no date of its own. As reported: they do not explain boxes 11 to 19 one by one, each box covering what its label on the form says; box 12 is car, van and travel after private use, and they add only the business share of car running costs; in box 19 client entertaining is not allowable; box 20 is the total of boxes 11 to 19; 'If your annual turnover was below £90,000, you may just put your total expenses in box 20'; where the trading income allowance is claimed (box 10.1), boxes 11 to 20 are left empty; entertaining, depreciation and a sole trader's own drawings are not allowable, the detail in Helpsheet 222, which was not read.",
+   "not_read": "Helpsheet 222"
+  },
+  {
+   "id": "companies-act-2006-business-names",
+   "names": [
+    "Companies Act 2006"
+   ],
+   "used_by": [
+    "agentic_core/api/sole_trader_pages.py"
+   ],
+   "kind": "statute",
+   "nation": [
+    "England",
+    "Wales",
+    "Scotland",
+    "Northern Ireland"
+   ],
+   "status": "current",
+   "page": "https://www.legislation.gov.uk/ukpga/2006/46/section/1200",
+   "read_on": "2026-11-28",
+   "read_by": "round W1693, the publisher's own text (its data file at legislation.gov.uk) of sections 1200, 1201, 1202 and 1204 as they stand (the version it serves, valid from 2026-07-16), read whole",
+   "says": "Part 41, chapter 2 (business names of an individual or a partnership). Section 1200: the chapter applies to an individual or partnership carrying on business in the United Kingdom under a business name, a name other than the individual's surname with no addition but a forename or initial (paraphrased). Section 1201: the information required is the individual's name and an address at which service of any document relating to the business will be effective, in the United Kingdom where there is a place of business there. Section 1202: it is stated in legible characters on business letters, written orders for goods or services, invoices and receipts, and written demands for payment, and given by written notice to anyone who asks. Section 1204: a notice of it is displayed at premises where the business is carried on and to which customers or suppliers have access.",
+   "not_read": "the rest of the Act, section 1203 (large partnerships) and any regulations under sections 1202 and 1204"
   }
  ]
 }

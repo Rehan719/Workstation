@@ -147,8 +147,11 @@ describe('SoleTrader, the Owner\'s sole-trader pack (W1692)', () => {
     expect(screen.getByTestId('summary-tie-out').textContent).toContain(
       `Ties to the ledger: yes. Lines ${s.tie_out.lines.count}, ${money(s.tie_out.lines.total_pence)};`);
     const read = screen.getByTestId('summary-pages').textContent;
-    for (const p of s.pages) expect(read).toContain(p.page_status === 'READ' ? `${p.page_title}: read ${p.read_on}` : `${p.page_title}: NOT READ (${p.page_why})`);
-    expect(s.pages.some((p: any) => p.page_status === 'NOT READ')).toBe(true);
+    //  W1693 (2026-11-28), CHANGED ON PURPOSE: the SA103S form and notes for 2025-26 were read by the Owner's local
+    //  session, so every page the summary reads is read now (the fixture's pages carry no page_why, so they are read as
+    //  any here); those two say who read them
+    for (const p of s.pages as any[]) expect(read).toContain(p.page_status === 'READ' ? `${p.page_title}: read ${p.read_on}` : `${p.page_title}: NOT READ (${p.page_why})`);
+    expect(s.pages.filter((p: any) => p.read_by).map((p: any) => p.id)).toEqual(['short-pages-form-2025-26', 'short-pages-notes-2025-26']);
   });
 
   it('says the route\'s refusal of a file it cannot read, and of a pack that is off on this machine, with the sentence still shown', async () => {

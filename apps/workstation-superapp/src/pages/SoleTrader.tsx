@@ -9,8 +9,13 @@
 // the earliest and the latest date, and which sign was read as paid in; every confirm and reverse step shows the date
 // and the amount it acts on, the confirmation sends them to be held against the line's own, and what the route
 // answered is said with them.
+// W1693 (part 2): for the tax year 2025 to 2026, whose form was read, each category says its box of the short pages
+// by the pack's mapping and the summary lists the boxes with their figures on each basis (boxes a category spans
+// together, together); any other year says NOT READ. Below the summary, the checklist, the deadlines calendar and the
+// held company pack (SoleTraderDue.tsx), read again whenever the ledger is.
 import React, { useCallback, useEffect, useState } from 'react';
 import { apiJson, errorMessage } from '../lib/api';
+import { SoleTraderDue } from './SoleTraderDue';
 
 export const SAID = 'Prepared, checked, not advice: the Owner is responsible for every figure entered with HMRC, and nothing is filed by the platform.';
 const API = '/api/v1/sole-trader';
@@ -26,19 +31,34 @@ type Sourced = { what: string; page?: string; page_title?: string; read_on?: str
   pence?: number; percent?: number; date?: string | null; as_said?: string; derived?: string; words?: string;
   against?: string; figure_pence?: number; test?: string; meets?: boolean; position?: string; rule?: string;
   rule_source?: Sourced };
+type BoxSaid = { status: string; why: string; boxes?: string[]; labels?: string[]; split?: string };
+type BoxRow = { box: string; label: string; pence: number | null; said: string; notes?: string };
+type Boxes = { status: string; why: string; mapping?: string; computes?: string;
+  form?: { page: string; page_title: string; read_on?: string; read_by?: string };
+  notes?: { page_title: string; page_status: string; page_why?: string; read_on?: string; read_by?: string };
+  notes_general?: Record<string, string>;
+  bases?: { basis: string; rows: BoxRow[] }[]; groups?: { boxes: string[]; said: string }[];
+  box20_only?: { said: string } };
 type Summary = {
   tax_year: string; from: string; to: string; counted: string; waiting: string; computes: string;
-  income: { total_pence: number; short_pages_box: { status: string; why: string } };
+  income: { total_pence: number; short_pages_box: BoxSaid };
   expenses: { category: string; label: string; total_pence: number; page: string; read_on: string;
-    short_pages_box: { status: string; why: string } }[];
+    short_pages_box: BoxSaid }[];
+  boxes?: Boxes;
   expenses_total_pence: number; not_on_the_pages: { personal_pence: number; transfer_pence: number };
   allowance_compared: { profit_with_expenses_pence: number; profit_with_allowance_pence?: number;
     allowance_deducted_pence?: number; lower: string | null; sentence: string; rule?: string[]; allowance: Sourced };
   checks: Sourced[]; rates: Sourced[]; deadlines: Sourced[];
   tie_out: { lines: { count: number; total_pence: number }; confirmed: { count: number; total_pence: number };
     waiting: { count: number; total_pence: number }; ties: boolean };
-  pages: { id: string; page: string; page_title: string; page_status: string; read_on?: string; tried_on?: string; page_why?: string }[];
+  pages: { id: string; page: string; page_title: string; page_status: string; read_on?: string; read_by?: string; tried_on?: string; page_why?: string }[];
 };
+
+/** W1693 - a category's box of the short pages: its boxes by the pack's mapping where the year's form was read, or
+ *  the status and why where it was not. */
+export function boxSaid(b: BoxSaid): string {
+  return b.boxes ? `box ${b.boxes.join(', ')} of the short pages: ${(b.labels || []).join('; ')}` : `box on the short pages: ${b.status}, ${b.why}`;
+}
 
 /** review 2 - the money's direction, as the export gave it: above nought is paid in. */
 export function direction(p: number): string {
@@ -242,13 +262,36 @@ export const SoleTrader: React.FC = () => {
         {summary && (
           <div data-testid="sole-trader-summary" className="space-y-3 text-sm text-slate-300">
             <p>{summary.from} to {summary.to}: {summary.counted}. <span data-testid="summary-waiting">{summary.waiting}</span></p>
-            <p data-testid="summary-income">Income from the trade: {money(summary.income.total_pence)} (box on the short pages: {summary.income.short_pages_box.status}, {summary.income.short_pages_box.why})</p>
+            <p data-testid="summary-income">Income from the trade: {money(summary.income.total_pence)} ({boxSaid(summary.income.short_pages_box)})</p>
             <ul data-testid="summary-expenses">
               {summary.expenses.map(x => (
-                <li key={x.category}>{x.label}: {money(x.total_pence)} (<a href={x.page} className="underline" rel="noreferrer" target="_blank">the guide</a>, read {x.read_on}; box: {x.short_pages_box.status})</li>
+                <li key={x.category}>{x.label}: {money(x.total_pence)} (<a href={x.page} className="underline" rel="noreferrer" target="_blank">the guide</a>, read {x.read_on}; {x.short_pages_box.boxes ? boxSaid(x.short_pages_box) : `box: ${x.short_pages_box.status}`})</li>
               ))}
             </ul>
             <p data-testid="summary-expenses-total">Allowable expenses in all: {money(summary.expenses_total_pence)}. Not on the pages: personal {money(summary.not_on_the_pages.personal_pence)}, transfers between your own accounts {money(summary.not_on_the_pages.transfer_pence)}.</p>
+            {summary.boxes && (summary.boxes.status === 'READ' && summary.boxes.bases ? (
+              <div data-testid="summary-boxes" className="space-y-1">
+                <p>The short pages' boxes for {summary.tax_year}: {summary.boxes.why}{summary.boxes.form && <span className="text-slate-500"> (<a href={summary.boxes.form.page} className="underline" rel="noreferrer" target="_blank">{summary.boxes.form.page_title}</a>, read {summary.boxes.form.read_on}{summary.boxes.form.read_by ? ` by ${summary.boxes.form.read_by}` : ''})</span>}</p>
+                {summary.boxes.bases.map(b => (
+                  <div key={b.basis}>
+                    <p className="font-bold">The boxes {b.basis}:</p>
+                    <ul data-testid="summary-box-rows">
+                      {b.rows.map(r => <li key={`${b.basis}-${r.box}`}>Box {r.box} ({r.label}): {r.said}{r.notes ? ` (the notes: ${r.notes})` : ''}</li>)}
+                    </ul>
+                  </div>
+                ))}
+                {(summary.boxes.groups || []).map(g => <p key={g.boxes.join('-')} className="text-xs text-slate-400">{g.said}</p>)}
+                {summary.boxes.box20_only && <p data-testid="summary-box20">{summary.boxes.box20_only.said}</p>}
+                <p className="text-xs text-slate-500">{summary.boxes.mapping} {summary.boxes.computes}</p>
+                {summary.boxes.notes && (summary.boxes.notes.page_status === 'READ' ? (
+                  <p data-testid="summary-box-notes" className="text-xs text-slate-500">{summary.boxes.notes.page_title}: read {summary.boxes.notes.read_on}{summary.boxes.notes.read_by ? ` by ${summary.boxes.notes.read_by}` : ''}{summary.boxes.notes_general ? `: ${Object.values(summary.boxes.notes_general).join('; ')}` : ''}</p>
+                ) : (
+                  <p className="text-xs text-amber-400">{summary.boxes.notes.page_title}: NOT READ ({summary.boxes.notes.page_why})</p>
+                ))}
+              </div>
+            ) : (
+              <p data-testid="summary-boxes" className="text-xs text-amber-400">The short pages' boxes for {summary.tax_year}: NOT READ: {summary.boxes.why}</p>
+            ))}
             <div data-testid="summary-allowance" className="space-y-1">
               <p>Profit with the actual expenses: {money(summary.allowance_compared.profit_with_expenses_pence)}.</p>
               {typeof summary.allowance_compared.profit_with_allowance_pence === 'number' && (
@@ -276,12 +319,14 @@ export const SoleTrader: React.FC = () => {
             <p className="text-xs text-slate-500">{summary.computes}</p>
             <ul data-testid="summary-pages" className="text-xs text-slate-500">
               {summary.pages.map(p => (
-                <li key={p.id}>{p.page_title}: {p.page_status === 'READ' ? `read ${p.read_on}` : `NOT READ (${p.page_why})`}</li>
+                <li key={p.id}>{p.page_title}: {p.page_status === 'READ' ? `read ${p.read_on}${p.read_by ? ` by ${p.read_by}` : ''}` : `NOT READ (${p.page_why})`}</li>
               ))}
             </ul>
           </div>
         )}
       </section>
+
+      <SoleTraderDue refresh={ledger} />
     </div>
   );
 };

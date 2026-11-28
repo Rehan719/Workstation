@@ -118542,7 +118542,13 @@ def test_w1683_the_owners_words_of_27_and_28_november_are_recorded_where_the_wor
         ids[k] = r["id"]
         slot, gated = _W1683_SLOT[k]
         #  each waits on the work or the Owner: a round that closes one on its ACCEPT changes this leg on purpose
-        assert (r["slot"], bool(r["owner_gated"]), r["status"]) == (slot, gated, "open"), (k, r["slot"], r["status"])
+        #  W1693 (2026-11-28), CHANGED ON PURPOSE: the pack's row closes on its ACCEPT in W1693 (part 2 of the pack),
+        #  so it is open before the chain's close step and done, closed by W1693, after it
+        if k == "PACK" and r["status"] != "open":
+            assert (r["slot"], bool(r["owner_gated"]), r["status"], r["closed_by"]) == (slot, gated, "done", "W1693"), (
+                k, r["slot"], r["status"], r.get("closed_by"))
+        else:
+            assert (r["slot"], bool(r["owner_gated"]), r["status"]) == (slot, gated, "open"), (k, r["slot"], r["status"])
         assert r["source"].startswith("W1683 (") and r.get("slot_source", "").startswith(slot + " ("), (k, r["source"])
         assert _W1683_ACC[k] in r["why"] and r["why"].rindex("ACCEPT: ") > len(r["why"]) // 2, (k, "no ACCEPT at its end")
         written += [r["title"], r["why"], r["source"], r["slot_source"]]
@@ -122659,7 +122665,10 @@ def test_w1692_the_sole_trader_pack_reads_a_bank_export_counts_only_what_the_own
                        "it takes £0.29 off the income from the trade.", "it adds £19.99 to Training courses."], effects
     #  no route edits or deletes: the pack's routes are GET and POST only, and none takes a file
     pack = [rt for rt in client.app.routes if isinstance(rt, APIRoute) and rt.path.startswith(API)]
+    #  W1693 (2026-11-28), CHANGED ON PURPOSE: part 2 of the pack adds three read-only routes behind the same gate
+    #  (the checklist, the deadlines calendar and the company pack, held); test_w1693 drives them
     assert sorted((sorted(rt.methods)[0], rt.path) for rt in pack) == [
+        ("GET", f"{API}/calendar"), ("GET", f"{API}/checklist"), ("GET", f"{API}/company-pack"),
         ("GET", f"{API}/ledger"), ("GET", f"{API}/summary"), ("POST", f"{API}/ledger/confirm"),
         ("POST", f"{API}/ledger/import"), ("POST", f"{API}/ledger/reverse")], [rt.path for rt in pack]
     assert not any("receipt" in rt.path or "UploadFile" in str(rt.dependant.body_params) for rt in pack)
@@ -122784,7 +122793,12 @@ def test_w1692_the_sole_trader_pack_reads_a_bank_export_counts_only_what_the_own
         assert seen.count("read") >= 10, (yr, seen)
         for x in summ["expenses"]:
             assert x["page"].startswith(pg.PAGES["expenses-guide"]["url"] + "/") and x["read_on"] == pg.READ_ON, x
-            assert x["short_pages_box"]["status"] == "NOT READ" and "box" in x["short_pages_box"]["why"], x
+            #  W1693 (2026-11-28), CHANGED ON PURPOSE: the form for 2025-26 was read (by the Owner's local session),
+            #  so there each category names its boxes by the pack's mapping; every other year stays NOT READ
+            if yr == "2025-26":
+                assert x["short_pages_box"]["status"] == "READ" and x["short_pages_box"]["boxes"], x
+            else:
+                assert x["short_pages_box"]["status"] == "NOT READ" and "box" in x["short_pages_box"]["why"], x
     assert [x["date"] for x in s25["deadlines"] if x.get("date")] == ["2026-10-05", "2026-10-31", "2026-12-30",
                                                                       "2027-01-31", "2027-01-31"], s25["deadlines"]
     assert [x.get("status") for x in s["deadlines"]] == [None, "NOT READ"] and s["deadlines"][0]["date"] == "2027-10-05"
@@ -122797,12 +122811,16 @@ def test_w1692_the_sole_trader_pack_reads_a_bank_export_counts_only_what_the_own
         assert yr in pg.TAX_YEARS and pg.PAGES[f["page"]]["status"] == "READ" and f.get("words"), (yr, key)
         assert sum(isinstance(f.get(k), int) for k in FIG) == 1, (yr, key, "a figure is not one integer")
     for pid, p in pg.PAGES.items():
-        if p["status"] == "READ":
+        #  W1693 (2026-11-28), CHANGED ON PURPOSE: the form and the notes for 2025-26, files on GOV.UK's assets host
+        #  with no date of their own, were read by the Owner's local session; each says who read it
+        if pid in ("short-pages-form-2025-26", "short-pages-notes-2025-26"):
+            assert p["status"] == "READ" and p["read_on"] == pg.READ_ON and p["read_by"] == pg.LOCAL_SESSION, p
+            assert p["url"].startswith("https://assets.publishing.service.gov.uk/") and p["dates"], p
+        elif p["status"] == "READ":
             assert p["url"].startswith("https://www.gov.uk/") and p["read_on"] == pg.READ_ON and p["last_updated"], pid
         else:
             assert p["status"] == "NOT READ" and p["tried_on"] == pg.READ_ON and "was not read" in p["why"], pid
-    assert {pid for pid, p in pg.PAGES.items() if p["status"] == "NOT READ"} == {
-        "short-pages-form-2025-26", "short-pages-notes-2025-26"}
+    assert {pid for pid, p in pg.PAGES.items() if p["status"] == "NOT READ"} == set()
     s24 = call("GET", "/summary", params={"tax_year": "2024-25"}).json()
     assert all(x.get("status") == "NOT READ" and not any(k in x for k in FIG) for x in s24["rates"] + s24["checks"]), s24
     assert s24["allowance_compared"]["lower"] is None and s24["deadlines"][0]["status"] == "NOT READ"
@@ -125912,11 +125930,18 @@ def test_w1696_the_owners_two_rulings_of_2026_11_28_and_the_local_reports_are_re
         r = hit[0]
         assert (r["status"], r["read_on"], r["used_by"], r["names"]) == ("current", pg["read_on"],
                                                                         ["agentic_core/api/sole_trader_pages.py"], []), r
-        assert pg["read_on"] == "2026-11-28" and "round W1692" in r["read_by"] and "W1696" in r["read_by"], r["read_by"]
-        assert pg["first_published"] in r["says"] and pg["last_updated"] in r["says"], (key, "the page's dates")
+        #  W1693 (2026-11-28), CHANGED ON PURPOSE: the SA103S form and notes for 2025-26 are READ now, by the Owner's
+        #  local session on the Owner's own machine; each row (W1693's) says who read it, and neither file has a date
+        #  of its own
+        if pg.get("read_by") == _stp.LOCAL_SESSION:
+            assert pg["read_on"] == "2026-11-28" and "the Owner's local session" in r["read_by"] and "W1693" in r[
+                "read_by"] and "no date of its own" in r["says"], r
+        else:
+            assert pg["read_on"] == "2026-11-28" and "round W1692" in r["read_by"] and "W1696" in r["read_by"], r["read_by"]
+            assert pg["first_published"] in r["says"] and pg["last_updated"] in r["says"], (key, "the page's dates")
         page_rows[r["id"]] = r
         sourced += [r["says"], r["read_by"]]
-    assert len(page_rows) == 8, sorted(page_rows)
+    assert len(page_rows) == 10, sorted(page_rows)
     now = _sc.row_standing(src, today=datetime.date(2026, 11, 28))
     later = _sc.row_standing(src, today=datetime.date(2026, 11, 28) + datetime.timedelta(days=src["review_days"] + 1))
     assert all(now[i]["recently_checked"] is True and later[i]["recently_checked"] is False for i in page_rows), (
@@ -127425,3 +127450,639 @@ def test_w1706_pages_say_what_is_withheld_as_withheld_anonymous_is_no_accounts_n
         cases = {c["title"]: c["status"] for t in res["testResults"] for c in t["assertionResults"]}
         assert res["numFailedTests"] == 0 and cases and set(cases.values()) == {"passed"}, (rel, cases)
         assert set(names_) == set(cases), (rel, "a case did not run, or another ran", sorted(set(cases) ^ set(names_)))
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1693 - the Owner's sole-trader pack, part 2: the short pages' boxes, the checklist, the calendar, the company pack
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1693_the_sole_trader_pack_names_its_boxes_and_says_what_is_due_and_when_from_its_pages_and_files_nothing(
+        client, tmp_path, monkeypatch):
+    """W1693 (P5.9, part 2 of 2; the Owner's rulings of 2026-11-28: decision 8, the ICO fee of GBP 47 by direct debit
+    before the outside reviewer; decision 9, Self Assessment only as trading income nears GBP 1,000 in a tax year and a
+    check of the Owner's own before any, of a personal kind and kept privately; decision 11, the pack on the Owner's own
+    install only, off on the public server unless the Owner turns it on; R4, sole trader first and a company only on the
+    first trigger). Driven through the real routes on made-up figures only, on the machine's date fixed at 2026-11-28:
+    1. THE SHORT PAGES' BOXES: the form for 2025-26 is READ, by the Owner's local session on 2026-11-28, on GOV.UK's
+       assets host, with its fifteen boxes and their labels as that session reported them, and (review 1) its notes,
+       read by that session the same day, what they say beside boxes 10.1, 12, 19 and 20 and in general as reported;
+       the pack's mapping sends each of its categories to boxes of the form, the income to box 9 and each expense
+       category to boxes 11 to 19, and says it is the pack's own, the notes explaining no box beyond its label;
+    2. THE SUMMARY for 2025-26 names each category's boxes and gives the boxes on both bases, in integer pence: box 9
+       the income, boxes 11 to 13 and 19 their categories' totals, boxes 14 to 18 together (two categories span them),
+       box 20 the expenses' total, which the boxes add up to, box 21 or 22 the profit (above, below or at nought), and
+       with the allowance box 10.1 and no expense; the form's turnover rule (below 90,000 pounds) compared at its edge;
+       (review 2) the group of boxes 14 to 18 said as the two categories' that share box 14, and box 9, the turnover,
+       given no figure in a year whose confirmed income is below nought; any other year NOT READ with no box;
+    3. THE CHECKLIST: the ICO fee (52 pounds and 5 off by direct debit, read on the ICO's pages, so the ruling's 47),
+       the business-name disclosure (GOV.UK's page, sections 1200, 1201, 1202 and 1204 of the Companies Act 2006 and regulation 6 of
+       the 2002 e-commerce regulations; whether the site is such a service NOT READ), registering for Self
+       Assessment (the ledger's confirmed income against the threshold by its page's own test, more than, at the
+       edge, and the date to register by), the Owner's own check before any trading income (of a personal kind, kept
+       privately and its subject named nowhere, as W1696 records decision 9's other half; NOT READ, and the ledger's
+       confirmed income said); every figure with its page and the date it was read, each item with its ruling where
+       it rests on one; no tick kept, nothing done by the platform;
+    4. THE CALENDAR: the dates W1692 read for 2025-26, in date order, each with its page and read date, passed or to
+       come on the machine's date (and today on the day); registering for 2026-27 derived by the rule; the other
+       2026-27 deadlines and every other year NOT READ; the rulings' events undated; no reminder sent;
+    5. THE COMPANY PACK, held: the four triggers as the workpack gives them, none hit as recorded on 2026-11-28, the
+       first read from the ledger; steps 6 to 9 as the workpack gives them, each cost read again on its page (and
+       equal to the workpack's as reported); the pack's contents; a company's deadlines NOT READ; nothing acted on;
+    6. NOTHING IS WRITTEN by part 2, and a ledger that does not tie is refused by each of its routes, as the summary
+       refuses it: an entry that differs from its line, and (review 1) a ledger that ties entry by entry but not in
+       sum, for any category and any tax year it holds;
+    7. THE GATE stays as W1692's review 2 left it, on part 2's routes too, and every answer says the pack's sentence;
+    8. THE PAGE renders part 2 below the summary, reads only the three routes, and its fixture is what they answer;
+    9. THE DOCUMENTS: decision 11 once in the formation workpack (W1696's statement, or this round's where none stood),
+       the company pack drafted there, the setting in DEPLOYMENT.md's table (off, the word true only, 404 on a
+       production machine with sign-in off, set nowhere); the form a row of the sources register in W1696's layout,
+       said as the Owner's local session's reading, and W1696's row for the publication page brought up to date;
+    10. NO MODEL AND NOTHING PERSONAL: the pack imports no model, and no file of the round, the pack's register row
+        or (review 2) any other text the round writes (the row it registers, the workpack's statement, the settings
+        row, its sources rows) holds an e-mail address, a telephone number, a postcode or a person named with a
+        title, or (review 2) a word of the kinds that would name a personal circumstance (W1683's list);
+    11. THE ALLOW-LIST of typed outcomes carries every typed outcome of the pack's handlers."""
+    import json
+    import pathlib
+    import re
+    import uuid
+
+    from fastapi.routing import APIRoute
+
+    from agentic_core import config as _config
+    from agentic_core.api import sole_trader as st
+    from agentic_core.api import sole_trader_pages as pg
+    from agentic_core.auth import core
+    root = pathlib.Path(__file__).resolve().parents[1]
+    read = lambda rel: (root / rel).read_text(encoding="utf-8")  # noqa: E731
+    flat = lambda t: " ".join(t.split())  # noqa: E731
+    API = "/api/v1/sole-trader"
+    SAID = st.SAID
+    ON = "2026-11-28"
+    under = lambda d: (lambda *parts: d.joinpath(*parts))  # noqa: E731
+    data = tmp_path / "data"
+    monkeypatch.setattr(st, "data_path", under(data))
+    monkeypatch.setattr(_config, "data_path", under(data))
+    monkeypatch.delenv("AUTH_ENABLED", raising=False)
+    monkeypatch.delenv(st.SETTING, raising=False)
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
+    monkeypatch.setattr(st, "_today", lambda: ON)
+    answered = []
+
+    def call(method, path, **kw):
+        r = client.request(method, API + path, **kw)
+        answered.append((method, path, r.status_code, r.json()))
+        return r
+
+    writes = []
+    real_write = st.atomic_write_json
+
+    def spy(path, obj, *a, **k):
+        writes.append(pathlib.Path(path))
+        return real_write(path, obj, *a, **k)
+    monkeypatch.setattr(st, "atomic_write_json", spy)
+    raw = lambda: st.store_path().read_bytes() if st.store_path().exists() else b""  # noqa: E731
+
+    def confirm_all(cats):
+        for ln in call("GET", "/ledger").json()["lines"]:
+            cat = cats.get(ln["description"].replace("W1693 made-up ", ""))
+            if cat:
+                r = call("POST", "/ledger/confirm", json={"line_id": ln["line_id"], "category": cat,
+                                                          "amount_pence": ln["amount_pence"], "date": ln["date"]})
+                assert r.status_code == 200, r.text[:200]
+
+    def ints(o, at="answer"):
+        assert not isinstance(o, float), ("a float in the pack's answer", at)
+        for k, v in (o.items() if isinstance(o, dict) else enumerate(o) if isinstance(o, list) else ()):
+            ints(v, f"{at}.{k}")
+
+    #  1. THE SHORT PAGES' BOXES: the form and (review 1) its notes read by the Owner's local session; as reported
+    form, notes = pg.PAGES["short-pages-form-2025-26"], pg.PAGES["short-pages-notes-2025-26"]
+    assert (form["status"], form["read_on"], form["read_by"]) == ("READ", ON, "the Owner's local session"), form
+    assert form["url"] == "https://assets.publishing.service.gov.uk/media/69c12ae013101e9908704a53/SA103S-2026.pdf"
+    assert "reported the box numbers and their labels" in form["how"] and "not the form's own words" in form["how"]
+    assert (notes["status"], notes["read_on"], notes["read_by"]) == ("READ", ON, "the Owner's local session"), notes
+    assert notes["url"] == ("https://assets.publishing.service.gov.uk/media/69ce15395cf899414a0bc69f/"
+                            "SA103S_Notes_2026.pdf") and "with a PDF text tool" in notes["how"] and notes["dates"]
+    assert "as reported" in notes["how"] and "not text-readable" not in notes["how"], notes
+    assert pg.NOTES_SAY_2025_26 == {
+        "10.1": "if the trading income allowance is claimed, boxes 11 to 20 are left empty",
+        "12": "car, van and travel after private use; the notes add only the business share of car running costs",
+        "19": "client entertaining is not an allowable expense", "20": "the total of boxes 11 to 19"}
+    assert set(pg.NOTES_GENERAL_2025_26) == {"coverage", "not_allowable", "detail"} and (
+        "Helpsheet 222, which the pack has NOT READ") in pg.NOTES_GENERAL_2025_26["detail"] and (
+        "depreciation and a sole trader's own drawings") in pg.NOTES_GENERAL_2025_26["not_allowable"]
+    assert dict(pg.SA103S_BOXES_2025_26) == {
+        "9": "turnover", "10": "any other business income", "10.1": "trading income allowance",
+        "11": "goods for resale/used", "12": "car, van and travel", "13": "wages and staff costs",
+        "14": "rent, rates, power and insurance", "15": "repairs and maintenance",
+        "16": "accountancy, legal and professional fees", "17": "interest and bank/card charges",
+        "18": "phone, fax, stationery and office costs", "19": "other allowable expenses",
+        "20": "total allowable expenses (boxes 11-19)", "21": "net profit", "22": "net loss"}
+    order = [b for b, _label in pg.SA103S_BOXES_2025_26]
+    assert order == ["9", "10", "10.1", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22"]
+    assert pg.SA103S_BOX20_ONLY["pence"] == 9000000 and pg.SA103S_BOX20_ONLY["page"] == "short-pages-notes-2025-26"
+    assert pg.SA103S_BOX20_ONLY["words"] == ("If your annual turnover was below £90,000, you may just put your total "
+                                             "expenses in box 20"), "the turnover rule is not in the notes' words"
+    slugs = [s for s, _t in pg.EXPENSE_CATEGORIES]
+    assert set(pg.BOX_MAP) == {"income", *slugs} and pg.BOX_MAP["income"][0] == ("9",)
+    for s in slugs:
+        boxes, why = pg.BOX_MAP[s]
+        assert boxes and set(boxes) <= set(order[order.index("11"):order.index("19") + 1]) and len(why) > 20, s
+    assert pg.BOX_MAP["office-property"][0] == ("14", "15", "18") and pg.BOX_MAP["legal-financial"][0] == ("14", "16", "17")
+    assert [g[0] for g in pg.BOX_GROUPS] == [("11",), ("12",), ("13",), ("14", "15", "16", "17", "18"), ("19",)]
+    assert sorted(c for g in pg.BOX_GROUPS for c in g[1]) == sorted(slugs), "a category is in no group, or in two"
+    assert "The pack's mapping" in pg.BOX_MAPPING_SAID and "explain no box one by one beyond its label" in \
+        pg.BOX_MAPPING_SAID and "the mapping stays the pack's own" in pg.BOX_MAPPING_SAID
+    assert pg.SHORT_PAGES["2025-26"]["status"] == "READ" and pg.SHORT_PAGES["2026-27"]["status"] == "NOT READ"
+
+    #  2. THE SUMMARY'S BOXES for 2025-26 (made-up figures; the descriptions say so)
+    CSV = ("Date,Description,Amount\n"
+           "06/04/2025,W1693 made-up first sale,1500.00\n"
+           "07/04/2025,W1693 made-up paper,-12.00\n"
+           "08/04/2025,W1693 made-up accountant,-30.00\n"
+           "09/04/2025,W1693 made-up train,-5.50\n"
+           "10/04/2025,W1693 made-up course,-20.00\n"
+           "11/04/2025,W1693 made-up later sale,75.25\n")
+    CATS = {"first sale": "income", "paper": "expense:office-property", "accountant": "expense:legal-financial",
+            "train": "expense:travel", "course": "expense:training-courses"}
+    empty_pack = call("GET", "/company-pack").json()
+    empty_list = call("GET", "/checklist").json()
+    assert call("POST", "/ledger/import", json={"csv": CSV}).json()["added"] == 6
+    confirm_all(CATS)
+    s = call("GET", "/summary", params={"tax_year": "2025-26"}).json()
+    ints(s)
+    assert s["income"]["short_pages_box"]["boxes"] == ["9"] and s["income"]["short_pages_box"]["labels"] == ["turnover"]
+    for x in s["expenses"]:
+        b = x["short_pages_box"]
+        slug = x["category"].split(":", 1)[1]
+        assert (b["status"], b["boxes"], b["reason"]) == ("READ", list(pg.BOX_MAP[slug][0]), pg.BOX_MAP[slug][1]), x
+        assert b["labels"] == [dict(pg.SA103S_BOXES_2025_26)[n] for n in b["boxes"]] and ("split" in b) == (len(b["boxes"]) > 1)
+    bx = s["boxes"]
+    assert (bx["status"], bx["form"]["read_by"], bx["notes"]["page_status"], bx["notes"]["read_by"]) == (
+        "READ", "the Owner's local session", "READ", "the Owner's local session"), bx["notes"]
+    assert bx["notes_general"] == pg.NOTES_GENERAL_2025_26
+    actual, allowance = [{r["box"]: r for r in b["rows"]} for b in bx["bases"]]
+    assert [b["basis"] for b in bx["bases"]] == ["with the actual expenses", "with the trading allowance"]
+    assert [r["box"] for r in bx["bases"][0]["rows"]] == order == [r["box"] for r in bx["bases"][1]["rows"]]
+    got = {n: actual[n]["pence"] for n in order}
+    assert got == {"9": 150000, "10": None, "10.1": None, "11": 0, "12": 550, "13": 0, "14": None, "15": None,
+                   "16": None, "17": None, "18": None, "19": 2000, "20": 6750, "21": 143250, "22": None}, got
+    assert bx["groups"] == [{"boxes": ["14", "15", "16", "17", "18"], "pence": 4200,
+                             "from": ["expense:office-property", "expense:legal-financial"],
+                             "said": bx["groups"][0]["said"]}] and "together" in bx["groups"][0]["said"]
+    #  review 2: the group of two categories is said as theirs (they share box 14), and each category's own sentence
+    #  says its total is given with the other's, for all their boxes at once
+    assert bx["groups"][0]["said"] == (
+        "£42.00 for boxes 14, 15, 16, 17 and 18 together: Office, property and equipment, Legal and financial costs. "
+        "These categories share box 14 between the boxes they span, and the pack does not split a category: their "
+        "total is given for these boxes together, for the Owner to divide by the lines' descriptions."), bx["groups"]
+    for x in s["expenses"]:
+        if len(x["short_pages_box"]["boxes"]) > 1:
+            assert "together with that of any other category that shares one of those boxes, for all their boxes at " \
+                   "once" in x["short_pages_box"]["split"], x["short_pages_box"]
+    assert sum(actual[n]["pence"] or 0 for n in order[3:12]) + sum(g["pence"] for g in bx["groups"]) == actual["20"][
+        "pence"] == s["expenses_total_pence"], "the boxes do not add up to box 20"
+    assert actual["9"]["pence"] == s["income"]["total_pence"] and actual["21"]["pence"] == s["allowance_compared"][
+        "profit_with_expenses_pence"]
+    assert {n: allowance[n]["pence"] for n in order} == dict(
+        {n: None for n in order}, **{"9": 150000, "10.1": 100000, "21": 50000}), allowance
+    assert all("no other expense or allowance is deducted" in allowance[n]["said"] for n in order[3:13])
+    #  review 1: what the notes say stands beside its box, on each basis, and beside no other box
+    for basis in (actual, allowance):
+        assert {n: r["notes"] for n, r in basis.items() if "notes" in r} == pg.NOTES_SAY_2025_26, basis
+    assert (bx["box20_only"]["figure_pence"], bx["box20_only"]["meets"], bx["box20_only"]["position"]) == (
+        150000, True, "below it") and bx["box20_only"]["said"] == (
+        "Income from the trade £1,500.00 is below £90,000.00: the notes say “If your annual turnover was below £90,000, "
+        "you may just put your total expenses in box 20” (as the Owner's local session read them).")
+    assert (bx["box20_only"]["page"], bx["box20_only"]["read_by"]) == (notes["url"], "the Owner's local session")
+    for yr in ("2026-27", "2024-25"):
+        other = call("GET", "/summary", params={"tax_year": yr}).json()
+        assert other["boxes"]["status"] == "NOT READ" and other["boxes"]["why"], (yr, other["boxes"])
+        assert '"boxes"' not in json.dumps([other["income"], other["expenses"]]), (yr, "a box is named for a year not read")
+    #  a loss, nought, and the form's turnover rule at its edge, each on a data root of its own
+    edges = {}
+    for name, csv in (("loss", "06/04/2025,W1693 made-up sale,100.00\n07/04/2025,W1693 made-up paper,-150.00\n"),
+                      ("at", "06/04/2025,W1693 made-up sale,90000.00\n"),
+                      ("under", "06/04/2025,W1693 made-up sale,89999.99\n"),
+                      ("refunded", "06/04/2025,W1693 made-up sale,-50.00\n07/04/2025,W1693 made-up paper,-20.00\n")):
+        monkeypatch.setattr(st, "data_path", under(tmp_path / name))
+        assert call("POST", "/ledger/import", json={"csv": "Date,Description,Amount\n" + csv}).status_code == 200
+        confirm_all({"sale": "income", "paper": "expense:office-property"})
+        edges[name] = call("GET", "/summary", params={"tax_year": "2025-26"}).json()["boxes"]
+    loss = [{r["box"]: r["pence"] for r in b["rows"]} for b in edges["loss"]["bases"]]
+    assert (loss[0]["20"], loss[0]["21"], loss[0]["22"]) == (15000, None, 5000), loss[0]
+    assert (loss[1]["10.1"], loss[1]["21"], loss[1]["22"]) == (10000, None, None), loss[1]
+    assert edges["loss"]["groups"][0]["pence"] == 15000
+    assert [edges[k]["box20_only"]["position"] for k in ("at", "under")] == ["not below it", "below it"]
+    #  review 1: not below the edge, the boxes the pack gives together are said as given together, for the Owner to
+    #  divide, and no sentence says each expense box is given
+    at_said = edges["at"]["box20_only"]["said"]
+    assert at_said == ("Income from the trade £90,000.00 is not below £90,000.00: the notes' rule lets box 20 alone "
+                       "stand only below it, so it does not apply at this income: the pack gives each expense box "
+                       "its own figure but boxes 14, 15, 16, 17 and 18, which it gives together, for the Owner to divide "
+                       "by the lines' descriptions, since it does not split a category."), at_said
+    #  review 2: box 9 is the turnover, so a year whose confirmed income is below nought (a refund of an earlier
+    #  year's sale) gives it no figure on either basis, the income said; boxes 21 and 22 stay the summary's profit
+    neg = [{r["box"]: r for r in b["rows"]} for b in edges["refunded"]["bases"]]
+    for basis in neg:
+        assert basis["9"]["pence"] is None and basis["9"]["from"] == ["income"] and basis["9"]["said"] == (
+            "nothing: the income from the trade confirmed for this year is -£50.00, below nought (refunds above the "
+            "takings), and box 9 is the turnover; no page read says how such a year is entered, so the pack gives box "
+            "9 no figure and the Owner checks it with HMRC"), basis["9"]
+    assert [(b["20"]["pence"], b["21"]["pence"], b["22"]["pence"]) for b in neg] == [(2000, None, 7000), (None, None, 5000)]
+    assert neg[1]["10.1"]["pence"] == 0 and edges["refunded"]["box20_only"]["position"] == "below it"
+    assert not any(r["pence"] is not None and r["pence"] < 0 for b in edges["refunded"]["bases"] for r in b["rows"])
+    monkeypatch.setattr(st, "data_path", under(data))
+
+    #  3. THE CHECKLIST the Owner works through
+    FIG = ("pence", "percent")
+
+    def sourced(x, where):
+        if x.get("page_status") == "NOT READ":
+            assert not any(k in x for k in FIG) and x.get("page_why") and "was not read" in x["page_why"], (where, x)
+            return
+        assert (x["page_status"], x["read_on"]) == ("READ", ON) and x["page"].startswith("https://"), (where, x)
+        assert x.get("words") and x.get("page_title"), (where, x)
+    before = raw()
+    main_writes = lambda: sum(1 for w in writes if w == data / st.FOLDER / st.LEDGER)  # noqa: E731
+    n_writes = main_writes()
+    lst = call("GET", "/checklist").json()
+    assert [i["id"] for i in lst["items"]] == ["ico-fee", "business-name", "self-assessment", "own-check"]
+    assert lst["kept"] == pg.CHECKLIST_KEPT and "keeps no tick" in lst["kept"] and "pays nothing" in lst["kept"]
+    items = {i["id"]: i for i in lst["items"]}
+    for i in lst["items"]:
+        for f in i["figures"]:
+            sourced(f, (i["id"], f["what"]))
+            assert type(f["pence"]) is int, f
+        for r in i["rules"]:
+            sourced(r, (i["id"], r["words"][:30]))
+        for n in i["not_read"]:
+            sourced(n, (i["id"], n["page_title"]))
+        assert i["when"] and i["how"] and "platform" in i["platform"] and "nothing" in i["platform"], i["id"]
+        if "ruling" in i:
+            assert i["ruling"] == dict(pg.RULINGS[i["ruling"]["id"]], id=i["ruling"]["id"]), i["id"]
+    ico = items["ico-fee"]
+    assert [(f["pence"], f["page"]) for f in ico["figures"]] == [(5200, pg.DUE_PAGES["ico-fee-guide"]["url"]),
+                                                                 (500, pg.DUE_PAGES["ico-fee-guide"]["url"])]
+    assert ico["derived"]["pence"] == ico["figures"][0]["pence"] - ico["figures"][1]["pence"] == 4700
+    assert "GBP 47 by direct debit before the outside reviewer" in ico["ruling"]["words"] and ico["ruling"]["id"] == "8"
+    assert all(r["page"].startswith("https://ico.org.uk/for-organisations/data-protection-fee/") for r in ico["rules"])
+    assert "The fee for tier 1 is £52." in ico["figures"][0]["words"] and "£5" in ico["figures"][1]["words"]
+    assert "pays nothing" in ico["platform"]
+    name = items["business-name"]
+    assert {r["page"] for r in name["rules"]} >= {pg.DUE_PAGES[k]["url"] for k in (
+        "sole-trader-name", "ca2006-s1200", "ca2006-s1201", "ca2006-s1202", "ca2006-s1204", "ecr2002-reg6")}
+    assert "You must include your name and business name (if you have one) on official paperwork, for example " \
+           "invoices and letters." in [r["words"] for r in name["rules"]]
+    assert [n["page_title"] for n in name["not_read"]] == [pg.DUE_PAGES["ecr2002-definitions"]["title"]]
+    assert "an e-mail address among them (regulation 6(1)(a) to (c)" in name["how"]
+    assert "writes neither the Owner's name nor any address" in name["platform"]
+    sa = items["self-assessment"]
+    assert sa["ruling"]["id"] == "9" and [x["tax_year"] for x in sa["from_the_ledger"]] == ["2025-26", "2026-27"]
+    y25, y26 = sa["from_the_ledger"]
+    assert (y25["income_pence"], y25["waiting"], y25["test"], y25["meets"], y25["position"]) == (
+        150000, 1, "more than", True, "above it"), y25
+    assert y25["register_by"]["date"] == "2026-10-05" and y25["register_by"]["page"] == pg.PAGES["register"]["url"]
+    assert y25["said"].endswith("by 2026-10-05. 1 line(s) of the year wait for the Owner's category and are not "
+                                "counted."), y25["said"]
+    assert (y26["income_pence"], y26["meets"], y26["position"]) == (0, False, "not above it") and "nears" in y26["said"]
+    own = items["own-check"]
+    assert (own["from_the_ledger"]["count"], own["from_the_ledger"]["earliest"]) == (1, "2025-04-06")
+    assert own["not_read"][0]["page_status"] == "NOT READ" and "nothing of it or of the Owner's circumstances is " \
+        "written here" in own["not_read"][0]["page_why"] and "kept privately" in own["how"], own
+    #  review 1: decision 9's other half is written as W1696 records it, of a personal kind and kept privately
+    assert own["ruling"]["id"] == "9" and "is of a personal kind, kept privately and not written here]" in own["ruling"][
+        "words"], own["ruling"]
+    assert [i for i in empty_list["items"] if i["id"] == "own-check"][0]["from_the_ledger"]["said"] == (
+        "No line of the ledger is confirmed as income from the trade yet.")
+    #  the threshold by its page's own test at its edge (more than), on a data root of its own
+    monkeypatch.setattr(st, "data_path", under(tmp_path / "threshold"))
+    assert call("POST", "/ledger/import", json={"csv": "Date,Description,Amount\n06/04/2025,W1693 made-up sale,1000.00\n"
+                                                        "06/04/2026,W1693 made-up sale,1000.01\n"}).json()["added"] == 2
+    confirm_all({"sale": "income"})
+    edge = {x["tax_year"]: (x["income_pence"], x["meets"]) for x in [i for i in call("GET", "/checklist").json()[
+        "items"] if i["id"] == "self-assessment"][0]["from_the_ledger"]}
+    assert edge == {"2025-26": (100000, False), "2026-27": (100001, True)}, edge
+    monkeypatch.setattr(st, "data_path", under(data))
+
+    #  4. THE CALENDAR, on the machine's date
+    cal = call("GET", "/calendar").json()
+    assert cal["on"] == ON and cal["reminders"] == pg.REMINDERS and "sends no reminder" in cal["reminders"]
+    assert [(d["date"], d["tax_year"], d["when"]) for d in cal["dated"]] == [
+        ("2026-10-05", "2025-26", "passed"), ("2026-10-31", "2025-26", "passed"), ("2026-12-30", "2025-26", "to come"),
+        ("2027-01-31", "2025-26", "to come"), ("2027-01-31", "2025-26", "to come"), ("2027-10-05", "2026-27", "to come")]
+    for d in cal["dated"]:
+        assert d["page_status"] == "READ" and d["read_on"] == ON and d["words"], d
+    assert [d.get("derived") is not None for d in cal["dated"]] == [False] * 5 + [True]
+    assert [(u["what"], u["as_said"]) for u in cal["undated"]] == [
+        ("A second payment on account, where payments on account are made", "31 July, with no year given"),
+        ("The ICO data protection fee is paid", "before the outside reviewer"),
+        ("The Owner's own check, of a personal kind", "before any trading income")]
+    assert [u["ruling"]["id"] for u in cal["undated"][1:]] == ["8", "9"] and cal["undated"][0]["page_status"] == "READ"
+    assert [(n.get("tax_year"), n["status"]) for n in cal["not_read"]] == [("2026-27", "NOT READ"), (None, "NOT READ")]
+    assert not any(n.get("date") for n in cal["not_read"]) and all(n["why"] for n in cal["not_read"])
+    assert cal["registering"] == sa["from_the_ledger"], "the calendar and the checklist say the ledger differently"
+    monkeypatch.setattr(st, "_today", lambda: "2027-01-31")
+    assert [d["when"] for d in call("GET", "/calendar").json()["dated"]] == ["passed"] * 3 + ["today", "today", "to come"]
+    monkeypatch.setattr(st, "_today", lambda: ON)
+
+    #  5. THE COMPANY PACK, held behind the workpack's four triggers
+    work = read("docs/business/FORMATION_WORKPACK.md")
+    route = work.split("\n## The Owner's route, ruled on 2026-11-28: sole trader first\n", 1)[1].split("\n## ", 1)[0]
+    trig = route.split("### The triggers: a company is formed on the first of these\n", 1)[1].split("\n### ", 1)[0]
+    lab = " [owner-defined, 2026-11-28]"
+    wtrig = [flat(b).replace(lab, "") for b in re.findall(r"^\d+\. (.+?)(?=^\d+\. |^\S|\Z)", trig, re.M | re.S)]
+    held_steps = route.split("Held for the trigger, as a company:\n", 1)[1].split("\n### ", 1)[0]
+    wflat_route = flat(work)
+    wsteps = {int(n): flat(b).replace(lab, "") for n, b in re.findall(r"^(\d+)\. (.+?)(?=^\d+\. |^\S|\Z)", held_steps,
+                                                                       re.M | re.S)}
+    pack = call("GET", "/company-pack").json()
+    assert pack["held"] == pg.COMPANY_HELD and "acts on none of it" in pack["held"] and pack["ruling"]["id"] == "R4"
+    assert [t["trigger"] for t in pack["triggers"]] == wtrig and len(wtrig) == 4, (wtrig, pack["triggers"])
+    assert pack["recorded"] == {"on": ON, "recorded": "none of the four is hit",
+                                "by": "by W1693, on the Owner's rulings of 2026-11-28"}
+    assert "a customer's first payment is this trigger" in pack["triggers"][0]["reads"]
+    assert empty_pack["triggers"][0]["reads"] == "No line of the ledger is confirmed as income from the trade yet."
+    assert pack["trigger_check"].startswith("As recorded on 2026-11-28") and "read again" in pack["trigger_check"]
+    assert "computes no tax" in pack["triggers"][3]["reads"]
+    assert {s_["n"]: s_["step"] for s_ in pack["steps"]} == wsteps and sorted(wsteps) == [6, 7, 8, 9], wsteps
+    costs = route.split("### The costs, as reported\n", 1)[1].split("\n### ", 1)[0]
+    told = {6: ("ch-fees", 10000, "Incorporating a company online at Companies House: £100"),
+            7: ("ch-fees", 5000, "The confirmation statement, each year: £50"),
+            9: ("tm-fees", 6000, "Recording the mark's transfer to a company at the UK IPO, form TM16: £60")}
+    for s_ in pack["steps"]:
+        for f in s_["figures"]:
+            sourced(f, ("step", s_["n"]))
+        if s_["n"] in told:
+            pid, pence, reported = told[s_["n"]]
+            assert [(f["page"], f["pence"]) for f in s_["figures"]] == [(pg.DUE_PAGES[pid]["url"], pence)], s_
+            assert reported in costs, ("the workpack's cost, as reported, is not the page's", reported)
+    step8 = [s_ for s_ in pack["steps"] if s_["n"] == 8][0]
+    assert step8["figures"] == [] and "NOT READ" in step8["not_read"] and any(
+        "closed on 31 March 2026" in r["words"] for r in step8["rules"])
+    contents = flat(route.split("### The company pack, held for the trigger\n", 1)[1])
+    for c in pack["contents"]:
+        assert c["what"].lower().replace("the ", "").split(" (")[0] in contents.lower(), c
+    assert pack["deadlines"]["page_status"] == "NOT READ" and pack["source"] == "docs/business/FORMATION_WORKPACK.md"
+    for t in pack["takes"]:     # read by W1149 on 2026-11-20 for the workpack, and said so
+        assert (t["page_status"], t["read_on"], t["page"]) == ("READ", "2026-11-20", pg.DUE_PAGES["limited-company"][
+            "url"]) and t["read_by"].startswith("W1149") and t["words"] in wflat_route, t
+
+    #  6. NOTHING IS WRITTEN by part 2; a ledger that does not tie is refused by each of its routes
+    assert raw() == before and main_writes() == n_writes, "part 2 wrote"
+    good = raw()
+    tampered = json.loads(good)
+    tampered["entries"][0]["amount_pence"] += 1
+    st.store_path().write_text(json.dumps(tampered), encoding="utf-8")
+    for path in ("/checklist", "/calendar", "/company-pack"):
+        r = call("GET", path)
+        assert r.status_code == 409 and "does not tie" in r.json()["detail"], (path, r.text[:200])
+    #  review 1: a ledger that ties entry by entry and not in sum is refused by each route, as the summary refuses it:
+    #  an expense's confirmation written twice (each copy equal to its line), and a line of 2024-25, a year the
+    #  calendar does not show, confirmed twice as income
+    twice = json.loads(good)
+    first = [e for e in twice["entries"] if e["category"] == "expense:office-property"][0]
+    twice["entries"].append(dict(first, entry_id=first["entry_id"] + "-again"))
+    old = {"line_id": "L-w1693-old", "fingerprint": "w1693-made-up", "date": "2024-06-03", "amount_pence": 4200,
+           "description": "W1693 made-up old sale", "row": 2, "import_id": "I0009"}
+    old_twice = dict(json.loads(good), lines=json.loads(good)["lines"] + [old])
+    old_twice["entries"] += [{"entry_id": f"E-w1693-old-{n}", "kind": "confirm", "line_id": old["line_id"],
+                              "category": "income", "amount_pence": 4200, "date": "2024-06-03"} for n in (1, 2)]
+    for store_, year in ((twice, "2025-26"), (old_twice, "2024-25")):
+        st.store_path().write_text(json.dumps(store_), encoding="utf-8")
+        assert call("GET", "/summary", params={"tax_year": year}).status_code == 409, year
+        for path in ("/checklist", "/calendar", "/company-pack"):
+            r = call("GET", path)
+            assert r.status_code == 409 and "does not tie" in r.json()["detail"] and year in r.json()["detail"], (
+                year, path, r.status_code, r.text[:200])
+    st.store_path().write_bytes(good)
+
+    #  7. THE GATE, as W1692's review 2 left it, on part 2's routes too
+    pack_routes = [rt for rt in client.app.routes if isinstance(rt, APIRoute) and rt.path.startswith(API)]
+    part2 = [rt for rt in pack_routes if rt.path in (f"{API}/checklist", f"{API}/calendar", f"{API}/company-pack")]
+    assert sorted((sorted(rt.methods), rt.path) for rt in part2) == [
+        (["GET"], f"{API}/calendar"), (["GET"], f"{API}/checklist"), (["GET"], f"{API}/company-pack")]
+    for rt in pack_routes:
+        calls = [getattr(d.call, "__name__", "") for d in rt.dependant.dependencies]
+        assert calls[:3] == ["get_current_user", "pack_gate", "pack_owner"] and isinstance(rt, st.SaidRoute), rt.path
+    gate = _code_only(read("agentic_core/api/sole_trader.py"))
+    assert ("    if core.auth_enabled():\n        if not pack_on():\n            raise _refused(404, OFF)\n"
+            "    elif on_a_production_machine():\n        raise _refused(404, OFF)\n") in gate, "the gate is not as left"
+    assert 'return os.getenv(SETTING, "false").strip().lower() == "true"' in gate and "float(" not in gate
+    store = tmp_path / "users.json"
+    monkeypatch.setattr(core, "_USER_STORE", store)
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    run = uuid.uuid4().hex[:6]
+    PW = f"w1693 a made-up password {run}"
+    OWNER, ANN = f"w1693-owner-{run}", f"w1693-ann-{run}"
+    store.write_text(json.dumps({
+        OWNER: {"user_id": f"{OWNER}-id", "username": OWNER, "role": "admin", "hashed_password": core._pwd_ctx.hash(PW),
+                "created_at": "2026-11-28T11:00:00Z", "api_keys": []},
+        ANN: {"user_id": f"{ANN}-id", "username": ANN, "role": "user", "hashed_password": core._pwd_ctx.hash(PW),
+              "created_at": "2026-11-28T11:00:00Z", "api_keys": []}}), encoding="utf-8")
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+
+    def bearer(who):
+        r = client.post("/api/v1/auth/token", data={"username": who, "password": PW})
+        assert r.status_code == 200, (who, r.status_code)
+        return {"Authorization": f"Bearer {r.json()['access_token']}"}
+    owner, ann = bearer(OWNER), bearer(ANN)
+    three = ("/checklist", "/calendar", "/company-pack")
+    for setting in (None, "false", "1", "yes", "on"):
+        if setting is None:
+            monkeypatch.delenv(st.SETTING, raising=False)
+        else:
+            monkeypatch.setenv(st.SETTING, setting)
+        for path in three:
+            r = call("GET", path)
+            assert r.status_code == 401 and r.json()["detail"].endswith(SAID), (setting, path, r.status_code)
+            for h in (ann, owner):
+                r = call("GET", path, headers=h)
+                assert (r.status_code, r.json()["detail"]) == (404, f"{st.OFF} {SAID}"), (setting, path, r.text[:200])
+    monkeypatch.setenv(st.SETTING, "true")
+    for path in three:
+        r = call("GET", path, headers=ann)
+        assert (r.status_code, r.json()["detail"]) == (403, f"{st.NOT_OWNER} {SAID}"), (path, r.text[:200])
+        assert call("GET", path, headers=owner).status_code == 200, path
+    monkeypatch.delenv("AUTH_ENABLED", raising=False)
+    for env in ("production", "prod"):
+        monkeypatch.setenv("ENVIRONMENT", env)
+        for path in three:
+            r = call("GET", path)
+            assert (r.status_code, r.json()["detail"]) == (404, f"{st.OFF} {SAID}"), (env, path, r.text[:200])
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
+    monkeypatch.delenv(st.SETTING, raising=False)
+    assert raw() == good, "part 2 wrote at the gate"
+
+    #  8. THE PAGE renders part 2, reads only its three routes, and its fixture is what they answer
+    page = _code_only(read("apps/workstation-superapp/src/pages/SoleTrader.tsx"))
+    assert "import { SoleTraderDue } from './SoleTraderDue';" in page and page.count("<SoleTraderDue refresh={ledger} />") == 1
+    assert page.index("data-testid=\"sole-trader-summary\"") < page.index("<SoleTraderDue refresh={ledger} />")
+    assert "data-testid=\"summary-boxes\"" in page and "{boxSaid(summary.income.short_pages_box)}" in page
+    due = _code_only(read("apps/workstation-superapp/src/pages/SoleTraderDue.tsx"))
+    assert re.findall(r"apiJson<[^(]*\(\s*`\$\{API\}([^`?]+)`\)", due) == ["/calendar", "/checklist", "/company-pack"]
+    assert due.count("apiJson") == 4 and "method:" not in due and "fetch(" not in due, "the section does more than read"
+    assert not any(w in due for w in ("parseFloat", "toFixed", "Number(", "localStorage", "alert("))
+    spec = read("apps/workstation-superapp/src/pages/SoleTraderDue.test.tsx")
+    assert spec.count("\n  it('") == 6 and "import due from './SoleTraderDue.fixture.json';" in spec
+    fx = json.loads(read("apps/workstation-superapp/src/pages/SoleTraderDue.fixture.json"))
+    monkeypatch.setattr(st, "data_path", under(tmp_path / "fixture"))
+    live = {}
+
+    def keep(name, r):
+        live[name] = {"status": r.status_code, "body": r.json()}
+    keep("company_pack_empty", call("GET", "/company-pack"))
+    keep("checklist_empty", call("GET", "/checklist"))
+    assert call("POST", "/ledger/import", json={"csv": CSV}).status_code == 200
+    confirm_all(CATS)
+    keep("ledger", call("GET", "/ledger"))
+    keep("summary_2025_26", call("GET", "/summary", params={"tax_year": "2025-26"}))
+    keep("calendar", call("GET", "/calendar"))
+    keep("checklist", call("GET", "/checklist"))
+    keep("company_pack", call("GET", "/company-pack"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    keep("off", call("GET", "/calendar", headers=owner))
+    monkeypatch.delenv("AUTH_ENABLED", raising=False)
+
+    def timeless(o):
+        if isinstance(o, dict):
+            return {k: timeless(v) for k, v in o.items() if k not in ("at", "imported_at")}
+        if isinstance(o, list):
+            return [timeless(v) for v in o]
+        return o
+    assert sorted(k for k in fx if k != "_note") == sorted(live), sorted(fx)
+    differ = [k for k in live if timeless(fx[k]) != timeless(live[k])]
+    assert differ == [], ("the page's rendered test serves what the routes no longer answer", differ)
+    assert fx["off"]["status"] == 404 and fx["ledger"]["body"]["tax_year_shown"] == "2025-26"
+    monkeypatch.setattr(st, "data_path", under(data))
+
+    #  the sentence, on every answer of the pack this guard made
+    missing = [(m, p, code) for m, p, code, body in answered
+               if not ((code < 400 and body.get("said") == SAID) or (code >= 400 and str(body.get("detail", "")).endswith(SAID)))]
+    assert len(answered) >= 60 and missing == [], ("an answer of the pack does not say its sentence", missing[:8])
+
+    #  9. THE DOCUMENTS: decision 11 and the company pack in the workpack; the setting in DEPLOYMENT.md's table
+    wflat = flat(work)
+    #  decision 11 stands once in the section on the Owner's route: W1696's statement (it lands first), or this round's
+    #  where none stood
+    d11 = [flat(b) for b in re.split(r"\n(?=- |\d+\. |#)", route.split("\n### ", 1)[0]) if b.startswith("- ")
+           and "decision 11" in b and "2026-11-28" in b]
+    assert len(d11) == 1, ("decision 11 is not one statement of the workpack's route", d11)
+    for need in ("sole-trader pack", "local install only", "records on the Owner's machine",
+                 "off on the public server unless the Owner turns it on", "[owner-defined, 2026-11-28]"):
+        assert need in d11[0], ("the workpack's decision 11 does not say", need)
+    assert ("Drafted on 2026-11-28 (W1693) and held: the sole-trader pack's read-only `GET "
+            "/api/v1/sole-trader/company-pack`") in flat(route.split("### The company pack, held for the trigger\n", 1)[1])
+    assert "drafted by a later round and held until the first trigger" in wflat, "the workpack's held line is gone"
+    from agentic_core import plan_followups as _fu
+    reg = json.loads(read("docs/FOLLOWUPS.json"))["items"]
+    routes_served = {(m, r.path) for r in client.app.routes for m in (getattr(r, "methods", None) or ())}
+    plan_slots = {i["slot"] for i in _fu.plan_items(read("docs/FABLE_DELIVERY_PROMPT.md"))}
+    assert _w703_faults(work, root, plan_slots, {r["id"] for r in reg}, routes_served) == [], "the workpack cannot stand"
+    dep = read("docs/DEPLOYMENT.md")
+    table = dep.split("   | Var | Default | Notes |\n", 1)[1].split("\n\n", 1)[0]
+    row = [ln for ln in table.splitlines() if "SOLE_TRADER_PACK_ENABLED" in ln]
+    assert len(row) == 1 and row[0].startswith("   | `SOLE_TRADER_PACK_ENABLED` | off (unset) | ") and row[0].count(
+        "|") == 4, row
+    for need in ("the word true", "for the administrator alone, with sign-in on", "answers 404 whatever this says",
+                 "`ENVIRONMENT` production", "Set nowhere in this repository", "decision 11"):
+        assert need in row[0], ("the settings row does not say", need)
+    assert not re.search(r"SOLE_TRADER_PACK_ENABLED\W{0,4}(?:=|:)\s*['\"]?\s*(?:true|1|yes|on)\b", dep, re.I)
+    doc = flat(read("docs/SOLE_TRADER_PACK.md"))
+    assert "## Part 2 (W1693)" in read("docs/SOLE_TRADER_PACK.md") and "(not built)" not in doc
+    for need in ("box 10.1", "boxes 14 to 18", "keeps no tick", "sends no reminder", "acts on none of it"):
+        assert need in doc, ("the pack's document does not say", need)
+    #  the sources register: the form, read by the Owner's local session, is a row in W1696's layout, and W1696's row for
+    #  the publication page no longer says that no box number is taken from the form
+    import sys as _sys
+    _sys.path.insert(0, str(root / "scripts"))
+    import sources_check as _sc
+    srcd = _sc.load()
+    assert _sc.row_problems(srcd) == [], _sc.row_problems(srcd)[:3]
+    frow = [r for r in srcd["rows"] if r.get("page") == form["url"]]
+    assert len(frow) == 1 and frow[0]["id"] == "gov-uk-sa103s-form-2025-26", frow
+    frow = frow[0]
+    assert (frow["status"], frow["read_on"], frow["used_by"], frow["names"], frow["kind"]) == (
+        "current", ON, ["agentic_core/api/sole_trader_pages.py"], [], "official guidance"), frow
+    assert "the Owner's local session" in frow["read_by"] and "W1693" in frow["read_by"], frow["read_by"]
+    assert "no date of its own" in frow["says"] and "£90,000" in frow["says"] and (
+        "Its notes were read the same day (their own row, gov-uk-sa103s-notes-2025-26).") in frow["says"]
+    for _n, label in pg.SA103S_BOXES_2025_26:
+        assert label in frow["says"], ("the form's row does not give a box's label", label)
+    ca = [r for r in srcd["rows"] if "Companies Act 2006" in (r.get("names") or [])]
+    assert len(ca) == 1 and (ca[0]["page"], ca[0]["read_on"], ca[0]["used_by"], ca[0]["status"]) == (
+        pg.DUE_PAGES["ca2006-s1200"]["url"], ON, ["agentic_core/api/sole_trader_pages.py"], "current"), ca
+    assert "W1693" in ca[0]["read_by"] and all(f"Section {n}" in ca[0]["says"] for n in (1200, 1201, 1202, 1204)), ca
+    #  review 1: the notes, read by the Owner's local session, are a row too, in W1696's layout
+    nrow = [r for r in srcd["rows"] if r.get("page") == notes["url"]]
+    assert len(nrow) == 1 and nrow[0]["id"] == "gov-uk-sa103s-notes-2025-26", nrow
+    nrow = nrow[0]
+    assert (nrow["status"], nrow["read_on"], nrow["used_by"], nrow["names"], nrow["kind"], nrow["not_read"]) == (
+        "current", ON, ["agentic_core/api/sole_trader_pages.py"], [], "official guidance", "Helpsheet 222"), nrow
+    assert "the Owner's local session" in nrow["read_by"] and "with a PDF text tool" in nrow["read_by"] and (
+        "W1693") in nrow["read_by"], nrow["read_by"]
+    for said in ("no date of its own", "'If your annual turnover was below £90,000, you may just put your total "
+                 "expenses in box 20'", "only the business share of car running costs", "client entertaining is not "
+                 "allowable", "boxes 11 to 20 are left empty", "the detail in Helpsheet 222, which was not read"):
+        assert said in nrow["says"], ("the notes' row does not say", said)
+    short = [r for r in srcd["rows"] if r.get("page") == pg.PAGES["short-pages"]["url"]]
+    assert len(short) == 1 and "no box number is taken from them" not in short[0]["says"] and (
+        "The form and the notes were read the same day on the Owner's own machine (their own rows, "
+        "gov-uk-sa103s-form-2025-26 and gov-uk-sa103s-notes-2025-26).") in short[0]["says"], short
+
+    #  10. NO MODEL AND NOTHING PERSONAL
+    import ast
+    for rel in ("agentic_core/api/sole_trader.py", "agentic_core/api/sole_trader_pages.py"):
+        tree = ast.parse(read(rel))
+        mods = {a.name.split(".")[0] if isinstance(n, ast.Import) else (n.module or "") for n in ast.walk(tree)
+                if isinstance(n, (ast.Import, ast.ImportFrom)) for a in n.names}
+        assert mods <= {"datetime", "hashlib", "io", "csv", "os", "re", "time", "fastapi", "fastapi.routing",
+                        "agentic_core.api", "agentic_core.auth", "agentic_core.config"}, (rel, sorted(mods))
+    mine = ["agentic_core/api/sole_trader.py", "agentic_core/api/sole_trader_pages.py", "docs/SOLE_TRADER_PACK.md",
+            "apps/workstation-superapp/src/pages/SoleTraderDue.tsx",
+            "apps/workstation-superapp/src/pages/SoleTraderDue.test.tsx",
+            "apps/workstation-superapp/src/pages/SoleTraderDue.fixture.json",
+            "apps/workstation-superapp/src/pages/SoleTrader.fixture.json",
+            "apps/workstation-superapp/src/pages/SoleTrader.tsx", "apps/workstation-superapp/src/pages/SoleTrader.test.tsx"]
+    texts = [(rel, read(rel)) for rel in mine]
+    row_ = [r for r in reg if str(r.get("title", "")).startswith("Build the in-house sole-trader pack, behind sign-in")]
+    assert len(row_) == 1, "the pack's row is not registered once by its title"
+    texts.append(("the pack's row", json.dumps(row_[0], ensure_ascii=False)))
+    #  review 2: and every other text the round writes outside its own files: the row part 2 registers (by its title),
+    #  the workpack's statement, the settings row, and the sources rows it adds or brings up to date
+    later = [r for r in reg if r.get("title") == ("Read the 2026 to 2027 self-employment (short) pages and Self "
+                                                  "Assessment deadlines into the sole-trader pack once GOV.UK publishes "
+                                                  "them")]
+    assert len(later) == 1, "the row part 2 registers is not registered once by its title"
+    texts.append(("the row part 2 registers", json.dumps(later[0], ensure_ascii=False)))
+    drafted = [b for b in work.splitlines() if b.startswith("- Drafted on 2026-11-28 (W1693) and held:")]
+    assert len(drafted) == 1, drafted
+    texts += [("the workpack's statement", drafted[0]), ("the settings row", row[0])]
+    ours = ("gov-uk-sa103s-form-2025-26", "gov-uk-sa103s-notes-2025-26", "companies-act-2006-business-names",
+            "gov-uk-sa103s-short-pages")
+    texts += [(r["id"], json.dumps(r, ensure_ascii=False)) for r in srcd["rows"] if r.get("id") in ours]
+    assert len(texts) == len(mine) + 4 + len(ours), [t[0] for t in texts]
+    #  review 2: decision 9's other half is of a personal kind, kept privately and not written in the tree (W1696), so
+    #  no text of the round holds a word of the kinds that would name a personal circumstance: W1683's list, but for
+    #  the trading allowance and the debts of section 1202, which the pack's pages name in their own sense
+    circumstance = _W1683_CIRCUMSTANCE.replace("allowance|", "").replace("debts?|", "")
+    assert circumstance.count("|") == _W1683_CIRCUMSTANCE.count("|") - 2, "W1683's list is not the one read here"
+    for rel, text in texts:
+        for what, pat in _W963_PERSONAL:
+            m = re.search(pat, text)
+            assert not m, (rel, "holds", what, m.group(0)[:3] + "..." if m else "")
+        assert not re.search(r"\b(?:he|his|him|himself)\b", text, re.I), (rel, "gives a person a pronoun")
+        m = re.search(circumstance, text, re.I)
+        assert not m, (rel, "holds a word of the kinds that would name a personal circumstance", m.group(0)[:3] + "...")
+    assert "workstation" + "idbo" not in " ".join(t for _r, t in texts).lower()
+
+    #  11. THE ALLOW-LIST carries every typed outcome of the pack's handlers
+    import importlib.util
+    spec_ = importlib.util.spec_from_file_location("_w1693_literal", root / "scripts" / "literal_outcomes.py")
+    lo = importlib.util.module_from_spec(spec_)
+    spec_.loader.exec_module(lo)
+    _n, found, unread = lo.census(client.app, root)
+    found = [f for f in found if f["file"] == "agentic_core/api/sole_trader.py"]
+    allow = json.loads(read("docs/LITERAL_OUTCOMES.json"))
+    allow = dict(allow, entries=[e for e in allow["entries"] if e.get("file") == "agentic_core/api/sole_trader.py"])
+    assert lo.check(found, allow, set()) == [] and not [u for u in unread if "sole_trader" in u], lo.check(found, allow, set())
