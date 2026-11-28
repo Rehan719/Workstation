@@ -106938,13 +106938,18 @@ def test_w1199_the_scholar_request_is_drafted_for_the_owner_offers_a_scholar_or_
     assert b"\r" not in raw, "the letter is not stored LF"
     letter = raw.decode("utf-8")
     text = flat(letter)
-    for frag in ("DRAFTED FOR THE OWNER TO SEND", "Nothing has been sent", "[your name]", "[your address]",
+    #  W1262 - the Owner sent the letter on 2026-11-27: the header says so, and the row still closes on a dated
+    #  record of the engagement; the body below the line is still the draft
+    sent = "SENT BY THE OWNER ON 2026-11-27" in text and "FU-1838 closes on a dated record of the engagement" in text
+    assert "Nothing has been sent" in text or sent, "the letter neither says nothing has been sent nor records the send"
+    for frag in ("DRAFTED FOR THE OWNER TO SEND", "[your name]", "[your address]",
                  "To: [the scholar or institute]", "Dear [the scholar or institute],",
                  "I would like to ask a scholar or a trusted institute to review",
                  "this draft names no scholar and no institute"):
         assert frag in text, ("the letter does not say", frag)
     head = text.split("---", 1)[0]
-    assert "(W1199, FU-1838)" in head and "send it from your own address" in head, head[:300]
+    assert "(W1199, FU-1838)" in head and (("send it from your own address" in head and not sent) or (
+        sent and "SENT BY THE OWNER ON 2026-11-27" in head)), head[:300]
 
     #  2. WHAT IS WITHHELD NOW, AND WHAT AN APPROVAL IS
     for frag in ("The adult curriculum and tajweed items (A.12.3).",
@@ -112101,3 +112106,268 @@ main
     assert "nothing in this repository turns it on. " not in " ".join(read("docs/DEPLOYMENT.md").split()), (
         "the guide still says nothing in this repository turns the switch on, beside the startup script that does")
     assert not re.search(r"\bsk-|AIza|ai-key-secret=[a-z]", thirteen), "step 13 holds a key or a secret's real name"
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1262 - the Owner's local session's reports of the afternoon of 2026-11-27, recorded with their dates
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+_W1262_RPT = "REPORTED 2026-11-27 (the Owner's local session, that afternoon, UK time)"
+_W1262_FIRMS = (("Lawdit Solicitors Limited", "382025"), ("LegalVision Law UK Ltd", "837339"),
+                ("Harper James Limited", "612099"))
+
+
+def test_w1262_the_owners_afternoon_reports_of_2026_11_27_are_recorded_with_their_dates_and_the_open_points_stay_open():
+    """W1262 (records). The Owner's local session reported on the afternoon of 2026-11-27 (UK time). Held here:
+    1. FU-1817: the three SRA-regulated firms, each with its SRA number and the date the registers were read, and the
+       three enquiries the Owner sent at 11:52 to 11:53; the row stays open until a quote is accepted;
+    2. FU-1838: the Owner sent the Cambridge Muslim College letter at 11:53:59, the Owner's own act ahead of ruling
+       5's hold; ruling 5's words stay where W1260 wrote them, each place that says the letter is held says, dated,
+       that the hold no longer covers it (FU-1818's note, the plan's list, P5.17, the notes, the letter's header), and
+       the row stays open until the College answers;
+    3. ruling 7's credentials, on the row W1260 registered: the Google API key and the n8n key need nothing more, each
+       with its date; the reused password and the openQuran key stay NOT DONE and UNCONFIRMED, the row open, and
+       FU-1837's close still keeps the same two points unconfirmed;
+    4. the external model's preparation on W1260's key row, P4.3 and step 13: the $26 limit (£20), one secret version,
+       the four roles, the machine not yet moved; and an OWNER row to rotate the key before it expires on 2026-12-27;
+    5. the UK (.co.uk) domain, unnamed, at P4.5 and in steps 10 and 12: registered 2026-11-27, first year free,
+       renewing 2027-11-27 at £22.99 a year before VAT, auto-renew on, its DNS not yet settled (and on the name and
+       brand screen, beside the .com, with no money figure); the .com's www name
+       without a record; the HTTPS front on the .com alone until W1250 is deployed; the outage alert on one name; and
+       the Owner's wish for search, which W1263 builds; the headings of steps 11 and 13, after the round's blocks,
+       each still set off by a blank line;
+    6. the plan's list and the local notes carry the day's paragraph and bullet and a dated line under each row;
+    7. nothing the round wrote names a domain, an e-mail address, a network address or an order, or gives anyone a
+       gendered pronoun; no touched file names the domain or the registrar (each put together here from parts)."""
+    import json
+    import pathlib
+    import re
+    root = pathlib.Path(__file__).resolve().parents[1]
+    flat = lambda t: " ".join(t.split())   # noqa: E731
+    read = lambda rel: (root / rel).read_text(encoding="utf-8")   # noqa: E731
+    rpt = _W1262_RPT
+    reg = json.loads(read("docs/FOLLOWUPS.json"))["items"]
+    rows = {r["id"]: r for r in reg}
+    written = []   # every text this round wrote, for leg 7
+
+    def after(text, mark, what):
+        assert mark in text, (what, "does not carry", mark[:60])
+        return text.split(mark, 1)[1]
+
+    def one(prefix, source):
+        hit = [r for r in reg if r["title"].startswith(prefix) and str(r.get("source")).startswith(source)]
+        assert len(hit) == 1, (prefix[:60], "is not registered once", len(hit))
+        return hit[0]
+
+    #  1-4. the rows
+    new = one("OWNER: rotate the external model's key before 2026-12-27, when the provider's key expires", "W1262 (")
+    creds = one("OWNER: this week, rotate the live Google API key and the n8n key", "W1260 (")
+    key = one("OWNER: create the external model's key at the provider and set a monthly spend cap of £20", "W1260 (")
+    assert (new["slot"], new["owner_gated"]) == ("OWNER", True) and new.get("slot_source"), (new["id"], new["slot"])
+    for s in ("EXPIRES on 2026-12-27", "adds it to that secret as a new version", "never in chat, a file or the "
+              "repository", "the row closes when the Owner tells the cloud session the date the new version was added, "
+              "never its value"):
+        assert s in new["why"], ("the key's renewal row does not say", s)
+    written += [new["title"], new["why"]]
+    for rid in ("FU-1817", "FU-1818", "FU-1838", creds["id"], key["id"]):
+        r = rows[rid]
+        #  the reports open nothing and close nothing: a round that closes one of these on the Owner's word changes
+        #  this leg on purpose
+        assert (r["status"], r["slot"], r["owner_gated"]) == ("open", "OWNER", True), (rid, r["status"], "stays open")
+    n1817 = after(rows["FU-1817"]["note"], rpt, "FU-1817")
+    for name, number in _W1262_FIRMS:
+        assert f"{name} (SRA number {number})" in n1817, ("FU-1817 does not name the firm with its SRA number", name)
+    for s in ("found that day on the SRA's register and the Law Society's listing, both read on 2026-11-27",
+              "The Owner sent the three enquiries for fixed-fee quotes at 11:52 to 11:53",
+              "the row stays open until a quote is accepted"):
+        assert s in n1817, ("FU-1817's note does not say", s)
+    n1838 = rows["FU-1838"]["note"]
+    assert "the letter stays held, as customer-facing contact" in n1838, "FU-1838 no longer carries ruling 5's words"
+    assert n1838.index("the letter stays held, as customer-facing contact") < n1838.index(rpt), (
+        "FU-1838 does not keep ruling 5's words before the report")
+    n1838 = after(n1838, rpt, "FU-1838")
+    for s in ("the Owner sent the letter to Cambridge Muslim College at 11:53:59 on 2026-11-27, the Owner's own act, "
+              "ahead of the hold of ruling 5", "Ruling 5's words above are kept", "from that time the hold no longer "
+              "covers this letter", "the row stays open until the College answers"):
+        assert s in n1838, ("FU-1838's note does not say", s)
+    n1818 = rows["FU-1818"]["note"]
+    assert "the Cambridge Muslim College letter (FU-1838, already held)" in n1818, "FU-1818 no longer carries ruling 5"
+    assert n1818.index("the Cambridge Muslim College letter (FU-1838, already held)") < n1818.index(rpt), "FU-1818"
+    n1818 = after(n1818, rpt, "FU-1818")
+    assert ("From 11:53:59 on 2026-11-27 the hold covers the teacher interviews (FU-1818), the price test (FU-1839) and "
+            "any invitations, and no longer the Cambridge Muslim College letter (FU-1838)") in n1818, n1818[:200]
+    ncr = after(creds["note"], rpt, "the credentials row")
+    for s in ("The live Google API key needs nothing more: it was already deleted on 2026-11-22, nothing uses it",
+              "The n8n key needs nothing more: no n8n API key ever existed; the only n8n line was n8n's own local "
+              "encryption key, blanked on 2026-11-22", "NOT DONE: whether a leaked database password was reused "
+              "anywhere else cannot be confirmed, since the Owner cannot recall, so it stays UNCONFIRMED",
+              "NOT DONE: the openQuran archive's key, whose provider is still unknown", "The row stays open on those "
+              "two points."):
+        assert s in ncr, ("the credentials row's note does not say", s)
+    r37 = rows["FU-1837"]
+    assert (r37["status"], r37["closed_by"]) == ("done", "W1234"), "FU-1837 is not as W1234 closed it"
+    assert "Both stay UNCONFIRMED." in r37["why"] and "Two points stay UNCONFIRMED" in r37.get("close_note", ""), (
+        "FU-1837's close no longer keeps its two points unconfirmed")
+    nk = after(key["note"], rpt, "the key row")
+    for s in ("the provider's monthly spend limit for the organisation was set at $26", "£20 at that day's mid-market "
+              "rate", "a Secret Manager secret of one version", "Artifact Registry Reader, Logs Writer and Monitoring "
+              "Metric Writer as roles on the project, and Secret Manager Secret Accessor on that one secret",
+              "it is not yet moved onto that account, and the switch is not set",
+              f"The provider's key EXPIRES on 2026-12-27 ({new['id']})"):
+        assert s in nk, ("the key row's note does not say", s)
+    written += [n1817, n1838, n1818, ncr, nk]
+
+    #  6. the plan: the Owner's list, and the items each report bears on
+    fable = read("docs/FABLE_DELIVERY_PROMPT.md")
+    still = flat(fable.split("STILL WITH THE OWNER", 1)[1].split("THAT IS THE WHOLE LIST.", 1)[0])
+    head = "(Reported by the Owner's local session on the afternoon of 2026-11-27, UK time"
+    assert still.count(head) == 1, "the list does not carry the day's paragraph once"
+    para = still[still.index(head):]
+    para = para[:para.index("Nothing on this list is closed by them.)") + len("Nothing on this list is closed by them.)")]
+    assert not re.search(r"\bFU-\d+\b", para), ("the list's paragraph names a row", re.findall(r"FU-\d+", para))
+    for s in ("the three solicitors' enquiries sent by the Owner at 11:52 to 11:53", "the Cambridge Muslim College "
+              "letter sent by the Owner at 11:53:59", "and no longer that letter", "renewing on 2027-11-27 at £22.99 a "
+              "year before VAT with auto-renew on", "the provider's key expiring on 2026-12-27"):
+        assert s in para, ("the list's paragraph does not say", s)
+    written.append(para)
+    def span(text, start, end, what):
+        """The text from `start` to the first `end` after it, both included: one line this round wrote."""
+        assert start in text, (what, "does not carry", start[:60])
+        i = text.index(start)
+        assert end in text[i:], (what, "does not end as written", end[:60])
+        return text[i:text.index(end, i) + len(end)]
+    for rid, ehead, line, end in (
+            ("FU-1817", "FU-1817 (W1174):", "Reported on 2026-11-27 (W1262): you sent three enquiries for fixed-fee "
+                                            "quotes at 11:52 to 11:53", "The row stays open until a quote is accepted."),
+            ("FU-1838", "FU-1838 (W1192):", "Reported on 2026-11-27 (W1262): you sent the letter to Cambridge Muslim "
+                                            "College at 11:53:59, your own act ahead of that hold, which no longer "
+                                            "covers it", "the row stays open until the College answers."),
+            (creds["id"], f"{creds['id']} (W1260):", "Reported on 2026-11-27 (W1262): the Google API key and the n8n key "
+                                                     "need nothing more", "whose provider is still unknown."),
+            (key["id"], f"{key['id']} (W1260):", "Reported on 2026-11-27 (W1262), ahead of the deploy: the provider's "
+                                                 "monthly spend limit is set at $26",
+             f"The key expires on 2026-12-27 ({new['id']}).")):
+        if rows[rid]["status"] != "open":
+            continue
+        said = span(still, line, end, (rid, "the list"))
+        seg = still[still.index(ehead) + len(ehead):still.index(line)]
+        assert not re.search(r"FU-\d+ \(W\d+[a-z]?\):", seg), (rid, "the line is not under its own entry")
+        written.append(said)
+    if new["status"] == "open":
+        written.append(span(still, f"{new['id']} (W1262): before 2026-12-27", "Tell the cloud session the date, never "
+                            "the value.", "the renewal row's entry"))
+    assert all(f"{n} (SRA {num})" in still for n, num in _W1262_FIRMS), "the list does not name the three firms"
+    assert (f"{new['id']} (W1262): before 2026-12-27" in still) == (new["status"] == "open"), "the renewal row's entry"
+
+    def item(slot):
+        m = re.search(r"\n " + re.escape(slot) + r" ", fable)
+        n = re.compile(r"\n P\d+\.\d+ ").search(fable, m.end())
+        return flat(fable[m.start():n.start()])
+    for slot, s in (
+            ("P4.3", f"the provider's monthly spend limit set at $26 (£20 at that day's mid-market rate), the key held in "
+                     f"a Secret Manager secret of one version"),
+            ("P4.3", f"The provider's key expires on 2026-12-27 ({new['id']})."),
+            ("P4.5", "the UK (.co.uk) domain was registered on 2026-11-27 at a UK registrar, its first year free; it "
+                     "renews on 2027-11-27 at £22.99 a year before VAT, with auto-renew on"),
+            ("P4.5", "had not settled when reported, the registrar allowing 24 to 48 hours"),
+            ("P4.5", "The .com's www name has no DNS record, the Owner's decision."),
+            ("P4.5", "The HTTPS front serves only the .com until W1250 is deployed, and the outage alert's uptime check "
+                     "still checks one name."),
+            ("P4.5", "the UK domain first in the UK and the .com elsewhere"),
+            ("P5.17", "the Owner sent the Cambridge Muslim College letter (FU-1838) at 11:53:59 that day, the Owner's own "
+                      "act ahead of ruling 5's hold, which from then no longer covers it")):
+        body = item(slot)
+        assert rpt in body and s in body.split(rpt, 1)[1], (slot, "does not carry its report", s[:60])
+        written.append(body.split(rpt, 1)[1])
+    assert "ruling 5, the Cambridge Muslim College letter (FU-1838) stays held" in item("P5.17"), "P5.17 lost ruling 5"
+    assert item("P5.17").index("ruling 5, the Cambridge Muslim College letter (FU-1838) stays held") < item(
+        "P5.17").index(rpt), "P5.17 does not keep ruling 5's words before the report"
+
+    #  6. the local notes
+    notes = read("docs/RESUME_ON_MY_MACHINE.md")
+    upd = re.search(r"Updated (20\d\d-\d\d-\d\d) \(([^)]*)\)\.", flat(notes))
+    assert upd and upd.group(1) >= "2026-11-27" and "W1262" in upd.group(2).split(", "), "the notes' updated line"
+    nhead = "- **Reported on the afternoon of 2026-11-27,**"
+    assert notes.count(nhead) == 1, "the notes do not carry the day's bullet once"
+    assert notes.index("- **Ruled on 2026-11-27:**") < notes.index(nhead) < notes.index("- **Still yours:**"), "order"
+    nb = flat(nhead + notes.split(nhead, 1)[1].split("\n- **", 1)[0])
+    for s in ("you sent three enquiries for fixed-fee quotes at 11:52 to 11:53", "you sent the Cambridge Muslim College "
+              "letter at 11:53:59, your own act ahead of the hold on customer-facing contact, which no longer covers it",
+              "the live Google API key was already deleted on 2026-11-22", "renewing on 2027-11-27 at £22.99 a year "
+              "before VAT", "the outage alert still checking one name", f"the provider's key expires on 2026-12-27 "
+              f"({new['id']})"):
+        assert s in nb, ("the notes' bullet does not say", s)
+    written.append(nb)
+    yours = flat(notes.split("- **Still yours:**", 1)[1].split("\n- **", 1)[0])
+    for rid, s, end in (
+            ("FU-1817", "You sent three enquiries for fixed-fee quotes on 2026-11-27, at 11:52 to 11:53",
+             "the row stays open until a quote is accepted."),
+            ("FU-1838", "You sent it on 2026-11-27 at 11:53:59, your own act ahead of that hold, which no longer "
+                        "covers it", "the row stays open until the College answers."),
+            (creds["id"], "Reported on 2026-11-27: the Google API key and the n8n key need nothing more",
+             "Still open: whether a leaked database password was reused anywhere, which you cannot recall, and the "
+             "openQuran archive's key, whose provider is still unknown."),
+            (key["id"], "Done ahead of the deploy on 2026-11-27: the monthly limit at $26 (£20)",
+             "moving the machine onto it and the three metadata keys wait for the deploy."),
+            (new["id"], "Before 2026-12-27, when the external model's key expires", "never the value.")):
+        if rows[rid]["status"] == "open":
+            written.append(span(yours, s, end, (rid, "the notes' Still-yours line")))
+    assert (f"({new['id']})" in yours) == (new["status"] == "open"), "the renewal row in the notes"
+
+    #  5. the deploy guide: steps 10, 12 and 13
+    guide = read("docs/DEPLOYMENT.md")
+    sec = guide.split("## The Google Cloud deploy, step by step (P4.5)", 1)[1].split("\n## ", 1)[0]
+    steps = dict(zip(re.findall(r"^\*\*Step (\d+)\. ", sec, re.M), re.split(r"^\*\*Step \d+\. ", sec, flags=re.M)[1:]))
+    s10, s12, s13 = flat(steps["10"]), flat(steps["12"]), flat(steps["13"])
+    for n in ("11", "13"):   # the round's blocks end steps 10 and 12; each next heading stays a heading of its own
+        assert f"\n\n**Step {n}. " in sec, ("step", n, "is not set off by a blank line")
+    assert ("ONE NAME CHECKED, REPORTED 2026-11-27 (W1262): the uptime check and its alert still read the .com alone; "
+            "the UK (.co.uk) domain, registered that day, has no check of its own.") in s10, "step 10"
+    dom = after(s12, "THE UK (.co.uk) DOMAIN, REPORTED 2026-11-27 (W1262", "step 12")
+    for s in ("Registered that day at a UK registrar, its first year free; it renews on 2027-11-27 at £22.99 a year "
+              "before VAT", "with auto-renew on", "The records were NOT SETTLED when reported", "the registrar allows 24 "
+              "to 48 hours", "its www name has no DNS record, the Owner's decision", "The HTTPS front serves only the "
+              ".com until W1250 is deployed", "Step 10's uptime check still checks one name, the .com",
+              "The Owner's wish for search: the UK domain first in the UK and the .com elsewhere",
+              "A later round (W1263) builds it"):
+        assert s in dom, ("step 12 does not say", s)
+    assert "The UK (.co.uk) domain was registered on 2026-11-27 (W1262)" in s12, "step 12's opening"
+    prep = after(s13, "PREPARED BY THE OWNER AHEAD OF THE DEPLOY, REPORTED 2026-11-27 (W1262)", "step 13")
+    for s in ("the secret created, holding the key in one version", "The machine is NOT yet moved onto it",
+              "and the Secret Manager Secret Accessor role on that secret alone",
+              f"The provider's key EXPIRES on 2026-12-27: before then a new key is made at the provider and added to the "
+              f"secret as a new version, which the startup script reads at the next start ({new['id']})."):
+        assert s in prep, ("step 13 does not say", s)
+    written += [s10[s10.index("ONE NAME CHECKED"):], dom, prep]
+
+    #  2. the scholar letter's header: sent, dated; the body is still the draft
+    letter = read("docs/letters/SCHOLAR_REVIEW_REQUEST.md")
+    lhead = flat(letter.split("\n---\n", 1)[0])
+    assert "Nothing has been sent" not in lhead, "the letter's header says again that nothing has been sent"
+    for s in ("SENT BY THE OWNER ON 2026-11-27, at 11:53:59 UK time, to Cambridge Muslim College", "the Owner's own act, "
+              "ahead of the hold on customer-facing contact ruled that day, which no longer covers this letter (W1262)",
+              "The text sent is not recorded in the tree", "FU-1838 closes on a dated record of the engagement"):
+        assert s in lhead, ("the letter's header does not say", s)
+    assert "To: [the scholar or institute]" in letter and "[your name]" in letter, "the body is not the draft"
+    written.append(lhead)
+
+    #  5. the name and brand screen says the Owner holds the UK domain beside the .com
+    brand = flat(read("docs/business/NAME_AND_BRAND_SCREEN.md").split("## 2. What the Owner holds", 1)[1].split("\n## ", 1)[0])
+    bline = span(brand, "- A second domain, the UK (.co.uk) one, registered by the Owner on 2026-11-27 and renewing on "
+                 "2027-11-27", "[observed: `docs/DEPLOYMENT.md`]", "the brand screen")
+    assert "had not settled when reported" in bline and "since W1250 is not deployed" in bline, bline
+    written.append(bline)
+
+    #  7. nothing written names a domain, an address, a network address or an order, or a gendered pronoun
+    for text in written:
+        low = text.lower()
+        assert not re.search(r"\b[a-z0-9-]+\.(?:co\.uk|com|net|org|io)\b", low), ("a host name", text[:120])
+        assert not re.search(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", text), ("an e-mail address", text[:120])
+        assert not re.search(r"\b\d{1,3}(?:\.\d{1,3}){3}\b", text), ("a network address", text[:120])
+        assert not re.search(r"\border\b", low), ("an order", text[:120])
+        assert not re.search(r"\b(he|him|his|she|her|hers)\b", low), ("a gendered pronoun", text[:120])
+    stem, registrar = "workstation" + "idbo", "names" + ".co" + ".uk"
+    for rel in ("docs/FOLLOWUPS.json", "docs/FABLE_DELIVERY_PROMPT.md", "docs/WORKSTATION_IDBO_LIVING_PLAN.md",
+                "docs/RESUME_ON_MY_MACHINE.md", "docs/DEPLOYMENT.md", "docs/letters/SCHOLAR_REVIEW_REQUEST.md",
+                "docs/business/NAME_AND_BRAND_SCREEN.md"):
+        low = read(rel).lower()
+        assert stem not in low and registrar not in low, (rel, "names the domain or the registrar")

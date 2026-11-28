@@ -240,6 +240,8 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     stays open.
     Ruled on 2026-11-27: the letter stays held, as customer-facing contact, until the site passes a retest of your
     live walk-through; the permission letters, sent that day, are not held.
+    Reported on 2026-11-27 (W1262): you sent the letter to Cambridge Muslim College at 11:53:59, your own act ahead
+    of that hold, which no longer covers it; the row stays open until the College answers.
     (The five places that named your Windows home folder are settled, each as you accepted on 2026-11-20: the
     audit record is ledger_v14_W639_375c5ffb.json, opened on the go-ahead that named it the same day: its
     home-folder paths start at ~, and its paths to the audit's data folder say what kind of place it was (W1175).
@@ -266,6 +268,10 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     now.
     Ruled on 2026-11-27: it starts now, with two or three fixed-fee quotes to review the Law pages and the terms;
     the hold on customer-facing contact does not apply to it.
+    Reported on 2026-11-27 (W1262): you sent three enquiries for fixed-fee quotes at 11:52 to 11:53, the text
+    unchanged, to three SRA-regulated firms found that day on the SRA's register and the Law Society's listing:
+    Lawdit Solicitors Limited (SRA 382025), LegalVision Law UK Ltd (SRA 837339) and Harper James Limited (SRA
+    612099). The row stays open until a quote is accepted.
     FU-1818 (W1174): five to eight short interviews with teachers or tutors, using the drafted scripts, before
     the first offer is chosen (P5.7). Recommended, and accepted on the evening of 2026-11-20: every public
     draft stays DRAFT - NOT APPROVED FOR PUBLICATION until then.
@@ -291,11 +297,22 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     whether any leaked database password is reused anywhere, and change it where it is; and revoke the openQuran
     archive's key if you remember its provider. The close of the credentials W729 redacted (W1234) records what was
     done on 2026-11-22, by kind. Tell the cloud session the date, by kind and never by value.
+    Reported on 2026-11-27 (W1262): the Google API key and the n8n key need nothing more: the key was already
+    deleted on 2026-11-22 and nothing uses it, and no n8n API key ever existed, n8n's own local encryption key
+    having been blanked that day. Still open: whether a leaked database password was reused anywhere, which you
+    cannot recall, so it stays unconfirmed; and the openQuran archive's key, whose provider is still unknown.
     FU-1943 (W1260): create the external model's key at the provider and set a monthly spend cap of £20 there, as
     you ruled on 2026-11-27: a small model from the provider the gateway already supports (Anthropic), the
     platform's hourly cap kept, turned on only after W1242, W1242c and W1258 are deployed. The key is held only
     where the release machine reads it, never in chat, a file or the repository, and the switch stays yours; the
     cloud session gives the exact names and values then.
+    Reported on 2026-11-27 (W1262), ahead of the deploy: the provider's monthly spend limit is set at $26, £20 at
+    that day's mid-market rate; the key is in a Secret Manager secret of one version; a service account of the
+    machine's own holds step 13's four roles; the machine is not yet moved onto it, and its metadata is untouched.
+    The key expires on 2026-12-27 (FU-1946).
+    FU-1946 (W1262): before 2026-12-27, when the external model's key expires, create a new key at the provider and
+    add it to its Secret Manager secret as a new version, never in chat, a file or the repository; the startup
+    script reads the latest version at every start. Tell the cloud session the date, never the value.
     (Five that stood here were settled on 2026-11-22 and are closed (W1234), from your reports that day: the uptime
     check on /health from outside the machine, every five minutes from five regions with its certificate checked,
     e-mailing you, set up that day, and its drill driven with you watching (the platform stopped at 19:57:18 UTC,
@@ -423,6 +440,22 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     deployed, at a quiet hour; and the TEST records on the live store kept until the retest, then removed or kept as
     a demo by the Owner, the cloud session never deleting an entity. Each is recorded where the work reads it
     (W1260), and nothing is charged.)
+    (Reported by the Owner's local session on the afternoon of 2026-11-27, UK time, and recorded where the work
+    reads it (W1262): the three solicitors' enquiries sent by the Owner at 11:52 to 11:53, to three SRA-regulated
+    firms, the engagement open until a quote is accepted; the Cambridge Muslim College letter sent by the Owner at
+    11:53:59, the Owner's own act ahead of the hold on customer-facing contact, which from then covers the teacher
+    interviews, the price test and any invitations, and no longer that letter, its row open until the College
+    answers; of the credentials, the live Google API key already deleted on 2026-11-22 and no n8n API key ever
+    existing, n8n's own local encryption key blanked that day, while whether a leaked database password was reused
+    stays unconfirmed, the Owner cannot recall, and the openQuran archive key's provider is still unknown; the UK
+    (.co.uk) domain registered that day at a UK registrar, its first year free, renewing on 2027-11-27 at £22.99 a
+    year before VAT with auto-renew on, its DNS records set and not yet settled, the .com's www name given no DNS
+    record by the Owner's decision, the HTTPS front serving only the .com until W1250 is deployed and the outage
+    alert still checking one name; the external model prepared ahead of the deploy, the provider's monthly limit set
+    at $26 (£20 at that day's mid-market rate), its key in a Secret Manager secret of one version and a dedicated
+    service account holding step 13's four roles, the release machine not yet moved, and the provider's key expiring
+    on 2026-12-27; and the Owner's wish for search, the UK domain first in the UK and the .com elsewhere, which a
+    later round builds. Nothing on this list is closed by them.)
     (Six that stood here were RULED on 2026-11-19, the Owner accepting each recommendation: no birth is refused
     on the carrying capacity; streamlit, plotly and pandas's direct declaration are removed; a provider's
     published price may be cited, labelled observed; the price formula; CRITICAL, as built, for a claim that an
@@ -1301,10 +1334,10 @@ every register change (add · close · drop · reslot · route · done · render
     P5.20 2/5 · P5.21 1/1 · P5.22 2/3
   Done: 97 of 119 items — P1 18/18 · P2 39/41 · P3 30/32 · P4 3/6 · P5 7/22.
   Follow-up completion weighted by priority — P2: 100.0% of its rows' priority closed (615 of 616 rows); every phase's rows: 96.2% (the retired pre-plan queue left out).
-  Follow-ups: 111 open — 100 ride a plan item (2 high), 0 unscheduled, 11 awaiting the Owner; 1312 done, 19 dropped.
+  Follow-ups: 112 open — 100 ride a plan item (2 high), 0 unscheduled, 12 awaiting the Owner; 1312 done, 19 dropped.
 <!-- plannow:end -->
 <!-- pace:begin (generated by scripts/followups.py render - never edit by hand) -->
-WHERE THIS IS GOING (generated — 97 of 119 plan entries done, 111 open rows)
+WHERE THIS IS GOING (generated — 97 of 119 plan entries done, 112 open rows)
   PACE, over the last 6 round(s) that closed anything (W1207, W1208, W1209, W1210, W1234, W1235): 1.83 rows closed per round, 2.33 found, net -0.5.
   RATE USED: 1.83 rows/round — steady (one-time intakes excluded).
   NO PROJECTION: the backlog is not shrinking: the last 6 build rounds closed 1.83 rows each and registered 2.33, a net of -0.5 per round. No completion is projected at this rate.
@@ -1322,7 +1355,7 @@ the same commit (python scripts/followups.py add routes it to the plan item that
 rides the next open item) or slotted OWNER (waits on an Owner decision; never scheduled). A round that
 finishes an item marks it with python scripts/followups.py done P1.13 --by W### — its rows move along the
 routes or are closed first; the suite fails on a row left on a finished item.
-Open 111 (100 scheduled, 2 high · 0 unscheduled · 11 awaiting the Owner) · done 1312 · dropped 19.
+Open 112 (100 scheduled, 2 high · 0 unscheduled · 12 awaiting the Owner) · done 1312 · dropped 19.
   P2.41 — THE INVISIBLE SHORTFALLS, TENTH PASS
     FU-1857 [low] [p 8.9] With the work budget on, every reader of its energy figure reads the platform's total, and neither the figure, the switch's report, six pages nor the cockpit say whose figure it is — energy() divides the platform total by the stated capacity, and its basis names no scope (work_budget.py:366-385). The reserve raise (metabolism.py:341-364), the fund caution (capital_fund.py:563-575) and the homeostasis route (organism_status.py:616-660) all read it. Six pages print it (test_w902's list), and so does the cockpit's cycle figure (VSBCockpit.tsx:1502). The Owner ruled on 2026-11-22 (S18.1) that every reading of the platform's total says it is the platform's figure. (found W1193 (section 35: the assessment of the v44 and v43 prompts, their v42 and v41 supplements, the inherited v40 body and a nine-document commercial package, read 2026-11-21; its rounds designed and refuted on 2026-11-22; measured at 89c25eed); its round: W1214 (B3))
   P3.30 — 
@@ -1446,6 +1479,7 @@ Open 111 (100 scheduled, 2 high · 0 unscheduled · 11 awaiting the Owner) · do
     FU-1817 [medium] OWNER: one solicitor's engagement before anyone but you is invited - the Law pages before any public release, and where other people's data may be kept — Two questions the plan leaves to you: P5.11 rules that a qualified person's view of the Law pages comes before any public release, and P4.5 that where another person's data may be kept - the free Google Cloud regions are in the United States - is a solicitor's question, answered before anyone else's data is stored there. RECOMMENDED (accepted 2026-11-20, evening): one engagement covering both, booked once the first deploy is up; nothing is public, and no one but you is invited, until it has answered. OWNER RULING 2026-11-21 (the recommendations accepted): P5.18 clause 4's comparison of named finance products stays closed: no named finance product is compared. If a comparison is ever wanted, whether showing named finance offers is credit broking is put to this engagement first: PERG 2, read in W1182, does not say whether it is effecting an introduction or presenting or offering an agreement. OWNER RULING 2026-11-22 (the recommendations accepted): the engagement also carries written questions on the project's licence and title - who holds the copyright LICENSE names ("Virtual Sovereign Business", which is not a legal person), what the public Apache-2.0 grant already permits, what a contributor grants with no agreement, and on what terms a founder receives an entity repository - and on the investment-side perimeter: whether the capital fund, the profit shares or any valuation would be a financial promotion or a collective investment scheme. Both are among docs/business/FORMATION_WORKPACK.md's questions for a solicitor. It is also to review, with the Owner, the data protection impact assessment a round is to draft before any health-related wellbeing entry (P5.8). W1193 (2026-11-22): the recommendation the Owner accepted for these questions also holds an interim: until the solicitor answers, each entity repository's README says that no terms have been chosen; building it is row FU-1880. OWNER RULING 2026-11-22 (morning; the recommendation accepted): the solicitor is also to be asked in writing about retention and erasure, and the Owner is to approve a record of processing once the solicitor has answered. The deletion-drill rounds go ahead either way, with every retention period marked "not decided: the Owner's". OWNER RULING 2026-11-22 (evening; the recommendation accepted): the Law page's partnership_deed template is added to this engagement as a written question, and it stays held meanwhile; and NICE's terms on quoting NG249 1.1.1 verbatim are put to the solicitor here; nothing changes now. Proposed by the round design, not ruled: the first question asks whether the Law page may keep offering partnership_deed before the solicitor answers, since the Legal Services Act 2007, Schedule 2, paragraph 5(1)(c), reserves preparing an instrument relating to real or personal estate, and asks the same of an IP assignment made as a deed; partnership_deed is already held at the draft form (agentic_core/legal/specialist.py, HELD_FOR_A_QUALIFIED_READ). The second asks whether quoting recommendation 1.1.1 word for word, as the retired falls entry's record and the Care calibration set do, is within NICE's terms or needs NICE's permission. (found W1174 (the Owner's decisions of the evening of 2026-11-20, recommendation 3))
     FU-1838 [medium] OWNER: ask a scholar or a trusted institute now to review what the religious tools hold back for a named scholar — P5.17 clause 7 puts it with the Owner: "a named scholar or trusted institute, on which clauses 2 to 5 each wait in part". The plan waits on one in more places: the review store's roster is empty until the Owner engages one; a composed religious answer is withheld until a named scholar approves its exact text; P5.20's clause 8 waits on a named scholar; and P5.21's tools open only on a scholar's decision on the current pack. The letters in the same clause had rows (FU-1188, FU-1283), and the scholar had none. OWNER RULING 2026-11-22 (the recommendation accepted): ask a scholar or a trusted institute now. The request covers the withheld adult curriculum and tajweed items, P5.17 clause 4's attestation wording, and P5.21's tajwid rules, reflection prompts and approval pack. The children's gate stays closed until P5.12's four learner-facing headings are built and an independent safeguarding review is done (ruling of 2026-11-20). W1199 drafted the request for the Owner to send, in docs/letters/SCHOLAR_REVIEW_REQUEST.md: it offers the review to a scholar or a trusted institute, names what is withheld now, the five Religion research tools' composed answers among it, and names no one, whom it goes to being the Owner's to choose. RECOMMENDED: send it as drafted, once the Owner has filled in their name and address and whom it goes to, and read it through; nothing is sent until the Owner sends it. This row closes only with a dated plan record of the engagement, or with a ruling that defers it, never on the review store's roster. (found W1192 (the Owner's decisions of 2026-11-22; found by the assessment of the inherited v40 prompt's body on 2026-11-21))
     FU-1943 [medium] OWNER: create the external model's key at the provider and set a monthly spend cap of £20 there, once W1242, W1242c and W1258 are deployed — OWNER RULING 2026-11-27 (the recommendations accepted), ruling 3, the Owner's words: I want to go with your recommendations. Ruled: the external model is a small model from the provider the gateway already supports (Anthropic); a monthly spend cap of £20 is set at the provider, and the platform's hourly external cap stays; it is turned on only after W1242, W1242c and W1258 are deployed. Ruling 4 bounds what may go out: religion and care stay on the floor even with the external switch on. Education may use the external model only when the person confirms the learners are adults and no child's data is entered; children's education stays on the floor. W1241 recorded the Owner's ruling of 2026-11-22 that the external model is used with the Owner's own key and a spend cap the Owner sets at the provider (docs/DEPLOYMENT.md), W1242 the ruling of that day under which a declared call may go out with the switch on and no in-house model reachable, and W1258 has the release machine read the key at boot from Secret Manager, never from the tree or plain metadata. The step: at the provider, create the key, held only where the release machine reads it, never in chat, a file or the repository, and set the monthly cap; the external switch on the release machine stays the Owner's. The cloud session gives the exact names and values when W1242, W1242c and W1258 are deployed, and no round sets the switch in the tree. (found W1260 (the Owner's rulings of 2026-11-27))
+    FU-1946 [medium] OWNER: rotate the external model's key before 2026-12-27, when the provider's key expires: a new key at the provider, held as a new version of its Secret Manager secret — REPORTED 2026-11-27 (the Owner's local session, that afternoon, UK time) (W1262): the external model's key, held since 2026-11-27 in a Secret Manager secret of one version for the release machine to read at boot (docs/DEPLOYMENT.md step 13, W1258), EXPIRES on 2026-12-27. Before then the Owner creates a new key at the provider and adds it to that secret as a new version, the value never in chat, a file or the repository; the startup script reads the secret's latest version at every start, so the platform takes the new key at its next start. Ruling 3 of 2026-11-27 set the provider, the monthly cap of £20 and when the switch is turned on (the key row W1260 registered); this row is the key's renewal only. Proposed by the round design, not ruled: the row closes when the Owner tells the cloud session the date the new version was added, never its value. (found W1262 (the Owner's local session's reports of 2026-11-27, afternoon))
     FU-1165 [low] OWNER: name your own two protected entities (Settings, Protected enterprises) — Your ruling of 2026-10-11 protects your own two entities and the apex. The shipped rule names the apex; it cannot name your two, because their ids are not in the repository and these rounds do not read the data directory. Until you name them (the Settings page's Protected enterprises, which calls PUT /api/v1/economy/protected-entities), the named-in-a-ruling rule stays not assessable and every removal stays refused. The restore route your ruling asked for before any removal was built in W833. ANSWERED 2026-11-20: the Owner's two are Atmospheric Harvest Solutions and Aerius Energy Harvest, the two atmospheric harvesting ventures, registered fresh in the new books on the Owner's machine and named there once each exists. (found W833 (the other half of FU-869))
     FU-1188 [low] OWNER: send the two letters asking written permission for the Quranic Universal Library's data and the King Fahd Complex's recitations and fonts — FU-1066 (W948) drafted both letters in docs/letters/: QUL_DATA_PERMISSION_REQUEST.md asks the Quranic Universal Library for its page layouts, similar-verse lists and word timings, whose data carries no licence on any page read; KFGQPC_PERMISSION_REQUEST.md asks the King Fahd Glorious Qur'an Printing Complex for its recitations and fonts, whose site could not be opened from this machine. Sending is outward-facing and in your name. RECOMMENDED (accepted 2026-11-20): fill in your name and address, read each through, and send both as drafted. Nothing from either source is used until a written answer grants it, and the source check fails if any code reaches them. OWNER RULING 2026-11-21 (afternoon; the recommendation accepted): to be sent in the week from 2026-11-21, as drafted; if no written permission for lawful recordings has come by 2026-12-15, P5.17 carries into January with FU-1067 open. (found W948 (FU-1066: the letters are drafted by a round and sent by the Owner))
     FU-1283 [low] OWNER: send the request to the Quranic Audio Dataset's authors, drafted in docs/letters/ — FU-1067's private test needs lawful recordings of ordinary adult reciters. Of the three datasets read at their own pages on 2026-11-19, the Quranic Audio Dataset is the closest fit; its card states no licence for the recordings and cannot rule children out. W1132 drafted docs/letters/QURANIC_AUDIO_DATASET_REQUEST.md, asking its licence, whether every participant was an adult who consented to reuse, and whether recordings of adults may be used for a private test that scores nothing. Sending is outward-facing and in your name. RECOMMENDED (accepted 2026-11-20): fill in your name and address, read it through, and send it as drafted. Nothing from the dataset is used until a written answer grants it, and the source check fails if any code reaches its address. OWNER RULING 2026-11-21 (afternoon; the recommendation accepted): to be sent in the week from 2026-11-21, as drafted; if no written permission for lawful recordings has come by 2026-12-15, P5.17 carries into January with FU-1067 open. (found W1132 (FU-1067's next step; the Owner accepted the recommendation on 2026-11-20))
@@ -7100,6 +7134,11 @@ PHASE P4 — THE OWNER'S HAND (Tier 4; delivered_by: owner-switch; pre-flights b
       external model only when the person confirms the learners are adults and no child's data is entered;
       children's education stays on the floor. The switch stays the Owner's, and no round sets it; the provider's
       key and its cap are the Owner's (FU-1943).
+      REPORTED 2026-11-27 (the Owner's local session, that afternoon, UK time) (W1262): prepared ahead of the
+      deploy, on ruling 3: the provider's monthly spend limit set at $26 (£20 at that day's mid-market rate), the
+      key held in a Secret Manager secret of one version, and a dedicated service account holding the four roles of
+      docs/DEPLOYMENT.md step 13; the release machine is not yet moved onto it, and the switch is not set. The
+      provider's key expires on 2026-12-27 (FU-1946).
  P4.4 ✅ DONE W1174 Managed Postgres — migration dry-run script and rollback proven on a copy first. DEFERRED BY THE OWNER
       (2026-10-12) AND RECORDED AS A BOUNDARY until a measured need exists: the file store with its locks is
       what runs, and nothing measured calls for more. The database dependencies that nothing imports are
@@ -7125,6 +7164,14 @@ PHASE P4 — THE OWNER'S HAND (Tier 4; delivered_by: owner-switch; pre-flights b
       OWNER RULING 2026-11-21 (afternoon; the recommendation accepted): the domain (FU-1289) is bought before the
       first deploy, so that, with the startup script changed as P4.1's ruling of the same day sets, the first
       request the platform answers from the internet comes over HTTPS with sign-in on.
+      REPORTED 2026-11-27 (the Owner's local session, that afternoon, UK time) (W1262): the UK (.co.uk) domain was
+      registered on 2026-11-27 at a UK registrar, its first year free; it renews on 2027-11-27 at £22.99 a year
+      before VAT, with auto-renew on. Its DNS records were set that day, an A record for the name and one for its
+      www name, each naming the release machine's static address, but had not settled when reported, the registrar
+      allowing 24 to 48 hours. The .com's www name has no DNS record, the Owner's decision. The HTTPS front serves
+      only the .com until W1250 is deployed, and the outage alert's uptime check still checks one name. The Owner's
+      wish for search: the UK domain first in the UK and the .com elsewhere, the same site on both, each page
+      canonical on its own host; a later round (W1263) builds it, and it had not landed when this was recorded.
  P4.6 ✅ DONE W1174 REAL_MONEY_ENABLED only after compliance/KYC review. (Its other half is done: the Owner rotated the
       Stripe keys and expired the old ones on 2026-10-09. The switch itself is untouched and stays the Owner's.)
       OWNER RULING 2026-11-19: the switch stays off. Its condition is a compliance and KYC review by qualified people,
@@ -7958,6 +8005,9 @@ PHASE P5 — COMMERCIALISATION, REHEARSED ON VIRTUAL WST (Tier 5; delivered_by: 
       external switch on; ruling 2, the Quran platform stays free; ruling 5, the Cambridge Muslim College letter
       (FU-1838) stays held until the site passes a retest of the Owner's live walk-through, and the permission
       letters, sent on 2026-11-27, are not held.
+      REPORTED 2026-11-27 (the Owner's local session, that afternoon, UK time) (W1262): the Owner sent the Cambridge
+      Muslim College letter (FU-1838) at 11:53:59 that day, the Owner's own act ahead of ruling 5's hold, which from
+      then no longer covers it; the row stays open until the College answers.
  P5.18 [chartered W711 · the OWNER asked on 2026-10-13 that seven external documents on legal operations,
       contracts, premises and asset finance be critiqued, verified and added to the plan; assessment
       section 31;] THE ENTERPRISE'S OWN AGREEMENTS, AS RECORDS THAT SAY ONLY WHAT IS TRUE OF THEM.

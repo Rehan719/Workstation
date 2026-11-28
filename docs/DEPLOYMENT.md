@@ -535,6 +535,10 @@ machine: at the next deploy, `docker stop workstation` should end with exit 0, w
 --format '{{.State.ExitCode}}' workstation` says which). A request still running at ten seconds is still
 killed.
 
+ONE NAME CHECKED, REPORTED 2026-11-27 (W1262): the uptime check and its alert still read the .com alone; the UK
+(.co.uk) domain, registered that day, has no check of its own. The front serves it only once W1250 is deployed and
+its DNS has settled (step 12).
+
 **Step 11. Later: deploys from GitHub, with no stored key** [wif]
 
 The first deploys are run by the Owner by hand, signed in as the Owner. When a workflow deploys, it signs in through
@@ -568,6 +572,8 @@ the internet unencrypted, and but for the Owner, through that tunnel once step 7
 Owner's ruling of 2026-11-21, late evening), no person signs in (P4.1) until this step is done and the domain
 answers over HTTPS. A publicly trusted certificate is for a domain: a host name qualifies only if it is "not an
 IP address" [caddy-https]. The domain is the Owner's: it was registered on 2026-11-22 (FU-1289, closed W1234).
+The UK (.co.uk) domain was registered on 2026-11-27 (W1262): what is set for it, and what is not yet, is at the end
+of this step.
 
 First the machine's address is made its own. The address step 7 gave the machine is ephemeral, and the domain must
 keep pointing at it. Promoting it keeps it, and "does not cause Google Cloud to drop packets sent to the VM"
@@ -746,6 +752,25 @@ settings a start for two names gives the platform.
   wrote its own X-Forwarded-For of 203.0.113.7, the platform's log gave 172.30.0.1, the address Caddy saw; started
   without the setting, it gave Caddy's own 172.30.0.2.
 
+THE UK (.co.uk) DOMAIN, REPORTED 2026-11-27 (W1262, from the Owner's local session, UK time):
+- Registered that day at a UK registrar, its first year free; it renews on 2027-11-27 at £22.99 a year before VAT
+  (about £27.59 with it, per the account's renewals page), with auto-renew on.
+- At its DNS host the registrar's nameservers were kept, and the parking records were replaced by an A record for
+  the name and one for its www name, each naming the release machine's static address; the mail records were left as
+  they were, and nothing forwards. The records were NOT SETTLED when reported: the registrar's own nameservers still
+  gave the old parking address for about half of their answers, and the registrar allows 24 to 48 hours. They are
+  checked again then, and a support ticket is opened with the registrar if the answers are still mixed after 48
+  hours.
+- The .com is unchanged: its name resolves to the release machine, and its www name has no DNS record, the Owner's
+  decision.
+- The HTTPS front serves only the .com until W1250 is deployed; the UK domain's names are given to it, and their
+  certificates obtained, only after its DNS has settled. Step 10's uptime check still checks one name, the .com.
+- The Owner's wish for search: the UK domain first in the UK and the .com elsewhere, the same site on both: each
+  page with a self-referencing canonical on its own host, and no canonical across the two; hreflang on both, each
+  pointing at the other (en-GB on the UK domain; en and x-default on the .com); one sitemap per host, listing the
+  alternates; and one Search Console property per domain, verified by the Owner at each DNS host, or by a tag or
+  file the app serves. A later round (W1263) builds it; it had not landed when this was recorded.
+
 **Step 13. The external model, only when the Owner turns it on: its key in Secret Manager, never in the tree or the metadata (W1258)**
 [sm-enable] [sm-create] [sm-grant] [sm-roles] [sm-access] [sm-payload] [vm-token] [vm-scopes] [vm-sa] [sa-default]
 [sa-create] [sa-users] [sa-wait] [proj-iam] [ar-repo-iam] [ar-access] [logging-roles] [monitoring-roles] [dcg] [vm]
@@ -838,6 +863,15 @@ sudo google_metadata_script_runner startup
 
 The log then says that the external model is on, naming the key's variable and the secret, never the key. With
 ai-allow-external set to false, or removed, the external model is off from the next start.
+
+PREPARED BY THE OWNER AHEAD OF THE DEPLOY, REPORTED 2026-11-27 (W1262): the Secret Manager API enabled; the secret
+created, holding the key in one version, its value pasted by the Owner and never read by the session; the provider's
+monthly spend limit set (FU-1943's note gives it); and the service account of the machine's own created, with
+Artifact Registry Reader, Logs Writer and Monitoring Metric Writer as roles on the project (above, the reader role
+is granted on the repository alone) and the Secret Manager Secret Accessor role on that secret alone. The machine is
+NOT yet moved onto it: its account, scopes and metadata were not touched, and wait for W1242, W1242c and W1258 to be
+deployed. The provider's key EXPIRES on 2026-12-27: before then a new key is made at the provider and added to the
+secret as a new version, which the startup script reads at the next start (FU-1946).
 
 ## Payments & money safety (READ BEFORE LAUNCH)
 

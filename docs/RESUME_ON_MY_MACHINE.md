@@ -3,7 +3,7 @@
 When you want to continue locally, open Claude Code (Claude Opus 5.5) **in your local clone** (`~\Workstation`)
 and paste the block below as your first message. Nothing else is needed.
 
-Updated 2026-11-27 (W1131, W1164, W1184, W1187, W1188, W1190, W1191, W1192, W1193, W1193b, W1193c, W1199, W1193d, W1234, W1260). The cloud session works in 8-hour cycles into December, until the plan's
+Updated 2026-11-27 (W1131, W1164, W1184, W1187, W1188, W1190, W1191, W1192, W1193, W1193b, W1193c, W1199, W1193d, W1234, W1260, W1262). The cloud session works in 8-hour cycles into December, until the plan's
 build items are closed and the final audit has run (2026-12-31 at the latest), and pushes to `main-l1fsqo`. While
 it runs, the local session works on a branch of its own (step 1), so the two never push to the same branch.
 
@@ -175,6 +175,22 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   quiet hour; and the TEST records on the live store kept until the retest, then removed or kept as a demo by you,
   the cloud session never deleting an entity. W1260 recorded each where the work reads it; your acts are on the list
   below, and nothing is charged.
+- **Reported on the afternoon of 2026-11-27,** by your local session (UK time): you sent three enquiries for
+  fixed-fee quotes at 11:52 to 11:53 to three SRA-regulated firms, Lawdit Solicitors Limited (SRA 382025),
+  LegalVision Law UK Ltd (SRA 837339) and Harper James Limited (SRA 612099), the solicitor's row open until a quote
+  is accepted (FU-1817); you sent the Cambridge Muslim College letter at 11:53:59, your own act ahead of the hold on
+  customer-facing contact, which no longer covers it, the row open until the College answers (FU-1838); the live
+  Google API key was already deleted on 2026-11-22 and no n8n API key ever existed, n8n's own local encryption key
+  blanked that day, while whether a leaked database password was reused stays unconfirmed and the openQuran archive
+  key's provider is still unknown (FU-1942); the UK (.co.uk) domain was registered that day at a UK registrar, its
+  first year free, renewing on 2027-11-27 at £22.99 a year before VAT with auto-renew on, its DNS records set but
+  not yet settled, the .com's www name given no record, as you decided, the HTTPS front serving only the .com until
+  W1250 is deployed, and the outage alert still checking one name; the external model was prepared ahead of the
+  deploy, the provider's monthly limit at $26 (£20 at that day's mid-market rate), its key in a Secret Manager
+  secret of one version and a service account of the machine's own holding step 13's four roles, the machine not yet
+  moved (FU-1943), and the provider's key expires on 2026-12-27 (FU-1946); and your wish for search, the UK domain
+  first in the UK and the .com elsewhere, is built by a later round (W1263). W1262 recorded each where the work
+  reads it.
 - **Still yours:**
   - Merge the open pull request from `main-l1fsqo` when you are ready, or ask the cloud session to merge it
     once green, as you did for PR #463, PR #465 and PR #466.
@@ -219,6 +235,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     now.
     As you ruled on 2026-11-27, it starts now, with two or three fixed-fee quotes to review the Law pages and the
     terms; the hold on customer-facing contact does not apply to it.
+    You sent three enquiries for fixed-fee quotes on 2026-11-27, at 11:52 to 11:53, to Lawdit Solicitors Limited
+    (SRA 382025), LegalVision Law UK Ltd (SRA 837339) and Harper James Limited (SRA 612099); the row stays open
+    until a quote is accepted.
   - Five to eight short interviews with teachers or tutors before the first offer is chosen (FU-1818). Each ends
     by showing both outputs, labelled, as you ruled on 2026-11-22.
     As you accepted on the evening of 2026-11-22, the interview record format W1201 defines is accepted, and it may
@@ -240,6 +259,8 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     later.
     As you ruled on 2026-11-27, the letter to Cambridge Muslim College stays held, as customer-facing contact, until
     the site passes a retest of your live walk-through.
+    You sent it on 2026-11-27 at 11:53:59, your own act ahead of that hold, which no longer covers it; the row stays
+    open until the College answers.
   - After the first deploy, the channel test and the price test the canvas names first, each your act; the same
     row carries three measures the metrics document defers, not yet scheduled (FU-1839).
   - The price test (FU-1839), as you ruled on 2026-11-27: model C is the launch hypothesis, and the test compares
@@ -248,13 +269,23 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - This week, as you ruled on 2026-11-27: rotating the live Google API key and the n8n key, checking whether any
     leaked database password is reused anywhere and changing it where it is, and revoking the openQuran archive's
     key if you remember its provider (FU-1942). Tell the cloud session the date, by kind and never by value.
+    Reported on 2026-11-27: the Google API key and the n8n key need nothing more (the key was already deleted on
+    2026-11-22; no n8n API key ever existed). Still open: whether a leaked database password was reused anywhere,
+    which you cannot recall, and the openQuran archive's key, whose provider is still unknown.
   - Creating the external model's key at the provider and setting a monthly spend cap of £20 there, once W1242,
     W1242c and W1258 are deployed (FU-1943), as you ruled on 2026-11-27: a small model from the provider the gateway
     already supports (Anthropic), the platform's hourly cap kept. The key is held only where the release machine
     reads it, never in chat or a file, and the switch stays yours; the cloud session gives the exact names and
     values then.
+    Done ahead of the deploy on 2026-11-27: the monthly limit at $26 (£20), the key in a Secret Manager secret of
+    one version, and a service account of the machine's own with step 13's four roles; moving the machine onto it
+    and the three metadata keys wait for the deploy.
   - The TEST records on the live store, kept until the retest of your live walk-through, as you ruled on 2026-11-27;
     after it you remove them or keep them as a demo. The cloud session never deletes an entity.
+  - Before 2026-12-27, when the external model's key expires: a new key at the provider, added to its Secret Manager
+    secret as a new version, never in chat or a file (FU-1946). Tell the cloud session the date, never the value.
+  - Re-checking the UK (.co.uk) domain's DNS once 24 to 48 hours have passed since 2026-11-27, and opening a support
+    ticket with the registrar if its own nameservers still give mixed answers after 48 hours.
 - **Settled on 2026-11-20:** the five places that named your Windows home folder (FU-1286, closed W1180), each
   as you accepted that day: `venv/` was untracked on your machine (7afa4aa9, merged into `main-l1fsqo` at
   07fb9817), the folder kept on your disk; the three permissions in `.claude/settings.json` were removed in the

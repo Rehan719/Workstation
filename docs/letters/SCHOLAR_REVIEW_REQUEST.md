@@ -1,10 +1,11 @@
 # Letter: asking a scholar or a trusted institute to review what the religious tools hold back
 
-DRAFTED FOR THE OWNER TO SEND (W1199, FU-1838). Nothing has been sent. Whom it goes to is yours to choose: this
-draft names no scholar and no institute, and the platform's roster of scholars is empty until you engage one. Fill in
-the lines in square brackets, read the letter through, and send it from your own address. Asking now was your ruling
-of 2026-11-22. FU-1838 closes on a dated record of the engagement in the plan, or on a ruling that defers it, never on
-the roster alone.
+DRAFTED FOR THE OWNER TO SEND (W1199, FU-1838). SENT BY THE OWNER ON 2026-11-27, at 11:53:59 UK time, to Cambridge
+Muslim College, the institute chosen first on 2026-11-22: the Owner's own act, ahead of the hold on customer-facing
+contact ruled that day, which no longer covers this letter (W1262). The text sent is not recorded in the tree: this
+draft names no scholar and no institute, and the platform's roster of scholars is empty until one is engaged. The
+letter awaits an answer. Asking now was the Owner's ruling of 2026-11-22. FU-1838 closes on a dated record of the
+engagement in the plan, or on a ruling that defers it, never on the roster alone.
 
 ---
 
