@@ -130243,9 +130243,12 @@ _W1740_T = {
     "REVIEWER": ("Invite the first outside reviewer, early January 2027, after the final audit", True),
     "ICO": ("Pay the ICO data protection fee before the first outside user", True),
 }
-_W1740_CLOSED_BY = {"OWNCORS": ("W1712",), "SCORE": ("W1718",), "LIST": ("W1721", "W1720"), "OPTIN": ("W1729",),
-                    "TABLE": ("W1732",), "STALL": ("W1739",), "PAGES": ("W1738", "W1770", "W1771"),
-                    "TRANSLATION": ("W1722",), "CREDITS": ("W1725",), "LAYOUT": ("W1726",), "CARERUN": ("W1833",)}
+#  a brief built inside a merged round closes under the merged round's number (its first brief's), so each entry
+#  also names that number (S/merged_rounds.md: M04 1723, M10 1720, M12 1716, M16 1732, M23 1738, M39 1761)
+_W1740_CLOSED_BY = {"OWNCORS": ("W1712",), "SCORE": ("W1718", "W1716"), "LIST": ("W1721", "W1720"),
+                    "OPTIN": ("W1729",), "TABLE": ("W1732",), "STALL": ("W1739", "W1738"),
+                    "PAGES": ("W1738", "W1770", "W1771", "W1761"), "TRANSLATION": ("W1722",),
+                    "CREDITS": ("W1725", "W1723"), "LAYOUT": ("W1726", "W1723"), "CARERUN": ("W1833",)}
 #  each entry's key words, by (item, head); {KEY} is the row found by title
 _W1740_SAYS = {
     ("P4.1", "H14"): ("item 9: the Owner's own install answers a browser's request from this computer only",
