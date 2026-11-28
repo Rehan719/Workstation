@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { axiosDetail, bodyOrNull, complianceChip, errorMessage, provenanceMapBadge, qmsChip } from '../../lib/api';
 import { Card, Button } from '@workstation/ui';
 import { BarChart3, LineChart, ScatterChart, Loader2, Sparkles } from 'lucide-react';
+import { RichText } from '../../components/RichText';   // W1255 - the insight is rendered, never raw markdown
 
 // ── Types ───────────────────────────────────────────────────────────────────
 interface StudioPoint { label: string; value: number; z?: number | null }
@@ -228,7 +229,8 @@ export const ReactorStudio: React.FC = () => {
                     </span>); })()
                 )}
               </div>
-              <p className="text-[11px] text-slate-400 whitespace-pre-wrap leading-relaxed max-h-72 overflow-y-auto">{result.insight}</p>
+              {/* W1255 - the insight, rendered by the shared renderer */}
+              <div data-testid="reactor-insight" className="text-[11px] text-slate-400 leading-relaxed max-h-72 overflow-y-auto space-y-1"><RichText text={result.insight} /></div>
             </Card>
           </div>
         </div>

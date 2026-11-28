@@ -16,6 +16,7 @@ import { domainLabel } from '../../lib/taxonomy';                 // P3.30 (ledg
 import { EntitySpecialists } from '../../components/EntitySpecialists';   // W933 (P5.15 clause 6, FU-1178)
 import { EntityWorkReview } from '../../components/EntityWorkReview';     // W935 (P5.15 clauses 5-6, FU-1178)
 import { converseDraft, dropDraft, keepDraft, takeDraft } from '../../lib/drafts';   // W1253 - Converse keeps what is written
+import { RichText } from '../../components/RichText';   // W1255 - a composed answer is rendered, never raw markdown
 
 // The VSB Enterprise Cockpit — interact with a generated living VSB IDBO Enterprise: its
 // organisational structure, the Chief's digital twin + Board, the living business plan
@@ -1081,7 +1082,8 @@ export const VSBCockpit: React.FC = () => {
                       </p>
                     )}
                     {pack.concept_note && <p className="text-[10px] text-amber-400/80">{String(pack.concept_note)}</p>}
-                    <pre className="text-[10px] text-slate-400 whitespace-pre-wrap leading-relaxed max-h-48 overflow-y-auto font-sans">{String(pack.narrative ?? '').slice(0, 1200)}</pre>
+                    {/* W1255 - the pack's narrative, rendered by the shared renderer */}
+                    <div data-testid="cockpit-pack-narrative" className="text-[10px] text-slate-400 leading-relaxed max-h-48 overflow-y-auto space-y-1"><RichText text={String(pack.narrative ?? '').slice(0, 1200)} /></div>
                   </div>
                 ) : (
                   packList && Number(packList.total ?? 0) === 0 && (
@@ -1144,7 +1146,8 @@ export const VSBCockpit: React.FC = () => {
                     {chiefResult.objectives_not_added_reason}
                   </p>
                 )}
-                        <p className="whitespace-pre-wrap line-clamp-6">{chiefResult.chief_directive}</p>
+                        {/* W1255 - the Chief's directive, rendered by the shared renderer; it scrolls where it was cut at six lines */}
+                        <div data-testid="cockpit-chief-directive" className="max-h-40 overflow-y-auto space-y-1"><RichText text={chiefResult.chief_directive} /></div>
                       </>
                     )}
                   </div>
@@ -1203,7 +1206,8 @@ export const VSBCockpit: React.FC = () => {
                   <h4 className="text-[10px] font-black uppercase tracking-widest text-highlight mb-2">Action plan (§17.3)</h4>
                   {typeof plan.action_plan === 'string' && plan.action_plan.trim() ? (
                     <>
-                      <p className="text-sm text-slate-300 leading-relaxed">{plan.action_plan}</p>
+                      {/* W1255 - the action plan, rendered by the shared renderer */}
+                      <div data-testid="cockpit-plan-action-plan-text" className="text-sm text-slate-300 leading-relaxed space-y-1"><RichText text={plan.action_plan} /></div>
                       <p className="text-[10px] text-amber-300/80 mt-1 leading-relaxed" data-testid="cockpit-plan-action-plan-source">
                         {layerSource(plan as any, 'action_plan') ?? 'No cadence refresh on record matches this text, so what composed it is not recorded here.'}
                       </p>
@@ -1277,7 +1281,8 @@ export const VSBCockpit: React.FC = () => {
                             <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-900 text-slate-400">{objOrchResult[o.id].node_count} nodes</span>
                             {objOrchResult[o.id].ueg_hash && <span className="text-[8px] font-mono text-slate-600" title={objOrchResult[o.id].ueg_hash}>UEG {String(objOrchResult[o.id].ueg_hash).slice(0, 12)}…</span>}
                           </div>
-                          {objOrchResult[o.id].final && <p className="text-[10px] text-slate-400 whitespace-pre-wrap line-clamp-3 mt-1">{objOrchResult[o.id].final}</p>}
+                          {/* W1255 - the delivered decision, rendered by the shared renderer; it scrolls where it was cut at three lines */}
+                          {objOrchResult[o.id].final && <div data-testid="cockpit-tree-final" className="text-[10px] text-slate-400 leading-relaxed max-h-24 overflow-y-auto mt-1 space-y-1"><RichText text={objOrchResult[o.id].final} /></div>}
                         </div>
                       )}
                     </div>
@@ -2022,7 +2027,11 @@ export const VSBCockpit: React.FC = () => {
                   <div key={i} className={m.role === 'you' ? 'text-right' : ''}>
                     <div className={`inline-block max-w-[85%] text-left p-3 rounded-2xl text-[12px] leading-relaxed ${m.role === 'you' ? 'bg-highlight/15 text-slate-200' : 'bg-slate-900 border border-slate-800 text-slate-300'}`}>
                       {m.attached && <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase text-aura mb-1"><Paperclip size={10} /> image attached</span>}
-                      <p className="whitespace-pre-wrap font-sans">{m.text}</p>
+                      {/* W1255 - the enterprise's reply is rendered by the shared renderer: set in a paragraph as it came, the
+                          floor's frame reached the person as raw markdown. A person's own words are shown as typed. */}
+                      {m.role === 'vsb'
+                        ? <div data-testid="cockpit-chat-reply" className="space-y-1"><RichText text={m.text} /></div>
+                        : <p className="whitespace-pre-wrap font-sans">{m.text}</p>}
                       <div className="flex flex-wrap gap-1.5 mt-2">
                         {m.role === 'vsb' && m.served_by && (
                           (() => { const b = provenanceBadge(m.served_by, m.is_external); return <span className={`text-[8px] font-black uppercase px-2 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()

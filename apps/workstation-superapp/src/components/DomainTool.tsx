@@ -13,6 +13,7 @@ import { isSignedIn, listOutputs, saveOutput } from '../lib/outputHistory';
 import { getPrefs } from '../lib/userPrefs';
 import { ServingNow } from './ServingNow';   // W737 (FU-1020, FU-1013)
 import { ReviewOptions } from './ReviewOptions';   // W925 (P5.15 release)
+import { RichText } from './RichText';   // W1255 - an answer is rendered as formatted text, never as raw markdown
 
 export interface DomainField {
   name: string;
@@ -290,6 +291,8 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
   const resultText = result ? String(result[resultKey] ?? result.deliverable ?? JSON.stringify(result, null, 2)) : '';
   // Iterative refinement: each refine builds on the currently-displayed text (in-house /api/v1/refine).
   const displayText = refinedText ?? resultText;
+  //  W1255 - an answer that held no text field is shown as the server's whole answer in JSON: data, shown as typed
+  const resultIsJson = !!result && result[resultKey] == null && result.deliverable == null;
   // W457 - copy/download carry the computed score line (the on-screen block is rendered separately)
   // W506 (FU-161) - ...AND the disclosures, through the same composition the save uses. `displayText` is
   // the refined text when a refine has run, so a refine no longer strips them either (S9.8).
@@ -558,9 +561,19 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
               profile: {(effectiveProv as any).profile_basis || 'the structured floor served this and does not read a saved profile'}
             </p>
           )}
-          <pre className="text-[11px] text-slate-300 whitespace-pre-wrap font-sans leading-relaxed bg-slate-950 border border-slate-900 rounded-xl p-4 max-h-[420px] overflow-y-auto">
-            {displayText}
-          </pre>
+          {/* W1255 - the answer is rendered by the shared renderer (components/RichText.tsx): set in a <pre> as it came,
+              the floor's frame reached the reader as raw markdown on every form of /science, /education, /employment,
+              /care and the Law page. An answer that held no text field is the server's whole answer in JSON, which is
+              data: it is shown as typed, in a <pre>. A refined text is always prose. */}
+          {resultIsJson && refinedText === null ? (
+            <pre data-testid="tool-result-json" className="text-[11px] text-slate-300 whitespace-pre-wrap font-mono leading-relaxed bg-slate-950 border border-slate-900 rounded-xl p-4 max-h-[420px] overflow-y-auto">
+              {displayText}
+            </pre>
+          ) : (
+            <div data-testid="tool-result-text" className="text-[11px] text-slate-300 leading-relaxed bg-slate-950 border border-slate-900 rounded-xl p-4 max-h-[420px] overflow-y-auto space-y-1">
+              <RichText text={displayText} />
+            </div>
+          )}
           {result.disclaimer && <p className="text-[10px] text-slate-600 italic leading-relaxed">{result.disclaimer}</p>}
 
           {/* Iterative refinement — advance/develop/refine this output in-house, each step builds on the last */}

@@ -12,6 +12,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import captured from './ForgePipeline.fixture.json';
 import { ForgePipeline } from './ForgePipeline';
+import { RichText } from '../../components/RichText';   // W1255
 
 // a reply: a JSON body, or `text` for a body that is not JSON (a proxy's error page)
 type Reply = { status: number; body?: unknown; text?: string };
@@ -38,6 +39,14 @@ function serve(a: { resources?: Reply; run?: Reply; rerun?: Reply } = {}) {
   }));
   return calls;
 }
+
+//  W1255 - the text as the shared renderer (components/RichText.tsx) shows it, read off a render of its own
+const shownOf = (text: string) => {
+  const r = render(<RichText text={text} />);
+  const said = r.container.textContent ?? '';
+  r.unmount();
+  return said;
+};
 
 function mount() {
   return render(
@@ -111,7 +120,10 @@ describe('ForgePipeline, rendered against the forge routes\' own answers', () =>
     mount();
     await runIt();
     const run = captured.run;
-    await waitFor(() => expect(screen.getByTestId('forge-ceo-framing').textContent).toBe(run.ceo_framing));
+    //  W1255 - each composed text is rendered by the shared renderer, so it is read as the renderer shows it
+    const framing = shownOf(run.ceo_framing);
+    await waitFor(() => expect(screen.getByTestId('forge-ceo-framing').textContent).toBe(framing));
+    expect(screen.getByTestId('forge-ceo-framing').textContent).not.toContain('##');
     expect(screen.getByTestId('forge-ceo-served-by').textContent).toBe(`Served by: ${run.ceo_served_by}.`);
     const toggles = screen.getAllByTestId('forge-stage-toggle');
     expect(toggles).toHaveLength(run.stage_outputs.length);
@@ -120,10 +132,11 @@ describe('ForgePipeline, rendered against the forge routes\' own answers', () =>
       const scope = screen.getByTestId('forge-stage-scope');
       expect(scope.textContent).toContain(`served by ${s.served_by}.`);
       expect(screen.getByTestId('forge-stage-kind').textContent).toBe(s.kind_basis);
-      expect(scope.parentElement?.textContent).toContain(s.output);
+      expect(scope.parentElement?.textContent).toContain(shownOf(s.output));
+      expect(screen.getByTestId('forge-stage-output').textContent).not.toContain('##');
     });
     expect(screen.getByTestId('forge-integration-served-by').textContent).toBe(`Served by: ${run.integration_served_by}.`);
-    expect(screen.getByText(run.integrated_deliverable, { normalizer: s => s })).toBeTruthy();
+    expect(screen.getByTestId('forge-integrated-deliverable').textContent).toBe(shownOf(run.integrated_deliverable));
     const badge = screen.getByTestId('forge-deliverable-provenance');
     expect(badge.textContent).toContain('whole run:');
     expect(badge.getAttribute('title')).toContain(

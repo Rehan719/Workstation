@@ -4,6 +4,7 @@ import { LifeBuoy, CheckCircle2, XCircle, AlertTriangle, FileText } from 'lucide
 import { provenanceBadge, axiosDetail } from '../../lib/api';
 import { SupportClaims } from '../../components/SupportClaims';   // W942 (P5.3)
 import { WhereHelpIs } from '../../components/WhereHelpIs';       // W953 (P5.20 clause 6)
+import { RichText } from '../../components/RichText';   // W1255 - the answer is rendered, never raw markdown
 
 // P3.18 — the support surface, told truthfully.
 //
@@ -185,7 +186,8 @@ export const Support: React.FC = () => {
         <section className="space-y-4 border border-slate-800 rounded-2xl p-6 bg-slate-900/40">
           {/* A failed call is a failure on screen. Rendering `answer ?? ''` would make it an empty answer. */}
           {ans.answered && ans.answer ? (
-            <p className="text-slate-200 whitespace-pre-wrap leading-relaxed">{ans.answer}</p>
+            // W1255 - the answer, rendered by the shared renderer: printed as it came, it reached the asker as raw markdown
+            <div data-testid="support-answer" className="text-slate-200 leading-relaxed space-y-1"><RichText text={ans.answer} /></div>
           ) : (
             <div role="alert" className="flex items-start gap-2 text-amber-400 font-bold">
               <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />

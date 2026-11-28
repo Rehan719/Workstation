@@ -10,6 +10,7 @@ import {
 import { getToken } from '../lib/auth';
 import { AskPerson } from '../components/AskPerson';   // W1034 - clearing every saved output asks first
 import { provenanceBadge, provenanceMapBadge, provenanceLine } from '../lib/api';
+import { RichText } from '../components/RichText';   // W1255 - a saved output is rendered, never raw markdown
 
 // §9 — "My Work": revisit the outputs you've generated (domain tools + journeys).
 //
@@ -165,7 +166,8 @@ export const MyWork: React.FC = () => {
       ) : (
         <div className="space-y-3">
           {records.map(rec => {
-            const open = openId === rec.id;
+            //  W1255 - a prior version opened keeps its item open: it closed the item, so no prior version could be read
+            const open = openId === rec.id || (openId ?? '').startsWith(`${rec.id}-v`);
             return (
               <Card key={rec.id} id={`work-${rec.id}`} className={`p-5${rec.id === askedFor ? ' border-sky-500/40' : ''}`}>
                 <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -197,9 +199,11 @@ export const MyWork: React.FC = () => {
                 )}
                 {open && (
                   <>
-                    <pre className="mt-3 text-[11px] text-slate-300 whitespace-pre-wrap font-sans leading-relaxed bg-slate-950 border border-slate-900 rounded-xl p-4 max-h-[420px] overflow-y-auto">
-                      {rec.output}
-                    </pre>
+                    {/* W1255 - the saved output, rendered by the shared renderer: set in a <pre> as it was saved, it reached
+                        the reader as raw markdown. What the person asked is shown as typed, above. */}
+                    <div data-testid="mywork-output" className="mt-3 text-[11px] text-slate-300 leading-relaxed bg-slate-950 border border-slate-900 rounded-xl p-4 max-h-[420px] overflow-y-auto space-y-1">
+                      <RichText text={rec.output} />
+                    </div>
                     {/* §9 (W-versions) — the prior refinement versions were STORED but unviewable;
                         each is now readable + copyable (newest prior first). */}
                     {(rec.versions?.length ?? 0) > 0 && (
@@ -222,7 +226,7 @@ export const MyWork: React.FC = () => {
                                   className="text-[8px] font-black uppercase text-slate-500 hover:text-aura">Copy</button>
                               </div>
                               {vopen && (
-                                <pre className="text-[10px] text-slate-400 whitespace-pre-wrap font-sans leading-relaxed bg-slate-950 rounded-b-lg p-3 max-h-[300px] overflow-y-auto">{v.output}</pre>
+                                <div data-testid="mywork-version-output" className="text-[10px] text-slate-400 leading-relaxed bg-slate-950 rounded-b-lg p-3 max-h-[300px] overflow-y-auto space-y-1"><RichText text={v.output} /></div>
                               )}
                             </div>
                           );

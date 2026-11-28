@@ -11,6 +11,7 @@ import { provenanceBadge, provenanceLine } from '../../lib/api';
 import { ReviewOptions } from '../ReviewOptions';   // W925 (P5.15 release)
 import { describeReadFailure } from '../ReadFailures';   // W960 (FU-1181)
 import { errorMessage } from '../../lib/api';   // W1026 - a failure said as what it was
+import { RichText } from '../RichText';   // W1255 - a generated document is rendered, never raw markdown
 
 interface IngestedFile {
   file_id: string;
@@ -623,9 +624,11 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
                   Not in your recorded profile — check before you send: {doc.unsupported_specifics.join(', ')}
                 </p>
               )}
-              <pre className="text-[11px] text-slate-300 font-mono whitespace-pre-wrap leading-relaxed max-h-64 overflow-y-auto bg-slate-950/50 rounded-xl p-4">
-                {doc.content}
-              </pre>
+              {/* W1255 - the document (a CV, a cover letter and the rest), rendered by the shared renderer: set in a
+                  <pre> as it came, the floor's frame reached the person on /employment as raw markdown */}
+              <div data-testid="studio-doc-content" className="text-[11px] text-slate-300 leading-relaxed max-h-64 overflow-y-auto bg-slate-950/50 rounded-xl p-4 space-y-1">
+                <RichText text={doc.content} />
+              </div>
             </div>
           ))}
         </div>

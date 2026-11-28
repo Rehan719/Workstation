@@ -14,6 +14,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PRODUCTS, PRODUCT_LABELS } from '../../lib/taxonomy';
 import captured from './GenesisJourney.fixture.json';
 import { GenesisJourney } from './GenesisJourney';
+import { RichText } from '../../components/RichText';   // W1255
 
 // W1242b - with every call floor-served the page says first, in the route's plain words, that no model answered, what
 // was saved and how a model is added; folds the fallback's frames, each behind its own toggle; and keeps the technical
@@ -53,6 +54,14 @@ async function runJourney() {
 
 const chip = (i: number) => screen.getByTestId(`rail-state-${i}`).textContent;
 const why = (i: number) => screen.getByTestId(`rail-why-${i}`).textContent;
+
+//  W1255 - the text as the shared renderer (components/RichText.tsx) shows it, read off a render of its own
+const shownOf = (text: string) => {
+  const r = render(<RichText text={text} />);
+  const said = r.container.textContent ?? '';
+  r.unmount();
+  return said;
+};
 
 describe('GenesisJourney, the stage rail and the rank stage, rendered', () => {
   afterEach(() => {
@@ -183,9 +192,13 @@ describe('GenesisJourney, the stage rail and the rank stage, rendered', () => {
     const toggles = screen.getAllByTestId('floor-fold-toggle');
     expect(toggles.map(t => t.textContent)).toEqual(Array(5).fill('Show what the fallback produced'));
     expect(screen.queryAllByTestId('floor-fold-text')).toHaveLength(0);
-    expect(document.body.textContent).not.toContain(j.phase_1_conceptualisation.cognitive_cascade.trim().slice(0, 80));
+    //  W1255 - a stage's text is rendered by the shared renderer, so it is read as the renderer shows it
+    const cascade = shownOf(j.phase_1_conceptualisation.cognitive_cascade);
+    expect(document.body.textContent).not.toContain(cascade.slice(0, 80));
     fireEvent.click(toggles[0]);
-    expect(screen.getByTestId('floor-fold-text').textContent).toBe(j.phase_1_conceptualisation.cognitive_cascade);
+    expect(screen.getByTestId('floor-fold-text').textContent).toBe(cascade);
+    expect(screen.getByTestId('floor-fold-text').textContent).not.toContain('## ');
+    expect(within(screen.getByTestId('floor-fold-text')).getAllByRole('heading').length).toBeGreaterThan(0);
     expect(toggles[0].textContent).toBe('Hide what the fallback produced');
     expect(screen.getAllByTestId('floor-fold-text')).toHaveLength(1);           // each heading opens on its own
     // the technical labels are kept, each in a closed disclosure
@@ -220,7 +233,7 @@ describe('GenesisJourney, the stage rail and the rank stage, rendered', () => {
     await runJourney();
     expect(screen.queryByTestId('genesis-no-model')).toBeNull();
     expect(screen.queryAllByTestId('floor-fold-toggle')).toHaveLength(0);
-    expect(document.body.textContent).toContain(j.phase_1_conceptualisation.concept.trim().slice(0, 80));
+    expect(document.body.textContent).toContain(shownOf(j.phase_1_conceptualisation.concept).slice(0, 80));   // W1255
   });
 
   it('a stage the journey recorded no verification for says not known, never ran', async () => {

@@ -40,7 +40,15 @@ describe('Generator, rendered against the generator route\'s own answers', () =>
     serve(captured.produced);
     generate();
     const output = (captured.produced.body as { output: string }).output;
-    expect(await screen.findByText((_, el) => el?.tagName === 'PRE' && el.textContent === output)).toBeTruthy();
+    //  W1255 - with no model the built-in rules answer with a frame of headings and lists whatever format was asked
+    //  for, so the page renders it as formatted text (components/RichText.tsx): every heading is a heading and no
+    //  "##" is left. Code a model wrote stays as typed (Generator.richtext.test.tsx).
+    await waitFor(() => expect(screen.getAllByTestId('generator-artefact-text')).toHaveLength(1));
+    const box = screen.getByTestId('generator-artefact-text');
+    expect(box.querySelectorAll('h3, h4, h5, h6').length).toBe(output.split('\n').filter(l => /^#{1,6} /.test(l.trimStart())).length);
+    expect(box.querySelectorAll('h3, h4, h5, h6').length).toBeGreaterThan(0);
+    expect(box.textContent).not.toContain('##');
+    expect(screen.queryByTestId('generator-artefact-code')).toBeNull();
     expect(screen.queryByText(/^\[ERROR\]/)).toBeNull();
   });
 

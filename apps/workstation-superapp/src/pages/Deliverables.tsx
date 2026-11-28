@@ -6,6 +6,7 @@ import { apiJson, ApiError, errorMessage, provenanceBadge, qmsChip, qmsStubFlag,
 import { ReadFailures, useReadFailures } from '../components/ReadFailures';   // W928
 import { Technical } from '../components/TechnicalDetails';   // W1257 - the quality bar's chip is a technical label
 import { qualityBarPlain } from '../lib/plainWords';   // W1257 - the quality bar in plain words
+import { RichText } from '../components/RichText';   // W1255 - a deliverable is rendered, never raw markdown
 
 interface DType { id: string; sections: string[] }
 interface DeliverableSummary {
@@ -357,11 +358,15 @@ Document-controlled under the QMS (DCMS) · record ${selected.quality_assurance.
                   })}
                 </div>
               )}
-              <pre className="text-[11px] text-slate-300 whitespace-pre-wrap font-sans leading-relaxed bg-slate-950 border border-slate-900 rounded-xl p-4 max-h-[420px] overflow-y-auto">{
-                viewVer !== null && selected.versions[viewVer]?.content !== undefined
-                  ? selected.versions[viewVer].content
-                  : selected.content
-              }</pre>
+              {/* W1255 - the deliverable, or the version chosen, rendered by the shared renderer: set in a <pre> as it
+                  came, its sections reached the reader as raw markdown */}
+              <div data-testid="deliverable-content" className="text-[11px] text-slate-300 leading-relaxed bg-slate-950 border border-slate-900 rounded-xl p-4 max-h-[420px] overflow-y-auto space-y-1">
+                <RichText text={
+                  (viewVer !== null && selected.versions[viewVer]?.content !== undefined
+                    ? selected.versions[viewVer].content
+                    : selected.content) ?? ''
+                } />
+              </div>
               <div className="mt-3 flex items-end gap-2">
                 <input value={regenBrief} onChange={e => setRegenBrief(e.target.value)}
                   className="flex-1 text-[11px] bg-slate-950 border border-slate-900 rounded-xl p-2.5 text-slate-300"

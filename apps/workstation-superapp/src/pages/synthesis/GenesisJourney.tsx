@@ -17,6 +17,7 @@ import { AttachDocument, appendDocBlock } from '../../components/AttachDocument'
 import { DictateButton } from '../../components/DictateButton';
 import { Technical } from '../../components/TechnicalDetails';   // W1257 - the quality bar's chip is a technical label
 import { qualityBarPlain } from '../../lib/plainWords';   // W1257 - the quality bar in plain words
+import { RichText } from '../../components/RichText';   // W1255 - a stage's text is rendered, never raw markdown
 import { getPrefs } from '../../lib/userPrefs';
 import {
   Sparkles, Loader2, AlertCircle, ChevronDown, ChevronUp,
@@ -1809,7 +1810,8 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                               </p>
                             )}
                             {pack.concept_note && <p className="text-[9px] text-amber-400/80" data-testid="pack-concept-note">{pack.concept_note}</p>}
-                            <pre className="text-[10px] text-slate-400 whitespace-pre-wrap leading-relaxed max-h-48 overflow-y-auto font-sans">{pack.narrative.slice(0, 1200)}</pre>
+                            {/* W1255 - the pack's narrative, rendered by the shared renderer */}
+                            <div data-testid="genesis-pack-narrative" className="text-[10px] text-slate-400 leading-relaxed max-h-48 overflow-y-auto space-y-1"><RichText text={pack.narrative.slice(0, 1200)} /></div>
                           </div>
                         )}
                       </div>
@@ -1888,9 +1890,12 @@ const FloorFold: React.FC<{ fold?: boolean; children: React.ReactNode }> = ({ fo
   );
 };
 
+//  W1255 - A STAGE'S TEXT IS RENDERED by the shared renderer (components/RichText.tsx): printed as it came, the
+//  fallback's frame reached the founder as raw markdown (the Owner's live test of 2026-11-27 counted 39 "##" headings
+//  on this page). PlainText and Section are every stage's text.
 const PlainText: React.FC<{ text: string; fold?: boolean }> = ({ text, fold }) => (
   <FloorFold fold={fold}>
-    <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap">{text}</p>
+    <div data-testid="genesis-stage-text" className="text-sm text-slate-300 leading-relaxed space-y-1"><RichText text={text} /></div>
   </FloorFold>
 );
 
@@ -1901,7 +1906,7 @@ const Section: React.FC<{ icon: React.ComponentType<any>; title: string; text: s
       <p className={`text-[10px] font-black uppercase tracking-widest ${highlight ? 'text-highlight' : 'text-slate-400'}`}>{title}</p>
     </div>
     <FloorFold fold={fold}>
-      <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap">{text}</p>
+      <div data-testid="genesis-stage-text" className="text-sm text-slate-300 leading-relaxed space-y-1"><RichText text={text} /></div>
     </FloorFold>
   </div>
 );

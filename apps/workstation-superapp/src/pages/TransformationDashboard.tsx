@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { apiJson, errorMessage, provenanceBadge } from '../lib/api';
 import { ReadFailures, useReadFailures } from '../components/ReadFailures';   // W931
+import { RichText } from '../components/RichText';   // W1255 - the assessment is rendered, never raw markdown
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -242,7 +243,9 @@ export const TransformationDashboard: React.FC = () => {
                   {(() => { const b = provenanceBadge(assessProv?.served_by, assessProv?.is_external);
                     return <span data-testid="assessment-provenance" className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`} title={b.title}>{b.label}</span>; })()}
                 </div>
-                <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap">{assessment}</p>
+                {/* W1255 - the assessment, rendered by the shared renderer: printed as it came, it reached the reader as raw
+                    markdown */}
+                <div data-testid="assessment-text" className="text-sm text-slate-300 leading-relaxed space-y-1"><RichText text={assessment} /></div>
               </div>
             )}
           </Card>

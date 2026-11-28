@@ -82949,7 +82949,7 @@ def test_w979_fu399_the_forge_page_says_what_served_each_call_and_offers_each_st
     #  the whole run's badge says what it counts; the framing and what served each call are shown
     assert "records no per-stage provenance" not in code
     assert "this counts every call in the run: the framing, each stage and the integration." in code
-    assert 'data-testid="forge-ceo-framing">{result.ceo_framing}</p>' in code
+    assert 'data-testid="forge-ceo-framing"><RichText text={result.ceo_framing} /></div>' in code   # W1255 - rendered
     assert "servedBy(result.ceo_served_by)" in code and "servedBy(result.integration_served_by)" in code
     assert "v === undefined ? 'not recorded' : (v ?? 'nothing — the call failed');" in code
     assert "{s.kind_basis ?? 'not stated by the server'}" in code
@@ -98001,7 +98001,8 @@ def test_w1185_fu1823_every_care_tool_says_its_tier_in_one_place_and_the_child_c
                  "fireEvent.change(await screen.findByLabelText('Who is the concern about?'), { target: { value: 'a child or young person' } });",
                  "await waitFor(() => expect(screen.getByTestId('domain-review-tier').textContent).toBe(`Review: ${review.label} — ${review.basis}.`));",
                  "expect(review).toEqual(captured.review_safeguarding.review);",
-                 "expect(screen.getByText((_, el) => el?.tagName === 'PRE' && el.textContent === got.guidance)).toBeTruthy();",
+                 "const said = screen.getByTestId('tool-result-text');",   # W1255 - the answer, through the shared renderer
+                 "expect([...said.querySelectorAll('strong')].map(s => s.textContent)).toEqual(got.guidance.split('**').filter((_, i) => i % 2 === 1));",
                  "if (url === '/api/v1/review-options?endpoint=' + encodeURIComponent('/api/v1/care/care-plan')) return reply(a.review_care_plan ?? ok(captured.review_care_plan));",
                  "if (url === '/api/v1/review-options?endpoint=' + encodeURIComponent('/api/v1/care/safeguarding')) return reply(a.review_safeguarding ?? ok(captured.review_safeguarding));"):
         assert line in spec, ("the Care page's rendered test does not read this", line)
@@ -109741,7 +109742,7 @@ def test_w1242b_genesis_says_first_that_no_model_answered_and_folds_what_the_fal
     for comp in ("const PlainText: React.FC", "const Section: React.FC"):
         body = page[page.index(comp):]
         body = body[:body.index("\n);") + 3]
-        assert "<FloorFold fold={fold}>" in body and "whitespace-pre-wrap\">{text}</p>" in body, comp
+        assert "<FloorFold fold={fold}>" in body and "<RichText text={text} />" in body, comp   # W1255 - rendered
     #  3. the technical labels, each word kept, inside a disclosure
     def inside_details(marker):
         at = page.index(marker)
@@ -111028,3 +111029,179 @@ def test_w1257_the_plain_view_hides_each_technical_label_behind_one_remembered_s
         tt = (src / rel).read_text(encoding="utf-8")
         assert tt.count(f"  it('{name}', async () => {{") == 1, (rel, name)
         assert "act(() => { setTechnicalDetails(false); });" in tt, (rel, "a test leaves the details on for the next")
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1255 - every page that shows a composed answer renders it through the shared renderer (components/RichText.tsx)
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1255_every_page_that_shows_a_composed_answer_renders_it_through_the_shared_renderer():
+    """W1255. The Owner's live test of 2026-11-27 (no model serving, every answer the built-in rules' frame) found
+    answers printed as raw markdown ("## ", "- ", "_..._", "**...**") on Genesis, the cockpit's Converse and plan,
+    /support, /science, /education, /employment, /care, /deliverables, /generator, /solutions, /forge-pipeline,
+    /reactor-studio, /digital-twins, the Law page's Analyse, /transformation's Assess and items opened in /my-work:
+    each page set its answer in a <pre> or a whitespace-pre-wrap paragraph as it came. Held here:
+    1. the shared renderer reads a fenced block of code: a line of three backticks or more opens a block, a fence as
+       long closes it, and every line between is kept as typed in one <pre> and read by no other rule; a block never
+       closed runs to the end; it sets no raw HTML and makes no link;
+    2. THE CENSUS: each page on the list imports the renderer and renders each composed text it shows through it, and
+       every <pre> or whitespace-pre-wrap element left in it is one of its stated exceptions (a person's own words,
+       code a model wrote, a file read from a repository, the server's whole answer as JSON, a download's own
+       document); the five domain hubs show their answers through DomainTool, and the one other component a hub draws
+       an answer in (/employment's application studio) is in the census; no page on the list sets raw HTML;
+    3. the Generator renders an artefact as prose only when it was asked for as markdown or the built-in rules or a
+       template composed it; DomainTool shows an answer with no text field as its JSON; the cockpit and My Work show
+       a person's own words as typed, and a prior version opened in My Work keeps its item open;
+    4. the rendered tests: the fence rule, six pages' new tests, and the six tests that read an answer as the renderer
+       shows it."""
+    import pathlib
+    import re
+    src = pathlib.Path(__file__).resolve().parents[1] / "apps/workstation-superapp/src"
+
+    def code(rel):
+        return _code_only((src / rel).read_text(encoding="utf-8").replace("\r\n", "\n"))
+
+    #  1. the fence rule
+    rt = code("components/RichText.tsx")
+    for need in ("const OPEN_FENCE = /^(`{3,})[^`]*$/;", "const CLOSE_FENCE = /^(`{3,})$/;",
+                 "    if (fence) {\n      const close = CLOSE_FENCE.exec(raw.trim());\n"
+                 "      if (close && close[1].length >= fence) endCode();\n      else code.push(raw.replace(/\\r$/, ''));\n"
+                 "      continue;\n    }\n    const line = raw.trimEnd();",
+                 "    const open = OPEN_FENCE.exec(lead);\n    if (open) { endList(); fence = open[1].length; continue; }\n"
+                 "    if (lead.startsWith('- ')) { items.push(lead.slice(2)); continue; }",
+                 "        <code>{code.join('\\n')}</code>",
+                 "  endList();\n  endCode();"):
+        assert need in rt, need
+    assert rt.index("    if (fence) {") < rt.index("    if (!lead) { endList(); gap = out.length > 0; continue; }"), (
+        "a line inside a block of code is read by the prose rules before the block sees it")
+    for raw in ("dangerouslySetInnerHTML", "innerHTML", "__html", "href", "<a "):
+        assert raw not in rt, ("the renderer sets raw HTML or makes a link", raw)
+
+    #  2. THE CENSUS: the composed texts each page shows, and the <pre> or pre-wrap elements it keeps, each with why
+    census = {
+        "components/DomainTool.tsx": (("displayText",), {
+            "{displayText}": "an answer that held no text field: the server's whole answer in JSON, data shown as typed",
+            "${esc}": "the HTML a download writes: a document of its own, never drawn on the page"}),
+        "pages/synthesis/GenesisJourney.tsx": (("text", "pack.narrative.slice(0, 1200)"), {}),
+        "pages/enterprise/VSBCockpit.tsx": (("m.text", "plan.action_plan", "objOrchResult[o.id].final",
+                                             "chiefResult.chief_directive", "String(pack.narrative ?? '').slice(0, 1200)"), {
+            "{m.text}": "a person's own words in Converse, as typed",
+            "{repoFile.text.slice(0, 4000)}": "a file read from the entity's repository: code, as typed"}),
+        "pages/support/Support.tsx": (("ans.answer",), {}),
+        "pages/Deliverables.tsx": (("(viewVer !== null && selected.versions[viewVer]?.content !== undefined "
+                                    "? selected.versions[viewVer].content : selected.content) ?? ''",), {}),
+        "pages/developers/Generator.tsx": (("result.output",), {"{result.output}": "code a model wrote, as typed"}),
+        "pages/SolutionsPlatform.tsx": (("spec.generated_spec",), {}),
+        "pages/developers/ForgePipeline.tsx": (("result.ceo_framing", "s.output", "result.integrated_deliverable"), {}),
+        "pages/synthesis/ReactorStudio.tsx": (("result.insight",), {}),
+        "pages/developers/DigitalTwins.tsx": (("selected.model_spec ?? 'No model spec.'",
+                                               "answer.text || 'The answer carried no text.'"), {}),
+        "pages/TransformationDashboard.tsx": (("assessment",), {}),
+        "pages/MyWork.tsx": (("rec.output", "v.output"), {}),
+        #  /employment's application studio: the one answer on the five hubs that is not a DomainTool
+        "components/employment/ApplicationStudio.tsx": (("doc.content",), {}),
+    }
+    opening = re.compile(r"<pre[\s>]|<(\w+)\s[^<>]*?whitespace-pre-wrap[^<>]*>")
+    for rel, (composed, kept) in census.items():
+        page = code(rel)
+        flat = re.sub(r"\s+\}", "}", re.sub(r"\{\s+", "{", " ".join(page.split())))
+        assert re.search(r"^import \{ RichText \} from '(?:\.\./)*(?:\./)?(?:components/)?RichText';", page, re.M), rel
+        for expr in composed:
+            assert f"<RichText text={{{expr}}} />" in flat, (rel, "a composed text is not rendered", expr)
+        assert "dangerouslySetInnerHTML" not in page and "innerHTML" not in page, rel
+        left = {}
+        for m in opening.finditer(page):
+            tag = m.group(1) or "pre"
+            start = page.index(">", m.start()) + 1
+            body = " ".join(page[start:page.index(f"</{tag}>", start)].split())
+            left[body] = left.get(body, 0) + 1
+        assert sorted(left) == sorted(kept), (rel, "a <pre> or pre-wrap element holds what is not a stated exception",
+                                              left, sorted(kept))
+    for hub in ("ScienceHub", "EducationHub", "EmploymentHub", "CareHub", "LawHub"):
+        page = code(f"pages/domains/{hub}.tsx")
+        assert "import { DomainTool } from '../../components/DomainTool';" in page and "<DomainTool" in page, hub
+        assert not opening.search(page), (hub, "a hub shows an answer of its own as it came")
+    assert code("pages/domains/LawHub.tsx").count('submitLabel="Analyse document"') == 1
+    #  every component a hub draws that holds a <pre> or a pre-wrap element is DomainTool or in the census above
+    for hub in ("ScienceHub", "EducationHub", "EmploymentHub", "CareHub", "LawHub"):
+        page = code(f"pages/domains/{hub}.tsx")
+        for imp in re.findall(r"^import [^;]*? from '(\.\./\.\./components/[\w/]+)';", page, re.M):
+            rel = imp[len("../../"):] + ".tsx"
+            if (src / rel).is_file() and opening.search(code(rel)):
+                assert rel == "components/DomainTool.tsx" or rel in census, (hub, rel, "shows an answer as it came")
+
+    #  3. the decisions each page made
+    gen = code("pages/developers/Generator.tsx")
+    assert "function proseArtefact(r: { format?: string; served_by?: string }): boolean {" in gen
+    assert "  if (r.format === 'markdown') return true;" in gen
+    assert "  return parts.length > 0 && parts.every(s => s === 'native' || s === 'template');" in gen
+    assert gen.index("proseArtefact(result)") < gen.index('data-testid="generator-artefact-text"') < gen.index(
+        'data-testid="generator-artefact-code"')
+    dt = code("components/DomainTool.tsx")
+    assert "  const resultIsJson = !!result && result[resultKey] == null && result.deliverable == null;" in dt
+    assert "{resultIsJson && refinedText === null ? (" in dt
+    assert dt.index('data-testid="tool-result-json"') < dt.index('data-testid="tool-result-text"')
+    ck = " ".join(code("pages/enterprise/VSBCockpit.tsx").split())
+    assert ("{m.role === 'vsb' ? <div data-testid=\"cockpit-chat-reply\" className=\"space-y-1\"><RichText text={m.text} /></div> "
+            ": <p className=\"whitespace-pre-wrap font-sans\">{m.text}</p>}") in ck, "a person's words are rendered, or a reply is not"
+    mw = code("pages/MyWork.tsx")
+    assert "const open = openId === rec.id || (openId ?? '').startsWith(`${rec.id}-v`);" in mw
+    assert "Asked: {rec.input}" in mw, "what the person asked is no longer shown as typed"
+
+    #  4. the rendered tests
+    def tests_in(rel):
+        return (src / rel).read_text(encoding="utf-8").replace("\r\n", "\n")
+    for rel, names in (
+            ("components/RichText.code.test.tsx", (
+                "keeps a \"# comment\" and YAML \"- \" lines inside a fence as typed, in one block read by no other rule",
+                "keeps indentation and blank lines, and a block never closed runs to the end of the text",
+                "closes a block only with a fence as long as the one that opened it",
+                "shows markup inside a block as text and never as HTML",
+                "keeps the prose rules around a block: a list before it and a heading after it")),
+            ("components/DomainTool.richtext.test.tsx", (
+                "renders the answer\\'s headings, list items, bold and italics, with no markdown marker left",
+                "shows an answer that held no text field as the server\\'s JSON, as typed")),
+            ("pages/support/Support.richtext.test.tsx", (
+                "renders the answer\\'s headings and list items, with no markdown marker left",)),
+            ("pages/Deliverables.richtext.test.tsx", (
+                "renders the deliverable\\'s section headings and lists, with no markdown marker left",)),
+            ("pages/enterprise/VSBCockpit.richtext.test.tsx", (
+                "renders the reply\\'s headings and list items with no marker left, and the person\\'s words as typed",)),
+            ("pages/developers/Generator.richtext.test.tsx", (
+                "renders the built-in rules\\' frame as formatted text, whatever format was asked for",
+                "shows code a model wrote as typed, so a \"# comment\" stays a comment",
+                "renders markdown a model wrote as formatted text")),
+            ("pages/MyWork.richtext.test.tsx", (
+                "renders the saved output and a prior version with no markdown marker left, and what was asked as typed",))):
+        t = tests_in(rel)
+        for name in names:
+            assert t.count(f"  it('{name}', ") == 1, (rel, name)
+        assert not re.search(r"\b(?:describe|it|test)\.(?:skip|only|todo)\(|\bx(?:it|describe)\(", t), rel
+    for rel in ("pages/support/Support.richtext.test.tsx", "pages/Deliverables.richtext.test.tsx",
+                "pages/enterprise/VSBCockpit.richtext.test.tsx", "pages/developers/Generator.richtext.test.tsx",
+                "pages/MyWork.richtext.test.tsx", "components/DomainTool.richtext.test.tsx"):
+        t = tests_in(rel)
+        assert "const shownOf = (text: string) => {" in t and "expect(box.textContent).not.toContain('##');" in t, rel
+    fence = tests_in("components/RichText.code.test.tsx")
+    assert "expect(blocks[0].textContent).toBe(code);" in fence
+    assert "expect(box.querySelector('img, b')).toBeNull();" in fence
+    ck_t = tests_in("pages/enterprise/VSBCockpit.richtext.test.tsx")
+    assert "const mine = 'W1255 made up: ## not a heading - **not bold**';" in ck_t
+    assert "expect(own[0].querySelector('strong, h3, h4, h5, h6')).toBeNull();" in ck_t
+    for rel, need in (("pages/synthesis/GenesisJourney.test.tsx",
+                       "expect(screen.getByTestId('floor-fold-text').textContent).toBe(cascade);"),
+                      ("pages/domains/CareHub.test.tsx", "const said = screen.getByTestId('tool-result-text');"),
+                      ("pages/SolutionsPlatform.test.tsx",
+                       "expect(screen.getByTestId('spec-text').textContent).toBe(shownOf(captured.answered.body.answer));"),
+                      ("pages/developers/ForgePipeline.test.tsx",
+                       "expect(screen.getByTestId('forge-integrated-deliverable').textContent).toBe(shownOf(run.integrated_deliverable));"),
+                      ("pages/synthesis/ReactorStudio.test.tsx",
+                       "expect(screen.getByTestId('reactor-insight').textContent).toBe(shownOf(drawn.insight));"),
+                      ("pages/developers/Generator.test.tsx",
+                       "await waitFor(() => expect(screen.getAllByTestId('generator-artefact-text')).toHaveLength(1));"),
+                      ("components/employment/ApplicationStudio.test.tsx",
+                       "await waitFor(() => expect(screen.getAllByTestId('studio-doc-content').map(el => el.textContent)).toEqual([said]));")):
+        assert need in tests_in(rel), (rel, need)
+    for rel in ("pages/domains/CareHub.test.tsx", "pages/SolutionsPlatform.test.tsx", "pages/synthesis/ReactorStudio.test.tsx",
+                "pages/developers/Generator.test.tsx", "components/employment/ApplicationStudio.test.tsx"):
+        assert "el?.tagName === 'PRE'" not in tests_in(rel) and "el?.tagName === 'P' && el.textContent ===" not in tests_in(rel), (
+            rel, "a test still reads the answer as one block of raw text")

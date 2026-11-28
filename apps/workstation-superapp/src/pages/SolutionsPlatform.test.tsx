@@ -14,6 +14,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import captured from './SolutionsPlatform.fixture.json';
 import { SolutionsPlatform } from './SolutionsPlatform';
+import { RichText } from '../components/RichText';   // W1255
 
 const axiosRefusal = (status: number, data: unknown) =>
   Object.assign(new Error(`Request failed with status code ${status}`), { isAxiosError: true, response: { status, data } });
@@ -36,6 +37,14 @@ function serve(spec: 'answered' | 'unreachable' | 'no reason' = 'answered') {
 }
 
 //  the page is given the captured brief: its name, one domain, the description and one objective
+//  W1255 - the text as the shared renderer (components/RichText.tsx) shows it, read off a render of its own
+const shownOf = (text: string) => {
+  const r = render(<RichText text={text} />);
+  const said = r.container.textContent ?? '';
+  r.unmount();
+  return said;
+};
+
 function brief() {
   const b = captured.brief;
   render(<SolutionsPlatform />);
@@ -59,7 +68,10 @@ describe('SolutionsPlatform, rendered against its routes\' own answers', () => {
     await waitFor(() => expect(screen.getByTestId('spec-provenance').textContent).toBe('structured floor — not model analysis'));
     expect(post).toHaveBeenCalledWith('/api/v1/ai/query', captured.ask);
     expect(captured.answered.body.served_by).toBe('native');
-    expect(screen.getByText(/^_\[Workstation native structured engine/).textContent).toBe(captured.answered.body.answer);
+    //  W1255 - the specification is rendered by the shared renderer: its headings are headings and no marker is left
+    expect(screen.getByTestId('spec-text').textContent).toBe(shownOf(captured.answered.body.answer));
+    expect(screen.getByTestId('spec-text').querySelectorAll('h3, h4, h5, h6').length).toBeGreaterThan(0);
+    expect(screen.getByTestId('spec-text').textContent).not.toContain('##');
     //  each phase is shown once the one before it has finished leaving, so its controls are waited for
     fireEvent.click(screen.getByRole('button', { name: /Proceed to Build/ }));
     //  the button is named for what it does: it records a plan and provisions nothing

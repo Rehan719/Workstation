@@ -332,7 +332,10 @@ describe('CareHub, rendered against the Care routes\' own answers', () => {
     expect(review).toEqual(captured.review_safeguarding.review);
     expect(post.mock.calls[0][0]).toBe('/api/v1/care/safeguarding');
     expect((post.mock.calls[0][1] as { concern_about: string }).concern_about).toBe('a child or young person');
-    expect(screen.getByText((_, el) => el?.tagName === 'PRE' && el.textContent === got.guidance)).toBeTruthy();
+    //  W1255 - the answer is rendered by the shared renderer: its two bold sentences are bold, and no "**" is left
+    const said = screen.getByTestId('tool-result-text');
+    expect(said.textContent).toBe(got.guidance.replace(/\*\*/g, '').split('\n').join(''));
+    expect([...said.querySelectorAll('strong')].map(s => s.textContent)).toEqual(got.guidance.split('**').filter((_, i) => i % 2 === 1));
     expect(screen.getByText(got.disclaimer)).toBeTruthy();
     // W1186 - the answer says no call served it ("none"), and the badge under it says so
     expect(screen.getByText('no call served this')).toBeTruthy();

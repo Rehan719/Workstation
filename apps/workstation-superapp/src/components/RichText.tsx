@@ -10,6 +10,11 @@
 //   a line '# ' to '###### '     a heading (the hashes and the space are not shown)
 //   a line '- '                  an item of a list; consecutive items are one list
 //   an empty line                a gap; a run of empty lines is one gap
+//   a line of '```' (W1255)      opens a block of code (a language word after it is not shown), closed by the next
+//                                line of as many backticks or more: every line between is shown as typed, indentation
+//                                and blank lines too, in one <pre>, and is read by no other rule, so a '# comment' is
+//                                not a heading and a YAML '- ' line is not a list item. A block never closed runs to
+//                                the end of the text, shown as typed.
 //   any other line               a line of its own
 //   inline **bold**, `code` and _italic_. An underscore opens an italic only at the line's start or after a character
 //   that is not a letter or a digit, and closes it only at the line's end or before one, so a name such as
@@ -63,6 +68,9 @@ function inline(line: string): React.ReactNode[] {
 }
 
 const HEADING = /^(#{1,6}) +(.*)$/;
+//  W1255 - a fence: three backticks or more; one that opens may carry a language word, one that closes stands alone
+const OPEN_FENCE = /^(`{3,})[^`]*$/;
+const CLOSE_FENCE = /^(`{3,})$/;
 const HEADING_TAG = ['h3', 'h4', 'h5', 'h6', 'h6', 'h6'] as const;
 
 /** The text as React elements: headings, lists, gaps and lines, each line's inline parts rendered. */
@@ -70,6 +78,9 @@ export function renderRichText(text: string): React.ReactNode[] {
   const out: React.ReactNode[] = [];
   let items: string[] = [];
   let gap = false;
+  //  W1255 - a block of code being read: the length of the fence that opened it (0: no block is open) and its lines
+  let fence = 0;
+  let code: string[] = [];
   const endList = () => {
     if (!items.length) return;
     out.push(
@@ -80,11 +91,33 @@ export function renderRichText(text: string): React.ReactNode[] {
       </ul>);
     items = [];
   };
+  //  W1255 - a block of code is shown whole, as typed, in one <pre>; React sets its lines as text, so nothing in them
+  //  is read as markup
+  const endCode = () => {
+    if (!fence) return;
+    out.push(
+      <pre key={`pre${out.length}`} data-richtext="code"
+        className="font-mono text-[11px] leading-relaxed whitespace-pre-wrap break-words bg-black/30 rounded-lg p-3 overflow-x-auto">
+        <code>{code.join('\n')}</code>
+      </pre>);
+    fence = 0;
+    code = [];
+  };
   for (const raw of String(text ?? '').split('\n')) {
+    //  W1255 - inside a block of code every line is kept as typed until a fence as long as the opening one closes it
+    if (fence) {
+      const close = CLOSE_FENCE.exec(raw.trim());
+      if (close && close[1].length >= fence) endCode();
+      else code.push(raw.replace(/\r$/, ''));
+      continue;
+    }
     const line = raw.trimEnd();
     const lead = line.trimStart();
     if (!lead) { endList(); gap = out.length > 0; continue; }
     if (gap) { out.push(<div key={`gap${out.length}`} aria-hidden="true" className="h-2" />); gap = false; }
+    //  W1255 - a fence opens a block of code
+    const open = OPEN_FENCE.exec(lead);
+    if (open) { endList(); fence = open[1].length; continue; }
     if (lead.startsWith('- ')) { items.push(lead.slice(2)); continue; }
     endList();
     const h = HEADING.exec(lead);
@@ -100,6 +133,7 @@ export function renderRichText(text: string): React.ReactNode[] {
     out.push(<p key={`p${out.length}`}>{inline(line)}</p>);
   }
   endList();
+  endCode();   // W1255 - a block never closed runs to the end of the text
   return out;
 }
 

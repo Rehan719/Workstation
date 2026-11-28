@@ -5,6 +5,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Card, Badge } from '@workstation/ui';
 import { Wand2, Play, Download, Copy, Check, Loader2, Code2, Braces, Settings, FileText, Boxes, Cpu } from 'lucide-react';
 import { axiosDetail, bodyOrNull, errorMessage, provenanceBadge, provenanceComment, provenanceField } from '../../lib/api';
+import { RichText } from '../../components/RichText';   // W1255 - prose is rendered; code is shown as typed
 
 const ARTEFACT_TYPES = [
   { id: 'code',       label: 'Code',        icon: Code2,    fmt: 'python'   },
@@ -15,6 +16,15 @@ const ARTEFACT_TYPES = [
 ] as const;
 
 const FORMATS = ['python', 'typescript', 'json', 'yaml', 'markdown', 'sql', 'html', 'toml'];
+
+//  W1255 - WHETHER AN ARTEFACT IS PROSE. Asked for as markdown it is; and whatever the built-in rules or a template
+//  composed is a frame of headings and lists, whatever format was asked for (with no model, a "python" artefact is
+//  that frame). Code a model wrote in any other format is code, shown as typed, so a "# comment" is never a heading.
+function proseArtefact(r: { format?: string; served_by?: string }): boolean {
+  if (r.format === 'markdown') return true;
+  const parts = String(r.served_by ?? '').split(',').map(s => s.trim()).filter(Boolean);
+  return parts.length > 0 && parts.every(s => s === 'native' || s === 'template');
+}
 const DOMAINS = WORKSPACE_DOMAINS;   // §17.1 (W321) — one shared workspace list
 // §6 user design control — which owned tier serves
 const MODELS = [
@@ -225,7 +235,10 @@ export const Generator: React.FC = () => {
               {error ? (
                 <p className="text-xs text-vital font-mono">[ERROR] {error}</p>
               ) : result?.output ? (
-                <pre className="text-[10px] text-slate-300 font-mono leading-relaxed whitespace-pre-wrap">{result.output}</pre>
+                //  W1255 - prose is rendered by the shared renderer (components/RichText.tsx); code is shown as typed
+                proseArtefact(result)
+                  ? <div data-testid="generator-artefact-text" className="text-[11px] text-slate-300 leading-relaxed space-y-1"><RichText text={result.output} /></div>
+                  : <pre data-testid="generator-artefact-code" className="text-[10px] text-slate-300 font-mono leading-relaxed whitespace-pre-wrap">{result.output}</pre>
               ) : result ? (
                 //  W1006 - an answer that held no artefact is said, never shown as the idle prompt
                 <p className="text-xs text-amber-400 font-mono" data-testid="generator-no-artefact">The generator answered, and its answer held no artefact.</p>

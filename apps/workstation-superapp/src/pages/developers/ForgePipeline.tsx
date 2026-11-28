@@ -5,6 +5,7 @@ import { Hammer, Loader2, AlertCircle, Check, ChevronDown, ChevronUp, Rocket, Fl
 import { FabricLink } from '../../components/FabricLink';
 import { provenanceMapBadge, apiJson, bodyOrNull, bodyDetail } from '../../lib/api';
 import { ReadFailures, useReadFailures } from '../../components/ReadFailures';   // W929
+import { RichText } from '../../components/RichText';   // W1255 - each composed text is rendered, never raw markdown
 
 //  W979 (FU-399 part 12) - `params` names the keys each stage declares, with their type (GET /forge/resources)
 interface Resource { id: string; name: string; role: string; biomimetic: string; params?: Record<string, string> }
@@ -225,7 +226,8 @@ export const ForgePipeline: React.FC = () => {
           <Card className="p-4 border-slate-800/80">
             <p className="text-[9px] font-black uppercase tracking-widest text-slate-500 mb-1">AI CEO framing</p>
             <p className="text-[9px] font-bold text-slate-600 mb-2" data-testid="forge-ceo-served-by">Served by: {servedBy(result.ceo_served_by)}.</p>
-            <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap" data-testid="forge-ceo-framing">{result.ceo_framing}</p>
+            {/* W1255 - the framing, each stage's output and the integrated deliverable are rendered by the shared renderer */}
+            <div className="text-sm text-slate-300 leading-relaxed space-y-1" data-testid="forge-ceo-framing"><RichText text={result.ceo_framing} /></div>
           </Card>
           {result.stage_outputs.map((s, i) => (
             <Card key={i} className="p-0 overflow-hidden border-slate-800/80">
@@ -241,7 +243,7 @@ export const ForgePipeline: React.FC = () => {
                   {/* W979 (FU-399 part 12) - what the stage is, in the server's words (W803's kind_basis), not typed here */}
                   {' '}What the stage is: <span data-testid="forge-stage-kind">{s.kind_basis ?? 'not stated by the server'}</span>.
                 </p>
-                <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap">{s.output}</p></div>}
+                <div data-testid="forge-stage-output" className="text-sm text-slate-300 leading-relaxed space-y-1"><RichText text={s.output} /></div></div>}
             </Card>
           ))}
           <Card className="p-6 border-highlight/30 bg-highlight/5">
@@ -251,7 +253,7 @@ export const ForgePipeline: React.FC = () => {
                 return <span data-testid="forge-deliverable-provenance" className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${b.cls}`}
                   title={`${b.title ?? ''} — this counts every call in the run: the framing, each stage and the integration. What served each one is said where it is shown.`}>whole run: {b.label}</span>; })()}</div>
             <p className="text-[9px] font-bold text-slate-600 mb-2" data-testid="forge-integration-served-by">Served by: {servedBy(result.integration_served_by)}.</p>
-            <p className="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">{result.integrated_deliverable}</p>
+            <div data-testid="forge-integrated-deliverable" className="text-sm text-slate-200 leading-relaxed space-y-1"><RichText text={result.integrated_deliverable} /></div>
             <p className="text-[10px] text-slate-500 mt-3">Next: establish this as a living VSB IDBO entity via Genesis.</p>
           </Card>
         </div>
