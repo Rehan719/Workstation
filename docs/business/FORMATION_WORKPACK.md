@@ -89,8 +89,11 @@ entered only when the Owner chooses a route, on the form that route requires.
 6. Who holds the copyright that LICENSE names ("Virtual Sovereign Business", which is not a legal person), what does the public Apache-2.0 grant already permit, what does a contributor grant with no agreement, and on what terms does a founder receive an entity repository? [owner decision]
 7. Would the capital fund, the profit shares or any valuation be a financial promotion or a collective investment scheme, and what would either require? [owner decision]
 8. For how long may each store that holds a person's data keep it, and how is a person's data to be erased when they ask, so that the Owner can approve a record of processing once this is answered? [owner decision]
+9. Who owns the code and documents in this repository that were written with AI help at the Owner's direction, under the Copyright, Designs and Patents Act 1988, section 9(3), and what record of those arrangements should the Owner keep? [owner decision]
+10. Is the change from the Apache License 2.0 to all rights reserved, for versions from 2026-11-28 on, effective as made, and what may anyone who obtained an earlier version still do with it? [owner decision]
 - Questions 6 and 7 were added on the Owner's ruling of 2026-11-22, for the one solicitor's engagement. [owner-defined, 2026-11-22]
 - Question 8 was added on the Owner's ruling of the morning of 2026-11-22 that the solicitor also be asked in writing about retention and erasure, and that the Owner approves a record of processing once the solicitor has answered. [owner-defined, 2026-11-22]
+- Questions 9 and 10 were added on the Owner's ruling of 2026-11-27, for after a firm is chosen; by the Owner's direction of 2026-11-28 they go to the firm only if it takes them at little or no extra cost, and are otherwise answered in-house, in a written analysis. [owner-defined, 2026-11-27]
 
 ## Sources, each read on 2026-11-20
 

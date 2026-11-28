@@ -100390,9 +100390,12 @@ def test_w1193_section_35_and_the_rows_the_v44_assessment_keeps_are_recorded_and
     assert ("when each cycle's fee is taken from that cycle's own profit, with no loss carried from one cycle to the "
             "next? [owner decision]") in work and "the fee the Owner ruled on 2026-11-19," not in work
     brand = flat(read("docs/business/NAME_AND_BRAND_SCREEN.md").split("## 2. What the Owner holds", 1)[1].split("\n## ", 1)[0])
-    assert "Copyright 2026 Virtual Sovereign Business" in read("LICENSE")
-    assert ("\"Copyright 2026 Virtual Sovereign Business\"; no company or other legal form is held under that name, and "
-            "who holds the copyright is question 6 for a solicitor") in brand
+    #  W1677 (2026-11-28), ON PURPOSE: by the Owner's ruling of 2026-11-27, future versions are all rights reserved;
+    #  LICENSE names a placeholder holder until the repository is private, and the brand screen says so. Question 6
+    #  of the workpack, below, stays as the record of what was asked; test_w1677 holds the notice word for word
+    assert "All rights reserved." in read("LICENSE") and "Virtual Sovereign Business" not in read("LICENSE")
+    assert ("The project's licence names its copyright holder as a placeholder, \"the owner of the Workstation "
+            "project\", until the repository is private") in brand
     assert "6. Who holds the copyright that LICENSE names" in work
     smap = read("docs/business/LIVING_STRATEGY_MAP.md")
     between = [b for b in smap.split("\n- ") if b.startswith("Between this step and being relied on")]
@@ -117362,3 +117365,386 @@ def test_w1517_the_nine_stores_w1235_found_written_in_place_are_written_whole_by
             "leaves written in place)" and "CHANGELOG.md" in (r.get("title") or "")]
     assert len(kept) == 1 and kept[0]["files"] == ["agentic_core/api/vsb.py"] and kept[0]["slot"] == "P3.30", (
         "the changelog written in place is not on the register (run w1517_part2_apply.py)", kept)
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1677 - future versions are all rights reserved (the Owner's ruling of 2026-11-27, about 23:35, and the
+#  Owner's yes of 2026-11-28 to decision 6 of the private-repository plan): no open licence is stated for the
+#  project's own code without the Owner's word
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+_W1677_HOLDER = "the owner of the Workstation project"
+_W1677_LICENSE = (
+    "Copyright (c) 2026 the owner of the Workstation project. All rights reserved.\n"
+    "\n"
+    "No part of this repository may be used, copied, modified or distributed without the owner's written permission.\n"
+    "\n"
+    "Versions published before {date} were released under the Apache License 2.0 and remain under it for those who "
+    "obtained them.\n"
+    "\n"
+    "The holder's legal name is written in here once the repository is private (the Owner's word of 2026-11-27).\n")
+_W1677_README = ("All rights reserved: nothing in this repository may be used, copied, modified or distributed without "
+                 "the Owner's written permission (`LICENSE`). Versions published before {date} were released under the "
+                 "Apache License 2.0 and remain under it for those who obtained them.")
+_W1677_CONTRIBUTING = ("Workstation is an AI-mediated workspace. Its code is all rights reserved (see `LICENSE`): nothing "
+                       "in this repository may be used, copied, modified or distributed without the Owner's written "
+                       "permission, so a contribution is made only at the Owner's invitation.")
+_W1677_COVENANT = ("The pledge, the standards and the enforcement paragraph above are adapted from the Contributor "
+                   "Covenant, version 1.4, which its publisher releases under the Creative Commons Attribution 4.0 "
+                   "International licence (CC BY 4.0).")
+#  The third parties' files the project keeps, each with its licence and why it is here. A "kept whole" file may state
+#  its own licence, so the licence checks pass over it; an "adapted" or a "quoted" file is the project's own words
+#  around another's, and every check holds for it (review 1 of W1677: CODE_OF_CONDUCT, "adapted", was passed over
+#  whole, so an open-source line or an MIT SPDX line added to it stayed green), listed for the record. Each entry is
+#  checked: a file that is gone, or no longer the one whose licence was read, fails, so the list cannot outlive what
+#  it excuses. A file kept whole is held by its hash, so nothing can be added to it unseen (review 2: the statute file
+#  was held by two of its phrases, so an MIT SPDX line added to it stayed green); a text file's hash is taken with its
+#  line ends read as LF, so a Windows checkout does not change it.
+_W1677_THIRD_PARTY = {
+    "integration_tests/fixtures/statute_order_article_unapplied.xml": dict(
+        kind="kept whole", licence="Crown copyright, Open Government Licence v3.0",
+        why="the publisher's data file for article 7 of SI 1994/1624, kept word for word for the statute reader's "
+            "test (test_w1143 names its words); agentic_core/legal/statute.py serves the attribution the licence asks",
+        holds=("<dc:title>The Employment Tribunals Extension of Jurisdiction (Scotland) Order 1994</dc:title>",
+               "/uksi/1994/1624/article/7</dc:identifier>"),
+        text_sha256="5d7048df222c014d010f5c4dd968c0d7f0098809498135b8743953dcf2d033d9"),
+    "inputs/Business Model Canvas.pdf": dict(
+        kind="kept whole", licence="Strategyzer AG, Creative Commons Attribution-ShareAlike 3.0 Unported",
+        why="the Business Model Canvas as its publisher issues it; the licence is in the PDF's own text",
+        sha256="040c7fd3c9da09946eadc9a62b70d579060f9a4b9ee9c9654021f0ac2043e375"),
+    "inputs/Business_Model_Canvas exp.png": dict(
+        kind="kept whole", licence="Business Model Foundry AG (Strategyzer), CC BY-SA 3.0 Unported",
+        why="the canvas as an image; the licence is in its footer",
+        sha256="2226036fa78e8b96300baf230894474872d8b256f10ae65bc2068b2f8439167f"),
+    "inputs/Business-Model-Canvas-content.png": dict(
+        kind="kept whole", licence="not shown: another publisher's version of the CC BY-SA 3.0 canvas",
+        why="the Owner's input; the image states no licence, so nothing in it is the project's to license",
+        sha256="c2dae5ff76ca4ff8f7b39dd7cd9090165f0baf9cb6e6126fc19f68a6a4c3dbe8"),
+    "knowledge/Religion/General/Loving-Allahs-Beloved-by-Life-With-Allah.pdf": dict(
+        kind="kept whole", licence="its publisher's copyright; no licence stated",
+        why="a publication kept in the knowledge folder as reading; nothing in it is granted for reuse",
+        sha256="2763fe86d68e1feb89dc45d73bb88f18d0cea06089390dfd5d194dc4c597d8b7"),
+    "CODE_OF_CONDUCT.md": dict(
+        kind="adapted", licence="the Contributor Covenant 1.4, which its publisher releases under CC BY 4.0",
+        why="its pledge, standards and enforcement paragraph follow the covenant's wording, credited in the file",
+        holds=(_W1677_COVENANT, "In the interest of fostering an open and welcoming environment, we as contributors "
+               "and maintainers pledge to making participation in our project")),
+    "docs/CARE_REVIEW_CALIBRATION.json": dict(
+        kind="quoted", licence="NICE's terms for its guidance",
+        why="quotes NICE NG249 recommendation 1.1.1 word for word; whether that is within NICE's terms is a written "
+            "question for the solicitor (FU-1817)",
+        holds=("Recommendation 1.1.1: do not use falls risk prediction tools to predict a person's risk of falling.",)),
+    "agentic_core/care/scoring.py": dict(
+        kind="quoted", licence="NICE's terms for its guidance",
+        why="the retired falls entry's record quotes NICE NG249 recommendation 1.1.1 word for word (FU-1817)",
+        holds=("Recommendation 1.1.1: do not use falls risk prediction tools to predict a person's risk of falling.",)),
+}
+#  An open licence on a path of the project's own code stands only on the Owner's dated word, written here as
+#  "OWNER RULING yyyy-mm-dd ...". None has been given.
+_W1677_OWNER_PERMITTED = {}
+#  The open licences' texts by their opening words (Apache, MIT, BSD, GPL, LGPL, AGPL, MPL, ISC, Unlicense, CC0),
+#  read in the first 40 lines of a file with comment marks taken off and the words joined, case not counted
+_W1677_OPENINGS = (
+    ("Apache-2.0", "licensed under the apache license"), ("Apache-2.0", "apache license, version 2.0"),
+    ("Apache-2.0", "apache license version 2.0, january 2004"),
+    ("MIT", "permission is hereby granted, free of charge, to any person obtaining a copy"),
+    ("BSD", "redistribution and use in source and binary forms, with or without modification, are permitted"),
+    ("GPL", "gnu general public license"), ("LGPL", "gnu lesser general public license"),
+    ("LGPL", "gnu library general public license"), ("AGPL", "gnu affero general public license"),
+    ("GPL", "is free software: you can redistribute it"), ("GPL", "is free software; you can redistribute it"),
+    ("MPL", "mozilla public license"),
+    ("ISC", "permission to use, copy, modify, and/or distribute this software for any purpose with or without fee"),
+    ("ISC", "permission to use, copy, modify, and distribute this software for any purpose with or without fee"),
+    ("Unlicense", "this is free and unencumbered software released into the public domain"),
+    ("CC0", "cc0 1.0 universal"), ("CC0", "creative commons legal code"),
+    #  review 2: any Creative Commons licence, and the Eclipse licence, granted at a file's head (the covenant's credit
+    #  in CODE_OF_CONDUCT is blanked before this is read)
+    ("CC", "licensed under a creative commons"), ("CC", "licensed under the creative commons"),
+    ("CC", "creative commons attribution"), ("EPL", "eclipse public license"))
+#  a licence's title standing as a line of its own
+_W1677_TITLE = (r"(?i)^[#*=_\s]*(?:the\s+)?(?:(?:mit|isc|bsd(?:[\s-]+[234]-clause)?|apache|zlib|boost software)\s+"
+                r"licen[cs]e(?:\s*\((?:mit|expat)\))?|unlicense)[#*=_\s]*$")
+#  an SPDX tag wherever it stands on its line (review 2: the tag was read only after a comment mark at the start of a
+#  line, so one opening a docstring or inside a JSX comment stayed green); its value starts with no quote or bracket,
+#  so a pattern written about the tag, as here, is not read as one
+_W1677_SPDX = (r"(?i)SPDX-License-Identifier:[ \t]*([^\s\"'`\[\]\\*>]+(?:[ \t]+(?:AND|OR|WITH)[ \t]+"
+               r"[^\s\"'`\[\]\\*>]+)*)")
+#  a licence stated as the code's own metadata (review 2): a Python module's licence attribute, the licence the API
+#  description carries, an image's licence label, and the licence of a setup script or its configuration
+_W1677_META = (r"(?m)^[ \t]*__licen[cs]e__[ \t]*(?::[^=\n]*)?=[ \t]*[\"']([^\"'\n]*)[\"']",
+               r"\blicense_info[ \t]*=[ \t]*\{[^}]*?[\"']name[\"'][ \t]*:[ \t]*[\"']([^\"'\n]*)[\"']",
+               r"(?i)\borg\.opencontainers\.image\.licenses[\"']?[ \t]*[=:][ \t]*[\"']?([^\"'\s]+)")
+_W1677_META_SETUP = {"setup.py": r"\blicen[cs]e[ \t]*=[ \t]*[\"']([^\"'\n]*)[\"']",
+                     "setup.cfg": r"(?m)^[ \t]*licen[cs]e[ \t]*=[ \t]*(\S[^\n]*?)[ \t]*$"}
+_W1677_CLOSED = ("UNLICENSED", "Proprietary", "LicenseRef-Proprietary")
+#  an open licence named at all, in a sentence, a label, a badge or brackets ("MIT-licensed", "(Apache-2.0)"): the
+#  front documents and the READMEs outside the archive, where the project describes itself, name none (review 2)
+_W1677_NAMED = (r"(?i)\bApache[- ]?(?:2(?:\.0)?|licen[cs]e)\b", r"\bMIT\b",
+                r"\b(?:BSD|ISC|MPL|EPL)(?:[- ]\d[\w.-]*)?\b", r"\b(?:A|L)?GPL(?:v?\d[\w.+-]*)?\b",
+                r"(?i)\b(?:unlicen[cs]e|cc0|creative commons|cc[- ]by|mozilla public licen[cs]e|eclipse public "
+                r"licen[cs]e|gnu (?:general|lesser|library|affero))\b",
+                r"(?i)\b(?:licensed|released|distributed)\s+under\b")
+_W1677_LICENCE_FILE = r"(?i)^(?:licen[cs]es?|copying(?:\.lesser)?|unlicen[cs]e|notice)(?:[.-][a-z0-9.-]+)?$"
+_W1677_CODE_SUFFIX = (".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".json", ".css", ".sh", ".ps1", ".yml",
+                      ".yaml", ".toml", ".sol")
+_W1677_PROSE_DOCS = ("README.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md")
+
+
+def _w1677_findings(root, files):
+    """Every place among `files` (paths under `root`) where an open licence is stated for the project's own code, as
+    (path, what) pairs; empty means none. The rules are test_w1677's clauses 2 to 4."""
+    import json
+    import re
+    found, read = [], 0
+    spdx, title = re.compile(_W1677_SPDX), re.compile(_W1677_TITLE)
+    lic_file = re.compile(_W1677_LICENCE_FILE)
+    lic_text = (root / "LICENSE").read_bytes().decode("utf-8").replace("\r\n", "\n")
+    m = re.search(r"Versions published before (\d{4}-\d{2}-\d{2}) were released under the Apache License 2\.0 and "
+                  r"remain under it for those who obtained them\.", lic_text)
+    date = m.group(1) if m else "0000-00-00"
+    blank = {"LICENSE": [_W1677_LICENSE.format(date=date).split("\n\n")[2].strip()],
+             "README.md": [_W1677_README.format(date=date)], "CODE_OF_CONDUCT.md": [_W1677_COVENANT]}
+    for rel in files:
+        entry = _W1677_THIRD_PARTY.get(rel)
+        excused = rel in _W1677_OWNER_PERMITTED or (entry is not None and entry["kind"] == "kept whole")
+        name = rel.rsplit("/", 1)[-1]
+        if lic_file.match(name) and not name.lower().endswith(_W1677_CODE_SUFFIX) and rel != "LICENSE" and not excused:
+            found.append((rel, "a licence file in the project's own code"))
+        try:
+            text = (root / rel).read_bytes().decode("utf-8").replace("\r\n", "\n")
+        except (OSError, UnicodeDecodeError):
+            continue
+        read += 1
+        if excused:
+            continue
+        for said in blank.get(rel, ()):
+            text = text.replace(said, " ")
+        if "spdx-license-identifier" in text.lower():
+            for v in spdx.findall(text):
+                if v != "UNLICENSED":
+                    found.append((rel, f"an SPDX licence line saying {v}: the project's own code says UNLICENSED"))
+        for pat in _W1677_META + ((_W1677_META_SETUP[name],) if name in _W1677_META_SETUP else ()):
+            for v in re.findall(pat, text):
+                if v.strip() not in _W1677_CLOSED:
+                    found.append((rel, f"the code's own metadata states the licence {v!r}: it says UNLICENSED"))
+        head = text.split("\n")[:40]
+        joined = " ".join(" ".join(re.sub(r"^\s*(?:#+|//+|/?\*+/?|<!--|-->|--|;+|%+|rem\b)\s?", "", ln, flags=re.I)
+                                   for ln in head).split()).lower()
+        for lic, words in _W1677_OPENINGS:
+            if words in joined:
+                found.append((rel, f"opens with the text of an open licence ({lic}): {words!r}"))
+        for ln in head:
+            if title.match(ln) and ln.strip(" #*=_\t"):
+                found.append((rel, f"a licence's title as a line: {ln.strip()!r}"))
+        for v in re.findall(r"(?i)@licen[cs]e\s+([^\s*]+)", "\n".join(head)):
+            if v != "UNLICENSED":
+                found.append((rel, f"an @license banner saying {v}"))
+        if name == "package.json" and "node_modules/" not in rel:
+            pkg = json.loads(text)
+            if pkg.get("license") != "UNLICENSED" or "licenses" in pkg or pkg.get("private") is not True:
+                found.append((rel, f"a manifest whose licence is {pkg.get('license')!r} (licenses: "
+                                   f"{'licenses' in pkg}, private: {pkg.get('private')!r}): it says UNLICENSED and "
+                                   "private: true"))
+        if name == "package-lock.json" and "node_modules/" not in rel:
+            #  the lock's own entries, the root and the workspaces; the dependencies keep their own licences
+            for key, entry_ in json.loads(text).get("packages", {}).items():
+                if "node_modules/" not in key and not key.startswith("node_modules") and not entry_.get("link"):
+                    if entry_.get("license") != "UNLICENSED":
+                        found.append((rel, f"the lock's own entry {key or '(the root)'!r} says licence "
+                                           f"{entry_.get('license')!r}: the manifest it records says UNLICENSED"))
+        if name == "pyproject.toml":
+            #  read by its lines, not parsed: one of the project's Python manifests is not valid TOML
+            for a, b_ in re.findall(r'(?im)^[ \t]*license[ \t]*=[ \t]*(?:"([^"]*)"|\{[^}\n]*?(?:text|file)[ \t]*=[ \t]*"([^"]*)")',
+                                    text):
+                if (a or b_) not in ("Proprietary", "UNLICENSED", "LicenseRef-Proprietary"):
+                    found.append((rel, f"a Python manifest's licence says {a or b_!r}"))
+            for c in re.findall(r"License :: OSI Approved[^\"'\n]*", text):
+                found.append((rel, f"a Python manifest's classifier says {c!r}"))
+        #  the project's own words about itself: its front documents, every README outside the archive, the business
+        #  documents and the page sources
+        page = (rel.startswith(("apps/", "products/", "packages/")) and rel.endswith((".tsx", ".ts", ".html"))
+                and ".test." not in name and "/__tests__/" not in rel)
+        prose = rel in _W1677_PROSE_DOCS or page or (name == "README.md" and not rel.startswith("_archive/"))
+        if prose or (rel.startswith("docs/business/") and rel.endswith(".md")):
+            for hit in re.findall(r"(?i)\bopen[- ]?source\b", text):
+                found.append((rel, f"calls the project {hit!r} (if it is said of something else, say it otherwise)"))
+        if prose:
+            #  a page may show another party's licence that a route serves (a model's, a corpus's), but no page source
+            #  states one in its own words (review 2: none does, so pages are held to the licence sentences too); the
+            #  front documents and READMEs are where the project describes itself, so they name no open licence at all
+            pats = [r"(?i)(?:copyright|\u00a9|\(c\))[^\n]{0,40}virtual sovereign business",
+                    r"\(Apache 2\.0\)", r"(?i)\blicensed under\b", r"(?i)\breleased under the\b",
+                    r"(?i)\bMIT licen[cs]e\b", r"(?i)\bApache License\b",
+                    #  review 1: a licence stated as a label or a badge ("License: MIT", "License-MIT")
+                    r"(?i)\blicen[cs]e\W{1,6}(?:MIT|Apache|BSD|GPL|LGPL|AGPL|MPL|ISC|Unlicense|CC0)\b"]
+            if not page:
+                pats += list(_W1677_NAMED)
+            for pat in pats:
+                for hit in re.findall(pat, text):
+                    found.append((rel, f"says {hit!r} of the project"))
+    return found, read
+
+
+def test_w1677_no_open_licence_is_stated_for_the_projects_own_code_without_the_owners_word():
+    """W1677 (records and legal). LICENSE was added on 2026-03-21 by a bot inside a feature commit, an Apache-2.0 notice
+    naming "Virtual Sovereign Business", which is not a legal person; it was never an Owner's decision. The Owner ruled
+    on 2026-11-27 (about 23:35) that future versions are all rights reserved, and on 2026-11-28 said yes to its landing
+    in the first push after 1 December, the holder a placeholder until the repository is private. Held here:
+    1. LICENSE is the all-rights-reserved notice, word for word: the placeholder holder (never the Owner's name while
+       the repository is public: a round that writes the name in, once it is private, changes this leg on purpose),
+       no use, copying, modification or distribution without written permission, the versions published before the
+       day it landed kept under the Apache License 2.0 for those who obtained them, and the dated line saying when
+       the name is written in; README carries one licence line saying the same, on the same date, and CONTRIBUTING
+       no longer calls the project open source;
+    2. over every tracked file but the fidelity runs (never opened) and any node_modules, venv or cache folder, the
+       archive included: no licence file but LICENSE; no SPDX licence tag but UNLICENSED, wherever it stands in a
+       file; no licence stated as the code's own metadata (a module's licence attribute, the licence in the API's
+       description, an image's licence label, a setup script's licence) but UNLICENSED; no open licence's text (a
+       Creative Commons or Eclipse grant among them) by its opening words or its title, and no @license banner, in a
+       file's first 40 lines;
+    3. every package.json says "license": "UNLICENSED" and "private": true (all eight, the two under _archive/
+       included), each lock's own entries say UNLICENSED (the dependencies keep their own), and no Python manifest
+       names an open licence or an OSI classifier;
+    4. no front document, README outside the archive, business document or page source calls the project open
+       source; no front document or README outside the archive names an open licence at all, in a sentence, a
+       label, a badge or brackets, and no page source states one in its own words; and none of them carries a
+       copyright of "Virtual Sovereign Business";
+    5. the third parties' files are on a list, each with its licence and why, and each entry still matches its file
+       (a file kept whole by its hash, an adapted or quoted one by its words); only a file kept whole is passed
+       over, and an adapted or quoted one (CODE_OF_CONDUCT, the NICE quotations) is held to every check; an open
+       licence on the project's own code stands only on an entry naming the Owner's dated ruling, and there is none;
+    6. the brand screen's licence bullet keeps its opening words (test_w1201) and says the placeholder and the date;
+       FU-1817's why gains, after its earlier rulings, the two questions for after a firm is chosen (who owns code
+       written with AI help under the Copyright, Designs and Patents Act 1988, s.9(3), and whether the change is
+       effective and what earlier copies permit), and the workpack asks them as questions 9 and 10; the entity
+       repositories' terms (test_w1204) still say no licence has been chosen for them;
+    7. nothing this round wrote gives anyone a gendered pronoun, names a domain or an e-mail address, or names
+       the Owner otherwise than as the Owner (or, in LICENSE, the owner of the Workstation project)."""
+    import hashlib
+    import json
+    import pathlib
+    import re
+    import subprocess
+    from agentic_core import plan_followups as _fu
+    root = pathlib.Path(__file__).resolve().parents[1]
+    flat = lambda t: " ".join(t.split())   # noqa: E731
+    read = lambda rel: (root / rel).read_bytes().decode("utf-8").replace("\r\n", "\n")   # noqa: E731
+    written = []
+
+    #  1. LICENSE, the README line and CONTRIBUTING
+    lic = read("LICENSE")
+    m = re.search(r"Versions published before (\d{4}-\d{2}-\d{2}) were released", lic)
+    assert m, ("LICENSE does not say from when the versions are all rights reserved", lic[:300])
+    date = m.group(1)
+    assert date >= "2026-11-27", ("LICENSE's date is before the Owner's ruling", date)
+    assert lic == _W1677_LICENSE.format(date=date), ("LICENSE is not the all-rights-reserved notice the Owner ruled",
+                                                     lic[:400])
+    assert _W1677_HOLDER in lic.split("\n", 1)[0] and "Virtual Sovereign Business" not in lic, lic[:120]
+    readme = read("README.md")
+    said = [ln for ln in readme.split("\n") if "All rights reserved" in ln or "Apache License" in ln]
+    assert said == [_W1677_README.format(date=date)], ("README has not one licence line, of LICENSE's date", said)
+    assert readme.count("\n## Licence\n") == 1 and said[0] in readme.split("\n## Licence\n", 1)[1].split("\n## ", 1)[0], (
+        "README's licence line is not under its own heading")
+    contributing = read("CONTRIBUTING.md")
+    assert contributing.split("\n")[2] == _W1677_CONTRIBUTING, ("CONTRIBUTING's opening line", contributing[:300])
+    written += [lic, said[0], _W1677_CONTRIBUTING, _W1677_COVENANT]
+
+    #  2-4. the files
+    out = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, check=True).stdout
+    left = ("node_modules", "venv", ".venv", "__pycache__", "site-packages")
+    files = [f for f in out.decode("utf-8").split("\0") if f and not f.startswith("docs/fidelity_runs/")
+             and not set(f.split("/")) & set(left)]
+    assert len(files) > 1000, ("git listed too few tracked files to mean anything", len(files))
+    found, n_read = _w1677_findings(root, files)
+    assert n_read > 1000, ("too few files were read to mean anything", n_read)
+    assert found == [], ("an open licence is stated for the project's own code without the Owner's word", found[:12])
+    manifests = [f for f in files if f.rsplit("/", 1)[-1] == "package.json"]
+    assert len(manifests) >= 8 and {"_archive/jules-phase2/src/mobile/package.json",
+                                    "_archive/mobile-expo-husk/package.json", "packages/auth/package.json"} <= set(
+        manifests), ("the manifests read are not the project's eight", manifests)
+    locks = [f for f in files if f.rsplit("/", 1)[-1] == "package-lock.json"]
+    assert {"package-lock.json", "products/mjm-intelligence-engine/ui/package-lock.json"} <= set(locks), locks
+    own = json.loads(read("package-lock.json"))["packages"]
+    assert {"", "apps/workstation-superapp", "packages/auth", "packages/shared", "packages/ui"} <= set(own), sorted(own)[:5]
+    for rel in ("agentic_core/commercial/LiabilityFund.sol", "agentic_core/commercial/smart_contracts/VSBPartnership.sol",
+                "_archive/legacy-archive/orphaned_dirs/contracts/WorkstationDAO.sol"):
+        assert read(rel).split("\n", 1)[0] == "// SPDX-License-Identifier: UNLICENSED", (rel, read(rel)[:60])
+
+    #  5. the lists, each entry checked
+    for rel, e in _W1677_THIRD_PARTY.items():
+        assert e["kind"] in ("kept whole", "adapted", "quoted") and e["licence"] and e["why"], rel
+        #  read on disk, not from the listing: git ignores *.pdf and *.png, and these were added before that rule
+        assert (root / rel).is_file(), ("an allowed third-party file is gone: take it off the list", rel)
+        if "sha256" in e:
+            assert hashlib.sha256((root / rel).read_bytes()).hexdigest() == e["sha256"], (
+                "an allowed file is no longer the one whose licence was read: read its licence again", rel)
+        else:
+            for s in e["holds"]:
+                assert s in read(rel), ("an allowed file no longer holds what its entry names", rel, s[:60])
+        if "text_sha256" in e:
+            assert hashlib.sha256(read(rel).encode("utf-8")).hexdigest() == e["text_sha256"], (
+                "a file kept whole is no longer the one whose licence was read: read its licence again", rel)
+        assert e["kind"] != "kept whole" or "sha256" in e or "text_sha256" in e, ("a file kept whole is not held by "
+                                                                               "its hash", rel)
+    for rel, word in _W1677_OWNER_PERMITTED.items():
+        assert re.match(r"OWNER RULING 20\d\d-\d\d-\d\d\b", word), ("an open licence allowed without the Owner's dated "
+                                                                     "ruling", rel)
+        assert (root / rel).is_file(), ("a permitted file is gone: take it off the list", rel)
+
+    #  6. the brand screen, the workpack and FU-1817
+    brand = read("docs/business/NAME_AND_BRAND_SCREEN.md")
+    bullet = [ln for ln in brand.split("\n") if ln.startswith("- The project's licence names its copyright holder")]
+    assert len(bullet) == 1, ("the brand screen's licence bullet is not there once (test_w1201)", len(bullet))
+    b = bullet[0]
+    for s in (f"as a placeholder, \"{_W1677_HOLDER}\", until the repository is private", "by the Owner's word of "
+              f"2026-11-27: versions from {date} on are all rights reserved", "questions 9 and 10 for a solicitor",
+              "[observed: `LICENSE`]"):
+        assert s in b, ("the brand screen's licence bullet does not say", s)
+    assert "Virtual Sovereign Business" not in b, b
+    held = brand.split("## 2. What the Owner holds", 1)[1].split("\n## ", 1)[0]
+    assert b in held, "the licence bullet left the section of what the Owner holds"
+    work = read("docs/business/FORMATION_WORKPACK.md")
+    sol = work.split("## Questions for a solicitor", 1)[1].split("\n## ", 1)[0]
+    q9 = ("9. Who owns the code and documents in this repository that were written with AI help at the Owner's "
+          "direction, under the Copyright, Designs and Patents Act 1988, section 9(3), and what record of those "
+          "arrangements should the Owner keep? [owner decision]")
+    q10 = (f"10. Is the change from the Apache License 2.0 to all rights reserved, for versions from {date} on, "
+           "effective as made, and what may anyone who obtained an earlier version still do with it? [owner decision]")
+    added = ("- Questions 9 and 10 were added on the Owner's ruling of 2026-11-27, for after a firm is chosen; by the "
+             "Owner's direction of 2026-11-28 they go to the firm only if it takes them at little or no extra cost, "
+             "and are otherwise answered in-house, in a written analysis. [owner-defined, 2026-11-27]")
+    for s in (q9, q10, added):
+        assert sol.count(s) == 1, ("the workpack's solicitor questions do not hold", s[:60])
+    assert sol.index("8. For how long may each store") < sol.index(q9) < sol.index(q10), "the workpack's order"
+    assert "6. Who holds the copyright that LICENSE names" in sol, "question 6, the record of what was asked, is gone"
+    plan_slots = {i["slot"] for i in _fu.plan_items(read("docs/FABLE_DELIVERY_PROMPT.md"))}
+    reg = json.loads(read("docs/FOLLOWUPS.json"))["items"]
+    rows = {r["id"]: r for r in reg}
+    for rel, text in (("docs/business/FORMATION_WORKPACK.md", work), ("docs/business/NAME_AND_BRAND_SCREEN.md", brand)):
+        assert _w703_faults(text, root, plan_slots, set(rows)) == [], (rel, _w703_faults(text, root, plan_slots, set(rows)))
+    for claim in (r"\b(?:has|have|had)\s+(?:chosen|registered|incorporated|filed|formed)\b", r"\bthe chosen route\b"):
+        assert not re.search(claim, flat(work), re.I), ("the workpack states a route as chosen (test_w1149)", claim)
+    why = rows["FU-1817"]["why"]
+    ruling = ("OWNER RULING 2026-11-27 (about 23:35), as the Owner amended it on 2026-11-28 (yes to decision 6 of the "
+              "private-repository plan) (W1677): versions of the project from " + date + " on are all rights reserved")
+    assert why.count(ruling) == 1, "FU-1817's why does not carry the ruling once"
+    tail = why.split(ruling, 1)[1]
+    nice = "is within NICE's terms or needs NICE's permission."
+    assert why.index(nice) < why.index(ruling), "FU-1817's ruling is not after its earlier rulings (they are pinned in order)"
+    for s in ("the owner of the Workstation project as a placeholder holder", "Two more written questions go to this "
+              "engagement, for after a firm is chosen:", "under the Copyright, Designs and Patents Act 1988, section "
+              "9(3)", "whether the change from the Apache License 2.0 to all rights reserved is effective as made, and "
+              "what the copies published before it still permit", "little or no extra cost",
+              "questions 9 and 10 for a solicitor in docs/business/FORMATION_WORKPACK.md"):
+        assert s in tail, ("FU-1817's ruling does not say", s)
+    if rows["FU-1817"]["status"] == "open":
+        assert (rows["FU-1817"]["slot"], rows["FU-1817"]["owner_gated"]) == ("OWNER", True), "FU-1817 moved"
+    from agentic_core.api import vsb as _vsb1677
+    assert "no licence has been chosen for it" in _vsb1677._REPO_TERMS, "the entity repositories' terms changed"
+    written += [b, q9, q10, added, ruling + tail]
+
+    #  7. what the round wrote
+    for t in written:
+        assert not re.search(r"\b(?:he|him|his|himself|she|her|hers|herself)\b", t, re.I), ("a gendered pronoun", t[:80])
+        assert not re.search(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", t), ("an e-mail address", t[:80])
+        assert not re.search(r"\b[a-z0-9-]+\.(?:co\.uk|com|net|org|io|ai|dev)\b", t.lower()), ("a host name", t[:80])
+        assert "workstation" + "idbo" not in t.lower(), ("the domain's stem", t[:80])
