@@ -30054,6 +30054,87 @@
       "closed_by": null,
       "note": "",
       "slot_source": "OWNER (the Owner's own act, on the live site and from the Owner's own mail): whom the invitation goes to, and when, is the Owner's alone, and it waits on the Owner's go"
+    },
+    {
+      "id": "FU-1991",
+      "title": "A reviewer's records outside the entity and feedback stores carry no reviewer mark: projects, plans, deliverables, change requests, listings, uploads and syntheses",
+      "why": "W1672 (2026-11-27) marks a record whose owner is a reviewer's account with owner_role reviewer where it is saved: every entity (both entity stores save through reviewer_mark in agentic_core/auth/core.py) and every feedback record. The other stores a reviewer reaches keep a reviewer's record under the reviewer's account name (owner_id, creator_id, requester or by, stamped by request_owner_id, thirty callers), so it is told apart from a real user's only through that account's role in the users store, which a revocation keeps and remove_account takes away; the record itself carries no mark. ACCEPT: every store whose record a signed-in reviewer can make, census-driven from request_owner_id's callers, writes the mark, or is listed with why it needs none, and test_w1672's census names no caller as unmarked.",
+      "source": "W1672 (the reviewer role; the Owner's request of 2026-11-27, about 20:05)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/auth/core.py",
+        "agentic_core/projects/api.py",
+        "agentic_core/api/business_plan.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1: the Owner's request of 2026-11-27 (about 20:05) asks that everything a reviewer creates is marked as a reviewer's, and the reviewer role it is part of is P4.1's (W1672)",
+      "tier": 2
+    },
+    {
+      "id": "FU-1992",
+      "title": "A metabolic cycle names every person's projects and living entities to whoever runs it: its venture candidates are read for no one",
+      "why": "W1672 review 1 (2026-11-27), probed with sign-in on: a second person's POST /api/v1/economy/cycle on their own entity answered with the first person's entity id and the canary in the first person's entity name and project title. The cycle's user_projects stage picks ventures from agentic_core/economy/ventures.py real_candidates(exclude_vsb=...) called with no user (agentic_core/economy/metabolism.py), the federation view W442 kept for the cycle's internal path, so every person's projects and living entities are scored, named in the cycle's answer and recorded as positions in the caller's venture portfolio (GET /api/v1/economy/ventures/portfolio). W1077's census swept the GET routes only. W1672 refuses a reviewer the cycle (it also pays into the shared Capital Fund); every other account still reads this. ACCEPT: with sign-in on, a cycle's answer and the entity's venture portfolio name no project or entity its owner cannot read (the candidates read through the entity's owner, or the federation view kept and said without names), held by a guard with two accounts and a canary. Review 2: the heartbeat's rotation runs the same governed cycle on every living entity, a reviewer's among them (agentic_core/economy/living_vsbs.py operate_vsb). With no revenue it distributes nothing, but once another person pays a reviewer's entity (a purchase of its listing, a contract's settlement) the stage names other people's projects in that entity's portfolio, which W1672's refusal of the cycle route does not reach; the ACCEPT holds on that path as well.",
+      "source": "W1672 (the reviewer role; the Owner's request of 2026-11-27, about 20:05), review 1",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/economy/metabolism.py",
+        "agentic_core/economy/ventures.py",
+        "agentic_core/api/economy.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1: the isolation rows FU-1262 and FU-1263 (W1075, W1077) are this item's; this is their kind",
+      "tier": 1
+    },
+    {
+      "id": "FU-1993",
+      "title": "The attestation signer is open to every signed-in account, though it signs with the platform's key: any account can hand round a gate verdict the platform never gave",
+      "why": "W1672 review 1 (2026-11-27): POST /api/v1/attestation/sign signs any payload with the platform's attestation key (the HMAC that signs the gate verdicts), so any account can hand round a verdict the platform never gave that verifies as the platform's; it asks only who is calling. W1672 refuses it to a reviewer at the floor (REVIEWER_REFUSED in agentic_core/auth/core.py); every other account keeps it. The model-health baseline, which review 1 first named here too, is FU-1904's with the outcome rows it scores (POST /api/v1/operations/model-health/rebaseline and /operations/record), and W1672 refuses both to a reviewer since review 2. ACCEPT: the signer is the administrator's (require_admin), or is declared with why every account may, held by a guard driving it as a user.",
+      "source": "W1672 (the reviewer role; the Owner's request of 2026-11-27, about 20:05), review 1",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/api/attestation.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1: who may do what once sign-in is on is this item's (the reviewer role W1672 builds)",
+      "tier": 2
+    },
+    {
+      "id": "FU-1994",
+      "title": "The platform's shared records are read and written by every signed-in account: the agent hub, the event ledgers, the scholars' review queue and pack, and a run's Owner fields",
+      "why": "W1672 review 2 (2026-11-28), probed with sign-in on and a user's and the Owner's canaries. A second account's GET /api/v1/hub/messages, /hub/agents and /hub/handoffs named the first person and gave their words (agentic_core/api/agent_hub.py lists every record, and GET /hub/stream sends every hub event to every subscriber). GET /api/v1/ueg/recent (agentic_core/api/ueg.py) gave every event POST /ueg/log was given, and /ueg/log writes into the provenance ledger under whatever actor the caller names. GET /api/v1/gaas/ueg/events (agentic_core/api/constitutional_gaas.py) gave the first person's entity events (a cycle's revenue and split). GET /api/v1/scholar-review/queue, /pack and /pack.md gave the Owner's proposed reflection prompt. GET /api/v1/horizon/consumption lists every run with the Owner's own fields (used_well, what_was_formed), and POST /api/v1/horizon/consumption/owner-field lets any account write or clear them. GET /api/v1/fund/status names the fund's largest set-asides by entity id. W1077's census swept these GET routes with no record in these stores, so it could not see them. W1672 refuses all but the fund's status to a reviewer at the floor (REVIEWER_REFUSED in agentic_core/auth/core.py); every other account keeps them. ACCEPT: with sign-in on, each answers a person with their own records only (an administrator everyone's) or is declared platform-wide with why, the ledger records who wrote an event, and the Owner's own fields are the Owner's to write; held by a guard that seeds each store as one person and sweeps every GET route as a second.",
+      "source": "W1672 (the reviewer role; the Owner's request of 2026-11-27, about 20:05), review 2",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/api/agent_hub.py",
+        "agentic_core/api/ueg.py",
+        "agentic_core/api/constitutional_gaas.py",
+        "agentic_core/api/scholar_review.py",
+        "agentic_core/api/horizon.py",
+        "agentic_core/api/capital_fund.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1: the isolation rows FU-1262 and FU-1263 (W1075, W1077) are this item's; this is their kind",
+      "tier": 1
     }
   ],
   "routes": [

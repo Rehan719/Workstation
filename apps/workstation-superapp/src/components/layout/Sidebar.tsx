@@ -14,6 +14,8 @@ import { useT } from '../../lib/i18n';
 import { getPinned, togglePinned } from '../../lib/userPrefs';
 import { clearToken } from '../../lib/auth';
 import { useIdentity } from '../../lib/useIdentity';
+import { shownTo } from '../../lib/roles';
+import { FeedbackBox } from '../FeedbackBox';
 
 interface NavItem {
   name: string;
@@ -119,6 +121,7 @@ const allNavItems: NavItem[] = [
       { name: 'Contribute',      icon: Plus,        id: 'contribute' },
       { name: 'Support',         icon: LifeBuoy,    id: 'support' },
       { name: 'Entity Control',  icon: ShieldCheck, id: 'admin' },
+      { name: 'Accounts',        icon: Users,       id: 'accounts' },      // W1672 - an administrator's page
       { name: 'Settings',        icon: Settings,    id: 'settings' },
     ]
   }
@@ -182,7 +185,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => 
   }, []);
   const itemById: Record<string, NavItem> = {};
   allNavItems.forEach(sec => sec.subItems?.forEach(i => { itemById[i.id] = i; }));
-  const pinnedItems = pinned.map(id => itemById[id]).filter(Boolean);
+  //  W1672 - an administrator's pages are shown only to an administrator, pinned or not (src/lib/roles.ts)
+  const pinnedItems = pinned.map(id => itemById[id]).filter(Boolean).filter(i => shownTo(identity, i.id));
   const onPin = (e: React.MouseEvent, id: string) => { e.stopPropagation(); togglePinned(id); };
 
   const toggleGroup = (id: string) => {
@@ -198,6 +202,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => 
     if (!item.realms) return true;
     return item.realms.includes(currentRealm);
   });
+  const shownNavItems = filteredNavItems.map(item => (
+    { ...item, subItems: item.subItems?.filter(sub => shownTo(identity, sub.id)) }));
 
   return (
     <aside className={`w-full min-w-0 flex flex-col px-3 pt-3 pb-4 h-full transition-all duration-500 border-r bg-slate-950 border-slate-900 z-30 ${currentMode === 'REST' ? 'grayscale-[30%] opacity-90' : ''}`}>
@@ -223,7 +229,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => 
             ))}
           </div>
         )}
-        {filteredNavItems.map((item: any) => {
+        {shownNavItems.map((item: any) => {
           const isOpen = openGroups.has(item.id);
           const hasChildren = Boolean(item.subItems?.length);
           const isActive = activeTab === item.id;
@@ -282,6 +288,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => 
           );
         })}
       </nav>
+
+      {/* W1672 - feedback, left from the page it is on, by a person signed in or the one person with sign-in off */}
+      {(identity?.mode === 'authenticated' || identity?.mode === 'auth-off') && <FeedbackBox />}
 
       {/* §14 (W317) — the profile block shows the REAL session state (previously inert copy):
           auth-off says so plainly; anonymous-under-auth gets the Sign-in front door; a signed-in

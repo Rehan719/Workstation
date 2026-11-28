@@ -1,0 +1,46 @@
+{
+ "me_reviewer": {
+  "status": 200,
+  "body": {
+   "user_id": "bce2205f-7902-4d29-818a-91ffac39cf9c",
+   "username": "w1672-reviewer",
+   "role": "reviewer",
+   "created_at": "2026-11-27T21:34:00Z",
+   "api_keys_count": 0
+  }
+ },
+ "me_admin": {
+  "status": 200,
+  "body": {
+   "user_id": "w1672-owner-id",
+   "username": "w1672-owner",
+   "role": "admin",
+   "created_at": "2026-11-27T21:00:00Z",
+   "api_keys_count": 0
+  }
+ },
+ "feedback_kept": {
+  "status": 200,
+  "body": {
+   "status": "kept",
+   "feedback_id": "0da33486de64",
+   "page": "/law",
+   "owner_id": "w1672-reviewer",
+   "owner_role": "reviewer",
+   "left_at": "2026-11-27T21:34:01Z"
+  }
+ },
+ "feedback_refused": {
+  "status": 422,
+  "body": {
+   "detail": "The feedback is 4001 characters long, more than the 4000 kept, so nothing was kept: send it in parts."
+  }
+ },
+ "me_off": {
+  "status": 200,
+  "body": {
+   "auth_enabled": false,
+   "message": "Single-user mode — no auth required."
+  }
+ }
+}

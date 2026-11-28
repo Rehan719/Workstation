@@ -65,7 +65,8 @@ def _load_vsb(entity_id: str) -> dict | None:
 
 
 def _save_vsb(entity: dict) -> None:
-    atomic_write_json(_vsb_path(entity["entity_id"]), entity)
+    from agentic_core.auth.core import reviewer_mark       # W1672 - a reviewer's entity is marked as a reviewer's
+    atomic_write_json(_vsb_path(entity["entity_id"]), reviewer_mark(entity))
 
 
 def _list_vsb() -> list[dict]:

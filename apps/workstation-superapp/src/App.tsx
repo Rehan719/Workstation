@@ -88,6 +88,7 @@ import { KnowledgeHub } from './pages/coe/KnowledgeHub';
 // DevPortal archived — grandiose placeholder (fabricated "PQC-MANDATORY / CRYSTALS-Dilithium / third-party
 // reactors" claims), no backend, no real third-party developer ecosystem.
 import { Contribute } from './pages/Contribute';
+import { Accounts } from './pages/Accounts';      // W1672 - an administrator's page: the accounts, and revoking access
 // AdminPanel archived (W314) — fabricated security theater (fake PQC status, hardcoded "0.04%
 // failure probability" / "12,450 samples", a setTimeout "Retrain Model", invented "Article 1107");
 // real administration = Owner-curated registration via /login + the auth API.
@@ -244,6 +245,7 @@ function App() {
           <Route path="/contribute" element={<Contribute />} />
           <Route path="/creator"    element={<CreatorStudio />} />
           <Route path="/admin"      element={<Navigate to="/" replace />} />
+          <Route path="/accounts"   element={<Accounts />} />
           <Route path="/landing"    element={<Navigate to="/" replace />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/login"    element={<Login />} />

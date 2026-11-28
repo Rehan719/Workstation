@@ -84,7 +84,8 @@ def _load_vsb(vsb_id: str) -> dict | None:
 
 
 def _save_vsb(vsb: dict) -> None:
-    atomic_write_json(_vsb_path(vsb["vsb_id"]), vsb)
+    from agentic_core.auth.core import reviewer_mark       # W1672 - a reviewer's entity is marked as a reviewer's
+    atomic_write_json(_vsb_path(vsb["vsb_id"]), reviewer_mark(vsb))
 
 
 # ── §13 — VSB IDBO Entity Repository generator (increment 1) ──────────────────
