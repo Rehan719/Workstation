@@ -33,7 +33,9 @@ _log = logging.getLogger(__name__)
 #  path and the Dockerfile copied no scripts/. The image now copies the three checks the routes run; anything else a
 #  route reads by path and the image leaves out is named here. test_w1251 reads every _script call in agentic_core,
 #  every file a copied check reads and every COPY line of the image, so a load added without a copy, or a copy taken
-#  out, fails it.
+#  out, fails it. W1502 - test_w1502 reads every runtime file load under agentic_core (a path from the module's own
+#  place, a path from the working folder, a root handed to another function, a program run), so a file a route reads
+#  is copied by the Dockerfile or named here, whatever the means of reading it.
 NOT_IN_THE_IMAGE = {
     "scripts/session_forecast.py": ("it measures how long past rounds took from git's commit history, which the "
                                     "image does not hold; a change submitted with a commitment records the "
@@ -42,6 +44,15 @@ NOT_IN_THE_IMAGE = {
                                             "tests its rows name were not checked here"),
     "apps/workstation-superapp/src": ("the image holds the built pages, not their source; GET "
                                       "/api/v1/registers/sources names it among the places it did not read"),
+    #  W1502 - probed from the working folder; the route already said it in words
+    "_archive": ("the archive of retired code and documents is not shipped (.dockerignore leaves _archive/ out); GET "
+                 "/api/v154/constitution/articles says the canon was moved to the archive, and parses nothing"),
+}
+#  W1502 - the folders the image copies only part of, with the part it copies (the Dockerfile's COPY lines name the
+#  same files; test_w1502 holds the two together). A folder that holds no more than this is the image's copy of it.
+PARTLY_IN_THE_IMAGE = {
+    "scripts": ("sources_check.py", "coverage_register.py", "auth_perimeter.py"),
+    "configs": ("legal_precision.yaml", "constitutional_genome_v138.yaml"),
 }
 
 #  what a person who meets a refusal here can do (W1251)
@@ -101,6 +112,41 @@ def unread_said(e: BaseException) -> str:
     if isinstance(e, OSError):
         return "a file this answer reads could not be opened"
     return "reading it stopped part-way with an error"
+
+
+def not_held_said(rel: str, root=None):
+    """W1502 - a path a caller names that lies in a place this installation does not hold, said as that: on the image
+    a test, a page's source or a retired file cannot be looked for, which is not the same as its not being in the tree.
+    The place is a top-level folder this installation lacks where it is not a checkout, a place NOT_IN_THE_IMAGE names
+    that it lacks, or a folder of PARTLY_IN_THE_IMAGE that holds no more than the image copies of it. None where the
+    place is held (the file may still be absent, and the caller says that in its own words). A checkout holds the
+    Dockerfile, which the image does not copy: there a top-level folder that is missing is a path not in the tree
+    (a misspelt or a removed folder), and is said as that by the caller, never as a place not held."""
+    base = pathlib.Path(root) if root is not None else _ROOT
+    parts = [p for p in str(rel or "").replace("\\", "/").split("/") if p not in ("", ".")]
+    if not parts or ".." in parts or (base / "/".join(parts)).exists():
+        return None
+    whole = "/".join(parts)
+    checkout = (base / "Dockerfile").is_file()          # review 1: a checkout's missing top-level folder is not held-said
+    for depth in range(1, len(parts)):
+        place = "/".join(parts[:depth])
+        if not (base / place).is_dir():
+            try:                                        # a folder it holds, named in another case, is not a place it lacks
+                other_case = depth == 1 and place.lower() in {p.name.lower() for p in base.iterdir()}
+            except OSError:
+                other_case = False
+            if (depth == 1 and not checkout and not other_case) or place in NOT_IN_THE_IMAGE:
+                return f"this installation does not hold {place}/, so whether {whole} is there could not be checked here"
+            return None
+        if place in PARTLY_IN_THE_IMAGE:
+            try:
+                only_the_copy = {p.name for p in (base / place).iterdir()} <= set(PARTLY_IN_THE_IMAGE[place])
+            except OSError:
+                only_the_copy = False
+            if only_the_copy:
+                return (f"this installation holds only the part of {place}/ its routes read, so whether {whole} is "
+                        f"there could not be checked here")
+    return None
 
 
 def _tests_named(d) -> set:

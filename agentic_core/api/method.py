@@ -314,7 +314,12 @@ def amendment_faults(method: Dict[str, Any], req: AmendmentRequest) -> List[str]
                           f"does not declare")
         for cited in _CITED_FILE_RE.findall(l.enforced_by or ""):
             if not cited.startswith("data/") and not (_repo_root() / cited).exists():
-                faults.append(f"{l.id} names an enforcer that is not in the tree: {cited}")
+                #  W1502 - the image holds no test suite: an enforcer there cannot be looked for, which is not the
+                #  same as its not being in the tree
+                from agentic_core.api.registers import not_held_said as _not_held
+                _said = _not_held(cited, _repo_root())
+                faults.append(f"{l.id} names an enforcer that cannot be checked here: {_said}" if _said else
+                              f"{l.id} names an enforcer that is not in the tree: {cited}")
     return faults
 
 
@@ -882,7 +887,9 @@ def screen_for_defect_shapes(paths: List[str], only: Optional[List[str]] = None)
             texts[rel] = p.read_text(encoding="utf-8", errors="replace").splitlines()
             read.append(rel)
         except OSError as e:
-            unread.append({"path": rel, "why": f"{e.__class__.__name__}: {e}"})
+            #  W1502 - in words: never an exception's class name or a path on the server
+            from agentic_core.api.registers import not_held_said as _not_held, unread_said as _unread
+            unread.append({"path": rel, "why": _not_held(rel, root) or _unread(e)})
 
     candidates: List[Dict[str, Any]] = []
     for cid in wanted:

@@ -157,8 +157,16 @@ def scan_one(rel: str, data: bytes, markers: Optional[List[str]] = None,
     return [f for f in out if (f["path"], f["kind"]) not in allow]
 
 
+#  W1502 - the release image holds no git and no repository (.dockerignore leaves .git out). A program that cannot be
+#  run raised FileNotFoundError, which the platform's own route did not catch; it is said in words instead.
+GIT_NOT_RUN = "git cannot be run on this installation"
+
+
 def tracked(root: pathlib.Path) -> List[str]:
-    r = subprocess.run(["git", "-C", str(root), "ls-files", "-z"], capture_output=True)
+    try:
+        r = subprocess.run(["git", "-C", str(root), "ls-files", "-z"], capture_output=True)
+    except OSError as e:
+        raise RuntimeError(f"{GIT_NOT_RUN}, so the tracked files could not be listed and nothing was scanned") from e
     if r.returncode != 0:
         raise RuntimeError("the tracked files could not be listed, so nothing was scanned")
     return [x for x in r.stdout.decode("utf-8", "replace").split("\0") if x]
@@ -166,14 +174,17 @@ def tracked(root: pathlib.Path) -> List[str]:
 
 def staged(root: pathlib.Path) -> List[Tuple[str, bytes]]:
     """The files a commit is about to record, with the STAGED content (what would be committed)."""
-    r = subprocess.run(["git", "-C", str(root), "diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR"],
-                       capture_output=True)
-    if r.returncode != 0:
-        raise RuntimeError("the staged files could not be listed, so nothing was scanned")
-    out = []
-    for rel in [x for x in r.stdout.decode("utf-8", "replace").split("\0") if x]:
-        b = subprocess.run(["git", "-C", str(root), "show", f":{rel}"], capture_output=True)
-        out.append((rel, b.stdout if b.returncode == 0 else b""))
+    try:                                                # W1502
+        r = subprocess.run(["git", "-C", str(root), "diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR"],
+                           capture_output=True)
+        if r.returncode != 0:
+            raise RuntimeError("the staged files could not be listed, so nothing was scanned")
+        out = []
+        for rel in [x for x in r.stdout.decode("utf-8", "replace").split("\0") if x]:
+            b = subprocess.run(["git", "-C", str(root), "show", f":{rel}"], capture_output=True)
+            out.append((rel, b.stdout if b.returncode == 0 else b""))
+    except OSError as e:
+        raise RuntimeError(f"{GIT_NOT_RUN}, so the staged files could not be listed and nothing was scanned") from e
     return out
 
 

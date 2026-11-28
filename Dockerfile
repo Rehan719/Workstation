@@ -52,6 +52,12 @@ COPY config ./config
 # runs; the image held no scripts/, so each answered 503. Every script a route loads is copied here, or is named in
 # registers.py's NOT_IN_THE_IMAGE with what the route says in its place (test_w1251).
 COPY scripts/sources_check.py scripts/coverage_register.py scripts/auth_perimeter.py ./scripts/
+# W1502 - the two settings files a route reads from the working folder, and only those: configs/legal_precision.yaml
+# (the compliance screen's legal engine, the GaaS validator and the precision minimiser) and
+# configs/constitutional_genome_v138.yaml (the GaaS validator). The image held no configs/, so each fell back to
+# built-in values and said so only in its log. Every file a route loads is copied here, or is named in
+# registers.py's NOT_IN_THE_IMAGE with what the route says in its place (test_w1502's census).
+COPY configs/legal_precision.yaml configs/constitutional_genome_v138.yaml ./configs/
 # W1128 (FU-1156) - what the routes read besides the code: the plan, the register and the sources (docs/), the law
 # corpus and the other knowledge (knowledge/), the product catalogue (products/), and the built pages.
 # .dockerignore keeps every private folder out of the build context, whatever a working copy holds.
