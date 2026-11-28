@@ -96655,7 +96655,16 @@ def test_w1172_p511_the_platform_says_what_it_is_not_and_the_law_domain_fetches_
     legal = sorted((root / "agentic_core" / "legal").glob("*.py"))
     assert len(legal) > 10, ("the Law modules were not found", len(legal))
     fetch = re.compile(r"^\s*(?:import httpx|import urllib|from urllib|import requests|import aiohttp|from httpx)", re.M)
-    assert [p.name for p in legal if fetch.search(p.read_text(encoding="utf-8"))] == ["statute.py"]
+    #  W1807 (2026-11-28), ON PURPOSE: guidance.py and judgment.py fetch too - one GOV.UK page that is a register
+    #  row, or one judgment by its citation, on a person's request - each from its one route handler only
+    assert [p.name for p in legal if fetch.search(p.read_text(encoding="utf-8"))] == ["guidance.py", "judgment.py",
+                                                                                    "statute.py"]
+    for _fn1807, _route1807 in (("_gd.page(", "guidance_page"), ("_jd.quote(", "judgment_quote")):
+        _at1807 = [p.relative_to(root).as_posix() for p in (root / "agentic_core").rglob("*.py")
+                   if _fn1807 in p.read_text(encoding="utf-8", errors="replace")]
+        _law1807 = (root / "agentic_core" / "api" / "law.py").read_text(encoding="utf-8")
+        assert _at1807 == ["agentic_core/api/law.py"] and _law1807.count(_fn1807) == 1 and _law1807.index(
+            f"async def {_route1807}(") < _law1807.index(_fn1807), (_fn1807, _at1807)
     for p in legal:
         t = p.read_text(encoding="utf-8")
         for timer in ("asyncio.sleep(", "threading.Timer", "create_task(", "call_later(", "while True"):
@@ -131094,12 +131103,25 @@ def test_w1725_every_quran_answer_carries_its_sources_credit_register_row_permit
     assert (pair["a_passage_id"], pair["b_passage_id"]) == ("quran-uthmani/hafs-an-asim/1:3", "quran-uthmani/hafs-an-asim/1:5")
 
     # ── 3. the translation ──────────────────────────────────────────────────────────────────────────────────────────
+    #  W1722 (M09, 2026-11-28), ON PURPOSE: the translation's own row (pickthall-translation) is entered; its answers
+    #  name it beside alquran.cloud's, with its status, and a row that is not current says no permits
     T = client.get("/api/v1/qep/translation/1/2").json()
-    tc = credited(T, ("alquran-cloud-terms",))
+    tr_row = rows["pickthall-translation"]
+
+    def credited_tr(ans):
+        assert [r["id"] for r in ans["register_rows"]] == ["alquran-cloud-terms", "pickthall-translation"], ans
+        credited({**ans, "register_rows": ans["register_rows"][:1]}, ("alquran-cloud-terms",))
+        own = ans["register_rows"][1]
+        assert own["held"] is True and own["status"] == tr_row["status"], own
+        if tr_row["status"] != "current":
+            assert "permits" not in own and "nothing is said of what it permits" in own["status_said"], own
+        return ans["credit"]
+    tc = credited_tr(T)
     assert T["translation_text"] == tr_text and T["translator"] in tc and T["work"] in tc and "alquran.cloud" in tc, tc
-    assert T["translation_row"] is None and "no row of its own" in T["translation_row_basis"], T
+    assert "pickthall-translation" in tc and "not yet in the register" not in tc, tc
+    assert T["translation_row"] == "pickthall-translation" and tr_row["status"] in T["translation_row_basis"], T
     for e in client.get("/api/v1/qep/translation/editions").json()["editions"]:
-        assert credited(e, ("alquran-cloud-terms",)) == _q._credit(e["edition"]), e["edition"]
+        assert credited_tr(e) == _q._credit(e["edition"]), e["edition"]
     import agentic_core.religious_domain.quran_foundation as _qf
 
     async def _reciters():
@@ -131367,3 +131389,625 @@ def test_w1727_recall_is_tried_from_the_hidden_verse_card_the_pair_drill_reveals
     # ── 6. the row ─────────────────────────────────────────────────────────────────────────────────────────────────
     _w1723_closed_or_open("Typed recall is reached only from the review card and similar verses have no practice step "
                           "(restart round R3)")
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  M09 (W1722, W1724, W1807) - law and sources: a quoted provision checked against the publisher's answer read a second
+#  way; the Quran Foundation's content kept out of the repository and away from every model; official guidance and
+#  one judgment shown word for word on request, and no index of judgments
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1722_a_quoted_provision_that_differs_by_one_character_is_refused_and_every_translation_shown_is_a_register_row(
+        client, monkeypatch):
+    """W1722 (P5.20 clauses 2 and 3; FU-1885 closed, FU-1889's tree half, FU-1081 held). The statute panel's check
+    hashed the parsed text and compared it with a hash of that same parse, so it could never fail, while its basis said
+    the text shown was compared character for character with the publisher's. Held here, with the network replaced
+    (made-up provisions in the publisher's shape):
+    1. the unchanged sample is shown, and its basis says what was compared with what;
+    2. a fault planted in the first reading (a word dropped, one character changed, two parts swapped, a part added)
+       is refused through GET /api/v1/law/statute/... with the sentence, and nothing of it is shown;
+    3. a provision with a table is still shown, with not_shown said;
+    4. nothing in statute.py writes (a writer scan of the module);
+    5. the translation answers name the register row, which exists in SOURCES.json, and the route's basis is the
+       row's, typed nowhere in the route's code;
+    6. no mounted route shows a published commentary: the only commentary fetch is the dormant connector, nothing
+       outside the reactor imports it, and quran-foundation-tafsir-terms is not read;
+    7. FU-1885 open or closed by W1722; FU-1889 closed only with a page read, else open with W1722's dated note."""
+    import asyncio
+    import ast
+    import json
+    import pathlib
+    import re
+    import httpx
+    import agentic_core.api.law as _law
+    from agentic_core.legal import statute as _st
+    root = pathlib.Path(__file__).resolve().parents[1]
+    sample = (root / "integration_tests/fixtures/statute_sample_a.xml").read_text(encoding="utf-8")
+    order = (root / "integration_tests/fixtures/statute_order_article_unapplied.xml").read_text(encoding="utf-8")
+
+    class _Resp:
+        def __init__(self, status, text, host="www.legislation.gov.uk"):
+            self.status_code, self.text, self.url = status, text, httpx.URL(f"https://{host}/x")
+
+    class _Client:
+        answer = _Resp(200, sample)
+
+        def __init__(self, *a, **k):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *a):
+            return False
+
+        async def get(self, url):
+            return type(self).answer
+    monkeypatch.setattr(_st.httpx, "AsyncClient", _Client)
+
+    async def _no_model(*a, **k):
+        raise AssertionError("a model was called to show a provision")
+    monkeypatch.setattr(_law, "ai_text", _no_model)
+
+    #  1. the unchanged samples are shown (a made-up one and one in the publisher's own amended mark-up), and the basis
+    #     says what was compared with what, and no more
+    for text, sec in ((sample, "7"), (order, "7")):
+        _Client.answer = _Resp(200, text)
+        got = asyncio.new_event_loop().run_until_complete(_st.provision("ukpga" if text is sample else "uksi",
+                                                                         "2099" if text is sample else "1994",
+                                                                         "1" if text is sample else "1624", sec,
+                                                                         part="section" if text is sample else "article"))
+        f = got["fidelity"]
+        assert f["checked"] is True and f["matches"] is True and f["first_difference"] is None, f
+        for said in ("an automated check by this platform", "compared character for character with the same part read "
+                     "a second time from the publisher's answer to this request", "by a separate reading of that "
+                     "answer's raw text", "It checks the copy, not the law"):
+            assert said in f["basis"], (said, f["basis"])
+        assert got["sha256"] and got["stored"] is False and got["composed"] is False
+    assert "compared character for character with the text read from the publisher" not in (
+        root / "agentic_core/legal/statute.py").read_text(encoding="utf-8"), "the old sentence is back"
+    #  the hash is a record only, and says so (test_w724's contract kept)
+    out = _st.parse(sample, "7")
+    assert _st.fidelity(out["parts"], out["sha256"])["matches"] is True
+    assert "not a comparison with the publisher's answer" in _st.fidelity(out["parts"], out["sha256"])["basis"]
+    #  the second reading is the publisher's, read by its tags: not _lines, not shown_text, not ElementTree
+    src = (root / "agentic_core/legal/statute.py").read_text(encoding="utf-8")
+    tree = ast.parse(src)
+    fns = {n.name: n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
+    for fn in ("second_reading", "verbatim", "strict", "plain"):
+        names = {n.id for n in ast.walk(fns[fn]) if isinstance(n, ast.Name)} | {
+            n.attr for n in ast.walk(fns[fn]) if isinstance(n, ast.Attribute)}
+        assert not names & {"_lines", "shown_text", "ET", "fromstring", "parse", "fidelity"}, (fn, names)
+    assert _st.second_reading(sample) == out["parts"], "the two readings of the unchanged sample differ"
+
+    #  2. A FAULT PLANTED IN THE FIRST READING IS REFUSED, and nothing of it is shown
+    _Client.answer = _Resp(200, sample)
+    real_lines = _st._lines
+
+    def plant(how):
+        def _faulty(group):
+            parts = [dict(p) for p in real_lines(group)]
+            how(parts)
+            return parts
+        return _faulty
+    faults = {
+        "a word dropped": lambda p: p[1].update(text=p[1]["text"].replace("first ", "", 1)),
+        "one character changed": lambda p: p[1].update(text=p[1]["text"].replace("comma", "coma")),
+        "two parts swapped": lambda p: p.__setitem__(slice(3, 5), [p[4], p[3]]),
+        "a part added": lambda p: p.append({"level": 3, "number": "c", "text": "WORDS-C a limb no one sent."}),
+        "a number changed": lambda p: p[3].update(number="z"),
+    }
+    for name, how in faults.items():
+        monkeypatch.setattr(_st, "_lines", plant(how))
+        r = client.get("/api/v1/law/statute/ukpga/2099/1/section/7")
+        assert r.status_code == 502, (name, r.status_code, r.text[:300])
+        d = r.json()["detail"]
+        assert isinstance(d, str) and "is not the publisher's text read a second time" in d and "none of it is shown" in d \
+            and "Nothing was composed in its place" in d, (name, d)
+        assert "WORDS-" not in d and "coma" not in d, ("the refusal shows text", name, d)
+    monkeypatch.setattr(_st, "_lines", real_lines)
+    ok = client.get("/api/v1/law/statute/ukpga/2099/1/section/7")
+    assert ok.status_code == 200 and ok.json()["fidelity"]["matches"] is True, ok.text[:300]
+    #  the publisher's own mark-up read both ways agrees: an entity, a non-breaking space, a footnote reference, inline
+    #  amendment mark-up and a quoted attribute holding ">" are each the same in both readings (review 1)
+    for name, text in (("an entity", sample.replace("then a comma", "then &amp; a comma")),
+                       ("a non-breaking space", sample.replace("first part", "first part")),
+                       ("a footnote reference", sample.replace("then a comma", "then<FootnoteRef Ref=\"f1\"/> a comma")),
+                       ("amendment mark-up", sample.replace("WORDS-A the", "WORDS-A <Substitution>the</Substitution>")),
+                       ("a quoted attribute holding >", sample.replace("<Emphasis>marked up</Emphasis>",
+                                                                       '<Emphasis Note="a > b">marked up</Emphasis>'))):
+        o = _st.parse(text, "7")
+        assert _st.verbatim(o["parts"], text)["matches"] is True, name
+    #  review 1: closing words after a part's own limbs are shown by the first reading BEFORE the limbs, so the copy
+    #  would put the publisher's words in another place - refused, saying so, and quoting nothing
+    closing = sample.replace("</P3>\n              </P2para>", "</P3><Text>closing words.</Text>\n              </P2para>")
+    cv = _st.verbatim(_st.parse(closing, "7")["parts"], closing)
+    assert cv["matches"] is False and "has words after its own numbered sub-parts" in cv["first_difference"], cv
+    assert "closing" not in cv["first_difference"], cv
+    _Client.answer = _Resp(200, closing)
+    cr = client.get("/api/v1/law/statute/ukpga/2099/1/section/7")
+    assert cr.status_code == 502 and "WORDS-" not in cr.text and "closing" not in cr.text, cr.text[:300]
+    _Client.answer = _Resp(200, sample)
+    #  and a word the first reading would not show (in a list it drops) is a difference, not a silent omission
+    listed = sample.replace("<P2para><Text>WORDS-ONE", "<P2para><UnorderedList><ListItem><Para><Text>a listed word"
+                                                       "</Text></Para></ListItem></UnorderedList><Text>WORDS-ONE")
+    lv = _st.verbatim(_st.parse(listed, "7")["parts"], listed)
+    assert lv["matches"] is False and lv["first_difference"].startswith("part 2 of 5 "), lv
+    #  and words left out after a part's own words are said with the part's number (review 1)
+    tail = sample.replace("then a comma.</Text></P2para>", "then a comma.</Text><UnorderedList><ListItem><Para><Text>"
+                                                           "a listed word</Text></Para></ListItem></UnorderedList></P2para>")
+    tv = _st.verbatim(_st.parse(tail, "7")["parts"], tail)
+    assert tv["matches"] is False and tv["first_difference"].startswith("part 2 of 5 leaves out words"), tv
+
+    #  3. A TABLE IS STILL SHOWN AROUND, with not_shown said (set aside in both readings)
+    tabled = sample.replace("<P2para><Text>WORDS-ONE", '<P2para><Tabular><table xmlns="http://www.w3.org/1999/xhtml">'
+                                                       '<tr><td><Text>a cell</Text></td></tr></table></Tabular>'
+                                                       '<Text>WORDS-ONE')
+    _Client.answer = _Resp(200, tabled)
+    t = client.get("/api/v1/law/statute/ukpga/2099/1/section/7")
+    assert t.status_code == 200 and "contains a table" in t.json()["not_shown"] and t.json()["fidelity"]["matches"], t.text[:300]
+    assert "a cell" not in json.dumps(t.json()["parts"])
+
+    #  4. NOTHING IN statute.py WRITES
+    writers = {"open", "write_text", "write_bytes", "atomic_write_json", "dump", "mkdir", "data_path", "record",
+               "touch", "unlink", "rename", "replace_file", "sqlite3", "connect"}
+    called = {(n.func.attr if isinstance(n.func, ast.Attribute) else getattr(n.func, "id", None))
+              for n in ast.walk(tree) if isinstance(n, ast.Call)}
+    assert not called & writers, ("statute.py can write", called & writers)
+    assert not re.search(r"^\s*(?:from|import)\s+(?:agentic_core\.legal\s+import\s+reads|sqlite3|shelve|pickle)",
+                         src, re.M), "statute.py imports a store"
+
+    #  5. THE TRANSLATION IS A REGISTER ROW, and the route's basis is the row's, typed nowhere in the route's code
+    import agentic_core.religious_domain.api as _rd
+    reg = json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))
+    rows = {r["id"]: r for r in reg["rows"]}
+    row = rows["pickthall-translation"]
+    assert {"Pickthall", "The Meaning of the Glorious Koran"} <= set(row["names"]), row["names"]
+    assert "agentic_core/religious_domain/api.py" in row["used_by"] and row["kind"] and row["nation"]
+    if row["status"] == "named_not_read":
+        assert row["says"].startswith("NOT READ.") and "platform's own reading" in row["says"] and row["not_read"]
+        assert "page" not in row and "read_on" not in row, "a page is claimed for a row that says it was not read"
+        assert "as the platform reads it and not as any page read for this row says" in row["licence_basis"]
+    else:
+        assert row["status"] == "current" and row["page"].startswith("https://") and "W1722" in row["read_by"], row
+    eds = client.get("/api/v1/qep/translation/editions").json()
+    pick = next(e for e in eds["editions"] if e["edition"] == "en.pickthall")
+    assert (pick["source_row"], pick["source_row_status"]) == ("pickthall-translation", row["status"]), pick
+    assert pick["licence_basis"] == row["licence_basis"] and pick["first_published"] == row["first_published"]
+    api_src = (root / "agentic_core/religious_domain/api.py").read_text(encoding="utf-8")
+    for typed in ("the translator died in", "life-plus-70", "entered the public domain there", '"first_published": 1930'):
+        assert typed not in api_src, ("the basis is typed in the route's code again", typed)
+
+    class _Tr:
+        def __init__(self, *a, **k):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *a):
+            return False
+
+        async def get(self, url):
+            class _R:
+                status_code = 200
+
+                def raise_for_status(self):
+                    return None
+
+                def json(self):
+                    return {"data": {"edition": {"identifier": "en.pickthall"}, "text": "w1722 made-up words"}}
+            return _R()
+    monkeypatch.setattr(_rd.httpx, "AsyncClient", _Tr)
+    monkeypatch.setattr(_rd, "_cache_read", lambda key: None)
+    monkeypatch.setattr(_rd, "_cache_write", lambda key, data: None)
+    one = client.get("/api/v1/qep/translation/1/2").json()
+    assert (one["source_row"], one["source_row_status"]) == ("pickthall-translation", row["status"]), one
+    assert one["licence_basis"] == row["licence_basis"] and one["is_quran_text"] is False
+    #  M04 (W1725) in the base: the answer names the translation's own row beside the service's, with its status
+    assert [r["id"] for r in one["register_rows"]] == ["alquran-cloud-terms", "pickthall-translation"], one
+    assert one["translation_row"] == "pickthall-translation" and row["status"] in one["translation_row_basis"], one
+    assert "pickthall-translation" in one["credit"] and "not yet in the register" not in one["credit"], one["credit"]
+
+    #  6. NO MOUNTED ROUTE SHOWS A PUBLISHED COMMENTARY
+    fetch = re.compile(r"def get_tafsir|get_tafsir\(|[\"'/]tafsirs?/|QuranComConnector")
+    naming = []
+    for base in ("agentic_core", "apps/workstation-superapp/src", "products"):
+        for p in (root / base).rglob("*"):
+            if p.suffix in (".py", ".ts", ".tsx", ".js") and "node_modules" not in p.parts and p.is_file():
+                if fetch.search(p.read_text(encoding="utf-8", errors="replace")):
+                    naming.append(str(p.relative_to(root)).replace("\\", "/"))
+    dormant = "agentic_core/orchestration/symbiosis/connectors.py"
+    assert dormant in naming and all(n == dormant or n.startswith("agentic_core/reactor/") for n in naming), naming
+    importers = []
+    imp = re.compile(r"^\s*(?:from\s+agentic_core\.(?:orchestration|orchestrator)\.symbiosis(?:\.connectors)?\s+import|"
+                     r"import\s+agentic_core\.(?:orchestration|orchestrator)\.symbiosis)", re.M)
+    for p in (root / "agentic_core").rglob("*.py"):
+        if imp.search(p.read_text(encoding="utf-8", errors="replace")):
+            importers.append(str(p.relative_to(root)).replace("\\", "/"))
+    shim = "agentic_core/orchestrator/symbiosis/connectors.py"
+    assert all(i.startswith("agentic_core/reactor/") or i == shim for i in importers), importers
+    from agentic_core.app_mvp import app as _app
+    mods = {getattr(getattr(r, "endpoint", None), "__module__", "") for r in _app.routes}
+    assert not {m for m in mods if "symbiosis" in m or m.startswith("agentic_core.reactor")}, mods
+    tafsir = rows["quran-foundation-tafsir-terms"]
+    assert tafsir["status"] == "named_not_read" and not tafsir.get("permits"), tafsir
+
+    #  7. THE ROWS (found by title)
+    items = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+    by = lambda start: [r for r in items if r.get("title", "").startswith(start)]
+    fu1885 = by("The statute panel's fidelity check says the text shown was compared character for character")
+    assert len(fu1885) == 1 and (fu1885[0]["status"] == "open" or fu1885[0].get("closed_by") == "W1722"), fu1885
+    fu1889 = by("The Pickthall translation the Quran platform serves has no row in the register of sources")
+    assert len(fu1889) == 1, fu1889
+    if row["status"] == "current":
+        assert fu1889[0]["status"] == "open" or fu1889[0].get("closed_by") == "W1722", fu1889
+    else:
+        assert fu1889[0]["status"] == "open" and "W1722 (2026-11-28)" in (fu1889[0].get("note") or ""), fu1889
+    fu1081 = by("The terms on which a published commentary may be shown have not been read for any work")
+    assert len(fu1081) == 1 and fu1081[0]["status"] == "open", "FU-1081 is held, not closed"
+    lim = by("A statute provision whose words sit in a list, a block of text or closing words after its limbs is refused")
+    assert len(lim) == 1 and lim[0]["status"] == "open" and lim[0]["slot"] == "P5.20", "the first reading's limits row"
+
+
+def test_w1724_the_public_repository_holds_none_of_the_quran_foundations_content_and_no_model_or_store_receives_it(
+        client, monkeypatch, tmp_path):
+    """W1724 (P5.17; FU-1908 and FU-1910 closed). The developer terms, read whole by the Owner on 2026-11-22, forbid
+    redistributing the content (a public repository included) and using it to train, fine-tune, evaluate or develop an AI
+    model, with no exception. Two saved answers of the foundation's API, and the fetcher that wrote them, were tracked
+    under _archive. Held here:
+    1. the scan (scripts/quran_content_scan.py) over the tree finds no saved answer, audio file, Mushaf font or image or
+       content address outside its allowed list, each allowed path with why; and it finds planted saved answers (a
+       verse, a translation, a tafsir answer, timings, chapter metadata, an audio file, a font) in a temporary tree;
+    2. the register row's repository_checked record holds what was searched, found, taken out and how far history was;
+    3. the reading module's header names train, fine-tune, evaluate and develop, and the week;
+    4. the census: the importers are the listed modules; the three recitation routes, driven with the publisher
+       stubbed, make no gateway call and write nothing under the data root; no script, calibration or evaluation set
+       or test fixture names the module or its hosts;
+    5. FU-1908 and FU-1910 open or closed by W1724 (by title), and the two rows part 2 registers open."""
+    import json
+    import os
+    import pathlib
+    import re
+    import sys
+    root = pathlib.Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "scripts"))
+    import quran_content_scan as _qs
+
+    #  1. THE SCAN, over the tree and over planted answers
+    res = _qs.scan(root)
+    assert res["examined"] > 3000 and res["findings"] == [], res["findings"]
+    for rel, why in res["allowed"].items():
+        assert len(why) > 30 and not rel.startswith("_archive/ingest/"), (rel, why)
+    assert not any(a.startswith("scripts/") and a != "scripts/quran_content_scan.py" for a in _qs.ALLOWED), _qs.ALLOWED
+    assert "_archive/" not in _qs.SKIP and "docs/fidelity_runs/" in _qs.SKIP
+    gone = root / "_archive/ingest/sources/Religion/QuranEducation/quran_text"
+    for name in ("surah_1_verses_page_1.json", "surah_1_metadata.json", "fetch_quran_api.py"):
+        assert not (gone / name).exists(), name
+    planted = tmp_path / "planted"
+    (planted / "data").mkdir(parents=True)
+    host = _qs.hosts()[0]
+    shapes = {
+        "data/verses.json": {"verses": [{"verse_key": "9:9", "words": [{"position": 1}]}]},
+        "data/translation.json": {"translations": [{"resource_id": 99, "text": "w1724 made-up"}]},
+        "data/tafsir.json": {"tafsir": {"resource_id": 98, "text": "w1724 made-up"}},
+        "data/timings.json": {"audio_file": {"timestamps": [{"verse_key": "9:9", "segments": [[1, 0, 9]]}]}},
+        "data/chapter.json": {"chapter": {"name_arabic": "".join(chr(c) for c in (0x627, 0x628)), "bismillah_pre": True}},
+    }
+    for rel, body in shapes.items():
+        (planted / rel).write_text(json.dumps(body), encoding="utf-8")
+    (planted / "data/notes.txt").write_text(f"saved from https://{host}/content/api/v4/x\n", encoding="utf-8")
+    (planted / "data/r.mp3").write_bytes(b"\0")
+    (planted / "data/mushaf_page.woff2").write_bytes(b"\0")
+    (planted / "data/ok.json").write_text(json.dumps({"name_arabic": "w1724 a key alone is not an answer"}),
+                                          encoding="utf-8")
+    (planted / "data/marked.txt").write_text("".join(chr(c) for c in (0x628, 0x64E, 0x62A)), encoding="utf-8")
+    got = _qs.scan(planted, files=[str(p.relative_to(planted)) for p in planted.rglob("*") if p.is_file()], allowed={})
+    found = {f["path"] for f in got["findings"]}
+    assert found == set(shapes) | {"data/notes.txt", "data/r.mp3", "data/mushaf_page.woff2"}, got["findings"]
+    #  review 1: a marked Arabic run is counted (chr()-built abjad letters and one mark, no scripture), and the scan
+    #  holds no Arabic of its own, so it never lists itself for the reader
+    assert got["arabic_marked_runs"].get("data/marked.txt") == 1, got["arabic_marked_runs"]
+    assert "scripts/quran_content_scan.py" not in res["arabic_marked_runs"], "the scan counts its own pattern"
+
+    #  2. THE RECORD in the register
+    reg = json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))
+    row = next(r for r in reg["rows"] if r["id"] == "quran-foundation-developer-terms")
+    rec = row["repository_checked"]
+    assert rec["on"] == "2026-11-28" and "W1724" in rec["by"], rec
+    for key in ("searched", "found", "taken_out", "history"):
+        assert isinstance(rec.get(key), str) and len(rec[key]) > 40, key
+    assert "surah_1_verses_page_1.json" in rec["found"] and "git log --all -S" in rec["history"]
+    assert "KEEPS" in rec["history"] and "shallow" in rec["history"], rec["history"]
+    how = row["how_each_condition_is_kept"]
+    assert "is a row of P5.17" not in how and "test_w1724" in how and "test_w704" in how, how
+    for word in ("train", "fine-tune", "evaluate", "develop"):
+        assert word in how, word
+
+    #  3. THE HEADER
+    qf = (root / "agentic_core/religious_domain/quran_foundation.py").read_text(encoding="utf-8")
+    head = qf.split('"""', 2)[1]
+    for word in ("train", "fine-tune", "evaluate", "develop", "one week", "no exception", "public repository",
+                 "retrieval-augmented generation", "2026-11-22"):
+        assert word in head, word
+    assert "no model is trained on the content" not in head, "the reading of 2026-10-12 is back"
+
+    #  4. THE CENSUS of uses
+    texts = {}
+    for base in ("agentic_core", "apps/workstation-superapp/src", "scripts", "products", "integration_tests"):
+        for p in (root / base).rglob("*"):
+            if p.is_file() and p.suffix in (".py", ".ts", ".tsx", ".js", ".mjs", ".json") and "node_modules" not in p.parts:
+                texts[str(p.relative_to(root)).replace("\\", "/")] = p.read_text(encoding="utf-8", errors="replace")
+    importers = sorted(k for k, v in texts.items() if k.endswith(".py") and re.search(
+        r"(?:from\s+agentic_core\.religious_domain\s+import\s+[^\n]*\bquran_foundation\b|"
+        r"agentic_core\.religious_domain\.quran_foundation)", v) and k != "integration_tests/test_mvp_spine.py")
+    assert importers == ["agentic_core/religious_domain/api.py"], importers
+    hosts = [h for h in row["hosts"]]
+    naming_hosts = sorted(k for k, v in texts.items() if any(h in v for h in hosts)
+                          and k != "integration_tests/test_mvp_spine.py")
+    assert naming_hosts == ["agentic_core/religious_domain/quran_foundation.py"], naming_hosts
+    held = re.compile(r"quran_foundation|" + "|".join(re.escape(h) for h in hosts) + r"|api\.quran\.com")
+    for k, v in texts.items():
+        if k == "scripts/quran_content_scan.py":
+            continue            # the scan names the address it looks for and reads the hosts from the register
+        if (k.startswith("scripts/") or "/fixtures/" in k or k.endswith(".fixture.json") or "calibration" in k.lower()
+                or "eval" in k.lower().rsplit("/", 1)[-1]):
+            assert not held.search(v), ("a script, fixture or calibration or evaluation set names the content", k)
+
+    from agentic_core.ai.gateway import gateway as _gw
+    from agentic_core.religious_domain import quran_foundation as _qf
+    calls = []
+
+    async def _no_model(*a, **k):
+        calls.append(a[:1])
+        raise AssertionError("a model was given the foundation's content")
+    for name in ("query", "query_meta", "stream", "stream_meta"):
+        monkeypatch.setattr(_gw, name, _no_model)
+
+    async def _reciters():
+        return {"reciters": [{"id": 7, "name": "W1724 STAND-IN"}]}
+
+    async def _audio(chapter, reciter_id):
+        return {"audio_url": "https://audio.example/w1724.mp3", "verses": [], "words_timed": 0}
+    monkeypatch.setattr(_qf, "chapter_reciters", _reciters)
+    monkeypatch.setattr(_qf, "chapter_audio", _audio)
+    data_root = pathlib.Path(os.environ.get("WORKSTATION_DATA_DIR") or os.environ.get("DATA_DIR") or root / "data")
+
+    def snapshot():
+        return {str(p): p.stat().st_mtime_ns for p in data_root.rglob("*") if p.is_file()} if data_root.exists() else {}
+    before = snapshot()
+    for path in ("/api/v1/qep/recitation/source", "/api/v1/qep/recitation/reciters",
+                 "/api/v1/qep/recitation/audio/1?reciter_id=7"):
+        r = client.get(path)
+        assert r.status_code == 200, (path, r.status_code, r.text[:200])
+    assert calls == [], "a recitation route called a model"
+    assert snapshot() == before, "a recitation route wrote under the data root"
+    api_src = texts["agentic_core/religious_domain/api.py"]
+    for fn in ("recitation_source", "recitation_reciters", "recitation_audio"):
+        body = api_src[api_src.index(f"async def {fn}("):]
+        body = body[:body.index("\n@router")]
+        assert not re.search(r"gateway|ai_text|query_meta|_cache_write|atomic_write|open\(", body), fn
+
+    #  5. THE ROWS (found by title)
+    items = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+    by = lambda start: [r for r in items if r.get("title", "").startswith(start)]
+    for start in ("The public repository is not checked for Quran Foundation content or raw API data",
+                  "No use the platform makes of Quran Foundation content is checked against the developer terms"):
+        rows = by(start)
+        assert len(rows) == 1 and (rows[0]["status"] == "open" or rows[0].get("closed_by") in ("W1722", "W1724")), start
+    for start in ("Dormant code names the Quran Foundation's older public API",
+                  "Tracked files carry runs of Arabic script with vowel or Quranic marks"):
+        rows = by(start)
+        assert len(rows) == 1 and rows[0]["status"] == "open" and "W1724" in rows[0]["source"], start
+
+
+def test_w1807_guidance_and_one_judgment_are_shown_word_for_word_from_their_publishers_and_nothing_indexes_judgments(
+        client, monkeypatch, tmp_path):
+    """W1807 (P5.20 clause 1; two rows registered and closed). Official guidance is fetched from GOV.UK on request, only
+    for a page that is a register row, and one judgment from the official judgments service by its neutral citation;
+    each is shown word for word with the publisher, the address, the date fetched and the licence from its row, under
+    the strict check (statute.strict, W1722's), and nothing is kept but a row saying what was read and when. Held here,
+    with the network replaced (hand-made samples in the publishers' shapes):
+    L1 guidance on a registered path: each part word for word, publisher, address, date, licence; an unregistered path
+       refused; a planted one-character difference refused by the strict check;
+    L2 one judgment: quoted, licence, address; a search or list path refused; after the call the data root holds no
+       judgment text, only a read row;
+    L3 only judgment.py names the service's host (an import and literal scan), and no store module mentions judgments;
+    L4 no outside model is reached (the gateway made to raise); the outbound request carries only the address;
+    L5 the coverage rows, the licence rows, and the rendered panels' captured answers are the routes' own."""
+    import ast
+    import json
+    import os
+    import pathlib
+    import re
+    import httpx
+    import agentic_core.api.law as _law
+    from agentic_core.ai.gateway import gateway as _gw
+    from agentic_core.legal import guidance as _gd, judgment as _jd, reads as _reads, statute as _st
+    root = pathlib.Path(__file__).resolve().parents[1]
+    guide = (root / "integration_tests/fixtures/guidance_sample_w1807.json").read_text(encoding="utf-8")
+    judg = (root / "integration_tests/fixtures/judgment_sample_w1807.xml").read_text(encoding="utf-8")
+    assert "It is not guidance and quotes none" in guide and "It is not a judgment and quotes none" in judg
+    sent = []
+
+    class _Resp:
+        def __init__(self, status, text, host):
+            self.status_code, self.text, self.url = status, text, httpx.URL(f"https://{host}/x")
+
+        def json(self):
+            return json.loads(self.text)
+
+    class _Client:
+        answer = None
+
+        def __init__(self, *a, **k):
+            sent.append(("client", sorted(k)))
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *a):
+            return False
+
+        async def get(self, url, **k):
+            sent.append(("get", url, k))
+            return type(self).answer
+    monkeypatch.setattr(_gd.httpx, "AsyncClient", _Client)
+    reads_file = tmp_path / "law_reads" / "reads.jsonl"
+    monkeypatch.setattr(_reads, "_file", lambda: reads_file)
+
+    async def _no_model(*a, **k):
+        raise AssertionError("a model was called to show guidance or a judgment")
+    for name in ("query", "query_meta", "stream", "stream_meta"):
+        monkeypatch.setattr(_gw, name, _no_model)
+    monkeypatch.setattr(_law, "ai_text", _no_model)
+
+    #  L1 GUIDANCE on a registered path
+    assert "/employment-tribunals" in _gd.registered_paths()
+    _Client.answer = _Resp(200, guide, "www.gov.uk")
+    r = client.get("/api/v1/law/guidance/employment-tribunals")
+    assert r.status_code == 200, r.text[:400]
+    g = r.json()
+    raw = json.loads(guide)
+    assert [p["text"] for p in g["parts"]] == [
+        "Made-up first part", "WORDS-ONE of the first linked paragraph, then a comma.", "A made-up heading",
+        "WORDS-A the first item", "WORDS-B the second item", "Made-up second part",
+        "WORDS-TWO the second part’s paragraph.", "WORDS-THREE after the table."], g["parts"]
+    assert [p["kind"] for p in g["parts"]][:4] == ["heading", "paragraph", "heading", "item"]
+    assert g["publisher"] == "GOV.UK" and g["address"] == "https://www.gov.uk/employment-tribunals"
+    assert g["read_at"] == "https://www.gov.uk/api/content/employment-tribunals" and g["fetched_at"]
+    assert g["publisher_updated"] == raw["public_updated_at"] and "contains 1 table" in g["not_shown"]
+    reg = {x["id"]: x for x in json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))["rows"]}
+    lic = reg["gov-uk-content-reuse"]
+    assert g["licence"] == {"row": lic["id"], "name": lic["names"][-1], "says": lic["licence_says"],
+                            "page": lic["page"], "read_on": lic["read_on"]}, g["licence"]
+    assert lic["status"] == "current" and lic["read_on"] == "2026-11-28" and "W1807" in lic["read_by"]
+    assert g["fidelity"]["matches"] is True and "It checks the copy, not the guidance" in g["fidelity"]["basis"]
+    assert g["stored"] is False and g["composed"] is False and "not advice" in g["what_this_is"]
+    #  one part of a guide, named by the guide's own path
+    for path in ("not-a-row", "guidance/not-a-row-either", "api/content/x", "employment-tribunals/../x"):
+        bad = client.get(f"/api/v1/law/guidance/{path}")
+        assert bad.status_code == 422 and "Nothing was fetched" in bad.json()["detail"], (path, bad.text[:200])
+    n = len(sent)
+    assert client.get("/api/v1/law/guidance/not-a-row").status_code == 422 and len(sent) == n, "fetched before refusing"
+    #  the strict check: a one-character difference between the two readings is refused, nothing shown
+    real_parts = _gd.body_parts
+    for name, how in (("one character", lambda ps: ps[0].update(text=ps[0]["text"].replace("comma", "coma"))),
+                      ("a word dropped", lambda ps: ps[0].update(text=ps[0]["text"].replace("first ", "", 1))),
+                      ("the page's last part dropped",
+                       lambda ps: ps.pop() if ps and ps[-1]["text"].startswith("WORDS-THREE") else None),
+                      ("a middle part dropped", lambda ps: ps.pop(1))):
+        def _faulty(html, how=how):
+            ps, t = real_parts(html)
+            ps = [dict(p) for p in ps]
+            how(ps)
+            return ps, t
+        monkeypatch.setattr(_gd, "body_parts", _faulty)
+        f = client.get("/api/v1/law/guidance/employment-tribunals")
+        assert f.status_code == 502 and "is not the publisher's text read a second time" in f.json()["detail"], (name, f.text[:300])
+        assert "WORDS-" not in f.json()["detail"]
+    monkeypatch.setattr(_gd, "body_parts", real_parts)
+    _Client.answer = _Resp(200, guide, "example.org")
+    assert "somewhere other than the publisher" in client.get("/api/v1/law/guidance/employment-tribunals").json()["detail"]
+
+    #  L2 ONE JUDGMENT
+    monkeypatch.setattr(_jd.httpx, "AsyncClient", _Client)
+    _Client.answer = _Resp(200, judg, "caselaw.nationalarchives.gov.uk")
+    j = client.get("/api/v1/law/judgment/[2099] UKSC 1", params={"paragraph": "1", "to": "3"})
+    assert j.status_code == 200, j.text[:400]
+    jj = j.json()
+    assert jj["quoted"] == [
+        {"paragraph": 1, "blocks": ["WORDS-ONE of the first paragraph, marked up, then a comma."]},
+        {"paragraph": 2, "blocks": ["WORDS-TWO the second paragraph continues.", "WORDS-THREE its second block."]},
+        {"paragraph": 3, "blocks": ["(a)", "WORDS-A the first limb; and", "(b)", "WORDS-B the second limb."]}], jj["quoted"]
+    assert "footnote" not in json.dumps(jj["quoted"]) and "footnotes" in jj["not_shown"]
+    assert jj["address"] == "https://caselaw.nationalarchives.gov.uk/uksc/2099/1" and jj["name"] and jj["judgment_dated"] == "2099-01-02"
+    assert sent[-1][1] == "https://caselaw.nationalarchives.gov.uk/uksc/2099/1/data.xml" and sent[-1][2] == {}, sent[-1]
+    tna = reg["tna-find-case-law-permission"]
+    assert jj["licence"]["row"] == tna["id"] and jj["licence"]["name"] == "Open Justice Licence" and jj["licence"]["says"] == tna["says"]
+    assert jj["licence"]["licence_text"]["row"] == "open-justice-licence" and reg["open-justice-licence"]["status"] in (
+        "named_not_read", "current")
+    assert "no search, list, feed or store of judgments" in jj["no_index"] and jj["stored"] is False
+    for cite, params in (("search", {"paragraph": "1"}), ("uksc/2099/1/search", {"paragraph": "1"}), ("uksc/2099/atom.xml", {"paragraph": "1"}),
+                         ("atom.xml", {"paragraph": "1"}), ("[2099] UKSC 1", {"paragraph": "1", "to": "40"}),
+                         ("[2099] UKSC 1", {}), ("list", {"paragraph": "1"}), ("[2099] XYZ 1", {"paragraph": "1"})):
+        n = len(sent)
+        bad = client.get(f"/api/v1/law/judgment/{cite}", params=params)
+        assert bad.status_code == 422 and "Nothing was fetched" in bad.json()["detail"] and len(sent) == n, (cite, bad.text[:200])
+        if cite in ("search", "list", "atom.xml", "uksc/2099/1/search"):
+            assert "there is no search, list, feed or store of judgments here" in bad.json()["detail"], (cite, bad.text)
+    assert client.get("/api/v1/law/judgment/uksc/2099/1", params={"paragraph": "9"}).status_code == 404
+    real_first = _jd.first_reading
+
+    def _one_off(xml_text, frm, to):
+        got = real_first(xml_text, frm, to)
+        got["quoted"][0]["blocks"][0] = got["quoted"][0]["blocks"][0].replace("comma", "coma")
+        return got
+    monkeypatch.setattr(_jd, "first_reading", _one_off)
+    f = client.get("/api/v1/law/judgment/[2099] UKSC 1", params={"paragraph": "1"})
+    assert f.status_code == 502 and "is not the publisher's text read a second time" in f.json()["detail"], f.text[:300]
+    monkeypatch.setattr(_jd, "first_reading", real_first)
+    #  nothing kept but read rows: the kind, the address, the time
+    kept = [json.loads(x) for x in reads_file.read_text(encoding="utf-8").splitlines()]
+    assert kept and all(set(k) == {"kind", "address", "read_at"} for k in kept), kept
+    assert {k["kind"] for k in kept} == {"guidance", "judgment"}
+    data_root = pathlib.Path(os.environ.get("WORKSTATION_DATA_DIR") or os.environ.get("DATA_DIR") or root / "data")
+    for p in list(data_root.rglob("*")) + list(tmp_path.rglob("*")):
+        if p.is_file() and p.stat().st_size < 5_000_000:
+            body = p.read_bytes()
+            assert b"WORDS-ONE of the first paragraph" not in body and b"WORDS-TWO the second" not in body, p
+
+    #  L3 THE SERVICE'S HOST IS NAMED ONLY IN judgment.py; no store module mentions judgments
+    host = "caselaw.nationalarchives.gov.uk"
+    naming = []
+    for base in ("agentic_core", "apps/workstation-superapp/src", "scripts"):
+        for p in (root / base).rglob("*"):
+            if p.is_file() and p.suffix in (".py", ".ts", ".tsx", ".js") and "node_modules" not in p.parts:
+                if host in p.read_text(encoding="utf-8", errors="replace"):
+                    naming.append(str(p.relative_to(root)).replace("\\", "/"))
+    assert naming == ["agentic_core/legal/judgment.py"], naming
+    jsrc = (root / "agentic_core/legal/judgment.py").read_text(encoding="utf-8")
+    tree = ast.parse(jsrc)
+    called = {(c.func.attr if isinstance(c.func, ast.Attribute) else getattr(c.func, "id", None))
+              for c in ast.walk(tree) if isinstance(c, ast.Call)}
+    assert not called & {"open", "write_text", "write_bytes", "atomic_write_json", "dump", "mkdir", "data_path"}, called
+    assert {n.name for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))} >= {"address", "quote"}
+    for word in ("def search", "def index", "def feed", "def bulk", "def list_", "chroma", "vector", "embedding"):
+        assert word not in jsrc.split('"""', 2)[2].lower(), word
+    routes = [getattr(x, "path", "") for x in __import__("agentic_core.app_mvp", fromlist=["app"]).app.routes]
+    assert [x for x in routes if "judgment" in x] == ["/api/v1/law/judgment/{citation:path}"], [x for x in routes if "judgment" in x]
+    for p in (root / "agentic_core").rglob("*.py"):
+        rel = str(p.relative_to(root)).replace("\\", "/")
+        if rel in ("agentic_core/legal/judgment.py", "agentic_core/api/law.py"):
+            continue
+        t = p.read_text(encoding="utf-8", errors="replace")
+        if re.search(r"\b(write_text|write_bytes|atomic_write_json|json\.dump)\b", t) and re.search(
+                r"legal\.judgment|from agentic_core\.legal import [^\n]*\bjudgment\b", t):
+            raise AssertionError(f"a store module reads the judgments module: {rel}")
+    rsrc = (root / "agentic_core/legal/reads.py").read_text(encoding="utf-8")
+    assert 'KEPT = ("kind", "address", "read_at")' in rsrc and "text" not in re.findall(r'row = \{([^}]*)\}', rsrc)[0]
+
+    #  L4 the outbound request carries only the address: no params, no body, no headers but the client's own
+    assert all(s[2] == {} for s in sent if s[0] == "get"), [s for s in sent if s[0] == "get" and s[2]]
+
+    #  L5 the coverage rows, and the panels' captured answers are the routes' own
+    cov = {x["id"]: x for x in json.loads((root / "docs/COVERAGE_REGISTER.json").read_text(encoding="utf-8"))["rows"]}
+    for cid in ("law-guidance-verbatim", "law-judgment-verbatim"):
+        assert cov[cid]["state"] == "journey" and cov[cid]["driven_by"].startswith("test_w1807_"), cov[cid]
+    cap = json.loads((root / "apps/workstation-superapp/src/components/law/LawSources.fixture.json").read_text(encoding="utf-8"))
+    _Client.answer = _Resp(200, guide, "www.gov.uk")
+    again = client.get("/api/v1/law/guidance/employment-tribunals").json()
+    strip = lambda d: {k: v for k, v in d.items() if k != "fetched_at"}
+    assert strip(cap["guidance"]["body"]) == strip(again), "the guidance panel's captured answer is not the route's"
+    _Client.answer = _Resp(200, judg, "caselaw.nationalarchives.gov.uk")
+    again = client.get("/api/v1/law/judgment/[2099] UKSC 1", params={"paragraph": "1", "to": "3"}).json()
+    assert strip(cap["judgment"]["body"]) == strip(again), "the judgment panel's captured answer is not the route's"
+    assert cap["guidance_refused"]["status"] == 422 and cap["judgment_refused"]["status"] == 422
+    page = (root / "apps/workstation-superapp/src/pages/domains/LawHub.tsx").read_text(encoding="utf-8")
+    assert page.count("<GuidancePanel />") == 1 and page.count("<JudgmentPanel />") == 1
+
+    #  the rows (found by title)
+    items = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+    for start in ("Official guidance is not fetched on request", "No judgment can be read on request"):
+        rows = [x for x in items if x.get("title", "").startswith(start)]
+        assert len(rows) == 1 and rows[0]["slot"] == "P5.20" and (
+            rows[0]["status"] == "open" or rows[0].get("closed_by") in ("W1722", "W1807")), (start, rows)

@@ -28093,10 +28093,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.20",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1722",
       "note": "",
-      "slot_source": "P5.20, whose statute panel quotes and does not compose"
+      "slot_source": "P5.20, whose statute panel quotes and does not compose",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The statute panel's fidelity check says the text shown was compared character for character with the text read from the publisher, but it compares the parsed text with a hash taken from that same parse, so it can never fail\". Built in W1722 (merged round M09, landed as W1722, 2026-11-28) and held by test_w1722. provision() (agentic_core/legal/statute.py) now compares each part about to be shown - its level, its number and its words - with the same part read a SECOND way from the publisher's answer to that request: second_reading() reads the raw answer by its tags (a regular-expression reading of the text, not ElementTree, _lines or shown_text), takes the mark-up away (an inline tag leaves nothing, as the publisher's inline mark-up adds no space), decodes entities, makes whitespace single spaces as the first reading does, and sets a table aside, as the answer already says (not_shown); verbatim() compares part by part and, through strict(), says where the first difference is (the part and the character) without quoting any text. Any difference refuses the answer: the route answers 502 \"No provision is shown: the text about to be shown is not the publisher's text read a second time (...), so none of it is shown ... Nothing was composed in its place.\" The basis says exactly that comparison, keeps \"an automated check by this platform\" and \"It checks the copy, not the law\", and says nothing more. The sha256 stays as a record; fidelity(parts, sha256) keeps test_w724's contract and its basis now says it is a record of the copy, not a comparison with the publisher's answer. Driven: a word dropped, one character changed, two parts swapped, a part added and a number changed in the first reading are each refused; an entity, a non-breaking space, a footnote reference, inline amendment mark-up and a quoted attribute holding \">\" read the same both ways; a table is set aside and said; and a word the first reading does not show (in a list it does not read) is now a difference, not a silent omission, as are closing words after a part's own limbs, which the first reading would show before the limbs (review 1); a row registered by part 2 (by title: \"A statute provision whose words sit in a list, a block of text or closing words after its limbs is refused rather than shown, ...\") carries showing those words in the publisher's place. Nothing in statute.py writes (a writer scan). plain() and strict() are the one strict check guidance.py and judgment.py reuse (W1807). 13 python blinds for this guard (of 33 for the round) turn it red."
     },
     {
       "id": "FU-1886",
@@ -28165,7 +28168,7 @@
       "slot": "P5.17",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "W1722 (2026-11-28): the tree half is built - docs/SOURCES.json row pickthall-translation (named_not_read, the platform's own reading stated as the platform's), the route's licence basis read from the row with no copy in code, and both translation answers name the row and its status (test_w1722). OPEN, waiting on OUTSIDE READING: a library catalogue's record of the 1930 first publication and a record of the translator's death in 1936. This session's network reached no catalogue (each refused at the network's proxy); a session that can reach one, or the Owner's local session, reads both, enters page, read_on and read_by on the row, sets it current, and closes this row.",
       "slot_source": "P5.17 clause 6 (every source a row with its terms); it bears on P5.20's translations too"
     },
     {
@@ -28516,10 +28519,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1722",
       "note": "",
-      "slot_source": "P5.17, clauses 6 and 7: the foundation's terms and its developer account are this item's, and the router names no item for the Quran platform's files"
+      "slot_source": "P5.17, clauses 6 and 7: the foundation's terms and its developer account are this item's, and the router names no item for the Quran platform's files",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The public repository is not checked for Quran Foundation content or raw API data, which the foundation's developer terms forbid redistributing\". Built in W1724 (inside merged round M09, landed as W1722, 2026-11-28) and held by test_w1724. scripts/quran_content_scan.py (new) reads every tracked file (git ls-files; docs/fidelity_runs/ never opened; node_modules, .git, virtual environments and caches skipped, _archive not) and reports by path only, never content: saved answers of the foundation's APIs by their shapes (a verse with its words or its page and juz, Uthmani text, recitation audio, chapter recitations, timings, a translation or tafsir with a resource id, reflections, a chapter's metadata), content addresses (the hosts the register's row names, read from the row, and the older public API's content path), audio files, Mushaf fonts and page images by name, and Arabic-script runs with vowel or Quranic marks (counted, not judged). It found two saved answers of the foundation's public v4 API and the fetcher that wrote them (_archive/ingest/sources/Religion/QuranEducation/quran_text/surah_1_verses_page_1.json, surah_1_metadata.json, fetch_quran_api.py), which w1722_apply.py takes out of the tree by literal path; seven allowed paths name the keys or addresses, each with why. History KEEPS the two answers: a bounded search (git log --all -S for five markers, paths and commits only) finds them in a27f491b (W555), the working copy's shallow boundary, so earlier history was not searched; no history is rewritten (the Owner's ruling of 14 Oct), and copies made while the repository was public cannot be recalled. The register row quran-foundation-developer-terms carries the record (repository_checked: on, by, searched, found, taken_out, history). The guard drives the scan over the tree (nothing outside the allowed list) and over planted answers in a temporary tree (a verse, a translation, a tafsir answer, timings, chapter metadata, a content address, an audio file and a Mushaf font each found; a key alone not). Arabic-script runs found in tracked files that are not the foundation's are registered for a reader to classify (W1722 part 2, by title)."
     },
     {
       "id": "FU-1909",
@@ -28553,10 +28559,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1722",
       "note": "",
-      "slot_source": "P5.17, clauses 6 and 7: the foundation's terms and its developer account are this item's, and the router names no item for the Quran platform's files"
+      "slot_source": "P5.17, clauses 6 and 7: the foundation's terms and its developer account are this item's, and the router names no item for the Quran platform's files",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No use the platform makes of Quran Foundation content is checked against the developer terms' clause forbidding its use to train, fine-tune, evaluate or develop AI models\". Built in W1724 (inside merged round M09, landed as W1722, 2026-11-28) and held by test_w1724. agentic_core/religious_domain/quran_foundation.py's header is rewritten to the terms as the Owner read them whole on 2026-11-22: the four forbidden uses (train, fine-tune, evaluate, develop) with no exception; retrieval-augmented generation permitted only inside the app (none is done); caching one week at most with the row's exceptions (nothing is stored); no redistribution, a public repository included; credentials on a server; production only after the publisher's approval. The census in the guard: the only module that imports the reading module is the route module (agentic_core/religious_domain/api.py); the only module that names its hosts is the reading module; the three recitation routes, driven with the publisher stubbed and every gateway entry point made to raise, make no gateway or model call and write nothing under the data root, and their handlers name no gateway, composer or writer; no script, calibration or evaluation set and no test fixture names the module, its hosts or the older API (the scan itself excepted, which reads the hosts from the register). The row's how_each_condition_is_kept now says each condition and the test that holds it, in place of \"is a row of P5.17\". The dormant connector (the older public API, unreachable) is registered as a low row for a hygiene round (W1722 part 2, by title), not edited here."
     },
     {
       "id": "FU-1911",
@@ -31277,6 +31286,104 @@
       "note": "",
       "slot_source": "P5.17 clause 6 (every source a row in the register with its terms and the date read) and the restart's rounds R1 and R2 (the Owner's QEP Restart Vision and rulings of 2026-11-22)",
       "tier": 2
+    },
+    {
+      "id": "FU-2049",
+      "title": "Official guidance is not fetched on request: no GOV.UK page that is a register row is shown word for word with its publisher, address, date fetched and licence (P5.20 clause 1)",
+      "why": "P5.20 clause 1 (the Owner, 2026-10-13): the text of official guidance is fetched from its publisher on request and shown word for word, with the publisher, the address, the date fetched and the licence it is reused under, and nothing fetched is stored beyond the request but a row saying what was read and when. The tree had only the statute reader (agentic_core/legal/statute.py): no guidance reader in legal/. ACCEPT: GET /api/v1/law/guidance/{path} fetches a GOV.UK page only when it is a current register row, shows each part word for word under the strict check, says the licence from its own row, refuses any other path naming the rule, and keeps only a read row.",
+      "source": "W1807 (M09, P5.20 clause 1: guidance and one judgment, verbatim on request)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/legal/guidance.py",
+        "agentic_core/api/law.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.20",
+      "status": "done",
+      "closed_by": "W1722",
+      "note": "",
+      "slot_source": "P5.20 clause 1, the Owner's five recommendations accepted on 2026-10-13",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Official guidance is not fetched on request: no GOV.UK page that is a register row is shown word for word with its publisher, address, date fetched and licence (P5.20 clause 1)\". Registered and built in W1807 (inside merged round M09, landed as W1722, 2026-11-28; registered by w1722_part2_apply.py, id as on this tree - find it by its title) and held by test_w1807. GET /api/v1/law/guidance/{path} (agentic_core/legal/guidance.py, new) fetches one GOV.UK page through GOV.UK's content API on a person's request, only when its path is a current row of the register of sources of a guidance kind (any other path is refused with 422 before anything is fetched, naming the rule); a redirect off www.gov.uk, a 404 or another status is refused. The body's text parts (headings, paragraphs, list items; a guide's every part, or the one part its path names) are shown word for word with the publisher (GOV.UK), the page's address, the address read, the date fetched, the publisher's last public update and the licence, said from its own new row gov-uk-content-reuse (GOV.UK's terms and conditions, read whole through its content record on 2026-11-28 by this round; the Open Government Licence's own text is NOT READ - its host is refused by this session's network). Each part is found character for character, in order, in the same response read a second way (decoded again and its mark-up taken away by statute.plain, through statute.strict, W1722's check), with nothing left out but a table, which is set aside and said; any difference refuses the answer and shows nothing. Nothing is kept but a row saying what was read and when (agentic_core/legal/reads.py: the kind, the address and the time). No model is called (every gateway entry point made to raise) and the request carries only the address. Two real GOV.UK content records (a guide of nine parts and a detailed guide with a table), read from this session, pass the strict check; the guard uses a hand-made sample. The Law page draws it (components/law/GuidancePanel.tsx; LawSources.test.tsx). Coverage row law-guidance-verbatim."
+    },
+    {
+      "id": "FU-2050",
+      "title": "No judgment can be read on request: none is fetched from the official judgments service and quoted word for word, and nothing holds that no index or bulk fetch of judgments exists without the licence row (P5.20 clause 1)",
+      "why": "P5.20 clause 1 (the Owner, 2026-10-13): one judgment may be fetched on request and quoted; no index, bulk fetch or vector store of judgments exists until the publisher's licence for computational analysis has been granted to the Owner and entered as a row. ACCEPT: no judgment index exists without the licence row. The tree had no judgment reader and no guard on an index. ACCEPT here: GET /api/v1/law/judgment/{citation} fetches one judgment by its neutral citation and quotes the paragraphs asked for word for word with the licence from the register's rows, refuses a search, list or feed, keeps only a read row, and a guard holds that the service's host is named in one module only and no store module holds judgment text.",
+      "source": "W1807 (M09, P5.20 clause 1: guidance and one judgment, verbatim on request)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/legal/judgment.py",
+        "agentic_core/api/law.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.20",
+      "status": "done",
+      "closed_by": "W1722",
+      "note": "",
+      "slot_source": "P5.20 clause 1, the Owner's five recommendations accepted on 2026-10-13",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No judgment can be read on request: none is fetched from the official judgments service and quoted word for word, and nothing holds that no index or bulk fetch of judgments exists without the licence row (P5.20 clause 1)\". Registered and built in W1807 (inside merged round M09, landed as W1722, 2026-11-28; registered by w1722_part2_apply.py, id as on this tree - find it by its title) and held by test_w1807. GET /api/v1/law/judgment/{citation}?paragraph=N[&to=M] (agentic_core/legal/judgment.py, new) fetches ONE judgment, named by its neutral citation ([2099] UKSC 1, [2099] EWHC 1 (Ch)) or the service's own path for it (uksc/2099/1), on a person's request, and quotes the paragraphs asked for, at most ten, word for word (footnotes and tables set aside and said), with the publisher, the address, the date fetched and the licence said from the register's rows (tna-find-case-law-permission, read 2026-10-13 through a summarising fetch; the licence's own text is a new row open-justice-licence, NOT READ: the service's host is refused by this session's network). Each quoted part is found character for character in the same paragraph of the answer read a second way (statute.strict); any difference refuses. A search, a list, a feed or anything that is not one judgment is refused with 422 before anything is fetched, saying there is no search, list, feed or store of judgments because no licence for computational analysis has been granted to the Owner and entered as a row. Nothing is kept but a read row (the kind, the address, the time); after a quote the data root holds no judgment text. The guard holds that only judgment.py names the service's host (in the backend, the pages and the scripts), that it writes nothing, defines no search, index, feed or bulk function and names no vector store, that the one judgment route is the only route that names judgments, and that no store module reads the judgments module. The address shape (/{court path}/{year}/{number}/data.xml) is the platform's own reading, not read at the service's pages (NOT READ); if the service answers otherwise the route says so and shows nothing. The Law page draws it (components/law/JudgmentPanel.tsx; LawSources.test.tsx). Coverage row law-judgment-verbatim."
+    },
+    {
+      "id": "FU-2051",
+      "title": "Dormant code names the Quran Foundation's older public API, alquran.cloud's recitation audio and a translation edition with no register row, and no route reaches it",
+      "why": "Found by W1724's census (2026-11-28): agentic_core/orchestration/symbiosis/connectors.py (with the shim agentic_core/orchestrator/symbiosis/connectors.py, imported by agentic_core/reactor/religion/quranic_studies.py and products/qep-sdk/qep_sdk.py) names the foundation's older public API's content addresses (QuranComConnector, a commentary fetch among them), alquran.cloud's recitation audio, and the translation edition en.sahih, which has no row in the register of sources (in copyright, as the platform reads it). No mounted route reaches it (test_w1698's reactor pin; test_w1722 and test_w1724 hold the boundary). ACCEPT: the dormant connector is removed or reduced to what a register row permits, and the census in test_w1724 and the commentary boundary in test_w1722 still hold.",
+      "source": "W1724 (M09, the Quran Foundation's terms against the tree: its census)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/orchestration/symbiosis/connectors.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.17, the foundation's developer terms read whole by the Owner on 2026-11-22",
+      "tier": 3
+    },
+    {
+      "id": "FU-2052",
+      "title": "Tracked files carry runs of Arabic script with vowel or Quranic marks that no reader has classified as Quran text or not",
+      "why": "Found by W1724's scan (2026-11-28, scripts/quran_content_scan.py): runs of Arabic letters carrying vowel or Quranic marks are in tracked files (counted by path, never printed; a recurring four-word header phrase in many archived documents, and longer runs in the vision ledgers, the interface's language table and two archived scripts). None is a saved answer of the Quran Foundation's, so FU-1908 does not hold them; section 11.2 forbids Quran text composed or typed in any file, and which of these runs is scripture is a reader's to say, not a scan's. Pinned ledgers are not edited. ACCEPT: a reader of Arabic classifies each path the scan lists (scripture, a name, an interface word), the scripture is taken out of the tree or its file is named with the ruling that keeps it, and the scan holds the list.",
+      "source": "W1724 (M09, the repository scan)",
+      "found": "2026-11-28",
+      "files": [
+        "scripts/quran_content_scan.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.17 and the plan's section 11.2 (no Quran text composed or typed in any file)",
+      "tier": 3
+    },
+    {
+      "id": "FU-2053",
+      "title": "A statute provision whose words sit in a list, a block of text or closing words after its limbs is refused rather than shown, because the statute panel's reading takes only each part's own paragraph words and puts them before the part's limbs",
+      "why": "Found by review 1 of M09 (2026-11-28). The statute panel's first reading (agentic_core/legal/statute.py, _lines) takes a numbered part's words only from its own paragraph's Text elements, and gives them before the part's numbered sub-parts. Words in a list, a block of text or a block amendment's own words are not shown, and closing words after a part's limbs would be shown before the limbs. W1722's second reading now finds each of these as a difference, so such a provision is refused (502, nothing shown) where before it was shown with words missing or out of place. ACCEPT: the first reading shows those words in the publisher's place, the second reading still agrees with it word for word, and test_w1722 plants each shape and sees it shown.",
+      "source": "W1722 review 1 (M09, the statute check)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/legal/statute.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.20",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.20 clause 3: a quoted passage that differs from its publisher's text by one character is refused",
+      "tier": 3
     }
   ],
   "routes": [

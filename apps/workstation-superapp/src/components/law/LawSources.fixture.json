@@ -1,0 +1,144 @@
+{
+ "_about": "W1807: the Law panels' answers, captured from the routes with the network replaced by the hand-made samples integration_tests/fixtures/guidance_sample_w1807.json and judgment_sample_w1807.xml (made up, in the publishers' shapes); test_w1807 holds that they are still the routes' answers",
+ "guidance": {
+  "status": 200,
+  "body": {
+   "title": "Made-up guide title",
+   "parts": [
+    {
+     "kind": "heading",
+     "text": "Made-up first part"
+    },
+    {
+     "kind": "paragraph",
+     "text": "WORDS-ONE of the first linked paragraph, then a comma."
+    },
+    {
+     "kind": "heading",
+     "text": "A made-up heading"
+    },
+    {
+     "kind": "item",
+     "text": "WORDS-A the first item"
+    },
+    {
+     "kind": "item",
+     "text": "WORDS-B the second item"
+    },
+    {
+     "kind": "heading",
+     "text": "Made-up second part"
+    },
+    {
+     "kind": "paragraph",
+     "text": "WORDS-TWO the second part’s paragraph."
+    },
+    {
+     "kind": "paragraph",
+     "text": "WORDS-THREE after the table."
+    }
+   ],
+   "publisher": "GOV.UK",
+   "address": "https://www.gov.uk/employment-tribunals",
+   "read_at": "https://www.gov.uk/api/content/employment-tribunals",
+   "fetched_at": "2026-11-28T21:24:32Z",
+   "publisher_updated": "2099-01-02T12:00:00+00:00",
+   "licence": {
+    "row": "gov-uk-content-reuse",
+    "name": "Open Government Licence",
+    "says": "GOV.UK's terms say most content on GOV.UK is subject to Crown copyright protection and is published under the Open Government Licence, which also sets out which content is exempt, and that content not under Crown copyright or the OGL is usually credited to its author or copyright holder; the licence's own conditions were not read by this platform",
+    "page": "https://www.gov.uk/help/terms-conditions",
+    "read_on": "2026-11-28"
+   },
+   "register_row": "gov-uk-employment-tribunals-guide",
+   "fidelity": {
+    "checked": true,
+    "matches": true,
+    "basis": "an automated check by this platform: each part shown was found character for character, in order, in the publisher's answer to this request read a second time (its body with the mark-up taken away), with nothing of it left out; a table is set aside in both readings, and matches. It checks the copy, not the guidance"
+   },
+   "not_shown": "this page contains 1 table(s), which this page does not show; read it at the publisher",
+   "stored": false,
+   "kept": "a row saying what was read and when (the kind, the publisher's address and the time) is kept; nothing of the text is kept, and nothing of who asked",
+   "composed": false,
+   "what_this_is": "the publisher's text of one page of official guidance, word for word. It is not advice, not an explanation, and not a statement that it applies to anyone's situation"
+  }
+ },
+ "guidance_refused": {
+  "status": 422,
+  "body": {
+   "detail": "That page is not fetched: /not-a-row is not a page of the register of sources (docs/SOURCES.json); only a GOV.UK page that is a row is fetched. Nothing was fetched."
+  }
+ },
+ "judgment": {
+  "status": 200,
+  "body": {
+   "citation": "[2099] UKSC 1",
+   "name": "Made-up Party v Another Made-up Party",
+   "judgment_dated": "2099-01-02",
+   "quoted": [
+    {
+     "paragraph": 1,
+     "blocks": [
+      "WORDS-ONE of the first paragraph, marked up, then a comma."
+     ]
+    },
+    {
+     "paragraph": 2,
+     "blocks": [
+      "WORDS-TWO the second paragraph continues.",
+      "WORDS-THREE its second block."
+     ]
+    },
+    {
+     "paragraph": 3,
+     "blocks": [
+      "(a)",
+      "WORDS-A the first limb; and",
+      "(b)",
+      "WORDS-B the second limb."
+     ]
+    }
+   ],
+   "publisher": "The National Archives (Find Case Law)",
+   "address": "https://caselaw.nationalarchives.gov.uk/uksc/2099/1",
+   "fetched_at": "2026-11-28T21:24:32Z",
+   "licence": {
+    "row": "tna-find-case-law-permission",
+    "name": "Open Justice Licence",
+    "says": "Reading, fetching one judgment as needed, quoting, citing and commercial use are free. Automated processing of many judgments - text mining, bulk extraction, a vector database, training a model - needs a licence, which is applied for and free of charge.",
+    "page": "https://caselaw.nationalarchives.gov.uk/when-you-need-permission",
+    "read_on": "2026-10-13",
+    "licence_text": {
+     "row": "open-justice-licence",
+     "status": "named_not_read",
+     "not_read": "the licence's text, its conditions and its attribution statement. W1807 (2026-11-28) could not read it: the service's host is refused by the session's network. What would change that: a session whose network allows the host, or the Owner's local session, reads it and enters page, read_on and read_by here"
+    }
+   },
+   "fidelity": {
+    "checked": true,
+    "matches": true,
+    "basis": "an automated check by this platform: each part quoted was found character for character, in order, in the same paragraph of the publisher's answer to this request read a second time (its mark-up taken away), with nothing of that paragraph left out but what is set aside, and matches. It checks the copy, not the law"
+   },
+   "not_shown": "footnotes and tables in the paragraphs asked for are not shown; read them at the publisher",
+   "no_index": "A judgment is fetched one at a time, by its neutral citation, when a person asks: there is no search, list, feed or store of judgments here, because no licence for computational analysis has been granted to the Owner and entered as a row of the register",
+   "stored": false,
+   "kept": "a row saying what was read and when (the kind, the publisher's address and the time) is kept; nothing of the text is kept, and nothing of who asked",
+   "composed": false,
+   "what_this_is": "the publisher's text of the paragraphs asked for of one judgment, word for word. It is not advice, not a summary of what the court decided, and not a statement that it applies to anyone's situation"
+  }
+ },
+ "judgment_refused": {
+  "status": 422,
+  "body": {
+   "detail": "That is not quoted: A judgment is fetched one at a time, by its neutral citation, when a person asks: there is no search, list, feed or store of judgments here, because no licence for computational analysis has been granted to the Owner and entered as a row of the register. Nothing was fetched."
+  }
+ },
+ "ask": {
+  "guidance": "/employment-tribunals",
+  "citation": "[2099] UKSC 1",
+  "paragraph": "1",
+  "to": "3",
+  "not_a_row": "not-a-row",
+  "search": "search"
+ }
+}

@@ -743,6 +743,24 @@
    "state": "journey",
    "driven_by": "test_w1085_p518_an_obligation_names_its_clause_and_who_confirmed_it_and_what_falls_due_is_on_one_list",
    "today": "on the Law page, a signed-in person enters each obligation an agreement's text sets - who owes what to whom, the clause it was read from and the date it falls due as they read it - and confirms it; the notice period is said as not known until it is entered from its clause; what falls due, or waits for a confirmation, is on the one list of what waits on them, which says what it does not read yet; every date is a person's entry, none computed and none taken from a model, and the text is kept as data on this machine (built in W1085 and W1086)"
+  },
+  {
+   "id": "law-guidance-verbatim",
+   "domain": "Law",
+   "subject": "Official guidance, word for word",
+   "nation": "England",
+   "state": "journey",
+   "today": "one page of GOV.UK guidance that is a row of the register of sources is fetched from GOV.UK's content API when a person asks, and shown word for word with the publisher, the address, the date fetched, the publisher's last update and the licence from its own row; any other path is refused; each part is found character for character in the publisher's answer read a second way, or nothing is shown; nothing is kept but a row saying what was read and when (W1807)",
+   "driven_by": "test_w1807_guidance_and_one_judgment_are_shown_word_for_word_from_their_publishers_and_nothing_indexes_judgments"
+  },
+  {
+   "id": "law-judgment-verbatim",
+   "domain": "Law",
+   "subject": "One judgment, quoted word for word",
+   "nation": "England",
+   "state": "journey",
+   "today": "one judgment, named by its neutral citation, is fetched from the official judgments service when a person asks and the paragraphs asked for (at most ten) are quoted word for word with the publisher, the address, the date fetched and the licence from the register's rows, under the strict check; a search, list or feed is refused, no index or store of judgments exists, and nothing is kept but a row saying what was read and when (W1807). The service's address shape is the platform's reading, its pages not read",
+   "driven_by": "test_w1807_guidance_and_one_judgment_are_shown_word_for_word_from_their_publishers_and_nothing_indexes_judgments"
   }
  ]
 }
