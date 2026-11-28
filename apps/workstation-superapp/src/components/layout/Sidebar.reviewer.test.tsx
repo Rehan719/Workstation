@@ -21,6 +21,7 @@ const GROUPS = ['Home', 'Work in a Domain', 'Build an Enterprise', 'Platform', '
 //  the administrator's pages by the names the sidebar gives them, one for each id in ADMIN_PAGES
 const ADMIN_NAMES: Record<string, string> = {
   accounts: 'Accounts', admin: 'Entity Control', organism: 'Organism', 'sovereign-evolution': 'Sovereign Evolution',
+  'sole-trader': 'Sole trader',   // W1692 - the Owner's sole-trader pack, an administrator's page
 };
 const PRODUCT = ['Dashboard', 'My Work', 'Law', 'Care', 'Genesis Journey', 'Projects', 'Economy', 'Native AI',
   'Change Control', 'Marketplace', 'Contribute', 'Support', 'Settings'];

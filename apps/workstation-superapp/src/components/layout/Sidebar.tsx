@@ -122,6 +122,7 @@ const allNavItems: NavItem[] = [
       { name: 'Support',         icon: LifeBuoy,    id: 'support' },
       { name: 'Entity Control',  icon: ShieldCheck, id: 'admin' },
       { name: 'Accounts',        icon: Users,       id: 'accounts' },      // W1672 - an administrator's page
+      { name: 'Sole trader',     icon: Coins,       id: 'sole-trader' },   // W1692 - the Owner's sole-trader pack
       { name: 'Settings',        icon: Settings,    id: 'settings' },
     ]
   }
