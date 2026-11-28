@@ -317,10 +317,11 @@
   },
   {
    "id": "platform",
-   "holds": "sign-in, health and the top-level pages",
+   "holds": "sign-in, health and the top-level pages, and an invited person's set-password link",
    "modules": [
     "agentic_core.auth.core",
-    "agentic_core.app_mvp"
+    "agentic_core.app_mvp",
+    "agentic_core.auth.invite"
    ],
    "pages": [
     "./pages",

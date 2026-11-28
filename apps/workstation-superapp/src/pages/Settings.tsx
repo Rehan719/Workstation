@@ -9,6 +9,7 @@ import { clearWorkspaceEverywhere } from '../lib/outputHistory';
 import { errorMessage } from '../lib/api';   // W980 (FU-399 part 13)
 import AvatarClearancePanel from '../components/AvatarClearancePanel';
 import ProtectedEntitiesPanel from '../components/ProtectedEntitiesPanel';
+import InvitePanel from '../components/InvitePanel';   // W1671 - shown to administrators only
 import {
   PROFILE_FIELDS, MAX_FIELD_CHARS, EMPTY_PROFILE,
   getProfile, putProfile, clearProfile, type UserProfile,
@@ -336,6 +337,9 @@ export const Settings: React.FC = () => {
       <Card className="p-8 space-y-4">
         <ProtectedEntitiesPanel />
       </Card>
+
+      {/* W1671 - the invite page: an administrator invites a person and is shown their single-use link once */}
+      <InvitePanel />
 
       <Card className="p-8 space-y-4 border-slate-900">
         <h3 className="text-sm font-black text-white uppercase tracking-wide">Your data</h3>

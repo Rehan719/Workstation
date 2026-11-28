@@ -430,6 +430,10 @@ app.include_router(intelligence_api.router, dependencies=[_Depends(_get_current_
 # 43. Auth (JWT + API key — single-user by default, multi-user with AUTH_ENABLED=true)
 from agentic_core.auth import core as auth_api
 app.include_router(auth_api.router)
+#  W1671 (P4.1) - the invite flow: an administrator's invitation, which asks who is calling through require_admin, and
+#  the public route the page an invitation's link opens sets the person's own password with (agentic_core/auth/invite.py)
+from agentic_core.auth import invite as invite_api
+app.include_router(invite_api.router)
 
 # 44. QEP — Quran Education Platform (Hifz SM-2 + Tajweed + Gamification)
 from agentic_core.religious_domain import api as qep_api
