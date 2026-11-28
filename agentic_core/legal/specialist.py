@@ -460,6 +460,13 @@ RESERVED_DOOR_SAID = {
     "composition": ("A fabric composition's run (POST /api/v1/resources/compositions/{cid}/run) reads its objective "
                     "(or, with none, its name), its usage area and each resource's settings and their names with the "
                     "screen the Law draft form and the clerk use, before any stage is built."),
+    #  W1685 (FU-1906 part a) - the deliverables, a fifth door
+    "deliverables": ("The deliverables (POST /api/v1/deliverables/produce and /{id}/regenerate) read a request's title, "
+                     "brief, domain and section headings, and a type they do not list, each on its own and together, "
+                     "with the screen the Law draft form and the clerk use, before anything is composed or stored; a "
+                     "regenerate reads the brief it is given or the stored one, with the stored title, type and domain. "
+                     "They do not read a text supplied to be kept as it is, which is not composed, nor the entity a "
+                     "deliverable is grounded in."),
 }
 #  said once at every one of these doors, after what the screen read (W1195b's legal review, F5): the refusal is the
 #  only screen text the Generator's and the Synthesis Studio's pages show
@@ -523,10 +530,16 @@ RESERVED_SCREEN = ("The screen reads only an explicit ask to prepare one of the 
                    "output being refined), and a fabric composition's objective (or, with none, its name), its usage "
                    "area and each of its resources' settings and their names. A reserved document named as another "
                    "document's subject (\"a TR1 explainer\", \"a lesson on a legal charge\") is not read as asked "
-                   "for. The platform's "
-                   "other free-text generators are not screened, among them the deliverables' POST "
-                   "/api/v1/deliverables/produce, the Application Studio's POST /api/v1/career/generate, the "
-                   "in-house assistant's POST /api/v1/native-ai/complete and the avatar's POST /api/v1/avatar/chat.")
+                   "for. "
+                   #  W1685 (FU-1906 part a) - the deliverables read the words too, so they leave the rest's list
+                   "The deliverables read the same way, and refuse there before anything is composed or stored, a "
+                   "request's title, brief, domain and section headings, and a type they do not list, each on its own "
+                   "and together, at POST /api/v1/deliverables/produce and at /{id}/regenerate (there the brief it is "
+                   "given or the stored one, with the stored title, type and domain); not a text supplied to be kept "
+                   "as it is, which is not composed, nor the entity a deliverable is grounded in. The platform's "
+                   "other free-text generators are not screened, among them the Application Studio's POST "
+                   "/api/v1/career/generate, the in-house assistant's POST /api/v1/native-ai/complete and the "
+                   "avatar's POST /api/v1/avatar/chat.")
 
 
 _CORPUS = pathlib.Path(__file__).resolve().parents[2] / "knowledge" / "Law" / "EmploymentTribunal"

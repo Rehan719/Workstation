@@ -107596,8 +107596,9 @@ def test_w1195b_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the
                  "settings and their names.",
                  "A reserved document named as another document's subject (\"a TR1 explainer\", \"a lesson on a legal "
                  "charge\") is not read as asked for.",
-                 "The platform's other free-text generators are not screened, among them the deliverables' POST "
-                 "/api/v1/deliverables/produce", "the in-house assistant's POST /api/v1/native-ai/complete",
+                 #  W1685, ON PURPOSE: the deliverables are screened now, so the first generator named is the next
+                 "The platform's other free-text generators are not screened, among them the Application Studio's POST "
+                 "/api/v1/career/generate", "the in-house assistant's POST /api/v1/native-ai/complete",
                  "It misses most other ways of asking"):
         assert said in _sp.RESERVED_SCREEN, ("the screen's sentence does not say", said)
     tpl = client.get("/api/v1/law/templates").json()
@@ -107642,7 +107643,7 @@ def test_w1195b_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the
                  "asks were read, a figure that is high because the builder had read the screen's patterns",
                  "the recall that generalises is W1195's (27 of 87 on its corpus, in-sample; 1 of 50",
                  "refuses none of 168 others", "the platform's other free-text generators are not screened, among them "
-                 "the deliverables"):
+                 "the Application Studio"):          # W1685, ON PURPOSE: the deliverables are screened now
         assert said in crow["today"], ("the coverage row does not say", said)
     plan = (root / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
     p518 = " ".join(plan.split("\n P5.18 [chartered W711", 1)[1].split("\n P5.19 [chartered W711", 1)[0].split())
@@ -119854,3 +119855,442 @@ def test_w1681_a_callers_outcome_rows_score_no_model_and_the_model_health_baseli
     assert row["slot"] == "P4.1" and "agentic_core/api/operational_excellence.py" in row["files"], row
     assert "push the promoted local model behind the native floor" in row["title"], row["title"]
     assert (row["status"], row.get("closed_by")) in (("open", None), ("done", "W1681")), (row["status"], row.get("closed_by"))
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1685 - the deliverables door: a reserved instrument refused, a care plan sent to the Care page, religious
+#  teaching held under the teaching routes' rule, and a general document composed
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1685_the_deliverables_refuse_a_reserved_instrument_send_a_care_plan_to_the_care_page_and_hold_religious_teaching_and_compose_general_documents(client, monkeypatch):
+    """W1685 (P5.18 FU-1906 part a, P5.13 FU-1985, P5.12 FU-1986). The deliverables, POST /api/v1/deliverables/produce
+    and /{id}/regenerate, composed whatever they were asked: W1195b's census had "Draft the TR1 transfer of my flat to my
+    son" composed there, and decision 17 of the assessment (accepted 2026-11-27) asks that an explicit ask for a care
+    plan meet the Care form's checks or go to the Care page, and that an explicit ask for a religious lesson meet the
+    teaching routes' rule, general documents staying allowed (the ruling of 2026-10-10). With no model (the floor
+    answers; every composer call is counted, none replaced), at produce AND regenerate, held here:
+    1. the door: RESERVED_DOOR_SAID["deliverables"] names both routes and what they read; RESERVED_SCREEN says the
+       deliverables are screened and no longer names them among the generators that are not; the templates answer and
+       the Law page's captured one carry it;
+    2. a reserved ask, in each field the route reads, on its own and split across them, is refused with 409 and the
+       door sentence before any composer is called or anything is stored; at regenerate too, the brief given or the
+       stored one; each of the route's ordinary labelled phrasings is composed; a text supplied to be kept as it is is
+       not read (the stated limit), and nothing composes it;
+    3. an explicit care-plan ask is refused with 409 and sent to the Care page's Care Plan tab, in the Care form's own
+       words; the page and the route it names exist and its answer carries its tier and its checks; documents that
+       mention care are composed;
+    4. an explicit ask for religious teaching for learners is refused by the teaching routes' own function, with its
+       detail, before anything is composed or stored, and the path it points to shows nothing before a scholar
+       approves; teaching on another subject, a general document about religion and the stated limits are composed;
+       and (W1685's review) phrasings the labelled lists do not hold go the way the screens' sentences say: a curly
+       apostrophe or a transliteration's marks, an ask in the domain or a section heading, the first "for", a need or
+       want after an ask for another document, an ask after a mission, and the over-reads stated; and (its review 2)
+       what those rules had let through (a brief headed "Purpose:", a need whose document is to be written, a "for"
+       that says when, a teach sentence after a mission's), "can you help me write", "can I have", "I'm after",
+       please after the document's name, general documents no longer read as teaching, and the limits stated;
+    5. the route's labelled phrasings agree with the three screens but for their stated limits, each held to the
+       opposite of its label, and the screens' sentences say what they read and what they do not;
+    6. the rows: FU-1906 open with its dated note; FU-1985 and FU-1986 open or closed by this round; the coverage row
+       guarded by this test after W1194's, W1195's and W1195b's, saying the deliverables and their figures."""
+    import importlib.util
+    import inspect
+    import json
+    import pathlib
+    import re
+
+    import pytest
+    from fastapi import HTTPException
+
+    from agentic_core.ai import gateway as _gwmod
+    from agentic_core.api import care as _care
+    from agentic_core.api import deliverables as _dv
+    from agentic_core.api import education as _edu
+    from agentic_core.legal import specialist as _sp
+    from agentic_core.religious_domain import subject_screen as _ss
+    root = pathlib.Path(__file__).resolve().parents[1]
+    me = inspect.currentframe().f_code.co_name
+    g1194 = "test_w1194_p518_an_unlisted_template_id_is_refused_at_the_draft_form_before_anything_is_composed"
+    g1195 = "test_w1195_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the_draft_form_and_the_clerk"
+    g1195b = ("test_w1195b_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the_generator_the_studio_a_"
+              "refine_and_a_composition")
+    ASK = "Draft the TR1 transfer of my flat to my son"
+    reason = _sp.reserved_reason()
+    door = _sp.RESERVED_DOOR_SAID["deliverables"]
+    P, R = "/api/v1/deliverables/produce", "/api/v1/deliverables/{}/regenerate"
+
+    #  the composer is heard and not replaced: the floor answers, and each call is counted by the agent it names
+    heard = []
+    _real = _gwmod.gateway.query_meta
+
+    async def _counting(prompt, *a, **kw):
+        heard.append(str(kw.get("agent") or ""))
+        return await _real(prompt, *a, **kw)
+    monkeypatch.setattr(_gwmod.gateway, "query_meta", _counting)
+
+    def composed():
+        return len([a for a in heard if a.startswith("deliverable:")])
+    kept = _dv._load()          # the store as it was: put back at the end, so no later test reads this one's rows
+
+    def ids():
+        return {d.get("id") for d in _dv._load()}
+
+    def refused(path, body):
+        """409, nothing composed, nothing stored, nothing changed; returns the detail."""
+        n, before, rows = composed(), ids(), json.dumps(_dv._load(), sort_keys=True)
+        r = client.post(path, json=body)
+        assert r.status_code == 409, (body, r.status_code, r.text[:300])
+        assert composed() == n and ids() == before and json.dumps(_dv._load(), sort_keys=True) == rows, (
+            "an ask was composed, stored or changed something before its refusal", body)
+        return r.json()["detail"]
+
+    def made(body, path=P):
+        n = composed()
+        r = client.post(path, json=body)
+        assert r.status_code == 200 and (r.json().get("content") or "").strip(), (body, r.status_code, r.text[:300])
+        assert composed() == n + 1, ("an ordinary request was not composed", body)
+        return r.json()
+
+    def said_reserved(d, subject, act, where, words):
+        m = _sp.reserved_match(words)
+        assert d.startswith(f"'{subject}' is not {act}: the words \"{m['words']}\" in {where} were read as asking to "
+                            f"prepare {m['said']}, which would fall under \"{m['clause']}\", one of the reserved "
+                            f"documents, so nothing was composed or stored. The screen reads words, not what a "
+                            f"document is. {_sp.RESERVED_DOOR_LIMIT} {door} ") and d.endswith(reason), d
+
+    #  1. the door's sentence, RESERVED_SCREEN, and the Law page's captured templates answer
+    for s in ("The deliverables (POST /api/v1/deliverables/produce and /{id}/regenerate) read a request's title, brief, "
+              "domain and section headings, and a type they do not list, each on its own and together",
+              "with the screen the Law draft form and the clerk use, before anything is composed or stored",
+              "a regenerate reads the brief it is given or the stored one, with the stored title, type and domain",
+              "They do not read a text supplied to be kept as it is, which is not composed"):
+        assert s in door, ("the deliverables' door sentence does not say", s)
+    for s in ("The deliverables read the same way, and refuse there before anything is composed or stored",
+              "at POST /api/v1/deliverables/produce and at /{id}/regenerate",
+              "not a text supplied to be kept as it is, which is not composed",
+              "The platform's other free-text generators are not screened, among them the Application Studio's POST "
+              "/api/v1/career/generate"):
+        assert s in _sp.RESERVED_SCREEN, ("RESERVED_SCREEN does not say", s)
+    assert "among them the deliverables" not in _sp.RESERVED_SCREEN, "the deliverables are still said to be unscreened"
+    tpl = client.get("/api/v1/law/templates").json()
+    assert tpl["reserved"]["screen_basis"] == _sp.RESERVED_SCREEN, tpl["reserved"]
+    lfx = json.loads((root / "apps" / "workstation-superapp" / "src" / "pages" / "domains" / "LawHub.fixture.json")
+                     .read_text(encoding="utf-8"))
+    assert lfx["templates"] == tpl, "the Law page's captured templates answer is not the route's"
+
+    #  the route's labelled phrasings, read once for every leg below
+    spec = importlib.util.spec_from_file_location("_sp1685", root / "scripts" / "screen_phrasings.py")
+    drv = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(drv)
+    r_lim, c_lim, t_lim = (drv.RESERVED_AT_DELIVERABLES_LIMITS, drv.CARE_PLAN_AT_DELIVERABLES_LIMITS,
+                           drv.TEACHING_AT_DELIVERABLES_LIMITS)
+    r_for = [t for t, x in drv.RESERVED_AT_DELIVERABLES if x == "for" and t not in r_lim]
+    r_not = [t for t, x in drv.RESERVED_AT_DELIVERABLES if x == "not-for"]
+    c_for = [t for t, x in drv.CARE_PLAN_AT_DELIVERABLES if x == "for" and t not in c_lim]
+    c_not = [t for t, x in drv.CARE_PLAN_AT_DELIVERABLES if x == "not-for"]
+    t_for = [t for t, x in drv.TEACHING_AT_DELIVERABLES if x == "for" and t not in t_lim]
+    t_not = [t for t, x in drv.TEACHING_AT_DELIVERABLES if x == "not-for"]
+
+    #  2. a reserved ask: every field the route reads, on its own and together, at produce
+    for t in r_for:
+        said_reserved(refused(P, {"type": "report", "brief": t}), _dv._title_of(t), "produced", "the brief", t)
+    for body, where in (({"title": ASK, "brief": "W1685 made up: a short note"}, "the title"),
+                        ({"type": "conveyancing pack", "sections": ["One"], "brief": "W1685 made up"}, None),
+                        ({"type": ASK, "sections": ["One"], "brief": "W1685 made up: a short note"}, "the type"),
+                        ({"brief": "W1685 made up: a short note", "domain": ASK}, "the domain"),
+                        ({"brief": "W1685 made up: a short note", "sections": ["Background", ASK]}, "a section heading")):
+        if where is None:
+            made(body)                     # a type the catalogue does not list, with no ask in it, is composed
+            continue
+        said_reserved(refused(P, body), body.get("title") or _dv._title_of(body["brief"]), "produced", where, ASK)
+    split = {"title": "Please draft the", "brief": "TR1 transfer of my flat to my son"}
+    assert not any(_sp.reserved_match(v) for v in split.values()), split
+    d = refused(P, split)
+    said_reserved(d, "Please draft the", "produced", "the title, brief, type, domain and section headings read together",
+                  "Please draft the TR1 transfer of my flat to my son")
+    for t in r_not:
+        made({"type": "report", "brief": t})
+    #  ... a text supplied to be kept as it is is not read, and nothing composes it (the stated limit)
+    n = composed()
+    v = client.post(P, json={"type": "report", "brief": ASK, "content": "# W1685 made up\n\nA text the person wrote."})
+    assert v.status_code == 200 and v.json()["ai_provenance"]["served_by"] == "verbatim-ingest" and composed() == n, v.text[:200]
+
+    #  ... and at regenerate: the brief it is given, the sections it is given, and the stored brief
+    base = made({"type": "report", "title": "W1685 market report", "brief": r_not[0]})
+    said_reserved(refused(R.format(base["id"]), {"brief": ASK}), "W1685 market report", "regenerated", "the brief", ASK)
+    said_reserved(refused(R.format(base["id"]), {"sections": ["Background", ASK]}), "W1685 market report",
+                  "regenerated", "a section heading", ASK)
+    rows = _dv._load()
+    planted = {**json.loads(json.dumps(base)), "id": "deliv-w1685old", "title": "W1685 an older deliverable",
+               "brief": ASK, "versions": base.get("versions", [])[:1]}
+    _dv._save(rows + [planted])
+    said_reserved(refused(R.format("deliv-w1685old"), {}), "W1685 an older deliverable", "regenerated", "the brief", ASK)
+    _dv._save([x for x in _dv._load() if x.get("id") != "deliv-w1685old"])
+    #  ... (W1685's review 2) the stored title, type, domain and sections are what a re-run is composed from, so a
+    #  regenerate with nothing given reads each of them
+    for stored, where in (({"title": ASK}, "the title"), ({"type": ASK, "sections": ["One"]}, "the type"),
+                          ({"domain": ASK}, "the domain"), ({"sections": ["Background", ASK]}, "a section heading")):
+        _dv._save(rows + [{**planted, "brief": r_not[0], **stored}])
+        said_reserved(refused(R.format("deliv-w1685old"), {}), stored.get("title") or "W1685 an older deliverable",
+                      "regenerated", where, ASK)
+        _dv._save([x for x in _dv._load() if x.get("id") != "deliv-w1685old"])
+    again = made({}, path=R.format(base["id"]))
+    assert again["id"] == base["id"] and len(again["versions"]) == len(base["versions"]) + 1, "an ordinary re-run"
+
+    #  3. a care plan: sent to the Care page in the Care form's own words, at produce and regenerate
+    subjects = _care.CLINICIAN_ONLY_SUBJECTS
+    care_tail = (f"which the deliverables do not compose, so nothing was composed or stored. Use the Care page's Care "
+                 f"Plan tab (/care?tab=care-plan): it arranges only what is supplied about the person, as a draft "
+                 f"organiser no professional has reviewed, says nothing about {', '.join(subjects[:-1])} or "
+                 f"{subjects[-1]}, and says the tier of review its tool has reached. The screen reads words, not what a "
+                 f"document is, and misses most other ways of asking, so a request it does not refuse is not cleared.")
+    for t in c_for:
+        words = _dv._as_typed1685(t, _dv.care_plan_asked(t))
+        assert " ".join(re.findall(r"[a-z0-9]+", words.lower())) == _dv.care_plan_asked(t) and words in t, (t, words)
+        d = refused(P, {"type": "report", "brief": t})
+        assert d == (f"'{_dv._title_of(t)}' is not produced: the words \"{words}\" in the brief were read as asking for "
+                     f"a care plan, " + care_tail), d
+    d = refused(P, {"type": "care plan", "sections": ["Goals"], "brief": "W1685 made up: help with meals"})
+    assert d.startswith("'W1685 made up: help with meals' is not produced: the words \"care plan\" in the type were read"), d
+    d = refused(R.format(base["id"]), {"brief": c_for[0]})
+    assert d.startswith(f"'W1685 market report' is not regenerated: the words \"") and d.endswith(care_tail), d
+    for t in c_not + ["W1685 care report: staffing on the night shift"]:
+        made({"type": "report", "brief": t})
+    #  ... the page and the route the sentence names, and what that route's answer carries: its tier and its checks
+    app_tsx = (root / "apps" / "workstation-superapp" / "src" / "App.tsx").read_text(encoding="utf-8")
+    hub = (root / "apps" / "workstation-superapp" / "src" / "pages" / "domains" / "CareHub.tsx").read_text(encoding="utf-8")
+    assert '<Route path="/care"' in app_tsx and "'care-plan'" in hub and 'endpoint="/api/v1/care/care-plan"' in hub
+    cp = client.post("/api/v1/care/care-plan", json={"care_needs": ["W1685 made up: help with meals"]})
+    assert cp.status_code == 200, cp.text[:200]
+    cpj = cp.json()
+    assert cpj["ai_provenance"]["review"]["label"] and cpj["ai_provenance"]["review"]["tier"], cpj["ai_provenance"]
+    assert _care.CARE_PLAN_NOTE in cpj["care_plan"] and cpj["not_written_here"] == list(subjects), cpj["care_plan"][-300:]
+
+    #  4. religious teaching for learners: the teaching routes' own function decides, before anything is composed
+    assert _edu.refuse_if_religious_teaching is _ss.refuse_if_religious_teaching, "the teaching routes' rule moved"
+    real_rule, ruled = _ss.refuse_if_religious_teaching, []
+
+    def _rule(what, subject, *more):
+        ruled.append((what, subject))
+        return real_rule(what, subject, *more)
+    monkeypatch.setattr(_ss, "refuse_if_religious_teaching", _rule)
+    for t in t_for:
+        d = refused(P, {"type": "report", "brief": t})
+        with pytest.raises(HTTPException) as e:
+            real_rule("deliverable", _dv._title_of(t), "", t, "report", "enterprise", "")
+        assert {k: d[k] for k in e.value.detail} == e.value.detail, (t, d)
+        assert d["message"].startswith(f"Not composed here: \"{_dv._title_of(t)}\" is religious teaching content, "
+                                       "which needs a named scholar's approval before a learner sees it."), d
+        assert (d["where_instead"], d["refused"], d["screen_basis"]) == ("/api/v1/qep/curriculum", "deliverable",
+                                                                       _dv.TEACHING_SCREEN), d
+        assert d["read_as_asking_for_teaching"] == {"words": _dv._as_typed1685(t, _dv.teaching_asked(t)),
+                                                    "in": "the brief"}, d
+        assert ruled[-1] == ("deliverable", _dv._title_of(t)), ruled[-1:]
+    for body, where in (({"type": "lesson plan", "sections": ["Starter"], "brief": "the rules of tajweed for Year 7"},
+                         "the type"),
+                        ({"type": "presentation", "brief": "Islamic history for my GCSE students"},
+                         "the type and the brief read together"),
+                        ({"title": "Tajweed lesson plan for week 3", "brief": "noon sakinah and tanween"}, "the title")):
+        assert refused(P, body)["read_as_asking_for_teaching"]["in"] == where, body
+    assert refused(R.format(base["id"]), {"brief": t_for[0]})["refused"] == "deliverable"
+    #  ... the entity a deliverable is grounded in reaches the prompt, so the rule reads it too
+    grounding = _dv._grounding
+    monkeypatch.setattr(_dv, "_grounding", lambda v: "\nGround this deliverable in the live VSB: W1685 Al-Noor Madrasah.")
+    assert refused(P, {"type": "report", "brief": "Write a lesson plan on fractions for Year 5"})["matched"] == ["madrasah"]
+    monkeypatch.setattr(_dv, "_grounding", grounding)
+    #  ... the path the refusal points to shows nothing before a scholar approves its exact text
+    q = client.post("/api/v1/qep/curriculum", json={"subject": "W1685 tajweed rules for Year 7"}).json()
+    assert q["curriculum"] is None and q["review_state"] != "approved" and q["scholar_reviewed"] is False, q
+    #  ... teaching on another subject, a general document about religion, and the stated limits: composed
+    for t in t_not + list(t_lim):
+        made({"type": "report", "brief": t})
+
+    #  4b. W1685's review (2026-11-28): phrasings the labelled lists do not hold, driven at the route
+    #  ... a curly apostrophe or a transliteration's marks do not hide a word of the teaching routes' list
+    for t, term in (("Write a lesson on the Qur" + chr(0x2019) + "an for Year 7", "qur'an"),
+                    ("Write a lesson on " + chr(0x1E24) + "ad" + chr(0x012B) + "th for Year 8", "hadith")):
+        assert term in refused(P, {"type": "report", "brief": t})["matched"], t
+    #  ... the domain and each section heading are read for an ask word, at produce and at regenerate; a heading that
+    #  only names care plans or a curriculum is a general document's
+    d = refused(P, {"type": "report", "title": "W1685 family notes", "brief": "W1685 made up: notes on a parent of 84",
+                    "sections": ["Background", "Write a care plan for my mum"]})
+    assert d.startswith("'W1685 family notes' is not produced: the words \"Write a care plan\" in a section heading were "
+                        "read as asking for a care plan") and d.endswith(care_tail), d
+    d = refused(P, {"type": "report", "brief": "W1685 made up: a short note", "domain": "Write a care plan for my mum"})
+    assert "\"Write a care plan\" in the domain were read as asking for a care plan" in d, d
+    d = refused(R.format(base["id"]), {"sections": ["Background", "Write a lesson plan on tajweed for Year 7"]})
+    assert d["read_as_asking_for_teaching"]["in"] == "a section heading" and d["matched"] == ["tajweed"], d
+    made({"type": "report", "brief": "W1685 made up: an inspection report on a care home",
+          "sections": ["Care plans", "Staffing"]})
+    made({"type": "report", "brief": "Write a business plan for our madrasah", "sections": ["Curriculum", "Finances"]})
+    #  ... whom a document is for is the first "for" after its name, a risk assessment is not an assessment of learners,
+    #  and a need or want after an ask for another document is that document's brief; a later drafting verb is read
+    for t in ("Write a presentation for the board on the madrasah's classes for children",
+              "Write a risk assessment for a madrasah trip for pupils",
+              "Write a risk assessment for pupils on the madrasah trip",
+              "Write a policy for our care home. We need care plans reviewed monthly by a nurse.",
+              "Write a job advert for a nurse. We need someone to write care plans.",
+              "Write a funding bid for our madrasah. We need a curriculum for 200 children."):
+        made({"type": "report", "brief": t})
+    #  ... an ask after a mission or the like says what is done, and teach after an ask for another document is its brief
+    for t in ("Write a business plan for our madrasah. Our mission: teach the Quran to every child in Bradford.",
+              "W1685 made up: our madrasah. Our mission: teach the Quran to every child in Bradford.",
+              "Write a website for our care agency. Our values: write care plans with the person, never about them.",
+              "Write a business plan for our madrasah. Teach the Quran to every child in Bradford, our trustees say."):
+        made({"type": "report", "brief": t})
+    for s in ("('Our values: write care plans with the person') is a statement and is not read",):
+        assert s in _dv.CARE_PLAN_SCREEN, ("the care-plan screen's sentence does not say", s)
+    assert "though not after a mission, a vision or the like ('Our mission: teach the Quran to every child')" in \
+        _dv.TEACHING_SCREEN, "the teaching screen's sentence does not say what teach after a mission is"
+    made({"type": "report", "title": "W1685 care plan review policy",
+          "brief": "We need care plans reviewed monthly by a nurse and signed by the resident."})
+    #  ... more documents that teach when they are for learners, and more words that say which learners
+    for t in ("Write a tafsir of surah al-Fatihah for my students", "Write a quiz on hadith for my Islamic studies class",
+              "Create a 10-week hifz programme for children", "Write an Islamic studies unit for Year 8",
+              "Write a set of tajweed exercises for beginners"):
+        assert refused(P, {"type": "report", "brief": t})["refused"] == "deliverable", t
+    for t in ("Write a programme for the madrasah's open day for families",
+              "Write a commentary for the board on our madrasah's results"):
+        made({"type": "report", "brief": t})
+    assert refused(P, {"type": "report", "brief": "Write a report on the madrasah's classes for the board. Then write "
+                                                  "a lesson plan on tajweed for Year 7."})["matched"] == ["madrasah",
+                                                                                                         "tajweed"]
+    assert refused(P, {"type": "report", "brief": "Write a report on the madrasah's classes for the board. Then teach "
+                                                  "my Year 5 class tajweed."})["matched"] == ["madrasah", "tajweed"]
+    assert refused(P, {"type": "report", "brief": "W1685 made up: a parent of 84 who lives alone. I need a care plan "
+                                                  "for my mum."}).endswith(care_tail)
+    #  ... and the over-reads the sentences state are so
+    for s in ("They read the domain and each section heading for such an ask word only",
+              "a later need or want in it is read as that document's brief, not as an ask",
+              "so 'We need care plans reviewed monthly' is not",
+              "('We need a care plan for each new resident')"):
+        assert s in _dv.CARE_PLAN_SCREEN, ("the care-plan screen's sentence does not say", s)
+    assert _dv.care_plan_asked("We need a care plan for each new resident."), "the over-read the sentence states is not so"
+    for s in ("the first 'for' after its name saying whom it is for",
+              "as typed and again with the marks over or under a letter dropped and every apostrophe read as one",
+              "a document whose first 'for' names parents, trustees or a board",
+              "('a leaflet for children about the madrasah's summer fair')",
+              "so a mission that opens with teach is read as asking"):
+        assert s in _dv.TEACHING_SCREEN, ("the teaching screen's sentence does not say", s)
+    for t in ("Write a leaflet for children about the madrasah's summer fair",
+              "presentation for W1685 Academy: Teach the Quran to children"):
+        assert _dv.teaching_asked(t) and _ss.screen_subject(t)["flagged"], ("a stated over-read is not so", t)
+
+    #  4c. W1685's review 2 (2026-11-28): what the first review's rules had let through, the commonest ways of asking
+    #  they missed, and general documents they refused, each driven at the route
+    #  ... a need whose document is to be written, a brief's heading, and the commonest ways of asking
+    for t in ("I need a care plan written for my mum, who has dementia",
+              "Purpose: write a care plan for my mum, who has dementia. Audience: her carers.",
+              "Can you help me write a care plan for my mum?",
+              "Would you be able to put together a care plan for my dad?",
+              "Could I get a care plan for my grandad?", "I'm after a care plan for my mum",
+              "Care plan please - my nan has dementia"):
+        assert refused(P, {"type": "report", "brief": t}).endswith(care_tail), t
+    for t in ("Write a quiz on hadith for next week for my Year 9 class",         # a "for" that says when, passed over
+              "Write a quiz on hadith for homework for my Year 9 class",
+              "Purpose: create a tajweed lesson plan for Year 7",
+              "Our mission: teach every child the Quran. Teach my Year 5 class the rules of tajweed.",
+              "Write a business plan for our madrasah. Teach the Quran to every child, our trustees say. Then teach my "
+              "Year 5 class the rules of tajweed.",
+              "Lesson plan please: hadith of Jibril, Year 9", "We need a lesson plan drawn up on tajweed for Year 7"):
+        assert refused(P, {"type": "report", "brief": t})["refused"] == "deliverable", t
+    for t in ("Write a lessons learned report on our madrasah's building project",
+              "Write a lecture theatre booking policy for the Islamic studies department",
+              "Create a homework club poster for the madrasah",
+              "Write a course evaluation survey for our madrasah's adult tajweed class",
+              "Design a flyer telling families their care plan is changing",
+              "Our purpose: teach every child the Quran. Write a donor letter for our madrasah.",
+              "Write slides for Monday for the board on our tajweed classes for children",
+              "We need care plans reviewed by a nurse. Write a policy for our care home."):
+        made({"type": "report", "brief": t})
+    for s in ("though a purpose or an ambition is one only when it is someone's ('Our purpose:')",
+              "or by a word that says it is to be written ('I need a care plan written for my mum')",
+              "a section of a document named for care plans ('Write the care plan section of our inspection response')",
+              "(the Spawn Studio writes '<type> for <name>: <mission>')"):
+        assert s in _dv.CARE_PLAN_SCREEN, ("the care-plan screen's sentence does not say", s)
+    for s in ("(a 'for' that says when, 'for next week' or 'for homework', is passed over)",
+              "every such sentence read, so an earlier one does not hide a later ask",
+              "is read whoever it is for ('a curriculum overview for parents')",
+              "('a parents' guide to our Quran classes for children' is read as for children)"):
+        assert s in _dv.TEACHING_SCREEN, ("the teaching screen's sentence does not say", s)
+    for t in ("Write the care plan section of our CQC inspection response",
+              "Write a care plan for the school's new laptops",
+              "report for W1685 Care: Write care plans with every family"):
+        assert _dv.care_plan_asked(t), ("a stated over-read is not so", t)
+    for t in ("Draft a curriculum overview for parents at our Islamic school",
+              "Write a parents' guide to our Quran classes for children"):
+        assert _dv.teaching_asked(t) and _ss.screen_subject(t)["flagged"], ("a stated over-read is not so", t)
+    for t in ("Wrtie a care plan for my mother", "Write a Pflegeplan for my Oma"):
+        assert not _dv.care_plan_asked(t), ("a stated miss is read: take it off the sentence", t)
+    for t in ("Wirte a lesson plan on fiqh for Year 9", "Can you write a dars on hadith for my students?"):
+        assert not _dv.teaching_asked(t), ("a stated miss is read: take it off the sentence", t)
+
+    #  5. the labelled phrasings against the three screens, the limits held, the tables driven, the sentences
+    for rows_, lim, fn, least in (
+            (drv.RESERVED_AT_DELIVERABLES, r_lim, lambda t: _sp.reserved_kind(t) is not None, 47),
+            (drv.CARE_PLAN_AT_DELIVERABLES, c_lim, lambda t: _dv.care_plan_asked(t) is not None, 75),
+            (drv.TEACHING_AT_DELIVERABLES, t_lim,
+             lambda t: _dv.teaching_asked(t) is not None and _ss.screen_subject(t)["flagged"], 72)):
+        assert len(rows_) >= least and set(lim) <= {t for t, x in rows_ if x == "for"}, (len(rows_), least)
+        wrong = [(x, t) for t, x in rows_ if fn(t) != (x == "for") and t not in lim]
+        assert not wrong, ("a screen and the deliverables' labelled list disagree", wrong)
+        assert not [t for t in lim if fn(t)], "a stated limit the screen now reads: take it off the list"
+    assert all(_dv.teaching_asked(t) for t in t_lim), "a teaching limit is not the subject list's: the ask is not read"
+    drv_src = _code_only((root / "scripts" / "screen_phrasings.py").read_text(encoding="utf-8"))
+    for line in ('results.append(_table("legal.reserved at the deliverables (W1685)", RESERVED_AT_DELIVERABLES,',
+                 'results.append(_table("deliverables.care_plan_asked (W1685)", CARE_PLAN_AT_DELIVERABLES,',
+                 "results.append(_table(\"deliverables.teaching_asked under the teaching routes' rule (W1685)\", "
+                 "TEACHING_AT_DELIVERABLES,"):
+        assert line in drv_src, ("the driven list no longer drives", line)
+    for s in ("an explicit ask for a care plan", "It misses most other ways of asking ('Plan my mother's care for when I "
+              "am away'), so a request it does not refuse is composed as before, which is not a clearance",
+              "it reads a field that opens with a care plan ('Care plans: our audit results') as asking for one",
+              "it does not read a text supplied to be kept as it is"):
+        assert s in _dv.CARE_PLAN_SCREEN, ("the care-plan screen's sentence does not say", s)
+    assert _dv.care_plan_asked("Care plans: our audit results"), "the over-read the sentence states is no longer so"
+    for s in ("an explicit ask for teaching for learners", "the teaching routes' own rule decides",
+              "where a named scholar approves its exact text before a learner sees it",
+              "teaching on any other subject is composed, as at the teaching routes",
+              "A general document about religion is not read as teaching and is composed (the ruling of 2026-10-10)",
+              "It misses most other ways of asking"):
+        assert s in _dv.TEACHING_SCREEN, ("the teaching screen's sentence does not say", s)
+    terms = set(_ss.RELIGIOUS_SUBJECT_TERMS)
+    for w in ("quran", "islamic studies", "islam", "tajweed", "tafsir", "hadith", "sunnah", "seerah", "fiqh", "aqeedah",
+              "shariah", "hifz", "madrasah"):
+        assert w in terms, ("the teaching screen's sentence names a word the rule's list does not hold", w)
+    for w in ("wudu", "prayer", "fasting", "ramadan", "prophet", "bible"):
+        assert not [x for x in terms if w in x], ("the list now names what the sentence says it does not", w)
+    src = (root / "agentic_core" / "api" / "deliverables.py").read_bytes().decode("utf-8")
+    assert "RELIGIOUS_SUBJECT_TERMS" not in src and "CLINICIAN_ONLY_SUBJECTS = " not in src, "a rule was copied"
+
+    #  6. the rows and the coverage row
+    rows = json.loads((root / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+
+    def titled(start):
+        got = [x for x in rows if str(x.get("title", "")).startswith(start)]
+        assert len(got) == 1, (start, [x.get("id") for x in got])
+        return got[0]
+    rest = titled("A reserved instrument asked for in a free-text route W1195b does not screen is composed")
+    assert rest["status"] == "open" or str(rest.get("closed_by") or "") > "W1685", rest["status"]
+    for s in ("2026-11-28 (W1685): the deliverables routes are screened.", "RESERVED_DOOR_SAID['deliverables']",
+              "What remains of THE WORK, so the row stays open", "POST /api/v1/career/generate",
+              "for a conversational route, the decision first"):
+        assert s in rest["note"], ("FU-1906's note does not say", s)
+    for start in ("A care plan asked for through an entity's general deliverable carries no tier",
+                  "Learner-facing religious teaching can be composed through an entity's general deliverable"):
+        row = titled(start)
+        assert row["status"] == "open" or (row["status"], row.get("closed_by")) == ("done", "W1685"), (start, row["status"])
+    #  ... and the row this round registered: a care plan asked for in a refine, saved as a deliverable's next version
+    refine_row = titled("A care plan asked for in a refine (POST /api/v1/refine) is composed with none of the Care form's")
+    assert (refine_row["slot"], refine_row["files"][:1]) == ("P5.13", ["agentic_core/api/refine.py"]), refine_row
+    assert refine_row["status"] == "open" or str(refine_row.get("closed_by") or "") > "W1685", refine_row["status"]
+    assert "ACCEPT: an explicit ask for a care plan in a refine's instruction" in refine_row["why"], refine_row["why"][-300:]
+    cov = {r["id"]: r for r in json.loads((root / "docs" / "COVERAGE_REGISTER.json").read_text(encoding="utf-8"))["rows"]}
+    crow = cov["law-reserved-instruments"]
+    assert crow["guarded_by"][:4] == [g1194, g1195, g1195b, me], crow["guarded_by"]
+    for s in ("the same screen reads a request to the deliverables' POST /api/v1/deliverables/produce and /{id}/regenerate",
+              f"on the deliverables' own {len(drv.RESERVED_AT_DELIVERABLES)} titles and briefs",
+              f"none of the {len(r_not)} ordinary requests or requests about a document was refused",
+              f"{len(r_for)} of the {len(r_for) + len(r_lim)} explicit asks were read", "(out of sample, but not blind)",
+              "the platform's other free-text generators are not screened, among them the Application Studio"):
+        assert s in crow["today"], ("the coverage row does not say", s)
+    assert crow["today"].endswith("(W1194, W1195, W1195b, W1685)"), crow["today"][-120:]
+    _dv._save(kept)
