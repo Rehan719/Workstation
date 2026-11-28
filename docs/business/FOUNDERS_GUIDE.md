@@ -19,7 +19,7 @@ DRAFT until the Owner ratifies it. Written in round W920 for row FU-742 (plan it
 powershell -ExecutionPolicy Bypass -File .\setup.ps1
 ```
 
-- It makes a Python environment in the venv folder and installs the backend's pinned dependencies into it from requirements.txt. Then it installs the frontend's with npm install. These are the same lists the Windows and frontend CI jobs install on every push. [observed]
+- It makes a Python environment in the venv folder and installs the backend's pinned dependencies into it from requirements.txt. Then it installs the frontend's with npm install. These are the same lists the CI jobs install: the Windows job before each merge to main, and the frontend job on every push and pull request to main. [observed]
 - It copies .env.example to .env when there is no .env. Every switch in that file is off. [observed]
 - It stops at the first step that fails and says which step it was. When it finishes, it has checked that the app imports. [observed]
 - Run by test_w919, which holds `setup.ps1` to files that exist and to the install steps CI runs. The script itself has not been run on a fresh Windows machine. [observed]
@@ -50,7 +50,7 @@ curl.exe http://127.0.0.1:8000/health
 .\venv\Scripts\python.exe -m pytest integration_tests -q -n 4
 ```
 
-- This runs the whole suite in four processes. The Windows CI job runs the same command on every push. [observed]
+- This runs the whole suite in four processes. The Windows CI job runs the same command before each merge to main, in a run a session starts by hand (`docs/DEPLOYMENT.md`, "Windows before each merge"). [observed]
 - Run without DATA_DIR set, the suite keeps its stores in folders of its own under data: _test_store and the test_ folders beside it (`integration_tests/conftest.py`). [observed]
 - Your stores are under the same data folder, so take a backup first (section 6). [inference]
 

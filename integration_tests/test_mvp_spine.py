@@ -63190,6 +63190,14 @@ def test_the_windows_job_runs_the_same_suite_and_is_required():
         "the Windows job was made advisory again - the Owner ruled it required on 2026-10-13")
     assert "advisory" not in str(win.get("name", "")).lower(), "the job's name still says it is advisory"
     assert not lin.get("continue-on-error"), "the gate itself was made advisory"
+    #  W1678 (2026-11-28), ON PURPOSE: the Owner's decision 2 of the private-repo plan, accepted 2026-11-28, runs this
+    #  job on demand, before each merge: only in a run started by hand with the input windows true, never on a push or
+    #  a pull request, where it shows as skipped (docs/DEPLOYMENT.md, "Windows before each merge"). It stays required:
+    #  nothing makes it advisory, and the merge waits on that run. The Linux suite runs on every event, unconditioned.
+    assert " ".join(str(win.get("if", "")).split()) == (
+        "${{ github.event_name == 'workflow_dispatch' && inputs.windows == true }}"), (
+        "the Windows job is not the one a merge's hand-started run runs", win.get("if"))
+    assert "if" not in lin, ("the Linux suite runs under a condition", lin.get("if"))
     #  W688 - its first run failed four guards for one cause: files checked out with converted line endings. The
     #  conversion is switched off, and BEFORE the checkout - after it, the files are already converted.
     _steps = win["steps"]
@@ -118963,3 +118971,305 @@ def test_w1684_the_trade_mark_is_due_its_specification_is_drafted_and_the_workpa
     from agentic_core.economy import owner_payments as _op
     assert Settings().auth_enabled is False, "sign-in is on with nothing set"
     assert _mr.external_allowed() is False and _op.REAL_MONEY_ENABLED is False, "the external or real-money switch is on"
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1678 - CI slimmed for a private repository: Windows on demand before each merge, every job bounded
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_before_each_merge_and_every_job_is_bounded():
+    """W1678 (the Owner accepted option A of the private-repo plan on 2026-11-28, decisions 1 to 3: the repository
+    goes private in early December, Actions minutes are then paid, and the account's monthly spending is capped).
+    Held here, on the two workflow files as GitHub reads them (parsed YAML), and on the documents that describe CI:
+    1. THE TRIGGERS. Spine CI runs on a push to main, a pull request to main and a run started by hand
+       (workflow_dispatch), with no filter beyond the branch; its one input is "windows", a boolean that defaults to
+       false. Documentation Quality & Sync runs on its Sunday schedule and when started by hand, and on no push and
+       no pull request.
+    2. THE CONCURRENCY RULE, in both: one group per workflow and ref, set for the workflow and for no job alone;
+       cancel-in-progress evaluates true for a pull_request run and false for a push to main, a run started by hand
+       and a scheduled one.
+    3. THE WINDOWS CONDITION: Backend on Windows runs only in a run started by hand with windows true (decision 2:
+       on demand, before each merge); evaluated for every event and every value of the input, nothing else runs it.
+       No other job runs under a condition, and no job is advisory.
+    4. A LIMIT ON EVERY JOB: 60 and 75 kept on the two suites, each at least twice its slowest measured job; the
+       four jobs that had none get the larger of twice their p90 from the usage findings and their slowest measured
+       run as a 2-CPU private runner would take it (twice as long; the frontend's vitest step three times, as vitest
+       runs on one worker fewer than the CPUs), rounded up to a multiple of 5 and never under 5 (the import check 5,
+       the browser smoke 15, the frontend 15, the documentation job 40: its run 1524 of 2026-11-14 took 17.8
+       minutes and passed).
+    5. EVERY STEP KEPT: each job's steps, by name (or by action where a step has no name), in order, are the
+       base's, and each step's content (its run, with and env) is the base's: a SHA-256 of the step's parsed value
+       as sorted JSON, taken on the tree W1678 was built on, before its edits. The jobs, their names and runners,
+       and Spine CI's env are the base's; a job carries no key beyond its name, runner, limit, condition and steps.
+    6. THE RULE IS WRITTEN WHERE MERGES ARE DESCRIBED: docs/DEPLOYMENT.md's "Verify before deploy" says how a
+       session starts the Windows run before a merge (with the workflow's own file and input), that the merge waits
+       for it green, merges only the commit it tested, and that a skipped job is no pass. The README's CI sentence
+       (with its dated count still read by test_w1130's pin), the founder's guide and the hardening brief no longer
+       say the suite runs on Windows on every push, and the Windows job's own test pins its condition on purpose."""
+    import hashlib
+    import json
+    import math
+    import pathlib
+    import re
+
+    import yaml
+
+    root = pathlib.Path(__file__).resolve().parents[1]
+    wf_dir = root / ".github" / "workflows"
+    assert sorted(p.name for p in wf_dir.glob("*.y*ml")) == ["documentation_sync.yml", "spine.yml"], (
+        "the workflows are not the two this guard holds", sorted(p.name for p in wf_dir.glob("*.y*ml")))
+    raw = {n: (wf_dir / n).read_text(encoding="utf-8") for n in ("spine.yml", "documentation_sync.yml")}
+    spine, docs = yaml.safe_load(raw["spine.yml"]), yaml.safe_load(raw["documentation_sync.yml"])
+
+    def trig(doc):
+        #  YAML 1.1 reads the bare key on as true, as test_w589 notes
+        return doc[True] if True in doc else doc["on"]
+
+    def flat(s):
+        return " ".join(str(s).split())
+
+    def evaluate(expr, ctx):
+        """A GitHub expression of the forms these files use: the context names in CTX, 'strings', true and false,
+        ==, !=, !, && and || and parentheses. A name it does not know is refused, so a condition that reaches for
+        another context fails here rather than being guessed. == compares value and type, as GitHub's does for a
+        boolean against a string."""
+        if isinstance(expr, bool):
+            return expr
+        s = str(expr).strip()
+        if s.startswith("${{") and s.endswith("}}"):
+            s = s[3:-2]
+        toks = re.findall(r"&&|\|\||==|!=|!|\(|\)|'[^']*'|[A-Za-z_][\w.-]*|\S", s)
+        pos = [0]
+
+        def peek():
+            return toks[pos[0]] if pos[0] < len(toks) else None
+
+        def take():
+            pos[0] += 1
+            return toks[pos[0] - 1]
+
+        def atom():
+            t = take()
+            if t == "(":
+                v = alt()
+                assert take() == ")", ("an unclosed parenthesis", expr)
+                return v
+            if t == "!":
+                return not atom()
+            if t.startswith("'"):
+                return t[1:-1]
+            if t in ("true", "false"):
+                return t == "true"
+            assert t in ctx, ("a name this guard does not know", t, expr)
+            return ctx[t]
+
+        def same(a, b):
+            return type(a) is type(b) and a == b
+
+        def cmp():
+            v = atom()
+            while peek() in ("==", "!="):
+                op, w = take(), atom()
+                v = same(v, w) if op == "==" else not same(v, w)
+            return v
+
+        def conj():
+            v = cmp()
+            while peek() == "&&":
+                take()
+                w = cmp()
+                v = v and w
+            return v
+
+        def alt():
+            v = conj()
+            while peek() == "||":
+                take()
+                w = conj()
+                v = v or w
+            return v
+        got = alt()
+        assert pos[0] == len(toks), ("the expression was not read to its end", expr, toks[pos[0]:])
+        return got
+
+    EVENTS = ("push", "pull_request", "workflow_dispatch", "schedule")
+
+    def every_run():
+        for ev in EVENTS:
+            for w in ((True, False, None) if ev == "workflow_dispatch" else (None,)):
+                yield ev, w, {"github.event_name": ev, "inputs.windows": w}
+
+    #  1. THE TRIGGERS
+    on = trig(spine)
+    assert set(on) == {"push", "pull_request", "workflow_dispatch"}, ("Spine CI's triggers", sorted(on))
+    assert on["push"] == {"branches": ["main"]} and on["pull_request"] == {"branches": ["main"]}, (
+        "Spine CI no longer runs on every push and pull request to main, or filters them", on["push"],
+        on["pull_request"])
+    disp = on["workflow_dispatch"] or {}
+    assert set(disp) == {"inputs"} and set(disp["inputs"]) == {"windows"}, ("the run started by hand", disp)
+    win_in = disp["inputs"]["windows"]
+    assert win_in.get("type") == "boolean" and win_in.get("default") is False, ("the windows input", win_in)
+    assert win_in.get("required", False) is False and flat(win_in.get("description") or ""), win_in
+    don = trig(docs)
+    assert set(don) == {"schedule", "workflow_dispatch"}, (
+        "the documentation job runs on something other than its schedule and a run started by hand", sorted(don))
+    assert don["schedule"] == [{"cron": "0 0 * * 0"}] and not don["workflow_dispatch"], (don["schedule"],
+                                                                                          don["workflow_dispatch"])
+
+    #  2. THE CONCURRENCY RULE
+    for name, doc in (("spine.yml", spine), ("documentation_sync.yml", docs)):
+        conc = doc.get("concurrency")
+        assert isinstance(conc, dict) and set(conc) == {"group", "cancel-in-progress"}, (name, conc)
+        assert flat(conc["group"]) == "${{ github.workflow }}-${{ github.ref }}", (name, conc["group"])
+        assert re.findall(r"\$\{\{\s*([^}]*?)\s*\}\}", conc["group"]) == ["github.workflow", "github.ref"], name
+        assert flat(conc["cancel-in-progress"]) == "${{ github.event_name == 'pull_request' }}", (
+            name, conc["cancel-in-progress"])
+        for ev, w, ctx in every_run():
+            got = evaluate(conc["cancel-in-progress"], ctx)
+            assert got is (ev == "pull_request"), (name, "a run is cancelled in progress, or not, against the rule",
+                                                   ev, w, got)
+        for jn, job in doc["jobs"].items():
+            assert "concurrency" not in job, (name, jn, "a job sets a concurrency of its own")
+
+    #  3. THE WINDOWS CONDITION
+    jobs, alljobs = spine["jobs"], {**spine["jobs"], **docs["jobs"]}
+    win = jobs["backend-windows"]
+    assert flat(win.get("if", "")) == "${{ github.event_name == 'workflow_dispatch' && inputs.windows == true }}", (
+        "Backend on Windows is not held to a run started by hand with windows true", win.get("if"))
+    for ev, w, ctx in every_run():
+        got = evaluate(win["if"], ctx)
+        assert got is (ev == "workflow_dispatch" and w is True), ("Backend on Windows runs, or not, against the rule",
+                                                                  ev, w, got)
+    conditioned = sorted(n for n, j in alljobs.items() if n != "backend-windows" and "if" in j)
+    assert not conditioned, ("a job other than Backend on Windows runs under a condition", conditioned)
+    advisory = sorted(n for n, j in alljobs.items() if j.get("continue-on-error")
+                      or any(s.get("continue-on-error") for s in j["steps"]))
+    assert not advisory, ("a job or a step was made advisory", advisory)
+
+    #  4. A LIMIT ON EVERY JOB
+    limits = {"backend": 60, "backend-windows": 75, "import-integrity": 5, "browser-smoke": 15, "frontend": 15,
+              "lint-and-sync": 40}
+    #  the p90 of each job that had no limit, in minutes, from the usage findings of 2026-11-27 (19 Spine runs
+    #  sampled job by job, counted in whole minutes, the hung run 1258 left out of the smoke's; six documentation runs)
+    p90 = {"import-integrity": 1, "browser-smoke": 7, "frontend": 5, "lint-and-sync": 6.5}
+    #  the slowest measured run of each, as a 2-CPU private runner would take it, in minutes: twice as long, and the
+    #  frontend's vitest step three times (vitest runs on one worker fewer than the CPUs: three on the 4-CPU public
+    #  runner, one on a 2-CPU one). Read job by job on GitHub: the import check's slowest sampled run 20 s, the
+    #  smoke's 6.6 minutes (run 1200), the frontend's run 1368 (13 s set-up, 86 s install, 28 s build, 117 s
+    #  vitest), the documentation job's run 1524 of 2026-11-14 (17.8 minutes, 17.7 of them in pip install -e .)
+    on_2cpu = {"import-integrity": 2 * 20 / 60, "browser-smoke": 2 * 6.6, "frontend": (2 * (13 + 86 + 28) + 3 * 117) / 60,
+               "lint-and-sync": 2 * 17.8}
+    assert set(alljobs) == set(limits), ("the jobs are not the base's six", sorted(alljobs))
+    for n, job in alljobs.items():
+        t = job.get("timeout-minutes")
+        assert type(t) is int and t == limits[n], (n, "its time limit", t)
+    for n, m in p90.items():
+        assert limits[n] == max(5, 5 * math.ceil(max(2 * m, on_2cpu[n]) / 5)), (n, "the limit is not the rule's")
+        assert limits[n] > on_2cpu[n], (n, "the limit would end its slowest measured run on a 2-CPU runner")
+    #  the two suites keep 60 and 75: twice their slowest measured job (26.1 and 33.0 minutes, early November) fits
+    assert 2 * 26.1 <= limits["backend"] and 2 * 33.0 <= limits["backend-windows"], (limits["backend"],
+                                                                                    limits["backend-windows"])
+
+    #  5. EVERY STEP KEPT, and the jobs as they were
+    heads = {"backend": ("Backend — boot + integration suite", "ubuntu-latest"),
+             "backend-windows": ("Backend on Windows", "windows-latest"),
+             "import-integrity": ("Import integrity — no dangling first-party imports", "ubuntu-latest"),
+             "browser-smoke": ("Browser smoke — the §3A routes actually render", "ubuntu-24.04"),
+             "frontend": ("Frontend — typecheck + production build", "ubuntu-latest"),
+             "lint-and-sync": (None, "ubuntu-latest")}
+    for n, (title, runner) in heads.items():
+        job = alljobs[n]
+        assert job.get("name") == title and job["runs-on"] == runner, (n, job.get("name"), job["runs-on"])
+        assert set(job) <= {"name", "runs-on", "timeout-minutes", "if", "steps"}, (n, "a job key was added",
+                                                                                   sorted(job))
+    assert spine["name"] == "Spine CI (backend suite + frontend build)" and docs["name"] == "Documentation Quality & Sync"
+    assert spine.get("env") == {"npm_config_onnxruntime_node_install_cuda": "skip"}, spine.get("env")
+    assert set(spine) == {"name", True, "env", "concurrency", "jobs"} and set(docs) == {"name", True, "concurrency",
+                                                                                          "jobs"}, (sorted(map(str, spine)),
+                                                                                                    sorted(map(str, docs)))
+    base_steps = {
+        "backend": [("actions/checkout@v4", "19a6bf0668d5"), ("actions/setup-python@v5", "ee8a8309fa42"),
+                    ("Install dependencies (pip / requirements.txt + test deps)", "6c1c844d723d"),
+                    ("Boot check", "96b0adb5ff74"),
+                    ("Integration suite (AI tests auto-skip without a key)", "18cf47b22a4c")],
+        "backend-windows": [("Keep line endings as committed (as on the Owner's machine)", "9917fbf02a02"),
+                            ("actions/checkout@v4", "19a6bf0668d5"), ("actions/setup-python@v5", "ee8a8309fa42"),
+                            ("Install dependencies (the same list the Linux job installs)", "f914654c3629"),
+                            ("Boot check", "96b0adb5ff74"), ("Integration suite", "f6e8ea6c831d")],
+        "import-integrity": [("actions/checkout@v4", "766ebdf12b41"), ("actions/setup-python@v5", "ee8a8309fa42"),
+                             ("Check import integrity", "8f803f9b55f6")],
+        "browser-smoke": [("actions/checkout@v4", "766ebdf12b41"), ("actions/setup-python@v5", "ee8a8309fa42"),
+                          ("actions/setup-node@v4", "44551d461430"), ("Install backend dependencies", "819a0d8a477a"),
+                          ("Install workspace dependencies", "d84b2b52abd0"),
+                          ("Build the frontend (the backend serves this dist)", "2fffe19890a1"),
+                          ("Install Chromium for Playwright", "a5de68a5fc77"),
+                          ("Start the backend (serves the built SPA)", "793cc387eef9"),
+                          ("Seed one change request (so the data-vs-page assertion is not vacuous)", "4594152e155a"),
+                          ("Browser smoke", "6dad301087f7")],
+        "frontend": [("actions/checkout@v4", "766ebdf12b41"), ("actions/setup-node@v4", "44551d461430"),
+                     ("Install workspace dependencies", "d84b2b52abd0"),
+                     ("Typecheck + build (tsc && vite build)", "140c42caa0b2"),
+                     ("Rendered page tests (vitest, jsdom)", "d3c17032f3bb")],
+        "lint-and-sync": [("actions/checkout@v4", "766ebdf12b41"), ("Set up Python", "461493ec772b"),
+                          ("Install dependencies", "6708fa8fcbf0"), ("Run AI Documentation Linter", "5220d5364723"),
+                          ("Check Constitutional Compliance", "019849510a42")]}
+    for n, want in base_steps.items():
+        got = [(s.get("name") or s.get("uses"),
+                hashlib.sha256(json.dumps(s, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:12])
+               for s in alljobs[n]["steps"]]
+        assert [g[0] for g in got] == [w[0] for w in want], (n, "a step was added, dropped, renamed or moved",
+                                                             [g[0] for g in got])
+        changed = [g[0] for g, w in zip(got, want) if g[1] != w[1]]
+        assert not changed, (n, "a step's content is not the base's", changed)
+    assert raw["spine.yml"].count("W1678") >= 7 and "W1678 (2026-11-28)" in raw["documentation_sync.yml"], (
+        "a change to a workflow carries no dated word of why")
+
+    #  6. THE RULE, WHERE MERGES ARE DESCRIBED, and no document that still says Windows runs on every push
+    dep = (root / "docs" / "DEPLOYMENT.md").read_text(encoding="utf-8")
+    #  the section up to the next one at its level, so a section a later round adds after it is not read as the rule
+    verify = dep.split("\n## Verify before deploy\n", 1)[1].split("\n## ", 1)[0]
+    parts = verify.split("\n### Windows before each merge (W1678, 2026-11-28)\n", 1)
+    assert len(parts) == 2, "the runbook does not say what a merge to main waits for"
+    rule = flat(parts[1])
+    for words in ("The Owner's rulings of 2026-10-12 and 2026-10-13 made the suite on Windows",
+                  "On 2026-11-28 the Owner accepted option A of the private-repo plan and its decision 2",
+                  "So Backend on Windows runs only in a run started by hand with `windows` true",
+                  "1. The session that asks for the merge starts Spine CI on the branch to be merged with `windows` true",
+                  "2. The merge waits until that run has finished with every job green, Backend on Windows among them.",
+                  "3. Only the commit that run tested is merged. A commit pushed to the branch after it needs a new run.",
+                  "A skipped job is not a pass, and no merge rests on it.",
+                  "the session starts the run on `main` with `windows` true straight after the merge",
+                  "Runs are grouped by workflow and ref: a pull request's runs are one group, and a run started by "
+                  "hand on its branch is another.",
+                  "a run on `main`, or one started by hand, is never cancelled once it has started",
+                  "`documentation_sync.yml` runs weekly, on Sundays, and when started by hand, and on no push."):
+        assert words in rule, ("the runbook's merge rule does not say", words)
+    cmd = re.findall(r"`gh workflow run (\S+) --ref <branch> -f (\w+)=true`", rule)
+    assert cmd == [("spine.yml", "windows")] and (wf_dir / cmd[0][0]).is_file() and cmd[0][1] in disp["inputs"], (
+        "the runbook's command does not start this workflow with its own input", cmd)
+    assert "builds the frontend on every push and pull request to `main`; the suite on Windows runs before each merge" in flat(dep)
+    rd = (root / "README.md").read_text(encoding="utf-8")
+    assert "on Linux AND on Windows on every push" not in flat(rd), "the README still says Windows runs on every push"
+    assert ("the whole suite runs on the build server on Linux on every push and pull request to main, and on Windows "
+            "in a run a session starts before each merge, by the Owner's decision of 2026-11-28 (W1678; the steps are "
+            "in `docs/DEPLOYMENT.md`, \"Windows before each merge\"); both are required for a merge") in flat(rd)
+    assert re.search(r"\*\*([\d,]+) integration tests passing / (\d+) skipped\*\* \(the full suite run before W(\d+)'s "
+                     r"commit, (\d{4}-\d{2}-\d{2});", rd), "test_w1130's pin no longer reads the README's dated count"
+    for rel, now, then in (
+            ("docs/business/FOUNDERS_GUIDE.md",
+             "The Windows CI job runs the same command before each merge to main, in a run a session starts by hand "
+             "(`docs/DEPLOYMENT.md`, \"Windows before each merge\"). [observed]",
+             "The Windows CI job runs the same command on every push."),
+            ("docs/business/FOUNDERS_GUIDE.md",
+             "These are the same lists the CI jobs install: the Windows job before each merge to main, and the frontend "
+             "job on every push and pull request to main. [observed]",
+             "the Windows and frontend CI jobs install on every push"),
+            ("docs/business/PRODUCTION_HARDENING_BRIEF.md",
+             "and runs the integration suite on Windows before each merge, in a run a session starts by hand (W1678, "
+             "`docs/DEPLOYMENT.md`). [observed]",
+             "runs the integration suite on Linux and Windows, the production build")):
+        text = flat((root / rel).read_text(encoding="utf-8"))
+        assert now in text and then not in text, (rel, "still says the suite runs on Windows on every push")
+    here = pathlib.Path(__file__).read_text(encoding="utf-8")
+    wt = here.split("\ndef test_the_windows_job_runs_the_same_suite_and_is_required():\n", 1)[1].split("\ndef test_", 1)[0]
+    assert "W1678 (2026-11-28), ON PURPOSE" in wt and "&& inputs.windows == true }}" in wt and \
+        'assert "if" not in lin' in wt, "the Windows job's own test does not pin its condition on purpose"
