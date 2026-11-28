@@ -118,3 +118,7 @@ _archive/outputs/audit/sovereign_audit_log.jsonl
 _archive/outputs/education/sats_2026/
 outputs/education/sats_2026/
 _archive/agentic_core/identity/sats_persona.py
+# W1680 - the two key-and-vault pairs (master.key, vault.json) committed with W555 as test state were removed: each
+# vault decrypted to an empty object, the code that wrote them is archived, and nothing live reads them
+agentic_core/governance/credentials/
+apps/workstation-superapp/agentic_core/governance/credentials/

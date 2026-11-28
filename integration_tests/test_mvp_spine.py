@@ -66629,6 +66629,11 @@ def test_w732_the_public_tree_holds_no_privacy_exposure(client, tmp_path, monkey
     _hooks = _g / ".git" / "hooks"
     _hooks.mkdir(exist_ok=True)
     (_hooks / "pre-commit").write_text("#!/bin/sh\necho earlier\n", encoding="utf-8")
+    #     W1680 - the install points the clone at the committed hooks (core.hooksPath .githooks) and refuses a
+    #     checkout without them, so the scratch clone carries the folder, as every checkout of this branch does
+    #     (changed on purpose)
+    import shutil as _shutil732
+    _shutil732.copytree(_root / ".githooks", _g / ".githooks")
     assert _hookmod.install(_g) == 0
     _text = (_hooks / "pre-commit").read_text(encoding="utf-8")
     assert _hookmod.MARK in _text and "privacy_check.py\" --staged" in _text, _text
@@ -119290,3 +119295,283 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     wt = here.split("\ndef test_the_windows_job_runs_the_same_suite_and_is_required():\n", 1)[1].split("\ndef test_", 1)[0]
     assert "W1678 (2026-11-28), ON PURPOSE" in wt and "&& inputs.windows == true }}" in wt and \
         'assert "if" not in lin' in wt, "the Windows job's own test does not pin its condition on purpose"
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1680 - a push is screened before it leaves the machine, and the two empty key-and-vault pairs are gone
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1680_a_push_is_screened_for_what_the_remote_lacks_by_the_screens_own_shapes_and_never_says_the_value(
+        tmp_path, monkeypatch, capsys):
+    """W1680 (the plan for going private, section 2, and decision 7 with section 6: the host's free secret scanning and
+    push protection cover public repositories only, so going private ends them, and no pre-push hook existed). Held:
+    1. THE HOOKS ARE COMMITTED: .githooks/pre-commit is the commit check, install_privacy_hook.HOOK byte for byte;
+       .githooks/pre-push hands the remote's name to scripts/privacy_check.py --push with exec, so the check's exit
+       is the hook's, and does nothing else; both are sh with LF endings, kept LF on every checkout by
+       .gitattributes, and executable (mode 100755 once committed).
+    2. THE INSTALL sets core.hooksPath to .githooks and says how to check it (git config --get core.hooksPath). It
+       refuses, changing nothing, a checkout without the folder and a clone whose core.hooksPath names another.
+    3. IN A TEMPORARY CLONE with a bare remote, through git itself: the commit hook refuses a commit holding a built
+       key-shaped value and lets a clean one through; a clean push is let through; a commit holding two built
+       key-shaped values, a file under a private folder and a made-up private marker, all taken out again in the
+       next commit, is refused at the push, to the remote's branch and to a new branch, each kind and path:line and
+       the pushed commit said and the remote left as it was; what the remote already holds is not read again, while
+       a path a pushed commit adds at a file the remote holds is still looked at by its name (review 1); a deletion
+       passes; a push to an address that is not one of the clone's remotes reads the whole history.
+    4. THE SHAPES ARE IMPORTED, never copied: the push mode reads agentic_core/privacy_exposure.py's CREDENTIAL_SHAPES
+       when it runs (a shape added there is found at the push), privacy_check.py compiles no pattern of its own, and
+       integration_tests/test_no_committed_credentials.py's SHAPES is that same list of ten.
+    5. A SCREEN THAT CANNOT RUN REFUSES THE PUSH: no git, a line git would never hand the hook, no remote name, two
+       modes at once - each exit 2.
+    6. NO VALUE IS PRINTED, by either hook or by the check run in this process, and an address pushed to is not.
+    7. THE TWO EMPTY KEY-AND-VAULT PAIRS committed with W555 as test state are gone, their folders ignored, and no
+       live module names them.
+    8. THE RUNBOOK gives the Owner's install line (PowerShell: git config core.hooksPath .githooks), how to check it,
+       and what the push hook does not catch (review 1).
+    The values are built here from parts, so this file holds none, and each failure message the guard writes has them
+    withheld (hide). They are made up, so pytest's own account of a failing comparison, which can quote an output
+    whole, shows nothing real either (review 1: hide() covers the messages, not pytest's account)."""
+    import ast
+    import importlib.util
+    import io
+    import os
+    import pathlib
+    import re
+    import shutil
+    import stat
+    import subprocess
+    import sys
+
+    from agentic_core import privacy_exposure as pe
+    root = pathlib.Path(__file__).resolve().parents[1]
+
+    def load(rel, name):
+        spec = importlib.util.spec_from_file_location(name, root / rel)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    #  every value is built here from parts, so this file holds none; hide() withholds each from the failure messages
+    key = "AIza" + "W1680" + "q" * 30                # a Google API key's shape
+    token = "gh" + "p_" + "W1680" + "Zx9" * 11       # a source-host token's shape
+    marker = "Qwzx" + "vale" + " Made-up Marker"     # a made-up private marker
+    made = "W1680" + "MADEUP" + "123456"             # a value of a made-up shape
+    address = "https://w1680:" + "made-up-pass" + "word@example.com/w1680.git"
+    values = (key, token, marker, made, address, key[4:22], token[3:22], "made-up-pass")
+
+    def hide(text):
+        for v in values:
+            text = text.replace(v, "<a value, withheld>")
+        return text
+
+    hookmod = load("scripts/install_privacy_hook.py", "_w1680_install")
+    pc = load("scripts/privacy_check.py", "_w1680_check")
+    assert pc.pe is pe, "the check reads another copy of the screen"
+
+    #  1. THE HOOKS ARE COMMITTED
+    attrs = (root / ".gitattributes").read_text(encoding="utf-8").splitlines()
+    pre_commit = (root / ".githooks" / "pre-commit").read_bytes()
+    pre_push = (root / ".githooks" / "pre-push").read_bytes()
+    assert pre_commit == hookmod.HOOK.encode("utf-8"), "the committed commit hook is not the one the install writes"
+    assert b'exec "$PY" "$TOP/scripts/privacy_check.py" --staged\n' in pre_commit
+    for name, raw in (("pre-commit", pre_commit), ("pre-push", pre_push)):
+        assert raw.startswith(b"#!/bin/sh\n") and b"\r" not in raw and raw.endswith(b"\n"), (name, "is not LF sh")
+        assert f".githooks/{name} text eol=lf" in attrs, (name, "is not kept LF on a Windows checkout")
+        ls = subprocess.run(["git", "-C", str(root), "ls-files", "-s", "--", f".githooks/{name}"], capture_output=True,
+                            text=True)
+        if ls.returncode == 0 and ls.stdout.strip():
+            assert ls.stdout.split()[0] == "100755", (name, "is not committed executable", ls.stdout.split()[0])
+        elif os.name != "nt":
+            assert (root / ".githooks" / name).stat().st_mode & stat.S_IXUSR, (name, "is not executable")
+    assert [ln for ln in pre_push.decode("utf-8").splitlines() if not ln.startswith("#")] == [
+        'TOP="$(git rev-parse --show-toplevel)" || exit 2',
+        'PY="$TOP/venv/Scripts/python.exe"; [ -x "$PY" ] || PY="$TOP/venv/bin/python"; [ -x "$PY" ] || PY=python',
+        'exec "$PY" "$TOP/scripts/privacy_check.py" --push "$1"'], "the push hook does more, or less, than the check"
+    #  8. THE RUNBOOK: the Owner's install line, how to check it, and what the push hook does not catch
+    runbook = (root / "docs" / "PRIVACY_EXPOSURE_RUNBOOK.md").read_text(encoding="utf-8")
+    assert "```powershell\ngit config core.hooksPath .githooks\n```" in runbook, "the runbook gives no install line"
+    assert "`git config --get core.hooksPath`" in runbook, "the runbook does not say how to check the install"
+    missed = runbook.split("What the push hook does not catch:\n", 1)[-1].split("\n## ", 1)[0]
+    for said in ("outside the ten shapes", "through its API", "`core.hooksPath` is not set", "without `.githooks/`",
+                 "`git push --no-verify`", "commit and tag messages", "`--history`"):
+        assert "What the push hook does not catch:" in runbook and said in missed, ("the runbook does not say", said)
+
+    #  2. THE INSTALL, in a clone of its own
+    (tmp_path / "markers.txt").write_text("# made up for W1680\n" + marker + "\n", encoding="utf-8")
+    monkeypatch.setenv("WORKSTATION_PRIVATE_MARKERS", str(tmp_path / "markers.txt"))
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env["PATH"] = os.path.dirname(sys.executable) + os.pathsep + env.get("PATH", "")    # the hook's `python`
+    env["PYTHONDONTWRITEBYTECODE"] = "1"            # the hook's own run leaves no compiled file for `git add -A`
+    work, bare = tmp_path / "clone", tmp_path / "remote.git"
+    seen = []                                       # every output, looked through for a value at the end
+
+    def git(*args, cwd=None):
+        r = subprocess.run(["git", "-c", "user.name=w1680", "-c", "user.email=w1680@example.com", "-c",
+                            "commit.gpgsign=false", *args], cwd=str(cwd or work), env=env, capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", timeout=600)
+        seen.append(r.stdout + r.stderr)
+        return r
+
+    def on_remote(ref):
+        r = git("--git-dir", str(bare), "rev-parse", "--verify", "-q", ref, cwd=tmp_path)
+        return r.stdout.strip() if r.returncode == 0 else None
+
+    assert git("init", "-q", "--bare", str(bare), cwd=tmp_path).returncode == 0
+    assert git("init", "-q", str(work), cwd=tmp_path).returncode == 0
+    assert hookmod.install(work) == 2 and "nothing installed" in capsys.readouterr().out, "a clone without the hooks"
+    assert git("config", "--get", "core.hooksPath").stdout.strip() == "", "a clone without the hooks was pointed at none"
+    for rel in (".githooks/pre-commit", ".githooks/pre-push", "scripts/privacy_check.py", "agentic_core/__init__.py",
+                "agentic_core/privacy_exposure.py", "config/privacy_allow.json"):
+        (work / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(root / rel, work / rel)
+    assert git("config", "core.hooksPath", "elsewhere").returncode == 0
+    assert hookmod.install(work) == 2 and "nothing changed" in capsys.readouterr().out
+    assert git("config", "--get", "core.hooksPath").stdout.strip() == "elsewhere", "another hooks folder was replaced"
+    assert git("config", "--unset", "core.hooksPath").returncode == 0
+    assert hookmod.install(work) == 0
+    said = capsys.readouterr().out
+    assert "check it with: git config --get core.hooksPath   (it prints .githooks)" in said, said
+    assert git("config", "--get", "core.hooksPath").stdout.strip() == ".githooks", "the install did not set hooksPath"
+    assert hookmod.MARK in (work / ".git" / "hooks" / "pre-commit").read_text(encoding="utf-8")
+    assert git("remote", "add", "origin", str(bare)).returncode == 0
+    (work / ".gitignore").write_text("__pycache__/\n", encoding="utf-8")
+
+    #  3. THROUGH GIT ITSELF
+    (work / "notes").mkdir()
+    (work / "notes" / "a.txt").write_text("a clean note\n", encoding="utf-8")
+    assert git("add", "-A").returncode == 0
+    r = git("commit", "-q", "-m", "clean")
+    assert r.returncode == 0, ("the commit hook refused a clean commit", hide(r.stdout + r.stderr)[-600:])
+    clean = git("rev-parse", "HEAD").stdout.strip()
+    r = git("push", "origin", "HEAD:refs/heads/main")
+    out = r.stdout + r.stderr
+    assert r.returncode == 0 and "privacy check (push to origin): 0 finding(s)" in out, ("a clean push", hide(out)[-800:])
+    assert on_remote("refs/heads/main") == clean
+    (work / "notes" / "a.txt").write_text(f"a clean note\nAPI_KEY={key}\nTOKEN={token}\n", encoding="utf-8")
+    (work / "inputs" / "Law").mkdir(parents=True)
+    (work / "inputs" / "Law" / "w1680.txt").write_text("a made-up letter\n", encoding="utf-8")
+    (work / "notes" / "b.txt").write_text(f"a line about {marker}\n", encoding="utf-8")
+    assert git("add", "-A").returncode == 0
+    r = git("commit", "-q", "-m", "planted")
+    out = r.stdout + r.stderr
+    assert r.returncode != 0 and "notes/a.txt:2  (a Google API key)" in out, ("the commit hook", hide(out)[-800:])
+    #     committed past the commit hook, as --no-verify does, and taken out again in the next commit
+    assert git("commit", "-q", "--no-verify", "-m", "planted").returncode == 0
+    planted = git("rev-parse", "HEAD").stdout.strip()
+    (work / "notes" / "a.txt").write_text("a clean note\n", encoding="utf-8")
+    (work / "notes" / "b.txt").unlink()
+    shutil.rmtree(work / "inputs")
+    assert git("add", "-A").returncode == 0 and git("commit", "-q", "-m", "taken out").returncode == 0
+    for dest in ("refs/heads/main", "refs/heads/topic"):         # the remote's branch, then a new one
+        r = git("push", "origin", f"HEAD:{dest}")
+        out = r.stdout + r.stderr
+        assert r.returncode != 0, (dest, "a push holding a finding was let through", hide(out)[-800:])
+        for want in (f"notes/a.txt:2  (a Google API key)  pushed in commit {planted[:12]}",
+                     f"notes/a.txt:3  (a source-host token)  pushed in commit {planted[:12]}",
+                     "private_folder     inputs/Law/w1680.txt  (a file under a folder kept private)",
+                     "private_marker     notes/b.txt:1  (private marker #1)",
+                     "privacy check (push to origin): 4 finding(s) over", "STOP: the push is refused"):
+            assert want in out, (dest, "the push hook did not say", want, hide(out)[-1200:])
+    assert on_remote("refs/heads/main") == clean and on_remote("refs/heads/topic") is None, "a refused push landed"
+    #     what the remote already holds is not read again (here sent past the hook, as --no-verify does)
+    assert git("push", "--no-verify", "origin", "HEAD:refs/heads/main").returncode == 0
+    (work / "notes" / "c.txt").write_text("another clean note\n", encoding="utf-8")
+    assert git("add", "-A").returncode == 0 and git("commit", "-q", "-m", "clean again").returncode == 0
+    r = git("push", "origin", "HEAD:refs/heads/main")
+    out = r.stdout + r.stderr
+    assert r.returncode == 0 and "0 finding(s) over 1 file version(s) in 1 commit(s) the remote lacks" in out, (
+        "what the remote already holds was read again", hide(out)[-800:])
+    again = git("rev-parse", "HEAD").stdout.strip()
+    #     a path a pushed commit adds at a file the remote already holds is still sent, in a tree the remote lacks, so
+    #     it is looked at by its name: a clean note copied under a private folder, and copied to a personal paper's name
+    (work / "inputs" / "Law").mkdir(parents=True)
+    shutil.copy2(work / "notes" / "c.txt", work / "inputs" / "Law" / "copied.txt")
+    shutil.copy2(work / "notes" / "c.txt", work / "passport.pdf")
+    assert git("add", "-A").returncode == 0 and git("commit", "-q", "--no-verify", "-m", "names").returncode == 0
+    names = git("rev-parse", "HEAD").stdout.strip()[:12]
+    r = git("push", "origin", "HEAD:refs/heads/main")
+    out = r.stdout + r.stderr
+    for want in ("private_folder     inputs/Law/copied.txt  (a file under a folder kept private)  pushed in "
+                 f"commit {names}", "personal_document  passport.pdf  (a document whose name says it is a personal "
+                 f"paper)  pushed in commit {names}", "2 finding(s) over 0 file version(s) in 1 commit(s) the remote "
+                 "lacks"):
+        assert r.returncode != 0 and want in out, ("a path at a file the remote holds", want, hide(out)[-800:])
+    assert on_remote("refs/heads/main") == again, "a refused push landed"
+    assert git("reset", "-q", "--hard", again).returncode == 0
+    shutil.rmtree(work / "inputs", ignore_errors=True)
+    r = git("push", "origin", "HEAD:refs/heads/same")             # a new branch at a commit the remote holds
+    assert r.returncode == 0 and "the remote already holds every commit this push sends" in r.stdout + r.stderr, (
+        hide(r.stdout + r.stderr)[-800:])
+    r = git("push", "origin", "--delete", "same")
+    assert r.returncode == 0 and "sends no commit" in r.stdout + r.stderr and on_remote("refs/heads/same") is None, (
+        "a deletion", hide(r.stdout + r.stderr)[-800:])
+    #     an address that is not one of the clone's remotes is taken to lack everything: the whole history is read
+    r = git("push", str(bare), "HEAD:refs/heads/by-address")
+    out = r.stdout + r.stderr
+    assert r.returncode != 0 and "to an address given on the command line, not printed" in out and (
+        f"pushed in commit {planted[:12]}" in out) and on_remote("refs/heads/by-address") is None, hide(out)[-800:]
+
+    #  4, 5 and 6, IN THIS PROCESS
+    monkeypatch.setattr(pc, "ROOT", work)
+
+    def check(argv, text):
+        monkeypatch.setattr(sys, "stdin", io.TextIOWrapper(io.BytesIO(text.encode("utf-8")), encoding="utf-8"))
+        rc = pc.main(argv)
+        said = capsys.readouterr().out
+        seen.append(said)
+        return rc, said
+
+    rc, out = check(["--push", address], f"HEAD {planted} refs/heads/w1680 {'0' * len(planted)}\n")
+    assert (address in out, "made-up-pass" in out) == (False, False), "an address pushed to was printed"
+    assert rc == 1 and "to an address given on the command line, not printed" in out, hide(out)[-600:]
+    (work / "notes" / "d.txt").write_text(f"VALUE={made}\n", encoding="utf-8")
+    assert git("add", "-A").returncode == 0 and git("commit", "-q", "-m", "a made-up shape").returncode == 0
+    head, tip = git("rev-parse", "HEAD").stdout.strip(), git("rev-parse", "refs/remotes/origin/main").stdout.strip()
+    line = f"refs/heads/main {head} refs/heads/main {tip}\n"
+    rc, out = check(["--push", "origin"], line)
+    assert rc == 0 and "0 finding(s) over 1 file version(s) in 1 commit(s)" in out, hide(out)[-600:]
+    creds = load("integration_tests/test_no_committed_credentials.py", "_w1680_creds")
+    assert creds.SHAPES is pe.CREDENTIAL_SHAPES and len(pe.CREDENTIAL_SHAPES) == 10, (
+        "the credentials test carries a copy of the shapes, or the screen has not ten")
+    with monkeypatch.context() as m:
+        m.setattr(pe, "CREDENTIAL_SHAPES",
+                  pe.CREDENTIAL_SHAPES + [("a made-up W1680 shape", re.compile("W1680" + "MADEUP" + r"\d{6}"))])
+        rc, out = check(["--push", "origin"], line)
+    assert rc == 1 and f"notes/d.txt:1  (a made-up W1680 shape)  pushed in commit {head[:12]}" in out, (
+        "the push mode does not read the screen's own shapes when it runs", hide(out)[-600:])
+    tree = ast.parse((root / "scripts" / "privacy_check.py").read_text(encoding="utf-8"))
+    own = [ast.unparse(n)[:80] for n in ast.walk(tree)
+           if (isinstance(n, ast.Import) and any(a.name == "re" for a in n.names))
+           or (isinstance(n, ast.ImportFrom) and n.module == "re")
+           or (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "compile")]
+    assert own == [], ("privacy_check.py compiles patterns of its own", own)
+    #     a screen that cannot run refuses the push
+    for argv, text, why in ((["--push", "origin"], "this is no line git hands a hook\n", "a malformed line"),
+                            (["--push"], line, "no remote name"), (["--push", "origin", "--history"], line, "two modes")):
+        rc, out = check(argv, text)
+        assert rc == 2 and "PRIVACY CHECK COULD NOT RUN" in out and "the push is refused" in out, (why, hide(out)[-400:])
+    (tmp_path / "nobin").mkdir()
+    with monkeypatch.context() as m:
+        m.setenv("PATH", str(tmp_path / "nobin"))
+        rc, out = check(["--push", "origin"], line)
+    assert rc == 2 and "PRIVACY CHECK COULD NOT RUN" in out and "the push is refused" in out, ("no git", hide(out)[-400:])
+    #     no value was printed by anything here
+    leaked = [i for i, text in enumerate(seen) if any(v in text for v in values)]
+    assert leaked == [], ("an output holds a value", leaked)
+
+    #  7. THE TWO EMPTY KEY-AND-VAULT PAIRS ARE GONE AND IGNORED
+    gi = (root / ".gitignore").read_text(encoding="utf-8").splitlines()
+    for folder in ("agentic_core/governance/credentials/", "apps/workstation-superapp/agentic_core/governance/credentials/"):
+        assert folder in gi, ("the folder of a removed key-and-vault pair is not ignored", folder)
+        for name in ("master.key", "vault.json"):
+            assert not (root / folder / name).exists(), (folder + name, "is back")
+            ig = subprocess.run(["git", "-C", str(root), "check-ignore", "-q", "--no-index", folder + name],
+                                capture_output=True)
+            assert ig.returncode == 0, (folder + name, "is not ignored")
+    ls = subprocess.run(["git", "-C", str(root), "ls-files", "-z"], capture_output=True)
+    assert ls.returncode == 0, "git listed no tracked file"
+    live = [n for n in ls.stdout.decode("utf-8", "replace").split("\0")
+            if n.startswith(("agentic_core/", "scripts/", "apps/workstation-superapp/src/", "deploy/"))
+            and n.endswith((".py", ".ts", ".tsx", ".js", ".sh", ".ps1")) and (root / n).is_file()]
+    names = re.compile(r"governance[/\\]+credentials|master\.key|vault\.json")
+    reads = [n for n in live if names.search((root / n).read_text(encoding="utf-8", errors="replace"))]
+    assert len(live) > 500 and reads == [], ("a live module names the removed key-and-vault files", len(live), reads)
