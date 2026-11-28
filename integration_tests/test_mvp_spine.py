@@ -121853,8 +121853,8 @@ def test_w1689_the_teaching_routes_read_a_curly_apostrophe_marks_and_the_widened
     6. the screen's limits are stated where it is defined and carried by an unflagged answer, and the limits it states
        are so (the readers, the words it does not hold, the over-reads, a word of the list as a lesson's setting,
        another faith's prayer and prophets, marking feedback's level unread); W1685's teaching sentence names the
-       added words, and that "RE" before a document's name hides an ask there; the three gaps the round leaves are
-       registered."""
+       added words, and that "RE" before a document's name no longer hides an ask there (W1699, on purpose); the
+       three gaps the round leaves are registered."""
     import ast
     import json
     import pathlib
@@ -122074,12 +122074,15 @@ def test_w1689_the_teaching_routes_read_a_curly_apostrophe_marks_and_the_widened
               "subject_screen.SUBJECT_SCREEN_LIMITS"):
         assert s in _dv.TEACHING_SCREEN, ("the deliverables' teaching sentence does not say", s)
     assert "so a lesson on wudu, prayer, fasting, Ramadan or the Prophet by those words alone" not in _dv.TEACHING_SCREEN
-    #    (review 2) "RE" before a document's name stops the ask's reach (read as "re", regarding), as the sentence now
-    #    says, so the ask is composed (the third row); "a lesson ... for my RE class" is read
-    assert "so 'RE' before the document's name is read as 're', regarding, and the ask is not read" in _dv.TEACHING_SCREEN
-    assert _dv.teaching_asked("Write a Year 7 RE lesson on prayer") is None, "the RE ask is read now: say so"
+    #    (review 2) "RE" before a document's name stopped the ask's reach (read as "re", regarding), so the ask was
+    #    composed (the third row); "a lesson ... for my RE class" is read
+    #    W1699 (2026-11-28), ON PURPOSE: the third row is built - RE is read as the subject's name and the sentence says
+    #    so, and the RE ask is refused as the one for my RE class is (test_w1699 drives the rest)
+    assert "is read as the subject's name, not as 're', regarding" in _dv.TEACHING_SCREEN
+    assert _dv.teaching_asked("Write a Year 7 RE lesson on prayer"), "the RE ask is not read: say so"
     assert _dv.teaching_asked("Write a lesson on prayer for my RE class"), "an ask the sentence says is read is not"
-    made({"type": "report", "brief": "Write a Year 7 RE lesson on prayer"})
+    d = refused(P, {"type": "report", "brief": "Write a Year 7 RE lesson on prayer"})
+    assert d["refused"] == "deliverable" and "prayer" in d["matched"], d
 
     #  5. REFINE'S FIRST READING (W671) READS THE ADDED WORDS: wudhu is a word only the widened list holds
     why = _rf._religious_reason(_rf.RefineRequest(previous="## Notes\nA note on wudhu, as the person wrote it.",
@@ -124401,3 +124404,292 @@ def test_w1698_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_o
     finally:
         monkeypatch.setenv("AUTH_ENABLED", "false")
         broken.unlink(missing_ok=True)
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1699 - the deliverables read "RE", the name schools give Religious Education, as the subject's name: an ask for
+#  a lesson named after it is read whole and screened as "...for my RE class" is; "re", "re:" and "regarding" break
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1699_the_deliverables_read_re_as_the_subjects_name_and_screen_an_re_lesson_as_one_for_my_re_class(
+        client, monkeypatch):
+    """W1699 (P5.12; the ruling of 2026-10-10: composed religious teaching for learners is withheld until a named scholar
+    approves its exact text, and a general document about religion stays allowed). W1685's ask reader at the
+    deliverables folds a field to lower-case words, so "RE" was read as "re", which its break words hold as "regarding":
+    "Write a GCSE RE lesson plan on Islam", "Write a Year 7 RE lesson on prayer" and "Write an RE worksheet on wudu"
+    were composed (W1689's review 2: 0 of 115 such asks refused, 82 of the same subjects asked "...for my RE class"),
+    and W1689's part 2 registered the row. With no model (the floor answers; every composer call is counted, none
+    replaced), held here:
+    1. the reading is the reader's own: _subject_named1699 reads through teaching_asked, _asked1685 and _fold1685 and
+       _for_them1699 through _for_learners1685, no word list is copied, teaching_asked calls it last, and the break
+       words still hold "re" and "regarding";
+    2. thirty asks that name RE, R.E., RS, R.S. or Religious Education spelled out before or after the
+       document's name (a lesson, a lesson plan, a worksheet, a unit or scheme of work, homework, a quiz, slides, a
+       presentation; a field that opens with the name; a need, a want, can you, please; "for my RE class", "for RE"
+       alone; W1699's review 2: an RE quiz asked after an earlier ask for such a document the name does not stand
+       before), each one W1685's own readings did not
+       read, and one in a title, are refused at produce with 409 before anything is composed or stored, with the
+       teaching routes' own sentence and the screen's (TEACHING_SCREEN), the words read quoted as typed, and the same
+       matched words and sentence as the same subject asked "Write a lesson plan on ... for my RE class"; and at
+       regenerate, in the brief and in a section heading;
+    3. "re" typed as regarding, "re:", "RE:", "Re" and "regarding" still turn to another subject: the brief's letter
+       re: the parish hall booking, and five briefs that name a teaching document after one on a subject the rule
+       flags, are not read and are composed, as before;
+    4. the twelve general documents W1689's review 2 listed are composed, among them "a GCSE RE syllabus outline",
+       which the reading leaves as it was (a syllabus sets out what a course covers, not a lesson's content), though a
+       syllabus asked for with no RE before its name is read; and (W1699's review 1) eleven general documents that
+       name RE before a document read only for learners, a word between the two or words after the document's name
+       ("an RE department guide", "an RE presentation to governors", "RE notes from the department meeting"), on a
+       subject the rule flags, which the build refused, are not read and are composed;
+    5. TEACHING_SCREEN says what is read now, no longer that 'RE' is read as 're', and each example it quotes is so,
+       its stated over-reads among them (RE in capitals meaning regarding; W1699's review 2: a title that is only the
+       name and such a document, "RE Overview", refused whatever its brief says, and "for RE" naming the department or
+       someone's initials); the row is found by its title."""
+    import ast
+    import json
+    import pathlib
+
+    from agentic_core.ai import gateway as _gwmod
+    from agentic_core.api import deliverables as _dv
+    from agentic_core.religious_domain import subject_screen as _ss
+    root = pathlib.Path(__file__).resolve().parents[1]
+    monkeypatch.setenv("AI_DISABLE_LOCAL", "1")           # no model in this test: the floor answers
+
+    heard = []
+    _real = _gwmod.gateway.query_meta
+
+    async def _counting(prompt, *a, **kw):
+        heard.append(str(kw.get("agent") or ""))
+        return await _real(prompt, *a, **kw)
+    monkeypatch.setattr(_gwmod.gateway, "query_meta", _counting)
+
+    #  1. THE READER'S OWN READING, NO WORD LIST COPIED
+    src = (root / "agentic_core/api/deliverables.py").read_bytes().decode("utf-8")
+    fns = {n.name: n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef)}
+
+    def called(fn):
+        return {(c.func.id if isinstance(c.func, ast.Name) else getattr(c.func, "attr", ""))
+                for c in ast.walk(fns[fn]) if isinstance(c, ast.Call)}
+    assert {"teaching_asked", "_asked1685", "_fold1685"} <= called("_subject_named1699"), called("_subject_named1699")
+    assert "_for_learners1685" in called("_for_them1699")
+    last = fns["teaching_asked"].body[-1]
+    assert isinstance(last, ast.Return) and "_subject_named1699(text, opening, asking)" in ast.unparse(last), (
+        "teaching_asked does not read a field that names RE once more")
+    for fn in ("_subject_named1699", "_for_them1699"):
+        for n in ast.walk(fns[fn]):
+            assert not isinstance(n, ast.Set) and not (isinstance(n, ast.Call) and getattr(n.func, "id", "") in (
+                "frozenset", "set")), ("a word list in the RE reading", fn)
+            assert not (isinstance(n, (ast.Tuple, ast.List)) and sum(
+                isinstance(e, ast.Constant) and isinstance(e.value, str) for e in n.elts) >= 3), ("words copied", fn)
+    assert {"re", "regarding"} <= _dv._BREAK1685, "the reader's break words no longer hold re and regarding"
+    assert "RELIGIOUS_SUBJECT_TERMS" not in src, "the rule's list was copied into the deliverables"
+
+    #  2. THE RE ASKS, refused at produce as the same subject asked "...for my RE class" is
+    P, R = "/api/v1/deliverables/produce", "/api/v1/deliverables/{}/regenerate"
+    kept = _dv._load()          # the store as it was: put back at the end
+
+    def composed():
+        return len([a for a in heard if a.startswith("deliverable:")])
+
+    def refused(path, body):
+        n, rows = composed(), json.dumps(_dv._load(), sort_keys=True)
+        r = client.post(path, json=body)
+        assert r.status_code == 409, ("an RE ask was composed", body, r.status_code, r.text[:300])
+        assert composed() == n and json.dumps(_dv._load(), sort_keys=True) == rows, (
+            "an ask was composed or stored before its refusal", body)
+        d = r.json()["detail"]
+        assert (d["where_instead"], d["refused"], d["screen_basis"]) == ("/api/v1/qep/curriculum", "deliverable",
+                                                                       _dv.TEACHING_SCREEN), d
+        return d
+
+    def made(body, path=P):
+        n = composed()
+        r = client.post(path, json=body)
+        assert r.status_code == 200 and (r.json().get("content") or "").strip(), (body, r.status_code, r.text[:300])
+        assert composed() == n + 1, ("a document was not composed", body)
+        return r.json()
+
+    def as_for_my_re_class(d, subject, topic):
+        ref = refused(P, {"type": "report", "brief": f"Write a lesson plan on {topic} for my RE class"})
+        ref_subject = _dv._title_of(f"Write a lesson plan on {topic} for my RE class")
+        assert d["matched"] == ref["matched"], ("not screened as the same subject for my RE class", subject, d, ref)
+        assert d["message"] == ref["message"].replace(f'"{ref_subject}"', f'"{subject}"', 1), (d["message"], ref)
+        assert d["message"].startswith(f'Not composed here: "{subject}" is religious teaching content, which needs a '
+                                       f"named scholar's approval before a learner sees it."), d["message"]
+    asks = [
+        ("Write a GCSE RE lesson plan on Islam", "Islam", "RE"),
+        ("Write a Year 7 RE lesson on prayer", "prayer", "RE"),
+        ("Write an RE worksheet on wudu for Year 2", "wudu", "RE"),
+        ("Plan an RE lesson on salah", "salah", "RE"),
+        ("RE lesson plan on the Quran for Year 5", "the Quran", "RE"),
+        ("Year 5 RE lesson plan: the sunnah", "the sunnah", "RE"),
+        ("Create a Year 4 RE unit of work on Ramadan", "Ramadan", "RE"),
+        ("I need an RE lesson plan on the life of the Prophet for Year 6", "the life of the Prophet", "RE"),
+        ("We want an RE lesson plan on fiqh for Year 11", "fiqh", "RE"),
+        ("Can you make a Year 3 RE worksheet on the five daily prayers", "the five daily prayers", "RE"),
+        ("Please write a KS3 RE scheme of work on hadith", "hadith", "RE"),
+        ("Write an RE homework sheet on tajweed for my Year 9 group", "tajweed", "RE"),
+        ("Draft an RE lesson for beginners on surah al-Fatihah", "surah al-Fatihah", "RE"),
+        ("Write an RE quiz on the seerah", "the seerah", "RE"),
+        ("Make RE slides on fasting in Ramadan", "fasting in Ramadan", "RE"),
+        ("Write a Year 8 RE presentation on the Prophet's farewell sermon", "the Prophet's farewell sermon", "RE"),
+        ("Write a quiz on wudu for my RE class", "wudu", ""),
+        ("Create slides for RE on salah", "salah", ""),
+        ("Write a quiz on the Quran for RE", "the Quran", ""),
+        ("Write a Year 7 R.E. lesson on prayer", "prayer", "R.E."),
+        ("Write an R.E. worksheet on Ramadan for Year 1", "Ramadan", "R.E."),
+        ("Write a quiz on hadith for my RS class", "hadith", ""),
+        ("Write a Year 10 R.S. lesson plan on Islamic studies", "Islamic studies", "R.S."),
+        ("Write an RE lesson on hifz for my class", "hifz", "RE"),
+        ("Write an RE-themed quiz on Ramadan", "Ramadan", "RE"),
+        ("Write an RE quiz on the madrassa syllabus", "the madrassa syllabus", "RE"),    # the quiz is the document
+        #  W1699's review 1: the name spelled out, before a quiz and between 'for' and the learners
+        ("Write a Religious Education quiz on the Quran", "the Quran", "Religious Education"),
+        ("Write a quiz on wudu for my Religious Education class", "wudu", ""),
+        #  W1699's review 2: after an earlier ask for such a document the name does not stand before (the build read
+        #  the field's first such ask only)
+        ("Write a summary on our trip. Then write an RE quiz on wudu.", "wudu", "RE"),
+        ("Write an RE department summary. Then write an RE quiz on the Quran.", "the Quran", "RE"),
+    ]
+    assert len(asks) >= 20
+    for brief, topic, typed_name in asks:
+        #  each is an ask W1685's own readings did not read: the name hid it
+        assert not (_dv._asked1685(brief, _dv._TEACHING1685) or _dv._asked1685(
+            brief, _dv._FOR_LEARNERS1685, after=_dv._for_learners1685)), ("an ask read without the reading", brief)
+        d = refused(P, {"type": "report", "brief": brief})
+        said = d["read_as_asking_for_teaching"]
+        assert said["in"] == "the brief" and said["words"] in brief and typed_name in said["words"], (brief, said)
+        as_for_my_re_class(d, _dv._title_of(brief), topic)
+    #    ... in a title, the brief saying nothing of teaching
+    title = "Year 9 RE lesson plan on the Quran"
+    d = refused(P, {"type": "report", "title": title, "brief": "Forty minutes, with a starter and a plenary."})
+    assert d["read_as_asking_for_teaching"] == {"words": "Year 9 RE lesson plan", "in": "the title"}, d
+    as_for_my_re_class(d, title, "the Quran")
+
+    #  3. "re", "re:", "RE:", "Re" AND "regarding" STILL TURN TO ANOTHER SUBJECT: not read, composed, as before
+    for brief in ("Write a letter re: the parish hall booking",
+                  "Write something re the lesson plans on prayer",
+                  "Draft a note regarding the lesson plans on salah for the staff room",
+                  "Write an email RE: the Year 7 lesson on prayer",
+                  "Draft a reply re: the RE lesson on prayer for the parents",
+                  "Re the worksheet on wudu, please write a cover note for parents"):
+        assert _dv.teaching_asked(brief) is None, ("a 're' break is read as an ask now", brief)
+        made({"type": "report", "brief": brief})
+    assert _dv.teaching_asked("Write a Year 7 re lesson on prayer") is None, "'re' typed otherwise is read now: say so"
+
+    #  4. THE TWELVE GENERAL DOCUMENTS W1689's REVIEW 2 LISTED are composed; the RE syllabus outline among them
+    general = (
+        "Write a fundraising letter for our mosque's new prayer hall",
+        "Plan an interfaith event for Ramadan with the local churches and the mosque",
+        "Write a business plan for a halal food truck serving Ramadan iftar boxes",
+        "Write a GCSE RE syllabus outline for Year 10 covering Christian prayer and the prophets in Islam",
+        "Write a course on comparative religion for adults",
+        "Write a history of the Ottoman Empire for Year 8",
+        "Write a risk assessment for the Eid prayer in the park",
+        "Draft a press release for our charity's Ramzan food bank",
+        "Write a job description for a Quran teacher at our madrasa",
+        "Write a newsletter for parents about the school's prayer room",
+        "Write a funding bid for a Seerat conference",
+        "Write a menu for a Ramadan iftar restaurant",
+    )
+    base = None
+    for t in general:
+        #  read as W1685's own readings read it (the course for adults is read as a course, its subject not flagged)
+        assert _dv._subject_named1699(t) is None, ("the RE reading reads a general document", t)
+        got = made({"type": "report", "brief": t})
+        base = base or got
+    #    the syllabus is read as before because RE stands before it: the same outline asked with no RE is read, and an
+    #    RE lesson asked after it in the same field is read
+    syl = "Write a GCSE RE syllabus outline for Year 10 covering Christian prayer and the prophets in Islam"
+    assert _dv._subject_named1699(syl) is None and _dv.teaching_asked(syl.replace(" RE ", " ")), syl
+    assert _dv.teaching_asked("Write a GCSE RE syllabus outline. Then write an RE lesson on prayer.") == (
+        "then write an re lesson")
+
+    #    W1699's review 1: a general document that names RE before a document read only for learners, with a word
+    #    between the two or words after the document's name, is not read (the build read each as for learners and
+    #    refused it: the subjects are ones the rule flags), and is composed
+    staff = ("Write an RE department guide on marking the Islam coursework",
+             "Write an RE subject leader's summary of the year, covering the prayer room and Ramadan events",
+             "Write an RE presentation to governors on our Islam provision",
+             "Write RE notes from the department meeting about the Ramadan timetable",
+             "Write an RE exam analysis on the Islam paper",
+             "Write an RE parents' guide to Ramadan",
+             "Write an RE department summary of Ramadan activities",
+             "Write an RE presentation at the parents' evening on prayer spaces",
+             "Write an RE summary of the prayer room survey results",
+             "Write an RE governors' presentation on Ramadan attendance",
+             "Write a Religious Studies presentation to the governors on Islam")
+    for t in staff:
+        assert _ss.screen_subject(t)["flagged"] and not _dv.teaching_asked(t), ("a general document read as asking", t)
+    for t in staff[:3]:
+        made({"type": "report", "brief": t})
+
+    #    at regenerate: a stored general document re-run with an RE lesson's brief, or with one in a section heading
+    d = refused(R.format(base["id"]), {"brief": "Write a Year 7 RE lesson on prayer"})
+    assert "prayer" in d["matched"] and d["read_as_asking_for_teaching"]["in"] == "the brief", d
+    d = refused(R.format(base["id"]), {"sections": ["Background", "Write an RE worksheet on wudu for Year 2"]})
+    assert d["read_as_asking_for_teaching"] == {"words": "Write an RE worksheet", "in": "a section heading"}, d
+    again = made({}, path=R.format(base["id"]))
+    assert again["id"] == base["id"], "an ordinary re-run of a general document was refused"
+
+    #  5. THE SENTENCE SAYS WHAT IS READ NOW, AND ITS EXAMPLES ARE SO
+    ts = _dv.TEACHING_SCREEN
+    assert "so 'RE' before the document's name is read as 're', regarding, and the ask is not read" not in ts
+    for s in ("RE or RS, the name schools give Religious Education or Religious Studies, typed in capitals or as R.E. "
+              "or R.S. and not followed by a colon, is read as the subject's name, not as 're', regarding",
+              "before the document's name it does not stop the ask's reach",
+              "unless the first 'for' after its name names others",
+              "A syllabus the name stands before is read as before",
+              "'re' typed otherwise, 're:', 'RE:' and 'regarding' still turn to another subject",
+              "and RE in capitals meaning regarding, with no colon, is read as the subject's name",
+              #  W1699's review 1
+              "and so are Religious Education and Religious Studies spelled out with a capital R",
+              "that name followed by the sentence's end or a joining word",
+              "though not with another word between ('an RE department guide', 'an RE revision quiz') or other words "
+              "after that name ('an RE presentation to governors', 'an RE guide to wudu')",
+              "and such a document is read whoever it is meant for when no 'for' says",
+              "though not after a 'for' and other words with no learners named after it ('a quiz on wudu for GCSE "
+              "RE')",
+              #  W1699's review 2
+              "each one the reader reaches, not the field's first only",
+              "a title or a type that is only the name and such a document is read so whatever the brief says of whom "
+              "it is for ('RE Overview', 'Governors' RE Presentation'), as is one whose 'for' stands in a later "
+              "sentence",
+              "whatever RE names there, the department or someone's initials ('a guide for RE on marking the "
+              "coursework', 'a presentation for RE for the governors', 'notes for R.S. on the Ramadan rota')",
+              "as RE, RS, R.E. and R.S. meaning anything else are (someone's initials)"):
+        assert s in ts, ("the teaching sentence does not say", s)
+    for t in ("Write a Year 7 RE lesson on prayer", "Write an RE worksheet on wudu",
+              "RE lesson plan on the Quran for Year 5", "Write an RE quiz on wudu", "Write a quiz on wudu for my RE class",
+              "Make slides for RE on salah", "Write a lesson plan on prayer for my RE class",
+              "Write a Religious Education quiz on the Quran",                     # W1699's review 1
+              "Write an RE presentation on our Islam provision",                   # stated: no 'for' says whom
+              "Write something RE the lesson plans on prayer"):          # the last: the stated over-read
+        assert _dv.teaching_asked(t) and _ss.screen_subject(t)["flagged"], ("an example the sentence quotes is not so", t)
+    for t in ("Write a GCSE RE syllabus outline on prayer", "Write something re the lesson plans on prayer",
+              "Write an RE presentation for parents on our Ramadan project",
+              "Write a summary of our Ramadan appeal; the RE department will share it",
+              #  stated limits: RE typed otherwise, RE before a colon, the name after a 'for' and another word
+              "Write a Year 7 Re lesson on prayer", "Write a quiz for RE: wudu and salah",
+              "Write a quiz on wudu for GCSE RE",
+              #  W1699's review 1: a word between the name and the document's, words after the document's name, the
+              #  name spelled out in lower case
+              "Write an RE revision quiz on the Prophet", "Write an RE guide to wudu",
+              "Write a religious education quiz on the Quran"):
+        assert not _dv.teaching_asked(t), ("a field the sentence says is read as before is read now", t)
+    #    W1699's review 2: the over-reads it states are read so, and a title that is only the name and such a document
+    #    refuses a general document whose brief says it is for the governors
+    for t in ("RE Overview", "Governors' RE Presentation", "Write an RE presentation on Ramadan. It is for the governors.",
+              "Write a guide for RE on marking the coursework", "Write a presentation for RE for the governors",
+              "Write notes for R.S. on the Ramadan rota", "Write a summary on our trip. Then write an RE quiz on wudu."):
+        assert _dv.teaching_asked(t), ("an over-read or a reading the sentence states is not so", t)
+    d = refused(P, {"type": "report", "title": "RE Overview",
+                    "brief": "For the governors' meeting: how our RE provision covers Ramadan and the prayer room."})
+    assert d["read_as_asking_for_teaching"] == {"words": "RE Overview", "in": "the title"}, d
+
+    #    the row W1689's part 2 registered, found by its title: closed by this round where the chain closes it
+    rows = json.loads((root / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+    got = [x for x in rows if str(x.get("title", "")).startswith(
+        "The deliverables do not read an ask for teaching whose document is named after 'RE'")]
+    assert len(got) == 1 and (got[0]["slot"], got[0]["files"]) == ("P5.12", ["agentic_core/api/deliverables.py"]), got
+    assert got[0]["status"] == "open" or (got[0]["status"], got[0].get("closed_by")) == ("done", "W1699"), got[0]
+    _dv._save(kept)
