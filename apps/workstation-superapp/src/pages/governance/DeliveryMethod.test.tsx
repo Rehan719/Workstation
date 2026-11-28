@@ -5,12 +5,17 @@
 // which defect classes no screen can find. Seven guards read the page's source. This mounts the real page against the
 // answers the four method routes gave on a fresh store (DeliveryMethod.fixture.json, captured by w974_capture.py),
 // reads each claim in the DOM, and has the server refuse each read in turn.
-import { fireEvent, render, screen, within } from '@testing-library/react';
+//
+// W1257 - the tab printed every rule, class and tool at once (about 119,000 characters on the Owner's live test of
+// 2026-11-27). It now opens on the headline and a contents list; one section is open at a time, and in the rules one
+// rule is open at a time. Each test opens the section it reads; a section whose read failed says so in the contents.
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import captured from './DeliveryMethod.fixture.json';
 import { DeliveryMethod } from './DeliveryMethod';
+import { setTechnicalDetails } from '../../components/TechnicalDetails';
 
 type Reply = { status: number; body: unknown; statusText?: string; notJson?: boolean };
 type Answers = Partial<Record<'method' | 'classes' | 'forecast' | 'learning', Reply>>;
@@ -39,10 +44,15 @@ function serve(a: Answers) {
 
 const text = (id: string) => screen.getByTestId(id).textContent ?? '';
 const lessons = captured.method.lessons;
+const SECTIONS = ['The rules', 'Which rules have been broken', 'What the progress figure cannot know',
+  'The kinds of defect', 'The tools that check the method'];
+//  W1257 - a section is read once it is opened from the contents
+const openSection = async (title: string) => { fireEvent.click(await screen.findByRole('button', { name: title })); };
 
 describe('DeliveryMethod, rendered against the method routes\' own answers', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    act(() => { setTechnicalDetails(false); });
   });
 
   it('the headline is the enforced share the server reports, and the page says it is not a badge', async () => {
@@ -56,14 +66,44 @@ describe('DeliveryMethod, rendered against the method routes\' own answers', () 
     expect(screen.getByText(e.basis)).toBeTruthy();
   });
 
-  it('every lesson is a card with the defect that produced it; an unenforced one says why nothing enforces it', async () => {
+  it('opens on the headline and a contents list, every section closed, and one section is open at a time', async () => {
     serve({});
     render(<DeliveryMethod />);
-    const cards = await screen.findAllByTestId('method-lesson');
+    await screen.findByTestId('method-contents');
+    const toggles = () => screen.getAllByTestId('method-section').map(s => within(s).getByRole('button'));
+    expect(toggles().map(b => b.textContent)).toEqual(SECTIONS);
+    for (const b of toggles()) expect(b.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryAllByTestId('method-lesson')).toHaveLength(0);
+    expect(screen.queryByTestId('method-learning')).toBeNull();
+    expect(screen.queryByTestId('method-pace-discipline')).toBeNull();
+    expect(screen.queryAllByTestId('defect-class')).toHaveLength(0);
+    expect(screen.queryAllByTestId('method-mechanism')).toHaveLength(0);
+    expect(screen.queryAllByTestId('method-section-unread')).toHaveLength(0);
+    //  a page a person can read, where it was every rule, class and tool at once
+    expect((document.body.textContent ?? '').length).toBeLessThan(4000);
+    await openSection('The rules');
+    expect(screen.getAllByTestId('method-lesson')).toHaveLength(lessons.length);
+    expect(toggles()[0].getAttribute('aria-expanded')).toBe('true');
+    await openSection('Which rules have been broken');
+    expect(screen.getByTestId('method-learning')).toBeTruthy();
+    expect(screen.queryAllByTestId('method-lesson')).toHaveLength(0);
+    expect(toggles().map(b => b.getAttribute('aria-expanded'))).toEqual(['false', 'true', 'false', 'false', 'false']);
+    await openSection('Which rules have been broken');
+    expect(screen.queryByTestId('method-learning')).toBeNull();
+  });
+
+  it('every lesson is a row with its rule; opened, one at a time, it shows the defect that produced it and why nothing enforces it', async () => {
+    serve({});
+    render(<DeliveryMethod />);
+    await openSection('The rules');
+    const cards = screen.getAllByTestId('method-lesson');
     expect(cards).toHaveLength(lessons.length);
+    expect(screen.queryAllByTestId('method-lesson-details')).toHaveLength(0);
     cards.forEach((card, i) => {
       const l = lessons[i];
       expect(within(card).getByText(l.rule)).toBeTruthy();
+      fireEvent.click(within(card).getByRole('button'));
+      expect(screen.getAllByTestId('method-lesson-details')).toHaveLength(1);
       expect(within(card).getByTestId('method-defect').textContent).toContain(l.defect);
       if ((l.enforced_by ?? '').trim()) {
         expect(card.textContent).toContain(`Caught by · ${l.enforced_by}`);
@@ -76,12 +116,25 @@ describe('DeliveryMethod, rendered against the method routes\' own answers', () 
       expect(Boolean(ratified)).toBe(Boolean(l.ratified));
       if (l.ratified) expect(ratified?.textContent).toContain(String(l.ratified));
     });
+    fireEvent.click(within(cards[cards.length - 1]).getByRole('button'));
+    expect(screen.queryAllByTestId('method-lesson-details')).toHaveLength(0);
+  });
+
+  it('a rule\'s id is a technical label, shown only with technical details on', async () => {
+    serve({});
+    render(<DeliveryMethod />);
+    await openSection('The rules');
+    const card = screen.getAllByTestId('method-lesson')[0];
+    fireEvent.click(within(card).getByRole('button'));
+    expect(card.textContent).not.toContain(lessons[0].id);
+    act(() => { setTechnicalDetails(true); });
+    expect(card.textContent).toContain(lessons[0].id);
   });
 
   it('every group has a label, and choosing one shows that group\'s lessons and mechanisms only', async () => {
     serve({});
     render(<DeliveryMethod />);
-    await screen.findAllByTestId('method-lesson');
+    await openSection('The rules');
     expect(screen.getByRole('button', { name: `All ${lessons.length}` })).toBeTruthy();
     for (const g of captured.method.groups) {
       const n = lessons.filter(l => l.group === g).length;
@@ -93,13 +146,16 @@ describe('DeliveryMethod, rendered against the method routes\' own answers', () 
     const appraisal = lessons.filter(l => l.group === 'appraisal');
     fireEvent.click(screen.getByRole('button', { name: `Appraisal ${appraisal.length}` }));
     expect(screen.getAllByTestId('method-lesson')).toHaveLength(appraisal.length);
+    await openSection('The tools that check the method');
     const mech = captured.method.mechanisms.filter(m => m.group === 'appraisal');
     expect(screen.queryAllByTestId('method-mechanism')).toHaveLength(mech.length);
+    expect(text('method-mechanisms-filtered')).toContain('Appraisal');
   });
 
   it('with no breach recorded, the loop says none is recorded, not that none happened, and what it cannot see', async () => {
     serve({});
     render(<DeliveryMethod />);
+    await openSection('Which rules have been broken');
     const none = await screen.findByTestId('learning-none-recorded');
     expect(none.textContent).toContain('this is not a statement that none has happened');
     expect(screen.queryAllByTestId('learning-breach')).toHaveLength(0);
@@ -114,6 +170,7 @@ describe('DeliveryMethod, rendered against the method routes\' own answers', () 
   it('recorded breaches are listed by count, and one at the threshold says a change was raised for a tool', async () => {
     serve({ learning: ok(captured.learning_breached) });
     render(<DeliveryMethod />);
+    await openSection('Which rules have been broken');
     const rows = await screen.findAllByTestId('learning-breach');
     expect(rows).toHaveLength(captured.learning_breached.breached.length);
     expect(screen.queryByTestId('learning-none-recorded')).toBeNull();
@@ -128,6 +185,7 @@ describe('DeliveryMethod, rendered against the method routes\' own answers', () 
   it('the pace discipline is drawn from the response: the lever, the over-statement, the cost, the ruling and the limits', async () => {
     serve({});
     render(<DeliveryMethod />);
+    await openSection('What the progress figure cannot know');
     const f = captured.forecast;
     const lever = await screen.findByTestId('pace-lever');
     expect(lever.textContent).toContain(`${f.which_rate_measures_completion.rows_per_round} rows per round`);
@@ -141,6 +199,7 @@ describe('DeliveryMethod, rendered against the method routes\' own answers', () 
   it('the classes: one card per class, and those no screen can find are named, never reported clear', async () => {
     serve({});
     render(<DeliveryMethod />);
+    await openSection('The kinds of defect');
     const k = captured.classes;
     expect(await screen.findAllByTestId('defect-class')).toHaveLength(k.defect_classes.length);
     expect(text('classes-basis')).toBe(k.basis);
@@ -154,6 +213,7 @@ describe('DeliveryMethod, rendered against the method routes\' own answers', () 
     k.not_screenable = [];
     serve({ classes: ok(k) });
     render(<DeliveryMethod />);
+    await openSection('The kinds of defect');
     await screen.findAllByTestId('defect-class');
     expect(screen.queryByTestId('classes-not-screenable')).toBeNull();
   });
@@ -165,6 +225,7 @@ describe('DeliveryMethod, rendered against the method routes\' own answers', () 
     expect(said.textContent).toContain('Failed (HTTP 503): the method register could not be read');
     expect(said.textContent).toContain('This is not a statement that the platform holds no method.');
     expect(screen.queryAllByTestId('method-lesson')).toHaveLength(0);
+    expect(screen.queryByTestId('method-contents')).toBeNull();
   });
 
   it('a refusal whose body is not JSON is said by its status, not as a parse error', async () => {
@@ -175,18 +236,25 @@ describe('DeliveryMethod, rendered against the method routes\' own answers', () 
     expect(said.textContent).not.toContain('is not valid JSON');
   });
 
-  it('a refused loop, pace or class read is said in its place, and the rest of the page still stands', async () => {
+  it('a refused loop, pace or class read is said in the contents and in its place, and the rest of the page still stands', async () => {
     serve({ learning: refused('the breach ledger could not be read'), forecast: refused('the plan could not be read'),
             classes: refused('the class register could not be read') });
     render(<DeliveryMethod />);
-    expect(await screen.findAllByTestId('method-lesson')).toHaveLength(lessons.length);
+    await openSection('The rules');
+    expect(screen.getAllByTestId('method-lesson')).toHaveLength(lessons.length);
+    await waitFor(() => expect(screen.getAllByTestId('method-section-unread')).toHaveLength(3));
+    const unread = screen.getAllByTestId('method-section').filter(s => within(s).queryByTestId('method-section-unread'));
+    expect(unread.map(s => within(s).getByRole('button').textContent)).toEqual(SECTIONS.slice(1, 4));
+    await openSection('Which rules have been broken');
     const loop = await screen.findByTestId('learning-unavailable');
     expect(loop.textContent).toContain('Failed (HTTP 503): the breach ledger could not be read');
     expect(loop.textContent).toContain('This is not a statement that no rule has been breached.');
     expect(screen.queryByTestId('learning-none-recorded')).toBeNull();
+    await openSection('What the progress figure cannot know');
     const pace = await screen.findByTestId('pace-unavailable');
     expect(pace.textContent).toContain('Failed (HTTP 503): the plan could not be read');
     expect(pace.textContent).toContain('No rate is substituted.');
+    await openSection('The kinds of defect');
     const cls = await screen.findByTestId('classes-unavailable');
     expect(cls.textContent).toContain('Failed (HTTP 503): the class register could not be read');
     expect(cls.textContent).toContain('This is not a statement that the method holds no classes.');

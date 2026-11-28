@@ -4,6 +4,7 @@ import { Cpu, Network, Loader2, CheckCircle2, Circle, ShieldCheck, Server, Globe
 import { apiJson, errorMessage, provenanceBadge, provenanceMapBadge, provenanceMapFromTrace, qmsChip, bodyOrNull, bodyDetail } from '../../lib/api';
 import { asClause } from '../../lib/api';   // W1062 - a save's reason as a clause: the sentence ends once
 import { ReadFailures, useReadFailures } from '../../components/ReadFailures';   // W929
+import { Technical } from '../../components/TechnicalDetails';   // W1257 - the technical labels, behind one switch
 
 interface ModelResource {
   name: string; kind: string; available: boolean; is_external: boolean; model?: string; note?: string;
@@ -759,11 +760,26 @@ export const NativeAI: React.FC = () => {
         <>
           {/* HONEST active-model resolution — is your AI a REAL model right now, or the deterministic floor? */}
           <Card className={`p-4 ${status.floor_active ? 'border-amber-500/40 bg-amber-500/5' : 'border-emerald-500/40 bg-emerald-500/5'}`}>
+            {/* W1257 - said first in plain words, with what a person can do next; the floor's label, what serves, the
+                server's note and its basis are technical labels, shown with "Show technical details" on */}
+            <p data-testid="native-status-plain" className="text-[12px] font-bold text-white leading-relaxed">
+              {status.floor_active
+                ? 'No AI model is connected yet; answers come from built-in rules.'
+                : `Answers come from an AI model: ${status.active_model_label || status.active_model}.`}
+            </p>
+            {status.floor_active && (
+              <p data-testid="native-status-next-step" className="text-[11px] text-slate-400 leading-relaxed mt-1 mb-2">
+                Built-in rules give a structured outline of what you typed, not a written answer. An administrator can
+                connect a model; turn on "Show technical details" at the top of the page to see how.
+              </p>
+            )}
             <div className="flex items-center gap-3 flex-wrap">
+              <Technical>
               <span className={`text-[10px] font-black uppercase px-2.5 py-1 rounded ${status.floor_active ? 'bg-amber-500/20 text-amber-400' : 'bg-emerald-500/20 text-emerald-400'}`}>
                 {status.floor_active ? 'Deterministic floor active' : `Real model: ${status.active_model_label || status.active_model}`}
               </span>
               <span className="text-[9px] font-bold uppercase text-slate-500">serving: {status.active_model} · {status.mode}</span>
+              </Technical>
             </div>
             {/* W1242c - next to serve, by what a call declares: with the switch on and no local model, a call that
                 declares a class that may leave goes to the external provider, and one that declares none to the floor */}
@@ -778,11 +794,11 @@ export const NativeAI: React.FC = () => {
               </div>
             )}
             {status.floor_active && status.floor_note && (
-              <p className="text-[11px] text-slate-400 leading-relaxed mt-2">{status.floor_note}</p>
+              <Technical><p className="text-[11px] text-slate-400 leading-relaxed mt-2">{status.floor_note}</p></Technical>
             )}
             {/* W458 (P1.10) — the row the verdict was computed from travels with it, on screen */}
             {status.floor_active_basis && (
-              <p className="text-[9px] text-slate-500 mt-1" data-testid="native-status-basis">basis: {status.floor_active_basis}</p>
+              <Technical><p className="text-[9px] text-slate-500 mt-1" data-testid="native-status-basis">basis: {status.floor_active_basis}</p></Technical>
             )}
           </Card>
 

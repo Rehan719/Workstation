@@ -6,12 +6,13 @@
 // completion of the page's own default prompt, and the status route's own 500 when its read fails inside). Rendering
 // found two defects, fixed in this round: every action's failure was said in one line under the header, far above its
 // button, and kept on screen after a later success; and a failed read of the status dropped the route's reason.
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import captured from './NativeAI.fixture.json';
 import { NativeAI } from './NativeAI';
+import { setTechnicalDetails } from '../../components/TechnicalDetails';   // W1257
 
 type Answer = { status: number; body: unknown };
 const answers = captured.answers as Record<string, Answer>;
@@ -47,13 +48,34 @@ describe('NativeAI, rendered against its routes\' own answers', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+    act(() => { setTechnicalDetails(false); });
   });
 
-  it('opens on what each read answered: the floor serves, and no failure is said', async () => {
+  // W1257 - the status is said first in plain words; the floor's label, what serves, the note and the basis are
+  // technical labels, hidden until "Show technical details" is on
+  it('opens on what each read answered: no model is connected, said in plain words, and no failure is said', async () => {
+    serve();
+    render(<NativeAI />);
+    await waitFor(() => expect(screen.getByTestId('native-status-plain').textContent).toBe(
+      'No AI model is connected yet; answers come from built-in rules.'));
+    expect(screen.getByTestId('native-status-next-step').textContent).toContain('An administrator can');
+    expect(screen.queryByText('Deterministic floor active')).toBeNull();
+    expect(screen.queryByTestId('native-status-basis')).toBeNull();
+    expect(screen.queryByTestId('native-status-error')).toBeNull();
+  });
+
+  it('with technical details on, shows the floor\'s label, what serves, the note and the basis beside the plain words', async () => {
+    act(() => { setTechnicalDetails(true); });
     serve();
     render(<NativeAI />);
     expect(await screen.findByText('Deterministic floor active')).toBeTruthy();
-    expect(screen.queryByTestId('native-status-error')).toBeNull();
+    const st = answers['/api/v1/native-ai/status'].body as { active_model: string; mode: string; floor_note: string; floor_active_basis: string };
+    expect(screen.getByText(`serving: ${st.active_model} · ${st.mode}`)).toBeTruthy();
+    expect(screen.getByText(st.floor_note)).toBeTruthy();
+    expect(screen.getByTestId('native-status-basis').textContent).toBe(`basis: ${st.floor_active_basis}`);
+    expect(screen.getByTestId('native-status-plain').textContent).toBe('No AI model is connected yet; answers come from built-in rules.');
+    act(() => { setTechnicalDetails(false); });
+    expect(screen.queryByText('Deterministic floor active')).toBeNull();
   });
 
   // W1242c - next to serve, by what a call declares, in the route's own words: the floor for both on the captured

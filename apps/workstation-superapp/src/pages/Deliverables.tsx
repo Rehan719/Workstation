@@ -4,6 +4,8 @@ import { FileText, Loader2, Sparkles, RefreshCw, Layers, Download } from 'lucide
 import { downloadExport } from '../lib/download';
 import { apiJson, ApiError, errorMessage, provenanceBadge, qmsChip, qmsStubFlag, complianceChip, immuneReading } from '../lib/api';
 import { ReadFailures, useReadFailures } from '../components/ReadFailures';   // W928
+import { Technical } from '../components/TechnicalDetails';   // W1257 - the quality bar's chip is a technical label
+import { qualityBarPlain } from '../lib/plainWords';   // W1257 - the quality bar in plain words
 
 interface DType { id: string; sections: string[] }
 interface DeliverableSummary {
@@ -279,11 +281,17 @@ Document-controlled under the QMS (DCMS) · record ${selected.quality_assurance.
                     </span>
                   ); })()}
                   {/* §10 (W419) — the bar's real shape ON the surface, not only in the sealed record. */}
+                  {/* W1257 - the quality bar in plain words; its "§10 bar:" chip is a technical label */}
+                  {(() => { const plain = qualityBarPlain(selected.quality_assurance.quality.bar_measured); return plain && (
+                    <p data-testid="deliverable-quality-plain" className="w-full text-[10px] text-slate-300 leading-relaxed">{plain}</p>
+                  ); })()}
                   {selected.quality_assurance.quality?.bar_measured && (
+                    <Technical>
                     <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-700/40 text-slate-300"
                       title="§10 — measured: this gate computed it. attested: a caller asserted it and nothing verified the claim. not measured: nothing established it.">
                       §10 bar: {selected.quality_assurance.quality.bar_measured.summary ?? `${selected.quality_assurance.quality.bar_measured.measured} of 16 measured`}
                     </span>
+                    </Technical>
                   )}
                   {/* §13 (W425) — did the last regeneration actually IMPROVE this? Measured, and
                       said out loud. A regression used to replace the content with nothing reported. */}

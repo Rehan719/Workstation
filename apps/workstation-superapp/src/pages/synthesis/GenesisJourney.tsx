@@ -15,6 +15,8 @@ import { openExport } from '../../lib/download';
 import { Card, Button } from '@workstation/ui';
 import { AttachDocument, appendDocBlock } from '../../components/AttachDocument';
 import { DictateButton } from '../../components/DictateButton';
+import { Technical } from '../../components/TechnicalDetails';   // W1257 - the quality bar's chip is a technical label
+import { qualityBarPlain } from '../../lib/plainWords';   // W1257 - the quality bar in plain words
 import { getPrefs } from '../../lib/userPrefs';
 import {
   Sparkles, Loader2, AlertCircle, ChevronDown, ChevronUp,
@@ -1401,12 +1403,18 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                     {c.label}
                   </span>
                 ); })()}
+                {/* W1257 - the quality bar in plain words; its "§10 bar:" chip is a technical label */}
+                {(() => { const plain = qualityBarPlain(result.quality_assurance.quality.bar_measured); return plain && (
+                  <p data-testid="journey-quality-plain" className="w-full text-[10px] text-slate-300 leading-relaxed">{plain}</p>
+                ); })()}
                 {result.quality_assurance.quality.bar_measured && (
+                  <Technical>
                   <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded bg-slate-700/40 text-slate-300"
                     title="§10 — measured: this gate computed it. attested: the journey asserted it from its own run. not measured: nothing established it.">
                     §10 bar: {result.quality_assurance.quality.bar_measured.summary
                       ?? `${result.quality_assurance.quality.bar_measured.measured} of 16 measured`}
                   </span>
+                  </Technical>
                 )}
                 {result.quality_assurance.biomimetic?.immune && (
                   <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded bg-violet-500/15 text-violet-300"

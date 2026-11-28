@@ -14,6 +14,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import captured from './AgentHubPanel.fixture.json';
 import AgentHubPanel from './AgentHubPanel';
+import { setTechnicalDetails } from '../TechnicalDetails';   // W1257
 
 type Answer = { status: number; body: unknown };
 type Reply = Answer | 'unreachable' | Promise<Answer | 'unreachable'>;
@@ -77,6 +78,7 @@ describe('AgentHubPanel, rendered against its routes\' own answers', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     Stream.last = null;
+    act(() => { setTechnicalDetails(false); });
   });
 
   it('says on opening what each read answered: nobody registered, the roster, a quiet bus, and the letterbox', async () => {
@@ -86,10 +88,31 @@ describe('AgentHubPanel, rendered against its routes\' own answers', () => {
     expect(screen.getByText(NOBODY)).toBeTruthy();
     for (const a of captured.agents.body.platform_roster) expect(screen.getAllByText(a.role).length).toBeGreaterThan(0);
     await waitFor(() => expect(screen.getByText('no work-orders filed')).toBeTruthy());
-    expect(screen.getByText('connecting…')).toBeTruthy();
+    expect(screen.getByText('Connecting…')).toBeTruthy();
     await act(async () => { Stream.last!.onopen!(); });
-    expect(screen.getByText('stream connected (SSE)')).toBeTruthy();
+    expect(screen.getByText('Live: new messages appear as they arrive.')).toBeTruthy();
+    expect(screen.queryByText('stream connected (SSE)')).toBeNull();
     expect(Stream.last!.url).toBe('/api/v1/hub/stream');
+  });
+
+  // W1257 - the feed is said in plain words; how it is carried is shown only with "Show technical details" on
+  it('says how the feed updates in plain words, and how it is carried only with technical details on', async () => {
+    serve({ handoffs: [captured.handoffs] });
+    mount();
+    await waitFor(() => expect(screen.getByText(QUIET)).toBeTruthy());
+    await act(async () => { Stream.last!.onerror!(); });
+    expect(screen.getByTestId('hub-feed-plain').textContent).toBe('Updates every 10 seconds.');
+    expect(screen.queryByTestId('hub-feed-technical')).toBeNull();
+    expect(document.body.textContent).not.toContain('SSE unavailable');
+    act(() => { setTechnicalDetails(true); });
+    expect(screen.getByTestId('hub-feed-technical').textContent).toBe(
+      'polling every 10s — live SSE unavailable (auth mode or stream error)');
+    expect(screen.getByTestId('hub-feed-plain').textContent).toBe('Updates every 10 seconds.');
+    await act(async () => { Stream.last!.onopen!(); });
+    expect(screen.getByTestId('hub-feed-plain').textContent).toBe('Live: new messages appear as they arrive.');
+    expect(screen.getByTestId('hub-feed-technical').textContent).toBe('stream connected (SSE)');
+    act(() => { setTechnicalDetails(false); });
+    expect(screen.queryByTestId('hub-feed-technical')).toBeNull();
   });
 
   it('says no list is empty, or unavailable, before it has been read', async () => {
@@ -98,7 +121,7 @@ describe('AgentHubPanel, rendered against its routes\' own answers', () => {
     const box = held(captured.handoffs);
     serve({ agents: agents.reply, messages: [msgs.reply], handoffs: [box.reply] });
     mount();
-    await waitFor(() => expect(screen.getByText('connecting…')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Connecting…')).toBeTruthy());
     expect(screen.queryByText(QUIET)).toBeNull();
     expect(screen.queryByText(NOBODY)).toBeNull();
     expect(screen.queryByText(/^letterbox unavailable/)).toBeNull();

@@ -19,6 +19,7 @@ import React, { useEffect, useState } from 'react';
 import { Card } from '@workstation/ui';
 import { BookOpen, ShieldCheck, ShieldAlert, Loader2, AlertCircle, Wrench, Search, RefreshCw, TrendingUp } from 'lucide-react';
 import { apiJson, errorMessage } from '../../lib/api';
+import { Technical } from '../../components/TechnicalDetails';   // W1257 - a rule's id and a tool's paths are technical labels
 
 interface Lesson {
   id: string;
@@ -72,6 +73,9 @@ interface DefectClass {
   measured?: string;
 }
 
+// W1257 - the tab's sections, in the order of its contents list
+type MethodSection = 'rules' | 'loop' | 'pace' | 'classes' | 'mechanisms';
+
 export const DeliveryMethod: React.FC = () => {
   const [data, setData] = useState<any>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -87,6 +91,12 @@ export const DeliveryMethod: React.FC = () => {
   const [loopErr, setLoopErr] = useState<string | null>(null);
   const [pace, setPace] = useState<any>(null);
   const [paceErr, setPaceErr] = useState<string | null>(null);
+  //  W1257 - THE CONTENTS, ONE SECTION AT A TIME. The tab printed every rule with its defect, every class and every
+  //  tool at once (about 119,000 characters on the Owner's live test of 2026-11-27). It opens on the headline and a
+  //  contents list; one section is open at a time, and in the rules one rule is open at a time. Nothing is removed:
+  //  each section, opened, shows what it showed, and a section whose read failed says so in the contents.
+  const [open, setOpen] = useState<MethodSection | null>(null);
+  const [openLesson, setOpenLesson] = useState<string | null>(null);
 
   //  W974 (FU-399 part 8) - each read goes through the checked helper. Each used to parse the body before it looked at
   //  the status, so a refusal whose body is not JSON (a proxy's 502) was said as a parse error and its status was lost.
@@ -156,6 +166,37 @@ export const DeliveryMethod: React.FC = () => {
         {enf.basis && <p className="text-[10px] text-slate-500 mt-2 leading-relaxed">{enf.basis}</p>}
       </Card>
 
+      {/* W1257 - THE CONTENTS: each section opens on its own, and opening one closes the one that was open */}
+      <Card className="p-5" data-testid="method-contents">
+        <p className="text-[11px] text-slate-300 leading-relaxed mb-3">
+          Contents. Open a section to read it; opening another closes the one you had open.
+        </p>
+        <ul className="space-y-2">
+          {([
+            ['rules', 'The rules', `${lessons.length} rules. Open one to see the mistake that produced it, how to apply it, and whether anything checks it.`, null],
+            ['loop', 'Which rules have been broken', 'What has been recorded against each rule, and what this record cannot see.', loopErr],
+            ['pace', 'What the progress figure cannot know', 'Why counting finished items over-states progress, and what a round of work costs.', paceErr],
+            ['classes', 'The kinds of defect', 'Shapes of mistake to look for, and which of them no automatic check can find.', classErr],
+            ['mechanisms', 'The tools that check the method', `${mechanisms.length} tools, each with what it cannot do.`, null],
+          ] as [MethodSection, string, string, string | null][]).map(([id, title, what, failed]) => (
+            <li key={id} data-testid="method-section">
+              <button type="button" aria-expanded={open === id} onClick={() => setOpen(o => (o === id ? null : id))}
+                className={`text-[11px] font-black uppercase tracking-widest transition-all ${open === id ? 'text-white' : 'text-aura hover:text-white'}`}>
+                {title}
+              </button>
+              <p className="text-[10px] text-slate-500 leading-relaxed">{what}</p>
+              {failed && (
+                <p data-testid="method-section-unread" className="text-[10px] font-bold text-vital leading-relaxed">
+                  This section could not be read. Open it to see why.
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
+      </Card>
+
+      {open === 'rules' && (
+      <div className="space-y-3">
       <div className="flex items-center gap-2 flex-wrap">
         {['all', ...groups].map(g => (
           <button
@@ -171,35 +212,42 @@ export const DeliveryMethod: React.FC = () => {
         ))}
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-2">
         {shown.map(l => {
           const enforced = Boolean((l.enforced_by ?? '').trim());
+          //  W1257 - a rule is a row; opened, it shows the defect behind it and what enforces it, one rule at a time
+          const isOpen = openLesson === l.id;
           return (
-            <Card key={l.id} className="p-5" data-testid="method-lesson">
-              <div className="flex items-start justify-between gap-3 flex-wrap">
-                <div className="flex items-center gap-2">
-                  <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded bg-slate-900 text-slate-500">
-                    {l.id}
-                  </span>
-                  <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded bg-slate-900 text-slate-400">
-                    {GROUP_LABEL[l.group] ?? l.group}
-                  </span>
-                </div>
+            <Card key={l.id} className="p-4" data-testid="method-lesson">
+              <button type="button" aria-expanded={isOpen} onClick={() => setOpenLesson(isOpen ? null : l.id)}
+                className="w-full text-left flex items-start justify-between gap-3">
+                <span className="text-[12px] font-bold text-white leading-relaxed">{l.rule}</span>
                 {enforced ? (
-                  <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 flex items-center gap-1">
+                  <span className="shrink-0 text-[9px] font-black uppercase px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 flex items-center gap-1">
                     <ShieldCheck size={11} /> enforced
                   </span>
                 ) : (
-                  <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 flex items-center gap-1">
+                  <span className="shrink-0 text-[9px] font-black uppercase px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 flex items-center gap-1">
                     <ShieldAlert size={11} /> judgement only
                   </span>
                 )}
+              </button>
+              {isOpen && (
+              <div data-testid="method-lesson-details" className="mt-2">
+              <div className="flex items-center gap-2">
+                <Technical>
+                  <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded bg-slate-900 text-slate-500">
+                    {l.id}
+                  </span>
+                </Technical>
+                <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded bg-slate-900 text-slate-400">
+                  {GROUP_LABEL[l.group] ?? l.group}
+                </span>
               </div>
 
-              <p className="text-[12px] font-bold text-white mt-3 leading-relaxed">{l.rule}</p>
-
-              {/* THE DEFECT, always shown. It is the evidence for the rule, and a reader must be able to
-                  judge the rule by it rather than by how the rule is phrased. */}
+              {/* THE DEFECT, shown with every rule that is opened (W1257: one rule is open at a time). It is the
+                  evidence for the rule, and a reader must be able to judge the rule by it rather than by how the
+                  rule is phrased. */}
               <p className="text-[10px] text-slate-500 mt-2 leading-relaxed" data-testid="method-defect">
                 <span className="font-black uppercase tracking-widest text-slate-600">The defect that produced it · </span>
                 {l.defect}
@@ -227,12 +275,17 @@ export const DeliveryMethod: React.FC = () => {
                   <span className="font-black uppercase tracking-widest">Entered by · </span>{l.ratified}
                 </p>
               )}
+              </div>
+              )}
             </Card>
           );
         })}
       </div>
+      </div>
+      )}
 
       {/* W509 — WHICH OF THESE RULES IS FAILING. A register that cannot show that is a document. */}
+      {open === 'loop' && (
       <Card className="p-6" data-testid="method-learning">
         <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2 flex items-center gap-2">
           <RefreshCw size={14} /> The learning loop · which of these rules is failing
@@ -289,9 +342,11 @@ export const DeliveryMethod: React.FC = () => {
           </>
         )}
       </Card>
+      )}
 
       {/* W509 — what the PACE figure cannot know. The projection itself lives on the plan surface: two
           surfaces showing two rates would be two records disagreeing about one fact. */}
+      {open === 'pace' && (
       <Card className="p-6" data-testid="method-pace-discipline">
         <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2 flex items-center gap-2">
           <TrendingUp size={14} /> Forecasting · what the pace figure cannot know
@@ -343,7 +398,9 @@ export const DeliveryMethod: React.FC = () => {
           </>
         )}
       </Card>
+      )}
 
+      {open === 'classes' && (
       <Card className="p-6">
         <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2 flex items-center gap-2">
           <Search size={14} /> The defect classes · shapes, not rules
@@ -414,11 +471,18 @@ export const DeliveryMethod: React.FC = () => {
           </>
         )}
       </Card>
+      )}
 
+      {open === 'mechanisms' && (
       <Card className="p-6">
         <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-3">
           The mechanisms · and what each one cannot do
         </h3>
+        {group !== 'all' && (
+          <p data-testid="method-mechanisms-filtered" className="text-[10px] text-slate-400 leading-relaxed mb-3">
+            Showing the tools for {GROUP_LABEL[group] ?? group} only, as chosen under The rules. Choose All there to see every tool.
+          </p>
+        )}
         <div className="space-y-4">
           {mechanisms
             .filter(m => group === 'all' || m.group === group)
@@ -429,7 +493,7 @@ export const DeliveryMethod: React.FC = () => {
                 </p>
                 <p className="text-[10px] text-slate-400 mt-1 leading-relaxed">{m.what}</p>
                 {(m.entry_points ?? []).length > 0 && (
-                  <p className="text-[9px] text-slate-600 mt-1 font-mono">{(m.entry_points ?? []).join('  ·  ')}</p>
+                  <Technical><p className="text-[9px] text-slate-600 mt-1 font-mono">{(m.entry_points ?? []).join('  ·  ')}</p></Technical>
                 )}
                 {/* a mechanism with no stated limit is one nobody has tested — so the limit is rendered,
                     not hidden behind a link */}
@@ -440,6 +504,7 @@ export const DeliveryMethod: React.FC = () => {
             ))}
         </div>
       </Card>
+      )}
     </div>
   );
 };

@@ -18,6 +18,7 @@ import { ReadFailures, useReadFailures, silenceIsRight } from '../../components/
 import { bodyOrNull, bodyDetail } from '../../lib/api';   // W982; W1013: bodyDetail
 import { Card, Button } from '@workstation/ui';
 import { Radio, Loader2, AlertCircle, ShieldCheck, Send, Inbox, Users } from 'lucide-react';
+import { Technical } from '../TechnicalDetails';   // W1257 - how the feed is carried is a technical label
 
 interface HubMsg {
   id: string; timestamp: string; sender_id: string; sender_role: string;
@@ -186,11 +187,22 @@ const AgentHubPanel: React.FC = () => {
           <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
             <Radio size={13} /> Message bus
           </h3>
-          <span className={`text-[8px] font-black uppercase px-2 py-0.5 rounded ${feedMode === 'sse' ? 'bg-emerald-500/15 text-emerald-400' : feedMode === 'polling' ? 'bg-amber-500/15 text-amber-400' : 'bg-slate-800 text-slate-500'}`}>
-            {feedMode === 'sse' ? 'stream connected (SSE)'
-              : feedMode === 'polling' ? 'polling every 10s — live SSE unavailable (auth mode or stream error)'
-              : 'connecting…'}
-          </span>
+          {/* W1257 - the feed said in plain words; how it is carried (a live stream, or a read every 10 seconds
+              when the stream cannot be opened, as with sign-in on) is a technical label */}
+          <div className="flex items-center gap-2 flex-wrap">
+            <span data-testid="hub-feed-plain" className={`text-[10px] font-bold px-2 py-0.5 rounded ${feedMode === 'sse' ? 'bg-emerald-500/15 text-emerald-400' : feedMode === 'polling' ? 'bg-slate-800 text-slate-300' : 'bg-slate-800 text-slate-500'}`}>
+              {feedMode === 'sse' ? 'Live: new messages appear as they arrive.'
+                : feedMode === 'polling' ? 'Updates every 10 seconds.'
+                : 'Connecting…'}
+            </span>
+            {feedMode !== 'off' && (
+              <Technical>
+                <span data-testid="hub-feed-technical" className="text-[8px] font-black uppercase px-2 py-0.5 rounded bg-slate-900 text-slate-500">
+                  {feedMode === 'sse' ? 'stream connected (SSE)' : 'polling every 10s — live SSE unavailable (auth mode or stream error)'}
+                </span>
+              </Technical>
+            )}
+          </div>
         </div>
         <div className="flex items-end gap-2 mb-4">
           <div className="flex-1">

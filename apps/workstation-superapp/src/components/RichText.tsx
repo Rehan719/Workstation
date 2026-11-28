@@ -15,6 +15,8 @@
 //   that is not a letter or a digit, and closes it only at the line's end or before one, so a name such as
 //   AI_ALLOW_EXTERNAL keeps its underscores. A marker with no partner is shown as typed.
 import React from 'react';
+import { lensOf } from '../lib/plainWords';   // W1257 - a lens heading said in plain words
+import { LensName } from './TechnicalDetails';
 
 export type InlinePart = { kind: 'text' | 'bold' | 'code' | 'em'; text: string };
 
@@ -87,8 +89,12 @@ export function renderRichText(text: string): React.ReactNode[] {
     endList();
     const h = HEADING.exec(lead);
     if (h) {
+      //  W1257 - a heading that is one of the six lens names alone is said by its plain gloss; the name is a
+      //  technical label, shown beside it only with "Show technical details" on
+      const lens = lensOf(h[2]);
       out.push(React.createElement(HEADING_TAG[h[1].length - 1],
-        { key: `h${out.length}`, className: 'font-black text-white mt-1' }, inline(h[2])));
+        { key: `h${out.length}`, className: 'font-black text-white mt-1' },
+        lens ? <LensName heading={h[2]} lens={lens} /> : inline(h[2])));
       continue;
     }
     out.push(<p key={`p${out.length}`}>{inline(line)}</p>);

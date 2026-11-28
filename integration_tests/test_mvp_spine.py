@@ -87778,7 +87778,8 @@ def test_w1066_fu1253_the_agent_hub_says_no_list_as_empty_unread_and_who_moved_a
     assert move.count("setMoveErr({ id, why: `Not moved: ") == 2, move
     assert "moveErr && moveErr.id === h.handoff_id && (" in code and 'data-testid="hub-handoff-move-error"' in code
     t = (src / "AgentHubPanel.test.tsx").read_text(encoding="utf-8")
-    assert "import captured from './AgentHubPanel.fixture.json';" in t and t.count("\n  it('") == 5
+    #  CHANGED ON PURPOSE by W1257 (2026-11-28): the hub's sixth case is its technical-details switch
+    assert "import captured from './AgentHubPanel.fixture.json';" in t and t.count("\n  it('") == 6
     assert "expect(moved.status_note).toBe('claimed by the operator of this single-user deployment');" in t
 
 
@@ -110884,3 +110885,146 @@ def test_w1256_values_numbers_and_first_steps_are_said_plainly_and_no_rendered_p
     assert "import changed from './OrganismAnatomy.nested.fixture.json';" in (src / "pages/organism/OrganismAnatomy.nested.test.tsx").read_text(encoding="utf-8")
     rt = (src / "pages/domains/ReligionHub.tabs.test.tsx").read_text(encoding="utf-8")
     assert "vi.mock('../../components/DomainTool'" not in rt, "the tabs test stands the real tools in with a stub"
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1257 - a plain-language view: one remembered "Show technical details" switch, and the Method tab a contents list
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1257_the_plain_view_hides_each_technical_label_behind_one_remembered_switch_and_says_it_plainly():
+    """W1257. The Owner accepted on 2026-11-22 "a plain-language view: a details toggle hides the technical labels". The
+    Owner's live test of 2026-11-27 met "§10 BAR: 0 MEASURED · 1 ATTESTED ...", "DETERMINISTIC FLOOR ACTIVE", "POLLING
+    EVERY 10S — LIVE SSE UNAVAILABLE (AUTH MODE OR STREAM ERROR)", the lens names shown bare, and a Method tab of about
+    119,000 characters. Held here:
+    1. components/TechnicalDetails.tsx is the one setting: off unless the person turns it on, remembered in this browser
+       (read and written in try/catch, so a refused storage leaves the page plain), followed at once by every part of
+       the app and by another tab; <Technical> shows its children only with it on; it calls no route;
+    2. the switch is rendered once, in the header both the phone and the desktop layouts carry, and nowhere else;
+    3. THE CENSUS: each listed technical label, wherever it is in the app's code, sits inside <Technical>, and each is
+       found where it is shown (so the census is never vacuous);
+    4. each is said in plain words beside it: the Native AI status (and what a person can do next), the Agent Hub's
+       feed, the quality bar on Genesis and on Deliverables, and a reply's lens headings (the shared renderer);
+    5. the Method tab opens with every section closed, one section and one rule open at a time, a failed read said in
+       the contents; every section still holds what it held;
+    6. the rendered tests drive each of these."""
+    import pathlib
+    import re
+    src = pathlib.Path(__file__).resolve().parents[1] / "apps/workstation-superapp/src"
+
+    def code(rel):
+        return _code_only((src / rel).read_text(encoding="utf-8"))
+
+    td = code("components/TechnicalDetails.tsx")
+    #  1. the one setting
+    for need in ("export const TECHNICAL_DETAILS_KEY = 'ws:technical-details';",
+                 "  try { return window.localStorage.getItem(TECHNICAL_DETAILS_KEY) === 'on'; } catch { return false; }",
+                 "  try { window.localStorage.setItem(TECHNICAL_DETAILS_KEY, on ? 'on' : 'off'); keptHere = null; } catch { keptHere = on; }",
+                 "  window.dispatchEvent(new CustomEvent<boolean>(CHANGED, { detail: on }));",
+                 "    window.addEventListener(CHANGED, changed);",
+                 "    window.addEventListener('storage', stored);",
+                 "    const stored = (e: StorageEvent) => { if (e.key === TECHNICAL_DETAILS_KEY) setOn(e.newValue === 'on'); };",
+                 "  const [on, setOn] = useState<boolean>(readTechnicalDetails);",
+                 '    <button type="button" role="switch" aria-checked={on} aria-label="Show technical details"',
+                 "  return on ? <>{children}</> : null;",
+                 '    <Technical><span className="ml-2 text-[10px] font-mono font-bold text-slate-500">· {heading.trim()}</span></Technical>'):
+        assert need in td, need
+    for no in ("fetch(", "apiJson", "sessionStorage", "silenceIsRight", "dangerouslySetInnerHTML"):
+        assert no not in td, no
+    #  2. one switch, in the header every page has
+    renders = sorted(p.relative_to(src).as_posix() for p in src.rglob("*.tsx")
+                     if not p.name.endswith(".test.tsx") and "<TechnicalDetailsToggle" in _code_only(p.read_text(encoding="utf-8")))
+    assert renders == ["components/layout/Header.tsx"], ("the switch is not the header's one", renders)
+    hd = code("components/layout/Header.tsx")
+    assert hd.count("<TechnicalDetailsToggle />") == 1 and "import { TechnicalDetailsToggle } from '../TechnicalDetails';" in hd
+    assert code("components/layout/Shell.tsx").count("<Header avatar={avatar} />") == 2, "a layout without the header"
+    #  3. THE CENSUS
+    labels = ("§10 bar:", "Deterministic floor active", "polling every 10s — live SSE unavailable (auth mode or stream error)",
+              "stream connected (SSE)")
+    where = {}
+    for p in sorted(src.rglob("*")):
+        if p.suffix not in (".ts", ".tsx") or p.name.endswith((".test.tsx", ".test.ts", ".d.ts")):
+            continue
+        rel = p.relative_to(src).as_posix()
+        text = _code_only(p.read_text(encoding="utf-8"))
+        for label in labels:
+            for m in re.finditer(re.escape(label), text):
+                before = text[:m.start()]
+                assert before.count("<Technical>") > before.count("</Technical>"), (
+                    "a technical label is shown outside the details wrapper", rel, label)
+                where.setdefault(label, set()).add(rel)
+    assert where == {"§10 bar:": {"pages/Deliverables.tsx", "pages/synthesis/GenesisJourney.tsx"},
+                     "Deterministic floor active": {"pages/developers/NativeAI.tsx"},
+                     labels[2]: {"components/organism/AgentHubPanel.tsx"},
+                     "stream connected (SSE)": {"components/organism/AgentHubPanel.tsx"}}, where
+    for rel in sorted(set().union(*where.values())) + ["pages/governance/DeliveryMethod.tsx"]:
+        assert re.search(r"import \{ Technical \} from '(?:\.\./)+(?:components/)?TechnicalDetails';", code(rel)), rel
+    #  4. the plain words beside each
+    na = code("pages/developers/NativeAI.tsx")
+    assert "? 'No AI model is connected yet; answers come from built-in rules.'" in na
+    assert na.index('data-testid="native-status-plain"') < na.index("'Deterministic floor active'")
+    assert 'data-testid="native-status-next-step"' in na and "An administrator can" in na
+    assert ('<Technical><p className="text-[9px] text-slate-500 mt-1" data-testid="native-status-basis">basis: '
+            '{status.floor_active_basis}</p></Technical>') in na
+    assert '<Technical><p className="text-[11px] text-slate-400 leading-relaxed mt-2">{status.floor_note}</p></Technical>' in na
+    hub = code("components/organism/AgentHubPanel.tsx")
+    assert ": feedMode === 'polling' ? 'Updates every 10 seconds.'" in hub
+    assert "{feedMode === 'sse' ? 'Live: new messages appear as they arrive.'" in hub and ": 'Connecting…'}" in hub
+    for rel, obj, tid in (("pages/synthesis/GenesisJourney.tsx", "result", "journey-quality-plain"),
+                          ("pages/Deliverables.tsx", "selected", "deliverable-quality-plain")):
+        pg = code(rel)
+        assert f"{{(() => {{ const plain = qualityBarPlain({obj}.quality_assurance.quality.bar_measured); return plain && (" in pg, rel
+        assert f'<p data-testid="{tid}" className="w-full text-[10px] text-slate-300 leading-relaxed">{{plain}}</p>' in pg, rel
+        assert re.search(r"import \{ qualityBarPlain \} from '(?:\.\./)+lib/plainWords';", pg), rel
+    pw = code("lib/plainWords.ts")
+    gloss = pw[pw.index("export const LENS_GLOSS"):]
+    gloss = gloss[:gloss.index("};")]
+    assert re.findall(r"^  (\w+): '", gloss, re.M) == ["inkashaf", "samajh", "soch", "aqal", "hoshiyari", "iman"], gloss
+    assert "const LENS_HEADING = /^(inkashaf|samajh|soch|aqal|hoshiyari|iman)(?:\\s*\\([^()]*\\))?\\s*:?$/i;" in pw
+    assert "  const unchecked = Math.max(0, total - bar.measured - attested);" in pw
+    assert "  if (!bar || typeof bar.measured !== 'number') return '';" in pw
+    rt = code("components/RichText.tsx")
+    assert "      const lens = lensOf(h[2]);" in rt and "lens ? <LensName heading={h[2]} lens={lens} /> : inline(h[2])));" in rt
+    assert "import { LensName } from './TechnicalDetails';" in rt and "import { lensOf } from '../lib/plainWords';" in rt
+    #  5. the Method tab
+    dm = code("pages/governance/DeliveryMethod.tsx")
+    assert "  const [open, setOpen] = useState<MethodSection | null>(null);" in dm, "a section is open before it is asked for"
+    assert "  const [openLesson, setOpenLesson] = useState<string | null>(null);" in dm
+    assert "onClick={() => setOpen(o => (o === id ? null : id))}" in dm
+    assert "onClick={() => setOpenLesson(isOpen ? null : l.id)}" in dm and "const isOpen = openLesson === l.id;" in dm
+    for sec, tid in (("rules", 'data-testid="method-lesson"'), ("loop", 'data-testid="method-learning"'),
+                     ("pace", 'data-testid="method-pace-discipline"'), ("classes", 'data-testid="defect-class"'),
+                     ("mechanisms", 'data-testid="method-mechanism"')):
+        gate = f"{{open === '{sec}' && ("
+        assert dm.count(gate) == 1 and dm.index('data-testid="method-contents"') < dm.index(gate) < dm.index(tid), sec
+    assert dm.index("{isOpen && (") < dm.index('data-testid="method-defect"') < dm.index("{open === 'loop' && (")
+    for sec, err in (("loop", "loopErr"), ("pace", "paceErr"), ("classes", "classErr")):
+        assert re.search(rf"\['{sec}', '[^']+', '[^']+', {err}\],", dm), sec
+    assert '{failed && (\n                <p data-testid="method-section-unread"' in dm
+    assert "<Technical><p className=\"text-[9px] text-slate-600 mt-1 font-mono\">{(m.entry_points ?? []).join('  ·  ')}</p></Technical>" in dm
+    #  6. the rendered tests
+    t = (src / "components/TechnicalDetails.test.tsx").read_text(encoding="utf-8")
+    for name in ("is what a person sees first: the technical labels are hidden and the plain words are shown",
+                 "one switch shows every technical label on the page, beside the plain words, and hides them all again",
+                 "is one setting for the whole app: the switch in one part moves a label in another part at once",
+                 "is remembered in this browser, so the next page opens as the person left it",
+                 "follows a change made in another tab of this browser",
+                 "when the browser refuses storage, the page still opens plain and the switch still works for this visit",
+                 "says a lens heading in a reply in plain words, and the lens\\'s own name only with technical details on",
+                 "knows the six lens names, in any case and with their description in brackets, and nothing else",
+                 "says the quality bar in plain words, its three figures adding up to the bar, and nothing when no count was recorded"):
+        assert t.count(f"  it('{name}', () => {{") == 1, name
+    dmt = (src / "pages/governance/DeliveryMethod.test.tsx").read_text(encoding="utf-8")
+    for name in ("opens on the headline and a contents list, every section closed, and one section is open at a time",
+                 "a rule\\'s id is a technical label, shown only with technical details on",
+                 "a refused loop, pace or class read is said in the contents and in its place, and the rest of the page still stands"):
+        assert dmt.count(f"  it('{name}', async () => {{") == 1, name
+    assert "expect((document.body.textContent ?? '').length).toBeLessThan(4000);" in dmt
+    assert "expect(screen.getAllByTestId('method-lesson-details')).toHaveLength(1);" in dmt
+    for rel, name in (("pages/developers/NativeAI.test.tsx",
+                       "with technical details on, shows the floor\\'s label, what serves, the note and the basis beside the plain words"),
+                      ("components/organism/AgentHubPanel.test.tsx",
+                       "says how the feed updates in plain words, and how it is carried only with technical details on"),
+                      ("pages/Deliverables.test.tsx",
+                       "says the quality bar in plain words, and its technical label only with technical details on")):
+        tt = (src / rel).read_text(encoding="utf-8")
+        assert tt.count(f"  it('{name}', async () => {{") == 1, (rel, name)
+        assert "act(() => { setTechnicalDetails(false); });" in tt, (rel, "a test leaves the details on for the next")
