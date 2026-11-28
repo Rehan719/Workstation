@@ -114661,3 +114661,303 @@ def test_w1505_the_anatomy_value_the_lesson_duration_the_coe_button_and_the_dial
     assert "vi.mock('../../components/DomainTool'" not in raw("pages/domains/ReligionHub.tabs.test.tsx")
     #  the one line this round writes: the confirmation's comment no longer says the hub keeps one form
     assert "(the hub keeps one form mounted across its tabs)" not in raw("components/DomainTool.tsx")
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1507 - a caller's prefer_external never puts an external model ahead of a running in-house model
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1507_an_in_house_model_that_is_up_serves_first_whatever_the_caller_asks(client, monkeypatch):
+    """W1507 (row R9-08 of the Retry 9 plan additions). The registry put the allowed externals first for a caller that
+    asked for one (prefer_external), ahead of a running local model, on the query path; and the recorded health sorts
+    what stands ahead of the floor by its record, so an external measured better would have been put ahead of the
+    local model even in a corrected order. W1242's ruling (the Owner's, of 2026-11-22) places the external just before
+    the floor when no in-house model is reachable; the Owner's ruling of 2026-11-27 keeps religion, care and children's
+    education on the platform. Driven IN THIS PROCESS ONLY: the Owner's switch is read through
+    model_resource.external_allowed, which this test replaces (it never sets AI_ALLOW_EXTERNAL); the key is a
+    placeholder in this test's environment; the provider is a fake client that records every call, so nothing is sent
+    anywhere; the local model is a stub. Held here:
+    1. the tree default: the switch read with nothing set is off, and the tree's examples keep it off; with it off
+       nothing external is listed or tried, asked or not, and a call that does not ask has the order it had;
+    2. with the switch on, a key and a stub local model up, a call asking prefer_external is served in-house, over
+       HTTP by the native-AI console and by the orchestrator directly; the registry lists the asked-for external
+       after the local model and before the floor; the answer says the in-house model came first (its
+       prefer_external note), as do each swarm stage, tree node and fabric orchestrator stage that asked, and a
+       value of `prefer` that names no tier is said as the auto order it ran; with a recorded health that rates the external above the local model the local model
+       is still tried first; with the local model's record effectively dead (W380) the floor answers and nothing is
+       sent; when the local model fails, the external the call asked for is tried before the floor, as on the stream
+       path, and a call that did not ask is answered by the floor (W1242's, unchanged);
+    3. with the in-house model down (local disabled, the runtime not answering, or its breaker open), the switch on,
+       a key and a declared class, the external serves before the floor, asked or not, and the answer says why; a
+       call that declares no class is kept on the floor;
+    4. with the in-house model down and the switch on, religion stays in: a console prompt the religious-content
+       screen flags is served by the floor and says why, and the class the Genesis journey declares for the religion,
+       care and education domains sends nothing;
+    5. the stream path, asked: the local model first, then the external, then the floor;
+    6. the records: the ordering rule read directly (an external behind the floor is not moved), the dated notes in the gateway and the plan with the words of
+       2026-11-22 kept, and nothing in the files this round wrote, or in this guard, sets the switch."""
+    import asyncio
+    import importlib
+    import pathlib
+    import sys
+    import time
+    import types
+    from agentic_core.ai import data_class as _dc
+    from agentic_core.ai import gateway as _g
+    from agentic_core.api import genesis as _gen
+    from agentic_core.api import resource_fabric as _rf
+    from agentic_core.organism.self_healing import self_healer as _sh
+    _o = importlib.import_module("agentic_core.ai.native.orchestrator")     # the MODULE (W734's note)
+    _mr = importlib.import_module("agentic_core.ai.native.model_resource")
+    _oe = importlib.import_module("agentic_core.api.operational_excellence")
+    root = pathlib.Path(__file__).resolve().parents[1]
+    sent = []
+
+    class _Stream:
+        def __init__(self, **kw):
+            sent.append("stream")
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *exc):
+            return False
+
+        @property
+        def text_stream(self):
+            async def _gen1():
+                for t in ("w1507 ", "external ", "reply."):
+                    yield t
+            return _gen1()
+
+        async def get_final_message(self):
+            return types.SimpleNamespace(usage=None)
+
+    class _Messages:
+        async def create(self, **kw):
+            sent.append("query")
+            return types.SimpleNamespace(content=[types.SimpleNamespace(text="w1507 external reply.")], usage=None)
+
+        def stream(self, **kw):
+            return _Stream(**kw)
+
+    class _Anthropic:
+        def __init__(self, api_key=None, **_k):
+            self.messages = _Messages()
+    fa = types.ModuleType("anthropic")
+    fa.AsyncAnthropic = _Anthropic
+    monkeypatch.setitem(sys.modules, "anthropic", fa)
+    monkeypatch.delenv("AI_ALLOW_EXTERNAL", raising=False)
+    monkeypatch.setenv("AI_DISABLE_LOCAL", "")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "w1507-placeholder-not-a-key")   # this test's environment only
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.setenv("EXTERNAL_MAX_CALLS_PER_HOUR", "100")
+    monkeypatch.setattr(_o.NativeOrchestrator, "_external_calls", [])
+    monkeypatch.setattr(_o, "_breaker_open", lambda name: False)
+    monkeypatch.setattr(_sh, "is_open", lambda endpoint, *_a, **_k: False)
+    monkeypatch.setattr(_sh, "record_failure", lambda endpoint, *_a, **_k: None)
+    monkeypatch.setattr(_sh, "record_success", lambda endpoint, *_a, **_k: None)
+    monkeypatch.setattr(_g.gateway, "anthropic_key", "w1507-placeholder-not-a-key")
+    monkeypatch.setattr(_g.gateway, "openai_key", None)
+    health = {}
+    monkeypatch.setattr(_oe, "model_health", lambda *a, **k: dict(health))    # what the learning loop recorded
+    up = {"on": True}
+    _real_up = _mr.ollama_up
+    monkeypatch.setattr(_mr, "ollama_up", lambda: up["on"])                  # the local runtime answers, or not
+    monkeypatch.setattr(_mr, "local_models", lambda: [])
+    local = {"ok": True}
+    _real_run = _o.NativeOrchestrator._run_model
+
+    async def _run_model(self, name, prompt, **_k):
+        if name.startswith("ollama"):
+            if not local["ok"]:
+                raise TimeoutError("w1507: the local model timed out")
+            return "w1507 local answer"
+        return await _real_run(self, name, prompt)       # the class check, the hourly cap, then the fake client
+    monkeypatch.setattr(_o.NativeOrchestrator, "_run_model", _run_model)
+
+    async def _owned(self, augmented, **_k):
+        if not local["ok"]:
+            raise RuntimeError("w1507: the local model is down")
+        for t in ("w1507 ", "local ", "answer."):
+            yield t
+    monkeypatch.setattr(_g.ModelGateway, "_stream_owned_model", _owned)
+
+    def ask(prompt="w1507: name one risk of a late delivery", **kw):
+        return asyncio.run(_o.orchestrator.complete(prompt, agent="w1507", **kw))
+
+    def console(prompt="w1507: name one risk of a late delivery", **body):
+        r = client.post("/api/v1/native-ai/complete", json={"prompt": prompt, "agent": "assistant", **body})
+        assert r.status_code == 200, r.text[:300]
+        return r.json()
+
+    def stream(**kw):
+        async def _go():
+            return [ev async for ev in _g.gateway.stream_meta("w1507: name one risk", agent="w1507", **kw)]
+        return asyncio.run(_go())[-1]
+
+    #  1. THE TREE DEFAULT: the switch read with nothing set is off, and nothing external is listed or tried
+    assert _mr.external_allowed() is False, "the Owner's switch reads on with nothing set"
+    for rel in (".env.example", "docker-compose.yml", "docker-compose.prod.yml"):
+        assert "AI_ALLOW_EXTERNAL=false" in (root / rel).read_text(encoding="utf-8"), (rel, "the default is not off")
+    assert _mr.registry.select() == ["ollama", "native"] and _mr.registry.select(prefer_external=True) == [
+        "ollama", "native"], (_mr.registry.select(), _mr.registry.select(prefer_external=True))
+    d0, c0 = ask(prefer_external=True, data_class="person_entered"), console(prefer_external=True)
+    assert sent == [] and d0["served_by"] == "ollama" and c0["served_by"] == "ollama", (sent, d0, c0)
+    assert d0["prefer_external"]["order"] == ["ollama", "native"] and (
+        "no external model may be used now (the Owner's switch is off, or no key is set), so the floor follows it"
+        in d0["prefer_external"]["basis"]), d0["prefer_external"]
+    up["on"] = False
+    d0b = ask(prefer_external=True, data_class="person_entered")
+    assert sent == [] and d0b["served_by"] == "native" and d0b["resources_tried"] == ["native"], (sent, d0b)
+    up["on"] = True
+
+    #  2. THE SWITCH ON, a key, and a stub local model up: a call asking prefer_external is served in-house
+    switch = {"on": True}
+    monkeypatch.setattr(_mr, "external_allowed", lambda: switch["on"])      # the Owner's switch, never set here
+    assert _mr.registry.select(prefer_external=True) == ["ollama", "anthropic", "native"], (
+        "the registry does not list an asked-for external after the local model and before the floor",
+        _mr.registry.select(prefer_external=True))
+    assert _mr.registry.select() == ["ollama", "native", "anthropic"], ("the order of a call that does not ask changed",
+                                                                        _mr.registry.select())
+    c1 = console(prefer_external=True)
+    assert sent == [] and c1["served_by"] == "ollama" and c1["is_external"] is False, (sent, c1.get("served_by"))
+    assert c1["resources_tried"] == ["ollama"], c1["resources_tried"]
+    n1 = c1["prefer_external"]
+    assert n1["asked"] is True and n1["in_house_reachable"] is True and n1["order"] == ["ollama", "anthropic",
+                                                                                         "native"], n1
+    assert ("an in-house model is reachable (ollama), so it is tried first whatever the call asks; the external model "
+            "it asked for (anthropic) comes after it and before the floor") in n1["basis"], n1["basis"]
+    d1 = ask(prefer_external=True, data_class="person_entered")
+    assert sent == [] and d1["served_by"] == "ollama" and d1["prefer_external"] == n1, (sent, d1)
+    assert "prefer_external" not in ask(data_class="person_entered"), "a call that did not ask carries the note"
+    #    a tier is named as _complete reads one: "local" names it, and a value it does not read ran the auto order
+    nl = ask(prefer_external=True, prefer="local", data_class="person_entered")["prefer_external"]
+    assert "it also named the tier 'local'" in nl["basis"] and nl["order"] == ["ollama", "native"], nl
+    nu = ask(prefer_external=True, prefer="w1507-not-a-tier", data_class="person_entered")
+    assert sent == [] and nu["served_by"] == "ollama" and nu["prefer_external"] == n1, nu.get("prefer_external")
+    #    the swarm's stages, the tree's nodes and the fabric's orchestrator stage each say it beside what served them
+    _stage = [{"role": "w1507", "instruction": "name one risk of a late delivery"}]
+    sw = asyncio.run(_o.orchestrator.swarm("w1507", _stage, prefer_external=True))
+    assert sw["trace"][0]["served_by"] == "ollama" and sw["trace"][0].get("prefer_external") == n1, sw["trace"][0]
+    assert "prefer_external" not in asyncio.run(_o.orchestrator.swarm("w1507", _stage))["trace"][0]
+    tr = client.post("/api/v1/native-ai/tree", json={"goal": "w1507: plan a delivery review", "prefer_external": True})
+    assert tr.status_code == 200, tr.text[:300]
+    _nodes = tr.json()["nodes"]
+    assert _nodes and all(n["served_by"] == "ollama" and n.get("prefer_external") == n1 for n in _nodes), [
+        (n["id"], n["served_by"], n.get("prefer_external")) for n in _nodes]
+    fs = asyncio.run(_rf._run_real_resource("native_orchestrator", {"prompt": "w1507: name one risk",
+                                                                    "prefer_external": True},
+                                            "w1507: a delivery review", "general"))
+    assert fs["served_by"] == "ollama" and fs.get("prefer_external") == n1, fs
+    assert sent == [], sent
+    #    a recorded health that rates the external above the local model: it would sort the external first, and the
+    #    local model is still tried first
+    _now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    health.update({"anthropic": {"window_runs": 10, "success_rate": 1.0, "avg_ms": 50, "last_at": _now},
+                   "ollama": {"window_runs": 10, "success_rate": 0.9, "avg_ms": 9000, "last_at": _now}})
+    assert _o._reorder_by_health(["ollama", "anthropic", "native"]) == ["anthropic", "ollama", "native"], (
+        "the precondition was not reached: the recorded health does not put the external first",
+        _o._reorder_by_health(["ollama", "anthropic", "native"]))
+    d2, c2 = ask(prefer_external=True, data_class="person_entered"), console(prefer_external=True)
+    assert sent == [] and d2["served_by"] == "ollama" and d2["resources_tried"] == ["ollama"], (sent, d2)
+    assert c2["served_by"] == "ollama" and c2["prefer_external"]["order"] == ["ollama", "anthropic", "native"], c2
+    #    the local model's record effectively dead (W380): the floor answers, as for a call that does not ask, and no
+    #    external is put ahead of the in-house model to get round it
+    health["ollama"] = {"window_runs": 10, "success_rate": 0.0, "avg_ms": 9000, "last_at": _now}
+    d3, d3n = ask(prefer_external=True, data_class="person_entered"), ask(data_class="person_entered")
+    assert sent == [] and d3["served_by"] == "native" and d3n["served_by"] == "native", (sent, d3, d3n)
+    assert d3["prefer_external"]["order"] == ["native", "ollama", "anthropic"], d3["prefer_external"]
+    assert "its recorded health puts it behind the floor (W380), so the floor answers" in d3["prefer_external"]["basis"]
+    health.clear()
+    #    the local model fails: the external the call asked for is tried before the floor, as on the stream path; a
+    #    call that did not ask is answered by the floor
+    local["ok"] = False
+    d4, d4n = ask(prefer_external=True, data_class="person_entered"), ask(data_class="person_entered")
+    assert sent == ["query"] and d4["served_by"] == "anthropic" and d4["resources_tried"] == ["ollama", "anthropic"], (
+        sent, d4)
+    assert d4n["served_by"] == "native" and d4n["resources_tried"] == ["ollama", "native"], d4n
+    sent.clear()
+    local["ok"] = True
+
+    #  3. THE IN-HOUSE MODEL DOWN, the switch on, a key and a declared class: the external serves before the floor
+    def _down_then(why):
+        da, dn = ask(prefer_external=True, data_class="person_entered"), ask(data_class="person_entered")
+        assert sent == ["query", "query"] and da["served_by"] == "anthropic" and dn["served_by"] == "anthropic", (
+            why, sent, da["resources_tried"], dn["resources_tried"])
+        assert da["is_external"] is True and da["data_class"]["external"] == "sent", (why, da["data_class"])
+        na = da["prefer_external"]
+        assert na["in_house_reachable"] is False and ("no in-house model is reachable, so the external model it asked "
+                                                      "for (anthropic) is tried before the floor") in na["basis"], (why, na)
+        sent.clear()
+        return da
+    up["on"] = False                                                        # the runtime not answering
+    assert _down_then("the runtime not answering")["resources_tried"] == ["anthropic"]
+    monkeypatch.setenv("AI_DISABLE_LOCAL", "1")                             # the local model turned off
+    monkeypatch.setattr(_mr, "ollama_up", _real_up)
+    assert _down_then("local disabled")["resources_tried"] == ["anthropic"]
+    monkeypatch.setenv("AI_DISABLE_LOCAL", "")
+    monkeypatch.setattr(_mr, "ollama_up", lambda: up["on"])
+    up["on"] = True                                                         # listed, its breaker open
+    monkeypatch.setattr(_o, "_breaker_open", lambda name: name == "ollama" or name.startswith("ollama:"))
+    assert _down_then("the breaker open")["resources_tried"] == ["ollama (circuit-open, skipped)", "anthropic"]
+    monkeypatch.setattr(_o, "_breaker_open", lambda name: False)
+    up["on"] = False
+    #    a call that declares no class is kept on the floor, asked or not
+    u = ask(prefer_external=True)
+    assert sent == [] and u["served_by"] == "native" and "declared no data class" in u["data_class"]["checks"][0][
+        "why"], (sent, u)
+
+    #  4. RELIGION STAYS IN: the in-house model down, the switch on, a key, and the call asking
+    r1 = console("w1507: plan a weekly tafsir study circle", prefer_external=True)
+    assert sent == [] and r1["served_by"] == "native" and r1["is_external"] is False, (sent, r1.get("served_by"))
+    assert "religious content is not sent outside the platform" in r1["kept_in"], r1.get("kept_in")
+    assert any(t.startswith("anthropic (not sent: the call declared no data class") for t in r1["resources_tried"]), (
+        r1["resources_tried"])
+    assert r1["prefer_external"]["in_house_reachable"] is False, r1["prefer_external"]
+    for dom in ("religion", "care", "education"):
+        cls = _gen.journey_data_class(dom, "w1507: a weekly timetable")["data_class"]
+        rd = ask(prefer_external=True, data_class=cls)
+        assert cls is None and sent == [] and rd["served_by"] == "native", (dom, cls, sent, rd.get("served_by"))
+
+    #  5. THE STREAM PATH, asked: the local model first, then the external, then the floor
+    up["on"] = True
+    s1 = stream(prefer_external=True, data_class="person_entered")
+    assert sent == [] and s1["served_by"].startswith("ollama"), (sent, s1["served_by"])
+    local["ok"] = False
+    s2 = stream(prefer_external=True, data_class="person_entered")
+    assert sent == ["stream"] and s2["served_by"] == "claude", (sent, s2["served_by"])
+    sent.clear()
+    local["ok"] = True
+
+    #  6. THE RECORDS: the rule read directly, the dated notes, the 2026-11-22 words kept, and no switch set
+    assert _o._in_house_first(["anthropic", "openai", "ollama", "native"]) == ["ollama", "anthropic", "openai", "native"]
+    assert _o._in_house_first(["ollama", "native", "anthropic"]) == ["ollama", "native", "anthropic"]
+    assert _o._in_house_first(["anthropic", "native"]) == ["anthropic", "native"]
+    #    an external behind the floor is never reached, so it is not moved: a call that does not ask, its local model
+    #    demoted behind the floor (W380), keeps its order; one that asked has its external put behind that model
+    assert _o._in_house_first(["native", "anthropic", "ollama"]) == ["native", "anthropic", "ollama"]
+    assert _o._in_house_first(["anthropic", "native", "ollama"]) == ["native", "ollama", "anthropic"]
+    monkeypatch.setattr(_o, "_breaker_open", lambda name: name == "ollama")
+    assert _o._in_house_first(["anthropic", "ollama", "native"]) == ["anthropic", "ollama", "native"]
+    monkeypatch.setattr(_o, "_breaker_open", lambda name: False)
+    flat = lambda t: " ".join(t.split())
+    gw = flat((root / "agentic_core/ai/gateway.py").read_text(encoding="utf-8"))
+    assert gw.index("OWNER RULING 2026-11-27 (W1260), the ruling above kept") < gw.index("W1507 (2026-11-27): a caller "
+                                                                                           "of the orchestrator that asks")
+    assert ("no longer has the allowed externals ahead of an in-house model that is reachable" in gw
+            and "this gateway never passes prefer_external" in gw), "the gateway's note is not there"
+    fab = flat((root / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8"))
+    _at = fab.index("OWNER RULING 2026-11-22 (W1242), amending this one")
+    assert "which still has the allowed externals ahead of it, as before" in fab[_at:_at + 1200], "the old words went"
+    _note = fab.index("W1507 (2026-11-27), correcting the words of 2026-11-22 above")
+    assert fab.index("OWNER RULING 2026-11-27 (W1260), the rulings above kept") < _note < fab.index(
+        "· FU-1130: download no model"), "the plan's note is not under FU-1124's"
+    _setter = "setenv(" + '"AI_ALLOW_' + 'EXTERNAL"'
+    for rel in ("agentic_core/ai/gateway.py", "agentic_core/ai/native/orchestrator.py",
+                "agentic_core/ai/native/model_resource.py", "agentic_core/api/resource_fabric.py"):
+        _t = (root / rel).read_text(encoding="utf-8")
+        assert _setter not in _t and 'environ["AI_ALLOW_' + 'EXTERNAL"] =' not in _t, (rel, "sets the Owner's switch")
+    spine = pathlib.Path(__file__).read_text(encoding="utf-8")
+    mine = spine[spine.index("\ndef test_w1507_"):]
+    mine = mine[:mine.index("\ndef ", 10)] if "\ndef " in mine[10:] else mine
+    assert _setter not in mine and 'environ["AI_ALLOW_' + 'EXTERNAL"]' not in mine, "this guard sets the Owner's switch"

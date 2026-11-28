@@ -341,6 +341,13 @@ class ModelGateway:
     with the switch on; education may use the external model only when the person confirms the learners are adults
     and no child's data is entered, and children's education stays on the floor. Nothing here sets the switch.
 
+    W1507 (2026-11-27): a caller of the orchestrator that asks for an external model (prefer_external: the native-AI
+    console, its swarm and tree, and the resource fabric pass it on) no longer has the allowed externals ahead of an
+    in-house model that is reachable. The registry lists them after the local model and before the floor, and the
+    orchestrator keeps them behind a reachable in-house model after the recorded health has ordered the list, so the
+    in-house model is tried first whatever the caller asks, and the answer says so (its prefer_external note). With
+    none reachable they come before the floor, as above. A stream that asks already had that order.
+
     W899 (FU-610): on both paths an external provider is sent a call only when the call declares the class of what
     it carries and that class is not barred. The check runs before the provider's client is built
     (ai/data_class.py).

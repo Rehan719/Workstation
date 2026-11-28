@@ -708,15 +708,20 @@ class ModelResourceRegistry:
 
     def select(self, prefer_external: bool = False) -> List[str]:
         """Return resource names to try, IN-HOUSE FIRST (local owned model → native floor →
-        external accelerants only if allowed). External is never tried unless explicitly allowed."""
+        external accelerants only if allowed). External is never tried unless explicitly allowed.
+
+        W1507 - A CALLER'S ASK NEVER PUTS AN EXTERNAL AHEAD OF THE OWNED LOCAL MODEL. A caller that asks
+        (prefer_external) has the allowed externals after the local model, when it is up, and before the floor; one
+        that does not has them after the floor, as before. Until W1507 an ask put them first (`order = externals +
+        order`), ahead of a running local model, on the query path."""
         avail = {r["name"]: r for r in self.available()}
         order: List[str] = []
         if avail["ollama"]["available"]:
             order.append("ollama")            # owned, self-hosted, real model — preferred
-        # external accelerants only if allowed; placed AFTER owned local unless prefer_external
+        # external accelerants only if allowed; placed AFTER owned local always, and before the floor only when asked
         externals = [n for n in ("anthropic", "openai") if avail[n]["available"]]
-        if prefer_external and externals:
-            order = externals + order
+        if prefer_external:
+            order += externals                # W1507 - after the owned local model, before the floor
         order.append("native")                # the always-available owned floor
         if not prefer_external:
             order += externals                # accelerants last (only if allowed)

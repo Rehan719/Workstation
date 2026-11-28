@@ -332,6 +332,69 @@ def _external_before_floor(order: List[str]) -> List[str]:
     return rest[:at] + ext + rest[at:]
 
 
+_EXTERNAL_RESOURCES = ("anthropic", "openai")
+
+
+def _reachable_in_house(order: List[str]) -> List[str]:
+    """W1507 - the in-house models of `order` that are reachable for this call: listed, and their breaker closed, the
+    reading _external_before_floor uses. The registry lists the local model only while its runtime answers."""
+    return [n for n in order if (n == "ollama" or n.startswith("ollama:")) and not _breaker_open(n)]
+
+
+def _in_house_first(order: List[str]) -> List[str]:
+    """W1507 - NO EXTERNAL IS TRIED AHEAD OF AN IN-HOUSE MODEL THAT IS REACHABLE, WHATEVER THE CALLER ASKS.
+
+    The registry lists the externals after the local model (model_resource.select), and the recorded health then sorts
+    what stands ahead of the floor by its record (W275, W380), so an external measured better than the local model, or
+    measured while the local model was not, would be tried first for a caller that asked (prefer_external), ahead of a
+    running in-house model. Here an external that stands ahead of both the floor and a reachable in-house model is
+    moved to just behind the last such model, the externals keeping their order among themselves; nothing else moves.
+    An external already behind every reachable in-house model, or behind the floor (which always answers, so it is
+    never reached), stays where it is, so the order of a call that does not ask is unchanged, and with no in-house
+    model reachable nothing moves: W1242's external before the floor stands."""
+    reach = _reachable_in_house(order)
+    if not reach:
+        return order
+    last = max(order.index(n) for n in reach)
+    floor_at = order.index("native") if "native" in order else len(order)
+    ahead = [n for n in order[:min(last, floor_at)] if n in _EXTERNAL_RESOURCES]
+    if not ahead:
+        return order
+    rest = [n for n in order if n not in ahead]
+    at = rest.index(order[last]) + 1
+    return rest[:at] + ahead + rest[at:]
+
+
+def _external_ask(prefer: str, order: List[str]) -> Dict[str, Any]:
+    """W1507 - WHAT AN ANSWER SAYS WHEN ITS CALLER ASKED FOR AN EXTERNAL MODEL (prefer_external): the order the call was
+    given, whether an in-house model was reachable, and why the order stands as it does. It is read when the order is
+    made, before anything in it is tried; what served, and what was tried, are the answer's served_by and
+    resources_tried, and the class check on each external is its data_class."""
+    ext = [n for n in order if n in _EXTERNAL_RESOURCES]
+    reach = _reachable_in_house(order)
+    floor_at = order.index("native") if "native" in order else len(order)
+    none_may = "no external model may be used now (the Owner's switch is off, or no key is set)"
+    #  a tier is named exactly as _complete reads one; any other value (unknown ones included) ran the auto order
+    named = prefer in ("native", "local") or prefer.startswith("ollama:") or prefer.startswith("local:")
+    if named:
+        why = (f"it also named the tier {prefer!r}, so its order holds that tier and the floor and no external model")
+    elif reach and min(order.index(n) for n in reach) > floor_at:
+        why = (f"an in-house model is reachable ({', '.join(reach)}) and its recorded health puts it behind the floor "
+               "(W380), so the floor answers; an external model is never put ahead of a reachable in-house model, so "
+               "none is tried before the floor either")
+    elif reach:
+        why = (f"an in-house model is reachable ({', '.join(reach)}), so it is tried first whatever the call asks; "
+               + (f"the external model it asked for ({', '.join(ext)}) comes after it and before the floor, for a call "
+                  "that declares a class that may leave" if ext else f"{none_may}, so the floor follows it"))
+    elif ext:
+        why = (f"no in-house model is reachable, so the external model it asked for ({', '.join(ext)}) is tried before "
+               "the floor, for a call that declares a class that may leave (W1242, the Owner's ruling of 2026-11-22)")
+    else:
+        why = f"no in-house model is reachable and {none_may}, so the floor answers"
+    return {"asked": True, "order": list(order), "in_house_reachable": bool(reach),
+            "basis": f"this call asked for an external model (prefer_external): {why} (W1507)"}
+
+
 def _external_budget_left() -> bool:
     """W1242c - whether the hourly external cap (W335) has room now. Read only: nothing is counted against it."""
     cap = int(os.getenv("EXTERNAL_MAX_CALLS_PER_HOUR", "60"))
@@ -437,10 +500,16 @@ class NativeOrchestrator:
         #  inside). An external resource is sent it only for a declared class that is not barred, and the reply
         #  says what was declared and what each check decided
         _checks899: List[Dict[str, Any]] = []
+        _order1507: Dict[str, Any] = {}       # W1507 - a call that asks for an external: the order it was given
         with _dc899.declared(data_class):
             res = await self._complete(prompt, agent=agent, timeout=timeout, prefer_external=prefer_external,
-                                       prefer=prefer, user_text=user_text, _dc_checks=_checks899)
+                                       prefer=prefer, user_text=user_text, _dc_checks=_checks899,
+                                       _order_note=_order1507)
             res["data_class"] = _dc899.provenance(data_class, _checks899, bool(res.get("is_external")))
+        #  W1507 - a call that asked for an external model is told where the in-house model stood in its order: first
+        #  whenever one was reachable, whatever it asked. A refusal made no order, so it carries none
+        if _order1507:
+            res["prefer_external"] = _order1507
         #  W738 - the Arabic rule, once, on whatever served (refusals carry no composed text)
         if not res.get("refused"):
             from agentic_core.religious_domain.composed_text import apply_arabic_rule
@@ -450,7 +519,8 @@ class NativeOrchestrator:
     async def _complete(self, prompt: str, agent: str = "assistant",
                         timeout: float = 30.0, prefer_external: bool = False,
                         prefer: str = "auto", user_text: Optional[str] = None,
-                        _dc_checks: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+                        _dc_checks: Optional[List[Dict[str, Any]]] = None,
+                        _order_note: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         #  W640 - `user_text` is the caller's statement of which words the PERSON wrote. Only the floor
         #  reads it (a served model is given the whole prompt and nothing is duplicated into it); without
         #  it the floor attributes nothing to the person.
@@ -477,6 +547,11 @@ class NativeOrchestrator:
             order = _reorder_by_health(registry.select(prefer_external=prefer_external))
             if not prefer_external:                # W1242 (OWNER RULING 2026-11-22) - no in-house model: external next
                 order = _external_before_floor(order)
+            #  W1507 - the recorded health sorts what stands ahead of the floor by its record, which could put an
+            #  external a caller asked for ahead of an in-house model that is up; it never stands ahead of one
+            order = _in_house_first(order)
+        if _order_note is not None and prefer_external:    # W1507 - read before anything in the order is tried
+            _order_note.update(_external_ask(prefer, order))
         tried: List[str] = []
         _fire("cognitive", f"native.{agent}", f"orchestrate: {prompt[:60]}", 0.5)
         for name in order:
@@ -1157,6 +1232,8 @@ class NativeOrchestrator:
             "nodes": [{"id": nid, "role": by_id[nid]["role"], "depends_on": by_id[nid]["depends_on"],
                        "served_by": results[nid]["served_by"], "is_external": results[nid]["is_external"],
                        "data_class": results[nid].get("data_class"),     # W899 (FU-610) - declared, and decided
+                       **({"prefer_external": results[nid]["prefer_external"]}    # W1507 - where in-house stood
+                          if results[nid].get("prefer_external") else {}),
                        "fabric": results[nid].get("fabric"),
                        "output": results[nid]["output"]} for nid in order if nid in results],
             "final": final,
@@ -1201,6 +1278,8 @@ class NativeOrchestrator:
             trace.append({"step": i + 1, "role": role, "served_by": res["served_by"],
                           **({"requested_model": requested} if requested != "auto" else {}),
                           "data_class": res.get("data_class"),     # W899 (FU-610) - declared, and decided
+                          **({"prefer_external": res["prefer_external"]}    # W1507 - where in-house stood
+                             if res.get("prefer_external") else {}),
                           "output": res["output"]})
         return {"agent": agent, "stages": len(stages), "trace": trace,
                 "final": carry, "any_external": external_used, "homeostasis": homeo}

@@ -2113,6 +2113,8 @@ async def _run_real_resource_handler(rid: str, config: dict, objective: str, dom
                     "governance_checkpoint": _stage_checkpoint(_agent651, res.get("output")),
                     "served_by": res.get("served_by"), "is_external": res.get("is_external"),
                     "output": (res.get("output") or "")[:600],
+                    #  W1507 - a stage that asked for an external model says where the in-house model stood
+                    **({"prefer_external": res["prefer_external"]} if res.get("prefer_external") else {}),
                     **({"kept_in": _cls1242c["kept_in"]} if _cls1242c["kept_in"] else {})}   # W1242c - why it stayed
         if rid == "native_ensemble":
             from agentic_core.ai.native import orchestrator
