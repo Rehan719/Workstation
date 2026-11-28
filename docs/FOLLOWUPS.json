@@ -28427,10 +28427,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1681",
       "note": "",
-      "slot_source": "P4.1, the perimeter: a signed-in person changes which model serves through routes that ask for no administrator (W1203's security review)"
+      "slot_source": "P4.1, the perimeter: a signed-in person changes which model serves through routes that ask for no administrator (W1203's security review)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1681: in agentic_core/api/operational_excellence.py, model_health and last_successful_server read only the rows the platform recorded about its own runs. A row written through POST /api/v1/operations/record is stamped reported_by caller (W672), and is_caller_reported (new) names it; model_health passes such a model_attempt or model_quality row over, so a caller's rows score no model and _reorder_by_health (agentic_core/ai/native/orchestrator.py), which reads model_health, never puts a model behind the native floor on them; last_successful_server passes them over too, so a caller's success is not the last server that served and a caller's failure is not an attempt since it. This reverses W672's designed behaviour on purpose (\"a caller-reported attempt still scores a model's health\"): with sign-in on, five failed rows from any signed-in person put the promoted local model behind the floor for everyone. The record route is unchanged: it still accepts a row of any kind and keeps it, stamped reported_by caller, and the outcomes list and the Learning Loop page say it as caller-reported; GET /model-health says how many such rows it counted for no model (caller_reported_rows, caller_reported_basis) and its rule says only the platform's own rows are counted. The Learning Loop page says, under the model table, how many of a caller's model rows were counted for no model, in the route's own words, and its rendered test serves the route's own answer over one caller-reported attempt. A row with no reported_by, recorded before rows said who reported them, is still read as the platform's. The store keeps the platform's own rows and a caller's each within its own cap (W1681 review 1): the last 2000 the platform recorded and, apart from them, the last 500 a caller wrote (_within_caps, in _save); one cap over both let a signed-in person write rows of any kind until the platform's oldest fell out, which cleared a model's scored history with no administrator's baseline, or, cut to just past its older successes, put the promoted model behind the floor on its own recent failures. POST /api/v1/operations/model-health/rebaseline asks for require_admin: an ordinary signed-in account is refused 403 and nothing is written; with sign-in off the one person is the Owner and require_admin answers as their administrator. W1672's reviewer floor still names both routes. Four pins changed on purpose with a dated comment: test_orchestrator_adapts_to_model_health (a caller's six failed attempts no longer demote flaky; the platform's own six do), test_w672's leg (a caller's attempt is kept and listed as caller-reported and scores no model), test_w890 (a comment: the writer it names writes flaky rows through both doors) and test_w1672's census of the administrator's routes (the baseline is one now, refused to a reviewer by the floor first, in the floor's own sentence). test_w1681 drives it through the real routes with sign-in on: as an ordinary user, five failed caller-reported attempts for the promoted model do not move it behind the floor, and the baseline is refused 403; the platform's own five failures do move it; an administrator sets the baseline; with sign-in off it is set with no token; on a store of its own with small caps, a caller's flood pushes none of the platform's rows out. Registered beside it (W1681 part 2, P4.1): GET /operations/failures lists and counts a caller's route_failure rows as failures the platform recorded; and the degradation detector, the board's prompt lines and the appraisal's measured block count a caller's rows as the platform's own runs."
     },
     {
       "id": "FU-1905",
@@ -30312,6 +30315,42 @@
       "closed_by": null,
       "note": "",
       "slot_source": "OWNER (the Owner's own act, in the Owner's own browser): the register refused this environment's network on 2026-11-20, and the search is for the form the attorney advises"
+    },
+    {
+      "id": "FU-2004",
+      "title": "With sign-in on, any signed-in person can write route_failure rows through POST /operations/record, and GET /operations/failures lists and counts them as failures the platform recorded",
+      "why": "Found in W1681 (2026-11-28), beside FU-1904: POST /api/v1/operations/record (agentic_core/api/operational_excellence.py) takes a row of any kind from any signed-in account and stamps it reported_by caller (W672); W1672 refuses the route to a reviewer only. W1681 keeps a caller's model_attempt and model_quality rows out of model_health and last_successful_server. GET /api/v1/operations/failures (W583) reads every row of kind route_failure and never reads reported_by: each is listed as an unhandled exception that reached the application boundary, with the route, method and class the row names, and counted in total_failures and in the state the Learning Loop page draws (failures_recorded). So a signed-in person can write failures the platform never had, on any route and of any class, and the page shows them as the platform's own record; the platform's own failures are written by the 500 handler through record_outcome, stamped reported_by platform. ACCEPT: a caller-reported route_failure row is not counted or listed as a failure the platform recorded (it may be listed apart, said as a caller's claim); the record route still keeps it; a guard drives it through the route with sign-in on as an ordinary user.",
+      "source": "W1681 (FU-1904's round: the other readers of a caller's outcome rows)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/api/operational_excellence.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1, as FU-1904 (W1681): a signed-in person writes outcome rows the platform reads as its own, through a route that asks for no administrator"
+    },
+    {
+      "id": "FU-2005",
+      "title": "With sign-in on, any signed-in person can write outcome rows through POST /operations/record that the degradation detector, the board's prompt lines and the appraisal's measured block count as the platform's own runs",
+      "why": "Found in W1681's review (2026-11-28), beside FU-1904: POST /api/v1/operations/record (agentic_core/api/operational_excellence.py) takes a row of any kind and resource from any signed-in account and stamps it reported_by caller (W672). W1681 keeps a caller's model_attempt and model_quality rows out of model_health and last_successful_server, and keeps a caller's rows within a cap of their own so they push none of the platform's out of the store. Four other readers never read reported_by: GET /api/v1/operations/degradation builds its latency and accuracy windows from every row not of a model kind, so a caller's rows can make it say degraded, or healthy; board.py's _live_intelligence puts the success rate of the last 50 rows of every kind in the Chief's directive as 'Recent operations', and _director_grounding gives the finance director the success rate of the last 100 (agentic_core/api/board.py); and swarm.py's cascade_orchestration counts every row whose resource starts agent:cascade_ into recent_tier_calls and success_rate in the measured block each appraisal is told to judge against (agentic_core/api/swarm.py). So a signed-in person's claims are read as runs this platform made. ACCEPT: none of the four counts a caller-reported row as a run the platform made (each may say how many it left out); the record route still keeps the row; a guard drives each through the route with sign-in on as an ordinary user.",
+      "source": "W1681 (FU-1904's round: the other readers of a caller's outcome rows)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/api/operational_excellence.py",
+        "agentic_core/api/board.py",
+        "agentic_core/api/swarm.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1, as FU-1904 (W1681): a signed-in person writes outcome rows the platform reads as its own, through a route that asks for no administrator"
     }
   ],
   "routes": [

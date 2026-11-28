@@ -29,6 +29,7 @@ from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from agentic_core.auth.core import get_current_user   # W1075
+from agentic_core.auth.core import require_admin      # W1681 (FU-1904) - the health baseline is an administrator's
 from pydantic import BaseModel
 
 router = APIRouter(prefix="/api/v1/operations", tags=["operational-excellence"])
@@ -140,7 +141,36 @@ def _load() -> List[Dict[str, Any]]:
 
 def _save(rows: List[Dict[str, Any]]) -> None:
     _STORE.parent.mkdir(parents=True, exist_ok=True)
-    atomic_write_json(_STORE, rows[-_CAP:])
+    #  W1681 (FU-1904, review 1) - the platform's own rows and a caller's are each kept within their own cap
+    atomic_write_json(_STORE, _within_caps(rows))
+
+
+def is_caller_reported(row: Any) -> bool:
+    """W1681 (FU-1904) - whether a row is a caller's claim: written through POST /operations/record, which stamps it
+    reported_by "caller" (W672), and not a run this platform recorded about itself. Such a row is kept and listed as
+    caller-reported; it scores no model (model_health) and names no server that served (last_successful_server). A row
+    that carries no reported_by was recorded before rows said who reported them, and is read as the platform's, as it
+    always was."""
+    return isinstance(row, dict) and row.get("reported_by") == "caller"
+
+
+#  W1681 (FU-1904, review 1) - HOW MANY OF A CALLER'S ROWS THE STORE KEEPS, apart from the platform's own _CAP. One cap
+#  over both let a caller push the platform's rows out: with sign-in on, any signed-in person could write rows of any
+#  kind through POST /operations/record until the platform's oldest fell out of the store, which cleared a model's
+#  scored history with no administrator's baseline, or, cut to just past its older successes, put the promoted local
+#  model behind the floor on its own recent failures.
+_CALLER_CAP = 500
+
+
+def _within_caps(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """W1681 (FU-1904, review 1) - the last _CAP rows the platform recorded about its own runs and, apart from them, the
+    last _CALLER_CAP rows a caller wrote, in the order they were written. A caller's row only ever pushes out an older
+    caller's row, and the platform's only an older one of the platform's, so no number of a caller's rows clears or
+    trims what the platform recorded."""
+    own = [i for i, r in enumerate(rows) if not is_caller_reported(r)][-_CAP:]
+    theirs = [i for i, r in enumerate(rows) if is_caller_reported(r)][-_CALLER_CAP:]
+    keep = set(own) | set(theirs)
+    return [r for i, r in enumerate(rows) if i in keep]
 
 
 def record_outcome(kind: str, resource: str, *, served_by: str = "native",
@@ -400,6 +430,13 @@ def model_health(window: int = 40) -> Dict[str, Dict[str, Any]]:
     for r in _load():
         if r.get("kind") not in ("model_attempt", "model_quality"):
             continue
+        #  W1681 (FU-1904) - ONLY THE PLATFORM'S OWN RECORDED ROWS SCORE A MODEL. A row a caller wrote through POST
+        #  /operations/record scored here as if the platform had run it, so with sign-in on any signed-in person could
+        #  write five failed attempts and put the promoted local model behind the floor for everyone. This reverses
+        #  W672's designed behaviour ("a caller-reported attempt still scores a model's health") on purpose: the row
+        #  is kept and listed as caller-reported, and it moves no model.
+        if is_caller_reported(r):
+            continue
         name = r.get("served_by", "")
         since = (baselines.get(name) or {}).get("since")
         if since and (r.get("created_at") or "") < since:
@@ -463,6 +500,10 @@ def last_successful_server() -> Dict[str, Any]:
     failed_after = 0
     for r in reversed(_load()):
         if r.get("kind") not in ("model_attempt", "model_quality"):
+            continue
+        #  W1681 (FU-1904) - a caller's row says nothing about what served: a caller's success is not the last server
+        #  that served, and a caller's failure is not an attempt since it
+        if is_caller_reported(r):
             continue
         name = (r.get("served_by") or "").strip()
         if not name:
@@ -601,8 +642,13 @@ class RebaselineRequest(BaseModel):
 
 
 @router.post("/model-health/rebaseline")
-async def rebaseline_model_health(req: RebaselineRequest):
+async def rebaseline_model_health(req: RebaselineRequest, admin: dict = Depends(require_admin)):
     """§6 (W378) — declare that a model's recorded history predates a FIX, so it stops scoring it.
+
+    W1681 (FU-1904) - AN ADMINISTRATOR'S, through require_admin. It asked for nothing of its own, behind the router's
+    get_current_user only, so with sign-in on any signed-in person could clear a model's scored history and change
+    which model serves everyone. With sign-in off the one person is the Owner, and require_admin answers as their
+    administrator, as it does on every administrator's route.
 
     Owner-invoked and deliberately explicit: a `reason` is REQUIRED, the prior rows are KEPT (this
     records a baseline timestamp, it does not delete evidence), and the action is logged to the
@@ -673,6 +719,9 @@ async def model_health_view():
     # windowed runs and the W380 floor rate), not a stale stricter copy of it
     from agentic_core.ai.native.orchestrator import _DEMOTE_BELOW_FLOOR_RATE
     h = model_health()
+    #  W1681 (FU-1904) - the rows a caller wrote are kept and score nothing: how many there are is said here, beside
+    #  the models they no longer move
+    _claimed = sum(1 for r in _load() if r.get("kind") in ("model_attempt", "model_quality") and is_caller_reported(r))
     models = [{"name": name, **stats,
                "deprioritised": (name != "native" and stats["window_runs"] >= 5
                                  and stats["success_rate"] < _DEMOTE_BELOW_FLOOR_RATE)}
@@ -680,6 +729,14 @@ async def model_health_view():
     return {
         "models": models,
         "total_attempts": sum(m["runs"] for m in models),
+        "caller_reported_rows": _claimed,
+        "caller_reported_basis": (
+            f"{_claimed} model attempt or measured-quality row(s) were written through POST /operations/record. What "
+            f"served each, and whether it succeeded, is the caller's claim and not something this platform observed, "
+            f"so they are kept, listed among the outcomes of their kind stamped reported_by caller, and counted for no "
+            f"model here or in the router's score (W1681)." if _claimed else
+            "No model attempt or measured-quality row was written through POST /operations/record: every row counted "
+            "here is one the platform recorded about its own runs."),
         "rule": ("A non-native model is flagged here when its windowed runs >= 5 and windowed "
                  f"success_rate < {_DEMOTE_BELOW_FLOOR_RATE} — the router's own demotion test "
                  "(orchestrator._reorder_by_health). The router additionally grants a demoted model one "
@@ -688,7 +745,9 @@ async def model_health_view():
                  "'deprioritised'. Rows counted are recorded attempts AND measured-quality verdicts "
                  "(kind=model_attempt / model_quality, the same window the router scores); a resource "
                  "disabled by configuration or refused by the spend policy is never attempted, so it is "
-                 "skipped and recorded nowhere."),
+                 "skipped and recorded nowhere. Only the rows the platform recorded about its own runs are "
+                 "counted: a row written through POST /operations/record is the caller's claim, kept and listed as "
+                 "caller-reported, and counted for no model (W1681)."),
     }
 
 

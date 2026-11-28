@@ -100,4 +100,23 @@ describe('OperationalExcellence (the Learning Loop), rendered against the operat
     expect(captured.failures.state).toBe('none_recorded');
     expect(await screen.findByTestId('ops-failures')).toBeTruthy();
   });
+
+  //  W1681 (FU-1904) - the route's answer over one failed attempt written through POST /operations/record (the
+  //  fixture's models_caller, captured by w1681_capture.py): no model is scored, and the page says how many of a
+  //  caller's model rows were counted for no model, in the route's own words
+  it('the model rows a caller wrote are said as counted for no model', async () => {
+    serve('runs', { [URL.models]: ok(captured.models_caller) });
+    render(<OperationalExcellence />);
+    expect(captured.models_caller.caller_reported_rows).toBe(1);
+    expect(captured.models_caller.models).toHaveLength(0);
+    expect((await screen.findByTestId('model-caller-reported')).textContent).toBe(
+      captured.models_caller.caller_reported_basis);
+  });
+
+  it('with no caller row, nothing is said about one', async () => {
+    serve('runs');
+    render(<OperationalExcellence />);
+    expect(await screen.findByTestId('ops-failures')).toBeTruthy();
+    expect(screen.queryByTestId('model-caller-reported')).toBeNull();
+  });
 });
