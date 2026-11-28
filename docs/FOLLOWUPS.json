@@ -28574,10 +28574,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P3.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1517",
       "note": "",
-      "slot_source": "P3.30, as FU-1845 and FU-1297: a store written whole, in place, is that item's class"
+      "slot_source": "P3.30, as FU-1845 and FU-1297: a store written whole, in place, is that item's class",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1517: UEGManager._save (agentic_core/ueg/ueg_manager.py) writes the evidence graph through agentic_core/config.py's atomic_write_json, indent 4 as before, so the graph is written to a temporary file in its own folder, flushed and fsynced, and put in place with os.replace; it was opened with 'w', which empties the file before the graph goes in. atomic_write_json now flushes and fsyncs the temporary file before the replace (W1517), and a write that fails anywhere before the replace removes the temporary file and leaves the old graph whole. _load_graph reads the graph with read_json_strict, so a graph that cannot be read whole raises StoreUnavailable and is left as it is, as json.load's error left it before, and a graph that is not an object is refused too. No other helper was added. test_w1517 adds a claim with os.replace made to fail once the temporary file is written: the graph is byte for byte as it was, the temporary file held the whole new graph and was fsynced before the replace, and nothing is left beside it; a truncated graph is refused and keeps its bytes."
     },
     {
       "id": "FU-1913",
@@ -28591,10 +28594,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P3.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1517",
       "note": "",
-      "slot_source": "P3.30, as FU-1845 and FU-1297: a store written whole, in place, is that item's class"
+      "slot_source": "P3.30, as FU-1845 and FU-1297: a store written whole, in place, is that item's class",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1517: in agentic_core/api/integration_surface.py, a person's activity log (activity_<user_id>.json, POST /api/v260/user/activity) and the bounty submissions (bounty.json, POST /api/security/bounty/submit) are written through atomic_write_json (a temporary file in the same folder, flushed and fsynced, then os.replace), never with write_text, which emptied the file first. The activity log was read tolerantly: one that could not be read was taken as empty and written over with the one new action. It is now read with read_json_strict, and one that cannot be read whole is refused with 503, saying the activity was not recorded, and keeps its bytes; the bounty store was already read strictly (W967). The user id names a file, and atomic_write_json makes the folder it writes into, so a user id that would name a file outside the activity folder (a separator or a step up) is refused with 422 before anything is read or written. test_w1517 drives both writers with os.replace made to fail, the truncated log and three such user ids."
     },
     {
       "id": "FU-1914",
@@ -28608,10 +28614,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P3.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1517",
       "note": "",
-      "slot_source": "P3.30, as FU-1845 and FU-1297: a store written whole, in place, is that item's class"
+      "slot_source": "P3.30, as FU-1845 and FU-1297: a store written whole, in place, is that item's class",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1517: _save_twin (agentic_core/api/digital_twin.py) writes each twin model through atomic_write_json: a temporary file in the twins folder, flushed and fsynced, then os.replace, so a kill or a crash mid-write leaves the twin as it was rather than truncated, and a write that fails leaves it whole. The model, the simulation and the optimisation routes all save through it. A twin that cannot be read is still answered by json.loads raising, so it is never written over; that read is unchanged. test_w1517 saves a twin twice, the second time with os.replace made to fail: the old twin is byte for byte as it was, the temporary file held the whole new model and was fsynced before the replace, and nothing is left beside it."
     },
     {
       "id": "FU-1915",
@@ -28625,10 +28634,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P3.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1517",
       "note": "",
-      "slot_source": "P3.30, as FU-1845 and FU-1297: a store written whole, in place, is that item's class"
+      "slot_source": "P3.30, as FU-1845 and FU-1297: a store written whole, in place, is that item's class",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1517: _save_roadmap (agentic_core/api/sovereign_evolution.py) writes the roadmap through atomic_write_json: a temporary file in the data folder, flushed and fsynced, then os.replace. Each cycle's roadmap supersedes the last whole, by design, and write_text emptied the file first, so a kill mid-write left no roadmap at all; a write that fails now leaves the last roadmap whole. A previous roadmap that cannot be read is already said by the next cycle (W828), and is not read as data. test_w1517 saves a roadmap and then another with os.replace made to fail: the first is byte for byte as it was and is the one _load_roadmap reads."
     },
     {
       "id": "FU-1916",
@@ -28642,10 +28654,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P3.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1517",
       "note": "",
-      "slot_source": "P3.30, as FU-1845 and FU-1297: a store written whole, in place, is that item's class"
+      "slot_source": "P3.30, as FU-1845 and FU-1297: a store written whole, in place, is that item's class",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1517: in agentic_core/api/vsb.py, every JSON store is written through atomic_write_json (a temporary file in its own folder, flushed and fsynced, then os.replace): the hash chain versions.json, the platform's repository, website, web app, phone app and ship manifests, both stale marks on ship.json (mark_repo_stale and the evolution cycle's), each board pack and the latest one, each cascade run's summary and the website, web app and phone app manifests in the entity repository. The hash chain was read tolerantly: a chain that could not be read was started again from nothing and written over the old one. It is now read with read_json_strict, and a chain that cannot be read whole, or whose last entry carries no hash, gains no entry: the version-control answer says recorded false, why, and that nothing was added, and versions.json keeps its bytes. A manifest's history says when the manifest before it could not be read, instead of starting again in silence (W289). Left as they were, and named in test_w1517's census: the entity repository's files written as LF bytes on every system (W656, W936, W937), which atomic_write_json, writing JSON text, would not keep. Its source files, RUN.md, VERSION, manifest.json and board/BOARD_PACK.json are regenerated whole from the platform's records at each generation. CHANGELOG.md is not: _write_changelog reads it back and prepends to it, so its earlier entries are only in that file (the platform's image has no git), and a kill mid-write loses them; it is registered as its own row on P3.30 (W1517 part 2). test_w1517 drives the hash chain with git unavailable and a stale mark, and on their real routes for an established entity a re-ship, the website, web app and phone app manifests, the repository manifest, the latest board pack and an evolution cycle's stale mark, each with os.replace made to fail, and a truncated chain, a chain with no last hash and an unreadable manifest."
     },
     {
       "id": "FU-1917",
@@ -28659,10 +28674,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P3.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1517",
       "note": "",
-      "slot_source": "P3.30, as FU-1845 and FU-1297: a store written whole, in place, is that item's class"
+      "slot_source": "P3.30, as FU-1845 and FU-1297: a store written whole, in place, is that item's class",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1517: _save_run (agentic_core/api/transformation_orchestration.py) writes each transformation run record through atomic_write_json: a temporary file in the runs folder, flushed and fsynced, then os.replace, so a kill mid-write never leaves a run record half written for the runs listing to meet, and a write that fails leaves the folder as it was. The temporary file's name does not end .json, so the listing (W987) never reads one. test_w1517 writes a run record and then the same record again with os.replace made to fail: the first is byte for byte as it was and nothing is left beside it."
     },
     {
       "id": "FU-1918",
@@ -28676,10 +28694,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P3.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1517",
       "note": "",
-      "slot_source": "P3.30, as FU-1845 and FU-1297: a store written whole, in place, is that item's class"
+      "slot_source": "P3.30, as FU-1845 and FU-1297: a store written whole, in place, is that item's class",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1517: IngestionManager._save_registry (agentic_core/ingestion/api.py) writes the ingestion registry through atomic_write_json: a temporary file in the data folder, flushed and fsynced, then os.replace. open(..., 'w') emptied the registry before writing it, so a kill or a crash mid-write left it truncated and the next start could not read it; a write that fails now leaves it whole. The registry is still read with json.load when the module loads, so one that cannot be read stops the load rather than being replaced, as before. An upload's own bytes are still written in place under a fresh id, before its registry row is written, and are named in test_w1517's census as no store. test_w1517 ingests a text and then another with os.replace made to fail: the registry is byte for byte as it was and holds only the first."
     },
     {
       "id": "FU-1919",
@@ -28693,10 +28714,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P3.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1517",
       "note": "",
-      "slot_source": "P3.30, as FU-1845 and FU-1297: a store written whole, in place, is that item's class"
+      "slot_source": "P3.30, as FU-1845 and FU-1297: a store written whole, in place, is that item's class",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1517: _save and _save_proposal (agentic_core/projects/api.py) write each project and each governance proposal through atomic_write_json (a temporary file in the folder, flushed and fsynced, then os.replace), from the model's own JSON (model_dump_json, with waiting_on_person still left out, W867), never with write_text, which emptied the file first. A write that fails now leaves the old record whole. A project or proposal that cannot be read is still answered by its read raising, never written over. A project output's text is still written in place under a fresh id before the project that lists it is saved, and is named in test_w1517's census as no store. test_w1517 saves a project and a proposal and saves each again with os.replace made to fail: each reads back as it was."
     },
     {
       "id": "FU-1920",
@@ -28710,10 +28734,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P3.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1517",
       "note": "",
-      "slot_source": "P3.30, as FU-1845 and FU-1297: a store written whole, in place, is that item's class"
+      "slot_source": "P3.30, as FU-1845 and FU-1297: a store written whole, in place, is that item's class",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1517: create_realm_v2 (agentic_core/api/v290/realms.py) writes each realm through atomic_write_json: a temporary file in the realms folder, flushed and fsynced, then os.replace, never with write_text, which emptied the file first. The realm id comes from the request and names the file, and atomic_write_json makes the folder it writes into, so an id that would name a file outside the realms folder (a separator or a step up) is refused with 422 before anything is written; such an id reached a file outside the folder before. discover_realms_v2 no longer passes over a realm record it cannot read: it is listed in its place with unreadable true, the error's name and a sentence saying its name, members and governance are not known, and the realms the projects carry are still listed beside it. test_w1517 creates a realm twice, the second time with os.replace made to fail, three such ids and an unreadable record."
     },
     {
       "id": "FU-1921",
@@ -30135,6 +30162,23 @@
       "note": "",
       "slot_source": "P5.1: the isolation rows FU-1262 and FU-1263 (W1075, W1077) are this item's; this is their kind",
       "tier": 1
+    },
+    {
+      "id": "FU-1995",
+      "title": "An entity repository's CHANGELOG.md is read back, prepended to and written in place, so a kill mid-write loses its earlier entries",
+      "why": "Found in W1517's review (2026-11-27), beside FU-1916: _write_changelog in agentic_core/api/vsb.py reads an entity repository's CHANGELOG.md back, keeps every earlier version's entry from it and writes the whole file again with write_bytes, which empties the file before the new bytes go in. The earlier entries live only in that file: the platform's image has no git, so the repository's version control is the hash chain (versions.json) and no commit holds them. A process killed or crashing mid-write leaves the changelog truncated, the next generation prepends to what is left, and the earlier entries are gone without a word; a changelog the OS will not hand over (OSError) is read as empty and written over with this version's entry alone. W1517 writes the JSON stores of vsb.py through agentic_core/config.py's atomic_write_json and leaves this file in place, because it is markdown written as LF bytes on every system (W656, W936, W937) and atomic_write_json writes JSON; plan_followups.atomic_write writes bytes but is the register's own and does not fsync. ACCEPT: CHANGELOG.md is written whole by replace (a temporary file in its own folder, flushed and fsynced, then os.replace) and keeps its LF bytes; a changelog that cannot be read whole is left as it is and the generation says so; test_w1517's census names it among the writes by replace, not among those left in place.",
+      "source": "W1517 review 1 (the entity repository's files W1517 leaves written in place)",
+      "found": "2026-11-28",
+      "files": [
+        "agentic_core/api/vsb.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P3.30",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P3.30, as FU-1912 to FU-1920 (W1235): a store written in place, which a kill can truncate, is that item's class"
     }
   ],
   "routes": [

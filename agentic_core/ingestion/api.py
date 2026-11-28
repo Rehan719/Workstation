@@ -85,8 +85,11 @@ class IngestionManager:
         return []
 
     def _save_registry(self):
-        with open(self.registry_path, "w") as f:
-            json.dump(self.registry, f, indent=2)
+        #  W1517 (FU-1918) - WRITTEN WHOLE BY REPLACE (atomic_write_json: a temporary file in the same folder, flushed
+        #  and fsynced, then os.replace). open(..., "w") emptied the registry before writing it, so a kill or a crash
+        #  mid-write left it truncated and the next start could not read it; a write that fails leaves it whole.
+        from agentic_core.config import atomic_write_json
+        atomic_write_json(self.registry_path, self.registry)
 
     async def ingest_file(self, file: UploadFile, category: Optional[str] = None,
                           owner_id: Optional[str] = None) -> Dict[str, Any]:

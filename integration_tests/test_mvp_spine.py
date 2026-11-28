@@ -116979,3 +116979,386 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
     for rel, names in (("components/layout/Sidebar.reviewer.test.tsx", 6), ("pages/Accounts.test.tsx", 5)):
         t = (src / rel).read_text(encoding="utf-8")
         assert t.count("\n  it('") == names and "import captured from './" in t, (rel, t.count("\n  it('"))
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1517 - the nine stores W1235 found written in place are written whole, by replace
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1517_the_nine_stores_w1235_found_written_in_place_are_written_whole_by_replace_and_never_left_truncated(
+        client, monkeypatch, tmp_path):
+    """W1517 (P3.30: FU-1912 to FU-1920, the nine rows W1235 registered from its search of agentic_core for JSON
+    stores written with open(path, "w") or write_text, which empty the file before the new bytes go in). Held here:
+    1. THE ONE HELPER: atomic_write_json writes a temporary file in the store's own folder, flushes it and fsyncs it,
+       and only then puts it in place with os.replace; a write interrupted at the replace leaves the old file byte for
+       byte and no temporary file beside it. No other helper is added.
+    2. EACH STORE, driven through its own writer with os.replace made to fail once the temporary file is written:
+       the evidence graph, a person's activity log, the bounty submissions, a twin, the roadmap, an entity's hash
+       chain, a stale mark, and on their real routes for an established entity a re-ship, the website, web app and
+       phone app manifests, the repository manifest, the latest board pack and an evolution cycle's stale mark; a
+       transformation run, the ingestion registry, a project, a governance proposal and a realm. Each time the old
+       store is byte for byte as it was, the temporary file held the whole new store and was fsynced before the
+       replace, and nothing is left beside it.
+    3. A STORE THAT CANNOT BE READ WHOLE IS NOT WRITTEN OVER: the evidence graph is refused, an activity log is
+       refused (503) and an entity's hash chain gains no entry (the answer says why), each keeping its bytes; a
+       manifest's history says when the manifest before it could not be read; the realms listing names a realm
+       record it could not read in its place and still lists the projects' realms.
+    4. A FILE NAME FROM A REQUEST NAMES ONE FILE IN ITS OWN FOLDER: an activity log's user id and a realm's id that
+       would reach anywhere else are refused (422), and nothing is made or written.
+    5. THE CENSUS over the nine modules: every JSON store is written through atomic_write_json, and the only writes
+       left in place, with no open(..., "w"), write_text or json.dump on a store path, are the named ones: an
+       upload's own bytes and a project output's text (each written once under a fresh name), the entity
+       repository's files regenerated whole as LF bytes at each generation, and its CHANGELOG.md, which is read back
+       and prepended to, and is a store: it is left to its own row (W1517 part 2).
+    6. THE REGISTER: each of the nine rows is on P3.30 and names its module; it is open, or closed by W1517. The
+       changelog's row is on P3.30 and names vsb.py."""
+    import ast
+    import asyncio
+    import collections
+    import errno
+    import json
+    import os
+    import pathlib
+    import subprocess
+
+    import pytest
+    from fastapi import HTTPException
+
+    from agentic_core import config as cfg
+    from agentic_core.config import StoreUnavailable
+    root = pathlib.Path(__file__).resolve().parents[1]
+    run = asyncio.run
+
+    def interrupted(write, path, marker):
+        """Drive WRITE with os.replace failing for PATH once the temporary file is written. The old bytes stay, the
+        temporary file was in PATH's folder, held the whole new store and was fsynced before the replace, and it is
+        gone. Returns what WRITE returned or raised."""
+        path = pathlib.Path(path)
+        old, before = path.read_bytes(), set(os.listdir(path.parent))
+        synced, seen = {}, []
+        real_replace, real_fsync = os.replace, os.fsync
+
+        def fsync(fd):
+            st = os.fstat(fd)
+            synced[(st.st_dev, st.st_ino)] = st.st_size
+            return real_fsync(fd)
+
+        def replace(src, dst, *a, **k):
+            if os.path.abspath(os.fspath(dst)) == os.path.abspath(path):
+                st, body = os.stat(src), pathlib.Path(src).read_bytes()
+                seen.append((pathlib.Path(os.path.abspath(src)).parent == pathlib.Path(os.path.abspath(path)).parent,
+                             synced.get((st.st_dev, st.st_ino)), body))
+                raise OSError(errno.EIO, "w1517: the replace was interrupted")
+            return real_replace(src, dst, *a, **k)
+        with monkeypatch.context() as m:
+            m.setattr(os, "fsync", fsync)
+            m.setattr(os, "replace", replace)
+            try:
+                got = write()
+            except (OSError, HTTPException) as exc:
+                got = exc
+        assert path.read_bytes() == old, (path.name, "an interrupted write changed the old store")
+        assert len(seen) == 1, (path.name, "the store was not put in place by one os.replace", len(seen))
+        same_folder, synced_size, body = seen[0]
+        assert same_folder, (path.name, "the temporary file is not in the store's own folder")
+        assert synced_size == len(body), (path.name, "the temporary file was not flushed and fsynced whole before "
+                                                     "os.replace", synced_size, len(body))
+        assert marker.encode("utf-8") in body and isinstance(json.loads(body), (dict, list)), (
+            path.name, "the temporary file did not hold the whole new store")
+        left = [n for n in set(os.listdir(path.parent)) - before if path.name in n]
+        assert left == [], (path.name, "the interrupted write left a file beside the store", left)
+        return got
+
+    #  1. THE ONE HELPER
+    probe = tmp_path / "w1517-probe" / "store.json"
+    cfg.atomic_write_json(probe, {"w1517": "the old store"})
+    assert isinstance(interrupted(lambda: cfg.atomic_write_json(probe, {"w1517": "the new store"}), probe,
+                                  "the new store"), OSError)
+    cfg.atomic_write_json(probe, {"w1517": "the new store"})
+    assert json.loads(probe.read_text(encoding="utf-8")) == {"w1517": "the new store"}
+    assert sorted(os.listdir(probe.parent)) == ["store.json"]
+
+    #  2-4. EACH STORE
+    #  FU-1912: the evidence graph, read whole or refused
+    from agentic_core.ueg.ueg_manager import UEGManager
+    graph = tmp_path / "ueg" / "meta" / "ueg_graph.json"
+    ueg = UEGManager(storage_path=str(graph))
+    ueg.add_claim("w1517 the first claim", [])
+    assert isinstance(interrupted(lambda: ueg.add_claim("w1517 the second claim", []), graph,
+                                  "w1517 the second claim"), OSError)
+    assert [n["content"] for n in UEGManager(storage_path=str(graph)).graph["nodes"]] == ["w1517 the first claim"]
+    graph.write_bytes(b'{"nodes": [{"id": "claim_0", "content": "w1517 the first cl')     # what a kill mid-write left
+    kept = graph.read_bytes()
+    with pytest.raises(StoreUnavailable):
+        UEGManager(storage_path=str(graph))
+    assert graph.read_bytes() == kept, "a graph that could not be read was written over"
+
+    #  FU-1913: a person's activity log and the bounty submissions
+    from agentic_core.api import integration_surface as IS
+    monkeypatch.setattr(IS, "_DATA", tmp_path / "integration")
+    act = IS._DATA / "activity_w1517-reviewer.json"
+    assert run(IS.user_activity(IS.Activity(user_id="w1517-reviewer", action="w1517 first")))["recorded"] is True
+    assert isinstance(interrupted(lambda: run(IS.user_activity(IS.Activity(user_id="w1517-reviewer",
+                                                                            action="w1517 second"))),
+                                  act, "w1517 second"), OSError)
+    act.write_bytes(b'[{"action": "w1517 first"}, {"action": "w15')
+    kept = act.read_bytes()
+    with pytest.raises(HTTPException) as refused:
+        run(IS.user_activity(IS.Activity(user_id="w1517-reviewer", action="w1517 third")))
+    assert refused.value.status_code == 503 and "this activity was not recorded" in refused.value.detail, (
+        refused.value.status_code, refused.value.detail)
+    assert act.read_bytes() == kept, "an activity log that could not be read was written over"
+    for bad in ("../w1517-out", "w1517-sub/w1517-out", "w1517-sub/../../w1517-out"):
+        with pytest.raises(HTTPException) as refused:
+            run(IS.user_activity(IS.Activity(user_id=bad, action="w1517")))
+        assert refused.value.status_code == 422, (bad, refused.value.status_code)
+    assert sorted(os.listdir(IS._DATA)) == ["activity_w1517-reviewer.json"], sorted(os.listdir(IS._DATA))
+    assert not [p for p in tmp_path.rglob("*") if "w1517-out" in p.name or "w1517-sub" in p.name], (
+        "a user id reached a file outside the activity folder")
+    bounty = IS._DATA / "bounty.json"
+    run(IS.bounty_submit(IS.BountySubmission(title="w1517 the first report")))
+    assert isinstance(interrupted(lambda: run(IS.bounty_submit(IS.BountySubmission(title="w1517 the second report"))),
+                                  bounty, "w1517 the second report"), OSError)
+
+    #  FU-1914: a twin model
+    from agentic_core.api import digital_twin as DT
+    monkeypatch.setattr(DT, "_TWIN_STORE", tmp_path / "digital_twins")
+    DT._save_twin({"model_id": "twin-w1517", "system_name": "w1517 first", "simulations": []})
+    assert isinstance(interrupted(lambda: DT._save_twin({"model_id": "twin-w1517", "system_name": "w1517 second",
+                                                         "simulations": []}),
+                                  DT._twin_path("twin-w1517"), "w1517 second"), OSError)
+
+    #  FU-1915: the roadmap
+    from agentic_core.api import sovereign_evolution as SE
+    monkeypatch.setattr(SE, "_ROADMAP", tmp_path / "evolution" / "sovereign_evolution_roadmap.json")
+    SE._save_roadmap({"created_at": "w1517 first", "directives": []})
+    assert isinstance(interrupted(lambda: SE._save_roadmap({"created_at": "w1517 second", "directives": []}),
+                                  SE._ROADMAP, "w1517 second"), OSError)
+    assert SE._load_roadmap()["created_at"] == "w1517 first"
+
+    #  FU-1916: an entity's hash chain (git unavailable), a stale mark, a manifest's history, a re-ship on its route
+    from agentic_core.api import vsb as V
+    repo = tmp_path / "vsb-repo"
+    repo.mkdir()
+
+    def no_git(*a, **k):
+        raise FileNotFoundError("w1517: no git in this process")
+    with monkeypatch.context() as m:
+        m.setattr(subprocess, "run", no_git)
+        first = V._version_control_commit(repo, "w1517-vsb", "w1517 first", None)
+        assert (first["mechanism"], first["commits_total"]) == ("hash-chain", 1), first
+        chain = repo / "versions.json"
+        assert isinstance(interrupted(lambda: V._version_control_commit(repo, "w1517-vsb", "w1517 second", None),
+                                      chain, "w1517 second"), OSError)
+        assert [e["surface"] for e in json.loads(chain.read_text(encoding="utf-8"))] == ["w1517 first"]
+        chain.write_bytes(chain.read_bytes()[:-12])
+        kept = chain.read_bytes()
+        said = V._version_control_commit(repo, "w1517-vsb", "w1517 third", None)
+        assert (said.get("recorded"), said["commit"]) == (False, None), said
+        assert "versions.json could not be read whole" in said["note"] and "was not added" in said["note"], said
+        assert chain.read_bytes() == kept, "a hash chain that could not be read was started again over the old one"
+        chain.write_text(json.dumps([{"surface": "w1517", "prev": None}]), encoding="utf-8")
+        kept = chain.read_bytes()
+        said = V._version_control_commit(repo, "w1517-vsb", "w1517 fourth", None)
+        assert said.get("recorded") is False and "its last entry carries no hash" in said["note"], said
+        assert chain.read_bytes() == kept
+    with monkeypatch.context() as m:
+        m.setattr(V, "_REPO_STORE", tmp_path / "vsb_repos")
+        ship = V._REPO_STORE / "w1517-vsb.ship.json"
+        cfg.atomic_write_json(ship, {"vsb_id": "w1517-vsb", "stale": False})
+        assert interrupted(lambda: V.mark_repo_stale("w1517-vsb", "w1517 the reason it went stale"), ship,
+                           "w1517 the reason it went stale") is False
+        assert V.mark_repo_stale("w1517-vsb", "w1517 the reason it went stale") is True
+        assert json.loads(ship.read_text(encoding="utf-8"))["stale_reason"] == "w1517 the reason it went stale"
+        (V._REPO_STORE / "w1517-vsb.website.json").write_bytes(b'{"generated_at": "w1517", "manifest_hist')
+        hist = V._manifest_history("w1517-vsb", "website")
+        assert len(hist) == 1 and "the earlier website manifest could not be read whole" in hist[0].get(
+            "history_not_read", ""), ("an earlier manifest that could not be read was answered as no history", hist)
+    born = client.post("/api/v1/genesis/establish", json={
+        "problem": "w1517 a store written whole", "domain": "enterprise", "name": "W1517 Replace Venture",
+        "concept": "A venture whose records are written whole.", "design": "Design body.",
+        "commercialisation": "Commercial plan."})
+    assert born.status_code == 200, born.text[:300]
+    vid = born.json()["vsb_id"]
+    shipped = V._REPO_STORE / f"{vid}.ship.json"
+    assert shipped.is_file(), "the named entity did not ship at birth, so the re-ship below proves nothing"
+    got = interrupted(lambda: client.post(f"/api/v1/vsb/{vid}/repo/ship"), shipped, vid)
+    assert isinstance(got, OSError) or getattr(got, "status_code", 200) >= 500, got
+    assert json.loads(shipped.read_text(encoding="utf-8"))["vsb_id"] == vid
+    #  the surface manifests FU-1916 names, the repository's manifest and the latest board pack, each regenerated on
+    #  its own route for the established entity, whose birth ship wrote every one of them
+    for route, store in ((f"/api/v1/vsb/{vid}/website", V._REPO_STORE / f"{vid}.website.json"),
+                         (f"/api/v1/vsb/{vid}/webapp", V._REPO_STORE / f"{vid}.webapp.json"),
+                         (f"/api/v1/vsb/{vid}/mobile", V._REPO_STORE / f"{vid}.mobile.json"),
+                         (f"/api/v1/vsb/{vid}/repo", V._REPO_STORE / f"{vid}.manifest.json"),
+                         (f"/api/v1/vsb/{vid}/board-pack", V._BOARDPACK_STORE / vid / "latest.json")):
+        assert store.is_file(), (store.name, "the birth ship did not write it, so its interrupted write proves nothing")
+        got = interrupted(lambda r=route: client.post(r), store, vid)
+        assert isinstance(got, OSError) or getattr(got, "status_code", 200) >= 500, (route, got)
+    #  an evolution cycle that does not re-ship marks the shipped repository stale on ship.json; a failed mark is said
+    got = interrupted(lambda: client.post(f"/api/v1/vsb/{vid}/evolve", json={"refresh_repo": False}), shipped,
+                      "evolution cycle")
+    assert getattr(got, "status_code", None) == 200 and (got.json().get("repo_refresh") or {}).get("action") == (
+        "stale_mark_failed"), ("the evolution cycle's failed stale mark was not said", got)
+
+    #  FU-1917: a transformation run
+    from agentic_core.api import transformation_orchestration as TO
+    monkeypatch.setattr(TO, "_RUNS", tmp_path / "transformation_runs")
+    TO._save_run({"transformation_id": "tx-w1517", "objective": "w1517 first"})
+    assert isinstance(interrupted(lambda: TO._save_run({"transformation_id": "tx-w1517", "objective": "w1517 second"}),
+                                  TO._RUNS / "tx-w1517.json", "w1517 second"), OSError)
+
+    #  FU-1918: the ingestion registry
+    from agentic_core.ingestion import api as ING
+    monkeypatch.setattr(ING, "DATA_DIR", tmp_path / "ingest")
+    mgr = ING.IngestionManager()
+    mgr.ingest_text("w1517 the first text", "w1517-first.txt")
+    assert isinstance(interrupted(lambda: mgr.ingest_text("w1517 the second text", "w1517-second.txt"),
+                                  mgr.registry_path, "w1517 the second text"), OSError)
+    assert [r["filename"] for r in json.loads(mgr.registry_path.read_text(encoding="utf-8"))] == ["w1517-first.txt"]
+
+    #  FU-1919: a project and a governance proposal
+    from agentic_core.projects import api as PA
+    monkeypatch.setattr(PA, "_STORE", tmp_path / "projects")
+    monkeypatch.setattr(PA, "_PROPOSALS_DIR", tmp_path / "proposals")
+    proj = PA.Project(title="w1517 the first title", description="w1517", realm="science")
+    PA._save(proj)
+    stored = json.loads(PA._path(proj.id).read_text(encoding="utf-8"))
+    assert stored["title"] == "w1517 the first title" and "waiting_on_person" not in stored, sorted(stored)
+    proj.title = "w1517 the second title"
+    assert isinstance(interrupted(lambda: PA._save(proj), PA._path(proj.id), "w1517 the second title"), OSError)
+    assert PA._load(proj.id).title == "w1517 the first title"
+    prop = PA.Proposal(project_id=proj.id, project_title="w1517 the first proposal", from_stage="concept",
+                       to_stage="prototype")
+    PA._save_proposal(prop)
+    prop.project_title = "w1517 the second proposal"
+    assert isinstance(interrupted(lambda: PA._save_proposal(prop), PA._PROPOSALS_DIR / f"{prop.id}.json",
+                                  "w1517 the second proposal"), OSError)
+    assert PA._load_proposal(prop.id).project_title == "w1517 the first proposal"
+
+    #  FU-1920: a realm, its id, and a record the listing cannot read
+    from agentic_core.api.v290 import realms as RL
+    monkeypatch.setattr(RL, "_REALMS_DIR", tmp_path / "realms")
+    RL._REALMS_DIR.mkdir()
+    run(RL.create_realm_v2(RL.RealmV2(id="w1517-realm", name="w1517 the first realm")))
+    assert isinstance(interrupted(lambda: run(RL.create_realm_v2(RL.RealmV2(id="w1517-realm",
+                                                                             name="w1517 the second realm"))),
+                                  RL._REALMS_DIR / "w1517-realm.json", "w1517 the second realm"), OSError)
+    for bad in ("../w1517-out", "w1517-sub/w1517-out", "../projects/w1517-out"):
+        with pytest.raises(HTTPException) as refused:
+            run(RL.create_realm_v2(RL.RealmV2(id=bad, name="w1517")))
+        assert refused.value.status_code == 422, (bad, refused.value.status_code)
+    assert sorted(os.listdir(RL._REALMS_DIR)) == ["w1517-realm.json"], sorted(os.listdir(RL._REALMS_DIR))
+    assert not [p for p in tmp_path.rglob("*") if "w1517-out" in p.name or "w1517-sub" in p.name], (
+        "a realm id reached a file outside the realms folder")
+    (RL._REALMS_DIR / "w1517-broken.json").write_bytes(b'{"id": "w1517-broken", "na')
+    listed = run(RL.discover_realms_v2())
+    broken = [r for r in listed if r.get("id") == "w1517-broken"]
+    assert len(broken) == 1 and broken[0].get("unreadable") is True and broken[0].get("error") == "JSONDecodeError", (
+        "a realm record that could not be read was passed over in silence", listed)
+    assert "could not be read whole" in broken[0]["basis"], broken[0]
+    assert [r["name"] for r in listed if r.get("id") == "w1517-realm"] == ["w1517 the first realm"], listed
+    assert any(r.get("id") == "realm-science" for r in listed), ("the projects' realms are no longer listed", listed)
+
+    #  5. THE CENSUS over the nine modules
+    def unq(node):
+        return ast.unparse(node).replace('"', "").replace("'", "")       # the same on every Python's unparse
+
+    def census(rel):
+        tree = ast.parse((root / rel).read_bytes().decode("utf-8"))
+        owner = {}
+        for fn in ast.walk(tree):                     # outer functions first, so the innermost one names a call
+            if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                for n in ast.walk(fn):
+                    owner[n] = fn.name
+        writes, atomic = [], set()
+        for n in ast.walk(tree):
+            if not isinstance(n, ast.Call):
+                continue
+            f, where = n.func, owner.get(n, "<module>")
+            if isinstance(f, ast.Attribute) and f.attr in ("write_text", "write_bytes"):
+                writes.append((where, f.attr, unq(f.value)))
+            elif isinstance(f, ast.Name) and f.id == "open" or isinstance(f, ast.Attribute) and f.attr in (
+                    "open", "fdopen"):
+                mode = n.args[1] if len(n.args) > 1 else next((k.value for k in n.keywords if k.arg == "mode"), None)
+                mode = mode.value if isinstance(mode, ast.Constant) else ("?" if mode is not None else "r")
+                if set(str(mode)) & set("wax+?"):
+                    writes.append((where, f"open:{mode}", unq(n.args[0]) if n.args else unq(f.value)))
+            elif isinstance(f, ast.Attribute) and f.attr == "dump" and unq(f.value) == "json":
+                writes.append((where, "json.dump", unq(n.args[1]) if len(n.args) > 1 else "?"))
+            elif isinstance(f, ast.Name) and f.id == "atomic_write_json":
+                atomic.add((where, unq(n.args[0])))
+        return writes, atomic
+
+    MODULES = {"FU-1912": "agentic_core/ueg/ueg_manager.py", "FU-1913": "agentic_core/api/integration_surface.py",
+               "FU-1914": "agentic_core/api/digital_twin.py", "FU-1915": "agentic_core/api/sovereign_evolution.py",
+               "FU-1916": "agentic_core/api/vsb.py", "FU-1917": "agentic_core/api/transformation_orchestration.py",
+               "FU-1918": "agentic_core/ingestion/api.py", "FU-1919": "agentic_core/projects/api.py",
+               "FU-1920": "agentic_core/api/v290/realms.py"}
+    STORES = {
+        "FU-1912": {("_save", "self.storage_path")},
+        "FU-1913": {("user_activity", "p"), ("spawn_twin", "store"), ("bounty_submit", "p")},
+        "FU-1914": {("_save_twin", "_twin_path(model[model_id])")},
+        "FU-1915": {("_save_roadmap", "_ROADMAP")},
+        "FU-1916": {("_save_vsb", "_vsb_path(vsb[vsb_id])"), ("_version_control_commit", "chain_path"),
+                    ("generate_vsb_repo", "_REPO_STORE / f{vsb_id}.manifest.json"),
+                    ("generate_vsb_website", "root / web / site.json"),
+                    ("generate_vsb_website", "_REPO_STORE / f{vsb_id}.website.json"),
+                    ("generate_vsb_webapp", "root / webapp / app.json"),
+                    ("generate_vsb_webapp", "_REPO_STORE / f{vsb_id}.webapp.json"),
+                    ("generate_vsb_mobile", "root / mobile / app.json"),
+                    ("generate_vsb_mobile", "_REPO_STORE / f{vsb_id}.mobile.json"),
+                    ("generate_vsb_board_pack", "root / f{ts.replace(:, -)}-{uuid.uuid4().hex[:6]}.json"),
+                    ("generate_vsb_board_pack", "root / latest.json"),
+                    ("ship_vsb_repo", "_REPO_STORE / f{vsb_id}.ship.json"), ("mark_repo_stale", "p"),
+                    ("run_repo_cascade", "runs_dir / f{summary[run_id]}.json"), ("evolve_vsb", "_ship_p")},
+        "FU-1917": {("_save_run", "_RUNS / f{run[transformation_id]}.json")},
+        "FU-1918": {("_save_registry", "self.registry_path")},
+        "FU-1919": {("_save", "_path(project.id)"), ("_save_proposal", "_PROPOSALS_DIR / f{p.id}.json")},
+        "FU-1920": {("create_realm_v2", "path")},
+    }
+    #  what is left written in place: a file written once under a fresh name before anything lists it; the entity
+    #  repository's files regenerated whole from the platform's records at each generation and written as LF bytes on
+    #  every system (W656, W936, W937), which atomic_write_json (JSON text) would not keep; and the one store among
+    #  them, CHANGELOG.md, which _write_changelog reads back and prepends to, so its earlier entries are only in that
+    #  file: it is left in place on its own row (W1517 part 2), and its round moves it from LEFT to STORES
+    LEFT = {
+        "FU-1912": [], "FU-1913": [], "FU-1914": [], "FU-1915": [], "FU-1917": [], "FU-1920": [],
+        "FU-1916": [("_write_changelog", "write_bytes", "p"),      # a store, left in place on its own row
+                    ("generate_vsb_repo", "write_bytes", "fp"),
+                    ("generate_vsb_repo", "write_bytes", "root / RUN.md"),
+                    ("generate_vsb_repo", "write_bytes", "root / board / BOARD_PACK.json"),
+                    ("generate_vsb_repo", "write_bytes", "root / VERSION"),
+                    ("generate_vsb_repo", "write_bytes", "root / manifest.json"),
+                    ("generate_vsb_website", "write_bytes", "fp"), ("generate_vsb_webapp", "write_bytes", "fp"),
+                    ("generate_vsb_mobile", "write_bytes", "fp")],
+        "FU-1918": [("ingest_file", "open:wb", "file_path")],              # the upload's bytes, under a fresh id
+        "FU-1919": [("_save_output", "write_text", "out_path")],           # an output's text, under a fresh id
+    }
+    for fu, rel in MODULES.items():
+        writes, atomic = census(rel)
+        assert collections.Counter(writes) == collections.Counter(LEFT[fu]), (
+            fu, rel, "a write in place that is not one of those named (a store written in place, or one this census "
+            "does not know)", sorted(set(writes) ^ set(LEFT[fu])))
+        assert atomic == STORES[fu], (fu, rel, "a store is not written through atomic_write_json",
+                                      sorted(atomic ^ STORES[fu]))
+        assert not [w for w in writes if w[1].startswith("open:w") and "json" in w[2].lower()], (fu, "open(..., 'w')")
+    helper = ast.parse((root / "agentic_core/config.py").read_bytes().decode("utf-8"))
+    awj = next(n for n in helper.body if isinstance(n, ast.FunctionDef) and n.name == "atomic_write_json")
+    assert "mkstemp(dir=str(p.parent)" in ast.unparse(awj), "the temporary file is not made in the store's own folder"
+    defs = [n.name for n in ast.walk(ast.parse((root / "agentic_core/config.py").read_bytes().decode("utf-8")))
+            if isinstance(n, ast.FunctionDef) and "atomic" in n.name]
+    assert defs == ["atomic_write_json"], ("a second atomic writer in config.py", defs)
+
+    #  6. THE REGISTER
+    reg = {r.get("id"): r for r in json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
+    for fu, rel in MODULES.items():
+        row = reg[fu]
+        assert row["source"].startswith("W1235 (a search of agentic_core for stores written"), fu
+        assert row["files"] == [rel] and row["slot"] == "P3.30", (fu, row["files"], row["slot"])
+        assert (row["status"], row.get("closed_by")) in (("open", None), ("done", "W1517")), (
+            fu, row["status"], row.get("closed_by"))
+    #  the store this round leaves written in place is on the register (W1517 part 2), whatever its id
+    kept = [r for r in reg.values() if r.get("source") == "W1517 review 1 (the entity repository's files W1517 "
+            "leaves written in place)" and "CHANGELOG.md" in (r.get("title") or "")]
+    assert len(kept) == 1 and kept[0]["files"] == ["agentic_core/api/vsb.py"] and kept[0]["slot"] == "P3.30", (
+        "the changelog written in place is not on the register (run w1517_part2_apply.py)", kept)

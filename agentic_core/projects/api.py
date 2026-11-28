@@ -28,7 +28,7 @@ import os
 import time
 import uuid
 from pathlib import Path
-from agentic_core.config import data_path
+from agentic_core.config import atomic_write_json, data_path       # W1517: atomic_write_json
 from typing import AsyncIterator, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -204,7 +204,11 @@ def _load_scoped(project_id: str, user: dict | None) -> Project:
 
 def _save(project: Project) -> None:
     project.updated_at = time.time()
-    _path(project.id).write_text(project.model_dump_json(indent=2, exclude={"waiting_on_person"}))   # W867: derived
+    #  W1517 (FU-1919) - WRITTEN WHOLE BY REPLACE (atomic_write_json: a temporary file in the same folder, flushed and
+    #  fsynced, then os.replace), as the model's own JSON gives the record; write_text emptied the file first, so a
+    #  kill or a crash mid-write left the project truncated. A write that fails leaves the old record whole.
+    record = json.loads(project.model_dump_json(exclude={"waiting_on_person"}))   # W867: derived
+    atomic_write_json(_path(project.id), record)
 
 
 def _projects_read() -> tuple[list[Project], int]:
@@ -281,7 +285,8 @@ DIRECT_ADVANCE_RETIRED = True
 
 
 def _save_proposal(p: Proposal) -> None:
-    (_PROPOSALS_DIR / f"{p.id}.json").write_text(p.model_dump_json(indent=2))
+    #  W1517 (FU-1919) - written whole by replace, as a project's record is
+    atomic_write_json(_PROPOSALS_DIR / f"{p.id}.json", json.loads(p.model_dump_json()))
 
 
 def _load_proposal(proposal_id: str) -> Proposal:

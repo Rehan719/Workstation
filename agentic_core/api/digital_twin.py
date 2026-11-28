@@ -38,7 +38,11 @@ def _load_twin(model_id: str) -> dict | None:
 
 
 def _save_twin(model: dict) -> None:
-    _twin_path(model["model_id"]).write_text(json.dumps(model, indent=2))
+    #  W1517 (FU-1914) - WRITTEN WHOLE BY REPLACE: a temporary file in the same folder, flushed and fsynced, then
+    #  os.replace (atomic_write_json). write_text emptied the file before writing it, so a kill or a crash mid-write
+    #  left the twin truncated; a write that fails now leaves the old twin whole.
+    from agentic_core.config import atomic_write_json
+    atomic_write_json(_twin_path(model["model_id"]), model)
 
 
 @router.get("/models")
