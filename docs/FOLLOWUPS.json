@@ -30039,6 +30039,21 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P4.2, the Owner's ruling of 2026-11-22 (W1242) and ruling 4 of 2026-11-27: what a journey's calls may carry out is settled before the invited stage opens"
+    },
+    {
+      "id": "FU-1990",
+      "title": "Invite the first outside reviewer, early January 2027, after the final audit",
+      "why": "OWNER REQUEST 2026-11-27 (about 20:05, from the Owner's local session) (W1670): one outside reviewer is to be invited as a collaborator in early January 2027, after the final audit (P5.22). Their name and email address are written in no tracked file: the Owner enters them on the live site. A reply is saved in the Owner's mail, not sent, with four [CONFIRM] lines the Owner settles on the day (the UK (.co.uk) site live; the final audit's result; the November live-test gaps fixed and retested; the solicitor's review done or in progress), and an account is offered only once the reviewer replies yes. Before any invitation the silent sign-out (W1253), the sidebar's Sign in (W1237), the Care page's 503 (W1251) and a model serving real answers (W1242, W1242c and W1258, with the Owner's own steps for the external model; and W1503, a refresh token retired on use) are fixed, and then the Owner's live retest passes. The invite flow (W1671) is an administrator's page that makes an invited account (name, email address, role) and shows a single-use link to set a password, valid 72 hours, which the Owner sends from their own email: the server sends no email, the link is never in a log, a chat or the repository, the person sets their own password, and self-serve sign-up stays off. The reviewer role (W1672) signs in, uses the product areas and leaves feedback, with no administrator page, no other person's records, no Owner record, no entity deletion, no real money, payment, switch or outside key, its records kept apart and marked as a reviewer's, and it is revoked in one step. The day's steps are in docs/OUTSIDE_REVIEWER_CHECKLIST.md; the first-sign-in notice for invited testers is a draft held for the Owner's approval in docs/business/INVITED_TESTER_NOTICE_DRAFT.md, published only on the Owner's word, until solicitor-reviewed terms replace it. The hold on invitations stands until the Owner says go, in January. The Owner's acceptance of 2026-11-20 on FU-1817 stands: no one but the Owner is invited until the solicitor's engagement has answered; if on the day the review is only in progress, the Owner's go says whether this one invitation goes ahead of it (proposed by the round design, not ruled). ACCEPT: met when the Owner's live retest passes, the invite flow (W1671) and the reviewer role (W1672) are live, and the Owner has the day's checklist.",
+      "source": "W1670 (the Owner's request of 2026-11-27, about 20:05: the first outside reviewer)",
+      "found": "2026-11-28",
+      "files": [],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "OWNER (the Owner's own act, on the live site and from the Owner's own mail): whom the invitation goes to, and when, is the Owner's alone, and it waits on the Owner's go"
     }
   ],
   "routes": [

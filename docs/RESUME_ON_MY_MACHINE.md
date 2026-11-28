@@ -3,7 +3,7 @@
 When you want to continue locally, open Claude Code (Claude Opus 5.5) **in your local clone** (`~\Workstation`)
 and paste the block below as your first message. Nothing else is needed.
 
-Updated 2026-11-27 (W1131, W1164, W1184, W1187, W1188, W1190, W1191, W1192, W1193, W1193b, W1193c, W1199, W1193d, W1234, W1260, W1262, W1501). The cloud session works in 8-hour cycles into December, until the plan's
+Updated 2026-11-27 (W1131, W1164, W1184, W1187, W1188, W1190, W1191, W1192, W1193, W1193b, W1193c, W1199, W1193d, W1234, W1260, W1262, W1501, W1670). The cloud session works in 8-hour cycles into December, until the plan's
 build items are closed and the final audit has run (2026-12-31 at the latest), and pushes to `main-l1fsqo`. While
 it runs, the local session works on a branch of its own (step 1), so the two never push to the same branch.
 
@@ -299,6 +299,11 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     secret as a new version, never in chat or a file (FU-1946). Tell the cloud session the date, never the value.
   - Re-checking the UK (.co.uk) domain's DNS once 24 to 48 hours have passed since 2026-11-27, and opening a support
     ticket with the registrar if its own nameservers still give mixed answers after 48 hours.
+  - In early January 2027, after the final audit: inviting the first outside reviewer (FU-1990). The day's steps are
+    in `docs/OUTSIDE_REVIEWER_CHECKLIST.md`: the four [CONFIRM] lines of the reply saved in your mail, then, once
+    they reply yes, their account on the invite page (W1671) with the reviewer role (W1672), and the single-use
+    link, valid 72 hours, sent from your own email. The first-sign-in notice is a draft for your approval
+    (`docs/business/INVITED_TESTER_NOTICE_DRAFT.md`). Invitations stay held until you say go.
 - **Settled on 2026-11-20:** the five places that named your Windows home folder (FU-1286, closed W1180), each
   as you accepted that day: `venv/` was untracked on your machine (7afa4aa9, merged into `main-l1fsqo` at
   07fb9817), the folder kept on your disk; the three permissions in `.claude/settings.json` were removed in the
