@@ -1909,8 +1909,106 @@ def _rigor_monitor():
         return _RIGOR
 
 
+#  W1704 (P5.1) - WHOSE SERIES A VALUE JOINS. The monitor kept one series per metric name for the whole
+#  process, whoever posted: with sign-in on, a second person's first value under a name the first had used came back
+#  with n = 4 and an interval over all four, so each read the other's series by its effect (n, the interval, the
+#  p-value) and moved the other's figures, and the series and the names grew without bound. With sign-in on:
+#  - a person's value joins their own series, kept under their account (its name and its id, so an account later
+#    given a removed account's name starts with none), and their figures are computed over their own values only;
+#  - an administrator's value joins the platform's series: the process's one monitor (_rigor_monitor above), which
+#    keeps every series that names no account - each one written with sign-in off (the one person's, as before) and
+#    each one written before this round, whoever posted into it. An unstamped series is an administrator's, as W1694
+#    reads an event stamped on no account: no person's post reads or extends it, and an administrator's figures are
+#    over it alone. An administrator may read every record (user_can_access), and no route lists anyone's series: a
+#    series is read only as the figures a post into it answers, and computing a person's figures over values that
+#    are not their own, or an administrator's over a person's, would be the defect itself, so no person's values are
+#    pooled with another account's. Administrators share the platform's series, as they share every record that
+#    names no account: under one name every administrator's values meet in it, and one administrator's new name can
+#    take the place of a series another administrator posts to;
+#  - every series a post extends is bounded: it keeps its newest RIGOR_VALUES_PER_SERIES values, and an account (the
+#    platform's series counting as one, shared by administrators) keeps at most RIGOR_SERIES_PER_ACCOUNT series, a
+#    new name taking the place of the one posted to least recently. The answer says whose series it read and the
+#    bound. With sign-in off the route is as it was. In this process's memory, as before: a restart clears every
+#    series. The ledger event each validation writes is unchanged (it names no account: the row beside this one).
+from agentic_core.auth.core import auth_enabled, get_current_user, user_can_access   # noqa: E402 - W1704
+
+RIGOR_VALUES_PER_SERIES = 200
+RIGOR_SERIES_PER_ACCOUNT = 20
+_RIGOR_BY_ACCOUNT: Dict[tuple, Any] = {}      # (username, user_id) -> that person's own LiveRigorMonitor
+
+#  W1704 - what every signed-in account reads alike from the statistical-rigor monitor, the one store this router keeps
+#  per person, and why:
+PLATFORM_WIDE = {
+    "POST /api/v1/native-ai/rigor: method, series_bound": (
+        "the monitor's method (a scipy 95% t-interval and a one-sample t-test, which runs once a series holds three "
+        "values) and the bound on how many values a series keeps and how many series an account keeps: the same "
+        "settings for every account, which carry no value, name or figure of anyone's series"),
+}
+
+RIGOR_PERSON_SERIES = (
+    "your own series: the values your account posted under this name, kept under your account. No other account's "
+    "values are in these figures, and yours are in no other account's")
+RIGOR_ADMIN_SERIES = (
+    "the platform's series under this name: the series that name no account - each one written with sign-in off, "
+    "or before W1704 whoever posted into it - which every administrator reads and extends and no person's post "
+    "reads, so another administrator's values under this name may be in these figures. No value a person posted "
+    "with sign-in on is in these figures, and none of these is in a person's")
+RIGOR_NO_ACCOUNT = ("Sign in to post to the statistical-rigor monitor: a series is kept under the account that posts "
+                    "into it. Nothing was recorded.")
+
+
+def _rigor_series(user):
+    """W1704 - (monitor, whose): the monitor whose series this caller's value joins and whose values its
+    figures are computed over. With sign-in off, the process's one monitor and whose None: the route is as it was.
+    With sign-in on, an account that may read a record naming no one (user_can_access: an administrator) is given the
+    process's one monitor, whose series name no account (whose "administrator"); any other account its own monitor,
+    kept under its name and id (whose "person"); a caller with no account none (None, None)."""
+    if not auth_enabled():
+        return _rigor_monitor(), None
+    if not isinstance(user, dict) or not user.get("username"):
+        return None, None
+    if user_can_access(user, None):
+        return _rigor_monitor(), "administrator"
+    key = (str(user.get("username")), str(user.get("user_id") or ""))
+    monitor = _RIGOR_BY_ACCOUNT.get(key)
+    if monitor is None:
+        from agentic_core.statistics.live_rigor_monitor import LiveRigorMonitor
+        from agentic_core.ueg.registry import ueg_ledger
+        monitor = _RIGOR_BY_ACCOUNT[key] = LiveRigorMonitor(ueg=ueg_ledger)
+    return monitor, "person"
+
+
+def _rigor_bound(monitor, name: str):
+    """W1704 - keep the series this value joins within the bound before it joins: at most
+    RIGOR_VALUES_PER_SERIES - 1 of its newest values stay, so with the new one the figures are over at most
+    RIGOR_VALUES_PER_SERIES; and a name the monitor does not hold, when it already holds RIGOR_SERIES_PER_ACCOUNT
+    series, takes the place of the series posted to least recently. Returns that series' name, or None. Called only
+    with sign-in on: the one person's monitor with sign-in off is kept as it was."""
+    held = monitor.metric_history
+    series = held.pop(name, None)
+    dropped = None
+    if series is None:
+        series = []
+        if held and len(held) >= RIGOR_SERIES_PER_ACCOUNT:
+            dropped = next(iter(held))
+            del held[dropped]
+    if len(series) >= RIGOR_VALUES_PER_SERIES:
+        del series[:len(series) - RIGOR_VALUES_PER_SERIES + 1]
+    held[name] = series            # last in the order: the series posted to most recently is the last to give way
+    return dropped
+
+
+def _rigor_bound_said() -> Dict[str, Any]:
+    """W1704 - the bound every series keeps with sign-in on, as the answer says it (PLATFORM_WIDE)."""
+    return {"values_per_series": RIGOR_VALUES_PER_SERIES, "series_per_account": RIGOR_SERIES_PER_ACCOUNT,
+            "basis": (f"a series keeps its newest {RIGOR_VALUES_PER_SERIES} values, so n counts at most "
+                      f"{RIGOR_VALUES_PER_SERIES}, and an account keeps at most {RIGOR_SERIES_PER_ACCOUNT} series: a "
+                      f"new name takes the place of the series it posted to least recently (named in "
+                      f"series_dropped). Kept in this process's memory, so a restart clears every series")}
+
+
 @router.post("/rigor")
-async def native_rigor(req: RigorRequest):
+async def native_rigor(req: RigorRequest, user: dict | None = Depends(get_current_user)):
     """Owned statistical-rigor capability (agentic_core/statistics.LiveRigorMonitor): REAL scipy 95%
     t-interval CI + one-sample t-test over the accumulated per-metric series. Tri-state and honest:
     when the test could not run (n<3, or zero variance), p_value and significant are null with the
@@ -1919,13 +2017,30 @@ async def native_rigor(req: RigorRequest):
     W437 — the old response carried `power` (a call counter: n/100 + 0.5, no power analysis existed)
     whose gate froze `significant` at false for 29 calls regardless of evidence — a live p-value of
     1.5e-24 was reported "not significant". First calls returned p_value 1.0 and a zero-width CI that
-    were never computed, and a zero-variance series 500'd AFTER sealing a NaN into the UEG chain."""
-    res = await _rigor_monitor().validate_metric(req.metric_name, req.value, req.baseline)
-    return {"metric": res["metric"], "value": res["value"], "baseline": res["baseline"],
-            "n": res["n"],
-            "ci_95": list(res["ci_95"]) if res["ci_95"] is not None else None,
-            "p_value": res["p_value"], "significant": res["significant"], "basis": res["basis"],
-            "method": "scipy t-interval CI + one-sample t-test (owned statistics)"}
+    were never computed, and a zero-variance series 500'd AFTER sealing a NaN into the UEG chain.
+
+    W1704 - WHOSE SERIES. With sign-in on, a person's value joins their own series, kept under their
+    account, and the figures are computed over their own values only; an administrator's joins the platform's series,
+    the series that name no account (every one written with sign-in off, or before this round), which no person's post
+    reads. Every series a post extends is bounded, and the answer says whose series it read (series_basis) and the
+    bound (series_bound, and series_dropped when a new name took an older series' place). With sign-in off the one
+    monitor is read and the answer is as it was."""
+    monitor, whose = _rigor_series(user if isinstance(user, dict) else None)
+    if monitor is None:
+        raise HTTPException(status_code=401, detail=RIGOR_NO_ACCOUNT)
+    dropped = _rigor_bound(monitor, req.metric_name) if whose else None
+    res = await monitor.validate_metric(req.metric_name, req.value, req.baseline)
+    out = {"metric": res["metric"], "value": res["value"], "baseline": res["baseline"],
+           "n": res["n"],
+           "ci_95": list(res["ci_95"]) if res["ci_95"] is not None else None,
+           "p_value": res["p_value"], "significant": res["significant"], "basis": res["basis"],
+           "method": "scipy t-interval CI + one-sample t-test (owned statistics)"}
+    if whose:                      # W1704 - sign-in on: whose series these figures are over, and the bound it keeps
+        out["series_basis"] = RIGOR_PERSON_SERIES if whose == "person" else RIGOR_ADMIN_SERIES
+        out["series_bound"] = _rigor_bound_said()
+        if dropped is not None:
+            out["series_dropped"] = dropped
+    return out
 
 
 class ValidateRequest(BaseModel):

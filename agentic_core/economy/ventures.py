@@ -45,12 +45,39 @@ _STAGE_SCORE = {"concept": 0.45, "prototype": 0.62, "build": 0.70, "development"
 _BENEFIT_DOMAINS = ("care", "education", "religion", "law", "charity", "health")
 
 
+def _reads_every_record(user) -> bool:
+    """W1704 - whether this reader's harvest is the federation view, cut as W442 cut it: no reader (the
+    cycle's own path with sign-in off, or an entity whose record names no owner), sign-in off, or a reader who may
+    read a record naming no one, which user_can_access gives an administrator only. Never raises: a rule that cannot
+    be read reads as a person's view (their own records, read before the cut), never as everyone's."""
+    if user is None:
+        return True
+    try:
+        from agentic_core.auth.core import auth_enabled, user_can_access
+        return (not auth_enabled()) or bool(user_can_access(user, None))
+    except Exception:                                           # noqa: BLE001 - a person's view, never everyone's
+        return False
+
+
 def real_candidates(exclude_vsb: str = "", cap: int = 40,
-                    user: Dict[str, Any] | None = None) -> List[Dict[str, Any]]:
+                    user: Dict[str, Any] | None = None,
+                    cut: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
     """Harvest REAL investment candidates from the platform's own stores — the user's projects and
     the living VSB offspring — with metrics derived DETERMINISTICALLY from observable state (stage,
     operational status, governance completeness, beneficence-weighted domain). No metric is invented:
-    each is a documented policy function of live fields; `metrics_source` says so on every candidate."""
+    each is a documented policy function of live fields; `metrics_source` says so on every candidate.
+
+    W1704 - THE READER'S VIEW IS APPLIED BEFORE THE CUT. Each store was cut to its first `cap` records and
+    only then read through `user`, so with sign-in on other people's records crowded out the owner's own: the `cap`
+    newest projects of every person, and the first `cap` entities on the living roster, which are the oldest; another
+    account could push an owner's projects out by saving `cap` of its own. A reader who may read only some records (a
+    person, by user_can_access) is now given up to `cap` of the projects and up to `cap` of the living entities they
+    may read, in the stores' own order (projects newest first, the roster in its order), whatever stands before them;
+    an entity record that cannot be read is passed over in that view (it names no owner a person may read) rather
+    than ending the harvest. The federation view - no reader, sign-in off, or a reader who may read every record (an
+    administrator) - is cut as it always was: the first `cap` of each store, in the same order. A dict passed as
+    `cut` is filled with how many records the cut left out (cap, projects_left_out, living_entities_left_out, and
+    read_before_the_cut: which view was cut); candidates_cut() says it in an answer, naming no record."""
     out: List[Dict[str, Any]] = []
     src = "derived deterministically from live stage/status/governance (documented policy weights, not estimates)"
     # W442 — under auth this list leaked EVERY tenant's project titles and living enterprises to
@@ -66,11 +93,22 @@ def real_candidates(exclude_vsb: str = "", cap: int = 40,
             return (not auth_enabled()) or user_can_access(user, owner_id)
         except Exception:
             return False
+    #  W1704 - the federation view is cut first, as before; a person's view is read first and cut after
+    every = _reads_every_record(user)
+    left_projects = left_living = 0
     try:
         from agentic_core.projects.api import _all_projects
-        for p in _all_projects()[:cap]:
+        _projects = _all_projects()
+        if every:
+            left_projects = max(0, len(_projects) - cap)
+        _kept = 0
+        for p in (_projects[:cap] if every else _projects):
             if not _visible(getattr(p, "owner_id", None) or getattr(p, "owner", None)):
                 continue
+            if _kept >= cap:                 # W1704 - a project of the reader's own past the cut: counted, not scored
+                left_projects += 1
+                continue
+            _kept += 1
             stage = str(getattr(p, "stage", "") or "").lower()
             s = _STAGE_SCORE.get(stage, 0.5)
             domain = str(getattr(p, "domain", "") or getattr(p, "realm", "") or "").lower()
@@ -89,17 +127,13 @@ def real_candidates(exclude_vsb: str = "", cap: int = 40,
     try:
         from agentic_core.economy.living_vsbs import _load as _living
         from agentic_core.api.vsb import _load_vsb
-        for vid, rec in list(_living().items())[:cap]:
-            if vid == exclude_vsb:
-                continue
-            ent = _load_vsb(vid) or {}
-            if not _visible(ent.get("owner_id") or rec.get("owner")):
-                continue
+
+        def _row(vid, rec, ent):
             governed = bool(ent.get("board")) and bool(ent.get("economy"))
             cycles = int(rec.get("operating_cycles", 0) or 0)
             domain = str(rec.get("domain", "") or "").lower()
             base = 0.70 if cycles > 0 else 0.60   # genuinely operating vs newly living
-            out.append({
+            return {
                 "id": f"vsb:{vid}", "name": rec.get("name") or vid, "domain": domain,
                 "kind": "living_vsb_offspring",
                 "outcome": base,
@@ -108,10 +142,60 @@ def real_candidates(exclude_vsb: str = "", cap: int = 40,
                 "feasibility": round(min(1.0, base + (0.10 if governed else 0.0)), 2),
                 "strategic_fit": round(0.65 + (0.10 if governed else 0.0), 2),
                 "metrics_source": src,
-            })
+            }
+        _roster = list(_living().items())
+        if every:
+            left_living = sum(1 for _vid, _rec in _roster[cap:] if _vid != exclude_vsb)
+        _kept = 0
+        for vid, rec in (_roster[:cap] if every else _roster):
+            if vid == exclude_vsb:
+                continue
+            if every:                        # the federation view, read as before
+                ent = _load_vsb(vid) or {}
+                if not _visible(ent.get("owner_id") or rec.get("owner")):
+                    continue
+                out.append(_row(vid, rec, ent))
+                continue
+            #  W1704 - a person's view reads the roster past the first `cap`, so an entry or an entity record that
+            #  cannot be read is passed over rather than ending the harvest: fewer of the reader's own, never another's
+            try:
+                ent = _load_vsb(vid) or {}
+                if not _visible(ent.get("owner_id") or rec.get("owner")):
+                    continue
+                row = _row(vid, rec, ent)
+            except Exception:                # noqa: BLE001 - not read: neither scored nor counted
+                continue
+            if _kept >= cap:                 # W1704 - an entity of the reader's own past the cut: counted, not scored
+                left_living += 1
+                continue
+            _kept += 1
+            out.append(row)
     except Exception:
         pass
+    if isinstance(cut, dict):                # W1704 - how many records the cut left out of this harvest
+        cut.update({"cap": cap, "read_before_the_cut": not every,
+                    "projects_left_out": left_projects, "living_entities_left_out": left_living})
     return out
+
+
+def candidates_cut(cut: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """W1704 - what the cut left out of a harvest, as an answer says it (the cycle's venture_investment and
+    GET /api/v1/economy/ventures/candidates, with sign-in on): counts, naming no record. A person's view is read
+    before it is cut, so its counts are of the owner's own records; the federation view's are of every person's,
+    which only an administrator reads."""
+    c = dict(cut or {})
+    cap = c.get("cap")
+    lp, ll = int(c.get("projects_left_out") or 0), int(c.get("living_entities_left_out") or 0)
+    if c.get("read_before_the_cut"):
+        basis = (f"read as this entity's owner may read them, then cut: up to {cap} of the projects (newest first) and "
+                 f"up to {cap} of the living entities (in the roster's order) that the owner may read are scored, "
+                 f"whatever other people's records stand before them in the stores; {lp} of the owner's projects and "
+                 f"{ll} of the owner's living entities stood past that cut and were not scored")
+    else:
+        basis = (f"the federation view (every person's records, which only an administrator reads), cut as it "
+                 f"always was: the first {cap} projects in the store (newest first) and the first {cap} entries on the "
+                 f"living roster; {lp} project(s) and {ll} living entit(ies) stood past the cut and were not scored")
+    return {"cap": cap, "projects_left_out": lp, "living_entities_left_out": ll, "basis": basis}
 
 
 #  W1695 (FU-1992) - the reader of an entity whose record cannot be read: no one, so no person's record is scored
