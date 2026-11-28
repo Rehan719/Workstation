@@ -676,6 +676,56 @@ A sign-in on one name does not carry to the other. The pages keep the sign-in to
 for the site they were loaded from (apps/workstation-superapp/src/lib/auth.ts), and a browser keeps that storage,
 as it keeps cookies, for each host apart: a person signs in again on the other name.
 
+SEARCH, ON EACH NAME (W1263). The Owner's rule (their report of 2026-11-27): the .co.uk is the site for the UK and
+the .com the site for everywhere else, the same site on both, and no page names the other name as its canonical.
+The startup script gives the platform behind the front the domain's names as SITE_HOSTS, comma-separated, and for a
+request under one of them the platform (agentic_core/site_hosts.py):
+- puts in the head of every page it serves a `<link rel="canonical">` naming that page, its query left off, on the
+  name it was served from; and, with a .uk name and one other, hreflang alternates naming the same page on each name:
+  a name ending in .uk is `hreflang="en-GB"`, any other name `hreflang="en"` and also `x-default`. For the sign-in
+  page opened on example.co.uk, with the domain example.co.uk and example.com:
+
+      <link rel="canonical" href="https://example.co.uk/login" />
+      <link rel="alternate" hreflang="en-GB" href="https://example.co.uk/login" />
+      <link rel="alternate" hreflang="en" href="https://example.com/login" />
+      <link rel="alternate" hreflang="x-default" href="https://example.com/login" />
+
+  Opened on example.com, the canonical is https://example.com/login and the alternates are the same;
+- answers https://NAME/sitemap.xml with that name's public pages, each with the same alternates, and
+  https://NAME/robots.txt with `Allow: /` for every crawler and that sitemap. The public pages are listed in one
+  place, PUBLIC_PAGES in agentic_core/site_hosts.py. A public name has sign-in on (W1191), and with sign-in on a
+  signed-out visitor who opens any page but /login is sent to /login as the page boots (W1233): /login is the one
+  page a signed-out visitor, a crawler among them, reaches, and the one listed. A page made for signed-out visitors
+  is added there.
+A request under any other host is served exactly as before: no canonical, no alternate, the built page byte for byte,
+and /sitemap.xml and /robots.txt answered as before. The host a request names is never written back; only a listed
+name is. Two names that would claim one hreflang (two names not ending in .uk, or two that do) get no alternate, and
+the platform's log says so; one name alone has none.
+
+Search Console takes each name as a property of its own. A Domain property is verified by a DNS TXT record, which
+Search Console gives and the Owner adds at the domain's DNS provider beside the A record: it needs nothing on the
+machine, and the Owner may prefer it. A URL-prefix property may be verified by an HTML tag instead: the token Search
+Console gives for a name goes in the machine's metadata key site-verification as NAME=TOKEN, the pairs separated by
+spaces, and the startup script is run again as above:
+
+```bash
+gcloud compute instances add-metadata workstation --zone=us-central1-a --metadata=site-verification="example.co.uk=TOKEN example.com=TOKEN"
+sudo google_metadata_script_runner startup
+```
+
+The platform then serves `<meta name="google-site-verification" content="TOKEN" />` in the head of every page on
+that name. gcloud keeps the second `=` in the value: it splits a pair at its first `=` (ArgDict, in gcloud's own
+calliope/arg_parsers.py, read in Google Cloud SDK 570.0.0 on 2026-11-27). The key is unset by default, and then no
+such tag is served; a value the platform cannot read whole (a name the domain does not hold, a name given twice, a
+token with anything but letters, digits, `-` and `_`) serves none, and its log says which entry, by its place. The
+key is read only with a domain, and a key the metadata lists but does not hand over stops the script, as the other
+keys do. Each name's sitemap is submitted in that name's property, and is found from its robots.txt as well.
+
+NOT READ HERE: Google's own pages on these (consolidating duplicate addresses with a canonical, localized versions
+and hreflang, building a sitemap, writing a robots.txt, and Search Console's ownership verification) were refused by
+this environment's network on 2026-11-27, so none is quoted: the forms above are written as those pages are known
+to give them, not as read that day, and are to be checked against the pages before the Owner relies on them.
+
 Then step 10: the uptime check over HTTPS on the domain, and its drill (FU-1095).
 
 DONE ON THE RELEASE MACHINE, 2026-11-22 (FU-1289, closed W1234): the Owner's domain is registered and renews on

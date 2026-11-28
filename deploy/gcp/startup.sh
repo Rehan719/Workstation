@@ -153,6 +153,7 @@ start_front() {    # IMAGE TAG DOMAIN SIGN-IN   (DOMAIN: one name or several, by
     with_ai docker run --name=workstation --restart=always --detach --network="$FRONT_NET" \
         --env=FORWARDED_ALLOW_IPS="$FRONT_IP" --env=AUTH_ENABLED="$4" --env=CORS_ORIGINS="$cors" \
         --env=WORKSTATION_PAGE_ORIGINS="$cors" --env=WORKSTATION_SERVED_HOSTS="$hosts" \
+        --env=SITE_HOSTS="${NAMES// /,}" --env=SITE_VERIFICATION="$SITE_VERIFICATION" \
         --volume="$MNT":/app/data \
         --log-opt max-size=10m --log-opt max-file=3 \
         --label=app=workstation --label=image-tag="$2" \
@@ -178,6 +179,13 @@ listed() {
 AI_EXTERNAL=false     # the platform's AI_ALLOW_EXTERNAL: true only when the metadata turns it on and the key was read
 AI_KEY_VAR=""         # ANTHROPIC_API_KEY or OPENAI_API_KEY, as the metadata's ai-key-provider names it
 AI_KEY=""             # the key, read from Secret Manager, kept in this shell alone
+
+#  W1263 - THE SEARCH SET-UP. The platform behind the front writes, for each name of the domain, a canonical address
+#  and hreflang alternates on every page, and a sitemap and a robots.txt of its own (agentic_core/site_hosts.py).
+#  start_front gives it the names as SITE_HOSTS, comma-separated, and as SITE_VERIFICATION the Search Console tokens
+#  the machine's metadata gives (key site-verification: NAME=TOKEN pairs separated by spaces), which main reads and the
+#  platform checks. Empty, as by default and when the drill sources this script, no verification tag is served.
+SITE_VERIFICATION=""
 
 #  W1258 - `docker run ARGUMENTS... IMAGE` for the platform, its external-model settings put before the image:
 #  AI_ALLOW_EXTERNAL, and, when it is on, the key's variable by name alone (--env=NAME), which docker fills from its own
@@ -297,6 +305,12 @@ main() {
         log "the machine has a domain but its metadata does not turn sign-in on (auth-enabled=true): nothing public is" \
             "started, and what is running, the front included if one runs, is left as it was"
         exit 1
+    fi
+    #  W1263 - the Search Console tokens (key site-verification), read with a domain only, as the other keys are read:
+    #  a key the list holds is read or the script stops; the platform checks the value (docs/DEPLOYMENT.md step 12)
+    if [ -n "$domain" ] && listed site-verification; then
+        SITE_VERIFICATION=$(metadata instance/attributes/site-verification) || { log "the machine's site-verification" \
+            "could not be read: not started, and the running platform is left as it was"; exit 1; }
     fi
     #  W1258 - THE EXTERNAL MODEL COMES FROM THE MACHINE'S OWN METADATA (key ai-allow-external), read as auth-enabled
     #  is: true turns it on, unset or false leaves it off, and anything else is refused. Turned on, the metadata names

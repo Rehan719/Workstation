@@ -112371,3 +112371,309 @@ def test_w1262_the_owners_afternoon_reports_of_2026_11_27_are_recorded_with_thei
                 "docs/business/NAME_AND_BRAND_SCREEN.md"):
         low = read(rel).lower()
         assert stem not in low and registrar not in low, (rel, "names the domain or the registrar")
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1263 - the search set-up for the Owner's two names: canonical, hreflang, a sitemap and a robots.txt per name
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1263_each_public_name_carries_its_own_canonical_hreflang_sitemap_and_robots_and_no_other_host_is_touched(
+        tmp_path, monkeypatch, caplog):
+    """W1263 (the Owner's report of 2026-11-27): the .co.uk is the site for the UK and the .com for everywhere else,
+    the same site on both. Every page carries a self-referencing canonical on the host it was served from, never the
+    other name; hreflang alternates on both point at each other, a .uk name en-GB and any other en and x-default; each
+    name has its own /sitemap.xml listing its public pages with their alternates, and its own robots.txt pointing at
+    it. The names are a setting, SITE_HOSTS, which the startup script passes from the domain W1250 reads; no name is
+    written in the tree. Held here:
+    - DRIVEN, the routes on a fresh app with a planted build, Host by Host: example.co.uk and example.com get the
+      exact tags for their own host (a port and capitals in the header read as the name, and only the listed name is
+      written), the query left off and the path percent-encoded; an unknown host, a host the header forges, and every
+      host while SITE_HOSTS is unset get the built page byte for byte, and the sitemap and robots.txt the fallback
+      answered before; the shell's own file, /index.html, is the shell;
+    - DRIVEN, each name's sitemap (well-formed, the sitemap namespace, its public pages and their alternates, exactly)
+      and robots.txt (exactly); the public pages are one list, /login, the one page a signed-out visitor reaches;
+    - DRIVEN, the setting: one entry that is not a host name leaves the list unread and is logged once; two names that
+      would claim one hreflang, or one name alone, get no alternate; a Search Console token is served as its meta tag
+      on its own name only, and a value not read whole serves none, logged by its place, never shown;
+    - DRIVEN, the startup script with docker and the metadata server stood in for: the platform behind the front is
+      given SITE_HOSTS and SITE_VERIFICATION, the key read only with a domain, and an unreadable key stops it before
+      anything is stopped; the drill's start_front passes no token; the tunnel's run passes neither;
+    - no host is written in the module, and no host-shaped token in this round's text is the Owner's;
+    - step 12 of the guide says the setting, the exact tags and Search Console's two ways."""
+    import logging
+    import os
+    import pathlib
+    import re
+    import shutil
+    import subprocess
+    import sys
+    import xml.etree.ElementTree as ET
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from starlette.requests import Request
+    from agentic_core import app_mvp as _am
+    from agentic_core import site_hosts as _sh
+
+    root = pathlib.Path(__file__).resolve().parents[1]
+    read = lambda rel: (root / rel).read_text(encoding="utf-8")  # noqa: E731
+    UK, COM = "example.co.uk", "example.com"
+    monkeypatch.setattr(_sh, "_CACHE", {})
+    monkeypatch.setattr(_sh, "_SAID", set())
+    monkeypatch.delenv("SITE_HOSTS", raising=False)
+    monkeypatch.delenv("SITE_VERIFICATION", raising=False)
+    caplog.set_level(logging.WARNING, logger="workstation.site_hosts")
+
+    #  a build as Vite writes it, and a robots.txt planted in it: what a host not on the list is served
+    dist = tmp_path / "dist"
+    (dist / "assets").mkdir(parents=True)
+    index = ('<!DOCTYPE html>\n<html lang="en">\n  <head>\n    <meta charset="UTF-8" />\n'
+             '    <title>w1263 shell</title>\n  </head>\n  <body>\n    <div id="root"></div>\n  </body>\n</html>\n')
+    (dist / "index.html").write_bytes(index.encode("utf-8"))
+    (dist / "robots.txt").write_bytes(b"planted w1263\n")
+    fresh = FastAPI()
+
+    @fresh.get("/api/v1/w1263/thing")
+    async def _thing():
+        return {"ok": True}
+
+    assert _am._mount_pages(fresh, dist) is True
+    c = TestClient(fresh)
+
+    def get(path, host):
+        return c.get(path, headers={"host": host})
+
+    def tags_in(text):
+        assert text.startswith(index[:index.index("  </head>")]) and text.endswith(index[index.index("  </head>"):])
+        return text[len(index[:index.index("  </head>")]):-len(index[index.index("  </head>"):])]
+
+    def unchanged(r):
+        assert r.status_code == 200 and r.content == index.encode("utf-8"), r.text[:400]
+        assert r.headers["content-type"] == "text/html; charset=utf-8", r.headers
+        assert "canonical" not in r.text and "hreflang" not in r.text and "verification" not in r.text
+
+    #  NOTHING SET: every host, a listed one included, gets the built page and the planted robots.txt
+    for host in (UK, COM, "testserver"):
+        unchanged(get("/login", host))
+        assert get("/robots.txt", host).text == "planted w1263\n"
+        unchanged(get("/sitemap.xml", host))
+
+    monkeypatch.setenv("SITE_HOSTS", f"{UK},{COM}")
+    want = {
+        UK: ('    <link rel="canonical" href="https://example.co.uk/login" />\n'
+             '    <link rel="alternate" hreflang="en-GB" href="https://example.co.uk/login" />\n'
+             '    <link rel="alternate" hreflang="en" href="https://example.com/login" />\n'
+             '    <link rel="alternate" hreflang="x-default" href="https://example.com/login" />\n'),
+        COM: ('    <link rel="canonical" href="https://example.com/login" />\n'
+              '    <link rel="alternate" hreflang="en-GB" href="https://example.co.uk/login" />\n'
+              '    <link rel="alternate" hreflang="en" href="https://example.com/login" />\n'
+              '    <link rel="alternate" hreflang="x-default" href="https://example.com/login" />\n'),
+    }
+    #  THE PAGES, HOST BY HOST: the exact tags, a self-referencing canonical, no query; the header's port and capitals
+    #  read as the name, and only the listed name written
+    for host, name in ((UK, UK), (COM, COM), ("EXAMPLE.CO.UK", UK), ("example.com:443", COM), ("example.com.", COM)):
+        for path in ("/login", "/login?next=%2Fprojects&session=ended"):
+            r = get(path, host)
+            assert r.status_code == 200 and r.headers["content-type"] == "text/html; charset=utf-8", (host, r.headers)
+            assert tags_in(r.text) == want[name], (host, path, tags_in(r.text))
+        assert host == name or host not in tags_in(get("/login", host).text), ("the Host header is written", host)
+    for path, shown in (("/", "/"), ("/index.html", "/index.html"), ("/a/client/route", "/a/client/route"),
+                        ("/a%22b%3Cc%3E%20d", "/a%22b%3Cc%3E%20d"), ("/caf%C3%A9", "/caf%C3%A9")):
+        got = tags_in(get(path, UK).text)
+        assert got.splitlines()[0] == f'    <link rel="canonical" href="https://example.co.uk{shown}" />', (path, got)
+        assert f'hreflang="en" href="https://example.com{shown}" />' in got and "<c>" not in got and '"b' not in got
+    #  ...and a host that is not listed, or a Host header that is not one host name, gets the build as it was
+    for host in ("testserver", "other.example.com", "www.example.co.uk", "example.co.uk.example.com", 'example.co.uk"><b',
+                 "example.com:x", "example.com/login", ""):
+        unchanged(get("/login", host))
+        unchanged(get("/sitemap.xml", host))
+        assert get("/robots.txt", host).text == "planted w1263\n", host
+    scope = {"type": "http", "method": "GET", "path": "/login", "headers": [(b"host", UK.encode()), (b"host", COM.encode())]}
+    assert _sh.listed_name(Request(scope)) is None and _sh.listed_name(Request({**scope, "headers": []})) is None
+    #  the API and a real asset are what they were
+    assert get("/api/v1/w1263/thing", UK).json() == {"ok": True} and get("/api/v1/w1263/none", UK).status_code == 404
+    (dist / "assets" / "a.js").write_bytes(b"w1263 asset")
+    assert get("/assets/a.js", UK).content == b"w1263 asset"
+
+    #  EACH NAME'S SITEMAP AND ROBOTS.TXT, exactly, and the sitemap well-formed
+    assert _sh.PUBLIC_PAGES == ("/login",), _sh.PUBLIC_PAGES
+    ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9", "x": "http://www.w3.org/1999/xhtml"}
+    for name in (UK, COM):
+        r = get("/sitemap.xml", name)
+        assert r.status_code == 200 and r.headers["content-type"].startswith("application/xml"), r.headers
+        assert r.text == ('<?xml version="1.0" encoding="UTF-8"?>\n'
+                          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+                          'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+                          '  <url>\n'
+                          f'    <loc>https://{name}/login</loc>\n'
+                          '    <xhtml:link rel="alternate" hreflang="en-GB" href="https://example.co.uk/login"/>\n'
+                          '    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/login"/>\n'
+                          '    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/login"/>\n'
+                          '  </url>\n'
+                          '</urlset>\n'), r.text
+        tree = ET.fromstring(r.content)
+        assert tree.tag == "{%s}urlset" % ns["s"]
+        urls = tree.findall("s:url", ns)
+        assert [u.find("s:loc", ns).text for u in urls] == [f"https://{name}{p}" for p in _sh.PUBLIC_PAGES]
+        for u in urls:
+            assert [(x.get("rel"), x.get("hreflang"), x.get("href")) for x in u.findall("x:link", ns)] == [
+                ("alternate", "en-GB", "https://example.co.uk/login"), ("alternate", "en", "https://example.com/login"),
+                ("alternate", "x-default", "https://example.com/login")]
+        r = get("/robots.txt", name)
+        assert r.headers["content-type"] == "text/plain; charset=utf-8" and r.text == (
+            f"User-agent: *\nAllow: /\n\nSitemap: https://{name}/sitemap.xml\n"), r.text
+    #  the one page listed is the one a signed-out visitor reaches with sign-in on (W1233)
+    auth, shell = read("apps/workstation-superapp/src/lib/auth.ts"), read("apps/workstation-superapp/src/App.tsx")
+    assert "export async function sendSignedOutToLogin" in auth and "'/login'" in auth, "W1233's boot probe moved"
+    assert "void sendSignedOutToLogin();" in shell and '<Route path="/login"' in shell, "W1233's boot probe moved"
+
+    #  THE SETTING: the names by commas or spaces, each once, capitals read lower; the hreflang from the name alone
+    assert (_sh.hreflang_of(UK), _sh.hreflang_of(COM), _sh.hreflang_of("example.co.uk.example.com")) == ("en-GB", "en", "en")
+    for raw in (f"{UK} {COM}", f" {UK} ,, {COM}, {UK} ", f"{UK.upper()},{COM}"):
+        s = _sh.sites({"SITE_HOSTS": raw})
+        assert (s.names, s.alternates, s.tokens) == ((UK, COM), True, {}), raw
+    s = _sh.sites({"SITE_HOSTS": f"{COM},{UK}"})
+    assert _sh.alternates("/login", s) == [("en", "https://example.com/login"), ("en-GB", "https://example.co.uk/login"),
+                                           ("x-default", "https://example.com/login")]
+    #  ...one entry that is not a host name leaves the whole list unread, said once and naming it
+    for bad in (f"{UK},{COM}:8443", f"{UK},localhost", f"{UK},exa_mple.com", f"{UK},-example.com"):
+        caplog.clear()
+        monkeypatch.setenv("SITE_HOSTS", bad)
+        for _ in range(2):
+            for host in (UK, COM):
+                unchanged(get("/login", host))
+                assert get("/robots.txt", host).text == "planted w1263\n"
+        said = [r.getMessage() for r in caplog.records if r.name == "workstation.site_hosts"]
+        assert len(said) == 1 and "which is not a host name" in said[0] and repr(bad.split(",")[1]) in said[0], said
+    #  ...two names that would claim one hreflang get no alternate, said once; one name alone has none
+    caplog.clear()
+    for raw, host in ((f"{COM},www.{COM}", COM), (UK, UK)):
+        monkeypatch.setenv("SITE_HOSTS", raw)
+        assert tags_in(get("/login", host).text) == f'    <link rel="canonical" href="https://{host}/login" />\n', raw
+        assert "xhtml:link" not in get("/sitemap.xml", host).text and f"<loc>https://{host}/login</loc>" in get(
+            "/sitemap.xml", host).text
+    said = [r.getMessage() for r in caplog.records if r.name == "workstation.site_hosts"]
+    assert len(said) == 1 and "two names would claim one hreflang" in said[0], said
+
+    #  A SEARCH CONSOLE TOKEN: its meta tag on its own name only; by default none; a value not read whole serves none
+    monkeypatch.setenv("SITE_HOSTS", f"{UK},{COM}")
+    monkeypatch.setenv("SITE_VERIFICATION", f"{UK}=w1263-Token_A")
+    assert tags_in(get("/login", UK).text) == want[UK] + '    <meta name="google-site-verification" content="w1263-Token_A" />\n'
+    assert tags_in(get("/login", COM).text) == want[COM]
+    monkeypatch.setenv("SITE_VERIFICATION", f"{UK}=w1263-Token_A {COM}=w1263-Token_B")
+    assert tags_in(get("/", COM).text).endswith('    <meta name="google-site-verification" content="w1263-Token_B" />\n')
+    for bad, place in ((f'{UK}=w1263"><b', 1), (f"{COM}=ok other.example.com=w1263-other", 2), (f"{UK}=a {UK}=b", 2),
+                       (f"{UK}", 1), (f"{UK}=", 1), (f"{UK}=" + "a" * 129, 1)):
+        caplog.clear()
+        monkeypatch.setenv("SITE_VERIFICATION", bad)
+        for host in (UK, COM):
+            assert tags_in(get("/login", host).text) == want[host], (bad, host)
+        said = [r.getMessage() for r in caplog.records if r.name == "workstation.site_hosts"]
+        assert len(said) == 1 and f"entry {place} is not NAME=TOKEN" in said[0] and "w1263" not in said[0], (bad, said)
+    monkeypatch.delenv("SITE_VERIFICATION")
+
+    #  NO HOST IS WRITTEN IN THE MODULE: every address it writes is built from the setting
+    module = read("agentic_core/site_hosts.py")
+    assert "example." not in module and "from agentic_core.request_guard import host_of" in module
+    app = read("agentic_core/app_mvp.py")
+    assert "page = _site_hosts.page_for(request, dist / \"index.html\")" in app
+    assert "own = _site_hosts.host_file_for(request, full_path)" in app
+
+    #  THE STARTUP SCRIPT, DRIVEN: the front gives the platform the names and the tokens
+    script_path = root / "deploy" / "gcp" / "startup.sh"
+    script = read("deploy/gcp/startup.sh")
+    bash = shutil.which("bash")
+    if sys.platform.startswith("linux"):
+        assert bash, "the round's own machine must drive the startup script"
+    if os.name != "nt" and bash:
+        base = {k: v for k, v in os.environ.items() if not k.startswith(("W1263_", "WORKSTATION_", "SITE_"))}
+        base.update(WORKSTATION_STARTUP_SOURCED="1", WORKSTATION_MNT=str(tmp_path / "mnt"),
+                    WORKSTATION_FRONT_DIR=str(tmp_path / "front"))
+        driver = r'''
+docker() {
+    local a
+    for a in "$@"; do printf '%s\037' "$a"; done >> "$W1263_LOG"
+    printf '\n' >> "$W1263_LOG"
+    case "$1 ${2:-}" in "network inspect"|"image inspect") return 1 ;; esac
+    return 0
+}
+docker-credential-gcr() { return 0; }
+iptables() { return 0; }
+mount() { return 0; }
+chown() { return 0; }
+prepare_disk() { return 0; }
+metadata() {
+    case "$1" in
+        project/project-id) echo w1263-project ;;
+        instance/attributes/image-tag) echo w1263-tag ;;
+        instance/attributes/) printf '%s\n' "$W1263_ATTRS" ;;
+        instance/attributes/domain) printf '%s' "$W1263_DOMAIN" ;;
+        instance/attributes/auth-enabled) printf 'true' ;;
+        instance/attributes/site-verification) [ -z "${W1263_UNREAD:-}" ] || return 22; printf '%s' "$W1263_TOKENS" ;;
+        *) return 22 ;;
+    esac
+}
+if [ -n "${W1263_FRONT:-}" ]; then start_front w1263-image w1263-tag "$W1263_DOMAIN" true; else main; fi
+'''
+
+        def boot(n, **env):
+            log = tmp_path / f"w1263-docker-{n}.log"
+            r = subprocess.run([bash, "-c", 'source "$1"; shift; ' + driver, "bash", str(script_path)],
+                               capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL,
+                               env=dict(base, W1263_LOG=str(log), **env))
+            calls = [ln.split("\x1f")[:-1] for ln in log.read_text(encoding="utf-8").splitlines()] if log.exists() else []
+            platform = [c for c in calls if c[:1] == ["run"] and "--name=workstation" in c]
+            return r, calls, platform
+
+        def setting(run, name):
+            return [a for a in run if a.startswith(f"--env={name}=")]
+
+        attrs = "image-tag\ndomain\nauth-enabled\nsite-verification"
+        r, calls, platform = boot(1, W1263_ATTRS=attrs, W1263_DOMAIN="Example.co.uk, example.com",
+                                  W1263_TOKENS=f"{UK}=w1263-Token_A {COM}=w1263-Token_B")
+        assert r.returncode == 0 and len(platform) == 1, (r.stdout[-600:], r.stderr[-600:], calls)
+        assert setting(platform[0], "SITE_HOSTS") == [f"--env=SITE_HOSTS={UK},{COM}"], platform
+        assert setting(platform[0], "SITE_VERIFICATION") == [
+            f"--env=SITE_VERIFICATION={UK}=w1263-Token_A {COM}=w1263-Token_B"], platform
+        #  the key unset: no token, the names as ever
+        r, calls, platform = boot(2, W1263_ATTRS="image-tag\ndomain\nauth-enabled", W1263_DOMAIN=f"{UK} {COM}",
+                                  W1263_UNREAD="1")
+        assert r.returncode == 0 and setting(platform[0], "SITE_HOSTS") == [f"--env=SITE_HOSTS={UK},{COM}"], platform
+        assert setting(platform[0], "SITE_VERIFICATION") == ["--env=SITE_VERIFICATION="], platform
+        #  the key listed and not handed over: the script stops before anything running is stopped
+        r, calls, platform = boot(3, W1263_ATTRS=attrs, W1263_DOMAIN=f"{UK} {COM}", W1263_UNREAD="1")
+        assert r.returncode != 0 and calls == [], (r.returncode, calls)
+        assert ("workstation-startup: the machine's site-verification could not be read: not started, and the running "
+                "platform is left as it was") in r.stdout, r.stdout[-600:]
+        #  no domain: the key is not read, and the tunnel's run passes neither setting
+        r, calls, platform = boot(4, W1263_ATTRS="image-tag\nauth-enabled\nsite-verification", W1263_DOMAIN="",
+                                  W1263_UNREAD="1")
+        assert r.returncode == 0 and len(platform) == 1 and "--network=workstation-front" not in platform[0], calls
+        assert [a for a in platform[0] if a.startswith("--publish=")], ("the tunnel's run is not the one started", platform)
+        assert setting(platform[0], "SITE_HOSTS") == [] and setting(platform[0], "SITE_VERIFICATION") == [], platform
+        #  the front alone, as the drill sources and starts it: the names, and no token
+        r, calls, platform = boot(5, W1263_FRONT="1", W1263_DOMAIN=f"{COM},{UK}", W1263_ATTRS="")
+        assert r.returncode == 0 and setting(platform[0], "SITE_HOSTS") == [f"--env=SITE_HOSTS={COM},{UK}"], calls
+        assert setting(platform[0], "SITE_VERIFICATION") == ["--env=SITE_VERIFICATION="], platform
+    assert script.count("SITE_HOSTS") == 2 and script.count('--env=SITE_HOSTS="${NAMES// /,}"') == 1
+
+    #  THE GUIDE'S STEP 12
+    guide = read("docs/DEPLOYMENT.md")
+    step12 = guide.split("**Step 12. HTTPS", 1)[1].split("\nThen step 10: the uptime check", 1)[0]
+    ours = step12[step12.index("SEARCH, ON EACH NAME (W1263)."):]
+    assert "\n".join("      " + t.strip() for t in want[UK].splitlines()) in ours, ours[:1200]
+    flat = " ".join(ours.split())
+    for said in ("SITE_HOSTS", "PUBLIC_PAGES in agentic_core/site_hosts.py", "A Domain property is verified by a DNS TXT "
+                 "record", "it needs nothing on the machine", "metadata key site-verification as NAME=TOKEN",
+                 '<meta name="google-site-verification" content="TOKEN" />', "The key is unset by default",
+                 "were refused by this environment's network on 2026-11-27, so none is quoted",
+                 "A request under any other host is served exactly as before"):
+        assert said in flat, said
+
+    #  NO HOST OF THE OWNER'S: every host-shaped token in this round's text is an example name, a namespace's host, or
+    #  the suffix the rule is about
+    new_script = script[script.index("#  W1263 - THE SEARCH SET-UP."):script.index("SITE_VERIFICATION=\"\"\n")]
+    new_main = script[script.index("    #  W1263 - the Search Console tokens"):script.index("    #  W1258 - THE EXTERNAL MODEL COMES")]
+    shaped = re.compile(r"\b(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+(?:com|uk|org|net|io|co|ai|app|dev|info|biz|me|xyz)\b",
+                        re.IGNORECASE)
+    for where, text in (("site_hosts.py", module), ("startup.sh", new_script + new_main), ("step 12", ours),
+                        ("app_mvp.py", "\n".join(ln for ln in app.splitlines() if "site_hosts" in ln or "W1263" in ln))):
+        found = set(shaped.findall(text))
+        assert found <= {UK, COM, "co.uk", "www.sitemaps.org", "www.w3.org"}, (where, found)

@@ -948,6 +948,10 @@ from pathlib import Path as _Path  # noqa: E402
 from fastapi import HTTPException as _HTTPException  # noqa: E402
 from fastapi.responses import FileResponse as _FileResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles as _StaticFiles  # noqa: E402
+#  W1263 - the public names' search set-up: a listed name's tags in the shell, and its own sitemap and robots.txt
+from fastapi import Request as _Request  # noqa: E402
+from fastapi.responses import HTMLResponse as _HTMLResponse  # noqa: E402
+from agentic_core import site_hosts as _site_hosts  # noqa: E402
 
 import re as _re  # noqa: E402
 from starlette.convertors import Convertor as _Convertor, register_url_convertor as _register_url_convertor  # noqa: E402
@@ -980,27 +984,42 @@ _register_url_convertor("page", _PagePath())
 def _mount_pages(target, dist) -> bool:
     """Serve the built pages from `dist` on `target` when it holds a build: the assets, the shell at /, and the
     fallback for client routes. Registered after every router, so the API always wins. False, and nothing mounted,
-    when there is no build. A function so a guard can drive it on a fresh app with a planted build."""
+    when there is no build. A function so a guard can drive it on a fresh app with a planted build.
+    W1263: under a name SITE_HOSTS lists, the shell carries that name's canonical address, hreflang alternates and
+    verification tag, and the name answers /sitemap.xml and /robots.txt of its own; under any other host, every
+    answer is what it was before (agentic_core/site_hosts.py)."""
     if not (dist / "index.html").is_file():
         return False
     assets = dist / "assets"
     if assets.is_dir():
         target.mount("/assets", _StaticFiles(directory=str(assets)), name="spa-assets")
 
+    def _shell(request):
+        #  W1263 - under a listed name, the built page with that name's tags in its head; under any other host, the
+        #  built file exactly as before
+        page = _site_hosts.page_for(request, dist / "index.html")
+        return _FileResponse(str(dist / "index.html")) if page is None else _HTMLResponse(page)
+
     @target.get("/", include_in_schema=False)
-    async def _spa_root():
-        return _FileResponse(str(dist / "index.html"))
+    async def _spa_root(request: _Request):
+        return _shell(request)
 
     @target.get("/{full_path:page}", include_in_schema=False)
-    async def _spa_fallback(full_path: str):
+    async def _spa_fallback(full_path: str, request: _Request):
         # the convertor already refuses these prefixes; this is the second wall, kept
         if full_path.startswith(_API_PREFIXES):
             raise _HTTPException(status_code=404)
+        #  W1263 - a listed name's own sitemap and robots.txt; under any other host, what was answered before
+        own = _site_hosts.host_file_for(request, full_path)
+        if own is not None:
+            return own
         candidate = (dist / full_path).resolve()
-        # stay inside dist (no path traversal); serve a real asset if present, else the SPA shell
-        if str(candidate).startswith(str(dist.resolve())) and candidate.is_file():
+        # stay inside dist (no path traversal); serve a real asset if present, else the SPA shell, which the shell's
+        # own file is too (W1263: /index.html carries its name's tags as / does)
+        if str(candidate).startswith(str(dist.resolve())) and candidate.is_file() \
+                and candidate != (dist / "index.html").resolve():
             return _FileResponse(str(candidate))
-        return _FileResponse(str(dist / "index.html"))
+        return _shell(request)
 
     return True
 
