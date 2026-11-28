@@ -2310,7 +2310,12 @@ async def board_pack(vsb_id: str = "workstation-idbo", entity_type: str | None =
                               # cannot word it differently from the API.
                               "funding_state": ventures.get("funding_state"),
                               "funding_basis": ventures.get("funding_basis"),
-                              "holdings": ventures.get("holdings", [])[:5]},
+                              "holdings": ventures.get("holdings", [])[:5],
+                              #  W1695 (FU-1992, review 2) - the count and the total above include positions in
+                              #  records this entity's owner cannot read, which the holdings leave out; the pack
+                              #  says how many and how much, as the portfolio does, and names none of them
+                              **({"withheld_positions": ventures["withheld_positions"]}
+                                 if ventures.get("withheld_positions") else {})},
         #  W804 (FU-985, ledger v17 R6[5]) - WHAT THE FIGURE IS. Its key and the card under it read as money given;
         #  it is the charity pot's balance in virtual WST. The key stays (the page reads it) and the pack says the rest.
         "charitable_giving": {"total_given_wst": round(bal.get("charity", 0.0), 2),
@@ -2515,10 +2520,15 @@ async def venture_candidates(top: int = 8, vsb_id: str = "workstation-idbo",
     in the same bucket tie exactly, so this is an eligibility ordering, not a measured ranking. The
     curated demo set only when the platform is empty (honestly flagged). Virtual/simulated."""
     _require_economy_access(vsb_id, user)
-    from agentic_core.economy.ventures import VentureIntelligence, real_candidates
+    from agentic_core.economy.ventures import VentureIntelligence, cycle_reader, real_candidates
     # W442 — the harvest leaked every tenant's project titles + living enterprises to any caller;
     # scoped to what THIS user can access (the internal cycle path keeps the federation view).
-    vi = VentureIntelligence(real_candidates(exclude_vsb=vsb_id, user=user) or None)
+    #  W1695 (FU-1992) - the cycle now reads through the entity's owner, so this reads the same view: "the ranked
+    #  investment candidates the next cycle selects from" stays true when an administrator opens another person's
+    #  entity. The caller is that owner or an administrator (W320 above), so it names nothing the caller cannot read;
+    #  with sign-in off, and for an entity that names no owner, the reader is the caller's, as before.
+    _owner1695 = cycle_reader(vsb_id)[0]
+    vi = VentureIntelligence(real_candidates(exclude_vsb=vsb_id, user=_owner1695 or user) or None)
     return {"candidates": vi.ranked(top),
             "method": ("policy score: weighted sum of eligibility constants "
                        "(outcome .30 + value .25 + benefit .20 + feasibility .15 + strategic_fit .10)"),

@@ -123376,3 +123376,276 @@ def test_w1694_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_h
         monkeypatch.setenv("AUTH_ENABLED", "false")
         for f in list(hub_files_of_this_run()):
             f.unlink(missing_ok=True)
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1695 - a metabolic cycle scores, names and records only the ventures its entity's owner can read
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1695_a_cycle_scores_names_and_records_only_ventures_its_entitys_owner_can_read_on_the_route_and_the_beat(
+        client, tmp_path, monkeypatch, request):
+    """W1695 (FU-1992, P5.1; a security and money round). With sign-in on, a second person's metabolic cycle of their
+    own entity answered with the first person's entity id and the canary in the first person's entity name and project
+    title: the user_projects stage read real_candidates with no user, the federation view W442 kept for the cycle's
+    internal path, so every person's projects and living entities were scored, named in the answer and recorded as
+    positions in the caller's venture portfolio, on the route and on the heartbeat's path (living_vsbs.operate_vsb).
+    Held here with sign-in on in this process only (monkeypatch), on a made-up store of an administrator (the Owner's
+    stand-in) and two people, A and B; a canary is in A's entity name and A's project title:
+    1. THE ROUTE: B's cycle of B's own entity (POST /api/v1/economy/cycle) answers with no canary of A's and no id of
+       A's project or entity, says whose view it read, and names B's own project; B's portfolio and the positions
+       recorded in its store name none of A's either;
+    2. THE HEARTBEAT'S PATH: revenue is recorded for B's entity as a sale of its listing records it
+       (revenue.record_event, virtual WST), and living_vsbs.operate_vsb runs the governed cycle on it: the cycle ran
+       on that revenue, and its answer, B's portfolio and the recorded positions name none of A's;
+    3. A'S OWN CYCLE scores A's project and names it, and names none of B's;
+    4. MONEY: B's twin entity's cycle on the same revenue, run with the federation view the base read (cycle_reader
+       made to give no reader), has the same intake, reserve, profit, platform fee (posted, W1124), split base, split
+       by stage, Capital Fund contribution, owner share and venture budget as B's, and the Capital Fund's total moved
+       by exactly the capital_fund stage each time, on the heartbeat's path too; the twin's positions named A's
+       canary, so the comparison is not empty. The owner's view is the federation view less what the owner cannot
+       read, in the same order, so an entity whose candidates were all its own scores exactly what it scored before;
+    5. POSITIONS RECORDED EARLIER: the twin's store holds A's positions, as a cycle before this round recorded them;
+       its portfolio answers them without A's name or id, counted with what was invested in them, what reached them
+       and what came back from them, so every total reconciles with the holdings shown; the board pack's venture
+       block carries the same count and total, says what it withholds and names none of A's (review 2);
+    6. THE CANDIDATES PANEL, for B and for the administrator opening B's entity, is the view B's cycle reads;
+    7. WHAT W442 KEPT: an administrator's entity still reads every person's records; an entity whose record names no
+       owner keeps the federation view; an owner with no account reads only their own; an entity whose record cannot
+       be read is read as no one's;
+    8. SIGN-IN OFF: the cycle reads every record, as before, and says nothing new. REAL_MONEY stays off;
+    9. A RECORD THE STORES NO LONGER HOLD (review 1): once A deletes A's project, the twin's earlier position in it is
+       still withheld, not named, in the portfolio and in the board pack (a record in no harvest is read as naming
+       no owner: administrators only)."""
+    import json
+    import os
+    import time
+    import uuid
+
+    from agentic_core.api import vsb as _vsb
+    from agentic_core.auth import core
+    from agentic_core.economy import living_vsbs as _lv
+    from agentic_core.economy import revenue as _rev
+    from agentic_core.economy import ventures as V
+    from agentic_core.projects import api as _pa
+    if not core._AUTH_DEPS_OK:
+        import pytest
+        pytest.skip("auth crypto deps not installed")
+    assert os.getenv("REAL_MONEY_ENABLED", "false").lower() != "true", "REAL_MONEY is on in this process"
+    store = tmp_path / "users.json"
+    monkeypatch.setattr(core, "_USER_STORE", store)
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    monkeypatch.delenv("ADMIN_PASSWORD", raising=False)
+    run = uuid.uuid4().hex[:6]
+    PW = f"w1695 a made-up password {run}"
+    OWNER, A, B = f"w1695-owner-{run}", f"w1695-a-{run}", f"w1695-b-{run}"
+    account = lambda name, role, pw=PW: {  # noqa: E731
+        "user_id": f"{name}-id", "username": name, "role": role, "hashed_password": core._pwd_ctx.hash(pw),
+        "created_at": "2026-11-28T09:00:00Z", "api_keys": []}
+    store.write_text(json.dumps({"admin": account("admin", "admin", f"w1695 the admin's made-up password {run}"),
+                                 OWNER: account(OWNER, "admin"), A: account(A, "user"), B: account(B, "user")}),
+                     encoding="utf-8")
+
+    def bearer(name):
+        r = client.post("/api/v1/auth/token", data={"username": name, "password": PW})
+        assert r.status_code == 200, (name, r.status_code)
+        return {"Authorization": f"Bearer {r.json()['access_token']}"}
+    howner, ha, hb = bearer(OWNER), bearer(A), bearer(B)
+    canary, bmark = f"w1695a{uuid.uuid4().hex[:10]}", f"w1695b{uuid.uuid4().hex[:10]}"
+
+    def establish(h, name):
+        r = client.post("/api/v1/genesis/establish", headers=h, json={
+            "problem": f"w1695 a reading tutor for adults {run}", "ship_output": False, "name": name})
+        assert r.status_code == 200, (name, r.text[:300])
+        return r.json()["vsb_id"]
+
+    made = []
+
+    def neutral():
+        #  at teardown the two projects go back to the stage a new project has, so a later test's top candidates are
+        #  not this guard's
+        for pid in made:
+            try:
+                p = _pa._load(pid)
+                p.stage, p.outputs = "concept", []
+                _pa._save(p)
+            except Exception:                    # noqa: BLE001 - a record already gone needs nothing
+                pass
+    request.addfinalizer(neutral)
+
+    def project(h, title):
+        #  made through the route (the owner is stamped from the sign-in), then advanced in-process to the stage that
+        #  scores highest (commercialise, with an output, in a care domain), so it is among the five positions a cycle
+        #  records wherever it stands in a shared store
+        r = client.post("/api/v1/projects/", headers=h, json={"title": title, "description": "w1695",
+                                                             "realm": "general", "domain": "care"})
+        assert r.status_code == 201, r.text[:300]
+        made.append(r.json()["id"])
+        p = _pa._load(r.json()["id"])
+        p.stage = "commercialise"
+        p.outputs = [_pa.ProjectOutput(output_id=f"w1695-{p.id}", stage="commercialise", created_at=time.time(),
+                                       download_url="", preview="w1695")]
+        _pa._save(p)
+        return p.id
+    a_vid, b1, b2, o_vid = (establish(ha, f"W1695 A {canary}"), establish(hb, f"W1695 B one {bmark}"),
+                            establish(hb, f"W1695 B two {bmark}"), establish(howner, f"W1695 Owner {run}"))
+    b_proj = project(hb, f"W1695 B project {bmark}")
+    a_proj = project(ha, f"W1695 A project {canary}")
+    #  the twins' funding share is set to 0 (the Owner's setting): positions are recorded and no investee is credited,
+    #  so neither twin's cycle feeds the other's intake before the other runs
+    for v in (b1, b2):
+        V.set_venture_funding_share(v, 0.0)
+    foreign = (canary, a_proj, a_vid)
+    named = lambda text: sorted(m for m in foreign if m in text)  # noqa: E731
+    stored = lambda v: json.dumps((V._load_portfolio().get(v) or {}))  # noqa: E731
+    fund = lambda: float(client.get("/api/v1/fund/status", headers=howner).json()["total_capital"])  # noqa: E731
+    portfolio = lambda h, v: client.get("/api/v1/economy/ventures/portfolio", headers=h, params={"vsb_id": v})  # noqa: E731
+    R = 4000.0
+
+    def cycle(h, vid):
+        held = fund()
+        r = client.post("/api/v1/economy/cycle", headers=h, json={"vsb_id": vid, "revenue": R})
+        assert r.status_code == 200 and ((r.json().get("cycle") or {}).get("venture_investment") or {}).get(
+            "positions"), (vid, r.status_code, r.text[:300])
+        return r.json()["cycle"], round(fund() - held, 2), r.text
+
+    #  1. THE ROUTE: B's cycle of B's own entity
+    c_b, d_b, text_b = cycle(hb, b1)
+    assert named(text_b) == [], ("B's cycle named A's records in its answer", named(text_b))
+    vi_b = c_b["venture_investment"]
+    assert f"proj:{b_proj}" in {p["id"] for p in vi_b["positions"]}, "B's own project was not scored"
+    assert vi_b["candidates_read_as"].startswith("read as this entity's owner may read them"), vi_b.get(
+        "candidates_read_as")
+    pf = portfolio(hb, b1)
+    assert pf.status_code == 200 and named(pf.text) == [] and named(stored(b1)) == [], (
+        "B's portfolio named A's records", named(pf.text), named(stored(b1)))
+    assert f"proj:{b_proj}" in {h["id"] for h in pf.json()["holdings"]} and "withheld_positions" not in pf.json()
+
+    #  2. THE HEARTBEAT'S PATH: another person's purchase records the entity's revenue; the rotation's visit runs it
+    _rev.record_event(b1, "revenue", R, "marketplace_sale", ref=f"w1695-sale-{run}",
+                      note="w1695 a sale of the entity's listing (virtual WST)")
+    held = fund()
+    out = _lv.operate_vsb(b1)
+    d_beat = round(fund() - held, 2)
+    assert (out or {}).get("cycle_ran") is True and (out or {}).get("revenue_recognised_wst") == R, out
+    assert named(json.dumps(out)) == [], ("the heartbeat's cycle named A's records", named(json.dumps(out)))
+    assert named(portfolio(hb, b1).text) == [] and named(stored(b1)) == [], "the heartbeat recorded A's positions"
+    assert (V._load_portfolio()[b1]["holdings"][f"proj:{b_proj}"]["rounds"]) == 2, "the heartbeat recorded no round"
+
+    #  3. A'S OWN CYCLE still scores and names A's project, and none of B's
+    c_a, d_a, text_a = cycle(ha, a_vid)
+    assert f"proj:{a_proj}" in {p["id"] for p in c_a["venture_investment"]["positions"]} and canary in text_a
+    assert not [m for m in (bmark, b_proj, b1, b2) if m in text_a], "A's cycle named B's records"
+    assert canary in portfolio(ha, a_vid).text, "A's portfolio does not name A's own project"
+
+    #  4. MONEY: the twin, on the same revenue, with the federation view the base read
+    with monkeypatch.context() as m:
+        m.setattr(V, "cycle_reader", lambda vsb_id: (None, None))
+        c_t, d_t, text_t = cycle(hb, b2)
+    assert canary in json.dumps(c_t["venture_investment"]), "the federation view named nothing of A's: no comparison"
+
+    def money(c):
+        fee, cf = c["platform_fee"], dict(c.get("capital_fund_contribution") or {})
+        return (c["intake_revenue"], c["homeostasis_reserves"], c["distributable_profit"], c["split_base_wst"],
+                (fee["fee_wst"], fee["split_base_wst"], fee["posted"], fee["exempt"], fee["simulated"]),
+                {k: v["amount_wst"] for k, v in c["circulation"].items()},
+                (cf.get("amount_wst"), cf.get("contributed", True)), c["owner_accrual"]["amount_wst"],
+                c["venture_investment"]["budget_wst"])
+    assert money(c_b) == money(c_t) == money(c_a), ("the candidates' view moved money", money(c_b), money(c_t))
+    assert c_b["platform_fee"]["posted"] is True and c_b["platform_fee"]["fee_wst"] > 0, c_b["platform_fee"]
+    share = c_b["circulation"]["capital_fund"]["amount_wst"]
+    assert share > 0 and d_b == d_t == d_a == d_beat == share, ("the Capital Fund's posting", d_b, d_t, d_a, d_beat)
+    for c in (c_b, c_t, c_a):
+        vi = c["venture_investment"]
+        assert round(sum(p["amount_wst"] for p in vi["positions"]), 2) == vi["budget_wst"] == c["circulation"][
+            "user_projects"]["amount_wst"], vi["budget_wst"]
+    reader_a = V.cycle_reader(a_vid)[0]
+    every = [c["id"] for c in V.real_candidates(exclude_vsb=a_vid)]
+    own = [c["id"] for c in V.real_candidates(exclude_vsb=a_vid, user=reader_a)]
+    assert own == [i for i in every if i in set(own)] and f"proj:{a_proj}" in own and not {
+        f"proj:{b_proj}", f"vsb:{b1}", f"vsb:{b2}"} & set(own), "the owner's view is not the federation view less others'"
+
+    #  5. POSITIONS RECORDED EARLIER: the twin's store holds A's; its portfolio does not name them
+    raw = V._load_portfolio()[b2]
+    assert named(json.dumps(raw)) != [], "the twin's store holds none of A's positions"
+    mine = {f"proj:{b_proj}", f"vsb:{b1}"}
+    hidden = [h for h in raw["holdings"].values() if h["id"] not in mine]
+    pf = portfolio(hb, b2)
+    body = pf.json()
+    wh = body.get("withheld_positions") or {}
+    assert pf.status_code == 200 and named(pf.text) == [], ("the portfolio named A's earlier positions", named(pf.text))
+    assert {h["id"] for h in body["holdings"]} == {h["id"] for h in raw["holdings"].values()} - {h["id"] for h in hidden}
+    assert (wh.get("holdings"), wh.get("invested_wst"), wh.get("last_funding_entries")) == (
+        len(hidden), round(sum(h["invested_wst"] for h in hidden), 2), len(hidden)), wh
+    assert round(sum(h["invested_wst"] for h in body["holdings"]) + wh["invested_wst"], 2) == body["invested_total"]
+    #  review 2: what reached a withheld position and what came back from it are said too, so funded_total_wst and
+    #  returns_total reconcile with the holdings shown. A return is recorded on one of A's positions and a credit to
+    #  it is written by the portfolio's own funding writer, as a cycle before this round would have recorded them
+    hid = hidden[0]["id"]
+    V.record_return(b2, hid, 1.25, memo="w1695 a return on an earlier position")
+    V._record_funding_outcome(b2, 1.0, "w1695: a credit a cycle before W1695 made",
+                              [{"id": hid, "amount_wst": 7.5}], [])
+    pf = portfolio(hb, b2)
+    body = pf.json()
+    wh = body.get("withheld_positions") or {}
+    assert pf.status_code == 200 and named(pf.text) == [], ("the portfolio named A's earlier positions", named(pf.text))
+    assert (wh.get("holdings"), wh.get("funded_wst"), wh.get("returned_wst"), wh.get("last_funding_entries")) == (
+        len(hidden), round(sum(float(h.get("funded_wst") or 0) for h in hidden) + 7.5, 2), round(sum(
+            float(h.get("returned_wst") or 0) for h in hidden) + 1.25, 2), 1), wh
+    for shown, held, total in (("funded_wst", "funded_wst", "funded_total_wst"),
+                               ("returned_wst", "returned_wst", "returns_total"),
+                               ("invested_wst", "invested_wst", "invested_total")):
+        assert round(sum(float(h.get(shown) or 0) for h in body["holdings"]) + wh[held], 2) == body[total], (
+            total, body[total], wh)
+    #  the board pack carries the same count and total, names none of A's, and says what it withholds
+    bp = client.get("/api/v1/economy/board-pack", headers=hb, params={"vsb_id": b2})
+    vp = (bp.json() if bp.status_code == 200 else {}).get("venture_portfolio") or {}
+    assert bp.status_code == 200 and named(bp.text) == [], ("the board pack named A's records", named(bp.text))
+    assert (vp.get("positions"), vp.get("invested_total_wst"), vp.get("withheld_positions")) == (
+        body["positions_count"], body["invested_total"], wh), vp
+
+    #  6. THE CANDIDATES PANEL: the view B's cycle reads, for B and for the administrator opening B's entity
+    for h in (hb, howner):
+        r = client.get("/api/v1/economy/ventures/candidates", headers=h, params={"vsb_id": b1, "top": 50})
+        assert r.status_code == 200 and named(r.text) == [] and f"proj:{b_proj}" in r.text, (named(r.text), r.text[:200])
+
+    #  7. WHAT W442 KEPT, AND THE READERS AROUND IT
+    reader_o, basis_o = V.cycle_reader(o_vid)
+    assert {f"proj:{a_proj}", f"proj:{b_proj}"} <= {c["id"] for c in V.real_candidates(exclude_vsb=o_vid, user=reader_o)}
+    reader_n, basis_n = V.cycle_reader(f"w1695-no-such-entity-{run}")
+    assert reader_n is None and "names no owner" in basis_n, basis_n
+    lone, torn = f"w1695-lone-{run}", f"w1695-torn-{run}"
+    try:
+        _vsb._save_vsb({"vsb_id": lone, "owner_id": f"w1695-no-account-{run}", "name": f"W1695 lone {run}"})
+        reader_l = V.cycle_reader(lone)[0]
+        seen = {c["id"] for c in V.real_candidates(exclude_vsb=lone, user=reader_l)}
+        assert reader_l is not None and not seen & {f"proj:{a_proj}", f"proj:{b_proj}", f"vsb:{a_vid}", f"vsb:{b1}"}
+        _vsb._vsb_path(torn).write_text('{"vsb_id": "w1695 torn', encoding="utf-8")
+        reader_t, basis_t = V.cycle_reader(torn)
+        assert reader_t is not None and V.real_candidates(exclude_vsb=torn, user=reader_t) == [] and (
+            "could not be read" in basis_t), basis_t
+    finally:
+        for v in (lone, torn):
+            _vsb._vsb_path(v).unlink(missing_ok=True)
+
+    #  8. SIGN-IN OFF: one person's install, as before
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    assert V.cycle_reader(b1) == (None, None)
+    adhoc = f"w1695-one-persons-{run}"
+    r = client.post("/api/v1/economy/cycle", json={"vsb_id": adhoc, "revenue": R})
+    vi = (r.json().get("cycle") or {}).get("venture_investment") or {}
+    assert r.status_code == 200 and "candidates_read_as" not in vi and canary in json.dumps(vi), r.text[:300]
+    assert "withheld_positions" not in client.get("/api/v1/economy/ventures/portfolio", params={"vsb_id": adhoc}).json()
+
+    #  9. A RECORD THE STORES NO LONGER HOLD (review 1): A deletes A's project (sign-in on again). The twin's earlier
+    #     position in it is in no harvest now; it is still not named, and still counted with what was invested in it
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    assert f"proj:{a_proj}" in raw["holdings"], "the twin holds no position in A's project: nothing to delete"
+    r = client.request("DELETE", f"/api/v1/projects/{a_proj}", headers=ha,
+                       params={"confirm_title": f"W1695 A project {canary}"})
+    assert r.status_code == 204 and not _pa._path(a_proj).exists(), (r.status_code, r.text[:200])
+    pf = portfolio(hb, b2)
+    gone = (pf.json().get("withheld_positions") or {})
+    assert pf.status_code == 200 and named(pf.text) == [], ("a deleted record's position is named", named(pf.text))
+    assert (gone.get("holdings"), gone.get("invested_wst")) == (wh["holdings"], wh["invested_wst"]), (gone, wh)
+    bp = client.get("/api/v1/economy/board-pack", headers=hb, params={"vsb_id": b2})
+    assert bp.status_code == 200 and named(bp.text) == [], ("the board pack named a deleted record", named(bp.text))
