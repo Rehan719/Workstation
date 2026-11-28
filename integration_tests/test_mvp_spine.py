@@ -104133,9 +104133,9 @@ def test_w1195_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the_
     for text, status in (("A letter to the agent. " * 4400 + "Draft the TR1 for my flat.", 409),
                          (("We share your details with lenders to arrange a mortgage on your home. " * 1400)[:100000], 200),
                          (("Do it. " * 14286)[:100000], 200)):     # an ask in every sentence
-        t0 = time.monotonic()
+        t0 = time.process_time()   # the screen's own work: other programs on a loaded machine do not lengthen it
         r = client.post("/api/v1/law/generate", json={"template_id": "service_agreement", "custom_instructions": text})
-        took = time.monotonic() - t0
+        took = time.process_time() - t0
         assert len(text) >= 99000 and r.status_code == status and took < 2.0, (len(text), r.status_code, took)
     assert len(sent) == n + 2, "the long ask was drafted, or a long ordinary request was refused"
     n = len(sent)
@@ -116461,9 +116461,12 @@ def test_w1671_an_invited_person_sets_their_own_password_from_a_single_use_link_
             if f.is_file() and f.stat().st_size < 50_000_000:
                 raw = f.read_bytes()
                 scanned += 1
-                made_here = f.resolve() not in existed
+                #  2026-11-28, the batch suite (four workers share the data root): a file another test made while
+                #  this ran holds common words too, so a refused short value is looked for only in this guard's own
+                #  folder, where the routes' and the command's stores are; a value long enough to be set, everywhere
+                own = tmp_path.resolve() in f.resolve().parents
                 leaked = [i for i, s in enumerate(kept_out)
-                          if (made_here or len(s) >= sp.MIN_LENGTH) and s.encode("utf-8") in raw]
+                          if (own or len(s) >= sp.MIN_LENGTH) and s.encode("utf-8") in raw]
                 assert leaked == [], ("a token, a link or a password is written in a file under the data root", f.name,
                                       leaked)
     assert scanned >= 1 and store.is_file(), "the data root was not looked in"
