@@ -136,7 +136,7 @@ apps/workstation-superapp/  — Vite + React 18 + TypeScript frontend
                          + domain hubs + all product pages
 ```
 
-> Verified in CI on every push: backend boots clean; **1,330 integration tests passing / 16 skipped** (the full suite run before W1192's commit, 2026-11-22; the whole suite runs on the build server on Linux AND on Windows on every push, both required, and the local full run is retired by the Owner's ruling of 2026-10-13; the figures above it are recomputed by `scripts/readme_figures.py` and asserted by the suite, so they cannot drift again — this one is dated because a test count is only true of a tree); production
+> Verified in CI on every push: backend boots clean; **1,330 integration tests passing / 16 skipped** (the full suite run before W1192's commit, 2026-11-22; the whole suite runs on the build server on Linux on every push and pull request to main, and on Windows in a run a session starts before each merge, by the Owner's decision of 2026-11-28 (W1678; the steps are in `docs/DEPLOYMENT.md`, "Windows before each merge"); both are required for a merge, and the local full run is retired by the Owner's ruling of 2026-10-13; the figures above it are recomputed by `scripts/readme_figures.py` and asserted by the suite, so they cannot drift again — this one is dated because a test count is only true of a tree); production
 > build (`tsc && vite build`) succeeds.
 
 Data persists under `data/` as atomically-written JSON files.

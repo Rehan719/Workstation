@@ -1,13 +1,27 @@
 name: Documentation Quality & Sync
+#  W1678 (2026-11-28) - WEEKLY, AND BY HAND, ONLY. It ran on a push to any branch that changed a .md file: 373 of its
+#  377 November runs, 363 of them on a commit Spine CI also ran. The Owner accepted option A of the private-repo plan
+#  on 2026-11-28 (Actions minutes are paid once the repository is private), so it runs on its Sunday schedule and
+#  when started by hand, and on no push.
 on:
-  push:
-    paths: ['**/*.md', '**/llms.txt', 'agentic_core/constitution/**']
   schedule:
     - cron: '0 0 * * 0'  # Weekly autonomous run
+  workflow_dispatch:
+
+#  W1678 - one run at a time per workflow and ref, as in Spine CI; with no pull_request trigger, no run in progress
+#  is ever cancelled
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   lint-and-sync:
     runs-on: ubuntu-latest
+    #  W1678 (2026-11-28) - BOUNDED. Six sampled runs took 2 to 9 minutes (p90 6.5), almost all of it in
+    #  pip install -e .; twice that is 13. That install varies more than the sample shows: run 1524 (2026-11-14)
+    #  spent 17.7 of its 17.8 minutes in it and passed, and run 1439 (2026-11-13) 10.1 of its 10.2. Twice the
+    #  slowest, so a 2-CPU private runner at half the speed does not end such a run, rounded up to a multiple of 5: 40.
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - name: Set up Python

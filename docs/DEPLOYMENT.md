@@ -3,7 +3,8 @@
 The architecture as configured: **FastAPI backend on Render** ([`render.yaml`](../render.yaml)). The Vite/React
 frontend's Vercel deployment is **retired** (Owner, 2026-10-07; config archived), and **Google Cloud Platform**
 with development / beta / release channels is the planned target (see "Frontend" below). CI ([`.github/workflows/spine.yml`](../.github/workflows/spine.yml))
-boots the backend + runs the integration suite and builds the frontend on every push.
+boots the backend + runs the integration suite and builds the frontend on every push and pull request to `main`; the
+suite on Windows runs before each merge, in a run a session starts by hand (see "Windows before each merge" below).
 
 > Older guides under `_archive/docs/deployment/`, `_archive/docs/deployment_guide.md`, and `_archive/docs/DEPLOY_QEP.md` are kept
 > for reference but this file is the current source of truth.
@@ -999,5 +1000,35 @@ python -m pytest integration_tests -q                         # integration suit
 npm --prefix apps/workstation-superapp run build              # frontend tsc + vite build
 ```
 
-CI (`spine.yml`) runs the backend boot+suite and the frontend build on every push; require it green
-before promoting a deploy.
+CI (`spine.yml`) runs on every push to `main` and every pull request to `main`: the backend boot and suite on
+Linux, the import check, the browser smoke, and the frontend build and rendered tests. Require it green before
+promoting a deploy.
+
+### Windows before each merge (W1678, 2026-11-28)
+
+The Owner's rulings of 2026-10-12 and 2026-10-13 made the suite on Windows (the job "Backend on Windows") required
+for a merge to `main`. On 2026-11-28 the Owner accepted option A of the private-repo plan and its decision 2: the
+suite runs on Windows on demand, before each merge, and not on every push or nightly (a nightly run would test
+`main`, not the branch being merged). Once the repository is private, Actions minutes are paid, and a Windows minute
+costs more than a Linux one. So Backend on Windows runs only in a run started by hand with `windows` true, and a
+merge to `main` follows these steps:
+
+1. The session that asks for the merge starts Spine CI on the branch to be merged with `windows` true:
+   `gh workflow run spine.yml --ref <branch> -f windows=true`, or on GitHub: Actions, Spine CI, Run workflow, with
+   that branch chosen and "windows" ticked.
+2. The merge waits until that run has finished with every job green, Backend on Windows among them.
+3. Only the commit that run tested is merged. A commit pushed to the branch after it needs a new run.
+4. A pull request's own runs show Backend on Windows as skipped. A skipped job is not a pass, and no merge rests on
+   it.
+
+GitHub offers a run started by hand only once the workflow on `main` carries the `workflow_dispatch` trigger, so the
+merge that first brings this workflow to `main` cannot be preceded by such a run. For that merge, the session starts
+the run on `main` with `windows` true straight after the merge, and the next merge waits until it is green.
+
+Runs are grouped by workflow and ref: a pull request's runs are one group, and a run started by hand on its branch
+is another. A newer push to a pull request cancels its run still in progress; a run on
+`main`, or one started by hand, is never cancelled once it has started. Every job has a time limit
+(`timeout-minutes` in both workflows), so a hung job stops at its limit, not at GitHub's 6 hours. The limits were set
+from the job times measured on the public runners in November; once the repository is private, the session reads
+the first runs' job times against them. `documentation_sync.yml` runs weekly, on Sundays, and when started by hand,
+and on no push.

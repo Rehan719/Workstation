@@ -13,7 +13,7 @@ anything. The deploy itself is plan item P4.5, and the switch is the Owner's.
 
 ## 1. Review
 
-- The code is reviewed by its own suite on every push: `.github/workflows/spine.yml` runs the integration suite on Linux and Windows, the production build, a browser smoke and an import check. [observed]
+- The code is reviewed by its own suite on every push and pull request to main: `.github/workflows/spine.yml` runs the integration suite on Linux, the production build, a browser smoke and an import check, and runs the integration suite on Windows before each merge, in a run a session starts by hand (W1678, `docs/DEPLOYMENT.md`). [observed]
 - Two instruments check the perimeter and the tree for private data: `scripts/auth_perimeter.py` lists every route and what guards it, and `scripts/privacy_check.py` searches the tree for private-kind text. `integration_tests/test_no_committed_credentials.py` fails on a committed key. [observed]
 - No person outside this project has reviewed the code, its security or its data handling. [observed]
 - Done looks like this: a written review of one stated commit, covering authentication, authorisation, input handling, the AI boundary and data at rest, where each finding becomes a register row and is closed or accepted by the Owner in writing. [inference]

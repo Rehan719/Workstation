@@ -5,11 +5,31 @@ name: Spine CI (backend suite + frontend build)
 # requirements.txt, plus the production frontend build (tsc + vite). Additive —
 # does not replace the existing workflows.
 
+#  W1678 (2026-11-28) - CI SLIMMED FOR A PRIVATE REPOSITORY. The Owner accepted option A of the private-repo plan on
+#  2026-11-28 (decisions 1 to 3): the repository goes private in early December, Actions minutes are paid from then
+#  on, and the account's monthly spending is capped. The triggers stay a push to main and a pull request to main, and
+#  a run can also be started by hand (workflow_dispatch). Only a run started by hand with "windows" true runs Backend
+#  on Windows (decision 2: on demand, before each merge; the steps are in docs/DEPLOYMENT.md, "Windows before each
+#  merge"). Every job has a time limit, so a hung job stops at its limit and not at GitHub's 6 hours.
 on:
   push:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      windows:
+        description: 'Also run Backend on Windows (a merge to main waits for this run, green)'
+        type: boolean
+        default: false
+
+#  W1678 - ONE RUN AT A TIME PER WORKFLOW AND REF. A newer push to a pull request cancels that pull request's run
+#  still in progress, whose result no longer describes the head. A run on main, or one started by hand, is never
+#  cancelled once it has started: cancel-in-progress is true for a pull_request run only. While a run goes, the next
+#  one on the same ref waits, and GitHub keeps only the newest of those waiting.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # onnxruntime-node (a frontend dependency) downloads its optional CUDA binary from GitHub releases at install
 # time; CI has no GPU, and that download failed twice in a row (504, then 503) on 2026-11-08, failing the
@@ -23,6 +43,9 @@ jobs:
     runs-on: ubuntu-latest
     # W622 (FU-416, Owner-approved 2026-10-07) — a bound, because the suite now runs in parallel and FU-301
     # records that a parallel run has stalled before: a stall must fail the job, not hold the runner for 6 hours.
+    #  W1678 (2026-11-28) - 60 KEPT for 2-CPU private runners: since 13 November this job took 8 to 14 minutes on the
+    #  4-CPU public runners (26 to 27 in early November, before the suite got faster). Twice the slowest of those is
+    #  28 (54 for the early-November suite), inside 60.
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -57,8 +80,17 @@ jobs:
     #  runs. It ran ADVISORY first and was green four rounds running (W688, W689, W690, W691); the Owner then
     #  made it REQUIRED. A failure here now fails the run, a merge waits on it, and the hour-long full suite on
     #  the Owner's machine is retired.
+    #  W1678 (2026-11-28) - ON DEMAND, BEFORE EACH MERGE (the Owner's decision 2 of the private-repo plan, accepted
+    #  2026-11-28): not on every push, and not nightly, since a nightly run would test main and not the branch being
+    #  merged. This job runs only in a run started by hand with "windows" true; on a push or a pull request it is
+    #  skipped, and a skipped job is not a pass. Before each merge to main, a session starts Spine CI on the branch
+    #  with windows true and merges only the commit that run passed (docs/DEPLOYMENT.md, "Windows before each
+    #  merge"). It stays required: its failure fails that run, and the merge waits on it.
     name: Backend on Windows
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.windows == true }}
     runs-on: windows-latest
+    #  W1678 - 75 KEPT for 2-CPU private runners: since 13 November this job took 12 to 22 minutes on the 4-CPU public
+    #  runners (32 to 34 in early November). Twice the slowest of those is 44 (68 for early November), inside 75.
     timeout-minutes: 75
     steps:
       #  W688 - THE FIRST RUN'S FOUR FAILURES WERE ONE CAUSE: a Windows runner checks files out with their line
@@ -86,6 +118,12 @@ jobs:
   import-integrity:
     name: Import integrity — no dangling first-party imports
     runs-on: ubuntu-latest
+    #  W1678 (2026-11-28) - BOUNDED. It had no limit, so a hang ran to GitHub's 360-minute default. The 19 sampled
+    #  runs took 10 to 20 seconds, a p90 of 1 minute as the usage findings count it (whole minutes); twice that is 2.
+    #  Each new limit is the larger of twice the job's p90 and its slowest measured run as a 2-CPU private runner
+    #  would take it (twice as long), rounded up to a multiple of 5 and never under 5, so a slow checkout on such a
+    #  runner is not taken for a hang.
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -102,6 +140,10 @@ jobs:
     #  W757 - pinned: ubuntu-latest moved to 26.04 and Playwright cannot install chromium there ("does not support
     #  chromium on ubuntu26.04-x64"), so every PR's smoke failed before a page was opened. Unpin when it can.
     runs-on: ubuntu-24.04
+    #  W1678 (2026-11-28) - BOUNDED. Run 1258 (2026-11-20) hung in "Install Chromium for Playwright" until GitHub's
+    #  360-minute default ended it. The other 18 sampled runs took 6 to 7 minutes (p90 7); twice that is 14, and
+    #  twice the slowest (6.6) is 13.2, so rounded up to a multiple of 5: 15.
+    timeout-minutes: 15
     # Runs in PARALLEL with the backend suite, so it adds no wall-clock to the pipeline while the
     # suite remains the long pole. Guards the class the response-shape tests cannot see: a page that
     # returns 200 with real bytes and still shows the user nothing (Round 11's Change Control page
@@ -157,6 +199,11 @@ jobs:
   frontend:
     name: Frontend — typecheck + production build
     runs-on: ubuntu-latest
+    #  W1678 (2026-11-28) - BOUNDED. The 19 sampled runs took 2 to 5 minutes (p90 5); twice that is 10, but a
+    #  2-CPU private runner slows this job by more than twice: vitest runs on one worker fewer than the CPUs, so on
+    #  one worker where it had three. The slowest sampled run (1368: 86 s install, 28 s build, 117 s vitest) comes
+    #  to about 10 minutes that way (vitest three times as long, the rest twice), so the limit is 15.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
