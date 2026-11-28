@@ -7,6 +7,71 @@ size is an estimate with its basis, not a promise. The register (docs/FOLLOWUPS.
 re-measured rather than edited when the work moves. It replaces the measurement of 2026-11-10 (HEAD fc9e9c76), which
 put 32 open items at 214–392 rounds; ten of those items have closed since.
 
+## Re-measured 2026-11-27, about 22:50 (W1683): what the re-measure below did not cover, and the gate on the external switch
+
+MEASURED 2026-11-27 (about 22:50) (W1683), read-only, by a workflow of three readers and an adversarial critic,
+against the register, the plan, docs/V45_ROUNDS_PREP.md and the staged rounds' own notes and apply scripts as they
+stood that evening; the critic re-checked every size, and its sizes are the ones used. It sizes what the re-measure
+below (193.25-341 rounds) does not count: the open rows no round carries, the wave-2 rounds' landings and the rows
+they register, wave 3 (W1673-W1676 and the pass workflow), the AI tester passes and the live pass, and a reserve for
+the final audit's arising items, in the order the Owner ruled that evening (OWNER RULING 2026-11-27, about 22:00):
+the build, the final audit, its arising items, the AI tester passes until two in a row find nothing serious, one
+live pass after a redeploy, then real invitations on the Owner's go in January. The re-measure below and the
+measurement of 2026-11-22 below it are kept as they were made.
+
+| What | Pieces | Size (rounds) |
+|---|---|---|
+| Open rows no round carried | 12 | 10-18.75 |
+| Wave 2: landings and seams | 7 | 1.5-3 |
+| Wave 2: the rows it registers | 3 | 2-5 |
+| Wave 3: W1673-W1676 and the pass workflow | 5 | 7.75-12.75 |
+| The AI tester passes' fixes, and the live pass | 2 | 11.5-72 |
+| The final audit's arising items (a reserve) | 1 | 25-100 |
+| Other pieces: two chain blockers, the notice's display, the retest's findings, open questions, the invitations | 6 | 1-5.75 |
+| **All** | **36** | **58.75-217.25** |
+
+In all, about 59-218 rounds beyond the re-measure's 193.25-341: the build step about 22-45 (the open rows 10-18.75;
+wave 2's landings, seams and rows 3.5-8; wave 3 7.75-12.75; the two chain blockers, the notice's display and the
+open questions 1-2.5; the retest's findings 0-3), the final audit's arising items 25-100, the AI tester passes'
+fixes 10-65, the live pass 1.5-7 and the real invitations 0-0.25. W1507's landing would credit 0.25-0.5, not
+deducted. Finishing the build step alone by 2026-12-31 needs about 6.3-11.4 rounds landed a day.
+
+**THE GATE (safety).** FU-1941 (the saved profile the gateway puts before every prompt is screened by nothing) and
+FU-1947 (the fabric, the native-AI console and the AI CEO declare person_entered after the religious-content screen
+alone), both high, and W1508 and W1507, are to be landed AND deployed before the external-model switch is turned on.
+If they are not in the 2-4 December redeploy, the switch stays off at that sitting. The switch stays the Owner's
+(P4.3), and no round sets it.
+
+The twelve open rows, each at the critic's size: FU-1904 (P4.1: any signed-in person can move the promoted local
+model behind the floor or clear its scored history; best landed before any reviewer account, 0.5-1), FU-1905
+(carried by W1222 and W1220, 0-0.25), FU-1906 (P5.18 clause 4, about 30 free-text routes, 3.5-6), FU-1909 (0.75-1.5
+beyond W1539, which is to name it among its rows), FU-1935 (0.5-1), FU-1941 (0.75-1.5, after W1508 and W1507),
+FU-1947 (1-2, after W1508), FU-1962 (0.5-1.5), FU-1984 (0.25-0.5), FU-1985 (a care plan through an entity's general
+deliverable, 1-1.5), FU-1986 (religious teaching through the same door, 1-1.5) and FU-1987 (0.25-0.5). FU-1906's
+first part, FU-1985 and FU-1986 are one door (deliverables._generate) and are built together.
+
+The AI tester passes: 3-7 passes, about 8-17 million tokens each (24 agents: eleven persona agents and thirteen that
+verify, deduplicate and draft rows), 24-119 million in all; their fix rounds 10-65, whose own tokens come to about
+9-57 million, and the audit's arising rounds about 22-88 million more.
+
+Chain blockers found by the builders and fixed in the staged rounds the same evening, before they ran: W1253's
+session test drew route elements, which test_w499 counts, and now draws beside a stand-in with no routes (test_w499
+is in W1253's K line); W1261's pattern of possessives in agentic_core/ai/data_class.py tripped test_w1143, whose
+allowed list now carries it, as it carries W1195's (test_w1143 is in W1261's K line); W1508 adds more such patterns,
+and its integration extends the same list.
+
+Not measurable yet, so these ranges are reserves with a stated basis, not measurements: the final audit's row count
+(its instrument is built and has not run); what the AI persona passes will find, and how many passes give two dry
+ones (the harness does not exist, and what counts as serious is not yet written down); what the live pass and the
+2-4 December retest will find (each depends on an Owner sitting and a redeploy); any rows W1517 registers; whether
+FU-1962 reproduces; what the reviews then still owed would find (two each for W1671 and W1672, and W1508's second);
+and the pieces that wait on an outside party: the solicitor (FU-1817) before FU-1909's texts are published, a
+scholar (FU-1838) before FU-1935's build, and FU-1067's written grant. Since then, by 28 November (about 00:55),
+W1671 and W1672 have each had their two reviews and are integrated.
+
+Measured by read-only agents, and not verified beyond what they read; the result is kept in the cloud session's own
+working folder, outside the tree.
+
 ## Re-measured 2026-11-27 (bed24e79, with the coordinator's queue through W1263), bottom-up, the merged Retry 9 programme
 
 Every round is listed with its size in docs/V45_ROUNDS_PREP.md. The sizes are this page's own where it sized a

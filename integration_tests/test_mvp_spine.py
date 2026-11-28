@@ -112204,6 +112204,12 @@ def test_w1262_the_owners_afternoon_reports_of_2026_11_27_are_recorded_with_thei
         r = rows[rid]
         #  the reports open nothing and close nothing: a round that closes one of these on the Owner's word changes
         #  this leg on purpose
+        #  W1683 (2026-11-28), ON PURPOSE: the credentials row closes in W1683's close step on the Owner's
+        #  reports of 2026-11-27, both its points done; its note keeps this report as it was
+        if rid == creds["id"] and r["status"] != "open":
+            assert (r["status"], r["closed_by"], r["slot"], r["owner_gated"]) == ("done", "W1683", "OWNER", True), (
+                rid, r["status"], r.get("closed_by"))
+            continue
         assert (r["status"], r["slot"], r["owner_gated"]) == ("open", "OWNER", True), (rid, r["status"], "stays open")
     n1817 = after(rows["FU-1817"]["note"], rpt, "FU-1817")
     for name, number in _W1262_FIRMS:
@@ -113550,7 +113556,16 @@ def test_w1501_the_owners_afternoon_rulings_of_2026_11_27_are_recorded_where_rea
     assert len(g2) == 2 and ("It is turned on only after W1242, W1242c and W1258 are deployed, and only by the Owner, as "
                              "step 13 above sets out") in g2[1] and "The tree's default stays off." in g2[1], "part 2G"
     written += [a12, a13]
-    assert noted("FU-1942") == f": {_W1501_PRECAUTION}. The row stays open on its two points.", "the precaution"
+    #  W1683 (2026-11-28), ON PURPOSE: FU-1942 closes in W1683's close step on the Owner's reports of
+    #  2026-11-27; its note keeps this round's words as they were
+    if rows["FU-1942"]["status"] == "open":
+        assert noted("FU-1942") == f": {_W1501_PRECAUTION}. The row stays open on its two points.", "the precaution"
+    else:
+        r1942 = rows["FU-1942"]
+        assert r1942["closed_by"] == "W1683" and (r1942.get("note") or "").count(rm) == 1, "the precaution"
+        assert r1942["note"].split(rm, 1)[1] == f": {_W1501_PRECAUTION}. The row stays open on its two points.", (
+            "the precaution")
+        written.append(r1942["note"].split(rm, 1)[1])
 
     #  3. the five gates whole, W1260's four kept where they were
     assert _W1501_GATES in p32 and _W1501_GATES in n39, "the gates at P5.2 or FU-1839"
@@ -113592,6 +113607,10 @@ def test_w1501_the_owners_afternoon_rulings_of_2026_11_27_are_recorded_where_rea
     for head, line in (("FU-1817 (W1174):", "added to your written questions"), ("FU-1839 (W1192):", "the test waits "
                        "until the site passes your retest"), ("FU-1942 (W1260):", _W1501_PRECAUTION),
                        ("FU-1943 (W1260):", "remove the Editor role")):
+        #  W1683 (2026-11-28), ON PURPOSE: closed, FU-1942 is off the list (close_extra_1683.sh)
+        if head == "FU-1942 (W1260):" and rows["FU-1942"]["status"] != "open":
+            assert head not in raw_still, (head, "is closed and still on the list")
+            continue
         assert raw_still.count("\n    " + head) == 1, (head, "is not on the list once")
         at = raw_still.index("\n    " + head) + 1
         nxt = re.compile(r"\n    (?:FU-\d+ \(W\d+[a-z]?\):|\([A-Z])").search(raw_still, at + len(head))
@@ -118224,3 +118243,376 @@ def test_w1682_the_saved_profile_and_the_fabric_console_and_ceo_calls_are_read_b
         for setter in ('environ["AI_ALLOW_' + 'EXTERNAL"]', "environ['AI_ALLOW_" + "EXTERNAL']",
                        "setenv(" + '"AI_ALLOW_' + 'EXTERNAL"'):     # written in parts: this guard sets no switch either
             assert setter not in src, (rel, setter)
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1683 - the Owner's words and rulings of 27-28 Nov: AI persona testers before any real invitation, the measurement
+#  of 22:50 and its gate, the private-repository plan as accepted, rulings R1-R4 and compliance in-house, FU-1942 closed
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+_W1683_MARK = "(W1683)"
+_W1683_RQ = "OWNER REQUEST 2026-11-27 (about 21:20, in chat)"
+_W1683_RL = "OWNER RULING 2026-11-27 (about 22:00, in chat)"
+_W1683_MS = "MEASURED 2026-11-27 (about 22:50)"
+_W1683_PRV = "PRIVATE-REPO COSTED PLAN READY (2026-11-27, about 23:55 UTC), accepted on 2026-11-28 in chat"
+_W1683_R28 = ("OWNER DIRECTION and RULINGS of 27-28 Nov (the local session's consolidated report of 2026-11-28, about "
+              "01:15 UK time, and its addendum of about 01:35, OWNER RULING: SOLE TRADER FIRST)")
+_W1683_R28S = "OWNER DIRECTION and RULINGS of 27-28 Nov (the consolidated report of 2026-11-28)"
+_W1683_T = {
+    "PASS": ("AI persona testers for the eleven roles before any real invitation: passes in a local sandbox until two "
+             "in a row find nothing serious, then one live pass after a redeploy"),
+    "GO": ("Say go for the first real invitations to the eleven roles, in January 2027, once two AI tester passes in a "
+           "row find nothing serious and the live pass has run"),
+    "ICO": "Pay the ICO data protection fee before the first outside user",
+    "SA": "Register for Self Assessment once trading income passes 1,000 pounds in a tax year",
+    "PACK": ("Build the in-house sole-trader pack, behind sign-in and for the Owner only: a ledger from a bank CSV "
+             "export, a Self Assessment self-employment summary, the ICO fee and business-name disclosure checklist, a "
+             "deadlines calendar, and the company pack drafted and held for a trigger"),
+}
+_W1683_SLOT = {"PASS": ("P4.2", False), "GO": ("OWNER", True), "ICO": ("OWNER", True), "SA": ("OWNER", True),
+               "PACK": ("P5.9", False)}
+_W1683_ACC = {
+    "PASS": "ACCEPT: met when the tester roles, a feedback workflow per role and the persona harness are built",
+    "GO": "ACCEPT: met when the Owner's go for the first real invitations is recorded with its date",
+    "ICO": "ACCEPT: met when the Owner tells the cloud session the date the fee was paid, by kind and never by any "
+           "reference, before any account is made for a person other than the Owner.",
+    "SA": "ACCEPT: met when the Owner tells the cloud session the date of the registration, by kind and never by any "
+          "reference, in the tax year in which trading income first passes 1,000 pounds",
+    "PACK": "ACCEPT: met when, behind sign-in and for the Owner only, each of (a) to (f) is built and driven by a guard "
+            "on made-up figures, each guard driven red",
+}
+_W1683_RWM_HEAD = ("## Re-measured 2026-11-27, about 22:50 (W1683): what the re-measure below did not cover, and the gate "
+                   "on the external switch")
+#  a personal circumstance of any kind, by the kind of word that would name one (health, family, status, work,
+#  earnings, support, money owed): no text this round wrote holds one
+_W1683_CIRCUMSTANCE = (r"\b(?:diagnos\w*|medication|illness|disabilit\w*|pregnan\w*|bereave\w*|divorce\w*|"
+                       r"immigration|unemploy\w*|payslips?|salary|benefits?|allowance|debts?|arrears|bankrupt\w*|"
+                       r"insolven\w*)\b")
+
+
+def test_w1683_the_owners_words_of_27_and_28_november_are_recorded_where_the_work_reads_them_and_nothing_personal_is_written(monkeypatch):
+    """W1683 (records). The Owner's words and rulings of 27-28 Nov, each where the work reads it. Held here:
+    1. five rows, each found by its title, with its slot, its dated source and its ACCEPT: AI persona testers for the
+       eleven roles and their passes (P4.2, a pre-flight of the invited stage), the Owner's go for the real
+       invitations (OWNER), the ICO data protection fee before the first outside user (OWNER), Self Assessment once
+       trading income passes 1,000 pounds in a tax year (OWNER), and the in-house sole-trader pack (P5.9, whose
+       clauses 1, 3 and 4 it serves, its slot_source saying why); W1670's row, found by its title, carries a dated
+       note that the first outside reviewer waits for the dry passes too, gets the live site only, and waits for
+       the ICO fee;
+    2. the plan: dated lines at P4.1, P4.2, P4.3 (the measurement's gate), P5.9 and P5.22, each open item naming only
+       its own rows or OWNER rows; the Owner list's entries for the three OWNER rows, a line under W1670's entry and
+       under FU-1943's, and three paragraphs naming no row (the testers and the order; the private-repository plan
+       as accepted, its step-2 note and nothing on GitHub without the Owner's word; R1-R4 and compliance in-house,
+       with the safeguards); every open owner row on the list and no closed one (test_w594's rule, read here);
+    3. FU-1942 in either state: open, as it stands before the chain's close step, its entry on the list and its line
+       in the notes' Still-yours list; or closed by W1683, its close note saying both points are done, and then off
+       the list (a settled note in its place, naming no row) and off Still yours, settled there
+       (close_extra_1683.sh); test_w1260's rule for its two rows (on the list and in Still yours exactly while open)
+       is read here for FU-1942;
+    4. the local notes: the updated line, the evening's bullet before Still yours, a Still-yours line for each new
+       OWNER row and under W1670's, and every open owner row named (test_w1131's rule, read here);
+    5. docs/REMAINING_WORK_MEASURED.md: a NEW dated section above the re-measure of that afternoon, which still
+       follows the page's opening paragraph and comes before HOW IT WAS MEASURED; its table adds up (36 pieces,
+       58.75-217.25 rounds); it states the safety gate; and it holds nothing the earlier guards read first (no item
+       heading, no 'registered up to', no total line of the old kind);
+    6. no text the round wrote names a host or domain, an e-mail or network address, a telephone number, a postcode,
+       a bank detail, a repository's owner, a model id, a person by a title or a personal circumstance of any kind
+       (by the kind of word that would name one), or gives anyone a gendered pronoun; the words of the Owner's own
+       reports are kept out by the round's apply before it writes, and are held nowhere in the tree, not even as
+       digests (a digest of a short word is read back with a word list);
+    7. no switch is set."""
+    import json
+    import pathlib
+    import re
+    from agentic_core import plan_followups as _fu
+    root = pathlib.Path(__file__).resolve().parents[1]
+    flat = lambda t: " ".join(t.split())   # noqa: E731
+    read = lambda rel: (root / rel).read_text(encoding="utf-8")   # noqa: E731
+    reg = json.loads(read("docs/FOLLOWUPS.json"))["items"]
+    rows = {r["id"]: r for r in reg}
+    fable = read("docs/FABLE_DELIVERY_PROMPT.md")
+    notes = read("docs/RESUME_ON_MY_MACHINE.md")
+    written = []
+
+    def span(text, start, end, what):
+        """The text from `start` to the first `end` after it, both included: one passage this round wrote."""
+        assert text.count(start) == 1, (what, "does not carry once", start[:70], text.count(start))
+        i = text.index(start)
+        assert end in text[i:], (what, "does not end as written", end[:70])
+        return text[i:text.index(end, i) + len(end)]
+
+    #  1. the rows
+    ids = {}
+    for k, title in _W1683_T.items():
+        hit = [r for r in reg if r.get("title") == title]
+        assert len(hit) == 1, (k, "is not registered once by its title", len(hit))
+        r = hit[0]
+        ids[k] = r["id"]
+        slot, gated = _W1683_SLOT[k]
+        #  each waits on the work or the Owner: a round that closes one on its ACCEPT changes this leg on purpose
+        assert (r["slot"], bool(r["owner_gated"]), r["status"]) == (slot, gated, "open"), (k, r["slot"], r["status"])
+        assert r["source"].startswith("W1683 (") and r.get("slot_source", "").startswith(slot + " ("), (k, r["source"])
+        assert _W1683_ACC[k] in r["why"] and r["why"].rindex("ACCEPT: ") > len(r["why"]) // 2, (k, "no ACCEPT at its end")
+        written += [r["title"], r["why"], r["source"], r["slot_source"]]
+    w = {k: flat(rows[i]["why"]) for k, i in ids.items()}
+    assert w["PASS"].startswith(f"{_W1683_RQ} {_W1683_MARK}, the Owner's words: I want a finished product before "
+                                "inviting actual teachers"), "the testers' row is not dated by the request"
+    for s in (f"{_W1683_RL} {_W1683_MARK}, the Owner's words: I want the first AI tester pass to run after the build "
+              "work is complete and final audit is done with any items arising completed.",
+              "(a teacher, an adult learner, a child learner, a scholar, an enterprise participant, a science, a law, a "
+              "care and an employment reviewer, an enterprise founder, and a Foundation or funder)",
+              "every persona's feedback is labelled AI-simulated everywhere and never counts as a real person's evidence",
+              "a tester or AI account never approves or releases held religious content",
+              "no child account ever exists on the live site, and the child persona runs only in a local sandbox",
+              "no persona composes Quran Arabic or scores a recitation",
+              "its tester accounts marked synthetic and within the provider's monthly cap",
+              "(2) the final audit (P5.22) runs and lands; (3) every item arising from the audit is closed; (4) only then "
+              "the first AI tester pass", "the passes repeating until two in a row find nothing serious; (5) then one "
+              "live pass on the site, after a redeploy", "(6) then real invitations, on the Owner's go in January",
+              "What counts as serious is not yet written down"):
+        assert s in w["PASS"], ("the testers' row does not say", s[:70])
+    assert w["GO"].startswith(f"{_W1683_RL} {_W1683_MARK}: step 6 of the order") and "so that invitation also waits for "\
+        "step 4's dry passes, not only the retest" in w["GO"], "the go row"
+    assert w["ICO"].startswith(f"{_W1683_R28} {_W1683_MARK}") and "the ICO data protection fee is paid before the first "\
+        "outside user" in w["ICO"] and "No reference, payment detail or bank detail is written" in w["ICO"], "the fee"
+    for s in ("ruling R4, SOLE TRADER FIRST: no company now", "once trading income passes 1,000 pounds in a tax year",
+              "only above 50,000 pounds from April 2026, 30,000 pounds from April 2027 and 20,000 pounds from April 2028",
+              "a paying customer or an organisation contract; more than a handful of outside users on the legal or care "
+              "tools; investment or a partner; or profits at which a company is cheaper in tax",
+              "The trade mark is filed in the Owner's own name, and no deed or TM16 is made until a company exists."):
+        assert s in w["SA"], ("the Self Assessment row does not say", s[:70])
+    for s in ("compliance and IP work is done in-house", "(a) a ledger from a bank CSV export, the Owner confirming each "
+              "category, receipts kept privately", "(b) a Self Assessment self-employment summary (income, allowable "
+              "expenses and pre-trading expenses from the first day)", "(c) the ICO data protection fee",
+              "(d) the business-name disclosure", "(e) the company pack", "drafted and held until a trigger arrives",
+              "(f) a deadlines calendar", "the Owner's financial records, bank data, receipts, address, legal name and "
+              "personal circumstances never enter a tracked file or a register row", "never raw transactions or names",
+              "run in-house without a model", "prepared, checked, not advice, and that the Owner is responsible"):
+        assert s in w["PACK"], ("the pack's row does not say", s[:70])
+    src = flat(rows[ids["PACK"]]["slot_source"])
+    assert all(c in src for c in ("clause 1", "clause 3", "clause 4", "P5.9's ACCEPT", "P5.9's BOUNDARY")), src[:200]
+    #  review 2: the pack serves P5.9's ACCEPT for those three clauses only, never for its legs between test entities
+    assert src.startswith("P5.9 (an entity's money on paper)") and "serve P5.9's ACCEPT for those three clauses only" \
+        in src and "settlement and reconciliation legs between registered test entities are not the pack's" in src, src
+    h70 = [r for r in reg if r.get("title") == "Invite the first outside reviewer, early January 2027, after the final "
+           "audit"]
+    assert len(h70) == 1, "W1670's row is not registered once by its title"
+    r1990 = h70[0]["id"]
+    n70 = flat(h70[0].get("note") or "")
+    assert n70.count(f"{_W1683_RL} {_W1683_MARK}") == 1, "the first outside reviewer's row has not this round's note"
+    n70 = n70[n70.index(f"{_W1683_RL} {_W1683_MARK}"):]
+    for s in ("this invitation also waits for two AI tester passes in a row that find nothing serious",
+              "a fifth [CONFIRM] line", "the reviewer gets the live site only", f"before the first outside user "
+              f"({ids['ICO']})"):
+        assert s in n70, ("the first outside reviewer's note does not say", s)
+    written.append(n70)
+
+    #  2. the plan's items
+    def item(slot):
+        m = re.search(r"\n " + re.escape(slot) + r" ", fable)
+        assert m, (slot, "has no item")
+        pos = fable.index("\n", m.start() + 1) + 1
+        while fable.startswith("      ", pos):
+            pos = fable.index("\n", pos) + 1
+        return flat(fable[m.start():pos])
+    p41 = item("P4.1")
+    assert p41.index("OWNER REQUEST 2026-11-27 (about 20:05, from the Owner's local session) (W1670)") < p41.index(
+        f"{_W1683_RL} {_W1683_MARK}"), "P4.1's line is not after W1670's"
+    lines = {
+        "P4.1": span(p41, f"{_W1683_RL} {_W1683_MARK}: the first outside reviewer's invitation ({r1990}) also waits",
+                     f"before the first outside user ({ids['ICO']}).", "P4.1"),
+        "P4.2": span(item("P4.2"), f"{_W1683_RQ} and {_W1683_RL} {_W1683_MARK}: before any real person in eleven roles",
+                     f"before the ICO data protection fee is paid ({ids['ICO']}).", "P4.2"),
+        "P4.3": span(item("P4.3"), f"{_W1683_MS} {_W1683_MARK}, the measurement's safety gate",
+                     "No round sets the switch.", "P4.3"),
+        "P5.9": span(item("P5.9"), f"{_W1683_R28S} {_W1683_MARK}: compliance and IP work is done in-house",
+                     "nothing is filed, sent or paid by the platform.", "P5.9"),
+        "P5.22": span(item("P5.22"), f"{_W1683_RL} {_W1683_MARK}: the first AI tester pass runs only after the build is "
+                      "complete", "(docs/REMAINING_WORK_MEASURED.md).", "P5.22"),
+    }
+    for slot, s in (("P4.1", f"{_W1683_PRV} {_W1683_MARK}, decision 5"), ("P4.1", "the reviewer gets the live site only"),
+                    ("P4.2", f"each role is first filled by an AI persona tester that uses the product as that role and "
+                             f"files feedback ({ids['PASS']})"), ("P4.2", f"on the Owner's go in January ({ids['GO']})"),
+                    ("P4.2", "The invited stage therefore also waits on those passes."),
+                    ("P4.3", "FU-1941 and FU-1947, and W1508 and W1507, are landed and deployed before the external-model "
+                             "switch is turned on; if they are not in the 2-4 December redeploy, the switch stays off at "
+                             "that sitting"),
+                    ("P5.9", f"The sole-trader pack ({ids['PACK']}) rides this item"),
+                    ("P5.9", "This item's BOUNDARY stays for every entity's books"),
+                    ("P5.22", "this audit has run and landed, and every item arising from it is closed"),
+                    ("P5.22", "a reserve of 25-100 rounds is held for this audit's arising items")):
+        assert s in lines[slot], (slot, "does not say", s[:70])
+    open_slots = {i["slot"] for i in _fu.plan_items(fable) if not i["done"]}
+    for slot, text in lines.items():   # an open item names only its own rows or OWNER rows (W473)
+        for rid in set(re.findall(r"\bFU-\d+\b", text)):
+            if slot in open_slots and rows[rid]["status"] == "open":
+                assert rows[rid]["slot"] in (slot, "OWNER"), (slot, "names", rid, "which rides", rows[rid]["slot"])
+    written += list(lines.values())
+
+    #  2. the plan's Owner list
+    raw_still = fable.split("STILL WITH THE OWNER", 1)[1].split("THAT IS THE WHOLE LIST.", 1)[0]
+    still = flat(raw_still)
+    for k, head, end in (("GO", "ruled on 2026-11-27 (about 22:00): say go for the first real invitations",
+                          "into the first half of January."),
+                         ("ICO", "directed on 28 November: pay the ICO data protection fee before the first outside user",
+                          "never by any reference."),
+                         ("SA", "ruled on 28 November (R4, sole trader first): register for Self Assessment",
+                          "never the reference.")):
+        written.append(span(still, f"{ids[k]} (W1683): {head}", end, (k, "the list's entry")))
+    e70 = still.index(f"{r1990} (W1670):")
+    l70 = span(still, "Ruled on 2026-11-27 (about 22:00) (W1683), as the cloud session recommended", f"the ICO data "
+               f"protection fee ({ids['ICO']}).", "the reviewer's line")
+    assert e70 < still.index("go, in January; no round sends one.", e70) < still.index(l70) < still.index(
+        f"{ids['GO']} (W1683):"), "the reviewer's line is not under its entry, after the entry's own words"
+    assert "your saved reply now carries a fifth [CONFIRM] line" in l70 and "the live site only" in l70, l70
+    l43 = span(still, "Measured on 2026-11-27 (about 22:50) (W1683), a safety gate for your switch",
+               "(docs/REMAINING_WORK_MEASURED.md).", "the gate's line")
+    assert still.index("FU-1943 (W1260):") < still.index(l43) < still.index("FU-1946 (W1262):"), "the gate's line"
+    paras = {
+        "testers": span(still, "(Asked in chat on 2026-11-27, about 21:20, and ruled that evening, about 22:00",
+                        "under your key's entry above.)", "the testers' paragraph"),
+        "private": span(still, "(The costed plan for making the repository private, put to you on 2026-11-27",
+                        "going private does not undo copies already made.)", "the private-repository paragraph"),
+        "rulings": span(still, "(The consolidated report of your local session of 28 November", "and that you are "
+                        "responsible.)", "the rulings' paragraph"),
+    }
+    for k, s in (("testers", "each of these eleven roles is first filled by an AI persona"),
+                 ("testers", "only then the first AI tester pass, in a local sandbox with synthetic records, the passes "
+                             "repeating until two in a row find nothing serious"),
+                 ("testers", "then real invitations, on your go in January"),
+                 ("testers", "The first outside reviewer's invitation waits for the dry passes too"),
+                 ("private", "accepted on 28 November in your words \"for A + $20 cap\" and, for its decision 6, \"yes\""),
+                 ("private", "a $20 account budget for Actions that stops usage at the cap"),
+                 ("private", "your legal name only after the repository is private"),
+                 ("private", "that you add the GitHub payment method later, on the switch day, just before step 4"),
+                 ("private", "Nothing changes on GitHub, and nothing is filed or paid, without your word"),
+                 ("rulings", "R1, future versions all rights reserved"), ("rulings", "R2, the trade mark, filed by you in "
+                                                                         "your own name"),
+                 ("rulings", "R3, going private, the costed plan first"), ("rulings", "R4, SOLE TRADER FIRST: no company now"),
+                 ("rulings", "no deed or TM16 until a company exists"),
+                 ("rulings", "compliance and IP work is done in-house"),
+                 ("rulings", "your financial records, bank data, receipts, address, legal name and personal "
+                             "circumstances never enter a tracked file or a register row")):
+        assert s in paras[k], (k, "does not say", s[:70])
+    for k, p in paras.items():
+        assert not re.search(r"\bFU-\d+\b", p), (k, "the paragraph names a row")
+    written += [l70, l43] + list(paras.values())
+    gated = [r for r in reg if r.get("owner_gated") or r.get("slot") == "OWNER"]
+    assert [r["id"] for r in gated if r["status"] == "open" and r["id"] not in raw_still] == [], "an open owner row is " \
+        "not on the list"
+    assert [r["id"] for r in gated if r["status"] != "open" and r["id"] in raw_still] == [], "a closed owner row is " \
+        "still on the list"
+
+    #  3. FU-1942 in either state: before the chain's close step, or after it and its after-close step
+    r42 = rows["FU-1942"]
+    yours = flat(notes.split("- **Still yours:**", 1)[1].split("\n- **", 1)[0])
+    settled = ("(The credentials of your ruling 7 of 2026-11-27 are settled, and that row is closed (W1683), from your "
+               "reports of 2026-11-27")
+    if r42["status"] == "open":
+        assert "FU-1942 (W1260):" in still and "(FU-1942)" in yours and settled not in still, "FU-1942, still open"
+    else:
+        assert (r42["status"], r42["closed_by"]) == ("done", "W1683"), ("FU-1942 is closed by another round", r42)
+        cn = flat(r42.get("close_note") or "")
+        for s in ("Closed on the Owner's reports of 2026-11-27, by kind and never by value, both open points done.",
+                  "made the changes themselves, the accounts that matter first",
+                  "the two priority sites still flagged were deleted",
+                  "almost certainly OpenAI or Google Cloud", "so nothing is left to revoke",
+                  "No session saw, typed or stored a password"):
+            assert s in cn, ("FU-1942's close note does not say", s)
+        #  closed, so off the list and off Still yours, settled in both (close_extra_1683.sh after the close step)
+        assert "FU-1942" not in raw_still and "(FU-1942)" not in yours, ("FU-1942 is closed and still asked about: run "
+                                                                          "close_extra_1683.sh after the close step")
+        sl = span(still, settled, "No session saw, typed or stored a secret.)", "the settled note")
+        assert "on the evening of 2026-11-27 you made the reuse check and the changes yourself" in sl, sl[:300]
+        sn = span(flat(notes), "- **Settled on 2026-11-27:** the credentials of ruling 7 (FU-1942, closed W1683)",
+                  "The credential history scan (W1208) and the stale branches stay yours.", "the notes' settled bullet")
+        assert not re.search(r"\bFU-\d+\b", sl), "the settled note names a row"
+        written += [cn, sl, sn]
+
+    #  4. the local notes
+    upd = re.search(r"Updated (20\d\d-\d\d-\d\d) \(([^)]*)\)\.", flat(notes))
+    assert upd and upd.group(1) >= "2026-11-28" and "W1683" in upd.group(2).split(", "), "the notes' updated line"
+    nhead = "- **Asked and ruled on the evening of 2026-11-27, and ruled on 28 November:**"
+    assert notes.count(nhead) == 1 and notes.index("- **Ruled on the afternoon of 2026-11-27:**") < notes.index(
+        nhead) < notes.index("- **Still yours:**"), "the notes' bullet"
+    nb = flat(notes.split(nhead, 1)[1].split("\n- **", 1)[0])
+    for s in ("to be filled first by an AI persona tester", "the first outside reviewer waits for the dry passes too",
+              "a safety gate: FU-1941 and FU-1947, and W1508 and W1507, landed and deployed before the external switch "
+              "is turned on", "option A with a $20 cap", "nothing changes on GitHub without your word",
+              "sole trader first, with Self Assessment once trading income passes £1,000 in a tax year",
+              "your financial records, address, legal name and personal circumstances never enter a tracked file"):
+        assert s in nb, ("the notes' bullet does not say", s)
+    written.append(nb)
+    for k, s, end in (("GO", "In January 2027, once two AI tester passes in a row have found nothing serious",
+                       "no round sends one."),
+                      ("ICO", "Before the first outside user, the first outside reviewer included: paying the ICO data "
+                              "protection fee", "never a reference."),
+                      ("SA", "Once trading income passes £1,000 in a tax year: registering for Self Assessment",
+                       "never the reference.")):
+        said = span(yours, s, end, (k, "the notes' Still-yours line"))
+        assert f"({ids[k]})" in said, (k, "the notes' line does not name the row")
+        written.append(said)
+    y70 = yours[yours.index("inviting the first outside reviewer"):]
+    y70 = span(y70, "As you ruled on 2026-11-27 (about 22:00), with the cloud session's recommendation",
+               "the reviewer gets the live site only.", "the reviewer's notes line")
+    assert yours.index(f"({r1990})") < yours.index(y70) < yours.index(f"({ids['GO']})"), "the reviewer's notes line"
+    assert "nothing serious. From 28 November, it also waits for the ICO data protection fee" in y70, y70
+    written.append(y70)
+    waiting = [r["id"] for r in reg if r.get("status") == "open" and (r.get("owner_gated") or r.get("slot") == "OWNER")]
+    assert [rid for rid in waiting if not re.search(re.escape(rid) + r"(?!\d)", notes)] == [], "an open owner row is " \
+        "not named in the notes"
+
+    #  5. the measurement: a new dated section above the afternoon's, which is kept where it was
+    rwm = read("docs/REMAINING_WORK_MEASURED.md")
+    at = "## Re-measured 2026-11-27 (bed24e79, with the coordinator's queue through W1263)"
+    assert rwm.startswith("# Remaining work, measured — 2026-11-22 (HEAD ") and rwm.count(_W1683_RWM_HEAD) == 1
+    assert rwm.index("ten of those items have closed since.") < rwm.index(_W1683_RWM_HEAD) < rwm.index(at) < rwm.index(
+        "HOW IT WAS MEASURED:"), "the new section is not above the afternoon's, after the opening paragraph"
+    sec = rwm[rwm.index(_W1683_RWM_HEAD):rwm.index(at)]
+    for bad in ("HOW IT WAS MEASURED", "registered up to", "\n## P", "**All open items:"):
+        assert bad not in sec, ("the new section holds what an earlier guard reads first", bad)
+    assert not re.search(r"(?m)^\| P[1-5]", sec), "the new section has a phase row an earlier guard would read"
+    got = re.findall(r"^\| ([^|*]+?) \| (\d+) \| (\d+(?:\.\d+)?)-(\d+(?:\.\d+)?) \|$", sec, re.M)
+    tot = re.search(r"^\| \*\*All\*\* \| \*\*(\d+)\*\* \| \*\*(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\*\* \|$", sec, re.M)
+    assert len(got) == 7 and tot, ("the section's table", got)
+    assert int(tot.group(1)) == sum(int(g[1]) for g in got) == 36, "the pieces do not add up"
+    assert abs(float(tot.group(2)) - sum(float(g[2]) for g in got)) < 1e-9 and tot.group(2) == "58.75", "the low sizes"
+    assert abs(float(tot.group(3)) - sum(float(g[3]) for g in got)) < 1e-9 and tot.group(3) == "217.25", "the high sizes"
+    fs = flat(sec)
+    for s in (f"{_W1683_MS} {_W1683_MARK}", "The re-measure below and the measurement of 2026-11-22 below it are kept "
+              "as they were made.", "**THE GATE (safety).** FU-1941", "are to be landed AND deployed before the "
+              "external-model switch is turned on. If they are not in the 2-4 December redeploy, the switch stays off at "
+              "that sitting.", "about 59-218 rounds beyond the re-measure's 193.25-341",
+              "needs about 6.3-11.4 rounds landed a day", "not verified beyond what they read"):
+        assert s in fs, ("the measurement's section does not say", s[:70])
+    written.append(sec)
+
+    #  6. nothing the round wrote names a person, an address, a host, a bank detail or a circumstance; no pronoun
+    stem = "workstation" + "idbo"
+    for text in written:
+        low = text.lower()
+        assert stem not in low and "github.com" not in low, ("the domain or a host", text[:120])
+        assert not re.search(r"\b[a-z0-9-]+\.(?:co\.uk|org\.uk|com|net|org|io|ai|dev|uk|gov)\b", low), ("a host", text[:120])
+        assert not re.search(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", text), ("an e-mail address", text[:120])
+        assert not re.search(r"\b\d{1,3}(?:\.\d{1,3}){3}\b", text), ("a network address", text[:120])
+        assert not re.search(r"(?<![\w.-])(?:\+44\s?\d|0\d)[\d \-]{8,13}\d\b", text), ("a telephone number", text[:120])
+        assert not re.search(r"\b[A-Z]{1,2}\d[A-Z\d]?\s+\d[A-Z]{2}\b", text), ("a postcode", text[:120])
+        assert not re.search(r"\b\d{2}-\d{2}-\d{2}\b|\b\d{8}\b|\bGB\d{2}\s?[A-Z]{4}", text), ("a bank detail", text[:120])
+        assert not re.search(r"\b[\w-]+/Workstation\b", text), ("a repository's owner", text[:120])
+        assert not re.search(r"\b(?:Mr|Mrs|Ms|Miss|Dr)\.?\s+[A-Z][a-z]+", text), ("a person named", text[:120])
+        assert not re.search(r"\b(?:he|him|his|himself|she|her|hers|herself)\b", low), ("a gendered pronoun", text[:120])
+        assert not re.search(r"\bclaude-[a-z0-9-]*\d", low), ("a model id", text[:120])
+        assert not re.search(_W1683_CIRCUMSTANCE, low), ("a personal circumstance", text[:120])
+        assert not re.search(r"\b(?:AUTH_ENABLED|SELF_SERVE_SIGNUP\w*|AI_ALLOW_EXTERNAL|REAL_MONEY_ENABLED)\b\s*[=:]",
+                             text), ("a switch is set in the round's words", text[:120])
+
+    #  7. no switch is set
+    for name in ("AUTH_ENABLED", "SELF_SERVE_SIGNUP_ENABLED", "AI_ALLOW_EXTERNAL", "REAL_MONEY_ENABLED"):
+        monkeypatch.delenv(name, raising=False)
+    from agentic_core.config import Settings
+    from agentic_core.auth import core as _auth
+    from agentic_core.ai.native import model_resource as _mr
+    from agentic_core.economy import owner_payments as _op
+    assert Settings().auth_enabled is False and _auth.self_serve_signup_enabled() is False, "a sign-in switch is on"
+    assert _mr.external_allowed() is False and _op.REAL_MONEY_ENABLED is False, "the external or real-money switch is on"
+    env = read(".env.example")
+    assert "\nAI_ALLOW_EXTERNAL=false\n" in env and "\nAUTH_ENABLED=false " in env, "the example environment sets a switch"

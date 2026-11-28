@@ -3,7 +3,7 @@
 When you want to continue locally, open Claude Code (Claude Opus 5.5) **in your local clone** (`~\Workstation`)
 and paste the block below as your first message. Nothing else is needed.
 
-Updated 2026-11-27 (W1131, W1164, W1184, W1187, W1188, W1190, W1191, W1192, W1193, W1193b, W1193c, W1199, W1193d, W1234, W1260, W1262, W1501, W1670). The cloud session works in 8-hour cycles into December, until the plan's
+Updated 2026-11-28 (W1131, W1164, W1184, W1187, W1188, W1190, W1191, W1192, W1193, W1193b, W1193c, W1199, W1193d, W1234, W1260, W1262, W1501, W1670, W1683). The cloud session works in 8-hour cycles into December, until the plan's
 build items are closed and the final audit has run (2026-12-31 at the latest), and pushes to `main-l1fsqo`. While
 it runs, the local session works on a branch of its own (step 1), so the two never push to the same branch.
 
@@ -204,6 +204,27 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   written questions gain the operating fee's duties, what erasure does to a living entity, the one sentence for
   invited founders, and agreement acceptance, cancellation and refunds (FU-1817). W1501 recorded each where the work
   reads it, and nothing is charged.
+- **Asked and ruled on the evening of 2026-11-27, and ruled on 28 November:** you asked, about 21:20, for each of
+  eleven roles (a teacher, an adult learner, a child learner, a scholar, an enterprise participant, a science, a
+  law, a care and an employment reviewer, an enterprise founder, and a Foundation or funder) to be filled first by
+  an AI persona tester, and ruled, about 22:00, the order: the build complete, the final audit run and landed, its
+  arising items closed, only then the AI tester passes in a local sandbox until two in a row find nothing serious,
+  then one live pass after a redeploy, then real invitations on your go in January; the first outside reviewer waits
+  for the dry passes too, as the cloud session recommended under your standing instruction. Every persona's feedback
+  is labelled AI-simulated and counts as no real person's evidence, and no child account exists on the live site.
+  Measured that evening, about 22:50: about 59-218 rounds beyond the afternoon's re-measure, and a safety gate:
+  FU-1941 and FU-1947, and W1508 and W1507, landed and deployed before the external switch is turned on, or it stays
+  off at the 2-4 December sitting. On 28 November you accepted the costed plan for making the repository private,
+  option A with a $20 cap, and said yes to the all-rights-reserved notice landing in the first push after 1
+  December, your legal name only after the switch; your local session noted that you add the GitHub payment method
+  on the switch day, just before step 4, and nothing changes on GitHub without your word. Your rulings R1 to R4:
+  future versions all rights reserved; the trade mark filed in your own name after a free attorney session; going
+  private, costed first; and sole trader first, with Self Assessment once trading income passes £1,000 in a tax year
+  and a company only on the first trigger, no deed or TM16 until then. Compliance and IP work is done in-house, and
+  your financial records, address, legal name and personal circumstances never enter a tracked file or a register
+  row. Your two reports on the credentials row (your local session's of that evening, and the two priority sites
+  deleted) settle both its points, and it closes in W1683's close step (FU-1942). W1683 recorded each where the work
+  reads it, and nothing is filed or paid.
 - **Still yours:**
   - Merge the open pull request from `main-l1fsqo` when you are ready, or ask the cloud session to merge it
     once green, as you did for PR #463, PR #465 and PR #466.
@@ -279,12 +300,6 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - The price test (FU-1839), as you ruled on 2026-11-27: model C is the launch hypothesis, and the test compares
     £8, £12 and £18, in interviews; it is customer-facing contact, held until the site passes a retest of your live
     walk-through.
-  - This week, as you ruled on 2026-11-27: rotating the live Google API key and the n8n key, checking whether any
-    leaked database password is reused anywhere and changing it where it is, and revoking the openQuran archive's
-    key if you remember its provider (FU-1942). Tell the cloud session the date, by kind and never by value.
-    Reported on 2026-11-27: the Google API key and the n8n key need nothing more (the key was already deleted on
-    2026-11-22; no n8n API key ever existed). Still open: whether a leaked database password was reused anywhere,
-    which you cannot recall, and the openQuran archive's key, whose provider is still unknown.
   - Creating the external model's key at the provider and setting a monthly spend cap of £20 there, once W1242,
     W1242c and W1258 are deployed (FU-1943), as you ruled on 2026-11-27: a small model from the provider the gateway
     already supports (Anthropic), the platform's hourly cap kept. The key is held only where the release machine
@@ -304,6 +319,16 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     they reply yes, their account on the invite page (W1671) with the reviewer role (W1672), and the single-use
     link, valid 72 hours, sent from your own email. The first-sign-in notice is a draft for your approval
     (`docs/business/INVITED_TESTER_NOTICE_DRAFT.md`). Invitations stay held until you say go.
+    As you ruled on 2026-11-27 (about 22:00), with the cloud session's recommendation: it also waits for two AI
+    tester passes in a row that find nothing serious. From 28 November, it also waits for the ICO data protection
+    fee, paid before the first outside user, and the reviewer gets the live site only.
+  - In January 2027, once two AI tester passes in a row have found nothing serious and the live pass has run after
+    the redeploy: your go for the first real invitations to the eleven roles (FU-1998). Until you say go, no round
+    sends one.
+  - Before the first outside user, the first outside reviewer included: paying the ICO data protection fee
+    (FU-1999), yourself, on the ICO's own page. Tell the cloud session the date, never a reference.
+  - Once trading income passes £1,000 in a tax year: registering for Self Assessment (FU-2000), yourself, with HMRC;
+    a company is formed instead on the first trigger (R4). Tell the cloud session the date, never the reference.
 - **Settled on 2026-11-20:** the five places that named your Windows home folder (FU-1286, closed W1180), each
   as you accepted that day: `venv/` was untracked on your machine (7afa4aa9, merged into `main-l1fsqo` at
   07fb9817), the folder kept on your disk; the three permissions in `.claude/settings.json` were removed in the
@@ -323,3 +348,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   the existing pre-production account kept (FU-1882); and the credentials W729 redacted, closed on your word
   (FU-1837), with two left unconfirmed: whether the leaked database passwords were used elsewhere, and the openQuran
   archive's key; if either password may be in use elsewhere, change it there.
+- **Settled on 2026-11-27:** the credentials of ruling 7 (FU-1942, closed W1683), from your reports that day: the
+  Google API key and the n8n key needed nothing more; that evening you made the reuse check and the changes
+  yourself, your local session reading the screen only, and the two priority sites still flagged were deleted; and
+  the openQuran archive key's provider is almost certainly OpenAI or Google Cloud, at both of which every key of
+  that period is dead, so nothing is left to revoke. The credential history scan (W1208) and the stale branches stay
+  yours.

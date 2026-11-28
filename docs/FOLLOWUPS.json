@@ -29129,10 +29129,13 @@
       "severity": "high",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1683",
       "note": "REPORTED 2026-11-27 (the Owner's local session, that afternoon, UK time) (W1262), on ruling 7's four steps. The live Google API key needs nothing more: it was already deleted on 2026-11-22, nothing uses it, the Google Cloud console shows no API keys, and it is blank in both local .env files. The n8n key needs nothing more: no n8n API key ever existed; the only n8n line was n8n's own local encryption key, blanked on 2026-11-22, and n8n is not used. NOT DONE: whether a leaked database password was reused anywhere else cannot be confirmed, since the Owner cannot recall, so it stays UNCONFIRMED. NOT DONE: the openQuran archive's key, whose provider is still unknown, so it cannot be revoked. The row stays open on those two points. OWNER RULING 2026-11-27 (afternoon; the recommendations accepted) (W1501): the precaution the Owner accepted was taken on 2026-11-27. The row stays open on its two points.",
-      "slot_source": "OWNER (the Owner's accounts): the keys and passwords are held at their providers, which only the Owner can reach"
+      "slot_source": "OWNER (the Owner's accounts): the keys and passwords are held at their providers, which only the Owner can reach",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Closed on the Owner's reports of 2026-11-27, by kind and never by value, both open points done. Of ruling 7's four steps, the live Google API key needed nothing more (deleted on 2026-11-22, nothing uses it) and no n8n API key ever existed (n8n's own local encryption key was blanked on 2026-11-22), as reported that afternoon (W1262). The reuse of a leaked password: that evening the Owner ran a browser's check of saved passwords and made the changes themselves, the accounts that matter first, the Owner's local session reading the screen only; the accounts that matter each have their own password; and the two priority sites still flagged were deleted (the Owner's word, about 23:15). The openQuran archive's key: no mail about it was found for 2024 and 2025; its provider is almost certainly OpenAI or Google Cloud, not proven which, and every key of that period at both is dead (one disabled on the day of the leak, the service-account keys revoked on 2026-10-14 and checked empty, every other found revoked or expired on 2026-11-22), so nothing is left to revoke. No session saw, typed or stored a password, and the local session wrote nothing to the repository. The credential history scan (W1208) and the stale branches stay the Owner's. Recorded by W1683, whose after-close step takes the row off the plan's list and the notes' Still-yours list."
     },
     {
       "id": "FU-1943",
@@ -30085,7 +30088,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "OWNER RULING 2026-11-27 (about 22:00, in chat) (W1683): the recommendation the cloud session applied under the Owner's standing instruction, which the Owner can overrule: the first outside reviewer is a real reviewer too, so this invitation also waits for two AI tester passes in a row that find nothing serious (step 4 of the ruling's order), not only the live retest; the ACCEPT above, written before the ruling, is read with this added. The local session's report of 2026-11-28 (P6) says the same, and the reply saved in the Owner's mail now carries a fifth [CONFIRM] line, that the AI tester passes came back clean twice running; docs/OUTSIDE_REVIEWER_CHECKLIST.md still lists four, for a later round to bring to five. PRIVATE-REPO COSTED PLAN READY (2026-11-27, about 23:55 UTC), accepted on 2026-11-28 in chat (W1683), decision 5, applied under the standing instruction: the reviewer gets the live site only, with no access to the repository. OWNER DIRECTION and RULINGS of 27-28 Nov (the consolidated report of 2026-11-28) (W1683): the ICO data protection fee is paid before the first outside user (FU-1999).",
       "slot_source": "OWNER (the Owner's own act, on the live site and from the Owner's own mail): whom the invitation goes to, and when, is the Owner's alone, and it waits on the Owner's go"
     },
     {
@@ -30204,6 +30207,81 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P4.2, the Owner's ruling 4 of 2026-11-27 (W1261): religion and care stay on the floor even with the external switch on, and education leaves only on the person's confirmation, before the invited stage opens"
+    },
+    {
+      "id": "FU-1997",
+      "title": "AI persona testers for the eleven roles before any real invitation: passes in a local sandbox until two in a row find nothing serious, then one live pass after a redeploy",
+      "why": "OWNER REQUEST 2026-11-27 (about 21:20, in chat) (W1683), the Owner's words: I want a finished product before inviting actual teachers and adult child learner scholarly enterprise participants, science law care employment enterprise founder reviewers Foundations. I want you to fill and deliver these roles with AI Agents for each and also setup invite flow reviewer role and feedback workflows for each. Taken as: before any real person in these roles is invited, each of eleven roles (a teacher, an adult learner, a child learner, a scholar, an enterprise participant, a science, a law, a care and an employment reviewer, an enterprise founder, and a Foundation or funder) is first filled by an AI persona that uses the product as that role and files feedback; the product is finished for invitations when the persona passes come back with no serious finding; and the invite flow, a tester role per category and a feedback workflow per role are built: W1674 the tester roles, W1675 a feedback form per role with an administrator's inbox and triage into register rows, W1676 the persona harness, beside W1671's invite flow and W1672's reviewer role. The safeguards stated with it: every persona's feedback is labelled AI-simulated everywhere and never counts as a real person's evidence (the teacher interviews of FU-1818, the price test of FU-1839, and a scholar's, a solicitor's or a clinician's review all still need people); a tester or AI account never approves or releases held religious content; no child account ever exists on the live site, and the child persona runs only in a local sandbox against the children's tools in their closed state, with no child's data; no persona composes Quran Arabic or scores a recitation; the passes run in a local sandbox with synthetic records, and one final pass runs on the live site only after the redeploy, its tester accounts marked synthetic and within the provider's monthly cap. OWNER RULING 2026-11-27 (about 22:00, in chat) (W1683), the Owner's words: I want the first AI tester pass to run after the build work is complete and final audit is done with any items arising completed. The order from then on: (1) the build, every build item of the plan closed, these rounds included, so the harness exists before the pass; (2) the final audit (P5.22) runs and lands; (3) every item arising from the audit is closed; (4) only then the first AI tester pass, eleven roles, a local sandbox, synthetic records, its confirmed findings becoming rows and fixed, the passes repeating until two in a row find nothing serious; (5) then one live pass on the site, after a redeploy that carries the finished build (an Owner sitting, late December); (6) then real invitations, on the Owner's go in January. The 2-4 December sitting still happens and fixes the live site; it starts no AI tester pass. What counts as serious is not yet written down: it is to be put to the Owner before the first pass (proposed by the round design, not ruled). ACCEPT: met when the tester roles, a feedback workflow per role and the persona harness are built, each guard driven red; the first pass ran only after the build items closed, the final audit (P5.22) landed and every item arising from it closed; every confirmed finding of a pass is a row, and is closed; two passes in a row found nothing serious; one live pass ran after a redeploy carrying the finished build; and every persona's feedback is labelled AI-simulated wherever it is kept or shown.",
+      "source": "W1683 (the Owner's request of 2026-11-27, about 21:20, and ruling, about 22:00: AI persona testers before any real invitation)",
+      "found": "2026-11-28",
+      "files": [],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.2 (its invited stage: accounts only for people the Owner names): the passes are a pre-flight of that stage, as the deletion drill and the return measurement are, and by the Owner's ruling of 2026-11-27, about 22:00, no real person in these roles is invited before two passes in a row find nothing serious and the live pass has run"
+    },
+    {
+      "id": "FU-1998",
+      "title": "Say go for the first real invitations to the eleven roles, in January 2027, once two AI tester passes in a row find nothing serious and the live pass has run",
+      "why": "OWNER RULING 2026-11-27 (about 22:00, in chat) (W1683): step 6 of the order: real invitations to people in the eleven roles go out only on the Owner's go, in January, after two AI tester passes in a row have found nothing serious (step 4) and one live pass has run after a redeploy carrying the finished build (step 5). Expected if the pace holds: the build done about 18 to 22 December, the audit about 22 to 24 December, its arising items about 24 to 28 December and the first AI pass about 28 to 31 December; a slip moves the passes, and so the invitations, into the first half of January. Until the Owner says go, no round sends an invitation, makes an account for a person other than the Owner or contacts anyone. Recommendation applied under the Owner's standing instruction, which the Owner can overrule: the one outside reviewer of the request of about 20:05 is a real reviewer too, so that invitation also waits for step 4's dry passes, not only the retest; the local session's report of 2026-11-28 (P6) says the same. ACCEPT: met when the Owner's go for the first real invitations is recorded with its date, after two passes in a row found nothing serious and the live pass ran; the record names the roles it covers, never a person.",
+      "source": "W1683 (the Owner's request of 2026-11-27, about 21:20, and ruling, about 22:00: AI persona testers before any real invitation)",
+      "found": "2026-11-28",
+      "files": [],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "OWNER (the Owner's own act): whom the real invitations go to, and when, is the Owner's alone, on the Owner's go in January"
+    },
+    {
+      "id": "FU-1999",
+      "title": "Pay the ICO data protection fee before the first outside user",
+      "why": "OWNER DIRECTION and RULINGS of 27-28 Nov (the local session's consolidated report of 2026-11-28, about 01:15 UK time, and its addendum of about 01:35, OWNER RULING: SOLE TRADER FIRST) (W1683): the Owner's direction: compliance and IP work in-house, the sole-trader pack first; its item (c): the ICO data protection fee is paid before the first outside user (the report gives 47 pounds by direct debit; the fee is read on the ICO's own page on the day). The Owner alone signs in, pays and verifies identity, and no session pays or files anything with the Owner's credentials. The first outside user is the first person other than the Owner given an account, so the first outside reviewer's invitation and every later one wait for it (proposed by the round design, not ruled). No reference, payment detail or bank detail is written in the tree or the register. ACCEPT: met when the Owner tells the cloud session the date the fee was paid, by kind and never by any reference, before any account is made for a person other than the Owner.",
+      "source": "W1683 (the Owner's direction and rulings of 27-28 Nov: sole trader first, compliance and IP work in-house)",
+      "found": "2026-11-28",
+      "files": [],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "OWNER (the Owner's own act): the fee is paid by the Owner alone, on the ICO's own site, before the first outside user"
+    },
+    {
+      "id": "FU-2000",
+      "title": "Register for Self Assessment once trading income passes 1,000 pounds in a tax year",
+      "why": "OWNER DIRECTION and RULINGS of 27-28 Nov (the local session's consolidated report of 2026-11-28, about 01:15 UK time, and its addendum of about 01:35, OWNER RULING: SOLE TRADER FIRST) (W1683), ruling R4, SOLE TRADER FIRST: no company now; the business runs as a sole trader, and the Owner registers for Self Assessment once trading income passes 1,000 pounds in a tax year (6 April to 5 April, as docs/business/FORMATION_WORKPACK.md records it from the government's page). Making Tax Digital for Income Tax applies only above 50,000 pounds from April 2026, 30,000 pounds from April 2027 and 20,000 pounds from April 2028, as the report gives it. A company is formed on the first trigger: a paying customer or an organisation contract; more than a handful of outside users on the legal or care tools; investment or a partner; or profits at which a company is cheaper in tax, modelled in-house. The trade mark is filed in the Owner's own name, and no deed or TM16 is made until a company exists. The Owner alone registers, signs in, submits and verifies identity, and no session files anything with the Owner's credentials; no tax reference, return or record is written in the tree or the register. ACCEPT: met when the Owner tells the cloud session the date of the registration, by kind and never by any reference, in the tax year in which trading income first passes 1,000 pounds; until then nothing is registered and the row stays open.",
+      "source": "W1683 (the Owner's direction and rulings of 27-28 Nov: sole trader first, compliance and IP work in-house)",
+      "found": "2026-11-28",
+      "files": [],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "OWNER (the Owner's own act): the registration is the Owner's alone, with HMRC, once trading income passes the threshold"
+    },
+    {
+      "id": "FU-2001",
+      "title": "Build the in-house sole-trader pack, behind sign-in and for the Owner only: a ledger from a bank CSV export, a Self Assessment self-employment summary, the ICO fee and business-name disclosure checklist, a deadlines calendar, and the company pack drafted and held for a trigger",
+      "why": "OWNER DIRECTION and RULINGS of 27-28 Nov (the local session's consolidated report of 2026-11-28, about 01:15 UK time, and its addendum of about 01:35, OWNER RULING: SOLE TRADER FIRST) (W1683): the Owner's direction (28 November): compliance and IP work is done in-house. Workstation's own processes prepare it, the cloud session validates where it can (the outside model only within the provider's monthly cap, once the Owner's external switch is on), and the Owner or the cloud session does the work, at the lowest rational budget; no accountant, paid deed review or paid address service unless the Owner chooses one; the Owner alone signs in, submits, pays, verifies identity and signs, and no session files anything with the Owner's credentials. Item P4 of the report, the sole-trader pack first, built in the product behind sign-in, for the Owner only, its records never in the repository: (a) a ledger from a bank CSV export, the Owner confirming each category, receipts kept privately; (b) a Self Assessment self-employment summary (income, allowable expenses and pre-trading expenses from the first day) for the Owner to enter on HMRC online, with a validation pass: totals that tie to the ledger, rates and thresholds read from the government's own pages on the day, and the deadlines; marked prepared, checked, not advice; (c) the ICO data protection fee before the first outside user, the Owner's act (its own row); (d) the business-name disclosure: the Owner's name and an address for legal documents on invoices and business letters, and the site's required contact details, by the cheapest address option the Owner chooses, none of which is written here; (e) the company pack (micro-entity accounts under FRS 105, the CT600 figures, an IP assignment deed, a TM16 checklist, the cheapest recognised filing route, the confirmation statement and the deadlines) drafted and held until a trigger arrives; (f) a deadlines calendar. The safeguards: the Owner's financial records, bank data, receipts, address, legal name and personal circumstances never enter a tracked file or a register row; the outside model is sent figures and rule checks only on the Owner's request, never raw transactions or names; the deterministic checks (totals, thresholds, dates) run in-house without a model; and every page of the pack says prepared, checked, not advice, and that the Owner is responsible. ACCEPT: met when, behind sign-in and for the Owner only, each of (a) to (f) is built and driven by a guard on made-up figures, each guard driven red: the ledger reads a bank CSV export and keeps each category as the Owner confirms it, a wrong entry answered by a reversal; the summary's totals tie to the ledger, each rate and threshold carries the page and the date it was read, and the Owner enters it, the platform filing nothing; the checklist, the calendar and the held company pack say what is due and when from what the Owner enters and the pages read; the deterministic checks run with no model; every page says prepared, checked, not advice, and that the Owner is responsible; and a guard finds none of the Owner's financial records, address, legal name or personal circumstances in the tree or the register.",
+      "source": "W1683 (the Owner's direction and rulings of 27-28 Nov: sole trader first, compliance and IP work in-house)",
+      "found": "2026-11-28",
+      "files": [],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.9 (an entity's money on paper): the pack applies that item's clauses to the Owner's own business, a declared profile (clause 1), a book of record corrected by reversal (clause 3) and a calendar of what is owed and when, holding only what the Owner enters, that computes no tax and files nothing (clause 4), so its guards, each driven red, serve P5.9's ACCEPT for those three clauses only (every clause has a guard driven red); the ACCEPT's invoice, settlement and reconciliation legs between registered test entities are not the pack's. P5.9's BOUNDARY, that no real currency is posted or summed, stays for every entity's books; the pack's real figures are the Owner's alone, behind sign-in and never in the tree, as the Owner's direction of 28 November asks (proposed by the round design, not ruled)"
     }
   ],
   "routes": [
