@@ -240,9 +240,13 @@ none):
 - [caddy-proxy] https://raw.githubusercontent.com/caddyserver/website/master/src/docs/markdown/quick-starts/reverse-proxy.md (no date shown)
 - [caddy-headers] https://raw.githubusercontent.com/caddyserver/website/master/src/docs/markdown/caddyfile/directives/reverse_proxy.md (no date shown)
 - [le-challenges] https://raw.githubusercontent.com/letsencrypt/website/main/content/en/docs/challenge-types.md (2026-02-12)
+- [caddy-cli] https://raw.githubusercontent.com/caddyserver/website/master/src/docs/markdown/command-line.md (no date shown)
+- [caddy-sites] https://raw.githubusercontent.com/caddyserver/website/master/src/docs/markdown/caddyfile/concepts.md (no date shown)
 
-The last four, for step 12 (W1140), are the sources caddyserver.com and letsencrypt.org are built from, read there
-because this environment's network refuses both sites; the image's page is Docker Hub's.
+[caddy-https], [caddy-proxy], [caddy-headers] and [le-challenges], for step 12 (W1140), are the sources
+caddyserver.com and letsencrypt.org are built from, read there because this environment's network refuses both
+sites; the image's page is Docker Hub's. The last two, for step 12's several names (W1250), were read the same way,
+on 2026-11-27.
 
 THE SHAPE, AND WHY
 - One e2-micro machine in us-central1 runs the release channel. The free tier gives one non-preemptible e2-micro a
@@ -556,7 +560,9 @@ menu item [static-promote]. The price does not change: a static or ephemeral add
 is $0.005 an hour, and a static one is in use "whether the instance is running or stopped"; one reserved and
 attached to nothing is $0.01 an hour [network-pricing].
 
-Then, at the domain's DNS provider, an A record for the domain naming EXTERNAL_IP. Caddy obtains a certificate when
+Then, at the domain's DNS provider, an A record naming EXTERNAL_IP for each name the machine will serve: the domain
+may be several names (W1250), and each needs its own A record pointing at this static address before Caddy can
+obtain that name's certificate. Caddy obtains a certificate when
 "your domain's A/AAAA records point to your server", "ports `80` and `443` are open externally" and its data
 directory "is writeable and persistent" [caddy-https]. Create step 6's rule now: from here on Caddy needs both
 ports, port 80 for the certificate's challenge.
@@ -606,20 +612,41 @@ gcloud compute instances add-metadata workstation --zone=us-central1-a --metadat
 sudo google_metadata_script_runner startup
 ```
 
+DOMAIN is one name, or several (W1250): a .com and a .co.uk, for instance, are then served alike, each over HTTPS
+with a certificate of its own, and neither redirects to the other. On this command line several names are
+separated by spaces, with the value in quotes, as in `--metadata=domain="example.com example.co.uk",auth-enabled=true`:
+gcloud reads a comma as the start of the next key ("a list of one or more comma-separated items", `gcloud topic
+escaping`, read on 2026-11-27). The script takes commas or spaces between the names, and a name given twice once.
+
 The script refuses a domain that is not a host name, an IP address included, and a domain without sign-in on
-(auth-enabled=true): nothing public starts, and the running platform is left as it was. Sign-in is turned on by
+(auth-enabled=true): nothing public starts, and the running platform is left as it was. With several names, one
+name that is not a host name refuses them all, and the log names it. Sign-in is turned on by
 the machine's own metadata, the Owner's switch (the Owner's ruling of 2026-11-21), never by what deploys the
 machine (W1191); turned on at step 7, it is set again here with the domain. Otherwise it starts the platform, with
 sign-in on, on a private Docker network with no port of its own, believing a forwarded
-client address only from Caddy's fixed address, and starts Caddy, the official image pinned by its digest
-[caddy-image], on ports 80 and 443 in front of it with Caddy's own one-command reverse proxy, `caddy reverse-proxy
---from DOMAIN --to workstation:8000` [caddy-proxy]. Caddy obtains the domain's certificate from a public
-certificate authority, keeps it renewed and redirects HTTP to HTTPS itself [caddy-https]. Let's Encrypt's HTTP-01
+client address only from Caddy's fixed address, and given every name's HTTPS origin, comma-separated, as
+CORS_ORIGINS and as its request guard's page origins, with every name, comma-separated, as the guard's served hosts
+(WORKSTATION_PAGE_ORIGINS and WORKSTATION_SERVED_HOSTS, step 7); and it starts Caddy, the official image pinned by
+its digest [caddy-image], on ports 80 and 443 in
+front of it, from a Caddyfile the script writes at every start to /var/lib/workstation/Caddyfile and mounts
+read-only: one site whose address lists every name, and `reverse_proxy workstation:8000` [caddy-proxy]
+[caddy-sites]. A name is listed once, since in a Caddyfile "An address must be unique" [caddy-sites]. Until W1250
+it was Caddy's one-command reverse proxy, `caddy reverse-proxy --from DOMAIN --to workstation:8000`, which takes one
+name; the Caddyfile keeps the two things that command set beyond the proxy, the admin API off ("This command
+disables the admin API" [caddy-cli]) and no copy of the configuration saved. Caddy obtains each name's certificate
+from a public certificate authority, keeps them renewed and redirects HTTP to HTTPS itself, each name to itself
+[caddy-https]. Let's Encrypt's HTTP-01
 challenge "can only be done on port 80" [le-challenges], which is why step 6 admits port 80 as well as 443. The
 reverse proxy "sets or augments the `X-Forwarded-For` header field" and by default ignores the values a request
-brings for it, "to prevent spoofing" [caddy-headers]. Caddy keeps its certificates in a Docker volume on the boot
+brings for it, "to prevent spoofing" [caddy-headers]: that page is the Caddyfile's own reverse_proxy directive, and
+the Caddyfile adds no trusted proxy, so the platform still sees the client's address only through Caddy's fixed
+address. Caddy keeps its certificates in a Docker volume on the boot
 disk: its data directory "must not be treated as a cache" [caddy-image], and on this OS /var/lib/docker is
-stateful, for the lifetime of the boot disk [cos-fs]. A new machine obtains a new certificate.
+stateful, for the lifetime of the boot disk, as is the rest of /var [cos-fs]. A new machine obtains a new certificate.
+
+A sign-in on one name does not carry to the other. The pages keep the sign-in token in the browser's own storage
+for the site they were loaded from (apps/workstation-superapp/src/lib/auth.ts), and a browser keeps that storage,
+as it keeps cookies, for each host apart: a person signs in again on the other name.
 
 Then step 10: the uptime check over HTTPS on the domain, and its drill (FU-1095).
 
@@ -676,6 +703,26 @@ machine were used, as the release machine uses them, with the image built in W11
   attempts by the address they come from, would count every person as one address.
 - On Google Cloud the name is the Owner's domain and the authority a public one; the first certificate is obtained
   at the deploy, with the Owner watching (FU-1289).
+
+TWO NAMES, DRILLED ON THIS MACHINE, 2026-11-27 (W1250): `deploy/https_drill.sh` again, now for two names at once,
+workstation.localhost and workstation-two.localhost, handed to the front as the metadata may hand them, separated by
+a comma; with the image built in W1138 (workstation:w1138) and Caddy at its pinned digest, on ports 80 and 443 of
+this machine. That run was on the tree before W1202: neither the image nor the script carried the request guard, so
+the drill's writes from a page on each name, added since, were not taken; test_w1250 drives the guard on the
+settings a start for two names gives the platform.
+- First the front was told workstation.localhost and 203.0.113.7. It refused, its log saying that the domain holds
+  203.0.113.7, which is not a host name; no container was started, no network made and no Caddyfile written.
+- Then both names. Caddy ran `caddy run --config /etc/caddy/Caddyfile --adapter caddyfile` on the Caddyfile the
+  script wrote: one site, `workstation.localhost, workstation-two.localhost`, with `reverse_proxy workstation:8000`.
+  The front came up healthy in 64.3 seconds, on a machine busy with other work. Each name answered HTTPS with 200, not
+  a redirect to the other, with a certificate of its own, issued by Caddy Local Authority - ECC Intermediate and
+  naming that name alone; plain HTTP was answered 308 https://workstation.localhost/health on the first name and 308
+  https://workstation-two.localhost/health on the second; and the platform had no port of its own.
+- The platform was given CORS_ORIGINS=https://workstation.localhost,https://workstation-two.localhost, and answered a
+  preflight from each name's origin by allowing that origin.
+- Caddy held 172.30.0.2 and the platform was given 172.30.0.128. For a request on either name, and for one that
+  wrote its own X-Forwarded-For of 203.0.113.7, the platform's log gave 172.30.0.1, the address Caddy saw; started
+  without the setting, it gave Caddy's own 172.30.0.2.
 
 ## Payments & money safety (READ BEFORE LAUNCH)
 

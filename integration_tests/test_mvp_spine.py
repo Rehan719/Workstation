@@ -93583,9 +93583,12 @@ def test_w1140_fu1284_https_is_caddy_in_front_of_the_platform_and_no_one_signs_i
         "Docker could hand Caddy's address to another container", ip, net.groups())
     assert re.search(r'^CADDY_IMAGE="caddy:[\d.]+@sha256:[0-9a-f]{64}"$', script, re.M), "the front's image is not pinned"
     port = re.search(r"\bPORT=(\d+)", read("Dockerfile")).group(1)
-    assert f'caddy reverse-proxy --from "$3" --to workstation:{port}' in caddy, ("Caddy proxies to another port", caddy)
+    #  W1250: Caddy runs the Caddyfile the script writes for every name of the domain, and proxies to that port
+    assert "caddy run --config /etc/caddy/Caddyfile --adapter caddyfile" in caddy, ("Caddy runs another config", caddy)
+    caddyfile = script.split("\nfront_caddyfile() {", 1)[1].split("\n}\n", 1)[0]
+    assert f"reverse_proxy workstation:{port}" in caddyfile, ("Caddy proxies to another port", caddyfile)
     main = script.split("\nmain() {\n", 1)[1].split("\n}\n", 1)[0]     # a whole line: valid_domain() holds "main() {"
-    lower, check = main.index("tr 'A-Z' 'a-z'"), main.index('! valid_domain "$domain"')
+    lower, check = main.index("tr 'A-Z' 'a-z'"), main.index('domain_names "$domain" || exit 1')    # W1250: each name
     pull, stop = main.index('docker pull "$CADDY_IMAGE"'), main.index("docker stop")
     assert lower < check < stop and pull < stop, "the domain is checked, or the front's image pulled, after the stop"
     #  W1191: the front takes the machine's own sign-in value, and without a domain no port is public
@@ -99138,7 +99141,7 @@ fi
             log = tmp_path / f"docker-{len(boots)}.log"
             env = {k: v for k, v in os.environ.items() if not k.startswith("W1191_")}
             env.update(WORKSTATION_STARTUP_SOURCED="1", WORKSTATION_MNT=str(tmp_path / "mnt"), W1191_LOG=str(log),
-                       W1191_IMAGE=image)
+                       W1191_IMAGE=image, WORKSTATION_FRONT_DIR=str(tmp_path / "front"))    # W1250: the Caddyfile's
             env.update({k: v for k, v in (("W1191_DOMAIN", domain), ("W1191_AUTH", auth), ("W1191_FAIL", fail),
                                           ("W1191_FRONT", front)) if v is not None})
             if real:
@@ -99209,7 +99212,11 @@ fi
         assert setting(platform, "CORS_ORIGINS") == ["--env=CORS_ORIGINS=https://app.example.com"], platform
         assert not [a for a in platform if a.startswith(("--publish", "-p", "-P"))] and not public([platform]), platform
         assert "--name=caddy" in caddy and "--publish=80:80" in caddy and "--publish=443:443" in caddy, caddy
-        assert caddy[-6:] == ["caddy", "reverse-proxy", "--from", "app.example.com", "--to", "workstation:8000"], caddy
+        #  W1250: Caddy runs the Caddyfile written for the domain's one name, mounted read-only
+        assert caddy[-6:] == ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"], caddy
+        assert f"--volume={tmp_path / 'front' / 'Caddyfile'}:/etc/caddy/Caddyfile:ro" in caddy, caddy
+        assert "\napp.example.com {\n\treverse_proxy workstation:8000\n}\n" in (tmp_path / "front" / "Caddyfile").read_text(
+            encoding="utf-8")
         #  ...and the front on its own: told anything but true, or nothing, it starts nothing
         for front in ("", "false", "TRUE"):
             r, calls = boot(front=front)
@@ -99227,7 +99234,7 @@ fi
     assert 'start_front "$image" "$tag" "$domain" "$auth"' in main
     front = script.split("start_front() {", 1)[1].split("\n}\n", 1)[0]
     assert front.index('[ "${4:-}" != "true" ]') < front.index("docker ") and '--env=AUTH_ENABLED="$4" ' in front
-    assert '--env=CORS_ORIGINS="https://$3"' in front, front[:600]
+    assert '--env=CORS_ORIGINS="$cors"' in front and 'cors="${cors:+$cors,}https://$name"' in front, front[:600]  # W1250
     assert 'start_front "$IMG" drill "$DOM" true ' in read("deploy/https_drill.sh"), "the drill's front is told false"
     said_in_script = " ".join(script.replace("#", " ").split())
     #  W1202 - the comment now says what the request guard's setting adds; changed on purpose
@@ -106184,13 +106191,16 @@ def test_w1202_fu1835_through_the_tunnel_no_page_from_another_origin_or_host_act
         assert flag in no_domain, (flag, no_domain[:600])
     assert HOSTS not in no_domain, "the no-domain run serves a host name besides the machine's own"
     front_fn = " ".join(script.split("start_front() {", 1)[1].split("\n}\n", 1)[0].replace("\\\n", " ").split())
-    assert ('--env=CORS_ORIGINS="https://$3" --env=WORKSTATION_PAGE_ORIGINS="https://$3" '
-            '--env=WORKSTATION_SERVED_HOSTS="$3" ') in front_fn, front_fn[:900]
+    #  W1250: the domain may be several names; the front gives the guard every name's origin and every name, each
+    #  list comma-separated, from the names it checked (test_w1250 drives them through request_guard.guard_state)
+    assert ('--env=CORS_ORIGINS="$cors" --env=WORKSTATION_PAGE_ORIGINS="$cors" '
+            '--env=WORKSTATION_SERVED_HOSTS="$hosts" ') in front_fn, front_fn[:900]
     assert front_fn.count("WORKSTATION_PAGE_ORIGINS") == 1 and script.count("--env=WORKSTATION_PAGE_ORIGINS") == 2
     drill = read("deploy/https_drill.sh")
     assert '. "$HERE/gcp/startup.sh"' in drill and 'start_front "$IMG" drill "$DOM" true ' in drill
-    for said in ("FOREIGN_PAGE_WRITE=$(get -o /dev/null -w '%{http_code}' -X POST -H 'Origin: https://evil.example'",
-                 "OWN_PAGE_WRITE=$(get -o /dev/null -w '%{http_code}' -X POST -H \"Origin: https://$DOM\"",
+    #  W1250: the drill drills two names, and takes a page's writes on each
+    for said in ("FOREIGN_PAGE_WRITE_$k=$(get -o /dev/null -w '%{http_code}' -X POST -H 'Origin: https://evil.example'",
+                 "OWN_PAGE_WRITE_$k=$(get -o /dev/null -w '%{http_code}' -X POST -H \"Origin: https://$n\"",
                  "THE PAGE'S ORIGIN (W1202)"):
         assert said in drill, ("the drill does not measure", said)
     listed = subprocess.run(["git", "-C", str(root), "ls-files"], capture_output=True, text=True)
@@ -111470,3 +111480,286 @@ def test_w1260_the_owners_nine_rulings_of_2026_11_27_are_recorded_where_the_work
                 "apps/workstation-superapp/src/components/RatifiedPlanEntry.fixture.json"):
         assert stem not in read(rel).lower(), (rel, "names the domain")
     assert all(stem not in t.lower() for t in written)
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1250 - the release machine's domain may be several names, each served alike over HTTPS
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1250_the_domain_may_be_several_names_each_served_over_https_with_its_own_certificate_none_redirected(tmp_path):
+    """W1250 (P4.5). The Owner wants two names, a .com and a .co.uk, equally live: the same platform over HTTPS on
+    both, each with its own certificate, and neither redirecting to the other. As W1140 and W1191 left it, the startup
+    script ran Caddy's one-command reverse proxy, which takes exactly one name, and gave the platform one origin. Now
+    the machine's metadata key domain may hold one name or several, separated by commas or spaces: the script checks
+    each, keeps a name given twice once, and refuses them all, naming the name, when one is not a host name; it writes
+    a Caddyfile with one site listing every name and runs Caddy on it, read-only; and the platform takes every name's
+    HTTPS origin. Held here:
+    - DRIVEN, domain_names, sourced as test_w1134 sources the script: one name taken or refused exactly as valid_domain
+      takes or refuses it; two names by a comma, by spaces or both, in the order given; a name given twice kept once;
+      an invalid second name refusing both, the log naming it; no name at all refused; a newline or a tab never
+      splitting a name;
+    - DRIVEN, front_caddyfile: the whole file, for one name and for two;
+    - DRIVEN, main() and start_front with docker, the metadata server and the host's firewall stood in for: two names
+      (in capitals, by a comma and a space, one of them twice) start the platform with CORS_ORIGINS listing each name's
+      HTTPS origin, comma-separated, a forwarded client address believed only from Caddy's fixed address, and Caddy,
+      at its pinned image, fixed address, ports, volumes and logging flags, run on the Caddyfile written for both and
+      mounted read-only; one name as before; an invalid second name stops main before any docker call and the front
+      before anything is written; sign-in is still required, and a Caddyfile that cannot be written starts nothing;
+    - DRIVEN, W1202's request guard on the settings those starts give the platform: every name's origin and every
+      name, each list comma-separated, read by request_guard.guard_state itself as on, with each name's origin and
+      each name, so a page of each name acts on its own name and a page of another origin, or another host name, is
+      refused; from main, and from the front called with the names as a person may write them (a comma and a space);
+    - the drill drills two names, and an invalid second one first; the guide's step 12 says the names, an A record for
+      each, gcloud's comma, and that a sign-in on one name does not carry to the other; and the drill's record."""
+    import os
+    import pathlib
+    import re
+    import shutil
+    import subprocess
+    import sys
+    from agentic_core import request_guard as rg
+    root = pathlib.Path(__file__).resolve().parents[1]
+    read = lambda rel: (root / rel).read_text(encoding="utf-8")  # noqa: E731
+    script_path = root / "deploy" / "gcp" / "startup.sh"
+    script = read("deploy/gcp/startup.sh")
+    port = re.search(r"\bPORT=(\d+)", read("Dockerfile")).group(1)
+    caddy_image = re.search(r'^CADDY_IMAGE="(caddy:[\d.]+@sha256:[0-9a-f]{64})"$', script, re.M).group(1)
+    front_ip = re.search(r"^FRONT_IP=(\S+)$", script, re.M).group(1)
+    head = "{\n\tadmin off\n\tpersist_config off\n}\n\n"
+    site = "{} {{\n\treverse_proxy workstation:" + port + "\n}}\n"
+    refused = ("workstation-startup: the machine's domain holds {}, which is not a host name: not started, and the "
+               "running platform is left as it was")
+    bash = shutil.which("bash")
+    if sys.platform.startswith("linux"):
+        assert bash, "the round's own machine must drive the startup script"
+    if os.name != "nt" and bash:
+        base = {k: v for k, v in os.environ.items() if not k.startswith(("W1250_", "WORKSTATION_"))}
+        base["WORKSTATION_STARTUP_SOURCED"] = "1"
+
+        def sh(code, *args, **env):
+            return subprocess.run([bash, "-c", 'source "$1"; shift; ' + code, "bash", str(script_path), *args],
+                                  capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL,
+                                  env=dict(base, **env))
+
+        def names(value):     # what domain_names takes from VALUE, and what it logs
+            r = sh(r'domain_names "$1"; rc=$?; printf "NAMES=[%s]\n" "$NAMES"; exit $rc', value)
+            lines = r.stdout.splitlines()
+            assert lines and lines[-1].startswith("NAMES=[") and lines[-1].endswith("]"), (value, r.stdout, r.stderr)
+            return r.returncode, lines[-1][7:-1], lines[:-1]
+
+        #  ONE NAME: taken or refused exactly as valid_domain takes or refuses it, and kept as given
+        singles = ["example.com", "app.example.co.uk", "workstation.localhost", "x" * 63 + ".com", "localhost", "1.2.3.4",
+                   "203.0.113.7", "-a.com", "a-.com", "a..com", ".example.com", "example.com.", "example.com/x",
+                   "example.com;reboot", "$(reboot).com", "EXAMPLE.COM", "x" * 64 + ".com", ("a" * 60 + ".") * 5 + "com",
+                   "example.com\nevil.com"]
+        r = sh(r'for v in "$@"; do valid_domain "$v"; a=$?; domain_names "$v" >/dev/null; printf "%s %s [%s]\n" "$a" "$?" '
+               r'"$NAMES"; done', *singles)
+        rows = r.stdout.splitlines()
+        assert r.returncode == 0 and len(rows) == len(singles), (r.stdout, r.stderr[-400:])
+        for v, row in zip(singles, rows):
+            a, b, got = row.split(" ", 2)
+            assert a == b and got == (f"[{v}]" if a == "0" else "[]"), ("one name is not taken as before", v, row)
+        assert [row[0] for row in rows].count("0") == 4, rows
+        #  SEVERAL NAMES: by commas, spaces or both, each once, in the order given
+        for value, kept in (("example.com,example.co.uk", "example.com example.co.uk"),
+                            ("example.com example.co.uk", "example.com example.co.uk"),
+                            (" example.com ,  example.co.uk , ", "example.com example.co.uk"),
+                            ("example.com,,example.co.uk", "example.com example.co.uk"),
+                            ("example.com,example.co.uk,example.com", "example.com example.co.uk"),
+                            ("example.co.uk example.com example.co.uk example.co.uk", "example.co.uk example.com")):
+            assert names(value) == (0, kept, []), (value, names(value))
+        #  ...and one that is not a host name refuses them all, the log naming it
+        for value, named in (("example.com,203.0.113.7", "203.0.113.7"), ("example.com exa_mple.co.uk", "exa_mple.co.uk"),
+                             ("example.com,example.co.uk,-a.com", "-a.com"), ("localhost,example.com", "localhost"),
+                             ("example.com,EXAMPLE.CO.UK", "EXAMPLE.CO.UK"),
+                             ("example.com\nexample.co.uk", "$'example.com\\nexample.co.uk'"),
+                             ("example.com\texample.co.uk", "$'example.com\\texample.co.uk'")):
+            assert names(value) == (1, "", [refused.format(named)]), (value, names(value))
+        for value in ("", ",", " , ,"):
+            assert names(value) == (1, "", ["workstation-startup: the machine's domain holds no name: not started, and "
+                                            "the running platform is left as it was"]), (value, names(value))
+
+        #  THE CADDYFILE, whole
+        for given, address in (("example.com example.co.uk", "example.com, example.co.uk"), ("example.com", "example.com")):
+            r = sh(r'front_caddyfile "$1"', given)
+            assert r.returncode == 0 and r.stdout == head + site.format(address), (given, r.stdout)
+
+        #  MAIN AND THE FRONT, DRIVEN
+        driver = r'''
+docker() {
+    local a
+    for a in "$@"; do printf '%s\037' "$a"; done >> "$W1250_LOG"
+    printf '\n' >> "$W1250_LOG"
+    case "$1 ${2:-}" in "network inspect"|"image inspect") return 1 ;; esac
+    return 0
+}
+docker-credential-gcr() { return 0; }
+iptables() { return 0; }
+mount() { return 0; }
+chown() { return 0; }
+prepare_disk() { return 0; }
+metadata() {
+    case "$1" in
+        project/project-id) echo w1250-project ;;
+        instance/attributes/image-tag) echo w1250-tag ;;
+        instance/attributes/) printf 'image-tag\ndomain\nauth-enabled\nstartup-script\n' ;;
+        instance/attributes/domain) printf '%s' "$W1250_DOMAIN" ;;
+        instance/attributes/auth-enabled) printf '%s' "${W1250_AUTH:-true}" ;;
+        *) return 22 ;;
+    esac
+}
+if [ -n "${W1250_FRONT:-}" ]; then start_front w1250-image w1250-tag "$W1250_DOMAIN" "$W1250_FRONT"; else main; fi
+'''
+        image = "us-central1-docker.pkg.dev/w1250-project/workstation/workstation:w1250-tag"
+        boots = []
+
+        def boot(domain, front=None, auth=None, folder=None):
+            n = len(boots)
+            log, folder = tmp_path / f"w1250-docker-{n}.log", folder or tmp_path / f"w1250-front-{n}"
+            env = dict(W1250_LOG=str(log), W1250_DOMAIN=domain, WORKSTATION_MNT=str(tmp_path / "mnt"),
+                       WORKSTATION_FRONT_DIR=str(folder))
+            env.update({k: v for k, v in (("W1250_FRONT", front), ("W1250_AUTH", auth)) if v is not None})
+            r = sh(driver, **env)
+            calls = [ln.split("\x1f")[:-1] for ln in log.read_text(encoding="utf-8").splitlines()] if log.exists() else []
+            boots.append(calls)
+            return r, calls, folder / "Caddyfile"
+
+        def runs(calls):
+            return [c for c in calls if c[:1] == ["run"]]
+
+        def setting(run, name):
+            return [a for a in run if name in a.upper() or a.startswith("--env-file")]
+
+        def guarded(run, names=("example.com", "example.co.uk")):
+            """W1202's guard on the two settings this platform run is given, read by request_guard itself: on, with
+            each name's origin and each name; a page of each name acts on its own name, and a page of another origin,
+            or a host name not served, is refused."""
+            given = [a[len("--env="):].split("=", 1) for a in run if a.startswith("--env=WORKSTATION_")]
+            assert sorted(k for k, _ in given) == [rg.PAGE_ORIGINS_VAR, rg.SERVED_HOSTS_VAR], given
+            assert setting(run, "PAGE_ORIGINS") == ["--env=WORKSTATION_PAGE_ORIGINS=" + ",".join(
+                f"https://{n}" for n in names)] and setting(run, "SERVED_HOSTS") == [
+                "--env=WORKSTATION_SERVED_HOSTS=" + ",".join(names)], given
+            state = rg.guard_state(dict(given))
+            assert state.on, ("the request guard is off on the settings the front gives", given, state.reason)
+            assert state.origins == tuple(f"https://{n}" for n in names), (given, state.origins)
+            assert state.hosts == (*rg.LOCAL_HOSTS, *names), (given, state.hosts)
+
+            def post(host, origin):
+                return rg.refusal({"type": "http", "method": "POST", "path": "/api/v1/heartbeat/stop", "headers": [
+                    (b"host", host.encode()), (b"origin", origin.encode())]}, state)
+            for n in names:
+                assert post(n, f"https://{n}") is None, ("a page of the name may not act on it", n)
+                assert post(n.upper() + ":443", f"https://{n}") is None, n
+                assert post(n, "https://app.example.com")[0] == 403, ("a page of another origin acts", n)
+            assert post("app.example.co.uk", f"https://{names[0]}")[0] == 400, "a host name not served is served"
+
+        #  ...two names, in capitals, one of them twice: both served, each once, from one Caddyfile
+        r, calls, caddyfile = boot("Example.COM, example.co.uk example.com")
+        assert r.returncode == 0, (r.stdout[-600:], r.stderr[-600:])
+        assert len(runs(calls)) == 2, calls
+        platform, caddy = runs(calls)
+        assert calls.index(["stop", "caddy", "workstation"]) < calls.index(platform), calls
+        assert "--name=workstation" in platform and platform[-1] == image and "--name=caddy" in caddy, runs(calls)
+        assert setting(platform, "CORS_ORIGINS") == ["--env=CORS_ORIGINS=https://example.com,https://example.co.uk"], platform
+        assert setting(platform, "AUTH_ENABLED") == ["--env=AUTH_ENABLED=true"], platform
+        #  the client's address: believed by the platform only from Caddy's fixed address, and Caddy trusts no one's
+        assert [a for a in platform if "FORWARD" in a.upper() or "PROXY" in a.upper()] == [
+            f"--env=FORWARDED_ALLOW_IPS={front_ip}"], platform
+        assert not [a for a in platform if a.startswith(("--publish", "-p", "-P"))], platform
+        assert caddyfile.read_text(encoding="utf-8") == head + site.format("example.com, example.co.uk"), (
+            caddyfile.read_text(encoding="utf-8"))
+        assert caddy[-7:] == [caddy_image, "caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"], caddy
+        #  ...and W1202's request guard is given both names' origins and both names, and is on
+        guarded(platform)
+        assert [a for a in caddy if a.startswith("--volume")] == [
+            "--volume=caddy-data:/data", "--volume=caddy-config:/config",
+            f"--volume={caddyfile}:/etc/caddy/Caddyfile:ro"], caddy
+        for kept in ("--network=workstation-front", f"--ip={front_ip}", "--publish=80:80", "--publish=443:443",
+                     "--restart=always", "--label=app=workstation"):
+            assert kept in caddy, (kept, caddy)
+        assert [a for a in caddy if a.startswith("max-")] == ["max-size=10m", "max-file=3"] and caddy.count("--log-opt") == 2
+        assert [a for a in caddy if a.startswith(("--publish", "-p"))] == ["--publish=80:80", "--publish=443:443"], caddy
+        #  ...one name, as before but for Caddy's form
+        r, calls, caddyfile = boot("example.com")
+        assert r.returncode == 0 and len(runs(calls)) == 2, (r.stdout[-400:], calls)
+        assert setting(runs(calls)[0], "CORS_ORIGINS") == ["--env=CORS_ORIGINS=https://example.com"], calls
+        guarded(runs(calls)[0], names=("example.com",))
+        assert caddyfile.read_text(encoding="utf-8") == head + site.format("example.com")
+        #  ...an invalid second name: main stops before any docker call, the log naming it, and nothing is written
+        r, calls, caddyfile = boot("example.com,203.0.113.7")
+        assert r.returncode == 1 and calls == [] and not caddyfile.parent.exists(), (r.stdout, calls)
+        assert refused.format("203.0.113.7") in r.stdout.splitlines(), r.stdout
+        #  ...sign-in is still required, with several names as with one
+        r, calls, caddyfile = boot("example.com,example.co.uk", auth="false")
+        assert r.returncode == 1 and calls == [] and not caddyfile.parent.exists(), (r.stdout, calls)
+        assert "does not turn sign-in on (auth-enabled=true)" in r.stdout, r.stdout
+        #  ...the front on its own checks its names, and its sign-in, before writing or starting anything
+        r, calls, caddyfile = boot("example.com,exa_mple.co.uk", front="true")
+        assert r.returncode == 1 and calls == [] and not caddyfile.parent.exists(), (r.stdout, calls)
+        assert refused.format("exa_mple.co.uk") in r.stdout.splitlines(), r.stdout
+        r, calls, caddyfile = boot("example.com,example.co.uk", front="false")
+        assert r.returncode == 1 and calls == [] and not caddyfile.parent.exists(), (r.stdout, calls)
+        r, calls, caddyfile = boot("example.com example.co.uk", front="true")
+        assert r.returncode == 0 and len(runs(calls)) == 2, (r.stdout[-400:], calls)
+        assert caddyfile.read_text(encoding="utf-8") == head + site.format("example.com, example.co.uk")
+        assert setting(runs(calls)[0], "CORS_ORIGINS") == ["--env=CORS_ORIGINS=https://example.com,https://example.co.uk"]
+        guarded(runs(calls)[0])
+        #  ...and called with the names as a person may write them, a comma and a space between, the front gives the
+        #  guard the names it checked, never the value as written ("example.com,,example.co.uk" turns the guard off)
+        r, calls, caddyfile = boot("example.com, example.co.uk", front="true")
+        assert r.returncode == 0 and len(runs(calls)) == 2, (r.stdout[-400:], calls)
+        assert caddyfile.read_text(encoding="utf-8") == head + site.format("example.com, example.co.uk")
+        guarded(runs(calls)[0])
+        #  ...and a Caddyfile that cannot be written starts nothing
+        blocker = tmp_path / "w1250-not-a-folder"
+        blocker.write_text("", encoding="utf-8")
+        r, calls, _ = boot("example.com", front="true", folder=blocker / "front")
+        assert r.returncode == 1 and calls == [] and "the front's Caddyfile could not be written" in r.stdout, (
+            r.stdout, calls)
+        assert len(boots) == 9, len(boots)
+
+    #  READ AS CODE: Caddy's one-command proxy is gone, and main checks the names before it stops anything
+    assert "caddy reverse-proxy" not in script and "trusted_proxies" not in script, "Caddy is run another way"
+    main = script.split("\nmain() {\n", 1)[1].split("\n}\n", 1)[0]
+    assert main.index('domain_names "$domain" || exit 1') < main.index("docker stop"), main[:600]
+    assert 'FRONT_DIR="${WORKSTATION_FRONT_DIR:-/var/lib/workstation}"' in script
+
+    #  THE DRILL: two names, and first an invalid second one
+    drill = read("deploy/https_drill.sh")
+    assert re.search(r"^ONE=workstation\.localhost$", drill, re.M) and re.search(r"^TWO=[a-z-]+\.localhost$", drill, re.M)
+    assert re.search(r"^BAD=203\.0\.113\.7 ", drill, re.M) and 'DOM="$ONE,$TWO"' in drill, "the drill drills one name"
+    assert 'WORKSTATION_FRONT_DIR="$F"' in drill and 'front() { start_front "$IMG" drill "$DOM" true 2>&1; }' in drill
+    refusal, start = drill.index('REFUSAL=$(DOM="$ONE,$BAD"; front) && {'), drill.index("front >/dev/null ||")
+    assert refusal < start, "the invalid second name is drilled after the front has started"
+    for key in ("AFTER_THE_REFUSAL_CONTAINERS", "AFTER_THE_REFUSAL_NETWORK", "AFTER_THE_REFUSAL_CADDYFILE",
+                'for n in "$ONE" "$TWO"; do', "HTTPS_HEALTH_$k", "HTTP_ANSWER_$k", "CERT_NAMES_$k", "CORS_ALLOWS_$k",
+                "PLATFORM_SAW_ON_THE_SECOND_NAME", "FOREIGN_PAGE_WRITE_$k=", 'OWN_PAGE_WRITE_$k=$(get -o /dev/null -w \'%{http_code}\' -X POST -H "Origin: https://$n"'):
+        assert key in drill, key
+    assert drill.count('for n in "$ONE" "$TWO"; do') == 2 and "$DOM/api/" not in drill, "a page's write is drilled once"
+
+    #  THE GUIDE: step 12, and the drill's record
+    sec = read("docs/DEPLOYMENT.md").split("## The Google Cloud deploy, step by step (P4.5)", 1)[1].split("\n## ", 1)[0]
+    twelve = " ".join(re.split(r"^\*\*Step \d+\. ", sec, flags=re.M)[12].split())
+    for said in ("an A record naming EXTERNAL_IP for each name the machine will serve",
+                 "each needs its own A record pointing at this static address before Caddy can obtain that name's "
+                 "certificate", "DOMAIN is one name, or several (W1250)",
+                 '`--metadata=domain="example.com example.co.uk",auth-enabled=true`',
+                 "gcloud reads a comma as the start of the next key",
+                 "With several names, one name that is not a host name refuses them all, and the log names it.",
+                 "given every name's HTTPS origin, comma-separated, as CORS_ORIGINS",
+                 "as CORS_ORIGINS and as its request guard's page origins, with every name, comma-separated, as the "
+                 "guard's served hosts (WORKSTATION_PAGE_ORIGINS and WORKSTATION_SERVED_HOSTS, step 7)",
+                 "/var/lib/workstation/Caddyfile", '"An address must be unique" [caddy-sites]',
+                 '"This command disables the admin API" [caddy-cli]', "the Caddyfile adds no trusted proxy",
+                 "A sign-in on one name does not carry to the other.",
+                 "as it keeps cookies, for each host apart"):
+        assert said in twelve, ("step 12 does not say", said)
+    assert twelve.index("each needs its own A record") < twelve.index("--metadata=domain=DOMAIN,auth-enabled=true")
+    rec = " ".join(sec.split("TWO NAMES, DRILLED ON THIS MACHINE, 2026-11-27 (W1250):", 1)[1].split())
+    for said in ("no container was started, no network made and no Caddyfile written",
+                 "plain HTTP was answered 308 https://workstation.localhost/health on the first name and 308 "
+                 "https://workstation-two.localhost/health on the second",
+                 "naming that name alone", "the platform had no port of its own",
+                 "CORS_ORIGINS=https://workstation.localhost,https://workstation-two.localhost",
+                 "That run was on the tree before W1202: neither the image nor the script carried the request guard, "
+                 "so the drill's writes from a page on each name, added since, were not taken"):
+        assert said in rec, ("the drill's record does not say", said)

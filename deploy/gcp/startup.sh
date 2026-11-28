@@ -17,7 +17,9 @@
 # HTTPS AND SIGN-IN (W1140, FU-1284; W1191): the platform is served publicly only with its domain, HTTPS and sign-in
 # on. With a domain in the machine's metadata (key domain, docs/DEPLOYMENT.md step 12) and sign-in turned on there
 # (key auth-enabled, set to true by the Owner on the machine), Caddy answers on ports 80 and 443 in front of the
-# platform and obtains the domain's certificate itself. A domain without sign-in turned on is refused: nothing
+# platform and obtains the domain's certificate itself. The domain may be several names, separated by commas or
+# spaces (W1250): each is served alike, over HTTPS with a certificate of its own, and none is redirected to another;
+# one name that is not a host name refuses them all. A domain without sign-in turned on is refused: nothing
 # public starts, and what runs is left as it was. With no domain, the platform publishes no public port: it
 # listens on the machine's own 127.0.0.1:8000, which the Owner reaches through an SSH tunnel (step 7), with
 # sign-in as the metadata sets it. A key the metadata server lists but does not hand over is never taken as unset:
@@ -74,16 +76,49 @@ valid_domain() {
     [[ "$1" =~ ^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]([a-z0-9-]{0,61}[a-z0-9])?$ ]]
 }
 
-#  THE HTTPS FRONT (W1140, FU-1284). Caddy's one-command reverse proxy answers on ports 80 and 443 for the domain,
-#  obtains its certificate from a public authority, keeps it renewed and redirects HTTP to HTTPS. The platform is on a
-#  private network with no port of its own, and believes a forwarded client address only from Caddy's fixed address;
-#  Docker gives its own addresses from the network's top half, so Caddy's is never taken. Caddy's certificates are
-#  kept in a Docker volume: /var/lib/docker is stateful on this OS, for the life of the boot disk.
+#  W1250 - THE DOMAIN'S NAMES. The metadata's domain holds one name or several, separated by commas or spaces. Each is
+#  checked as a host name, and a name given twice is kept once; one name refused refuses them all, and the log says
+#  which. On success NAMES holds the names, each once and in the order given, separated by single spaces.
+domain_names() {    # VALUE
+    local -a given=()
+    local name
+    NAMES=""
+    IFS=' ' read -r -d '' -a given < <(printf '%s' "${1//,/ }") || true
+    if [ "${#given[@]}" -eq 0 ]; then
+        log "the machine's domain holds no name: not started, and the running platform is left as it was"
+        return 1
+    fi
+    for name in "${given[@]}"; do
+        if ! valid_domain "$name"; then
+            NAMES=""
+            log "the machine's domain holds $(printf '%q' "$name"), which is not a host name: not started, and the" \
+                "running platform is left as it was"
+            return 1
+        fi
+        case " $NAMES " in *" $name "*) ;; *) NAMES="${NAMES:+$NAMES }$name" ;; esac
+    done
+}
+
+#  THE HTTPS FRONT (W1140, FU-1284; W1250). Caddy answers on ports 80 and 443 for every name of the domain, obtains a
+#  certificate for each from a public authority, keeps them renewed and redirects HTTP to HTTPS for each, from a
+#  Caddyfile this script writes at every start (until W1250, Caddy's one-command reverse proxy, which takes one name).
+#  The platform is on a private network with no port of its own, and believes a forwarded client address only from
+#  Caddy's fixed address; Docker gives its own addresses from the network's top half, so Caddy's is never taken.
+#  Caddy's certificates are kept in a Docker volume: /var/lib/docker is stateful on this OS, for the life of the boot
+#  disk, and so is /var/lib/workstation, where the Caddyfile is kept.
 CADDY_IMAGE="caddy:2.11.9@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b"
 FRONT_NET=workstation-front
 FRONT_IP=172.30.0.2
+FRONT_DIR="${WORKSTATION_FRONT_DIR:-/var/lib/workstation}"
 
-start_front() {    # IMAGE TAG DOMAIN SIGN-IN
+#  W1250 - the front's Caddyfile: one site for every name, and the platform behind it. As the one-command proxy had
+#  it, Caddy keeps no admin API and saves no copy of its configuration; it sets X-Forwarded-For itself and ignores the
+#  value a request brings for it (docs/DEPLOYMENT.md step 12)
+front_caddyfile() {    # NAMES, each a checked host name, separated by single spaces
+    printf '{\n\tadmin off\n\tpersist_config off\n}\n\n%s {\n\treverse_proxy workstation:8000\n}\n' "${1// /, }"
+}
+
+start_front() {    # IMAGE TAG DOMAIN SIGN-IN   (DOMAIN: one name or several, by commas or spaces, W1250)
     #  W1191 - the front opens ports 80 and 443 to the internet, so it starts only with sign-in on: its fourth
     #  argument is exactly true, whoever calls it, and the platform behind it is given that value, so the release
     #  machine's sign-in comes from its metadata, never from this script (P4.1)
@@ -91,22 +126,32 @@ start_front() {    # IMAGE TAG DOMAIN SIGN-IN
         log "the front starts only with sign-in on (its fourth argument true): not started"
         return 1
     fi
+    #  W1250 - the names are checked here too, whoever calls the front, before anything is written or started; the
+    #  platform takes each name's HTTPS origin, and Caddy the Caddyfile written for them all, read-only. The origins
+    #  and the names given to the platform are built from NAMES as checked here, never from DOMAIN as written
+    domain_names "$3" || return 1
+    local name cors="" hosts="${NAMES// /,}"
+    for name in $NAMES; do cors="${cors:+$cors,}https://$name"; done
+    { mkdir -p "$FRONT_DIR" && front_caddyfile "$NAMES" > "$FRONT_DIR/Caddyfile"; } \
+        || { log "the front's Caddyfile could not be written under $FRONT_DIR: not started"; return 1; }
     docker network inspect "$FRONT_NET" >/dev/null 2>&1 \
         || docker network create --subnet=172.30.0.0/24 --ip-range=172.30.0.128/25 --gateway=172.30.0.1 "$FRONT_NET" \
         || return 1
     #  W1202 (FU-1835) - the platform behind the front refuses a write or a stream socket from a page of any origin
-    #  but the domain's, and any request whose host name is neither the domain nor the machine's own
+    #  but the domain's, and any request whose host name is neither the domain nor the machine's own. W1250: with
+    #  several names, every name's origin and every name, each list comma-separated, as the guard reads them
     docker run --name=workstation --restart=always --detach --network="$FRONT_NET" \
-        --env=FORWARDED_ALLOW_IPS="$FRONT_IP" --env=AUTH_ENABLED="$4" --env=CORS_ORIGINS="https://$3" \
-        --env=WORKSTATION_PAGE_ORIGINS="https://$3" --env=WORKSTATION_SERVED_HOSTS="$3" \
+        --env=FORWARDED_ALLOW_IPS="$FRONT_IP" --env=AUTH_ENABLED="$4" --env=CORS_ORIGINS="$cors" \
+        --env=WORKSTATION_PAGE_ORIGINS="$cors" --env=WORKSTATION_SERVED_HOSTS="$hosts" \
         --volume="$MNT":/app/data \
         --log-opt max-size=10m --log-opt max-file=3 \
         --label=app=workstation --label=image-tag="$2" \
         "$1" || return 1
     docker run --name=caddy --restart=always --detach --network="$FRONT_NET" --ip="$FRONT_IP" \
         --publish=80:80 --publish=443:443 --volume=caddy-data:/data --volume=caddy-config:/config \
+        --volume="$FRONT_DIR/Caddyfile":/etc/caddy/Caddyfile:ro \
         --log-opt max-size=10m --log-opt max-file=3 --label=app=workstation \
-        "$CADDY_IMAGE" caddy reverse-proxy --from "$3" --to workstation:8000
+        "$CADDY_IMAGE" caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
 }
 
 metadata() {
@@ -143,9 +188,11 @@ main() {
             "started, and the running platform is left as it was"; exit 1; }
         domain=$(printf '%s' "$domain" | tr 'A-Z' 'a-z')    # none: no public port (W1191)
     fi
-    if [ -n "$domain" ] && ! valid_domain "$domain"; then
-        log "the machine's domain is not a host name: not started, and the running platform is left as it was"
-        exit 1
+    #  W1250 - one name or several, each checked before anything running is stopped: one name that is not a host
+    #  name refuses them all, and the log says which
+    if [ -n "$domain" ]; then
+        domain_names "$domain" || exit 1
+        domain=$NAMES
     fi
     #  W1191 - SIGN-IN COMES FROM THE MACHINE'S OWN METADATA (key auth-enabled), never from the tree: true turns it
     #  on, unset or false leaves it off, and anything else is refused rather than guessed, with a domain or without
@@ -198,7 +245,7 @@ main() {
 
 # Run, it starts the platform. Sourced (as test_w1134 does, with WORKSTATION_STARTUP_SOURCED=1), it only defines
 # the steps above, so the disk step can be driven on its own against disk images, and main() and the front with
-# docker, the metadata server and the host's firewall stood in for (test_w1191).
+# docker, the metadata server and the host's firewall stood in for (test_w1191, test_w1250).
 if [ "${WORKSTATION_STARTUP_SOURCED:-}" != "1" ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
     main "$@"
 fi
