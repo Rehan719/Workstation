@@ -99,8 +99,8 @@ describe('the invite page, rendered against the invite route\'s answers', () => 
       + 'waiting to set its password: nothing was changed.' } });
     render(<InvitePanel />);
     await invite();
-    expect((await screen.findByTestId('invite-error')).textContent).toBe('Failed (HTTP 409): An account already holds '
-      + 'this email address and is not one waiting to set its password: nothing was changed.');
+    await waitFor(() => expect(screen.getByTestId('invite-error').textContent).toBe('Failed (HTTP 409): An account already holds '
+      + 'this email address and is not one waiting to set its password: nothing was changed.'));
     expect(screen.queryByTestId('invite-link')).toBeNull();
   });
 

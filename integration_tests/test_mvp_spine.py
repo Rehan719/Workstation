@@ -119896,7 +119896,7 @@ def test_w1681_a_callers_outcome_rows_score_no_model_and_the_model_health_baseli
     assert 'data-testid="model-caller-reported"' in shown and "{callerModelBasis}" in shown, shown
     assert "&& typeof m.caller_reported_basis === 'string' ? m.caller_reported_basis : ''" in page
     rendered = (root / "apps/workstation-superapp/src/pages/OperationalExcellence.test.tsx").read_text(encoding="utf-8")
-    assert "ok(captured.models_caller)" in rendered and "findByTestId('model-caller-reported')" in rendered
+    assert "ok(captured.models_caller)" in rendered and "getByTestId('model-caller-reported').textContent" in rendered
 
     #  4. THE REGISTER
     row = next(r for r in json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]

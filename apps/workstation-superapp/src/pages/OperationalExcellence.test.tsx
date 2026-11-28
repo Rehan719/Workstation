@@ -109,8 +109,8 @@ describe('OperationalExcellence (the Learning Loop), rendered against the operat
     render(<OperationalExcellence />);
     expect(captured.models_caller.caller_reported_rows).toBe(1);
     expect(captured.models_caller.models).toHaveLength(0);
-    expect((await screen.findByTestId('model-caller-reported')).textContent).toBe(
-      captured.models_caller.caller_reported_basis);
+    await waitFor(() => expect(screen.getByTestId('model-caller-reported').textContent).toBe(
+      captured.models_caller.caller_reported_basis));
   });
 
   it('with no caller row, nothing is said about one', async () => {

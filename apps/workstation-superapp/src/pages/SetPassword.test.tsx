@@ -84,7 +84,7 @@ describe('the set-password page, rendered against the set-password route\'s answ
     mount(`/set-password#token=${STAND_IN}`);
     await screen.findByLabelText('New password');
     type('a made-up long password');
-    expect((await screen.findByTestId('set-password-error')).textContent).toBe(LINK_REFUSED);
+    await waitFor(() => expect(screen.getByTestId('set-password-error').textContent).toBe(LINK_REFUSED));
     expect(screen.queryByTestId('password-set')).toBeNull();
   });
 
@@ -93,7 +93,7 @@ describe('the set-password page, rendered against the set-password route\'s answ
     mount(`/set-password#token=${STAND_IN}`);
     await screen.findByLabelText('New password');
     type('short');
-    expect((await screen.findByTestId('set-password-error')).textContent).toBe('The password is shorter than 12 characters.');
+    await waitFor(() => expect(screen.getByTestId('set-password-error').textContent).toBe('The password is shorter than 12 characters.'));
     type('a made-up long password', 'a made-up long passwort');
     await waitFor(() => expect(screen.getByTestId('set-password-error').textContent).toBe('The two passwords differ.'));
     expect(calls).toEqual([]);
