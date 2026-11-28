@@ -9,17 +9,19 @@ import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { listOutputs, saveOutput } from '../lib/outputHistory';
+import { listOutputs, saveOutput, signInNow } from '../lib/outputHistory';   // W1690 - a save names its sign-in
 import { MyWork } from './MyWork';
 
 function seed() {
   localStorage.clear();
   saveOutput({ kind: 'domain-tool', title: 'W1034 made up: a lesson plan on fractions', domain: 'education',
                endpoint: '/api/v1/education/lesson-plan', input: 'W1034 made up: fractions for year five',
-               output: 'W1034 made up: an outline of a lesson on fractions.', provenance: { served_by: 'native', is_external: false } });
+               output: 'W1034 made up: an outline of a lesson on fractions.', provenance: { served_by: 'native', is_external: false } },
+             signInNow());
   saveOutput({ kind: 'domain-tool', title: 'W1034 made up: a supporting statement', domain: 'employment',
                endpoint: '/api/v1/employment/application', input: 'W1034 made up: a bakery role',
-               output: 'W1034 made up: a statement against two criteria.', provenance: { served_by: 'native', is_external: false } });
+               output: 'W1034 made up: a statement against two criteria.', provenance: { served_by: 'native', is_external: false } },
+             signInNow());
 }
 
 function mount() {

@@ -8,6 +8,7 @@ import { REALMS as CANON_REALMS, DOMAINS as CANON_DOMAINS, PRODUCTS, PRODUCT_LAB
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { GENESIS_DRAFT, dropDraft, keepDraft, takeDraft } from '../../lib/drafts';   // W1253 - the idea box keeps what is typed
 import { saveOutput } from '../../lib/outputHistory';
+import { ANSWER_SET_ASIDE, signInNow, stillSignedIn } from '../../lib/outputHistory';   // W1690 - kept for who sent it
 import { isSignedIn, listOutputs, syncWorkspaceFromServer } from '../../lib/outputHistory';   // W1254 - the result, in My Work
 //  W1254 - the check an idea passes before it is sent, the domain its words point to, and what is kept for the person
 import { IDEA_RULE, forgetGenesis, genesisPerson, ideaCheck, inferDomain, recallGenesis, rememberGenesis, withAnswers } from '../../lib/genesisIdea';
@@ -254,6 +255,8 @@ export const GenesisJourney: React.FC = () => {
   // W619 (FU-502) — the Products axis is chosen here; null means none chosen, and then none is sent
   const [product, setProduct] = useState<string | null>(() => { const p = sp.get('product'); return p && (PRODUCTS as readonly string[]).includes(p) ? p : null; });
   const [running, setRunning] = useState(false);
+  //  W1690 - a journey's answer set aside because who is signed in changed while it was out, said beside the button
+  const [answerAside, setAnswerAside] = useState('');
   const [error, setError] = useState('');
   const [result, setResult] = useState<JourneyResult | null>(null);
   const [open, setOpen] = useState<string>('phase1');
@@ -430,6 +433,7 @@ export const GenesisJourney: React.FC = () => {
     if (!idea.trim()) return;
     setRunning(true);
     setError('');
+    setAnswerAside('');   // W1690
     //  W1261 - the confirmation is this journey's alone: read once as it is sent, then the box is unticked
     const adultSent = domain === 'education' && adultLearners;
     setJourneyAdult(adultSent ? idea : null);
@@ -446,6 +450,7 @@ export const GenesisJourney: React.FC = () => {
     rememberGenesis({ idea, domain, name: enterpriseName, running: { recordId: savedAs, startedAt: Date.now() } }, owner);
     setHere({ id: savedAs, state: 'running' });
     setBefore(null);
+    const askedAs = signInNow();   // W1690 - the sign-in this journey is sent under, kept as it goes
     try {
       const res = await fetch('/api/v1/genesis/journey', {
         method: 'POST',
@@ -463,6 +468,16 @@ export const GenesisJourney: React.FC = () => {
         setError(await refusalOf(res)); setRunning(false); return;   // W1025
       }
       const data = await res.json();
+      //  W1690 - an answer that comes after a change of who is signed in (in this page, in another tab, or after the person
+      //  left the page and the launch ran on) is set aside: not shown, not kept in My Work, not pushed. The account that
+      //  sent it has its record of the run let go, so the journey is not said to be running for it for ever
+      if (!stillSignedIn(askedAs)) {
+        rememberGenesis({ running: null }, owner);
+        setHere(null);
+        setAnswerAside(ANSWER_SET_ASIDE);
+        setRunning(false);
+        return;
+      }
       setResult(data);
       dropDraft(GENESIS_DRAFT, problem);   // W1253 - the idea has done its work: the journey ran
       if (data?.established_vsb && !data.established_vsb.error) setVsb(data.established_vsb);   // one-call living enterprise
@@ -474,7 +489,7 @@ export const GenesisJourney: React.FC = () => {
         saveOutput({ id: savedAs, kind: 'genesis', title: `Genesis: ${idea.slice(0, 70)}`, domain, input: idea,   // W1254
           output: (stages || JSON.stringify(data).slice(0, 4000)),
           provenance: data?.ai_provenance ?? null,
-          vsb_id: data?.established_vsb?.vsb_id });
+          vsb_id: data?.established_vsb?.vsb_id }, askedAs);   // W1690 - kept only for the sign-in it was sent under
       } catch { silenceIsRight('the local history of outputs is browser storage is a per-browser convenience that nothing else depends on')(); }
       //  W1254 - whether My Work holds it now is read, not assumed: a browser that refused the save is said as one. When
       //  the person has left the page, the result is kept as not yet seen, and offered when they come back.
@@ -1013,6 +1028,8 @@ export const GenesisJourney: React.FC = () => {
             {running ? (establishOnComplete ? 'Concept → enterprise…' : 'Running Sovereign Journey…')
                      : (establishOnComplete ? 'Launch Journey → Establish VSB' : 'Launch Genesis Journey')}
           </Button>
+          {/* W1690 - beside the button: the journey's answer was set aside, because who is signed in changed while it was out */}
+          {answerAside && <p role="status" className="text-amber-400 text-xs font-bold leading-relaxed">{answerAside}</p>}
           {error && <p className="text-vital text-xs font-bold flex items-center gap-2"><AlertCircle size={14} /> {error}</p>}
         </div>
         {/* W1254 - BEFORE GENESIS STARTS: what the idea leaves out, the domain and the enterprise's name are asked here,

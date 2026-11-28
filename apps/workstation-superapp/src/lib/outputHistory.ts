@@ -48,7 +48,13 @@ export function listOutputs(): OutputRecord[] {
   return read().sort((a, b) => b.ts - a.ts);
 }
 
-export function saveOutput(rec: Omit<OutputRecord, 'id' | 'ts'> & { id?: string; ts?: number }): OutputRecord {
+//  W1690 - an AI answer is added to My Work only for the sign-in its request was sent under, and only while that sign-in
+//  is still held when the answer comes: `asked` is kept by the page as its request starts (signInNow, below). An answer
+//  that comes after a change of who is signed in is set aside here, before anything is written, so nothing of it is
+//  kept in this browser and nothing is pushed (every write schedules a push); the page says so (ANSWER_SET_ASIDE).
+export function saveOutput(rec: Omit<OutputRecord, 'id' | 'ts'> & { id?: string; ts?: number },
+                           asked: SignIn): OutputRecord | null {
+  if (!stillSignedIn(asked)) return null;
   const record: OutputRecord = {
     id: rec.id ?? `out-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     ts: rec.ts ?? Date.now(),
@@ -130,6 +136,23 @@ function stillSignedInAs(asked: string | null): boolean {
 //  W1688 - said (lastSyncError, which My Work shows) when a read's answer came after a change of who is signed in
 const SET_ASIDE = 'Who is signed in changed while the saved work was being read, so what the server sent was set aside: '
   + 'nothing of it is shown, kept in this browser or saved to the account signed in now.';
+
+//  W1690 - THE SIGN-IN AN AI ANSWER IS ASKED UNDER. A page that saves an answer to My Work sends its request, waits, and
+//  saves what comes back: DomainTool's run and refine, and the Genesis journey's launch, which keeps running after the
+//  person leaves the page. Who is signed in can change meanwhile, as it can for the read and the push: the sign-in
+//  page's own sign-out does not reload the page, and another tab shares this storage. So the page keeps the sign-in as
+//  its request starts (signInNow), shows the answer only if that sign-in is still held when it comes (stillSignedIn:
+//  the read's and the push's own rule, stillSignedInAs), and hands it to saveOutput, which keeps nothing once it is not.
+export interface SignIn { readonly token: string | null }
+export function signInNow(): SignIn {
+  try { return Object.freeze({ token: getToken() }); } catch { return Object.freeze({ token: null }); }
+}
+export function stillSignedIn(asked: SignIn | null | undefined): boolean {
+  return !!asked && stillSignedInAs(asked.token);
+}
+//  W1690 - said beside the button whose answer was set aside (DomainTool's run and Refine, the Genesis launch)
+export const ANSWER_SET_ASIDE = 'Who is signed in changed while this answer was on its way, so it was set aside: it is '
+  + 'not shown, not kept in My Work and not saved to the account signed in now.';
 
 /** Push the local workspace to the server (debounced). No-op when signed out. */
 export function scheduleWorkspacePush(): void {

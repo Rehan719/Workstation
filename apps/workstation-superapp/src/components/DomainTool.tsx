@@ -10,6 +10,7 @@ import { Loader2, Sparkles, Copy, Download, Check, Rocket } from 'lucide-react';
 import { AttachDocument, appendDocBlock } from './AttachDocument';
 import { DictateButton } from './DictateButton';
 import { isSignedIn, listOutputs, saveOutput } from '../lib/outputHistory';
+import { ANSWER_SET_ASIDE, signInNow, stillSignedIn } from '../lib/outputHistory';   // W1690 - kept for who asked
 import { getPrefs } from '../lib/userPrefs';
 import { ServingNow } from './ServingNow';   // W737 (FU-1020, FU-1013)
 import { ReviewOptions } from './ReviewOptions';   // W925 (P5.15 release)
@@ -238,6 +239,10 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
   const [claimDone, setClaimDone] = useState('');
   const [claimBasis, setClaimBasis] = useState('');
   const [claimRefused, setClaimRefused] = useState('');
+  //  W1690 - an answer or a rewrite set aside because who is signed in changed while it was on its way, said beside the
+  //  button that asked for it
+  const [aside, setAside] = useState('');
+  const [refineAside, setRefineAside] = useState('');
 
   const run = async () => {
     //  W1256 - a number field is checked here, before anything is sent
@@ -246,6 +251,7 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
     setBusy(true); setError(''); setResult(null);
     setClaimDone(''); setClaimBasis(''); setClaimRefused('');   // W965 - a claim spoke of the answer it was raised on
     setRefinedText(null); setRefineProv(null); setRefineText(''); setRefineCount(0);
+    setAside(''); setRefineAside('');   // W1690
     try {
       const body: Record<string, any> = {};
       // W505 (P2.5) — the user's default REALM travels with every Offering-1 request. taxonomy.py states
@@ -264,12 +270,15 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
       }
       //  W1261 - the tick goes with this one request, and is cleared as it is sent
       if (adultLearners) { body.adult_learners_confirmed = adultOk; setAdultOk(false); }
+      const askedAs = signInNow();   // W1690 - the sign-in this answer is asked under, kept as its request goes
       //  P3.6 clause (2) — the reader's own language, sent the standard way. A body field would
       //  have to be declared on each of the six tools' Pydantic models or it is silently dropped;
       //  a header needs none, and the middleware captures it once for every route.
       const r = await axios.post(endpoint, body, {
         headers: { 'Accept-Language': getPrefs().language || 'en-US' },
       });
+      //  W1690 - an answer that comes after a change of who is signed in is set aside: not shown, not kept, not pushed
+      if (!stillSignedIn(askedAs)) { setAside(ANSWER_SET_ASIDE); setBusy(false); return; }
       setResult(r.data);
       // E3 — save to "My Work" history so the output is revisitable (not lost on navigate).
       try {
@@ -285,8 +294,9 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
         //  W1169 - on the advice surface, nothing is kept before sign-in
         if (!keepsNothing(endpoint)) {
           const rec = saveOutput({ kind: 'domain-tool', title, domain: domainSeed, endpoint,
-            input: primary ? form[primary] : undefined, output: text, provenance: r.data?.ai_provenance ?? null });
-          setHistoryId(rec.id);   // W337 — refines update THIS record in place
+            input: primary ? form[primary] : undefined, output: text, provenance: r.data?.ai_provenance ?? null },
+            askedAs);   // W1690 - kept only for the sign-in it was asked under
+          if (rec) setHistoryId(rec.id);   // W337 — refines update THIS record in place
         }
       } catch { silenceIsRight('the local history of outputs is browser storage is a per-browser convenience that nothing else depends on')(); }
     } catch (e: any) {
@@ -342,8 +352,12 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
   const refine = async () => {
     if (!refineText.trim() || refining) return;
     setRefining(true);
+    setRefineAside('');   // W1690
     try {
+      const askedAs = signInNow();   // W1690 - the sign-in this rewrite is asked under, kept as its request goes
       const r = await axios.post('/api/v1/refine', { previous: displayText, instruction: refineText, context: title, source_endpoint: endpoint });
+      //  W1690 - a rewrite that comes after a change of who is signed in is set aside: not shown, not kept, not pushed
+      if (!stillSignedIn(askedAs)) { setRefineAside(ANSWER_SET_ASIDE); setRefining(false); return; }
       // W671 (Owner ruling 2026-10-11) - a rewrite of religious content a scholar has not approved is not shown:
       // the server returns the draft as it was, with the reason, and that reason is what the person is told.
       setRefineNote(r.data.refine_withheld ? String(r.data.review_note || 'The rewrite was withheld pending scholar review.') : '');
@@ -361,7 +375,7 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
           saveOutput({ ...(prior ?? { kind: 'domain-tool' as const, title, domain: domainSeed, endpoint }),
             id: historyId, output: newText, provenance: r.data.ai_provenance ?? prior?.provenance ?? null,
             versions: [...(prior?.versions ?? []), { output: displayText, refinedAt: Date.now() }],
-            refineCount: (prior?.refineCount ?? 0) + 1 });
+            refineCount: (prior?.refineCount ?? 0) + 1 }, askedAs);   // W1690 - kept only for the sign-in it was asked under
         }
       } catch { silenceIsRight('the local history of a refined output is browser storage is a per-browser convenience that nothing else depends on')(); }
     } catch (e: any) {
@@ -465,6 +479,8 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
       <Button type="button" onClick={run} disabled={busy || !canSubmit} className="bg-aura text-sovereign flex items-center gap-2 text-xs">
         {busy ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />} {submitLabel}
       </Button>
+      {/* W1690 - beside the button: its answer was set aside, because who is signed in changed while it was on its way */}
+      {aside && <p role="status" className="text-[10px] font-bold text-amber-400 leading-relaxed">{aside}</p>}
       {/* W1256 - a disabled button says what it needs */}
       {!busy && !canSubmit && primaryField && (
         <p data-testid="tool-needs-input" className="text-[10px] text-slate-500">Type in “{primaryField.label}” first: the “{submitLabel}” button works once that box has something in it.</p>
@@ -610,6 +626,8 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
                 {refining ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />} Refine
               </Button>
             </div>
+            {/* W1690 - beside the button: the rewrite was set aside, because who is signed in changed while it was on its way */}
+            {refineAside && <p role="status" className="text-[10px] font-bold text-amber-400 leading-relaxed">{refineAside}</p>}
           </div>
 
           {/* W965 (FU-1190) - say this answer is wrong: a claim a person decides, raised on the answer as it is shown */}
