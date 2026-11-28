@@ -206,7 +206,8 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
   const [result, setResult] = useState<Record<string, any> | null>(null);
   const [error, setError] = useState('');
   //  W1261 - the confirmation for the next request only: unticked by default, unticked again as each request is sent
-  //  and when the form changes (the hub keeps one form mounted across its tabs), and never saved or handed on
+  //  and when the form's route changes, and never saved or handed on. W1505: since W1256 each tool is its own form,
+  //  keyed by the route it posts to (DomainTool below), so a hub's tabs never share one and each starts unticked
   const [adultOk, setAdultOk] = useState(false);
   useEffect(() => { setAdultOk(false); }, [endpoint]);
 

@@ -114513,3 +114513,151 @@ def test_w1504_a_journey_no_model_wrote_is_established_only_on_a_second_confirma
             "and I want to establish the enterprise anyway' }));")
     for f, k in (("GenesisJourney.test.tsx", 1), ("GenesisJourney.ask.test.tsx", 1), ("GenesisJourney.adult.test.tsx", 2)):
         assert (app / f).read_text(encoding="utf-8").count(tick) == k, f
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1505 - the retest path of findings 7 and 10: the four small live-site defects stay as W1256 fixed them
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1505_the_anatomy_value_the_lesson_duration_the_coe_button_and_the_dialogue_button_stay_fixed(client):
+    """W1505 (rows R9-01 and R9-02 of the Retry 9 plan additions). The Owner's live test of 2026-11-27, findings 7
+    and 10, found four small defects; staged W1256 fixed all four, re-read at the base. This guard holds each from
+    the side the Owner met it, on what the routes answer now, beside test_w1256's reading of the source:
+    1. /organism, Anatomy (finding 7): every setting the config route serves that holds settings of its own is
+       drawn through ValueView, never String(); the three the Owner saw (domains.religion, science, education) are
+       among them; the captured answer the rendered test serves holds every such setting with the route's own
+       names; both ways into a proposal start its field from editText; and no governed key holds a nested value,
+       so the proposal, which sends the field's text for the server to coerce, never meets one;
+    2. /education (finding 10): the lesson plan's duration is a whole number on the route (int) and a number field
+       on the page in the range the route clamps to, checked before anything is sent and said in words; the route
+       takes a whole number sent as one;
+    3. /coe (finding 10): the header's button opens /synthesis and says so, and no page says "Generate Insight";
+    4. /religion, Dialogue (finding 10): its button is enabled by the box the Owner typed in: by DomainTool's own
+       rule the Dialogue's primary field is "Question"; each tool is its own form, keyed by the route it posts to,
+       and no two tools on one page post to one route, so no two share a form; a disabled button says what it needs;
+    5. the census of every rendered page for "[object Object]" is still wired, and the rendered tests that saw
+       each defect red, then green, are there by name."""
+    import json
+    import pathlib
+    import re
+    root = pathlib.Path(__file__).resolve().parents[1]
+    app = root / "apps/workstation-superapp"
+    src = app / "src"
+    raw = lambda rel: (src / rel).read_text(encoding="utf-8").replace("\r\n", "\n")
+    code = lambda rel: _code_only(raw(rel))
+    plain = lambda v: v is None or isinstance(v, (str, int, float, bool))
+
+    #  1. THE ANATOMY TAB: a setting of several values, as the route serves it
+    served = client.get("/api/v1/organism/config")
+    assert served.status_code == 200, served.text[:300]
+    body = served.json()
+    nested = {(r["section"], r["key"]) for r in body["key_wiring"]
+              if not plain(body["config"].get(r["section"], {}).get(r["key"]))}
+    assert {("domains", "religion"), ("domains", "science"), ("domains", "education")} <= nested, (
+        "the settings the Owner saw as [object Object] are no longer served nested; re-read finding 7", sorted(nested))
+    governed_nested = sorted(f"{r['section']}.{r['key']}" for r in body["key_wiring"]
+                             if r["governed"] and (r["section"], r["key"]) in nested)
+    assert governed_nested == [], ("a governed key holds settings of its own: the proposal sends its field's text, "
+                                   "so it would send the JSON as one string", governed_nested)
+    captured = json.loads(raw("pages/organism/OrganismAnatomy.fixture.json"))["config"]
+    kept = {(r["section"], r["key"]) for r in captured["key_wiring"]
+            if not plain(captured["config"].get(r["section"], {}).get(r["key"]))}
+    assert kept == nested, ("the captured answer the rendered test serves no longer holds the route's nested settings",
+                            sorted(nested ^ kept))
+    for section, key in nested:
+        live, then = body["config"][section][key], captured["config"][section][key]
+        assert type(live) is type(then) and (not isinstance(live, dict) or set(live) == set(then)), (section, key)
+    oa = code("pages/organism/OrganismAnatomy.tsx")
+    row = oa[oa.index("{config.key_wiring.map(k => {"):oa.index("{proposal && (")]
+    assert ("const val = config.config?.[k.section]?.[k.key];" in row and "{isPlainValue(val)\n" in row
+            and "{k.section}.{k.key} = <span className=\"text-white\">{valueText(val)}</span></p>" in row
+            and "<ValueView value={val} /></div></div>}" in row), "a config row draws its value another way"
+    assert "String(" not in row, "a config row puts a value through String() again"
+    assert row.count("onClick={() => setProposal({ section: k.section, key: k.key, value: editText(val) })}") == 1
+    assert oa.count("onClick={() => setProposal({ section: s.section, key: s.key, value: editText(s.coerced_value) })}") == 1
+    assert oa.count("setProposal({ section:") == 2, "a third way into a proposal does not start from editText"
+    assert ("const editText = (v: unknown): string => (v === null || v === undefined ? '' : isPlainValue(v) ? "
+            "valueText(v) : JSON.stringify(v));") in oa
+
+    #  2. THE LESSON PLAN'S DURATION: a whole number on the route and on the page, said in words when it is not one
+    from agentic_core.api.education import LessonPlanRequest
+    assert LessonPlanRequest.model_fields["duration_minutes"].annotation is int
+    edu = (root / "agentic_core/api/education.py").read_text(encoding="utf-8")
+    lo, hi = re.search(r"duration = min\(max\(req\.duration_minutes, (\d+)\), (\d+)\)", edu).groups()
+    hub = code("pages/domains/EducationHub.tsx")
+    lesson = hub[hub.index('endpoint="/api/v1/education/lesson-plan"'):]
+    lesson = lesson[:lesson.index("/>")]
+    assert ("{ name: 'duration_minutes', label: 'Duration (minutes)', type: 'number', min: " + lo + ", max: " + hi
+            + ", default: '60' },") in lesson, ("the lesson's duration is not a number field in the route's range", lo, hi)
+    dt = code("components/DomainTool.tsx")
+    run = dt[dt.index("  const run = async () => {"):dt.index("    setBusy(true); setError(''); setResult(null);")]
+    assert "if (unfit) { setError(unfit); return; }" in run, "a duration that is not a number is sent"
+    assert "return `“${f.label}” needs a whole number${rangeWords(f)}${typed ? `, and “${typed}” is not one` : ''}. ${again}`;" in dt
+    assert ": f.type === 'number' ? Number(String(form[f.name] ?? '').trim())" in dt
+    took = client.post("/api/v1/education/lesson-plan", json={
+        "subject": "Biology", "topic": "W1505 made up: the water cycle", "level": "KS3", "duration_minutes": 45})
+    assert took.status_code == 200, took.text[:300]
+
+    #  3. /coe: the button says what it does
+    kh = code("pages/coe/KnowledgeHub.tsx")
+    assert kh.count("<Button onClick={() => navigate('/synthesis')} className=\"bg-aura text-sovereign shrink-0\">\n"
+                    "          <Sparkles size={16} /> Open the Synthesis Studio\n") == 1, "the header's button is not the studio's"
+    assert '<Route path="/synthesis"       element={<SynthesisStudio />} />' in code("App.tsx")
+    said = sorted(str(p.relative_to(src)) for p in src.rglob("*.tsx")
+                  if ".test." not in p.name and "Generate Insight" in _code_only(p.read_text(encoding="utf-8")))
+    assert said == [], ("a page says Generate Insight, and no route generates an insight on request", said)
+
+    #  4. /religion, Dialogue: the box typed in is the box that enables the button, and the tab is its own form
+    assert "  const primary = fields.find(f => f.type === 'textarea' || f.type === 'keyvalue')?.name ?? fields[0]?.name;\n" in dt
+    assert "  const canSubmit = !primary || (form[primary] || '').trim().length > 0;\n" in dt
+    assert "disabled={busy || !canSubmit}" in dt
+    rh = code("pages/domains/ReligionHub.tsx")
+    dialogue = rh[rh.index(") : activeTab === 'dialogue' ? ("):rh.index(") : activeTab === 'tafsir' ? (")]
+    assert 'endpoint="/api/v1/religion/fatwa-research"' in dialogue and 'submitLabel="Research question"' in dialogue
+    #  every field of the tab, whatever order its keys are written in (a field with no type is a text box), read the
+    #  way DomainTool reads them: the first textarea or key-value field, or else the first field
+    block = dialogue[dialogue.index("fields={["):]
+    block = block[:re.search(r"\n\s*\]\}", block).start()]
+    entries = re.findall(r"\{ name: [^\n]*\},?\n", block + "\n")
+    assert entries and len(entries) == block.count("{ name:") and sum(e.count("type:") for e in entries) == (
+        block.count("type:")), ("a Dialogue field is not written one to a line, so its type is not read", block)
+    key = lambda e, k: (re.search(rf"\b{k}: '([^']*)'", e) or [None, None])[1]
+    fields = [(key(e, "name"), key(e, "label"), key(e, "type")) for e in entries]
+    assert all(n and lb for n, lb, _ in fields), ("a Dialogue field's name or label is not read", fields)
+    primary = next((f for f in fields if f[2] in ("textarea", "keyvalue")), fields[0])
+    assert primary and primary[:2] == ("question", "Question"), ("the Dialogue button waits on another box", primary)
+    assert dt.count("export const DomainTool: React.FC<DomainToolProps> = (props) => <DomainToolForm key={props.endpoint} {...props} />;") == 1
+    assert "{!busy && !canSubmit && primaryField && (" in dt
+    assert "Type in “{primaryField.label}” first: the “{submitLabel}” button works once that box has something in it." in dt
+    pages = 0
+    for p in sorted(src.rglob("*.tsx")):
+        if ".test." in p.name or p.name == "DomainTool.tsx":
+            continue
+        t = _code_only(p.read_text(encoding="utf-8"))
+        if "<DomainTool" not in t:
+            continue
+        pages += 1
+        routes = re.findall(r"""\bendpoint(?:=|: )["']([^"']+)["']""", t)
+        rel = str(p.relative_to(src))
+        assert routes and len(routes) == len(set(routes)), (
+            "two tools on one page post to one route, so the key gives them one form", rel, routes)
+        literal = len(re.findall(r'<DomainTool\b(?![^>]*\{\.\.\.)', t))
+        assert literal in (0, len(routes)) or rel == "pages/synthesis/ResourceFabric.tsx", (rel, literal, len(routes))
+    assert pages >= 7, ("fewer pages render the form tool than were counted", pages)
+
+    #  5. the census, and the rendered tests that saw each defect red, then green
+    setup = _code_only((app / "vitest.setup.ts").read_text(encoding="utf-8"))
+    assert "const shown = objectTextIn(document.body);" in setup and "if (shown.length > 0) {" in setup
+    for rel, name in (
+            ("pages/organism/OrganismAnatomy.nested.test.tsx",
+             "shows each domain\\'s setting as a nested list of its values, never as \"[object Object]\""),
+            ("pages/domains/EducationHub.numbers.test.tsx",
+             "the lesson\\'s duration is a number field in the route\\'s range, and a duration outside it is said before anything is sent"),
+            ("pages/coe/KnowledgeHub.studio.test.tsx",
+             "offers to open the Synthesis Studio, says the insights are worked out from the projects, and opens the studio"),
+            ("pages/domains/ReligionHub.tabs.test.tsx",
+             "the Dialogue button says what it needs, and is ready once the question is typed, with a tafsir still being composed")):
+        t = raw(rel)
+        assert t.count(f"  it('{name}', async () => {{") + t.count(f"  it('{name}', () => {{") == 1, (rel, name)
+    assert "vi.mock('../../components/DomainTool'" not in raw("pages/domains/ReligionHub.tabs.test.tsx")
+    #  the one line this round writes: the confirmation's comment no longer says the hub keeps one form
+    assert "(the hub keeps one form mounted across its tabs)" not in raw("components/DomainTool.tsx")

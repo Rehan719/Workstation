@@ -29202,11 +29202,14 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P3.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1505",
       "note": "",
       "slot_source": "P3.30: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1505 (W1500)",
-      "tier": 1
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "The Anatomy tab draws a setting that holds settings of its own (domains.religion, science, education) as a nested list of its names and values through components/ValueView.tsx, and a plain one through valueText; both ways into a proposal start from editText, the JSON the setting is stored as; staged W1256 built it, re-read at the base and its rendered test run green. The census in vitest.setup.ts fails any rendered page that shows \"[object Object]\". test_w1505 holds it on the config route's own answer (the captured answer the rendered test serves holds exactly the route's nested settings, and no governed key is nested, so a proposal never meets one); a reverted row line turns test_w1505 red and OrganismAnatomy.nested.test.tsx red (blinds_w1505, blinds_w1505_vitest)."
     },
     {
       "id": "FU-1949",
@@ -29223,11 +29226,14 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.12",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1505",
       "note": "",
       "slot_source": "P5.12: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1505 (W1500)",
-      "tier": 1
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "The lesson plan's duration_minutes is a number field in the route's 20-180 range, checked before anything is sent and said in words, and a 422 is said by the form's labels; /coe's button reads \"Open the Synthesis Studio\" and opens it, and no page says \"Generate Insight\"; DomainTool keys its form by the route it posts to and no two tools of one page share a route, so the Religion Dialogue's button enables once its Question box is filled. Staged W1256 built all three, re-read at the base with their rendered tests green; test_w1505 holds them, and each fix taken back turns its rendered test red (EducationHub.numbers, KnowledgeHub.studio, ReligionHub.tabs: blinds_w1505_vitest) and test_w1505 red (blinds_w1505)."
     },
     {
       "id": "FU-1950",
