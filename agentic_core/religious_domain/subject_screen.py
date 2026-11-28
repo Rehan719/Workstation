@@ -38,11 +38,84 @@ RELIGIOUS_SUBJECT_TERMS = (
     "hadith", "hadeeth", "sunnah", "seerah", "sirah", "fiqh", "aqeedah", "aqidah", "shariah", "sharia",
     "usul al-fiqh", "hifz", "hifdh", "memorisation of the quran", "madrasah", "maktab",
 )
+#  W1689 (P5.12; the ruling of 2026-10-10: composed religious teaching for learners is withheld until a named scholar
+#  approves its exact text, and a general document about religion stays allowed) - THE LIST WIDENED. It named neither
+#  wudu, salah or prayer, Ramadan nor the Prophet, nor the surah or ayah a tafsir or a commentary is of, nor several
+#  common spellings of the words it held, so a lesson on any of them was composed at the teaching routes. Added on
+#  2026-11-28, one group to a line, each matched as a whole word (an "s" or "'s" may follow) by W1242c's own reading of
+#  it (_TERM_RES, below), since several are short or are also another word or a name ("sira" in "desirable", "sura" in
+#  "insurance", "salah" a surname); the terms above are still matched inside words, as they always were. Review 1
+#  (2026-11-28) added namaaz, ramzan, ramadaan, prophethood, ahadees, ayaat, the Qur'an spelled qur'aan or quraan and
+#  shariah spelled shari'ah or shari'a, common spellings and forms a lesson was still composed under. "prayer" and
+#  "prophet" are taken in though another faith or another sense uses them: a lesson on prayer or on a prophet is
+#  religious teaching in nearly every use, and a false flag here refuses with the matched word named, so it can be
+#  disputed. They are this round's words, from no published list, and no scholar has reviewed them. Review 2
+#  (2026-11-28) added the Urdu, Turkish and other common spellings a lesson was still composed under (ramzaan,
+#  ramadhaan, hadis, ahadis, seerat, q'uran, qoran, kuran, kur'an, ayatul, suratul, "surat al" and "surat ul"), the
+#  sunnah spelled sunna, a madrasah spelled madrasa, madrassa or madrassah, and Islamic studies by its Urdu name
+#  (deeniyat, diniyat; "Islamiyat" is read already, through "islam"). "surat" alone is not taken in: it is also a
+#  city, and W1242c's screen, whose list holds every term of this one, holds "Surat textile exporters" as a call
+#  that may leave the platform. What the screen does not read is SUBJECT_SCREEN_LIMITS, below.
+SUBJECT_TERMS_ADDED_1689 = (
+    "wudu", "wudhu", "wuzu",                                        # the washing before prayer
+    "salah", "salat", "salaah", "salaat", "namaz", "namaaz", "prayer",  # the prayer
+    "ramadan", "ramadhan", "ramazan", "ramzan", "ramadaan", "ramzaan", "ramadhaan",  # the month of the fast
+    "prophet", "prophethood", "pbuh",                               # the Prophet, named by those words alone
+    "hadees", "ahadees", "hadis", "ahadis",                         # hadith, in spellings the list did not hold
+    "sira", "seera", "seerat",                                      # the seerah, likewise
+    "aqida", "aqeeda",                                              # aqeedah, likewise
+    "qur'aan", "quraan", "q'uran", "qoran", "kuran", "kur'an",      # the Qur'an, likewise
+    "shari'ah", "shari'a",                                          # shariah, likewise
+    "sunna",                                                        # the sunnah, likewise
+    "madrasa", "madrassa", "madrassah",                             # a madrasah, likewise
+    "deeniyat", "diniyat",                                          # Islamic studies, by its Urdu name
+    "surah", "sura", "ayah", "ayat", "ayaat",                       # what a tafsir or a commentary is of
+    "suratul", "surat al", "surat ul", "ayatul",                    # the same, joined to the name that follows
+)
+RELIGIOUS_SUBJECT_TERMS = RELIGIOUS_SUBJECT_TERMS + SUBJECT_TERMS_ADDED_1689
 
 #  The one thing the screen may not claim.
 CANNOT_CLEAR = ("this screen can only FLAG a subject as religious teaching; it CANNOT certify one as "
                 "secular. An unflagged subject was NOT reviewed and NOT cleared - the words simply did not "
                 "match, which is the absence of evidence and not evidence of absence.")
+
+#  W1689 - WHAT THIS SCREEN READS AND WHAT IT DOES NOT, stated where it is defined; an unflagged answer carries it
+SUBJECT_SCREEN_LIMITS = (
+    "This screen reads the words a teaching request gives it: at the four teaching routes, a curriculum's subject, "
+    "level and framework, a lesson plan's and an assessment's subject, topic and level, and marking feedback's subject "
+    "and task; at the deliverables, once they read an explicit ask for teaching for learners, every word that reaches "
+    "the prompt (api/deliverables.TEACHING_SCREEN); and at refine (POST /api/v1/refine, W671), the draft, the "
+    "instruction, the title and a model's rewrite, where a model's rewrite of what it flags is held for a named "
+    "scholar, so a draft that names a word of its list in another sense ('a prayer plant') is held there too. It reads "
+    "the words lower-cased, with the marks over or under a letter dropped and an apostrophe read as one whether it is "
+    "typed straight or curly, as a backtick, an acute accent or a prime, or as a sign a transliteration writes for the "
+    "hamza or the ayn, so 'the Qur’an' typed with a curly apostrophe and 'Ḥadīth' typed with a "
+    "transliteration's marks are read as the list holds them; a character that is not seen (a soft hyphen, a "
+    "zero-width space or joiner) is read as a space and, again, as if it were not there, so one inside a word does "
+    "not hide it, and a styled letter (a mathematical bold capital) is read as the letter. It flags a request that "
+    "names the Qur'an, Islam or Islamic studies (Islamiyat or Deeniyat too), tajweed, tafsir, hadith, the sunnah, the "
+    "seerah, fiqh, aqeedah, shariah, hifz, a madrasah or a "
+    "maktab, wudu, salah or prayer, Ramadan, the Prophet, a surah or an ayah, in the spellings its list holds: the "
+    "terms it held before W1689 inside a longer word too ('Islamabad' is flagged), the ones W1689 added as whole words "
+    "only. It does not read the name of God, fasting, Eid, zakat, the Hajj or umrah, or any other faith's scripture or "
+    "practice but prayer ('a lesson on the Bible's story of creation' is not flagged); an Islamic subject named by a "
+    "word its list does not hold (tawhid, du'a, dhikr, the adhan, the shahadah, the five pillars, deen or akhlaq), the "
+    "Qur'an named by a part or a primer ('Juz Amma', 'Noorani Qaida') or the Prophet by name alone ('the life of "
+    "Muhammad'); a subject named only as Religious Education or world religions; a word spelled otherwise or in "
+    "another form ('Wudoo', 'how to pray'), or split by a hyphen or a space ('Qur-an'); a surah named 'Surat' with "
+    "no 'al' or 'ul' after it ('Surat Yasin'), since 'Surat' alone is also a city, which W1242c's screen lets leave "
+    "the platform; a word written with a letter of another script that looks like a Latin one (a Cyrillic a in "
+    "'Quran'); Arabic script, which it cannot read; or a field its "
+    "route does not pass to it (an assessment's learning objectives, a lesson plan's notes, a marking rubric, marking "
+    "feedback's level or the student's work). A word that is also a name or has another sense is flagged all the same "
+    "('salah' as a surname "
+    "or a part of a name, 'salat' as German for a salad, 'prayer' or 'prophet' in a title or another sense, as in a "
+    "prayer plant or a prophet of doom, 'Prophet' as a forecasting library), and so is a lesson on another subject "
+    "that names a word of the list as its setting ('forecasting a supermarket's Ramadan sales', 'Claudius's prayer "
+    "scene in Hamlet', 'reading a table of prayer times'), since it reads the words and not what is asked of them; "
+    "prayer and a prophet are flagged in another faith's teaching too ('the prophets of the Hebrew Bible', 'Christian "
+    "prayer'), which is sent to the same reviewed path, though which reviewer another faith's teaching goes to is the "
+    "Owner's to decide. The refusal names the word, so it can be disputed. " + CANNOT_CLEAR)
 
 
 def refuse_if_religious_teaching(what: str, subject: Any, *more: Any) -> Dict[str, Any]:
@@ -77,8 +150,12 @@ def refuse_if_religious_teaching(what: str, subject: Any, *more: Any) -> Dict[st
 
 
 def _norm(text: str) -> str:
-    #  punctuation to spaces so "Qur'an:" and "Quran" screen alike, then collapse runs
-    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9']+", " ", str(text or "").lower())).strip()
+    #  punctuation to spaces so "Qur'an:" and "Quran" screen alike, then collapse runs.
+    #  W1689 - FOLDED FIRST, by W1242c's own reading (_words, below; reused, not copied): the marks over or under a
+    #  letter dropped and every apostrophe written as one, so "Qur’an" typed with a curly apostrophe (the default on
+    #  phones and in Word) and "Ḥadīth" typed with a transliteration's marks are read as the list holds them. They were
+    #  read as "qur an" and "h d th", which no term matched, so a lesson on either was composed at the teaching routes.
+    return _words(text)
 
 
 def screen_subject(*parts: Any) -> Dict[str, Any]:
@@ -92,7 +169,10 @@ def screen_subject(*parts: Any) -> Dict[str, Any]:
       basis    : what the result does and does not establish, including CANNOT_CLEAR either way.
     """
     hay = " ".join(_norm(p) for p in parts if p is not None)
-    matched: List[str] = sorted({t for t in RELIGIOUS_SUBJECT_TERMS if _norm(t) and _norm(t) in hay})
+    #  W1689 - the terms the list held before are matched inside words, as they always were; the ones W1689 added as
+    #  whole words, by W1242c's own readings of them (_ADDED_RES_1689, below)
+    matched: List[str] = sorted({t for t in RELIGIOUS_SUBJECT_TERMS if _norm(t) and (
+        _ADDED_RES_1689[t].search(hay) if t in _ADDED_RES_1689 else _norm(t) in hay)})
     if matched:
         return {
             "flagged": True,
@@ -109,13 +189,14 @@ def screen_subject(*parts: Any) -> Dict[str, Any]:
         "flagged": False,
         "matched": [],
         "basis": ("no term in this platform's religious-subject list appeared in the request, so it is "
-                  "served by the general curriculum route. " + CANNOT_CLEAR),
+                  "served by the general curriculum route. " + SUBJECT_SCREEN_LIMITS),     # W1689: CANNOT_CLEAR last
     }
 #  W1242c (the Owner's ruling of 2026-11-22: religious content stays barred from leaving the platform) - THE SCREEN FOR
 #  AN EXTERNAL CALL. It decides one thing only: whether a call may declare a class that lets it leave the platform
 #  (agentic_core/ai/data_class.py). A request it flags is still served, by the floor or a local model, and says why it
 #  stayed in; it refuses nothing, and the curriculum screen above (screen_subject) is not changed by it.
-#  WHERE THE LIST CAME FROM: every term of RELIGIOUS_SUBJECT_TERMS above (the curriculum screen, W596/W659); the faith
+#  WHERE THE LIST CAME FROM: every term of RELIGIOUS_SUBJECT_TERMS above (the curriculum screen, W596/W659, widened by
+#  W1689 on 2026-11-28 with wudu, salah or prayer, Ramadan, the Prophet, a surah, an ayah and spellings); the faith
 #  terms the religious-ruling screen already reads (composed_text.FAITH_CONTEXT_TERMS, W734), among them "god",
 #  "prayer", "ramadan", "zakat", "hajj" and "scripture", less the ones named below; the terms the brief for W1242c
 #  (2026-11-27) named after the Owner's genesis attempt of 2026-11-22, whose problem asked for work "to seek love and
@@ -138,7 +219,8 @@ def screen_subject(*parts: Any) -> Dict[str, Any]:
 #  "salah" stays, though it is also a surname, and so does "god", though it is also an exclamation: a false flag keeps
 #  a call on the platform and refuses nothing.
 #  Every term matches as a whole word (an "s" or "'s" may follow), so "Allahabad", "Islamabad", "Salahuddin",
-#  "Godalming" and "dual" are not matched; the curriculum screen above matches inside words.
+#  "Godalming" and "dual" are not matched; the curriculum screen above matches the terms W596 and W659 gave it inside
+#  words, and W1689's as whole words, by these same readings.
 from agentic_core.religious_domain.composed_text import FAITH_CONTEXT_TERMS as _FAITH_CONTEXT_TERMS   # W734's list
 
 _FAITH_TERMS_LEFT_OUT = {"muslim", "muslims", "halal", "sin", "sinful", "fasting", "religious", "religiously"}
@@ -170,14 +252,32 @@ def _words(text: Any) -> str:
     the transliterations' hamza and ayn signs written as one, every other mark a space, runs collapsed."""
     import unicodedata
     t = str(text or "").lower()
-    for q in ("’", "‘", "ʼ", "ʾ", "ʿ", "`", "´"):
+    #  W1689 - and the turned and reversed commas and the primes (U+02BB, U+201B, U+2032, U+02B9), typed for an
+    #  apostrophe too: the ALA-LC romanisation writes the ayn with the first ("Sharīʻah")
+    for q in ("’", "‘", "ʼ", "ʾ", "ʿ", "`", "´", "ʻ", "‛", "′", "ʹ"):
+        t = t.replace(q, "'")
+    #  W1689's review 2 - and the other signs a transliteration writes for the hamza or the ayn (the reversed comma
+    #  U+02BD, the glottal stops U+02C0 and U+0294, the reversed ones U+02C1, U+02E4 and U+0295), the modifier acute
+    #  (U+02CA), the reversed prime (U+2035) and the saltillo (U+A78C), each read as a space before ("Qur" + U+0294
+    #  + "an" was "qur an")
+    for q in ("\u02bd", "\u02c0", "\u0294", "\u02c1", "\u02e4", "\u0295", "\u02ca", "\u2035", "\ua78c"):
         t = t.replace(q, "'")
     t = "".join(c for c in unicodedata.normalize("NFKD", t) if not unicodedata.combining(c))
+    #  W1689's review 2 - lower-cased again, since a styled capital (U+1D400, the mathematical bold A, and the like) is
+    #  a capital only once NFKD has read it; and a character that is not seen (Unicode's format characters: a soft
+    #  hyphen, a zero-width space or joiner, a word joiner, a byte-order mark) is read as a space, as before, and the
+    #  text read again with each dropped, so one inside a word does not hide it and nothing read before is lost
+    t = t.lower()
+    if any(unicodedata.category(c) == "Cf" for c in t):
+        t = t + " " + "".join(c for c in t if unicodedata.category(c) != "Cf")
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9']+", " ", t)).strip()
 
 
 _TERM_RES = tuple((t, re.compile(r"(?<![a-z0-9])" + re.escape(_words(t)) + r"(?:s|'s)?(?![a-z0-9])"))
                   for t in RELIGIOUS_CONTENT_TERMS if _words(t))
+#  W1689 - the whole-word readings of the terms W1689 added to the curriculum screen's list, which are terms of this
+#  list too (it holds every term of that one): read by screen_subject, not compiled again
+_ADDED_RES_1689 = {t: rx for t, rx in _TERM_RES if t in SUBJECT_TERMS_ADDED_1689}
 
 
 def screen_religious_content(*parts: Any) -> Dict[str, Any]:

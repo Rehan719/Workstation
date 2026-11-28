@@ -1240,19 +1240,15 @@ TEACHING_AT_DELIVERABLES = [
     ('Write a guide for parents of pupils at our madrasah', 'not-for'),   # for parents, not for the pupils
 ]
 
+#  W1689 (2026-11-28), ON PURPOSE: the teaching routes' list names Ramadan, prayer, wudu and the Prophet now, so the
+#  lesson on Ramadan and fasting, the worksheet on Christian prayer, the worksheet on wudu and the story about the
+#  Prophet are read as their label says and are no longer limits: 32 of the 34 asks are refused, the 2 others the list's
+#  limit (it names no other faith's scripture or festival)
 TEACHING_AT_DELIVERABLES_LIMITS = {
     "Write a lesson on the Bible's story of creation for Year 3":
         "the teaching routes' list names no other faith's scripture",
-    'Plan a lesson on Ramadan and fasting for Reception':
-        "the teaching routes' list does not name Ramadan or fasting",
-    'Write a worksheet on Christian prayer for Year 5':
-        "the teaching routes' list names no other faith, and not prayer",
     'Design a curriculum on Hindu festivals for primary schools':
         "the teaching routes' list names no other faith",
-    'Produce a worksheet on wudu for Year 2':
-        "the teaching routes' list does not name wudu",
-    "Write a children's story about the Prophet for my class":
-        "the teaching routes' list does not name the Prophet by that word",
 }
 
 
