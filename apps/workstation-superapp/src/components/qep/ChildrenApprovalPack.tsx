@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Card, Button } from '@workstation/ui';
-import { apiJson, errorMessage } from '../../lib/api';
+import { apiJson, asClause, errorMessage } from '../../lib/api';
+import { downloadExport } from '../../lib/download';   // W1706 - fetched with the sign-in, the answer saved as a file
 
 // W739 (P5.21, Owner ruling 2026-10-14: "I want the tools built so that the scholar can see what to approve as a
 // whole") — THE CHILDREN'S TOOLS, SEEN AND DECIDED AS ONE. Everything a child could meet is in one pack: the rules
@@ -16,7 +17,18 @@ interface Pack {
   sections: { rules: Rule[]; tools: Tool[]; learner_content: unknown[] };
   counts: { rules: number; tools: number; learner_content: number };
   children_tools: { open: boolean; basis: string };
+  //  W1706 - with sign-in on, whose learner texts the pack lists (W1698): to a reader who is neither a scholar on the
+  //  roster nor an administrator they are withheld, with how many there are (review 2: over a store that holds none,
+  //  none is withheld, and the count is said as before)
+  learner_content_withheld?: number; learner_content_basis?: string;
 }
+
+//  W1706 - THE PACK'S DOCUMENT, FETCHED WITH THE SIGN-IN. A plain link sends no Authorization header, and with sign-in
+//  on the route answered it 401 to every account, the scholar's included, so what was saved was the refusal. It is
+//  fetched through the token layer (lib/download.ts: the signed-in person's bearer, never a token in a URL) and saved
+//  from the answer; the route reads it as it reads the pack (W1698), and a refused download is said beside the button.
+const PACK_DOCUMENT = '/api/v1/scholar-review/pack.md';
+const PACK_DOCUMENT_NAME = 'children-tools-approval-pack.md';
 
 //  W1069 - `roster` is null until the panel has read it: an unread roster is not said as one with nobody on it
 export const ChildrenApprovalPack: React.FC<{ roster: [string, { name: string }][] | null; chosen: string }> = ({ roster, chosen }) => {
@@ -25,12 +37,21 @@ export const ChildrenApprovalPack: React.FC<{ roster: [string, { name: string }]
   const [msg, setMsg] = useState('');
   const [notes, setNotes] = useState('');
   const [busy, setBusy] = useState(false);
+  const [downloading, setDownloading] = useState(false);   // W1706
+  const [downloadErr, setDownloadErr] = useState('');
   const load = useCallback(async () => {
     try { setPack(await apiJson<Pack>('/api/v1/scholar-review/pack')); setErr(''); }
     //  W1074 - a pack that could not be read is not left on the page: the one read before stood under this sentence
     catch (e) { setPack(null); setErr(`The approval pack could not be read. ${errorMessage(e)}`); }
   }, []);
   useEffect(() => { void load(); }, [load]);
+
+  const download = async () => {             // W1706 - with the sign-in, saved from the answer
+    setDownloading(true); setDownloadErr('');
+    try { await downloadExport(PACK_DOCUMENT, PACK_DOCUMENT_NAME); }
+    catch (e) { setDownloadErr(`The pack's document was not downloaded. ${errorMessage(e)}`); }
+    setDownloading(false);
+  };
 
   const decide = async (decision: 'approve' | 'return') => {
     if (!pack) return;
@@ -55,8 +76,15 @@ export const ChildrenApprovalPack: React.FC<{ roster: [string, { name: string }]
           State: <span className="font-bold text-white">{pack.state.replace(/_/g, ' ')}</span> — {pack.basis}. {pack.whole}.
         </p>
         <p className="text-[11px] text-amber-400 font-semibold mt-1" data-testid="pack-gate">Children's tools: {pack.children_tools.basis}</p>
-        <p className="text-[9px] text-slate-600 font-mono mt-1">pack {pack.pack_hash} · {pack.counts.rules} rules · {pack.counts.tools} tools · {pack.counts.learner_content} learner texts (listed below)</p>
-        <a href="/api/v1/scholar-review/pack.md" download="children-tools-approval-pack.md" className="inline-block text-[11px] text-aura font-bold underline mt-2">Download the whole pack as one document</a>
+        <p className="text-[9px] text-slate-600 font-mono mt-1">pack {pack.pack_hash} · {pack.counts.rules} rules · {pack.counts.tools} tools · {typeof pack.learner_content_withheld === 'number' && pack.learner_content_withheld > 0
+          ? `${pack.learner_content_withheld} learner texts, withheld from you` : `${pack.counts.learner_content} learner texts (listed below)`}</p>
+        {/* W1706 - whose learner texts are listed, and why any are withheld, in the route's words (sign-in on) */}
+        {pack.learner_content_basis && (
+          <p className="text-[10px] text-slate-400 mt-1" data-testid="pack-learner-basis">Learner texts: {asClause(pack.learner_content_basis)}.</p>
+        )}
+        <button type="button" onClick={() => { void download(); }} disabled={downloading}
+          className="inline-block text-[11px] text-aura font-bold underline mt-2">Download the whole pack as one document</button>
+        {downloadErr && <p role="alert" data-testid="pack-download-refused" className="text-[11px] text-vital font-semibold mt-1">{downloadErr}</p>}
 
         <h5 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mt-4 mb-2">1. The rules every children's tool keeps</h5>
         <ul className="space-y-1">{pack.sections.rules.map(r => <li key={r.id} className="text-[11px] text-slate-300"><span className="font-bold text-white">{r.id}</span> {r.rule}</li>)}</ul>

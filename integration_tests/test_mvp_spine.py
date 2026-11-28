@@ -127040,3 +127040,388 @@ def test_w1702_a_child_or_a_care_matter_named_in_ordinary_uk_english_is_read_by_
     assert _setter not in _t and 'environ["AI_ALLOW_' + 'EXTERNAL"] =' not in _t, "data_class.py sets the Owner's switch"
     spine = pathlib.Path(__file__).read_text(encoding="utf-8")
     assert _setter not in spine[spine.index("\ndef test_w1702_"):], "this guard sets the Owner's switch"
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1706 - pages say what is withheld from a person as withheld; "anonymous" is no account's name; the children's
+#  approval pack's document downloads with the signed-in person's sign-in
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1706_pages_say_what_is_withheld_as_withheld_anonymous_is_no_accounts_name_and_the_pack_downloads_with_the_sign_in(
+        client, tmp_path, monkeypatch, capsys):
+    """W1706 (P5.1, a security round): three rows, found here by title. (1) "With sign-in on, the scholar review tab, the
+    children's approval pack and the Horizon page say what is withheld from a person as nothing being there" (W1698
+    review 1). (2) "An account may be named anonymous, the asker support records on a ticket asked while sign-in was
+    off, ..." (W1698 review 2). (3) "With sign-in on, the children's approval pack's download link is refused to every
+    account, the scholar's included: ..." (W1698 review 2). Held here, through the real routes with sign-in on in this
+    process only (monkeypatch), on a made-up store: an administrator, a scholar on the roster, a person who is neither
+    and a tester (W1672's reviewer role), with the review store, the roster, the pack's decisions, the intent records and
+    the runs this test's own:
+    1. SEEDED: the administrator adds the scholar; two made-up items are queued through the store's writer; the
+       observing seam records a made-up run (attributed to no account); the person asks Horizon a made-up request and a
+       run is attributed to them; the administrator gates one made-up action (its events name no entity);
+    2. THE ANSWERS EACH PAGE READS, AND THE RENDERED TESTS' FIXTURE IS THEIRS: to the person the queue lists none with
+       its reason (items_basis) while the status counts the store's two items; the pack withholds its two learner texts
+       (learner_content_withheld, learner_content_basis); the consumption listing lists their own run only, without the
+       Owner's fields (records_basis, owner_fields_basis), its owner_fields_filled null; the event log lists none of the
+       ledger's events (events_basis), its summary counting them; the scholar and the administrator read every item,
+       the administrator every run (owner_fields_filled a number) and every event. pages/Withheld.fixture.json
+       (captured by w1706_capture.py) holds these same sentences and key sets, so the rendered tests read the routes'
+       own answers;
+    3. THE PAGES SAY IT IN THE ROUTE'S WORDS: the scholar review tab says an empty queue over a store holding items as
+       items withheld from the reader, with the queue's reason; the pack says how many learner texts are withheld, and
+       why (review 2: over a store holding none, none is said withheld); the Horizon page says a run not listed for the
+       reader as not listed for them (only a reader the listing counts the Owner's fields for reads every run, and is
+       told a run with no record is one nothing recorded, as before), and a run's Owner fields not shown, with the route's reason; the governance event log says an empty log
+       over a ledger holding events as none listed for the reader; no page types a route's sentence, and every test id
+       the new rendered tests query is declared literally;
+    4. "anonymous" IS NO ACCOUNT'S NAME: refused, in any case or spacing, at the administrator's register, at self-serve
+       signup and at the invitation (whose name is an email address, and which asks the same refusal), nothing created;
+       a name that only holds the word is made; no one signs in under it; an account that already holds it is kept, not
+       deleted, and said in the administrator's listing (name_reserved, on it alone, the fixture's sentence); the SSH
+       command that sets an account's password refuses it before asking anything, and the store is unchanged; an account
+       under the name written another way ("Anonymous", "anonymous "), shown none of those records (the ownership check
+       compares names as written), is not marked, and the SSH command sets its password (review 1);
+    5. THE PACK'S DOCUMENT: with the bearer the scholar and the administrator are given the whole document (both items'
+       text), a person who is neither the document with its learner content withheld and said so; the tester is refused
+       (W1672's floor), and so is a caller with no sign-in, and a token put in the address is read as none; the page
+       fetches it through lib/download.ts (the token layer's fetch, an object URL of the answer), offers no link to it
+       and puts no token in an address;
+    6. WITH SIGN-IN OFF the answers carry none of these bases, so every page reads them as before;
+    7. THE ROWS, by title: the three open or closed by W1706, and the one part 2 registers (the census's rest);
+    8. that the five rendered tests are run here, one at a time, and every case in each passes. Where the frontend's
+       test runner is not installed (the backend CI job installs no node modules) the guard ends skipped after every
+       other check, and the frontend job's vitest run runs the files."""
+    import pathlib
+    import re
+    import shutil
+    import subprocess
+    import uuid
+
+    from agentic_core import config as _config
+    from agentic_core.api import horizon as hz
+    from agentic_core.api import scholar_review as sr
+    from agentic_core.auth import core
+    from agentic_core.auth import set_password as sp
+    from agentic_core.horizon import consumption as cons
+    from agentic_core.horizon import kernel, membrane
+    from agentic_core.religious_domain import approval_pack as ap
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    root = pathlib.Path(__file__).resolve().parents[1]
+    FE = "apps/workstation-superapp/src/"
+    read = lambda rel: (root / rel).read_text(encoding="utf-8")  # noqa: E731
+    fx = json.loads(read(FE + "pages/Withheld.fixture.json"))
+    store = tmp_path / "users.json"
+    monkeypatch.setattr(core, "_USER_STORE", store)
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    #  the review store, the roster, the pack's decisions, the intent records and the runs are this test's own
+    monkeypatch.setattr(sr, "_review_path", lambda: tmp_path / "scholar_review.json")
+    monkeypatch.setattr(sr, "_roster_path", lambda: tmp_path / "scholar_roster.json")
+    monkeypatch.setattr(ap, "_store_path", lambda: tmp_path / "scholar_pack_decisions.json")
+    monkeypatch.setattr(cons, "_store", lambda: tmp_path / "consumption.json")
+    monkeypatch.setattr(kernel, "_store", lambda: tmp_path / "intent.json")
+    run = uuid.uuid4().hex[:6]
+    PW = f"w1706 a made-up password {run}"
+    names = {k: f"w1706-{k}-{run}" for k in ("adm", "sch", "per", "tst")}
+    ADM, SCH, PER = names["adm"], names["sch"], names["per"]
+    ROLE = {"adm": "admin", "sch": "user", "per": "user", "tst": "reviewer"}
+    store.write_text(json.dumps({     # the platform's admin (a store without one is not the platform's), and the four
+        "admin": {"user_id": f"w1706-admin-{run}", "username": "admin", "role": "admin", "password_source": "owner-set",
+                  "hashed_password": core._pwd_ctx.hash(f"w1706 the admin's made-up password {run}"),
+                  "created_at": "2026-11-28T12:00:00Z", "api_keys": []},
+        **{n: {"user_id": f"{n}-id", "username": n, "role": ROLE[k], "hashed_password": core._pwd_ctx.hash(PW),
+               "created_at": "2026-11-28T12:00:00Z", "api_keys": []} for k, n in names.items()}}), encoding="utf-8")
+    QUEUE, PACK, DOC = "/api/v1/scholar-review/queue", "/api/v1/scholar-review/pack", "/api/v1/scholar-review/pack.md"
+    BODIES = [f"W1706 made up: a queued item's text {i} ({run})" for i in (1, 2)]
+
+    def code(rel):
+        return _code_only(read(FE + rel).replace("\r\n", "\n"))
+
+    try:
+        monkeypatch.setenv("AUTH_ENABLED", "true")
+
+        def token(name):
+            t = client.post("/api/v1/auth/token", data={"username": name, "password": PW})
+            assert t.status_code == 200, (name, t.status_code, t.text[:200])
+            return t.json()["access_token"]
+        TOK = {k: token(n) for k, n in names.items()}
+        H = {k: {"Authorization": f"Bearer {t}"} for k, t in TOK.items()}
+
+        #  1. SEEDED
+        r = client.post("/api/v1/scholar-review/roster", headers=H["adm"], json={
+            "scholar_id": SCH, "name": f"W1706 made-up scholar {run}", "credential": "stated for the guard"})
+        assert r.status_code == 200, r.text[:200]
+        for i, body in enumerate(BODIES, 1):
+            sr.submit(f"w1706-made-up-tool:{run}-{i}", "w1706-made-up-surface", body, reference=f"w1706 {run} {i}",
+                      served_by="person")
+        seam = membrane.observe_request("POST", f"/api/v1/law/w1706-made-up-{run}", status=200, wall_ms=12.5)
+        assert seam and seam.get("intent_id"), seam
+        asked = client.post("/api/v1/horizon/observe", headers=H["per"], json={
+            "raw_text": f"W1706 made up: a request the person made ({run})", "source": "user", "surface": "api"})
+        assert asked.status_code == 200, asked.text[:300]
+        theirs = asked.json()["record"]["intent_id"]
+        own_run = cons.save(cons.build(run_id=f"w1706-made-up-run-{run}", wall_ms=7.5, provenance={},
+                                       stores_read=["w1706-made-up-store"], whose_data=PER, intent_id=theirs))
+        r = client.post("/api/v1/gaas/intercept", headers=H["adm"], json={"action_type": f"w1706-made-up-action-{run}"})
+        assert r.status_code == 200, r.text[:200]
+
+        #  2. THE ANSWERS EACH PAGE READS, AND THE FIXTURE'S ARE THEIRS
+        status = client.get("/api/v1/scholar-review/status", headers=H["per"]).json()
+        assert status["items"] == fx["status"]["body"]["items"] == 2, (status["items"], "the status does not count the store")
+        q = {k: client.get(QUEUE, headers=H[k]).json() for k in ("per", "sch", "adm")}
+        assert q["per"]["items"] == [] and q["per"]["total"] == 0, q["per"]
+        assert q["per"]["items_basis"] == sr.NONE_READ == fx["queue_person"]["body"]["items_basis"], q["per"]
+        assert set(q["per"]) == set(fx["queue_person"]["body"]), "the fixture's queue is not the route's"
+        for k, basis, fk in (("sch", sr.SCHOLAR_READS, "queue_scholar"), ("adm", sr.ADMIN_READS, "queue_admin")):
+            assert sorted(i["body"] for i in q[k]["items"]) == BODIES and q[k]["items_basis"] == basis == (
+                fx[fk]["body"]["items_basis"]), (k, q[k].get("items_basis"))
+        p = {k: client.get(PACK, headers=H[k]).json() for k in ("per", "sch", "adm")}
+        assert (p["per"]["learner_content_withheld"], p["per"]["counts"]["learner_content"],
+                p["per"]["sections"]["learner_content"]) == (2, 0, []), p["per"].get("learner_content_withheld")
+        assert p["per"]["learner_content_basis"] == fx["pack_person"]["body"]["learner_content_basis"], (
+            "the person's pack says its withheld texts otherwise than the fixture the tests read")
+        assert set(p["per"]) == set(fx["pack_person"]["body"]) and fx["pack_person"]["body"]["learner_content_withheld"] == 2
+        for k, basis, fk in (("sch", sr.SCHOLAR_READS, "pack_scholar"), ("adm", sr.ADMIN_READS, "pack_admin")):
+            assert "learner_content_withheld" not in p[k] and p[k]["counts"]["learner_content"] == 2 and (
+                p[k]["learner_content_basis"] == basis == fx[fk]["body"]["learner_content_basis"]), k
+        c = {k: client.get("/api/v1/horizon/consumption?limit=100", headers=H[k]).json() for k in ("per", "adm")}
+        assert [x["consumption_id"] for x in c["per"]["records"]] == [own_run["consumption_id"]], c["per"]["records"]
+        assert c["per"]["owner_fields_filled"] is None and c["per"]["records_basis"] == (
+            fx["consumption_person"]["body"]["records_basis"]), c["per"].get("records_basis")
+        mine = c["per"]["records"][0]
+        assert mine["owner_fields"] == [] and mine["owner_fields_basis"] == hz.OWNER_FIELDS_WITHHELD == (
+            fx["consumption_person"]["body"]["records"][0]["owner_fields_basis"]), mine.get("owner_fields_basis")
+        assert isinstance(c["adm"]["owner_fields_filled"], int) and c["adm"]["records_basis"] == (
+            fx["consumption_admin"]["body"]["records_basis"]), c["adm"].get("records_basis")
+        assert {x["intent_id"] for x in c["adm"]["records"]} == {seam["intent_id"], theirs}, c["adm"]["records"]
+        assert set(c["per"]) == set(fx["consumption_person"]["body"]) and set(c["adm"]) == set(
+            fx["consumption_admin"]["body"]), "the fixture's listing is not the route's"
+        e = {k: client.get("/api/v1/gaas/ueg/events?limit=40", headers=H[k]).json() for k in ("per", "adm")}
+        assert e["per"]["events"] == [] and e["per"]["summary"]["total_events"] >= 1, e["per"]["summary"]
+        assert e["per"]["events_basis"] == fx["events_person"]["body"]["events_basis"], e["per"].get("events_basis")
+        assert e["adm"]["events"] and e["adm"]["events_basis"] == fx["events_admin"]["body"]["events_basis"]
+        assert fx["events_person"]["body"]["events"] == [] and fx["events_person"]["body"]["summary"]["total_events"] > 0
+
+        #  3. THE PAGES SAY IT, IN THE ROUTE'S WORDS (each case rendered in 8)
+        panel = code("components/qep/ScholarReviewPanel.tsx")
+        assert ".then(q => { setItemsBasis(typeof q.items_basis === 'string' ? q.items_basis : ''); return q; })" in panel
+        assert "{items && items.length === 0 && <p className=\"text-[11px] text-slate-500\" data-testid=\"scholar-queue-empty\">{queueEmptySaid(itemsBasis, status)}</p>}" in panel
+        assert "? `The review store holds ${status.items} item(s), withheld from you. Listed for you: ${asClause(basis)}.`" in panel
+        assert "if (!status) return `No item is listed for you. Listed for you: ${asClause(basis)}.`;" in panel
+        assert "if (!basis) return NOTHING_SUBMITTED;" in panel and ": NOTHING_SUBMITTED;" in panel
+        pack = code("components/qep/ChildrenApprovalPack.tsx")
+        assert "{typeof pack.learner_content_withheld === 'number'" in pack and (
+            "? `${pack.learner_content_withheld} learner texts, withheld from you` : `${pack.counts.learner_content} "
+            "learner texts (listed below)`}" in pack)
+        assert "{typeof pack.learner_content_withheld === 'number' && pack.learner_content_withheld > 0\n" in pack, (
+            "review 2 - a store holding no learner text is said as one whose texts are withheld")
+        assert "Learner texts: {asClause(pack.learner_content_basis)}." in pack
+        hzp = code("pages/governance/HorizonCompanion.tsx")
+        assert "? { basis: b.records_basis, everyRun: typeof b.owner_fields_filled === 'number' } : null;" in hzp
+        assert "setConsumptionListed(r.status === 200 ? listedFor(r.data) : null);" in hzp
+        assert ") : consumptionListed && !consumptionListed.everyRun ? (" in hzp and (
+            "What this run consumed is not among the runs listed for you: {asClause(consumptionListed.basis)}." in hzp)
+        assert "{consumption[r.intent_id].ownerBasis}" in hzp and "Runs whose consumption is listed for you:" in hzp
+        consume = read(FE + "pages/governance/HorizonCompanion.tsx")     # the card's block, as test_w557 reads it
+        consume = consume[consume.index('data-testid="companion-consumption"'):]
+        consume = consume[:consume.index("{/* THE OWNER'S OWN ENTRY")]
+        assert consume.index("consumptionErr ? (") < consume.index("consumptionListed && !consumptionListed.everyRun") < (
+            consume.index("No ConsumptionRecord was joined to this run")), "the card's arms are not in their order"
+        gov = code("pages/governance/GovernanceHub.tsx")
+        assert "setEventsListed(typeof ev?.events_basis === 'string' && ev.events_basis.trim() ? {" in gov
+        assert "`The ledger holds ${eventsListed.total} constitutional event(s), none of them listed for you`" in gov
+        for rel, c_ in (("components/qep/ScholarReviewPanel.tsx", panel), ("components/qep/ChildrenApprovalPack.tsx", pack),
+                        ("pages/governance/HorizonCompanion.tsx", hzp), ("pages/governance/GovernanceHub.tsx", gov)):
+            for typed in (sr.NONE_READ, sr.ADMIN_READS, sr.SCHOLAR_READS, hz.OWNER_FIELDS_WITHHELD,
+                         "learner-facing item(s) in this pack", "the runs attributed to you", "every run: an administrator",
+                         "the events that name an entity of yours", "every event: an administrator", "own install",
+                         "kept on"):
+                assert typed[:40] not in c_, (rel, "types a route's sentence itself", typed[:40])
+        src = root / FE
+        declared = set()
+        for f in src.rglob("*.tsx"):
+            if ".test." not in f.name:
+                declared |= set(re.findall(r'data-testid="([^"]+)"', f.read_text(encoding="utf-8")))
+        TESTS = {"components/qep/ScholarReviewPanel.withheld.test.tsx": (
+                     "tells a person who is neither a scholar nor an administrator that the store's items are withheld from "
+                     "them, never that nothing was submitted",
+                     "with the status unread, an empty list is said as none listed for the reader, never as nothing submitted",
+                     "the scholar and the administrator read every item, and are told whose the list is"),
+                 "components/qep/ChildrenApprovalPack.withheld.test.tsx": (
+                     "says the learner texts withheld from a person as withheld, with how many and the route's reason, never "
+                     "as none",
+                     "lists the scholar's learner texts, and says whose they are",
+                     "fetches the pack's document with the signed-in person's bearer, never a token in a URL, and saves the "
+                     "answer itself",
+                     "says a document refused after the pack was read (the sign-in ended) as refused, in the route's words, "
+                     "and saves nothing",
+                     "a tester is refused the pack and its document, as before, so no download is offered"),
+                 "pages/governance/HorizonCompanion.withheld.test.tsx": (
+                     "says a run not listed for a person as not listed for them, in the route's words, never as one nothing "
+                     "recorded",
+                     "says the Owner's fields on a person's own run as not shown, with the route's reason",
+                     "the administrator reads every run: a run with no record is still one nothing recorded, and the Owner's "
+                     "fields are shown"),
+                 "pages/governance/GovernanceHub.withheld.test.tsx": (
+                     "says a person's empty log over a ledger that holds events as none listed for them, in the route's words",
+                     "the administrator's log lists every event and says whose it is"),
+                 "pages/Accounts.reserved.test.tsx": (
+                     "says an account under a name no account may hold beside it, in the route's words, and keeps it with "
+                     "its revoke",)}
+        for rel in TESTS:
+            t = read(FE + rel)
+            queried = set(re.findall(r"(?:get|find|query)(?:All)?ByTestId\('([^']+)'\)", t))
+            assert queried and queried <= declared, (rel, "queries a test id no page declares", sorted(queried - declared))
+            assert "Withheld.fixture.json';" in t and "vi.mock(" not in t, (rel, "reads no captured answer, or stands in a module")
+            assert not re.search(r"\(await (?:screen|within\([^()]*\))\.findBy\w+\((?:[^()]|\([^()]*\))*\)\)\.textContent", t), rel
+        for tid in ("scholar-queue-empty", "scholar-queue-basis", "pack-learner-basis", "pack-download-refused",
+                    "consumption-not-listed", "consumption-owner-not-shown", "consumption-listed", "audit-events-none",
+                    "audit-events-listed", "account-name-reserved"):
+            assert tid in declared, tid
+
+        #  4. "anonymous" IS NO ACCOUNT'S NAME
+        before = sorted(json.loads(store.read_text(encoding="utf-8")))
+        monkeypatch.setenv("SELF_SERVE_SIGNUP_ENABLED", "true")
+        for name in ("anonymous", "Anonymous", "  ANONYMOUS ", "anonymous\t"):
+            r = client.post("/api/v1/auth/register", headers=H["adm"], json={"username": name, "password": PW})
+            assert (r.status_code, r.json().get("detail")) == (409, core.ASKER_REFUSED), (name, r.status_code, r.text[:200])
+            r = client.post("/api/v1/auth/signup", json={"username": name, "password": PW})
+            assert (r.status_code, r.json().get("detail")) == (409, core.ASKER_REFUSED), (name, r.status_code, r.text[:200])
+            r = client.post("/api/v1/auth/invite", headers=H["adm"], json={"name": "W1706 made up", "email": name,
+                                                                          "role": "reviewer"})
+            assert r.status_code == 422 and "nothing was created" in r.json().get("detail", ""), (name, r.text[:200])
+        assert sorted(json.loads(store.read_text(encoding="utf-8"))) == before, "a refused name made an account"
+        assert "why = core._reserved_name_refusal(email, admin_register=False)" in _code_only(read(
+            "agentic_core/auth/invite.py")), "the invitation no longer asks the reserved-name refusal"
+        assert core._reserved_name_refusal("anonymous", admin_register=True) == core.ASKER_REFUSED
+        assert core.ASKER_REFUSED.startswith("'anonymous' is the name records made while sign-in was off give")
+        holds = f"w1706-anonymous-reader-{run}"
+        r = client.post("/api/v1/auth/register", headers=H["adm"], json={"username": holds, "password": PW})
+        assert r.status_code == 200, ("a name that only holds the word was refused", r.text[:200])
+        r = client.post("/api/v1/auth/token", data={"username": "anonymous", "password": PW})
+        assert r.status_code == 401, ("someone signed in as 'anonymous'", r.status_code)
+        #  ...an account that already holds it, as one made before the name was refused: kept, and said
+        users = json.loads(store.read_text(encoding="utf-8"))
+        users["anonymous"] = {"user_id": f"w1706-anonymous-{run}", "username": "anonymous", "role": "user",
+                              "hashed_password": core._pwd_ctx.hash(PW), "created_at": "2026-11-28T12:00:00Z",
+                              "api_keys": []}
+        #  review 1 - and accounts under the name written another way, as the base's signup and register made them
+        for other in ("Anonymous", "anonymous "):
+            users[other] = {**users["anonymous"], "user_id": f"w1706-{other.strip().lower()}-other-{run}", "username": other}
+        store.write_text(json.dumps(users), encoding="utf-8")
+        listed = client.get("/api/v1/auth/users", headers=H["adm"]).json()["users"]
+        said = {u["username"]: u.get("name_reserved") for u in listed}
+        assert said["anonymous"] == core.NAME_HELD_SAID.format(why=core.reserved_name_held("anonymous")), said["anonymous"]
+        assert said["anonymous"] == next(u["name_reserved"] for u in fx["users"]["body"]["users"] if u["username"] == "anonymous")
+        assert [n for n, s in said.items() if s] == ["anonymous"] and all(
+            "name_reserved" not in u for u in listed if u["username"] != "anonymous"), "another account is said reserved"
+        assert "is kept, not deleted" in said["anonymous"] and "remove_account" in said["anonymous"]
+        #  review 2 - the reason is said inside the sentence with one full stop, for the asker's name and W864's label
+        assert ".." not in said["anonymous"] and ".." not in core.NAME_HELD_SAID.format(
+            why=core.reserved_name_held("default")), ("the sentence says a full stop twice", said["anonymous"])
+        #  review 1 - the records are the name's as written: an account under it written another way is shown none of
+        #  them, so it is not said to be (a false sentence on the accounts page), nor refused its password below
+        assert said["Anonymous"] is None and said["anonymous "] is None, (said["Anonymous"], said["anonymous "])
+        assert core.user_can_access({"username": "Anonymous", "role": "user"}, "anonymous") is False and (
+            core.user_can_access({"username": "anonymous", "role": "user"}, "anonymous") is True)
+        assert core.reserved_name_held("Anonymous") is None and core.reserved_name_held("default") == (
+            core._reserved_name_refusal("default", admin_register=True)[:-len(". Nothing was created.")])
+        #  ...and the SSH command gives it no password: refused before anything is asked, the store unchanged
+        real_dp = _config.data_path
+        monkeypatch.setattr(_config, "data_path", lambda *parts: store if parts == ("users.json",) else real_dp(*parts))
+        asked_pw = []
+        monkeypatch.setattr(sp.getpass, "getpass", lambda prompt="": asked_pw.append(prompt) or PW)
+        held_bytes = store.read_bytes()
+        capsys.readouterr()
+        assert sp.main(["anonymous"]) == 1, "the SSH command set a password for an account under a reserved name"
+        err = capsys.readouterr().err
+        assert "The account is kept and its password is not set, so nothing was changed" in err and (
+            core.reserved_name_held("anonymous") in err), err[-400:]
+        assert ".." not in err, ("review 2 - the refusal says a full stop twice", err[-400:])
+        assert asked_pw == [] and store.read_bytes() == held_bytes, ("asked for a password, or changed the store", asked_pw)
+        capsys.readouterr()
+        assert sp.main(["Anonymous"]) == 0 and len(asked_pw) == 2, (
+            "the SSH command refused an account the records' name does not reach", capsys.readouterr().err[-300:])
+        assert json.loads(store.read_text(encoding="utf-8"))["Anonymous"]["password_source"] == sp.SET_BY_OWNER
+        monkeypatch.setattr(_config, "data_path", real_dp)
+
+        #  5. THE PACK'S DOCUMENT, WITH THE SIGN-IN
+        for k in ("sch", "adm"):
+            r = client.get(DOC, headers=H[k])
+            assert r.status_code == 200 and r.headers["content-type"].startswith("text/markdown"), (k, r.status_code)
+            assert all(b in r.text for b in BODIES), (k, "the document is not the whole pack")
+        r = client.get(DOC, headers=H["per"])
+        assert r.status_code == 200 and p["per"]["learner_content_basis"] in r.text and not [b for b in BODIES if b in r.text]
+        r = client.get(DOC, headers=H["tst"])
+        assert (r.status_code, r.json()) == (403, fx["pack_md_tester"]["body"]), (r.status_code, r.text[:200])
+        r = client.get(DOC)
+        assert (r.status_code, r.json()) == (401, fx["pack_md_signed_out"]["body"]), (r.status_code, r.text[:200])
+        for q_ in (f"?token={TOK['sch']}", f"?access_token={TOK['sch']}"):
+            r = client.get(DOC + q_)
+            assert r.status_code == 401, (q_[:14], "a token in the address was read as a sign-in")
+        assert fx["pack_md_tester"]["status"] == 403 and fx["pack_md_signed_out"]["status"] == 401
+        assert fx["pack_md_scholar"]["status"] == 200 and fx["pack_md_scholar"]["text"].startswith(
+            "# The approval pack for the children's tools")
+        assert "const PACK_DOCUMENT = '/api/v1/scholar-review/pack.md';" in pack and (
+            "try { await downloadExport(PACK_DOCUMENT, PACK_DOCUMENT_NAME); }" in pack)
+        assert "catch (e) { setDownloadErr(`The pack's document was not downloaded. ${errorMessage(e)}`); }" in pack
+        assert "href=" not in pack and "token" not in pack.lower(), "the pack offers a link, or puts a token somewhere"
+        dl = code("lib/download.ts")
+        fn = dl[dl.index("export async function downloadExport("):]
+        fn = fn[:fn.index("\n}\n") + 3]
+        assert "const r = await fetch(url);" in fn and "a.href = URL.createObjectURL(blob);" in fn, fn
+        assert "installAuth" in read(FE + "main.tsx") or "installAuth" in read(FE + "App.tsx"), "the token layer is installed nowhere"
+
+        #  6. WITH SIGN-IN OFF the answers carry none of these bases
+        monkeypatch.setenv("AUTH_ENABLED", "false")
+        off = {"queue": client.get(QUEUE).json(), "pack": client.get(PACK).json(),
+               "runs": client.get("/api/v1/horizon/consumption?limit=100").json(),
+               "events": client.get("/api/v1/gaas/ueg/events?limit=40").json()}
+        assert "items_basis" not in off["queue"] and len(off["queue"]["items"]) == 2
+        assert "learner_content_basis" not in off["pack"] and "learner_content_withheld" not in off["pack"]
+        assert "records_basis" not in off["runs"] and isinstance(off["runs"]["owner_fields_filled"], int)
+        assert "events_basis" not in off["events"]
+        monkeypatch.setenv("AUTH_ENABLED", "true")
+    finally:
+        monkeypatch.setenv("AUTH_ENABLED", "false")
+
+    #  7. THE ROWS, found by their titles (their ids are whatever the register gave them)
+    items = [r for r in json.loads(read("docs/FOLLOWUPS.json"))["items"] if isinstance(r, dict)]
+    for title, files in (
+            ("With sign-in on, the scholar review tab, the children's approval pack and the Horizon page say what is "
+             "withheld from a person as nothing being there",
+             [FE + "components/qep/ScholarReviewPanel.tsx", FE + "components/qep/ChildrenApprovalPack.tsx",
+              FE + "pages/governance/HorizonCompanion.tsx"]),
+            ("An account may be named anonymous, the asker support records on a ticket asked while sign-in was off, so "
+             "with sign-in on that account is shown those tickets as waiting on it and may confirm them",
+             ["agentic_core/auth/core.py", "agentic_core/api/support.py", "agentic_core/api/waiting.py"]),
+            ("With sign-in on, the children's approval pack's download link is refused to every account, the scholar's "
+             "included: a plain link to the pack's document sends no sign-in", [FE + "components/qep/ChildrenApprovalPack.tsx"])):
+        rows = [r for r in items if r.get("title") == title]
+        assert len(rows) == 1 and (rows[0]["slot"], rows[0]["files"]) == ("P5.1", files), ("a row this round builds", title)
+        assert (rows[0]["status"], rows[0].get("closed_by")) in (("open", None), ("done", "W1706")), (title, rows[0]["status"])
+    left = [r for r in items if r.get("title") == ("With sign-in on, the agent hub panel and the Horizon page's list of "
+                                                   "requests say what is withheld from a person as nothing being there")]
+    assert len(left) == 1 and (left[0]["slot"], left[0]["severity"], left[0]["status"]) == ("P5.1", "medium", "open") and (
+        FE + "components/organism/AgentHubPanel.tsx" in left[0]["files"]), ("the row part 2 registers", left)
+
+    #  8. ...and the five rendered tests pass: each run here, alone
+    app_dir = root / "apps" / "workstation-superapp"
+    runner = next((p_ for p_ in (app_dir / "node_modules/vitest/vitest.mjs", root / "node_modules/vitest/vitest.mjs")
+                   if p_.is_file()), None)
+    node = shutil.which("node")
+    if runner is None or node is None:
+        pytest.skip("W1706: every check but the rendered tests held; the frontend's test runner is not installed here (the "
+                    "backend CI job installs no node modules), so the five files are run by the frontend job's vitest run")
+    for rel, names_ in TESTS.items():
+        report = tmp_path / (pathlib.Path(rel).name + ".json")
+        ran = subprocess.run([node, str(runner), "run", "--no-cache", "--maxWorkers=1", "--minWorkers=1", "--reporter=json",
+                              f"--outputFile={report}", "src/" + rel], cwd=app_dir, capture_output=True, text=True,
+                             timeout=600)
+        assert ran.returncode == 0 and report.is_file(), (rel, "did not pass", ran.returncode, ran.stdout[-1500:],
+                                                          ran.stderr[-1500:])
+        res = json.loads(report.read_text(encoding="utf-8"))
+        assert [pathlib.Path(t["name"]).name for t in res["testResults"]] == [pathlib.Path(rel).name], res["testResults"]
+        cases = {c["title"]: c["status"] for t in res["testResults"] for c in t["assertionResults"]}
+        assert res["numFailedTests"] == 0 and cases and set(cases.values()) == {"passed"}, (rel, cases)
+        assert set(names_) == set(cases), (rel, "a case did not run, or another ran", sorted(set(cases) ^ set(names_)))

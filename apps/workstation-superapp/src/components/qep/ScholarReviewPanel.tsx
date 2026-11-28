@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Card, Button } from '@workstation/ui';
-import { apiJson, errorMessage } from '../../lib/api';
+import { apiJson, asClause, errorMessage } from '../../lib/api';
 import { ChildrenApprovalPack } from './ChildrenApprovalPack';   // W739 (P5.21)
 
 // W669 (FU-693, Owner ruling 2026-10-11) - THE REVIEWING HALF OF THE SCHOLAR GATE, ON A SCREEN.
@@ -19,6 +19,20 @@ interface Footing { authentication: string; who_adds_a_scholar: string; who_deci
 interface Status { scholars_on_roster: number; roster_is_empty: boolean; items: number; basis: string;
                    roster: Record<string, Scholar>; footing: Footing }
 
+//  W1706 - AN EMPTY QUEUE, AS ITS READER MAY READ IT. With sign-in on the queue says whose items it lists (items_basis):
+//  a person who is neither a scholar on the roster nor an administrator is listed none of the review store's items.
+//  The status's count of the store's items is the whole store's (W1698 declares it platform-wide), so an empty list
+//  over a store that holds items is said as items withheld from this reader, with the route's reason; with sign-in off
+//  (no basis), or over a store that holds none, it is nothing submitted, as before.
+const NOTHING_SUBMITTED = 'Nothing has been composed and submitted for review.';
+const queueEmptySaid = (basis: string, status: Status | null): string => {
+  if (!basis) return NOTHING_SUBMITTED;
+  if (!status) return `No item is listed for you. Listed for you: ${asClause(basis)}.`;
+  return status.items > 0
+    ? `The review store holds ${status.items} item(s), withheld from you. Listed for you: ${asClause(basis)}.`
+    : NOTHING_SUBMITTED;
+};
+
 const ScholarReviewPanel: React.FC = () => {
   //  W1069 - the status and the queue are read on their own, and each is held as unread (null) until its read
   //  answers. They were read together: one refused read took the other's answer down, and an unread roster and
@@ -27,6 +41,7 @@ const ScholarReviewPanel: React.FC = () => {
   const [statusErr, setStatusErr] = useState('');
   const [items, setItems] = useState<Item[] | null>(null);
   const [queueErr, setQueueErr] = useState('');
+  const [itemsBasis, setItemsBasis] = useState('');   // W1706 - whose items the queue lists, when it says (sign-in on)
   const [msg, setMsg] = useState('');
   const [form, setForm] = useState({ scholar_id: '', name: '', credential: '' });
   const [chosen, setChosen] = useState('');
@@ -37,7 +52,8 @@ const ScholarReviewPanel: React.FC = () => {
       apiJson<Status>('/api/v1/scholar-review/status')
         .then(s => { setStatus(s); setStatusErr(''); })
         .catch(e => { setStatus(null); setStatusErr(`The scholar review status could not be read: ${errorMessage(e)}`); }),
-      apiJson<{ items: Item[] }>('/api/v1/scholar-review/queue')
+      apiJson<{ items: Item[]; items_basis?: string }>('/api/v1/scholar-review/queue')
+        .then(q => { setItemsBasis(typeof q.items_basis === 'string' ? q.items_basis : ''); return q; })   // W1706
         .then(q => { setItems(q.items || []); setQueueErr(''); })
         .catch(e => { setItems(null); setQueueErr(`The review queue could not be read: ${errorMessage(e)}`); }),
     ]);
@@ -116,7 +132,11 @@ const ScholarReviewPanel: React.FC = () => {
         )}
         {queueErr && <p role="alert" data-testid="scholar-queue-unread" className="text-[11px] text-vital font-semibold">{queueErr}</p>}
         {!queueErr && items === null && <p className="text-[11px] text-slate-500">Reading the review queue…</p>}
-        {items && items.length === 0 && <p className="text-[11px] text-slate-500">Nothing has been composed and submitted for review.</p>}
+        {items && items.length === 0 && <p className="text-[11px] text-slate-500" data-testid="scholar-queue-empty">{queueEmptySaid(itemsBasis, status)}</p>}
+        {/* W1706 - the items listed, and whose they are in the route's words (sign-in on) */}
+        {items && items.length > 0 && itemsBasis && (
+          <p className="text-[11px] text-slate-400 mb-2" data-testid="scholar-queue-basis">Listed for you: {asClause(itemsBasis)}.</p>
+        )}
         {(items ?? []).map(it => (
           <div key={it.content_key} className="p-3 rounded-xl bg-slate-950 border border-slate-900 mb-2" data-testid="scholar-item">
             <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">{it.surface} · {it.reference || it.content_key} · <span className="text-white">{it.state}</span></p>

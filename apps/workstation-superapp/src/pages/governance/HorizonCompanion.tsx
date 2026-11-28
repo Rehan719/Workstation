@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import { bodyDetail } from '../../lib/api';   // W1013
+import { asClause, bodyDetail } from '../../lib/api';   // W1013; W1706 asClause
 import { Eye, HelpCircle } from 'lucide-react';
 import ArchiveSearchPanel from '../../components/ArchiveSearchPanel';
 
@@ -107,7 +107,20 @@ const TextField: React.FC<{ label: string; value?: string }> = ({ label, value }
 
 interface Measured { value: unknown; measured: boolean; basis: string }
 interface OwnerField { value: string | null; basis: string }
-interface Consumption { computed: Record<string, Measured>; owner: Record<string, OwnerField> }
+//  W1706 - ownerBasis: why a run's Owner's fields are not shown to this reader (owner_fields_basis), when the run says
+interface Consumption { computed: Record<string, Measured>; owner: Record<string, OwnerField>; ownerBasis: string }
+
+//  W1706 - WHOSE RUNS THE LISTING LISTS. With sign-in on GET /consumption says so (records_basis), and it counts the
+//  Owner's fields filled (owner_fields_filled, a number) only for a reader who reads every run and the Owner's fields;
+//  any other reader is answered null there. So a reader answered a number reads every run, and a run not listed is one
+//  nothing recorded, as before; for anyone else a run not listed is said as not listed for them, in the route's words,
+//  never as one nothing recorded. With sign-in off (no basis) nothing changes.
+type Listed = { basis: string; everyRun: boolean };
+const listedFor = (body: unknown): Listed | null => {
+  const b = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
+  return typeof b.records_basis === 'string' && b.records_basis.trim()
+    ? { basis: b.records_basis, everyRun: typeof b.owner_fields_filled === 'number' } : null;
+};
 
 /** Reshape a ConsumptionRecord into the two groups the card renders, keyed by intent. */
 const byIntent = (rows: Record<string, unknown>[]): Record<string, Consumption> => {
@@ -124,7 +137,9 @@ const byIntent = (rows: Record<string, unknown>[]): Record<string, Consumption> 
     for (const f of (row.owner_fields as string[]) || []) {
       owner[f] = { value: (row[f] as string | null) ?? null, basis: (row[`${f}_basis`] as string) || '' };
     }
-    out[id] = { computed, owner };
+    const ownerBasis = Object.keys(owner).length === 0 && typeof row.owner_fields_basis === 'string'
+      ? row.owner_fields_basis : '';     // W1706
+    out[id] = { computed, owner, ownerBasis };
   }
   return out;
 };
@@ -145,6 +160,7 @@ export const HorizonCompanion: React.FC = () => {
   //  W978 - a read of what each run consumed that FAILED is said on each card. It was dropped, so every card said
   //  "No ConsumptionRecord was joined to this run" about records nothing had read.
   const [consumptionErr, setConsumptionErr] = useState('');
+  const [consumptionListed, setConsumptionListed] = useState<Listed | null>(null);   // W1706 - whose runs are listed
 
   useEffect(() => {
     axios.get<Records>('/api/v1/horizon/records?limit=25', { validateStatus: () => true })
@@ -158,6 +174,7 @@ export const HorizonCompanion: React.FC = () => {
     axios.get<{ records: Record<string, unknown>[] }>('/api/v1/horizon/consumption?limit=100',
       { validateStatus: () => true })
       .then(r => {
+        setConsumptionListed(r.status === 200 ? listedFor(r.data) : null);   // W1706
         if (r.status === 200 && Array.isArray(r.data?.records)) { setConsumption(byIntent(r.data.records)); setConsumptionErr(''); }
         else setConsumptionErr(`What each run consumed could not be read (HTTP ${r.status}${said(r.data)}).`);
       })
@@ -298,12 +315,27 @@ export const HorizonCompanion: React.FC = () => {
                       <dd className="text-slate-600 text-[10px] font-bold leading-relaxed">{o.basis}</dd>
                     </div>
                   ))}
+                  {/* W1706 - the Owner's fields not shown to this reader, said with the route's reason */}
+                  {consumption[r.intent_id].ownerBasis && (
+                    <p data-testid="consumption-owner-not-shown" className="text-slate-500 text-[10px] font-bold leading-relaxed">
+                      {consumption[r.intent_id].ownerBasis}
+                    </p>
+                  )}
                 </div>
               </>
             ) : consumptionErr ? (
               <p role="alert" data-testid="consumption-unread" className="text-amber-300 font-bold">
                 {consumptionErr} Nothing is shown, because nothing was received - not that nothing was recorded.
               </p>
+            ) : consumptionListed && !consumptionListed.everyRun ? (
+              <>
+                {/* W1706 - this run is not among the runs listed for this reader: said so, in the route's words */}
+                <p className="text-slate-300 font-bold">Not listed for you</p>
+                <p data-testid="consumption-not-listed" className="text-slate-500 text-[11px] font-bold leading-relaxed">
+                  What this run consumed is not among the runs listed for you: {asClause(consumptionListed.basis)}. This
+                  does not say that nothing was recorded.
+                </p>
+              </>
             ) : (
               <>
                 <p className="text-slate-300 font-bold">Not recorded</p>
@@ -337,6 +369,12 @@ export const HorizonCompanion: React.FC = () => {
 
       {d && (
         <p className="text-slate-500 text-xs font-bold leading-relaxed">{d.basis}</p>
+      )}
+      {/* W1706 - whose runs' consumption is listed, in the route's words (sign-in on) */}
+      {d && consumptionListed && (
+        <p data-testid="consumption-listed" className="text-slate-500 text-xs font-bold leading-relaxed">
+          Runs whose consumption is listed for you: {asClause(consumptionListed.basis)}.
+        </p>
       )}
 
       {/* P3.22 — THE OWNED KNOWLEDGE INDEX, ON A SURFACE. The clause asks for the surface to state that

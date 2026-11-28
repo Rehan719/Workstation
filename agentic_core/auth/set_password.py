@@ -115,6 +115,12 @@ def main(argv=None) -> int:
         return _refuse("the platform's users store is not the one that was read")
     if not core._AUTH_DEPS_OK:
         return _refuse(f"the password hasher is not installed ({core._AUTH_DEPS_ERR})")
+    #  W1706 - an account under a name no account may hold (the sign-in-off asker, W864's label) is given no password
+    #  here, so it never signs in from this command; it is kept, and said, before anything is asked
+    held = core.reserved_name_held(username)
+    if held:
+        return _refuse(_Said(f"{held}. The account is kept and its password is not set, so nothing was changed: to "
+                             f"remove it, python -m agentic_core.auth.remove_account {username}, on the machine"))
     first = getpass.getpass(f"New password for {username}: ")
     if len(first) < MIN_LENGTH:
         return _refuse(f"the password is shorter than {MIN_LENGTH} characters")

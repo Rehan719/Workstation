@@ -753,6 +753,26 @@ async def refresh(req: RefreshRequest):
     return _pair(user, payload["chain"], jti)
 
 
+#  W1706 - AND THE NAME A RECORD MADE WITH SIGN-IN OFF GIVES WHOEVER ASKED. With sign-in off no account is signed in,
+#  and a support ticket's asker, a rating's or a confirmation's giver, a reflection tag's and an Owner field's setter
+#  are recorded under the name "anonymous" (agentic_core/api/support.py, horizon.py). user_can_access compares a
+#  record's owner with the username, so an account under that name would be shown, as its own, every ticket asked while
+#  sign-in was off as waiting on it, and could confirm them. The name is refused as an account's, in any case or
+#  spacing, beside W864's label, at every path: register (the administrator's too), signup and the invitation call
+#  _reserved_name_refusal, and the SSH command that sets an account's password (agentic_core/auth/set_password.py) asks
+#  reserved_name_held. An account that already holds such a name, as records write it, is kept, not deleted, and said:
+#  the administrator's account listing (GET /users) marks it, name_reserved, which the Accounts page shows beside it.
+#  One under the name written another way is refused at creation but shown none of those records, so it is not marked.
+SIGN_IN_OFF_ASKER = "anonymous"
+ASKER_REFUSED = (f"'{SIGN_IN_OFF_ASKER}' is the name records made while sign-in was off give whoever asked, rated or "
+                 f"confirmed with no account signed in (a support ticket's asker among them), so an account under it "
+                 f"would be shown those records as its own: it cannot be an account's name. Nothing was created.")
+_NOTHING_CREATED = ". Nothing was created."      # review 2 - with the reason's own full stop: the sentence adds one
+NAME_HELD_SAID = ("{why}. This account holds that name and is kept, not deleted: until its access is revoked or it is "
+                  "removed (python -m agentic_core.auth.remove_account NAME, on the machine), it is shown the records "
+                  "made under that name as its own.")
+
+
 #  W864 (FU-1152) - NAMES NO PERSON MAY HOLD. Records made while sign-in was off are owned under the label 'default'
 #  (older ones) or the configured single-user owner (W753), and user_can_access compares a record's owner with the
 #  username: an account under either name would be shown every such record. The label is refused at register and
@@ -764,12 +784,33 @@ def _reserved_name_refusal(username: str, *, admin_register: bool) -> str | None
     if name == SINGLE_USER_LABEL.casefold():
         return (f"'{SINGLE_USER_LABEL}' is the label records made while sign-in was off carry, so an account under it "
                 f"would be shown every one of them: it cannot be an account's name. Nothing was created.")
+    if name == SIGN_IN_OFF_ASKER:                # W1706 - at every path, the administrator's register too
+        return ASKER_REFUSED
     owner = str(single_user_owner().get("owner_id") or "").casefold()
     if not admin_register and owner and name == owner:
         return ("that is the name records made while sign-in was off are owned under (this deployment's single-user "
                 "owner), so an account under it would be shown every one of them. Only the Owner's own account, "
                 "created by an admin, may hold it. Nothing was created.")
     return None
+
+
+def reserved_name_held(username) -> str | None:
+    """W1706 - why an account's name is one records made while sign-in was off are owned under, exactly as they write
+    it (W864's label, the sign-in-off asker), so the account is shown them as its own; or None. user_can_access compares
+    a record's owner with the username as it is written: an account under the name written another way (its case, a
+    blank) is shown none of them, so it is not one here, though no account may be given such a name now. The configured
+    single-user owner's name is not one: the Owner's own account, made by an administrator, holds it."""
+    from agentic_core.config import SINGLE_USER_LABEL
+    if str(username or "") not in (SINGLE_USER_LABEL, SIGN_IN_OFF_ASKER):    # review 1 - as records write it
+        return None
+    why = _reserved_name_refusal(str(username), admin_register=True)
+    return why[:-len(_NOTHING_CREATED)] if why and why.endswith(_NOTHING_CREATED) else why
+
+
+def _name_held_said(username) -> dict:
+    """W1706 - the account listing's mark on an account under a name no account may hold, or nothing at all."""
+    why = reserved_name_held(username)
+    return {"name_reserved": NAME_HELD_SAID.format(why=why)} if why else {}
 
 
 @router.post("/register")
@@ -949,6 +990,8 @@ async def list_users(_admin: dict = Depends(require_admin)):
                 #  W1672 - whether the account's access was revoked, and when
                 "access_revoked": access_revoked(u),
                 "revoked_at": (u.get(REVOKED) or {}).get("at") if isinstance(u.get(REVOKED), dict) else None,
+                #  W1706 - an account under a name no account may hold is said, and kept (no key on any other)
+                **_name_held_said(u["username"]),
             }
             for u in users.values()
         ],
