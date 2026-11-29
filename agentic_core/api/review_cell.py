@@ -265,8 +265,11 @@ async def calibration_of_agent(agent: str, discipline: str = "care"):
     said = _cal.calibration_statement(agent, discipline)
     #  W1183 - the statement every page reads, the days the set can be run, and the server's own date, so a run can
     #  be asked for on the day the server will date it
+    #  W1732 (FU-1822) - and, beside the digest of what the discipline's reviewer is shown, what it is not shown though
+    #  cases rely on it, why, and each such case saying it measures the reviewer's recall
     return {"agent": agent, "discipline": discipline, **_cal.calibration_of(agent, discipline), "statement": said,
-            "window": said["set"]["window"], "today": _cal._today().isoformat()}
+            "window": said["set"]["window"], "today": _cal._today().isoformat(),
+            "not_shown": _cal.not_shown(discipline) if agent == _cal.REVIEWER_OF.get(discipline) else []}
 
 
 @router.get("/tier/{tool}")

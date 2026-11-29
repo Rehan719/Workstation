@@ -3,7 +3,7 @@
 When you want to continue locally, open Claude Code (Claude Opus 5.5) **in your local clone** (`~\Workstation`)
 and paste the block below as your first message. Nothing else is needed.
 
-Updated 2026-11-28 (W1131, W1164, W1184, W1187, W1188, W1190, W1191, W1192, W1193, W1193b, W1193c, W1199, W1193d, W1234, W1260, W1262, W1501, W1670, W1683, W1684). The cloud session works in 8-hour cycles into December, until the plan's
+Updated 2026-11-29 (W1131, W1164, W1184, W1187, W1188, W1190, W1191, W1192, W1193, W1193b, W1193c, W1199, W1193d, W1234, W1260, W1262, W1501, W1670, W1683, W1684, W1732). The cloud session works in 8-hour cycles into December, until the plan's
 build items are closed and the final audit has run (2026-12-31 at the latest), and pushes to `main-l1fsqo`. While
 it runs, the local session works on a branch of its own (step 1), so the two never push to the same branch.
 
@@ -41,6 +41,20 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
    FU-1005 were done here on 2026-11-20 (W1133l, W1133m), and are closed:
    - FU-1165: as I answered on 2026-11-20, register my two ventures, Atmospheric Harvest Solutions and Aerius
      Energy Harvest, fresh in the new books, then name each in Settings, Protected enterprises, once it exists.
+   - FU-1831: as I ruled on the afternoon of 2026-11-21 and the evening of 2026-11-22, my second calibration run
+     of the Care reviewer, made from this machine before 2027-01-10. What it waited on has landed: the reply form
+     and the agent's digest (W1195c), the re-read of the set's sources (W1195d), and FU-1822, settled in W1732 (the
+     reviewer is not shown the NEWS2 chart, and the cases that rely on the chart say they measure its recall).
+     First read GET /api/v1/review/calibration/care-reviewer for the set as it stands, the days it can be run and
+     the server's own date. Serve the reviewer with a larger local model of seven to eight billion parameters, such
+     as the one I named that afternoon, if this machine has about 16 GB of memory. The local runtime must report a
+     context for that model of at least what longest_prompt() gives for the set (W1195c; a run refused for its
+     context says the figure): with Ollama, set OLLAMA_CONTEXT_LENGTH. Then run it through the agent's own door,
+     POST /api/v1/review/calibration/agent-run, dated the day it is made; nothing made where no model serves is a
+     run. Then python scripts/calibration_results.py export and check, run test_w1184, and commit
+     docs/CARE_REVIEW_CALIBRATION_RESULTS.json on your branch and push it, whether or not it met the bar. The bar
+     does not move: a run that does not meet it leaves the reviewer uncalibrated. Leave FU-1831 open: the cloud
+     session closes it on the run's results, pass or fail.
    (FU-1840's step here was done on 2026-11-22 and the row is closed (W1234): the local session listed 38
    lessons from these notes, and I ratified 27 and did not ratify 11, each with its reason. The 27 are in the
    method, docs/DELIVERY_METHOD.json; the 11 and their reasons are at P5.14 in the plan.)
@@ -252,7 +266,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     billion parameters, such as llama3.1:8b, if your machine has about 16 GB of memory), when the cloud session
     says its three fixes have landed, and before 2027-01-10 (FU-1831, P5.15).
     As you ruled on the evening of 2026-11-22, it also waits for FU-1822 (whether the reviewer may be shown the
-    NEWS2 table), settled first, in 0.5-1 round, before 2027-01-10; the run's step is not yet in step 5.
+    NEWS2 table), settled first, in 0.5-1 round, before 2027-01-10. W1732 settled it as recommended: the reviewer
+    is not shown the chart, since the college's terms allow it only unmodified and in colour, and the cases that
+    rely on it say they measure its recall. The run's step is in step 5 of the prompt.
   - What no round takes (ruling of 2026-11-19): the deploy on your Google Cloud project, the external-model key,
     and real money, which stays off until a compliance and KYC review by qualified people. On the evening of
     2026-11-20 you recorded outside models and real money as dated boundaries (P4.3, P4.6), so P4 completes

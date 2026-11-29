@@ -107266,9 +107266,11 @@ def test_w1193d_the_owners_decisions_of_the_evening_of_2026_11_22_are_recorded_w
         assert len(hits) == 1, ("D6: the notes' line", start, len(hits))
         holds(hits[0], part, f"D6: the notes' {rid} line")
 
+    #  CHANGED ON PURPOSE by W1732 (2026-11-29): FU-1822 is settled and the run's step is in step 5, so the line no
+    #  longer ends by saying the step is not yet there (test_lane_e_w1732's leg c holds what it says now)
     line("FU-1831", "Your second calibration run of the Care reviewer", "As you ruled on the evening of 2026-11-22, it "
          "also waits for FU-1822 (whether the reviewer may be shown the NEWS2 table), settled first, in 0.5-1 round, "
-         "before 2027-01-10; the run's step is not yet in step 5.")
+         "before 2027-01-10.")
     line("FU-1817", "One solicitor's engagement before anyone but you is invited (FU-1817)", "As you ruled on the "
          "evening of 2026-11-22, two more written questions go to it: the Law page's partnership_deed template, which "
          "stays held meanwhile, and NICE's terms on quoting NG249 1.1.1 verbatim, with nothing changing now.")
