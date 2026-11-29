@@ -131348,7 +131348,8 @@ def test_w1725_every_quran_answer_carries_its_sources_credit_register_row_permit
     _w1723_closed_or_open("The Quran platform's answers do not carry each source's credit, register row and permits, or "
                           "a stable passage id (restart round R1)")
     nr = _w1723_row(W1725_TANZIL_NOTICE_ROW)
-    assert nr["status"] == "open" and nr["slot"] == "P5.17", nr
+    #  W1730 (M06, FU-2047), ON PURPOSE, 2026-11-29: the notice is held in its exact words, so the row is done by W1730
+    assert (nr["status"], nr.get("closed_by")) in (("open", None), ("done", "W1730")) and nr["slot"] == "P5.17", nr
 
 
 def test_w1726_each_passage_says_its_edition_numbering_layout_and_riwayah_and_page_and_juz_portions_are_labelled_not_mapped(
@@ -131456,7 +131457,9 @@ def test_w1726_each_passage_says_its_edition_numbering_layout_and_riwayah_and_pa
 
     # ── 6. the rows ─────────────────────────────────────────────────────────────────────────────────────────────────
     lr = _w1723_row(W1726_LAYOUT_ROW)
-    assert lr["status"] == "open" and lr["slot"] == "P5.17", lr
+    #  W1730 (M06, FU-2048), ON PURPOSE, 2026-11-29: the terms and the layout's metadata are read, so the row is done
+    #  by W1730
+    assert (lr["status"], lr.get("closed_by")) in (("open", None), ("done", "W1730")) and lr["slot"] == "P5.17", lr
     _w1723_closed_or_open("Nothing records which edition, numbering, page and juz scheme and riwayah a passage is "
                           "verified for, so a page or juz portion is not known to correspond (restart round R2)")
 
