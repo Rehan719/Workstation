@@ -4,14 +4,24 @@ What this is: a reference recitation's audio address and its word timings, fetch
 TIME OF USE, with credentials that stay on the server. What it is not: a store, a copy, or anything that
 listens to a person - nothing here records, scores or corrects a recitation (A.9.1).
 
-THE PUBLISHER'S CONDITIONS, as read at its developer terms (docs/SOURCES.json, row
-`quran-foundation-developer-terms`), and how each is kept here:
-  - nothing cached or stored longer than a week        -> NOTHING is stored: no file is written by this module
-  - no prepackaged copy                                 -> every answer is fetched for the request that asked
+THE PUBLISHER'S CONDITIONS, as the Owner read its developer terms whole on 2026-11-22 (docs/SOURCES.json, row
+`quran-foundation-developer-terms`; W1724 rewrote this list from that row, in place of the reading of 2026-10-12),
+and how each is kept here:
+  - the content is never used to train, fine-tune, evaluate or develop an AI model, with no exception
+                                                        -> the answer goes to the caller and nowhere else: no
+                                                           gateway or model call, no memory, no log, no
+                                                           calibration or evaluation set reads it (test_w1724)
+  - retrieval-augmented generation is permitted only with what it shows inside the app
+                                                        -> nothing here feeds a model at all, so none is done
+  - nothing cached or kept longer than one week, except Content Sync re-synced every 7 days, fonts and Mushaf
+    images, and audio a user asks to keep on their own device
+                                                        -> NOTHING is stored: no file is written by this module
+  - no redistribution or sale of the content, a public repository included
+                                                        -> every answer is fetched for the request that asked, and
+                                                           the repository holds no saved answer (test_w1724's scan)
   - credentials held on a server only                   -> the secret is read from the environment at the call,
                                                            is never returned, logged or put in an error
-  - no model is trained on the content                  -> the answer goes to the caller and nowhere else
-  - production use needs the publisher's approval       -> the environment defaults to pre-production
+  - production only after the publisher's approval      -> the environment defaults to pre-production
 
 WHAT IS NOT YET ESTABLISHED: the two content paths below are taken from the publisher's reference pages and
 have not been called from this machine with real credentials. If the publisher answers otherwise, the route

@@ -685,3 +685,41 @@ def help_from_a_person():
         "expectations": _exp874.assessment(),
         "composed": False,
     }
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1807 (plan item P5.20, clause 1) - OFFICIAL GUIDANCE AND ONE JUDGMENT, WORD FOR WORD, ON REQUEST. Nothing below
+#  composes, and no model is called. A person's question never reaches these routes: only the page's path, or the
+#  judgment's citation and the paragraphs asked for, does. Nothing is stored but a row saying what was read and when.
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+@router.get("/guidance/{base_path:path}")
+async def guidance_page(base_path: str):
+    """One page of GOV.UK guidance that is a row of the register of sources, fetched now, word for word. Not advice."""
+    from agentic_core.legal import guidance as _gd
+    try:
+        return await _gd.page(base_path)
+    except _gd.NotARow as exc:
+        raise HTTPException(status_code=422, detail=f"That page is not fetched: {exc}. Nothing was fetched.") from None
+    except _gd.PublisherRefused as exc:
+        status = getattr(exc, "status", None)
+        raise HTTPException(status_code=502, detail=(
+            f"No guidance is shown: {exc}" + (f" (it answered {status})" if status else "")
+            + ". Nothing was composed in its place.")) from None
+
+
+@router.get("/judgment/{citation:path}")
+async def judgment_quote(citation: str, paragraph: str = "", to: str = ""):
+    """The paragraphs asked for of one judgment, named by its neutral citation, fetched now and quoted word for word.
+    There is no search, list or feed of judgments. Not advice, and not a summary of what the court decided."""
+    from agentic_core.legal import judgment as _jd
+    try:
+        return await _jd.quote(citation, paragraph, to or None)
+    except _jd.NotACitation as exc:
+        raise HTTPException(status_code=422, detail=f"That is not quoted: {exc}. Nothing was fetched.") from None
+    except _jd.NotThere as exc:
+        raise HTTPException(status_code=404, detail=f"Nothing is quoted: {exc}. Nothing was composed in its place.") from None
+    except _jd.PublisherRefused as exc:
+        status = getattr(exc, "status", None)
+        raise HTTPException(status_code=502, detail=(
+            f"No judgment is quoted: {exc}" + (f" (it answered {status})" if status else "")
+            + ". Nothing was composed in its place.")) from None

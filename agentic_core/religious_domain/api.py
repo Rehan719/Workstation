@@ -189,9 +189,9 @@ _EDITION_ROWS: dict[str, tuple] = {
     "quran-uthmani": ("tanzil-text-licence", "alquran-cloud-terms"),
     "quran-simple": ("tanzil-text-licence", "alquran-cloud-terms"),
     "quran-simple-enhanced": ("tanzil-text-licence", "alquran-cloud-terms"),
-    #  the translation's own row is not in the register yet (the open row on the Pickthall translation's register row
-    #  enters it); until then its answers name the service's row and say the translation's own is not entered
-    "en.pickthall": ("alquran-cloud-terms",),
+    #  W1722 (FU-1889): the translation's own row, pickthall-translation, beside the row of the service its text is
+    #  fetched from; its status says whether a page was read for it (rows_said says no permits for a row not current)
+    "en.pickthall": ("alquran-cloud-terms", "pickthall-translation"),
 }
 PRACTICE_EDITION = "quran-uthmani"     # the edition every practice route and card fetches (fetch_ayah_arabic)
 _LAYOUT_ROW = "alquran-cloud-terms"    # the row whose not_read says which layout its page and juz numbers follow
@@ -240,7 +240,8 @@ def _credit(edition: str) -> str:
     if service:
         tr = _TRANSLATION_EDITIONS.get(edition)
         said.append(f"translation of the meanings: {tr['translator']}, {tr['work']} ({tr['first_published']}), named "
-                    f"as alquran.cloud's terms ask; the translation's own row is not yet in the register" if tr else
+                    f"as alquran.cloud's terms ask; the translation's own row in the register is {tr['source_row']} "
+                    f"(status {tr['source_row_status']})" if tr else
                     "Quran Academy, credited as alquran.cloud's terms ask")
         said.append(f"served by alquran.cloud ({service.get('page')})")
     return ("; ".join(said) + ".") if said else f"the register rows {', '.join(ids)} could not be read, so no credit is said"
@@ -842,17 +843,26 @@ async def get_ayah(surah_number: int, ayah_number: int, edition: str = "quran-ut
 #
 #  FETCHED, NEVER COMPOSED. No model is on this path. With the source unreachable and nothing cached the
 #  route says so; it does not approximate.
+#
+#  W1722 (FU-1889, P5.20 clause 2) - THE WORK IS A ROW OF THE REGISTER OF SOURCES. Its licence basis and the year of
+#  first publication it rests on are the row's (docs/SOURCES.json, row `pickthall-translation`), read from it here, with
+#  no second copy in code; both answers name the row and its status, which says whether a page was read for it.
+_TRANSLATION_ROW = "pickthall-translation"
+
+
+def _translation_row(row_id: str) -> dict:
+    rows = json.loads((Path(__file__).resolve().parents[2] / "docs" / "SOURCES.json").read_text(encoding="utf-8"))["rows"]
+    row = next(r for r in rows if r.get("id") == row_id)
+    return {"first_published": row["first_published"], "licence_basis": row["licence_basis"],
+            "source_row": row["id"], "source_row_status": row["status"]}
+
+
 _TRANSLATION_EDITIONS: dict[str, dict] = {
     "en.pickthall": {
         "language": "English",
         "translator": "Mohammed Marmaduke Pickthall",
         "work": "The Meaning of the Glorious Koran",
-        "first_published": 1930,
-        "licence_basis": (
-            "public domain: the translator died in 1936, so the work left copyright in life-plus-70 "
-            "countries at the end of 2006, and a work first published in the United States in 1930 entered "
-            "the public domain there on 1 January 2026. This is the platform's reading of the published "
-            "terms, not legal advice, and it covers the verse text only - not any later edition's notes."),
+        **_translation_row(_TRANSLATION_ROW),
         "register_note": ("written in 1930 in a deliberately archaic English (thee, thou, hath); a reader "
                           "may find a modern translation easier, and none is served here because the ones "
                           "considered are in copyright"),
@@ -974,14 +984,16 @@ async def get_ayah_translation(surah_number: int, ayah_number: int, edition: str
         **known,
         "source": "alquran.cloud" if fetched_at is None else f"alquran.cloud (cached {fetched_at})",
         "generated_by_ai": False,
-        #  W1725 (FU-1921) - the translator and the work, and the register rows: alquran.cloud's; the translation's own
-        #  row is not yet entered, and that is said rather than left out
+        #  W1725 (FU-1921) - the translator and the work, and the register rows: alquran.cloud's and, W1722 (FU-1889),
+        #  the translation's own row, with its status said
         "credit": _credit(edition),
         "register_rows": _register_rows(edition),
-        "translation_row": None,
-        "translation_row_basis": ("the translation has no row of its own in the register of sources yet; its "
-                                  "public-domain basis above is this platform's reading, and the row that will hold it "
-                                  "is an open row of the register"),
+        "translation_row": known["source_row"],
+        "translation_row_basis": (f"the translation's own row of the register of sources is {known['source_row']}, "
+                                  f"status {known['source_row_status']}"
+                                  + ("" if known["source_row_status"] == "current" else
+                                     ": no page has been read for it, so its public-domain basis above is this "
+                                     "platform's reading, not a page's")),
     }
 
 

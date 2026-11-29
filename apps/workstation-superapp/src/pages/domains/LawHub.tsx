@@ -6,6 +6,8 @@ import { Layers, Landmark, History } from 'lucide-react';
 import { useAdaptiveUI } from '../../components/AdaptiveUIProvider';
 import MatterAssemblyPanel from '../../components/MatterAssemblyPanel';
 import StatutePanel from '../../components/StatutePanel';
+import GuidancePanel from '../../components/law/GuidancePanel';   // W1807 (P5.20 clause 1)
+import JudgmentPanel from '../../components/law/JudgmentPanel';   // W1807 (P5.20 clause 1)
 import TimeLimitPanel from '../../components/TimeLimitPanel';   // W875 (FU-1012)
 import ChecklistsPanel from '../../components/ChecklistsPanel';   // W1168 (P5.11 clause 8)
 import AgreementsPanel from '../../components/AgreementsPanel';   // W1081 (P5.18)
@@ -157,6 +159,11 @@ export const LawHub: React.FC = () => {
       {/* W724 (plan item P5.20) - one provision of an Act, word for word from its publisher, and where help is */}
       <Card className="p-6">
         <StatutePanel />
+      </Card>
+      {/* W1807 (plan item P5.20 clause 1) - official guidance and one judgment, word for word from their publishers */}
+      <Card className="p-6 space-y-6">
+        <GuidancePanel />
+        <JudgmentPanel />
       </Card>
       {/* W875 (FU-1012) - how long a time limit runs: arithmetic on the rule's own words, and who to ask */}
       <Card className="p-6">

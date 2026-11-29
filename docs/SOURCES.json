@@ -584,7 +584,7 @@
     "agentic_core/religious_domain/quran_foundation.py",
     "agentic_core/religious_domain/api.py"
    ],
-   "how_each_condition_is_kept": "Nothing fetched is written to disk and each answer is fetched for its request (no copy, nothing kept a week); the credentials are read from the server's environment at the call and are never returned or logged; the answer goes to the caller only (no model is trained on it; whether every use the platform makes of the content keeps the whole clause, train, fine-tune, evaluate or develop, is a row of P5.17); the environment is pre-production unless the Owner sets production, which needs the publisher's approval.",
+   "how_each_condition_is_kept": "Each condition, and the test that holds it: NO MODEL USE (train, fine-tune, evaluate or develop, with no exception) - the three recitation routes give the answer to the caller only, and driven with the publisher stubbed they make no gateway or model call and write nothing under any data root; no script, calibration or evaluation set and no test fixture names the reading module or its hosts (test_w1724, legs 4 and 1). RETRIEVAL-AUGMENTED GENERATION inside the app - not done: nothing feeds the content to a model (test_w1724, leg 4). CACHING one week at most - nothing fetched is written to disk, each answer is fetched for its request (test_w704; test_w1724, leg 4). NO REDISTRIBUTION, a public repository included - the tree holds no saved answer, audio file or content address outside the listed modules (test_w1724, leg 1, and repository_checked below). CREDENTIALS on a server only - read from the environment at the call, never returned or logged (test_w704). PRODUCTION only after the publisher's approval - the environment is pre-production unless the Owner sets production (test_w704).",
    "not_yet_established": "the two content paths are from the publisher's reference pages; the Owner reports that the pre-production credentials, held only on the Owner's machine, worked on 2026-10-13, and they have not been retested since; no round has recorded what the two paths answer",
    "hosts": [
     "apis.quran.foundation",
@@ -605,6 +605,33 @@
     "advertising profiles",
     "biometric identifiers",
     "scraping"
+   ],
+   "repository_checked": {
+    "on": "2026-11-28",
+    "by": "round W1724 (merged round M09)",
+    "searched": "every tracked file of the working copy (git ls-files; docs/fidelity_runs/ not opened), by scripts/quran_content_scan.py: JSON saved answers of the foundation's APIs by their keys and shapes (verse_key with words, text_uthmani, audio_file, audio_files, timestamps or segments, chapter_recitations, a translation or tafsir with a resource id, reflections, chapter metadata), the APIs' content addresses (the hosts this row names and the older public API's content path), audio files (.mp3 .ogg .opus .m4a .wav .flac), Mushaf fonts and page images by name, and runs of Arabic script with vowel or Quranic marks (counted by path, never printed)",
+    "found": "two saved answers of the foundation's public v4 API: _archive/ingest/sources/Religion/QuranEducation/quran_text/surah_1_verses_page_1.json (verses with verse_key, juz_number, page_number and words) and surah_1_metadata.json beside it (a chapter's metadata), with fetch_quran_api.py, the fetcher that wrote such answers to disk. No audio file, font or Mushaf image is tracked. Content addresses only in the listed modules. Arabic-script runs with vowel or Quranic marks in 38 tracked files, none of them a saved answer of the foundation's (registered by title for a reader to classify)",
+    "taken_out": "the two saved answers and the fetcher, by literal path (w1722_apply.py); the working tree no longer holds them",
+    "history": "searched, bounded: git log --all -S for five markers (\"verse_key\", \"text_uthmani\", \"audio_file\", \"chapter_recitations\", \"juz_number\"), paths and commits only, nothing printed. History KEEPS the two saved answers: they are in commit a27f491b (W555), which is the working copy's shallow boundary, so earlier history was not searched here. No history is rewritten (the Owner's ruling of 14 Oct); copies made while the repository was public cannot be recalled"
+   }
+  },
+  {
+   "id": "pickthall-translation",
+   "names": [
+    "Pickthall",
+    "The Meaning of the Glorious Koran"
+   ],
+   "kind": "translation of the meanings",
+   "nation": [
+    "any"
+   ],
+   "status": "named_not_read",
+   "says": "NOT READ. No page about the work has been read for this row: neither a library catalogue's record of its first publication nor a record of the translator's death. What the route serves rests on the platform's own reading (licence_basis), stated as the platform's and not as a page's. The text served is fetched for each request from the alquran.cloud edition named en.pickthall (row alquran-cloud-terms), never composed.",
+   "not_read": "a library catalogue's record of the work's first publication (the platform's reading gives 1930) and a record of the translator's death (the platform's reading gives 1936). W1722 (2026-11-28) could not read either: the session's network reaches no library catalogue (each refused at the network's proxy). What would change that: a session whose network allows a library catalogue, or the Owner's local session, reads both, enters page, read_on and read_by here and sets the status to current; FU-1889 closes then",
+   "first_published": 1930,
+   "licence_basis": "public domain, as the platform reads it and not as any page read for this row says: the translator died in 1936, so the work left copyright in life-plus-70 countries at the end of 2006, and a work first published in the United States in 1930 entered the public domain there on 1 January 2026. Neither date has been read at a page (this row is named_not_read). This is not legal advice, and it covers the verse text only - not any later edition's notes.",
+   "used_by": [
+    "agentic_core/religious_domain/api.py"
    ]
   },
   {
@@ -1165,7 +1192,10 @@
    "read_on": "2026-10-13",
    "read_by": "a research reader of round W723, through a fetch that summarises the page; NOT re-read by a second reader",
    "says": "Reading, fetching one judgment as needed, quoting, citing and commercial use are free. Automated processing of many judgments - text mining, bulk extraction, a vector database, training a model - needs a licence, which is applied for and free of charge.",
-   "not_read": "the licence text itself; the application form; the nine principles an application is assessed against"
+   "not_read": "the licence text itself; the application form; the nine principles an application is assessed against",
+   "used_by": [
+    "agentic_core/legal/judgment.py"
+   ]
   },
   {
    "id": "legislation-gov-uk-reuse",
@@ -2168,6 +2198,44 @@
    "read_by": "round W1756 (merged round M01), the publisher's own text of the schedule as it stands (up to date, the page says, with changes in force on or before 27 November 2026), its Part 1 read",
    "says": "Schedule 1 sets out the conditions for processing special categories of personal data; Part 1 is headed conditions relating to employment, health and research, and several conditions require an appropriate policy document (Part 4). Which condition, if any, bears on a person's own wellbeing record is not concluded here: it is a question for the solicitor.",
    "not_read": "Parts 2 to 4 in full"
+  },
+  {
+   "id": "gov-uk-content-reuse",
+   "names": [
+    "GOV.UK terms and conditions",
+    "Open Government Licence"
+   ],
+   "kind": "publisher terms",
+   "nation": [
+    "UK"
+   ],
+   "status": "current",
+   "page": "https://www.gov.uk/help/terms-conditions",
+   "read_on": "2026-11-28",
+   "read_by": "round W1807 (merged round M09), the page's GOV.UK content record read whole (www.gov.uk/api/content/help/terms-conditions), not through a summary",
+   "says": "GOV.UK's content record gives it as last publicly updated 3 September 2024. Under 'Using GOV.UK content': 'Most content on GOV.UK is subject to Crown copyright protection and is published under the Open Government Licence ( OGL ), which also sets out which content is exempt.' 'If any content is not subject to Crown copyright protection or published under the OGL , we’ll usually credit the author or copyright holder.' 'You can reproduce content published on GOV.UK under the OGL as long as you follow the licence’s conditions.'",
+   "licence_says": "GOV.UK's terms say most content on GOV.UK is subject to Crown copyright protection and is published under the Open Government Licence, which also sets out which content is exempt, and that content not under Crown copyright or the OGL is usually credited to its author or copyright holder; the licence's own conditions were not read by this platform",
+   "not_read": "the Open Government Licence's own text and its conditions, at The National Archives' site, whose host the session's network refused on 2026-11-28; what would change that: a session whose network allows it, or the Owner's local session, reads it and records it here",
+   "used_by": [
+    "agentic_core/legal/guidance.py"
+   ]
+  },
+  {
+   "id": "open-justice-licence",
+   "names": [
+    "the Open Justice Licence's own text"
+   ],
+   "kind": "data licence",
+   "nation": [
+    "England",
+    "Wales"
+   ],
+   "status": "named_not_read",
+   "says": "NOT READ. The licence's own text has not been read. What a quoted judgment says of its licence is the service's permission page as row tna-find-case-law-permission records it (read 2026-10-13 through a fetch that summarises the page).",
+   "not_read": "the licence's text, its conditions and its attribution statement. W1807 (2026-11-28) could not read it: the service's host is refused by the session's network. What would change that: a session whose network allows the host, or the Owner's local session, reads it and enters page, read_on and read_by here",
+   "used_by": [
+    "agentic_core/legal/judgment.py"
+   ]
   }
  ]
 }
