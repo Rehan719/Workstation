@@ -125995,7 +125995,9 @@ def test_w1696_the_owners_two_rulings_of_2026_11_28_and_the_local_reports_are_re
         r = rows[rid]
         slot, gated, sev, files = _W1696_SLOT[k]
         #  each waits on the work or the Owner: a round that closes one on its ACCEPT changes this leg on purpose
-        assert (r["slot"], bool(r["owner_gated"]), r["severity"], r["status"]) == (slot, gated, sev, "open"), (k, r["status"])
+        #  CHANGED ON PURPOSE (W1751, merged round M17, 2026-11-29): the STORED row is closed by M17, by W1751
+        assert (r["slot"], bool(r["owner_gated"]), r["severity"], r["status"]) == (slot, gated, sev, "open") or (
+            k == "STORED" and (r["slot"], r["status"], r.get("closed_by")) == (slot, "done", "W1751")), (k, r["status"])
         assert (r.get("files") or []) == files and r["source"].startswith("W1696 ("), (k, r.get("files"), r["source"])
         assert r.get("slot_source", "").startswith(slot), (k, r.get("slot_source", "")[:60])
         assert _W1696_ACC[k] in r["why"] and r["why"].rindex("ACCEPT: ") > len(r["why"]) // 2, (k, "no ACCEPT at its end")
