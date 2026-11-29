@@ -321,6 +321,76 @@ def _caller_may_see_change(c: dict | None, user: dict | None) -> bool:
     return False
 
 
+#  W1763 (merged round M23; FU-1956, P3.30) - A DECISION BINDS TO THE BODY ITS DECIDER READ. A change was decided on
+#  what its record said at review and implemented, or ratified, on whatever the record said later: a second writer
+#  of the store could change the title, the description or the change itself between the two, and the approval was
+#  spent on a body nobody decided. Now every decision (a review's, an override, the low tier's automatic approval,
+#  the immune reflex's) stores the sha256 of the body as it read it, taken inside the record's critical section; a
+#  review that started on one body and would decide another is refused. /implement and the Board's ratification
+#  re-read the body under the record's lock and refuse, naming both digests, when it is no longer the body decided.
+#  A record decided before this round carries no digest: it is implemented and ratified as before, and the answer
+#  says that no digest was recorded (never refused for lacking one; no outcome changes).
+#  W1763 review 1: an economy hold's amount and intake are the body its decider read too. economy.governance writes
+#  them only while the hold is undecided (its _rebound refuses any other status), so a change after the decision is a
+#  second writer's, and the release (governance's _consume) spends the approval on what they now say.
+#  W1763 review 2: the stored tier is the body too. It decides whether an approval waits for the Board and whether
+#  /implement asks for a pre-validation, and it is written only before a decision (the review's _start and the
+#  economy's _rebound raise it; submit and the reflex set it), so a tier lowered after the decision would have
+#  skipped the ratification and the pre-validation the decided tier asked for. A later pre-validation run is not
+#  bound: /twin-prevalidate is asked after an approval by design, and /implement reads its verdict when it runs.
+BODY_FIELDS1763 = ("title", "change_type", "description", "rationale", "affected_systems", "rollback_plan",
+                   "config_change", "mitosis", "vsb_id", "est_distributable_wst", "intake", "impact_tier")
+DECISION_DIGEST_KEY = "decision_body_sha256"
+NO_DIGEST1763 = "no digest recorded (decided before W1763)"
+DIGEST_REMOVED1763 = "the decision's digest was removed from a record decided since W1763"
+DIGEST_BASIS1763 = ("the sha256 of the change's body as the decision read it: its title, type, description, rationale, "
+                    "affected systems, rollback plan, the change it carries (config_change, mitosis), its entity, its stored impact "
+                    "tier and, for an "
+                    "economy hold, the amount and intake it was filed for, "
+                    "as JSON with sorted keys, taken inside the record's lock")
+
+
+def body_digest(c: dict) -> str:
+    """W1763 - the sha256 of a change's canonical body (BODY_FIELDS1763, sorted keys, compact JSON)."""
+    import hashlib
+    body = {k: c.get(k) for k in BODY_FIELDS1763}
+    raw = json.dumps(body, sort_keys=True, ensure_ascii=False, separators=(",", ":"), default=str)
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def stamp_decision_digest(c: dict) -> None:
+    """W1763 - store the digest of the body this decision read on the record (called inside its critical section)."""
+    c[DECISION_DIGEST_KEY] = body_digest(c)
+    c["decision_body_basis"] = DIGEST_BASIS1763
+
+
+def body_binding(c: dict) -> dict:
+    """W1763 - the decided body's digest beside the body's digest now, or the sentence that none was recorded."""
+    decided = c.get(DECISION_DIGEST_KEY)
+    now = body_digest(c)
+    if not decided and c.get("decision_body_basis"):
+        #  W1763 review 1 - the basis is stamped with the digest, so a record carrying it was decided since this
+        #  round: its digest was removed, and it is not read as a record decided before W1763
+        return {"decided_digest": None, "current_digest": now, "same_body": False, "basis": DIGEST_REMOVED1763}
+    if not decided:
+        return {"decided_digest": None, "current_digest": now, "same_body": None, "basis": NO_DIGEST1763}
+    return {"decided_digest": decided, "current_digest": now, "same_body": decided == now,
+            "basis": DIGEST_BASIS1763}
+
+
+def refuse_changed_body(c: dict, step: str) -> dict:
+    """W1763 - raised under the record's lock before anything is written: the body is not the body decided. Returns
+    the binding (said on the answer) when the body is the one decided, or when no digest was recorded."""
+    b = body_binding(c)
+    if b["same_body"] is False:
+        raise HTTPException(status_code=409, detail=(
+            f"Change {c.get('cca_id')} was not {step}: its body changed after it was decided. The decision read the "
+            f"body with sha256 {b['decided_digest'] or 'that is no longer on the record (' + DIGEST_REMOVED1763 + ')'}; "
+            f"the record now holds sha256 {b['current_digest']}. Nothing was {step}. A changed change is submitted "
+            f"again and decided on what it now says."))
+    return b
+
+
 def _list_changes(status_filter: str | None = None, for_caller: bool = False,
                   user: dict | None = None) -> list[dict]:
     result = []
@@ -660,6 +730,9 @@ def _decision_fields(c: dict) -> dict:
     return {"cca_id": c.get("cca_id"), "title": str(c.get("title") or "")[:120],
             "change_type": c.get("change_type"), "impact_tier": effective_tier(c),
             **({"vsb_id": c.get("vsb_id")} if c.get("vsb_id") else {}),
+            #  W1763 review 1 - the digest of the body decided, in the chained ledger: the record's own digest is a
+            #  plain sha256 a writer of the store could recompute, and this one is not rewritten with the record
+            **({DECISION_DIGEST_KEY: c.get(DECISION_DIGEST_KEY)} if c.get(DECISION_DIGEST_KEY) else {}),
             **({"est_distributable_wst": c.get("est_distributable_wst")}
                if c.get("est_distributable_wst") is not None else {}),
             **({"counterparty": c.get("counterparty")} if c.get("counterparty") else {})}
@@ -1271,6 +1344,8 @@ async def submit_change(req: SubmitChangeRequest, principal: str | None = None) 
         change["scope_appraisal"] = {"scope": None, "unavailable": f"{_ae.__class__.__name__}: {_ae}",
                                      "not_a_gate": "an appraisal never gates a change"}
 
+    if change["status"] == "approved":
+        stamp_decision_digest(change)          # W1763 - the automatic approval read this body
     _save_change(change)
     ueg_logged = None
     if change["status"] == "approved":
@@ -1493,6 +1568,7 @@ def engage_immune_defence(threat: str | None = None, requested_by: str = "immune
         change["audit_trail"].append({"event": "apply_failed", "ts": now, "error": str(e)})
         _apply_error = f"{e.__class__.__name__}: {e}"
 
+    stamp_decision_digest(change)              # W1763 - the reflex's approval read this body
     _save_change(change)
     # W464 (FU-013) — the reflex's approval is a decision. Written after the record is saved: the config_update node
     # the reconfiguration engine wrote precedes it in the chain.
@@ -1765,9 +1841,12 @@ async def _twin_prevalidate(change: dict) -> dict:
 @router.post("/{cca_id}/twin-prevalidate")
 async def twin_prevalidate(cca_id: str, user: dict | None = Depends(get_current_user)):
     """Run (or refresh) the §17.5 pre-validation for a change. Required before /implement on
-    HIGH/CRITICAL tiers. With no twin model the verdict is an organism health gate, said so."""
+    HIGH/CRITICAL tiers. With no twin model the verdict is an organism health gate, said so.
+
+    W1763 (merged round M23) - another person's change is answered as one that does not exist (W1077)."""
+    user = user if isinstance(user, dict) else None      # W1763 - an in-process call is no signed-in person
     c = _load_change(cca_id)
-    if not c:
+    if not c or not _caller_may_see_change(c, user):
         raise HTTPException(status_code=404, detail=f"Change {cca_id} not found.")
     if c["status"] in ("implemented", "withdrawn"):
         raise HTTPException(status_code=400, detail=f"Change is {c['status']} — pre-validation is moot.")
@@ -1812,9 +1891,13 @@ async def review_change(cca_id: str, req: ReviewDecision,
     explicit decision (with admin_decision_for_critical) decides it; the §17.5 pre-validation is not run for one (its
     implement path never reads it). A HIGH change a review approves waits for Board ratification (FU-012). Every
     decision — not a hold — is written to the UEG after the record lands (FU-013); the response says `ueg_logged`.
+
+    W1763 (merged round M23) - another person's change is answered as one that does not exist (W1077's
+    _caller_may_see_change, as GET /{cca_id} answers it), and the decision binds to the body it read (its sha256).
     """
+    user = user if isinstance(user, dict) else None      # W1763 - an in-process call is no signed-in person
     c = _load_change(cca_id)
-    if not c:
+    if not c or not _caller_may_see_change(c, user):
         raise HTTPException(status_code=404, detail=f"Change {cca_id} not found.")
     if c["status"] not in ("submitted", "under_review"):
         raise HTTPException(status_code=400, detail=f"Change is {c['status']} — cannot review.")
@@ -1849,6 +1932,7 @@ async def review_change(cca_id: str, req: ReviewDecision,
         refuse_own_decision(c, principal, _verified(user), "decided")
 
     now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    read1763: dict = {}                          # W1763 - the body the review read, by its digest
 
     def _start(fresh: dict) -> None:
         if fresh["status"] not in ("submitted", "under_review"):
@@ -1863,6 +1947,7 @@ async def review_change(cca_id: str, req: ReviewDecision,
         fresh["status"] = "under_review"
         fresh.setdefault("audit_trail", []).append(
             {"event": "review_started", "ts": now, "by": principal, "by_verified": _verified(user)})
+        read1763["digest"] = body_digest(fresh)          # W1763 - read inside the record's lock
 
     c = _update_change(cca_id, _start)
     tier = effective_tier(c)
@@ -2072,6 +2157,12 @@ async def review_change(cca_id: str, req: ReviewDecision,
         if (fresh.get("est_distributable_wst"), fresh.get("intake")) != reviewed_amount:
             raise HTTPException(status_code=409, detail=(
                 "The hold's amount changed during the review; nothing was decided. Re-read it and review again."))
+        #  W1763 - the body decided is the body the review read: a second writer's change in between refuses it
+        if body_digest(fresh) != read1763.get("digest"):
+            raise HTTPException(status_code=409, detail=(
+                f"Change {cca_id}'s body changed during the review; nothing was decided. The review read the body "
+                f"with sha256 {read1763.get('digest')}; the record now holds sha256 {body_digest(fresh)}. Review it "
+                f"again on what it now says."))
         fresh["review_result"] = review_text
         # W505 (FU-033, second pass) — ON THE RECORD, not only in the prompt. The absences were named to the
         # reviewing resource and nowhere a person reading this record back could see them, and a change
@@ -2099,6 +2190,7 @@ async def review_change(cca_id: str, req: ReviewDecision,
         fresh.pop("recommendation", None)   # superseded by the decision; the held audit entry keeps it
         fresh["status"] = decision
         fresh["decision"] = decision
+        stamp_decision_digest(fresh)                    # W1763 - the body this decision read
         #  P3.30 r5 - written AFTER the decision, from it; a change the method gate never withheld gets none
         _acct_r5 = _decision_account(fresh, decision, decision_source, _review_why_r5)
         if _acct_r5:
@@ -2162,6 +2254,7 @@ async def review_change(cca_id: str, req: ReviewDecision,
         "status": c["status"],
         "impact_tier": tier,
         "awaiting_board_ratification": awaiting,
+        **({"decision_body_sha256": c[DECISION_DIGEST_KEY]} if c.get(DECISION_DIGEST_KEY) and not held else {}),  # W1763
         **({"decision_account": c["decision_account"]} if c.get("decision_account") else {}),   # P3.30 r5
         **({"ueg_logged": ueg_logged} if ueg_logged is not None else {}),
     }
@@ -2178,7 +2271,11 @@ async def implement_change(cca_id: str, force: bool = False,
     recorded pre-validation PASS (run at review-approval, or via POST /{cca_id}/twin-prevalidate); a
     FAIL blocks implementation unless an admin overrides with ?force=true (audit-trailed). With auth
     enabled, a change that sets a governed live lever (or resets the config) is implemented only by an
-    admin — the same bar as /immune-reconfigure."""
+    admin — the same bar as /immune-reconfigure.
+
+    W1763 (merged round M23) - another person's change is answered as one that does not exist (W1077), and a change
+    whose body is no longer the body decided is refused 409 naming both digests, implementing nothing."""
+    user = user if isinstance(user, dict) else None      # W1763 - an in-process call is no signed-in person
     principal = _actor(user)
     _u = _principal(user)
     is_admin = (not auth_enabled()) or bool(_u and _u.get("role") == "admin")
@@ -2189,6 +2286,8 @@ async def implement_change(cca_id: str, force: bool = False,
     # /implement calls used to both pass the status check and apply the change twice. The record must
     # exist (and the id be a safe segment) BEFORE the lock touches the store.
     if not _valid_cca_id(cca_id) or not _cca_path(cca_id).exists():
+        raise HTTPException(status_code=404, detail=f"Change {cca_id} not found.")
+    if not _caller_may_see_change(_load_change(cca_id), user):          # W1763 - as an unknown id
         raise HTTPException(status_code=404, detail=f"Change {cca_id} not found.")
     with _change_mutation(cca_id):
         result = _implement_locked(cca_id, force, principal, _verified(user), is_admin)
@@ -2225,6 +2324,8 @@ def _implement_locked(cca_id: str, force: bool, principal: str, verified: bool,
                else "a decision recorded before W459 with no source, read as a review's")
             + "), so it waits for the Board to ratify it on the Owner's direction before it is implemented. "
               "Ratify or refuse it on the Board page (POST /api/v1/board/ratifications/" + cca_id + ")."))
+    #  W1763 - before anything is written or applied, and ?force never passes it: the body is the body decided
+    _bound1763 = refuse_changed_body(c, "implemented")
     if c.get("change_type") == "economy_material":
         # W463 (third refutation) — an economy hold carries no config to apply: implementing it only marked the record
         # "implemented", which spent the Owner's approval with nothing distributed or transferred. W463 (sixth
@@ -2252,7 +2353,7 @@ def _implement_locked(cca_id: str, force: bool, principal: str, verified: bool,
         _save_change(c)
         # W581 — the sibling below carries `applied`; a caller reading it here got undefined. Nothing was
         # applied on this path and None says so, where an empty dict would read as an empty application.
-        return {"cca_id": cca_id, "status": "withdrawn", "applied": None,
+        return {"cca_id": cca_id, "status": "withdrawn", "applied": None, "decision_body": _bound1763,
                 "note": f"This economy record can never be released by running an action ({why}), so it was retired "
                         "(withdrawn) — nothing was distributed or transferred.",
                 "_retired": {"why": why, "vsb_id": c.get("vsb_id"), "record": c}}
@@ -2330,7 +2431,7 @@ def _implement_locked(cca_id: str, force: bool, principal: str, verified: bool,
                                      "note": "config value set; stored-only key — no live behaviour changed"})
             _save_change(c)
             biobus.fire_signal("motor", "cca.implement", f"Config set (no consumer): {c['title']}", 0.5)
-            return {"cca_id": cca_id, "status": c["status"], "applied": applied,
+            return {"cca_id": cca_id, "status": c["status"], "applied": applied, "decision_body": _bound1763,
                     "note": ("the value was stored, but this key has no wired consumer — no live "
                              "behaviour changed, so the change is NOT marked implemented (W318)")}
         c["audit_trail"].append({"event": "config_applied", "ts": now, "applied": applied,
@@ -2400,6 +2501,7 @@ def _implement_locked(cca_id: str, force: bool, principal: str, verified: bool,
             "note": None,
             "implementation_effect": _effect,
             "implementation_effect_basis": c["implementation_effect_basis"],
+            "decision_body": _bound1763,                       # W1763 - the decided digest and the body's now
             "twin_prevalidation": (c.get("twin_prevalidation") or {}).get("verdict")}
 
 
@@ -2446,12 +2548,16 @@ def ratify_change(cca_id: str, decision: str, notes: str, principal: str, verifi
                 + (f", Board decision {_ratification_decision(fresh)}" if _ratification_decision(fresh) else "")
                 + "). Only a HIGH change approved by a review waits for the Board."))
         refuse_own_decision(fresh, principal, verified, "ratified")               # W882 (FU-850)
+        #  W1763 - a ratification binds to the body decided: a changed body is refused, naming both digests (a
+        #  refusal, which rejects the change and implements nothing, is not held)
+        seen["decision_body"] = refuse_changed_body(fresh, "ratified") if decision == "ratify" else body_binding(fresh)
         seen["approval_decision_source"] = approval_source(fresh)
         fresh["board_ratification"] = {
             "decision": "ratified" if decision == "ratify" else "refused", "at": now, "by": principal,
             "by_verified": verified, "on_owner_direction": True, "notes": (notes or "")[:500],
             **_decider_and_submitter(fresh, principal, verified),
-            "approval_decision_source": approval_source(fresh)}
+            "approval_decision_source": approval_source(fresh),
+            "body_sha256": body_digest(fresh)}                  # W1763 - the body the Board ratified or refused
         trail = fresh.setdefault("audit_trail", [])
         if decision == "ratify":
             trail.append({"event": "board_ratified", "ts": now, "by": principal, "by_verified": verified,
@@ -2481,6 +2587,7 @@ def ratify_change(cca_id: str, decision: str, notes: str, principal: str, verifi
         pass
     return {"cca_id": cca_id, "decision": "ratified" if decision == "ratify" else "refused",
             "status": c.get("status"), "by": principal, "by_verified": verified, "ueg_logged": ueg_logged,
+            "decision_body": seen.get("decision_body"),           # W1763
             "note": ("Ratified — the approval stands; the change may now be implemented (a HIGH change still needs a "
                      "recorded §17.5 pre-validation PASS)." if decision == "ratify" else
                      "Refused — the change is rejected and will not be implemented.")}

@@ -4916,3 +4916,5 @@ The measurement build that gap 12 sketched is not designed here: it is the Owner
   - metabolism._generation_credit's basis text ('credited against the first fee') said as carried forward;
   - the field credited_against_first_profit_share kept, because test_mvp_spine.py:63186 and :91604 and GenerationPrice.test.tsx:46 pin it.
 - The standing answer beside section 33 (Q1), if W1193 does not carry it.
+
+Dated 2026-11-29 (W1739, merged round M23): W1730-W1739 carry V45's W1510, W1511, W1519, W1524, W1528, W1581-W1585 in part, W1642, W1643, W1660 and V44's W1213, W1217, W1220, W1221, so none is built twice: W1730 carries W1511; W1731 W1510; W1732 two rows of W1584 and W1585; W1733 W1581, W1582 and a row of W1583; W1734 W1528 and V44's W1213; W1735 W1519; W1736 V44's W1217; W1737 V44's W1220 and W1221; W1738 W1524 and W1643; W1739 W1642 and W1660.

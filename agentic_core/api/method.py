@@ -588,12 +588,16 @@ class CheckRequest(BaseModel):
 
 @router.post("/check")
 async def check_a_change(req: CheckRequest, user: dict | None = Depends(get_current_user)):
-    """Check a change against the method — by cca_id (read from the store) or on a supplied record."""
+    """Check a change against the method — by cca_id (read from the store) or on a supplied record.
+
+    W1763 (merged round M23) - another person's change, named by its id, is answered as one that does not exist
+    (W1077's _caller_may_see_change, as GET /api/v1/cca/{cca_id} answers it)."""
+    user = user if isinstance(user, dict) else None      # W1763 - an in-process call is no signed-in person
     change = req.change
     if req.cca_id:
-        from agentic_core.api.change_control import _load_change
+        from agentic_core.api.change_control import _caller_may_see_change, _load_change
         change = _load_change(req.cca_id)
-        if change is None:
+        if change is None or not _caller_may_see_change(change, user):
             raise HTTPException(status_code=404, detail=f"No change record {req.cca_id}.")
     if not isinstance(change, dict):
         raise HTTPException(status_code=400, detail="supply either cca_id or change")

@@ -5246,11 +5246,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
-      "note": "",
+      "status": "done",
+      "closed_by": "W1738",
+      "note": "W1739 (merged round M23, read 2026-11-29): the CI census, from the records-wave designer's reading of the Spine CI history on 2026-11-28 (900 completed runs, 469 to 1371) and this round's re-reading of runs 1312 to 1372. Since W622 put the suite at -n 4 (2026-10-07), about 750 Spine CI runs on Linux and (until W1678 made it on demand) Windows, and no backend job reached its bound: every run over 45 minutes was the serial suite before W622 or the browser job's Chromium install (960 and 961 failed at 51-52 minutes in Install Chromium for Playwright; 970 and 1258 were cancelled). Stalls 0. The Owner's machine, where the stall was measured at six workers, no longer runs the full suite (the rulings of 2026-10-12 and -13). The watchdog (W567) is armed in CI from W1739: both backend suite steps set WORKSTATION_STALL_DUMP, have their own limit below the job's, and upload the stacks only when the suite failed (kept seven days), so the first stall saves its own stack. Recommended to the Owner: close as not reproduced, the watchdog reopening it. The Owner ruled so on 2026-11-29, and W1738 closes it on that ruling.",
       "slot_source": "Owner ruling 2026-10-07b: P2.24 closes without it; it rides P5.1 as a named, scheduled follow-up (no code fix can close it: FU-301/FU-417 need a reproduction or cause, FU-399 is a multi-round conversion)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The parallel suite stalls about one run in three, with every worker in flight at once - cause not established\". Closed as not reproduced on the Owner's ruling of 2026-11-29 (the recommendation of 28 Nov, item 7, accepted). No stall has been seen in about 750 runs since 7 October; W1739 arms the stall watchdog in both CI suite steps and keeps the stacks of a failed run for 7 days, so a recurrence is captured and reopens this row the day it recurs, its stacks the evidence.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-302",
@@ -7235,7 +7239,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "W1738 (merged round M23, 2026-11-29): FU-399 part 112, the page-guard census (scripts/page_guard_census.py writes docs/PAGE_GUARD_CENSUS.json; test_w1738_ holds it current). Of 1473 spine tests, 514 name a page (108 drive no route): 333 claim what a person sees, 58 the source, 123 unclassified by the rule; 4 scan-held disclosures now stand beside a render (the Genesis gate list, template notes and attach line; the Cockpit's review-gates panel), and 331 seen-claims are still held only by a scan. 168 pages, 189 rendered test files; 1594 declared data-testids, 979 queried by a rendered test, 615 not (81 built ids, 37 queried). Left for this row (the recommendation to the Owner: it closes when the census is guarded and no open plan item's clause is held only by a scan of what a person sees): the QEP roadmap, header and Recitation tab (P3.30); the P2.40 and P2.41 legs; the Deliverables and Genesis QMS chip; the Centres empty state; the cockpit's energy label; the remaining scan-only seen-claims counted above, carried then by one low row.",
       "slot_source": "Owner ruling 2026-10-07b: P2.24 closes without it; it rides P5.1 as a named, scheduled follow-up (no code fix can close it: FU-301/FU-417 need a reproduction or cause, FU-399 is a multi-round conversion)"
     },
     {
@@ -7620,7 +7624,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "W1739 (merged round M23, read 2026-11-29 through the session's GitHub tool): the Owner's ruling of 2026-11-21 (afternoon) closes this row as not reproduced after twenty consecutive green Spine CI runs. Since the ruling, runs 1336 to 1372 completed (1337 none): red 1349 (2026-11-22, Backend on Windows: test_w892's limiter timing), 1356 (2026-11-22, Backend on Windows: test_w1208, a file name Windows refuses) and 1361 (2026-11-27, Backend on Windows: test_w892's limiter timing); none was this row's own symptom (no access violation, no lost worker, no stall, no test_w585_p33 failure), and each reset the count. 11 consecutive green runs since 1361 (1362 to 1372, the last of 2026-11-29 00:54), under twenty, so the row stays open and goes to the audit with this count; it closes when the count reaches twenty, its note naming the runs, and reopens the day it recurs. Since W1678 (2026-11-28) the Windows job runs only in a run started by hand.",
       "tier": 2,
       "slot_source": "Owner ruling 2026-10-07b: P2.24 closes without it; it rides P5.1 as a named, scheduled follow-up (no code fix can close it: FU-301/FU-417 need a reproduction or cause, FU-399 is a multi-round conversion)"
     },
@@ -19767,11 +19771,15 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1738",
       "note": "",
       "slot_source": "measured in this round and not done in it",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Pages are verified by reading their source text, and one frontend test file exists for 130 page and component files\". Closed in M23 (W1738's brief, P5.10; FU-399 part 112): its premise is gone. Since W905 the rendered page tests run on every push (vitest, jsdom), and the census W1738 built (scripts/page_guard_census.py, docs/PAGE_GUARD_CENSUS.json) counts on this tree 187 rendered test files for 168 pages and components, which spine tests read each page's source and what each claims, and which declared data-testids a rendered test queries. What is left of this row is FU-399's, which stays open with the census's dated counts. Held by test_w1738_ (the census current, its exercised ids each queried, the four P3.30 disclosures rendered from captured answers).",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-993",
@@ -19789,7 +19797,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "measured in this round and not done in it",
-      "tier": 3
+      "tier": 3,
+      "batched_into": {
+        "round": "M20",
+        "file": "scripts/workflows/fidelity_audit_v7.js",
+        "by": "W1738",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-994",
@@ -20690,11 +20704,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1738",
       "note": "",
       "slot_source": "measured in this round and not done in it",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Every audit edition examined the floor-only configuration, which is not what the Owner runs\". Closed in M23 (W1739's brief, P5.10): the ruled fix is built, so the row no longer holds as a build. W973 built scripts/audit_completeness.py's clause 7 (\"both configurations ran, or the one that did not says why\", its lines 83-90: a configuration that is neither the floor nor the local model is refused, and a missing one must say why), and W977 built scripts/workflows/fidelity_audit_final.js's CONFIGURATIONS (line 42: 'floor' and 'local_model'; line 54: a run without args.configuration is refused, so its record says which it measured). The run itself, in both configurations, is FU-1086's (P5.22). Carried from V45's W1660.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1037",
@@ -21204,11 +21222,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.10",
-      "status": "open",
-      "closed_by": null,
-      "note": "",
+      "status": "done",
+      "closed_by": "W1738",
+      "note": "W1739 (merged round M23, 2026-11-29): measured; the three gaps are rows of their own: FU-2111, FU-2112, FU-2113 (statutory instruments no pattern reads; the domain forms' typed sentences; three unread sources that say nothing of why).",
       "slot_source": "what the register round left, found in W681",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The sources check reads five kinds of file and four name patterns, and the domain pages still type their own sentences\". Closed in M23 (W1739's brief, P5.10) as measured: each a count to classify, not a verdict, as its why says. W1156 did part 1 (every backend module and page is read: test_w1156_fu1060). Measured here on the tree: (a) twelve names in ten register rows are regulations, orders or S.I. numbers no pattern reads (a row of its own); (b) the urgent routes (W1165, legal/urgent.py) are one typed list by the clause's own ruling (\"a short fixed list\"), each step a GOV.UK sentence tied to a register row with its reading date, so no gap; (c) twenty-five DomainTool forms on six domain pages type their own description (a row of its own); (d) ten rows are named_not_read, seven saying why and three saying nothing (a row of its own). The three rows are named in this row's dated note, each P5.10, low, tier 3, batched into the round that builds its file. Carried from V45's W1660.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1061",
@@ -21442,7 +21464,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "W1739 (merged round M23, read 2026-11-29 through the session's GitHub tool): the Owner's ruling of 2026-11-21 (afternoon) closes this row as not reproduced after twenty consecutive green Spine CI runs. Since the ruling, runs 1336 to 1372 completed (1337 none): red 1349 (2026-11-22, Backend on Windows: test_w892's limiter timing), 1356 (2026-11-22, Backend on Windows: test_w1208, a file name Windows refuses) and 1361 (2026-11-27, Backend on Windows: test_w892's limiter timing); none was this row's own symptom (no access violation, no lost worker, no stall, no test_w585_p33 failure), and each reset the count. 11 consecutive green runs since 1361 (1362 to 1372, the last of 2026-11-29 00:54), under twenty, so the row stays open and goes to the audit with this count; it closes when the count reaches twenty, its note naming the runs, and reopens the day it recurs. Since W1678 (2026-11-28) the Windows job runs only in a run started by hand.",
       "slot_source": "it is a fault of the build job, and the stall of the parallel suite already sits on this item",
       "tier": 3,
       "batched_into": {
@@ -21467,7 +21489,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "W1739 (merged round M23, read 2026-11-29 through the session's GitHub tool): the Owner's ruling of 2026-11-21 (afternoon) closes this row as not reproduced after twenty consecutive green Spine CI runs. Since the ruling, runs 1336 to 1372 completed (1337 none): red 1349 (2026-11-22, Backend on Windows: test_w892's limiter timing), 1356 (2026-11-22, Backend on Windows: test_w1208, a file name Windows refuses) and 1361 (2026-11-27, Backend on Windows: test_w892's limiter timing); none was this row's own symptom (no access violation, no lost worker, no stall, no test_w585_p33 failure), and each reset the count. 11 consecutive green runs since 1361 (1362 to 1372, the last of 2026-11-29 00:54), under twenty, so the row stays open and goes to the audit with this count; it closes when the count reaches twenty, its note naming the runs, and reopens the day it recurs. Since W1678 (2026-11-28) the Windows job runs only in a run started by hand.",
       "slot_source": "it is a stall of the suite, and the parallel suite's stall already sits on this item",
       "tier": 3,
       "batched_into": {
@@ -21740,9 +21762,15 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "W1739 (merged round M23, read 2026-11-29 through the session's GitHub tool): the Owner's ruling of 2026-11-21 (afternoon) closes this row as not reproduced after twenty consecutive green Spine CI runs. Since the ruling, runs 1336 to 1372 completed (1337 none): red 1349 (2026-11-22, Backend on Windows: test_w892's limiter timing), 1356 (2026-11-22, Backend on Windows: test_w1208, a file name Windows refuses) and 1361 (2026-11-27, Backend on Windows: test_w892's limiter timing); none was this row's own symptom (no access violation, no lost worker, no stall, no test_w585_p33 failure), and each reset the count. 11 consecutive green runs since 1361 (1362 to 1372, the last of 2026-11-29 00:54), under twenty, so the row stays open and goes to the audit with this count; it closes when the count reaches twenty, its note naming the runs, and reopens the day it recurs. Since W1678 (2026-11-28) the Windows job runs only in a run started by hand.",
       "slot_source": "rides the open row for the Windows access violation on the same item",
-      "tier": 3
+      "tier": 3,
+      "batched_into": {
+        "round": "M21",
+        "file": ".github/workflows/spine.yml",
+        "by": "W1738",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-1086",
@@ -29830,11 +29858,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P3.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1738",
       "note": "",
       "slot_source": "P3.30: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1520 (W1500)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A Change Control decision records no digest of the body the decider read\". Built in M23 (W1763's brief, P3.30; the assessment's decisions of 2026-11-27): every decision (a review's, an override, the low tier's automatic approval, the immune reflex's) stores decision_body_sha256, the sha256 of the change's canonical body (title, type, description, rationale, affected systems, rollback plan, config_change, mitosis, entity, stored impact tier, and an economy hold's amount and intake; sorted keys) taken inside the record's lock; a review whose body changed between its read and its decision is refused 409 and decides nothing; /implement (force included) and the Board's ratification re-read the body under the lock and answer 409 naming both digests, writing nothing, when it is not the body decided; a record decided before this round implements as before and its answer says \"no digest recorded (decided before W1763)\". Held by test_w1763_ (L1-L3: a second writer through the store after the decision and between the review's read and its decision; the ratification of a changed body; the old shape).",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1957",
@@ -29851,8 +29883,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P3.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1738",
       "note": "",
       "slot_source": "P3.30: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1521 (W1500)",
       "tier": 3,
@@ -29861,7 +29893,11 @@
         "file": "docs/NATIVE_PRIMITIVE_DEFECT_LEDGER.md",
         "by": "W1730",
         "on": "2026-11-29"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Whether the two HomeostaticRegulator classes and the Ziegler-Nichols path are reached is not established\". Built in M23 (W1763's brief, P3.30): scripts/regulator_reach.py walks the import graph from the application and the heartbeat (every import of a reached module, lazy ones included). Both HomeostaticRegulator classes (biomimicry/geospheric/regulator.py and homeostatic_regulator.py) are reached by nothing and are listed latent in docs/NATIVE_PRIMITIVE_DEFECT_LEDGER.md in its own shape; change_control/regulator.Regulator is reached (the UCI interceptor constructs it and calls repair), its docstring now says what update_homeostasis computes and that it controls nothing, and _apply_ziegler_nichols, which is not that method and runs only with auto_tune true (set by no reached caller), is listed latent and says so. Nothing deleted. Held by test_w1763_ (L4: each class reached with its importer or latent with its entry).",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1958",
@@ -32879,11 +32915,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1738",
       "note": "",
       "slot_source": "P5.1: W1705's review 1 asked for it on P5.1 (S/arising_for_next_records_round.md), and W1719's census measured it",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in M23 (W1763's brief, the coordinator's addition of 2026-11-29; W1705's reviews 1 and 2): POST /api/v1/cca/{cca_id}/review, /implement and /twin-prevalidate, and POST /api/v1/method/check by a cca_id, answer a change the caller may not see (W1077's _caller_may_see_change, as GET /api/v1/cca/{cca_id} answers it) exactly as an id that names no change, 404 with the same sentence, and write nothing; each route reads a non-dict person as nobody (isinstance). Held by test_w1763_ (L5, as two made-up people with sign-in on, against an unknown id, the record's bytes unchanged) and by test_w1719_'s census, whose known findings no longer carry the four routes.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-2094",
@@ -33242,6 +33282,84 @@
       "note": "",
       "slot_source": "P5.12's boundary (nothing is called aligned, accredited or ready to use)",
       "tier": 1
+    },
+    {
+      "id": "FU-2111",
+      "title": "The sources check reads no name pattern for statutory instruments: ten register rows name regulations, an order or an S.I. number that no pattern finds in the code",
+      "why": "Measured by W1739 (merged round M23, 2026-11-29) for FU-1060 part (a). docs/SOURCES.json's four patterns read NICE guidance numbers, an Act by its year, an ISO number and NEWS2. Twelve names in ten rows are of a kind none reads: regulations by name and year (the Provision and Use of Work Equipment Regulations 1998, the Lifting Operations and Lifting Equipment Regulations 1998, the Supply of Machinery (Safety) Regulations 2008, the Automated Vehicles (Permits for Automated Passenger Services) Regulations 2026), orders (the Regulated Activities Order 2001, the two Employment Tribunals Extension of Jurisdiction Orders 1994) and statutory instrument numbers (S.I. 2026/439, 2026/759, 2026/867, 2026/954, S.S.I. 2026/327). A module that types one of these is not found by the check, so it can name a regulation the register has not read. Guidance documents and terms pages are named by title and read no pattern can match; they stay rows found by their names. ACCEPT: a pattern for regulations and orders by name and year and one for S.I. and S.S.I. numbers, each hit a row's name or refused; the check's own test drives a planted name of each kind.",
+      "source": "W1739 (merged round M23), FU-1060's measurement",
+      "found": "2026-11-29",
+      "files": [
+        "scripts/sources_check.py",
+        "docs/SOURCES.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.10: FU-1060's measurement (W1739's brief, scope 4), the row it closes on",
+      "tier": 3,
+      "batched_into": {
+        "round": "M32",
+        "file": "docs/SOURCES.json",
+        "by": "W1738",
+        "on": "2026-11-29"
+      }
+    },
+    {
+      "id": "FU-2112",
+      "title": "Twenty-five domain tool forms on six domain pages type their own sentence of what the form does, where the route could serve it",
+      "why": "Measured by W1739 (merged round M23, 2026-11-29) for FU-1060 part (c): every DomainTool on the domain pages is given a typed description prop (CareHub 4, EducationHub 4, EmploymentHub 6, LawHub 3, ReligionHub 4, ScienceHub 4; DomainsHub and QEPReligionHub have none), so what a form says it does is the page's sentence, not the route's or the register's, and can drift from what the route does. ACCEPT: each tool's description is served by its route (or a registry the route reads) and drawn by the page, or each typed sentence is listed with the route behaviour it states and a guard drives the route against it.",
+      "source": "W1739 (merged round M23), FU-1060's measurement",
+      "found": "2026-11-29",
+      "files": [
+        "apps/workstation-superapp/src/pages/domains/CareHub.tsx",
+        "apps/workstation-superapp/src/pages/domains/EducationHub.tsx",
+        "apps/workstation-superapp/src/pages/domains/EmploymentHub.tsx",
+        "apps/workstation-superapp/src/pages/domains/LawHub.tsx",
+        "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx",
+        "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.10: FU-1060's measurement (W1739's brief, scope 4), the row it closes on",
+      "tier": 3,
+      "batched_into": {
+        "round": "M22",
+        "file": "apps/workstation-superapp/src/pages/domains/CareHub.tsx",
+        "by": "W1738",
+        "on": "2026-11-29"
+      }
+    },
+    {
+      "id": "FU-2113",
+      "title": "Three sources named and not read say nothing of why they are not read, and each could be read at its publisher's page",
+      "why": "Measured by W1739 (merged round M23, 2026-11-29) for FU-1060 part (d). Ten rows of docs/SOURCES.json are named_not_read. Seven say why in their own words: waterlow-terms (the owner's address serves a parked domain), hifz-method-primary-text and quran-competition-marking-scheme (no primary text or scheme has been opened, so nothing proposes a portion or marks a recitation), and the four education frameworks (named only, P5.12 clause 4). Three carry no sentence at all: care-act-2014 (legislation.gov.uk, which W1722's statute reader reads), citizens-advice-terms and quran-foundation-tafsir-terms (each publisher's own terms page). ACCEPT: each of the three is read at its publisher's page and set current with its page and date, or says in its own row why it is not read and what reading it waits for.",
+      "source": "W1739 (merged round M23), FU-1060's measurement",
+      "found": "2026-11-29",
+      "files": [
+        "docs/SOURCES.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.10: FU-1060's measurement (W1739's brief, scope 4), the row it closes on",
+      "tier": 3,
+      "batched_into": {
+        "round": "M32",
+        "file": "docs/SOURCES.json",
+        "by": "W1738",
+        "on": "2026-11-29"
+      }
     }
   ],
   "routes": [

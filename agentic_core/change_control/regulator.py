@@ -7,7 +7,15 @@ class Regulator:
     """
     Unified Genetic Integrity & Homeostasis Engine.
     Consolidated from v2/v140 evolutionary branches.
-    Features: 4-tier DNA repair (BER/MMR/NER/HDR) and PID-based homeostasis.
+    Features: 4-tier DNA repair (BER/MMR/NER/HDR) and a PID sum over numbers handed to it.
+
+    W1763 (merged round M23; FU-1957) - WHAT IS REACHED, AND WHAT IT COMPUTES (scripts/regulator_reach.py walks the
+    import graph from the application and the heartbeat). This class is reached: the UCI interceptor
+    (agentic_core/governance/uci_interceptor.py) constructs it and calls repair() when an intercepted action raises.
+    update_homeostasis returns kp*e + ki*(the running sum of e) + kd*(the change in e) for the two numbers it is
+    given; it controls nothing, and no reached module calls it. _apply_ziegler_nichols is not the Ziegler-Nichols
+    method and runs only with auto_tune true, which no reached caller sets: it is latent, recorded in
+    docs/NATIVE_PRIMITIVE_DEFECT_LEDGER.md.
     """
     def __init__(self, ueg_logger: Optional[Any] = None, auto_tune: bool = False):
         self.ueg = ueg_logger or VSBUEGLogger()
@@ -68,7 +76,10 @@ class Regulator:
                 self.pid_gains["kd"] * derivative)
 
     def _apply_ziegler_nichols(self, error: float):
-        """Refines PID gains based on error oscillation (Production placeholder logic)."""
+        """Named after the Ziegler-Nichols tuning method, and NOT that method (W1763, FU-1957): Ziegler-Nichols finds the
+        ultimate gain Ku and period Tu of a sustained oscillation and sets the gains from them; this multiplies kp by
+        1.01 when the error exceeds 0.1 and by 0.99 otherwise. It runs only when auto_tune is true, and no reached
+        caller sets it (scripts/regulator_reach.py): latent, in docs/NATIVE_PRIMITIVE_DEFECT_LEDGER.md."""
         # In a real Z-N implementation, we'd identify Ku and Tu here.
         # We simulate a slight adjustment based on error variance.
         if abs(error) > 0.1:

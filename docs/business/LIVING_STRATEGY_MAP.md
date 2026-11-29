@@ -25,8 +25,8 @@ and the open rows that stand between it and being relied on.
 - An appraisal of a scope is read through `GET /api/v1/method/appraise` (`agentic_core/api/method.py`). It files
   nothing and says so, driven by test_lgc_path_an_appraisal_files_nothing_says_so_and_change_control_decides
   [observed].
-- Between this step and being relied on: row FU-1036 (every audit edition examined the floor-only configuration, which
-  is not what the Owner runs) [observed].
+- Between this step and being relied on: row FU-1086 (the final audit, run in both configurations, the floor and the
+  local model; W1738 closed the row of the floor-only editions as built) [observed].
 
 ## 2. Propose
 

@@ -886,7 +886,11 @@ def _materiality_gate_locked(vsb_id: str, est_distributable: float, source: str,
 
     # 1 — an approval that can release this request is spent (compare-and-set; never spent twice). W464 (FU-014): only
     # the Owner's explicit approval; any other approval is withdrawn below (steps 2 and 4) and the action asked again
-    for c in newest([c for c in live if c.get("status") == "approved" and _owner_decided(c)]):
+    #  W1763 review 2 - an approval whose body changed after its decision releases nothing: it is passed over here, so
+    #  the action is asked again as a fresh hold (step 4 withdraws the changed approval) rather than held for ever
+    #  behind an approval nothing can spend, retire or decide again (/implement refuses a changed body too)
+    for c in newest([c for c in live if c.get("status") == "approved" and _owner_decided(c)
+                     and cca.body_binding(c)["same_body"] is not False]):
         release = _fits(c, est_distributable, intake)
         if release is None:
             continue
@@ -895,6 +899,13 @@ def _materiality_gate_locked(vsb_id: str, est_distributable: float, source: str,
         def _consume(fresh: dict) -> None:
             if fresh.get("status") != "approved":
                 raise _Moved(fresh.get("status"))
+            #  W1763 review 1 (FU-1956) - this release IS the hold's implementation (/implement never releases one),
+            #  so it binds as /implement does: under the record's lock, an approval is spent only on the body it
+            #  decided (its amount and intake included) and the body this release was computed from. A record
+            #  decided before W1763 carries no digest and releases as before. W1763 review 2: the scan above already
+            #  passes over an approval whose body changed; this catches a change made between that scan and this spend.
+            if cca.body_binding(fresh)["same_body"] is False or cca.body_digest(fresh) != cca.body_digest(c):
+                raise _Moved("approved, but its body changed after it was decided, so it was not spent")
             fresh["status"] = "implemented"
             fresh["implemented_at"] = _now()
             fresh.setdefault("audit_trail", []).append(

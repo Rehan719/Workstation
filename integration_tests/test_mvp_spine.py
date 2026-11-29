@@ -27776,8 +27776,10 @@ def test_w508_p210_the_method_is_held_as_data_and_the_gate_says_what_it_cannot_c
     assert not ok.json().get("auto_approval_withheld")
 
     # ── (b) THE DERIVATION: a candidate is NOT a lesson, and an unconfirmed defect cannot produce one ──
+    #  W1738 review 1 (2026-11-29), ON PURPOSE: FU-301 closes in M23 on the Owner's ruling, so the open row a
+    #  derivation is refused from is FU-399, which stays open
     openrow = client.post("/api/v1/method/derive",
-                          json={"row_id": "FU-301", "defect_class": "c", "proposed_group": "verification"})
+                          json={"row_id": "FU-399", "defect_class": "c", "proposed_group": "verification"})
     assert openrow.status_code == 400, (
         "a lesson was derived from an OPEN row — an open row may still be refuted, and two were dropped as "
         "factually wrong in W507")
@@ -70003,7 +70005,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     #  that is not empty
                     "scripts/read_census.py",
                     #  W1790 (M20, round 1790) - the audit calibration's rates refuse a record that examined nothing
-                    "scripts/audit_calibration.py"]
+                    "scripts/audit_calibration.py",
+                    #  W1738 (merged round M23, 2026-11-29), ON PURPOSE: the page-guard census refuses a spine or a
+                    #  page tree it read nothing of, and the regulators' walk one that reached nothing past its roots
+                    "scripts/page_guard_census.py", "scripts/regulator_reach.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -119753,11 +119758,17 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
         "backend": [("actions/checkout@v4", "19a6bf0668d5"), ("actions/setup-python@v5", "ee8a8309fa42"),
                     ("Install dependencies (pip / requirements.txt + test deps)", "6c1c844d723d"),
                     ("Boot check", "96b0adb5ff74"),
-                    ("Integration suite (AI tests auto-skip without a key)", "18cf47b22a4c")],
+                    #  W1739 (merged round M23, 2026-11-29), ON PURPOSE: the suite step sets the stall watchdog's
+                    #  folder and its own limit, and the upload of the stacks on a failure follows it (FU-301)
+                    ("Integration suite (AI tests auto-skip without a key)", "32ddecfe5c7b"),
+                    ("Upload the stall watchdog's stacks (Linux, only when the suite failed)", "48a65ac7b5f6")],
         "backend-windows": [("Keep line endings as committed (as on the Owner's machine)", "9917fbf02a02"),
                             ("actions/checkout@v4", "19a6bf0668d5"), ("actions/setup-python@v5", "ee8a8309fa42"),
                             ("Install dependencies (the same list the Linux job installs)", "f914654c3629"),
-                            ("Boot check", "96b0adb5ff74"), ("Integration suite", "f6e8ea6c831d")],
+                            #  W1739 (M23), ON PURPOSE: the same watchdog, limit and upload as the Linux job
+                            ("Boot check", "96b0adb5ff74"), ("Integration suite", "d82cce12b44a"),
+                            ("Upload the stall watchdog's stacks (Windows, only when the suite failed)",
+                             "84ea232eb5c2")],
         "import-integrity": [("actions/checkout@v4", "766ebdf12b41"), ("actions/setup-python@v5", "ee8a8309fa42"),
                              ("Check import integrity", "8f803f9b55f6")],
         "browser-smoke": [("actions/checkout@v4", "766ebdf12b41"), ("actions/setup-python@v5", "ee8a8309fa42"),
@@ -144227,8 +144238,8 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         ("POST", "/api/v250/treaties/{treaty_id}/sign"): (
             "A treaty draft is kept in process memory for every caller, and a second person can sign the first "
             "person's draft by its id"),
-        ("POST", "/api/v1/cca/{cca_id}/review"): CCA, ("POST", "/api/v1/cca/{cca_id}/implement"): CCA,
-        ("POST", "/api/v1/cca/{cca_id}/twin-prevalidate"): CCA, ("POST", "/api/v1/method/check"): CCA,
+        #  W1763 (merged round M23, 2026-11-29), ON PURPOSE: the four Change Control routes answer a second person as
+        #  an unknown id now, so they are no longer known findings, and CCA's row is closed by W1738
         ("POST", "/api/v290/ceo/generate-blueprint"): PROJ, ("POST", "/api/v1/factory/produce"): PROJ,
         ("DELETE", "/api/v1/avatar/session/{session_id}"): (
             "The avatar session's DELETE answers an id that names no session 200 and another person's session 404, "
@@ -146586,3 +146597,516 @@ def test_w1827_the_education_reviewer_reviews_by_its_own_checklist_and_counts_on
     after = cal.calibration_statement(er.AGENT, "education")
     assert after["reason"] == "below_bar" and after["calibrated"] is False and after["rates"]["caught"] == 0, after
     assert cal.calibration_of(lr.AGENT, "law")["reason"] == "never_run", "a run of one reviewer read as another's"
+
+
+#  ══ M23 (merged round "Records 2"; round number 1738): W1738, W1739, W1763 - one guard each ══════════════════════
+W1739_FOUND = (
+    "The sources check reads no name pattern for statutory instruments: ten register rows name regulations, an order "
+    "or an S.I. number that no pattern finds in the code",
+    "Twenty-five domain tool forms on six domain pages type their own sentence of what the form does, where the route "
+    "could serve it",
+    "Three sources named and not read say nothing of why they are not read, and each could be read at its publisher's "
+    "page",
+)
+W1739_COUNTED = ("FU-417", "FU-1071", "FU-1072", "FU-1085")
+
+
+def _m23_rows():
+    import json as _j
+    import pathlib as _p
+    reg = _j.loads((_p.Path(__file__).resolve().parents[1] / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))
+    return [r for r in reg["items"] if isinstance(r, dict)]
+
+
+def test_w1738_fu399_the_page_guard_census_is_current_and_says_what_is_exercised_and_the_p330_disclosures_are_rendered(client):
+    """W1738 (merged round M23; FU-399 part 112, P5.1; closes FU-992). A count of page guards read as coverage; the
+    census replaces it (scripts/page_guard_census.py writes docs/PAGE_GUARD_CENSUS.json; the rule is its docstring).
+    (a) the census recomputed from the tree is the file, byte for byte; its totals are what its rows count; a planted
+        scan of a page in a copy of the spine's text appears in it (classified or unclassified), never absent.
+    (b) every declared testid it calls exercised is queried by a rendered test's Testing Library call, and every one
+        it calls not exercised is queried by none (read here independently of the script; a mention is not a query).
+    (c) the Genesis gate list, template notes and attach line and the Cockpit's review-gates panel each name a rendered
+        test that exists, mounts the page and queries every testid the scan reads; the scan they stand beside is in
+        the spine and still names the page (the scans stay).
+    (d) the renders are drawn from captured answers in the server's words: each fixture's answer is what the live
+        route answers now (the holds list, the template notes, the refused read's status and reason), and the
+        rendered tests type none of it.
+    The register: FU-992 is closed by W1738; FU-399 is open with W1738's dated note giving the census's counts."""
+    import importlib.util
+    import json
+    import pathlib
+    import re
+    root = pathlib.Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("page_guard_census_w1738", root / "scripts" / "page_guard_census.py")
+    pc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pc)
+
+    #  (a) current, counted, and nothing naming a page is missing
+    d = pc.census(root)
+    on_file = (root / pc.OUT).read_text(encoding="utf-8")
+    assert on_file == pc.dumps(d), (
+        "(a) docs/PAGE_GUARD_CENSUS.json is stale: a spine test naming a page, a page or a rendered test changed. Re-run "
+        "scripts/page_guard_census.py --write on the tree with the round's spine tests in (its part 2), then this test",
+        sorted(set(d["tests"]) ^ set(json.loads(on_file).get("tests", {})))[:8])
+    #  W1738 review 1 - not brittle to a round that touches no page: a spine test naming none changes nothing written
+    _plain = (root / "integration_tests" / "test_mvp_spine.py").read_text(encoding="utf-8") + "\n\ndef test_w1738_names_no_page():\n    assert 1 + 1 == 2\n"
+    assert pc.dumps(pc.census(root, spine_text=_plain)) == on_file, "(a) a test naming no page made the census stale"
+    t = d["totals"]
+    assert t["tests_naming_a_page"] == len(d["tests"]) >= 400, t
+    assert t["seen"] + t["source"] + t["unclassified"] == len(d["tests"]), t
+    assert t["of_them_driving_no_route"] == sum(1 for r in d["tests"].values() if not r["drives_route"]), t
+    assert t["testids_declared"] == len(d["testids"]) == t["testids_exercised"] + t["testids_not_exercised"], t
+    assert t["held_by_render"] == len(pc.RENDERS) == 4
+    spine = (root / "integration_tests" / "test_mvp_spine.py").read_text(encoding="utf-8")
+    on_disk = [p.relative_to(root).as_posix() for p in (root / "apps/workstation-superapp/src").rglob("*.tsx")
+               if not p.name.endswith(".test.tsx") and "node_modules" not in p.parts]
+    for name, body in pc.spine_tests(spine).items():
+        for lit in re.findall(r"""["']([\w./@-]*(?:pages|components)/[\w./@-]+\.tsx)["']""", body):
+            if not lit.endswith(".test.tsx") and any(f == lit.lstrip("./") or f.endswith("/" + lit.lstrip("./")) for f in on_disk):
+                assert name in d["tests"], ("(a) a spine test naming a page's path is missing from the census", name)
+    planted = spine + ('\n\ndef test_w1738_planted_scan_only():\n    import pathlib\n    _gj = (pathlib.Path(__file__)'
+                       '.parents[1] / "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx").read_text()\n'
+                       '    assert "Launch Genesis Journey" in _gj\n')
+    pd = pc.census(root, spine_text=planted)
+    row = pd["tests"].get("test_w1738_planted_scan_only")
+    assert row and row["pages"] == ["apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"] and row[
+        "kind"] in ("seen", "source", "unclassified") and row["drives_route"] is False, ("(a) a planted scan is absent", row)
+    assert len(pd["tests"]) == len(d["tests"]) + 1
+
+    #  (b) exercised means queried by a rendered test, read here on its own
+    src = root / "apps" / "workstation-superapp" / "src"
+    rendered = {p.relative_to(root).as_posix(): p.read_text(encoding="utf-8") for p in src.rglob("*.test.tsx")
+                if "node_modules" not in p.parts}
+    queried = set()
+    for body in rendered.values():
+        for m in re.finditer(r"ByTestId\(\s*(['\"`])(.*?)\1", body):
+            if "${" not in m.group(2):
+                queried.add(m.group(2))
+    wrong = [tid for tid, e in d["testids"].items() if e["exercised"] != (tid in queried)]
+    assert not wrong, ("(b) the census and the rendered tests' queries disagree", wrong[:10])
+    for tid, e in d["testids"].items():
+        if e["exercised"]:
+            assert e["queried_by"] and all(re.search(r"ByTestId\(\s*['\"`]" + re.escape(tid) + r"['\"`]", rendered[f])
+                                           for f in e["queried_by"]), tid
+    mentioned_only = [tid for tid, e in d["testids"].items() if not e["exercised"]
+                      and any(tid in body for body in rendered.values())]
+    assert all(not d["testids"][x]["exercised"] for x in mentioned_only), "(b) a mention counted as exercised"
+
+    #  (c) the four disclosures are rendered beside their scans
+    for r in pc.RENDERS:
+        f = root / r["rendered"]
+        assert f.is_file(), ("(c) the render named does not exist", r["rendered"])
+        body = f.read_text(encoding="utf-8")
+        page = "GenesisJourney" if "synthesis" in r["rendered"] else "VSBCockpit"
+        assert f"import {{ {page} }} from './{page}';" in body and f"<{page} />" in body, ("(c) it mounts no page", r)
+        for tid in r["testids"]:
+            assert re.search(r"ByTestId\('" + re.escape(tid) + r"'\)", body), ("(c) the render does not query", tid)
+            assert d["testids"][tid]["exercised"] and r["rendered"] in d["testids"][tid]["queried_by"], tid
+        assert r["scan"] in d["tests"] and r["claim"] in d["tests"][r["scan"]].get("held_by_render", []), r
+        assert any(page + ".tsx" in p for p in d["tests"][r["scan"]]["pages"]), ("(c) the scan no longer names it", r)
+
+    #  (d) the captured answers are the routes' own, and the renders type none of them
+    gfx = json.loads((src / "pages/synthesis/GenesisJourney.gates.fixture.json").read_text(encoding="utf-8"))
+    cfx = json.loads((src / "pages/enterprise/VSBCockpit.gates.fixture.json").read_text(encoding="utf-8"))
+    e = client.post("/api/v1/genesis/establish", json={"problem": "w1738: a made-up allotment's shared tools",
+                                                       "ship_output": False, "name": "W1738 Allotment Tools"})
+    assert e.status_code == 200, e.text[:300]
+    vid = e.json()["vsb_id"]
+    live = client.get(f"/api/v1/vsb/{vid}/review-gates").json()
+    assert live["holds"] == gfx["gates"]["holds"] == cfx["answers"][f"/api/v1/vsb/{cfx['vsb_id']}/review-gates"][
+        "body"]["holds"], ("(d) the captured gate list is not the server's", live["holds"])
+    assert live.get("holds_basis") == gfx["gates"].get("holds_basis")
+    for door, key in (("webapp", "webapp"), ("mobile", "mobile")):
+        m = client.post(f"/api/v1/vsb/{vid}/{door}")
+        assert m.status_code == 200 and m.json()["note"] == gfx[key]["note"], (door, "(d) the note is not the server's")
+    no = client.get(f"/api/v1/vsb/{gfx['none_id']}/review-gates")
+    assert (no.status_code, no.json()) == (gfx["gates_refused"]["status"], gfx["gates_refused"]["body"]) == (
+        cfx["gates_refused"]["status"], cfx["gates_refused"]["body"]), no.text[:200]
+    for r in {x["rendered"] for x in pc.RENDERS}:
+        body = (root / r).read_text(encoding="utf-8")
+        assert "from './" in body and ".gates.fixture.json'" in body, r
+        typed = [h for h in live["holds"] if len(h) > 5 and f"'{h}'" in body]
+        assert not typed and "STANDARD TEMPLATE'" not in body.replace("toContain('STANDARD TEMPLATE')", ""), (
+            "(d) a render types what it should draw from the captured answer", r, typed)
+        assert "captured.gates_refused" in body, ("(d) the refused read is not rendered", r)
+
+    #  the register
+    rows = {r["id"]: r for r in _m23_rows()}
+    assert (rows["FU-992"]["status"], rows["FU-992"].get("closed_by")) == ("done", "W1738"), rows["FU-992"]
+    assert rows["FU-399"]["status"] == "open" and "W1738 (merged round M23" in (rows["FU-399"].get("note") or ""), (
+        "FU-399 carries no dated note of the census")
+
+
+def test_w1739_the_ci_record_closes_what_it_can_and_a_future_stall_names_its_stack():
+    """W1739 (merged round M23, round number 1738; P5.1, P5.10). The records round.
+    (a) spine.yml, as GitHub reads it: both backend suite steps set WORKSTATION_STALL_DUMP to a folder in the runner's
+        temp, each suite step has its own time limit below its job's, and the step straight after it uploads that
+        folder only when the suite failed (failure(), a retention stated); every job keeps its bound (60 and 75 on the
+        suites, test_w1678's rules); nothing else in the workflow names the variable.
+    (b) the variable CI sets is the one conftest reads (_STALL_DIR's name), and any threshold CI sets
+        (WORKSTATION_STALL_DUMP_S) - or conftest's default where it sets none - stays above the slowest test measured
+        (158 s). test_w567 drives the watchdog itself both ways; it is a neighbour, not copied here.
+    (c) the register: FU-1036 is done by W1738 with a note naming W973 and W977; FU-1060 is done by W1738 and each row
+        it registered is open with its slot and batched; FU-417, FU-1071, FU-1072 and FU-1085 are open with W1739's
+        dated count (under twenty consecutive green runs on 2026-11-29: the ruling closes none of them) or done with
+        twenty runs named; FU-301 is closed by W1738 on the Owner's ruling of 2026-11-29 (not reproduced, the watchdog
+        to reopen it), with the census in its note."""
+    import pathlib
+    import re
+    import yaml
+    root = pathlib.Path(__file__).resolve().parents[1]
+    raw = (root / ".github" / "workflows" / "spine.yml").read_text(encoding="utf-8")
+    jobs = yaml.safe_load(raw)["jobs"]
+    conf = (root / "integration_tests" / "conftest.py").read_text(encoding="utf-8")
+    m = re.search(r'^_STALL_DIR = os\.environ\.get\("([A-Z_]+)"\)', conf, re.M)
+    s = re.search(r'^_STALL_AFTER_S = float\(os\.environ\.get\("([A-Z_]+)"\) or "(\d+)"\)', conf, re.M)
+    assert m and s, "conftest no longer reads the watchdog's folder and threshold as this guard knows"
+    var, thr_var, thr_default = m.group(1), s.group(1), float(s.group(2))
+    SLOWEST = 158
+    assert var == "WORKSTATION_STALL_DUMP" and thr_var == "WORKSTATION_STALL_DUMP_S"
+    #  (a)
+    suites = {"backend": ("Integration suite (AI tests auto-skip without a key)", 60),
+              "backend-windows": ("Integration suite", 75)}
+    for jn, (step_name, bound) in suites.items():
+        job = jobs[jn]
+        assert job["timeout-minutes"] == bound, (jn, "(a) the job's bound moved", job["timeout-minutes"])
+        names = [x.get("name") or x.get("uses") for x in job["steps"]]
+        i = names.index(step_name)
+        st, up = job["steps"][i], (job["steps"][i + 1] if i + 1 < len(job["steps"]) else {})
+        env = st.get("env") or {}
+        assert var in env and str(env[var]).startswith("${{ runner.temp }}/"), (jn, "(a) the suite step sets no "
+                                                                                   "stall folder", env)
+        lim = st.get("timeout-minutes")
+        assert isinstance(lim, int) and 0 < lim < bound, (jn, "(a) the suite step has no limit below its job's", lim)
+        assert "python -m pytest integration_tests -q -n 4" in st["run"], (jn, "the suite step runs another command")
+        assert up.get("uses", "").startswith("actions/upload-artifact@"), (jn, "(a) no upload follows the suite", up)
+        assert str(up.get("if", "")).replace(" ", "") == "${{failure()}}", (jn, "(a) the upload is not only on failure",
+                                                                             up.get("if"))
+        w = up.get("with") or {}
+        assert w.get("path") == env[var] and isinstance(w.get("retention-days"), int) and 1 <= w["retention-days"] <= 14, (
+            jn, "(a) the upload is not the stall folder, or keeps it without a stated retention", w)
+        if thr_var in env:
+            assert float(env[thr_var]) > SLOWEST, (jn, "(b) the threshold CI sets would dump a test still running")
+    others = [jn for jn, j in jobs.items() if jn not in suites and var in str(j)]
+    assert not others, ("(a) another job sets the stall folder", others)
+    #  (b)
+    sets = set(re.findall(r"\b(WORKSTATION_STALL_[A-Z_]*)\s*:", raw))
+    assert sets <= {var, thr_var} and var in sets, ("(b) CI sets a variable conftest does not read", sets)
+    assert thr_default > SLOWEST, ("(b) conftest's default threshold is under the slowest test", thr_default)
+
+    #  (c)
+    rows = {r["id"]: r for r in _m23_rows()}
+    by_title = {r["title"]: r for r in rows.values()}
+    r1036 = rows["FU-1036"]
+    said = (r1036.get("note") or "") + " " + (r1036.get("close_note") or "")
+    assert (r1036["status"], r1036.get("closed_by")) == ("done", "W1738") and all(
+        w in said for w in ("W973", "W977")), ("(c) FU-1036", r1036.get("status"))
+    r1060 = rows["FU-1060"]
+    assert (r1060["status"], r1060.get("closed_by")) == ("done", "W1738"), ("(c) FU-1060 is not closed as measured",
+                                                                           r1060.get("status"))
+    for title in W1739_FOUND:
+        f = by_title.get(title)
+        assert f and f["status"] == "open" and f.get("slot") and f.get("severity") == "low", (
+            "(c) a gap FU-1060's measurement found has no open row", title)
+        assert f["id"] in (r1060.get("note") or "") + (r1060.get("close_note") or ""), (
+            "(c) FU-1060's note does not name its row", f["id"])
+        assert f.get("tier") == 3, ("(c) a found row carries no tier", f["id"])
+    for rid in W1739_COUNTED:
+        r = rows[rid]
+        note = r.get("note") or ""
+        if r["status"] == "open":
+            assert "W1739 (merged round M23" in note and "consecutive green" in note and "2026-11-29" in note, (
+                rid, "(c) open with no dated count")
+        else:
+            assert r.get("closed_by") and len(re.findall(r"\b1[3-9]\d\d\b", note)) >= 20, (rid, "closed on no runs")
+    #  W1738 review 1 (2026-11-29), ON PURPOSE: the Owner ruled on 2026-11-29 to close FU-301 as not reproduced, the
+    #  watchdog armed here to reopen it; it closes by W1738 with the census in its dated note
+    r301 = rows["FU-301"]
+    n301, c301 = r301.get("note") or "", r301.get("close_note") or ""
+    assert (r301["status"], r301.get("closed_by")) == ("done", "W1738") and "W1739 (merged round M23" in n301 and (
+        "W622 put the suite at -n 4" in n301) and "Owner's ruling of 2026-11-29" in c301 and "reopens" in c301, (
+        "(c) FU-301 is not closed on the Owner's ruling with the census and its reopen", r301.get("status"))
+
+
+def test_w1763_a_change_decision_binds_to_the_body_read_and_the_regulators_reach_is_established(client, monkeypatch):
+    """W1763 (merged round M23, round number 1738; FU-1956 and FU-1957, P3.30; and the Change Control owner checks
+    W1705's reviews found, which M12's isolation census registered as one P5.1 row). Held here:
+    L1 a decision stores the sha256 of the body it read (a review's, an override's, the low tier's automatic
+       approval), taken inside the record's lock; a second writer that changes the body through the store after the
+       decision makes /implement answer 409 naming both digests and implement nothing; the body restored, it
+       implements and the answer carries the binding. A second writer between the review's read and its decision
+       (a stand-in for the model call) is refused 409 and nothing is decided.
+    L2 the Board's ratification of a HIGH change whose body changed is refused the same way, writing nothing; the
+       body restored, it is ratified, and the record keeps the body's digest.
+    L3 a record decided before this round (the old shape: no digest) implements as today, and the answer says that
+       no digest was recorded.
+    L4 the census (scripts/regulator_reach.py): each of the two HomeostaticRegulator classes and the Ziegler-Nichols
+       path is reached (with its importer) or latent (with its entry in NATIVE_PRIMITIVE_DEFECT_LEDGER.md); a class
+       that is neither fails; the reached class's docstring says what it computes and names Ziegler-Nichols only as
+       what does not run.
+    L6 (review 1) the economy release (governance's _consume, a hold's implementation) spends an approval only on the
+       body decided, its amount included; the decision event in the ledger carries the digest.
+    L7 (review 1) a record decided since this round whose digest was removed is refused, not read as an old record.
+    L6 (review 2) an approval whose body changed is passed over, not held for ever: the action is asked again as a
+       fresh hold, the changed approval withdrawn and nothing spent; a body changed between the gate's scan and its
+       spend (a race) is refused under the record's lock, the approval left approved and nothing spent.
+    L8 (review 2) the stored tier is the body too: a HIGH change approved by a review whose tier a second writer
+       lowers after the decision is refused at /implement (it would have skipped the Board and the pre-validation).
+    L5 with sign-in on, as two made-up people: the second person's review, implement, pre-validation and method
+       check of the first person's change answer exactly as an unknown id does, and change nothing; the first
+       person and an administrator are answered as before."""
+    import hashlib
+    import importlib.util
+    import json as _json
+    import pathlib
+    import uuid
+    from agentic_core.api import change_control as CC
+    from agentic_core.config import atomic_write_json
+
+    root = pathlib.Path(__file__).resolve().parents[1]
+    _w464_healthy(monkeypatch, CC)
+    _w464_serving(monkeypatch, CC)
+    can = uuid.uuid4().hex[:8]
+
+    def submit(change_type, **kw):
+        r = client.post("/api/v1/cca/submit", json={"title": f"W1763 {change_type} {can}", "description":
+                                                     f"w1763 made up {can}", "rationale": "a made-up reason",
+                                                     "change_type": change_type, **kw})
+        assert r.status_code == 200, r.text[:300]
+        return r.json()["cca_id"]
+
+    def raw(cid):
+        return CC._cca_path(cid).read_bytes()
+
+    def edit(cid, **fields):          # a second writer, through the store, under the record's own lock
+        CC._update_change(cid, lambda f: f.update(fields))
+
+    #  L1 - the review's decision binds to the body it read
+    cid = submit("config_major")
+    rv = client.post(f"/api/v1/cca/{cid}/review", json={"reviewer_notes": "w1763"})
+    assert rv.status_code == 200 and rv.json()["status"] == "approved", rv.text[:300]
+    rec = CC._load_change(cid)
+    assert rec[CC.DECISION_DIGEST_KEY] == CC.body_digest(rec) == rv.json()["decision_body_sha256"], rec
+    want = {k: rec.get(k) for k in CC.BODY_FIELDS1763}
+    assert CC.body_digest(rec) == hashlib.sha256(_json.dumps(want, sort_keys=True, ensure_ascii=False,
+                                                             separators=(",", ":")).encode("utf-8")).hexdigest()
+    assert {"title", "description", "rationale", "change_type", "config_change"} <= set(CC.BODY_FIELDS1763)
+    decided = rec[CC.DECISION_DIGEST_KEY]
+    edit(cid, description=f"w1763 changed by a second writer {can}")
+    changed_now = CC.body_digest(CC._load_change(cid))
+    before = raw(cid)
+    imp = client.post(f"/api/v1/cca/{cid}/implement")
+    assert imp.status_code == 409, ("L1: a changed body was implemented", imp.status_code, imp.text[:300])
+    assert decided in imp.text and changed_now in imp.text and "Nothing was implemented" in imp.text, imp.text[:400]
+    forced = client.post(f"/api/v1/cca/{cid}/implement?force=true")
+    assert forced.status_code == 409 and raw(cid) == before, ("L1: the refusal wrote, or force passed it",
+                                                             forced.status_code)
+    edit(cid, description=f"w1763 made up {can}")
+    done = client.post(f"/api/v1/cca/{cid}/implement")
+    assert done.status_code == 200 and CC._load_change(cid)["status"] == "implemented", done.text[:300]
+    assert done.json()["decision_body"] == {"decided_digest": decided, "current_digest": decided, "same_body": True,
+                                            "basis": CC.DIGEST_BASIS1763}, done.json()["decision_body"]
+    #  an override and the low tier's automatic approval read a body too
+    ov = submit("config_major")
+    o = client.post(f"/api/v1/cca/{ov}/review", json={"override_decision": "approved", "reviewer_notes": "w1763"})
+    assert o.status_code == 200 and CC._load_change(ov)[CC.DECISION_DIGEST_KEY] == CC.body_digest(
+        CC._load_change(ov)), o.text[:300]
+    from agentic_core.api import method as _m1763
+    _real_check = _m1763.check_change
+    #  a stand-in method that leaves nothing unmet, so the low tier's rule decides (the method gate is not under test)
+    monkeypatch.setattr(_m1763, "check_change", lambda c: {"method_available": True, "requirements": [],
+                                                           "may_auto_approve": True})
+    low = submit("config_minor")
+    monkeypatch.setattr(_m1763, "check_change", _real_check)
+    lr = CC._load_change(low)
+    assert lr["status"] == "approved" and lr[CC.DECISION_DIGEST_KEY] == CC.body_digest(lr), lr.get("status")
+    #  a second writer between the review's read and its decision (a stand-in for the model call)
+    race = submit("config_major")
+    real_q = CC.gateway.query
+
+    async def _q_and_edit(prompt, agent=None, **kw):
+        if agent != "cca_twin_prevalidation":
+            edit(race, title=f"W1763 retitled mid-review {can}")
+        return await real_q(prompt, agent=agent, **kw)
+    monkeypatch.setattr(CC.gateway, "query", _q_and_edit)
+    monkeypatch.setattr(CC.gateway, "query_meta", _as_meta(_q_and_edit))
+    mid = client.post(f"/api/v1/cca/{race}/review", json={"reviewer_notes": "w1763"})
+    assert mid.status_code == 409 and "nothing was decided" in mid.json()["detail"], (
+        "L1: a review decided a body other than the one it read", mid.status_code, mid.text[:300])
+    rr = CC._load_change(race)
+    assert rr["status"] == "under_review" and CC.DECISION_DIGEST_KEY not in rr, rr.get("status")
+    _w464_serving(monkeypatch, CC)
+
+    #  L2 - the Board's ratification of a changed body
+    hi = submit("code_change")
+    assert client.post(f"/api/v1/cca/{hi}/review", json={"reviewer_notes": "w1763"}).json()["status"] == "approved"
+    assert CC.awaiting_board_ratification(CC._load_change(hi)) is True
+    hd = CC._load_change(hi)[CC.DECISION_DIGEST_KEY]
+    edit(hi, rationale=f"w1763 a second writer's rationale {can}")
+    before = raw(hi)
+    rat = client.post(f"/api/v1/board/ratifications/{hi}", json={"decision": "ratify", "on_owner_direction": True})
+    assert rat.status_code == 409 and hd in rat.json()["detail"] and raw(hi) == before, (
+        "L2: a changed body was ratified, or the refusal wrote", rat.status_code, rat.text[:300])
+    assert hd != CC.body_digest(CC._load_change(hi)) and CC.body_digest(CC._load_change(hi)) in rat.json()["detail"]
+    edit(hi, rationale="a made-up reason")
+    ok = client.post(f"/api/v1/board/ratifications/{hi}", json={"decision": "ratify", "on_owner_direction": True})
+    assert ok.status_code == 200 and ok.json()["decision_body"]["same_body"] is True, ok.text[:300]
+    assert CC._load_change(hi)["board_ratification"]["body_sha256"] == hd
+
+    #  L3 - a record decided before this round implements as today and says no digest was recorded
+    old = f"cca-w1763old{can}"
+    atomic_write_json(CC._cca_path(old), {
+        "cca_id": old, "title": "W1763 decided before the round", "change_type": "config_major", "impact_tier": "MEDIUM",
+        "status": "approved", "decision": "approved", "decision_source": "admin_override",
+        "owner_decision_acknowledged": True, "submitted_at": "2026-11-01T00:00:00Z", "description": "a made-up change",
+        "audit_trail": []})
+    try:
+        od = client.post(f"/api/v1/cca/{old}/implement")
+        assert od.status_code == 200 and CC._load_change(old)["status"] == "implemented", (
+            "L3: a record decided before this round was refused", od.status_code, od.text[:300])
+        assert od.json()["decision_body"]["decided_digest"] is None and od.json()["decision_body"]["basis"] == \
+            CC.NO_DIGEST1763 == "no digest recorded (decided before W1763)", od.json()["decision_body"]
+    finally:
+        CC._cca_path(old).unlink(missing_ok=True)
+
+    #  L6 (review 1) - the economy release is a hold's implementation: an approval is spent only on the body decided
+    from agentic_core.economy import governance as _gv1763
+    monkeypatch.setattr(_gv1763, "MATERIALITY_WST", 1000.0)
+    ev = f"w1763-econ-{can}"
+
+    def ecyc():
+        return client.post("/api/v1/economy/cycle", json={"vsb_id": ev, "revenue": 5000, "costs": 0.0,
+                                                         "reserve_rate": 0.2}).json()["governance"]
+    hid = ecyc()["cca_id"]
+    dec = client.post(f"/api/v1/cca/{hid}/review", json={"override_decision": "approved", "reviewer_notes": "w1763",
+                                                         "admin_decision_for_critical": True})
+    assert dec.status_code == 200 and CC._load_change(hid)["status"] == "approved", dec.text[:300]
+    hrec = CC._load_change(hid)
+    assert hrec[CC.DECISION_DIGEST_KEY] == CC.body_digest(hrec) and CC._decision_fields(hrec)[
+        CC.DECISION_DIGEST_KEY] == hrec[CC.DECISION_DIGEST_KEY], "L6: the decision event carries no digest"
+    filed = hrec["est_distributable_wst"]
+    edit(hid, est_distributable_wst=999999.0)            # a second writer raises the approved amount
+    g6 = ecyc()
+    h6 = CC._load_change(hid)
+    assert h6["status"] != "implemented" and not any(
+        e.get("event") == "consumed_by_economy_cycle" for e in h6.get("audit_trail") or []), (
+        "L6: an approval was spent on a body changed after its decision", g6)
+    #  review 2 - passed over, not held for ever behind an approval nothing can spend: a fresh hold asks again
+    nid = g6.get("cca_id")
+    assert (g6.get("status") == "held_for_change_control" and nid not in (None, hid)
+            and h6["status"] == "withdrawn"), ("L6: the changed approval held the action for ever", h6["status"], g6)
+    assert client.post(f"/api/v1/cca/{nid}/review", json={
+        "override_decision": "approved", "reviewer_notes": "w1763", "admin_decision_for_critical": True}
+    ).json()["status"] == "approved"
+    n_desc = CC._load_change(nid)["description"]
+    _real_fits = _gv1763._fits
+
+    def _fits_then_edit(c, est, intake):          # a second writer between the gate's scan and its spend
+        out = _real_fits(c, est, intake)
+        if c.get("cca_id") == nid:
+            edit(nid, description=f"w1763 changed between the scan and the spend {can}")
+        return out
+    monkeypatch.setattr(_gv1763, "_fits", _fits_then_edit)
+    g6r = ecyc()
+    monkeypatch.setattr(_gv1763, "_fits", _real_fits)
+    n6 = CC._load_change(nid)
+    assert n6["status"] == "approved" and "body changed after it was decided" in str(g6r) and not any(
+        e.get("event") == "consumed_by_economy_cycle" for e in n6.get("audit_trail") or []), (
+        "L6: an approval was spent on a body changed between the scan and the spend", n6["status"], g6r)
+    edit(nid, description=n_desc)
+    assert ecyc().get("cca_id") in (None, nid) and CC._load_change(nid)["status"] == "implemented", (
+        "L6: the body decided, restored, was not released")
+
+    #  L7 (review 1) - a digest removed from a record decided since this round is not read as an old record
+    st = submit("config_major")
+    assert client.post(f"/api/v1/cca/{st}/review", json={"reviewer_notes": "w1763"}).json()["status"] == "approved"
+    CC._update_change(st, lambda f: (f.pop(CC.DECISION_DIGEST_KEY), f.update(description=f"w1763 stripped {can}")))
+    before = raw(st)
+    sp = client.post(f"/api/v1/cca/{st}/implement")
+    assert sp.status_code == 409 and CC.DIGEST_REMOVED1763 in sp.json()["detail"] and raw(st) == before, (
+        "L7: a stripped digest implemented as a record decided before W1763", sp.status_code, sp.text[:300])
+
+    #  L8 (review 2) - a tier lowered after the decision: an unrecognised type is HIGH with no map floor beneath it
+    tl = submit("w1763_unrecognised_type")
+    assert client.post(f"/api/v1/cca/{tl}/review", json={"reviewer_notes": "w1763"}).json()["status"] == "approved"
+    assert CC.awaiting_board_ratification(CC._load_change(tl)) is True
+    edit(tl, impact_tier="LOW")
+    before = raw(tl)
+    lt = client.post(f"/api/v1/cca/{tl}/implement")
+    assert lt.status_code == 409 and "Nothing was implemented" in lt.json()["detail"] and raw(tl) == before, (
+        "L8: a tier lowered after the decision skipped the Board", lt.status_code, lt.text[:300])
+    edit(tl, impact_tier="HIGH")
+    assert CC.awaiting_board_ratification(CC._load_change(tl)) is True
+    assert client.post(f"/api/v1/cca/{tl}/implement").status_code == 409     # it waits for the Board again
+
+    #  L4 - the regulators' reach
+    spec = importlib.util.spec_from_file_location("regulator_reach_w1763", root / "scripts" / "regulator_reach.py")
+    rr_mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rr_mod)
+    rows = rr_mod.census(root)
+    assert [(r["module"], r["cls"]) for r in rows] == [(m, c) for m, c in rr_mod.CLASSES] + [
+        ("agentic_core.change_control.regulator", "Regulator._apply_ziegler_nichols")], rows
+    neither = [r["cls"] + " " + r["file"] for r in rows if not (r["reached"] and r["importer"])
+               and not r["ledger_entry"]]
+    assert not neither, ("L4: a class is neither reached nor listed as latent", neither)
+    ledger = (root / rr_mod.LEDGER).read_text(encoding="utf-8")
+    block = ledger.split(rr_mod.LATENT_HEADING, 1)[1].split("\n## ", 1)[0]
+    for r in rows:
+        if r["reached"]:
+            assert r["importer"] in r["importers"] and not r["importer"].startswith(r["module"]), r
+            assert f"**`{r['cls']}`**" not in block, ("L4: a reached class is listed as latent", r["cls"])
+        else:
+            assert r["ledger_entry"] and r["ledger_entry"] in block, r
+    #  the walk is a walk: a module the application imports is reached, and an archived one is not
+    reached, _imp = rr_mod.graph(root)
+    assert "agentic_core.api.change_control" in reached and not any("_archive" in m for m in reached)
+    from agentic_core.change_control.regulator import Regulator
+    doc = " ".join((Regulator.__doc__ or "").split())
+    assert "PID-based homeostasis" not in doc and "controls nothing" in doc and "uci_interceptor" in doc, doc[:300]
+    zn = " ".join((Regulator._apply_ziegler_nichols.__doc__ or "").split())
+    assert "NOT that method" in zn and "no reached" in zn and "Production placeholder" not in zn, zn[:200]
+    zrow = rows[-1]
+    assert zrow["reached"] is False and "not the Ziegler-Nichols method" in doc, (
+        "L4: Ziegler-Nichols is named as running", zrow)
+    from agentic_core.biomimicry.geospheric.regulator import HomeostaticRegulator as _G
+    assert "NOT PID CONTROL" in (_G.__doc__ or "")
+
+    #  L5 - the owner checks: the second person is answered as for an unknown id, and nothing changes
+    import agentic_core.auth.core as _ac
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    who = {k: f"w1763-{k}-{uuid.uuid4().hex[:6]}" for k in ("a", "b", "adm")}
+    users = _ac._load_users()
+    for k, name in who.items():
+        users[name] = {"user_id": name, "username": name, "hashed_password": _ac._pwd_ctx.hash("pw12345678"),
+                       "role": "admin" if k == "adm" else "user", "created_at": "2026-11-29T00:00:00Z",
+                       "api_keys": []}
+    _ac._save_users(users)
+    H = {}
+    for k, name in who.items():
+        tok = client.post("/api/v1/auth/token", data={"username": name, "password": "pw12345678"})
+        assert tok.status_code == 200, tok.text[:200]
+        H[k] = {"Authorization": "Bearer " + tok.json()["access_token"]}
+    a_cid = client.post("/api/v1/cca/submit", headers=H["a"], json={
+        "title": f"W1763 person A {can}", "description": f"a made-up change of A's {can}",
+        "change_type": "config_major"}).json()["cca_id"]
+    nobody = f"cca-w1763none{can}"
+    assert client.get(f"/api/v1/cca/{a_cid}", headers=H["b"]).status_code == 404
+    before = raw(a_cid)
+    for path, body in ((f"/api/v1/cca/{{}}/review", {"reviewer_notes": "w1763 B"}),
+                       (f"/api/v1/cca/{{}}/implement", None),
+                       (f"/api/v1/cca/{{}}/twin-prevalidate", None)):
+        rb = client.post(path.format(a_cid), headers=H["b"], json=body)
+        rn = client.post(path.format(nobody), headers=H["b"], json=body)
+        assert rb.text.replace(a_cid, "<id>") == rn.text.replace(nobody, "<id>"), (path, rb.text[:200], rn.text[:200])
+        assert (rb.status_code, rb.json()["detail"].replace(a_cid, "<id>")) == (
+            rn.status_code, rn.json()["detail"].replace(nobody, "<id>")) == (404, "Change <id> not found."), (
+            "L5: the second person is answered otherwise than for an unknown id", path, rb.status_code, rb.text[:200])
+    mb = client.post("/api/v1/method/check", headers=H["b"], json={"cca_id": a_cid})
+    mn = client.post("/api/v1/method/check", headers=H["b"], json={"cca_id": nobody})
+    assert (mb.status_code, mb.json()["detail"].replace(a_cid, "<id>")) == (
+        mn.status_code, mn.json()["detail"].replace(nobody, "<id>")) == (404, "No change record <id>."), mb.text[:200]
+    assert raw(a_cid) == before, "L5: the second person's call changed the first person's change"
+    assert client.post("/api/v1/method/check", headers=H["a"], json={"cca_id": a_cid}).status_code == 200
+    assert client.post(f"/api/v1/cca/{a_cid}/twin-prevalidate", headers=H["adm"]).status_code == 200
+    own = client.post(f"/api/v1/cca/{a_cid}/review", headers=H["a"], json={"reviewer_notes": "w1763 A"})
+    assert own.status_code == 200 and own.json()["status"] in ("approved", "under_review", "rejected"), own.text[:300]

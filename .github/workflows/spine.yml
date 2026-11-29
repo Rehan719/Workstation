@@ -74,6 +74,24 @@ jobs:
         # W622 (FU-416) — -n 4, the mode every local round of this programme measures; the per-worker store
         # isolation it relies on was delivered in W507 (FU-249) and has held across every round since.
         run: python -m pytest integration_tests -q -n 4
+        #  W1739 (merged round M23, 2026-11-29; FU-301, FU-1085) - A STALL NAMES ITS STACK. The stall watchdog (W567,
+        #  integration_tests/conftest.py) is armed here: every worker writes one file into WORKSTATION_STALL_DUMP and,
+        #  if no test finishes for 300 seconds (conftest's default, above the slowest test measured, 158), dumps every
+        #  thread's stack into it. The suite step has its own limit, 50 minutes, below the job's 60, so a stalled
+        #  suite ends here and the job still reaches the next step, which uploads that folder only when the suite failed:
+        #  a green run uploads nothing and costs nothing more.
+        timeout-minutes: 50
+        env:
+          WORKSTATION_STALL_DUMP: ${{ runner.temp }}/stall-dumps
+      - name: Upload the stall watchdog's stacks (Linux, only when the suite failed)
+        #  W1739 - kept seven days, long enough to read a stall's stacks and short enough to hold little storage
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: stall-dumps-linux
+          path: ${{ runner.temp }}/stall-dumps
+          retention-days: 7
+          if-no-files-found: ignore
 
   backend-windows:
     #  OWNER RULINGS 2026-10-12 and 2026-10-13 - the same suite on WINDOWS, the system the Owner's own machine
@@ -114,6 +132,24 @@ jobs:
         run: python -c "import agentic_core.app_mvp; print('boot ok')"
       - name: Integration suite
         run: python -m pytest integration_tests -q -n 4
+        #  W1739 (merged round M23, 2026-11-29; FU-301, FU-1085) - A STALL NAMES ITS STACK. The stall watchdog (W567,
+        #  integration_tests/conftest.py) is armed here: every worker writes one file into WORKSTATION_STALL_DUMP and,
+        #  if no test finishes for 300 seconds (conftest's default, above the slowest test measured, 158), dumps every
+        #  thread's stack into it. The suite step has its own limit, 65 minutes, below the job's 75, so a stalled
+        #  suite ends here and the job still reaches the next step, which uploads that folder only when the suite failed:
+        #  a green run uploads nothing and costs nothing more.
+        timeout-minutes: 65
+        env:
+          WORKSTATION_STALL_DUMP: ${{ runner.temp }}/stall-dumps
+      - name: Upload the stall watchdog's stacks (Windows, only when the suite failed)
+        #  W1739 - kept seven days, long enough to read a stall's stacks and short enough to hold little storage
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: stall-dumps-windows
+          path: ${{ runner.temp }}/stall-dumps
+          retention-days: 7
+          if-no-files-found: ignore
 
   import-integrity:
     name: Import integrity — no dangling first-party imports
