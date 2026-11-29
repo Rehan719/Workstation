@@ -101563,17 +101563,19 @@ def test_w1198_fu1836_an_account_is_removed_with_remove_account_which_reads_the_
     head = ("Removed alice (role user) from the users store on the data disk, with 1 API key. Its sign-in tokens and "
             "API keys are refused from their next request. The person's records in the platform's other stores are not "
             "touched.")
-    rule = never("Give this name to no other person: ", "the person's records in the platform's other stores are still "
-                 "kept under that name, so an account given it would be shown them", "a sign-in token issued before "
-                 "this removal would sign in to that account")
+    #  CHANGED ON PURPOSE (W1711, built in merged round M02 and landed as W1712, 2026-11-29): the command records the
+    #  removed name in the names' history, so its rule no longer asks the Owner to give the name to no one: it says the
+    #  name is refused to anyone else now, and only an administrator gives it back, to the same person (the register
+    #  route's returning_person). The rule printed is still the module's RULE, whole, and nothing more
+    from agentic_core.auth import remove_account as _rm_w1712
+    rule = ("The name is now refused to anyone else: the person's records in the platform's other stores are still kept "
+            "under it, and only an administrator can give it back, to the same person (the register route's returning_person).")
+    assert _rm_w1712.RULE == rule, ("the command's RULE is not the rule this test reads it prints", _rm_w1712.RULE)
 
     def said_right(out):
-        """What the command prints when it is done: the never-reuse rule made of the clauses of the rows still open, and
-        nothing more, so the token clause is gone once the token row closes; once both rows are closed, the round
-        that closes the last says what replaces the rule."""
-        if token["status"] != "open" and "would sign in to that account" in out:
-            return False
-        return out == f"{head} {rule}\n" if rule else out.startswith(head)
+        """What the command prints when it is done: the head and then the module's RULE, whole, and nothing more (no
+        token clause: a token carries the account's id since W1198b)."""
+        return out == f"{head} {rule}\n" and "would sign in to that account" not in out
 
     #  R1. THE COMMAND AS THE OWNER RUNS IT, in its own process (no terminal, so input() reads what it is given; a
     #  terminal is what `docker exec -it` gives the Owner), on a made-up store in a data folder of its own
@@ -102047,14 +102049,23 @@ def test_w1198_fu1836_an_account_is_removed_with_remove_account_which_reads_the_
                         f"other stores stay under that name, so an account given it would be shown them "
                         f"({records['id']})", f"a sign-in token issued before the removal would sign in to that "
                         f"account ({token['id']})")
+    #  CHANGED ON PURPOSE (W1711, built in merged round M02 and landed as W1712, 2026-11-29): step 12 says the removed
+    #  name is refused to anyone else (the names' history), not that the Owner gives it to no one
+    if records["status"] == "open" or records.get("closed_by") == "W1712":
+        guide_never = ('Since W1711 a removed name is refused to anyone else, in any case or spacing (the command records '
+                       "it beside the users store): the person's records in the platform's other stores stay under that name.")
     if guide_never:
         said_here.append(guide_never)
     if token["status"] != "open":
         assert "would sign in to that account" not in twelve and f"({token['id']})" not in twelve, (
             "step 12 still says an old token signs in to an account given a removed name")
-    if rows["FU-1834"]["status"] == "open":
-        said_here.append("The platform is not restarted on it before the data disk is restored (step 9): its boot "
-                         "replaces a store it cannot read with one holding only the admin account (FU-1834).")
+    #  CHANGED ON PURPOSE (W1710, built in merged round M02 and landed as W1712, 2026-11-29): the boot never writes
+    #  over a users store it cannot read now, so step 12 says that instead of warning against a restart (the row
+    #  open until the chain closes it, then closed by W1712); test_w1710 holds the boot
+    if rows["FU-1834"]["status"] == "open" or rows["FU-1834"].get("closed_by") == "W1712":
+        said_here.append("Since W1710 the platform's boot never writes over a users store it cannot read: it leaves "
+                         'it as it is and says so (in its log and at GET /api/v1/auth/status), and with sign-in on every sign-in is refused until the data disk is restored (step 9).')
+        assert "its boot replaces a store it cannot read" not in twelve, "step 12 still says the boot replaces it"
     for said in said_here:
         assert twelve.count(said) == 1, ("step 12 does not say, once", said)
     at = [twelve.index(s) for s in ("Create step 6's rule now", "GET /api/v1/auth/users", users_cmd,
@@ -102246,9 +102257,12 @@ def test_w1198b_a_sign_in_token_admits_only_the_account_it_was_issued_to_and_onl
                        "REFRESH_TOKEN_TTL, not ACCESS_TOKEN_TTL")
     records = titled("A person's records are owned by their account's name, so after a removal without an erasure, an "
                      "account given that name is shown them")
-    if records["status"] == "open":
-        assert rm.RULE == ("Give this name to no other person: the person's records in the platform's other stores are "
-                           "still kept under that name, so an account given it would be shown them."), rm.RULE
+    #  CHANGED ON PURPOSE (W1711, built in merged round M02 and landed as W1712, 2026-11-29): the command records the
+    #  removed name in the names' history, so RULE says the name is refused to anyone else (open until the chain
+    #  closes the records row, then closed by W1712)
+    if records["status"] == "open" or records.get("closed_by") == "W1712":
+        assert rm.RULE == ("The name is now refused to anyone else: the person's records in the platform's other stores are "
+                           "still kept under it, and only an administrator can give it back, to the same person (the register route's returning_person)."), rm.RULE
     for row, said in ((token, "every token issued before W1198b carries no uid, so it is refused on every request "
                               "until it expires"),
                       (as_bearer, "a refresh token sent as the bearer is refused")):
@@ -102262,10 +102276,11 @@ def test_w1198b_a_sign_in_token_admits_only_the_account_it_was_issued_to_and_onl
             "account given the name later.")
     assert twelve.count(said) == 1, ("step 12 does not say, once", said)
     assert "refused once" not in twelve, "step 12 says an old token is refused once, not until it expires"
-    if records["status"] == "open":
-        assert twelve.count(f"A removed name is given to no other person: the person's records in the platform's other "
-                            f"stores stay under that name, so an account given it would be shown them "
-                            f"({records['id']}).") == 1
+    #  CHANGED ON PURPOSE (W1711, built in merged round M02 and landed as W1712, 2026-11-29): step 12 says the removed
+    #  name is refused to anyone else (the names' history)
+    if records["status"] == "open" or records.get("closed_by") == "W1712":
+        assert twelve.count('Since W1711 a removed name is refused to anyone else, in any case or spacing (the command records '
+                            "it beside the users store): the person's records in the platform's other stores stay under that name.") == 1, "step 12 does not say the name is refused"
     assert "would sign in to that account" not in twelve, "step 12 still says a token signs in to a reused name"
     #  the rows the round's security review found: the signup row built and closed, four registered open on P4.1
     signup = titled("A self-serve signup under a name with a blank edge, such as ' admin', was filed under that name but "
