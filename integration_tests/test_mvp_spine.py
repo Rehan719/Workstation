@@ -117137,7 +117137,9 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
 
     #  2. THE FLOOR, BY A TOKEN AND BY A KEY; and the census of the acts no tester is given
     floor = {(m, p): what for what, rs in core.REVIEWER_REFUSED for m, p in rs}
-    assert len(floor) == 38 and {w for w in floor.values()} == {w for w, _r in core.REVIEWER_REFUSED}
+    #  CHANGED ON PURPOSE by the M11 base fix (W1800, W1801; 2026-11-29): 38 -> 40, composing and releasing a pay run
+    #  (virtual WST from an entity's reserve) are moving money, refused under the money sentence as the fund's are
+    assert len(floor) == 40 and {w for w in floor.values()} == {w for w, _r in core.REVIEWER_REFUSED}
     #  review 1 - the cycle (it pays into the shared fund), implementing a change (it applies its configuration), the
     #  model-health baseline (it changes which models serve everyone) and the attestation signer (the platform's key)
     assert {("POST", "/api/v1/economy/cycle"), ("POST", "/api/v1/cca/{cca_id}/implement"),
@@ -134178,6 +134180,10 @@ def test_w1711_a_removed_name_goes_to_no_one_else_a_reviewers_records_stay_a_rev
                                                     "POST /api/v1/organism/config/update and reset)",
         "agentic_core/api/genesis.py": "told by the history: an entity carries it (owner_id), and vsb.py marks it at save",
         "agentic_core/economy/turnover.py": "told by the history: an entity carries its parent's owner (owner_id)",
+        #  M11 (W1800, W1801) - fill_seat and compose_pay_run stamp who entered or composed (entered_by, composed_by)
+        "agentic_core/api/people.py": "a reviewer is refused every write here that stamps it but a seat's fill "
+                                      "(REVIEWER_REFUSED: composing and releasing a pay run); a fill carries the "
+                                      "entity's owner (owner_id), and a reviewer reaches its own entity only",
     }
     stamping = sorted({p.relative_to(root).as_posix() for p in (root / "agentic_core").rglob("*.py")
                        if "_archive" not in p.parts and p.name != "core.py" and re.search(
@@ -141566,6 +141572,10 @@ def _m11_people(client, monkeypatch, tmp_path, tag):
         assert why is None and acct, (k, why)
         N[k] = acct["username"]
         N[k + "_id"] = acct["user_id"]
+    #  M11 base fix (W1672's rule) - a reviewer's review account (role reviewer), for which H26 opens
+    acct, why = ra.make(f"m11-rv-{tag}", mode=ra.ADULT, kind=ra.REVIEWER_KIND, hashed=core._pwd_ctx.hash(pw))
+    assert why is None and acct and acct["role"] == core.REVIEWER_ROLE, why
+    N["rv"], N["rv_id"] = acct["username"], acct["user_id"]
     seats_p, runs_p = tmp_path / "people" / "seats.json", tmp_path / "people" / "pay_runs.json"
     monkeypatch.setattr(_pp, "_seats_path", lambda: seats_p)
     monkeypatch.setattr(_pp, "_runs_path", lambda: runs_p)
@@ -141574,7 +141584,7 @@ def _m11_people(client, monkeypatch, tmp_path, tag):
         t = client.post("/api/v1/auth/token", data={"username": name, "password": pw})
         assert t.status_code == 200, (name, t.status_code, t.text[:200])
         return {"Authorization": f"Bearer {t.json()['access_token']}"}
-    H = {k: sign_in(N[k]) for k in ("ann", "bo", "user", "adm")}
+    H = {k: sign_in(N[k]) for k in ("ann", "bo", "user", "adm", "rv")}
     r = client.post("/api/v1/genesis/establish", headers=H["ann"], json={
         "problem": "a made-up tool library for a made-up street", "ship_output": False, "name": f"M11 EA {tag}"})
     assert r.status_code == 200, r.text[:300]
@@ -141737,7 +141747,11 @@ def test_w1801_a_pay_run_is_held_whatever_its_size_posts_exactly_its_lines_from_
        the trial balance holds; a second release posts nothing; a rejected run posts nothing; a reserve drained
        between compose and release is refused with nothing posted;
     L4 the keys are a closed set (no tax, pension, national insurance, gross, net or statutory key); people.py imports
-       no payment module; the hold title is reserved; the page mounts PayRunsPanel and draws the three sentences."""
+       no payment module; the hold title is reserved; the page mounts PayRunsPanel and draws the three sentences;
+    L5 (the M11 base fix, W1672's rule) a reviewer's review account, for which H26 opens, reads its own entity's seats
+       and runs and fills a seat (the fill told a reviewer's), and is refused composing and releasing a pay run, on its
+       own entity and on the founder's held run, by the floor's money sentence, with nothing kept, filed or posted;
+       the founder (an Owner's review account, role user) is not so refused."""
     import ast
     import json
     import pathlib
@@ -141961,6 +141975,45 @@ def test_w1801_a_pay_run_is_held_whatever_its_size_posts_exactly_its_lines_from_
         r = rel(r7["run_id"])
         assert r.status_code == 200 and r.json()["status"] == "released" and len(_ran(r7["run_id"])) == 1, r.text[:300]
         assert led().trial_balance()["balanced"] is True
+
+        #  L5 - THE M11 BASE FIX (W1672's rule): A REVIEWER MOVES NO MONEY, AND STILL SEES THE SEATS AND THE RUNS
+        from agentic_core.api import vsb as _vsb5
+        from agentic_core.auth import core as _core5
+        from agentic_core.api.board import board_for_owner as _bfo5
+        #  the money sentence (the fund's allocate is refused under it): a pay run is refused as other money is
+        said = _core5.REVIEWER_REFUSAL.format(what=_core5._REVIEWER_REFUSED_AT[("POST", "/api/v1/fund/allocate")])
+        assert "move money" in said and "a pay run" in said, said
+        ed = f"vsb-m11-ed-{run['run_id'][-8:]}"
+        _vsb5._save_vsb({"vsb_id": ed, "name": "M11 ED made-up", "owner_id": N["rv"],
+                         "board": _bfo5(N["rv"], "a made-up bike repair stall")})
+        created_paths = [_vsb5._vsb_path(ed)]
+        try:
+            assert client.get(f"/api/v1/people/{ed}/seats", headers=H["rv"]).status_code == 200
+            assert client.get(f"/api/v1/people/{ed}/pay-runs", headers=H["rv"]).status_code == 200
+            f5 = client.put(f"/api/v1/people/{ed}/seats/dir_finance/fill", headers=H["rv"],
+                            json={"kind": "person", "label": "Made-up Person Five"})
+            assert f5.status_code == 200, f5.text[:300]
+            kept = json.loads(seats_p.read_text(encoding="utf-8"))[ed]["dir_finance"]
+            assert _core5.is_reviewer_record(kept) and kept["owner_id"] == N["rv"], kept      # W1711's census reason
+            runs_b, books_b = runs_p.read_bytes(), lp.read_bytes()
+            n_cca = len(list(_cc._cca_path("x").parent.glob("*.json")))
+            for path5, body5 in ((f"/api/v1/people/{ed}/pay-runs", {"lines": [{"seat_id": "dir_finance",
+                                                                                  "amount_wst": 1.0}]}),
+                                 (f"{runs}", {"lines": [{"seat_id": "dir_finance", "amount_wst": 1.0}]}),
+                                 (f"{runs}/{r2['run_id']}/release", None),
+                                 (f"{runs}/{run['run_id']}/release", None),
+                                 (f"/api/v1/people/{ed}/pay-runs/run-000000000000/release", None)):
+                r = client.post(path5, headers=H["rv"], json=body5)
+                assert (r.status_code, r.json().get("detail")) == (403, said), (path5, r.status_code, r.text[:200])
+            assert runs_p.read_bytes() == runs_b and lp.read_bytes() == books_b, "a reviewer's refused run left a mark"
+            assert len(list(_cc._cca_path("x").parent.glob("*.json"))) == n_cca, "a reviewer's refused run filed a hold"
+            assert ed not in json.loads(runs_p.read_text(encoding="utf-8"))
+            ok = compose([{"seat_id": "dir_finance", "amount_wst": 0.01}])
+            assert ok.status_code == 200 and said not in ok.text, ok.text[:200]       # the Owner's review account
+            created.append(ok.json()["cca_id"])
+        finally:
+            for p5 in created_paths:
+                p5.unlink(missing_ok=True)
 
         #  L4 - THE KEYS, THE IMPORTS, THE TITLE, THE PAGE
         listing = client.get(runs, headers=H["ann"])

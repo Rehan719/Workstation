@@ -460,7 +460,7 @@ REVIEWER_REFUSAL = ("A reviewer's account may not {what}: it is for trying the p
                     "was changed.")
 REVIEWER_REFUSED = (
     ("move money, real or virtual (a payment, a payout, an allocation from the Capital Fund, a transfer, a settlement, "
-     "a purchase, a contribution, or a metabolic cycle, which pays into the shared Capital Fund)", (
+     "a purchase, a contribution, a pay run, or a metabolic cycle, which pays into the shared Capital Fund)", (
         ("POST", "/api/v310/payments/create-session"),
         ("POST", "/api/v310/payments/payout"),
         ("POST", "/api/v1/economy/owner-payments/payout"),
@@ -477,6 +477,13 @@ REVIEWER_REFUSED = (
         #  (probed: a reviewer's cycle of 100,000 WST raised the fund by 12,000), and its answer named every person's
         #  projects and entities, read as venture candidates for no one (the P5.1 row part 2 registers)
         ("POST", "/api/v1/economy/cycle"),
+        #  M11 base fix (W1672's rule on W1801's routes) - a pay run posts an entity's reserve to its expense account
+        #  (virtual WST). Composing one files a hold at Change Control for the Owner's decision, and a release posts its
+        #  lines: both are moving money, refused to a reviewer as the fund's allocate and reverse are. H26 still opens
+        #  the seats and the runs to a reviewer's review account to read; the Owner's own review accounts (role user)
+        #  keep composing, and every run still waits for an administrator's decision at Change Control
+        ("POST", "/api/v1/people/{vsb_id}/pay-runs"),
+        ("POST", "/api/v1/people/{vsb_id}/pay-runs/{run_id}/release"),
     )),
     ("change the platform's settings or switches", (
         ("POST", "/api/v1/organism/config/update"),

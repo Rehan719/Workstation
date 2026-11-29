@@ -42,6 +42,12 @@ HELD FROM THE PUBLIC (H26, docs/HOLDS_REGISTER.json; the Owner's ruling of 28 No
 sign-in on, these routes answer only the Owner's review accounts (agentic_core/holds.py is_open); every other account,
 an administrator's included, is answered 423 with the hold's sentence. With sign-in off (the Owner's own install) they
 answer the Owner. Another person's entity is answered exactly as an id that names no entity (404), before the hold.
+
+A REVIEWER MOVES NO MONEY (W1672's rule; the M11 base fix): composing a pay run and releasing one are acts of
+agentic_core/auth/core.py's REVIEWER_REFUSED, so an account of the reviewer role - a reviewer's review account included,
+for which H26 opens - is refused both (403, the floor's own sentence) before the route runs; it still reads the seats
+and the runs, and fills its own entity's seats (no money). The Owner's own review accounts (role user) compose as
+the entity's owner, and a run they compose is still held for an administrator's explicit decision at Change Control.
 """
 from __future__ import annotations
 
