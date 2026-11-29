@@ -130563,7 +130563,10 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
         raw = item(slot)
         whole = flat(raw)
         last = max(whole.index(heads[h]) for (s, h) in _W1740_SAYS if s == slot)
-        assert not [m for m in dated.finditer(raw) if len(flat(raw[:m.start()])) + 1 > last], (
+        #  W1949 (2026-11-29), CHANGED ON PURPOSE: the Owner's rulings of about 17:15 and 19:15 put P5.22's gate after
+        #  Phase 6, an entry dated after this round's; any other dated entry after it still fails
+        assert not [m for m in dated.finditer(raw) if len(flat(raw[:m.start()])) + 1 > last
+                    and "(W1949): " not in raw[m.start():m.start() + 160]], (
             slot, "a dated entry follows this round's")
     p42 = flat(item("P4.2"))
     assert p42.index(_W1740_H14) < p42.index(_W1740_HEV), "the evening's entry at P4.2 is not after the 14:15 one"
@@ -130672,6 +130675,12 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
     #  5. the living plan's changelog
     living = read("docs/WORKSTATION_IDBO_LIVING_PLAN.md")
     log = living.split("\n## 8. Changelog (dated, append-only)\n", 1)[1]
+    #  W1949 (2026-11-29), CHANGED ON PURPOSE: a later round's entry is written above this one, so the entry is read
+    #  where it starts a line of the changelog, and every entry above it must be a later round's (W1949's)
+    _at1740 = ("\n" + log).index("\n- **2026-11-28 (W1740, with W1799 and W1756)**")
+    assert all("(W1949)" in h for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740], re.M)), (
+        "an entry above W1740's is not a later round's")
+    log = log[_at1740:]
     assert log.startswith("- **2026-11-28 (W1740, with W1799 and W1756)**") and living.count("(W1740, with W1799") == 1
     e = flat(log.split("\n- **", 1)[0])
     for t in ("07:30", "10:55", "14:15", "15:35", "17:00", "17:15", "19:10", "19:15", "19:25", "19:45", "20:45",
