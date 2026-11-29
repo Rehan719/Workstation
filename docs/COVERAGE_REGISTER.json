@@ -657,7 +657,7 @@
    "nation": "any - the sourced text and its practice are the same everywhere",
    "subject": "Listening to a named reciter with each word highlighted",
    "state": "journey",
-   "today": "a learner listens to a named reciter's recitation of a verse, fetched for each request from the Quran Foundation and never kept, with each word lit as it plays; nothing listens to the learner",
+   "today": "a learner listens to a named reciter's recitation of a verse, from the review card or the hidden-verse card, fetched for each request from the Quran Foundation and never kept; beside the player are the reciter's name and the riwayah as the publisher states it, or not declared, and a playback speed for the reciter's recording; each word lights as it plays only when the publisher's timings are for the text shown, word for word, and otherwise the page says they are timings for a different text; on the hidden-verse card nothing is revealed by playing; nothing listens to the learner",
    "driven_by": "test_w717_a_reference_recitation_is_listened_to_and_nothing_listens_to_the_learner"
   },
   {
@@ -705,8 +705,9 @@
    "domain": "Quran platform",
    "nation": "any - the sourced text and its practice are the same everywhere",
    "subject": "The adult memorisation journey end to end: a valid passage found, its edition and coverage shown, recall tried, the sourced text revealed, a trouble spot returned to, at phone and desktop width with accessible controls",
-   "state": "nothing_built",
-   "today": "each step exists on its own; nothing drives them as one journey, and no run is made at phone width (the Owner's restart of 2026-11-22, its release evidence)"
+   "state": "journey",
+   "today": "a learner finds a valid passage, sees its edition and coverage, tries a typed recall with the verse hidden, listens from the hidden card, reveals the sourced text, reads the lessons about the verse, marks a trouble spot and returns to it from the due card, and meets an invalid reference, a missing verse and a source outage, each said where it was met; scripts/qep_journey.mjs drives it at 375px and 1280px, keyboard only, with an accessible name on every control, the publisher stood in by the app's own captures (W1774, in CI after the browser smoke)",
+   "driven_by": "test_w1774_listening_is_offered_beside_practice_with_its_reciter_and_riwayah_and_the_adult_journey_is_driven"
   },
   {
    "id": "law-read-a-provision",

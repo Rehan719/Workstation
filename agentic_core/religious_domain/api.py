@@ -972,23 +972,79 @@ async def recitation_reciters(user: dict | None = Depends(get_current_user)):
             "register_rows": _passages.rows_said((_qf.SOURCE_ROW,))}             # W1725
 
 
+#  W1774 (merged round M24; P5.17, FU-1925, the restart's round R5) - THE WORD TIMINGS ARE USED ONLY FOR THE TEXT THEY
+#  TIME. The publisher times word positions in its own text of the verse; the page shows the text fetched from the named
+#  source. The two are compared word for word, each word's letters as the platform compares a written recall (TajwidCoach:
+#  marks removed, alif wasla read as alif), never by their count alone. When they differ, or the publisher's words are
+#  not read, the answer says "timings for a different text" and the page lights nothing; the audio still plays. The
+#  publisher's words are compared in this request and never returned, stored or logged.
+TIMINGS_DIFFER = "timings for a different text"
+HUMAN_RECITATION_BASIS = ("a recording of a named reciter, as the publisher lists it; nothing here is a synthesised "
+                          "voice, so the page offers a playback-speed control for it")
+
+
+def _timed_words_match(shown: str | None, theirs: list | None, timed: list) -> tuple[bool, str]:
+    """(match, said): the publisher's timed words and the text shown, word for word, letters compared."""
+    if not shown:
+        return False, (f"{TIMINGS_DIFFER} cannot be ruled out: the text shown could not be read from the named source, "
+                       f"so nothing lights")
+    if theirs is None:
+        return False, (f"{TIMINGS_DIFFER} cannot be ruled out: the publisher's words for this verse were not read, "
+                       f"so nothing lights")
+    ours = [TajwidCoach._letters_only(w) for w in shown.split()]
+    pub = [TajwidCoach._letters_only(w) for w in theirs]
+    positions = sorted(w.get("word") for w in timed if isinstance(w, dict) and isinstance(w.get("word"), int))
+    if pub != ours:
+        return False, (f"{TIMINGS_DIFFER}: the publisher's text of this verse is not the text shown, word for word "
+                       f"(letters compared, marks not counted), so nothing lights")
+    if positions != list(range(1, len(ours) + 1)):
+        return False, (f"{TIMINGS_DIFFER}: the publisher times {len(positions)} word position(s) and the text shown "
+                       f"has {len(ours)} words, so nothing lights")
+    return True, ("the word timings are for the text shown, word for word (letters compared, marks not counted), so "
+                  "each word lights as it is recited")
+
+
+async def _timings_said(surah_number: int, ayah: int, verses: list) -> dict:
+    from agentic_core.religious_domain import quran_foundation as _qf
+    key = f"{surah_number}:{ayah}"
+    v = next((x for x in verses if isinstance(x, dict) and x.get("verse_key") == key), None)
+    if v is None:
+        return {"verse_key": key, "matches": False, "said": f"the publisher gives no timing for {key}"}
+    shown = await fetch_ayah_arabic(surah_number, ayah)
+    try:
+        theirs = await _qf.verse_words(key)
+    except (_qf.NotConfigured, _qf.PublisherRefused):
+        theirs = None
+    ok, said = _timed_words_match(shown, theirs, v.get("words") or [])
+    return {"verse_key": key, "matches": ok, "said": said}
+
+
 @router.get("/recitation/audio/{surah_number}", dependencies=_ASKS)
-async def recitation_audio(surah_number: int, reciter_id: int, user: dict | None = Depends(get_current_user)):
-    """One surah's reference recitation: its audio address and each ayah's and word's timing, fetched now."""
+async def recitation_audio(surah_number: int, reciter_id: int, verse: int | None = None,
+                           user: dict | None = Depends(get_current_user)):
+    """One surah's reference recitation: its audio address and each ayah's and word's timing, fetched now.
+    W1774 - with `verse`, whether the timings are for that verse's text as shown (timings_text)."""
     if not 1 <= surah_number <= 114:
         raise HTTPException(status_code=400, detail="Surah number must be 1-114.")
     if reciter_id < 1:
         raise HTTPException(status_code=422, detail="reciter_id must be one the publisher lists (GET /api/v1/qep/recitation/reciters).")
+    if verse is not None and not 1 <= verse <= _AYAH_COUNTS[surah_number]:
+        raise HTTPException(status_code=422, detail=f"surah {surah_number} has {_AYAH_COUNTS[surah_number]} ayaat, so "
+                                                    f"there is no verse {verse} to listen to")
     from agentic_core.religious_domain import quran_foundation as _qf
     _who = _qf.CALLER.set(user if isinstance(user, dict) else None)     # W1729 - the environment is the caller's
     try:
         out = await _qf.chapter_audio(surah_number, reciter_id)
         _env = _qf.environment()
+        _said = (await _timings_said(surah_number, verse, out.get("verses") or [])) if verse is not None else None
     except (_qf.NotConfigured, _qf.PublisherRefused) as exc:
         raise _recitation_refusal(exc) from None
     finally:
         _qf.CALLER.reset(_who)
+    if _said is not None:
+        out = {**out, "timings_text": _said}                                        # W1774 (FU-1925)
     return {**out, "credit": _qf.CREDIT, "stored": False, "environment": _env,
+            "human_recitation": True, "human_recitation_basis": HUMAN_RECITATION_BASIS,      # W1774 (FU-1925)
             "register_rows": _passages.rows_said((_qf.SOURCE_ROW,)),              # W1725
             "assessed": False,
             "assessed_basis": "a reference recitation to listen to. Nothing here listens to, scores or corrects a person",
@@ -1577,6 +1633,28 @@ async def hifz_practice_next(surah_number: int, ayah_number: int, after_words: i
             "passage_id": _pid(surah_number, ayah_number),                      # W1725
             "basis": ("a position in the verse as fetched from the named source. It says nothing about what the "
                       "learner recited: nothing was listened to")}
+
+
+#  W1773 (merged round M24; P5.17, FU-1936, the restart's later item h) - THE LESSONS ABOUT THIS VERSE. A learner moves
+#  from the verse being practised to the lessons about the same ayah, linked through the same passage catalogue
+#  (passages.passage_id). Only a lesson a scholar rostered for its track approved at its current version is listed
+#  (agentic_core/religious_domain/lessons.py); none exists yet, and the answer says so. Hold H09: a review account also
+#  sees the drafts about the verse, each marked. Nothing is composed, drafted or approved here.
+@router.get("/lessons", dependencies=_ASKS)
+async def qep_lessons(passage: str, user: dict | None = Depends(get_current_user)):
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.religious_domain import lessons as _lessons
+    m = _lessons.PASSAGE_ID.match(str(passage or "").strip())
+    if not m:
+        raise HTTPException(status_code=422, detail=(
+            "passage is a passage id (edition/riwayah/surah:ayah), as every practice answer names its verse"))
+    s, a = int(m.group(1)), int(m.group(2))
+    if not 1 <= s <= 114 or not 1 <= a <= _AYAH_COUNTS[s]:
+        raise HTTPException(status_code=422, detail=f"{passage!r} names no verse: surah 1-114, and its ayaat")
+    try:
+        return _lessons.lessons_answer(str(passage).strip(), user if isinstance(user, dict) else None)
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. No lesson is listed in its place.")
 
 
 _SIMILAR_MAX_SURAHS = 3

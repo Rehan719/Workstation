@@ -59,6 +59,7 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"GET {_Q}/hifz/progress/{{uid}}": "learner_record",
     f"GET {_Q}/hifz/practice/{{surah_number}}/{{ayah_number}}": "scripture",
     f"GET {_Q}/hifz/practice/{{surah_number}}/{{ayah_number}}/next": "scripture",
+    f"GET {_Q}/lessons": ("platform", {"lessons": "scholar_approved"}),               # W1773 (M24)
     f"GET {_Q}/hifz/similar": ("platform", {"pairs": "platform", "shared_words": "scripture"}),
     f"POST {_Q}/hifz/portion": "learner_record",
     f"GET {_Q}/hifz/portions/{{uid}}": "learner_record",

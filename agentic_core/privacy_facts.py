@@ -9,7 +9,7 @@ browser straight from the publisher's service; and what the app saves in the bro
 TREE, never typed: the image's command (Dockerfile), the release machine's start script (deploy/gcp/startup.sh: the
 containers' log options, the front's Caddyfile, the forwarded-address setting), the deployment guide's keys, the
 request log's filter (agentic_core/access_log.py), the pages' loads from other hosts (apps/workstation-superapp/public
-and every index.html), the recitation player (QEPStudio.tsx) and its sentence (religious_domain/api.py), the
+and every index.html), the recitation player (qep/ReferencePlayer.tsx, W1774) and its sentence (religious_domain/api.py), the
 publishers the server fetches from, and the browser-storage keys with the files that write them. Where the tree
 cannot say, the fact says "not in the tree: for the Owner to confirm on the machine" with the read-only check.
 
@@ -220,7 +220,8 @@ def third_party_loads(root: pathlib.Path) -> Dict[str, Any]:
 
 
 def recitation_audio(root: pathlib.Path) -> Dict[str, Any]:
-    studio = _read(root, f"{APP}/src/components/QEPStudio.tsx")
+    #  W1774 (merged round M24) - the one player, on the review card and the hidden-verse card
+    studio = _read(root, f"{APP}/src/components/qep/ReferencePlayer.tsx")
     tag = re.search(r"<audio\b[^>]*>", studio)
     return {"what": "the recitation player's audio, the one load from another party into the browser",
             "source": "the address the Quran Foundation's API returned (register row quran-foundation-developer-terms)",
@@ -232,7 +233,7 @@ def recitation_audio(root: pathlib.Path) -> Dict[str, Any]:
             "sentence_before_play": _const(root, "agentic_core/religious_domain/api.py", "AUDIO_PLAY_SENTENCE"),
             "shown_beside_the_player": 'data-testid="listen-play-notice"' in studio and "{listen.play_notice}" in studio,
             "served_when": "only where the foundation's credentials are set; otherwise the route answers 503",
-            "read_from": [f"{APP}/src/components/QEPStudio.tsx (the audio element)",
+            "read_from": [f"{APP}/src/components/qep/ReferencePlayer.tsx (the audio element; the review card and the hidden-verse card both use it)",
                           "agentic_core/religious_domain/api.py (recitation_audio, AUDIO_PLAY_SENTENCE)"]}
 
 

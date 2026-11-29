@@ -117,11 +117,26 @@ def retire_scholar(scholar_id: str, reason: str, retired_by: str) -> Optional[Di
     return entry
 
 
-def add_scholar(scholar_id: str, name: str, credential: str, added_by: str) -> Dict[str, Any]:
-    """Only the Owner's hand puts a person here; every field is recorded, none is inferred."""
+def add_scholar(scholar_id: str, name: str, credential: str, added_by: str,
+                tracks: Optional[list] = None) -> Dict[str, Any]:
+    """Only the Owner's hand puts a person here; every field is recorded, none is inferred.
+    W1773 (FU-1932) - the lesson tracks this scholar is rostered for (each an open track of
+    agentic_core/religious_domain/lessons.py; none is open yet, so every entry's list is empty): a decision on a lesson
+    counts only from a scholar rostered for that lesson's track, in their current spell on it."""
     r = roster()
+    #  review 2 (2026-11-29) - each track's SPELL: an opaque mark made when the scholar is put on that track, kept only
+    #  while they stay on it (on the roster, not retired, the track still theirs). A decision on a lesson carries the
+    #  spell it was made in and counts only in that spell, so a scholar retired and re-rostered, or taken off a track
+    #  and put back, decides again: an approval from an earlier spell never counts again
+    import secrets as _secrets
+    was = r.get(scholar_id) if isinstance(r.get(scholar_id), dict) else {}
+    kept = was.get("track_spells") if isinstance(was.get("track_spells"), dict) else {}
+    wanted = sorted({str(x) for x in (tracks or [])})
     r[scholar_id] = {"name": name, "credential": credential, "added_by": added_by,
-                     "added_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+                     "added_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                     "tracks": wanted,
+                     "track_spells": {t: (kept[t] if t in (was.get("tracks") or []) and isinstance(kept.get(t), str)
+                                          and kept[t] else _secrets.token_hex(8)) for t in wanted}}
     _save(_roster_path(), r)
     return r[scholar_id]
 
@@ -428,6 +443,7 @@ class ScholarRequest(BaseModel):
     scholar_id: str
     name: str
     credential: str
+    tracks: list[str] = []          # W1773 - the open lesson tracks this scholar is rostered for (none is open yet)
 
 
 class DecisionRequest(BaseModel):
@@ -472,8 +488,16 @@ async def scholar_review_add(req: ScholarRequest, user: dict | None = Depends(ge
                                                     "credential; none may be blank.")
     if auth_enabled() and not (isinstance(user, dict) and user.get("role") == "admin"):
         raise HTTPException(status_code=403, detail="Only an administrator adds a scholar to the roster.")
+    #  W1773 (FU-1932) - a scholar is rostered on open tracks only: each is a register row the Owner chose
+    from agentic_core.religious_domain import lessons as _lessons
+    wanted = [str(x).strip() for x in req.tracks if str(x).strip()]
+    shut = sorted(set(wanted) - set(_lessons.open_track_ids()))
+    if shut:
+        raise HTTPException(status_code=422, detail=(
+            f"{', '.join(shut)} is not an open lesson track, so no scholar is rostered on it: "
+            f"{_lessons.tracks_said()}. Nothing was recorded."))
     by = (user.get("username") if isinstance(user, dict) and auth_enabled() else "the Owner (single-user mode)")
-    return {"scholar_id": sid, **add_scholar(sid, name, cred, added_by=str(by)),
+    return {"scholar_id": sid, **add_scholar(sid, name, cred, added_by=str(by), tracks=wanted),
             "credential_basis": "the credential is recorded as stated; this platform has not verified it"}
 
 
@@ -497,6 +521,27 @@ async def scholar_review_retire(scholar_id: str, req: RetireRequest, user: dict 
                       "stay as recorded, and they can approve nothing from now")}
 
 
+def _decide_any(content_key: str, scholar_id: str, approve: bool, note: str, entered_by: str, attestation: str,
+                user=None):
+    """W1773 (FU-1932) - a key that begins "qep-lesson:" names a lesson record, decided by lessons.decide: accepted
+    only from a scholar rostered for that lesson's track, entered under the roster's id. Every other key as before.
+    Review 1 (2026-11-29) - probed: once rostered, the administrator's account, a W1672 reviewer's and the Owner's adult
+    review account each recorded an approval that made a lesson publishable. With sign-in on, a lesson is decided by a
+    scholar's own account only: lessons.not_a_scholars_account names those it refuses (403, nothing written)."""
+    from agentic_core.religious_domain import lessons as _lessons
+    if str(content_key).startswith(_lessons.KEY_PREFIX):
+        why = _lessons.not_a_scholars_account(user)
+        if why:
+            raise HTTPException(status_code=403, detail=why)
+        from agentic_core.config import StoreUnavailable
+        try:
+            return _lessons.decide(content_key[len(_lessons.KEY_PREFIX):], scholar_id, approve, note,
+                                   entered_by=entered_by, attestation=attestation)
+        except StoreUnavailable as e:
+            raise HTTPException(status_code=503, detail=f"{e}. Nothing was recorded.")
+    return decide(content_key, scholar_id, approve, note, entered_by=entered_by, attestation=attestation)
+
+
 @router.post("/decide")
 async def scholar_review_decide(req: DecisionRequest, user: dict | None = Depends(get_current_user)):
     if auth_enabled():
@@ -506,11 +551,11 @@ async def scholar_review_decide(req: DecisionRequest, user: dict | None = Depend
             raise HTTPException(status_code=403, detail=(
                 "With authentication on, a decision is entered only by the scholar's own account "
                 f"({req.scholar_id!r}); nobody decides on a scholar's behalf."))
-        out = decide(req.content_key, req.scholar_id, req.approve, req.note,
-                     entered_by=str(me), attestation=OWN_ACCOUNT)
+        out = _decide_any(req.content_key, req.scholar_id, req.approve, req.note,
+                          entered_by=str(me), attestation=OWN_ACCOUNT, user=user)
     else:
-        out = decide(req.content_key, req.scholar_id, req.approve, req.note,
-                     entered_by="the Owner (single-user mode)", attestation=ATTESTED)
+        out = _decide_any(req.content_key, req.scholar_id, req.approve, req.note,
+                          entered_by="the Owner (single-user mode)", attestation=ATTESTED)
     if not out["ok"]:
         raise HTTPException(status_code=409, detail=out["detail"])
     return out

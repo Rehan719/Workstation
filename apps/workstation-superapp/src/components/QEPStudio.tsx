@@ -6,6 +6,7 @@ import { refusalOf } from '../lib/stream';   // W1025 - the surah list's refusal
 import { whoami } from '../lib/auth';
 import { HifzPractice } from './HifzPractice';
 import { AskPerson } from './AskPerson';   // W968 (P5.14 clause 6)
+import { ReferencePlayer } from './qep/ReferencePlayer';   // W1774 (M24) - the one player, here and on the hidden-verse card
 
 // W439 — the REAL Quran Education Platform surface (Owner directive: QEP lives in the Religion
 // domain). Every capability here is a wired backend route that was AUDITED before wiring:
@@ -184,62 +185,15 @@ export const QEPStudio: React.FC = () => {
     setBusy('');
   };
   //  W717 (OWNER RULING 2026-10-13) - a REFERENCE recitation to listen to, the words lighting as it plays.
-  //  Fetched only when asked for, played from the publisher's own address and never stored. Nothing here
-  //  listens to the learner, and nothing here assesses anyone.
-  type ListenVerse = { verse_key: string; from_ms: number; to_ms: number; words: { word: number; from_ms: number; to_ms: number }[] };
-  type Listen = { audio_url: string; reciter_id: number; credit?: string; environment?: string; assessed_basis?: string; play_notice?: string; verses: ListenVerse[] };
-  const [reciters, setReciters] = useState<{ id: number; name: string }[] | null>(null);
-  const [reciterId, setReciterId] = useState<number | null>(null);
-  const [listen, setListen] = useState<Listen | null>(null);
-  const [listenRefusal, setListenRefusal] = useState('');
+  //  W1774 (M24, FU-1925) - the player is components/qep/ReferencePlayer.tsx, shared with the hidden-verse card; this
+  //  card gives it the text shown and lights the word it names (it names one only when the publisher's timings are
+  //  for this text, word for word)
   const [litWord, setLitWord] = useState<number | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const listenVerse = listen && reviewRef ? listen.verses.find(v => v.verse_key === reviewRef) ?? null : null;
   const shownWords = reviewAyah ? reviewAyah.text_arabic.trim().split(/\s+/) : [];
-  //  the words light ONLY when the publisher times as many words as the text shown has; otherwise the
-  //  recitation still plays and the page says why nothing lights
-  const wordsLight = !!listenVerse && listenVerse.words.length === shownWords.length;
-  const startListening = async (chosen?: number) => {
-    if (!reviewRef) return;
-    const forRef = reviewRef;
-    setBusy('listen'); setListenRefusal(''); setLitWord(null);
-    try {
-      let list = reciters;
-      if (!list) {
-        list = ((await apiJson('/api/v1/qep/recitation/reciters')).reciters ?? []) as { id: number; name: string }[];
-        setReciters(list);
-      }
-      //  the default is chosen by the publisher's own name for the reciter, never by a number typed here
-      const id = chosen ?? reciterId ?? (list.find(r => /husar/i.test(r.name)) ?? list[0])?.id;
-      if (id == null) { setListen(null); setListenRefusal('The publisher lists no reciter, so nothing can be played.'); setBusy(''); return; }
-      setReciterId(id);
-      const [ls] = forRef.split(':');
-      const heard = await apiJson(`/api/v1/qep/recitation/audio/${ls}?reciter_id=${id}`);
-      if (reviewing.current === forRef) setListen(heard);
-    } catch (e) { if (reviewing.current === forRef) { setListen(null); setListenRefusal(errorMessage(e)); } }
-    setBusy('');
-  };
-  const onAudioReady = () => { if (audioRef.current && listenVerse) audioRef.current.currentTime = listenVerse.from_ms / 1000; };
-  //  found by driving it: after the verse ended, play did nothing, because the position was already past
-  //  the verse. Play always begins the verse again unless it is part-way through it.
-  const onAudioPlay = () => {
-    const a = audioRef.current;
-    if (!a || !listenVerse) return;
-    const ms = a.currentTime * 1000;
-    if (ms < listenVerse.from_ms || ms >= listenVerse.to_ms - 50) a.currentTime = listenVerse.from_ms / 1000;
-  };
-  const onAudioTime = () => {
-    const a = audioRef.current;
-    if (!a || !listenVerse) return;
-    const ms = a.currentTime * 1000;
-    if (ms >= listenVerse.to_ms) { a.pause(); setLitWord(null); return; }   // one verse, then it stops
-    const i = listenVerse.words.findIndex(w => ms >= w.from_ms && ms < w.to_ms);
-    setLitWord(i >= 0 ? i : null);
-  };
   const openReview = async (ref: string) => {
     reviewing.current = ref;
     setReviewRef(ref); setReviewAyah(null); setReviewResult(null); setRecall(null); setRecallText(''); setMeaning(null);
-    setListen(null); setListenRefusal(''); setLitWord(null); setReviewErr('');
+    setLitWord(null); setReviewErr('');
     setRecallSaid(null);
     const [s, a] = ref.split(':');
     try {
@@ -369,7 +323,8 @@ export const QEPStudio: React.FC = () => {
           <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1 flex items-center gap-2"><BookOpen size={14} /> Qur'an — authentic text</h3>
           <p className="text-[9px] text-slate-600 mb-3">Arabic text from alquran.cloud (constitutional source) — never AI-generated. Unreachable source reports 503 honestly.</p>
           <div className="flex items-center gap-2 mb-3 flex-wrap">
-            <select value={surahNo} onChange={e => setSurahNo(Number(e.target.value))}
+            {/* W1774 (M24) - every control the adult journey drives has an accessible name (scripts/qep_journey.mjs) */}
+            <select aria-label="Surah to read" value={surahNo} onChange={e => setSurahNo(Number(e.target.value))}
               className="text-[11px] bg-slate-950 border border-slate-900 rounded-lg p-2 text-slate-300 max-w-56">
               {(suwar ?? []).map(s => <option key={s.number} value={s.number}>{s.number}. {s.name_transliteration} ({s.ayah_count} ayaat)</option>)}
               {suwar === null && !suwarFailed && <option>loading surahs…</option>}
@@ -409,10 +364,10 @@ export const QEPStudio: React.FC = () => {
             {/* W957 (P5.17 clause 1) - cards are for a trouble spot the learner marks; a portion goes on the plan */}
             <span className="text-[9px] font-black uppercase text-slate-500"
                   title="Cards are for the few ayaat you keep stumbling on. A portion goes on the plan's three tracks.">mark a trouble spot: ayaat</span>
-            <input type="number" min={1} max={selSurah?.ayah_count ?? 286} value={rangeStart} onChange={e => setRangeStart(Number(e.target.value))}
+            <input type="number" aria-label="Trouble spot: first ayah" min={1} max={selSurah?.ayah_count ?? 286} value={rangeStart} onChange={e => setRangeStart(Number(e.target.value))}
               className="w-16 text-[11px] bg-slate-950 border border-slate-900 rounded-lg p-1.5 text-slate-300" />
             <span className="text-slate-600 text-[10px]">to</span>
-            <input type="number" min={1} max={selSurah?.ayah_count ?? 286} value={rangeEnd} onChange={e => setRangeEnd(Number(e.target.value))}
+            <input type="number" aria-label="Trouble spot: last ayah" min={1} max={selSurah?.ayah_count ?? 286} value={rangeEnd} onChange={e => setRangeEnd(Number(e.target.value))}
               className="w-16 text-[11px] bg-slate-950 border border-slate-900 rounded-lg p-1.5 text-slate-300" />
             <Button onClick={schedule} disabled={busy === 'schedule'} className="flex items-center gap-1.5 bg-slate-900 text-aura text-[10px]">
               {busy === 'schedule' ? <Loader2 size={11} className="animate-spin" /> : <Brain size={11} />} Make cards for this spot (SM-2)
@@ -489,7 +444,7 @@ export const QEPStudio: React.FC = () => {
             <div className="p-3 rounded-xl bg-slate-950 border border-slate-900">
               {/* W717 - the same fetched text in both branches: split on spaces and joined with spaces, never altered */}
               <p className="text-xl text-white leading-loose font-arabic mb-2" dir="rtl">
-                {wordsLight
+                {litWord !== null
                   ? shownWords.map((w, i) => <span key={i} data-testid={litWord === i ? 'listen-word-lit' : undefined} className={litWord === i ? 'text-aura' : undefined}>{w}{' '}</span>)
                   : reviewAyah.text_arabic}
               </p>
@@ -501,36 +456,7 @@ export const QEPStudio: React.FC = () => {
               {reviewAyah.juz_page_basis && (
                 <p data-testid="review-juz-page" className="text-[9px] text-slate-600 mb-2">juz {reviewAyah.juz ?? 'not given'} · page {reviewAyah.page ?? 'not given'} · {reviewAyah.juz_page_basis}</p>
               )}
-              <div data-testid="listen-reference" className="mb-2">
-                <button type="button" onClick={() => startListening()} disabled={busy === 'listen'}
-                  className="text-[9px] font-bold text-sky-400 hover:text-sky-300 underline underline-offset-2">
-                  {busy === 'listen' ? 'Fetching…' : 'Listen to a reference recitation'}
-                </button>
-                {reciters && reciters.length > 1 && (
-                  <select aria-label="Reciter" value={reciterId ?? ''} onChange={e => startListening(Number(e.target.value))}
-                    className="ml-2 text-[9px] bg-slate-900 border border-slate-800 rounded text-slate-300">
-                    {reciters.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
-                  </select>
-                )}
-                {listenRefusal && <p data-testid="listen-refusal" className="text-[9px] text-amber-300/90 mt-1">{listenRefusal}</p>}
-                {listen && !listenVerse && (
-                  <p data-testid="listen-no-timing" className="text-[9px] text-amber-300/90 mt-1">
-                    The publisher gives no timing for {reviewRef}, so this verse cannot be played by itself.
-                  </p>
-                )}
-                {listen && listenVerse && (
-                  <>
-                    {/* W1746 (M14) - before play, beside the player: what pressing play loads and who sees the address */}
-                    <p data-testid="listen-play-notice" className="text-[9px] text-amber-200/90 mt-1">{listen.play_notice}</p>
-                    <audio ref={audioRef} src={listen.audio_url} controls preload="none"
-                      onLoadedMetadata={onAudioReady} onPlay={onAudioPlay} onTimeUpdate={onAudioTime} className="mt-1 w-full h-8" />
-                    <p data-testid="listen-basis" className="text-[9px] text-slate-500 mt-1">
-                      {listen.credit}{listen.environment ? ` · ${listen.environment} service` : ''} · {listen.assessed_basis}
-                      {!wordsLight && ` · The words do not light: the publisher times ${listenVerse.words.length} word(s) and the text shown has ${shownWords.length}.`}
-                    </p>
-                  </>
-                )}
-              </div>
+              <ReferencePlayer verseRef={reviewRef} shownWords={shownWords} onLit={setLitWord} />
               {/* W640 — a SOURCED translation of the meanings, shown only when asked for, in its own block
                   under its own label: the translator, the year, the licence basis and the server's statement
                   that it is not the Qur'an all travel with the words. Never composed by a model. */}
@@ -581,7 +507,7 @@ export const QEPStudio: React.FC = () => {
               )}
               <div className="pt-2 border-t border-slate-900">
                 <p className="text-[9px] font-black uppercase text-slate-500 mb-1">written recall check — TEXT only</p>
-                <textarea value={recallText} onChange={e => setRecallText(e.target.value)} rows={2} dir="rtl"
+                <textarea aria-label="Your written recall of the verse being reviewed" value={recallText} onChange={e => setRecallText(e.target.value)} rows={2} dir="rtl"
                   className="w-full text-base font-arabic bg-slate-900 border border-slate-800 rounded-lg p-2 text-white mb-1.5"
                   placeholder="اكتب الآية من الذاكرة…" />
                 <Button onClick={checkRecall} disabled={busy === 'recall' || !recallText.trim()} className="bg-slate-900 text-aura text-[10px]">

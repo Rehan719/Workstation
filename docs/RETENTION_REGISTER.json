@@ -1907,6 +1907,24 @@
    }
   },
   {
+   "store": "qep_lessons.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/religious_domain/lessons.py:_store_path"
+   ],
+   "lives": [
+    "qep_lessons.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: nothing in the tree writes it (W1773, merged round M24: the Quran platform's lesson records and their versioned decisions, written once a track opens by the Owner's named author and a scholar rostered for it; no track is open); it holds no learner's data, only a lesson's author id and each decision's scholar roster id and entering account",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
    "store": "qep_production.json",
    "kind": "data_root_join",
    "writer": [

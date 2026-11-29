@@ -231,6 +231,14 @@ jobs:
             -o /dev/null || echo "seed failed — the smoke will still check the honest empty state"
       - name: Browser smoke
         run: node scripts/browser_smoke.mjs http://localhost:8010
+      #  W1774 (merged round M24, 2026-11-29; FU-1924) - THE ADULT MEMORISATION JOURNEY, driven at 375px and 1280px,
+      #  keyboard only, the Quran text source and the recitation publisher stood in by the app's own captures (no
+      #  credential, no outside address). One step in this job, after the smoke: it reuses the job's install, build,
+      #  browser and backend, so a green run spends only the journey's own run (about 25 s for both widths on the
+      #  build machine; about a minute expected on a 2-CPU runner) and nothing else; bounded at 3 minutes, never retried.
+      - name: Adult memorisation journey (keyboard only, 375px and 1280px)
+        timeout-minutes: 3
+        run: node scripts/qep_journey.mjs http://localhost:8010
 
   frontend:
     name: Frontend — typecheck + production build

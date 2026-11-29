@@ -29136,7 +29136,7 @@
       "slot": "P5.17",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "2026-11-29, W1773 (merged round M24, with W1774): built - scripts/qep_journey.mjs drives the adult journey at 375px and 1280px, keyboard only, every control found by its accessible name, the eight steps and the three failure cases (422, 503, 503), the publisher stood in by the app's own captures; Spine CI runs it as one step of the browser smoke job, bounded at 3 minutes; the coverage row qep-adult-memorisation-journey is a journey (held by test_w1774_listening_is_offered_beside_practice_with_its_reciter_and_riwayah_and_the_adult_journey_is_driven, S3). Driven green at both widths on the build machine only. Review 1 (2026-11-29) held the close: this row closes on the journey step's first green run in Spine CI, citing that run's log, and stays open until then.",
       "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a first-release round of P5.17, the Quran platform's item; no route claims the Quran platform's files"
     },
     {
@@ -29152,8 +29152,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1773",
       "note": "",
       "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a first-release round of P5.17, the Quran platform's item; no route claims the Quran platform's files",
       "tier": 3,
@@ -29162,7 +29162,11 @@
         "file": "apps/workstation-superapp/src/components/QEPStudio.tsx",
         "by": "W1730",
         "on": "2026-11-29"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Reference listening is offered only beside a review card and the player does not show the recitation's riwayah (restart round R5)\". Built in W1773 (merged round M24, with W1774; 2026-11-29; the brief W1774): one player (components/qep/ReferencePlayer.tsx) on the review card and on the hidden-verse card, where it reveals nothing; beside it the reciter's name and the riwayah as the publisher states it, or not declared, the credit naming the reciter; the words light only when the server finds the publisher's timings are for the text shown, word for word (letters compared as a written recall is), and otherwise the page says timings for a different text; a playback speed of 0.75x to 1.25x for a human recording only. The Owner's local real-credential check is recorded when the Owner runs it (a dated note, not a condition of this close). Held by test_w1774_listening_is_offered_beside_practice_with_its_reciter_and_riwayah_and_the_adult_journey_is_driven (S1, S2) and the two rendered tests.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1926",
@@ -29321,8 +29325,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1773",
       "note": "",
       "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a later item of the restart, not first release; no route claims the Quran platform's files",
       "tier": 3,
@@ -29331,7 +29335,11 @@
         "file": "agentic_core/api/scholar_review.py",
         "by": "W1730",
         "on": "2026-11-29"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No lesson record schema or reviewer track exists for the Quran platform's curriculum (restart later item d)\". Built in W1773 (merged round M24, with W1774; 2026-11-29; the brief W1773): docs/QEP_LESSON_SCHEMA.json is the lesson record schema (author id, objective, passage id, tradition, example or permitted audio, activity, track, state and versioned decisions, each with its type and rule), read by agentic_core/religious_domain/lessons.py, which refuses a content field, any Arabic, an unknown field and publishable without a versioned decision of the current version by a scholar rostered for its track; the scholar roster's entries carry tracks (agentic_core/api/scholar_review.py), each an open track (a register row held current; none is chosen yet), and a decision on a lesson (POST /api/v1/scholar-review/decide, key qep-lesson:<id>) counts only from a scholar rostered for its track, entered under the roster's id with the record's version and hash. No lesson content, no approval. Held by test_w1773_a_lesson_has_a_record_and_a_reviewer_track_before_any_content_and_a_learner_can_reach_the_verses_lessons (L1, L2).",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1933",
@@ -29417,8 +29425,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1773",
       "note": "",
       "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a later item of the restart, not first release; no route claims the Quran platform's files",
       "tier": 3,
@@ -29427,7 +29435,11 @@
         "file": "agentic_core/religious_domain/api.py",
         "by": "W1730",
         "on": "2026-11-29"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A learner cannot read the lessons about the verse being practised (restart later item h)\". Built in W1773 (merged round M24, with W1774; 2026-11-29; the brief W1773): GET /api/v1/qep/lessons?passage=<the passage id> lists the lessons about that verse a scholar rostered for its track approved at their current version, through the same passage catalogue the practice answers name their verses by (passages.py); none exists, and the answer says \"No lesson about this verse has been approved by a rostered scholar yet\"; hold H09 shows a review account the drafts, marked. The hidden-verse card links the verse being practised to its lessons and says the server's sentence (HifzPractice.listen.test.tsx). Held by test_w1773_a_lesson_has_a_record_and_a_reviewer_track_before_any_content_and_a_learner_can_reach_the_verses_lessons (L3, L4).",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1937",

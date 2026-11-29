@@ -35,7 +35,8 @@ function serve(optedIn: boolean) {
     '/api/v1/qep/ayah/1/2': captured.ayah_1_2,
     '/api/v1/qep/recitation/reciters': captured.reciters,
     //  the captured answer carries no timings (no tracked file holds a publisher's saved shape): made-up ones for 1:2
-    '/api/v1/qep/recitation/audio/1?reciter_id=7': { status: 200, body: { ...captured.audio.body, verses: [TIMED] } },
+    //  W1774 (M24) - the player asks for the verse it plays, so the server can check the timings against its text
+    '/api/v1/qep/recitation/audio/1?reciter_id=7&verse=2': { status: 200, body: { ...captured.audio.body, verses: [TIMED] } },
   };
   const sent: { url: string; body?: unknown }[] = [];
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {

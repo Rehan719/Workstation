@@ -108,6 +108,15 @@
     "scripts/round_tools/captures/w1071_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/components/HifzPractice.listen.fixture.json": {
+   "written_by": [
+    "W1773"
+   ],
+   "how": "W1773 (merged round M24): HifzPractice.listen.fixture.json captured from the app's own routes on the built tree, as W1723 and W1729 captured the practice's and the player's (usage: w1773_capture_listen.py TREE OUT). Its script (w1773_capture_listen.py) is not kept in the tree: it stands in for the Quran content provider's module, which only the religious-domain API may import (test_w1724's census of its uses).",
+   "not_kept": [
+    "w1773_capture_listen.py"
+   ]
+  },
   "apps/workstation-superapp/src/components/InstrumentCellPanel.fixture.json": {
    "written_by": [
     "W1061"
@@ -1258,13 +1267,14 @@
   "w1237_capture.py": "it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch",
   "w1672_capture.py": "it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch",
   "w1673_capture.py": "it names the tester sandbox's variable, which only the sandbox's own two files may name",
+  "w1681_capture.py": "it takes a switch off in its own process (os.environ.pop of the sign-in switch), which no tracked file may do; the tree's tests set one only through monkeypatch (review 1 of M15)",
   "w1687_capture.py": "it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch",
   "w1692_capture.py": "it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch",
   "w1693_capture.py": "it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch",
   "w1700_capture.py": "it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch",
   "w1706_capture.py": "it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch",
-  "w1729_capture_consent.py": "it imports the Quran content provider's module, which only the religious-domain API may import (test_w1724's census of its uses)",
   "w1722_capture.py": "its code builds an address on an outside host",
-  "w1681_capture.py": "it takes a switch off in its own process (os.environ.pop of the sign-in switch), which no tracked file may do; the tree's tests set one only through monkeypatch (review 1 of M15)"
+  "w1729_capture_consent.py": "it imports the Quran content provider's module, which only the religious-domain API may import (test_w1724's census of its uses)",
+  "w1773_capture_listen.py": "it stands in for the Quran content provider's module, which only the religious-domain API may import (test_w1724's census of its uses)"
  }
 }

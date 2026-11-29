@@ -52,6 +52,7 @@ _ENVIRONMENTS = {
 DEFAULT_ENVIRONMENT = "prelive"
 _CHAPTER_AUDIO = "/content/api/v4/chapter_recitations/{reciter_id}/{chapter}"
 _CHAPTER_RECITERS = "/content/api/v4/resources/chapter_reciters"
+_VERSE_WORDS = "/content/api/v4/verses/by_key/{verse_key}"          # W1774 - the publisher's words, to compare only
 _EARLY_S = 120          # a token is replaced this long before the publisher's stated expiry
 CREDIT = "Audio and word timings from the Quran Foundation (quran.foundation), fetched for this request and not stored."
 
@@ -155,7 +156,7 @@ async def _access_token(client: httpx.AsyncClient) -> str:
         raise PublisherRefused(f"the publisher's sign-in service could not be reached ({type(e).__name__})") from None
     if resp.status_code != 200:
         raise PublisherRefused("the publisher's sign-in service did not issue a token", resp.status_code)
-    body = resp.json()
+    body = _body(resp, "sign-in")                    # review 2 of M24 - a reply that is not JSON refuses (502), never a 500
     value = body.get("access_token")
     if not value:
         raise PublisherRefused("the publisher's sign-in service answered without a token", resp.status_code)
@@ -178,7 +179,20 @@ async def _get(path: str, params: Optional[Dict[str, Any]] = None) -> Dict[str, 
         _token.update(value=None, expires_at=0.0)        # a refused token is not offered again
     if resp.status_code != 200:
         raise PublisherRefused("the publisher's content service did not return the content", resp.status_code)
-    return resp.json()
+    return _body(resp, "content")
+
+
+def _body(resp, service: str) -> Dict[str, Any]:
+    """Review 2 of M24 (2026-11-29) - probed: a publisher's reply that was not JSON raised out of the audio route as a
+    500. A reply that is not a JSON object is the publisher's refusal (the routes answer 502 with a sentence); what it
+    said is neither returned nor logged."""
+    try:
+        body = resp.json()
+    except ValueError:
+        body = None
+    if not isinstance(body, dict):
+        raise PublisherRefused(f"the publisher's {service} service answered in a form this platform does not read")
+    return body
 
 
 async def chapter_audio(chapter: int, reciter_id: int) -> Dict[str, Any]:
@@ -200,4 +214,29 @@ async def chapter_reciters() -> Dict[str, Any]:
     """The reciters the publisher offers whole-chapter audio for. Names are the publisher's own."""
     body = await _get(_CHAPTER_RECITERS)
     rows = body.get("reciters") if isinstance(body, dict) else None
-    return {"reciters": [{"id": r.get("id"), "name": r.get("name")} for r in (rows or []) if isinstance(r, dict)]}
+    #  W1774 (FU-1925) - the riwayah as the publisher states it (its "qirat"), or None, said "not declared" by the page:
+    #  never filled in from anywhere else
+    return {"reciters": [{"id": r.get("id"), "name": r.get("name"), "riwayah": _stated_riwayah(r)}
+                         for r in (rows or []) if isinstance(r, dict)],
+            "riwayah_basis": ("each reciter's riwayah as the publisher states it, or not declared where it states none; "
+                              "nothing is filled in")}
+
+
+def _stated_riwayah(r: Dict[str, Any]) -> Optional[str]:
+    q = r.get("qirat")
+    name = q.get("name") if isinstance(q, dict) else q
+    return name.strip() if isinstance(name, str) and name.strip() else None
+
+
+async def verse_words(verse_key: str) -> list:
+    """W1774 (FU-1925) - the publisher's own words of one verse, in order, so its word timings can be checked against
+    the text shown (religious_domain/api.py _timings_said). Compared in the request that asks and never returned,
+    stored or logged. Like the two paths above, taken from the publisher's reference pages and not yet called with
+    real credentials."""
+    body = await _get(_VERSE_WORDS.format(verse_key=verse_key), {"words": "true", "word_fields": "text_uthmani"})
+    verse = body.get("verse") if isinstance(body, dict) else None
+    words = verse.get("words") if isinstance(verse, dict) else None
+    if not isinstance(words, list):
+        raise PublisherRefused("the publisher answered without the words of this verse", 200)
+    return [str(w.get("text_uthmani") or w.get("text") or "") for w in words
+            if isinstance(w, dict) and w.get("char_type_name", "word") == "word"]

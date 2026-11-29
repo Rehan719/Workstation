@@ -65966,28 +65966,39 @@ def test_w717_a_reference_recitation_is_listened_to_and_nothing_listens_to_the_l
     import pathlib
     import re
     root = pathlib.Path(__file__).resolve().parents[1]
+    #  CHANGED ON PURPOSE (W1774, merged round M24, round 1773, 2026-11-29): the player is components/qep/ReferencePlayer.tsx,
+    #  shared by the review card and the hidden-verse card (FU-1925). The review card gives it the text shown and lights
+    #  the word it names; it names one only when the server found the publisher's timings are for that text, word for
+    #  word, never by their count; otherwise the server's sentence says why nothing lights
     studio_src = _code_only((root / "apps/workstation-superapp/src/components/QEPStudio.tsx").read_text(encoding="utf-8"))
-    flat = " ".join(studio_src.split())
+    player_src = _code_only((root / "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx").read_text(
+        encoding="utf-8"))
+    sflat = " ".join(studio_src.split())
+    flat = " ".join(player_src.split())
     handler = flat.split("const startListening", 1)[1].split("const onAudioReady", 1)[0]
-    block = flat.split('data-testid="listen-reference"', 1)[1].split("{!meaning && (", 1)[0]
+    block = flat.split('data-testid="listen-reference"', 1)[1]
 
     #  1. FETCHED ONLY WHEN ASKED FOR: both calls live in the click handler and nowhere else on the page
     assert "/api/v1/qep/recitation/reciters" in handler and "/api/v1/qep/recitation/audio/" in handler
-    assert flat.count("/api/v1/qep/recitation/") == 2, "a recitation call was added outside the handler"
+    assert flat.count("/api/v1/qep/recitation/") == 2 and sflat.count("/api/v1/qep/recitation/") == 0, (
+        "a recitation call was added outside the handler")
     assert "onClick={() => startListening()}" in block
     #  2. THE DEFAULT RECITER IS CHOSEN BY THE PUBLISHER'S OWN NAME, never by a number typed into the page
-    assert "/husar/i.test(r.name)" in handler and not re.search(r"reciter_id=\d", flat) and not re.search(r"setReciterId\(\d", flat)
+    assert "/husar/i.test(r.name)" in handler and not re.search(r"reciter_id=\d", flat + sflat) and not re.search(
+        r"setReciterId\(\d", flat)
     assert "onChange={e => startListening(Number(e.target.value))}" in block, "the learner cannot choose a reciter"
-    #  3. ONE VERSE, THEN IT STOPS; the words light only when the publisher's count matches the text shown
+    #  3. ONE VERSE, THEN IT STOPS; the words light only on the server's word-for-word verdict for the text shown
     assert "if (ms >= listenVerse.to_ms) { a.pause();" in flat
     #     ...and play begins the verse again (driven in the browser: after the verse ended, play did nothing)
     assert "if (ms < listenVerse.from_ms || ms >= listenVerse.to_ms - 50) a.currentTime = listenVerse.from_ms / 1000;" in flat
     assert "onPlay={onAudioPlay}" in block
-    assert "const wordsLight = !!listenVerse && listenVerse.words.length === shownWords.length;" in flat
-    assert "{wordsLight ? shownWords.map(" in flat and ": reviewAyah.text_arabic} </p>" in flat
-    assert "The words do not light: the publisher times" in block
+    assert "const wordsLight = !!listenVerse && !!shownWords && timings?.matches === true;" in flat
+    assert "if (!wordsLight) return;" in flat and "words.length ===" not in flat
+    assert "<ReferencePlayer verseRef={reviewRef} shownWords={shownWords} onLit={setLitWord} />" in sflat
+    assert "{litWord !== null ? shownWords.map(" in sflat and ": reviewAyah.text_arabic} </p>" in sflat
+    assert "{timings.said}" in block
     #     the text shown is the fetched text, split on spaces and never rewritten
-    assert "const shownWords = reviewAyah ? reviewAyah.text_arabic.trim().split(/\\s+/) : [];" in flat
+    assert "const shownWords = reviewAyah ? reviewAyah.text_arabic.trim().split(/\\s+/) : [];" in sflat
     #  4. WHAT IT IS travels with it: the credit, the service, and the server's own statement that nothing is assessed
     for said in ("{listen.credit}", "{listen.assessed_basis}", "listen.environment"):
         assert said in block, said
@@ -65996,7 +66007,7 @@ def test_w717_a_reference_recitation_is_listened_to_and_nothing_listens_to_the_l
     assert "{listen && !listenVerse && (" in block and "cannot be played by itself" in block
     #  6. NOTHING LISTENS, RECORDS OR ASSESSES
     for banned in ("getusermedia", "mediarecorder", "speechrecognition"):
-        assert banned not in flat.lower(), banned
+        assert banned not in (flat + sflat).lower(), banned
     for banned in ("score", "grade", "accuracy", "mistake", "correct"):
         assert banned not in (handler + block).lower(), banned
     #  7. THE SERVER'S SIDE OF THE SAME WORDS: a refusal reaches the page as a sentence, and an answer says it assesses nothing
@@ -70008,7 +70019,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     "scripts/audit_calibration.py",
                     #  W1738 (merged round M23, 2026-11-29), ON PURPOSE: the page-guard census refuses a spine or a
                     #  page tree it read nothing of, and the regulators' walk one that reached nothing past its roots
-                    "scripts/page_guard_census.py", "scripts/regulator_reach.py"]
+                    "scripts/page_guard_census.py", "scripts/regulator_reach.py",
+                    #  CHANGED ON PURPOSE (W1774, merged round M24, round 1773, 2026-11-29): the adult journey refuses when
+                    #  its captures cannot be read ("examined nothing", exit 2)
+                    "scripts/qep_journey.mjs"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -88383,9 +88397,13 @@ def test_w1073_fu1260_the_quran_studio_says_a_verse_only_under_the_reference_ask
     assert "    reviewing.current = ref;\n" in qs and "if (reviewing.current === ref) setReviewAyah(d);" in qs
     for guarded in ("if (reviewing.current === forRef) setMeaning(d);",
                     "if (reviewing.current === forRef) setReviewResult(d);",
-                    "if (reviewing.current === forRef) setRecall(d.comparison);",
-                    "if (reviewing.current === forRef) setListen(heard);"):
+                    "if (reviewing.current === forRef) setRecall(d.comparison);"):
         assert guarded in qs, guarded
+    #  CHANGED ON PURPOSE (W1774, merged round M24, round 1773, 2026-11-29): the reference recitation is the shared player's
+    #  (components/qep/ReferencePlayer.tsx, FU-1925), which says an answer only under the verse it was asked for
+    _w1774_rp = _code_only((src / "qep/ReferencePlayer.tsx").read_text(encoding="utf-8"))
+    assert "if (asked.current === forRef) setListen(heard);" in _w1774_rp and "asked.current = verseRef;" in _w1774_rp
+    assert "<ReferencePlayer verseRef={reviewRef} " in qs
     assert "setErr(" not in qs and "{err &&" not in qs, "a failure is said in one line at the top of the studio again"
     for card in ("qep-reader-error", "qep-review-error", "qep-lesson-error"):
         assert f'data-testid="{card}"' in qs, card
@@ -119778,7 +119796,11 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
                           ("Install Chromium for Playwright", "a5de68a5fc77"),
                           ("Start the backend (serves the built SPA)", "793cc387eef9"),
                           ("Seed one change request (so the data-vs-page assertion is not vacuous)", "4594152e155a"),
-                          ("Browser smoke", "6dad301087f7")],
+                          ("Browser smoke", "6dad301087f7"),
+                          #  CHANGED ON PURPOSE (W1774, merged round M24, round 1773, 2026-11-29): the adult memorisation
+                          #  journey (FU-1924): one step after the smoke, reusing the job's install, build, browser and
+                          #  backend, bounded at 3 minutes (the job's limit stays 15)
+                          ("Adult memorisation journey (keyboard only, 375px and 1280px)", "28efe55ee2fc")],
         "frontend": [("actions/checkout@v4", "766ebdf12b41"), ("actions/setup-node@v4", "44551d461430"),
                      ("Install workspace dependencies", "d84b2b52abd0"),
                      ("Typecheck + build (tsc && vite build)", "140c42caa0b2"),
@@ -141358,7 +141380,12 @@ def test_w1746_the_privacy_facts_are_measured_and_the_cheap_minimisations_hold(c
     assert "drill=" not in drill and 'grep "GET /health/drill-$1 "' in drill and drill.count("/health/drill-") == 5
 
     #  L4. THE PLAYER LOADS NOTHING BEFORE PLAY, AND SAYS SO FIRST
-    studio = _code_only((root / "apps/workstation-superapp/src/components/QEPStudio.tsx").read_text(encoding="utf-8"))
+    #  CHANGED ON PURPOSE (W1774, merged round M24, round 1773, 2026-11-29): the one player is components/qep/ReferencePlayer.tsx,
+    #  on the review card and the hidden-verse card; neither card carries an audio element of its own
+    for _w1774_card in ("QEPStudio.tsx", "HifzPractice.tsx"):
+        assert "<audio" not in (root / "apps/workstation-superapp/src/components" / _w1774_card).read_text(encoding="utf-8")
+    studio = _code_only((root / "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx").read_text(
+        encoding="utf-8"))
     tags = re.findall(r"<audio\b[^>]*>", studio)
     assert len(tags) == 1 and 'preload="none"' in tags[0] and "src={listen.audio_url}" in tags[0], tags
     flat = " ".join(studio.split())
@@ -147110,3 +147137,443 @@ def test_w1763_a_change_decision_binds_to_the_body_read_and_the_regulators_reach
     assert client.post(f"/api/v1/cca/{a_cid}/twin-prevalidate", headers=H["adm"]).status_code == 200
     own = client.post(f"/api/v1/cca/{a_cid}/review", headers=H["a"], json={"reviewer_notes": "w1763 A"})
     assert own.status_code == 200 and own.json()["status"] in ("approved", "under_review", "rejected"), own.text[:300]
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1773 and W1774 (merged round M24, "Religious 3: lesson records, reference listening"; round 1773; P5.17).
+#  W1773: a lesson has a record and a reviewer track before any content, and a learner reaches the lessons about the
+#  verse being practised (FU-1932, FU-1936). W1774: listening beside practice says its reciter and riwayah, checks its
+#  timings against the word text, offers a speed for human audio, and the adult journey is driven (FU-1925, FU-1924).
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+_M24_ARABIC = __import__("re").compile("[" + "".join(f"{chr(a)}-{chr(b)}" for a, b in (
+    (0x600, 0x6FF), (0x750, 0x77F), (0x8A0, 0x8FF), (0xFB50, 0xFDFF), (0xFE70, 0xFEFF))) + "]")
+
+
+def _m24_root():
+    import pathlib
+    return pathlib.Path(__file__).resolve().parents[1]
+
+
+def _m24_tracks(monkeypatch, tmp_path):
+    """Two made-up open tracks, each on a made-up register row held current; the roster, the review store and the lesson
+    store on this test's own files (discarded with tmp_path)."""
+    import copy
+    from agentic_core.api import scholar_review as sr
+    from agentic_core.religious_domain import lessons as ls
+    from agentic_core.religious_domain import passages as ps
+    sch = copy.deepcopy(ls.schema())
+    sch["tracks"] = [{"id": "w1773-track-a", "register_row": "w1773-made-up-row-a"},
+                     {"id": "w1773-track-b", "register_row": "w1773-made-up-row-b"},
+                     {"id": "w1773-track-shut", "register_row": "w1773-made-up-row-withdrawn"}]
+    rows = {**(ps.register_rows() or {}),
+            "w1773-made-up-row-a": {"id": "w1773-made-up-row-a", "status": "current"},
+            "w1773-made-up-row-b": {"id": "w1773-made-up-row-b", "status": "current"},
+            "w1773-made-up-row-withdrawn": {"id": "w1773-made-up-row-withdrawn", "status": "replaced"}}
+    monkeypatch.setattr(ls, "schema", lambda: sch)
+    monkeypatch.setattr(ps, "register_rows", lambda: rows)
+    monkeypatch.setattr(sr, "_roster_path", lambda: tmp_path / "w1773_roster.json")
+    monkeypatch.setattr(sr, "_review_path", lambda: tmp_path / "w1773_review.json")
+    monkeypatch.setattr(sr, "RETIRED_STORE", str(tmp_path / "w1773_retired.json"))     # review 2 - the kept record too
+    monkeypatch.setattr(ls, "_store_path", lambda: tmp_path / "w1773_lessons.json")
+    return sch
+
+
+def _m24_record(pid, track="w1773-track-a", **kw):
+    return {"lesson_id": "w1773-made-up-lesson", "version": 1, "author_id": "w1773-made-up-author",
+            "objective": "a made-up objective: recall the verse after hearing it once", "passage_id": pid,
+            "tradition": "a made-up tradition", "example_or_audio": {"kind": "example", "register_row": "tanzil-text-licence",
+                                                                      "passage_id": pid},
+            "activity": "listen, then recall", "track": track, "state": "draft", "decisions": [], **kw}
+
+
+def test_w1773_a_lesson_has_a_record_and_a_reviewer_track_before_any_content_and_a_learner_can_reach_the_verses_lessons(
+        client, monkeypatch, tmp_path):
+    """W1773 (merged round M24; P5.17, FU-1932 and FU-1936; the Owner's ruling of 2026-11-22 on the lesson schema).
+    L1 THE SCHEMA: docs/QEP_LESSON_SCHEMA.json is the one schema (lessons.py reads it, no copy); a record with every field
+       and no content validates; a content field, any Arabic, a field the schema does not name, or "publishable" without
+       a versioned decision is refused; no track is open in the tree and no roster entry has a track;
+    L2 TRACKS: POST /roster refuses a track that is not open (a register row not held current) and writes nothing; a
+       decision on a lesson (POST /scholar-review/decide, "qep-lesson:<id>") from a made-up scholar rostered on another
+       track is refused and writes nothing; from one on the lesson's track it is accepted, entered under the roster's id
+       with the record's version and hash; an edit after it is a new version no decision covers (test data only, on
+       this test's own files);
+    L3 THE READ: GET /api/v1/qep/lessons?passage=<the practice answer's passage id> answers the empty list with "No lesson
+       about this verse has been approved by a rostered scholar yet"; a bad passage id or a verse that is not one is
+       422; hold H09 shows the drafts, marked, to a review account only;
+    L4 THE CARD: the hidden-verse card links the verse being practised to its lessons by passage id and says the
+       server's sentence (HifzPractice.listen.test.tsx renders it); no page types the sentence."""
+    import json
+    root = _m24_root()
+    from agentic_core.api import scholar_review as sr
+    from agentic_core.religious_domain import lessons as ls
+
+    #  L1 - THE SCHEMA, as the tree holds it
+    raw = (root / "docs/QEP_LESSON_SCHEMA.json").read_text(encoding="utf-8")
+    on_disk = json.loads(raw)
+    assert raw == json.dumps(on_disk, indent=1, ensure_ascii=False) + "\n" and ls.schema() == on_disk
+    assert on_disk["tracks"] == [] and ls.open_track_ids() == [], "a track is open in the tree"
+    assert set(on_disk["fields"]) == {"lesson_id", "version", "author_id", "objective", "passage_id", "tradition",
+                                      "example_or_audio", "activity", "track", "state", "decisions"}
+    assert all(f["type"] and len(f["rule"]) > 20 for f in on_disk["fields"].values())
+    assert "content" in on_disk["content_fields_refused"] and "OWNER RULING 2026-11-22" in on_disk["ruling"]
+    assert not _M24_ARABIC.search(raw)
+    lessons_src = (root / "agentic_core/religious_domain/lessons.py").read_text(encoding="utf-8")
+    assert '"fields": {' not in lessons_src and "SCHEMA_FILE" in lessons_src, "the schema is copied into the module"
+    #  the roster in the tree: nobody is rostered on a track
+    assert all(not (e or {}).get("tracks") for e in sr.roster().values())
+
+    sch = _m24_tracks(monkeypatch, tmp_path)
+    assert ls.open_track_ids() == ["w1773-track-a", "w1773-track-b"], "a withdrawn register row opened a track"
+    from agentic_core.religious_domain import api as RD
+
+    async def _placeholder(s, a):            # made-up words: no Quran text, and no source is reached
+        return "w1773a w1773b w1773c"
+    monkeypatch.setattr(RD, "fetch_ayah_arabic", _placeholder)
+    hidden = client.get("/api/v1/qep/hifz/practice/1/1")
+    assert hidden.status_code == 200, hidden.text
+    pid = hidden.json()["passage_id"]
+    rec = _m24_record(pid)
+    assert ls.validate(rec) == [], ls.validate(rec)
+    said = " | ".join(ls.validate({**rec, "content": "made-up lesson text"}))
+    assert "content fields are absent in this round" in said, said
+    for bad in ({**rec, "lesson_text": "x"}, {**rec, "body": "x"}, {**rec, "explanation": "x"}, {**rec, "notes": "x"},
+                {**rec, "objective": "recall " + chr(0x627) + chr(0x628)}, {**rec, "passage_id": "1:1"},
+                {**rec, "state": "publishable"}, {**rec, "version": 0},
+                {**rec, "example_or_audio": {"kind": "example", "register_row": "r", "text": "x"}},
+                {k: v for k, v in rec.items() if k != "author_id"}):
+        assert ls.validate(bad), ("L1: a record the schema refuses validated", sorted(bad))
+    assert any("publishable needs a versioned review decision" in p for p in ls.validate({**rec, "state": "publishable"}))
+
+    #  L2 - TRACKS ON THE ROSTER, through the routes
+    roster_file = tmp_path / "w1773_roster.json"
+    r = client.post("/api/v1/scholar-review/roster", json={"scholar_id": "w1773-made-up-scholar-x", "name": "Made Up X",
+                                                           "credential": "made up", "tracks": ["w1773-track-shut"]})
+    assert r.status_code == 422 and "not an open lesson track" in r.json()["detail"] and not roster_file.exists(), r.text
+    for sid, track in (("w1773-made-up-scholar-a", "w1773-track-a"), ("w1773-made-up-scholar-b", "w1773-track-b")):
+        r = client.post("/api/v1/scholar-review/roster", json={"scholar_id": sid, "name": f"Made Up {sid[-1].upper()}",
+                                                               "credential": "made up", "tracks": [track]})
+        assert r.status_code == 200 and r.json()["tracks"] == [track], r.text
+    assert client.get("/api/v1/scholar-review/status").json()["roster"]["w1773-made-up-scholar-b"]["tracks"] == [
+        "w1773-track-b"]
+    #  review 2 (2026-11-29) - a decision handed in with a record is not taken: only decide() records one
+    forged = {"version": 1, "record_hash": ls.record_hash(rec), "scholar_id": "w1773-made-up-scholar-a",
+              "track": "w1773-track-a", "spell": "w1773-made-up-spell", "decision": "approved", "at": "made up",
+              "entered_by": "made up", "attestation": "made up", "note": None}
+    taken, problems = ls.put_record({**rec, "decisions": [forged]})
+    assert problems == [] and taken["decisions"] == [], ("review 2: a forged decision was taken with the record", taken)
+    stored, problems = ls.put_record(rec)
+    assert problems == [] and stored["state"] == "draft" and stored["decisions"] == [], problems
+    assert ls.put_record(_m24_record(pid, track="w1773-track-shut"))[1], "a record on a shut track was written"
+    assert ls.put_record({**rec, "state": "publishable"})[1], "a record was written publishable"
+    store_file = tmp_path / "w1773_lessons.json"
+    before = store_file.read_bytes()
+    key = ls.KEY_PREFIX + rec["lesson_id"]
+    wrong = client.post("/api/v1/scholar-review/decide", json={"content_key": key, "scholar_id": "w1773-made-up-scholar-b",
+                                                               "approve": True})
+    assert wrong.status_code == 409 and "not rostered for this lesson's track" in wrong.json()["detail"], wrong.text
+    nobody = client.post("/api/v1/scholar-review/decide", json={"content_key": key, "scholar_id": "w1773-not-rostered",
+                                                                "approve": True})
+    assert nobody.status_code == 409 and store_file.read_bytes() == before, nobody.text
+    assert json.loads(before)[rec["lesson_id"]]["decisions"] == [], "L2: a refused decision was recorded"
+    #  review 2 - a roster entry carrying the track but no spell on it (an entry not made by add_scholar) decides nothing
+    _r = json.loads(roster_file.read_text(encoding="utf-8"))
+    roster_file.write_text(json.dumps({**_r, "w1773-made-up-scholar-old": {"name": "Made Up Old", "credential": "made up",
+                                       "added_by": "made up", "added_at": "made up", "tracks": ["w1773-track-a"]}}))
+    old = client.post("/api/v1/scholar-review/decide", json={"content_key": key, "scholar_id": "w1773-made-up-scholar-old",
+                                                             "approve": True})
+    assert old.status_code == 409 and "no current spell" in old.json()["detail"] and store_file.read_bytes() == before, old.text
+    roster_file.write_text(json.dumps(_r))
+    ok = client.post("/api/v1/scholar-review/decide", json={"content_key": key, "scholar_id": "w1773-made-up-scholar-a",
+                                                            "approve": True, "note": "made up"})
+    assert ok.status_code == 200, ok.text
+    body = ok.json()
+    d = body["record"]["decisions"][-1]
+    assert (body["ok"], body["reason"], body["record"]["state"]) == (True, "approved", "publishable"), body
+    assert (d["scholar_id"], d["track"], d["version"], d["record_hash"]) == (
+        "w1773-made-up-scholar-a", "w1773-track-a", 1, ls.record_hash(rec)), d
+    assert "Made Up" not in json.dumps(body), "a scholar's name was entered on the decision"
+    assert d["attestation"] == sr.ATTESTED and d["entered_by"] == "the Owner (single-user mode)"
+
+    #  L3 - THE READ: the approved made-up lesson is listed under its passage id, and nowhere else
+    listed = client.get("/api/v1/qep/lessons", params={"passage": pid})
+    assert listed.status_code == 200, listed.text
+    lb = listed.json()
+    assert [x["lesson_id"] for x in lb["lessons"]] == [rec["lesson_id"]] and lb["count"] == 1, lb
+    assert lb["lessons"][0]["decision"]["scholar_id"] == "w1773-made-up-scholar-a" and "drafts" not in lb
+    assert not _M24_ARABIC.search(json.dumps(lb, ensure_ascii=False)), "the lessons answer carries Arabic"
+    other = client.get("/api/v1/qep/lessons", params={"passage": pid.rsplit("/", 1)[0] + "/1:2"}).json()
+    assert other["lessons"] == [], other
+    #  an edit after the decision is a new version, which the decision does not cover
+    v2, problems = ls.put_record({**rec, "version": 2, "objective": "a changed made-up objective", "state": "in_review"})
+    assert problems == [] and len(v2["decisions"]) == 1, problems
+    assert client.get("/api/v1/qep/lessons", params={"passage": pid}).json()["lessons"] == []
+    assert ls.validate({**v2, "state": "publishable"}), "a decision on version 1 covered version 2"
+    #  a scholar taken off the track no longer makes their decision count
+    stored, _ = ls.put_record({**rec, "version": 3, "state": "in_review"})
+    assert client.post("/api/v1/scholar-review/decide", json={"content_key": key, "scholar_id": "w1773-made-up-scholar-a",
+                                                              "approve": True}).status_code == 200
+    assert len(client.get("/api/v1/qep/lessons", params={"passage": pid}).json()["lessons"]) == 1
+    client.post("/api/v1/scholar-review/roster", json={"scholar_id": "w1773-made-up-scholar-a", "name": "Made Up A",
+                                                       "credential": "made up", "tracks": ["w1773-track-b"]})
+    assert client.get("/api/v1/qep/lessons", params={"passage": pid}).json()["lessons"] == [], "an off-track approval counted"
+    #  review 1 (2026-11-29) - a lesson approved on a track whose register row is then withdrawn is no longer listed,
+    #  and a shut track's lesson is not decided on
+    client.post("/api/v1/scholar-review/roster", json={"scholar_id": "w1773-made-up-scholar-a", "name": "Made Up A",
+                                                       "credential": "made up", "tracks": ["w1773-track-a"]})
+    #  review 2 (2026-11-29) - an approval counts only in the roster spell it was made in: put back on the track, the
+    #  scholar decides again (their earlier approval stays recorded and counts for nothing)
+    assert client.get("/api/v1/qep/lessons", params={"passage": pid}).json()["lessons"] == [], (
+        "review 2: an approval from an earlier spell on the track counted again")
+
+    def _again():
+        r = client.post("/api/v1/scholar-review/decide", json={"content_key": key, "scholar_id": "w1773-made-up-scholar-a",
+                                                               "approve": True})
+        assert r.status_code == 200, r.text
+        return len(client.get("/api/v1/qep/lessons", params={"passage": pid}).json()["lessons"])
+    assert _again() == 1
+    #  a re-roster that keeps the track keeps the spell (the scholar never left it)
+    client.post("/api/v1/scholar-review/roster", json={"scholar_id": "w1773-made-up-scholar-a", "name": "Made Up A",
+                                                       "credential": "made up", "tracks": ["w1773-track-a", "w1773-track-b"]})
+    assert len(client.get("/api/v1/qep/lessons", params={"passage": pid}).json()["lessons"]) == 1
+    #  retired, then re-rostered on the same track: the approval of the current version counts no more until they decide
+    #  again in the new spell
+    rt = client.post("/api/v1/scholar-review/roster/w1773-made-up-scholar-a/retire", json={"reason": "made up"})
+    assert rt.status_code == 200, rt.text
+    assert client.get("/api/v1/qep/lessons", params={"passage": pid}).json()["lessons"] == []
+    client.post("/api/v1/scholar-review/roster", json={"scholar_id": "w1773-made-up-scholar-a", "name": "Made Up A",
+                                                       "credential": "made up", "tracks": ["w1773-track-a"]})
+    whole = client.get("/api/v1/qep/lessons", params={"passage": pid}).json()
+    assert whole["lessons"] == [] and whole["count"] == 0 and whole["said"] == ls.NONE_APPROVED + ".", (
+        "review 2: a retired and re-rostered scholar's earlier approval counted again", whole)
+    assert len(json.loads(store_file.read_text(encoding="utf-8"))[rec["lesson_id"]]["decisions"]) >= 3, (
+        "an earlier decision was dropped")
+    assert _again() == 1
+    from agentic_core.religious_domain import passages as _ps
+    _ps.register_rows()["w1773-made-up-row-a"]["status"] = "replaced"
+    assert client.get("/api/v1/qep/lessons", params={"passage": pid}).json()["lessons"] == [], "a shut track's lesson listed"
+    shut = client.post("/api/v1/scholar-review/decide", json={"content_key": key, "scholar_id": "w1773-made-up-scholar-a",
+                                                              "approve": True})
+    assert shut.status_code == 409 and "is not open" in shut.json()["detail"], shut.text
+    _ps.register_rows()["w1773-made-up-row-a"]["status"] = "current"
+    client.post("/api/v1/scholar-review/roster", json={"scholar_id": "w1773-made-up-scholar-a", "name": "Made Up A",
+                                                       "credential": "made up", "tracks": ["w1773-track-b"]})
+    #  review 1 - with sign-in on, the administrator's account, a W1672 reviewer's, a review account and a tester's
+    #  (a person's or an AI's) never decide on a lesson, rostered or not (403 before anything is read or written)
+    from agentic_core.auth import core as _core
+    monkeypatch.setattr(_core, "auth_enabled", lambda: True)
+    sa = "w1773-made-up-scholar-a"                  # on the roster: each refusal below is the account's kind, not that
+    for who in ({"username": sa, "role": "admin"}, {"username": sa, "role": _core.REVIEWER_ROLE},
+                {"username": sa, "role": "user", "review_mode": "child"}, None,
+                #  review 2 (2026-11-29) - FAILS CLOSED: a role or a mark a later round may add (P6.1), a tester's
+                #  marks, no role, and an account whose name is not on the roster
+                {"username": sa, "role": "teacher"}, {"username": sa, "role": "institution_admin"},
+                {"username": sa, "role": "user", "institution_id": "w1773-made-up-institution"},
+                {"username": sa, "role": "user", "teacher_of": ["w1773-made-up-class"]},
+                {"username": sa, "role": "user", "synthetic": True}, {"username": sa, "role": "user", "tester_role": "x"},
+                {"username": sa}, {"username": "w1773-not-rostered", "role": "user"}, {"role": "user"}):
+        assert ls.not_a_scholars_account(who) == ls.NOT_A_SCHOLARS_ACCOUNT, who
+    assert ls.not_a_scholars_account({"username": sa, "role": "user", "user_id": "w1773-made-up-id",
+                                      "created_at": "made up", "api_keys": [], "hashed_password": "made up"}) is None
+    monkeypatch.setattr(_core, "auth_enabled", lambda: False)
+    sr_src = " ".join((root / "agentic_core/api/scholar_review.py").read_text(encoding="utf-8").split())
+    assert ("why = _lessons.not_a_scholars_account(user) if why: raise HTTPException(status_code=403, detail=why)"
+            in sr_src and "attestation=OWN_ACCOUNT, user=user)" in sr_src), "a lesson decision asks no account check"
+
+    #  hold H09: a review account sees the drafts, marked; everyone else, and sign-in off, does not
+    from agentic_core import holds
+    from agentic_core.auth import core
+    monkeypatch.setattr(core, "auth_enabled", lambda: True)
+    monkeypatch.setattr(holds, "is_open", lambda h, u: h == "H09" and isinstance(u, dict) and u.get("username") == "w1773-rev")
+    seen = ls.lessons_answer(pid, {"username": "w1773-rev", "role": "user"})
+    assert [x["marked"] for x in seen["drafts"]] == [ls.DRAFT_MARK] and seen["band"] == holds.BAND, seen
+    assert "drafts" not in ls.lessons_answer(pid, {"username": "w1773-someone", "role": "user"})
+    monkeypatch.setattr(core, "auth_enabled", lambda: False)
+    assert "drafts" not in ls.lessons_answer(pid, {"username": "w1773-rev", "role": "user"})
+    reg = {r["id"]: r for r in json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))["holds"]}
+    assert reg["H09"]["built"] is True and reg["H09"]["site"]["file"] == "agentic_core/religious_domain/lessons.py"
+    assert reg["H09"]["released_on"] is None and 'is_open("H09", ' in lessons_src
+
+    #  L3 - the tree's own answer: none approved, said so; refusals are 422
+    monkeypatch.undo()
+    none = client.get("/api/v1/qep/lessons", params={"passage": pid})
+    assert none.status_code == 200, none.text
+    nb = none.json()
+    assert (nb["lessons"], nb["count"], nb["passage_id"]) == ([], 0, pid), nb
+    assert nb["said"] == "No lesson about this verse has been approved by a rostered scholar yet.", nb["said"]
+    assert nb["content_role"] == "platform" and nb["content_roles"] == {"lessons": "scholar_approved"}
+    assert "no lesson content is held yet" in nb["basis"] and "no track is open yet" in nb["tracks"]
+    for bad in ("1:1", "quran-uthmani/x/0:1", "quran-uthmani/x/1:8", "quran-uthmani/x/115:1", ""):
+        assert client.get("/api/v1/qep/lessons", params={"passage": bad}).status_code == 422, bad
+
+    #  L4 - THE CARD
+    app = root / "apps/workstation-superapp/src"
+    card = _code_only((app / "components/HifzPractice.tsx").read_text(encoding="utf-8"))
+    assert "/api/v1/qep/lessons?passage=${encodeURIComponent(pid)}" in card and "const pid = hidden?.passage_id;" in card
+    assert '{lessons.said}' in card and '{lessons.basis}' in card
+    for p in app.rglob("*.tsx"):
+        if ".test." not in p.name:
+            assert "has been approved by a rostered scholar" not in p.read_text(encoding="utf-8"), ("the page types the "
+                                                                                                   "server's sentence", p)
+    vt = (app / "components/HifzPractice.listen.test.tsx").read_text(encoding="utf-8")
+    assert "links the verse being practised to its lessons by passage id and says the server's sentence" in vt.replace("\\'", "'")
+
+
+def test_w1774_listening_is_offered_beside_practice_with_its_reciter_and_riwayah_and_the_adult_journey_is_driven(
+        client, monkeypatch):
+    """W1774 (merged round M24; P5.17, FU-1925 and FU-1924; the restart's rounds R5 and R4).
+    S1 ONE PLAYER: components/qep/ReferencePlayer.tsx, offered on the review card (given the text shown) and on the
+       hidden-verse card (given none, so it lights and reveals nothing); the reciter's name and the riwayah as the
+       publisher states it, or "not declared"; the words light only on the server's word-for-word verdict, never by a
+       count; the speed control (0.75x to 1.25x, the browser's playbackRate) only for a human recording;
+    S2 THE SERVER: the reciters' riwayah only as the publisher states it; with `verse`, timings_text compares the
+       publisher's words with the text shown word for word (letters, as the recall compares), and says "timings for a
+       different text" when they differ, when only the count agrees and when the words were not read; the publisher's
+       words are never in the answer; the answer says its audio is a human recording;
+    S3 THE JOURNEY: scripts/qep_journey.mjs names every step and failure case and both widths, drives by keyboard only
+       and finds every control by its accessible name, stands the publisher in by the app's own captures and uses no
+       credential; Spine CI runs it in the browser smoke job after the smoke, with a time limit; the coverage row is a
+       journey driven by this test."""
+    import json
+    import re
+    root = _m24_root()
+    app = root / "apps/workstation-superapp/src/components"
+
+    #  S1 - the player, on both cards
+    player = _code_only((app / "qep/ReferencePlayer.tsx").read_text(encoding="utf-8"))
+    flat = " ".join(player.split())
+    card = " ".join(_code_only((app / "HifzPractice.tsx").read_text(encoding="utf-8")).split())
+    studio = " ".join(_code_only((app / "QEPStudio.tsx").read_text(encoding="utf-8")).split())
+    hidden_block = card.split('<div data-testid="hifz-hidden">', 1)[1].split("Similar verses, side by side", 1)[0]
+    assert "<ReferencePlayer verseRef={`${practising.surah}:${practising.ayah}`} />" in hidden_block, "S1: no player on the hidden card"
+    assert "<ReferencePlayer verseRef={reviewRef} shownWords={shownWords} onLit={setLitWord} />" in studio
+    assert studio.count("/api/v1/qep/recitation/") == 0 and card.count("/api/v1/qep/recitation/") == 0
+    assert "const wordsLight = !!listenVerse && !!shownWords && timings?.matches === true;" in flat
+    assert "words.length === shownWords.length" not in flat and "words.length ===" not in flat, "S1: timings matched by count"
+    assert "if (!wordsLight) return;" in flat
+    assert "riwayah {reciter?.riwayah ? `${reciter.riwayah}, as the publisher states it` : 'not declared by the publisher'}" in flat
+    assert "{listen.human_recitation === true && (" in flat and 'aria-label="Playback speed"' in flat
+    assert "const SPEEDS = [0.75, 0.85, 1, 1.1, 1.25];" in flat and "a.playbackRate = speed" in flat
+    assert "{timings && !timings.matches && <p data-testid=\"listen-timings-differ\"" in flat and "{timings.said}" in flat
+    assert "&verse=${la}" in flat
+    for banned in ("getusermedia", "mediarecorder", "speechrecognition", "speechsynthesis", "score", "grade"):
+        assert banned not in flat.lower(), banned
+    for t in ("HifzPractice.listen.test.tsx", "QEPStudio.listen.test.tsx"):
+        assert (app / t).is_file(), t
+
+    #  S2 - the server's side, the publisher stood in (no credential, no address reached)
+    from agentic_core.religious_domain import api as RD
+    from agentic_core.religious_domain import quran_foundation as qf
+    shown = "w1774a w1774b w1774c"
+    words = {"now": shown.split()}
+
+    async def _get(path, params=None):
+        if path.endswith("/chapter_reciters"):
+            return {"reciters": [{"id": 7, "name": "W1774 MADE-UP A", "qirat": {"name": "W1774 MADE-UP RIWAYAH"}},
+                                 {"id": 8, "name": "W1774 MADE-UP B"}]}
+        if "/chapter_recitations/" in path:
+            return {"audio_file": {"audio_url": "https://audio.invalid/w1774.mp3", "timestamps": [
+                {"verse_key": "1:1", "timestamp_from": 0, "timestamp_to": 3000,
+                 "segments": [[i, 1000 * (i - 1), 1000 * i] for i in range(1, 4)]}]}}
+        if "/verses/by_key/" in path:
+            if words["now"] is None:
+                raise qf.PublisherRefused("w1774: the words were not served", 500)
+            return {"verse": {"words": [{"char_type_name": "word", "text_uthmani": w} for w in words["now"]]
+                              + [{"char_type_name": "end", "text_uthmani": "1"}]}}
+        raise AssertionError(path)
+
+    async def _fetch(s, a):
+        return shown if (s, a) == (1, 1) else None
+    #  review 2 (2026-11-29) - a publisher's reply that is not a JSON object (an HTML page, a list) is the publisher's
+    #  refusal: 502 with a sentence, what it said never in the answer; never a 500 (made-up replies, no address reached)
+    import httpx
+    _real = httpx.AsyncClient
+    reply = {"token": None, "content": None}
+
+    def _answer(req):
+        if req.method == "POST":
+            return reply["token"] or httpx.Response(200, json={"access_token": "w1774-made-up", "expires_in": 3600})
+        return reply["content"]
+    monkeypatch.setattr(qf, "_credentials", lambda: ("w1774-made-up-id", "w1774-made-up-secret"))
+    monkeypatch.setattr(qf.httpx, "AsyncClient", lambda **kw: _real(transport=httpx.MockTransport(_answer), **kw))
+    for tok, body in ((None, httpx.Response(200, text="<html>w1774 made-up page</html>")),
+                      (None, httpx.Response(200, json=["w1774 made-up list"])),
+                      (httpx.Response(200, text="w1774 made-up token page"), None)):
+        monkeypatch.setattr(qf, "_token", {"value": None, "environment": None, "expires_at": 0.0})
+        reply.update(token=tok, content=body)
+        for path in ("/api/v1/qep/recitation/audio/1?reciter_id=7&verse=1", "/api/v1/qep/recitation/reciters"):
+            r = client.get(path)
+            assert r.status_code == 502 and "does not read" in r.json()["detail"], (path, r.status_code, r.text[:200])
+            assert "w1774 made-up" not in r.text and "Traceback" not in r.text, r.text
+    monkeypatch.setattr(qf.httpx, "AsyncClient", _real)
+    monkeypatch.setattr(qf, "_get", _get)
+    monkeypatch.setattr(RD, "fetch_ayah_arabic", _fetch)
+    rc = client.get("/api/v1/qep/recitation/reciters")
+    assert rc.status_code == 200, rc.text
+    assert [(x["name"], x["riwayah"]) for x in rc.json()["reciters"]] == [
+        ("W1774 MADE-UP A", "W1774 MADE-UP RIWAYAH"), ("W1774 MADE-UP B", None)], rc.json()
+    #  read whole: no riwayah but the one the publisher stated appears anywhere in the answer
+    assert "hafs" not in json.dumps(rc.json()).lower() and json.dumps(rc.json()).count("MADE-UP RIWAYAH") == 1
+
+    def heard(verse="1"):
+        r = client.get(f"/api/v1/qep/recitation/audio/1?reciter_id=7&verse={verse}")
+        assert r.status_code == 200, r.text
+        return r.json()
+    a = heard()
+    assert a["timings_text"]["matches"] is True and a["human_recitation"] is True and a["assessed"] is False, a
+    for theirs, why in ((["w1774a", "w1774x", "w1774c"], "the words differ, the count agrees"),
+                        (["w1774a", "w1774b"], "fewer words"), (None, "the words were not read")):
+        words["now"] = theirs
+        b = heard()
+        assert b["timings_text"]["matches"] is False and RD.TIMINGS_DIFFER in b["timings_text"]["said"], (why, b)
+        assert "w1774x" not in json.dumps(b), "the publisher's words reached the answer"
+    words["now"] = shown.split()
+    assert "timings_text" not in client.get("/api/v1/qep/recitation/audio/1?reciter_id=7").json()
+    assert client.get("/api/v1/qep/recitation/audio/1?reciter_id=7&verse=8").status_code == 422
+    #  the marks are not counted, as a written recall's letters are compared (made-up words with a made-up mark)
+    assert RD._timed_words_match("w1774a w1774b", ["w1774a", "w1774b" + chr(0x64E)],
+                                 [{"word": 1}, {"word": 2}])[0] is True
+    assert RD._timed_words_match("w1774a w1774b", ["w1774a", "w1774b"], [{"word": 1}, {"word": 3}])[0] is False
+
+    #  S3 - the journey
+    js = (root / "scripts/qep_journey.mjs").read_text(encoding="utf-8")
+    code = " ".join(_code_only(js).split())
+    assert "export const WIDTHS = [375, 1280];" in code
+    for name in ("find a valid passage", "edition and coverage", "hidden recall", "listen from the hidden card",
+                 "reveal the sourced text", "lessons about this verse", "mark a trouble spot", "return from the due card",
+                 "an invalid reference (422)", "a missing verse (503)", "a source outage (503)"):
+        assert f"'{name}'" in code, ("S3: the journey does not name a step", name)
+    steps = code.split("export const STEPS = [", 1)[1].split("];", 1)[0]
+    fails = code.split("export const FAILURES = [", 1)[1].split("];", 1)[0]
+    assert steps.count("'") == 16 and fails.count("'") == 6, (steps, fails)
+    for i in range(8):
+        assert f"await step(STEPS[{i}]," in code, i
+    for i in range(3):
+        assert f"await step(FAILURES[{i}]," in code, i
+    assert "for (const w of WIDTHS) await run(w);" in code
+    assert ".click(" not in code and ".fill(" not in code and ".check(" not in code, "S3: the journey does not drive by keyboard only"
+    assert "await page.keyboard.press('Tab');" in code and "getByRole(role, { name, exact: true })" in code
+    assert "has no accessible name" in code and "ArrowDown" in code
+    assert "HifzPractice.listen.fixture.json" in code and "QEPStudio.consent.fixture.json" in code
+    assert not re.search(r"(?i)client_secret|QF_CLIENT|QURAN_FOUNDATION_|process\.env\.(?!CHROME_PATH|JOURNEY_)", code)
+    assert not _M24_ARABIC.search(js), "S3: the journey types Arabic"
+    import yaml
+    wf = yaml.safe_load((root / ".github/workflows/spine.yml").read_text(encoding="utf-8"))
+    smoke = wf["jobs"]["browser-smoke"]["steps"]
+    names = [s.get("name") for s in smoke]
+    j = smoke[names.index("Adult memorisation journey (keyboard only, 375px and 1280px)")]
+    assert names.index("Browser smoke") < names.index(j["name"]) and j["run"] == "node scripts/qep_journey.mjs http://localhost:8010"
+    assert isinstance(j.get("timeout-minutes"), int) and j["timeout-minutes"] <= 3 and "continue-on-error" not in j
+    assert sum("qep_journey.mjs" in json.dumps(job) for job in wf["jobs"].values()) == 1
+    cov = {r["id"]: r for r in json.loads((root / "docs/COVERAGE_REGISTER.json").read_text(encoding="utf-8"))["rows"]}
+    row = cov["qep-adult-memorisation-journey"]
+    assert row["state"] == "journey" and row["driven_by"] == (
+        "test_w1774_listening_is_offered_beside_practice_with_its_reciter_and_riwayah_and_the_adult_journey_is_driven")
+    assert "375px and 1280px, keyboard only" in row["today"]
+    assert "timings for a different text" in cov["qep-listen-follow"]["today"]
+    for f in ("agentic_core/religious_domain/lessons.py", "docs/QEP_LESSON_SCHEMA.json", "scripts/qep_journey.mjs",
+              "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx",
+              "apps/workstation-superapp/src/components/HifzPractice.listen.fixture.json"):
+        t = (root / f).read_text(encoding="utf-8")
+        assert not _M24_ARABIC.search(t), ("Arabic is typed into a file this round wrote", f)
+        for s in ("AUTH_ENABLED", "SELF_SERVE_SIGNUP", "AI_ALLOW_EXTERNAL", "REAL_MONEY_ENABLED", "SOLE_TRADER_PACK_ENABLED"):
+            assert not re.search(s + r"\w*\W{0,4}[=:]\s*[\"']?(1|true|True|yes|on)\b", t), (f, s)
