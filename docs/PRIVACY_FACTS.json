@@ -1,0 +1,194 @@
+{
+ "about": "The privacy facts the notice needs, measured from the tree by agentic_core/privacy_facts.py (W1746, merged round M14); never typed. Shape: facts.<name> is one fact - what is kept or loaded, where, for how long or when it ends, read_from (the files and functions it is read from) and, where the tree cannot say, the words 'not in the tree: for the Owner to confirm on the machine' with the read-only check. fetched_by_the_server is a list, one entry per publisher fetch file. `python -m agentic_core.privacy_facts --check` fails on any difference from the tree. No fact is a legal judgement.",
+ "facts": {
+  "request_log": {
+   "what": "one line per request: the client's network (IPv4 cut to /24, IPv6 to /48), the method, the path without its query string, the HTTP version and the status",
+   "access_log_on": true,
+   "address_is_the_persons": true,
+   "address_basis": "behind the release machine's front the platform takes the address the front forwards (FORWARDED_ALLOW_IPS is the front's own), so the address logged is the person's device's",
+   "address_cut_short": true,
+   "where": "the platform container's standard output, kept by Docker's log driver on the machine",
+   "log_driver": "Docker's default (no --log-driver is set in the tree): json-file unless the machine's Docker is set otherwise, which is not in the tree: for the Owner to confirm on the machine",
+   "containers_with_log_options": 3,
+   "max_size": "10m",
+   "max_file": 3,
+   "how_long": "up to 3 files of 10m each per container, with no time limit; each machine start stops and removes both containers, which deletes their logs",
+   "removed_at_start": true,
+   "front_logs": "no: the Caddyfile the start script writes has no log directive",
+   "front_log_basis": "what Caddy does with no log directive: its documentation page not read in this round",
+   "read_from": [
+    "Dockerfile (CMD)",
+    "deploy/gcp/startup.sh (start_front, front_caddyfile, main)",
+    "agentic_core/access_log.py (AddressCutShort, run over the record shape)",
+    "agentic_core/app_mvp.py (the install line)"
+   ]
+  },
+  "logging_agent": {
+   "what": "whether the hosting provider's logging agent ships the containers' logs to its logging service",
+   "set_by_the_tree": false,
+   "state": "not set by the tree; whether the machine's metadata turns it on is read on the machine: not in the tree: for the Owner to confirm on the machine",
+   "machine_account_may_write_logs": true,
+   "owner_check": "gcloud compute instances describe workstation --zone=us-central1-a --format=\"value(metadata.items[].key)\" (read only: lists the metadata keys; google-logging-enabled absent or false means the agent is off)",
+   "basis": "what the provider's machine image does with the key unset: its documentation page not read in this round",
+   "read_from": [
+    "deploy/gcp/startup.sh",
+    "docs/DEPLOYMENT.md (the machine's name and zone, the Logs Writer role)"
+   ]
+  },
+  "platform_stores": {
+   "what": "what the platform's own stores keep of an address",
+   "horizon_membrane": "method, path, status and time; no address",
+   "failed_sign_ins": "counted by name and address in process memory for 15 minutes, lost at a restart; never written",
+   "read_from": [
+    "agentic_core/app_mvp.py (_horizon_observe)",
+    "agentic_core/auth/core.py (_ATTEMPTS, ATTEMPT_WINDOW_S)"
+   ]
+  },
+  "loaded_from_another_party": {
+   "what": "a script, stylesheet or font a page loads from another host",
+   "files_examined": 192,
+   "pages_that_load_from_another_host": [],
+   "stale_demonstration_page_present": false,
+   "fonts": "no stylesheet of the page code loads a font from another host",
+   "pdf_worker": "pdf.js's worker is bundled (imported by the page code as a file of the build)",
+   "links": "links to other sites are navigations the person chooses, not loads",
+   "read_from": [
+    "apps/workstation-superapp/public/ (every file)",
+    "every index.html of the apps, node_modules and builds left out",
+    "apps/workstation-superapp/src (the page code: .ts, .tsx, .js, .jsx and .css, tests left out)"
+   ]
+  },
+  "recitation_audio": {
+   "what": "the recitation player's audio, the one load from another party into the browser",
+   "source": "the address the Quran Foundation's API returned (register row quran-foundation-developer-terms)",
+   "preload": "none",
+   "loaded_before_play": false,
+   "proxied_by_the_server": false,
+   "who_sees_the_address": "the publisher's audio service sees the device's network address when play is pressed",
+   "sentence_before_play": "Pressing play loads the recitation from the Quran Foundation's audio service, which sees the network address of the device that plays it. Nothing is loaded before you press play, and the platform sends the Quran Foundation nothing else about you.",
+   "shown_beside_the_player": true,
+   "served_when": "only where the foundation's credentials are set; otherwise the route answers 503",
+   "read_from": [
+    "apps/workstation-superapp/src/components/QEPStudio.tsx (the audio element)",
+    "agentic_core/religious_domain/api.py (recitation_audio, AUDIO_PLAY_SENTENCE)"
+   ]
+  },
+  "fetched_by_the_server": [
+   {
+    "file": "agentic_core/legal/guidance.py",
+    "hosts": [
+     "www.gov.uk"
+    ],
+    "register_rows_whose_hosts_it_fetches": [],
+    "receives": "the server's request; no person's address or words"
+   },
+   {
+    "file": "agentic_core/legal/statute.py",
+    "hosts": [
+     "www.legislation.gov.uk"
+    ],
+    "register_rows_whose_hosts_it_fetches": [],
+    "receives": "the server's request; no person's address or words"
+   },
+   {
+    "file": "agentic_core/legal/judgment.py",
+    "hosts": [
+     "caselaw.nationalarchives.gov.uk"
+    ],
+    "register_rows_whose_hosts_it_fetches": [],
+    "receives": "the server's request; no person's address or words"
+   },
+   {
+    "file": "agentic_core/religious_domain/api.py",
+    "hosts": [],
+    "register_rows_whose_hosts_it_fetches": [
+     "alquran-cloud-terms"
+    ],
+    "receives": "the server's request; no person's address or words"
+   },
+   {
+    "file": "agentic_core/religious_domain/quran_foundation.py",
+    "hosts": [],
+    "register_rows_whose_hosts_it_fetches": [
+     "quran-foundation-developer-terms"
+    ],
+    "receives": "the server's request; no person's address or words"
+   }
+  ],
+  "kept_in_the_browser": {
+   "what": "what the app keeps in the browser",
+   "localStorage": [
+    {
+     "key": "workstation-theme",
+     "written_by": [
+      "apps/workstation-superapp/src/theme/ThemeContext.tsx"
+     ]
+    },
+    {
+     "key": "workstation_refresh",
+     "written_by": [
+      "apps/workstation-superapp/src/lib/auth.ts"
+     ]
+    },
+    {
+     "key": "workstation_token",
+     "written_by": [
+      "apps/workstation-superapp/src/lib/auth.ts"
+     ]
+    },
+    {
+     "key": "ws:technical-details",
+     "written_by": [
+      "apps/workstation-superapp/src/components/TechnicalDetails.tsx"
+     ]
+    },
+    {
+     "key": "ws_genesis_memory_v1:*",
+     "written_by": [
+      "apps/workstation-superapp/src/lib/genesisIdea.ts"
+     ]
+    },
+    {
+     "key": "ws_output_history_v1",
+     "written_by": [
+      "apps/workstation-superapp/src/lib/outputHistory.ts"
+     ]
+    },
+    {
+     "key": "ws_tour_seen_v1",
+     "written_by": [
+      "apps/workstation-superapp/src/App.tsx"
+     ]
+    },
+    {
+     "key": "ws_user_prefs_v1",
+     "written_by": [
+      "apps/workstation-superapp/src/lib/userPrefs.ts"
+     ]
+    }
+   ],
+   "sessionStorage": [
+    {
+     "key": "ws_draft_*",
+     "written_by": [
+      "apps/workstation-superapp/src/lib/drafts.ts"
+     ]
+    },
+    {
+     "key": "ws_genesis_*",
+     "written_by": [
+      "apps/workstation-superapp/src/components/DomainTool.tsx",
+      "apps/workstation-superapp/src/pages/MyWork.tsx",
+      "apps/workstation-superapp/src/pages/enterprise/VSBSpawnStudio.tsx"
+     ]
+    }
+   ],
+   "cookies": {
+    "set_by_the_server": [],
+    "written_by_a_page": []
+   },
+   "keys_basis": "each key is read from the setItem call that writes it in page code (tests left out); a key ending in * is a prefix the page completes; a new key is a difference --check reports",
+   "consent_basis": "whether any of this needs consent is the solicitor's question, not a fact measured here"
+  }
+ }
+}

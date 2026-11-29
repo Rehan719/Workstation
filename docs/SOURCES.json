@@ -616,6 +616,44 @@
     "found": "two saved answers of the foundation's public v4 API: _archive/ingest/sources/Religion/QuranEducation/quran_text/surah_1_verses_page_1.json (verses with verse_key, juz_number, page_number and words) and surah_1_metadata.json beside it (a chapter's metadata), with fetch_quran_api.py, the fetcher that wrote such answers to disk. No audio file, font or Mushaf image is tracked. Content addresses only in the listed modules. Arabic-script runs with vowel or Quranic marks in 38 tracked files, none of them a saved answer of the foundation's (registered by title for a reader to classify)",
     "taken_out": "the two saved answers and the fetcher, by literal path (w1722_apply.py); the working tree no longer holds them",
     "history": "searched, bounded: git log --all -S for five markers (\"verse_key\", \"text_uthmani\", \"audio_file\", \"chapter_recitations\", \"juz_number\"), paths and commits only, nothing printed. History KEEPS the two saved answers: they are in commit a27f491b (W555), which is the working copy's shallow boundary, so earlier history was not searched here. No history is rewritten (the Owner's ruling of 14 Oct); copies made while the repository was public cannot be recalled"
+   },
+   "packet_checked": {
+    "on": "2026-11-29",
+    "by": "round W1729 (merged round M14), FU-1909",
+    "what": "each requirement of the developer privacy packet the Owner read whole on 2026-11-22 (this row's read_by), set against what this tree publishes and does; the live site was not read (it serves the tree as of its last deploy), and this is a record of the check, not a claim of compliance or of legal sufficiency",
+    "requirements": [
+     {
+      "requirement": "a public Privacy Policy",
+      "state": "not met",
+      "basis": "the platform publishes no Privacy Policy of its own: no page or document of the tree is one. Its words are the solicitor's and the Owner's (FU-1817); this round drafts none"
+     },
+     {
+      "requirement": "public Terms of Use",
+      "state": "not met",
+      "basis": "the platform publishes no Terms of Use of its own; as for the Privacy Policy, they are FU-1817's"
+     },
+     {
+      "requirement": "a separate opt-in for religious data",
+      "state": "met for the platform's own records",
+      "basis": "W1729: with sign-in on, every Quran platform route that keeps something about a signed-in person (the trouble-spot cards, a review and its points, a portion, the practice facts) refuses and keeps nothing until that person's dated opt-in to the drafted wording stands (agentic_core/religious_domain/consent.py; the wording in docs/business/QEP_RELIGIOUS_DATA_OPT_IN_DRAFT.md, held for the Owner and the solicitor; no opt-in can be given until the Owner approves it, except by the Owner's own review accounts, hold H08). The server sends the publisher nothing about a person: its calls carry the platform's own credentials and a chapter and reciter number. The listening path is not free of personal data: when a person presses play, the browser fetches the recitation from the address the publisher returned, so the publisher's audio service sees the device's network address; the player and the opt-in wording say so before play (W1746, docs/PRIVACY_FACTS.json)"
+     },
+     {
+      "requirement": "token revocation",
+      "state": "not applicable",
+      "basis": "no person's token of the publisher's is held: no person signs in with the publisher. The server holds one access token of its own (the client-credentials grant), in process memory only, never on disk or in an answer, and drops it when the publisher refuses it (quran_foundation.py)"
+     },
+     {
+      "requirement": "deletion within 30 days, and within 90 days for backups",
+      "state": "met as the tree sets it",
+      "basis": "the learner's delete (DELETE /api/v1/qep/learner/{uid}, W852) removes the memorisation and award record at once, with any copy a corrupt read set aside; the deployment guide keeps a daily snapshot of the data disk for 14 days (docs/DEPLOYMENT.md step 5), inside 90. The dated opt-in record (the account's key, the dates and the wording's fingerprint) is kept after a delete until the solicitor advises (W1729's question 4). Whether the live machine's snapshot schedule is the guide's is not assessable from the tree"
+     },
+     {
+      "requirement": "a breach reported within 24 hours",
+      "state": "not met",
+      "basis": "docs/PRIVACY_EXPOSURE_RUNBOOK.md names no report to the publisher, or anyone, within 24 hours; a runbook step is the Owner's and the solicitor's to word"
+     }
+    ],
+    "production_order": "the Owner's order of 2026-11-22 is built into the listening path: QURAN_FOUNDATION_ENV set to production is used only once the Owner's dated sign-off of the Privacy Policy and Terms exists (python -m agentic_core.owner_records qep-privacy-terms-signoff release); applying to the publisher for production stays the Owner's act"
    }
   },
   {

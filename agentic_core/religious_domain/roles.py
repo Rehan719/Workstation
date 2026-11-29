@@ -1,0 +1,144 @@
+"""EVERY QURAN PLATFORM ANSWER SAYS WHAT IT IS (W1772, merged round M14; P5.17, FU-1927, restart round R7).
+
+One table maps each Quran platform route to the role of what it answers; RoledRoute, the route class of the four QEP
+routers (religious_domain/api.py, api/qep_intelligence.py, api/qep_children.py, api/qep_analytics.py), adds it to
+every successful JSON answer as "content_role", and, for an answer of several parts, "content_roles" names each part's
+role. A refusal (an error status) carries none: it is the platform's reason, said in its own words. A route with no
+row in the table carries no label, which the guard's census reports (test_w1772). Not a route module.
+
+The brief's five roles (scripture, translation, commentary, ai_assisted, teacher_note) are kept, each in the sense
+below; an answer that is none of them says what it is instead, from the four further words (source_metadata,
+recitation_reference, learner_record, platform). No route serves a commentary or a teacher's note today (no
+commentary's terms have been read, and the teacher label is hidden until a teacher can be verified): the words are
+kept so a later round labels them, never as a claim that one is served.
+"""
+from __future__ import annotations
+
+import json
+from typing import Any, Dict, Optional, Tuple
+
+from fastapi.responses import JSONResponse
+from fastapi.routing import APIRoute
+
+ROLES: Dict[str, str] = {
+    "scripture": "the Qur'an's text, or words of it, as fetched from the named source; never composed",
+    "translation": "a named translator's translation of the meanings, fetched from the named source; not the Qur'an",
+    "commentary": "a published commentary on the text (none is served: no commentary's terms have been read)",
+    "ai_assisted": ("written by a model and labelled so; religious teaching from it is shown only once a scholar on "
+                    "the roster approves the exact text"),
+    "teacher_note": ("a teacher's note (none is served: the teacher label is hidden until a teacher can be "
+                     "verified)"),
+    "scholar_approved": "text a scholar on the roster approved in its exact words, with who approved it",
+    "source_metadata": "facts the named source gives about the text (names, counts, editions), not the text itself",
+    "recitation_reference": ("a licensed reciter's reference recitation: the publisher's audio address and timings; "
+                             "nothing here listens to anyone"),
+    "learner_record": "the learner's own record: what they set, scheduled, reviewed, practised or opted in to",
+    "platform": ("this platform's own statement or computation (a status, a count, a comparison, a reason): not "
+                 "scripture, a translation, a commentary or teaching"),
+}
+
+_Q, _C = "/api/v1/qep", "/api/v1/qep/children"
+ROUTE_ROLES: Dict[str, Any] = {
+    # religious_domain/api.py
+    f"GET {_Q}/suwar": "source_metadata",
+    f"GET {_Q}/surah/{{number}}": "scripture",
+    f"GET {_Q}/ayah/{{surah_number}}/{{ayah_number}}": "scripture",
+    f"GET {_Q}/recitation/source": "platform",
+    f"GET {_Q}/recitation/reciters": "recitation_reference",
+    f"GET {_Q}/recitation/audio/{{surah_number}}": "recitation_reference",
+    f"GET {_Q}/translation/editions": "source_metadata",
+    f"GET {_Q}/translation/{{surah_number}}/{{ayah_number}}": "translation",
+    f"POST {_Q}/hifz/schedule": "learner_record",
+    f"POST {_Q}/hifz/review": "learner_record",
+    f"GET {_Q}/learner/{{uid}}/export": "learner_record",
+    f"DELETE {_Q}/learner/{{uid}}": "learner_record",
+    f"GET {_Q}/consent": "learner_record",
+    f"POST {_Q}/consent/opt-in": "learner_record",
+    f"POST {_Q}/consent/withdraw": "learner_record",
+    f"POST {_Q}/practice/fact": "learner_record",
+    f"GET {_Q}/hifz/progress/{{uid}}": "learner_record",
+    f"GET {_Q}/hifz/practice/{{surah_number}}/{{ayah_number}}": "scripture",
+    f"GET {_Q}/hifz/practice/{{surah_number}}/{{ayah_number}}/next": "scripture",
+    f"GET {_Q}/hifz/similar": ("platform", {"pairs": "platform", "shared_words": "scripture"}),
+    f"POST {_Q}/hifz/portion": "learner_record",
+    f"GET {_Q}/hifz/portions/{{uid}}": "learner_record",
+    f"POST {_Q}/tajweed/analyse": "platform",
+    f"POST {_Q}/tajweed/lesson": ("ai_assisted", {"lesson_plan": "ai_assisted", "review_note": "platform",
+                                                  "example_passages": "scripture"}),
+    f"GET {_Q}/gamification/{{uid}}": "learner_record",
+    f"POST {_Q}/gamification/award": "learner_record",
+    f"GET {_Q}/leaderboard": "platform",
+    f"POST {_Q}/curriculum": ("ai_assisted", {"curriculum": "ai_assisted", "review_note": "platform"}),
+    f"GET {_Q}/status": "platform",
+    f"POST {_Q}/contribute/zakat": "platform",
+    f"POST {_Q}/contribute/sponsor-a-student": "platform",
+    f"GET {_Q}/contribute/statement/{{vsb_id}}": "platform",
+    # api/qep_intelligence.py
+    f"GET {_Q}/xai/explanations": "platform",
+    f"POST {_Q}/recommendation/update": "platform",
+    f"GET {_Q}/translation/status": "platform",
+    f"POST {_Q}/translation/translate": "ai_assisted",
+    f"GET {_Q}/adaptation/registry": "platform",
+    f"POST {_Q}/adaptation/execute": "ai_assisted",
+    f"GET {_Q}/compliance/audit": "platform",
+    # api/qep_children.py (held: hold H01)
+    f"GET {_C}/memorisation/{{surah_number}}/{{ayah_number}}": "scripture",
+    f"GET {_C}/memorisation/{{surah_number}}/{{ayah_number}}/next": "scripture",
+    f"POST {_C}/challenge/{{child}}/practised": "learner_record",
+    f"GET {_C}/challenge/{{child}}": "learner_record",
+    f"DELETE {_C}/challenge/{{child}}": "learner_record",
+    f"GET {_C}/teaching/sheet/{{surah_number}}": "scripture",
+    f"GET {_C}/reflection/prompts": "scholar_approved",
+    f"GET {_C}/check-in/questions": "platform",
+    # api/qep_analytics.py (mounted under /api)
+    "GET /api/qep/analytics/overview": "platform",
+}
+
+
+def role_of(method: str, path: str) -> Optional[Tuple[str, Optional[Dict[str, str]]]]:
+    said = ROUTE_ROLES.get(f"{method} {path}")
+    if said is None:
+        return None
+    return (said, None) if isinstance(said, str) else (said[0], dict(said[1]))
+
+
+def problems() -> list:
+    """Every role in the table is a word of ROLES (the guard reads this as well as the answers)."""
+    out = []
+    for k, v in ROUTE_ROLES.items():
+        role, parts = (v, {}) if isinstance(v, str) else v
+        for r in [role, *parts.values()]:
+            if r not in ROLES:
+                out.append(f"{k}: {r!r} is not a role")
+    return out
+
+
+def labelled(response, method: str, path: str):
+    """The answer with its role added, when it is a successful JSON object; anything else as it was."""
+    said = role_of(method, path)
+    if said is None or not isinstance(response, JSONResponse) or not 200 <= response.status_code < 300:
+        return response
+    try:
+        body = json.loads(response.body)
+    except ValueError:
+        return response
+    if not isinstance(body, dict) or "content_role" in body:
+        return response
+    body["content_role"] = said[0]
+    if said[1]:
+        body["content_roles"] = said[1]
+    headers = {k: v for k, v in response.headers.items() if k.lower() not in ("content-length", "content-type")}
+    return JSONResponse(body, status_code=response.status_code, headers=headers, background=response.background)
+
+
+class RoledRoute(APIRoute):
+    """A route whose successful JSON answer says its content role (W1772)."""
+
+    def get_route_handler(self):
+        inner = super().get_route_handler()
+        methods = sorted(self.methods or [])
+        method, path = (methods[0] if methods else "GET"), self.path
+
+        async def handler(request):
+            return labelled(await inner(request), method, path)
+        return handler

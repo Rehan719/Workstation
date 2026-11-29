@@ -117,7 +117,8 @@ QURAN_MOUNTED = (("agentic_core/religious_domain", "*.py"), ("agentic_core/api",
                  ("apps/workstation-superapp/src/components/qep", "*.tsx"),
                  ("apps/workstation-superapp/src/components", "HifzPractice.tsx"),
                  ("apps/workstation-superapp/src/pages/domains", "QEPReligionHub.tsx"))
-QURAN_DORMANT = ("agentic_core/reactor/religion/quranic_studies.py", "agentic_core/orchestration/symbiosis/connectors.py")
+#  W1772 (merged round M14) - the two dormant modules are removed (the register row W1724 left), so none is named
+QURAN_DORMANT = ()
 _HOST = re.compile(r"https?://([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)")
 
 

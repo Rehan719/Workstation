@@ -35,7 +35,8 @@ from pydantic import BaseModel, Field
 
 from agentic_core.ai.gateway import gateway
 
-router = APIRouter(prefix="/api/v1/qep", tags=["qep-intelligence"])
+from agentic_core.religious_domain.roles import RoledRoute as _RoledRoute   # W1772 (M14, FU-1927) - each answer's role
+router = APIRouter(prefix="/api/v1/qep", tags=["qep-intelligence"], route_class=_RoledRoute)
 
 _STORE = data_path("qep_intel")
 _STORE.mkdir(parents=True, exist_ok=True)

@@ -56,6 +56,11 @@ export const QEPStudio: React.FC = () => {
   const [signedIn, setSignedIn] = useState(false);
   const [recordMsg, setRecordMsg] = useState('');
   const [askingDelete, setAskingDelete] = useState(false);   // W968 - the question before the record is deleted
+  //  W1729 (M14, FU-1930) - the religious-data opt-in, read and given here once sign-in is on: nothing about the
+  //  learner's practice is kept before it. Every line is the answer's own words.
+  type Consent = { wording: string; wording_hash: string; wording_state: string; wording_basis: string; opted_in: boolean; opted_in_basis: string; may_opt_in: boolean };
+  const [consent, setConsent] = useState<Consent | null>(null);
+  const [consentMsg, setConsentMsg] = useState('');
   const [busy, setBusy] = useState('');
 
   const getJson = (url: string, set: (d: any) => void) =>
@@ -97,6 +102,18 @@ export const QEPStudio: React.FC = () => {
     }).catch(() => setUid(LOCAL_UID));
   }, []);
   useEffect(() => { if (uid) loadCore(); }, [uid]);
+  const loadConsent = () => {
+    apiJson('/api/v1/qep/consent').then((d: any) => setConsent(d && d.needed ? d : null)).catch(e => setConsentMsg(errorMessage(e)));
+  };
+  useEffect(() => { if (signedIn) loadConsent(); }, [signedIn]);
+  const consentAct = async (act: 'opt-in' | 'withdraw') => {
+    setConsentMsg('');
+    try {
+      const d: any = await apiJson(`/api/v1/qep/consent/${act}`, { method: 'POST', body: act === 'opt-in' ? { wording_hash: consent?.wording_hash } : {} });
+      setConsent(d);
+      setConsentMsg(String(d.opted_in_basis ?? ''));
+    } catch (e) { setConsentMsg(errorMessage(e)); }
+  };
 
   //  W852 (FU-1167) - the learner's record is theirs to keep and to remove (sign-in on)
   const exportRecord = async () => {
@@ -170,7 +187,7 @@ export const QEPStudio: React.FC = () => {
   //  Fetched only when asked for, played from the publisher's own address and never stored. Nothing here
   //  listens to the learner, and nothing here assesses anyone.
   type ListenVerse = { verse_key: string; from_ms: number; to_ms: number; words: { word: number; from_ms: number; to_ms: number }[] };
-  type Listen = { audio_url: string; reciter_id: number; credit?: string; environment?: string; assessed_basis?: string; verses: ListenVerse[] };
+  type Listen = { audio_url: string; reciter_id: number; credit?: string; environment?: string; assessed_basis?: string; play_notice?: string; verses: ListenVerse[] };
   const [reciters, setReciters] = useState<{ id: number; name: string }[] | null>(null);
   const [reciterId, setReciterId] = useState<number | null>(null);
   const [listen, setListen] = useState<Listen | null>(null);
@@ -268,7 +285,9 @@ export const QEPStudio: React.FC = () => {
   const [lesson, setLesson] = useState<{ lesson_plan: string | null; served_by: string; floor_served: boolean; floor_note?: string; disclaimer: string; review_state?: string; review_note?: string; withheld_note?: string | null;
     //  W1723 - what the door withheld, and the verses an approved lesson names, in the sourced edition's words
     arabic?: { arabic_passages_withheld: number; basis: string | null }; examples_basis?: string;
-    example_passages?: { ref: string; passage_id: string; text_arabic: string | null; byte_checked: boolean; credit?: string }[] } | null>(null);
+    example_passages?: { ref: string; passage_id: string; text_arabic: string | null; byte_checked: boolean; credit?: string }[];
+    //  W1772 - an approved lesson's label
+    approved_label?: { sources: string[]; sources_basis: string; ai_assisted: boolean; reviewer: string; version: string; approved_on: string } | null } | null>(null);
   const runLesson = async () => {
     setBusy('lesson'); setLessonErr(''); setLesson(null);
     try { setLesson(await apiJson('/api/v1/qep/tajweed/lesson', { method: 'POST', body: { rule_name: rule } })); }
@@ -418,6 +437,23 @@ export const QEPStudio: React.FC = () => {
               {/* W852 (FU-1167) - the learner's own record, to keep or to remove; offered once sign-in is on */}
               {signedIn ? (
                 <span className="basis-full flex flex-wrap gap-1.5 items-center">
+                  {consent && (
+                    <span data-testid="qep-consent" className="basis-full flex flex-col gap-1 p-2 rounded border border-slate-800">
+                      <span data-testid="qep-consent-wording" className="text-[9px] text-slate-300 whitespace-pre-line">{consent.wording}</span>
+                      <span data-testid="qep-consent-state" className="text-[9px] text-slate-500">{consent.wording_basis} · {consent.opted_in_basis}</span>
+                      <span className="flex gap-1.5">
+                        {!consent.opted_in && consent.may_opt_in && (
+                          <button type="button" data-testid="qep-consent-opt-in" onClick={() => void consentAct('opt-in')}
+                            className="text-[9px] font-black uppercase px-2 py-0.5 rounded border border-aura/40 text-aura hover:bg-aura/10">I agree: keep my practice</button>
+                        )}
+                        {consent.opted_in && (
+                          <button type="button" data-testid="qep-consent-withdraw" onClick={() => void consentAct('withdraw')}
+                            className="text-[9px] font-black uppercase px-2 py-0.5 rounded border border-slate-700 text-slate-300 hover:text-white">withdraw my agreement</button>
+                        )}
+                      </span>
+                      {consentMsg && <span data-testid="qep-consent-message" className="text-[9px] text-slate-400">{consentMsg}</span>}
+                    </span>
+                  )}
                   <button type="button" data-testid="hifz-export" onClick={exportRecord}
                     className="text-[9px] font-black uppercase px-2 py-0.5 rounded border border-slate-700 text-slate-300 hover:text-white">download my record</button>
                   <button type="button" data-testid="hifz-delete" onClick={() => setAskingDelete(true)}
@@ -484,6 +520,8 @@ export const QEPStudio: React.FC = () => {
                 )}
                 {listen && listenVerse && (
                   <>
+                    {/* W1746 (M14) - before play, beside the player: what pressing play loads and who sees the address */}
+                    <p data-testid="listen-play-notice" className="text-[9px] text-amber-200/90 mt-1">{listen.play_notice}</p>
                     <audio ref={audioRef} src={listen.audio_url} controls preload="none"
                       onLoadedMetadata={onAudioReady} onPlay={onAudioPlay} onTimeUpdate={onAudioTime} className="mt-1 w-full h-8" />
                     <p data-testid="listen-basis" className="text-[9px] text-slate-500 mt-1">
@@ -593,6 +631,12 @@ export const QEPStudio: React.FC = () => {
               {lesson.lesson_plan == null
                 ? <p className="text-[11px] text-amber-200/80" data-testid="qep-lesson-withheld">{lesson.withheld_note || lesson.review_note || 'Withheld: this lesson has not been approved by a scholar.'}</p>
                 : <p className="text-[11px] text-slate-300 whitespace-pre-wrap max-h-40 overflow-y-auto">{lesson.lesson_plan}</p>}
+              {/* W1772 (M14, FU-1927) - an approved lesson's label, from the answer: sources, that a model wrote it, the reviewer's role word, the version */}
+              {lesson.lesson_plan != null && lesson.approved_label && (
+                <p data-testid="qep-lesson-label" className="text-[9px] text-slate-500 mt-1">
+                  {lesson.approved_label.ai_assisted ? 'AI-assisted' : 'not AI-assisted'} · approved by {lesson.approved_label.reviewer} on {lesson.approved_label.approved_on} · version {lesson.approved_label.version} · {lesson.approved_label.sources.length ? lesson.approved_label.sources.join(', ') : lesson.approved_label.sources_basis}
+                </p>
+              )}
               {/* W1723 - a verse an approved lesson names is shown in the sourced edition's words, checked byte for byte */}
               {lesson.lesson_plan != null && (lesson.example_passages ?? []).filter(p => p.byte_checked && p.text_arabic).map(p => (
                 <div key={p.passage_id} data-testid="qep-lesson-passage" className="mt-1.5">
@@ -641,7 +685,7 @@ export const QEPStudio: React.FC = () => {
       </div>
 
       {/* W684 — memorisation practice: the plan in three tracks, the hidden verse, similar verses side by side */}
-      {uid && <HifzPractice uid={uid} />}
+      {uid && <HifzPractice uid={uid} keepsFacts={signedIn && !!consent?.opted_in} />}
 
       <p className="text-[9px] text-slate-600 flex items-center gap-2">
         <Trophy size={11} className="text-slate-700" />

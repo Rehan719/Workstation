@@ -65292,8 +65292,14 @@ def test_w704_a_reference_recitation_is_fetched_for_the_request_never_stored_and
     _qf._token["expires_at"] = 0.0
     client.get("/api/v1/qep/recitation/reciters")
     assert state["issued"] == 2 and calls[-1][2]["headers"]["x-auth-token"] == "token-2"
-    #  production only when the Owner sets it
+    #  production only when the Owner sets it - and, CHANGED ON PURPOSE (W1729, merged round M14, 2026-11-29; FU-1930,
+    #  the Owner's ruling of 2026-11-22: consent and privacy first, production after), only once the Owner's dated
+    #  sign-off of the platform's Privacy Policy and Terms exists (test_w1729 drives the Owner's own record)
     monkeypatch.setenv("QURAN_FOUNDATION_ENV", "production")
+    client.get("/api/v1/qep/recitation/reciters")
+    assert calls[-1][1].startswith("https://apis-prelive.quran.foundation/"), calls[-2:]
+    from agentic_core.religious_domain import consent as _c704
+    monkeypatch.setattr(_c704, "signed_off", lambda: (True, "a stand-in for the Owner's dated sign-off (W1729)"))
     client.get("/api/v1/qep/recitation/reciters")
     assert calls[-2][1] == "https://oauth2.quran.foundation/oauth2/token" and calls[-1][1].startswith("https://apis.quran.foundation/"), calls[-2:]
     monkeypatch.setenv("QURAN_FOUNDATION_ENV", "anything-else")
@@ -73999,6 +74005,13 @@ def test_w848_with_sign_in_on_a_learners_record_is_the_callers_own_and_anothers_
         t = client.post("/api/v1/auth/token", data={"username": u, "password": "pw12345678"}).json()["access_token"]
         return {"Authorization": f"Bearer {t}"}
     ha, hb, hc = hdr("w848a"), hdr("w848b"), hdr("w848.c")
+    #  CHANGED ON PURPOSE (W1729, merged round M14, 2026-11-29; FU-1930) - with sign-in on, a learner's record is kept
+    #  only after their opt-in to the approved wording (stood in here as the Owner's record would make it): w848a opts in
+    from agentic_core.religious_domain import consent as _c848
+    monkeypatch.setattr(_c848, "wording_state", lambda: {"state": _c848.APPROVED, "wording_hash": _c848.wording_hash(),
+                                                         "basis": "approved: a stand-in for the Owner's record (W1729)"})
+    assert client.post("/api/v1/qep/consent/opt-in", json={"wording_hash": _c848.wording_hash()},
+                       headers=ha).json()["opted_in"] is True
 
     own = client.post("/api/v1/qep/hifz/schedule", json={"uid": "w848a", "surah_number": 1, "ayaat_range": [1, 3]},
                       headers=ha)
@@ -74206,6 +74219,13 @@ def test_w852_with_sign_in_on_a_learner_exports_and_deletes_their_own_record_and
         t = client.post("/api/v1/auth/token", data={"username": u, "password": "pw12345678"}).json()["access_token"]
         return {"Authorization": f"Bearer {t}"}
     ha, hb = hdr("w852a"), hdr("w852b")
+    #  CHANGED ON PURPOSE (W1729, merged round M14, 2026-11-29; FU-1930) - with sign-in on, a learner's record is kept
+    #  only after their opt-in to the approved wording (stood in here as the Owner's record would make it): w852a opts in
+    from agentic_core.religious_domain import consent as _c852
+    monkeypatch.setattr(_c852, "wording_state", lambda: {"state": _c852.APPROVED, "wording_hash": _c852.wording_hash(),
+                                                         "basis": "approved: a stand-in for the Owner's record (W1729)"})
+    assert client.post("/api/v1/qep/consent/opt-in", json={"wording_hash": _c852.wording_hash()},
+                       headers=ha).json()["opted_in"] is True
 
     assert client.post("/api/v1/qep/hifz/schedule", json={"uid": "w852a", "surah_number": 1, "ayaat_range": [1, 2]},
                        headers=ha).status_code == 200
@@ -80497,6 +80517,14 @@ def test_w944_p521_a_childs_challenge_is_against_their_own_past_only_and_opens_o
         t = client.post("/api/v1/auth/token", data={"username": u, "password": "pw12345678"}).json()["access_token"]
         return {"Authorization": f"Bearer {t}"}
     ha, ho, hs = hdr(adult), hdr(other), hdr(sid)
+    #  CHANGED ON PURPOSE (W1729, merged round M14, review 1, 2026-11-29; FU-1930) - which portion a child practised is
+    #  religious data kept under the adult's account, so it is kept only after the adult's opt-in to the approved
+    #  wording (stood in here as the Owner's record would make it): the adult opts in
+    from agentic_core.religious_domain import consent as _c944
+    monkeypatch.setattr(_c944, "wording_state", lambda: {"state": _c944.APPROVED, "wording_hash": _c944.wording_hash(),
+                                                         "basis": "approved: a stand-in for the Owner's record (W1729)"})
+    assert client.post("/api/v1/qep/consent/opt-in", json={"wording_hash": _c944.wording_hash()},
+                       headers=ha).json()["opted_in"] is True
 
     #  sign-in on and the pack not approved: held, and the gate says why
     _sr.submit(f"w944-lesson-{tag}", "qep-lesson", "w944 a lesson text for review")      # this test's own pack
@@ -117068,6 +117096,8 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
         ("POST", "/api/v1/auth/api-key"): "the caller's own platform key, refused with the account at a revocation",
         ("DELETE", "/api/v1/auth/api-key/{key_id}"): "revokes one of the caller's own keys",
         ("POST", "/api/v1/child-mode/guardian/{child}/withdraw"): "a guardian withdraws consent for its own made-up child (W1958); it ends that child's access, not the caller's",
+        #  CHANGED ON PURPOSE (W1729, merged round M14, review 2, 2026-11-29; FU-1930)
+        ("POST", "/api/v1/qep/consent/withdraw"): "withdraws the caller's own religious-data opt-in (W1729); it moves no money and ends nothing but that opt-in",
         ("POST", "/api/v1/economy/living-vsbs/{vsb_id}/lifecycle"): "dormancy and waking; retirement is refused here "
                                                                     "to everyone (P3.26)",
         ("POST", "/api/v1/entity-specialists/{vsb_id}/{specialist_id}/retire"): "retires a specialist, not the entity",
@@ -124715,6 +124745,10 @@ def test_w1698_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_o
             "agentic_core/api/resource_fabric.py": "the fabric calls fund_status() in process and reads only its totals",
             "agentic_core/api/waiting.py": "a review waits on a scholar by the same rule (_reviewer), a ticket on its asker",
             "agentic_core/horizon/membrane.py": "the observing seam writes consumption records and reads none",
+            #  CHANGED ON PURPOSE (W1729, merged round M14, 2026-11-29; W1772, FU-1927): the approved item's label
+            "agentic_core/religious_domain/api.py": ("an approved lesson's or curriculum's label reads only the record of "
+                                                     "the exact text it serves, once a scholar approved it, and says the "
+                                                     "roster's role word, never the scholar"),
             "agentic_core/organism/selection.py": "it reads the satisfaction figure (summary), declared platform-wide",
             "agentic_core/reactor/religion/qep_authoring/qep_authoring.py": (
                 "its get_pending task lists the queue, and no route reaches a reactor: the factory and registry that "
@@ -131843,7 +131877,9 @@ def test_w1722_a_quoted_provision_that_differs_by_one_character_is_refused_and_e
                 if fetch.search(p.read_text(encoding="utf-8", errors="replace")):
                     naming.append(str(p.relative_to(root)).replace("\\", "/"))
     dormant = "agentic_core/orchestration/symbiosis/connectors.py"
-    assert dormant in naming and all(n == dormant or n.startswith("agentic_core/reactor/") for n in naming), naming
+    #  CHANGED ON PURPOSE (W1772 (M14, on purpose, 2026-11-29); FU-2051): the dormant connector is removed, so no file
+    #  names a published commentary's fetch at all (test_w1772 holds that nothing imports what was removed)
+    assert naming == [] and not (root / dormant).exists(), naming
     importers = []
     imp = re.compile(r"^\s*(?:from\s+agentic_core\.(?:orchestration|orchestrator)\.symbiosis(?:\.connectors)?\s+import|"
                      r"import\s+agentic_core\.(?:orchestration|orchestrator)\.symbiosis)", re.M)
@@ -132023,7 +132059,9 @@ def test_w1724_the_public_repository_holds_none_of_the_quran_foundations_content
     for start in ("Dormant code names the Quran Foundation's older public API",
                   "Tracked files carry runs of Arabic script with vowel or Quranic marks"):
         rows = by(start)
-        assert len(rows) == 1 and rows[0]["status"] == "open" and "W1724" in rows[0]["source"], start
+        #  CHANGED ON PURPOSE (W1729, merged round M14, 2026-11-29): the dormant code's row is closed by W1729 (W1772)
+        assert len(rows) == 1 and (rows[0]["status"] == "open" or (
+            start.startswith("Dormant") and rows[0].get("closed_by") == "W1729")) and "W1724" in rows[0]["source"], start
 
 
 def test_w1807_guidance_and_one_judgment_are_shown_word_for_word_from_their_publishers_and_nothing_indexes_judgments(
@@ -132629,6 +132667,13 @@ def test_w1728_the_childrens_gate_opens_only_on_a_dated_owner_release_record_and
                "own-past-challenge": "children_practice/"}
     said_in = {"memorisation-practice": "quran_cache/", "teaching-aids": "quran_cache/",
                "own-past-challenge": "children_practice/"}
+    #  CHANGED ON PURPOSE (W1729, merged round M14, review 1, 2026-11-29; FU-1930) - the challenge keeps a child's
+    #  practice only after the adult's opt-in to the approved wording (stood in as the Owner's record would make it)
+    from agentic_core.religious_domain import consent as _c1728
+    monkeypatch.setattr(_c1728, "wording_state", lambda: {"state": _c1728.APPROVED, "wording_hash": _c1728.wording_hash(),
+                                                          "basis": "approved: a stand-in for the Owner's record (W1729)"})
+    assert client.post("/api/v1/qep/consent/opt-in", json={"wording_hash": _c1728.wording_hash()},
+                       headers=H["adult"]).json()["opted_in"] is True
     assert {t["id"] for t in ap.CHILDREN_TOOLS} == set(calls), "a tool is not in the census"
     for t in ap.CHILDREN_TOOLS:
         b = files()
@@ -140630,3 +140675,752 @@ def test_w1759_the_care_reviewer_reviews_a_care_tools_answers_and_writes_one_who
     assert "fields: ['agent', 'checklist', 'tool_version', 'sources_read', 'model', 'build', 'could_not_check']" in page
     for drawn in ("r.agent_calibration.label", "r.agent_calibration.basis", "{r.agent_rates.basis}.", "{r.same_model_said}."):
         assert drawn in page, ("the page does not draw", drawn)
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1729 (merged round M14, P5.17 and P4.2; religious and privacy, two reviews): consent first (W1729), the privacy
+#  facts (W1746), the evidence on every answer (W1772). Three guards, one per brief, and the helpers they share.
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+def _w1729_row(title):
+    import json as _j
+    import pathlib as _p
+    items = _j.loads((_p.Path(__file__).resolve().parents[1] / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+    rows = [r for r in items if isinstance(r, dict) and r.get("title") == title]
+    assert len(rows) == 1, (title, len(rows))
+    return rows[0]
+
+
+def _w1729_closed_or_open(title):
+    r = _w1729_row(title)
+    assert r["status"] == "open" or (r["status"] == "done" and r.get("closed_by") == "W1729"), (
+        title, r["status"], r.get("closed_by"))
+    return r
+
+
+def _w1729_accounts(client, *names):
+    """Made-up ordinary accounts, signed in through the real token route (sign-in is on in the caller's monkeypatch)."""
+    import agentic_core.auth.core as _ac
+    users = _ac._load_users()
+    for u in names:
+        users[u] = {"username": u, "user_id": "id-" + u, "hashed_password": _ac._pwd_ctx.hash("pw-w1729-made-up"),
+                    "role": "user", "created_at": "2026-11-29T00:00:00Z", "api_keys": []}
+    _ac._save_users(users)
+    return {u: _w1729_sign_in(client, u, "pw-w1729-made-up") for u in names}
+
+
+def _w1729_sign_in(client, name, pw):
+    r = client.post("/api/v1/auth/token", data={"username": name, "password": pw})
+    assert r.status_code == 200, r.text[:300]
+    return {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+
+def _w1729_owner_record(kind):
+    """The Owner's dated record, written by the Owner's own writer (the function its command calls), dated today."""
+    import time as _t
+    from agentic_core import owner_records as _or
+    day = _t.strftime("%Y-%m-%d", _t.gmtime())
+    spec = _or.KINDS[kind]()["attestations"]
+    return _or.record(kind, "release", {k: {"answer": "yes", "on": day} for k in spec})
+
+
+W1729_ROW = ("No religious-data opt-in record exists, and the Owner's order of consent and privacy first, production "
+             "approval after, is not built into the listening path (restart later item b)")
+W1729_PACKET_ROW = ("The platform has no Privacy Policy or Terms of Use of its own to check against the Quran Foundation's "
+                    "developer privacy packet before real users get its content")
+W1746_LOG_ROW = ("The request log keeps each person's full network address and every query string, and nothing in the "
+                 "tree says what it keeps, where or for how long")
+W1746_LOADS_ROW = ("Two pages load from another party straight into the browser without saying so: the recitation player "
+                   "(the publisher's audio service sees the address when the person presses play) and a stale "
+                   "demonstration page served by the production image that loads a third-party script")
+W1772_ROLES_ROW = ("No named demo learner, content-role label or AI-assisted flag is carried on the Quran platform's answers "
+                   "(restart round R7)")
+W1772_FACTS_ROW = "No practice history is kept as facts after sign-in (restart round R8)"
+W1772_DORMANT_ROW = ("Dormant code names the Quran Foundation's older public API, alquran.cloud's recitation audio and a "
+                     "translation edition with no register row, and no route reaches it")
+
+
+def test_w1729_nothing_about_a_signed_in_learner_is_kept_before_their_opt_in_and_production_listening_waits_for_the_owners_sign_off(
+        client, monkeypatch, tmp_path):
+    """W1729 (merged round M14; FU-1930 and FU-1909, P5.17; the Owner's ruling of 2026-11-22: consent and privacy first,
+    production after). With sign-in on, a signed-in learner's schedule, review (and its points) and portion were kept
+    under their username with no opt-in, and the listening path used production on QURAN_FOUNDATION_ENV alone. Held
+    here, through the real routes, with sign-in on in this process only, made-up accounts, and the Owner's records
+    (written by the Owner's own writer) in this test's own folder:
+    1. no approved wording: each keeping route answers 409 with the sentence, and nothing is written for the person
+       under any store; practice that keeps nothing answers 200; an opt-in to the draft is refused (409), and a
+       fingerprint that is not the wording's is refused (422);
+    2. the wording approved by the Owner's dated record: opt in (the fingerprint the wording has now), then each keeps;
+       withdraw, then each refuses again and what was kept is byte for byte as it was;
+    3. the export carries the opt-in record; a second account reads none of the first's;
+    4. sign-in off: the gate asks nothing (the opt-in store is never read or written) and the routes keep as before;
+    5. production listening: QURAN_FOUNDATION_ENV production and no sign-off record: pre-production, the source status
+       says why, and a stubbed publisher is called only at its test service; one of the Owner's review accounts (hold
+       H08), after its own opt-in to the draft, is served production; with the Owner's sign-off record, everyone is;
+    6. the packet check recorded on the register row: every requirement with a state and a basis, no compliance claimed;
+    7. no route writes an Owner record: the two stores are named only by the consent module, and every keeping and
+       consent route leaves them byte for byte;
+    8. the two rows, found by title, open or closed by W1729."""
+    import hashlib
+    import json
+    import pathlib
+    import re
+    import uuid
+    import agentic_core.religious_domain.api as _q
+    from agentic_core.religious_domain import consent as _c
+    from agentic_core.religious_domain import quran_foundation as _qf
+    root = pathlib.Path(__file__).resolve().parents[1]
+    tag = uuid.uuid4().hex[:8]
+    monkeypatch.setattr(_c, "_path", lambda name: tmp_path / name)          # the Owner's records and the opt-ins here
+
+    async def _verse(s, a):                       # practice that keeps nothing, over made-up abjad letters
+        return " ".join(chr(c) for c in (0x627, 0x628, 0x62A, 0x62B))
+    monkeypatch.setattr(_q, "fetch_ayah_arabic", _verse)
+
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    a, b = f"w1729a{tag}", f"w1729b{tag}"
+    H = _w1729_accounts(client, a, b)
+    sched = {"uid": a, "surah_number": 1, "ayaat_range": [1, 2]}
+    review = {"uid": a, "ayah_ref": "1:1", "quality": 4}
+    portion = {"uid": a, "track": "new_lesson", "unit": "page", "start": 3, "end": 3, "set_by": "learner"}
+    keeping = (("/api/v1/qep/hifz/schedule", sched), ("/api/v1/qep/hifz/review", review),
+               ("/api/v1/qep/hifz/portion", portion))
+
+    def stores():
+        out = {}
+        for p in (_q._hifz_path(a), _q._gami_path(a), tmp_path / _c.CONSENT_DIR / f"{a}.json"):
+            out[str(p)] = p.read_bytes() if p.exists() else None
+        return out
+
+    #  1. NO APPROVED WORDING: nothing kept, the sentence said, practice that keeps nothing works
+    assert _c.wording_state()["state"] == _c.DRAFT
+    for path, body in keeping:
+        r = client.post(path, json=body, headers=H[a])
+        assert r.status_code == 409, (path, r.status_code, r.text[:300])
+        d = r.json()["detail"]
+        assert d.startswith("Nothing was kept: this would keep ") and "religious data" in d and "you have not opted in" in d, d
+        assert "/api/v1/qep/consent/opt-in" in d, d
+    assert set(stores().values()) == {None}, "a refused keeping route wrote something about the person"
+    for r in (client.get("/api/v1/qep/hifz/practice/1/1", headers=H[a]),
+              client.get("/api/v1/qep/hifz/practice/1/1/next?after_words=1", headers=H[a]),
+              client.post("/api/v1/qep/tajweed/analyse", headers=H[a],
+                          json={"ayah_text": chr(0x627) + chr(0x628), "recited_text": chr(0x627)})):
+        assert r.status_code == 200, r.text[:300]
+    assert set(stores().values()) == {None}, "practice that keeps nothing kept something"
+    read = client.get("/api/v1/qep/consent", headers=H[a]).json()
+    assert read["needed"] is True and read["opted_in"] is False and read["may_opt_in"] is False, read
+    assert read["wording"] == _c.wording() and read["wording_hash"] == "sha256:" + hashlib.sha256(
+        _c.wording().encode("utf-8")).hexdigest() and read["wording_state"] == "draft"
+    no = client.post("/api/v1/qep/consent/opt-in", json={"wording_hash": read["wording_hash"]}, headers=H[a])
+    assert no.status_code == 409 and no.json()["detail"] == _c.NOT_APPROVED, no.text[:300]
+    bad = client.post("/api/v1/qep/consent/opt-in", json={"wording_hash": "sha256:" + "0" * 64}, headers=H[a])
+    assert bad.status_code == 422 and "not the wording's" in bad.json()["detail"]
+    assert set(stores().values()) == {None}
+
+    #  2. THE WORDING APPROVED BY THE OWNER'S DATED RECORD: opt in, keep; withdraw, refuse again, nothing touched
+    rec = _w1729_owner_record("qep-optin-wording")
+    assert rec["wording_hash"] == read["wording_hash"] and _c.wording_approved()
+    ok = client.post("/api/v1/qep/consent/opt-in", json={"wording_hash": read["wording_hash"]}, headers=H[a])
+    assert ok.status_code == 200 and ok.json()["recorded"] is True and ok.json()["opted_in"] is True, ok.text[:300]
+    for path, body in keeping:
+        r = client.post(path, json=body, headers=H[a])
+        assert r.status_code == 200, (path, r.text[:300])
+    kept = stores()
+    assert kept[str(_q._hifz_path(a))] and kept[str(_q._gami_path(a))], "an opted-in learner's record was not kept"
+    w = client.post("/api/v1/qep/consent/withdraw", headers=H[a])
+    assert w.status_code == 200 and w.json()["opted_in"] is False and "withdrew" in w.json()["opted_in_basis"], w.text[:300]
+    for path, body in keeping:
+        r = client.post(path, json=body, headers=H[a])
+        assert r.status_code == 409 and "you withdrew your opt-in" in r.json()["detail"], (path, r.text[:300])
+    after = stores()
+    assert after[str(_q._hifz_path(a))] == kept[str(_q._hifz_path(a))] and after[str(_q._gami_path(a))] == kept[
+        str(_q._gami_path(a))], "a refusal after the withdrawal changed what was kept"
+    #     the record holds only the account's key, the dates and the wording's fingerprint and state
+    entries = json.loads(after[str(tmp_path / _c.CONSENT_DIR / f"{a}.json")])["entries"]
+    assert [e["action"] for e in entries] == ["opt_in", "withdraw"], entries
+    assert all(set(e) <= _c.ENTRY_FIELDS for e in entries) and entries[0]["wording_hash"] == read["wording_hash"]
+
+    #  3. THE EXPORT CARRIES IT; ANOTHER ACCOUNT READS NONE OF IT
+    ex = client.get(f"/api/v1/qep/learner/{a}/export", headers=H[a])
+    assert ex.status_code == 200 and ex.json()["consent"] == entries, ex.text[:300]
+    assert client.get(f"/api/v1/qep/learner/{a}/export", headers=H[b]).status_code == 404
+    other = client.get("/api/v1/qep/consent", headers=H[b]).json()
+    assert other["entries"] == [] and other["opted_in"] is False and a not in json.dumps(other), other
+    #     review 2 (2026-11-29): A RECORD NOT READ WHOLE IS NO OPT-IN. A withdrawal that is not an object was passed
+    #     over, so the opt-in before it read as standing (driven); the consent routes answered 500
+    rec_path = tmp_path / _c.CONSENT_DIR / f"{a}.json"
+    whole = rec_path.read_bytes()
+    for broken in ([entries[0], "withdraw"], [entries[0], None], [entries[0], {"action": "withdrew", "at": "x"}]):
+        rec_path.write_text(json.dumps({"key": a, "entries": broken}), encoding="utf-8")
+        ok_, why_ = _c.stands(a, None)
+        assert ok_ is False and "cannot be read whole" in why_, (broken, why_)
+        g = client.get("/api/v1/qep/consent", headers=H[a])
+        assert g.status_code == 503 and g.json()["detail"] == _q.CONSENT_UNREAD, g.text[:300]
+        for path, body in keeping:
+            assert client.post(path, json=body, headers=H[a]).status_code == 409, path
+        assert client.post("/api/v1/qep/consent/opt-in", json={"wording_hash": read["wording_hash"]},
+                           headers=H[a]).status_code == 503
+        assert client.post("/api/v1/qep/consent/withdraw", headers=H[a]).status_code == 503
+        assert json.loads(rec_path.read_text(encoding="utf-8"))["entries"] == broken, "written over a record not read"
+    rec_path.write_bytes(whole)
+
+    #  3b (review 1, 2026-11-29). THE CHILDREN'S OWN-PAST CHALLENGE KEEPS ONLY AFTER THE ADULT'S OPT-IN, NEVER A CHILD'S:
+    #     which portion a child memorised and on which day is religious data kept under the signed-in account (the
+    #     children's gate stood in as open; test_w1728 and test_w944 drive the real gate)
+    from agentic_core.api import qep_children as _qc
+    from agentic_core.auth import core as _ac29
+    from agentic_core.religious_domain import approval_pack as _ap29
+    monkeypatch.setattr(_ap29, "children_tools_open",
+                        lambda *a_, **k_: {"open": True, "basis": "a stand-in for the open gate (W1729 review 1)"})
+    ch, portion1, cp = f"{_ap29.CHILDREN_PREFIX}/challenge/1/practised", {"surah_number": 1, "from_ayah": 1,
+                                                                          "to_ayah": 7}, _qc._record_path(b)
+    before_c = cp.read_bytes() if cp.exists() else None
+    r = client.post(ch, json=portion1, headers=H[b])
+    assert r.status_code == 409 and r.json()["detail"].startswith("Nothing was kept: this would keep ") and (
+        "you have not opted in" in r.json()["detail"]), r.text[:300]
+    assert (cp.read_bytes() if cp.exists() else None) == before_c, "the challenge kept a portion before the opt-in"
+    assert client.post("/api/v1/qep/consent/opt-in", json={"wording_hash": read["wording_hash"]},
+                       headers=H[b]).json()["opted_in"] is True
+    with monkeypatch.context() as m:              # a child account, even one whose account has opted in, keeps nothing
+        m.setattr(_ac29, "is_child_account", lambda u: True)
+        r = client.post(ch, json=portion1, headers=H[b])
+    assert r.status_code == 409 and r.json()["detail"] == _qc.CHILD_NOT_KEPT, r.text[:300]
+    assert (cp.read_bytes() if cp.exists() else None) == before_c, "a child account kept a portion"
+    r = client.post(ch, json=portion1, headers=H[b])
+    assert r.status_code == 200 and cp.exists(), r.text[:300]
+    kept_c = cp.read_bytes()
+    assert client.post("/api/v1/qep/consent/withdraw", headers=H[b]).status_code == 200
+    r = client.post(ch, json=portion1, headers=H[b])
+    assert r.status_code == 409 and "you withdrew your opt-in" in r.json()["detail"], r.text[:300]
+    assert cp.read_bytes() == kept_c, "a refusal after the withdrawal changed the child's record"
+
+    #  7 (driven here, while the stores exist). NO ROUTE WRITES AN OWNER RECORD
+    owner_stores = [tmp_path / _c.APPROVAL_STORE, tmp_path / _c.SIGNOFF_STORE]
+    before = [p.read_bytes() if p.exists() else None for p in owner_stores]
+    client.post("/api/v1/qep/consent/opt-in", json={"wording_hash": read["wording_hash"]}, headers=H[b])
+    client.post("/api/v1/qep/consent/withdraw", headers=H[b])
+    for path, body in keeping:
+        client.post(path, json={**body, "uid": b}, headers=H[b])
+    assert [p.read_bytes() if p.exists() else None for p in owner_stores] == before
+    for f in sorted((root / "agentic_core").rglob("*.py")):
+        if "__pycache__" in f.parts or f.name == "consent.py":
+            continue
+        t = f.read_text(encoding="utf-8", errors="replace")
+        assert _c.APPROVAL_STORE not in t and _c.SIGNOFF_STORE not in t, f
+    assert "def append(" in (root / "agentic_core/religious_domain/consent.py").read_text(encoding="utf-8")
+    from agentic_core.app_mvp import app as _app
+    assert not [r_ for r_ in _app.routes if getattr(getattr(r_, "endpoint", None), "__module__", "") in (
+        "agentic_core.owner_records", "agentic_core.religious_domain.consent")]
+
+    #  5. PRODUCTION LISTENING WAITS FOR THE OWNER'S SIGN-OFF (the publisher stood in by a capture)
+    calls = []
+
+    class _Resp:
+        def __init__(self, status, body):
+            self.status_code, self._b = status, body
+
+        def json(self):
+            return self._b
+
+    class _Client:
+        def __init__(self, *a, **k):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *a):
+            return False
+
+        async def post(self, url, **k):
+            calls.append(url)
+            return _Resp(200, {"access_token": "w1729-made-up-token", "expires_in": 3600})
+
+        async def get(self, url, **k):
+            calls.append(url)
+            return _Resp(200, {"reciters": [{"id": 7, "name": "W1729 MADE-UP RECITER"}]})
+    monkeypatch.setattr(_qf.httpx, "AsyncClient", _Client)
+    monkeypatch.setattr(_qf, "_token", {"value": None, "expires_at": 0.0, "environment": None})
+    monkeypatch.setenv("QURAN_FOUNDATION_CLIENT_ID", "w1729-made-up-id")
+    monkeypatch.setenv("QURAN_FOUNDATION_CLIENT_SECRET", "w1729-made-up-secret")
+    monkeypatch.setenv("QURAN_FOUNDATION_ENV", "production")
+    test_service = (_qf._ENVIRONMENTS["prelive"]["token"], _qf._ENVIRONMENTS["prelive"]["content"])
+    live_service = (_qf._ENVIRONMENTS["production"]["token"], _qf._ENVIRONMENTS["production"]["content"])
+    assert _qf.environment() == "prelive" and _qf.requested_environment() == "production"
+    src = client.get("/api/v1/qep/recitation/source", headers=H[a]).json()
+    assert src["environment"] == "prelive" and src["environment_requested"] == "production", src
+    assert "has not signed off the platform's own Privacy Policy and Terms of Use" in src["environment_basis"], src
+    assert client.get("/api/v1/qep/recitation/reciters", headers=H[a]).status_code == 200
+    assert calls and all(u.startswith(test_service) for u in calls), calls
+    #     one of the Owner's review accounts (hold H08), after its own opt-in to the draft wording
+    from agentic_core.auth import core as _core
+    from agentic_core.auth import review_accounts as _ra
+    _wording_store = tmp_path / _c.APPROVAL_STORE
+    _wording_store.unlink()                                  # the wording is a draft again for this leg
+    assert not _c.wording_approved()
+    acct, why = _ra.make(f"w1729r{tag}", hashed=_core._pwd_ctx.hash("pw-w1729-review"), mode=_ra.ADULT)
+    assert why is None and acct, why
+    hr = _w1729_sign_in(client, acct["username"], "pw-w1729-review")
+    rv = client.get("/api/v1/qep/consent", headers=hr).json()
+    assert rv["may_opt_in"] is True and rv["review_access"] is True, rv
+    oi = client.post("/api/v1/qep/consent/opt-in", json={"wording_hash": rv["wording_hash"]}, headers=hr).json()
+    assert oi["opted_in"] is True and "hold H08" in oi["entries"][-1]["wording_state"], oi
+    assert oi["entries"][-1]["review_access"] is True
+    assert client.post("/api/v1/qep/hifz/schedule", json={**sched, "uid": acct["username"]}, headers=hr).status_code == 200
+    n = len(calls)
+    client.get("/api/v1/qep/recitation/reciters", headers=hr)
+    assert calls[n:] and all(u.startswith(live_service) for u in calls[n:]), calls[n:]
+    #     a second review account that has not opted in: the test service (H08 opens only after its own opt-in)
+    acct2, why2 = _ra.make(f"w1729s{tag}", hashed=_core._pwd_ctx.hash("pw-w1729-review"), mode=_ra.ADULT)
+    assert why2 is None and acct2, why2
+    hr2 = _w1729_sign_in(client, acct2["username"], "pw-w1729-review")
+    n = len(calls)
+    client.get("/api/v1/qep/recitation/reciters", headers=hr2)
+    assert calls[n:] and all(u.startswith(test_service) for u in calls[n:]), calls[n:]
+    n = len(calls)
+    client.get("/api/v1/qep/recitation/reciters", headers=H[a])             # an ordinary account: the test service
+    assert calls[n:] and all(u.startswith(test_service) for u in calls[n:]), calls[n:]
+    #     the Owner's sign-off: production for everyone the setting asks it for
+    _w1729_owner_record("qep-privacy-terms-signoff")
+    assert _c.signed_off()[0] and _qf.environment() == "production"
+    n = len(calls)
+    client.get("/api/v1/qep/recitation/reciters", headers=H[a])
+    assert calls[n:] and all(u.startswith(live_service) for u in calls[n:]), calls[n:]
+    monkeypatch.delenv("QURAN_FOUNDATION_ENV")
+    assert _qf.environment() == "prelive", "the default moved from pre-production"
+
+    #  4. SIGN-IN OFF: THE GATE ASKS NOTHING, AND THE ROUTES KEEP AS BEFORE
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+
+    def _never(*a_, **k_):
+        raise AssertionError("the opt-in was asked with sign-in off")
+    monkeypatch.setattr(_c, "stands", _never)
+    off = f"w1729off{tag}"
+    for path, body in keeping:
+        r = client.post(path, json={**body, "uid": off})
+        assert r.status_code == 200, (path, r.text[:300])
+        assert r.json()["identity_verified"] is False and "consent" not in r.json(), r.json()
+    assert not (tmp_path / _c.CONSENT_DIR / f"{off}.json").exists()
+    assert "practice_facts" not in json.loads(_q._hifz_path(off).read_text(encoding="utf-8"))
+    rd = client.get("/api/v1/qep/consent").json()
+    assert rd["needed"] is False and rd["basis"] == _c.NEEDS_SIGN_IN, rd
+    assert client.post("/api/v1/qep/consent/opt-in", json={"wording_hash": rv["wording_hash"]}).status_code == 409
+
+    #  6. THE PACKET CHECK, RECORDED ON THE REGISTER ROW
+    row = next(r_ for r_ in json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))["rows"]
+               if r_["id"] == "quran-foundation-developer-terms")
+    pc = row["packet_checked"]
+    assert pc["by"].startswith("round W1729") and "the live site was not read" in pc["what"], pc
+    assert "not a claim of compliance" in pc["what"]
+    want = {"a public Privacy Policy": "not met", "public Terms of Use": "not met",
+            "a separate opt-in for religious data": "met for the platform's own records",
+            "token revocation": "not applicable",
+            "deletion within 30 days, and within 90 days for backups": "met as the tree sets it",
+            "a breach reported within 24 hours": "not met"}
+    assert {r_["requirement"]: r_["state"] for r_ in pc["requirements"]} == want, pc["requirements"]
+    assert all(len(r_["basis"]) > 60 for r_ in pc["requirements"])
+    opt = next(r_ for r_ in pc["requirements"] if r_["requirement"] == "a separate opt-in for religious data")
+    assert "sees the device's network address" in opt["basis"], "the check says the listening path sends nothing"
+    assert not re.search(r"\bcompl(?:y|ies|iant)\b", json.dumps(pc).lower())
+    wording = _c.wording()
+    assert "sees the network address of your device" in wording and "press play" in wording
+    doc = (root / _c.WORDING_DOC).read_text(encoding="utf-8")
+    assert doc.startswith("# DRAFT, not published") and not re.search(r"[\u0600-\u06FF]", doc)
+
+    #  8. THE ROWS, AND NO SWITCH SET
+    _w1729_closed_or_open(W1729_ROW)
+    _w1729_closed_or_open(W1729_PACKET_ROW)
+    for rel in ("agentic_core/religious_domain/consent.py", "agentic_core/religious_domain/quran_foundation.py",
+                "agentic_core/owner_records.py", _c.WORDING_DOC):
+        text = (root / rel).read_text(encoding="utf-8")
+        assert not re.search(r"(?:AUTH_ENABLED|AI_ALLOW_EXTERNAL|SELF_SERVE_SIGNUP|REAL_MONEY_ENABLED|"
+                             r"SOLE_TRADER_PACK_ENABLED|QURAN_FOUNDATION_ENV)\s*=", text), rel
+
+
+def test_w1746_the_privacy_facts_are_measured_and_the_cheap_minimisations_hold(client, monkeypatch, tmp_path, capsys):
+    """W1746 (merged round M14, P4.2; two rows registered by title in W1729's part 2 and closed by it). The privacy
+    notice draft left to the Owner what the request log keeps of an address and for how long, what a page loads from
+    another party, and what the app keeps in the browser; the log kept each full address and every query string, a
+    stale demonstration page served by the production image loaded a third-party script, and the recitation player
+    did not say that the publisher's audio service sees the address. Held here:
+    L1 the facts are the tree's: the instrument's --check passes; a copy with one changed value fails, naming it; a
+       tree with nothing to read is refused (2);
+    L2 the address is cut short: uvicorn's record shape through the installed filter (IPv4, IPv6, unreadable), and a
+       bounded subprocess: uvicorn serving the app behind a forwarded documentation address logs its network only;
+    L3 no third-party load from public/ or any index.html, and the stale page is gone;
+    L4 the player loads nothing before play, and its sentence is the route's and the facts file's;
+    L5 the storage census: every setItem key of page code is in the facts file with its writer, and every key there
+       is written; no cookie is set by the server or a page (a standing guard: a new key fails it);
+    L6 the publishers the server fetches from, each said to receive the server's request only; the two rows."""
+    import json
+    import logging
+    import os
+    import pathlib
+    import re
+    import shutil
+    import socket
+    import subprocess
+    import sys
+    import time
+    from agentic_core import access_log as _al
+    from agentic_core import privacy_facts as _pf
+    import agentic_core.religious_domain.api as _q
+    from agentic_core.religious_domain import quran_foundation as _qf
+    root = pathlib.Path(__file__).resolve().parents[1]
+
+    #  L1. THE FACTS ARE THE TREE'S
+    capsys.readouterr()
+    assert _pf.main(["--check"]) == 0, capsys.readouterr().out
+    facts = json.loads((root / _pf.OUT).read_text(encoding="utf-8"))
+    assert facts == _pf.measure(root) and (root / _pf.OUT).read_text(encoding="utf-8") == _pf.render(facts)
+    changed = json.loads(json.dumps(facts))
+    changed["facts"]["request_log"]["max_file"] = 30
+    copy = tmp_path / "facts.json"
+    copy.write_text(_pf.render(changed), encoding="utf-8")
+    capsys.readouterr()
+    assert _pf.main(["--check", "--facts", str(copy)]) == 1
+    assert "DIFFERS facts.request_log.max_file" in capsys.readouterr().out
+    assert _pf.main(["--check", "--root", str(tmp_path / "empty")]) == 2
+    assert "examined nothing" in capsys.readouterr().out
+    log = facts["facts"]["request_log"]
+    assert log["access_log_on"] is True and log["address_is_the_persons"] is True and log["address_cut_short"] is True
+    assert (log["max_size"], log["max_file"]) == ("10m", 3) and log["removed_at_start"] is True
+    agent = facts["facts"]["logging_agent"]
+    assert agent["set_by_the_tree"] is False and _pf.NOT_IN_TREE in agent["state"]
+    assert agent["owner_check"].startswith("gcloud compute instances describe ") and "read only" in agent["owner_check"]
+
+    #  L2. THE ADDRESS IS CUT SHORT (addresses built at run time from the documentation ranges)
+    v4 = ".".join(["203", "0", "113", "77"])
+    v6 = ":".join(["2001", "db8", "1234", "5678", "9", "a", "b", "c"])
+    _al.install()
+    _al.install()
+    lg = logging.getLogger("uvicorn.access")
+    assert sum(isinstance(f, _al.AddressCutShort) for f in lg.filters) == 1, "the filter is not installed once"
+
+    def through(args):
+        rec = logging.LogRecord("uvicorn.access", logging.INFO, __file__, 1, '%s - "%s %s HTTP/%s" %d', args, None)
+        for f in lg.filters:
+            f.filter(rec)
+        return rec.getMessage()
+    m4 = through((f"{v4}:51234", "GET", "/api/v1/qep/status?w=1&who=x", "1.1", 200))
+    assert m4.startswith(".".join(["203", "0", "113", "0"]) + "/24 - ") and v4 not in m4 and "51234" not in m4, m4
+    assert "/api/v1/qep/status" in m4 and "?" not in m4 and "who=x" not in m4, m4
+    m6 = through((f"{v6}:443", "POST", "/x?y=2", "1.1", 201))
+    assert m6.startswith("2001:db8:1234::/48 - ") and "5678" not in m6 and "y=2" not in m6, m6
+    #     review 1 (2026-11-29): an address whose whole "address:port" text also reads as an address is cut by its own
+    #     first 48 bits, the port dropped first (2001::c:d:e:f:9 is 2001:0:0:c:d:e:f:9)
+    assert _al.network_of("2001::c:d:e:f:9:443") == "2001::/48", _al.network_of("2001::c:d:e:f:9:443")
+    #     review 2 (2026-11-29): a 6to4 address carries the device's whole IPv4 address in its first 48 bits
+    six = ":".join(["2002", "cb00", "714d", "", "1"])
+    assert _al.network_of(six + ":443") == ".".join(["203", "0", "113", "0"]) + "/24", _al.network_of(six + ":443")
+    #     review 2: the facts run THIS tree's filter; a filter that keeps the whole address measures as not cut
+    assert _pf._cut_measured(root) == (24, 48)
+    loose = tmp_path / "loose"
+    for rel in ("Dockerfile", "deploy/gcp/startup.sh", "agentic_core/app_mvp.py"):
+        (loose / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(root / rel, loose / rel)
+    (loose / "agentic_core/access_log.py").write_text(
+        "import logging\nclass AddressCutShort(logging.Filter):\n    def filter(self, record):\n        return True\n",
+        encoding="utf-8")
+    assert _pf._cut_measured(loose) is None and _pf.request_log(loose)["address_cut_short"] is False
+    assert _pf.request_log(root)["address_cut_short"] is True
+    m_bad = through(("not an address", "GET", "/a?b=c", "1.1", 200))
+    assert m_bad.startswith(_al.WITHHELD) and "b=c" not in m_bad, m_bad
+    m_odd = through((v4, "GET"))
+    assert m_odd.startswith(_al.WITHHELD) and v4 not in m_odd, m_odd
+    #     the bounded subprocess: uvicorn serving the app, its output captured and capped, killed at the end
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    data = tmp_path / "srv"
+    data.mkdir()
+    env = {**os.environ, "FORWARDED_ALLOW_IPS": "127.0.0.1", "DATA_DIR": str(data), "WORKSTATION_DATA_DIR": str(data),
+           "WORKSTATION_UEG_PATH": str(data / "ueg.json"), "PROJECTS_DIR": str(data / "projects"),
+           "AI_DISABLE_LOCAL": "1", "PYTHONUNBUFFERED": "1"}
+    out_file = tmp_path / "uvicorn.log"
+    with open(out_file, "wb") as out:
+        proc = subprocess.Popen([sys.executable, "-m", "uvicorn", "agentic_core.app_mvp:app", "--host", "127.0.0.1",
+                                 "--port", str(port)], cwd=str(root), env=env, stdout=out, stderr=subprocess.STDOUT)
+        try:
+            import httpx as _hx
+            deadline, ok = time.time() + 150, False
+            while time.time() < deadline and proc.poll() is None:
+                try:
+                    r = _hx.get(f"http://127.0.0.1:{port}/health?x=1", headers={"X-Forwarded-For": v4}, timeout=5)
+                    ok = r.status_code == 200
+                    break
+                except _hx.HTTPError:
+                    time.sleep(1)
+            assert ok, out_file.read_bytes()[-2000:]
+            time.sleep(1.0)
+        finally:
+            proc.kill()
+            proc.wait(timeout=30)
+    said = out_file.read_bytes()[:2_000_000].decode("utf-8", errors="replace")
+    line = [ln for ln in said.splitlines() if "/health" in ln]
+    assert line and ".".join(["203", "0", "113", "0"]) + "/24" in line[-1], said[-2000:]
+    assert v4 not in said and "x=1" not in said, "the request log kept the full address or the query"
+
+    #  L3. NO THIRD-PARTY LOAD
+    loads = facts["facts"]["loaded_from_another_party"]
+    assert loads["pages_that_load_from_another_host"] == [] and loads["stale_demonstration_page_present"] is False
+    assert not (root / "apps/workstation-superapp/public/embed-test.html").exists()
+    pat = re.compile(r"""<script[^>]+src\s*=\s*["']?(?:https?:)?//|<link[^>]+href\s*=\s*["']?(?:https?:)?//|"""
+                     r"""@import\s+(?:url\()?["']?(?:https?:)?//|url\(\s*["']?(?:https?:)?//""", re.I)
+    pages = [p for p in (root / "apps/workstation-superapp/public").rglob("*") if p.is_file()] if (
+        root / "apps/workstation-superapp/public").is_dir() else []
+    pages += [root / "apps/workstation-superapp/index.html"]
+    assert pages[-1].is_file()
+    assert [str(p) for p in pages if pat.search(p.read_text(encoding="utf-8", errors="replace"))] == []
+    #     review 1 (2026-11-29): the page code is read too, and the fonts and pdf.js's worker are measured, not typed
+    code = [p for p in (root / "apps/workstation-superapp/src").rglob("*") if p.is_file() and p.suffix in (
+        ".ts", ".tsx", ".js", ".jsx", ".css") and ".test." not in p.name and "__tests__" not in p.parts]
+    assert loads["files_examined"] == len(pages) + len(code) and len(code) > 50, (loads["files_examined"], len(code))
+    assert [str(p) for p in code if pat.search(p.read_text(encoding="utf-8", errors="replace"))] == []
+    assert loads["fonts"] == "no stylesheet of the page code loads a font from another host", loads
+    assert loads["pdf_worker"].startswith("pdf.js's worker is bundled"), loads
+    #     the HTTPS drill reads the log by a mark in the path, since the log keeps no query (W1746)
+    drill = (root / "deploy/https_drill.sh").read_text(encoding="utf-8")
+    assert "drill=" not in drill and 'grep "GET /health/drill-$1 "' in drill and drill.count("/health/drill-") == 5
+
+    #  L4. THE PLAYER LOADS NOTHING BEFORE PLAY, AND SAYS SO FIRST
+    studio = _code_only((root / "apps/workstation-superapp/src/components/QEPStudio.tsx").read_text(encoding="utf-8"))
+    tags = re.findall(r"<audio\b[^>]*>", studio)
+    assert len(tags) == 1 and 'preload="none"' in tags[0] and "src={listen.audio_url}" in tags[0], tags
+    flat = " ".join(studio.split())
+    i_notice, i_audio = flat.find('data-testid="listen-play-notice"'), flat.find("<audio ")
+    assert 0 < i_notice < i_audio and "{listen.play_notice}" in flat, "the sentence is not beside the player, before it"
+
+    async def _one(chapter, reciter_id):
+        return {"chapter": chapter, "reciter_id": reciter_id, "audio_url": "https://audio.invalid/w1746.mp3",
+                "format": "mp3", "verses": [], "verses_timed": 0, "words_timed": 0}
+    monkeypatch.setattr(_qf, "chapter_audio", _one)
+    au = client.get("/api/v1/qep/recitation/audio/1?reciter_id=7").json()
+    assert au["play_notice"] == _q.AUDIO_PLAY_SENTENCE and au["stored"] is False, au
+    assert json.dumps(au).count(json.dumps(_q.AUDIO_PLAY_SENTENCE)[1:-1]) == 1, "the sentence is not said once"
+    assert "sees the network address of the device" in au["play_notice"] and "Nothing is loaded before" in au["play_notice"]
+    ra = facts["facts"]["recitation_audio"]
+    assert ra["sentence_before_play"] == _q.AUDIO_PLAY_SENTENCE and ra["preload"] == "none"
+    assert ra["loaded_before_play"] is False and ra["proxied_by_the_server"] is False and ra["shown_beside_the_player"]
+
+    #  L5. THE STORAGE CENSUS (a standing guard: a new key fails it)
+    src = root / "apps/workstation-superapp/src"
+    written = set()
+    for p in src.rglob("*"):
+        if p.suffix in (".ts", ".tsx") and ".test." not in p.name and "__tests__" not in p.parts:
+            t = p.read_text(encoding="utf-8", errors="replace")
+            for kind, _arg in re.findall(r"\b(localStorage|sessionStorage)\s*\.\s*setItem\(\s*([^,]+?)\s*,", t):
+                written.add((kind, p.relative_to(root).as_posix()))
+            assert "document.cookie" not in t, p
+    keep = facts["facts"]["kept_in_the_browser"]
+    listed = {(k, w) for k in ("localStorage", "sessionStorage") for e in keep[k] for w in e["written_by"]}
+    assert written == listed, ("a page writes browser storage the facts file does not list", written ^ listed)
+    keys = {e["key"] for k in ("localStorage", "sessionStorage") for e in keep[k]}
+    assert {"workstation_token", "workstation_refresh", "ws_user_prefs_v1", "workstation-theme", "ws_tour_seen_v1",
+            "ws:technical-details", "ws_output_history_v1", "ws_genesis_memory_v1:*", "ws_draft_*",
+            "ws_genesis_*"} == keys, keys
+    assert not any("not resolved" in k for k in keys)
+    assert keep["cookies"] == {"set_by_the_server": [], "written_by_a_page": []}
+
+    #  L6. WHAT THE PUBLISHERS RECEIVE, AND THE ROWS
+    fetch = facts["facts"]["fetched_by_the_server"]
+    assert {e["file"] for e in fetch} == set(_pf.PUBLISHER_FILES)
+    assert all(e["receives"] == "the server's request; no person's address or words" for e in fetch)
+    by = {e["file"]: e for e in fetch}
+    assert by["agentic_core/religious_domain/quran_foundation.py"]["register_rows_whose_hosts_it_fetches"] == [
+        "quran-foundation-developer-terms"] and by["agentic_core/religious_domain/quran_foundation.py"]["hosts"] == []
+    assert "www.legislation.gov.uk" in by["agentic_core/legal/statute.py"]["hosts"]
+    for e in fetch:
+        assert "httpx" in (root / e["file"]).read_text(encoding="utf-8")
+    assert "from agentic_core import access_log as _access_log; _access_log.install()" in (
+        root / "agentic_core/app_mvp.py").read_text(encoding="utf-8")
+    for title in (W1746_LOG_ROW, W1746_LOADS_ROW):
+        r_ = _w1729_closed_or_open(title)
+        assert r_["slot"] == "P4.2" and r_["severity"] == "medium", r_
+
+
+def test_w1772_quran_answers_carry_their_role_the_demo_learner_counts_nowhere_and_practice_is_kept_only_as_facts(
+        client, monkeypatch, tmp_path):
+    """W1772 (merged round M14; FU-1927, FU-1928 and FU-2051, P5.17; restart rounds R7 and R8). No Quran platform answer
+    said what it is, no demo learner was reserved or left out of counts, the composed doors carried no approved
+    item's label, practice after sign-in was kept as nothing, and dormant code named sources with no register row.
+    Held here, with sign-in on only where a leg says, made-up accounts, a made-up scholar on a roster in this test's
+    own folder, and the gateway stood in by a stub:
+    L1 every mounted QEP route is a RoledRoute with a row of the roles table, every row is a mounted route, and the
+       answers driven carry the table's role;
+    L2 the demo learner's records are demo: true and its answers say so; the status count, the ranking's kept code and
+       the analytics answer leave it out and say so;
+    L3 the curriculum answer is ai_assisted; an item approved by a rostered made-up scholar carries its label (sources,
+       ai_assisted, the roster's role word, the version), with no name in it;
+    L4 with the opt-in, the four practice facts are kept, each with what it covers and a day, no similarity, score,
+       grade or time of day anywhere in the store; the export carries them and the delete removes them; without the
+       opt-in nothing is kept; with sign-in off nothing is kept and the answer says why;
+    L5 the dormant modules are gone and nothing imports them; test_w1722's pin moved on purpose;
+    and the three rows, found by title."""
+    import json
+    import pathlib
+    import re
+    import time
+    import uuid
+    from fastapi.routing import APIRoute
+    import agentic_core.religious_domain.api as _q
+    from agentic_core.religious_domain import consent as _c
+    from agentic_core.religious_domain import roles as _r
+    from agentic_core.api import scholar_review as _sr
+    from agentic_core.app_mvp import app as _app
+    root = pathlib.Path(__file__).resolve().parents[1]
+    tag = uuid.uuid4().hex[:8]
+
+    async def _verse(s, a):
+        return " ".join(chr(c) for c in (0x627, 0x628, 0x62A))
+    monkeypatch.setattr(_q, "fetch_ayah_arabic", _verse)
+
+    #  L1. EVERY QEP ROUTE SAYS WHAT IT ANSWERS
+    assert _r.problems() == []
+    qep = [r_ for r_ in _app.routes if isinstance(r_, APIRoute) and (
+        r_.path.startswith("/api/v1/qep/") or r_.path.startswith("/api/qep/"))]
+    assert len(qep) >= 45, len(qep)
+    mounted = {f"{sorted(r_.methods)[0]} {r_.path}" for r_ in qep}
+    assert [k for k in sorted(mounted) if k not in _r.ROUTE_ROLES] == [], "a QEP route has no role"
+    assert [k for k in _r.ROUTE_ROLES if k not in mounted] == [], "the roles table names a route that is not mounted"
+    assert [r_.path for r_ in qep if not isinstance(r_, _r.RoledRoute)] == [], "a QEP route does not label its answer"
+    driven = {
+        "GET /api/v1/qep/status": client.get("/api/v1/qep/status"),
+        "GET /api/v1/qep/consent": client.get("/api/v1/qep/consent"),
+        "GET /api/v1/qep/recitation/source": client.get("/api/v1/qep/recitation/source"),
+        "GET /api/v1/qep/translation/editions": client.get("/api/v1/qep/translation/editions"),
+        "GET /api/v1/qep/hifz/practice/{surah_number}/{ayah_number}": client.get("/api/v1/qep/hifz/practice/1/1"),
+        "GET /api/v1/qep/hifz/practice/{surah_number}/{ayah_number}/next": client.get(
+            "/api/v1/qep/hifz/practice/1/1/next?after_words=1"),
+        "POST /api/v1/qep/tajweed/analyse": client.post("/api/v1/qep/tajweed/analyse", json={
+            "ayah_text": chr(0x627) + chr(0x628), "recited_text": chr(0x627)}),
+        "GET /api/v1/qep/hifz/progress/{uid}": client.get(f"/api/v1/qep/hifz/progress/w1772p{tag}"),
+        "GET /api/v1/qep/hifz/portions/{uid}": client.get(f"/api/v1/qep/hifz/portions/w1772p{tag}"),
+        "GET /api/v1/qep/gamification/{uid}": client.get(f"/api/v1/qep/gamification/w1772p{tag}"),
+        "GET /api/v1/qep/translation/status": client.get("/api/v1/qep/translation/status"),
+        "GET /api/v1/qep/compliance/audit": client.get("/api/v1/qep/compliance/audit"),
+        "GET /api/qep/analytics/overview": client.get("/api/qep/analytics/overview"),
+    }
+    for key, r in driven.items():
+        assert r.status_code == 200, (key, r.status_code, r.text[:200])
+        said = _r.ROUTE_ROLES[key]
+        assert r.json()["content_role"] == (said if isinstance(said, str) else said[0]), (key, r.json().get("content_role"))
+    refused = client.get("/api/v1/qep/hifz/practice/1/999")
+    assert refused.status_code == 422 and "content_role" not in refused.json(), "a refusal was labelled as content"
+    #     the role words read against what each answer is
+    assert _r.ROUTE_ROLES["GET /api/v1/qep/surah/{number}"] == "scripture"
+    assert _r.ROUTE_ROLES["GET /api/v1/qep/translation/{surah_number}/{ayah_number}"] == "translation"
+    assert _r.ROUTE_ROLES["POST /api/v1/qep/tajweed/lesson"][0] == "ai_assisted"
+    assert _r.ROUTE_ROLES["POST /api/v1/qep/curriculum"][0] == "ai_assisted"
+    assert {v if isinstance(v, str) else v[0] for v in _r.ROUTE_ROLES.values()} <= set(_r.ROLES)
+    assert "none is served" in _r.ROLES["commentary"] and "none is served" in _r.ROLES["teacher_note"]
+
+    #  L2. THE DEMO LEARNER COUNTS NOWHERE
+    demo = _q.DEMO_LEARNER_ID
+    status0 = client.get("/api/v1/qep/status").json()
+    sc = client.post("/api/v1/qep/hifz/schedule", json={"uid": demo, "surah_number": 1, "ayaat_range": [1, 1]})
+    assert sc.status_code == 200 and sc.json()["demo"] is True and sc.json()["counted_in_totals"] is False, sc.text[:300]
+    rv = client.post("/api/v1/qep/hifz/review", json={"uid": demo, "ayah_ref": "1:1", "quality": 4})
+    assert rv.status_code == 200 and rv.json()["demo"] is True
+    assert json.loads(_q._hifz_path(demo).read_text(encoding="utf-8"))["demo"] is True
+    assert json.loads(_q._gami_path(demo).read_text(encoding="utf-8"))["demo"] is True
+    for u in (f"/api/v1/qep/hifz/progress/{demo}", f"/api/v1/qep/gamification/{demo}"):
+        assert client.get(u).json()["demo"] is True, u
+    status1 = client.get("/api/v1/qep/status").json()
+    assert status1["components"] == status0["components"], "the demo learner's records were counted"
+    assert status1["demo_learner_counted"] is False and demo in status1["demo_basis"]
+    assert client.get("/api/qep/analytics/overview").json()["demo_learner_counted"] is False
+    monkeypatch.setattr(_q, "LEADERBOARD_RETIRED", False)                # the ranking's kept code, read here only
+    board = client.get("/api/v1/qep/leaderboard?limit=500").json()
+    assert demo not in [row_["uid"] for row_ in board["leaderboard"]], "the demo learner is ranked"
+    monkeypatch.setattr(_q, "LEADERBOARD_RETIRED", True)
+    other = client.get(f"/api/v1/qep/hifz/progress/w1772p{tag}").json()
+    assert "demo" not in other and "counted_in_totals" not in other
+
+    #  L3. AI-ASSISTED, AND AN APPROVED ITEM'S LABEL (a made-up scholar on a roster in this test's folder)
+    monkeypatch.setattr(_sr, "_review_path", lambda: tmp_path / "scholar_review.json")
+    monkeypatch.setattr(_sr, "_roster_path", lambda: tmp_path / "scholar_roster.json")
+    from agentic_core.ai.gateway import gateway as _gw
+
+    async def _meta(prompt, **k):
+        return {"output": "W1772 made-up outline: week one, week two.", "served_by": "native"}
+    monkeypatch.setattr(_gw, "query_meta", _meta)
+    ask = {"subject": f"w1772 made-up subject {tag}", "level": "Intermediate", "duration_weeks": 4}
+    cur = client.post("/api/v1/qep/curriculum", json=ask).json()
+    assert cur["ai_assisted"] is True and cur["curriculum"] is None and cur["approved_label"] is None, cur
+    assert {"ai_assisted", "approved_label", "approved_label_basis", "content_role", "content_roles"} <= set(cur), sorted(cur)
+    assert cur["content_role"] == "ai_assisted" and cur["content_roles"]["curriculum"] == "ai_assisted"
+    _sr.add_scholar("w1772-made-up-scholar", "w1772 made-up roster entry", "made-up credential", added_by="w1772")
+    key = f"qep_curriculum:{ask['subject']}:{ask['level']}:4"
+    assert _sr.decide(key, "w1772-made-up-scholar", True)["ok"] is True
+    cur = client.post("/api/v1/qep/curriculum", json=ask).json()
+    lab = cur["approved_label"]
+    assert cur["review_state"] == "approved" and lab["ai_assisted"] is True and lab["reviewer"] == (
+        "a scholar on the platform's roster"), lab
+    assert lab["version"] == _sr.body_hash(cur["curriculum"])[:16] and lab["approved_on"] and "sources" in lab, lab
+    assert "roster entry" not in json.dumps(lab) and "w1772-made-up-scholar" not in json.dumps(lab)
+    studio = _code_only((root / "apps/workstation-superapp/src/components/QEPStudio.tsx").read_text(encoding="utf-8"))
+    assert 'data-testid="qep-lesson-label"' in studio and "lesson.approved_label.reviewer" in studio
+
+    #  L4. PRACTICE KEPT ONLY AS FACTS, AFTER SIGN-IN AND THE OPT-IN
+    off = client.post("/api/v1/qep/practice/fact", json={"uid": f"w1772o{tag}", "fact": "verse_opened", "ref": "1:1"})
+    assert off.status_code == 200 and off.json()["kept"] is False and "sign-in off" in off.json()["kept_basis"]
+    assert not _q._hifz_path(f"w1772o{tag}").exists()
+    monkeypatch.setattr(_c, "_path", lambda name: tmp_path / name)
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    a, b = f"w1772a{tag}", f"w1772b{tag}"
+    H = _w1729_accounts(client, a, b)
+    _w1729_owner_record("qep-optin-wording")
+    h = client.get("/api/v1/qep/consent", headers=H[a]).json()["wording_hash"]
+    assert client.post("/api/v1/qep/consent/opt-in", json={"wording_hash": h}, headers=H[a]).json()["opted_in"] is True
+    no = client.post("/api/v1/qep/practice/fact", json={"uid": b, "fact": "verse_opened", "ref": "1:1"}, headers=H[b])
+    assert no.status_code == 409 and no.json()["detail"].startswith("Nothing was kept"), no.text[:300]
+    assert not _q._hifz_path(b).exists()
+    for fact in ("verse_opened", "verse_revealed"):
+        r = client.post("/api/v1/qep/practice/fact", json={"uid": a, "fact": fact, "ref": "1:2"}, headers=H[a])
+        assert r.status_code == 200 and r.json()["kept"] is True and r.json()["fact"]["fact"] == fact, r.text[:300]
+    assert client.post("/api/v1/qep/practice/fact", json={"uid": a, "fact": "similarity", "ref": "1:2"},
+                       headers=H[a]).status_code == 422
+    assert client.post("/api/v1/qep/hifz/schedule", json={"uid": a, "surah_number": 1, "ayaat_range": [2, 2]},
+                       headers=H[a]).status_code == 200
+    assert client.post("/api/v1/qep/hifz/review", json={"uid": a, "ayah_ref": "1:2", "quality": 3},
+                       headers=H[a]).status_code == 200
+    rec = json.loads(_q._hifz_path(a).read_text(encoding="utf-8"))
+    rec["practice_facts"][0]["on"] = "2026-01-01"                # the first opening, on an earlier day
+    _q._save_hifz(a, rec)
+    again = client.post("/api/v1/qep/practice/fact", json={"uid": a, "fact": "verse_opened", "ref": "1:2"}, headers=H[a])
+    assert again.json()["fact"]["fact"] == "returned_to", again.text[:300]
+    raw = _q._hifz_path(a).read_text(encoding="utf-8")
+    facts = json.loads(raw)["practice_facts"]
+    assert {f["fact"] for f in facts} == set(_q.PRACTICE_FACTS), facts
+    assert all(set(f) == {"fact", "ref", "on", "covers"} and f["covers"] == _q.PRACTICE_FACTS[f["fact"]]
+               and re.fullmatch(r"\d{4}-\d{2}-\d{2}", f["on"]) for f in facts), facts
+    assert not re.search(r"similar|score|grade|accuracy|ratio|distance|seconds|duration", json.dumps(facts).lower())
+    ex = client.get(f"/api/v1/qep/learner/{a}/export", headers=H[a]).json()
+    assert ex["hifz"]["practice_facts"] == facts and ex["content_role"] == "learner_record"
+    assert client.get(f"/api/v1/qep/learner/{a}/export", headers=H[b]).status_code == 404
+    gone = client.delete(f"/api/v1/qep/learner/{a}", headers=H[a])
+    assert gone.status_code == 200 and not _q._hifz_path(a).exists()
+    assert client.get(f"/api/v1/qep/learner/{a}/export", headers=H[a]).json()["hifz"] is None
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+
+    #  L5. THE DORMANT CODE IS GONE AND NOTHING IMPORTS IT
+    for rel in ("agentic_core/orchestration/symbiosis/connectors.py", "agentic_core/orchestrator/symbiosis/connectors.py",
+                "agentic_core/reactor/religion/quranic_studies.py"):
+        assert not (root / rel).exists(), rel
+    names = re.compile(r"QuranComConnector|AlQuranCloudConnector|quranic_studies import|symbiosis\.connectors|"
+                       r"en\.sahih|ar\.alafasy|api\.quran\.com")
+    hits = []
+    for base in ("agentic_core", "products", "scripts", "apps/workstation-superapp/src"):
+        for p in (root / base).rglob("*"):
+            if p.suffix in (".py", ".ts", ".tsx") and "node_modules" not in p.parts and p.is_file():
+                if names.search(p.read_text(encoding="utf-8", errors="replace")):
+                    hits.append(p.relative_to(root).as_posix())
+    assert hits == ["scripts/quran_content_scan.py"], hits      # the scan names the address it looks for
+    from agentic_core.reactor.ecosystem.factory import ReactorFactory
+    assert type(ReactorFactory().get_reactor("religion", "quranic_studies")).__module__ != (
+        "agentic_core.reactor.religion.quranic_studies")
+    spine = (root / "integration_tests/test_mvp_spine.py").read_text(encoding="utf-8")
+    assert "W1772 (M14, on purpose, 2026-11-29)" in spine, "test_w1722's pin on the dormant connector was not moved"
+
+    for title in (W1772_ROLES_ROW, W1772_FACTS_ROW, W1772_DORMANT_ROW):
+        _w1729_closed_or_open(title)

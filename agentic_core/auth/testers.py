@@ -92,8 +92,10 @@ ALLOWED_CAPITALS = ("England", "Wales", "Qur'an")
 #  routes), so the founder's task waits on neither
 _A_SCORE_HELD = ("Nothing holds a person for a clinical score used in someone's direct care: NEWS2's score and band "
                  "are returned to any caller at the unreviewed tier, though the review options name that exception")
-_AN_OPT_IN = ("No religious-data opt-in record exists, and the Owner's order of consent and privacy first, production "
-              "approval after, is not built into the listening path (restart later item b)")
+#  W1729 (M14, review 2, 2026-11-29): the opt-in is built and its row closed; keeping a tester's progress now waits for the
+#  Owner's approval of the wording, which follows the solicitor's advice (FU-1817's engagement), so the task waits on that
+_AN_OPT_IN = ("OWNER: one solicitor's engagement before anyone but you is invited - the Law pages before any public "
+              "release, and where other people's data may be kept")
 
 _CHILDREN = "/api/v1/qep/children"       # approval_pack.CHILDREN_PREFIX, which test_w1673 compares
 _QURAN_EDITION = "the Qur'an's named edition, fetched from its publisher (alquran.cloud)"

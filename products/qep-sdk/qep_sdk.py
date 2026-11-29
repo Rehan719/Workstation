@@ -17,26 +17,18 @@ class QEPClient:
         self.tier = tier
         self.base_url = "https://api.jules-ai.com/v125/qep"
 
+    #  W1772 (merged round M14) - the three methods reached the dormant connector and the Quranic studies reactor, which
+    #  named a translation edition with no register row and recitation audio no row permits; both are removed. Each
+    #  method now says so rather than reach a source the platform has not registered: the platform's own Quran routes
+    #  (/api/v1/qep/...) carry each source's credit and register rows.
+    _REMOVED = ("not offered: this SDK reached a dormant connector naming sources with no register row, removed in "
+                "W1772; use the platform's own routes under /api/v1/qep")
+
     async def get_verse(self, reference: str):
-        """v125.0: Direct integration with AlQuranCloudConnector."""
-        from agentic_core.orchestrator.symbiosis.connectors import AlQuranCloudConnector
-        connector = AlQuranCloudConnector()
-        res = await connector.get_ayah(reference)
-        await connector.close()
-        return res
+        raise NotImplementedError(self._REMOVED)
 
     async def get_morphology(self, reference: str):
-        """v125.0: Pro Feature utilizing the local MorphologyService."""
-        if self.tier == "Free":
-            raise PermissionError("Morphology requires Pro Tier or higher.")
-        from agentic_core.reactor.religion.quranic_studies import MorphologyService
-        svc = MorphologyService()
-        return await svc.get_morphology(reference)
+        raise NotImplementedError(self._REMOVED)
 
     async def generate_quiz(self, reference: str):
-        """v125.0: AI-Generated Quizzes from specialized reactor."""
-        if self.tier == "Free":
-            raise PermissionError("AI Quizzes require Pro Tier or higher.")
-        from agentic_core.reactor.religion.quranic_studies import QuranicStudiesReactor
-        reactor = QuranicStudiesReactor()
-        return await reactor.incubate(reference, {"task": "generate_quiz"})
+        raise NotImplementedError(self._REMOVED)

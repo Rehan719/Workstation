@@ -41,7 +41,9 @@ def _held(user: dict | None = Depends(get_current_user)) -> None:
         raise HTTPException(status_code=423, detail=gate["basis"])
 
 
-router = APIRouter(prefix=_ap.CHILDREN_PREFIX, tags=["qep-children"], dependencies=[Depends(_held)])
+from agentic_core.religious_domain.roles import RoledRoute as _RoledRoute   # W1772 (M14, FU-1927) - each answer's role
+router = APIRouter(prefix=_ap.CHILDREN_PREFIX, tags=["qep-children"], dependencies=[Depends(_held)],
+                   route_class=_RoledRoute)
 
 MEMORISATION = "memorisation-practice"
 _EDITION = "quran-uthmani"           # the edition the adult practice routes fetch, named on every answer
@@ -156,6 +158,10 @@ def _view(slot: str, children: dict) -> dict:
             "judged": False, "judged_basis": "the adult says a portion was practised; nothing here assesses it"}
 
 
+CHILD_NOT_KEPT = ("Nothing was kept: noting practice is for a parent or teacher on their own account, after their "
+                  "opt-in; a child's opt-in is given with its guardian's consent, and child mode does not offer one.")
+
+
 @router.post("/challenge/{child}/practised")
 async def children_challenge_practised(child: int, req: PractisedRequest,
                                        user: dict | None = Depends(get_current_user)):
@@ -166,6 +172,14 @@ async def children_challenge_practised(child: int, req: PractisedRequest,
     if req.to_ayah < req.from_ayah:
         raise HTTPException(status_code=422, detail="A portion runs from its first verse to its last; the last is "
                                                     "before the first here.")
+    #  W1729 (merged round M14, FU-1930; review 1, 2026-11-29) - which portion a child memorised, and on which day, is
+    #  religious data kept under the signed-in account, so it waits for that account's opt-in like every other keeping
+    #  route of the Quran platform. A child account never keeps here: a child's opt-in is given with its guardian's
+    #  consent, and child mode offers it no opt-in route.
+    from agentic_core.auth import core as _ac1729
+    if isinstance(user, dict) and _ac1729.is_child_account(user):
+        raise HTTPException(status_code=409, detail=CHILD_NOT_KEPT)
+    _qep._kept_only_after_opt_in(_qep._learner_key(adult, user), user, "the portions you note for this child")
     path = _record_path(adult)
     path.parent.mkdir(parents=True, exist_ok=True)
     with store_lock(path):

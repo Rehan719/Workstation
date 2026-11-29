@@ -12,12 +12,12 @@ def initialize_reactor_ecosystem():
     registry = ReactorRegistry()
 
     # Anchor Reactors (High-Fidelity Implementation)
-    from .religion.quranic_studies import QuranicStudiesReactor
     from .law.contract_law import ContractLawReactor
     from .career.career_path import CareerPathReactor
     from .education.k12 import K12Reactor
 
-    registry.register(QuranicStudiesReactor())
+    #  W1772 (M14) - the Quranic studies anchor reactor is removed: it named a translation edition with no register
+    #  row and recitation audio from a service no row permits, and no route reached it
     registry.register(ContractLawReactor())
     registry.register(CareerPathReactor())
     registry.register(K12Reactor())

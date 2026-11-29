@@ -58,8 +58,6 @@ _ARABIC_MARKED = re.compile("[\u0600-\u06ff]+[\u064b-\u0652\u0670\u06d6-\u06ed]+
 ALLOWED: Dict[str, str] = {
     "agentic_core/religious_domain/quran_foundation.py": "the reading module: it builds the content addresses and "
                                                          "reads the answer's keys for the request that asked",
-    "agentic_core/orchestration/symbiosis/connectors.py": "the dormant connector (the older public API), which no "
-                                                          "route reaches (test_w1698's reactor pin; a low row)",
     "integration_tests/test_mvp_spine.py": "the suite: W704's and W717's made-up stand-ins for a stubbed network, and "
                                            "this scan's own planted shapes, none of them the foundation's content",
     "docs/SOURCES.json": "the register of sources: the row names its hosts, as the register's contract requires",

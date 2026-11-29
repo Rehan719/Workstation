@@ -22,6 +22,12 @@ and how each is kept here:
   - credentials held on a server only                   -> the secret is read from the environment at the call,
                                                            is never returned, logged or put in an error
   - production only after the publisher's approval      -> the environment defaults to pre-production
+  - (the Owner's ruling of 2026-11-22) consent and privacy first: production only after the Owner signs off the
+    platform's own Privacy Policy and Terms as publisher
+                                                        -> W1729: environment() answers production only when the
+                                                           setting asks for it AND the Owner's dated sign-off record
+                                                           exists (religious_domain/consent.py, hold H08 for the
+                                                           Owner's review accounts after their own opt-in)
 
 WHAT IS NOT YET ESTABLISHED: the two content paths below are taken from the publisher's reference pages and
 have not been called from this machine with real credentials. If the publisher answers otherwise, the route
@@ -29,6 +35,7 @@ says what it answered; it never substitutes another source for it.
 """
 from __future__ import annotations
 
+import contextvars
 import os
 import time
 from typing import Any, Dict, Optional
@@ -63,9 +70,44 @@ class PublisherRefused(Exception):
         self.status = status
 
 
-def environment() -> str:
+#  W1729 (M14, FU-1930) - the signed-in person a listening route is answering, set by the route for its own call only,
+#  so the reading functions keep their arguments; with no one set (sign-in off, or a call from code) it is None
+CALLER: "contextvars.ContextVar[Any]" = contextvars.ContextVar("quran_foundation_caller", default=None)
+
+
+def requested_environment() -> str:
+    """What this server's setting asks for (QURAN_FOUNDATION_ENV), before the Owner's order is applied."""
     env = (os.getenv("QURAN_FOUNDATION_ENV") or DEFAULT_ENVIRONMENT).strip().lower()
     return env if env in _ENVIRONMENTS else DEFAULT_ENVIRONMENT
+
+
+def environment_said(user: Any = None) -> tuple:
+    """(environment, why). W1729 (FU-1930; the Owner's ruling of 2026-11-22: consent and privacy first, production
+    after): production only when the setting asks for it AND the Owner's dated sign-off of the platform's Privacy
+    Policy and Terms of Use exists; for one of the Owner's review accounts (hold H08), after that account's own opt-in.
+    Otherwise the publisher's test service, and the reason is said."""
+    env = requested_environment()
+    if env != "production":
+        return env, ("pre-production: the publisher's test service. Production needs the publisher's approval, the "
+                     "Owner's setting and the Owner's dated sign-off of the platform's Privacy Policy and Terms")
+    from agentic_core.religious_domain import consent as _consent
+    ok, why = _consent.signed_off()
+    if ok:
+        return "production", f"production: set by the Owner, after the Owner's sign-off of the Privacy Policy and Terms ({why})"
+    who = user if user is not None else CALLER.get()
+    key = _consent.key_of(who)
+    if key and _consent.review_opens(who) and _consent.stands(key, who)[0]:
+        return "production", ("production, for one of the Owner's review accounts after its own opt-in (hold H08: not "
+                              "released to the public); everyone else is served by the publisher's test service until "
+                              "the Owner signs off the Privacy Policy and Terms")
+    return DEFAULT_ENVIRONMENT, ("pre-production: this server's setting asks for production, but the Owner has not "
+                                 "signed off the platform's own Privacy Policy and Terms of Use as publisher ("
+                                 + why + "), and the Owner ruled consent and privacy first, production after (2026-11-22), "
+                                 "so the publisher's test service is used")
+
+
+def environment(user: Any = None) -> str:
+    return environment_said(user)[0]
 
 
 def _credentials() -> tuple:
@@ -80,7 +122,7 @@ def configured() -> bool:
 
 def status() -> Dict[str, Any]:
     """What a person may know about this source. No credential, and no part of one, is in it."""
-    env = environment()
+    env, env_why = environment_said()
     return {
         "source": "Quran Foundation content API",
         "configured": configured(),
@@ -88,9 +130,8 @@ def status() -> Dict[str, Any]:
                              "one or both credentials are not set in this server's environment, so the "
                              "publisher is not asked and no recitation audio is served from it"),
         "environment": env,
-        "environment_basis": ("pre-production: the publisher's test service. Production needs the publisher's "
-                              "approval and the Owner's setting" if env == "prelive" else
-                              "production: set by the Owner"),
+        "environment_basis": env_why,                                          # W1729 - why, in its words
+        "environment_requested": requested_environment(),                       # W1729
         "stored": False,
         "stored_basis": "nothing fetched from this source is written to disk; each answer is fetched for its request",
         "conditions_row": SOURCE_ROW,

@@ -103,14 +103,18 @@
   {
    "id": "H08",
    "what": "production listening",
-   "built_by": "W1729",
-   "built": false,
-   "site": null,
+   "built_by": "W1729 (merged round M14)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/consent.py",
+    "check": "_holds.is_open(\"H08\", user)",
+    "asked_by": "agentic_core/religious_domain/quran_foundation.py and agentic_core/religious_domain/api.py"
+   },
    "how": "gate",
    "opens_to_the_public_when": "the Owner's sign-off",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "after the review account's own opt-in",
+   "review_note": "after the review account's own opt-in; a review account may opt in to the draft wording before the Owner approves it, marked as such (the Owner's ruling of 2026-11-28 ~20:45 UK); everyone else waits for the Owner's approval of the wording and the Owner's sign-off of the Privacy Policy and Terms",
    "held_text": "built, held from the public, ON for review-access accounts"
   },
   {

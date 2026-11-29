@@ -1,7 +1,8 @@
 from fastapi import APIRouter
 from typing import Dict, Any
 
-router = APIRouter(prefix="/qep/analytics", tags=["QEP Analytics"])
+from agentic_core.religious_domain.roles import RoledRoute as _RoledRoute   # W1772 (M14, FU-1927) - each answer's role
+router = APIRouter(prefix="/qep/analytics", tags=["QEP Analytics"], route_class=_RoledRoute)
 
 from agentic_core.ueg.ueg_manager import UEGManager
 
@@ -25,6 +26,10 @@ async def qep_analytics_overview():
     return {
         "measured": False,
         "metrics": {},
+        #  W1772 (M14, FU-1927) - the reserved demo learner is left out of every count, and this answer counts nothing
+        "demo_learner_counted": False,
+        "demo_basis": ("the reserved demo learner's records (religious_domain/api.py DEMO_LEARNER_ID) are left out of "
+                       "every count; this answer counts nothing at all, so there is nothing for them to be left out of"),
         "detail": (
             "QEP analytics are not implemented. The UEG manager exposes only write operations, so "
             "there is no source to compute active students, verified scholars or annotation counts "

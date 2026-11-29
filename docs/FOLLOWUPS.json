@@ -28766,10 +28766,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1729",
       "note": "",
-      "slot_source": "P5.17, clauses 6 and 7: the foundation's terms and its developer account are this item's, and the router names no item for the Quran platform's files"
+      "slot_source": "P5.17, clauses 6 and 7: the foundation's terms and its developer account are this item's, and the router names no item for the Quran platform's files",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The platform has no Privacy Policy or Terms of Use of its own to check against the Quran Foundation's developer privacy packet before real users get its content\". Closed on the recorded check (the Owner's question 3 of W1729, its recommendation), in W1729 (merged round M14, 2026-11-29), held by test_w1729_nothing_about_a_signed_in_learner_is_kept_before_their_opt_in_and_production_listening_waits_for_the_owners_sign_off (leg 6). docs/SOURCES.json row quran-foundation-developer-terms carries packet_checked: each requirement of the developer privacy packet against what the tree publishes - a public Privacy Policy and Terms of Use NOT MET (none exists; their words are the solicitor's and the Owner's, FU-1817); the separate opt-in for religious data MET for the platform's own records (W1729), the browser's fetch of the audio on play letting the publisher's audio service see the device's address said, not denied; token revocation NOT APPLICABLE (no person's token of the publisher's is held); deletion MET as the tree sets it (at once; snapshots 14 days, inside 90); a breach reported within 24 hours NOT MET (the runbook names no such report). The live site was not read, and no compliance or legal sufficiency is claimed. The Privacy Policy and Terms themselves stay with FU-1817.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1910",
@@ -29137,8 +29141,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1729",
       "note": "",
       "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a first-release round of P5.17, the Quran platform's item; no route claims the Quran platform's files",
       "tier": 3,
@@ -29147,7 +29151,11 @@
         "file": "agentic_core/religious_domain/api.py",
         "by": "W1730",
         "on": "2026-11-29"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No named demo learner, content-role label or AI-assisted flag is carried on the Quran platform's answers (restart round R7)\". Built in W1729 (merged round M14: W1772, 2026-11-29) and held by test_w1772_quran_answers_carry_their_role_the_demo_learner_counts_nowhere_and_practice_is_kept_only_as_facts. One table (agentic_core/religious_domain/roles.py) maps every route of the four Quran platform routers to its role, and RoledRoute adds content_role (and content_roles for an answer of several parts) to every successful answer; the census fails a mounted QEP route with no row or not labelled. The brief's five roles are kept with four more words for what is none of them (source_metadata, recitation_reference, learner_record, platform, and scholar_approved for the children's approved prompts). The reserved demo learner (DEMO_LEARNER_ID, made up) is marked demo on its records and answers and left out of the status counts, the ranking's kept code and the analytics answer, each saying so. POST /qep/curriculum answers ai_assisted true, and the curriculum and the tajweed lesson carry an approved item's label once a rostered scholar approves the exact text (sources, ai_assisted, the roster's role word, the version), drawn in the studio; nothing is approved by this round.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1928",
@@ -29161,8 +29169,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1729",
       "note": "",
       "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a first-release round of P5.17, the Quran platform's item; no route claims the Quran platform's files",
       "tier": 3,
@@ -29171,7 +29179,11 @@
         "file": "agentic_core/religious_domain/api.py",
         "by": "W1730",
         "on": "2026-11-29"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No practice history is kept as facts after sign-in (restart round R8)\". Built in W1729 (merged round M14: W1772, 2026-11-29) and held by test_w1772_quran_answers_carry_their_role_the_demo_learner_counts_nowhere_and_practice_is_kept_only_as_facts. With sign-in on and the learner's opt-in standing (W1729), POST /api/v1/qep/practice/fact keeps a verse opened or revealed, the platform says a verse returned to from the facts kept, and a recorded review keeps a trouble spot reviewed: one entry per fact in the learner's own record with the verse, the day and a plain description of what it covers - never a time of day, a similarity, a score or a grade. The export carries them and the learner's delete removes them; without the opt-in nothing is kept (409); with sign-in off nothing is kept and the answer says why. The studio sends opened and revealed only when the learner is signed in and opted in.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1929",
@@ -29207,10 +29219,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1729",
       "note": "",
-      "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a later item of the restart, not first release; no route claims the Quran platform's files"
+      "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a later item of the restart, not first release; no route claims the Quran platform's files",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No religious-data opt-in record exists, and the Owner's order of consent and privacy first, production approval after, is not built into the listening path (restart later item b)\". Built in W1729 (merged round M14, with W1746 and W1772, 2026-11-29) and held by test_w1729_nothing_about_a_signed_in_learner_is_kept_before_their_opt_in_and_production_listening_waits_for_the_owners_sign_off. agentic_core/religious_domain/consent.py keeps, per signed-in account (its key only), each dated opt-in and withdrawal with the wording's fingerprint; GET /api/v1/qep/consent, POST /consent/opt-in (the fingerprint must be the wording's now) and POST /consent/withdraw. With sign-in on, the schedule, a review and its points, a portion, a practice fact and a child's practice noted in the children's own-past challenge (review 1; a child account never keeps there) each refuse (409, one sentence: what would be kept, why it waits, how to opt in) and write nothing until the opt-in stands (an opt-in record not read whole is no opt-in, and the opt-in routes say so, 503: review 2); after a withdrawal they refuse again and what was kept stays the learner's to export or delete; the export carries the opt-in record; sign-in off is unchanged. The wording is drafted plainly and held in docs/business/QEP_RELIGIOUS_DATA_OPT_IN_DRAFT.md; it is approved only by the Owner's dated record (python -m agentic_core.owner_records qep-optin-wording release, after the solicitor's advice). quran_foundation.environment() answers production only when QURAN_FOUNDATION_ENV asks for it and the Owner's dated sign-off of the Privacy Policy and Terms exists (kind qep-privacy-terms-signoff), and the source status says why. Under the Owner's ruling of 2026-11-28 (every built feature on for the Owner's review accounts, nothing public), hold H08 lets the Owner's review accounts opt in to the draft, marked as such, and use production listening after their own opt-in; everyone else waits for the Owner's records. Applying to the publisher for production stays the Owner's act.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1931",
@@ -31787,8 +31803,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1729",
       "note": "",
       "slot_source": "P5.17, the foundation's developer terms read whole by the Owner on 2026-11-22",
       "tier": 3,
@@ -31797,7 +31813,11 @@
         "file": "agentic_core/orchestration/symbiosis/connectors.py",
         "by": "W1819",
         "on": "2026-11-29"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Dormant code names the Quran Foundation's older public API, alquran.cloud's recitation audio and a translation edition with no register row, and no route reaches it\". Built in W1729 (merged round M14: W1772, 2026-11-29), the round it was batched into, and held by test_w1772_quran_answers_carry_their_role_the_demo_learner_counts_nowhere_and_practice_is_kept_only_as_facts (L5). Removed by literal path after every importer was read: agentic_core/orchestration/symbiosis/connectors.py (and its package's empty __init__), the shim agentic_core/orchestrator/symbiosis/connectors.py and agentic_core/reactor/religion/quranic_studies.py; the reactor ecosystem no longer registers or builds it, the QEP SDK's three methods that reached it say they are not offered, scripts/sources_check.py names no dormant module and scripts/quran_content_scan.py no longer allows one. test_w1722's commentary boundary now finds no file naming a commentary fetch, and test_w1724's census holds.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-2052",
@@ -32400,6 +32420,55 @@
         "by": "W1732",
         "on": "2026-11-29"
       }
+    },
+    {
+      "id": "FU-2078",
+      "title": "The request log keeps each person's full network address and every query string, and nothing in the tree says what it keeps, where or for how long",
+      "why": "Measured by W1746 on 2026-11-28: the image runs uvicorn with its access log on, and behind the release machine's front (FORWARDED_ALLOW_IPS is the front's) each line names the person's own address and the full path with its query string, kept by Docker's log driver at 10m by 3 files per container with no time limit until a machine start removes the containers; the tree said none of this, so the privacy notice draft left it to the Owner. ACCEPT: agentic_core/access_log.py cuts each address to its network (/24, /48) and drops the port and the query; docs/PRIVACY_FACTS.json says what is kept, where and for how long, measured by agentic_core/privacy_facts.py, whose --check fails on any difference.",
+      "source": "W1746 (the Law and privacy readiness design of 2026-11-28, built in merged round M14 under W1729)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/access_log.py",
+        "agentic_core/app_mvp.py",
+        "agentic_core/privacy_facts.py",
+        "docs/PRIVACY_FACTS.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "done",
+      "closed_by": "W1729",
+      "note": "",
+      "slot_source": "P4.2, the privacy notice's facts: the notice draft leaves these to the Owner (whether the request log keeps addresses and for how long; whether recitation audio plays straight from the publisher), and W1746 answers them from the tree",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The request log keeps each person's full network address and every query string, and nothing in the tree says what it keeps, where or for how long\" (registered by W1729's part 2). Built in W1729 (merged round M14: W1746, 2026-11-29) and held by test_w1746_the_privacy_facts_are_measured_and_the_cheap_minimisations_hold. agentic_core/access_log.py adds one filter to the uvicorn.access logger (installed once by one line of app_mvp.py): each address is cut to its network (IPv4 /24, IPv6 /48; a 6to4 or IPv4-mapped address as its IPv4 /24, review 2), the port and the query string dropped, and a record it cannot read is logged as \"address withheld\", never dropped. docs/PRIVACY_FACTS.json, measured by agentic_core/privacy_facts.py (--check fails on any difference, 2 when it examined nothing), says what the log keeps, where (the container's output, Docker's log driver, 10m by 3 files per container, removed at each machine start), that the front writes no log, that the tree sets no logging agent (with the Owner's read-only check), and what the platform's own stores keep of an address.",
+      "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2079",
+      "title": "Two pages load from another party straight into the browser without saying so: the recitation player (the publisher's audio service sees the address when the person presses play) and a stale demonstration page served by the production image that loads a third-party script",
+      "why": "Measured by W1746 on 2026-11-28: QEPStudio's audio element plays the address the Quran Foundation's API returned, so pressing play has the browser fetch the audio from the publisher's audio service, which sees the device's address, and nothing said so; apps/workstation-superapp/public/embed-test.html, a stale demonstration page with made-up figures, loaded a third-party script and was served by the production image's page fallback. ACCEPT: the audio answer carries the sentence and the player shows it before play (the audio never proxied); the stale page removed; no file under public/ and no index.html loads from another host (docs/PRIVACY_FACTS.json).",
+      "source": "W1746 (the Law and privacy readiness design of 2026-11-28, built in merged round M14 under W1729)",
+      "found": "2026-11-29",
+      "files": [
+        "apps/workstation-superapp/src/components/QEPStudio.tsx",
+        "agentic_core/religious_domain/api.py",
+        "docs/PRIVACY_FACTS.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "done",
+      "closed_by": "W1729",
+      "note": "",
+      "slot_source": "P4.2, the privacy notice's facts: the notice draft leaves these to the Owner (whether the request log keeps addresses and for how long; whether recitation audio plays straight from the publisher), and W1746 answers them from the tree",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Two pages load from another party straight into the browser without saying so: the recitation player (the publisher's audio service sees the address when the person presses play) and a stale demonstration page served by the production image that loads a third-party script\" (registered by W1729's part 2). Built in W1729 (merged round M14: W1746, 2026-11-29) and held by test_w1746_the_privacy_facts_are_measured_and_the_cheap_minimisations_hold. GET /api/v1/qep/recitation/audio/{n} carries the sentence (AUDIO_PLAY_SENTENCE: pressing play loads the recitation from the Quran Foundation's audio service, which sees the device's network address; nothing is loaded before play; nothing else is sent), the studio shows it beside the player before play, and the player keeps preload none; the audio is never proxied. apps/workstation-superapp/public/embed-test.html is removed by its literal path; no file under public/ and no index.html loads a script, stylesheet or font from another host, and the facts file's census keeps it so, with the browser-storage keys and their writer files.",
+      "closed_on": "2026-11-29"
     }
   ],
   "routes": [

@@ -26,7 +26,9 @@ interface Similar { pairs: Pair[]; pairs_found: number; pairs_returned: number; 
 const TRACK_LABEL: Record<string, string> = { new_lesson: 'New lesson', recent_revision: 'Recent revision', old_revision: 'Old revision' };
 const inputCls = 'text-[11px] bg-slate-950 border border-slate-900 rounded-lg p-1.5 text-slate-300';
 
-export const HifzPractice: React.FC<{ uid: string }> = ({ uid }) => {
+//  W1772 (M14, FU-1928) - keepsFacts: the studio passes true only when the learner is signed in and their opt-in stands;
+//  then opening and revealing a verse are kept as facts (the server says what each covers), and nothing else is
+export const HifzPractice: React.FC<{ uid: string; keepsFacts?: boolean }> = ({ uid, keepsFacts = false }) => {
   //  W1071 - each card says its own failure, where its action is: one line above all three said every failure
   //  away from the action that met it, and whatever was done next took it away
   const [planErr, setPlanErr] = useState('');
@@ -66,12 +68,20 @@ export const HifzPractice: React.FC<{ uid: string }> = ({ uid }) => {
   //  W1727 (FU-1923) - a written recall of the verse being practised
   const [recallText, setRecallText] = useState('');
   const [recall, setRecall] = useState<RecallAnswer | null>(null);
+  const [factMsg, setFactMsg] = useState('');
+  const keepFact = (fact: 'verse_opened' | 'verse_revealed', at: { surah: number; ayah: number }) => {
+    if (!keepsFacts) return;
+    apiJson('/api/v1/qep/practice/fact', { method: 'POST', body: { uid, fact, ref: `${at.surah}:${at.ayah}` } })
+      .then(() => setFactMsg(''))
+      .catch(e => setFactMsg(`This practice was not kept: ${errorMessage(e)}`));
+  };
   const openHidden = async (reveal = false) => {
     const at = reveal && practising ? practising : { surah, ayah };
     setBusy('hidden'); setHiddenErr('');
     try {
       const r = await apiJson<Hidden>(`/api/v1/qep/hifz/practice/${at.surah}/${at.ayah}${reveal ? '?reveal=true' : ''}`);
       setHidden(r); setPractising(at);
+      keepFact(reveal ? 'verse_revealed' : 'verse_opened', at);
       if (!reveal) { setSeen(r.shown ? [r.shown] : []); setEnded(r.hidden_words === 0); }
       if (!reveal) { setRecall(null); setRecallText(''); }
     } catch (e) { setHidden(null); setPractising(null); setHiddenErr(errorMessage(e)); }
@@ -162,6 +172,7 @@ export const HifzPractice: React.FC<{ uid: string }> = ({ uid }) => {
           </Button>
         </div>
         {hiddenErr && <p role="alert" data-testid="hifz-hidden-error" className="text-[10px] text-vital mb-2">{hiddenErr}</p>}
+        {factMsg && <p data-testid="hifz-fact-message" className="text-[9px] text-amber-300/90 mb-2">{factMsg}</p>}
         {hidden && (
           <div data-testid="hifz-hidden">
             <p dir="rtl" lang="ar" data-testid="hifz-hidden-text" className="text-xl text-white leading-loose mb-2">
