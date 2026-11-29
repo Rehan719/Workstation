@@ -27,6 +27,10 @@ const readFailure = (e: unknown) => (e instanceof ApiError || e instanceof TypeE
   : String((e as { message?: string } | null)?.message ?? e));
 
 const LAW_TABS = ['compliance', 'draft', 'research'] as const;
+//  W1818 (P5.15 clause 7, Law) - each Law form and the route its answer comes from, for the tier card
+const REVIEWED: ReadonlyArray<readonly [(typeof LAW_TABS)[number], string]> = [
+  ['compliance', '/api/v1/law/analyse'], ['draft', '/api/v1/law/generate'], ['research', '/api/v1/law/research'],
+];
 
 //  W1741 (P5.15) - THE ONE LIST OF PLACES A PERSON CAN GO, drawn the same way under every Law answer that carries one:
 //  a question routed to people (W874, W1167) and every composed answer (W1741). Each place with what it is for, for
@@ -81,13 +85,32 @@ export const LawHub: React.FC = () => {
   // composed it. Whether a model is serving now is the one status read the forms below also show. A failed read
   // is said, and nothing is claimed in its place.
   const serving = useServingStatus();
-  const [lawTools, setLawTools] = useState<{ needs_no_model?: any[]; needs_a_model?: any[]; basis?: string } | null>(null);
+  const [lawTools, setLawTools] = useState<{ needs_no_model?: any[]; needs_a_model?: any[]; basis?: string;
+    reviewer?: { agent?: string; said?: string } } | null>(null);
   const [lawToolsNote, setLawToolsNote] = useState('');
   useEffect(() => {
     let alive = true;
     apiJson('/api/v1/law/tools')   // W996 - through apiJson, as the template list
       .then(d => { if (alive) { setLawTools(d); setLawToolsNote(''); } })
       .catch(e => { if (alive) { setLawTools(null); setLawToolsNote(`What each Law tool does could not be read (${readFailure(e)}), so nothing is said about it here. Each answer still says what composed it.`); } });
+    return () => { alive = false; };
+  }, []);
+  //  W1818 (P5.15 clause 7, Law) - THE REVIEW EACH LAW FORM HAS REACHED, AND THE LAW REVIEWER. Each line is its form's
+  //  answer from GET /api/v1/review-options: the one tier function every answer passes through, and the Law reviewer
+  //  agent's calibration as the server states it. The page types no tier, label or figure, and an answer that carries
+  //  no tier is not shown as one; a failed read is said on its form's line.
+  const [tiers, setTiers] = useState<Record<string, { said?: any; error?: string }>>({});
+  useEffect(() => {
+    let alive = true;
+    REVIEWED.forEach(([tab, endpoint]) => {
+      apiJson<any>(`/api/v1/review-options?endpoint=${encodeURIComponent(endpoint)}`)
+        .then(a => {
+          if (!alive) return;
+          setTiers(t => ({ ...t, [tab]: a?.review?.label && a?.review?.basis
+            ? { said: a } : { error: 'the answer carried no tier of review' } }));
+        })
+        .catch(e => { if (alive) setTiers(t => ({ ...t, [tab]: { error: readFailure(e) } })); });
+    });
     return () => { alive = false; };
   }, []);
   //  W1166 (P5.11 clause 4) - THE URGENT ROUTES, before anything else on this page: the server's fixed list, each
@@ -303,6 +326,47 @@ export const LawHub: React.FC = () => {
          </div>
       </Card>
 
+      {/* W1818 (P5.15 clause 7, Law) - THE REVIEW EACH FORM HAS REACHED, each line in the server's words: its tool, the
+          tier and its basis, and the Law reviewer agent's calibration, with its rates once it has a run of its own;
+          and what the Law reviewer is, in the Law router's sentence. A failed read is said on its form's line. */}
+      <Card className="p-6" data-testid="law-tiers">
+        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">The review each form has reached</h3>
+        {lawTools?.reviewer?.said && (
+          <p data-testid="law-reviewer-said" className="text-[10px] text-slate-400 leading-relaxed mb-3">{lawTools.reviewer.said}</p>
+        )}
+        <ul className="space-y-3">
+          {REVIEWED.map(([tab]) => {
+            const got = tiers[tab];
+            const said = got?.said;
+            return (
+              <li key={tab} data-testid="law-tier" className="text-[10px] text-slate-300 space-y-0.5">
+                <p data-testid="law-tier-tool" className="font-bold text-white">{T[tab]?.title ?? tab}{said ? ` · ${said.tool}` : ''}</p>
+                {got?.error ? (
+                  <p data-testid="law-tier-refusal" className="text-amber-300 leading-relaxed">The tier of review this form has reached could not be read, so none is shown: {got.error}</p>
+                ) : !said ? (
+                  <p className="text-slate-600">Reading the tier of review this form has reached…</p>
+                ) : (
+                  <>
+                    <p data-testid="law-tier-review" className="text-slate-400 leading-relaxed">
+                      <span className="font-black uppercase tracking-widest text-[9px] text-slate-300">Review reached: {said.review.label}</span>
+                      {' — '}{said.review.basis}.
+                    </p>
+                    {said.reviewer && (
+                      <p data-testid="law-tier-reviewer" className="text-slate-400 leading-relaxed">
+                        <span className="font-black uppercase tracking-widest text-[9px] text-slate-300">Reviewer agent ({said.reviewer.agent}): {said.reviewer.label}</span>
+                        {' — '}{said.reviewer.basis}.
+                      </p>
+                    )}
+                    {said.reviewer?.rates && (
+                      <p data-testid="law-tier-reviewer-rates" className="text-slate-500 leading-relaxed">{said.reviewer.rates.basis}.</p>
+                    )}
+                  </>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </Card>
       {/* W1086 (P5.18 clause 3) - the one list of what waits on you, from the records it reads */}
       <Card className="p-6">
         <WaitingPanel />

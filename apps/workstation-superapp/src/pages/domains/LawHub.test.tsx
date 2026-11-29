@@ -21,6 +21,8 @@ const refused = (status: number, detail: string): Reply => ({ status, body: { de
 
 const TEMPLATES = '/api/v1/law/templates';
 const TOOLS = '/api/v1/law/tools';
+//  W1818 - the review-options answer each Law form's tier card reads
+const RO = (endpoint: string) => `/api/v1/review-options?endpoint=${encodeURIComponent(endpoint)}`;
 
 function serve(over: Record<string, Reply> = {}) {
   const base: Record<string, Reply> = {
@@ -28,6 +30,7 @@ function serve(over: Record<string, Reply> = {}) {
     '/api/v1/native-ai/status': ok(captured.serving), '/api/v1/law/help': ok(captured.help),
     '/api/v1/law/urgent': ok(captured.urgent),   // W1166
     '/api/v1/law/checklists': ok(captured.checklists),   // W1168
+    ...Object.fromEntries(Object.entries(captured.review_options).map(([ep, a]) => [RO(ep), ok(a)])),   // W1818
   };
   vi.stubGlobal('fetch', vi.fn(async (url: string) => {
     const r = (url in over ? over[url] : base[url]) ?? refused(404, `not served in this test: ${url}`);
@@ -255,5 +258,31 @@ describe('LawHub, rendered against the Law routes\' own answers', () => {
     expect(captured.tools_production.needs_no_model.map(t => t.id)).toEqual(['statute', 'help', 'time_limit']);
     await waitFor(() => expect(screen.getAllByTestId('law-no-model-tool')).toHaveLength(3));
     expect(document.querySelector('[data-testid="matter-assembly-panel"]')).toBeNull();
+  });
+
+  // W1818 (P5.15 clause 7, Law) - the tier card: for each form, the review it has reached and the Law reviewer agent's
+  // calibration, each in the server's words, and what the Law reviewer is in the Law router's sentence. On a fresh store
+  // the reviewer has no run of its own, so it is said uncalibrated and no rates are drawn.
+  it('the tier card says each form\'s review and the Law reviewer\'s calibration as the server says them', async () => {
+    serve();
+    mount();
+    const ro: Record<string, any> = captured.review_options;
+    const order = ['/api/v1/law/analyse', '/api/v1/law/generate', '/api/v1/law/research'];
+    await waitFor(() => expect(screen.getAllByTestId('law-tier-reviewer').map(e => e.textContent))
+      .toEqual(order.map(ep => `Reviewer agent (${ro[ep].reviewer.agent}): ${ro[ep].reviewer.label} — ${ro[ep].reviewer.basis}.`)));
+    expect(ro['/api/v1/law/research'].reviewer.label).toBe('Uncalibrated');
+    expect(screen.getAllByTestId('law-tier-review').map(e => e.textContent))
+      .toEqual(order.map(ep => `Review reached: ${ro[ep].review.label} — ${ro[ep].review.basis}.`));
+    expect(document.querySelectorAll('[data-testid="law-tier-reviewer-rates"]')).toHaveLength(0);
+    await waitFor(() => expect(screen.getByTestId('law-reviewer-said').textContent).toBe(captured.tools.reviewer.said));
+  });
+
+  it('a tier that could not be read is said on its form\'s line, and no tier is shown there', async () => {
+    serve({ [RO('/api/v1/law/research')]: refused(503, 'the record of reviews could not be read') });
+    mount();
+    await waitFor(() => expect(screen.getAllByTestId('law-tier-refusal').map(e => e.textContent)).toEqual([
+      'The tier of review this form has reached could not be read, so none is shown: Failed (HTTP 503): the record of '
+      + 'reviews could not be read']));
+    await waitFor(() => expect(screen.getAllByTestId('law-tier-reviewer')).toHaveLength(2));
   });
 });

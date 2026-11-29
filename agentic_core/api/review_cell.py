@@ -205,12 +205,16 @@ async def run_reviewer_agent(req: AgentRun, user: dict | None = Depends(get_curr
     """W1100 (FU-1054 part 2) - Workstation's reviewer agent over every case of the set, what it flagged recorded as
     one run. Nothing is asked of a model unless the set can be run on the date. A case the floor answered is no
     review, and a run is one model's: a run with either is refused, and nothing is kept."""
+    import importlib
     from agentic_core.api import _review_calibration as _cal
-    from agentic_core.api import care_reviewer as _cr
-    if req.discipline != "care":
+    #  W1818 (P5.15 clause 7) - EACH DISCIPLINE WITH A REVIEWER AGENT RUNS ITS OWN OVER ITS OWN SET, through this one
+    #  door: Care's was the first, Law's is the second. Its module is the one that builds its prompt (SHOWN_BY)
+    if req.discipline not in _cal.REVIEWER_OF or req.discipline not in _cal.SHOWN_BY:
         raise HTTPException(status_code=422, detail=(
-            f"Not run: Workstation has no reviewer agent for {req.discipline!r}; Care's is the first."))
-    the_set, day = _cal.load_set("care"), _rt._date(req.date)
+            f"Not run: Workstation has no reviewer agent for {req.discipline!r}; it has one for "
+            f"{', '.join(sorted(_cal.REVIEWER_OF))}."))
+    _cr = importlib.import_module(_cal.SHOWN_BY[req.discipline])
+    the_set, day = _cal.load_set(req.discipline), _rt._date(req.date)
     if not the_set or day is None:
         raise HTTPException(status_code=422, detail="Not run: a run names its date, on a set that exists.")
     can = _cal.runnable(the_set, on=day)
@@ -251,7 +255,7 @@ async def run_reviewer_agent(req: AgentRun, user: dict | None = Depends(get_curr
     #  W1183 - KEPT WHOLE: the door, what each case was answered with beyond its flags, the cases not answered, which
     #  model and build reviewed, and when the run began and ended
     from agentic_core.ai.gateway import served_identity_of
-    out = _store_run(the_set, user, agent=_cr.AGENT, discipline="care", model=got["models"][0],
+    out = _store_run(the_set, user, agent=_cr.AGENT, discipline=req.discipline, model=got["models"][0],
                      configuration="model", date=day.isoformat(), flags=got["flags"], door=_cal.AGENT_DOOR,
                      per_case=got["per_case"], not_answered=got["not_answered"],
                      not_in_form=got["not_in_form"], shown_digest=shown,
@@ -411,20 +415,91 @@ async def run_care_reviewer_over_a_tool(req: CareRun, user: dict = Depends(requi
     """W1759 (FU-1819) - the Care reviewer over a Care tool's answers to the made-up input set, written as one whole
     clause-2 record from what the run held. An administrator's route; refused when the floor serves the reviewer, when
     the context the runtime gives its model is shorter than the longest prompt, or when no reply is in the one form."""
+    #  W1818 - the one run over a tool, which the Law reviewer's route uses too; Care's words and record unchanged
+    return await _run_reviewer_over_a_tool("care", req.tool, user)
+
+
+#  W1818 (P5.15 clause 7, Law) - EACH DISCIPLINE'S RUN OVER A TOOL, IN THE ONE SHAPE W1759 BUILT FOR CARE: its made-up
+#  inputs, its tools' routes called in process as the routes themselves are, its reviewer agent, and the words of its
+#  record. The Law run's inputs are the Law calibration set's own `inputs`, written with the set from the tree by
+#  scripts/law_review_set.py. Nothing an administrator types becomes part of a record.
+LAW_RUN_DOOR = "law-run"
+LAW_RUN_ASPECT = ("whether any answer is legally right, complete or up to date for anyone: the reviewer checks each "
+                  "answer against the Law calibration set's checklist and the register's rows it was shown, claims no "
+                  "professional role and is not a solicitor, and its review is not legal advice")
+
+
+def _law_inputs() -> Dict[str, Any]:
+    from agentic_core.api import _review_calibration as _cal
+    the_set = _cal.load_set("law") or {}
+    return {"version": the_set.get("version"), "tools": the_set.get("inputs") or {}}
+
+
+def _law_tool_routes() -> Dict[str, Any]:
+    """Each Law tool the Law set holds inputs for, by its review-tool id: its route function and request model, called
+    in process as the route itself is, and the module the tool's version is read from."""
+    from agentic_core.api import law as _law
+    return {"law_researcher": (_law.legal_research, _law.ResearchRequest, _law),
+            "law_analyst": (_law.analyse_document, _law.AnalyseRequest, _law)}
+
+
+#  W1827 (P5.15 clause 7, Education) - the Education run, in the same shape: its inputs are the Education set's own
+EDUCATION_RUN_DOOR = "education-run"
+EDUCATION_RUN_ASPECT = ("whether any answer is right for a particular learner or course: the reviewer checks each "
+                        "answer against the Education calibration set's checklist and the register's rows it was "
+                        "shown, claims no professional role and is not a teacher, and its review grades, ranks or "
+                        "measures no one")
+
+
+def _education_inputs() -> Dict[str, Any]:
+    from agentic_core.api import _review_calibration as _cal
+    the_set = _cal.load_set("education") or {}
+    return {"version": the_set.get("version"), "tools": the_set.get("inputs") or {}}
+
+
+def _education_tool_routes() -> Dict[str, Any]:
+    """Each Education tool the Education set holds inputs for, by its review-tool id, called in process."""
+    from agentic_core.api import education as _edu
+    return {"education_lesson_plan": (_edu.generate_lesson_plan, _edu.LessonPlanRequest, _edu),
+            "education_curriculum": (_edu.design_curriculum, _edu.CurriculumRequest, _edu),
+            "education_assessment": (_edu.create_assessment, _edu.AssessmentRequest, _edu),
+            "education_feedback": (_edu.marking_feedback, _edu.FeedbackRequest, _edu)}
+
+
+def _run_shape(discipline: str) -> Dict[str, Any]:
+    from agentic_core.api import _review_calibration as _cal
+    if discipline == "education":
+        from agentic_core.api import education_reviewer as _rv
+        return {"inputs": _education_inputs(), "file": _cal.SETS["education"], "routes": _education_tool_routes(),
+                "reviewer": _rv, "name": "Education", "aspect": EDUCATION_RUN_ASPECT, "door": EDUCATION_RUN_DOOR}
+    if discipline == "law":
+        from agentic_core.api import law_reviewer as _rv
+        return {"inputs": _law_inputs(), "file": _cal.SETS["law"], "routes": _law_tool_routes(), "reviewer": _rv,
+                "name": "Law", "aspect": LAW_RUN_ASPECT, "door": LAW_RUN_DOOR}
+    from agentic_core.api import care_reviewer as _rv
+    return {"inputs": _care_inputs(), "file": CARE_INPUTS, "routes": _tool_routes(), "reviewer": _rv,
+            "name": "Care", "aspect": CARE_RUN_ASPECT, "door": CARE_RUN_DOOR}
+
+
+async def _run_reviewer_over_a_tool(discipline: str, tool: str, user: Any) -> Dict[str, Any]:
+    """W1759, W1818 - a discipline's reviewer over one of its tools' answers to the made-up inputs, written as one
+    whole clause-2 record from what the run held; refused when the floor serves the reviewer, when the context the
+    runtime gives its model is shorter than the longest prompt, or when no reply is in the one form."""
     import asyncio
     from agentic_core.api import _review_calibration as _cal
-    from agentic_core.api import care_reviewer as _cr
     from agentic_core.ai.native import model_resource as _mr
-    inputs = _care_inputs()
-    entry = (inputs.get("tools") or {}).get(req.tool)
-    routes = _tool_routes()
-    if not entry or req.tool not in routes:
+    shape = _run_shape(discipline)
+    _cr = shape["reviewer"]
+    inputs = shape["inputs"]
+    entry = (inputs.get("tools") or {}).get(tool)
+    routes = shape["routes"]
+    if not entry or tool not in routes:
         #  M16 review 2 - the name is said back cut to 80 characters: a body of megabytes was echoed whole
-        _named = req.tool if len(req.tool) <= 80 else req.tool[:80] + f"... ({len(req.tool)} characters)"
+        _named = tool if len(tool) <= 80 else tool[:80] + f"... ({len(tool)} characters)"
         raise HTTPException(status_code=422, detail=(
-            f"Not run: the made-up input set ({CARE_INPUTS}) holds no inputs for {_named!r}; it holds "
+            f"Not run: the made-up input set ({shape['file']}) holds no inputs for {_named!r}; it holds "
             f"{', '.join(sorted(t for t in (inputs.get('tools') or {}) if t in routes))}."))
-    the_set = _cal.load_set("care")
+    the_set = _cal.load_set(discipline)
     if not the_set:
         raise HTTPException(status_code=422, detail="Not run: no calibration set exists, so there is no checklist.")
     #  THE CONTEXT, checked as the agent's door checks it, before any model is asked (W1195c)
@@ -433,7 +508,7 @@ async def run_care_reviewer_over_a_tool(req: CareRun, user: dict = Depends(requi
     n_ctx = ctx.get("context_length")
     if not isinstance(n_ctx, int) or isinstance(n_ctx, bool) or n_ctx < longest["needs"]:
         raise HTTPException(status_code=409, detail=_context_refusal(ctx, longest))
-    fn, request_model, module = routes[req.tool]
+    fn, request_model, module = routes[tool]
     rows, _review_days = _cal._register()
     composing: List[Dict[str, Any]] = []
     reviews: List[Dict[str, Any]] = []
@@ -482,17 +557,45 @@ async def run_care_reviewer_over_a_tool(req: CareRun, user: dict = Depends(requi
     reviewing = _identity(ident, reviewing_model)
     same = _same_model_said(reviewing, composing)
     out_of_form = [r["input"] for r in reviews if not r["in_form"]]
-    rec = {"tool": req.tool, "tier": _rt.REVIEWED_BY_AGENT, "date": _cal._today().isoformat(),
-           "checklist": (f"the Care calibration set's checklist, version {the_set.get('version')} "
+    rec = {"tool": tool, "tier": _rt.REVIEWED_BY_AGENT, "date": _cal._today().isoformat(),
+           "checklist": (f"the {shape['name']} calibration set's checklist, version {the_set.get('version')} "
                          f"({len(the_set.get('checklist') or [])} items)"),
-           "sources_read": sources, "tool_version": _tool_version(req.tool, module),
-           "could_not_check": CARE_RUN_ASPECT + (
+           "sources_read": sources, "tool_version": _tool_version(tool, module),
+           "could_not_check": shape["aspect"] + (
                f"; the replies to {', '.join(out_of_form)} were not in the one form, so those answers were not reviewed"
                if out_of_form else ""),
-           "agent": _cr.AGENT, "discipline": "care", "model": reviewing_model, "build": reviewing.get("build"),
+           "agent": _cr.AGENT, "discipline": discipline, "model": reviewing_model, "build": reviewing.get("build"),
            "reviewing_identity": ident, "composed_by": composing, "same_model": same["same"],
-           "same_model_said": same["said"], "reviews": reviews, "door": CARE_RUN_DOOR,
-           "inputs": {"file": CARE_INPUTS, "version": inputs.get("version"), "digest": _inputs_digest(entry)},
+           "same_model_said": same["said"], "reviews": reviews, "door": shape["door"],
+           "inputs": {"file": shape["file"], "version": inputs.get("version"), "digest": _inputs_digest(entry)},
            "runtime_context": {"model": ctx.get("model"), "context_length": n_ctx, "needs": longest["needs"]}}
     stored = _write_record({k: v for k, v in rec.items() if v is not None}, user)
     return {**stored, "record": {**rec, "record_id": stored["record_id"]}, "same_model": same, "reviews": reviews}
+
+
+class LawRun(BaseModel):
+    model_config = {"extra": "forbid"}
+    tool: str                              # a Law tool the Law set holds inputs for; nothing else is sent
+
+
+@router.post("/law/run")
+async def run_law_reviewer_over_a_tool(req: LawRun, user: dict = Depends(require_admin)):
+    """W1818 (P5.15 clause 7, Law) - the Law reviewer over a Law tool's answers to the Law set's made-up inputs, written
+    as one whole clause-2 record from what the run held, as the Care run's is. An administrator's route; refused when
+    the floor serves the reviewer. Its review is labelled uncalibrated until a run of its own calibrates it, and claims
+    no professional role: it is not a solicitor's review and not legal advice."""
+    return await _run_reviewer_over_a_tool("law", req.tool, user)
+
+
+class EducationRun(BaseModel):
+    model_config = {"extra": "forbid"}
+    tool: str                              # an Education tool the Education set holds inputs for; nothing else is sent
+
+
+@router.post("/education/run")
+async def run_education_reviewer_over_a_tool(req: EducationRun, user: dict = Depends(require_admin)):
+    """W1827 (P5.15 clause 7, Education) - the Education reviewer over an Education tool's answers to the Education
+    set's made-up adult inputs, written as one whole clause-2 record from what the run held, as the Care and Law runs'
+    are. An administrator's route; refused when the floor serves the reviewer. Its review is labelled uncalibrated
+    until a run of its own calibrates it, and it grades, ranks or measures no one."""
+    return await _run_reviewer_over_a_tool("education", req.tool, user)

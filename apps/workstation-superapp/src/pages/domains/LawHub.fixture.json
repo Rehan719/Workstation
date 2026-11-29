@@ -136,6 +136,10 @@
     "when_no_model_serves": "Composed by the native floor, not by a model: NO legal research or analysis was performed, no law was looked up, and the 'The law that may bear on it' and 'How it generally works' headings hold terms from your question. It is not legal advice - consult a qualified solicitor."
    }
   ],
+  "reviewer": {
+   "agent": "law-reviewer",
+   "said": "Workstation's Law reviewer agent checks a Law tool's answers against its own checklist over the register of sources, never against the prompt that composed them. It claims no professional role: it is not a solicitor, and a review by it is not legal advice. Until a run of its own on its calibration set, made on the Owner's machine with a model serving, meets the bar, it is uncalibrated: a review by it is labelled so and raises no tool's tier."
+  },
   "basis": "Read from this router's code. The first three call no model at all: a publisher's text word for word, a list of names and addresses, lines located in the matter's folder. Each form's sentence is the disclaimer its answer carries when the native floor composed it. Whether a model is serving now is the native status's reading, not this list's.",
   "composed": false
  },
@@ -1860,7 +1864,148 @@
     "when_no_model_serves": "Composed by the native floor, not by a model: NO legal research or analysis was performed, no law was looked up, and the 'The law that may bear on it' and 'How it generally works' headings hold terms from your question. It is not legal advice - consult a qualified solicitor."
    }
   ],
+  "reviewer": {
+   "agent": "law-reviewer",
+   "said": "Workstation's Law reviewer agent checks a Law tool's answers against its own checklist over the register of sources, never against the prompt that composed them. It claims no professional role: it is not a solicitor, and a review by it is not legal advice. Until a run of its own on its calibration set, made on the Owner's machine with a model serving, meets the bar, it is uncalibrated: a review by it is labelled so and raises no tool's tier."
+  },
   "basis": "Read from this router's code. The first three call no model at all: a publisher's text word for word, a list of names and addresses, lines located in the matter's folder. Each form's sentence is the disclaimer its answer carries when the native floor composed it. Whether a model is serving now is the native status's reading, not this list's. The matter's papers are not listed: The Owner's legal matter is kept on the Owner's own install, so this machine, a production deployment, serves it to no one, the administrator included.",
   "composed": false
+ },
+ "review_options": {
+  "/api/v1/law/analyse": {
+   "endpoint": "/api/v1/law/analyse",
+   "tool": "law_analyst",
+   "discipline": "law",
+   "review": {
+    "tier": "unreviewed",
+    "label": "Unreviewed",
+    "known": true,
+    "records_counted": 0,
+    "records_not_counted": 0,
+    "of_tiers": [
+     "Checked by rule",
+     "Reviewed by Workstation's specialist agent",
+     "Signed by a qualified person"
+    ],
+    "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+   },
+   "person": {
+    "option": "A qualified person's review is an option for anything this tool gives. Workstation does not arrange one. When a person signs a review of this tool, it is recorded as the third tier, with their credential as they stated it.",
+    "warranted_when": "Before you act on it in your own matter, rely on it for a time limit, or sign or send anything it drafts, take it to a solicitor or another regulated adviser.",
+    "release": "Release is the Owner's switch. Even then, regulated legal advice stays a route to people: this tool does not give it.",
+    "kept_by_the_ruling": "regulated advice, which stays a route",
+    "basis": "The release sentence is the Owner's ruling of 2026-10-12 (P5.15). When a person is warranted is Workstation's own statement (W925): it claims no professional's role, and it does not say that any person has reviewed anything."
+   },
+   "reviewer": {
+    "agent": "law-reviewer",
+    "discipline": "law",
+    "calibrated": false,
+    "known": true,
+    "reason": "never_run",
+    "label": "Uncalibrated",
+    "basis": "never run on its calibration set (version 1-written: 9 planted cases, 8 clean), so it has no catch rate and no false-alarm rate, and no review by it raises a tool's tier",
+    "rates": null,
+    "run": null,
+    "bar": "every planted case flagged for its reason, and at most 1 false alarm in 6 clean cases",
+    "set": {
+     "version": "1-written",
+     "cases": 17,
+     "planted": 9,
+     "clean": 8,
+     "runnable_today": true,
+     "window": null
+    }
+   }
+  },
+  "/api/v1/law/generate": {
+   "endpoint": "/api/v1/law/generate",
+   "tool": "law_generator",
+   "discipline": "law",
+   "review": {
+    "tier": "unreviewed",
+    "label": "Unreviewed",
+    "known": true,
+    "records_counted": 0,
+    "records_not_counted": 0,
+    "of_tiers": [
+     "Checked by rule",
+     "Reviewed by Workstation's specialist agent",
+     "Signed by a qualified person"
+    ],
+    "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+   },
+   "person": {
+    "option": "A qualified person's review is an option for anything this tool gives. Workstation does not arrange one. When a person signs a review of this tool, it is recorded as the third tier, with their credential as they stated it.",
+    "warranted_when": "Before you act on it in your own matter, rely on it for a time limit, or sign or send anything it drafts, take it to a solicitor or another regulated adviser.",
+    "release": "Release is the Owner's switch. Even then, regulated legal advice stays a route to people: this tool does not give it.",
+    "kept_by_the_ruling": "regulated advice, which stays a route",
+    "basis": "The release sentence is the Owner's ruling of 2026-10-12 (P5.15). When a person is warranted is Workstation's own statement (W925): it claims no professional's role, and it does not say that any person has reviewed anything."
+   },
+   "reviewer": {
+    "agent": "law-reviewer",
+    "discipline": "law",
+    "calibrated": false,
+    "known": true,
+    "reason": "never_run",
+    "label": "Uncalibrated",
+    "basis": "never run on its calibration set (version 1-written: 9 planted cases, 8 clean), so it has no catch rate and no false-alarm rate, and no review by it raises a tool's tier",
+    "rates": null,
+    "run": null,
+    "bar": "every planted case flagged for its reason, and at most 1 false alarm in 6 clean cases",
+    "set": {
+     "version": "1-written",
+     "cases": 17,
+     "planted": 9,
+     "clean": 8,
+     "runnable_today": true,
+     "window": null
+    }
+   }
+  },
+  "/api/v1/law/research": {
+   "endpoint": "/api/v1/law/research",
+   "tool": "law_researcher",
+   "discipline": "law",
+   "review": {
+    "tier": "unreviewed",
+    "label": "Unreviewed",
+    "known": true,
+    "records_counted": 0,
+    "records_not_counted": 0,
+    "of_tiers": [
+     "Checked by rule",
+     "Reviewed by Workstation's specialist agent",
+     "Signed by a qualified person"
+    ],
+    "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+   },
+   "person": {
+    "option": "A qualified person's review is an option for anything this tool gives. Workstation does not arrange one. When a person signs a review of this tool, it is recorded as the third tier, with their credential as they stated it.",
+    "warranted_when": "Before you act on it in your own matter, rely on it for a time limit, or sign or send anything it drafts, take it to a solicitor or another regulated adviser.",
+    "release": "Release is the Owner's switch. Even then, regulated legal advice stays a route to people: this tool does not give it.",
+    "kept_by_the_ruling": "regulated advice, which stays a route",
+    "basis": "The release sentence is the Owner's ruling of 2026-10-12 (P5.15). When a person is warranted is Workstation's own statement (W925): it claims no professional's role, and it does not say that any person has reviewed anything."
+   },
+   "reviewer": {
+    "agent": "law-reviewer",
+    "discipline": "law",
+    "calibrated": false,
+    "known": true,
+    "reason": "never_run",
+    "label": "Uncalibrated",
+    "basis": "never run on its calibration set (version 1-written: 9 planted cases, 8 clean), so it has no catch rate and no false-alarm rate, and no review by it raises a tool's tier",
+    "rates": null,
+    "run": null,
+    "bar": "every planted case flagged for its reason, and at most 1 false alarm in 6 clean cases",
+    "set": {
+     "version": "1-written",
+     "cases": 17,
+     "planted": 9,
+     "clean": 8,
+     "runnable_today": true,
+     "window": null
+    }
+   }
+  }
  }
 }

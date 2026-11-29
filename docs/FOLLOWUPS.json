@@ -33148,6 +33148,100 @@
       "note": "",
       "slot_source": "P5.20 (quote, do not compose): the Law answers' sources (clause 7, the source re-read)",
       "tier": 3
+    },
+    {
+      "id": "FU-2107",
+      "title": "No reviewer agent reviews a Law tool: Law, the second discipline of clause 7, has no checklist over its sources, no calibration set and no review record (P5.15 clause 7)",
+      "why": "The review cell had one discipline's reviewer (Care, W1100, W1759). ACCEPT: test_w1818_the_law_reviewer_reviews_by_its_own_checklist_and_counts_only_once_calibrated passes and fails with each of its blinds planted; the Law reviewer (law_reviewer.py) reviews by the Law set's own checklist over the sources, sharing no line with the composing prompts; the set is what scripts/law_review_set.py writes from the tree; an administrator's run over a Law tool writes one whole clause-2 record; its reviews are labelled uncalibrated and raise no tier until a run of its own meets the bar (the ruling of 2026-11-21: built uncalibrated and labelled).",
+      "source": "W1818 (M41, built in the Owner's local lane on branch lane-e: W1818 the Law reviewer agent, W1827 the Education reviewer agent)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/law_reviewer.py",
+        "scripts/law_review_set.py",
+        "docs/LAW_REVIEW_CALIBRATION.json",
+        "agentic_core/api/review_cell.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.15",
+      "status": "done",
+      "closed_by": "W1818",
+      "note": "",
+      "slot_source": "P5.15 clause 7 (the review cell's disciplines in order: Care, Law, then Education), the ruling of 2026-11-21",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1818 (M41, the Owner's local lane, branch lane-e; P5.15 clause 7): \"No reviewer agent reviews a Law tool\". law_reviewer.py (agent law-reviewer) reviews by the Law calibration set's own nine-item checklist over the sources, sharing no line with the composing prompts; docs/LAW_REVIEW_CALIBRATION.json (17 cases, 9 planted, each naming where this repository had its defect) is what scripts/law_review_set.py writes from the tree; POST /api/v1/review/law/run, an administrator's route, writes one whole clause-2 record through the run Care's route now shares (Care's words and record unchanged); the Law page's tier card says the reviewer is uncalibrated, in the server's words; built uncalibrated and labelled, as the ruling of 2026-11-21 says, and no review by it raises a tier. Held by test_w1818_the_law_reviewer_reviews_by_its_own_checklist_and_counts_only_once_calibrated and LawHub.test.tsx.",
+      "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2108",
+      "title": "No reviewer agent reviews an Education tool: Education, the third discipline of clause 7, has no checklist over its sources, no calibration set and no review record (P5.15 clause 7)",
+      "why": "After W1818 the review cell had Care's and Law's reviewers only. ACCEPT: test_w1827_the_education_reviewer_reviews_by_its_own_checklist_and_counts_only_once_calibrated passes and fails with each of its blinds planted; the Education reviewer (education_reviewer.py) reviews by its own checklist, sharing no line with the composing prompts; the set is what scripts/education_review_set.py writes from the tree, made-up adult learners only, no child and no learner named; an administrator's run over an Education tool writes one whole clause-2 record; its reviews are labelled uncalibrated and raise no tier until a run of its own meets the bar.",
+      "source": "W1818 (M41, built in the Owner's local lane on branch lane-e: W1818 the Law reviewer agent, W1827 the Education reviewer agent)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/education_reviewer.py",
+        "scripts/education_review_set.py",
+        "docs/EDUCATION_REVIEW_CALIBRATION.json",
+        "agentic_core/api/review_cell.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.15",
+      "status": "done",
+      "closed_by": "W1818",
+      "note": "",
+      "slot_source": "P5.15 clause 7 (the review cell's disciplines in order: Care, Law, then Education), the ruling of 2026-11-21",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1827 (M41, the Owner's local lane, branch lane-e; P5.15 clause 7), landed as W1818: \"No reviewer agent reviews an Education tool\". education_reviewer.py (agent education-reviewer) reviews by the Education set's own ten-item checklist, sharing no line with the composing prompts; docs/EDUCATION_REVIEW_CALIBRATION.json (18 cases, 10 planted) is what scripts/education_review_set.py writes from the tree, made-up adult learners only, no child and no learner named; POST /api/v1/review/education/run writes one whole clause-2 record; the Education page's tier card says the reviewer is uncalibrated; no review by it raises a tier. Held by test_w1827_the_education_reviewer_reviews_by_its_own_checklist_and_counts_only_once_calibrated and EducationHub.test.tsx.",
+      "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2109",
+      "title": "The Law reviewer's run asks for a model context much longer than Care's (the Law calibration set's longest prompt), and whether the Owner's local model is given that much is not known",
+      "why": "Measured from the sets as written at integration (care_reviewer.longest_prompt, the bytes bound of W1195c): a Law run starts only when the model's context holds at least 20,782 tokens (case K06, the floor's research answer with the urgent routes and the help list), against Care's 7,240; an Education run needs 16,847 (case K07). A shorter context is refused, naming OLLAMA_CONTEXT_LENGTH; the shown answers are not cut to fit, since the reviewer must see the urgent routes and the help list. ACCEPT: the Owner's run of the Law reviewer starts, or a ruled rule shortens what a case shows and the set is rewritten; docs/DEPLOYMENT.md states the figure each discipline's run needs.",
+      "source": "W1818 (M41, built in the Owner's local lane on branch lane-e: W1818 the Law reviewer agent, W1827 the Education reviewer agent)",
+      "found": "2026-11-29",
+      "files": [
+        "scripts/law_review_set.py",
+        "docs/LAW_REVIEW_CALIBRATION.json",
+        "docs/DEPLOYMENT.md"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.15",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.15 clause 7 (the review cell's disciplines in order: Care, Law, then Education), the ruling of 2026-11-21; the Owner's run on the Owner's machine",
+      "tier": 3,
+      "batched_into": {
+        "round": "M21",
+        "file": "docs/DEPLOYMENT.md",
+        "by": "W1818",
+        "on": "2026-11-29"
+      }
+    },
+    {
+      "id": "FU-2110",
+      "title": "The assessment prompt asks the model for an assessment 'Aligned to the stated topic and level' and 'ready to use', and the lesson prompt for a 'classroom-ready' plan: words P5.12's boundary says nothing may be called",
+      "why": "Found by W1827 (its checklist's eighth item and planted case P08 catch the words in an answer): W956 corrected the Education forms' own words, not the prompts, so a model asked for them may write them into an answer. Not changed here: it changes what every Education form composes. ACCEPT: no Education prompt asks for a word of the boundary's list, held by a guard that reads each prompt as the route builds it.",
+      "source": "W1818 (M41, built in the Owner's local lane on branch lane-e: W1818 the Law reviewer agent, W1827 the Education reviewer agent)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/education.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.12",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.12's boundary (nothing is called aligned, accredited or ready to use)",
+      "tier": 1
     }
   ],
   "routes": [

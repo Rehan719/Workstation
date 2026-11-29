@@ -358,6 +358,9 @@ def education_tools():
         "basis": ("Read from this router's constants: each sentence is the disclaimer the form's answer carries, "
                   "with a model and on the native floor. Whether a model is serving now is the native status's "
                   "reading, not this list's."),
+        #  W1827 (P5.15 clause 7) - the Education reviewer agent, named, and what it is; whether it is calibrated is the
+        #  review cell's statement (GET /api/v1/review-options), never said here
+        "reviewer": {"agent": _reviewer_of1827(), "said": EDUCATION_REVIEWER_SAID},
         "composed": False,
     }
 
@@ -631,3 +634,18 @@ async def create_assessment(req: AssessmentRequest):
         "external_ai": _ext1261,                 # W1261 - whether this request could leave the platform, and why
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
+
+
+#  W1827 (P5.15 clause 7, Education) - WHAT THE EDUCATION REVIEWER AGENT IS, said on the Education page's tier card
+#  beside its calibration as the review cell states it. Whether it is calibrated now is never typed here.
+EDUCATION_REVIEWER_SAID = ("Workstation's Education reviewer agent checks an Education tool's answers against its own "
+                           "checklist over the register of sources, never against the prompt that composed them. It "
+                           "claims no professional role: it is not a teacher, and it grades, ranks or measures no "
+                           "learner. Until a run of its own on its calibration set, made on the Owner's machine with a "
+                           "model serving, meets the bar, it is uncalibrated: a review by it is labelled so and raises "
+                           "no tool's tier.")
+
+
+def _reviewer_of1827() -> str:
+    from agentic_core.api import _review_calibration as _cal
+    return _cal.REVIEWER_OF["education"]
