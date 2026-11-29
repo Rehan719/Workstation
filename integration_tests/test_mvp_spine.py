@@ -63670,7 +63670,9 @@ def test_w690_the_review_records_are_on_the_governance_page_and_every_sentence_i
     #  W691 - whether the reviewing agent is calibrated is no longer the page's to say at all: the tick is gone,
     #  the agent is named, and the server reads its calibration from its recorded run
     assert "agent_calibrated" not in panel and "checkbox" not in panel, "the page still lets a person tick an agent as calibrated"
-    assert "fields: ['agent', 'checklist', 'tool_version', 'sources_read', 'model', 'could_not_check']" in panel
+    #  CHANGED ON PURPOSE by W1759 (2026-11-29, FU-1899): the agent form asks for the build too, since a review counts
+    #  only by the model and build of the run that calibrated its agent (W1195c)
+    assert "fields: ['agent', 'checklist', 'tool_version', 'sources_read', 'model', 'build', 'could_not_check']" in panel
     #  the page words no verdict of its own (read with comments removed)
     import re as _re
     shown = _slash_star_restored(_re.sub(r"//[^\n]*|\{/\*.*?\*/\}", "", _slash_star_masked(panel), flags=_re.S)).lower()
@@ -78814,7 +78816,9 @@ def test_w921_p515_clause2_an_agents_review_counts_only_as_a_whole_record(client
     #  the page asks for the version and sends one source per line, as register id, page and date read
     page = (pathlib.Path(__file__).resolve().parents[1]
             / "apps/workstation-superapp/src/pages/governance/ReviewRecords.tsx").read_text(encoding="utf-8")
-    assert "fields: ['agent', 'checklist', 'tool_version', 'sources_read', 'model', 'could_not_check']" in page
+    #  CHANGED ON PURPOSE by W1759 (2026-11-29, FU-1899): the agent form asks for the build too, since a review counts
+    #  only by the model and build of the run that calibrated its agent (W1195c)
+    assert "fields: ['agent', 'checklist', 'tool_version', 'sources_read', 'model', 'build', 'could_not_check']" in page
     assert "const [source, page, read_on] = l.split('|').map(s => s.trim());" in page
     assert "return { source, page, read_on };" in page and "<textarea" in page
 

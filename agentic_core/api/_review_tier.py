@@ -222,6 +222,15 @@ def review_statement(tool: str, today: Optional[_dt.date] = None) -> Dict[str, A
         #  the rates travel IN the sentence every page and download already shows, not only beside it
         out["basis"] += (f"; the reviewing agent's calibration ({st['agent']}): {st['basis']}"
                          + (f" ({st['rates']['basis']})" if st.get("rates") else ""))
+    #  W1759 (FU-1898) - WHETHER THE MODEL THAT REVIEWED IS THE MODEL THAT COMPOSED, said for each agent's review that
+    #  records it (the administrator's Care run writes it from what the run held), in the sentence every answer of the
+    #  tool already says. Counting is unchanged: clause 4 bars only an unaided same-model review, and the reviewer is
+    #  aided by construction
+    _same = [(str(r.get("agent")), str(r.get("date"))[:10], str(r.get("same_model_said")))
+             for r in mine if r.get("tier") == REVIEWED_BY_AGENT and str(r.get("same_model_said") or "").strip()]
+    if _same:
+        out["same_model"] = [{"agent": a, "date": d, "said": s} for a, d, s in _same]
+        out["basis"] += "; " + "; ".join(f"{a}'s review of {d}: {s}" for a, d, s in _same)
     if not_counted:
         out["not_counted"] = not_counted[:5]
         _uncal = sorted({str(_r.get("agent")) for _r, v in judged if v.get("uncalibrated_agent_review")})
