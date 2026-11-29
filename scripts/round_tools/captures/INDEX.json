@@ -924,6 +924,14 @@
     "scripts/round_tools/captures/w1049_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.fixture.json": {
+   "written_by": [
+    "W1738"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1738_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.fixture.json": {
    "written_by": [
     "W1053"
@@ -1160,6 +1168,14 @@
     "scripts/round_tools/captures/w1736_capture.py",
     "scripts/round_tools/captures/w1242c_capture.py",
     "scripts/round_tools/captures/w924_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.fixture.json": {
+   "written_by": [
+    "W1738"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1738_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/synthesis/PresentationPlayer.fixture.json": {
