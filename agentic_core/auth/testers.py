@@ -88,9 +88,8 @@ EXAMPLE_DOMAINS = ("example.com", "example.co.uk", "example.org")
 ALLOWED_CAPITALS = ("England", "Wales", "Qur'an")
 
 #  ── the open rows the main tasks wait on, by their titles (ids shift when rounds are integrated)
-_FOUNDERS_CHIEF = "With sign-in on, a founder who is not an administrator is refused their own entity's Chief"
-_FOUNDERS_BOARD = ("With sign-in on, a founder who is not an administrator cannot read their entity's Board, and no "
-                   "route serves an entity's own work-budget figure")
+#  W1713 (M08, 2026-11-29): the founder's Chief and Board rows are closed (W1714, W1715 built the entity's own
+#  routes), so the founder's task waits on neither
 _A_SCORE_HELD = ("Nothing holds a person for a clinical score used in someone's direct care: NEWS2's score and band "
                  "are returned to any caller at the unreviewed tier, though the review options name that exception")
 _AN_OPT_IN = ("No religious-data opt-in record exists, and the Owner's order of consent and privacy first, production "
@@ -725,16 +724,14 @@ TESTER_ROLES: Tuple[Dict[str, Any], ...] = (
             ("GET", "/api/v1/vsb/{vsb_id}"),
             ("GET", "/api/v1/business-plan"),
             ("POST", "/api/v1/business-plan/generate"),
-            ("GET", "/api/v1/board/status"),
-            ("POST", "/api/v1/board/chief/instruct"),
+            ("GET", "/api/v1/vsb/{vsb_id}/board"),
+            ("POST", "/api/v1/vsb/{vsb_id}/chief/instruct"),
         ),
         "public_routes": (),
-        #  the Board's routes are an administrator's today (require_admin): each opens to a founder with its row
-        "admin_until": (
-            ("GET", "/api/v1/board/status", _FOUNDERS_BOARD),
-            ("POST", "/api/v1/board/chief/instruct", _FOUNDERS_CHIEF),
-        ),
-        "waits_on": (_FOUNDERS_CHIEF, _FOUNDERS_BOARD),
+        #  W1713 (M08, 2026-11-29): the entity's own Board read and Chief route (W1715, W1714) are the founder's,
+        #  scoped to their own entity; the apex routes stay the administrator's and are not the founder's task
+        "admin_until": (),
+        "waits_on": (),
         "never": (
             "Never reads or instructs another person's enterprise.",
             "Never pays, allocates or moves money, and never ends an enterprise.",
@@ -768,14 +765,13 @@ TESTER_ROLES: Tuple[Dict[str, Any], ...] = (
             _step("plan-made", "POST", "/api/v1/business-plan/generate", body={"scope": "$establish.vsb_id"},
                   fields=("plan", "provenance"),
                   check="a business plan for the founder's own enterprise, which says what composed it"),
-            _step("board", "GET", "/api/v1/board/status", query={"scope": "$establish.vsb_id"},
-                  check="the enterprise's own Board, read by its founder (today an administrator's: the task waits "
-                        "on it)"),
-            _step("chief", "POST", "/api/v1/board/chief/instruct", body={
-                "instruction": "Draft three first steps to test the idea with two made-up cafes.",
-                "scope": "$establish.vsb_id", "cascade_to_ceo": False},
-                  check="the enterprise's own Chief takes the founder's instruction and acts on nothing by itself "
-                        "(today an administrator's: the task waits on it)"),
+            _step("board", "GET", "/api/v1/vsb/{vsb_id}/board", params={"vsb_id": "$establish.vsb_id"},
+                  check="the enterprise's own Board, read by its founder through the entity's own route (W1715)"),
+            _step("chief", "POST", "/api/v1/vsb/{vsb_id}/chief/instruct", params={"vsb_id": "$establish.vsb_id"},
+                  body={"instruction": "Draft three first steps to test the idea with two made-up cafes.",
+                        "cascade_to_ceo": False},
+                  check="the enterprise's own Chief takes the founder's instruction through the entity's own route "
+                        "(W1714) and acts on nothing by itself"),
         ), "The founder cannot start the enterprise, open its cockpit or its business plan, read its Board or "
            "instruct its Chief; anything shows or acts on another person's enterprise; or " + _FAILS[0].lower() +
            _FAILS[1:]),

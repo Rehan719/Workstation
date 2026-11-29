@@ -134715,7 +134715,9 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
                 m, p) in public, (r["id"], "a public route the task reads is not declared public", m, p)
         for sid, path in r["areas"]:
             assert sid in side_ids and path in page_paths and sid not in admin_pages, (r["id"], "an area", sid, path)
-    assert len(waited) >= 4, ("the founder's Chief and Board, the care score's hold and the opt-in", len(waited))
+    #  CHANGED ON PURPOSE (W1713, merged round M08, 2026-11-29): the founder's Chief and Board rows are closed and the
+    #  founder's task reads the entity's own routes, so two titles are waited on: the care score's hold and the opt-in
+    assert len(waited) >= 2, ("the care score's hold and the opt-in", len(waited))
     under = sorted(op for op in ops if op[1].startswith(_ap.CHILDREN_PREFIX + "/"))
     child = testers.role("child-learner")
     assert sorted(child["main_task_routes"]) == under and len(under) >= 8, (
