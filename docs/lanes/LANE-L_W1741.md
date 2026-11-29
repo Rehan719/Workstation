@@ -197,3 +197,12 @@ integration. The lane's own read before committing:
 - the urgent routes and both routings are unchanged;
 - no review is claimed to exist;
 - no new statement of what an Act says.
+
+## After M35: a pin found by E-M41's neighbours (29 Nov, a second commit for this brief)
+test_w680 ("a person's material travels as marked data through two untouched-looking doors") was not among this
+round's neighbours. It failed on lane-e's merged tree for W1827, and on lane-l too.
+- It held that the document form's own sections come after the material, by its first heading before W1741:
+  '## Executive Summary'.
+- W1741 made the form's sections what clauses of its kind commonly mean, so the first is ANALYSE_HEADINGS[0].
+- The pin is moved on purpose and dated, to that heading as the prompt says it. Nothing else changed.
+- TESTS RUN: the 29 spine tests that drive the Law research or document routes, or read their prompts (test_w449, w554, w557, w558, w618, w619, w627, w637, w640, w662, w680, w794, w842, w866, w873, w874, w1163, w1165, w1167, w1170, w1179, w1181, w1183, w1508 and their neighbours by name), with the W1741 guard: 27 passed, 1 skipped. test_w680 passed with the pin moved. test_w554 and test_w558 failed in this checkout's own test store (data/_test_store), whose observation and consumption records are at their caps from earlier runs, so a new record does not raise the count. On a scratch store (DATA_DIR, WORKSTATION_DATA_DIR and WORKSTATION_UEG_PATH set to it), both passed. Nothing in the repository's data/ was touched.
