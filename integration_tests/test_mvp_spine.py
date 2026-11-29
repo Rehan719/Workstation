@@ -117139,7 +117139,10 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
     floor = {(m, p): what for what, rs in core.REVIEWER_REFUSED for m, p in rs}
     #  CHANGED ON PURPOSE by the M11 base fix (W1800, W1801; 2026-11-29): 38 -> 40, composing and releasing a pay run
     #  (virtual WST from an entity's reserve) are moving money, refused under the money sentence as the fund's are
-    assert len(floor) == 40 and {w for w in floor.values()} == {w for w, _r in core.REVIEWER_REFUSED}
+    #  CHANGED ON PURPOSE by W1803 (2026-11-29, P5.9 clause 3): 40 -> 41, a posting's reversal (a contra posting in an
+    #  entity's books, virtual WST) is moving money too
+    assert len(floor) == 41 and {w for w in floor.values()} == {w for w, _r in core.REVIEWER_REFUSED}
+    assert ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse") in floor
     #  review 1 - the cycle (it pays into the shared fund), implementing a change (it applies its configuration), the
     #  model-health baseline (it changes which models serve everyone) and the attestation signer (the platform's key)
     assert {("POST", "/api/v1/economy/cycle"), ("POST", "/api/v1/cca/{cca_id}/implement"),
