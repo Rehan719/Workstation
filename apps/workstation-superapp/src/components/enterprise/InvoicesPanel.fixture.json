@@ -1,0 +1,325 @@
+{
+ "issuer": "vsb-w1804-made-up-a",
+ "payer": "vsb-w1804-made-up-b",
+ "raise_request": {
+  "issuer_vsb": "vsb-w1804-made-up-a",
+  "payer_vsb": "vsb-w1804-made-up-b",
+  "number": "W1804-MADE-UP-1",
+  "lines": [
+   {
+    "description": "w1804 made-up bookkeeping",
+    "amount_wst": 300
+   }
+  ],
+  "total_wst": 300
+ },
+ "raised": {
+  "invoice_id": "inv-7ecfff053d",
+  "issuer_vsb": "vsb-w1804-made-up-a",
+  "payer_vsb": "vsb-w1804-made-up-b",
+  "number": "W1804-MADE-UP-1",
+  "contract_id": null,
+  "lines": [
+   {
+    "description": "w1804 made-up bookkeeping",
+    "amount_wst": 300.0
+   }
+  ],
+  "total_wst": 300.0,
+  "currency": "WST (virtual)",
+  "vat": "not_determined",
+  "state": "draft",
+  "raised_by": "whoever sent the decision (sign-in is off, so no person is named)",
+  "raised_at": "2026-11-29T12:20:23Z",
+  "reads": "draft",
+  "reads_basis": "an invoice reads settled only when its transfer's debit is found in the payer's ledger, never because a request or a stored field says so",
+  "note": "Raised as a draft: it is the payer's bill only once a person approves it.",
+  "virtual_only": true,
+  "approver_said": "Sign-in is off: a decision on an invoice is whoever sends it, and the record says so. Until sign-in is on, an invoice names only the Owner's own registered entities: no party outside them is named on one."
+ },
+ "issuer_draft": {
+  "invoices": [
+   {
+    "invoice_id": "inv-7ecfff053d",
+    "issuer_vsb": "vsb-w1804-made-up-a",
+    "payer_vsb": "vsb-w1804-made-up-b",
+    "number": "W1804-MADE-UP-1",
+    "contract_id": null,
+    "lines": [
+     {
+      "description": "w1804 made-up bookkeeping",
+      "amount_wst": 300.0
+     }
+    ],
+    "total_wst": 300.0,
+    "currency": "WST (virtual)",
+    "vat": "not_determined",
+    "state": "draft",
+    "raised_by": "whoever sent the decision (sign-in is off, so no person is named)",
+    "raised_at": "2026-11-29T12:20:23Z",
+    "reads": "draft",
+    "reads_basis": "an invoice reads settled only when its transfer's debit is found in the payer's ledger, never because a request or a stored field says so"
+   }
+  ],
+  "vsb_id": "vsb-w1804-made-up-a",
+  "settled_from": "an invoice reads settled only when its transfer's debit is found in the payer's ledger, never because a request or a stored field says so",
+  "vat": "not_determined",
+  "virtual_only": true
+ },
+ "approved": {
+  "invoice_id": "inv-7ecfff053d",
+  "issuer_vsb": "vsb-w1804-made-up-a",
+  "payer_vsb": "vsb-w1804-made-up-b",
+  "number": "W1804-MADE-UP-1",
+  "contract_id": null,
+  "lines": [
+   {
+    "description": "w1804 made-up bookkeeping",
+    "amount_wst": 300.0
+   }
+  ],
+  "total_wst": 300.0,
+  "currency": "WST (virtual)",
+  "vat": "not_determined",
+  "state": "approved",
+  "raised_by": "whoever sent the decision (sign-in is off, so no person is named)",
+  "raised_at": "2026-11-29T12:20:23Z",
+  "approved_by": "whoever sent the decision (sign-in is off, so no person is named)",
+  "approved_at": "2026-11-29T12:20:23Z",
+  "approved_basis": "whoever sent the decision (sign-in is off, so no person is named)",
+  "reads": "approved",
+  "reads_basis": "an invoice reads settled only when its transfer's debit is found in the payer's ledger, never because a request or a stored field says so",
+  "note": "Approved: it is the payer's bill from now, and is never edited.",
+  "virtual_only": true,
+  "approver_said": "Sign-in is off: a decision on an invoice is whoever sends it, and the record says so. Until sign-in is on, an invoice names only the Owner's own registered entities: no party outside them is named on one."
+ },
+ "payer_approved": {
+  "invoices": [
+   {
+    "invoice_id": "inv-7ecfff053d",
+    "issuer_vsb": "vsb-w1804-made-up-a",
+    "payer_vsb": "vsb-w1804-made-up-b",
+    "number": "W1804-MADE-UP-1",
+    "contract_id": null,
+    "lines": [
+     {
+      "description": "w1804 made-up bookkeeping",
+      "amount_wst": 300.0
+     }
+    ],
+    "total_wst": 300.0,
+    "currency": "WST (virtual)",
+    "vat": "not_determined",
+    "state": "approved",
+    "raised_by": "whoever sent the decision (sign-in is off, so no person is named)",
+    "raised_at": "2026-11-29T12:20:23Z",
+    "approved_by": "whoever sent the decision (sign-in is off, so no person is named)",
+    "approved_at": "2026-11-29T12:20:23Z",
+    "approved_basis": "whoever sent the decision (sign-in is off, so no person is named)",
+    "reads": "approved",
+    "reads_basis": "an invoice reads settled only when its transfer's debit is found in the payer's ledger, never because a request or a stored field says so"
+   }
+  ],
+  "vsb_id": "vsb-w1804-made-up-b",
+  "settled_from": "an invoice reads settled only when its transfer's debit is found in the payer's ledger, never because a request or a stored field says so",
+  "vat": "not_determined",
+  "virtual_only": true
+ },
+ "held": {
+  "invoice_id": "inv-7ecfff053d",
+  "issuer_vsb": "vsb-w1804-made-up-a",
+  "payer_vsb": "vsb-w1804-made-up-b",
+  "number": "W1804-MADE-UP-1",
+  "contract_id": null,
+  "lines": [
+   {
+    "description": "w1804 made-up bookkeeping",
+    "amount_wst": 300.0
+   }
+  ],
+  "total_wst": 300.0,
+  "currency": "WST (virtual)",
+  "vat": "not_determined",
+  "state": "settlement_held",
+  "raised_by": "whoever sent the decision (sign-in is off, so no person is named)",
+  "raised_at": "2026-11-29T12:20:23Z",
+  "approved_by": "whoever sent the decision (sign-in is off, so no person is named)",
+  "approved_at": "2026-11-29T12:20:23Z",
+  "approved_basis": "whoever sent the decision (sign-in is off, so no person is named)",
+  "settling": {
+   "claim": null,
+   "transfer_id": "xfer-552768c0b2",
+   "at": "2026-11-29T12:20:23Z",
+   "at_epoch": 0
+  },
+  "settlement": {
+   "outcome": "held_for_change_control",
+   "cca_id": "cca-9d1480c69d",
+   "at": "2026-11-29T12:20:23Z",
+   "note": "Governed action — Change Control hold cca-9d1480c69d was filed and the action is held until the Owner approves it. A review never decides a material economy action: only an explicit decision of the Owner does (the Governance hub's Sovereign Sanctum)."
+  },
+  "reads": "settlement_held",
+  "reads_basis": "an invoice reads settled only when its transfer's debit is found in the payer's ledger, never because a request or a stored field says so",
+  "governance": {
+   "status": "held_for_change_control",
+   "cca_id": "cca-9d1480c69d",
+   "impact_tier": "CRITICAL",
+   "est_distributable_wst": 300.0,
+   "approved_or_filed_wst": 300.0,
+   "materiality_threshold_wst": null,
+   "threshold_basis": "this class is held for the Owner's decision at ANY amount - no threshold applies",
+   "note": "Governed action — Change Control hold cca-9d1480c69d was filed and the action is held until the Owner approves it. A review never decides a material economy action: only an explicit decision of the Owner does (the Governance hub's Sovereign Sanctum)."
+  },
+  "note": "Held at Change Control (cca-9d1480c69d) for a person's explicit decision, whatever its size. Nothing was paid; once approved, settle again.",
+  "virtual_only": true,
+  "approver_said": "Sign-in is off: a decision on an invoice is whoever sends it, and the record says so. Until sign-in is on, an invoice names only the Owner's own registered entities: no party outside them is named on one."
+ },
+ "payer_held": {
+  "invoices": [
+   {
+    "invoice_id": "inv-7ecfff053d",
+    "issuer_vsb": "vsb-w1804-made-up-a",
+    "payer_vsb": "vsb-w1804-made-up-b",
+    "number": "W1804-MADE-UP-1",
+    "contract_id": null,
+    "lines": [
+     {
+      "description": "w1804 made-up bookkeeping",
+      "amount_wst": 300.0
+     }
+    ],
+    "total_wst": 300.0,
+    "currency": "WST (virtual)",
+    "vat": "not_determined",
+    "state": "settlement_held",
+    "raised_by": "whoever sent the decision (sign-in is off, so no person is named)",
+    "raised_at": "2026-11-29T12:20:23Z",
+    "approved_by": "whoever sent the decision (sign-in is off, so no person is named)",
+    "approved_at": "2026-11-29T12:20:23Z",
+    "approved_basis": "whoever sent the decision (sign-in is off, so no person is named)",
+    "settling": {
+     "claim": null,
+     "transfer_id": "xfer-552768c0b2",
+     "at": "2026-11-29T12:20:23Z",
+     "at_epoch": 0
+    },
+    "settlement": {
+     "outcome": "held_for_change_control",
+     "cca_id": "cca-9d1480c69d",
+     "at": "2026-11-29T12:20:23Z",
+     "note": "Governed action — Change Control hold cca-9d1480c69d was filed and the action is held until the Owner approves it. A review never decides a material economy action: only an explicit decision of the Owner does (the Governance hub's Sovereign Sanctum)."
+    },
+    "reads": "settlement_held",
+    "reads_basis": "an invoice reads settled only when its transfer's debit is found in the payer's ledger, never because a request or a stored field says so"
+   }
+  ],
+  "vsb_id": "vsb-w1804-made-up-b",
+  "settled_from": "an invoice reads settled only when its transfer's debit is found in the payer's ledger, never because a request or a stored field says so",
+  "vat": "not_determined",
+  "virtual_only": true
+ },
+ "settled": {
+  "invoice_id": "inv-7ecfff053d",
+  "issuer_vsb": "vsb-w1804-made-up-a",
+  "payer_vsb": "vsb-w1804-made-up-b",
+  "number": "W1804-MADE-UP-1",
+  "contract_id": null,
+  "lines": [
+   {
+    "description": "w1804 made-up bookkeeping",
+    "amount_wst": 300.0
+   }
+  ],
+  "total_wst": 300.0,
+  "currency": "WST (virtual)",
+  "vat": "not_determined",
+  "state": "settled",
+  "raised_by": "whoever sent the decision (sign-in is off, so no person is named)",
+  "raised_at": "2026-11-29T12:20:23Z",
+  "approved_by": "whoever sent the decision (sign-in is off, so no person is named)",
+  "approved_at": "2026-11-29T12:20:23Z",
+  "approved_basis": "whoever sent the decision (sign-in is off, so no person is named)",
+  "settling": {
+   "claim": null,
+   "transfer_id": "xfer-552768c0b2",
+   "at": "2026-11-29T12:20:23Z",
+   "at_epoch": 0
+  },
+  "settlement": {
+   "outcome": "settled",
+   "transfer_id": "xfer-552768c0b2",
+   "at": "2026-11-29T12:20:23Z"
+  },
+  "settled_at": "2026-11-29T12:20:23Z",
+  "reads": "settled",
+  "settled_by_posting": "pst-e6073c0dce134198",
+  "reads_basis": "its transfer's debit is in the payer's ledger (an invoice reads settled only when its transfer's debit is found in the payer's ledger, never because a request or a stored field says so)",
+  "governance": {
+   "status": "allowed",
+   "checkpoint": "CHK-1795954823416"
+  },
+  "note": "Settled through transfer xfer-552768c0b2, whose debit is in the payer's ledger. Settling again pays nothing.",
+  "virtual_only": true,
+  "approver_said": "Sign-in is off: a decision on an invoice is whoever sends it, and the record says so. Until sign-in is on, an invoice names only the Owner's own registered entities: no party outside them is named on one."
+ },
+ "payer_settled": {
+  "invoices": [
+   {
+    "invoice_id": "inv-7ecfff053d",
+    "issuer_vsb": "vsb-w1804-made-up-a",
+    "payer_vsb": "vsb-w1804-made-up-b",
+    "number": "W1804-MADE-UP-1",
+    "contract_id": null,
+    "lines": [
+     {
+      "description": "w1804 made-up bookkeeping",
+      "amount_wst": 300.0
+     }
+    ],
+    "total_wst": 300.0,
+    "currency": "WST (virtual)",
+    "vat": "not_determined",
+    "state": "settled",
+    "raised_by": "whoever sent the decision (sign-in is off, so no person is named)",
+    "raised_at": "2026-11-29T12:20:23Z",
+    "approved_by": "whoever sent the decision (sign-in is off, so no person is named)",
+    "approved_at": "2026-11-29T12:20:23Z",
+    "approved_basis": "whoever sent the decision (sign-in is off, so no person is named)",
+    "settling": {
+     "claim": null,
+     "transfer_id": "xfer-552768c0b2",
+     "at": "2026-11-29T12:20:23Z",
+     "at_epoch": 0
+    },
+    "settlement": {
+     "outcome": "settled",
+     "transfer_id": "xfer-552768c0b2",
+     "at": "2026-11-29T12:20:23Z"
+    },
+    "settled_at": "2026-11-29T12:20:23Z",
+    "reads": "settled",
+    "settled_by_posting": "pst-e6073c0dce134198",
+    "reads_basis": "its transfer's debit is in the payer's ledger (an invoice reads settled only when its transfer's debit is found in the payer's ledger, never because a request or a stored field says so)"
+   }
+  ],
+  "vsb_id": "vsb-w1804-made-up-b",
+  "settled_from": "an invoice reads settled only when its transfer's debit is found in the payer's ledger, never because a request or a stored field says so",
+  "vat": "not_determined",
+  "virtual_only": true
+ },
+ "third_party": {
+  "detail": "'vsb-w1804-not-on-the-roster' is not a registered entity on the roster, so it is not named on an invoice as its payer. Until sign-in is on, an invoice names only the Owner's own registered entities: no party outside them is named on one. Nothing was written."
+ },
+ "third_party_request": {
+  "issuer_vsb": "vsb-w1804-made-up-a",
+  "payer_vsb": "vsb-w1804-not-on-the-roster",
+  "number": "W1804-MADE-UP-2",
+  "lines": [
+   {
+    "description": "w1804 made-up bookkeeping",
+    "amount_wst": 300
+   }
+  ],
+  "total_wst": 300
+ }
+}

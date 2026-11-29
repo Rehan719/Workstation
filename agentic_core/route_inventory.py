@@ -112,8 +112,15 @@ for _k in ("aid", "cid", "run_id", "uid", "defect_id", "listing_id", "sid", "pro
 #  M11's seats (agentic_core/api/people.py, built in M11, in review): PUT /api/v1/people/{vsb_id}/seats/{seat_id}/fill
 KINDS["seat_id"] = (NOT_DRIVEN_YET, _DATED + " (a seat of M11's, built in M11, in review: an entity's PUT, which "
                                              "test_w1075_ does not drive)")
+#  W1804 (P5.9 clause 2) - an invoice between two entities: scoped to the issuer's and the payer's owners (a second
+#  person is answered as for no invoice, 404, driven by test_w1804_), not yet by test_w1719_'s recipes
+KINDS["invoice_id"] = (NOT_DRIVEN_YET, _DATED + " (an invoice of W1804's: its GET, PUT and POSTs answer a second "
+                                                "person 404, driven by test_w1804_)")
 #  one route's own class, where it is not its parameter's (each with why)
 ROUTE_CLASS = {
+    #  W1804 - raising an invoice: the issuer's entity id is in the body (a second person is answered 404 as for no
+    #  entity, driven by test_w1804_); contract_id is a label the invoice carries, never read as a record
+    ("POST", "/api/v1/economy/invoices"): (NOT_DRIVEN_YET, _DATED + " (W1804's raise: the issuer's entity in its body)"),
     ("GET", "/api/v260/user/preferences"): (RETIRED, "W692: retired, 410 to everyone (USER_PREFERENCES_ROUTE_RETIRED)"),
     ("GET", "/api/v260/user/recommendations"): (RETIRED, "W692: retired with the preferences route, 410 to everyone"),
     ("POST", "/api/v260/user/activity"): (RETIRED, "W692: retired with the preferences route, 410 to everyone"),

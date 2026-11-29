@@ -19,6 +19,7 @@ import { SeatsPanel } from '../../components/enterprise/SeatsPanel';       // W1
 import { PayRunsPanel } from '../../components/enterprise/PayRunsPanel';   // W1801 (P5.8 clause 2)
 import { PostingReversal } from '../../components/enterprise/PostingReversal';         // W1803 (P5.9 clause 3)
 import { EntityProfilePanel } from '../../components/enterprise/EntityProfilePanel';   // W1803 (P5.9 clause 1)
+import { InvoicesPanel } from '../../components/enterprise/InvoicesPanel';             // W1804 (P5.9 clause 2)
 import { converseDraft, dropDraft, keepDraft, takeDraft } from '../../lib/drafts';   // W1253 - Converse keeps what is written
 import { RichText } from '../../components/RichText';   // W1255 - a composed answer is rendered, never raw markdown
 
@@ -1489,6 +1490,7 @@ export const VSBCockpit: React.FC = () => {
             <div className="space-y-4">
               {selected && <Card className="p-6"><PayRunsPanel vsbId={selected} /></Card>}{/* W1801 (P5.8 clause 2) */}
               {selected && <Card className="p-6"><EntityProfilePanel vsbId={selected} /></Card>}{/* W1803 (P5.9 clause 1) */}
+              {selected && <Card className="p-6"><InvoicesPanel vsbId={selected} /></Card>}{/* W1804 (P5.9 clause 2) */}
               <Card className="p-6 space-y-3">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2"><Coins size={14} /> Economic model — {economy.entity_name || economy.entity_type || 'entity'}</h4>
