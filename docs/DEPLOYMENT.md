@@ -181,6 +181,9 @@ built from this tree and booted on a round's machine, with the memory a free-tie
   the 1 GiB cap. The tree's own boot, with torch loaded, measured 711 MB.
 - Asked: `/` served the pages; `/health`, `/api/v1/plan`, `/api/v1/plan/followups`, `/api/v1/catalog/products`
   and `/api/v1/law/bundle` answered 200 from the files the image carries.
+- Held on every push and pull request to `main` since W1823: the CI job `release-image` (Spine CI, "Release
+  image") builds this image and boots it with the same cap, no swap beyond it and the floor only, then asks these
+  five routes and `/api/v1/care/tools`.
 
 How it was built here: this environment reaches the internet only through an egress proxy that re-signs TLS and
 refuses the Debian package mirror. The image installs no system package, so the mirror is not needed; the two base
