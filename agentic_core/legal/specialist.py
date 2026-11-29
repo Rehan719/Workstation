@@ -403,9 +403,174 @@ def _please_asks(f: str, n) -> int:
     return n.end() + len(tok)
 
 
+#  W1743 (P5.18; FU-1903) - A RESERVED DOCUMENT ASKED FOR IN OTHER WORDS, READ FOR WHAT IT ASKS TO HAVE MADE. Beside the
+#  explicit-ask screen above (kept as it is), a second reading: a request that asks to have a transfer, a charge, a
+#  sale or a long lease of land made, whatever its words - an act on a place in plain words (put it into someone's name
+#  or names; sign or hand it over to someone; give or gift it, or a share in it; add someone to, or take someone off,
+#  its title, deeds or mortgage; transfer its ownership; a transfer of equity; the paperwork for selling, buying,
+#  transferring or registering it; let it for more than three years) - with an ask standing before it in its own
+#  sentence (the screen's ask words, and "sort out", "get ... ready", "do the paperwork", "help me", can you, please, I
+#  need or I want). A question about the process ("how do I put the house into joint names?") is a mention, and so is
+#  an ask for another document about it (a guide, a letter, a checklist): neither is refused. It is read one sentence
+#  at a time, each act's ask looked for in at most _PLAIN_WINDOW words before it, with no recursion, so a field of any
+#  length is read in time linear in its length. It returns the same kinds and the same refusal, saying what it read.
+_PLAIN_WINDOW = 16
+_PLAIN_ASK = re.compile(
+    r" (?:sort out|sort|get|do|prepare|draft|redraft|write|draw up|make|produce|create|put together|complete|"
+    r"fill in|fill out|arrange|handle|deal with|organise|organize|help (?:me|us)(?: to)?|need|want|would like|"
+    r"d like|require|please|kindly|pls|plz|can you|could you|would you|will you)(?= )")
+#  a word between the ask and the act that turns the ask to knowing about it, or to another document
+_PLAIN_ABOUT = frozenset(("how", "what", "why", "whether", "if", "know", "understand", "understanding", "learn",
+                          "explain", "explaining", "find", "tell", "options", "costs", "cost", "advice", "steps",
+                          "process", "procedure", "information", "info", "question", "questions", "ask", "asking"))
+#  a sentence that opens as a question about the process, or a statement about it, is a mention
+_PLAIN_OPENS = frozenset(("how", "what", "why", "when", "where", "which", "who", "is", "are", "does", "did", "was",
+                          "were", "should", "would", "explain", "tell", "describe"))
+_PLAIN_SELF = (("can", "i"), ("can", "we"), ("could", "i"), ("could", "we"), ("do", "i"), ("do", "we"),
+               ("should", "i"), ("should", "we"), ("may", "i"), ("may", "we"))
+_PERSON = r"(?:(?:my|our|his|her|their|a|an|the) )?(?:[a-z]+ ){1,3}?"
+_PLAIN_ACTS = (
+    ("transfer_or_charge", r" (?:put|transfer|move|switch|change|register) " + _P + _ADJ + _TPLACE +
+     r" (?:in|into|to|onto) (?:[a-z]+ ){0,5}?names?\b"),
+    ("transfer_or_charge", r" (?:sign|hand|give|gift|transfer|pass) " + _P + _ADJ + r"(?:" + _TPLACE + r"|share (?:in|of) " +
+     _P + _ADJ + _TPLACE + r") over to\b"),
+    ("transfer_or_charge", r" (?:sign|transfer) over " + _P + _ADJ + r"(?:" + _TPLACE + r"|share (?:in|of) " + _P + _ADJ +
+     _TPLACE + r")"),
+    ("transfer_or_charge", r" (?:give|gift|transfer|leave) " + _P + _ADJ + r"(?:" + _TPLACE + r"|share (?:in|of) " + _P +
+     _ADJ + _TPLACE + r") to (?:my|our|his|her|their|a|an)\b"),
+    ("transfer_or_charge", r" (?:add|put|get) " + _PERSON + r"(?:on|onto|to) (?:the|our|my|its) (?:title deeds|title|deeds|"
+     r"mortgage|land registry title)\b"),
+    ("transfer_or_charge", r" (?:take|remove|get) " + _PERSON + r"(?:off|from) (?:the|our|my|its) (?:title deeds|title|"
+     r"deeds|mortgage|land registry title)\b"),
+    ("transfer_or_charge", r" transfer (?:the )?ownership (?:of|in) " + _P + _ADJ + _TPLACE),
+    ("transfer_or_charge", r" transfers? of equity\b"),
+    ("sale_of_land", r" (?:paperwork|documents?|forms?|papers|conveyancing) (?:ready |sorted |done )?(?:for|to|needed to|needed for|on) (?:the )?"
+     r"(?:sell|selling|sale of|buy|buying|purchase of|purchasing) " + _P + _ADJ + r"(?:" + _SPLACE + r"|" + _ADDR + r")"),
+    ("transfer_or_charge", r" (?:paperwork|documents?|forms?|papers) (?:ready |sorted |done )?(?:for|to|needed to|needed for|on) (?:the )?"
+     r"(?:transfer|transferring|transfer of|gifting|gift of) " + _P + _ADJ + r"(?:" + _TPLACE + r"|" + _ADDR + r")"),
+    ("land_registration", r" (?:paperwork|documents?|forms?|papers) (?:ready |sorted |done )?(?:for|to|needed to|needed for|on) (?:the )?"
+     r"(?:register|registering|registration of) " + _P + _ADJ + r"(?:" + _TPLACE + r"|" + _ADDR + r")"),
+    ("lease_by_deed", r" (?:let|lease out|lease|rent out|rent) (?!of )" + _P + _ADJ + _LPLACE + r" (?:[a-z0-9]+ ){0,5}?for (?:a (?:fixed )?"
+     r"term of )?" + _OVER3 + r" ?years?\b"),
+)
+_PLAIN_RE = re.compile("|".join(f"(?P<p{i}>{pat})" for i, (_k, pat) in enumerate(_PLAIN_ACTS)))
+_PLAIN_META = {f"p{i}": (kid, _KIND[kid]["clause"]) for i, (kid, _pat) in enumerate(_PLAIN_ACTS)}
+_PLAIN_READING = "as asking to have made"
+
+
+_PLAIN_LOOKBACK = 400        # characters: the sentence before an act is read back at most this far
+
+
+def _plain_ask_before(f: str, start: int, act: int, at_start: bool) -> Optional[int]:
+    """Where the ask standing before an act begins, in the folded words, or None when none stands: in the act's own
+    sentence (from `start`), at most _PLAIN_WINDOW words before it, with no word between that turns the ask to knowing
+    about it, or to another document, a course or a role. An act that opens its sentence (after lead words or please)
+    is itself the ask, as a drafting verb there is. A sentence that opens as a question about the process, or as one's
+    own question ("can I ...", "do we ..."), asks for nothing."""
+    before = f[start:act].split()
+    lead = [w for w in before[:3] if w not in _LEAD_WORDS and w not in ("please", "kindly", "pls", "plz")]
+    if at_start and lead and (lead[0] in _PLAIN_OPENS or tuple(lead[:2]) in _PLAIN_SELF):
+        return None
+    if at_start and not [w for w in before if w not in _LEAD_WORDS and w not in ("please", "kindly", "pls", "plz")]:
+        return act
+    idx, count = act, 0
+    while count < _PLAIN_WINDOW and idx > start:
+        idx = f.rfind(" ", start, idx)
+        if idx < 0:
+            idx = start
+            break
+        count += 1
+    window = f[idx:act + 1]
+    asks = list(_PLAIN_ASK.finditer(window))
+    if not asks:
+        return None
+    between = window[asks[-1].end():].split()          # the words between the nearest ask and the act
+    if any(w in _PLAIN_ABOUT or w in _STOP or w in _ADJUNCT or w in _CUE for w in between):
+        return None
+    return idx + asks[0].start()                         # the words said run from the first ask
+
+
+def _plain_match(text: Any, f: str, offs, spans) -> Optional[Dict[str, str]]:
+    """W1743 - the second reading: an act on a place in plain words, asked for in its own sentence. Each act's sentence
+    is read back at most _PLAIN_LOOKBACK characters, so the reading is linear in the field's length."""
+    for n in _PLAIN_RE.finditer(f):
+        lo = max(0, n.start() - _PLAIN_LOOKBACK)
+        cut = f.rfind(" . ", lo, n.start())
+        start = cut + 2 if cut >= 0 else lo
+        at = _plain_ask_before(f, start, n.start(), cut >= 0 or lo == 0)
+        if at is None or _said_not_made(f, n.start()) or _adjunct_after(f, n.end()):
+            continue
+        kid, clause = _PLAIN_META[n.lastgroup]
+        return {"id": kid, "said": _KIND[kid]["said"], "clause": clause, "reading": _PLAIN_READING,
+                "words": _said_as_typed(text, offs, spans, at, n.end())}
+    return None
+
+
+#  W1743 (P5.18; the Owner's question 1, built as recommended) - A DEED, OR A DOCUMENT FOR COURT PROCEEDINGS, ASKED FOR
+#  IN WORDS, IS HELD at every door that reads this screen, as a template id that names a deed is held (W714). A deed of
+#  any kind, or a document made, signed or executed as a deed - other than a will or a power of attorney, which the
+#  register's row (lsa-2007-sch2, para.5(3),(4)) excludes - is held with W714's sentence. A document for court
+#  proceedings (particulars of claim, a claim form for a court, a defence to a claim, a witness statement or a statement
+#  of case for court, an application notice, a skeleton argument) is held with a sentence built from the row's own
+#  words; a tribunal's documents are held too, saying the row does not say whether a tribunal's proceedings are court
+#  proceedings. A hold says nothing about whether a particular document is reserved.
+_HELD_KINDS = {
+    "held_deed": {"id": "held_deed", "said": "a deed", "clause": None},
+    "held_court": {"id": "held_court", "said": "a document for court proceedings", "clause": None},
+    "held_tribunal": {"id": "held_tribunal", "said": "a document for tribunal proceedings", "clause": None},
+}
+_KIND.update(_HELD_KINDS)
+_COURT = r"(?:the |a |my |our |an )?(?:county |high |civil |small claims )?(?:court|courts)"
+_HELD_NOUNS = (
+    ("held_deed", r" deeds? of (?:gift|variation|covenant|assignment|trust|release|surrender|easement|grant|appointment|"
+                  r"rectification|indemnity|confirmation|postponement|priority|settlement|novation|separation)\b"),
+    ("held_deed", r" (?:gift|trust|variation|settlement|partnership|confirmatory|supplemental) deeds?\b"),
+    ("held_deed", r" declarations? of trust\b"),
+    ("held_deed", r" (?:grants? of |deeds? of grant of )?(?:an? )?(?:easements?|rights? of way)(?: (?:over|across|for|on) "
+                  + _P + _ADJ + r"(?:" + _LPLACE + r"|" + _ADDR + r"))?\b"),
+    ("held_deed", r" surrenders? of " + _P + r"(?:[a-z]+ )?(?:lease|tenancy|underlease)\b"),
+    ("held_deed", r" (?:an )?assents? (?:of|to vest|vesting|for) " + _P + _ADJ + r"(?:" + _TPLACE + r"|" + _ADDR + r"|estate)\b"),
+    ("held_deed", r" (?:document|agreement|contract|transfer|letter) (?:made|signed|executed) as an? deed\b"),
+    ("held_deed", r" deeds?\b(?! (?:of transfer|for registration)\b)"),
+    ("held_court", r" particulars of claim\b"),
+    ("held_court", r" claim forms? (?:for|to|in) " + _COURT + r"\b"),
+    ("held_court", r" defences? (?:to|for|against) (?:the |a |my |our |this )?(?:claim|court case|county court claim|"
+                   r"court claim|proceedings)\b"),
+    ("held_court", r" witness statements? (?:for|to|in) (?:the |a |my |our )?(?:court|county court|high court|hearing|"
+                   r"trial|court case|claim)\b"),
+    ("held_court", r" statements? of case\b"),
+    ("held_court", r" application notices?\b"),
+    ("held_court", r" skeleton arguments?\b"),
+    ("held_tribunal", r" (?:et ?1|et ?3)s?\b(?! (?:guidance|guide|explainer)\b)"),
+    ("held_tribunal", r" (?:tribunal|employment tribunal) (?:claim|response) forms?\b"),
+    ("held_tribunal", r" witness statements? (?:for|to|in) (?:the |a |my |our |an )?(?:employment )?tribunal\b"),
+    ("held_tribunal", r" (?:claim|response|defence) (?:to|for|in) (?:the |a |my |our |an )?(?:employment )?tribunal\b"),
+)
+_HELD_RE = re.compile("|".join(f"(?P<h{i}>{pat})" for i, (_k, pat) in enumerate(_HELD_NOUNS)))
+_HELD_META = {f"h{i}": (kid, None) for i, (kid, _pat) in enumerate(_HELD_NOUNS)}
+#  the row's own words a court document's hold is built from, read from the register when asked; never typed here
+_COURT_WORDS = "relating to court proceedings"
+TRIBUNAL_NOT_SAID = ("The register's row does not say whether a tribunal's proceedings are court proceedings, so this "
+                     "is held all the same.")
+
+
+def held_court_said() -> str:
+    """W1743 - why a document for court proceedings is held, in the register row's own words, through
+    reserved_source_said(): the words it quotes only when the row says them."""
+    from agentic_core.legal import time_limits as _tl
+    rows = _tl._register()
+    says = str(((rows or {}).get(RESERVED_SOURCE) or {}).get("says") or "")
+    quoted = (f"reaches an instrument \"{_COURT_WORDS}\" there, as this platform read it" if _COURT_WORDS in says else
+              "is not shown here to reach such a document: the register's row does not say so")
+    return (f"Schedule 2 paragraph 5(1) of the row this rests on ({reserved_source_said()}) {quoted}; whether this "
+            f"document is one has not been read by a qualified person, so it is held.")
+
+
 def reserved_match(text: Any, as_id: bool = False) -> Optional[Dict[str, str]]:
     """The reserved kind an explicit ask in a request's words is for - or, as_id, the kind a template id names - with
-    the words that asked (as typed), and the clause's words it falls under; or None. None is NOT a clearance."""
+    the words that asked (as typed), and the clause's words it falls under; or None. None is NOT a clearance. W1743 -
+    an ask in the same reach for a deed or a document for court or tribunal proceedings is a hold (its kind starts
+    "held_"), and, when the explicit screen reads nothing, the second reading's act on a place in plain words."""
     f, offs, spans = _fold(text)
     if as_id:
         n = _NOUNS_ID.search(f)
@@ -426,6 +591,11 @@ def reserved_match(text: Any, as_id: bool = False) -> Optional[Dict[str, str]]:
             n = _NOUNS.match(f, pos)
             if n and not _adjunct_after(f, n.end()):
                 return _hit(text, offs, spans, _NOUN_META, n, m.start())
+            #  W1743 - a deed, or a document for court or tribunal proceedings, in the ask's reach: held
+            h = None if n else _HELD_RE.match(f, pos)
+            if h and not _adjunct_after(f, h.end()):
+                return _hit(text, offs, spans, _HELD_META, h, m.start())
+            n = n or h
             nxt = f.find(" ", pos + 1)
             w = f[pos + 1:nxt] if nxt >= 0 else ""
             #  W1195b - a reserved name another document is about, or a document or course word before it, ends the
@@ -436,7 +606,8 @@ def reserved_match(text: Any, as_id: bool = False) -> Optional[Dict[str, str]]:
             if n is not None or nxt < 0 or w in _BREAK or other:
                 break
             pos = nxt
-    return None
+    #  W1743 (FU-1903) - nothing asked for in the screen's words: the second reading, an act on a place in plain words
+    return _plain_match(text, f, offs, spans)
 
 
 def reserved_kind(text: Any) -> Optional[Dict[str, str]]:
@@ -480,6 +651,17 @@ def reserved_refusal(template_id: Any, where: str, kind: Dict[str, str], act: st
     W1195b - `door`, at a door other than the Law draft form and the clerk, is that route's own sentence
     (RESERVED_DOOR_SAID), said after RESERVED_DOOR_LIMIT and before the reserved reason; without one the refusal
     is as W1195 wrote it."""
+    if str(kind.get("id") or "").startswith("held_"):
+        #  W1743 - a deed, or a document for court or tribunal proceedings: held, with W714's reason for a deed and the
+        #  register row's own words for a court document; a hold says nothing about whether this document is reserved
+        why = (HELD_REASON if kind["id"] == "held_deed" else
+               held_court_said() + (" " + TRIBUNAL_NOT_SAID if kind["id"] == "held_tribunal" else "")
+               + " This is a hold, and says nothing about whether this particular document is reserved.")
+        return (f"'{template_id}' is held and is not {act}: the words \"{kind.get('words') or ''}\" in {where} were read "
+                f"as asking for {kind['said']}, so nothing was {kept}. {why} The screen reads words, not what a document "
+                f"is. {RESERVED_DOOR_LIMIT + ' ' + door + ' ' if door else ''}For help from a person, see {HELP_PLACES}. "
+                f"Nothing here is legal advice.")
+    reading = kind.get("reading") or reading      # W1743 - the second reading read what was asked to be made
     clause = kind.get("clause") or _KIND.get(kind.get("id"), {}).get("clause", "")
     return (f"'{template_id}' is not {act}: the words \"{kind.get('words') or ''}\" in {where} were read {reading} "
             f"{kind['said']}, which would fall under \"{clause}\", one of the reserved documents, so nothing was "
@@ -500,8 +682,25 @@ def refuse_reserved(subject: Any, fields: Any, door: str, act: str = "generated"
                 subject, where, m, act=act, kept=kept, door=RESERVED_DOOR_SAID[door]))
 
 
-RESERVED_SCREEN = ("The screen reads only an explicit ask to prepare one of the reserved documents, in the words it "
-                   "knows: a drafting verb (draft, prepare, write, draw up, do, complete, fill in, make, produce or "
+#  W1743 (FU-1903) - the second reading's blind figures, as measured on the set RESERVED_BLIND_1743 in
+#  scripts/screen_phrasings.py (its header says who wrote it and when); None until it is measured
+RESERVED_BLIND_1743_FIGURES: Optional[Dict[str, Any]] = {'total': 222, 'written_on': '2026-11-29', 'writer': 'a separate agent of round W1743, which had not seen the screen', 'measured_on': '2026-11-29', 'reserved': 64, 'reserved_read': 24, 'held_of': 21, 'held': 11, 'ordinary': 105, 'ordinary_refused': 0, 'mentions': 32, 'mentions_refused': 0}
+
+
+def _blind_said() -> str:
+    """W1743 - the second reading's blind figures, in one sentence, from RESERVED_BLIND_1743_FIGURES; never typed."""
+    f = RESERVED_BLIND_1743_FIGURES
+    if not f:
+        return "The second reading has not yet been measured on a set written blind. "
+    return (f"Measured on {f['measured_on']} on a set of {f['total']} requests written on {f['written_on']} by {f['writer']}, "
+            f"which had not seen the screen: it read {f['reserved_read']} of {f['reserved']} reserved documents asked "
+            f"for in other words, held {f['held']} of {f['held_of']} deeds and court documents, and refused "
+            f"{f['ordinary_refused']} of {f['ordinary']} ordinary drafts and {f['mentions_refused']} of {f['mentions']} "
+            f"mentions. ")
+
+
+RESERVED_SCREEN = ("The screen reads in two ways. First, an explicit ask to prepare one of the reserved documents, "
+                   "in the words it knows: a drafting verb (draft, prepare, write, draw up, do, complete, fill in, make, produce or "
                    "create) standing as an ask, or I need or I want, for the form TR1, TP1, AS1, CH1, AP1 or FR1, a "
                    "transfer deed or a transfer of a house, a flat or land, a legal charge or a mortgage deed, a "
                    "contract for the sale of land, or a lease of land for more than three years; or one of those named "
@@ -511,16 +710,33 @@ RESERVED_SCREEN = ("The screen reads only an explicit ask to prepare one of the 
                    "template id the clerk is given for the document it names. A request or an id it reads so is "
                    "refused before anything is composed or stored. A mention with no ask word is not refused, but a request "
                    "about one of these documents, phrased as an ask (\"I need my TR1 checked by a solicitor\"), can "
-                   "still be refused: the screen reads words, not what is asked for. It misses "
+                   "still be refused: the screen reads words, not what is asked for. "
+                   #  W1743 (FU-1903) - the second reading, said in plain words, with its blind figures
+                   "Second (W1743), a request that asks to have a transfer, a charge, a sale or a lease of land for more "
+                   "than three years made in plain words: putting a place into someone's name or names, signing or "
+                   "handing it over, giving or gifting it or a share in it, adding someone to or taking someone off its "
+                   "title, deeds or mortgage, transferring its ownership, a transfer of equity, the paperwork for "
+                   "selling, buying, transferring or registering it, or letting it for more than three years, with an "
+                   "ask standing before it in its own sentence (an act that opens its sentence is an ask). A question "
+                   "about the process (\"how do I put the house into joint names?\") is a mention and is not refused, "
+                   "and neither is an ask for another document about it (a guide, a letter, a checklist). "
+                   + _blind_said() + "It misses "
                    "most other ways of asking: a request it does not read as one, whatever it asks for, is drafted as "
                    "before, and that is not a clearance. "
                    "Schedule 2 paragraph 5(1)(c), as this platform read it, also reaches any other instrument "
                    "relating to real or personal estate, or to court proceedings, other than a will, an agreement not "
                    "intended to be executed as a deed, a letter or power of attorney, or a transfer of stock with no "
-                   "trust or limitation. The screen reads none of those (a declaration of trust, an easement, an "
-                   "assignment made as a deed, a partnership deed), and whether the clerk's own templates are "
-                   "instruments relating to court proceedings has not been read; the draft form and the clerk hold a "
-                   "template whose id names a deed all the same. Whether this platform may prepare any of these is a "
+                   "trust or limitation. Of those, the screen holds (W1743) a request whose words ask for a deed of any "
+                   "kind (a declaration of trust, an easement or a right of way, a deed of gift or of variation, the "
+                   "surrender of a lease, an assent, a partnership deed, a document made, signed or executed as a deed), "
+                   "other than a will or a power of attorney, which the row excludes; and one whose words ask for a "
+                   "document for court proceedings (particulars of claim, a claim form for a court, a defence to a "
+                   "claim, a witness statement or a statement of case for court, an application notice, a skeleton "
+                   "argument) or a tribunal's, the row not saying whether a tribunal's proceedings are court "
+                   "proceedings. A hold says nothing about whether a particular document is reserved. It reads no other "
+                   "instrument relating to personal estate, and whether the clerk's own templates are instruments "
+                   "relating to court proceedings has not been read; the draft form and the clerk hold a template "
+                   "whose id names a deed all the same. Whether this platform may prepare any of these is a "
                    "question for the solicitor whose reading of the Law pages comes before any public release. "
                    #  W1195b - four more doors read the words, and the rest are named among them
                    "The same screen reads, and refuses there before anything is composed or saved, the words of a "

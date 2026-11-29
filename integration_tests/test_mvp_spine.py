@@ -104067,7 +104067,8 @@ def test_w1195_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the_
     assert not wrong, ("the screen and its labelled list disagree", wrong)
     held = [t for t in limits if (_sp.reserved_kind(t) is not None) == (labels[t] == "for")]
     assert not held, ("a stated limit the screen now agrees with: take it off the list", held)
-    for said in ("The screen reads only an explicit ask to prepare one of the reserved documents, in the words it knows",
+    #  CHANGED ON PURPOSE by W1743 (2026-11-29, FU-1903): the screen reads in two ways now; its first is the explicit ask, as before
+    for said in ("The screen reads in two ways. First, an explicit ask to prepare one of the reserved documents, in the words it knows",
                  "A mention with no ask word is not refused, but a request about one of these documents, phrased as an "
                  "ask (\"I need my TR1 checked by a solicitor\"), can still be refused: the screen reads words, not what "
                  "is asked for.",
@@ -104082,7 +104083,9 @@ def test_w1195_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the_
     assert _sp.held_for_a_qualified_read("partnership_deed") and _sp.held_for_a_qualified_read("ip_assignment_deed")
     kinds = [k["id"] for k in _sp.RESERVED_KINDS]
     assert kinds == ["transfer_or_charge", "land_registration", "sale_of_land", "lease_by_deed"], kinds
-    assert {_sp.reserved_kind(t)["id"] for t in fors if t not in limits} == set(kinds), "a kind no labelled phrasing reaches"
+    #  CHANGED ON PURPOSE by W1743 (2026-11-29, FU-1903): a labelled 'for' phrasing that asks for a deed is held (a kind
+    #  "held_..."), beside the four kinds, so the four are read among the rest
+    assert {_sp.reserved_kind(t)["id"] for t in fors if t not in limits} - {"held_deed", "held_court", "held_tribunal"} == set(kinds), "a kind no labelled phrasing reaches"
     for k in _sp.RESERVED_KINDS:          # each kind's own name, asked for, is read as itself under the clause's words
         m = _sp.reserved_match("Please draft " + k["said"])
         assert m and m["id"] == k["id"] and m["clause"] in _sp.RESERVED_INSTRUMENTS, (k["said"], m)
@@ -104091,7 +104094,9 @@ def test_w1195_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the_
     for t in fors:
         m = _sp.reserved_match(t)
         if m:
-            assert m["words"] and m["words"] in " ".join(t.split()) and m["clause"] in _sp.RESERVED_INSTRUMENTS, (t, m)
+            #  CHANGED ON PURPOSE by W1743 (2026-11-29, FU-1903): a hold has no clause of the four
+            assert m["words"] and m["words"] in " ".join(t.split()) and (
+                m["clause"] in _sp.RESERVED_INSTRUMENTS or str(m["id"]).startswith("held_")), (t, m)
             assert _sp.reserved_kind(t) == {"id": m["id"], "said": m["said"]}, t
     #  the words that asked are quoted as typed, never folded (second review m4)
     assert _sp.reserved_match("Please DRAFT the TR1 for my flat")["words"] == "Please DRAFT the TR1"
@@ -104107,7 +104112,12 @@ def test_w1195_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the_
     for word in ("property", "land", "house", "flat", "mortgage", "transfer", "lease", "deed", "charge", "registry",
                  "title", "gift", "sale", "easement", "tenancy", "form"):
         for asked in (word, "draft the " + word):
-            assert _sp.reserved_kind(asked) is None, ("a word alone is read", asked)
+            #  CHANGED ON PURPOSE by W1743 (2026-11-29): a deed of any kind asked for is held (W1743's scope 2), so
+            #  "draft the deed" and "draft the easement" are held, never read as one of the four reserved kinds; the
+            #  word alone is read as nothing, as before
+            k = _sp.reserved_kind(asked)
+            assert k is None or (asked in ("draft the deed", "draft the easement") and k["id"] == "held_deed"), (
+                "a word alone is read", asked, k)
     drv_src = _code_only((root / "scripts" / "screen_phrasings.py").read_text(encoding="utf-8"))
     assert 'results.append(_table("legal.reserved", RESERVED, lambda t: _specialist.reserved_kind(t) is not None))' in drv_src
 
@@ -104118,8 +104128,14 @@ def test_w1195_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the_
         r = client.post("/api/v1/law/generate", json={"template_id": "service_agreement", "custom_instructions": t})
         assert r.status_code == 409, (t, r.status_code, r.text[:200])
         d, m = r.json()["detail"], _sp.reserved_match(t)
+        #  CHANGED ON PURPOSE by W1743 (2026-11-29, FU-1903): a deed asked for is held, and the second reading says it
+        #  read what was asked "to have made"
+        if str(m["id"]).startswith("held_"):
+            assert d.startswith(f"'service_agreement' is held and is not drafted: the words \"{m['words']}\" in the "
+                                "instructions"), d
+            continue
         assert d.startswith(f"'service_agreement' is not drafted: the words \"{m['words']}\" in the instructions were "
-                            f"read as asking to prepare {m['said']}, which would fall under \"{m['clause']}\", one of the reserved "
+                            f"read {m.get('reading') or 'as asking to prepare'} {m['said']}, which would fall under \"{m['clause']}\", one of the reserved "
                             "documents, so nothing was composed. The screen reads words, not what a document is. ") and \
             d.endswith(reason), d
     assert sent == [], ("a prompt was sent for an explicit ask for a reserved document", len(sent))
@@ -107778,8 +107794,14 @@ def test_w1195b_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the
     def _refused(r, subject, act, where, words, kept, k):
         assert r.status_code == 409, (words, r.status_code, r.text[:200])
         d, mm = r.json()["detail"], _sp.reserved_match(words)
-        assert d.startswith(f"'{subject}' is not {act}: the words \"{mm['words']}\" in {where} were read as asking to "
-                            f"prepare {mm['said']}, which would fall under \"{mm['clause']}\", one of the reserved "
+        #  CHANGED ON PURPOSE by W1743 (2026-11-29, FU-1903): a deed asked for is held, at this door as at the draft form,
+        #  and the second reading says it read what was asked "to have made"
+        if str(mm["id"]).startswith("held_"):
+            assert d.startswith(f"'{subject}' is held and is not {act}: the words \"{mm['words']}\" in {where}") and \
+                f"{_sp.RESERVED_DOOR_LIMIT} {door[k]} " in d, d
+            return d
+        assert d.startswith(f"'{subject}' is not {act}: the words \"{mm['words']}\" in {where} were read "
+                            f"{mm.get('reading') or 'as asking to prepare'} {mm['said']}, which would fall under \"{mm['clause']}\", one of the reserved "
                             f"documents, so nothing was {kept}. The screen reads words, not what a document is. "
                             f"{_sp.RESERVED_DOOR_LIMIT} {door[k]} ") and d.endswith(reason) and help_said in d, d
         return d
