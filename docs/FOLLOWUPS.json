@@ -30451,10 +30451,13 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1700",
       "note": "",
-      "slot_source": "P4.1, as FU-1962 (W1687) and W1688: what the shell does when who is signed in changes is that item's readiness for sign-in on"
+      "slot_source": "P4.1, as FU-1962 (W1687) and W1688: what the shell does when who is signed in changes is that item's readiness for sign-in on",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1700 (the first priority of the round): \"A page left open while another tab of the browser signs in as someone else still shows the last person's work and saves its forms for the next\". Reproduced first on the base (_int_v45g) with the real pages mounted against the routes' own answers (pages/StaleTab.fixture.json, captured by w1700_capture.py: two made-up accounts) and another tab's sign-in written into the shared storage as lib/auth.ts writes it there, with the browser's 'storage' events: My Work opened for A, B signed in elsewhere, \"Clear all\" sent a DELETE of the workspace under B's token and emptied B's copy in this browser (and, opened signed out, pushed the emptied store over B's server workspace); a record's Remove pushed under B; Settings' Save profile sent A's profile, with what was typed, into B's account (PUT under B's token), Save preferences wrote A's preferences over B's, Delete profile deleted B's, Clear preferences & history cleared B's copy and B's server workspace; and (review 1) the panels Settings draws: Record approval recorded a standing approval, which clearance gate 2 counts, in B's account under B's token with what was typed on A's page (POST /api/v1/avatar/ratifications), Withdraw sent A's approval's revoke under B's token, Name these as protected (PUT /api/v1/economy/protected-entities) and Create the invitation (POST /api/v1/auth/invite) were sent under B's token. Built: every act of My Work (Clear all, Remove), of Settings (Save preferences, Save profile, Delete profile, Clear preferences & history) and of the three panels Settings draws (components/AvatarClearancePanel.tsx's Record approval and Withdraw, components/ProtectedEntitiesPanel.tsx's Name these as protected, components/InvitePanel.tsx's Create the invitation; each panel keeps the sign-in it was loaded for itself, as the older guards pin the panels' tags in the page) asks first, before anything is sent or written and with no wait before it, whether the person signed in now is the person the page was loaded for (the sign-in kept as the page is first drawn, lib/outputHistory.ts's signInNow; compared by stillSignedIn: the same token, or one issued to the same account, read through lib/sameSignIn.ts, the one reader of a token now), and when not it does nothing and says why beside it, with a link that reloads the page (components/SignInChanged.tsx). A renewal of the same sign-in in another tab is the same person, and the act goes. Rendered tests: pages/MyWork.staletab.test.tsx (5 cases; 3 red on the base) and pages/Settings.staletab.test.tsx (11 cases; 8 red on the base). What such a page still SHOWS until it is reloaded and the sidebar's pinned pages are registered as their own row by w1700_part2_apply.py (by title: \"A page left open while another tab of the browser signs in as someone else still shows the last person's work until it is reloaded\", low); and (review 2) the acts of every other page, rated by a census of every write the app sends under the stored token (211 calls in 75 files), as another (by title: \"A page left open while another tab of the browser signs in as someone else still sends its acts under the next person's sign-in, an administrator's included, on every page but My Work and Settings\", high: the Board's Ratify, Change Control's review and owner-scoped acts carried out with an administrator's rights the last person lacked, and what was typed kept in the next person's account). test_w1700 holds the check's shape at each act and runs both files."
     },
     {
       "id": "FU-2010",
@@ -30488,10 +30491,13 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1700",
       "note": "",
-      "slot_source": "P4.1, as FU-1962 (W1687), W1688, W1690 and W1691: what the shell does when who is signed in changes is that item's readiness for sign-in on"
+      "slot_source": "P4.1, as FU-1962 (W1687), W1688, W1690 and W1691: what the shell does when who is signed in changes is that item's readiness for sign-in on",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1700: \"A call answered 401 after another tab renewed the same sign-in is not sent again, and the boot probe answered so signs the person out of every tab\". Reproduced first on the base with the real token layer installed (lib/session.othertab.test.ts): a call's 401 held while another tab stored A's renewed token and refresh token came back 401 to the page and was not sent again, on the fetch path and on axios's; the boot probe so answered cleared the renewed tokens and sent the page to /login?session=ended. Built: lib/auth.ts's retryToken sends a refused call again, once, with the token held now when that token was issued to the same account after the one the call carried (lib/sameSignIn.ts's newerForSameAccount: the same account by the one reader, and the later exp, which the server gives every access token at issue: agentic_core/auth/core.py's _make_token), asked before a renewal is made here and again after that renewal's wait (a renewal here that could not reach the server while another tab's landed); an older token, or another account's, is not sent again, as before. The boot probe acts on 'anonymous' only for the token it asked about, or none: it never clears tokens or ends the session on a 401 whose call carried a token other than the one stored. Nine cases, six red on the base; W1691's session.race.test.ts and W1253's session.test.ts pass unchanged. test_w1691's pins on the probe's check and the rule's uses changed on purpose (w1700_part2_apply.py, dated)."
     },
     {
       "id": "FU-2012",
@@ -30505,10 +30511,13 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1700",
       "note": "",
-      "slot_source": "P4.1, as FU-1962 (W1687), W1688, W1690 and W1691: what the shell does when who is signed in changes is that item's readiness for sign-in on"
+      "slot_source": "P4.1, as FU-1962 (W1687), W1688, W1690 and W1691: what the shell does when who is signed in changes is that item's readiness for sign-in on",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1700: \"An avatar message waits for its grounding read before it is sent, and is sent under whoever is signed in by then\". Reproduced first on the base (hooks/useAvatarSession.signin.test.tsx, the real hook and conversation panel, the grounding read held): after A signed out and B signed in in this tab, the chat call went under B's token and the session it opened was closed; after another tab did so, the chat call went under B's token with what A typed and A's entity's id, and the answer was shown. Built: hooks/useAvatarSession.ts keeps the sign-in a message is sent under as it starts (lib/outputHistory.ts's signInNow, beside W1076's conversation mark), reads the entity first, and after that last wait, before the chat call, sends nothing when the conversation was set aside, or when that sign-in is no longer held (stillSignedIn, as W1690's saves ask), which it says beside the input; the entity read goes into the call as a value, with no wait inside the call's arguments. A renewal of the same sign-in in another tab is the same person, and the message goes. Review 2: and a voice message, which waits for its words (the browser's recognition, or the recording's transcription, which sends the audio first) before it is handed to the send, and kept its sign-in only as it was handed over: reproduced on the round as review 1 left it (after another tab signed B in while A spoke, the words were read for B's entity under B's token; a recording was sent to be transcribed under B's token; after a sign-out and B's sign-in in this tab, the words went into B's new conversation), it now keeps the sign-in it is heard under as the recording starts and asks it before the recording is sent, before the recogniser's words go and again when the transcribed words come, saying NOT_SENT when it is not held. Eight cases (four of them review 2's, on the voice controls), 5 red on the base (the two of W1700 and three of the four voice cases; the fourth, as before, is green). The token-account reader that stood in three copies (lib/drafts.ts, lib/genesisIdea.ts, lib/sameSignIn.ts) is one: lib/sameSignIn.ts's accountOf, which the other two ask (the pins of test_w1253, test_w1254, test_w1688 and test_w1691 on the copies changed on purpose, dated)."
     },
     {
       "id": "FU-2013",
@@ -30828,6 +30837,59 @@
       "note": "",
       "slot_source": "P5.1, as FU-1994 (W1672 review 2, W1694, W1698): a store a signed-in person's words reach is the isolation rows' kind",
       "tier": 1
+    },
+    {
+      "id": "FU-2030",
+      "title": "A page left open while another tab of the browser signs in as someone else still shows the last person's work until it is reloaded",
+      "why": "Left by W1700 (2026-11-28), which closed the row of the page that also saved its forms for the next person. The tabs of one browser share its storage, and a sign-in made in one tab tells the others nothing but a 'storage' event, which only the sidebar's session read hears (apps/workstation-superapp/src/lib/useIdentity.ts, W1237). W1700 made every act of pages/MyWork.tsx (Clear all, a record's Remove) and of pages/Settings.tsx (Save preferences, Save profile, Delete profile, Clear preferences & history, and the acts of the three panels it draws: components/AvatarClearancePanel.tsx's Record approval and Withdraw, components/ProtectedEntitiesPanel.tsx's Name these as protected, components/InvitePanel.tsx's Create the invitation) ask first whether the person signed in now is the person the page was loaded for, and do nothing and say why, with a link to reload, when not (components/SignInChanged.tsx). What such a page SHOWS is still what it read for the last person: My Work's records, Settings' forms (the profile read from the server, the preferences from this browser) and the sidebar's pinned pages, under the next person's name in the sidebar, until the page is reloaded; components/layout/WorkspaceSync.tsx does not read the next person's workspace in that tab. And the sidebar's pin and the other pages' clicks still act for whoever is signed in when clicked, as every page's did before W1700 (the other pages' acts are their own row, registered beside this one by W1700's review 2: 'A page left open while another tab of the browser signs in as someone else still sends its acts under the next person's sign-in, an administrator's included, on every page but My Work and Settings'): My Work's Venture hands a record the page shows to the Genesis page, which runs it for whoever is signed in, and a message typed or spoken to the avatar in such a tab starts under whoever is signed in then, beside the last person's conversation (hooks/useAvatarSession.ts asks, after a message's grounding read and as a voice message's words come, only whether the sign-in it started under still holds). Nothing is sent for one person under another's sign-in by the two pages W1700 changed, or by Settings' panels. ACCEPT: a change of the stored token made in another tab ('storage' for workstation_token) is taken as a change of who is signed in in this one: WorkspaceSync reads the new person's workspace, and a page that shows a person's work reads again for them, or says that it must be reloaded, before anything of the last person's is shown or acted on; a rendered test changes the token as another tab does and finds nothing of the first person's shown, and no act of the page sent. Blind: hear nothing, and it is red.",
+      "source": "W1700 (what a page left open across another tab's sign-in still shows, and other pages' acts)",
+      "found": "2026-11-29",
+      "files": [
+        "apps/workstation-superapp/src/components/layout/WorkspaceSync.tsx",
+        "apps/workstation-superapp/src/pages/MyWork.tsx",
+        "apps/workstation-superapp/src/pages/Settings.tsx",
+        "apps/workstation-superapp/src/components/layout/Sidebar.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1, as FU-1962 (W1687), W1688, W1690, W1691 and W1700: what the shell does when who is signed in changes is that item's readiness for sign-in on"
+    },
+    {
+      "id": "FU-2031",
+      "title": "A page left open while another tab of the browser signs in as someone else still sends its acts under the next person's sign-in, an administrator's included, on every page but My Work and Settings",
+      "why": "Found in W1700's review 2 (2026-11-28) by reading: a census of every write the app sends under the stored token (POST, PUT, PATCH and DELETE, by axios, fetch or apiJson, in the pages and the components they draw: 211 calls in 75 files). W1700 made the acts of pages/MyWork.tsx and pages/Settings.tsx, and of the three panels Settings draws, ask first whether the person signed in now is the person the page was loaded for (apps/workstation-superapp/src/lib/outputHistory.ts, stillSignedIn); no other page or component asks, so in a tab left open while another tab of the browser signs in as someone else every other act is sent under the next person's sign-in, as every page's was before W1700. Rated high (it acts with an administrator's rights the last person lacked, or keeps what the last person typed in the next person's account): (1) acts the server gives an administrator alone, on pages any signed-in person reads, so a page left open by a person without the role shows them and an administrator's sign-in in another tab carries them out: the Board's Ratify and Refuse (pages/enterprise/BoardOfDirectors.tsx: POST /api/v1/board/ratifications/{id} answers an administrator alone, agentic_core/api/board.py, and its queue is read by any caller), Change Control's review (pages/enterprise/ChangeControlAgency.tsx, pages/governance/GovernanceHub.tsx: an administrator's override is applied where another person's is refused, agentic_core/api/change_control.py), and every act on a record the server scopes to its owner, which an administrator's token passes for any owner (agentic_core/auth/core.py, user_can_access), so it is carried out on the last person's record as the administrator's act (an entity's economy and cockpit acts, pages/enterprise/VSBEconomy.tsx, pages/enterprise/EconomyOperations.tsx, pages/enterprise/VSBCockpit.tsx; a project's run and delete, pages/projects/ProjectsHub.tsx); (2) acts whose request carries what the last person typed or chose and whose record the server stamps with the caller, kept in the next person's account under their name: components/DomainTool.tsx's run (its answer is kept in the next person's My Work too: W1690 keeps the sign-in as the request starts, which in a page left open is already the next person's), pages/synthesis/GenesisJourney.tsx (an entity made in the next person's account from the last person's idea), pages/projects/ProjectsHub.tsx's new project, pages/Deliverables.tsx, pages/support/Support.tsx and components/SupportClaims.tsx, components/FeedbackBox.tsx (drawn by the sidebar on every page), the uploads of components/employment/ApplicationStudio.tsx and pages/synthesis/SynthesisStudio.tsx (the last person's documents into the next person's store), pages/marketplace/LivingMarketplace.tsx's purchase (paid from the next person's ledger, agentic_core/api/marketplace.py) and pages/profile/Wallet.tsx's requests. Low, and not listed: acts the server checks against the caller by the person the request names (a Quran learner's record by its uid, a scholar's decision by the scholar's id: refused for another account), and computations that keep nothing. ACCEPT: either the shell takes a change of the stored token made in another tab as a change of who is signed in before any act of a page left open is sent (the row W1700 registered beside this one: 'A page left open while another tab of the browser signs in as someone else still shows the last person's work until it is reloaded'), or each listed page's acts ask first, as My Work's and Settings' do; a rendered test signs another account in as another tab does and finds no act of the listed pages sent. Blind: let one listed act send without asking, and it is red.",
+      "source": "W1700 review 2 (the census of acts sent under the stored token)",
+      "found": "2026-11-29",
+      "files": [
+        "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.tsx",
+        "apps/workstation-superapp/src/pages/enterprise/ChangeControlAgency.tsx",
+        "apps/workstation-superapp/src/pages/governance/GovernanceHub.tsx",
+        "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.tsx",
+        "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.tsx",
+        "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx",
+        "apps/workstation-superapp/src/pages/projects/ProjectsHub.tsx",
+        "apps/workstation-superapp/src/components/DomainTool.tsx",
+        "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx",
+        "apps/workstation-superapp/src/pages/Deliverables.tsx",
+        "apps/workstation-superapp/src/pages/support/Support.tsx",
+        "apps/workstation-superapp/src/components/SupportClaims.tsx",
+        "apps/workstation-superapp/src/components/FeedbackBox.tsx",
+        "apps/workstation-superapp/src/components/employment/ApplicationStudio.tsx",
+        "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx",
+        "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.tsx",
+        "apps/workstation-superapp/src/pages/profile/Wallet.tsx"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1, as FU-1962 (W1687), W1688, W1690, W1691 and W1700: what the shell does when who is signed in changes is that item's readiness for sign-in on"
     }
   ],
   "routes": [

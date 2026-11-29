@@ -5,6 +5,7 @@
 // done its work (the journey ran, the reply came). Text kept for one account is never shown to another: it is dropped
 // unread. sessionStorage ends when the tab is closed, and nothing here is sent anywhere.
 import { getToken } from './auth';
+import { accountOf } from './sameSignIn';   // W1700 - the one reading of the account a token was issued to
 
 const PREFIX = 'ws_draft_';
 
@@ -20,12 +21,7 @@ export function draftOwner(): string | null {
   let t: string | null;
   try { t = getToken(); } catch { return null; }
   if (!t) return '';
-  try {
-    const part = (t.split('.')[1] ?? '').replace(/-/g, '+').replace(/_/g, '/');
-    const claims = JSON.parse(atob(part.padEnd(Math.ceil(part.length / 4) * 4, '=')));
-    const uid = claims?.uid ?? claims?.sub;
-    return typeof uid === 'string' && uid ? uid : null;
-  } catch { return null; }
+  return accountOf(t);   // W1700 - read in lib/sameSignIn.ts, where every reading of a token's account is made
 }
 
 /** Keep what is in a box as it is now; an empty box keeps nothing. Says whether it was kept. */

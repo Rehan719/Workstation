@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { axiosDetail, errorMessage } from '../lib/api';   // W1011 - a refusal's detail as text, whatever its shape
 import { getPrefs } from '../lib/userPrefs';
+import { signInNow, stillSignedIn } from '../lib/outputHistory';   // W1700 - the sign-in a message is sent under
 
 export interface AvatarSuggestedArea {
   route: string;    // WHITELISTED backend catalogue — only real platform routes
@@ -62,6 +63,10 @@ async function resolveGroundingVsb(): Promise<string | null> {
     return rows.length ? (rows[0].vsb_id ?? null) : null;
   } catch { return null; }
 }
+
+//  W1700 - said beside the input when a message is not sent because who is signed in changed before it went
+const NOT_SENT = 'Who is signed in changed before this message went, so it was not sent: nothing of it reached the '
+  + 'account signed in now.';
 
 const _LANG_NAMES: Record<string, string> = {
   en: 'English', ur: 'Urdu', ar: 'Arabic', fr: 'French', es: 'Spanish', de: 'German',
@@ -252,6 +257,7 @@ export function useAvatarSession() {
     }
     inFlight.current = true;
     const asked = conversation.current;
+    const askedAs = signInNow();   // W1700 - and the sign-in it is sent under, kept as it starts
     setSending(true);
     setNotice('');
     setSendError('');
@@ -264,12 +270,22 @@ export function useAvatarSession() {
       // W325 — enterprise-aware from the PLATFORM surface: the user's most recent VSB grounds
       // the avatar (resolved once, tenancy via the bearer layer), and their language preference
       // travels with every message.
+      //  W1700 - THE ENTITY IS READ FIRST, AND WHO IS SIGNED IN IS ASKED AFTER. It was read inside the chat call's own
+      //  arguments, so the call went after that read's wait, under whoever was signed in by then (the token layer puts
+      //  the token held on each call as it goes): after a sign-out and another person's sign-in in that wait, in this tab
+      //  or in another (which shares this storage and tells this one nothing), what the first person typed, with their
+      //  entity's id, went under the second person's token and opened an avatar session for them; W1076's mark was asked
+      //  only when the answer came. Now, after the last wait and before the call is sent, nothing goes when the
+      //  conversation was set aside, or when the sign-in the message was sent under is no longer held, which is said.
+      const groundedIn = await resolveGroundingVsb();
+      if (asked !== conversation.current) return;
+      if (!stillSignedIn(askedAs)) { setSendError(NOT_SENT); return; }
       const resp = await axios.post('/api/v1/avatar/chat', {
         session_id: sessionId,
         message: text || 'Describe this image.',
         context,
         image_base64: imageBase64,
-        vsb_id: await resolveGroundingVsb(),
+        vsb_id: groundedIn,
         language: prefLanguageName(),
       });
       //  W1076 - an answer for a conversation cleared while it was on its way is dropped, and a session it opened
@@ -342,6 +358,20 @@ export function useAvatarSession() {
   const startRecording = useCallback(async () => {
     // W325 — IN-HOUSE voice input first: the browser's Web Speech recognition needs no key; the
     // recorder + external Whisper path is the labelled fallback when it is unavailable.
+    //  W1700 (review 2) - THE SIGN-IN A VOICE MESSAGE IS HEARD UNDER, kept as the recording starts. A voice message
+    //  waits for its words (the browser's recognition, or the recording's transcription, which sends the audio first)
+    //  before it is handed to the send, and kept its sign-in only as it was handed over, after that wait: words spoken
+    //  while one person was signed in, heard after another tab signed someone else in, were read for the next person's
+    //  entity and sent under their token, the recording itself was sent to be transcribed under it, and after a
+    //  sign-out and another sign-in in this tab the words went into the next person's conversation. Now, before the
+    //  recording is sent and again when the words come, nothing of them goes when the sign-in they were heard under is
+    //  no longer held (the same token, or one issued to the same account), which is said beside the input.
+    const heardAs = signInNow();
+    const stillHeard = (): boolean => {
+      if (stillSignedIn(heardAs)) return true;
+      setSendError(NOT_SENT);
+      return false;
+    };
     const SR: any = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (SR) {
       try {
@@ -352,6 +382,7 @@ export function useAvatarSession() {
         rec.maxAlternatives = 1;
         rec.onresult = (ev: any) => {
           const text = ev.results?.[0]?.[0]?.transcript || '';
+          if (text && !stillHeard()) { setRecording(false); return; }   // W1700 (review 2) - before the words go
           if (text) sendLatest.current(text);
           setRecording(false);
         };
@@ -381,6 +412,7 @@ export function useAvatarSession() {
       recorder.onstop = async () => {
         stream.getTracks().forEach(t => t.stop());
         micAnalyserRef.current = null;
+        if (!stillHeard()) return;   // W1700 (review 2) - before the recording is sent to be transcribed
         const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
         setTranscribing(true);
         try {
@@ -388,6 +420,7 @@ export function useAvatarSession() {
           formData.append('file', blob, 'recording.webm');
           const resp = await axios.post('/api/v1/avatar/transcribe', formData);
           const text: string = resp.data.text;
+          if (text && !stillHeard()) return;   // W1700 (review 2) - and after the transcription's wait
           if (text) sendLatest.current(text);
         } catch (err: any) {
           setNotice(axiosDetail(err, 'Voice transcription is currently unavailable.'));

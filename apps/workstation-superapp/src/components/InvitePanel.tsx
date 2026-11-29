@@ -3,6 +3,8 @@ import { Card, Button } from '@workstation/ui';
 import { Copy, UserPlus } from 'lucide-react';
 import { whoami, type WhoAmI } from '../lib/auth';
 import { apiJson, errorMessage } from '../lib/api';
+import { signInNow, stillSignedIn } from '../lib/outputHistory';   // W1700 - the sign-in this panel was loaded for
+import { SignInChanged } from './SignInChanged';   // W1700 - said when another tab's sign-in stops an act
 
 // W1671 (P4.1) - THE INVITE PAGE, in Settings, shown to administrators only. It creates an invited account from a
 // name, an email address and a role (POST /api/v1/auth/invite, agentic_core/auth/invite.py): the account has no
@@ -27,6 +29,20 @@ export default function InvitePanel() {
   const [error, setError] = useState('');
   const [made, setMade] = useState<Invited | null>(null);
   const [copied, setCopied] = useState<'' | 'copied' | 'refused'>('');
+  //  W1700 - THE PERSON THIS PANEL WAS LOADED FOR (review 1). Settings draws it for whoever is signed in when the page
+  //  opens, and shows it to an administrator only. A page left open while another tab of this browser signs in as
+  //  someone else (the tabs share this storage, and this panel is told nothing) still shows it, and Create the
+  //  invitation was sent under the next person's sign-in (made, and its link shown here, when that person is an
+  //  administrator too). It now asks first, before anything is sent, whether the person signed in now is the one this
+  //  panel was loaded for (lib/outputHistory.ts's stillSignedIn, as Settings' own acts ask); when not, it does nothing
+  //  and says why, with a link that reloads the page.
+  const [loadedFor] = useState(signInNow);
+  const [signInMoved, setSignInMoved] = useState(false);
+  const stillTheirs = (): boolean => {
+    const theirs = stillSignedIn(loadedFor);
+    setSignInMoved(!theirs);
+    return theirs;
+  };
 
   useEffect(() => {
     let live = true;
@@ -40,6 +56,7 @@ export default function InvitePanel() {
   const link = made ? `${window.location.origin}${made.link}` : '';
 
   const send = async () => {
+    if (!stillTheirs()) return;   // W1700 - first, before the invitation is sent
     setBusy(true); setError(''); setMade(null); setCopied('');
     try {
       const d = await apiJson<Invited>('/api/v1/auth/invite', {
@@ -95,6 +112,7 @@ export default function InvitePanel() {
           className="bg-sky-500/20 text-sky-300 text-xs">Create the invitation</Button>
         {error && <p role="alert" data-testid="invite-error" className="text-[11px] text-vital font-bold">{error}</p>}
       </div>
+      {signInMoved && <SignInChanged />}
       {made && (
         <div data-testid="invite-made" className="space-y-2 border border-sky-500/30 rounded-xl p-4">
           <p className="text-[11px] text-slate-300">

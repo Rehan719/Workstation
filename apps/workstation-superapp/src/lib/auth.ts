@@ -12,6 +12,7 @@ import type { AxiosResponse, InternalAxiosRequestConfig } from 'axios';   // W12
 import { bodyOrNull } from './api';   // W960 (FU-1181)
 import { bodyDetail } from './api';   // W1013 - a refusal's reason, in the one reading
 import { sameSignIn } from './sameSignIn';   // W1691 - the same-sign-in rule W1688's read and push ask
+import { newerForSameAccount } from './sameSignIn';   // W1700 - a token another tab renewed the same sign-in to
 
 const KEY = 'workstation_token';
 //  W1253 - the refresh token the sign-in hands out beside the access token (lib/auth.ts renews a session with it)
@@ -146,14 +147,27 @@ async function exchange(): Promise<string | null> {
 }
 
 /** W1253 - the token to send a call the server refused (401) again with, or null when it is not sent again: it carried
- *  no sign-in, it went to a route that hands out tokens, the sign-in changed while it was out, or the exchange failed. */
+ *  no sign-in, it went to a route that hands out tokens, the sign-in changed while it was out, or the exchange failed.
+ *  W1700 - or the token another tab renewed the same sign-in to (below). */
 async function retryToken(sentWith: string | null | undefined, url: string): Promise<string | null> {
   if (!sentWith || handsOutTokens(url)) return null;
   const now = getToken();
   if (renewed && renewed.from === sentWith && now === renewed.to) return now;   // renewed while this call was out
+  //  W1700 - RENEWED IN ANOTHER TAB. The tabs of one browser share this storage, and `renewed` is this tab's alone: a
+  //  call refused after another tab renewed the same sign-in was not sent again (the token held was not the one it
+  //  carried), so the page said it failed though the session was good. A token held now that was issued to the same
+  //  account after the one the call carried (lib/sameSignIn.ts) is the same person's: the call is sent again with it,
+  //  once, as with a renewal made here.
+  if (newerForSameAccount(sentWith, now)) return now;
   if (now !== sentWith) return null;
   if (!renewing) renewing = exchange().finally(() => { renewing = null; });
-  return renewing;
+  const renewedHere = await renewing;
+  if (renewedHere) return renewedHere;
+  //  W1700 - and asked again after the last wait: a renewal made here renews nothing when another tab's renewal replaced
+  //  the refresh token while it was out (exchange sets its answer aside then), and that tab's token is the same
+  //  person's: the call is sent again with it, once.
+  const later = getToken();
+  return newerForSameAccount(sentWith, later) ? later : null;
 }
 
 /** W1253 - a 401 nothing renewed: the session the call was sent under has ended, and the page goes to sign in, saying
@@ -287,9 +301,14 @@ export async function sendSignedOutToLogin(): Promise<void> {
   const who = await whoami();
   //  W1691 - asked again once the answer is in. A sign-in made while the probe was out (in another tab, which shares
   //  this storage) is not the session the answer was about: it was cleared, and the page sent to sign in. Now it is
-  //  left as it is, and the page stays. A renewal while the probe was out is the same sign-in (lib/sameSignIn.ts), and
-  //  with nobody signed in now the answer holds for now as well, so the page goes to sign in as before.
+  //  left as it is, and the page stays. With nobody signed in now the answer holds for now as well, so the page goes to
+  //  sign in as before.
+  //  W1700 - and so is a renewal made while it was out. 'anonymous' was the server's answer for the token the probe
+  //  asked about; a token held now that is any other, though it is the same person's (another tab renewed the sign-in:
+  //  the probe's call is sent again with it when it is the newer, lib/auth.ts's retryToken), is not what the server
+  //  refused. Taken for the same sign-in, it was cleared, which signed the person out of every tab of the browser, and
+  //  the page was sent to sign in. The probe acts on 'anonymous' only for the token it asked about, or for none.
   const now = getToken();
-  if (now && !sameSignIn(asked, now)) return;
+  if (now && now !== asked) return;
   if (who.mode === 'anonymous') goToSignIn(!!(getToken() || getRefreshToken()));
 }
