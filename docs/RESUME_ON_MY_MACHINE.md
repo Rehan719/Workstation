@@ -454,6 +454,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - Once round W1950 lands: making your three accounts by your command, the existing administrator, an adult learner
     and a made-up child learner with your adult account as guardian, as you ruled at about 22:20 on 28 November
     (W1740); reviewers later get the same kinds by the same command.
+  - Naming the safeguarding lead (FU-2076, W1958): until you name one (your question 50's list), a child's
+    "tell someone" message is kept in the queue and read by the administrator, and the child's page says so
+    and shows the urgent routes. Recommended: name the lead before any real child is admitted.
 - **Settled on 2026-11-20:** the five places that named your Windows home folder (FU-1286, closed W1180), each
   as you accepted that day: `venv/` was untracked on your machine (7afa4aa9, merged into `main-l1fsqo` at
   07fb9817), the folder kept on your disk; the three permissions in `.claude/settings.json` were removed in the
