@@ -130515,8 +130515,16 @@ def test_w1705_with_sign_in_on_the_ledgers_name_the_signed_in_account_as_who_act
         dec = {k: client.post(f"/api/v1/cca/{chg[k].json()['cca_id']}/review", headers=H[k], json={})
                for k in ("one", "two")}
         monkeypatch.setattr(cc.gateway, "query_meta", _query)
-        assert [(r.status_code, r.json().get("decision")) for r in dec.values()] == [(200, "approved")] * 2, [
+        #  CHANGED ON PURPOSE (W1763 in W1738, merged round M23, 2026-11-29): POST /api/v1/cca/{cca_id}/review reads
+        #  the change's owner (W1077's _caller_may_see_change, as GET /{cca_id} does), so the second person's review of
+        #  the first person's change is answered as an id that names no change is, and nothing is decided or stamped
+        #  as theirs; the first person's review of their own change is decided as before
+        assert [(r.status_code, r.json().get("decision")) for r in dec.values()] == [(200, "approved"), (404, None)], [
             r.text[:200] for r in dec.values()]
+        _w1763_none = client.post(f"/api/v1/cca/cca-w1705-none-{run}/review", headers=H["two"], json={})
+        assert (dec["two"].json(), _w1763_none.status_code) == (
+            {"detail": f"Change {chg['two'].json()['cca_id']} not found."}, 404), (dec["two"].text, _w1763_none.text)
+        assert _w1763_none.json() == {"detail": f"Change cca-w1705-none-{run} not found."}, _w1763_none.text[:200]
         gev = {k: J(k, "/api/v1/gaas/ueg/events", {"limit": 5000}) for k in names}
         assert [e["event_basis"] for e in gev["one"]["events"] if f"{canary['one']} a change one" in json.dumps(e)] == [
             "you asked for it, as the server stamped your account"], "a person's own review is not listed as theirs"
