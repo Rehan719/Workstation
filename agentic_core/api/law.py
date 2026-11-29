@@ -740,6 +740,7 @@ def law_tools():
     """W866 (FU-1013) - the Law tools in the order the page shows them, those that call no model first, and what each
     form's answer says when no model composed it. Nothing is composed here."""
     _here = matter_served_here()        # W1742 - the clerk is listed only where it is served
+    from agentic_core.api import _review_calibration as _cal1818
     return {
         "needs_no_model": [dict(t) for t in NO_MODEL_TOOLS if _here or t["id"] != "matter"],
         "needs_a_model": [
@@ -748,6 +749,9 @@ def law_tools():
              "when_no_model_serves": disclaimer_for({"floor_note": "the native floor"}, _DRAFT_CLAIM, _DRAFT_SAFETY)},
             {"id": "research", "route": "/api/v1/law/research", "when_no_model_serves": _FLOOR_LAW},
         ],
+        #  W1818 (P5.15 clause 7) - the Law reviewer agent, named, and what it is; whether it is calibrated is the review
+        #  cell's statement (GET /api/v1/review-options), never said here
+        "reviewer": {"agent": _cal1818.REVIEWER_OF["law"], "said": LAW_REVIEWER_SAID},
         "basis": ("Read from this router's code. The first three call no model at all: a publisher's text word for "
                   "word, a list of names and addresses, lines located in the matter's folder. Each form's sentence is "
                   "the disclaimer its answer carries when the native floor composed it. Whether a model is serving "
@@ -795,3 +799,12 @@ def help_from_a_person():
         "expectations": _exp874.assessment(),
         "composed": False,
     }
+
+
+#  W1818 (P5.15 clause 7, Law) - WHAT THE LAW REVIEWER AGENT IS, said on the Law page's tier card beside its calibration
+#  as the review cell states it. Whether it is calibrated now is never typed here: the card reads that from the server.
+LAW_REVIEWER_SAID = ("Workstation's Law reviewer agent checks a Law tool's answers against its own checklist over the "
+                     "register of sources, never against the prompt that composed them. It claims no professional role: "
+                     "it is not a solicitor, and a review by it is not legal advice. Until a run of its own on its "
+                     "calibration set, made on the Owner's machine with a model serving, meets the bar, it is "
+                     "uncalibrated: a review by it is labelled so and raises no tool's tier.")

@@ -34,7 +34,7 @@ def _write(path: pathlib.Path, doc) -> None:
     os.replace(tmp, path)
 
 
-def _export(out: pathlib.Path) -> int:
+def _export(out: pathlib.Path, discipline: str = "care") -> int:
     try:
         existing = json.loads(out.read_text(encoding="utf-8")) if out.exists() else None
     except (OSError, ValueError) as exc:
@@ -43,22 +43,22 @@ def _export(out: pathlib.Path) -> int:
     #  the file merged into is checked first: one that is not the results, or holds what is not a run, is never
     #  written over, so nothing it holds is dropped
     if existing is not None:
-        problems = cal.check_results(existing)
+        problems = cal.check_results(existing, discipline)
         if problems:
             for p in problems:
                 print(f"NOT EXPORTED: {p}")
             return 1
     try:
-        doc = cal.results_for_tree(existing)
+        doc = cal.results_for_tree(existing, discipline)
     except RuntimeError as exc:
         print(f"NOT EXPORTED: {exc}")
         return 2
     held = len((existing or {}).get("runs") or [])
     if not doc["runs"]:
-        print("examined nothing: this machine's record holds no run of care-reviewer made through its own door with "
-              "a model serving, so nothing was exported and the file was not written")
+        print(f"examined nothing: this machine's record holds no run of {cal.REVIEWER_OF[discipline]} made through its "
+              "own door with a model serving, so nothing was exported and the file was not written")
         return 1
-    problems = cal.check_results(doc)
+    problems = cal.check_results(doc, discipline)
     if problems:
         for p in problems:
             print(f"NOT EXPORTED: {p}")
@@ -68,13 +68,13 @@ def _export(out: pathlib.Path) -> int:
     return 0
 
 
-def _check(path: pathlib.Path) -> int:
+def _check(path: pathlib.Path, discipline: str = "care") -> int:
     try:
         doc = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         print(f"PROBLEM: {path} could not be read ({type(exc).__name__})")
         return 2
-    problems = cal.check_results(doc)
+    problems = cal.check_results(doc, discipline)
     for p in problems:
         print(f"PROBLEM: {p}")
     if problems:
@@ -91,11 +91,16 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="the Care reviewer's calibration runs, copied into the tree and checked")
     sub = ap.add_subparsers(dest="cmd", required=True)
     e = sub.add_parser("export", help="copy the agent's own runs from this machine's record into the file")
-    e.add_argument("--out", default=str(DEFAULT))
+    e.add_argument("--out", default=None)
     c = sub.add_parser("check", help="say what is wrong with the file, or how many runs it checked")
-    c.add_argument("--file", default=str(DEFAULT))
+    c.add_argument("--file", default=None)
+    #  W1818 - a discipline's own reviewer: Care's by default, the Law reviewer's with --discipline law
+    for p in (e, c):
+        p.add_argument("--discipline", default="care", choices=sorted(cal.RESULTS))
     a = ap.parse_args(argv)
-    return _export(pathlib.Path(a.out)) if a.cmd == "export" else _check(pathlib.Path(a.file))
+    if a.cmd == "export":
+        return _export(pathlib.Path(a.out or ROOT / cal.RESULTS[a.discipline]), a.discipline)
+    return _check(pathlib.Path(a.file or ROOT / cal.RESULTS[a.discipline]), a.discipline)
 
 
 if __name__ == "__main__":

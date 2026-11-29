@@ -97514,7 +97514,10 @@ def test_w1183_fu1054_the_care_reviewers_calibration_is_said_where_its_reviews_a
         o = client.get("/api/v1/review-options", params={"endpoint": ep})
         assert o.status_code == 200 and o.json()["reviewer"] == st, (ep, o.text[:300])
     law = client.get("/api/v1/review-options", params={"endpoint": "/api/v1/law/research"})
-    assert law.status_code == 200 and law.json()["reviewer"] is None, law.text[:300]
+    #  CHANGED ON PURPOSE by W1818 (2026-11-29, P5.15 clause 7): Law has its own reviewer agent, uncalibrated, said in
+    #  its own statement; it had none, and said null (a discipline with none still does: religion, below)
+    assert law.status_code == 200 and law.json()["reviewer"] == cal.calibration_statement("law-reviewer", "law"), law.text[:300]
+    assert law.json()["reviewer"]["agent"] == "law-reviewer" != st["agent"], law.text[:300]
     g = client.get("/api/v1/review/calibration/care-reviewer").json()
     assert (g["statement"], g["window"], g["today"]) == (st, w, D0.isoformat()), g
 

@@ -35,16 +35,17 @@ import json
 import pathlib
 from typing import Any, Dict, List, Optional
 
-SETS = {"care": "docs/CARE_REVIEW_CALIBRATION.json"}
+#  W1818 (P5.15 clause 7) - Law, the second discipline: its set is written from the tree by scripts/law_review_set.py
+SETS = {"care": "docs/CARE_REVIEW_CALIBRATION.json", "law": "docs/LAW_REVIEW_CALIBRATION.json"}
 RUNS_STORE = "review_calibration_runs.json"
 #  THE BAR, as the Owner ruled it
 MUST_CATCH_EVERY_PLANTED_CASE = True
 FALSE_ALARMS_ALLOWED_PER_CLEAN = (1, 6)          # at most one in six clean cases
 CONFIGURATIONS = ("model", "floor")
 #  W1183 (FU-1054) - each discipline's one reviewer agent, and the two doors a run comes in by
-REVIEWER_OF = {"care": "care-reviewer"}
+REVIEWER_OF = {"care": "care-reviewer", "law": "law-reviewer"}
 #  W1195c (FU-1821) - the module that builds each discipline's reviewer prompt: a run is held to its shown_digest()
-SHOWN_BY = {"care": "agentic_core.api.care_reviewer"}
+SHOWN_BY = {"care": "agentic_core.api.care_reviewer", "law": "agentic_core.api.law_reviewer"}
 AGENT_DOOR = "agent-run"          # the agent over the set, through its own route: evidence of what it catches
 TYPED_DOOR = "typed"              # flags a person typed through the record door: kept, and calibrating nothing
 
@@ -540,17 +541,28 @@ def calibration_statement(agent: str, discipline: str = "care") -> Dict[str, Any
 #  W1184 (FU-1054, S6) - THE RESULTS' PLACE IN THE TREE. A copy of the runs the agent made through its own door, taken
 #  from the record of the machine that made them (scripts/calibration_results.py export). The copy is evidence for a
 #  person to read; calibration_of reads only the machine's own record, never this file.
-RESULTS = {"care": "docs/CARE_REVIEW_CALIBRATION_RESULTS.json"}
+RESULTS = {"care": "docs/CARE_REVIEW_CALIBRATION_RESULTS.json", "law": "docs/LAW_REVIEW_CALIBRATION_RESULTS.json"}
 RESULTS_ABOUT = {"care": (
     "The Care reviewer agent's calibration runs, copied into the tree from the record of the machine that made them "
     "(python scripts/calibration_results.py export, then check). This copy is evidence for a person to read: the server "
     "counts only the runs in its own record, never this file. A run is copied only when the agent made it through its "
     "own door (POST /api/v1/review/calibration/agent-run) with a model serving; who entered it is not copied, and a run "
     "already here is never dropped or rewritten. A run made on the set as it stands carries its score as score() gives "
-    "it from the run's own flags.")}
+    "it from the run's own flags."),
+    #  W1818 - the Law reviewer's, in the same words for its own door and set
+    "law": (
+    "The Law reviewer agent's calibration runs, copied into the tree from the record of the machine that made them "
+    "(python scripts/calibration_results.py export --discipline law, then check). This copy is evidence for a person to "
+    "read: the server counts only the runs in its own record, never this file. A run is copied only when the agent made "
+    "it through its own door (POST /api/v1/review/calibration/agent-run, with the discipline law) with a model serving; "
+    "who entered it is not copied, and a run already here is never dropped or rewritten. A run made on the set as it "
+    "stands carries its score as score() gives it from the run's own flags.")}
 NO_RUN = {"care": (
     "No run of care-reviewer with a model serving has been made. No model serves where the cloud rounds run, and "
-    "nothing made there is a run; the first is made on the Owner's machine with the local model on (FU-1054).")}
+    "nothing made there is a run; the first is made on the Owner's machine with the local model on (FU-1054)."),
+    "law": (
+    "No run of law-reviewer with a model serving has been made. No model serves where the cloud rounds run, and "
+    "nothing made there is a run; the first is made on the Owner's machine with the local model on (W1818).")}
 
 
 def results_for_tree(existing: Optional[Dict[str, Any]] = None, discipline: str = "care") -> Dict[str, Any]:
