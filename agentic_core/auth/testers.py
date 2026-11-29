@@ -630,7 +630,7 @@ TESTER_ROLES: Tuple[Dict[str, Any], ...] = (
                   query={"endpoint": "/api/v1/care/risk-assess"}, fields=("review", "person"),
                   check="the review the risk tool's answers need, naming a clinical score used in someone's direct "
                         "care as one that keeps a qualified person"),
-            _step("risk", "POST", "/api/v1/care/risk-assess", fields=("score", "disclaimer"), body={
+            _step("risk", "POST", "/api/v1/care/risk-assess", fields=("said", "held", "held_said"), body={
                 "tool": "news2", "patient_data": {"resp_rate": 22, "spo2": 94, "oxygen": "air", "systolic_bp": 105,
                                                   "pulse": 105, "consciousness": "alert", "temp": 38.2},
                 "clinical_context": "A made-up case for a test; no real person."},

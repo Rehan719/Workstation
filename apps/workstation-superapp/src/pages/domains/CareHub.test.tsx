@@ -426,3 +426,55 @@ describe('CareHub, rendered against the Care routes\' own answers', () => {
     expect(got.handover.trimEnd().endsWith('_A DRAFT that no professional has reviewed: a qualified professional must check it before anyone relies on it._')).toBe(true);
   });
 });
+
+// W1718 (FU-1887; decision 14 of 2026-11-27) - a clinical score for someone's care is held for a named reviewer. The
+// form asks what the score is for (not answered is someone's care); a held answer is drawn as the route gives it, the
+// 999 line first and no part of the score; a training score is labelled first. The answers are the route's own
+// (CareHub.fixture.json's news2_held and news2_training, captured from POST /api/v1/care/risk-assess).
+describe('CareHub, the held score (W1718)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('the risk form asks what the score is for, and someone\'s care is the answer it starts from', async () => {
+    serve();
+    mount();
+    await screen.findAllByTestId('care-source-tool');
+    fireEvent.click(screen.getByRole('button', { name: 'Risk Assess' }));
+    const purpose = await screen.findByLabelText(/^What is this score for\?/) as HTMLSelectElement;
+    expect(Array.from(purpose.options).map(o => o.value)).toEqual(['direct_care', 'training']);
+    expect(purpose.value).toBe('direct_care');
+  });
+
+  it('a held answer says the 999 line first, then that it is held, and draws nothing of a score', async () => {
+    serve();
+    const post = vi.spyOn(axios, 'post').mockResolvedValue({ data: captured.news2_held } as never);
+    mount();
+    await assess(FULL);
+    expect((post.mock.calls[0][1] as { purpose: string }).purpose).toBe('direct_care');
+    const held = await screen.findByTestId('care-held');
+    await waitFor(() => expect(within(held).getByTestId('care-held-said').textContent).toBe(captured.news2_held.said));
+    expect(within(held).getByTestId('care-held-reason').textContent).toBe(captured.news2_held.held_said);
+    expect(held.textContent!.indexOf('999')).toBeLessThan(held.textContent!.indexOf('held'));
+    expect(screen.queryByTestId('care-score')).toBeNull();
+    expect(JSON.stringify(captured.news2_held)).not.toMatch(/"(score|band|points|score_summary)"/);
+  });
+
+  it('a training score is labelled first, in the route\'s words, above the score', async () => {
+    serve();
+    const post = vi.spyOn(axios, 'post').mockResolvedValue({ data: captured.news2_training } as never);
+    mount();
+    const purpose = async () => screen.findByLabelText(/^What is this score for\?/);
+    await screen.findAllByTestId('care-source-tool');
+    fireEvent.click(screen.getByRole('button', { name: 'Risk Assess' }));
+    fireEvent.change(await purpose(), { target: { value: 'training' } });
+    fireEvent.change(await screen.findByLabelText('Observations / data (key: value per line)'), { target: { value: FULL } });
+    fireEvent.click(screen.getByRole('button', { name: /Assess risk/ }));
+    await waitFor(() => expect(post).toHaveBeenCalled());
+    expect((post.mock.calls[0][1] as { purpose: string }).purpose).toBe('training');
+    const score = await screen.findByTestId('care-score');
+    await waitFor(() => expect(within(score).getByTestId('care-training-label').textContent).toBe(captured.news2_training.label));
+    expect(score.textContent!.indexOf(captured.news2_training.label)).toBe(0);
+  });
+});

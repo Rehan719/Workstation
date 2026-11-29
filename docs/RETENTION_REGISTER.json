@@ -1,0 +1,2939 @@
+{
+ "about": "W1716 and W1717 (merged round M12; P4.2). One entry per store agentic_core/retention.py's walk (enumerate_stores) finds, held equal to the walk by test_w1716_: a round that adds a store adds its entry. Each entry: store (its path under the data root; 'computed:<file>:<function>' for a name the code computes; 'root:<VARIABLE>' for a root an environment variable moves), kind, writer (file and function), lives (the patterns of its files under the data root), reached (whether the retention drive's made-up person reached it, with the fields where they appeared, or why_not_reached), erasure (the method and the key it erases by) or kept (what the rules keep and why), and period. The drive is integration_tests/retention_drive.py, in a process of its own on a fresh root. Process memory that holds a person's words is listed apart, in agentic_core/retention.py's PROCESS_MEMORY (one list, read by this register and by the isolation census); a restart empties it.",
+ "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers.",
+ "decision_19": "OWNER RULING 2026-11-27 (W1501, decision 19): what a person's erasure does to a living entity they own goes to the solicitor (FU-1817); meanwhile the erasure drill reports and removes nothing from an entity record.",
+ "period": {
+  "decided": false,
+  "says": "not decided: the Owner's",
+  "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+  "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+ },
+ "process_memory": "agentic_core/retention.py PROCESS_MEMORY",
+ "not_yet_listed": "M14's consent records (W1729) are in this tree and have an entry here, their retention row M14's to state. M11's two stores (people/seats.json, people/pay_runs.json) are built in M11, in review, and are listed under pending: whichever round lands second finds them in the walk.",
+ "stores": [
+  {
+   "store": "SANDBOX.json",
+   "kind": "beside_a_store",
+   "writer": [
+    "agentic_core/auth/testers.py:_sandbox_folder"
+   ],
+   "lives": [
+    "SANDBOX.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "agent_hub_retention.json",
+   "kind": "beside_a_store",
+   "writer": [
+    "agentic_core/api/agent_hub.py:_retention_path"
+   ],
+   "lives": [
+    "agent_hub_retention.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "agent_messages",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/agent_hub.py:<module>"
+   ],
+   "lives": [
+    "agent_messages/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "agent_registry",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/agent_hub.py:<module>"
+   ],
+   "lives": [
+    "agent_registry/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "assembly_specifications.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/resource_fabric.py:_spec_store"
+   ],
+   "lives": [
+    "assembly_specifications.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "avatar_keys.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/avatars/core/avatar_engine.py:__init__"
+   ],
+   "lives": [
+    "avatar_keys.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "avatars/balance_objectives.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/avatars/core/balance_objectives.py:_path"
+   ],
+   "lives": [
+    "avatars/balance_objectives.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "avatars/ratifications.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/avatars/core/ratifications.py:_path"
+   ],
+   "lives": [
+    "avatars/ratifications.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "board_directives.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/board.py:<module>"
+   ],
+   "lives": [
+    "board_directives.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "business_plans",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/business_plan.py:<module>"
+   ],
+   "lives": [
+    "business_plans/*"
+   ],
+   "reached": true,
+   "fields": [
+    "$.concept",
+    "$.executive_summary",
+    "$.mission",
+    "$.owner"
+   ],
+   "kept": "an entity record of the entity the person founded: kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817); the drill removes nothing from an entity record. OWNER RULING 2026-11-27 (W1501, decision 19): what a person's erasure does to a living entity they own goes to the solicitor (FU-1817); meanwhile the erasure drill reports and removes nothing from an entity record. (the plan's owner_edits among its fields)",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "capital_fund.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/capital_fund.py:<module>"
+   ],
+   "lives": [
+    "capital_fund.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "care/holds.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/care/hold.py:_holds_path"
+   ],
+   "lives": [
+    "care/holds.json"
+   ],
+   "reached": true,
+   "fields": [
+    "$[*].clinical_context",
+    "$[*].owner"
+   ],
+   "erasure": {
+    "method": "agentic_core.retention.erase: held care scores (W1718)",
+    "key": "the account's name (owner)"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "care/reviewers.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/care/hold.py:_roster_path"
+   ],
+   "lives": [
+    "care/reviewers.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "change_control",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/change_control.py:<module>",
+    "agentic_core/api/organism_status.py:_cca_state"
+   ],
+   "lives": [
+    "change_control/*"
+   ],
+   "reached": true,
+   "fields": [
+    "$.audit_trail[*].by",
+    "$.description",
+    "$.rationale",
+    "$.submitted_by",
+    "$.title"
+   ],
+   "kept": "a change request is the platform's record of what was decided, attested in the UEG chain; not decided: the Owner's",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "child_consent.json",
+   "kind": "beside_a_store",
+   "writer": [
+    "agentic_core/auth/child_accounts.py:consent_path"
+   ],
+   "lives": [
+    "child_consent.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: the drive's people are adults; a guardian's consent is driven by test_w1958_",
+   "kept": "kept by rule as a safeguarding record: a guardian's consent and its withdrawal, who and when (W1958)",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "chroma_db",
+   "kind": "data_root_join",
+   "writer": [
+    "agentic_core/store_paths.py:<module>",
+    "agentic_core/store_paths.py:CHROMA_DB_PATH"
+   ],
+   "lives": [
+    "chroma_db/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "compliance_certificates.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/compliance.py:_cert_store"
+   ],
+   "lives": [
+    "compliance_certificates.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "composition_runs.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/instrument_cell.py:cell_verify",
+    "agentic_core/api/resource_fabric.py:_composition_runs_read",
+    "agentic_core/api/resource_fabric.py:state_census",
+    "agentic_core/api/resource_fabric.py:list_composition_runs",
+    "agentic_core/api/resource_fabric.py:run_composition"
+   ],
+   "lives": [
+    "composition_runs.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "computed:agentic_core/api/agreements.py:_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/api/agreements.py:_path"
+   ],
+   "lives": [
+    "agreements*.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "computed:agentic_core/api/economy.py:name_protected_entities",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/api/economy.py:name_protected_entities"
+   ],
+   "lives": [
+    "governance/protected_entities.json.*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "computed:agentic_core/api/qep_children.py:_record_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/api/qep_children.py:_record_path"
+   ],
+   "lives": [
+    "children_practice/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "computed:agentic_core/api/sole_trader.py:store_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/api/sole_trader.py:store_path"
+   ],
+   "lives": [
+    "sole_trader/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "computed:agentic_core/religious_domain/consent.py:_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/religious_domain/consent.py:_path"
+   ],
+   "lives": [
+    "owner_qep_wording_records.json",
+    "owner_qep_privacy_signoff_records.json",
+    "qep_consent/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "kept": "M14's store (W1729: the religious-data opt-in records and the Owner's wording and sign-off records), which landed before this round: its own retention row, erasure or keeping and why, is M14's to state; until then this drill does not erase it",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "computed:agentic_core/science/gmp_signoff.py:_p",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/science/gmp_signoff.py:_p"
+   ],
+   "lives": [
+    "science/gmp_*.json"
+   ],
+   "reached": true,
+   "fields": [
+    "$.*.body",
+    "$.*.owner_id",
+    "$[key]"
+   ],
+   "kept": "a GMP record is a quality record of the entity it was made for (FU-1974: GMP bodies); kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "computed:agentic_core/synthesis/content_production.py:generate_manim_animation",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/synthesis/content_production.py:generate_manim_animation"
+   ],
+   "lives": [
+    "render-*.py",
+    "anim_*.py"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "computed:agentic_core/synthesis/content_production.py:produce_scientific_draft",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/synthesis/content_production.py:produce_scientific_draft"
+   ],
+   "lives": [
+    "draft_*.md",
+    "draft-*.md"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "computed:agentic_core/vbs/dcms.py:_marker_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/vbs/dcms.py:_marker_path"
+   ],
+   "lives": [
+    "dcms_ledger.created",
+    "dcms_ledger.anchor.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "computed:agentic_core/vbs/qms.py:_load_state",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/vbs/qms.py:_load_state"
+   ],
+   "lives": [],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "computed:agentic_core/vbs/qms.py:_save_state",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/vbs/qms.py:_save_state"
+   ],
+   "lives": [
+    "qms_state_*.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "dcms_ledger.anchor.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/vbs/dcms.py:_anchor_path"
+   ],
+   "lives": [
+    "dcms_ledger.anchor.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "dcms_ledger.jsonl",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/vbs/dcms.py:_store_path"
+   ],
+   "lives": [
+    "dcms_ledger.jsonl"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "dcms_registry.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/vbs/dcms.py:_old_store_path"
+   ],
+   "lives": [
+    "dcms_registry.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "deliverable_costs.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/pricing.py:_path"
+   ],
+   "lives": [
+    "deliverable_costs.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "deliverables.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/deliverables.py:<module>"
+   ],
+   "lives": [
+    "deliverables.json"
+   ],
+   "reached": true,
+   "fields": [
+    "$[*].brief",
+    "$[*].content",
+    "$[*].owner_id",
+    "$[*].title",
+    "$[*].versions[*].brief",
+    "$[*].versions[*].content"
+   ],
+   "kept": "an entity record of the entity the person founded: kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817); the drill removes nothing from an entity record. OWNER RULING 2026-11-27 (W1501, decision 19): what a person's erasure does to a living entity they own goes to the solicitor (FU-1817); meanwhile the erasure drill reports and removes nothing from an entity record. (an entity's deliverables)",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "delivery_acceptances.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/swarm.py:<module>"
+   ],
+   "lives": [
+    "delivery_acceptances.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "digital_twins",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/digital_twin.py:<module>"
+   ],
+   "lives": [
+    "digital_twins/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "economy",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/transformation.py:_evidence_counts",
+    "agentic_core/economy/ledger.py:<module>"
+   ],
+   "lives": [
+    "economy/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "economy_charity_directives.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/economy/charity.py:<module>"
+   ],
+   "lives": [
+    "economy_charity_directives.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "economy_charity_signals.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/economy/charity.py:<module>"
+   ],
+   "lives": [
+    "economy_charity_signals.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "economy_gate_locks",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/economy/governance.py:_gate_lock"
+   ],
+   "lives": [
+    "economy_gate_locks/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "economy_owner_accruals_pending.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/economy/owner_payments.py:<module>"
+   ],
+   "lives": [
+    "economy_owner_accruals_pending.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "economy_owner_payments.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/economy/owner_payments.py:<module>"
+   ],
+   "lives": [
+    "economy_owner_payments.json"
+   ],
+   "reached": true,
+   "fields": [
+    "$.*.owner"
+   ],
+   "kept": "a ledger posting: a past record is never repriced or removed",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "economy_pending_transfers.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/economy/transfers.py:<module>"
+   ],
+   "lives": [
+    "economy_pending_transfers.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "economy_venture_funding_share.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/economy/ventures.py:_share_store"
+   ],
+   "lives": [
+    "economy_venture_funding_share.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "economy_ventures_portfolio.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/economy/ventures.py:<module>"
+   ],
+   "lives": [
+    "economy_ventures_portfolio.json"
+   ],
+   "reached": true,
+   "fields": [
+    "$.*.holdings.*.name"
+   ],
+   "kept": "a ledger posting (the ventures portfolio): never repriced or removed",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "economy_waterfall_overrides.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/economy/metabolism.py:<module>"
+   ],
+   "lives": [
+    "economy_waterfall_overrides.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "entity_signatures.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/entity_specialists.py:_signed_path"
+   ],
+   "lives": [
+    "entity_signatures.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "entity_specialists.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/entity_specialists.py:_path"
+   ],
+   "lives": [
+    "entity_specialists.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "evolution_proposals.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/v191/evolution.py:<module>"
+   ],
+   "lives": [
+    "evolution_proposals.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "federation_twins.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/integration_surface.py:spawn_twin",
+    "agentic_core/api/integration_surface.py:federation_twins"
+   ],
+   "lives": [
+    "federation_twins.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "feedback.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/v200/contribute.py:<module>"
+   ],
+   "lives": [
+    "feedback.json"
+   ],
+   "reached": true,
+   "fields": [
+    "$[*].owner_id",
+    "$[*].text"
+   ],
+   "erasure": {
+    "method": "agentic_core.retention.erase: feedback notes",
+    "key": "the account's name (owner_id)"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "forecasts_cache.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/products.py:_forecast_path"
+   ],
+   "lives": [
+    "forecasts_cache.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "forge_runs.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/forge.py:<module>"
+   ],
+   "lives": [
+    "forge_runs.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "frontier/platform_sessions.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/integration_surface.py:iot_devices"
+   ],
+   "lives": [
+    "frontier/platform_sessions.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "genesis_journeys",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/genesis.py:_journey_store"
+   ],
+   "lives": [
+    "genesis_journeys/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "genome_engine/constitution.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/layers/l1_identity/genome_engine.py:<module>"
+   ],
+   "lives": [
+    "genome_engine/constitution.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "genomes",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/organism_status.py:_genome_state",
+    "agentic_core/organism/genome.py:<module>"
+   ],
+   "lives": [
+    "genomes/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "governance/protected_entities.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/economy/turnover.py:protected_state",
+    "agentic_core/economy/turnover.py:_ruling"
+   ],
+   "lives": [
+    "governance/protected_entities.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "handoffs",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/agent_hub.py:<module>"
+   ],
+   "lives": [
+    "handoffs/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "hifz_progress",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/religious_domain/api.py:<module>"
+   ],
+   "lives": [
+    "hifz_progress/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "horizon/asset_index.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/horizon/archive.py:_store"
+   ],
+   "lives": [
+    "horizon/asset_index.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "horizon/consumption.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/horizon/consumption.py:_store"
+   ],
+   "lives": [
+    "horizon/consumption.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "horizon/inbox",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/horizon/archive.py:_inbox"
+   ],
+   "lives": [
+    "horizon/inbox/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "horizon/intent.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/horizon/kernel.py:_store"
+   ],
+   "lives": [
+    "horizon/intent.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "horizon/lessons.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/horizon/muhasabah.py:_store"
+   ],
+   "lives": [
+    "horizon/lessons.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "ingestion_registry.json",
+   "kind": "data_root_join",
+   "writer": [
+    "agentic_core/ingestion/api.py:__init__"
+   ],
+   "lives": [
+    "ingestion_registry.json"
+   ],
+   "reached": true,
+   "fields": [
+    "$[*].extracted_text",
+    "$[*].filename",
+    "$[*].owner_id"
+   ],
+   "erasure": {
+    "method": "agentic_core.retention.erase: uploads: registry rows and their bytes",
+    "key": "the account's name (owner_id)"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "integration",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/integration_surface.py:<module>"
+   ],
+   "lives": [
+    "integration/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "interactions.db",
+   "kind": "data_root_join",
+   "writer": [
+    "agentic_core/store_paths.py:<module>",
+    "agentic_core/store_paths.py:INTERACTIONS_DB"
+   ],
+   "lives": [
+    "interactions.db"
+   ],
+   "reached": true,
+   "fields": [
+    "sqlite pages"
+   ],
+   "erasure": {
+    "method": "agentic_core.retention.erase: the interaction log (deleted under secure_delete, then VACUUM)",
+    "key": "the account's name (owner_id)"
+   },
+   "unattributed": "a deliverable's model call (POST /api/v1/deliverables/produce) keeps its prompt here with no owner, so an erasure by the owner's key does not reach those rows: registered by title (\"A deliverable's model call keeps the person's brief in the AI memory store and the interaction log with no owner, so an erasure cannot reach it\")",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "journey_artefacts",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/develop_artefact.py:_store"
+   ],
+   "lives": [
+    "journey_artefacts/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "jwt_secret.key",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/auth/core.py:<module>"
+   ],
+   "lives": [
+    "jwt_secret.key"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "l7_registry.json",
+   "kind": "data_root_join",
+   "writer": [
+    "agentic_core/store_paths.py:<module>",
+    "agentic_core/store_paths.py:L7_REGISTRY_FILE"
+   ],
+   "lives": [
+    "l7_registry.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "law_reads/reads.jsonl",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/legal/reads.py:_file"
+   ],
+   "lives": [
+    "law_reads/reads.jsonl"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "legal/artefacts.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/legal/specialist.py:_store"
+   ],
+   "lives": [
+    "legal/artefacts.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "living_vsbs.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/economy/living_vsbs.py:<module>"
+   ],
+   "lives": [
+    "living_vsbs.json"
+   ],
+   "reached": true,
+   "fields": [
+    "$.*.name",
+    "$.*.owner"
+   ],
+   "kept": "an entity record of the entity the person founded: kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817); the drill removes nothing from an entity record. OWNER RULING 2026-11-27 (W1501, decision 19): what a person's erasure does to a living entity they own goes to the solicitor (FU-1817); meanwhile the erasure drill reports and removes nothing from an entity record. (the roster of living entities: its name and owner)",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "logs",
+   "kind": "data_root_join",
+   "writer": [
+    "agentic_core/store_paths.py:<module>",
+    "agentic_core/store_paths.py:LOG_DIR"
+   ],
+   "lives": [
+    "logs/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "marketplace",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/marketplace.py:<module>"
+   ],
+   "lives": [
+    "marketplace/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "marketplace/receipts",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/marketplace.py:purchase_listing"
+   ],
+   "lives": [
+    "marketplace/receipts/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "meeting_log.json",
+   "kind": "data_root_join",
+   "writer": [
+    "agentic_core/store_paths.py:<module>",
+    "agentic_core/store_paths.py:MEETING_LOG_FILE"
+   ],
+   "lives": [
+    "meeting_log.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "memory.json",
+   "kind": "data_root_join",
+   "writer": [
+    "agentic_core/store_paths.py:<module>",
+    "agentic_core/store_paths.py:MEMORY_FILE"
+   ],
+   "lives": [
+    "memory.json"
+   ],
+   "reached": true,
+   "fields": [
+    "$[*].metadata.owner_id",
+    "$[*].text"
+   ],
+   "erasure": {
+    "method": "agentic_core.retention.erase: the AI memory store",
+    "key": "the account's name (metadata.owner_id)"
+   },
+   "unattributed": "a deliverable's model call (POST /api/v1/deliverables/produce) keeps its prompt here with no owner, so an erasure by the owner's key does not reach those rows: registered by title (\"A deliverable's model call keeps the person's brief in the AI memory store and the interaction log with no owner, so an erasure cannot reach it\")",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "meta/gaas_v5_ueg.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/gaas/v5/ueg.py:_default_ueg_path"
+   ],
+   "lives": [
+    "meta/gaas_v5_ueg.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: the UEG chain's entries carry ids and hashes, and the drive's canary did not reach it",
+   "kept": "the UEG chain: kept by rule, a hash chain; verify_chain still verifies after an erasure and its count does not fall",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "meta/genome_ledger.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/genetic_immune/genomic_registry.py:_default_ledger_path"
+   ],
+   "lives": [
+    "meta/genome_ledger.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "meta/ueg_graph.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ueg/ueg_manager.py:__init__"
+   ],
+   "lives": [
+    "meta/ueg_graph.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "method_amendments.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/method.py:_amendments_path"
+   ],
+   "lives": [
+    "method_amendments.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "method_breaches.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/method.py:_breach_path"
+   ],
+   "lives": [
+    "method_breaches.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "model_baselines.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/native_ai.py:_baseline_store"
+   ],
+   "lives": [
+    "model_baselines.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "model_health_baselines.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/operational_excellence.py:<module>"
+   ],
+   "lives": [
+    "model_health_baselines.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "model_lifecycle.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ai/native/model_resource.py:_lifecycle_path"
+   ],
+   "lives": [
+    "model_lifecycle.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "names_history.json",
+   "kind": "beside_a_store",
+   "writer": [
+    "agentic_core/auth/names.py:path"
+   ],
+   "lives": [
+    "names_history.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "kept": "kept by rule: a removed name stays refused to anyone else (W1711), since the records the rules keep still carry it; it holds names and account ids, no words",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "operations_outcomes.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/operational_excellence.py:<module>"
+   ],
+   "lives": [
+    "operations_outcomes.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "org_cascade_runs.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/board.py:_director_grounding",
+    "agentic_core/api/swarm.py:_run_scopes",
+    "agentic_core/api/swarm.py:cascade_runs",
+    "agentic_core/api/swarm.py:cascade_orchestration",
+    "agentic_core/api/swarm.py:accept_delivery",
+    "agentic_core/api/waiting.py:_deliveries",
+    "agentic_core/api/waiting.py:_catalogue"
+   ],
+   "lives": [
+    "org_cascade_runs.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "organism_autonomy.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/organism/heartbeat.py:_autonomy_store"
+   ],
+   "lives": [
+    "organism_autonomy.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "organism_config.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ai/gateway.py:<module>",
+    "agentic_core/organism/reconfiguration.py:<module>"
+   ],
+   "lives": [
+    "organism_config.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "organism_config_history.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/organism/reconfiguration.py:<module>"
+   ],
+   "lives": [
+    "organism_config_history.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "owner_release_records.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/religious_domain/approval_pack.py:_release_path"
+   ],
+   "lives": [
+    "owner_release_records.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "projects",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/v290/realms.py:<module>",
+    "agentic_core/projects/api.py:<module>"
+   ],
+   "lives": [
+    "projects/*"
+   ],
+   "reached": true,
+   "fields": [
+    "$.description",
+    "$.first_description",
+    "$.owner_id",
+    "$.title"
+   ],
+   "erasure": {
+    "method": "agentic_core.retention.erase: the person's projects",
+    "key": "the account's name (owner_id)"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "proposals",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/projects/api.py:<module>"
+   ],
+   "lives": [
+    "proposals/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "proposed_catalogue.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/swarm.py:cascade_orchestration",
+    "agentic_core/api/waiting.py:_catalogue"
+   ],
+   "lives": [
+    "proposed_catalogue.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "qep_gamification",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/religious_domain/api.py:<module>"
+   ],
+   "lives": [
+    "qep_gamification/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "qep_intel",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/qep_intelligence.py:<module>"
+   ],
+   "lives": [
+    "qep_intel/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "qep_production.json",
+   "kind": "data_root_join",
+   "writer": [
+    "agentic_core/reactor/religion/qep_flagship.py:__init__"
+   ],
+   "lives": [
+    "qep_production.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "qms_state_vbs.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/waiting.py:_defects"
+   ],
+   "lives": [
+    "qms_state_vbs.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "quran_cache",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/religious_domain/api.py:<module>"
+   ],
+   "lives": [
+    "quran_cache/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "resource_compositions.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/resource_fabric.py:<module>"
+   ],
+   "lives": [
+    "resource_compositions.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "revenue_events.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/economy/revenue.py:<module>"
+   ],
+   "lives": [
+    "revenue_events.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "review_access_uses.json",
+   "kind": "beside_a_store",
+   "writer": [
+    "agentic_core/auth/review_accounts.py:uses_path"
+   ],
+   "lives": [
+    "review_access_uses.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "kept": "kept by rule as the record of review access used (W1950); no words",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "review_accounts_log.jsonl",
+   "kind": "beside_a_store",
+   "writer": [
+    "agentic_core/auth/review_accounts.py:log_path"
+   ],
+   "lives": [
+    "review_accounts_log.jsonl"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "kept": "kept by rule as the record of who was given review access and when (W1950); it names made-up review accounts, no words",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "review_calibration_runs.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/_review_calibration.py:_runs_path"
+   ],
+   "lives": [
+    "review_calibration_runs.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "review_tier_records.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/_review_tier.py:_path"
+   ],
+   "lives": [
+    "review_tier_records.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "root:ACH_HANDOFFS_DIR",
+   "kind": "movable_root",
+   "writer": [
+    "agentic_core/api/agent_hub.py:<module>"
+   ],
+   "lives": [],
+   "moves": "ACH_HANDOFFS_DIR",
+   "same_store_as": "handoffs",
+   "reached": false,
+   "why_not_reached": "a root, not a store: the variable moves the store named in same_store_as, whose entry says what the drive reached; the drive points it inside its fresh root",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "root:ACH_MESSAGES_DIR",
+   "kind": "movable_root",
+   "writer": [
+    "agentic_core/api/agent_hub.py:<module>"
+   ],
+   "lives": [],
+   "moves": "ACH_MESSAGES_DIR",
+   "same_store_as": "agent_messages",
+   "reached": false,
+   "why_not_reached": "a root, not a store: the variable moves the store named in same_store_as, whose entry says what the drive reached; the drive points it inside its fresh root",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "root:ACH_REGISTRY_DIR",
+   "kind": "movable_root",
+   "writer": [
+    "agentic_core/api/agent_hub.py:<module>"
+   ],
+   "lives": [],
+   "moves": "ACH_REGISTRY_DIR",
+   "same_store_as": "agent_registry",
+   "reached": false,
+   "why_not_reached": "a root, not a store: the variable moves the store named in same_store_as, whose entry says what the drive reached; the drive points it inside its fresh root",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "root:LISTINGS_DIR",
+   "kind": "movable_root",
+   "writer": [
+    "agentic_core/api/marketplace.py:<module>"
+   ],
+   "lives": [],
+   "moves": "LISTINGS_DIR",
+   "same_store_as": "marketplace",
+   "reached": false,
+   "why_not_reached": "a root, not a store: the variable moves the store named in same_store_as, whose entry says what the drive reached; the drive points it inside its fresh root",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "root:PROJECTS_DIR",
+   "kind": "movable_root",
+   "writer": [
+    "agentic_core/api/v290/realms.py:<module>",
+    "agentic_core/config.py:<module>",
+    "agentic_core/projects/api.py:<module>"
+   ],
+   "lives": [],
+   "moves": "PROJECTS_DIR",
+   "same_store_as": "projects",
+   "reached": false,
+   "why_not_reached": "a root, not a store: the variable moves the store named in same_store_as, whose entry says what the drive reached; the drive points it inside its fresh root",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "root:PROPOSALS_DIR",
+   "kind": "movable_root",
+   "writer": [
+    "agentic_core/projects/api.py:<module>"
+   ],
+   "lives": [],
+   "moves": "PROPOSALS_DIR",
+   "same_store_as": "proposals",
+   "reached": false,
+   "why_not_reached": "a root, not a store: the variable moves the store named in same_store_as, whose entry says what the drive reached; the drive points it inside its fresh root",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "root:SYNTHESIS_OUTPUT_DIR",
+   "kind": "movable_root",
+   "writer": [
+    "agentic_core/projects/api.py:<module>"
+   ],
+   "lives": [],
+   "moves": "SYNTHESIS_OUTPUT_DIR",
+   "same_store_as": "synthesis_outputs",
+   "reached": false,
+   "why_not_reached": "a root, not a store: the variable moves the store named in same_store_as, whose entry says what the drive reached; the drive points it inside its fresh root",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "root:WORKSTATION_UEG_PATH",
+   "kind": "movable_root",
+   "writer": [
+    "agentic_core/gaas/v5/ueg.py:_default_ueg_path",
+    "agentic_core/gaas/v5/ueg.py:_initialise"
+   ],
+   "lives": [],
+   "moves": "WORKSTATION_UEG_PATH",
+   "same_store_as": "meta/gaas_v5_ueg.json",
+   "reached": false,
+   "why_not_reached": "a root, not a store: the variable moves the store named in same_store_as, whose entry says what the drive reached; the drive points it inside its fresh root",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "safeguarding_queue.jsonl",
+   "kind": "beside_a_store",
+   "writer": [
+    "agentic_core/auth/child_accounts.py:queue_path"
+   ],
+   "lives": [
+    "safeguarding_queue.jsonl"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: the drive's people are adults; a child's account is made by its guardian (W1958) and is driven by test_w1958_",
+   "kept": "kept by rule as a safeguarding record: a child's \"tell someone\" message is kept for the safeguarding lead after a guardian's withdrawal too (W1958; its review asked for this entry)",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "scholar_pack_decisions.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/religious_domain/approval_pack.py:_store_path"
+   ],
+   "lives": [
+    "scholar_pack_decisions.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "scholar_review.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/scholar_review.py:_review_path"
+   ],
+   "lives": [
+    "scholar_review.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "scholar_roster.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/scholar_review.py:_roster_path"
+   ],
+   "lives": [
+    "scholar_roster.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "scholar_roster_retired.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/scholar_review.py:retired",
+    "agentic_core/api/scholar_review.py:retire_scholar"
+   ],
+   "lives": [
+    "scholar_roster_retired.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "sign_in_days.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/auth/sign_in_days.py:_path"
+   ],
+   "lives": [
+    "sign_in_days.json"
+   ],
+   "reached": true,
+   "fields": [
+    "$[key]"
+   ],
+   "erasure": {
+    "method": "agentic_core.retention.erase: sign-in days",
+    "key": "the account's id"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "sovereign_evolution_roadmap.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/sovereign_evolution.py:<module>"
+   ],
+   "lives": [
+    "sovereign_evolution_roadmap.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "support_claims.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/support_claims.py:_path"
+   ],
+   "lives": [
+    "support_claims.json"
+   ],
+   "reached": true,
+   "fields": [
+    "$[*].artefact.title",
+    "$[*].named_owner.owner",
+    "$[*].raised_by",
+    "$[*].what_is_wrong"
+   ],
+   "erasure": {
+    "method": "agentic_core.retention.erase: support claims",
+    "key": "the account's name (raised_by)"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "support_tickets.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/support/tickets.py:_store"
+   ],
+   "lives": [
+    "support_tickets.json"
+   ],
+   "reached": true,
+   "fields": [
+    "$[*].answer.text",
+    "$[*].query",
+    "$[*].user_id"
+   ],
+   "erasure": {
+    "method": "agentic_core.retention.erase: support tickets",
+    "key": "the account's name (user_id)"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "swarm_cascades.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/resource_fabric.py:<module>"
+   ],
+   "lives": [
+    "swarm_cascades.json"
+   ],
+   "reached": true,
+   "fields": [
+    "$[*].context",
+    "$[*].name",
+    "$[*].owner_id"
+   ],
+   "kept": "an entity record of the entity the person founded: kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817); the drill removes nothing from an entity record. OWNER RULING 2026-11-27 (W1501, decision 19): what a person's erasure does to a living entity they own goes to the solicitor (FU-1817); meanwhile the erasure drill reports and removes nothing from an entity record. (the entity's cascades)",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "swarm_runs.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/swarm.py:<module>"
+   ],
+   "lives": [
+    "swarm_runs.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "synthesis_outputs",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/projects/api.py:<module>",
+    "agentic_core/synthesis/api.py:__init__"
+   ],
+   "lives": [
+    "synthesis_outputs/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "tier_development.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/board.py:_director_grounding",
+    "agentic_core/api/swarm.py:cascade_orchestration"
+   ],
+   "lives": [
+    "tier_development.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "tier_identity.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/swarm.py:cascade_orchestration"
+   ],
+   "lives": [
+    "tier_identity.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "token_ledger_snapshot.json",
+   "kind": "data_root_join",
+   "writer": [
+    "agentic_core/commercial/token_ledger.py:__init__"
+   ],
+   "lives": [
+    "token_ledger_snapshot.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "transformation_runs",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/transformation_orchestration.py:<module>"
+   ],
+   "lives": [
+    "transformation_runs/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "ueg_audit.log",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ueg/logger.py:__init__"
+   ],
+   "lives": [
+    "ueg_audit.log"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "ueg_native_ai.log",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ueg/registry.py:<module>"
+   ],
+   "lives": [
+    "ueg_native_ai.log"
+   ],
+   "reached": true,
+   "fields": [
+    "$line.payload.actor",
+    "$line.payload.data.named_owner",
+    "$line.payload.data.subject",
+    "$line.payload.data.user_id"
+   ],
+   "kept": "a hash chain (each line hashes the one before): a line removed breaks it, as the UEG chain's would; not decided: the Owner's",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "uploads",
+   "kind": "data_root_join",
+   "writer": [
+    "agentic_core/ingestion/api.py:__init__"
+   ],
+   "lives": [
+    "uploads/*"
+   ],
+   "reached": true,
+   "fields": [
+    "bytes"
+   ],
+   "erasure": {
+    "method": "agentic_core.retention.erase, with ingestion_registry.json's rows: each row's bytes",
+    "key": "the account's name (the row's owner_id)"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "user_satisfaction.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/support/satisfaction.py:_store"
+   ],
+   "lives": [
+    "user_satisfaction.json"
+   ],
+   "reached": true,
+   "fields": [
+    "$[*].comment",
+    "$[*].given_by",
+    "$[*].subject"
+   ],
+   "erasure": {
+    "method": "agentic_core.retention.erase: support ratings",
+    "key": "the account's name (given_by)"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "user_workspace",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/user_workspace.py:<module>"
+   ],
+   "lives": [
+    "user_workspace/*"
+   ],
+   "reached": true,
+   "fields": [
+    "$.history[*].output",
+    "$.history[*].prompt",
+    "$.owner_id",
+    "$.prefs.note",
+    "$.profile.about_you",
+    "$.profile.goals"
+   ],
+   "erasure": {
+    "method": "agentic_core.retention.erase: the workspace and the profile (one file per account)",
+    "key": "the account's name"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "users.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/auth/core.py:<module>",
+    "agentic_core/auth/erase_person.py:main",
+    "agentic_core/auth/recover_account.py:main",
+    "agentic_core/auth/remove_account.py:main",
+    "agentic_core/auth/remove_account.py:remove",
+    "agentic_core/auth/review_accounts.py:_store",
+    "agentic_core/auth/revoke_access.py:main",
+    "agentic_core/auth/revoke_access.py:revoke",
+    "agentic_core/auth/set_password.py:main"
+   ],
+   "lives": [
+    "users.json"
+   ],
+   "reached": true,
+   "fields": [
+    "$.*.user_id",
+    "$.*.username",
+    "$[key]"
+   ],
+   "erasure": {
+    "method": "agentic_core.retention.erase, last: remove_account.remove (the name recorded as removed in the names' history, W1711, and refused to anyone else)",
+    "key": "the account's name"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "vsb_board_packs",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/vsb.py:<module>"
+   ],
+   "lives": [
+    "vsb_board_packs/*"
+   ],
+   "reached": true,
+   "fields": [
+    "$.layers.action_plan.board.chief.title",
+    "$.layers.action_plan.board.owner",
+    "$.layers.action_plan.board.vision_summary",
+    "$.layers.constitutional.mission",
+    "$.layers.constitutional.vision",
+    "$.name",
+    "$.owner_id"
+   ],
+   "kept": "an entity record of the entity the person founded: kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817); the drill removes nothing from an entity record. OWNER RULING 2026-11-27 (W1501, decision 19): what a person's erasure does to a living entity they own goes to the solicitor (FU-1817); meanwhile the erasure drill reports and removes nothing from an entity record. (the entity's board packs)",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "vsb_compliance_history.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/avatars/api.py:_vsb_grounding",
+    "agentic_core/economy/living_vsbs.py:<module>",
+    "agentic_core/organism/heartbeat.py:screen_living_vsb",
+    "agentic_core/organism/heartbeat.py:_compliance_beat"
+   ],
+   "lives": [
+    "vsb_compliance_history.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "vsb_contracts.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/economy.py:_contracts_path"
+   ],
+   "lives": [
+    "vsb_contracts.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "vsb_entities",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/organism_status.py:_vsb_state",
+    "agentic_core/api/synthesis_studio.py:<module>",
+    "agentic_core/api/vsb.py:<module>"
+   ],
+   "lives": [
+    "vsb_entities/*"
+   ],
+   "reached": true,
+   "fields": [
+    "$.board.chief.title",
+    "$.board.owner",
+    "$.board.vision_summary",
+    "$.challenge",
+    "$.genome_spec.problem",
+    "$.name",
+    "$.native_swarm.name",
+    "$.owner_id",
+    "$.swarm_config.CEO"
+   ],
+   "kept": "an entity record of the entity the person founded: kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817); the drill removes nothing from an entity record. OWNER RULING 2026-11-27 (W1501, decision 19): what a person's erasure does to a living entity they own goes to the solicitor (FU-1817); meanwhile the erasure drill reports and removes nothing from an entity record.",
+   "entity_fields": [
+    {
+     "field": "challenge",
+     "kept": "kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)"
+    },
+    {
+     "field": "genesis_journey",
+     "kept": "kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)"
+    },
+    {
+     "field": "genesis_blueprint",
+     "kept": "kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)"
+    },
+    {
+     "field": "ceo_specification",
+     "kept": "kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)"
+    },
+    {
+     "field": "body_sources",
+     "kept": "kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)"
+    },
+    {
+     "field": "owner_id",
+     "kept": "kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)"
+    },
+    {
+     "field": "owner_edits",
+     "kept": "kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)"
+    },
+    {
+     "field": "deliverables",
+     "kept": "kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)"
+    },
+    {
+     "field": "specialists",
+     "kept": "kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)"
+    },
+    {
+     "field": "the debate record",
+     "kept": "kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)"
+    },
+    {
+     "field": "GMP bodies",
+     "kept": "kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)"
+    },
+    {
+     "field": "agreements",
+     "kept": "kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)"
+    },
+    {
+     "field": "assets",
+     "kept": "kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)"
+    }
+   ],
+   "drill_removes_nothing": true,
+   "decision": "OWNER RULING 2026-11-27 (W1501, decision 19): what a person's erasure does to a living entity they own goes to the solicitor (FU-1817); meanwhile the erasure drill reports and removes nothing from an entity record.",
+   "dead_entity": "The Owner's ruling of 2026-11-22 keeps a dead (retired) entity's economics with the person's identifying fields removed. The tree does not do that today: a retirement (agentic_core/economy/turnover.py) conserves the balance and sets the life-cycle state, and no field of the record is removed. Nothing is built for it here.",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "vsb_repos",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/vsb.py:<module>"
+   ],
+   "lives": [
+    "vsb_repos/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "work_budget.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/molecular/work_budget.py:_store"
+   ],
+   "lives": [
+    "work_budget.json"
+   ],
+   "reached": true,
+   "fields": [
+    "$.owners[key]"
+   ],
+   "erasure": {
+    "method": "agentic_core.retention.erase: the work budget's per-owner figure",
+    "key": "the account's name"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  }
+ ],
+ "pending": [
+  {
+   "store": "people/seats.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/people.py:_seats_path"
+   ],
+   "lives": [
+    "people/seats.json"
+   ],
+   "status": "built in M11 (in review)",
+   "reached": false,
+   "why_not_reached": "not in this tree: M11's store, built in M11 (in review); the walk finds it once M11 lands, and this entry then stands for it",
+   "holds": "per entity and seat: a person fill's display label and account id, who entered it and when",
+   "erasure": {
+    "method": "agentic_core.retention.erase: a seat's person fill (people/seats.json)",
+    "key": "the account's id (the fill's account_id)"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "people/pay_runs.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/people.py:_runs_path"
+   ],
+   "lives": [
+    "people/pay_runs.json"
+   ],
+   "status": "built in M11 (in review)",
+   "reached": false,
+   "why_not_reached": "not in this tree: M11's store, built in M11 (in review); the walk finds it once M11 lands, and this entry then stands for it",
+   "holds": "per entity: a pay run's lines (seat and amount), who composed it and when, its Change Control id",
+   "kept": "a pay run is a ledger posting's record of the entity it was composed for, kept with who composed it: a past record is never repriced or removed; kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  }
+ ]
+}

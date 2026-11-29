@@ -145,8 +145,17 @@ export const CareHub: React.FC = () => {
                 resultKey="assessment"
                 submitLabel="Assess risk"
                 refinable={false}
-                renderExtra={(r: any) => r.score && (
+                renderExtra={(r: any) => r.held ? (
+                  // W1718 (FU-1887) - a score for someone's care is held: the server's 999 line first, then that it
+                  // is held for a named reviewer; nothing of the score is in the answer, so nothing of it is drawn
+                  <div className="p-4 rounded-xl bg-slate-950 border border-vital/40 space-y-2" data-testid="care-held">
+                    <p className="text-[11px] text-vital font-bold" data-testid="care-held-said">{r.said}</p>
+                    <p className="text-[11px] text-slate-300" data-testid="care-held-reason">{r.held_said}</p>
+                  </div>
+                ) : r.score && (
                   <div className="p-4 rounded-xl bg-slate-950 border border-slate-900 space-y-2" data-testid="care-score">
+                    {/* W1718 - a training score is labelled first, in the server's words */}
+                    {r.label && <p className="text-[10px] text-amber-400 font-black" data-testid="care-training-label">{r.label}</p>}
                     {/* W457 (P1.9) — the computed score renders FIRST; W1733 - the text below it holds typed lines only, and nothing interprets the score */}
                     {r.score.available === false ? (
                       <p className="text-[10px] text-amber-400 font-bold">{r.score.note}</p>
@@ -188,6 +197,9 @@ export const CareHub: React.FC = () => {
                   // W1733 (FU-1886) - each entry goes to its own door: only a score comes here; the frames go to the care plan tab and
                   // the safeguarding entry to its tab. Nothing here is composed, so no clinical context is asked for.
                   { name: 'tool', label: 'Tool (news2 computes a score and nothing is composed; the care frames are used through the care plan tab and safeguarding through its own tab; must and waterlow are withheld on their owners terms and the falls count is retired)', type: 'select', options: ['news2'], optionLabels: toolNames, default: 'news2' },
+                  // W1718 - what the score is for is asked, never assumed: someone's care is held for a named reviewer
+                  { name: 'purpose', label: 'What is this score for? (someone\'s care is held for a named reviewer; training shows it, labelled)', type: 'select', options: ['direct_care', 'training'], optionLabels: { direct_care: 'Someone\'s care (held for a named reviewer)', training: 'Training with made-up observations' }, default: 'direct_care' },
+                  { name: 'reviewer', label: 'Clinical reviewer from the roster (optional; with sign-in on the held score is kept for them)', type: 'text', placeholder: 'the reviewer\'s account' },
                   { name: 'patient_data', label: 'Observations / data (key: value per line)', type: 'keyvalue', default: 'resp_rate: \nspo2: \noxygen: air\nsystolic_bp: \npulse: \ntemp: \nconsciousness: alert' },
                 ]}
               />

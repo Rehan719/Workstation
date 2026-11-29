@@ -42,3 +42,138 @@ def mounted_paths() -> Tuple[Optional[Set[str]], Dict[str, Any]]:
     census["basis"] = (f"{len(paths)} distinct paths: the OpenAPI schema's {len(schema)} plus the "
                        f"{len(flat)} flat routes' paths (a route hidden from the schema is counted if flat)")
     return paths, census
+
+
+#  ══ W1719 (merged round M12; FU-1972, P4.1) - THE ISOLATION CENSUS ═══════════════════════════════════════════════════
+#  Every mounted route keyed on a record id - a path parameter, or a field of a write's body or query that names a
+#  record - is classified, so a new one with no class fails the census (test_w1719_):
+#  DRIVEN   - test_w1719_ holds a recipe that makes the first person's record of that kind through the real routes;
+#             the second person's call with the first person's id is driven and answered as for an id that names no
+#             record (the same status; when both are 200, the same body once the id and per-call fields are read out);
+#  CATALOGUE - the parameter is a published catalogue's key, not a person's record (each says whose catalogue);
+#  PLATFORM - the record is the platform's own, read by every account by design (each says the ruling or row);
+#  ENTITY   - an entity's id, driven as a second person by test_w1075_ (reused, never duplicated: GET and POST);
+#  RETIRED  - the route answers 410 to everyone;
+#  NOT_DRIVEN_YET - a person's record whose recipe is not built yet: named, with the date, by one registered P4.1 row
+#             (by title: NOT_DRIVEN_ROW), never marked CATALOGUE or PLATFORM to pass.
+#  The census is a reading: it drives nothing; the guard drives the DRIVEN kinds. Module-level state shared across the
+#  process is listed in agentic_core/retention.py's PROCESS_MEMORY (one list, read by the register and by this census).
+DRIVEN, CATALOGUE, PLATFORM, ENTITY, RETIRED, NOT_DRIVEN_YET = (
+    "DRIVEN", "CATALOGUE", "PLATFORM", "ENTITY", "RETIRED", "NOT_DRIVEN_YET")
+#  test_w1075_'s entity parameters (its ENTITY set and its rule: "vsb" in the name, or ending in entity_id)
+ENTITY_PARAMS = {"vsb_id", "entity_id", "twin_id", "scope", "vid", "from_vsb", "to_vsb", "parent_id", "target_vsb",
+                 "vsb", "entity", "parent_vsb", "child_vsb", "source_vsb", "target_id", "client_vsb", "provider_vsb"}
+NOT_DRIVEN_ROW = ("The isolation census names routes keyed on a person's record that no recipe drives yet as a second "
+                  "person")
+_DATED = "not driven yet (2026-11-29): no recipe makes the first person's record of this kind in test_w1719_"
+_REVIEW = ("the review register's tier and a reviewer agent's calibration are the platform's own, shown to every "
+           "account before a tool is used (OWNER RULING 2026-10-12, P5.15 RELEASE; W925)")
+KINDS = {
+    #  DRIVEN (test_w1719_'s RECIPES make each)
+    "project_id": (DRIVEN, "a person's project"),
+    "deliverable_id": (DRIVEN, "a person's deliverable"),
+    "claim_id": (DRIVEN, "a person's support claim"),
+    "hold_id": (DRIVEN, "a person's held care score (W1718)"),
+    "file_id": (DRIVEN, "a person's upload"),
+    "record_id": (DRIVEN, "a person's GMP record (W1713)"),
+    "cca_id": (DRIVEN, "a person's change request"),
+    "ticket_id": (DRIVEN, "a person's support ticket"),
+    "treaty_id": (DRIVEN, "a treaty draft a person made (kept in process memory: retention.PROCESS_MEMORY)"),
+    "session_id": (DRIVEN, "a person's avatar session"),
+    #  CATALOGUE
+    "surah_number": (CATALOGUE, "the Quran's surah number: the published mushaf's order (the Tanzil text, W1730)"),
+    "ayah_number": (CATALOGUE, "an ayah's number within its surah, in the same published text"),
+    "kind": (CATALOGUE, "a statute's type in the legislation.gov.uk address (W1722)"),
+    "year": (CATALOGUE, "a statute's year in the legislation.gov.uk address (W1722)"),
+    "number": (CATALOGUE, "a statute's number in the legislation.gov.uk address (W1722)"),
+    "section": (CATALOGUE, "a statute's section in the legislation.gov.uk address (W1722)"),
+    "base_path": (CATALOGUE, "a GOV.UK guidance page's published path (W1724)"),
+    "citation": (CATALOGUE, "a judgment's neutral citation, as the National Archives publishes it (W1807)"),
+    "stage": (CATALOGUE, "a review gate's stage name, one of the gate's fixed stages (with its entity's id)"),
+    "name": (CATALOGUE, "a website page's name, one of the entity site's fixed pages (with its entity's id)"),
+    "feature": (CATALOGUE, "a child mode feature's name, one of child_accounts' fixed features (W1958)"),
+    "template_id": (CATALOGUE, "a legal template's id in the Law generator's fixed templates (legal/specialist.py)"),
+    #  PLATFORM
+    "tool": (PLATFORM, _REVIEW),
+    "agent": (PLATFORM, _REVIEW),
+    "lesson_id": (PLATFORM, "a lesson of the delivery method register (docs/DELIVERY_METHOD.json): the platform's "
+                            "own method, read by every account (W1795, the method door)"),
+}
+#  the parameters a route names a person's record by that no recipe drives yet: every one is NOT_DRIVEN_YET, under
+#  NOT_DRIVEN_ROW (one P4.1 row by title)
+for _k in ("aid", "cid", "run_id", "uid", "defect_id", "listing_id", "sid", "proposal_id", "rid", "user_id",
+           "resource_id", "specialist_id", "output_id", "scholar_id", "feedback_id", "artefact_id", "oid", "eid",
+           "agent_id", "handoff_id", "partner_id", "model_id", "allocation_id", "key_id", "username", "genome_id",
+           "transfer_id", "device_id", "mode_id", "child", "creator_id", "creation_id", "id", "ai_assistant_id",
+           "item_id", "agreement_id", "signatory_id", "sender_id", "objective_id", "engine_id", "genome_a_id",
+           "genome_b_id", "row_id", "round_id", "recommendation_id", "swarm_id", "holding_id", "node_id",
+           "artifact_id", "intent_id", "consumption_id", "journey_id"):
+    KINDS.setdefault(_k, (NOT_DRIVEN_YET, _DATED))
+#  M11's seats (agentic_core/api/people.py, built in M11, in review): PUT /api/v1/people/{vsb_id}/seats/{seat_id}/fill
+KINDS["seat_id"] = (NOT_DRIVEN_YET, _DATED + " (a seat of M11's, built in M11, in review: an entity's PUT, which "
+                                             "test_w1075_ does not drive)")
+#  one route's own class, where it is not its parameter's (each with why)
+ROUTE_CLASS = {
+    ("GET", "/api/v260/user/preferences"): (RETIRED, "W692: retired, 410 to everyone (USER_PREFERENCES_ROUTE_RETIRED)"),
+    ("GET", "/api/v260/user/recommendations"): (RETIRED, "W692: retired with the preferences route, 410 to everyone"),
+    ("POST", "/api/v260/user/activity"): (RETIRED, "W692: retired with the preferences route, 410 to everyone"),
+}
+#  fields of a body or query that are not a record's id
+NOT_A_RECORD = {"owner_id"}
+
+
+def _entityish(n: str) -> bool:
+    return n in ENTITY_PARAMS or "vsb" in n or n.endswith("entity_id")
+
+
+def _named(route):
+    """(path parameters, body and query fields naming a record) of one route."""
+    dep = route.dependant
+    pn = [p.name for p in dep.path_params]
+    fields = [q.name for q in dep.query_params]
+    for bp in dep.body_params:
+        fi = getattr(bp, "field_info", None)
+        mf = getattr(getattr(fi, "annotation", None), "model_fields", None)
+        fields += list(mf) if mf else [bp.name]
+    named = [f for f in fields if (f.endswith("_id") or f == "id") and f not in NOT_A_RECORD]
+    return pn, named
+
+
+def id_census(app=None) -> list:
+    """Every mounted route (method and path) keyed on a record id, each with its class and why: [{method, path,
+    params, class, kind, why}]. A route whose parameter has no class reads class None, which fails the census."""
+    from fastapi.routing import APIRoute
+    if app is None:
+        from agentic_core.app_mvp import app
+    out = []
+    for route in app.routes:
+        if not isinstance(route, APIRoute):
+            continue
+        pn, named = _named(route)
+        keyed = pn or named
+        if not keyed:
+            continue
+        for method in sorted(route.methods or ()):
+            row = {"method": method, "path": route.path, "params": pn, "fields": [] if pn else named}
+            if (method, route.path) in ROUTE_CLASS:
+                row["class"], row["why"] = ROUTE_CLASS[(method, route.path)]
+                row["kind"] = None
+            elif any(_entityish(n) for n in keyed) and method in ("GET", "POST"):
+                row.update({"class": ENTITY, "kind": next(n for n in keyed if _entityish(n)),
+                            "why": "an entity's id: test_w1075_ drives it as a second person"})
+            else:
+                kinds = [n for n in keyed if not _entityish(n)] or keyed
+                kind = kinds[0]
+                cls, why = KINDS.get(kind, (None, None))
+                if _entityish(kind):
+                    cls, why = NOT_DRIVEN_YET, _DATED + " (test_w1075_ drives an entity's GET and POST only)"
+                row.update({"class": cls, "kind": kind, "why": why})
+            out.append(row)
+    return out
+
+
+def id_census_said(rows: list) -> str:
+    """One line: how many routes of each class, as the round's notes and message say it."""
+    from collections import Counter
+    c = Counter(r["class"] for r in rows)
+    return ", ".join(f"{k} {c.get(k, 0)}" for k in (DRIVEN, CATALOGUE, PLATFORM, ENTITY, RETIRED, NOT_DRIVEN_YET))

@@ -33,3 +33,22 @@ class InteractionLogger:
         conn.close()
 
 interaction_logger = InteractionLogger()
+
+
+def erase_owner(owner_id: str, db_path=None) -> int:
+    """W1717 (FU-1863) - one person's rows taken out of the interaction log, by the exact owner_id, for the erasure
+    (agentic_core/retention.py). PRAGMA secure_delete=ON overwrites the deleted rows' bytes, and VACUUM rebuilds the
+    file, so nothing of them stays in its free pages (a plain DELETE leaves the bytes there). Returns the rows taken
+    out; a log that is not there takes out none."""
+    path = str(db_path or interaction_logger.db_path)
+    if not owner_id or not os.path.exists(path):
+        return 0
+    conn = sqlite3.connect(path)
+    try:
+        conn.execute("PRAGMA secure_delete=ON")
+        n = conn.execute("DELETE FROM logs WHERE owner_id = ?", (owner_id,)).rowcount
+        conn.commit()
+        conn.execute("VACUUM")
+        return n
+    finally:
+        conn.close()

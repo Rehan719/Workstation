@@ -341,6 +341,18 @@ def _inputs_digest(entry: Dict[str, Any]) -> str:
     return hashlib.sha256(json.dumps(entry, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
+def _input_body(request_model: Any, item: Dict[str, Any]) -> Dict[str, Any]:
+    """M12 review 2 (W1718) - the body a made-up input is sent with. The inputs are made up for training, and a tool
+    that asks what its answer is for is told so: the risk door reads no purpose as someone's care and holds the score
+    for a named reviewer (W1718), so the reviewer would review the held sentence, never the computed score its
+    checklist checks against the published table. Named here, in the one place the run builds a body, whatever the
+    file says."""
+    body = dict(item.get("body") or {})
+    if "purpose" in getattr(request_model, "model_fields", {}):
+        body["purpose"] = "training"
+    return body
+
+
 def _tool_routes() -> Dict[str, Any]:
     """Each Care tool the input set may name, by its review-tool id: its route function and request model, called in
     process as the route itself is, and the module the tool's version is read from."""
@@ -428,7 +440,7 @@ async def run_care_reviewer_over_a_tool(req: CareRun, user: dict = Depends(requi
     shown_rows, models = set(), set()
     for item in entry.get("inputs") or []:
         try:
-            answer = await fn(request_model(**item["body"]))
+            answer = await fn(request_model(**_input_body(request_model, item)))   # M12 review 2: training, said
         except HTTPException as e:
             raise HTTPException(status_code=409, detail=(
                 f"Not run: the tool refused the made-up input {item.get('id')} ({e.status_code}: {e.detail}); nothing "

@@ -27784,10 +27784,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1716",
       "note": "",
-      "slot_source": "P4.2, the Owner's ruling of 2026-11-22: the retention register, a pre-flight of the invited stage"
+      "slot_source": "P4.2, the Owner's ruling of 2026-11-22: the retention register, a pre-flight of the invited stage",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No store says whether it holds a person's data, what of it is kept by rule, or how long it is kept\". Built in W1716 (merged round M12, with W1717, W1718 and W1719; 2026-11-29; the brief W1716): agentic_core/retention.py's walk (enumerate_stores) names every store the tree writes under the data root, the movable roots with their variables, and the process's own memory (PROCESS_MEMORY, each with its scope); docs/RETENTION_REGISTER.json has one entry for each, saying whether a made-up person's data reached it in a drive on a fresh root (integration_tests/retention_drive.py) with the fields where it appeared, its erasure method and key or what is kept by rule and why, and its period, \"not decided: the Owner's\", quoting the ruling of 2026-11-22 as a question; M11's two stores are listed under pending (built in M11, in review). Held by test_w1716_every_store_says_whether_a_persons_data_reaches_it_and_that_its_period_is_the_owners (L1-L4, L6).",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1863",
@@ -27801,10 +27805,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1716",
       "note": "OWNER RULING 2026-11-27 (afternoon; the recommendations accepted) (W1501), decision 19: what a person's erasure does to a living entity they own goes to the solicitor (FU-1817); meanwhile the erasure drill reports and removes nothing from an entity record.",
-      "slot_source": "P4.2, the Owner's ruling of 2026-11-22: the deletion drill, a pre-flight of the invited stage"
+      "slot_source": "P4.2, the Owner's ruling of 2026-11-22: the deletion drill, a pre-flight of the invited stage",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No person's erasure has been carried through every store a person's data reaches\". Built in W1716 (merged round M12; 2026-11-29; the brief W1717): retention.erase ends the account's access first (every sign-in and key: review 2), then runs each erasable store's method by its exact key, each store read whole first (one that cannot be read stops the erasure, said); the interaction log under secure_delete then VACUUM (ai/logger.erase_owner); entity records, ledger postings, the UEG chain and the other kept stores are listed with their reasons; the account goes last through remove_account, its name recorded as removed (W1711); `python -m agentic_core.auth.erase_person NAME` over SSH, refusing an administrator, an unknown name, an unreadable store and a name typed back wrong. Driven end to end on two made-up people whose names contain each other. The rows a deliverable's model call writes with no owner are not reached by key: registered by title. The stores the drive does not drive (a person's Quran progress, points and children's practice records among them) are not erased: registered by title. Review 1: a stop's words hold no part of the name (an OS error's path is not said). Held by test_w1717_an_administrators_erasure_of_one_made_up_person_reaches_every_store_and_keeps_what_the_rules_keep (L1-L7).",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1864",
@@ -28297,10 +28305,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1716",
       "note": "OWNER RULING 2026-11-27 (afternoon; the recommendations accepted) (W1501), decision 14: the score is held for a named person until it is reviewed, as the piece for P4.2 in docs/REMAINING_WORK_MEASURED.md designs the hold (a hold that keeps a person, driven both ways); round W1536 builds it.",
-      "slot_source": "P4.2: self-serve waits on the four exceptions (P5.15's RELEASE ruling) being enforced"
+      "slot_source": "P4.2: self-serve waits on the four exceptions (P5.15's RELEASE ruling) being enforced",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Nothing holds a person for a clinical score used in someone's direct care: NEWS2's score and band are returned to any caller at the unreviewed tier, though the review options name that exception\". Built in W1716 (merged round M12; 2026-11-29; the brief W1718; decision 14 of 2026-11-27): POST /api/v1/care/risk-assess asks what a score is for (not answered is someone's care); a score for someone's care is held (RISK_URGENT first, then the held sentence and whether anyone is on the roster; no score, band, points or summary; no model asked), kept (care/holds.json) only with sign-in on, a reviewer engaged by an administrator and named, and released or declined only by that reviewer signed in (never an outside reviewer's, a review account, an AI tester's, a read-only or a child's account, and never the requester), who alone is shown the observations and the score while it is held; the held answer opens with the risk door's own 999 line (RISK_URGENT, W1733); training is shown, labelled first; the hazard log gains CARE-HZ-15 to 17; review_options says the hold is built; CareHub asks the purpose and draws the held answer. Held by test_w1718_a_clinical_score_for_someones_care_is_held_for_a_named_reviewer_and_a_training_score_is_shown_labelled, which reads the held answer whole, and by CareHub.test.tsx.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1888",
@@ -29879,11 +29891,15 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1716",
       "note": "",
       "slot_source": "P4.2: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1228 (W1500)",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The erasure answer does not say that a prompt sent to an external provider is beyond the platform's reach\". Built in W1716 (merged round M12; 2026-11-29; the brief W1717): retention.EXTERNAL_BEYOND_REACH, one sentence claiming nothing about a provider, is in the erasure's report and in the DELETE /api/v1/user/workspace and DELETE /api/v1/user/profile answers (beyond_reach); the report says what the stores record of the person's external calls, never guessed. Held by test_w1717_the_workspace_and_profile_delete_answers_say_what_is_beyond_reach, which reads each answer whole, and by test_w1717_an_administrators_erasure (L6).",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1960",
@@ -30159,11 +30175,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1716",
       "note": "",
       "slot_source": "P4.1: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1543 (W1500)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No isolation census covers routes keyed on a record id, or stores shared across the process\". Built in W1716 (merged round M12; 2026-11-29; the brief W1719): route_inventory.id_census classifies every mounted route keyed on a record id (path parameter, or a body or query field naming one) as DRIVEN, CATALOGUE, PLATFORM, ENTITY, RETIRED or NOT_DRIVEN_YET with why; test_w1719_ drives ten DRIVEN kinds as two made-up people with sign-in on, each answered as for no record or listed as a registered finding (four rows registered by title), and the kinds no recipe drives yet are named by one registered P4.1 row; the stores shared across the process are retention.PROCESS_MEMORY, one list with W1716's. Held by test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_no_record, which reads each answer whole.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1973",
@@ -30202,11 +30222,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1716",
       "note": "",
       "slot_source": "P4.2: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1516, into W1225-W1228 (W1500)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The erasure drill's design does not name the entity record fields that carry a person's words\". Built in W1716 (merged round M12; 2026-11-29; the brief W1716): the register's entity entry lists challenge, genesis_journey, genesis_blueprint, ceo_specification, body_sources, owner_id, owner_edits, deliverables, specialists, the debate record, GMP bodies, agreements and assets, each \"kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)\", says the drill removes nothing from an entity record, and says the tree does not today remove a retired entity's identifying fields (nothing built for it). Held by test_w1716_every_store_says_whether_a_persons_data_reaches_it_and_that_its_period_is_the_owners (L5), and by test_w1717_ (L4: no entity store's bytes change).",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1975",
@@ -32772,6 +32796,132 @@
         "by": "W1736",
         "on": "2026-11-29"
       }
+    },
+    {
+      "id": "FU-2090",
+      "title": "A deliverable's model call keeps the person's brief in the AI memory store and the interaction log with no owner, so an erasure cannot reach it",
+      "why": "Measured by W1717's erasure drive (integration_tests/retention_drive.py, a made-up person on a fresh root): POST /api/v1/deliverables/produce asks the model for the deliverable without the caller's owner, so the gateway logs the person's brief and title in interactions.db with owner_id NULL and in memory.json as owner 'unattributed'. An erasure by the owner's key (agentic_core/retention.py) leaves those rows, and test_w1717_ lists them as this row's known gap. ACCEPT: the deliverable's model call passes the signed-in owner (as the other domain tools do), so its rows carry the owner and the erasure takes them; test_w1717_'s exception for these rows is removed.",
+      "source": "W1716 (merged round M12: W1716-W1719, the retention drive and the isolation census, 2026-11-29)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/deliverables.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.2: the erasure drill of the Owner's ruling of 2026-11-22 found it (W1717)",
+      "tier": 2
+    },
+    {
+      "id": "FU-2091",
+      "title": "The erasure does not reach the stores the retention drive does not drive: a person's Quran progress, points and children's practice records stay under their account",
+      "why": "Review 1 of M12: the retention register (docs/RETENTION_REGISTER.json) has 112 entries the drive did not reach that name neither an erasure nor a reason they are kept ('whether a person's data reaches it in another flow is not measured'). Some are keyed by the person's own account and hold their words or religious data: hifz_progress/* and qep_gamification/* (agentic_core/religious_domain/api.py, one file per learner key), children_practice/* (agentic_core/api/qep_children.py, the file named by a digest of the adult's account: which portion each numbered child memorised and when), sole_trader/*, genesis_journeys/*, agreements*.json and legal/artefacts.json. agentic_core/retention.erase takes none of them, so an erased person's records stay there. ACCEPT: each such store is driven (or shown by its writer to hold no person's data) and given an erasure by its exact key or a reason it is kept, in the register and in retention.ERASERS; test_w1717_ reaches them. HIGH (review 2): what a person memorises and practises is religious data, which the Owner's ruling of 2026-11-22 keeps only after the person's consent (W1729's opt-in, consent first); an erasure is the person's withdrawal of every consent, and these stores (and the children's practice records, a child's religious data on an adult's account) stay whole after it, with no account and no consent behind them. Until the row is closed the erasure's report says it did not reach them (retention.NOT_REACHED_SAID), so no one is told they are gone.",
+      "source": "W1716 (merged round M12: W1716-W1719, the retention drive and the isolation census, 2026-11-29)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/retention.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.2: the erasure drill of the Owner's ruling of 2026-11-22 (W1717's review 1 found it)",
+      "tier": 2
+    },
+    {
+      "id": "FU-2092",
+      "title": "A treaty draft is kept in process memory for every caller, and a second person can sign the first person's draft by its id",
+      "why": "W1719's isolation census, with sign-in on, as two made-up people: POST /api/v250/treaties/draft keeps the draft (its terms, the person's words) in the module-level DRAFTS list with no owner, and POST /api/v250/treaties/{treaty_id}/sign answers a second person 200 for the first person's draft, where an id that names no draft is 404. ACCEPT: a draft carries its maker and is signed and read by its maker (or an administrator) only, a second person answered as for no draft, or the routes are retired; test_w1719_ drives it as two people.",
+      "source": "W1716 (merged round M12: W1716-W1719, the retention drive and the isolation census, 2026-11-29)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/v250/treaties.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1: W1719's isolation census found it",
+      "tier": 2
+    },
+    {
+      "id": "FU-2093",
+      "title": "Change Control's review, implement and prevalidation routes, and the method check, read no owner: a second person can move, implement, read or check the first person's change by its id",
+      "why": "W1705's reviews found the review and implement routes reading no owner; W1719's census, with sign-in on, as two made-up people, measured four routes: POST /api/v1/cca/{cca_id}/review answers a second person 200 and moves the first person's change; /implement answers 400 where an unknown id is 404; /twin-prevalidate answers 200 with the first person's words and writes their change; POST /api/v1/method/check answers 200 for the first person's change id. GET /api/v1/cca/{cca_id} answers the second person 404 (W1077's _caller_may_see_change). ACCEPT: each refuses a change the caller may not see exactly as an unknown id; test_w1719_ drives them as two people.",
+      "source": "W1716 (merged round M12: W1716-W1719, the retention drive and the isolation census, 2026-11-29)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/change_control.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1: W1705's review 1 asked for it on P5.1 (S/arising_for_next_records_round.md), and W1719's census measured it",
+      "tier": 2
+    },
+    {
+      "id": "FU-2094",
+      "title": "Two routes that take a project id in their body read no owner: a second person can write onto the first person's project by its id",
+      "why": "W1719's isolation census, with sign-in on, as two made-up people: POST /api/v290/ceo/generate-blueprint and POST /api/v1/factory/produce take a project_id in their body, read the project with no owner check and store what they generated on it, so the second person's call changed the first person's project file and answered unlike an id that names no project. ACCEPT: both resolve the project within the caller's own (as GET /api/v1/projects/{project_id} does), a second person answered as for no project; test_w1719_ drives them as two people.",
+      "source": "W1716 (merged round M12: W1716-W1719, the retention drive and the isolation census, 2026-11-29)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/v290/ceo_generate.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1: W1719's isolation census found it",
+      "tier": 2
+    },
+    {
+      "id": "FU-2095",
+      "title": "The avatar session's DELETE answers an id that names no session 200 and another person's session 404, so a second person learns that a session id exists",
+      "why": "W1719's isolation census, with sign-in on: DELETE /api/v1/avatar/session/{session_id} answers 404 for the first person's session and 200 for an id that names none. Nothing is deleted or read, but the two answers tell a second person which ids are someone's sessions. ACCEPT: the two are answered alike; test_w1719_ drives it as two people.",
+      "source": "W1716 (merged round M12: W1716-W1719, the retention drive and the isolation census, 2026-11-29)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/avatars/api.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1: W1719's isolation census found it",
+      "tier": 2
+    },
+    {
+      "id": "FU-2096",
+      "title": "The isolation census names routes keyed on a person's record that no recipe drives yet as a second person",
+      "why": "W1719's census (agentic_core/route_inventory.py id_census) classifies every mounted route keyed on a record id. The kinds marked NOT_DRIVEN_YET (2026-11-29) are a person's records whose recipe test_w1719_ does not hold yet: agreements (aid), compositions (cid), swarm runs (run_id), learners (uid), defects, listings, specifications, proposals, ratifications, wallets, resources, specialists, synthesis outputs, feedback, law artefacts, hub agents and handoffs, twins, genomes, fund allocations, API keys, transfers, children's records and the body fields that name them; and an entity's PUT, PATCH and DELETE routes, which test_w1075_ does not drive. ACCEPT: each kind gets a recipe in test_w1719_ (its leaks registered), or is shown to be CATALOGUE, PLATFORM or RETIRED with its ruling; none is left NOT_DRIVEN_YET.",
+      "source": "W1716 (merged round M12: W1716-W1719, the retention drive and the isolation census, 2026-11-29)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/route_inventory.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1: FU-1972's census (W1719) leaves these kinds named, as its brief allows",
+      "tier": 2
     }
   ],
   "routes": [

@@ -12,8 +12,11 @@ from __future__ import annotations
 import time
 import uuid
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
+
+from agentic_core.auth.core import auth_enabled, get_current_user, require_admin
+from agentic_core.care import hold as _hold
 
 import functools
 
@@ -265,6 +268,93 @@ class RiskAssessRequest(BaseModel):
     patient_data: dict = {}
     clinical_context: str = ""
     realm: str = ""          # W505 (P2.5) — the taxonomy realm; empty means "unchanged"
+    #  W1718 (FU-1887) - what the score is for, asked and never assumed: "direct_care" (someone's care: held for a
+    #  named reviewer) or "training" (made-up observations: shown, labelled); not answered is someone's care
+    purpose: str = ""
+    reviewer: str = ""       # the roster's account the requester names (sign-in on, a reviewer engaged)
+
+
+def held_answer(tool: str, tool_name: str, kept: dict | None, said: str) -> dict:
+    """W1718 (decision 14 of 2026-11-27) - the answer for a score used in someone's care: the fixed 999 line first,
+    then that the score is held, and whether anyone is on the roster. No score, band, points or summary; nothing
+    composed from it; no model was asked anything."""
+    held_said = _hold.HELD_SAID + " " + said
+    #  review 1 (the decision W1718 left open): the risk door's own 999 line (RISK_URGENT, W1733), the line its
+    #  training answer opens with too - one door, one line; IMMEDIATE_DANGER_FIRST is the safeguarding form's, says
+    #  "what follows is general process guidance" (not true of a held score) and carries markdown a page draws raw
+    return {"said": RISK_URGENT, "held": True, "held_said": held_said,
+            "assessment": RISK_URGENT + "\n\n" + held_said,     # the text a page shows: 999 first
+            "purpose": "direct_care", "asked": _hold.ASKED, "tool": tool, "tool_name": tool_name,
+            "kept": bool(kept), "hold_id": (kept or {}).get("hold_id"), "reviewer": (kept or {}).get("reviewer"),
+            #  nothing composed this answer, so no call served it (as the child concern's answer says, W1185)
+            "ai_provenance": {"served_by": "none", "is_external": False, "composed": False, **no_reply_evidence(),
+                              "review": review_said("care_risk_assess")}}
+
+
+class HoldReview(BaseModel):
+    model_config = {"extra": "forbid"}
+    decision: str            # release | decline
+    note: str = ""
+
+
+class ReviewerAdd(BaseModel):
+    model_config = {"extra": "forbid"}
+    account: str
+    role: str
+
+
+@router.get("/reviewers")
+async def list_clinical_reviewers():
+    """W1718 - the roster of clinical reviewers a held score can be named for (accounts and roles as stated)."""
+    r = _hold.roster()
+    return {"roster": [{"account": k, "role": v.get("role")} for k, v in sorted(r.items()) if isinstance(v, dict)],
+            "said": _hold.roster_said(r)}
+
+
+@router.post("/reviewers")
+async def add_clinical_reviewer(req: ReviewerAdd, admin: dict = Depends(require_admin)):
+    """W1718 - an administrator engages a clinical reviewer: the account (it must hold one with sign-in on), their role
+    as stated, who added them and when."""
+    account, role = str(req.account or "").strip(), str(req.role or "").strip()
+    if not account or not role:
+        raise HTTPException(status_code=422, detail="A clinical reviewer is named by their account and their role.")
+    if auth_enabled():
+        from agentic_core.auth import core as _core
+        acct = _core._get_user_strict(account)
+        if not acct:
+            raise HTTPException(status_code=422, detail="No account holds that name.")
+        if _hold.not_a_clinical_reviewer(acct):          # review 1: never a review account or an AI tester's
+            raise HTTPException(status_code=422, detail=_hold.NOT_A_CLINICAL_REVIEWER)
+    who = admin.get("username") if isinstance(admin, dict) else "admin"
+    return {"engaged": account, **_hold.engage(account, role, who)}
+
+
+@router.get("/holds")
+async def list_holds(user: dict | None = Depends(get_current_user)):
+    """W1718 - the held scores the caller may read: their own, those held for them, or (an administrator) all."""
+    u = user if isinstance(user, dict) else None
+    return {"holds": [_hold.shown(r, u) for r in _hold.mine(u)]}
+
+
+@router.get("/holds/{hold_id}")
+async def read_hold(hold_id: str, user: dict | None = Depends(get_current_user)):
+    rec = _hold.find(hold_id, user if isinstance(user, dict) else None)
+    if rec is None:
+        raise HTTPException(status_code=404, detail=_hold.HOLD_NOT_FOUND)
+    return _hold.shown(rec, user if isinstance(user, dict) else None)
+
+
+@router.post("/holds/{hold_id}/review")
+async def review_hold(hold_id: str, req: HoldReview, user: dict | None = Depends(get_current_user)):
+    """W1718 - the named reviewer, signed in as the roster's account, releases or declines a held score with a note."""
+    if req.decision not in ("release", "decline"):
+        raise HTTPException(status_code=422, detail="A held score is released or declined.")
+    if not isinstance(user, dict):
+        raise HTTPException(status_code=404, detail=_hold.HOLD_NOT_FOUND)
+    rec, why = _hold.review(hold_id, user, req.decision, str(req.note or "")[:2000])
+    if why:
+        raise HTTPException(status_code=why[0], detail=why[1])
+    return _hold.shown(rec)
 
 
 #  W1733 (FU-1886, P5.13; the rulings of 2026-10-12: nothing is composed that only a clinician may say, and no health
@@ -291,10 +381,14 @@ def _not_a_score(t: dict) -> str:
 
 
 @router.post("/risk-assess", openapi_extra={"x-review-tool": "care_risk_assess"})
-async def risk_assessment(req: RiskAssessRequest):
+async def risk_assessment(req: RiskAssessRequest, user: dict | None = Depends(get_current_user)):
     """
-    Compute a published score (NEWS2) from the observations recorded. Nothing is composed (W1733).
+    Compute a published score (NEWS2) from the observations recorded. Nothing is composed (W1733). W1718: a score for
+    someone's care is held for a named reviewer (held_answer); a score for training is shown, labelled first.
     """
+    purpose = str(req.purpose or "").strip() or "direct_care"
+    if purpose not in _hold.PURPOSES:
+        raise HTTPException(status_code=422, detail=_hold.ASKED)
     tool_info = next((t for t in _TOOLS if t["id"] == req.tool), None)
     #  Care item, clause 7 - AN ID THE CATALOGUE DOES NOT HOLD IS REFUSED. It was given a title made from its
     #  id, and a model would have been asked to interpret an assessment under a name nobody published.
@@ -330,6 +424,23 @@ async def risk_assessment(req: RiskAssessRequest):
     #  wording, so it is given with every score of an instrument whose owner requires one (NEWS2 alone, today)
     if tool_info.get("acknowledgement") and isinstance(score, dict):
         score = {**score, "acknowledgement": tool_info["acknowledgement"]}
+    if purpose == "direct_care" and tool_info.get("does") == "computes":
+        #  W1718 - HELD (a tool that computes a clinical score): nothing of the score is shown, nothing is composed
+        #  from it, no model is asked anything; kept only with sign-in on, a reviewer engaged and one named from the
+        #  roster
+        r = _hold.roster()
+        who = user.get("username") if isinstance(user, dict) else None
+        named = str(req.reviewer or "").strip()
+        if named and r and named not in r:
+            raise HTTPException(status_code=422, detail=RISK_URGENT + " " + _hold.NOT_ON_ROSTER)
+        if named and who and named == who:               # review 1: no one reviews their own held score
+            raise HTTPException(status_code=422, detail=RISK_URGENT + " " + _hold.NOT_YOUR_OWN)
+        if auth_enabled() and who and r and named:
+            kept = _hold.keep(who, named, req.tool, dict(req.patient_data or {}), str(req.clinical_context or ""),
+                              score)
+            return held_answer(req.tool, tool_name, kept, _hold.roster_said(r) + " " + _hold.KEPT_FOR)
+        why = (_hold.NO_REVIEWER_ENGAGED + " " if not r else "") + _hold.NOT_KEPT
+        return held_answer(req.tool, tool_name, None, _hold.roster_said(r) + " " + why)
     summary = score_summary(score)
     #  W1733 (FU-1886) - THE TEXT HOLDS TYPED LINES ONLY: the emergency line, the chart's clinical response wording as
     #  the code holds it, the acknowledgement, that nothing interprets it, and NOT_REVIEWED, which clause 6 keeps on
@@ -348,6 +459,7 @@ async def risk_assessment(req: RiskAssessRequest):
     assessment = "\n\n".join(lines)
 
     return {
+        **({"label": _hold.TRAINING_LABEL, "purpose": "training"} if purpose == "training" else {}),  # W1718 - first
         "assessment_id": uuid.uuid4().hex[:10],
         "tool": req.tool,
         "tool_name": tool_name,

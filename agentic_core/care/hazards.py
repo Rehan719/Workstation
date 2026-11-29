@@ -84,6 +84,24 @@ HAZARDS: List[Dict[str, Any]] = [
      "guard": "agentic_core.api.care:_material",
      "how": "what the person recorded is handed over as material, marked as data, and cut only at the helper (W859)",
      "residual": "a model may still follow an instruction inside the material; marking it as data does not prevent that"},
+    #  W1718 (FU-1887) - a score for someone's care is held for a named reviewer (decision 14 of 2026-11-27)
+    {"id": "CARE-HZ-15", "tool": "risk-assess",
+     "hazard": "a held score is waited on in an emergency",
+     "guard": "agentic_core.api.care:held_answer",
+     "how": ("every held answer says the risk door's fixed 999 line first (RISK_URGENT), before the sentence that the "
+             "score is held for a named reviewer; nothing of the score is shown or composed until they review it"),
+     "residual": "a person who does not read the first line may still wait on the review"},
+    {"id": "CARE-HZ-16", "tool": "reviewers",
+     "hazard": "an account that is not a qualified person is put on the roster of clinical reviewers",
+     "guard": "agentic_core.api.care:add_clinical_reviewer",
+     "how": "only an administrator engages a reviewer, naming the account, the role as stated, who added them and when",
+     "residual": "the role is as the administrator stated it: nothing here verifies a registration"},
+    {"id": "CARE-HZ-17", "tool": "review",
+     "hazard": "a held score is released by someone other than the reviewer it was held for",
+     "guard": "agentic_core.care.hold:review",
+     "how": ("only the named reviewer, signed in as the roster's account and still on it, releases or declines it; "
+             "anyone else is refused, and a person who may not see the hold is answered as for no hold"),
+     "residual": None},
 ]
 
 

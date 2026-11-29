@@ -84,7 +84,7 @@
    "person": {
     "option": "A qualified person's review is an option for anything this tool gives. Workstation does not arrange one. When a person signs a review of this tool, it is recorded as the third tier, with their credential as they stated it.",
     "warranted_when": "Before anything it gives is used in a person's direct care, a registered professional who knows that person checks it.",
-    "release": "Release is the Owner's switch. Even then, a clinical score used in someone's direct care keeps a qualified person.",
+    "release": "Release is the Owner's switch. Even then, a clinical score used in someone's direct care keeps a qualified person: the risk tool holds such a score, showing none of it, until a named clinical reviewer on this platform's roster has reviewed it; a score for training with made-up observations is shown, labelled.",
     "kept_by_the_ruling": "a clinical score used in someone's direct care",
     "basis": "The release sentence is the Owner's ruling of 2026-10-12 (P5.15). When a person is warranted is Workstation's own statement (W925): it claims no professional's role, and it does not say that any person has reviewed anything."
    },
@@ -203,7 +203,7 @@
    "person": {
     "option": "A qualified person's review is an option for anything this tool gives. Workstation does not arrange one. When a person signs a review of this tool, it is recorded as the third tier, with their credential as they stated it.",
     "warranted_when": "Before anything it gives is used in a person's direct care, a registered professional who knows that person checks it.",
-    "release": "Release is the Owner's switch. Even then, a clinical score used in someone's direct care keeps a qualified person.",
+    "release": "Release is the Owner's switch. Even then, a clinical score used in someone's direct care keeps a qualified person: the risk tool holds such a score, showing none of it, until a named clinical reviewer on this platform's roster has reviewed it; a score for training with made-up observations is shown, labelled.",
     "kept_by_the_ruling": "a clinical score used in someone's direct care",
     "basis": "The release sentence is the Owner's ruling of 2026-10-12 (P5.15). When a person is warranted is Workstation's own statement (W925): it claims no professional's role, and it does not say that any person has reviewed anything."
    },

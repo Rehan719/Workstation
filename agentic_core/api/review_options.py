@@ -58,8 +58,12 @@ PERSON: Dict[str, Dict[str, Any]] = {
     "care": {
         "warranted_when": ("Before anything it gives is used in a person's direct care, a registered professional "
                            "who knows that person checks it."),
+        #  W1718 (FU-1887) - the exception is a hold now: the risk tool asks what a score is for, and a score for
+        #  someone's care is held, its 999 line first, until a named reviewer on the platform's roster reviews it
         "release": ("Release is the Owner's switch. Even then, a clinical score used in someone's direct care keeps "
-                    "a qualified person."),
+                    "a qualified person: the risk tool holds such a score, showing none of it, until a named "
+                    "clinical reviewer on this platform's roster has reviewed it; a score for training with made-up "
+                    "observations is shown, labelled."),
         "kept_by_the_ruling": "a clinical score used in someone's direct care",
     },
     "law": {

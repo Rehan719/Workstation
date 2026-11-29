@@ -57,7 +57,10 @@ anything. The deploy itself is plan item P4.5, and the switch is the Owner's.
 ## 8. Privacy and retention
 
 - A learner's record can be exported (`GET /api/v1/qep/learner/{uid}/export`) and deleted (`DELETE /api/v1/qep/learner/{uid}`). A call to an external AI says what class of data it carries, and a legal matter never leaves (`agentic_core/ai/data_class.py`). [observed]
-- No store has a stated retention period, and no deletion request has been carried through every store a person's data reaches. [observed]
+- Every store the platform writes under its data root is listed in `docs/RETENTION_REGISTER.json`, found by a walk of the code (`agentic_core/retention.py`) and held complete by a test: each entry says whether a made-up person's data reached it in a drive on made-up accounts, the fields where it appeared, and how an erasure treats it, erased by its key or kept by rule with the reason. [observed]
+- No store has a stated retention period: every period in the register reads "not decided: the Owner's", as the Owner ruled on 2026-11-22 (plan item P4.2), until the solicitor's engagement answers (row FU-1817). [observed]
+- A deletion request was driven end to end on made-up accounts and read back: an administrator's command over SSH (`agentic_core/auth/erase_person.py`) erases one person from every store the register marks erasable, keeps every entity record they own whole (the Owner's decision 19 of 2026-11-27), the ledger postings and the UEG chain, and reports what it kept and why, with no part of the person's name. No real person's data is held, and the command is not run on a real person before the Owner's instruction. [observed]
+- A prompt sent to an external provider is beyond the platform's reach, and the erasure says so; one store's rows written by a deliverable's model call carry no owner, so an erasure by key does not reach them, and that is registered to be fixed. [observed]
 - Done looks like this: a retention period for each store with its reason, a deletion request driven end to end and read back, and a record of processing the Owner has approved. [owner decision]
 
 ## 9. Rollback and shutdown

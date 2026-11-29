@@ -327,9 +327,39 @@
     "residual": "a model may still follow an instruction inside the material; marking it as data does not prevent that",
     "guard_present": true,
     "guarded": true
+   },
+   {
+    "id": "CARE-HZ-15",
+    "tool": "risk-assess",
+    "hazard": "a held score is waited on in an emergency",
+    "guard": "agentic_core.api.care:held_answer",
+    "how": "every held answer says the risk door's fixed 999 line first (RISK_URGENT), before the sentence that the score is held for a named reviewer; nothing of the score is shown or composed until they review it",
+    "residual": "a person who does not read the first line may still wait on the review",
+    "guard_present": true,
+    "guarded": true
+   },
+   {
+    "id": "CARE-HZ-16",
+    "tool": "reviewers",
+    "hazard": "an account that is not a qualified person is put on the roster of clinical reviewers",
+    "guard": "agentic_core.api.care:add_clinical_reviewer",
+    "how": "only an administrator engages a reviewer, naming the account, the role as stated, who added them and when",
+    "residual": "the role is as the administrator stated it: nothing here verifies a registration",
+    "guard_present": true,
+    "guarded": true
+   },
+   {
+    "id": "CARE-HZ-17",
+    "tool": "review",
+    "hazard": "a held score is released by someone other than the reviewer it was held for",
+    "guard": "agentic_core.care.hold:review",
+    "how": "only the named reviewer, signed in as the roster's account and still on it, releases or declines it; anyone else is refused, and a person who may not see the hold is answered as for no hold",
+    "residual": null,
+    "guard_present": true,
+    "guarded": true
    }
   ],
-  "count": 14,
+  "count": 17,
   "unguarded": [
    "CARE-HZ-02",
    "CARE-HZ-11",
@@ -340,10 +370,12 @@
    "all four",
    "care-plan",
    "handover",
+   "review",
+   "reviewers",
    "risk-assess",
    "safeguarding"
   ],
-  "basis": "14 hazards across the Care tools: 11 linked to a guard found in the code now, 3 unguarded. An instruction written into a prompt is not counted as a guard. Open log (Owner ruling 2026-10-12): an entry is added when a hazard is found."
+  "basis": "17 hazards across the Care tools: 14 linked to a guard found in the code now, 3 unguarded. An instruction written into a prompt is not counted as a guard. Open log (Owner ruling 2026-10-12): an entry is added when a hazard is found."
  },
  "review_handover": {
   "endpoint": "/api/v1/care/handover",
@@ -365,7 +397,7 @@
   "person": {
    "option": "A qualified person's review is an option for anything this tool gives. Workstation does not arrange one. When a person signs a review of this tool, it is recorded as the third tier, with their credential as they stated it.",
    "warranted_when": "Before anything it gives is used in a person's direct care, a registered professional who knows that person checks it.",
-   "release": "Release is the Owner's switch. Even then, a clinical score used in someone's direct care keeps a qualified person.",
+   "release": "Release is the Owner's switch. Even then, a clinical score used in someone's direct care keeps a qualified person: the risk tool holds such a score, showing none of it, until a named clinical reviewer on this platform's roster has reviewed it; a score for training with made-up observations is shown, labelled.",
    "kept_by_the_ruling": "a clinical score used in someone's direct care",
    "basis": "The release sentence is the Owner's ruling of 2026-10-12 (P5.15). When a person is warranted is Workstation's own statement (W925): it claims no professional's role, and it does not say that any person has reviewed anything."
   },
@@ -413,7 +445,7 @@
   "person": {
    "option": "A qualified person's review is an option for anything this tool gives. Workstation does not arrange one. When a person signs a review of this tool, it is recorded as the third tier, with their credential as they stated it.",
    "warranted_when": "Before anything it gives is used in a person's direct care, a registered professional who knows that person checks it.",
-   "release": "Release is the Owner's switch. Even then, a clinical score used in someone's direct care keeps a qualified person.",
+   "release": "Release is the Owner's switch. Even then, a clinical score used in someone's direct care keeps a qualified person: the risk tool holds such a score, showing none of it, until a named clinical reviewer on this platform's roster has reviewed it; a score for training with made-up observations is shown, labelled.",
    "kept_by_the_ruling": "a clinical score used in someone's direct care",
    "basis": "The release sentence is the Owner's ruling of 2026-10-12 (P5.15). When a person is warranted is Workstation's own statement (W925): it claims no professional's role, and it does not say that any person has reviewed anything."
   },
@@ -708,7 +740,7 @@
   "person": {
    "option": "A qualified person's review is an option for anything this tool gives. Workstation does not arrange one. When a person signs a review of this tool, it is recorded as the third tier, with their credential as they stated it.",
    "warranted_when": "Before anything it gives is used in a person's direct care, a registered professional who knows that person checks it.",
-   "release": "Release is the Owner's switch. Even then, a clinical score used in someone's direct care keeps a qualified person.",
+   "release": "Release is the Owner's switch. Even then, a clinical score used in someone's direct care keeps a qualified person: the risk tool holds such a score, showing none of it, until a named clinical reviewer on this platform's roster has reviewed it; a score for training with made-up observations is shown, labelled.",
    "kept_by_the_ruling": "a clinical score used in someone's direct care",
    "basis": "The release sentence is the Owner's ruling of 2026-10-12 (P5.15). When a person is warranted is Workstation's own statement (W925): it claims no professional's role, and it does not say that any person has reviewed anything."
   },
@@ -850,7 +882,7 @@
   "person": {
    "option": "A qualified person's review is an option for anything this tool gives. Workstation does not arrange one. When a person signs a review of this tool, it is recorded as the third tier, with their credential as they stated it.",
    "warranted_when": "Before anything it gives is used in a person's direct care, a registered professional who knows that person checks it.",
-   "release": "Release is the Owner's switch. Even then, a clinical score used in someone's direct care keeps a qualified person.",
+   "release": "Release is the Owner's switch. Even then, a clinical score used in someone's direct care keeps a qualified person: the risk tool holds such a score, showing none of it, until a named clinical reviewer on this platform's roster has reviewed it; a score for training with made-up observations is shown, labelled.",
    "kept_by_the_ruling": "a clinical score used in someone's direct care",
    "basis": "The release sentence is the Owner's ruling of 2026-10-12 (P5.15). When a person is warranted is Workstation's own statement (W925): it claims no professional's role, and it does not say that any person has reviewed anything."
   },
@@ -917,7 +949,7 @@
   "person": {
    "option": "A qualified person's review is an option for anything this tool gives. Workstation does not arrange one. When a person signs a review of this tool, it is recorded as the third tier, with their credential as they stated it.",
    "warranted_when": "Before anything it gives is used in a person's direct care, a registered professional who knows that person checks it.",
-   "release": "Release is the Owner's switch. Even then, a clinical score used in someone's direct care keeps a qualified person.",
+   "release": "Release is the Owner's switch. Even then, a clinical score used in someone's direct care keeps a qualified person: the risk tool holds such a score, showing none of it, until a named clinical reviewer on this platform's roster has reviewed it; a score for training with made-up observations is shown, labelled.",
    "kept_by_the_ruling": "a clinical score used in someone's direct care",
    "basis": "The release sentence is the Owner's ruling of 2026-10-12 (P5.15). When a person is warranted is Workstation's own statement (W925): it claims no professional's role, and it does not say that any person has reviewed anything."
   },
@@ -965,7 +997,7 @@
   "person": {
    "option": "A qualified person's review is an option for anything this tool gives. Workstation does not arrange one. When a person signs a review of this tool, it is recorded as the third tier, with their credential as they stated it.",
    "warranted_when": "Before anything it gives is used in a person's direct care, a registered professional who knows that person checks it.",
-   "release": "Release is the Owner's switch. Even then, a clinical score used in someone's direct care keeps a qualified person.",
+   "release": "Release is the Owner's switch. Even then, a clinical score used in someone's direct care keeps a qualified person: the risk tool holds such a score, showing none of it, until a named clinical reviewer on this platform's roster has reviewed it; a score for training with made-up observations is shown, labelled.",
    "kept_by_the_ruling": "a clinical score used in someone's direct care",
    "basis": "The release sentence is the Owner's ruling of 2026-10-12 (P5.15). When a person is warranted is Workstation's own statement (W925): it claims no professional's role, and it does not say that any person has reviewed anything."
   },
@@ -1153,5 +1185,128 @@
    "kept_in": "nothing was declared, so no call of this request was sent outside the platform: its domain is care, and care and health material is not sent outside the platform. It was served on the platform; nothing was refused"
   },
   "generated_at": "2026-11-29T03:54:56Z"
+ },
+ "news2_held": {
+  "said": "If anyone is in immediate danger, call 999 now.",
+  "held": true,
+  "held_said": "This score is for someone's care, so it is held: a score for someone's care is shown only after a named qualified person on this platform's roster of clinical reviewers has reviewed it. No one is on the roster of clinical reviewers today. No clinical reviewer has been engaged: an administrator adds one to the roster first. Nothing you typed was kept on the server, so nothing waits for review: an administrator engages a clinical reviewer (POST /api/v1/care/reviewers), and with sign-in on a held score is then kept for the reviewer you name.",
+  "assessment": "If anyone is in immediate danger, call 999 now.\n\nThis score is for someone's care, so it is held: a score for someone's care is shown only after a named qualified person on this platform's roster of clinical reviewers has reviewed it. No one is on the roster of clinical reviewers today. No clinical reviewer has been engaged: an administrator adds one to the roster first. Nothing you typed was kept on the server, so nothing waits for review: an administrator engages a clinical reviewer (POST /api/v1/care/reviewers), and with sign-in on a held score is then kept for the reviewer you name.",
+  "purpose": "direct_care",
+  "asked": "What is this score for? Someone's care (it is held for a named reviewer), or training with made-up observations (it is shown, labelled, and nothing is kept). Not answered is read as someone's care.",
+  "tool": "news2",
+  "tool_name": "NEWS2 Early Warning Score",
+  "kept": false,
+  "hold_id": null,
+  "reviewer": null,
+  "ai_provenance": {
+   "served_by": "none",
+   "is_external": false,
+   "composed": false,
+   "evidence_level": null,
+   "evidence_level_number": null,
+   "evidence_basis": "NOT SERVED: no resource gave a reply for this - nothing was asked, or what was asked did not answer - so there is no behaviour to state and it carries no level",
+   "review": {
+    "tier": "unreviewed",
+    "label": "Unreviewed",
+    "known": true,
+    "records_counted": 0,
+    "records_not_counted": 0,
+    "of_tiers": [
+     "Checked by rule",
+     "Reviewed by Workstation's specialist agent",
+     "Signed by a qualified person"
+    ],
+    "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+   }
+  }
+ },
+ "news2_training": {
+  "label": "For training with made-up observations, not for anyone's care.",
+  "purpose": "training",
+  "assessment_id": "993ca08da1",
+  "tool": "news2",
+  "tool_name": "NEWS2 Early Warning Score",
+  "score": {
+   "tool": "news2",
+   "table": "NEWS2 — Royal College of Physicians, 2017",
+   "spo2_scale": 1,
+   "components": {
+    "respiratory_rate": {
+     "value": 22.0,
+     "points": 2,
+     "note": "/min"
+    },
+    "spo2_scale_1": {
+     "value": 93.0,
+     "points": 2,
+     "note": "%"
+    },
+    "air_or_oxygen": {
+     "value": "air",
+     "points": 0,
+     "note": ""
+    },
+    "systolic_bp": {
+     "value": 105.0,
+     "points": 1,
+     "note": "mmHg"
+    },
+    "pulse": {
+     "value": 112.0,
+     "points": 2,
+     "note": "/min"
+    },
+    "consciousness": {
+     "value": "alert",
+     "points": 0,
+     "note": ""
+    },
+    "temperature": {
+     "value": 38.4,
+     "points": 1,
+     "note": "°C"
+    }
+   },
+   "total": 8,
+   "band": "high",
+   "response": "emergency response — urgent or emergency clinical review by a team with critical-care competencies; continuous monitoring",
+   "single_parameter_3": false,
+   "complete": true,
+   "missing": [],
+   "warnings": [],
+   "keys_not_read": [],
+   "note": null,
+   "basis": "computed in-house from the published table — a decision aid, not a diagnosis; clinical judgement by a qualified professional is required",
+   "available": true,
+   "acknowledgement": "Reproduced from: Royal College of Physicians. National Early Warning Score (NEWS) 2: Standardising the assessment of acute-illness severity in the NHS. Updated report of a working party. London: RCP, 2017."
+  },
+  "score_summary": "NEWS2 8 · high · emergency response — urgent or emergency clinical review by a team with critical-care competencies; continuous monitoring (respiratory_rate 2, spo2_scale_1 2, air_or_oxygen 0, systolic_bp 1, pulse 2, consciousness 0, temperature 1)",
+  "assessment": "If anyone is in immediate danger, call 999 now.\n\nClinical response (Chart 4, as this platform holds it): emergency response — urgent or emergency clinical review by a team with critical-care competencies; continuous monitoring.\n\nReproduced from: Royal College of Physicians. National Early Warning Score (NEWS) 2: Standardising the assessment of acute-illness severity in the NHS. Updated report of a working party. London: RCP, 2017.\n\nNothing here interprets the score or adds to the chart's response: no diagnosis, triage, escalation or care action is composed.\n\n_A DRAFT that no professional has reviewed: a qualified professional must check it before anyone relies on it._",
+  "composed": false,
+  "composed_basis": "the risk door computes the score from the published chart and composes nothing: no model and no floor was asked, and the clinical response is the chart's own wording",
+  "clinical_context_read": false,
+  "ai_provenance": {
+   "served_by": "none",
+   "is_external": false,
+   "composed": false,
+   "evidence_level": null,
+   "evidence_level_number": null,
+   "evidence_basis": "NOT SERVED: no resource gave a reply for this - nothing was asked, or what was asked did not answer - so there is no behaviour to state and it carries no level",
+   "review": {
+    "tier": "unreviewed",
+    "label": "Unreviewed",
+    "known": true,
+    "records_counted": 0,
+    "records_not_counted": 0,
+    "of_tiers": [
+     "Checked by rule",
+     "Reviewed by Workstation's specialist agent",
+     "Signed by a qualified person"
+    ],
+    "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+   }
+  },
+  "generated_at": "2026-11-29T06:52:41Z",
+  "disclaimer": "The score is computed in-house from the published table (NEWS2, Royal College of Physicians, 2017) and is a decision aid, not a diagnosis; nothing was composed: the response wording is the chart's own. Clinical judgement by a qualified professional is required."
  }
 }

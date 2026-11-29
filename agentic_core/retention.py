@@ -1,0 +1,739 @@
+"""W1716 and W1717 (merged round M12; FU-1862, FU-1974, FU-1863, FU-1959; P4.2) - THE RETENTION REGISTER'S WALK, THE
+CANARY READ AND ONE MADE-UP PERSON'S ERASURE.
+
+The Owner's ruling of 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, with a retention
+register listing each store as "not decided: the Owner's"; the Owner sets the periods once the solicitor's engagement
+(FU-1817) answers. Decision 19 of 2026-11-27: what a person's erasure does to a living entity they own goes to the
+solicitor, and meanwhile the drill removes nothing from an entity record.
+
+THE WALK (enumerate_stores): an AST walk of agentic_core naming every store the tree writes under the data root:
+every literal data_path name; every data_path call whose name is computed, by file and function; every join onto
+store_paths.DATA_DIR or os.getenv("DATA_DIR"); every file kept beside another store (.with_name("x"), or a module
+constant naming a file that is joined onto a folder); store_paths.py's constants; and the roots an environment variable
+can move (movable_roots), each with its variable. docs/RETENTION_REGISTER.json has one entry for each, and the guard
+test_w1716_ holds the two sets equal: a round that adds a store adds its entry.
+
+THE CANARY READ (canary_reach): every file under the roots given whose bytes hold a made-up person's canary, with where
+it is: the JSON paths (a JSON document or a JSON-lines file), "sqlite pages" (a SQLite file: free pages included, since
+the bytes are read, not the rows), or "bytes". Run by the guards on a fresh root in a process of its own
+(integration_tests/retention_drive.py), never on the real data root.
+
+THE PROCESS'S OWN MEMORY (process_stores, PROCESS_MEMORY): module-level state that outlives a request, found by a walk
+(an empty list, dict, set, deque or counter bound at module level, or a module-level instance of a class of the same
+module whose __init__ binds one), each named in PROCESS_MEMORY with whether a person's data can reach it and how it is
+scoped. It is one list, read by the register (W1716) and by the isolation census (W1719, route_inventory): a restart
+empties all of it, and none of it is on the data disk, so an erasure does not reach it and need not.
+
+THE ERASURE (erase): run store by store, in ERASE_ORDER, by the key the register names (the account's name for an
+owner_id store, its account id for the sign-in days), each store read whole first; a store that cannot be read whole
+stops the erasure there, and the report says which stores were done. Matching is by the exact key, never by a part of
+it. The interaction log's rows are deleted under PRAGMA secure_delete=ON and the file VACUUMed (a plain DELETE leaves
+the bytes in free pages). Kept, each with its reason: the ledger postings, the UEG chain and the native AI log (hash
+chains), every entity record the person owns, whole (decision 19), and the records the rules keep. The account itself
+goes last, through remove_account's own function, which records the removed name (W1711): it is refused to anyone else.
+The report holds counts and reasons, never the person's name or texts, and says EXTERNAL_BEYOND_REACH.
+
+Run over SSH as `python -m agentic_core.auth.erase_person NAME` (an administrator's command; never on a real person
+before the Owner's instruction, after the solicitor answers). No person's own deletion route exists (P4.2: self-serve
+comes after the invited stage).
+"""
+from __future__ import annotations
+
+import ast
+import json
+import os
+import pathlib
+import sqlite3
+
+PACKAGE = pathlib.Path(__file__).resolve().parent
+REGISTER_FILE = PACKAGE.parent / "docs" / "RETENTION_REGISTER.json"
+
+RULING_2026_11_22 = ("OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a "
+                     "pre-flight of the invited stage, with a retention register listing each store as \"not decided: "
+                     "the Owner's\"; the Owner sets the periods once FU-1817 answers.")
+DECISION_19 = ("OWNER RULING 2026-11-27 (W1501, decision 19): what a person's erasure does to a living entity they own "
+               "goes to the solicitor (FU-1817); meanwhile the erasure drill reports and removes nothing from an entity "
+               "record.")
+NOT_DECIDED = "not decided: the Owner's"
+PERIOD_QUESTION = ("How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's "
+                   "engagement (FU-1817) answers.")
+ENTITY_KEPT = "kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)"
+#  FU-1959 - said in the erasure's report and beside what the workspace's and the profile's DELETE cleared
+EXTERNAL_BEYOND_REACH = ("A prompt this platform sent to an external provider is beyond its reach: nothing here can "
+                         "remove it, and nothing is claimed about how long the provider keeps it.")
+#  M12 review 2 - what the erasure does not reach, said in its report: the register's entries that name neither an
+#  erasure nor a reason they are kept (FU-2091; among them a person's Quran progress, points and children's practice)
+NOT_REACHED_SAID = ("{n} stores the retention register names have neither an erasure nor a reason they are kept, so this "
+                    "erasure did not reach them; among them a person's Quran progress and points (hifz_progress, "
+                    "qep_gamification) and the practice records of the children on an adult's account "
+                    "(children_practice): registered, FU-2091, high")
+#  FU-1974 - an entity record's fields that carry its founder's words, each kept whole by the erasure
+ENTITY_FIELDS = ("challenge", "genesis_journey", "genesis_blueprint", "ceo_specification", "body_sources", "owner_id",
+                 "owner_edits", "deliverables", "specialists", "the debate record", "GMP bodies", "agreements",
+                 "assets")
+
+#  the walk's own exclusions: the walk names stores that WRITE a person's or the platform's records under the data
+#  root; these modules hold only the walk itself
+_NOT_A_WRITER = {"retention.py"}
+
+
+# ── the walk ──────────────────────────────────────────────────────────────────────────────────────────────────────
+def _modules(root: pathlib.Path = PACKAGE):
+    for f in sorted(root.rglob("*.py")):
+        if "__pycache__" in f.parts or f.name in _NOT_A_WRITER and f.parent == root:
+            continue
+        try:
+            yield f, ast.parse(f.read_text(encoding="utf-8"))
+        except (SyntaxError, UnicodeDecodeError):
+            continue
+
+
+def _name(fn):
+    return fn.id if isinstance(fn, ast.Name) else fn.attr if isinstance(fn, ast.Attribute) else None
+
+
+def _lit(n):
+    return n.value if isinstance(n, ast.Constant) and isinstance(n.value, str) else None
+
+
+def _functions(tree):
+    """Each node's enclosing function (or <module>), so a computed site is named by file and function."""
+    where = {}
+
+    def visit(node, fn):
+        for ch in ast.iter_child_nodes(node):
+            f2 = ch.name if isinstance(ch, (ast.FunctionDef, ast.AsyncFunctionDef)) else fn
+            where[id(ch)] = f2
+            visit(ch, f2)
+    visit(tree, "<module>")
+    return where
+
+
+_FILE_SUFFIXES = (".json", ".jsonl", ".db", ".log", ".key", ".sqlite")
+_ROOT_VARS = ("DATA_DIR", "WORKSTATION_DATA_DIR")
+_TRACKED = ("docs/", "config/")          # files in the repository, read by the platform: not stores
+
+
+def _is_data_root(n) -> bool:
+    """store_paths.DATA_DIR (bare or as an attribute) or os.getenv("DATA_DIR", ...) wrapped in Path(...)."""
+    if isinstance(n, ast.Name) and n.id == "DATA_DIR" or isinstance(n, ast.Attribute) and n.attr == "DATA_DIR":
+        return True
+    if isinstance(n, ast.Call) and _name(n.func) == "Path" and n.args:
+        n = n.args[0]
+    return isinstance(n, ast.Call) and _name(n.func) in ("getenv", "get") and bool(n.args) and \
+        _lit(n.args[0]) in _ROOT_VARS
+
+
+def enumerate_stores(root: pathlib.Path = PACKAGE) -> dict:
+    """Every store the walk finds: {key: {"kind", "sites": ["file:function", ...]}}. A literal store's key is its
+    path under the data root; a computed one's is "computed:<file>:<function>"; a movable root's "root:<VARIABLE>"."""
+    out: dict = {}
+    base = root.parent
+
+    def add(key, kind, f, fn):
+        e = out.setdefault(key, {"kind": kind, "sites": []})
+        site = f"{f.relative_to(base).as_posix()}:{fn}"
+        if site not in e["sites"]:
+            e["sites"].append(site)
+    for f, tree in _modules(root):
+        where = _functions(tree)
+        consts = {}
+        for n in tree.body:
+            if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name) and \
+                    (_lit(n.value) or "").endswith(_FILE_SUFFIXES):
+                consts[n.targets[0].id] = n.value.value
+        for n in ast.walk(tree):
+            fn = where.get(id(n), "<module>")
+            if isinstance(n, ast.Call) and _name(n.func) == "data_path" and n.args:
+                parts = [_lit(a) for a in n.args]
+                if all(parts):
+                    add("/".join(parts), "data_path", f, fn)
+                elif not (len(n.args) == 1 and isinstance(n.args[0], ast.Name) and n.args[0].id in consts):
+                    add(f"computed:{f.relative_to(base).as_posix()}:{fn}", "computed", f, fn)
+                else:
+                    add(consts[n.args[0].id], "data_path", f, fn)
+            elif isinstance(n, ast.Call) and _name(n.func) == "data_path" and not n.args:
+                continue                                       # the data root itself (a containment check)
+            elif isinstance(n, ast.BinOp) and isinstance(n.op, ast.Div) and _is_data_root(n.left):
+                lit = _lit(n.right)
+                if lit:
+                    add(lit, "data_root_join", f, fn)
+                elif isinstance(n.right, ast.Name) and n.right.id in consts:
+                    add(consts[n.right.id], "data_root_join", f, fn)
+                else:
+                    add(f"computed:{f.relative_to(base).as_posix()}:{fn}", "computed", f, fn)
+            elif isinstance(n, ast.Call) and _name(n.func) == "with_name" and n.args and not any(
+                    isinstance(x, ast.Name) and x.id == "__file__" for x in ast.walk(n.func)):
+                lit = _lit(n.args[0]) or (consts.get(n.args[0].id) if isinstance(n.args[0], ast.Name) else None)
+                if lit and lit.endswith(_FILE_SUFFIXES) and not lit.startswith(_TRACKED):
+                    add(lit, "beside_a_store", f, fn)
+            elif isinstance(n, ast.BinOp) and isinstance(n.op, ast.Div) and isinstance(n.right, ast.Name) and \
+                    n.right.id in consts and not _is_data_root(n.left) and not consts[n.right.id].startswith(_TRACKED):
+                add(consts[n.right.id], "beside_a_store", f, fn)
+            elif isinstance(n, ast.Call) and _name(n.func) in ("getenv", "get") and n.args and \
+                    isinstance(n.func, ast.Attribute):
+                var = _lit(n.args[0])
+                if var and var not in _ROOT_VARS and (var.endswith("_DIR") or var == "WORKSTATION_UEG_PATH"):
+                    add(f"root:{var}", "movable_root", f, fn)
+    sp = PACKAGE / "store_paths.py"
+    for n in ast.parse(sp.read_text(encoding="utf-8")).body:
+        if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name):
+            v = n.value
+            if isinstance(v, ast.Call) and _name(v.func) == "str" and v.args:
+                v = v.args[0]
+            if isinstance(v, ast.BinOp) and isinstance(v.op, ast.Div) and _is_data_root(v.left) and _lit(v.right):
+                add(_lit(v.right), "store_paths", sp, n.targets[0].id)
+            elif n.targets[0].id == "LOG_DIR":
+                add("logs", "store_paths", sp, "LOG_DIR")
+    return out
+
+
+#  where each movable root lives when its variable is unset: under the data root (the drive points each there)
+MOVABLE_DEFAULTS = {"PROJECTS_DIR": "projects", "SYNTHESIS_OUTPUT_DIR": "synthesis_outputs", "PROPOSALS_DIR":
+                    "proposals", "LISTINGS_DIR": "marketplace", "ACH_MESSAGES_DIR": "agent_messages",
+                    "ACH_REGISTRY_DIR": "agent_registry", "ACH_HANDOFFS_DIR": "handoffs",
+                    "WORKSTATION_UEG_PATH": "meta/gaas_v5_ueg.json"}
+
+
+def movable_roots(stores: dict | None = None) -> dict:
+    """{VARIABLE: [file:function, ...]} for every root an environment variable can move."""
+    stores = enumerate_stores() if stores is None else stores
+    return {k.split(":", 1)[1]: v["sites"] for k, v in stores.items() if k.startswith("root:")}
+
+
+# ── the process's own memory (one list: the register's and the isolation census's) ──────────────────────────────────
+_EMPTY = {"deque", "defaultdict", "OrderedDict", "Counter"}
+
+
+def _empty_container(v) -> bool:
+    if isinstance(v, (ast.List, ast.Set)) and not v.elts or isinstance(v, ast.Dict) and not v.keys:
+        return True
+    if isinstance(v, ast.Call):
+        nm = _name(v.func)
+        return nm in _EMPTY or nm in ("set", "dict", "list") and not v.args and not v.keywords
+    return False
+
+
+def process_stores(root: pathlib.Path = PACKAGE) -> list:
+    """Module-level state that outlives a request: ["<module file>:<name>", ...], sorted."""
+    found = set()
+    base = root.parent
+    for f, tree in _modules(root):
+        rel = f.relative_to(base).as_posix()
+        holders = set()
+        for n in tree.body:
+            if isinstance(n, ast.ClassDef):
+                for m in ast.walk(n):
+                    tgts = m.targets if isinstance(m, ast.Assign) else [m.target] if isinstance(m, ast.AnnAssign) \
+                        and m.value is not None else []
+                    if tgts and _empty_container(m.value) and any(
+                            isinstance(t, ast.Attribute) and isinstance(t.value, ast.Name) and t.value.id == "self"
+                            for t in tgts):
+                        holders.add(n.name)
+        for n in tree.body:
+            tgt = n.targets[0] if isinstance(n, ast.Assign) and len(n.targets) == 1 else \
+                n.target if isinstance(n, ast.AnnAssign) and n.value is not None else None
+            if not isinstance(tgt, ast.Name):
+                continue
+            if _empty_container(n.value) or isinstance(n.value, ast.Call) and _name(n.value.func) in holders:
+                found.add(f"{rel}:{tgt.id}")
+    return sorted(found)
+
+
+def _pm(person: bool, scope: str) -> dict:
+    return {"holds_a_person": person, "scope": scope}
+
+
+_COUNTS = "counts or flags only, no person's words"
+_PLATFORM = "the platform's own state, read by every account by design"
+#  every name process_stores finds, with whether a person's data can reach it and how it is scoped (W1716 item 1,
+#  W1719 item 4): the guards hold this list equal to the walk, and a new module-level store holding a person's data
+#  with no scope fails them
+PROCESS_MEMORY = {
+    "agentic_core/ai/ceo/autonomy_pipelines.py:autonomy_pipelines": _pm(False, "the platform's autonomy pipelines' "
+                                                                              "introspection; no person's words"),
+    "agentic_core/ai/ceo/memory_v01.py:meeting_log": _pm(True, "per owner and per scope (W1713: each entry carries "
+                                                               "its owner and scope; capped per scope)"),
+    "agentic_core/ai/gateway.py:gateway": _pm(False, "the gateway's configuration cache; no person's words"),
+    "agentic_core/ai/improvement_engine.py:improvement_engine": _pm(False, _PLATFORM),
+    "agentic_core/ai/native/orchestrator.py:LOCAL_REQUEST_OPTIONS": _pm(False, "the local model's request options"),
+    "agentic_core/api/agent_hub.py:_SSE_CLIENTS": _pm(False, "open stream connections per account (W1703); "
+                                                             "no record"),
+    "agentic_core/api/agent_hub.py:_HANDOFFS_INDEX": _pm(False, "per file: its owner stamp and channel (W1703); "
+                                                                "no words"),
+    "agentic_core/api/agent_hub.py:_MESSAGES_INDEX": _pm(False, "per file: its owner stamp and channel (W1703); "
+                                                                "no words"),
+    "agentic_core/api/native_ai.py:_BLOCKS_COUNTED": _pm(False, _COUNTS),
+    "agentic_core/api/native_ai.py:_LEVEL_STATED": _pm(False, _COUNTS),
+    "agentic_core/api/native_ai.py:_RIGOR_BY_ACCOUNT": _pm(False, "per account: a rigour setting, no words"),
+    "agentic_core/api/sole_trader_pages.py:FIGURES": _pm(False, "published figures read once; no person"),
+    "agentic_core/api/ueg.py:_STAMPED": _pm(False, "per account: where its stamped lines begin; no words"),
+    "agentic_core/api/v250/treaties.py:DRAFTS": _pm(True, "NOT SCOPED: a treaty draft's text is kept in process "
+                                                          "for every caller (W1719's census lists it)"),
+    "agentic_core/api/v310/governance.py:PROPOSALS": _pm(False, "nothing appends to it: no route proposes, so it stays "
+                                                                "empty (W408)"),
+    "agentic_core/api/waiting.py:NOT_READ_YET": _pm(False, _COUNTS),
+    "agentic_core/app_mvp.py:_ws": _pm(False, "open sockets and their held sign-in claims (W1712); no record"),
+    "agentic_core/auth/child_accounts.py:SEAMS": _pm(False, "the child mode's named seams, fixed at import"),
+    "agentic_core/auth/core.py:_ATTEMPTS": _pm(True, "per name: sign-in attempt times (the rate limit); a name, no "
+                                                     "words; emptied by a restart"),
+    "agentic_core/auth/sign_in_days.py:_SAID": _pm(False, _COUNTS),
+    "agentic_core/avatars/api.py:_sessions": _pm(True, "per account: an avatar session's turns, read only by its "
+                                                       "owner (W1075); emptied by a restart"),
+    "agentic_core/biomimicry/geospheric/drad.py:drad_instance": _pm(False, _PLATFORM),
+    "agentic_core/config.py:_STORE_THREAD_LOCKS": _pm(False, "one lock per store path"),
+    "agentic_core/economy/governance.py:_LEDGER_UNAVAILABLE_SAID": _pm(False, _COUNTS),
+    "agentic_core/economy/living_vsbs.py:_FINISHED_VISITS": _pm(False, "per entity: visit markers"),
+    "agentic_core/economy/living_vsbs.py:_LEDGER_READS": _pm(False, _COUNTS),
+    "agentic_core/economy/transfers.py:_RECONCILE_FAILURES_LOGGED": _pm(False, _COUNTS),
+    "agentic_core/evolution/economic_pipeline.py:economic_engine": _pm(False, _PLATFORM),
+    "agentic_core/governance/industry_adaptive.py:span_of_control": _pm(False, _PLATFORM),
+    "agentic_core/horizon/membrane.py:_counts": _pm(False, _COUNTS),
+    "agentic_core/horizon/membrane.py:_errors": _pm(False, _COUNTS),
+    "agentic_core/layers/l11_civilisation/civilisation.py:mycelial_stack": _pm(False, _PLATFORM),
+    "agentic_core/layers/ueg.py:ueg": _pm(False, "the layer's own events; no person's words"),
+    "agentic_core/molecular/work_budget.py:_CONSUMERS": _pm(False, "per owner: work-budget consumers, no words"),
+    "agentic_core/network/interstellar.py:interstellar_link": _pm(False, _PLATFORM),
+    "agentic_core/network/planetary.py:global_event_bus": _pm(False, _PLATFORM),
+    "agentic_core/orchestration/dispatcher.py:orchestrator_dispatcher": _pm(False, _PLATFORM),
+    "agentic_core/organism/heartbeat.py:heartbeat": _pm(False, "the heartbeat's last step failures; no person"),
+    "agentic_core/organism/immune.py:immune": _pm(False, "error events' times and kinds; no person's words"),
+    "agentic_core/organism/nervous.py:nervous": _pm(False, "the platform's signals and totals"),
+    "agentic_core/organism/self_healing.py:self_healer": _pm(False, "circuit states and healing events"),
+    "agentic_core/religious_domain/api.py:_SURAH_NAMES_CACHE": _pm(False, "a published catalogue's names"),
+    "agentic_core/religious_domain/subject_screen.py:_SINGLE_TERMS_1720R2": _pm(False, "a screen's fixed terms"),
+    "agentic_core/request_guard.py:_SAID_OFF": _pm(False, _COUNTS),
+    "agentic_core/request_guard.py:_STATE_CACHE": _pm(False, "the release switches' state"),
+    "agentic_core/simulation/engine.py:simulation_engine": _pm(False, _PLATFORM),
+    "agentic_core/synthesis/api.py:synthesis_manager": _pm(True, "per owner: each synthesis row carries its owner_id "
+                                                                 "and is listed to its owner only (W887); emptied by a "
+                                                                 "restart"),
+    "agentic_core/site_hosts.py:_CACHE": _pm(False, "the site's host names"),
+    "agentic_core/site_hosts.py:_SAID": _pm(False, _COUNTS),
+}
+
+
+# ── the canary read ────────────────────────────────────────────────────────────────────────────────────────────────
+def _json_paths(doc, canary, at="$"):
+    if isinstance(doc, dict):
+        for k, v in doc.items():
+            if canary in str(k):
+                yield f"{at}[key]"
+            #  a key that is an id or a name (not a field's name) is read as "*", so a field is named alike every run
+            yield from _json_paths(v, canary, f"{at}.{k if _FIELD.fullmatch(str(k)) else '*'}")
+    elif isinstance(doc, list):
+        for v in doc:
+            yield from _json_paths(v, canary, f"{at}[*]")
+    elif isinstance(doc, str) and canary in doc:
+        yield at
+
+
+_FIELD = __import__("re").compile(r"[A-Za-z_][A-Za-z0-9_]*")
+
+
+def _where(path: pathlib.Path, raw: bytes, canary: str) -> list:
+    if raw[:16] == b"SQLite format 3\x00":
+        return ["sqlite pages"]
+    text = raw.decode("utf-8", errors="replace")
+    try:
+        found = sorted(set(_json_paths(json.loads(text), canary)))
+        return found or ["bytes"]
+    except ValueError:
+        pass
+    found = set()
+    for line in text.splitlines():
+        if canary in line:
+            try:
+                doc = json.loads(line)
+            except ValueError:
+                return ["bytes"]
+            found.update(_json_paths(doc, canary, "$line"))
+    return sorted(found) or ["bytes"]
+
+
+def canary_reach(roots, canary: str, cap: int = 64 * 1024 * 1024) -> dict:
+    """{"<file under its root>": [where the canary is]}, for every file under the roots given (a path, or a list of
+    paths) whose bytes hold the canary: binary files read as bytes too (a SQLite file's free pages included). A file
+    larger than the cap is read up to the cap and said so. Keys are relative to the first root that holds the file."""
+    roots = [pathlib.Path(roots)] if isinstance(roots, (str, os.PathLike)) else [pathlib.Path(r) for r in roots]
+    needle = canary.encode("utf-8")
+    out = {}
+    for r in roots:
+        if r.is_file():
+            files, base = [r], r.parent
+        else:
+            files, base = sorted(p for p in r.rglob("*") if p.is_file()), r
+        for p in files:
+            key = p.relative_to(base).as_posix()
+            if key in out:
+                continue
+            try:
+                with open(p, "rb") as fh:
+                    raw = fh.read(cap + 1)
+            except OSError:
+                continue
+            if needle in raw:
+                out[key] = _where(p, raw[:cap], canary) + (["read up to the cap"] if len(raw) > cap else [])
+    return out
+
+
+# ── the register ───────────────────────────────────────────────────────────────────────────────────────────────────
+def load_register(path: pathlib.Path = REGISTER_FILE) -> dict:
+    """The register, read whole (an unreadable register is never taken as empty)."""
+    return json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+
+
+def entry_for(relpath: str, register: dict | None = None):
+    """The register's entries whose `lives` patterns match a file under the data root ([] when none does)."""
+    import fnmatch
+    register = load_register() if register is None else register
+    return [e["store"] for e in register["stores"]
+            if any(fnmatch.fnmatchcase(relpath, pat) for pat in e.get("lives") or ())]
+
+
+# ── the erasure ────────────────────────────────────────────────────────────────────────────────────────────────────
+class Refused(Exception):
+    """A store that could not be read whole, or an account the erasure does not take: nothing more is changed."""
+
+
+def _root() -> pathlib.Path:
+    from agentic_core.config import data_path
+    return pathlib.Path(data_path())
+
+
+def _strict(path, missing, expect=None):
+    from agentic_core.config import StoreUnavailable, read_json_strict
+    try:
+        return read_json_strict(path, missing, expect)
+    except StoreUnavailable as exc:
+        #  review 1: an OS error's text carries the file's path, and a workspace file is named for the account, so
+        #  the report would hold the name (cut at 80 characters, perhaps a part of it): only the error's kind is said
+        problem = exc.problem
+        if "/" in problem or "\\" in problem or "'" in problem:
+            problem = problem.split(":", 1)[0]
+        raise Refused(f"it could not be read whole ({problem})") from None
+
+
+def _filter_list(path, keep, expect=list):
+    """Rows a store holds of the person taken out, under the store's own lock, from a strict read. Returns the count."""
+    from agentic_core.config import atomic_write_json, store_lock
+    path = pathlib.Path(path)
+    if not path.exists():
+        return 0
+    with store_lock(path):
+        rows = _strict(path, [], expect)
+        kept = [r for r in rows if keep(r)]
+        if len(kept) != len(rows):
+            atomic_write_json(path, kept)
+        return len(rows) - len(kept)
+
+
+def _owned(field):
+    return lambda name: (lambda r: not (isinstance(r, dict) and r.get(field) == name))
+
+
+def _erase_workspace(name, acct):
+    from agentic_core.api import user_workspace as uw
+    from agentic_core.config import store_lock
+    p = pathlib.Path(uw._path_for(name))
+    if not p.exists():
+        return 0
+    #  M12 review 2 - under the workspace's own lock, as its writers take it (PUT, DELETE, the profile): a save that
+    #  had read the file before the erasure would otherwise write it back after the unlink
+    with store_lock(p):
+        if not p.exists():
+            return 0
+        doc = _strict(p, {}, dict)
+        if doc.get("owner_id") != name:               # a stem two names share: never the other person's file
+            return 0
+        p.unlink()
+    return 1
+
+
+def _erase_projects(name, acct):
+    from agentic_core.projects import api as pa
+    n = 0
+    for p in sorted(pathlib.Path(pa._STORE).glob("*.json")):
+        doc = _strict(p, {}, dict)
+        if doc.get("owner_id") == name:
+            p.unlink()
+            n += 1
+    return n
+
+
+def _erase_uploads(name, acct):
+    from agentic_core.config import atomic_write_json, store_lock
+    from agentic_core.ingestion import api as ia
+    m = ia.ingestion_manager
+    path = pathlib.Path(m.registry_path)
+    if not path.exists():
+        return 0
+    with store_lock(path):
+        rows = _strict(path, [], list)
+        gone = [r for r in rows if isinstance(r, dict) and r.get("owner_id") == name]
+        if not gone:
+            return 0
+        kept = [r for r in rows if r not in gone]
+        for r in gone:
+            for f in pathlib.Path(m.upload_dir).glob(f"{r.get('file_id')}_*"):
+                if r.get("file_id") and f.name.startswith(f"{r['file_id']}_"):
+                    f.unlink()
+        atomic_write_json(path, kept)
+        m.registry = [r for r in m.registry if not (isinstance(r, dict) and r.get("owner_id") == name)]
+        return len(gone)
+
+
+def _erase_memory(name, acct):
+    from agentic_core.store_paths import MEMORY_FILE
+    return _filter_list(MEMORY_FILE, lambda r: not (isinstance(r, dict) and isinstance(r.get("metadata"), dict)
+                                                    and r["metadata"].get("owner_id") == name))
+
+
+def _erase_interactions(name, acct):
+    """DELETE by owner_id under PRAGMA secure_delete=ON, then VACUUM: a plain DELETE leaves the bytes in free pages."""
+    from agentic_core.ai.logger import erase_owner
+    return erase_owner(name)
+
+
+def _erase_sign_in_days(name, acct):
+    from agentic_core.auth import sign_in_days as sd
+    from agentic_core.config import atomic_write_json, store_lock
+    path, uid = pathlib.Path(sd._path()), (acct or {}).get("user_id")
+    if not uid or not path.exists():
+        return 0
+    with store_lock(path):
+        days = _strict(path, {}, dict)
+        if uid not in days:
+            return 0
+        del days[uid]
+        atomic_write_json(path, days)
+        return 1
+
+
+def _erase_work_budget(name, acct):
+    from agentic_core.config import atomic_write_json, data_path, store_lock
+    path = pathlib.Path(data_path("work_budget.json"))
+    if not path.exists():
+        return 0
+    with store_lock(path):
+        doc = _strict(path, {}, dict)
+        owners = doc.get("owners") if isinstance(doc.get("owners"), dict) else {}
+        if name not in owners:
+            return 0
+        del owners[name]
+        atomic_write_json(path, doc)
+        return 1
+
+
+def _erase_care_holds(name, acct):
+    from agentic_core.care import hold
+    return hold.erase_owner(name)
+
+
+def _erase_seats(name, acct):
+    """M11's seats (people/seats.json, built in M11, in review): a fill that names the erased account's id is taken
+    out, by that exact id; the seat then shows what its roster says fills it. A tree without the store erases none."""
+    from agentic_core.config import atomic_write_json, data_path, store_lock
+    path, uid = pathlib.Path(data_path("people", "seats.json")), (acct or {}).get("user_id")
+    if not uid or not path.exists():
+        return 0
+    with store_lock(path):
+        doc = _strict(path, {}, dict)
+        n = 0
+        for vsb_id, fills in [(k, v) for k, v in doc.items() if isinstance(v, dict)]:
+            for seat in [k for k, f in fills.items() if isinstance(f, dict) and f.get("account_id") == uid]:
+                del fills[seat]
+                n += 1
+            if not fills:                              # review 1: as M11's own writer leaves it (no empty entity)
+                doc.pop(vsb_id, None)
+        if n:
+            atomic_write_json(path, doc)
+        return n
+
+
+def _erase_rows(store, field, prefix=""):
+    def run(name, acct):
+        from agentic_core.config import data_path
+        return _filter_list(data_path(store), lambda r: not (isinstance(r, dict) and r.get(field) == prefix + name))
+    return run
+
+
+#  each erasable store's method, in the order the erasure runs it (the register's entries name the same keys)
+ERASERS = {
+    "user_workspace": ("the workspace and the profile (one file per account)", "the account's name", _erase_workspace),
+    "projects": ("the person's projects", "the account's name (owner_id)", _erase_projects),
+    "support_tickets.json": ("support tickets", "the account's name (user_id)", _erase_rows("support_tickets.json",
+                                                                                            "user_id")),
+    "user_satisfaction.json": ("support ratings", "the account's name (given_by)",
+                               _erase_rows("user_satisfaction.json", "given_by", "user:")),
+    "support_claims.json": ("support claims", "the account's name (raised_by)", _erase_rows("support_claims.json",
+                                                                                            "raised_by")),
+    "feedback.json": ("feedback notes", "the account's name (owner_id)", _erase_rows("feedback.json", "owner_id")),
+    "ingestion_registry.json": ("uploads: registry rows and their bytes", "the account's name (owner_id)",
+                                _erase_uploads),
+    "memory.json": ("the AI memory store", "the account's name (metadata.owner_id)", _erase_memory),
+    "interactions.db": ("the interaction log (deleted under secure_delete, then VACUUM)", "the account's name "
+                        "(owner_id)", _erase_interactions),
+    "sign_in_days.json": ("sign-in days", "the account's id", _erase_sign_in_days),
+    "work_budget.json": ("the work budget's per-owner figure", "the account's name", _erase_work_budget),
+    "care/holds.json": ("held care scores (W1718)", "the account's name (owner)", _erase_care_holds),
+    "people/seats.json": ("a seat's person fill (M11's store, built in M11, in review)", "the account's id",
+                          _erase_seats),
+}
+ERASE_ORDER = tuple(ERASERS)
+#  what the erasure keeps, with its reason (the register's entries say the same)
+KEPT = {
+    "entity records": ("every entity record the person owns, whole: vsb_entities, business_plans, deliverables, "
+                       "living_vsbs, the board packs and the cascades, " + ENTITY_KEPT),
+    "ledger postings": "the economy's postings and the Capital Fund: a past record is never repriced or removed",
+    "the UEG chain": "a hash chain: an entry removed breaks it (verify_chain still verifies; its count does not fall)",
+    "the native AI log": "ueg_native_ai.log is a hash chain too: a line removed breaks it",
+    "change control": "a change request is the platform's record of what was decided, sealed in the UEG chain",
+    "GMP records": "a GMP record is a quality record of the entity it was made for (FU-1974: GMP bodies)",
+    "M11's pay runs": ("people/pay_runs.json (built in M11, in review): a pay run is a ledger posting's record of the "
+                       "entity it was composed for, kept with who composed it: a past record is never repriced or "
+                       "removed"),
+    "the names' history": "the removed name stays refused to anyone else (W1711): the records the rules keep still "
+                          "carry it",
+    "the child accounts' records": ("a child's consent record and any \"tell someone\" message are kept as safeguarding "
+                                    "records, after a guardian's withdrawal too (W1958)"),
+}
+
+
+def _account(name):
+    from agentic_core.auth import names
+    from agentic_core.config import data_path
+    users = _strict(data_path("users.json"), None, dict)
+    if users is None:
+        raise Refused("there is no users store on the data disk")
+    if name == "admin" or isinstance(users.get(name), dict) and users[name].get("role") == "admin":
+        raise Refused("an administrator's account is never erased")
+    if isinstance(users.get(name), dict):
+        return users[name], False
+    try:
+        held = names.removed_record(name)
+    except Exception:                                  # the history could not be read whole: refused, said
+        raise Refused("the names' history beside the users store could not be read whole") from None
+    if isinstance(held, dict):
+        return {"user_id": held.get("user_id")}, True
+    raise Refused("no account holds that name, and the names' history does not hold it as removed")
+
+
+def _external(name):
+    """What the stores say of this person's external calls, read before they are erased: never guessed."""
+    from agentic_core.store_paths import MEMORY_FILE
+    rows = _strict(MEMORY_FILE, [], list) if pathlib.Path(MEMORY_FILE).exists() else []
+    mine = [r for r in rows if isinstance(r, dict) and isinstance(r.get("metadata"), dict)
+            and r["metadata"].get("owner_id") == name]
+    ext = sum(1 for r in mine if r["metadata"].get("is_external") is True)
+    return (f"{ext} of this person's {len(mine)} rows in the AI memory store say a call was external; the interaction "
+            "log records no such field, and the outcome rows record no person" if mine else
+            "no row of this person's in the AI memory store says a call was external; the interaction log records no "
+            "such field, and the outcome rows record no person")
+
+
+def _entities(name):
+    from agentic_core.config import data_path
+    out = []
+    for p in sorted(pathlib.Path(data_path("vsb_entities")).glob("*.json")):
+        try:
+            doc = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(doc, dict) and doc.get("owner_id") == name:
+            out.append({"entity": p.stem, "fields": [f for f in ENTITY_FIELDS], "kept": ENTITY_KEPT})
+    return out
+
+
+def _unnamed(text: str, name: str) -> str:
+    """review 1: no part of the person's name in a stop's words (the name, its file stem, each part of it)."""
+    from agentic_core.api.user_workspace import _safe_owner
+    for s in sorted({name, _safe_owner(name), *__import__("re").split(r"[^\w]+|_", name)}, key=len, reverse=True):
+        if len(s) >= 3:
+            text = text.replace(s, "that name")
+    return text
+
+
+def _not_reached() -> str:
+    reg = load_register()
+    n = sum(1 for e in reg.get("stores") or [] if isinstance(e, dict) and not e.get("erasure") and not e.get("kept"))
+    return NOT_REACHED_SAID.format(n=n)
+
+
+def _end_access(name, acct):
+    """M12 review 2 - the account's access ends BEFORE any store is erased (revoke_access.revoke: every sign-in
+    ended, every token and API key refused, under the users store's lock), so a live session cannot write the person's
+    records back into a store already erased while the erasure runs. Returns the sentence the report gives."""
+    from agentic_core.auth import revoke_access as _rv
+    acct2, ended, why = _rv.revoke(name, shown=acct)
+    if why:
+        raise Refused("the account's access could not be ended first: " + _unnamed(str(why), name))
+    if ended is None:
+        return "its access was already revoked: no sign-in or key of it admits"
+    return (f"its access ended before any store was erased: {ended.get('sign_ins_ended', 0)} sign-ins ended, "
+            f"{ended.get('api_keys_revoked', 0)} API keys revoked; every token issued before is refused")
+
+
+def erase(name: str) -> dict:
+    """Erase one made-up person, store by store; returns the report (counts and reasons, no part of the name)."""
+    report = {"done": [], "kept": [{"what": k, "why": v} for k, v in KEPT.items()], "stopped": None,
+              "external": EXTERNAL_BEYOND_REACH, "periods": f"every period is {NOT_DECIDED}: {RULING_2026_11_22}",
+              "entities": [], "account": None}
+    try:
+        acct, already = _account(name)
+        report["external_calls"] = _external(name)
+        report["entities"] = _entities(name)
+        report["not_reached"] = _not_reached()
+        report["access"] = (None if already else _end_access(name, acct))
+    except Refused as exc:
+        report["stopped"] = {"store": "the users store", "why": str(exc)}
+        return report
+    for key in ERASE_ORDER:
+        what, by, run = ERASERS[key]
+        try:
+            n = run(name, acct)
+        except Refused as exc:
+            report["stopped"] = {"store": key, "why": _unnamed(f"{exc}, so the erasure stopped here", name)}
+            return report
+        except OSError as exc:                         # an unlink refused partway: stopped and said, never raised
+            report["stopped"] = {"store": key, "why": f"the store could not be changed ({exc.__class__.__name__}), so "
+                                                      "the erasure stopped here; running it again takes up where "
+                                                      "it stopped"}
+            return report
+        report["done"].append({"store": key, "what": what, "by": by, "removed": n})
+    if already:
+        report["account"] = "already removed before this erasure: its name is in the names' history as removed"
+        return report
+    from agentic_core.auth import remove_account
+    removed, why = remove_account.remove(name)
+    if removed is None:
+        report["stopped"] = {"store": "users.json", "why": "the account could not be removed: " +
+                             _unnamed(str(why), name)}
+        return report
+    report["account"] = ("removed from the users store with its API keys; its tokens are refused from their next "
+                         "request; " + remove_account.RULE)
+    return report
+
+
+def report_text(report: dict) -> str:
+    """The erasure's report as lines a person reads (counts and reasons only)."""
+    lines = []
+    for d in report["done"]:
+        lines.append(f"  erased  {d['store']}: {d['removed']} ({d['what']}; by {d['by']})")
+    for k in report["kept"]:
+        lines.append(f"  kept    {k['what']}: {k['why']}")
+    for e in report.get("entities") or []:
+        lines.append(f"  kept    entity {e['entity']} whole: {', '.join(e['fields'])}: {e['kept']}")
+    if report.get("stopped"):
+        lines.append(f"  STOPPED at {report['stopped']['store']}: {report['stopped']['why']}")
+    if report.get("account"):
+        lines.append(f"  account: {report['account']}")
+    if report.get("access"):
+        lines.append(f"  access: {report['access']}")
+    if report.get("not_reached"):
+        lines.append(f"  NOT REACHED  {report['not_reached']}")
+    if report.get("external_calls"):
+        lines.append(f"  external calls: {report['external_calls']}")
+    lines.append(f"  {report['external']}")
+    lines.append(f"  {report['periods']}")
+    return "\n".join(lines)

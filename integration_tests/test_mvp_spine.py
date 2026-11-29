@@ -10445,7 +10445,8 @@ def test_w457_care_scoring_computes_both_ways(client, monkeypatch):
         seen["prompt"] = prompt
         return await _real(prompt, agent, **kw)
     monkeypatch.setattr(CARE, "ai_text", _spy)
-    r = client.post("/api/v1/care/risk-assess", json={"tool": "news2", "patient_data": {
+    #  CHANGED ON PURPOSE (W1718, M12, 2026-11-29): a care score is held, so a reader of the score names training
+    r = client.post("/api/v1/care/risk-assess", json={"purpose": "training", "tool": "news2", "patient_data": {
         "resp_rate": "22", "spo2": "94", "systolic_bp": "105", "pulse": "95", "temp": "38.2", "consciousness": "alert", "oxygen": "air"},
         "clinical_context": "72yo post-op day 2"}).json()
     assert r["score"]["total"] == 6 and r["score"]["band"] == "medium" and "key threshold for urgent response" in r["score_summary"]
@@ -49652,7 +49653,8 @@ def test_w642_a_floor_served_tool_does_not_disclaim_as_if_a_model_wrote_it(clien
     _ROUTES = [
         ("care", "/api/v1/care/care-plan", {"patient_profile": {"age": 82}, "care_needs": ["mobility support"], "setting": "home"},
          "qualified healthcare professional"),
-        ("care", "/api/v1/care/risk-assess", {"tool": "news2", "patient_data": {}, "clinical_context": "post-op day one"},
+        #  CHANGED ON PURPOSE (W1718, M12, 2026-11-29): a care score is held, so a reader of the score names training
+        ("care", "/api/v1/care/risk-assess", {"purpose": "training", "tool": "news2", "patient_data": {}, "clinical_context": "post-op day one"},
          "Clinical judgement by a qualified professional"),
         ("employment", "/api/v1/employment/salary-negotiation", {"target_role": "Community Nurse", "location": "Leeds"},
          "verify figures against current market sources"),
@@ -49718,7 +49720,8 @@ def test_w642_a_floor_served_tool_does_not_disclaim_as_if_a_model_wrote_it(clien
     #      say its score came from the published table
     import agentic_core.api.care as _care
     for _tool in [t["id"] for t in _care._TOOLS]:
-        _j = client.post("/api/v1/care/risk-assess", json={"tool": _tool, "patient_data": {}, "clinical_context": "x"})
+        #  CHANGED ON PURPOSE (W1718, M12, 2026-11-29): a care score is held, so a reader of the score names training
+        _j = client.post("/api/v1/care/risk-assess", json={"purpose": "training", "tool": _tool, "patient_data": {}, "clinical_context": "x"})
         if _j.status_code != 200:
             continue
         _j = _j.json()
@@ -81091,7 +81094,8 @@ def test_w951_p513_care_texts_say_no_professional_reviewed_them_and_news2_names_
     assert '_first(obs, "' not in src and src.count("_first(obs, *_NEWS2_KEYS[") == len(_sc._NEWS2_KEYS), \
         "NEWS2 reads a name that is not in its one table"
 
-    risk = client.post("/api/v1/care/risk-assess", json={"tool": "news2", "patient_data": obs}).json()
+    #  CHANGED ON PURPOSE (W1718, M12, 2026-11-29): a care score is held, so a reader of the score names training
+    risk = client.post("/api/v1/care/risk-assess", json={"purpose": "training", "tool": "news2", "patient_data": obs}).json()
     assert risk["score"]["keys_not_read"] == ["RR", "mood", "weight_kg"], risk["score"].get("keys_not_read")
     assert risk["assessment"].rstrip().endswith("_" + _care.NOT_REVIEWED + "_"), risk["assessment"][-300:]
     adult = client.post("/api/v1/care/safeguarding", json={"concern": "w951 bruising", "concern_about": "an adult"}).json()
@@ -81104,7 +81108,8 @@ def test_w951_p513_care_texts_say_no_professional_reviewed_them_and_news2_names_
     monkeypatch.undo()                                   # the real composer path: the native floor on this machine
     probes = {f"W951PROBE{i}" for i in range(7)}
     calls = [
-        ("/api/v1/care/risk-assess", {"tool": "news2", "patient_data": {"resp_rate": "18", "note": "W951PROBE0"},
+        #  CHANGED ON PURPOSE (W1718, M12, 2026-11-29): a care score is held, so a reader of the score names training
+        ("/api/v1/care/risk-assess", {"purpose": "training", "tool": "news2", "patient_data": {"resp_rate": "18", "note": "W951PROBE0"},
                                       "clinical_context": "W951PROBE1"}),
         ("/api/v1/care/safeguarding", {"concern": "W951PROBE2", "person_context": "W951PROBE3", "concern_about": "an adult"}),
         ("/api/v1/care/safeguarding", {"concern": "W951PROBE4", "concern_about": "a child or young person"}),
@@ -91152,7 +91157,8 @@ def test_w1098_fu1275_the_early_warning_score_gives_its_owners_acknowledgement_w
     full = {"resp_rate": "22", "spo2": "93", "oxygen": "air", "systolic_bp": "105", "pulse": "112", "temp": "38.4",
             "consciousness": "alert"}
     for data in (full, {"resp_rate": "22", "skin_colour": "pale"}, {}):
-        r = client.post("/api/v1/care/risk-assess", json={"tool": "news2", "patient_data": data})
+        #  CHANGED ON PURPOSE (W1718, M12, 2026-11-29): a care score is held, so a reader of the score names training
+        r = client.post("/api/v1/care/risk-assess", json={"purpose": "training", "tool": "news2", "patient_data": data})
         assert r.status_code == 200, r.text[:200]
         assert r.json()["score"].get("acknowledgement") == ack, (data, r.json()["score"].get("acknowledgement"))
     #  CHANGED ON PURPOSE by W1733 (2026-11-29, FU-1886): the frames are refused at the risk door with their own form's route
@@ -98408,7 +98414,8 @@ def test_w1186_a_composition_says_what_served_each_domain_form_from_the_forms_ow
         row, out = through(f, cfg)
         assert isinstance(out, dict) and not row.get("error"), (f["id"], row.get("error"))
         marker_only = str(out[f["result_key"]]).strip() == _MARKER.strip() and bool(out.get("sections_withheld"))
-        assert row["outcome"] == ("withheld" if marker_only else "produced"), (f["id"], row["outcome"], row.get("detail"))
+        #  CHANGED ON PURPOSE (W1718, M12, 2026-11-29): the risk form declares no purpose, so its score is held
+        assert row["outcome"] == ("withheld" if marker_only else "not_composed" if out.get("held") else "produced"), (f["id"], row["outcome"], row.get("detail"))
         withheld |= {f["id"]} if marker_only else set()
         prov = out["ai_provenance"]
         assert (row["served_by"], row["is_external"]) == (prov["served_by"], prov["is_external"]), (f["id"], row["served_by"])
@@ -135249,6 +135256,9 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
                                                "(declared ahead of it)",
         "agentic_core/api/scholar_review.py": "a tester's account is refused a scholar's decision and the pack's, on "
                                               "the roster or not (review 1, 2026-11-29)",
+        #  CHANGED ON PURPOSE (W1718's review 1, M12, 2026-11-29): the clinical reviewers' roster reads the two fields
+        "agentic_core/care/hold.py": "an AI tester's account is never engaged as a clinical reviewer and never releases "
+                                     "a held care score (W1718's review 1, 2026-11-29)",
         "agentic_core/auth/review_accounts.py": "W1950 - a made-up child's record, under the account's child key and "
                                                 "never the account's own field, carries synthetic true (H24)",
         #  CHANGED ON PURPOSE (W1751, merged round M17, 2026-11-29)
@@ -140462,7 +140472,8 @@ _W1733_CANARY = "W1733CANARY a stand-in's clinical interpretation"
 def _w1733_opens_with_999(client, obs):
     """M16 review 1: whether the risk door's text opens with the emergency line for these observations."""
     from agentic_core.api import care as CARE
-    r = client.post("/api/v1/care/risk-assess", json={"tool": "news2", "patient_data": obs})
+    #  CHANGED ON PURPOSE (W1718, M12, 2026-11-29): a care score is held, so a reader of the score names training
+    r = client.post("/api/v1/care/risk-assess", json={"purpose": "training", "tool": "news2", "patient_data": obs})
     return r.status_code == 200 and r.json()["assessment"].startswith(CARE.RISK_URGENT + "\n\n")
 
 
@@ -140498,7 +140509,8 @@ def test_w1733_the_care_risk_door_composes_nothing_only_a_clinician_may_say_and_
     #  (a) the risk door computes, and composes nothing
     obs = {"resp_rate": "25", "spo2": "91", "oxygen": "yes", "systolic_bp": "90", "pulse": "131", "temp": "39.1",
            "consciousness": "voice"}
-    r = client.post("/api/v1/care/risk-assess", json={"tool": "news2", "patient_data": obs,
+    #  CHANGED ON PURPOSE (W1718, M12, 2026-11-29): a care score is held, so a reader of the score names training
+    r = client.post("/api/v1/care/risk-assess", json={"purpose": "training", "tool": "news2", "patient_data": obs,
                                                       "clinical_context": "W1733CTX a made-up context"})
     assert r.status_code == 200, r.text[:300]
     assert calls == [], ("the risk door asked a model or the floor", calls)
@@ -140522,7 +140534,8 @@ def test_w1733_the_care_risk_door_composes_nothing_only_a_clinician_may_say_and_
     assert text.startswith(CARE.RISK_URGENT + "\n\n"), text[:200]
     assert _w1733_opens_with_999(client, obs) and _w1733_opens_with_999(client, {"resp_rate": "16"}), "a lower band's text opens otherwise"
     assert body["clinical_context_read"] is False
-    plain = client.post("/api/v1/care/risk-assess", json={"tool": "news2", "patient_data": obs}).json()
+    #  CHANGED ON PURPOSE (W1718, M12, 2026-11-29): a care score is held, so a reader of the score names training
+    plain = client.post("/api/v1/care/risk-assess", json={"purpose": "training", "tool": "news2", "patient_data": obs}).json()
     assert CARE.RISK_CONTEXT_NOT_READ not in plain["assessment"] and plain["assessment"].rstrip().endswith(tail)
     assert "computed in-house from the published table" in body["disclaimer"] and "nothing was composed" in body["disclaimer"]
     #  the prompt is removed, not reworded: nothing in the module asks a model for what only a clinician may say
@@ -143492,3 +143505,801 @@ def test_w1766_a_configured_model_is_said_unpromoted_and_unevaluated_and_stated_
     src = (__import__("pathlib").Path(__file__).resolve().parents[1] / "agentic_core/ai/ceo/autonomy_pipelines.py"
            ).read_text(encoding="utf-8")
     assert "internal reasoning steps" not in src, "the docstring still calls the caller's text internal reasoning"
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  M12 (W1716, W1717, W1718, W1719; P4.2, P4.1; a privacy and isolation round) - the retention register, one made-up
+#  person's erasure, the clinical score held for a named reviewer, and the isolation census
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+_M12_FILES = ("agentic_core/retention.py", "agentic_core/auth/erase_person.py", "agentic_core/care/hold.py",
+              "agentic_core/api/care.py", "agentic_core/route_inventory.py", "agentic_core/ai/logger.py",
+              "agentic_core/api/user_workspace.py", "integration_tests/retention_drive.py",
+              "docs/RETENTION_REGISTER.json", "docs/business/PRODUCTION_HARDENING_BRIEF.md",
+              "apps/workstation-superapp/src/pages/domains/CareHub.tsx")
+
+
+def _m12_root():
+    import pathlib
+    return pathlib.Path(__file__).resolve().parents[1]
+
+
+def _m12_switches_off():
+    """The release switches are set in none of the round's files (tests set one only by monkeypatch)."""
+    import pathlib
+    import re
+    root = pathlib.Path(__file__).resolve().parents[1]
+    pat = re.compile(r"(AUTH_ENABLED|SELF_SERVE_SIGNUP(?:_ENABLED)?|AI_ALLOW_EXTERNAL|REAL_MONEY_ENABLED|"
+                     r"SOLE_TRADER_PACK_ENABLED)['\"]?\s*[\]:=,]\s*['\"]?(true|1|yes|on)\b", re.I)
+    hits = [f"{p}: {m.group(0)}" for p in _M12_FILES for m in pat.finditer((root / p).read_text(encoding="utf-8"))]
+    assert hits == [], ("a release switch is set in the tree", hits)
+
+
+def _m12_drive(tmp_path, monkeypatch, spec, tag):
+    """The retention drive (integration_tests/retention_drive.py) in a process of its own, on a fresh root: every
+    root an environment variable can move pointed inside it, AI_DISABLE_LOCAL=1, sign-in on in this test's own
+    environment only (monkeypatch), bounded by a timeout and killed at the end. Returns (root, its answer)."""
+    import json
+    import os
+    import subprocess
+    import sys
+    from agentic_core import retention as _rt
+    root = tmp_path / f"{tag}_root"
+    root.mkdir()
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    env = dict(os.environ)
+    env.pop("PYTEST_XDIST_WORKER", None)
+    env.update({"DATA_DIR": str(root), "WORKSTATION_DATA_DIR": str(root), "AI_DISABLE_LOCAL": "1",
+                "PYTHONDONTWRITEBYTECODE": "1"})
+    for var, rel in _rt.MOVABLE_DEFAULTS.items():
+        env[var] = str(root / rel)
+    spec = {"roots": sorted(_rt.MOVABLE_DEFAULTS), **spec}
+    (tmp_path / f"{tag}_spec.json").write_text(json.dumps(spec), encoding="utf-8")
+    out = tmp_path / f"{tag}_out.json"
+    tree = __import__("pathlib").Path(__file__).resolve().parents[1]
+    p = subprocess.run([sys.executable, str(tree / "integration_tests" / "retention_drive.py"),
+                        str(tmp_path / f"{tag}_spec.json"), str(out)], cwd=str(tree), env=env,
+                       capture_output=True, text=True, timeout=600)
+    assert p.returncode == 0 and out.exists(), ("the drive did not run", p.returncode, p.stderr[-1500:])
+    return root, json.loads(out.read_text(encoding="utf-8")[:4_000_000])
+
+
+def test_w1716_every_store_says_whether_a_persons_data_reaches_it_and_that_its_period_is_the_owners(
+        tmp_path, monkeypatch):
+    """W1716 (merged round M12; FU-1862, FU-1974; P4.2). No store said whether it holds a person's data, what of it is
+    kept by rule, or how long; and the erasure drill's design did not name the entity record fields that carry a
+    person's words. docs/RETENTION_REGISTER.json now has one entry for each store agentic_core/retention.py's walk
+    finds, held true by a drive of a made-up person whose name and texts carry a canary.
+    L1 complete: the register's stores are exactly the walk's (literal data_path names, computed sites by file and
+       function, data-root joins, files beside a store, store_paths' constants, the movable roots with their
+       variables), each naming its writer; the process memory list (retention.PROCESS_MEMORY) is exactly the walk's
+       module-level state, each with its scope;
+    L2 true by the drive: in a process of its own on a fresh root (every movable root inside it, AI_DISABLE_LOCAL=1,
+       sign-in on in that process only) the person writes through every flow; the stores whose bytes then hold the
+       canary are exactly the register's reached set (interactions.db's SQLite pages among them), and each reached
+       entry names the fields where the canary was;
+    L3 each reached store says how: an erasure method with its key, or kept by rule with its reason;
+    L4 every period reads "not decided: the Owner's", quoting the ruling of 2026-11-22, and none is typed;
+    L5 the entity record's entry lists FU-1974's fields, each kept and the Owner's, with decision 19, and says the
+       drill removes nothing from an entity record;
+    L6 part 8 of the production brief cites the register, labelled, names no row this round closes, and holds
+       test_w912's rules; no file this round wrote holds the canary; the switches stay off."""
+    import json
+    import pathlib
+    import re
+    import uuid
+    from agentic_core import retention as _rt
+    tree = pathlib.Path(__file__).resolve().parents[1]
+    reg = _rt.load_register()
+    walk = _rt.enumerate_stores()
+    #  M11's two stores (built in M11, in review) are listed under pending: an entry stands for its store once the walk
+    #  finds it, so the register is whole whichever of the two rounds lands first
+    pending = {e["store"]: e for e in reg["pending"]}
+    assert sorted(pending) == ["people/pay_runs.json", "people/seats.json"], sorted(pending)
+    for k, e in pending.items():
+        assert e["status"] == "built in M11 (in review)" and e["period"]["says"] == "not decided: the Owner's", e
+        assert bool(e.get("erasure")) != bool(e.get("kept")), ("L3: a pending store says neither, or both", k)
+    assert "people/seats.json" in _rt.ERASERS, "the erasure does not take M11's seats"
+    entries = {e["store"]: e for e in reg["stores"]}
+    entries.update({k: e for k, e in pending.items() if k in walk})
+    reg = {**reg, "stores": list(entries.values())}
+
+    #  L1. COMPLETE
+    assert sorted(entries) == sorted(walk), ("L1: the register and the walk differ",
+                                             sorted(set(entries) ^ set(walk)))
+    for k, e in entries.items():
+        assert e["writer"] == walk[k]["sites"] and e["kind"] == walk[k]["kind"], ("L1: an entry's writer", k)
+    roots = {e["moves"]: k for k, e in entries.items() if e.get("moves")}
+    assert sorted(roots) == sorted(_rt.movable_roots(walk)) == sorted(_rt.MOVABLE_DEFAULTS), ("L1: movable roots",
+                                                                                            roots)
+    assert {"PROJECTS_DIR", "SYNTHESIS_OUTPUT_DIR", "PROPOSALS_DIR", "LISTINGS_DIR",
+            "WORKSTATION_UEG_PATH"} <= set(roots), roots
+    assert _rt.process_stores() == sorted(_rt.PROCESS_MEMORY), (
+        "L1: the process memory list and the walk differ", sorted(set(_rt.process_stores()) ^ set(_rt.PROCESS_MEMORY)))
+    for k, v in _rt.PROCESS_MEMORY.items():
+        assert isinstance(v["holds_a_person"], bool) and v["scope"].strip(), ("L1: a process store's scope", k)
+
+    #  L2. TRUE BY THE DRIVE
+    canary = "w1716c" + uuid.uuid4().hex[:10]
+    name = f"w1716-{canary}"
+    root, out = _m12_drive(tmp_path, monkeypatch, {"people": [{"name": name, "canary": canary, "entity": True}]},
+                           "w1716")
+    st = out["people"][name]["status"]
+    assert all(s in (200, 201) for s in st.values()), ("L2: a flow of the drive failed", st)
+    reach = _rt.canary_reach(root, canary)
+    measured = {}
+    for f, where in reach.items():
+        hit = _rt.entry_for(f, reg)
+        assert len(hit) == 1, ("L2: a file the canary reached is in no entry, or in two", f, hit)
+        measured.setdefault(hit[0], set()).update(where)
+    registered = {k for k, e in entries.items() if e.get("reached")}
+    assert sorted(measured) == sorted(registered), ("L2: the reached set differs from the register",
+                                                    sorted(set(measured) - registered), sorted(registered - set(measured)))
+    assert measured["interactions.db"] == {"sqlite pages"} and "users.json" in measured, measured.get("interactions.db")
+    for k, where in measured.items():
+        assert where <= set(entries[k]["fields"]), ("L2: a field the canary reached is not named", k,
+                                                    sorted(where - set(entries[k]["fields"])))
+
+    #  L3. EACH REACHED STORE SAYS HOW
+    for k in registered:
+        e = entries[k]
+        er, kept = e.get("erasure"), e.get("kept")
+        assert bool(er) != bool(kept), ("L3: a reached store says neither, or both", k)
+        if er:
+            assert er["method"].strip() and er["key"].strip(), ("L3: an erasure without its key", k)
+        else:
+            assert len(kept.strip()) > 20, ("L3: kept without a reason", k)
+
+    #  L4. THE PERIODS ARE THE OWNER'S
+    typed = re.compile(r"\b\d+\s*(day|week|month|year)s?\b", re.I)
+    for k, e in entries.items():
+        p = e["period"]
+        assert p["decided"] is False and p["says"] == "not decided: the Owner's", ("L4: a period is typed", k, p)
+        assert p["ruling"] == _rt.RULING_2026_11_22 and "2026-11-22" in p["ruling"], ("L4: the ruling", k)
+        assert not typed.search(json.dumps(p)), ("L4: a period names a duration", k, p)
+
+    #  L5. THE ENTITY RECORD
+    ent = entries["vsb_entities"]
+    want = ["challenge", "genesis_journey", "genesis_blueprint", "ceo_specification", "body_sources", "owner_id",
+            "owner_edits", "deliverables", "specialists", "the debate record", "GMP bodies", "agreements", "assets"]
+    assert [f["field"] for f in ent["entity_fields"]] == want, ("L5: the entity's fields", ent["entity_fields"])
+    for f in ent["entity_fields"]:
+        assert f["kept"].startswith("kept: not decided: the Owner's") and "decision 19" in f["kept"], f
+    assert ent["drill_removes_nothing"] is True and "decision 19" in ent["decision"] and "kept" in ent, ent.get("kept")
+    assert "does not do that today" in ent["dead_entity"], ent["dead_entity"]
+
+    #  L6. THE BRIEF, AND NOTHING OF THE DRIVE IN A TRACKED FILE
+    brief = (tree / "docs/business/PRODUCTION_HARDENING_BRIEF.md").read_text(encoding="utf-8")
+    part8 = brief.split("## 8. Privacy and retention", 1)[1].split("\n## ", 1)[0]
+    assert "`docs/RETENTION_REGISTER.json`" in part8 and "[observed]" in part8, part8[:300]
+    rows = json.loads((tree / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+    ours = {r["id"] for r in rows if r["title"].startswith((
+        "No store says whether it holds a person's data", "The erasure drill's design does not name",
+        "No person's erasure has been carried through", "The erasure answer does not say",
+        "Nothing holds a person for a clinical score", "No isolation census covers routes keyed"))}
+    assert len(ours) == 6 and not [i for i in ours if i in part8], ("L6: part 8 names a row this round closes", ours)
+    test_w912_fu812_the_production_hardening_brief_scopes_each_part_by_its_evidence()
+    for rel in _M12_FILES:
+        assert canary not in (tree / rel).read_text(encoding="utf-8"), ("L6: the canary is in a tracked file", rel)
+    _m12_switches_off()
+
+
+def test_w1717_an_administrators_erasure_of_one_made_up_person_reaches_every_store_and_keeps_what_the_rules_keep(
+        tmp_path, monkeypatch):
+    """W1717 (merged round M12; FU-1863, FU-1959; P4.2). No person's erasure had been carried through every store a
+    person's data reaches, and no erasure answer said that a prompt sent to an external provider is beyond reach.
+    Driven in a process of its own on a fresh root (W1716's drive): two made-up people named so one name contains the
+    other, "w1717-ann" and "w1717-ann-2", each with a canary of their own and an entity; then
+    agentic_core.retention.erase("w1717-ann"), as the administrator's command runs it.
+    L1 reach: ann's canary is left only in stores the register marks kept by rule (the entity records whole among
+       them), and in the rows a deliverable's model call wrote with no owner (the registered row), and nowhere in the
+       interaction log's free pages;
+    L2 nothing of ann-2's touched: ann-2's canary is in the same files, and every entity store's bytes are as they were;
+    L3 the chain: verify_chain still verifies and its count did not fall;
+    L4 no entity touched: the entity stores' files and bytes unchanged, ann's entity record among them (decision 19);
+    L5 the account: ann's earlier token answers 401, the users store no longer holds ann, the names' history holds
+       the name as removed, and registering it again is refused;
+    L6 the report names each store with its count and each kept item with its reason, says the external sentence,
+       and holds no part of ann's name or canary; the workspace's and the profile's DELETE answers say it too;
+    L7 the command refuses an administrator, an unknown name, an unreadable store (left byte for byte) and a name
+       typed back wrong."""
+    import hashlib
+    import json
+    import os
+    import sqlite3
+    import subprocess
+    import sys
+    import uuid
+    from agentic_core import retention as _rt
+    reg = _rt.load_register()
+    entries = {e["store"]: e for e in reg["stores"]}
+    kept = {k for k, e in entries.items() if e.get("kept")}
+    ENTITY_STORES = ("vsb_entities", "business_plans", "deliverables.json", "living_vsbs.json", "vsb_board_packs",
+                     "swarm_cascades.json")
+    UNATTRIBUTED = "A deliverable's model call keeps the person's brief in the AI memory store and the interaction log"
+    rows = json.loads(open(os.path.join(os.path.dirname(__file__), "..", "docs", "FOLLOWUPS.json"),
+                           encoding="utf-8").read())["items"]
+    assert [r for r in rows if r["title"].startswith(UNATTRIBUTED) and r["status"] == "open"], (
+        "L1: the unattributed rows' finding is not registered")
+    run = uuid.uuid4().hex[:8]
+    ca, cb = f"w1717a{run}", f"w1717b{run}"
+    ann, ann2 = "w1717-ann", "w1717-ann-2"
+    root, out = _m12_drive(tmp_path, monkeypatch, {
+        "people": [{"name": ann, "canary": ca, "entity": True}, {"name": ann2, "canary": cb, "entity": True}],
+        "erase": [ann], "after": True, "snapshot": True}, "w1717")
+    before = out["snapshot"]
+
+    def sha(rel):
+        return hashlib.sha256((root / rel).read_bytes()).hexdigest()
+
+    #  L1. REACH
+    left = _rt.canary_reach(root, ca)
+    for f in left:
+        hit = _rt.entry_for(f, reg)
+        if hit in (["memory.json"], ["interactions.db"]):
+            continue
+        assert hit and hit[0] in kept, ("L1: an erasable store still holds the erased person's canary", f, hit)
+    mem = json.loads((root / "memory.json").read_text(encoding="utf-8"))
+    for r in mem:
+        if ca in json.dumps(r):
+            assert r["metadata"].get("owner_id") in (None, "unattributed") and str(
+                r["metadata"].get("agent", "")).startswith("deliverable:"), ("L1: a row of ann's is in memory", r)
+    db = root / "interactions.db"
+    con = sqlite3.connect(str(db))
+    try:
+        held = con.execute("SELECT owner_id, agent FROM logs WHERE instr(user_query, ?) OR instr(ai_response, ?)",
+                           (ca, ca)).fetchall()
+        assert all(o is None and a.startswith("deliverable:") for o, a in held), ("L1: a row of ann's in the log", held)
+    finally:
+        con.close()
+    #  ...and nowhere else in the file: every byte copy of the canary is in a live row (the unattributed ones), so none
+    #  is left in a free page or a cell's freed space (a plain DELETE leaves them there)
+    con = sqlite3.connect(str(db))
+    try:
+        live = sum(sum(str(v or "").count(ca) for v in row) for row in con.execute("SELECT * FROM logs"))
+    finally:
+        con.close()
+    assert db.read_bytes().count(ca.encode()) <= live, ("L1: the erased person's words are in the log's free pages",
+                                                         db.read_bytes().count(ca.encode()), live)
+
+    #  L2. NOTHING OF ANN-2'S TOUCHED
+    assert sorted(_rt.canary_reach(root, cb)) == sorted(out["reach_before"][cb]), (
+        "L2: the other person's records moved", sorted(set(_rt.canary_reach(root, cb)) ^ set(out["reach_before"][cb])))
+
+    #  L3 AND L4. THE CHAIN, AND NO ENTITY TOUCHED
+    assert out["chain_after"]["verifies"] and out["chain_after"]["count"] >= out["chain_before"]["count"], (
+        "L3: the chain", out["chain_before"], out["chain_after"])
+    ent_files = sorted(f for f in before if f.startswith(tuple(s + "/" for s in ENTITY_STORES)) or f in ENTITY_STORES)
+    assert ent_files and [f for f in ent_files if f.startswith("vsb_entities/")], ent_files
+    now = {f: sha(f) for f in ent_files if (root / f).exists()}
+    assert now == {f: before[f] for f in ent_files}, ("L4: an entity store changed",
+                                                      [f for f in ent_files if now.get(f) != before[f]])
+    eid = out["people"][ann]["ids"]["entity"]
+    assert (root / "vsb_entities" / f"{eid}.json").exists() and json.loads(
+        (root / "vsb_entities" / f"{eid}.json").read_text(encoding="utf-8"))["owner_id"] == ann, "L4: ann's entity"
+
+    #  L5. THE ACCOUNT
+    a = out["after"][ann]
+    assert a["old_token"] == 401 and a["sign_in"] == 401 and a["register_again"] == 409, ("L5", a)
+    assert out["after"][ann2]["old_token"] == 200, out["after"][ann2]
+    users = json.loads((root / "users.json").read_text(encoding="utf-8"))
+    assert ann not in users and ann2 in users, sorted(users)
+    hist = json.loads((root / "names_history.json").read_text(encoding="utf-8"))
+    assert ann in hist["removed"] and ann2 not in hist["removed"], hist["removed"]
+
+    #  L6. THE REPORT
+    rep = out["erased"][ann]
+    assert rep["stopped"] is None, rep["stopped"]
+    assert [d["store"] for d in rep["done"]] == list(_rt.ERASE_ORDER), rep["done"]
+    counts = {d["store"]: d["removed"] for d in rep["done"]}
+    assert counts["interactions.db"] >= 1 and counts["memory.json"] >= 1 and counts["user_workspace"] == 1 and \
+        counts["care/holds.json"] == 1 and counts["projects"] == 1, counts
+    assert {k["what"] for k in rep["kept"]} >= {"entity records", "ledger postings", "the UEG chain"}, rep["kept"]
+    assert all(len(k["why"]) > 20 for k in rep["kept"]) and rep["entities"][0]["entity"] == eid, rep["entities"]
+    assert rep["external"] == _rt.EXTERNAL_BEYOND_REACH, rep["external"]
+    text = json.dumps(rep) + _rt.report_text(rep)
+    assert ann not in text and ca not in text and cb not in text, "L6: the report holds the person's name or texts"
+    assert _rt.EXTERNAL_BEYOND_REACH in _rt.report_text(rep)
+    #  review 2: the access ended before any store was erased, and the report says what the erasure did not reach
+    assert str(rep.get("access") or "").startswith("its access ended before any store was erased"), rep.get("access")
+    n_unreached = sum(1 for e in reg["stores"] if not e.get("erasure") and not e.get("kept"))
+    assert rep.get("not_reached") == _rt.NOT_REACHED_SAID.format(n=n_unreached) and n_unreached and \
+        "NOT REACHED" in _rt.report_text(rep), rep.get("not_reached")
+    gap = [r for r in rows if r["title"].startswith("The erasure does not reach the stores the retention drive")]
+    assert gap and gap[0]["status"] == "open" and gap[0]["severity"] == "high", (
+        "review 2: the religious and children's stores the erasure leaves are a high row (consent first, 2026-11-22)",
+        [(r["id"], r["severity"]) for r in gap])
+
+    #  L7. THE COMMAND
+    def command(store_text, name, typed):
+        d = tmp_path / f"w1717_cmd_{uuid.uuid4().hex[:6]}"
+        d.mkdir()
+        if store_text is not None:
+            (d / "users.json").write_text(store_text, encoding="utf-8")
+        env = {**os.environ, "DATA_DIR": str(d), "WORKSTATION_DATA_DIR": str(d), "AI_DISABLE_LOCAL": "1"}
+        tree = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        p = subprocess.run([sys.executable, "-m", "agentic_core.auth.erase_person", name], input=typed + "\n",
+                           cwd=tree, env=env, capture_output=True, text=True, timeout=180)
+        return p.returncode, p.stdout + p.stderr, d
+    store = json.dumps({"admin": {"username": "admin", "role": "admin", "user_id": "a-1"},
+                        "w1717-boss": {"username": "w1717-boss", "role": "admin", "user_id": "b-1"},
+                        "w1717-cy": {"username": "w1717-cy", "role": "user", "user_id": "c-1"}})
+    for name, typed, why in (("admin", "admin", "admin"), ("w1717-boss", "w1717-boss", "administrator"),
+                             ("w1717-nobody", "w1717-nobody", "no account"), ("w1717-cy", "w1717-c", "typed again")):
+        code, said, d = command(store, name, typed)
+        assert code != 0 and why in said and json.loads((d / "users.json").read_text()) == json.loads(store), (
+            "L7", name, code, said[-400:])
+    code, said, d = command('{"admin": {"username": "adm', "w1717-cy", "w1717-cy")
+    assert code != 0 and "could not be read whole" in said and (d / "users.json").read_text() == '{"admin": {"username": "adm', (
+        "L7: an unreadable store", said[-300:])
+    #  review 1: a store that cannot be read partway stops the erasure, and the stop's words hold no part of the name
+    #  (an OS error's text carries the file's path, and the workspace file is named for the account: here the path's
+    #  start is looked for, since a long temporary path is cut at 80 characters before it reaches the name)
+    d = tmp_path / f"w1717_cmd_{uuid.uuid4().hex[:6]}"
+    (d / "user_workspace" / "w1717-cy.json").mkdir(parents=True)
+    (d / "users.json").write_text(store, encoding="utf-8")
+    env = {**os.environ, "DATA_DIR": str(d), "WORKSTATION_DATA_DIR": str(d), "AI_DISABLE_LOCAL": "1"}
+    p = subprocess.run([sys.executable, "-m", "agentic_core.auth.erase_person", "w1717-cy"], input="w1717-cy\n",
+                       cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))), env=env, capture_output=True,
+                       text=True, timeout=180)
+    rep_text = (p.stdout + p.stderr).split("Type its name again to erase it: ", 1)[-1]
+    assert p.returncode == 1 and "STOPPED at user_workspace" in rep_text and "w1717" not in rep_text and \
+        str(d)[:20] not in rep_text and \
+        "w1717-cy" in json.loads((d / "users.json").read_text()), (
+        "L7: a stop names the person, or did not stop", p.returncode, rep_text[-600:])
+    #  review 2: the account's access had ended before the first store was touched, so no live session of the person
+    #  writes a store back while the erasure runs (the stop leaves it revoked; a second run takes up where it stopped)
+    assert json.loads((d / "users.json").read_text())["w1717-cy"].get("access_revoked"), (
+        "review 2: the erasure touched a store while the person's sign-ins and keys still admitted")
+
+
+def test_w1717_the_workspace_and_profile_delete_answers_say_what_is_beyond_reach(client):
+    """W1717 (FU-1959): beside what they cleared, the workspace's and the profile's DELETE answers say that a prompt
+    this platform sent to an external provider is beyond its reach, claiming nothing about the provider."""
+    from agentic_core.retention import EXTERNAL_BEYOND_REACH
+    for path in ("/api/v1/user/workspace", "/api/v1/user/profile"):
+        r = client.delete(path, params={"owner_id": "w1717-made-up-owner"})
+        assert r.status_code == 200 and r.json()["cleared"] is True, (path, r.text[:200])
+        assert r.json()["beyond_reach"] == EXTERNAL_BEYOND_REACH, (path, r.json())
+
+
+def _m12_people(client, monkeypatch, tmp_path, tag, names):
+    """A made-up users store for one guard (sign-in on by the guard, by monkeypatch only): the platform's admin, an
+    administrator and the made-up people named (role user). Returns (full names, sign_in)."""
+    import json
+    import uuid
+    from agentic_core.auth import core
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    store = tmp_path / f"{tag}_users.json"
+    monkeypatch.setattr(core, "_USER_STORE", store)
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    run = uuid.uuid4().hex[:6]
+    pw = f"{tag} a made-up password {run}"
+    full = {k: f"{tag}-{k}-{run}" for k in names}
+    full["adm"] = f"{tag}-adm-{run}"
+    store.write_text(json.dumps({
+        "admin": {"user_id": f"{tag}-admin-{run}", "username": "admin", "role": "admin", "password_source": "owner-set",
+                  "hashed_password": core._pwd_ctx.hash(f"{tag} the admin's made-up password {run}"),
+                  "created_at": "2026-11-29T00:00:00Z", "api_keys": []},
+        **{n: {"user_id": f"{n}-id", "username": n, "role": "admin" if k == "adm" else "user",
+               "hashed_password": core._pwd_ctx.hash(pw), "created_at": "2026-11-29T00:00:00Z", "api_keys": []}
+           for k, n in full.items()}}), encoding="utf-8")
+
+    def sign_in(k):
+        t = client.post("/api/v1/auth/token", data={"username": full[k], "password": pw})
+        assert t.status_code == 200, (k, t.status_code, t.text[:200])
+        return {"Authorization": f"Bearer {t.json()['access_token']}"}
+    return full, run, sign_in
+
+
+def test_w1718_a_clinical_score_for_someones_care_is_held_for_a_named_reviewer_and_a_training_score_is_shown_labelled(
+        client, tmp_path, monkeypatch):
+    """W1718 (merged round M12; FU-1887; P4.2; decision 14 of 2026-11-27). NEWS2's score and band were returned to any
+    caller at the unreviewed tier. The risk tool now asks what the score is for: someone's care (not answered is read
+    so) holds the score for a named reviewer on the platform's roster; training shows it, labelled.
+    Made-up accounts: an administrator, ann (asks), rev (a clinical reviewer on the roster), bo; made-up observations
+    scoring NEWS2 6 (urgent), with a canary in the clinical context.
+    L1 held by default: with no purpose and with purpose direct_care, the answer holds no score, band, points or
+       summary (the whole answer searched, the score's total as text too), RISK_URGENT (the risk door's 999 line) then the held
+       sentence first; no model was asked anything;
+    L2 kept only with a person: with sign-in off, and with sign-in on and an empty roster, nothing under the data root
+       holds the canary; with rev on the roster and ann naming rev, the hold is kept for rev;
+    L3 the person decides: bo cannot read ann's hold (not found) or review it; ann cannot release it; a reviewer not
+       on the roster is refused with its sentence, 999 first; rev releases it; ann then reads the score with rev
+       named and the time; a declined hold shows the note and no score;
+    L4 training: purpose training answers the score labelled first (the answer's first field; its text keeps the
+       risk door's own 999 line first, W1733), with the acknowledgement; nothing kept;
+    L5 the register lists the hold store (erased by its owner, the Owner's period), and erasing ann's holds takes
+       ann's only (W1717's drive takes them in the whole erasure);
+    L6 the hazard log links the hazard of a held score waited on in an emergency; the switches stay off."""
+    import json
+    import re
+    import uuid
+    from agentic_core import retention as _rt
+    from agentic_core.api import care as _care
+    from agentic_core.care import hazards as _hz
+    from agentic_core.care import hold as _hold
+    from agentic_core.config import data_path
+    monkeypatch.setattr(_hold, "_roster_path", lambda: tmp_path / "w1718_reviewers.json")
+    monkeypatch.setattr(_hold, "_holds_path", lambda: tmp_path / "w1718_holds.json")
+    asked = []
+
+    async def _no_model(*a, **k):                     # nothing is composed from a held score
+        asked.append(a[0] if a else k)
+        return "w1718 a stand-in narrative", {"served_by": "w1718-stand-in", "floor_note": None}
+    monkeypatch.setattr(_care, "ai_text", _no_model)
+    canary = f"w1718c{uuid.uuid4().hex[:10]}"
+    OBS = {"resp_rate": "22", "spo2": "93", "oxygen": "air", "systolic_bp": "105", "pulse": "95", "temp": "37.0",
+           "consciousness": "alert"}                  # NEWS2 6: 2 + 2 + 0 + 1 + 1 + 0 + 0
+
+    def ask(headers=None, **extra):
+        return client.post("/api/v1/care/risk-assess", headers=headers or {}, json={
+            "tool": "news2", "patient_data": OBS, "clinical_context": f"a made-up ward {canary}", **extra})
+
+    def held(r):
+        assert r.status_code == 200, r.text[:300]
+        j = r.json()
+        text = json.dumps(j)
+        assert list(j)[:3] == ["said", "held", "held_said"] and j["said"] == _care.RISK_URGENT, list(j)
+        assert j["held_said"].startswith(_hold.HELD_SAID) and j["assessment"].startswith(_care.RISK_URGENT)
+        for k in ("score", "score_summary", "band", "points", "components", "total", "response"):
+            assert f'"{k}"' not in text, ("L1: a held answer carries part of the score", k)
+        assert not re.search(r"(?<![\w-])6(?![\w-])", text) and "NEWS2 6" not in text and "urgent" not in text.lower(), (
+            "L1: the score's total or band is in the held answer")
+        return j
+
+    #  L1 AND L2, SIGN-IN OFF: held, nothing kept, no model asked
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    j0 = held(ask())
+    j1 = held(ask(purpose="direct_care"))
+    assert j0["kept"] is False and j1["kept"] is False and asked == [], ("L1: a model was asked", asked)
+    assert _hold.NO_ONE_ON_ROSTER in j0["held_said"] and _hold.NOT_KEPT in j0["held_said"], j0["held_said"]
+    assert _rt.canary_reach([data_path(), tmp_path], canary) == {}, "L2: sign-in off kept something typed"
+    assert client.post("/api/v1/care/risk-assess", json={"tool": "news2", "purpose": "someone"}).status_code == 422
+
+    #  SIGN-IN ON, AN EMPTY ROSTER
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w1718", ("ann", "rev", "bo", "cy", "rv2"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    H = {k: sign_in(k) for k in full}
+    j = held(ask(H["ann"], reviewer=full["rev"]))
+    assert j["kept"] is False and _hold.NO_REVIEWER_ENGAGED in j["held_said"], j["held_said"]
+    assert _rt.canary_reach([data_path(), tmp_path], canary) == {}, "L2: an empty roster kept something typed"
+
+    #  THE ROSTER: an administrator's
+    assert client.post("/api/v1/care/reviewers", headers=H["ann"], json={"account": full["rev"],
+                                                                          "role": "x"}).status_code == 403
+    r = client.post("/api/v1/care/reviewers", headers=H["adm"], json={"account": full["rev"],
+                                                                      "role": "a made-up registered nurse"})
+    assert r.status_code == 200 and r.json()["added_by"] == full["adm"], r.text[:200]
+    roster = client.get("/api/v1/care/reviewers", headers=H["ann"]).json()
+    assert [x["account"] for x in roster["roster"]] == [full["rev"]], roster
+    #  review 1: an outside reviewer's account, an AI tester's and a review account are never engaged
+    ustore = tmp_path / "w1718_users.json"
+    us = json.loads(ustore.read_text(encoding="utf-8"))
+    odd = {f"w1718-rvr-{run}": {"role": "reviewer"}, f"w1718-tst-{run}": {"tester_role": "learner", "synthetic": True},
+           f"w1718-rva-{run}": {"account_kind": "owner-review", "review_made_by": "review_accounts",
+                                "review_mode": "adult"}}
+    for n, extra_fields in odd.items():
+        us[n] = {"user_id": f"{n}-id", "username": n, "role": "user", "hashed_password": "x",
+                 "created_at": "2026-11-29T00:00:00Z", "api_keys": [], **extra_fields}
+    ustore.write_text(json.dumps(us), encoding="utf-8")
+    for n in odd:
+        r = client.post("/api/v1/care/reviewers", headers=H["adm"], json={"account": n, "role": "a made-up nurse"})
+        assert r.status_code == 422 and r.json()["detail"] == _hold.NOT_A_CLINICAL_REVIEWER, (n, r.text[:200])
+    assert [x["account"] for x in client.get("/api/v1/care/reviewers", headers=H["ann"]).json()["roster"]] == [
+        full["rev"]], "review 1: an account that never reviews was put on the roster"
+
+    #  L3. THE PERSON DECIDES
+    r = ask(H["ann"], reviewer=full["cy"])
+    assert r.status_code == 422 and r.json()["detail"].startswith(_care.RISK_URGENT) and \
+        _hold.NOT_ON_ROSTER in r.json()["detail"], r.text[:300]
+    j = held(ask(H["ann"], reviewer=full["rev"]))
+    hid = j["hold_id"]
+    assert j["kept"] is True and j["reviewer"] == full["rev"], j
+    assert sorted(_rt.canary_reach([data_path(), tmp_path], canary)) == ["w1718_holds.json"], "L2: kept elsewhere"
+    assert asked == [], ("L1: a model was asked about a held score", asked)
+    #  review 2: a second clinical reviewer on the roster, not the one named, is answered as anyone else
+    assert client.post("/api/v1/care/reviewers", headers=H["adm"], json={
+        "account": full["rv2"], "role": "a made-up nurse"}).status_code == 200
+    for k in ("bo", "cy", "rv2"):
+        assert client.get(f"/api/v1/care/holds/{hid}", headers=H[k]).status_code == 404
+        r = client.post(f"/api/v1/care/holds/{hid}/review", headers=H[k], json={"decision": "release"})
+        assert r.status_code == 404 and canary not in r.text, r.text[:200]
+        assert hid not in client.get("/api/v1/care/holds", headers=H[k]).text
+    mine = client.get(f"/api/v1/care/holds/{hid}", headers=H["ann"])
+    assert mine.status_code == 200 and mine.json()["state"] == "held" and '"score"' not in mine.text, mine.text[:300]
+    #  review 1: the named reviewer is shown what they review while it is held; the requester and the administrator not
+    fr = client.get(f"/api/v1/care/holds/{hid}", headers=H["rev"]).json()
+    assert fr["for_review"]["score"]["total"] == 6 and fr["for_review"]["observations"] == OBS, fr
+    assert "for_review" not in mine.json() and "for_review" not in client.get(
+        f"/api/v1/care/holds/{hid}", headers=H["adm"]).json(), "review 1: the held score shown to someone else"
+    assert all("for_review" not in x for x in client.get("/api/v1/care/holds", headers=H["adm"]).json()["holds"])
+    #  review 2: the named reviewer made an AI tester's account after being named is shown nothing of it
+    us = json.loads(ustore.read_text(encoding="utf-8"))
+    us[full["rev"]]["tester_role"] = "learner"
+    ustore.write_text(json.dumps(us), encoding="utf-8")
+    assert "for_review" not in client.get(f"/api/v1/care/holds/{hid}", headers=H["rev"]).json(), (
+        "review 2: an account that no longer reviews is shown the held observations")
+    us[full["rev"]].pop("tester_role")
+    ustore.write_text(json.dumps(us), encoding="utf-8")
+    r = client.post(f"/api/v1/care/holds/{hid}/review", headers=H["ann"], json={"decision": "release"})
+    assert r.status_code == 403 and r.json()["detail"] == _hold.ONLY_THE_REVIEWER, r.text[:200]
+    r = client.post(f"/api/v1/care/holds/{hid}/review", headers=H["rev"], json={"decision": "release",
+                                                                               "note": "w1718 a made-up note"})
+    assert r.status_code == 200 and r.json()["state"] == "released", r.text[:300]
+    rel = client.get(f"/api/v1/care/holds/{hid}", headers=H["ann"]).json()
+    assert "for_review" not in client.get(f"/api/v1/care/holds/{hid}", headers=H["rev"]).json(), "review 2: released"
+    assert rel["score"]["total"] == 6 and rel["reviewed_by"] == full["rev"] and rel["reviewed_at"], rel
+    assert client.get(f"/api/v1/care/holds/{hid}", headers=H["adm"]).status_code == 200
+    j2 = held(ask(H["ann"], reviewer=full["rev"]))
+    client.post(f"/api/v1/care/holds/{j2['hold_id']}/review", headers=H["rev"], json={
+        "decision": "decline", "note": "w1718 declined: observations incomplete"})
+    dec = client.get(f"/api/v1/care/holds/{j2['hold_id']}", headers=H["ann"])
+    assert "for_review" not in client.get(f"/api/v1/care/holds/{j2['hold_id']}", headers=H["rev"]).json(), (
+        "review 2: for_review after a decline")
+    assert dec.json()["state"] == "declined" and dec.json()["note"].startswith("w1718 declined") and \
+        '"score"' not in dec.text, dec.text[:300]
+    #  review 1: no one reviews their own held score
+    client.post("/api/v1/care/reviewers", headers=H["adm"], json={"account": full["ann"], "role": "a made-up nurse"})
+    r = ask(H["ann"], reviewer=full["ann"])
+    assert r.status_code == 422 and r.json()["detail"] == _care.RISK_URGENT + " " + _hold.NOT_YOUR_OWN, r.text[:300]
+
+    #  L4. TRAINING
+    before = sorted(_rt.canary_reach([data_path(), tmp_path], canary).items())
+    t = client.post("/api/v1/care/risk-assess", headers=H["bo"], json={
+        "tool": "news2", "patient_data": OBS, "clinical_context": f"training {canary}-t", "purpose": "training"})
+    assert t.status_code == 200 and list(t.json())[0] == "label" and t.json()["label"] == _hold.TRAINING_LABEL, t.text[:200]
+    assert t.json()["score"]["total"] == 6 and t.json()["score"]["acknowledgement"], t.text[:300]
+    assert _rt.canary_reach([data_path(), tmp_path], f"{canary}-t") == {}, "L4: a training score kept something"
+    assert sorted(_rt.canary_reach([data_path(), tmp_path], canary).items()) == before
+
+    #  L5. THE REGISTER AND THE ERASURE
+    e = {x["store"]: x for x in _rt.load_register()["stores"]}["care/holds.json"]
+    assert e["reached"] is True and e["erasure"]["key"].startswith("the account's name") and \
+        e["period"]["says"] == "not decided: the Owner's", e
+    other = _hold.keep(full["bo"], full["rev"], "news2", {}, "w1718 bo's own", {"total": 1})
+    assert _hold.erase_owner(full["ann"]) == 2
+    left = json.loads((tmp_path / "w1718_holds.json").read_text(encoding="utf-8"))
+    assert [x["hold_id"] for x in left] == [other["hold_id"]], left
+
+    #  L7 (review 2). THE REVIEW CELL'S CARE RUN sends its made-up risk inputs for training, said: with no purpose the
+    #  risk door holds the score, and the reviewer would review the held sentence, not the score its checklist checks
+    import asyncio
+    import pathlib
+    from agentic_core.api import review_cell as _rc
+    ins = json.loads((pathlib.Path(__file__).resolve().parents[1] / "docs" / "CARE_REVIEW_INPUTS.json").read_text(
+        encoding="utf-8"))["tools"]["care_risk_assess"]["inputs"]
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    for item in ins:
+        assert "for training" in item["made_up"], ("L7: a made-up risk input not labelled as training", item["id"])
+        got = asyncio.run(_care.risk_assessment(_care.RiskAssessRequest(**_rc._input_body(_care.RiskAssessRequest,
+                                                                                            item)), None))
+        assert list(got)[0] == "label" and got["label"] == _hold.TRAINING_LABEL and "score" in got and \
+            not got.get("held") and got["assessment"].startswith(_care.RISK_URGENT), ("L7", item["id"], list(got)[:4])
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+
+    #  L6. THE HAZARD, AND THE SWITCHES
+    hz = {h["id"]: h for h in _hz.hazard_log()["hazards"]}
+    assert hz["CARE-HZ-15"]["guarded"] and "999" in hz["CARE-HZ-15"]["how"], hz.get("CARE-HZ-15")
+    _m12_switches_off()
+
+
+def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_no_record(client, tmp_path,
+                                                                                         monkeypatch):
+    """W1719 (merged round M12; FU-1972; P4.1). No isolation census covered routes keyed on a record id, or the stores
+    shared across the process. agentic_core.route_inventory.id_census classifies every mounted route keyed on a record
+    id (a path parameter, or a field of its body or query naming one): DRIVEN, CATALOGUE, PLATFORM, ENTITY (test_w1075_),
+    RETIRED or NOT_DRIVEN_YET (one registered row names them).
+    L1 the census is whole: every such route has a class; CATALOGUE, PLATFORM and RETIRED each say why; each DRIVEN
+       kind has a recipe here; NOT_DRIVEN_YET kinds rest on the registered row;
+    L2 the drive, with sign-in on, two made-up people with canaries in every text: each DRIVEN route as B with A's id
+       answers as B with an id that names no record (the same status; when both are 200 the same body once the id and
+       per-call fields are read out), never with A's canary; B's writes leave A's record's bytes unchanged; A reaches
+       A's own; an administrator is not driven as B;
+    L3 the leaks found are exactly the registered rows the guard lists (each open on P4.1), and a new leak fails;
+    L4 the process-wide stores: the list (retention.PROCESS_MEMORY) is the walk's, each with its scope, and a store
+       holding a person's data says how it is scoped;
+    L5 sign-in off: the census's DRIVEN routes answer the single user as before (A's own reach, two kinds)."""
+    import hashlib
+    import json
+    import re
+    import uuid
+    from agentic_core import retention as _rt
+    from agentic_core import route_inventory as ri
+    from agentic_core.care import hold as _hold
+    from agentic_core.config import data_path
+    monkeypatch.setattr(_hold, "_roster_path", lambda: tmp_path / "w1719_reviewers.json")
+    monkeypatch.setattr(_hold, "_holds_path", lambda: tmp_path / "w1719_holds.json")
+    rows_reg = json.loads((_m12_root() / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+    by_title = {r["title"]: r for r in rows_reg}
+    #  L3's known findings at the base, keyed by the registered row's title (each a route that leaks)
+    CCA = ("Change Control's review, implement and prevalidation routes, and the method check, read no owner: a "
+           "second person can move, implement, read or check the first person's change by its id")
+    PROJ = ("Two routes that take a project id in their body read no owner: a second person can write onto the first "
+            "person's project by its id")
+    KNOWN = {
+        ("POST", "/api/v250/treaties/{treaty_id}/sign"): (
+            "A treaty draft is kept in process memory for every caller, and a second person can sign the first "
+            "person's draft by its id"),
+        ("POST", "/api/v1/cca/{cca_id}/review"): CCA, ("POST", "/api/v1/cca/{cca_id}/implement"): CCA,
+        ("POST", "/api/v1/cca/{cca_id}/twin-prevalidate"): CCA, ("POST", "/api/v1/method/check"): CCA,
+        ("POST", "/api/v290/ceo/generate-blueprint"): PROJ, ("POST", "/api/v1/factory/produce"): PROJ,
+        ("DELETE", "/api/v1/avatar/session/{session_id}"): (
+            "The avatar session's DELETE answers an id that names no session 200 and another person's session 404, "
+            "so a second person learns that a session id exists"),
+    }
+    for (m, p), title in KNOWN.items():
+        assert title in by_title, ("L3: a known finding's row is not registered", title)
+
+    #  L1. THE CENSUS IS WHOLE
+    census = ri.id_census(client.app)
+    assert len(census) >= 200, ("the census read too few routes to be the census", len(census))
+    unclassed = [(r["method"], r["path"]) for r in census if r["class"] is None]
+    assert unclassed == [], ("L1: a route keyed on a record id has no class", unclassed)
+    for r in census:
+        if r["class"] in (ri.CATALOGUE, ri.PLATFORM, ri.RETIRED, ri.NOT_DRIVEN_YET):
+            assert r["why"] and len(r["why"]) > 20, ("L1: a class without why", r)
+    driven_kinds = {r["kind"] for r in census if r["class"] == ri.DRIVEN}
+    assert ri.NOT_DRIVEN_ROW in by_title and by_title[ri.NOT_DRIVEN_ROW]["status"] == "open", ri.NOT_DRIVEN_ROW
+
+    #  L2. THE DRIVE
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w1719", ("a", "b", "rev"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    H = {k: sign_in(k) for k in full}
+    client.post("/api/v1/care/reviewers", headers=H["adm"], json={"account": full["rev"], "role": "a made-up nurse"})
+    can = f"w1719c{uuid.uuid4().hex[:10]}"
+
+    def j(r):
+        try:
+            return r.json()
+        except ValueError:
+            return {}
+
+    def deliverable(h):
+        return j(client.post("/api/v1/deliverables/produce", headers=h, json={
+            "type": "report", "title": f"report {can}", "brief": f"a brief {can}"})).get("id")
+    def digest(p):
+        try:
+            return hashlib.sha256(__import__("pathlib").Path(p).read_bytes()).hexdigest()
+        except OSError:
+            return None
+
+    def gmp():
+        rid = f"BR-{uuid.uuid4().hex[:8]}"
+        r = client.post("/api/v1/science/gmp/records", headers=H["a"], json={
+            "record_id": rid, "kind": "batch_record", "body": f"a batch {can}"})
+        return rid if r.status_code == 200 else None
+
+    def row(path, key, i):
+        """A's own record in a store: the rows (or the keys' values) that name its id, as text."""
+        try:
+            d = json.loads(__import__("pathlib").Path(path).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+        if isinstance(d, list):
+            return json.dumps([x for x in d if isinstance(x, dict) and x.get(key) == i], sort_keys=True)
+        return json.dumps({k: v for k, v in d.items() if str(k) == str(i) or str(k).startswith(f"{i}")},
+                          sort_keys=True)
+    #  each recipe: (make the first person's record -> its id, where A reads its own, the store A's bytes are in)
+    RECIPES = {
+        "project_id": (lambda: j(client.post("/api/v1/projects/", headers=H["a"], json={
+            "title": f"project {can}", "description": f"about {can}"})).get("id"),
+            lambda i: f"/api/v1/projects/{i}",
+            lambda i: digest(__import__("agentic_core.projects.api", fromlist=["x"])._STORE / f"{i}.json")),
+        "deliverable_id": (lambda: deliverable(H["a"]), lambda i: f"/api/v1/deliverables/{i}",
+                           lambda i: row(data_path("deliverables.json"), "id", i)),
+        "claim_id": (lambda: j(client.post("/api/v1/support/claims", headers=H["a"], json={
+            "artefact_kind": "deliverable", "artefact_id": deliverable(H["a"]),
+            "what_is_wrong": f"wrong {can}"})).get("claim_id"),
+            lambda i: f"/api/v1/support/claims/{i}", lambda i: row(data_path("support_claims.json"), "claim_id", i)),
+        "hold_id": (lambda: j(client.post("/api/v1/care/risk-assess", headers=H["a"], json={
+            "tool": "news2", "patient_data": {"resp_rate": "22"}, "clinical_context": f"ward {can}",
+            "reviewer": full["rev"]})).get("hold_id"),
+            lambda i: f"/api/v1/care/holds/{i}", lambda i: row(tmp_path / "w1719_holds.json", "hold_id", i)),
+        "file_id": (lambda: j(client.post("/api/v1/ingest/", headers=H["a"], files={
+            "file": (f"note-{can}.txt", f"an uploaded note {can}".encode(), "text/plain")},
+            data={"category": "document"})).get("file_id"),
+            None, lambda i: row(data_path("ingestion_registry.json"), "file_id", i)),
+        "record_id": (gmp, lambda i: f"/api/v1/science/gmp/records/{i}",
+                      lambda i: row(data_path("science/gmp_records.json"), None, f"{full['a']}\x1f{i}")),
+        "cca_id": (lambda: j(client.post("/api/v1/cca/submit", headers=H["a"], json={
+            "title": f"change {can}", "description": f"a change {can}"})).get("cca_id"),
+            lambda i: f"/api/v1/cca/{i}", lambda i: digest(data_path("change_control", f"{i}.json"))),
+        "ticket_id": (lambda: j(client.post("/api/v1/support/ask", headers=H["a"], json={
+            "query": f"how do I export {can}"})).get("ticket_id"),
+            None, lambda i: row(data_path("support_tickets.json"), "id", i)),
+        "treaty_id": (lambda: j(client.post("/api/v250/treaties/draft", headers=H["a"], params={
+            "node_a": "w1719-a", "node_b": "w1719-b", "terms": f"terms {can}"})).get("id"),
+            None, None),
+        "session_id": (lambda: j(client.post("/api/v1/avatar/chat", headers=H["a"], json={
+            "session_id": None, "message": f"hello {can}", "context": "general"})).get("session_id"),
+            lambda i: f"/api/v1/avatar/session/{i}/history", None),
+    }
+    assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
+                                                     sorted(set(driven_kinds) ^ set(RECIPES)))
+    VOLATILE = re.compile(r'"(timestamp|generated_at|read_at|checked_at|measured_at|at|now|ts|elapsed_ms|duration_ms|'
+                          r'took_ms|run_id|request_id|id|session_id|transformation_id|cca_id|hold_id|claim_id|'
+                          r'ticket_id|file_id|record_id|deliverable_id|project_id)"\s*:\s*("[^"]*"|-?[0-9.eE+-]+|null)')
+
+    def norm(text, i):
+        return VOLATILE.sub(r'"\1": "~"', text.replace(str(i), "<ID>"))
+
+    def fill(f):
+        s = str(getattr(f, "annotation", ""))
+        return False if "bool" in s else 1 if ("int" in s or "float" in s) else [] if "ist" in s else \
+            {} if "ict" in s else "w1719 made up"
+
+    #  a write whose body must say what it does, so the drive reaches the record and not the body's own refusal
+    BODIES = {"/api/v1/care/holds/{hold_id}/review": {"decision": "release", "note": "w1719 a made-up note"}}
+
+    def body_for(route, kind, i):
+        fields = {}
+        for bp in route.dependant.body_params:
+            fi = getattr(bp, "field_info", None)
+            mf = getattr(getattr(fi, "annotation", None), "model_fields", None)
+            fields.update(mf) if mf else fields.__setitem__(bp.name, fi)
+        if not fields:
+            return None
+        b = {n: fill(f) for n, f in fields.items() if f.is_required()}
+        b.update(BODIES.get(route.path, {}))
+        if kind in fields:
+            b[kind] = i
+        return b
+
+    def call(route, method, kind, i, h):
+        path = route.path.replace("{" + kind + "}", str(i))
+        q = {x.name: (i if x.name == kind else fill(x.field_info)) for x in route.dependant.query_params
+             if x.name == kind or x.field_info.is_required()} or None
+        return client.request(method, path, headers=h, params=q, json=body_for(route, kind, i))
+
+    routes = {(m, r.path): r for r in client.app.routes if hasattr(r, "dependant") and hasattr(r, "methods")
+              for m in (r.methods or ())}
+    leaks, ids = {}, {}
+    for kind, (make, own, store) in RECIPES.items():
+        i = make()
+        assert i, ("L2: the recipe made no record", kind)
+        ids[kind] = i
+        if own:
+            r = client.get(own(i), headers=H["a"])
+            assert r.status_code == 200 and (can in r.text or str(i) in r.text), ("L2: A cannot reach A's own",
+                                                                                     kind, r.status_code, r.text[:200])
+        for crow in [x for x in census if x["class"] == ri.DRIVEN and x["kind"] == kind]:
+            m, p = crow["method"], crow["path"]
+            route = routes[(m, p)]
+            i = make() if m != "GET" else ids[kind]       # every write on a fresh record of A's
+            before = store(i) if store else None
+            rb = call(route, m, kind, i, H["b"])
+            after = store(i) if store else None
+            rn = call(route, m, kind, f"w1719-no-such-{kind}", H["b"])
+            wrong = []
+            if can in rb.text:
+                wrong.append("A's canary in B's answer")
+            if rb.status_code != rn.status_code:
+                wrong.append(f"{rb.status_code} for A's id, {rn.status_code} for no record")
+            elif rb.status_code == 200 and norm(rb.text, i) != norm(rn.text, f"w1719-no-such-{kind}"):
+                wrong.append("answered A's id unlike no record")
+            if m != "GET" and store and before != after:
+                wrong.append("B's write changed A's record's bytes")
+            if wrong:
+                leaks[(m, p)] = wrong
+    print("W1719 leaks:", json.dumps({f"{m} {p}": v for (m, p), v in sorted(leaks.items())}, indent=0))
+    assert sorted(leaks) == sorted(KNOWN), ("L3: the leaks found are not the registered ones",
+                                            {k: v for k, v in leaks.items() if k not in KNOWN},
+                                            sorted(set(KNOWN) - set(leaks)))
+    for k in KNOWN:
+        assert by_title[KNOWN[k]]["status"] == "open" and by_title[KNOWN[k]]["slot"] in ("P4.1", "P5.1"), KNOWN[k]
+
+    #  L4. THE STORES SHARED ACROSS THE PROCESS
+    assert _rt.process_stores() == sorted(_rt.PROCESS_MEMORY)
+    for k, v in _rt.PROCESS_MEMORY.items():
+        if v["holds_a_person"]:
+            assert re.search(r"per (owner|account|name|scope)|NOT SCOPED", v["scope"]), ("L4: no scope said", k, v)
+    unscoped = sorted(k for k, v in _rt.PROCESS_MEMORY.items() if "NOT SCOPED" in v["scope"])
+    assert unscoped == ["agentic_core/api/v250/treaties.py:DRAFTS"], unscoped
+    assert "A treaty draft is kept in process memory" in KNOWN[("POST", "/api/v250/treaties/{treaty_id}/sign")]
+
+    #  L5. SIGN-IN OFF
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    p = j(client.post("/api/v1/projects/", json={"title": f"w1719 single {can}", "description": "x"})).get("id")
+    assert client.get(f"/api/v1/projects/{p}").status_code == 200
+    c = j(client.post("/api/v1/cca/submit", json={"title": f"w1719 single {can}", "description": "x"})).get("cca_id")
+    assert client.get(f"/api/v1/cca/{c}").status_code == 200
+    print("W1719 census:", ri.id_census_said(census), "; findings:", len(set(KNOWN.values())))
