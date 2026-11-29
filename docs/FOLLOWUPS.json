@@ -33541,6 +33541,122 @@
       "because_means": "the work this row asked for was done in this round, not found already done",
       "close_note": "Built in W1821 (merged round M37, W1822's brief): the curriculum's text carries SCREEN_NOT_CLEARED (its screen note is that constant); apps/workstation-superapp/src/components/DomainTool.education.test.tsx and apps/workstation-superapp/src/pages/domains/EducationHub.test.tsx mount the real DomainTool signed in against the four Education routes' captured answers and read My Work's record and the md and txt downloads for the screen, answer-key and framework lines, and the real hub on the floor's status and on a model's (each form's own sentence for that machine only, FOR_WHOM before its fields, the needs field's label and placeholder); fixtures by scripts/round_tools/captures/w1822_capture.py; held by test_w1822_what_education_did_not_check_is_in_the_saved_and_downloaded_text_and_the_forms_say_so_first and those two files.",
       "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2121",
+      "title": "A wrong posting cannot be corrected by a second posting that names it: the ledger has no reversal (P5.9 clause 3)",
+      "why": "An entity's ledger had no way to answer a wrong posting but to leave it: nothing made a contra posting naming it, its reason and who asked. ACCEPT: test_w1803_a_wrong_posting_is_answered_by_one_that_names_it_and_the_profile_says_what_was_declared_and_not_verified L1, L2 and L4 pass and fail with their blinds planted, and PostingReversal.test.tsx passes; the reversal is held at Change Control with no threshold until an administrator approves, then ONE contra posting is made (debit and credit swapped, the same amount entered, naming the posting); the posting answered is unchanged; a second reversal, a reversal of a reversal, an unknown id and an empty reason are refused with nothing posted; a reviewer is refused; virtual WST only.",
+      "source": "W1803 (M28 Money 2, built in the Owner's local lane on branch lane-l2: W1803 the posting reversal held at Change Control and the financial profile, W1804 invoices settled once through the transfer)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/economy/ledger.py",
+        "agentic_core/economy/governance.py",
+        "agentic_core/api/economy.py",
+        "apps/workstation-superapp/src/components/enterprise/PostingReversal.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.9",
+      "status": "done",
+      "closed_by": "W1803",
+      "note": "",
+      "slot_source": "P5.9 (an entity's money on paper, virtual WST): the Owner's ruling that an entity's books are built now (clause 3)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1803 (M28, the Owner's local lane, branch lane-l2; P5.9 clause 3): \"A wrong posting cannot be corrected by a second posting that names it\". VirtualLedger.reverse makes ONE contra posting under the books' lock (debit and credit swapped, the same amount, source reversal, naming reverses, reason and requested_by) and never touches the posting answered; it refuses an unknown id, a reversal, a posting already reversed and an empty or long reason with nothing posted. POST /api/v1/economy/{vsb_id}/postings/{posting_id}/reverse files a posting_reversal hold at Change Control with no threshold, posts only when asked again after an administrator approves, and gives the approval back when the post is refused; the entity's owner or an administrator only, a second person 404, a reviewer refused (REVIEWER_REFUSED); the title is reserved. postings_read says how many postings carry no identifier; the waterfall pots are unchanged and the answer says so. Virtual WST only. Held by test_w1803_a_wrong_posting_is_answered_by_one_that_names_it_and_the_profile_says_what_was_declared_and_not_verified (L1, L2, L4) and PostingReversal.test.tsx.",
+      "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2122",
+      "title": "An entity has no financial profile: nothing holds its legal form, jurisdiction, accounting period and registrations as declared by the Owner and not verified, beside its status read from the roster (P5.9 clause 1)",
+      "why": "Nothing recorded what the Owner declares of an entity's legal form, jurisdiction, accounting period and registrations, nor said that none of it is verified. ACCEPT: test_w1803_a_wrong_posting_is_answered_by_one_that_names_it_and_the_profile_says_what_was_declared_and_not_verified L3 passes and fails with its blinds planted, and EntityProfilePanel.test.tsx passes; each field reads declared by the Owner, not verified, with its date, or not declared; the status is read from the roster at read time; a bank detail, a password, a tax reference or an unknown field is refused naming it, nothing written; the template is said as a template, never as a legal registration.",
+      "source": "W1803 (M28 Money 2, built in the Owner's local lane on branch lane-l2: W1803 the posting reversal held at Change Control and the financial profile, W1804 invoices settled once through the transfer)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/economy/profiles.py",
+        "agentic_core/api/economy.py",
+        "apps/workstation-superapp/src/components/enterprise/EntityProfilePanel.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.9",
+      "status": "done",
+      "closed_by": "W1803",
+      "note": "",
+      "slot_source": "P5.9 (an entity's money on paper, virtual WST): the Owner's ruling that an entity's books are built now (clause 1)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1803 (M28, the Owner's local lane, branch lane-l2; P5.9 clause 1): \"An entity has no financial profile\". economy/profiles.py keeps one record per entity, read strictly and written whole under its lock: legal_form, jurisdiction, accounting_period, registrations and a declared_note each read declared by the Owner, not verified, with declared_at and declared_by, or not declared; the status is read from the roster at read time, or not known with the reason; the template is said as the economic form, not a legal registration, with W1757's sentence; a bank detail, a password, a tax reference, an unknown field, a value not text or over 300 characters is refused naming the field, nothing written; a real-currency figure in the note is kept as typed and never summed. GET and PUT /api/v1/economy/{vsb_id}/profile; EntityProfilePanel.tsx on the Cockpit; the store in the retention register. Held by test_w1803_a_wrong_posting_is_answered_by_one_that_names_it_and_the_profile_says_what_was_declared_and_not_verified (L3, L4) and EntityProfilePanel.test.tsx.",
+      "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2123",
+      "title": "No invoice or bill exists between two registered entities: nothing is raised as a draft, approved, held and settled through the transfer between them, read as settled only from the payer's posting (P5.9 clause 2)",
+      "why": "No record held a bill between two of the Owner's registered entities. ACCEPT: test_w1804_an_invoice_between_two_registered_entities_is_settled_once_through_their_transfer_and_read_settled_only_from_the_posting L1, L2, L3 and L5 pass and fail with their blinds planted, and InvoicesPanel.test.tsx passes; both parties on the roster; lines and total entered and the total refused when it is not their sum, VAT not determined; a draft until approved and never edited after; settled once through the transfer between the two, held at Change Control at any amount; read settled only when the payer's debit is found; a reviewer refused raising, editing, approving and settling; virtual WST only.",
+      "source": "W1803 (M28 Money 2, built in the Owner's local lane on branch lane-l2: W1803 the posting reversal held at Change Control and the financial profile, W1804 invoices settled once through the transfer)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/economy/invoices.py",
+        "agentic_core/economy/governance.py",
+        "agentic_core/api/economy.py",
+        "apps/workstation-superapp/src/components/enterprise/InvoicesPanel.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.9",
+      "status": "done",
+      "closed_by": "W1803",
+      "note": "",
+      "slot_source": "P5.9 (an entity's money on paper, virtual WST): the Owner's ruling that an entity's books are built now (clause 2)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1804 (M28, the Owner's local lane, branch lane-l2; P5.9 clause 2), landed as W1803: \"No invoice or bill exists between two registered entities\". economy/invoices.py holds invoices between two entities on the roster (any other party refused with why), with lines and a total entered (refused when not their sum), WST (virtual) and VAT not determined; draft, approved, settlement_held, settled; the same invoice sent twice is the one invoice, another with the same number or for the same contract is refused (409), all under the store's lock; an approved invoice is never edited. Settlement goes through the transfer between the two with gate source invoice:<id>, a governed class with no threshold held at Change Control at any amount, keeps its transfer id so a repeat asks the payer's ledger first and never pays twice, and reads settled only when transfers.debit_posted finds the debit; its title is reserved. Raise, edit, approve and settle are refused to a reviewer; a second person is answered 404. InvoicesPanel.tsx on the Cockpit. Virtual WST only. Held by test_w1804_an_invoice_between_two_registered_entities_is_settled_once_through_their_transfer_and_read_settled_only_from_the_posting (L1, L2, L3, L5) and InvoicesPanel.test.tsx.",
+      "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2124",
+      "title": "The books' reconciliation does not name an invoice marked settled with no posting, a posting naming an invoice no invoice holds, or an amount that differs (P5.9 clause 2)",
+      "why": "GET /api/v1/economy/reconciliation read the ledgers alone. ACCEPT: test_w1804_an_invoice_between_two_registered_entities_is_settled_once_through_their_transfer_and_read_settled_only_from_the_posting L4 passes and fails with its blind planted; the read names each of the three cases on its own invoice or posting and not the true settlement, and changes neither the invoice store's nor any ledger's bytes.",
+      "source": "W1803 (M28 Money 2, built in the Owner's local lane on branch lane-l2: W1803 the posting reversal held at Change Control and the financial profile, W1804 invoices settled once through the transfer)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/economy/invoices.py",
+        "agentic_core/api/economy.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.9",
+      "status": "done",
+      "closed_by": "W1803",
+      "note": "",
+      "slot_source": "P5.9 (an entity's money on paper, virtual WST): the Owner's ruling that an entity's books are built now (clause 2, the reconciliation)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1804 (M28, the Owner's local lane, branch lane-l2; P5.9 clause 2), landed as W1803: \"The books' reconciliation does not name an invoice marked settled with no posting, a posting naming an invoice no invoice holds, or an amount that differs\". GET /api/v1/economy/reconciliation (administrators) gains invoices, naming (a) an invoice marked settled whose transfer's debit is absent, (b) a settlement debit whose memo names an invoice no invoice holds or one held for another number or payer, (c) an invoice whose amount differs from its debit; and capital_fund, the fund's set-asides. It is read only: the invoice store's and the ledgers' bytes are unchanged by it. Held by test_w1804_an_invoice_between_two_registered_entities_is_settled_once_through_their_transfer_and_read_settled_only_from_the_posting (L4).",
+      "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2125",
+      "title": "The capital fund reversal's hold title is not reserved at Change Control",
+      "why": "Found by W1803 (the Owner's local lane): change_control's reserved economy titles name the distribution, transfer, contract settlement, payout, fund allocation, pay run, posting reversal and invoice settlement holds, but not W861's \"[economy] capital fund reversal\" (governance.FUND_REVERSAL_HOLD_TITLE_PREFIX). governance.py takes only a record of change_type economy_material as the fund's approval, which a submitted change is refused, so the gap is the title alone. ACCEPT: the title and the refusal's sentence name it, with a guard that a submitted change titled so is refused (422) and test_w760's and test_w861's sentences moved on purpose if they pin it.",
+      "source": "W1803 (M28 Money 2, built in the Owner's local lane on branch lane-l2: W1803 the posting reversal held at Change Control and the financial profile, W1804 invoices settled once through the transfer)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/change_control.py",
+        "agentic_core/economy/governance.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.9 (an entity's money on paper): the economy holds' titles",
+      "tier": 2
     }
   ],
   "routes": [

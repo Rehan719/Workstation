@@ -53,6 +53,18 @@ FUND_REVERSAL_HOLD_TITLE_PREFIX = "[economy] capital fund reversal — "
 #  release is asked after approval (agentic_core/api/people.py). Virtual WST only: it pays nobody.
 PAY_RUN_SOURCE_PREFIX = "pay_run:"
 PAY_RUN_HOLD_TITLE_PREFIX = "[economy] pay run - "
+#  W1803 (P5.9 clause 3) - A POSTING'S REVERSAL IS A GOVERNED ACTION of its own class, with NO THRESHOLD: the entity is
+#  the actor, the posting is the counterparty, and the hold's title names the posting. Held for an administrator's
+#  explicit decision whatever its amount (nothing in a money round posts without one); posted once, when the reversal
+#  is asked again after approval (agentic_core/api/economy.py). Virtual WST only.
+POSTING_REVERSAL_SOURCE_PREFIX = "posting-reversal:"
+POSTING_REVERSAL_HOLD_TITLE_PREFIX = "[economy] posting reversal - "
+#  W1804 (P5.9 clause 2) - AN INVOICE'S SETTLEMENT IS A GOVERNED ACTION of its own class, with NO THRESHOLD: the payer
+#  is the actor, the issuer the counterparty, and the hold's title names the invoice. Held for a person's explicit
+#  decision whatever its size; settled once, through the transfer between the two entities, when the settlement is
+#  asked again after approval (agentic_core/api/economy.py). Virtual WST only.
+INVOICE_SOURCE_PREFIX = "invoice:"
+INVOICE_HOLD_TITLE_PREFIX = "[economy] invoice settlement - "
 
 
 def _now() -> str:
@@ -177,6 +189,12 @@ def _hold_title(vsb_id: str, source: str) -> str:
     if str(source or "").startswith(PAY_RUN_SOURCE_PREFIX):
         # W1801 - one hold per pay run, and the title names the run
         return PAY_RUN_HOLD_TITLE_PREFIX + (str(source).split(":", 1)[1].strip() or "unnamed")
+    if str(source or "").startswith(POSTING_REVERSAL_SOURCE_PREFIX):
+        # W1803 - one hold per posting, and the title names the posting
+        return POSTING_REVERSAL_HOLD_TITLE_PREFIX + (str(source).split(":", 1)[1].strip() or "unnamed")
+    if str(source or "").startswith(INVOICE_SOURCE_PREFIX):
+        # W1804 - one hold per invoice, and the title names the invoice
+        return INVOICE_HOLD_TITLE_PREFIX + (str(source).split(":", 1)[1].strip() or "unnamed")
     if str(source or "").startswith(FUND_REVERSAL_SOURCE_PREFIX):
         # W861 (FU-1005) - one hold per allocation, and the title names the allocation
         return FUND_REVERSAL_HOLD_TITLE_PREFIX + (str(source).split(":", 1)[1].strip() or "unnamed")
@@ -482,6 +500,14 @@ def unreleasable_reason(c: Dict[str, Any]) -> Optional[str]:
         if not counterparty:
             return "a pay run hold that names no run can match no pay run"
         source = PAY_RUN_SOURCE_PREFIX + str(counterparty)
+    if source == "posting_reversal":
+        #  W1803 - a reversal's title names its posting, so the identity is rebuilt from it
+        if not counterparty:
+            return "a posting reversal hold that names no posting can match no reversal"
+        source = POSTING_REVERSAL_SOURCE_PREFIX + str(counterparty)
+    if source == "invoice":
+        #  W1804 - the counterparty is the issuer, and the filer names the invoice: the identity is the filer's source
+        source = filer.split(":", 1)[1]
     if not _is_economy_hold(c, vsb_id, _hold_title(vsb_id, source), source, counterparty):
         return "no economy action presents this record's identity"
     if c.get("status") == "approved" and not _owner_decided(c):
@@ -546,6 +572,10 @@ def _source_class(source: str) -> str:
         return "contract"
     if source.startswith(PAY_RUN_SOURCE_PREFIX):
         return "pay_run"                                # W1801 - its own class too, with no threshold
+    if source.startswith(POSTING_REVERSAL_SOURCE_PREFIX):
+        return "posting_reversal"                       # W1803 - its own class too, with no threshold
+    if source.startswith(INVOICE_SOURCE_PREFIX):
+        return "invoice"                                # W1804 - its own class too, with no threshold
     if source.startswith(FUND_REVERSAL_SOURCE_PREFIX):
         return "fund_reversal"                          # W861 (FU-1005) - its own class too, with no threshold
     if source.startswith(FUND_SOURCE_PREFIX):
@@ -675,7 +705,9 @@ def _held(c: Dict[str, Any], est: float, note: str, status: str = "held_for_chan
     _title = str(c.get("title") or "")
     _no_threshold = _title.startswith((FUND_HOLD_TITLE_PREFIX, PAYOUT_HOLD_TITLE_PREFIX,
                                        FUND_REVERSAL_HOLD_TITLE_PREFIX,       # W861 (FU-1005)
-                                       PAY_RUN_HOLD_TITLE_PREFIX))            # W1801
+                                       PAY_RUN_HOLD_TITLE_PREFIX,             # W1801
+                                       POSTING_REVERSAL_HOLD_TITLE_PREFIX,    # W1803
+                                       INVOICE_HOLD_TITLE_PREFIX))            # W1804
     if _no_threshold and note.startswith("Material action"):
         note = "Governed action" + note[len("Material action"):]
     return {"status": status, "cca_id": c.get("cca_id"), "impact_tier": effective_tier(c),
@@ -706,6 +738,22 @@ def _describe(vsb_id: str, source: str, est: float, counterparty: Optional[str],
                 "simulation and pays nobody; no tax, pension or statutory figure is computed). An approval releases "
                 "ONE posting of exactly this run's lines, made when its release is asked; approving posts nothing by "
                 "itself." + after)
+    if _source_class(source) == "invoice":
+        #  W1804 - its own sentence: no threshold, and settled only through the transfer between the two entities
+        return (f"Settlement of invoice {str(source).split(':', 1)[1]} from {counterparty} to {vsb_id}: {est} WST, ONE "
+                "transfer from the payer to the issuer whose memo carries the invoice's number. Every invoice's "
+                "settlement is held for a person's explicit decision whatever its size (P5.9 clause 2) - no threshold "
+                "lets one pass. Held until approved (virtual WST only — no real funds, no tax or VAT computed). An "
+                "approval releases ONE transfer, made when the settlement is asked again; approving moves nothing by "
+                "itself, and the invoice reads settled only when that transfer's debit is in the payer's ledger." + after)
+    if _source_class(source) == "posting_reversal":
+        #  W1803 - its own sentence: no threshold, and nothing already posted is changed
+        return (f"Reversal of posting {counterparty} in {vsb_id}'s books: ONE contra posting of {est} WST, its debit "
+                "and credit swapped, naming the posting, its reason and who asked. Every reversal is held for an "
+                "administrator's explicit decision whatever its amount (P5.9 clause 3) - no threshold lets one pass. "
+                "The posting it answers is never changed or removed. Held until approved (virtual WST only — no real "
+                "funds). An approval releases ONE contra posting, made when the reversal is asked again; approving "
+                "posts nothing by itself." + after)
     if _source_class(source) == "fund_reversal":
         #  W861 (FU-1005) - its own sentence: no threshold, and nothing leaves the fund
         return (f"Reversal of capital fund allocation {counterparty}: {est} WST returned to the fund's available "
@@ -860,7 +908,9 @@ def _materiality_gate(vsb_id: str, est_distributable: float, source: str,
     if est_distributable < MATERIALITY_WST and _source_class(source) != "fund":
         #  Owner ruling 2026-10-12 - nor has the owner payout's class a threshold: a payout of any amount is held;
         #  W861 (FU-1005) - nor has a fund reversal's
-        if _source_class(source) not in ("payout", "fund_reversal", "pay_run"):     # W1801 - nor has a pay run's
+        #  W1801 - nor has a pay run's; W1803 - nor has a posting's reversal
+        #  W1804 - nor has an invoice's settlement
+        if _source_class(source) not in ("payout", "fund_reversal", "pay_run", "posting_reversal", "invoice"):
             return None, None
     try:
         # W463 — the scan and the filing are not atomic: concurrent first requests for the same action each

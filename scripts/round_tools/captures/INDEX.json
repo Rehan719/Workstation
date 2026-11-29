@@ -320,6 +320,18 @@
     "scripts/round_tools/captures/w1026_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/components/enterprise/EntityProfilePanel.fixture.json": {
+   "written_by": [
+    "W1803"
+   ],
+   "how": "W1803 (merged round M28; lane L, P5.9 clause 1): EntityProfilePanel.fixture.json captured from the profile route's own answers on a fresh store with a made-up entity: the profile with nothing declared, fields declared and read back, the status as the roster says, and a refused field in the server's words. Its capture script is not kept in the tree: the lane captured it on the Owner's own computer and the script was not carried into the tree at integration."
+  },
+  "apps/workstation-superapp/src/components/enterprise/InvoicesPanel.fixture.json": {
+   "written_by": [
+    "W1803"
+   ],
+   "how": "W1804 (merged round M28; lane L, P5.9 clause 2): InvoicesPanel.fixture.json captured from the invoice routes' own answers on a fresh store with two made-up registered entities, sign-in off: an invoice raised, approved, its settlement held at Change Control, approved there and settled, and the listing after. Its capture script is not kept in the tree: the lane captured it on the Owner's own computer and the script was not carried into the tree at integration."
+  },
   "apps/workstation-superapp/src/components/enterprise/PayRunsPanel.fixture.json": {
    "written_by": [
     "W1800"
@@ -327,6 +339,12 @@
    "scripts": [
     "scripts/round_tools/captures/w1800_capture.py"
    ]
+  },
+  "apps/workstation-superapp/src/components/enterprise/PostingReversal.fixture.json": {
+   "written_by": [
+    "W1803"
+   ],
+   "how": "W1803 (merged round M28; lane L, P5.9 clause 3): PostingReversal.fixture.json captured from the app's own routes on a fresh store with a made-up entity: its ledger read before, a reversal asked and held at Change Control, approved by an administrator, asked again and posted, and the ledger read after. Its capture script is not kept in the tree: the lane captured it on the Owner's own computer and the script was not carried into the tree at integration."
   },
   "apps/workstation-superapp/src/components/enterprise/SeatsPanel.fixture.json": {
    "written_by": [

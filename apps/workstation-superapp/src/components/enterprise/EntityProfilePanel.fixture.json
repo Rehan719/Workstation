@@ -1,0 +1,173 @@
+{
+ "vsb_id": "vsb-w1803-made-up-a",
+ "empty": {
+  "vsb_id": "vsb-w1803-made-up-a",
+  "fields": {
+   "legal_form": {
+    "value": null,
+    "said": "not declared"
+   },
+   "jurisdiction": {
+    "value": null,
+    "said": "not declared"
+   },
+   "accounting_period": {
+    "value": null,
+    "said": "not declared"
+   },
+   "registrations": {
+    "value": null,
+    "said": "not declared"
+   },
+   "declared_note": {
+    "value": null,
+    "said": "not declared"
+   }
+  },
+  "status": {
+   "status": "simulated",
+   "basis": "not on the roster of living entities, read now: what its books hold was written by simulation runs, virtual WST only"
+  },
+  "economic_form": {
+   "entity_type": null,
+   "said": "the economic form that binds the waterfall (a template, not a legal registration)",
+   "read_from": null,
+   "not_recorded": "no template is recorded for this entity",
+   "no_company_formed": "An entity here is a record on this platform. Choosing a template forms no company, charity or other legal person, registers nothing and files nothing; a real one is formed only through the official registers, by its founder."
+  },
+  "not_held": "No bank detail, password or tax reference is held here, and none is accepted.",
+  "basis": "Each field is what the Owner declared, kept as declared and checked by nobody; a field never declared reads 'not declared'. The status is read from the roster when this is read. Virtual WST only: nothing here is summed or converted, and no field is said to be checked by anyone.",
+  "virtual_only": true
+ },
+ "declare_request": {
+  "legal_form": "a made-up partnership, as declared (W1803)"
+ },
+ "declared": {
+  "vsb_id": "vsb-w1803-made-up-a",
+  "fields": {
+   "legal_form": {
+    "value": "a made-up partnership, as declared (W1803)",
+    "said": "declared by the Owner, not verified",
+    "declared_at": "2026-11-29T11:34:03Z",
+    "declared_by": "whoever sent this request (sign-in is off, so no person is named)"
+   },
+   "jurisdiction": {
+    "value": null,
+    "said": "not declared"
+   },
+   "accounting_period": {
+    "value": null,
+    "said": "not declared"
+   },
+   "registrations": {
+    "value": null,
+    "said": "not declared"
+   },
+   "declared_note": {
+    "value": null,
+    "said": "not declared"
+   }
+  },
+  "status": {
+   "status": "simulated",
+   "basis": "not on the roster of living entities, read now: what its books hold was written by simulation runs, virtual WST only"
+  },
+  "economic_form": {
+   "entity_type": null,
+   "said": "the economic form that binds the waterfall (a template, not a legal registration)",
+   "read_from": null,
+   "not_recorded": "no template is recorded for this entity",
+   "no_company_formed": "An entity here is a record on this platform. Choosing a template forms no company, charity or other legal person, registers nothing and files nothing; a real one is formed only through the official registers, by its founder."
+  },
+  "not_held": "No bank detail, password or tax reference is held here, and none is accepted.",
+  "basis": "Each field is what the Owner declared, kept as declared and checked by nobody; a field never declared reads 'not declared'. The status is read from the roster when this is read. Virtual WST only: nothing here is summed or converted, and no field is said to be checked by anyone.",
+  "virtual_only": true
+ },
+ "refused_bank": {
+  "detail": {
+   "field": "bank_account",
+   "message": "'bank_account' would be a bank detail, a password or a tax reference, and none is held here. Nothing was written."
+  }
+ },
+ "registered": {
+  "vsb_id": "vsb-w1803-made-up-a",
+  "fields": {
+   "legal_form": {
+    "value": "a made-up partnership, as declared (W1803)",
+    "said": "declared by the Owner, not verified",
+    "declared_at": "2026-11-29T11:34:03Z",
+    "declared_by": "whoever sent this request (sign-in is off, so no person is named)"
+   },
+   "jurisdiction": {
+    "value": null,
+    "said": "not declared"
+   },
+   "accounting_period": {
+    "value": null,
+    "said": "not declared"
+   },
+   "registrations": {
+    "value": null,
+    "said": "not declared"
+   },
+   "declared_note": {
+    "value": null,
+    "said": "not declared"
+   }
+  },
+  "status": {
+   "status": "registered",
+   "basis": "on the roster of living entities, read now"
+  },
+  "economic_form": {
+   "entity_type": "cooperative",
+   "said": "the economic form that binds the waterfall (a template, not a legal registration)",
+   "read_from": "the roster of living entities",
+   "no_company_formed": "An entity here is a record on this platform. Choosing a template forms no company, charity or other legal person, registers nothing and files nothing; a real one is formed only through the official registers, by its founder."
+  },
+  "not_held": "No bank detail, password or tax reference is held here, and none is accepted.",
+  "basis": "Each field is what the Owner declared, kept as declared and checked by nobody; a field never declared reads 'not declared'. The status is read from the roster when this is read. Virtual WST only: nothing here is summed or converted, and no field is said to be checked by anyone.",
+  "virtual_only": true
+ },
+ "not_known": {
+  "vsb_id": "vsb-w1803-made-up-a",
+  "fields": {
+   "legal_form": {
+    "value": "a made-up partnership, as declared (W1803)",
+    "said": "declared by the Owner, not verified",
+    "declared_at": "2026-11-29T11:34:03Z",
+    "declared_by": "whoever sent this request (sign-in is off, so no person is named)"
+   },
+   "jurisdiction": {
+    "value": null,
+    "said": "not declared"
+   },
+   "accounting_period": {
+    "value": null,
+    "said": "not declared"
+   },
+   "registrations": {
+    "value": null,
+    "said": "not declared"
+   },
+   "declared_note": {
+    "value": null,
+    "said": "not declared"
+   }
+  },
+  "status": {
+   "status": "not known",
+   "basis": "the roster of living entities could not be read (StoreUnavailable), so whether this entity is registered or simulated is not known"
+  },
+  "economic_form": {
+   "entity_type": null,
+   "said": "the economic form that binds the waterfall (a template, not a legal registration)",
+   "read_from": null,
+   "not_recorded": "no template is recorded for this entity",
+   "no_company_formed": "An entity here is a record on this platform. Choosing a template forms no company, charity or other legal person, registers nothing and files nothing; a real one is formed only through the official registers, by its founder."
+  },
+  "not_held": "No bank detail, password or tax reference is held here, and none is accepted.",
+  "basis": "Each field is what the Owner declared, kept as declared and checked by nobody; a field never declared reads 'not declared'. The status is read from the roster when this is read. Virtual WST only: nothing here is summed or converted, and no field is said to be checked by anyone.",
+  "virtual_only": true
+ }
+}

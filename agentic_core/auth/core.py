@@ -484,6 +484,13 @@ REVIEWER_REFUSED = (
         #  keep composing, and every run still waits for an administrator's decision at Change Control
         ("POST", "/api/v1/people/{vsb_id}/pay-runs"),
         ("POST", "/api/v1/people/{vsb_id}/pay-runs/{run_id}/release"),
+        #  W1803 - a reversal posts a contra entry to an entity's books (virtual WST): moving money too
+        ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse"),
+        #  W1804 - an invoice is a bill between two entities, and its settlement a transfer between them (virtual WST)
+        ("POST", "/api/v1/economy/invoices"),
+        ("PUT", "/api/v1/economy/invoices/{invoice_id}"),        # a draft bill's lines changed
+        ("POST", "/api/v1/economy/invoices/{invoice_id}/approve"),
+        ("POST", "/api/v1/economy/invoices/{invoice_id}/settle"),
     )),
     ("change the platform's settings or switches", (
         ("POST", "/api/v1/organism/config/update"),

@@ -1,0 +1,142 @@
+{
+ "vsb_id": "vsb-w1803-made-up-a",
+ "posting_id": "pst-186544c77ac34d41",
+ "reason": "w1803 the intake was entered twice",
+ "ledger_before": {
+  "postings": {
+   "recent": [
+    {
+     "posting_id": "pst-186544c77ac34d41",
+     "ts": "2026-11-29T11:34:03Z",
+     "debit": "cash",
+     "credit": "revenue",
+     "amount": 1000.0,
+     "memo": "w1803 a made-up intake, entered twice",
+     "reversible": true
+    },
+    {
+     "posting_id": "pst-27982952c6c043a1",
+     "ts": "2026-11-29T11:34:03Z",
+     "debit": "operating_costs",
+     "credit": "cash",
+     "amount": 200.0,
+     "memo": "w1803 made-up costs",
+     "reversible": true
+    }
+   ],
+   "with_id": 2,
+   "without_id": {
+    "count": 0,
+    "said": null
+   },
+   "basis": "each posting is read from the books as written; a reversal is a posting of its own that names the one it answers, and the one it answers is never changed"
+  }
+ },
+ "held": {
+  "state": "held",
+  "posting_id": "pst-186544c77ac34d41",
+  "posted": false,
+  "cca_id": "cca-0a392db459",
+  "hold": {
+   "status": "held_for_change_control",
+   "cca_id": "cca-0a392db459",
+   "impact_tier": "CRITICAL",
+   "est_distributable_wst": 1000.0,
+   "approved_or_filed_wst": 1000.0,
+   "materiality_threshold_wst": null,
+   "threshold_basis": "this class is held for the Owner's decision at ANY amount - no threshold applies",
+   "note": "Governed action — Change Control hold cca-0a392db459 was filed and the action is held until the Owner approves it. A review never decides a material economy action: only an explicit decision of the Owner does (the Governance hub's Sovereign Sanctum)."
+  },
+  "note": "Held at Change Control (cca-0a392db459) for an administrator's explicit decision, whatever its amount. Nothing was posted; once approved, ask for the reversal again.",
+  "requested_by": "whoever sent this request (sign-in is off, so no person is named)",
+  "virtual_only": true
+ },
+ "ledger_after": {
+  "postings": {
+   "recent": [
+    {
+     "posting_id": "pst-186544c77ac34d41",
+     "ts": "2026-11-29T11:34:03Z",
+     "debit": "cash",
+     "credit": "revenue",
+     "amount": 1000.0,
+     "memo": "w1803 a made-up intake, entered twice",
+     "reversed_by": "pst-9217ebd7a1384bfe",
+     "reversible": false
+    },
+    {
+     "posting_id": "pst-27982952c6c043a1",
+     "ts": "2026-11-29T11:34:03Z",
+     "debit": "operating_costs",
+     "credit": "cash",
+     "amount": 200.0,
+     "memo": "w1803 made-up costs",
+     "reversible": true
+    },
+    {
+     "posting_id": "pst-9217ebd7a1384bfe",
+     "ts": "2026-11-29T11:34:03Z",
+     "debit": "revenue",
+     "credit": "cash",
+     "amount": 1000.0,
+     "memo": "reversal of pst-186544c77ac34d41: w1803 the intake was entered twice",
+     "source": "reversal",
+     "reverses": "pst-186544c77ac34d41",
+     "reason": "w1803 the intake was entered twice",
+     "requested_by": "whoever sent this request (sign-in is off, so no person is named)",
+     "reversible": false
+    }
+   ],
+   "with_id": 3,
+   "without_id": {
+    "count": 0,
+    "said": null
+   },
+   "basis": "each posting is read from the books as written; a reversal is a posting of its own that names the one it answers, and the one it answers is never changed"
+  }
+ },
+ "reversed": {
+  "state": "reversed",
+  "posting_id": "pst-186544c77ac34d41",
+  "posted": true,
+  "reversal": {
+   "posting_id": "pst-9217ebd7a1384bfe",
+   "ts": "2026-11-29T11:34:03Z",
+   "debit": "revenue",
+   "credit": "cash",
+   "amount": 1000.0,
+   "memo": "reversal of pst-186544c77ac34d41: w1803 the intake was entered twice",
+   "source": "reversal",
+   "reverses": "pst-186544c77ac34d41",
+   "reason": "w1803 the intake was entered twice",
+   "requested_by": "whoever sent this request (sign-in is off, so no person is named)"
+  },
+  "cca_id": "cca-0a392db459",
+  "released_by": "whoever sent this request (sign-in is off, so no person is named)",
+  "trial_balance": {
+   "debit_side_total": 0.0,
+   "credit_side_total": 0.0,
+   "balanced": true,
+   "postings": 3,
+   "scope": "the double-entry CHART OF ACCOUNTS, summed by normal balance. These totals are not comparable with balances(), which is the seven waterfall pots: an asset-to-asset movement nets to zero here and still shows in a pot, and that is agreement, not divergence"
+  },
+  "pots_said": "The reversal is made in the chart of accounts, the book of record. The waterfall pots (the legacy view the cycle keeps) are not changed by it.",
+  "virtual_only": true,
+  "note": "Reversed against Change Control record cca-0a392db459: one contra posting, pst-9217ebd7a1384bfe, names pst-186544c77ac34d41, its reason and who asked. pst-186544c77ac34d41 is unchanged."
+ },
+ "already_reversed": {
+  "detail": "Posting pst-186544c77ac34d41 was already reversed, by pst-9217ebd7a1384bfe at 2026-11-29T11:34:03Z. A posting is reversed once. Nothing was posted."
+ },
+ "no_ids_vsb_id": "vsb-w1803-made-up-b",
+ "ledger_no_ids": {
+  "postings": {
+   "recent": [],
+   "with_id": 0,
+   "without_id": {
+    "count": 2,
+    "said": "2 posting(s) here were made before postings carried an identifier: none of them can be named, so none can be reversed"
+   },
+   "basis": "each posting is read from the books as written; a reversal is a posting of its own that names the one it answers, and the one it answers is never changed"
+  }
+ }
+}

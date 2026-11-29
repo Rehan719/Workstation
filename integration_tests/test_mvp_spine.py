@@ -117254,7 +117254,14 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
     floor = {(m, p): what for what, rs in core.REVIEWER_REFUSED for m, p in rs}
     #  CHANGED ON PURPOSE by the M11 base fix (W1800, W1801; 2026-11-29): 38 -> 40, composing and releasing a pay run
     #  (virtual WST from an entity's reserve) are moving money, refused under the money sentence as the fund's are
-    assert len(floor) == 40 and {w for w in floor.values()} == {w for w, _r in core.REVIEWER_REFUSED}
+    #  CHANGED ON PURPOSE by W1803 (2026-11-29, P5.9 clause 3): 40 -> 41, a posting's reversal (a contra posting in an
+    #  entity's books, virtual WST) is moving money too
+    #  CHANGED ON PURPOSE by W1804 (2026-11-29, P5.9 clause 2): 41 -> 45, raising, editing, approving and settling an
+    #  invoice (a bill between two entities, settled by a transfer between them, virtual WST) are moving money too
+    assert len(floor) == 45 and {w for w in floor.values()} == {w for w, _r in core.REVIEWER_REFUSED}
+    assert ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse") in floor
+    assert {("POST", "/api/v1/economy/invoices"), ("POST", "/api/v1/economy/invoices/{invoice_id}/approve"),
+            ("POST", "/api/v1/economy/invoices/{invoice_id}/settle")} <= set(floor)
     #  review 1 - the cycle (it pays into the shared fund), implementing a change (it applies its configuration), the
     #  model-health baseline (it changes which models serve everyone) and the attestation signer (the platform's key)
     assert {("POST", "/api/v1/economy/cycle"), ("POST", "/api/v1/cca/{cca_id}/implement"),
@@ -148667,3 +148674,419 @@ def test_w1822_what_education_did_not_check_is_in_the_saved_and_downloaded_text_
         assert line in hub, ("the hub's test does not hold the line", line)
     page = (fe / "pages" / "domains" / "EducationHub.tsx").read_text(encoding="utf-8")
     assert "Needs to plan for (do not name a pupil)" in page and "Never a name: what you type is sent as typed." in page
+# ── W1803 (M28 Money 2, built in the Owner's local lane on branch lane-l2: W1803 a wrong posting is answered by a
+#    second posting held at Change Control, and each entity's financial profile reads declared, not verified; W1804 an
+#    invoice between two registered entities is settled once through their transfer, and the reconciliation names its
+#    three cases; P5.9, virtual WST only). Moved from integration_tests/test_lane_l_w1803.py and test_lane_l_w1804.py
+#    at integration, their own copies of the spine's client fixture dropped ─────────────────────────────────────────
+import pathlib as _w1803_pathlib
+import json as _w1803_json
+import re as _w1803_re
+import uuid as _w1803_uuid
+
+_W1803_ROOT = _w1803_pathlib.Path(__file__).resolve().parents[1]
+
+
+# ── W1803 (lane L, commit d8877d5b) ────────────────────────────────────────────────────────────────────────────────
+_W1803_STAMP = _w1803_re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
+
+
+def _w1803_accounts(client, monkeypatch, tag):
+    """Sign-in on (this process only), four made-up accounts and their headers."""
+    import agentic_core.auth.core as ac
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    names = {"own": f"w1803-own-{tag}", "two": f"w1803-two-{tag}", "adm": f"w1803-adm-{tag}", "rv": f"w1803-rv-{tag}"}
+    roles = {"own": "user", "two": "user", "adm": "admin", "rv": ac.REVIEWER_ROLE}
+    users = ac._load_users()
+    for k, n in names.items():
+        users[n] = {"user_id": n, "username": n, "hashed_password": ac._pwd_ctx.hash("pw12345678"), "role": roles[k],
+                    "created_at": "2026-11-29T00:00:00Z", "api_keys": []}
+    ac._save_users(users)
+    H = {}
+    for k, n in names.items():
+        t = client.post("/api/v1/auth/token", data={"username": n, "password": "pw12345678"})
+        assert t.status_code == 200, (k, t.text[:200])
+        H[k] = {"Authorization": "Bearer " + t.json()["access_token"]}
+    return names, H
+
+
+def _w1803_postings(path):
+    return _w1803_json.loads(path.read_text(encoding="utf-8")).get("postings") or []
+
+
+def test_w1803_a_wrong_posting_is_answered_by_one_that_names_it_and_the_profile_says_what_was_declared_and_not_verified(
+        client, monkeypatch):
+    """W1803 (lane L). Held with sign-in on in this process only, made-up accounts and entities:
+    L1 a wrong posting's reversal is asked by the entity's owner and held at Change Control (no threshold, nothing
+       posted); a second person is answered as for no entity (404) and a reviewer refused (403); asked again after an
+       administrator approves, ONE contra posting is made: debit and credit swapped, the same amount, naming the
+       posting, the reason and who asked; the posting answered is byte-identical; the trial balance holds; a second
+       reversal, a reversal of the reversal, an unknown id and an empty reason are refused, nothing posted;
+    L2 a ledger whose postings carry no identifier (made before W760) is read as having none, and cannot be reversed;
+    L3 the profile: each field "not declared" until declared, then "declared by the Owner, not verified" with its date;
+       the status read from the roster (registered, simulated, and "not known" with the reason when it cannot be read);
+       a bank detail, a password, a tax reference or an unknown field refused naming it, nothing written; the template
+       said as a template, never as a legal registration; nothing called verified;
+    L4 the hold's title is reserved at Change Control; the reverse route is a money act a reviewer is refused; the
+       profile store is in the retention register."""
+    from agentic_core.api import vsb as _vsb
+    from agentic_core.economy import governance as gov
+    from agentic_core.economy import living_vsbs as lv
+    from agentic_core.economy import profiles as pf
+    from agentic_core.economy.ledger import VirtualLedger
+    from agentic_core.config import StoreUnavailable
+    tag = _w1803_uuid.uuid4().hex[:6]
+    N, H = _w1803_accounts(client, monkeypatch, tag)
+    ea, eb = f"vsb-w1803-a-{tag}", f"vsb-w1803-b-{tag}"
+    _vsb._save_vsb({"vsb_id": ea, "name": f"W1803 made-up A {tag}", "owner_id": N["own"]})
+    _vsb._save_vsb({"vsb_id": eb, "name": f"W1803 made-up B {tag}", "owner_id": N["own"]})
+
+    #  L1 - the wrong posting, and its reversal held until an administrator decides
+    led = VirtualLedger(ea)
+    led.record("revenue", 1000.0, memo="w1803 a made-up intake, entered twice")
+    led.record("costs", 200.0, memo="w1803 made-up costs")
+    path = led.path
+    wrong = next(p for p in _w1803_postings(path) if p["debit"] == "cash" and p["credit"] == "revenue")
+    wrong_bytes = _w1803_json.dumps(wrong, sort_keys=True)
+    accounts_before = _w1803_json.loads(path.read_text(encoding="utf-8"))["accounts"]
+    n0 = len(_w1803_postings(path))
+    every_before = [_w1803_json.dumps(p, sort_keys=True) for p in _w1803_postings(path)]
+    url = f"/api/v1/economy/{ea}/postings/{wrong['posting_id']}/reverse"
+    body = {"reason": "w1803 the intake was entered twice"}
+    assert client.post(url, headers=H["two"], json=body).status_code == 404, "a second person reached the entity"
+    rv = client.post(url, headers=H["rv"], json=body)
+    assert rv.status_code == 403, rv.text[:300]
+    assert client.post(url, headers=H["own"], json={"reason": "  "}).status_code == 422
+    assert client.post(url, headers=H["own"], json={**body, "amount": 5}).status_code == 422, "a body field beyond reason"
+    h1 = client.post(url, headers=H["own"], json=body)
+    assert h1.status_code == 200, h1.text[:300]
+    h1 = h1.json()
+    assert (h1["state"], h1["posted"], h1["posting_id"]) == ("held", False, wrong["posting_id"]), h1
+    assert h1["hold"]["materiality_threshold_wst"] is None and h1["cca_id"], h1["hold"]
+    assert len(_w1803_postings(path)) == n0, "a held reversal posted"
+    again = client.post(url, headers=H["own"], json=body).json()
+    assert again["state"] == "held" and again["cca_id"] == h1["cca_id"] and len(_w1803_postings(path)) == n0, again
+    from agentic_core.api import change_control as cca
+    rec = cca._load_change(h1["cca_id"])
+    assert rec["title"] == gov.POSTING_REVERSAL_HOLD_TITLE_PREFIX + wrong["posting_id"], rec["title"]
+    assert rec["posting_reversal_request"]["reason"] == body["reason"] == " ".join(body["reason"].split())
+    assert rec["posting_reversal_request"]["requested_by"] == N["own"], rec["posting_reversal_request"]
+    d = client.post(f"/api/v1/cca/{h1['cca_id']}/review", headers=H["adm"], json={
+        "override_decision": "approved", "admin_decision_for_critical": True, "reviewer_notes": "w1803"})
+    assert d.status_code == 200, d.text[:300]
+    snap = VirtualLedger(ea)       # review 1 (M28): an instance whose books were read before the reversal posted
+    done = client.post(url, headers=H["own"], json={"reason": "w1803 said again on release"})
+    assert done.status_code == 200, done.text[:300]
+    done = done.json()
+    assert (done["state"], done["posted"]) == ("reversed", True), done
+    #  review 1 (M28) - an ask that took its books before the reversal posted (one waiting on the reversal lock) reads
+    #  the books now: refused as already reversed, never answered with a fresh hold
+    from agentic_core.economy.ledger import ReversalRefused as _RR1803
+    with pytest.raises(_RR1803) as _e1803:
+        snap.reversal_target(wrong["posting_id"])
+    assert _e1803.value.status == 409 and "already reversed" in str(_e1803.value), str(_e1803.value)
+    ps = _w1803_postings(path)
+    assert len(ps) == n0 + 1, "not exactly one posting was made"
+    contra = ps[-1]
+    assert (contra["debit"], contra["credit"], contra["amount"]) == (wrong["credit"], wrong["debit"], wrong["amount"])
+    assert (contra["reverses"], contra["reason"], contra["requested_by"], contra["source"]) == (
+        wrong["posting_id"], body["reason"], N["own"], "reversal"), contra
+    assert contra["posting_id"].startswith("pst-") and contra["posting_id"] != wrong["posting_id"]
+    assert _w1803_json.dumps(next(p for p in ps if p.get("posting_id") == wrong["posting_id"]), sort_keys=True) == wrong_bytes
+    assert [_w1803_json.dumps(p, sort_keys=True) for p in ps[:n0]] == every_before, "a posting already made was changed"
+    tb = VirtualLedger(ea).trial_balance()
+    assert tb["balanced"] and done["trial_balance"]["balanced"], tb
+    after = _w1803_json.loads(path.read_text(encoding="utf-8"))["accounts"]
+    assert after["cash"] == round(accounts_before["cash"] - 1000.0, 2) and after["revenue"] == round(
+        accounts_before["revenue"] - 1000.0, 2), (accounts_before, after)
+    assert done["pots_said"] and "book of record" in done["pots_said"]
+    for u2, why in ((url, "already reversed"), (f"/api/v1/economy/{ea}/postings/{contra['posting_id']}/reverse",
+                                                "itself the reversal"),
+                    (f"/api/v1/economy/{ea}/postings/pst-w1803nosuchone/reverse", "No posting")):
+        r = client.post(u2, headers=H["own"], json=body)
+        assert r.status_code in (404, 409) and why in r.json()["detail"], (u2, r.status_code, r.text[:300])
+    assert len(_w1803_postings(path)) == n0 + 1, "a refused reversal posted"
+    read = client.get(f"/api/v1/economy/ledger/{ea}", headers=H["own"]).json()["postings"]
+    by = {p["posting_id"]: p for p in read["recent"]}
+    assert by[wrong["posting_id"]]["reversed_by"] == contra["posting_id"] and not by[wrong["posting_id"]]["reversible"]
+    assert by[contra["posting_id"]]["reverses"] == wrong["posting_id"] and not by[contra["posting_id"]]["reversible"]
+    assert read["without_id"] == {"count": 0, "said": None}, read["without_id"]
+
+    #  L2 - a ledger from before postings carried an identifier
+    old = _w1803_json.loads(path.read_text(encoding="utf-8"))
+    old["vsb_id"] = eb
+    old["postings"] = [{k: v for k, v in p.items() if k not in ("posting_id", "reverses", "reason", "requested_by")}
+                       for p in old["postings"][:n0]]
+    old_path = VirtualLedger(eb).path
+    old_path.write_bytes(_w1803_json.dumps(old, indent=2).encode("utf-8"))
+    before = old_path.read_bytes()
+    rd = client.get(f"/api/v1/economy/ledger/{eb}", headers=H["own"]).json()["postings"]
+    assert rd["without_id"]["count"] == n0 and VirtualLedger.NO_ID_SAID in rd["without_id"]["said"], rd["without_id"]
+    assert rd["recent"] == [] and rd["with_id"] == 0
+    r = client.post(f"/api/v1/economy/{eb}/postings/{wrong['posting_id']}/reverse", headers=H["own"], json=body)
+    assert r.status_code == 404 and "cannot be named" in r.json()["detail"], r.text[:300]
+    assert old_path.read_bytes() == before, "a ledger with no identifiers was written"
+
+    #  L3 - the profile
+    purl = f"/api/v1/economy/{ea}/profile"
+    p0 = client.get(purl, headers=H["own"]).json()
+    assert set(p0["fields"]) == set(pf.FIELDS) | {pf.NOTE_FIELD}
+    assert all(f == {"value": None, "said": pf.NOT_DECLARED} for f in p0["fields"].values()), p0["fields"]
+    assert p0["economic_form"]["said"] == pf.FORM_SAID and "not a legal registration" in pf.FORM_SAID
+    assert client.get(purl, headers=H["two"]).status_code == 404, "a second person read the profile"
+    for bad in ({"bank_account": "x"}, {"sort_code": "x"}, {"tax_reference": "x"}, {"password": "x"}, {"iban": "x"},
+                {"colour": "x"}, {"legal_form": 5}, {"legal_form": "x" * 301}, {}):
+        r = client.put(purl, headers=H["own"], json=bad)
+        assert r.status_code == 422, (bad, r.status_code, r.text[:200])
+        if bad and list(bad)[0] in ("bank_account", "sort_code", "tax_reference", "password", "iban", "colour"):
+            assert r.json()["detail"]["field"] == list(bad)[0], r.text[:200]
+    assert not pf._path(ea).exists(), "a refused declaration was written"
+    p1 = client.put(purl, headers=H["own"], json={"legal_form": "a made-up partnership, as declared (W1803)",
+                                                  "declared_note": "a made-up figure of 120 GBP, as typed"})
+    assert p1.status_code == 200, p1.text[:300]
+    f = p1.json()["fields"]
+    assert (f["legal_form"]["said"], f["legal_form"]["declared_by"]) == (pf.DECLARED, N["own"])
+    assert _W1803_STAMP.match(f["legal_form"]["declared_at"]) and f["jurisdiction"] == {"value": None, "said": pf.NOT_DECLARED}
+    assert f["declared_note"]["value"] == "a made-up figure of 120 GBP, as typed", "a declared note was not kept as typed"
+    back = client.put(purl, headers=H["own"], json={"declared_note": None}).json()["fields"]
+    assert back["declared_note"]["said"] == pf.NOT_DECLARED and back["legal_form"]["said"] == pf.DECLARED
+    text = _w1803_json.dumps(client.get(purl, headers=H["own"]).json())
+    assert not _w1803_re.search(r"(?<!not )verified", text), "a profile reads as verified"
+    for word in ("incorporated", "a registered company", "compliant"):
+        assert word not in text.lower(), word
+    with monkeypatch.context() as m:
+        m.setattr(lv, "_load", lambda: {ea: {"vsb_id": ea, "entity_type": "cooperative"}})
+        s = client.get(purl, headers=H["own"]).json()
+        assert s["status"]["status"] == "registered" and s["economic_form"]["entity_type"] == "cooperative", s["status"]
+        assert s["economic_form"]["said"] == pf.FORM_SAID and s["economic_form"]["read_from"]
+        m.setattr(lv, "_load", lambda: {})
+        assert client.get(purl, headers=H["own"]).json()["status"]["status"] == "simulated"
+
+        def _unreadable():
+            raise StoreUnavailable("living_vsbs.json", "w1803 a planted unreadable roster")
+        m.setattr(lv, "_load", _unreadable)
+        s = client.get(purl, headers=H["own"]).json()["status"]
+        assert s["status"] == "not known" and "could not be read" in s["basis"] and "StoreUnavailable" in s["basis"], s
+
+    #  L4 - the title reserved, the money act refused to a reviewer, the store in the retention register
+    sub = client.post("/api/v1/cca/submit", headers=H["adm"], json={
+        "title": gov.POSTING_REVERSAL_HOLD_TITLE_PREFIX + "pst-w1803", "description": "w1803", "change_type": "config_minor"})
+    assert sub.status_code == 422 and "[economy] posting reversal" in sub.json()["detail"], sub.text[:300]
+    from agentic_core.auth import core as ac
+    assert ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse") in ac._REVIEWER_REFUSED_AT
+    from agentic_core import retention as rt
+    assert "computed:agentic_core/economy/profiles.py:_path" in {e["store"] for e in rt.load_register()["stores"]}
+    assert gov._source_class(gov.POSTING_REVERSAL_SOURCE_PREFIX + "x") == "posting_reversal"
+
+
+# ── W1804 (lane L, commit 82270749) ────────────────────────────────────────────────────────────────────────────────
+def _w1804_accounts(client, monkeypatch, tag):
+    import agentic_core.auth.core as ac
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    names = {"own": f"w1804-own-{tag}", "two": f"w1804-two-{tag}", "adm": f"w1804-adm-{tag}", "rv": f"w1804-rv-{tag}"}
+    roles = {"own": "user", "two": "user", "adm": "admin", "rv": ac.REVIEWER_ROLE}
+    users = ac._load_users()
+    for k, n in names.items():
+        users[n] = {"user_id": n, "username": n, "hashed_password": ac._pwd_ctx.hash("pw12345678"), "role": roles[k],
+                    "created_at": "2026-11-29T00:00:00Z", "api_keys": []}
+    ac._save_users(users)
+    H = {}
+    for k, n in names.items():
+        t = client.post("/api/v1/auth/token", data={"username": n, "password": "pw12345678"})
+        assert t.status_code == 200, (k, t.text[:200])
+        H[k] = {"Authorization": "Bearer " + t.json()["access_token"]}
+    return names, H
+
+
+def _w1804_debits(vsb, xid):
+    from agentic_core.economy import transfers as tr
+    path = tr._ledger_path(vsb)
+    ps = _w1803_json.loads(path.read_text(encoding="utf-8")).get("postings") or [] if path.exists() else []
+    return [p for p in ps if tr._posting_names(p, xid)]
+
+
+def test_w1804_an_invoice_between_two_registered_entities_is_settled_once_through_their_transfer_and_read_settled_only_from_the_posting(
+        client, monkeypatch):
+    """W1804 (lane L). Held with sign-in on in this process only, made-up accounts and two made-up entities of one
+    account, registered on the roster for this test and taken off it after:
+    L1 raised as a draft, approved by a person, held at Change Control at any amount (no threshold, nothing paid),
+       approved there, settled: ONE transfer, ONE debit in the payer's ledger, read settled only once that debit is
+       found; both ledgers' trial balances hold after every step;
+    L2 the same invoice sent twice is one invoice; the same number with other lines, and a second for one contract,
+       refused; an approved invoice's edit 409 with nothing written; a party not on the roster refused with why; a
+       second person answered as for no invoice; a reviewer refused;
+    L3 a settlement asked again pays nothing; an invoice planted as settled with no posting reads not settled;
+    L4 the reconciliation names (a) a settled invoice with no posting, (b) a settlement debit naming an invoice no
+       invoice holds, (c) an invoice whose amount differs from its debit; the read writes nothing;
+    L5 the settlement's hold title is reserved; raise, approve and settle are money acts a reviewer is refused; the
+       store is in the retention register; VAT reads not_determined and nothing computes a tax."""
+    from agentic_core.api import vsb as _vsb
+    from agentic_core.economy import governance as gov
+    from agentic_core.economy import invoices as inv_mod
+    from agentic_core.economy import living_vsbs as lv
+    from agentic_core.economy.ledger import VirtualLedger
+    tag = _w1803_uuid.uuid4().hex[:6]
+    N, H = _w1804_accounts(client, monkeypatch, tag)
+    ea, eb, ec = f"vsb-w1804-a-{tag}", f"vsb-w1804-b-{tag}", f"vsb-w1804-c-{tag}"
+    for v, nm in ((ea, "A"), (eb, "B"), (ec, "C")):
+        _vsb._save_vsb({"vsb_id": v, "name": f"W1804 made-up {nm} {tag}", "owner_id": N["own"]})
+    lv.register(ea, name=f"W1804 made-up A {tag}")
+    lv.register(eb, name=f"W1804 made-up B {tag}")
+    try:
+        lb = VirtualLedger(eb)
+        lb.record("revenue", 1000.0, memo="w1804 a made-up intake")
+        lb.record("reserves", 600.0, memo="w1804 a made-up reserve")
+        store = inv_mod._path()
+        body = {"issuer_vsb": ea, "payer_vsb": eb, "number": f"W1804-{tag}-1",
+                "lines": [{"description": "w1804 made-up bookkeeping", "amount_wst": 250},
+                          {"description": "w1804 made-up filing", "amount_wst": 50}], "total_wst": 300}
+
+        def tb_both():
+            for v in (ea, eb):
+                if VirtualLedger(v).path.exists():
+                    assert VirtualLedger(v).trial_balance()["balanced"], v
+
+        #  L1 - raise, approve, hold, approve at Change Control, settle
+        r = client.post("/api/v1/economy/invoices", headers=H["own"], json=body)
+        assert r.status_code == 200, r.text[:300]
+        inv = r.json()
+        iid = inv["invoice_id"]
+        assert (inv["state"], inv["reads"], inv["total_wst"], inv["vat"], inv["currency"]) == (
+            "draft", "draft", 300.0, "not_determined", inv_mod.CURRENCY), inv
+        tb_both()
+        a = client.post(f"/api/v1/economy/invoices/{iid}/approve", headers=H["own"])
+        assert a.status_code == 200 and a.json()["state"] == "approved" and a.json()["approved_by"] == N["own"], a.text[:300]
+        tb_both()
+        s1 = client.post(f"/api/v1/economy/invoices/{iid}/settle", headers=H["own"])
+        assert s1.status_code == 200, s1.text[:300]
+        s1 = s1.json()
+        xid = s1["settling"]["transfer_id"]
+        assert s1["state"] == "settlement_held" and s1["reads"] == "settlement_held", s1
+        assert s1["governance"]["materiality_threshold_wst"] is None and s1["governance"]["cca_id"], s1["governance"]
+        assert _w1804_debits(eb, xid) == [], "a held settlement paid"
+        tb_both()
+        from agentic_core.api import change_control as cca
+        rec = cca._load_change(s1["governance"]["cca_id"])
+        assert rec["title"] == gov.INVOICE_HOLD_TITLE_PREFIX + iid, rec["title"]
+        again_held = client.post(f"/api/v1/economy/invoices/{iid}/settle", headers=H["own"]).json()
+        assert again_held["state"] == "settlement_held" and again_held["settling"]["transfer_id"] == xid
+        assert _w1804_debits(eb, xid) == []
+        d = client.post(f"/api/v1/cca/{s1['governance']['cca_id']}/review", headers=H["adm"], json={
+            "override_decision": "approved", "admin_decision_for_critical": True, "reviewer_notes": "w1804"})
+        assert d.status_code == 200, d.text[:300]
+        s2 = client.post(f"/api/v1/economy/invoices/{iid}/settle", headers=H["own"])
+        assert s2.status_code == 200, s2.text[:300]
+        s2 = s2.json()
+        assert (s2["state"], s2["reads"]) == ("settled", "settled"), s2
+        debits = _w1804_debits(eb, xid)
+        assert len(debits) == 1 and debits[0]["amount"] == 300.0 and inv_mod.memo_of(inv) in debits[0]["memo"], debits
+        assert s2["settled_by_posting"] == debits[0]["posting_id"]
+        #  review 1 (M28) - the payer's transfer debit is one side of a movement between two entities: its reversal in
+        #  one ledger is refused (it would give the payer its money back while the issuer keeps it, and the invoice
+        #  would still read settled), and nothing is held or posted
+        n_eb = len(_w1803_json.loads(VirtualLedger(eb).path.read_text(encoding="utf-8"))["postings"])
+        rx = client.post(f"/api/v1/economy/{eb}/postings/{debits[0]['posting_id']}/reverse", headers=H["own"],
+                         json={"reason": "w1804 a transfer's debit reversed in one ledger"})
+        assert rx.status_code == 409 and "transfer between two entities" in rx.json()["detail"], rx.text[:300]
+        assert len(_w1803_json.loads(VirtualLedger(eb).path.read_text(encoding="utf-8"))["postings"]) == n_eb
+        #  integration (M28): virtual WST only - no answer of the invoice's names a real currency or a tax figure
+        for said in (inv, a.json(), s1, s2):
+            whole = _w1803_json.dumps(said, ensure_ascii=False)
+            assert not any(w in whole for w in ("GBP", "\u00a3", "USD", "EUR", "vat_amount", "tax_wst")), whole[:300]
+        tb_both()
+
+        #  L3 - settled again: nothing more paid
+        s3 = client.post(f"/api/v1/economy/invoices/{iid}/settle", headers=H["own"]).json()
+        assert s3["note"] == "Already settled: nothing more was paid." and len(_w1804_debits(eb, xid)) == 1, s3
+        tb_both()
+
+        #  L2 - one invoice for one request; numbers and contracts unique; never edited once approved; parties
+        again = client.post("/api/v1/economy/invoices", headers=H["own"], json=body).json()
+        assert again["invoice_id"] == iid and again["already_raised"] is True, again
+        other = client.post("/api/v1/economy/invoices", headers=H["own"], json={
+            **body, "lines": [{"description": "w1804 other", "amount_wst": 300}]})
+        assert other.status_code == 409 and "a second invoice with the same number is refused" in other.json()["detail"]
+        c1 = client.post("/api/v1/economy/invoices", headers=H["own"], json={
+            **body, "number": f"W1804-{tag}-2", "contract_id": f"ctr-w1804-{tag}"})
+        assert c1.status_code == 200, c1.text[:300]
+        c2 = client.post("/api/v1/economy/invoices", headers=H["own"], json={
+            **body, "number": f"W1804-{tag}-3", "contract_id": f"ctr-w1804-{tag}"})
+        assert c2.status_code == 409 and "already has an invoice" in c2.json()["detail"], c2.text[:300]
+        before = store.read_bytes()
+        e = client.put(f"/api/v1/economy/invoices/{iid}", headers=H["own"], json={
+            "lines": [{"description": "w1804 changed", "amount_wst": 1}], "total_wst": 1})
+        assert e.status_code == 409 and "never edited" in e.json()["detail"] and store.read_bytes() == before, e.text[:300]
+        third = client.post("/api/v1/economy/invoices", headers=H["own"], json={**body, "payer_vsb": ec,
+                                                                              "number": f"W1804-{tag}-4"})
+        assert third.status_code == 409 and inv_mod.OWN_ONLY in third.json()["detail"], third.text[:300]
+        bad_total = client.post("/api/v1/economy/invoices", headers=H["own"], json={**body, "number": f"W1804-{tag}-5",
+                                                                                   "total_wst": 299})
+        assert bad_total.status_code == 422 and "not the sum of the lines entered" in bad_total.json()["detail"]
+        #  review 1 (M28) - an amount is kept exactly as typed or refused: never rounded into another figure, no total
+        #  within a tolerance of the lines, and no 500 for an integer too large for a float
+        before_amounts = store.read_bytes()
+        for k_a, (line_a, total_a) in enumerate((("1.005", "1.005"), ("0.001", "0"), ("10", "10.004"),
+                                                 (str(10 ** 400), "1"), ("1", str(10 ** 400)), ("1e400", "1e400"))):
+            raw_a = ('{"issuer_vsb":"%s","payer_vsb":"%s","number":"W1804-%s-am%d","lines":[{"description":"x",'
+                     '"amount_wst":%s}],"total_wst":%s}' % (ea, eb, tag, k_a, line_a, total_a))
+            ra = client.post("/api/v1/economy/invoices", content=raw_a,
+                             headers={**H["own"], "Content-Type": "application/json"})
+            assert ra.status_code == 422, (line_a, total_a, ra.text[:300])
+        assert store.read_bytes() == before_amounts, "a refused amount was written"
+        assert client.post("/api/v1/economy/invoices", headers=H["two"], json={**body, "number": "x"}).status_code == 404
+        #  integration (M28): each answer to the second person read whole - it says nothing of the invoice, its
+        #  parties or its owner, as for no invoice (M03's fix rule: the property over the whole payload)
+        for r2 in (client.get(f"/api/v1/economy/invoices/{iid}", headers=H["two"]),
+                   client.post(f"/api/v1/economy/invoices/{iid}/settle", headers=H["two"])):
+            assert r2.status_code == 404, r2.text[:300]
+            assert not any(m in r2.text for m in (body["number"], ea, eb, N["own"], "w1804 made-up bookkeeping")), r2.text
+        rv = client.post("/api/v1/economy/invoices", headers=H["rv"], json={**body, "number": "x"})
+        assert rv.status_code == 403, rv.text[:300]
+        assert client.post(f"/api/v1/economy/invoices/{iid}/settle", headers=H["rv"]).status_code == 403
+
+        #  L3 - a stored "settled" with no posting reads as not settled
+        p_id = c1.json()["invoice_id"]
+        doc = _w1803_json.loads(store.read_text(encoding="utf-8"))
+        doc["invoices"][p_id]["state"] = "settled"
+        store.write_bytes(_w1803_json.dumps(doc, indent=2).encode("utf-8"))
+        rd = client.get(f"/api/v1/economy/invoices/{p_id}", headers=H["own"]).json()
+        assert rd["state"] == "settled" and rd["reads"] == "not settled" and "no debit" in rd["reads_basis"], rd
+
+        #  L4 - the reconciliation names (a), (b) and (c); the read writes nothing
+        lb.post("transfer_out", "reserve_fund", 5.0, memo=(f"inter-VSB transfer → {ea} (xfer-w1804{tag}) — invoice "
+                                                           f"W1804-{tag}-9 (inv-00000{tag[:5]}) settlement"))
+        doc = _w1803_json.loads(store.read_text(encoding="utf-8"))
+        doc["invoices"][iid]["total_wst"] = 299.0
+        store.write_bytes(_w1803_json.dumps(doc, indent=2).encode("utf-8"))
+        snap = {pth: pth.read_bytes() for pth in (store, VirtualLedger(eb).path)}
+        rc = client.get("/api/v1/economy/reconciliation", headers=H["adm"])
+        assert rc.status_code == 200, rc.text[:300]
+        ri = rc.json()["invoices"]
+        assert p_id in [x["invoice_id"] for x in ri["marked_settled_with_no_posting"]], ri
+        assert iid not in [x["invoice_id"] for x in ri["marked_settled_with_no_posting"]]
+        assert any(x["names_invoice"] == f"inv-00000{tag[:5]}" and x["vsb_id"] == eb
+                   for x in ri["posting_names_no_invoice"]), ri["posting_names_no_invoice"]
+        assert not any(x["names_invoice"] == iid for x in ri["posting_names_no_invoice"]), "a real settlement flagged"
+        assert [x["invoice_id"] for x in ri["amount_differs"] if x["invoice_id"] in (iid, p_id)] == [iid], ri
+        assert "capital_fund" in rc.json()
+        assert {pth: pth.read_bytes() for pth in snap} == snap, "the reconciliation wrote"
+
+        #  L5 - the title reserved, the money acts refused to a reviewer, the store in the register
+        sub = client.post("/api/v1/cca/submit", headers=H["adm"], json={
+            "title": gov.INVOICE_HOLD_TITLE_PREFIX + "inv-w1804", "description": "w1804", "change_type": "config_minor"})
+        assert sub.status_code == 422 and "[economy] invoice settlement" in sub.json()["detail"], sub.text[:300]
+        from agentic_core.auth import core as ac
+        for route in (("POST", "/api/v1/economy/invoices"), ("PUT", "/api/v1/economy/invoices/{invoice_id}"),
+                      ("POST", "/api/v1/economy/invoices/{invoice_id}/approve"),
+                      ("POST", "/api/v1/economy/invoices/{invoice_id}/settle")):
+            assert route in ac._REVIEWER_REFUSED_AT, route
+        from agentic_core import retention as rt
+        assert "economy_invoices.json" in {e["store"] for e in rt.load_register()["stores"]}
+        src = (_W1803_ROOT / "agentic_core" / "economy" / "invoices.py").read_text(encoding="utf-8").lower()
+        assert "* 0.2" not in src and "vat_rate" not in src and "tax_rate" not in src
+    finally:
+        for v in (ea, eb):
+            try:
+                lv.deregister(v)
+            except Exception:
+                pass
