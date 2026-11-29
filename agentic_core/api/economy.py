@@ -2362,7 +2362,9 @@ async def get_ledger(vsb_id: str, user: dict | None = Depends(get_current_user))
         # W468 (register FU-041) — never zero balances for books that could not be read
         raise HTTPException(status_code=503, detail=(
             f"{m.ledger.load_error}. No balances are shown rather than empty books; nothing was changed."))
-    return m.status()["ledger"]
+    #  W1803 (P5.9 clause 3) - the postings with their identifiers, each saying whether it was or can be reversed, and
+    #  how many carry none (made before postings carried an identifier)
+    return {**m.status()["ledger"], "postings": m.ledger.postings_read()}
 
 
 @router.post("/ledger/{vsb_id}/repair")
@@ -2619,3 +2621,125 @@ async def venture_portfolio(vsb_id: str = "workstation-idbo",
     _require_economy_access(vsb_id, user)
     from agentic_core.economy.ventures import portfolio
     return portfolio(vsb_id)
+
+
+#  W1803 (P5.9 clause 3, OWNER RULING 2026-10-12) - CORRECTION BY REVERSAL. A wrong posting is answered by ONE second
+#  posting that names it, its reason and who asked, and nothing already posted is changed. The entity's owner or an
+#  administrator asks (with sign-in off, whoever sends the request, and the answer says so); the ask is held at Change
+#  Control for an administrator's explicit decision whatever its amount, and the contra posting is made when the
+#  reversal is asked again after approval. Virtual WST only.
+REVERSAL_ASKER_UNNAMED = "whoever sent this request (sign-in is off, so no person is named)"
+REVERSAL_POTS_SAID = ("The reversal is made in the chart of accounts, the book of record. The waterfall pots (the "
+                      "legacy view the cycle keeps) are not changed by it.")
+
+
+class ReverseRequest(BaseModel):
+    model_config = STRICT
+    reason: str = ""
+
+
+@router.post("/{vsb_id}/postings/{posting_id}/reverse")
+async def reverse_posting(vsb_id: str, posting_id: str, req: ReverseRequest,
+                          user: dict | None = Depends(get_current_user)):
+    """W1803 - ask for a wrong posting's reversal: held at Change Control until an administrator decides; asked again
+    after approval, ONE contra posting is made. Refused for an unknown posting, one with no identifier, a reversal and a
+    posting already reversed; nothing already posted is changed."""
+    import time as _time
+    _require_economy_access(vsb_id, user)
+    from agentic_core.api import change_control as _cca
+    from agentic_core.auth.core import auth_enabled, request_owner_id
+    from agentic_core.economy import governance as _gov
+    from agentic_core.economy.ledger import ReversalRefused, VirtualLedger
+    u = user if isinstance(user, dict) else None
+    led = VirtualLedger(vsb_id)
+    if led.load_error:
+        raise HTTPException(status_code=503, detail=f"{led.load_error}. Nothing was posted.")
+    who = (request_owner_id(u, None) if auth_enabled() else None) or REVERSAL_ASKER_UNNAMED
+    try:
+        why = led.reversal_reason(req.reason)
+    except ReversalRefused as e:
+        raise HTTPException(status_code=e.status, detail=str(e)) from None
+    with led.reversal_lock():
+        try:
+            target = led.reversal_target(posting_id)
+        except ReversalRefused as e:
+            raise HTTPException(status_code=e.status, detail=str(e)) from None
+        except LedgerUnavailable as e:
+            raise HTTPException(status_code=503, detail=f"{e}. Nothing was posted.") from None
+        pid = target["posting_id"]
+        source = _gov.POSTING_REVERSAL_SOURCE_PREFIX + pid
+        held, consumed = _gov._materiality_gate(vsb_id, float(target["amount"]), source=source, counterparty=pid)
+        if held is not None:
+            cca_id = held.get("cca_id")
+            asked = {"posting_id": pid, "reason": why, "requested_by": who,
+                     "requested_at": _time.strftime("%Y-%m-%dT%H:%M:%SZ", _time.gmtime())}
+
+            def _note(fresh: dict) -> None:
+                if fresh.get("status") == "submitted" and not fresh.get("posting_reversal_request"):
+                    fresh["posting_reversal_request"] = asked
+            if cca_id:
+                try:
+                    _cca._update_change(cca_id, _note)
+                except Exception:                      # noqa: BLE001 - the hold's own description names the posting
+                    pass
+            rejected = held.get("status") == "rejected_by_change_control"
+            return {"state": "rejected" if rejected else "held", "posting_id": pid, "posted": False,
+                    "cca_id": cca_id, "hold": held,
+                    "note": ("Change Control rejected this reversal: nothing was posted, and it never will be." if rejected
+                             else f"Held at Change Control ({cca_id}) for an administrator's explicit decision, whatever "
+                                  f"its amount. Nothing was posted; once approved, ask for the reversal again."),
+                    "requested_by": who, "virtual_only": True}
+        if not consumed or not consumed.get("cca_id"):
+            raise HTTPException(status_code=503, detail=(
+                "The governed path returned neither a hold nor an approval for this reversal, so nothing was posted."))
+        recorded = (_cca._load_change(consumed["cca_id"]) or {}).get("posting_reversal_request") or {}
+
+        def _give_back(reason: str) -> str:
+            r = _gov._restore_consumed_approval(consumed, vsb_id=vsb_id, reason=reason)
+            return (f"the approval {consumed['cca_id']} was given back" if r == "restored" else
+                    f"the approval {consumed['cca_id']} was not given back ({r})")
+        try:
+            contra = led.reverse(pid, recorded.get("reason") or why, recorded.get("requested_by") or who)
+        except ReversalRefused as e:
+            raise HTTPException(status_code=e.status, detail=f"{e} ({_give_back('the reversal was refused')})") from None
+        except (LedgerUnavailable, LedgerWriteRefused, ValueError, OSError) as e:
+            raise HTTPException(status_code=503, detail=(
+                f"The ledger could not be written ({type(e).__name__}): nothing was posted; "
+                + _give_back("the ledger refused") + ".")) from None
+        _gov._mark_action_ran(consumed, vsb_id, "posting reversed")
+    return {"state": "reversed", "posting_id": pid, "posted": True, "reversal": contra, "cca_id": consumed["cca_id"],
+            "released_by": who, "trial_balance": led.trial_balance(), "pots_said": REVERSAL_POTS_SAID,
+            "virtual_only": True,
+            "note": (f"Reversed against Change Control record {consumed['cca_id']}: one contra posting, "
+                     f"{contra['posting_id']}, names {pid}, its reason and who asked. {pid} is unchanged.")}
+
+
+#  W1803 (P5.9 clause 1) - THE FINANCIAL PROFILE: each field declared by the Owner and not verified, with its date, or
+#  not declared; the status read from the roster when read; the template said as one. agentic_core/economy/profiles.py
+@router.get("/{vsb_id}/profile")
+async def entity_profile(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    _require_economy_access(vsb_id, user)
+    from agentic_core.economy import profiles as _pf
+    try:
+        return _pf.profile(vsb_id)
+    except _pf.ProfileRefused as e:
+        raise HTTPException(status_code=404, detail=str(e)) from None
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. No profile is shown rather than an empty one.") from None
+
+
+@router.put("/{vsb_id}/profile")
+async def declare_entity_profile(vsb_id: str, body: Dict[str, Any], user: dict | None = Depends(get_current_user)):
+    """Declare fields of the entity's financial profile (a value) or take one back (null). A bank detail, a password,
+    a tax reference or any field not on the list is refused naming the field, and nothing is written."""
+    _require_economy_access(vsb_id, user)
+    from agentic_core.auth.core import auth_enabled, request_owner_id
+    from agentic_core.economy import profiles as _pf
+    u = user if isinstance(user, dict) else None
+    who = (request_owner_id(u, None) if auth_enabled() else None) or REVERSAL_ASKER_UNNAMED
+    try:
+        return _pf.declare(vsb_id, body, who)
+    except _pf.ProfileRefused as e:
+        raise HTTPException(status_code=422, detail=({"field": e.field, "message": str(e)} if e.field else str(e))) from None
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.") from None

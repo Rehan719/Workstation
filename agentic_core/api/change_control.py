@@ -1028,13 +1028,16 @@ async def submit_change(req: SubmitChangeRequest, principal: str | None = None) 
                                                                     # FU-794 - the fund's hold title, reserved too
                                                                     "[economy] capital fund allocation",
                                                                     # W1801 - and the pay run's
-                                                                    "[economy] pay run")):
+                                                                    "[economy] pay run",
+                                                                    # W1803 - and a posting's reversal
+                                                                    "[economy] posting reversal")):
         #  W760 (FU-883) - the sentence names EVERY reserved title, the payout's and the fund's included
         raise HTTPException(status_code=422, detail=(
             "change_type 'economy_material' and the titles '[economy] material distribution', '[economy] material "
             "transfer', '[economy] material contract settlement', '[economy] owner payout', '[economy] capital "
-            "fund allocation' and '[economy] pay run' are reserved for the economy's own holds, which it files and "
-            "keeps current itself; run the action (a cycle, transfer, settlement, payout, allocation or pay run) and "
+            "fund allocation', '[economy] pay run' and '[economy] posting reversal' are reserved for the economy's "
+            "own holds, which it files and keeps current itself; run the action (a cycle, transfer, settlement, "
+            "payout, allocation, pay run or reversal) and "
             "decide the hold it files in "
             "the Governance hub's Sovereign Sanctum."))
     cca_id = f"cca-{uuid.uuid4().hex[:10]}"
