@@ -96493,7 +96493,11 @@ def test_w1170_p511_no_named_act_is_shown_in_a_law_answer_unless_it_resolves_aga
 
     #  3. no Act; and a register that cannot be read
     plain, none = _au.screen("Nothing here names a statute.")
-    assert plain == "Nothing here names a statute." and none == {"shown": [], "withheld": [], "basis": "no Act is named in this answer"}
+    #  CHANGED ON PURPOSE by W1808 (2026-11-29, P5.20 clause 4): the screen says the other kinds of authority apart, under
+    #  `other`, so what it says of Acts is as before
+    assert plain == "Nothing here names a statute." and {k: v for k, v in none.items() if k != "other"} == {
+        "shown": [], "withheld": [], "basis": "no Act is named in this answer"}
+    assert none["other"]["shown"] == [] and none["other"]["withheld"] == [] and none["other"]["basis"].startswith("no statutory")
     _real = _tl._register
     monkeypatch.setattr(_tl, "_register", lambda: None)
     blind_out, blind = _au.screen(f"The {MADE_UP} applies.")

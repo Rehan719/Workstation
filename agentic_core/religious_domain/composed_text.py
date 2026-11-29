@@ -56,6 +56,12 @@ COVERAGE = ("a phrase screen over what was asked and a script test over what was
             "script was not checked for anything else")
 
 
+def _scholar_route() -> Dict[str, Any]:
+    """W1808 - the where-help page's way to find a qualified scholar, as that page holds it; never composed here."""
+    from agentic_core.api.where_help import A_QUALIFIED_SCHOLAR as _q
+    return {**_q, "steps": list(_q["steps"]), "page": "GET /api/v1/law/help"}
+
+
 def faith_ruling_refusal(text: Any, what: str) -> Dict[str, Any] | None:
     """W734 - the refusal as DATA, or None (which is NOT a clearance). For the floor every AI door passes (the
     gateway and the orchestrator), which must answer rather than raise: it is called outside requests too.
@@ -78,7 +84,10 @@ def faith_ruling_refusal(text: Any, what: str) -> Dict[str, Any] | None:
         return None
     return {
         "message": (f"Not done: this {what} asks for a religious ruling or a theological proof, which no AI on "
-                    f"this platform gives. A qualified scholar is the route for that question."),
+                    f"this platform gives. A qualified scholar is the route for that question: 'How to find a "
+                    f"qualified scholar' on the page of where help is (GET /api/v1/law/help) says how."),
+        #  W1808 (P5.20 clause 5) - the route, as the where-help page holds it, carried with the refusal
+        "scholar_route": _scholar_route(),
         "refused_by": [g.get("gate") for g in hits],
         "coverage": COVERAGE,
     }

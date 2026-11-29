@@ -62,6 +62,73 @@ def resolve(name: str, rows: Any) -> Dict[str, Any]:
             "basis": "no row of the register of sources names it, and the corpus the clerk holds does not name it"}
 
 
+#  W1808 (P5.20 clause 4) - BESIDE ACTS: a statutory instrument by its number, regulations, an order or rules by their
+#  title and year, a code of practice by its title, and a neutral case citation ([year] court number). Each is shown only
+#  when a row of the register of sources names it, current and read at its publisher; otherwise it is removed from the
+#  text, every time it appears, and the answer says what kind was removed and why. The readers that would fetch a code's
+#  or a judgment's text for an answer (W1807's) are not on this base: a code or a judgment resolves only to its row's
+#  reading. Each pattern is a shape, never a name: no example is written here (one would itself be a name the register's
+#  check reads).
+OTHER_KINDS = (
+    ("a statutory instrument", re.compile(r"\bS\.?\s?S?\.?\s?I\.?\s(?:19|20)\d{2}/\d{1,4}\b")),
+    ("regulations, an order or rules", re.compile(
+        r"(?:\(?[A-Z][A-Za-z'()-]*\s(?:(?:and|of|the|for|in|on|to|with)\s)?)+(?:Regulations|Order|Rules)\s(?:19|20)\d{2}\b")),
+    ("a code of practice", re.compile(
+        r"(?:[A-Z][A-Za-z']*\s){0,4}Code of Practice(?:\s(?:on|for)(?:\s(?:[A-Z][A-Za-z']*|and|of|the)){1,8})?")),
+    ("a neutral citation", re.compile(
+        r"\[(?:19|20)\d{2}\]\s(?:UKSC|UKPC|UKHL|EWCA\s(?:Civ|Crim)|EWHC|UKEAT|EAT|UKUT|UKFTT|EWFC|CSIH|CSOH|NICA|NIQB)"
+        r"\s\d+(?:\s\([A-Za-z]+\))?")),
+)
+OTHER_WITHHELD = "[{kind} named here is withheld: it resolves against no source this platform holds]"
+#  words that open a sentence or a reference, never a title's first word
+_STARTERS = frozenset(("Under", "The", "A", "An", "In", "By", "See", "Per", "Following", "According", "As", "Of", "And",
+                       "Also", "Section", "Regulation", "Rule", "Both", "Its", "This", "That", "These", "Those", "If"))
+
+
+def resolve_other(name: str, kind: str, rows: Any) -> Dict[str, Any]:
+    """W1808 - whether one named authority of another kind resolves: a row of the register naming it, current and read."""
+    row = next((r for r in (rows or {}).values() if name in (r.get("names") or [])), None)
+    if row is not None and row.get("status") == "current" and row.get("read_on"):
+        return {"name": name, "kind": kind, "resolved": True, "by": "register", "source": row["id"],
+                "page": row.get("page"), "read_on": row["read_on"], **_tl.checked(row["read_on"]),
+                "basis": "a row of the register of sources names it, read at its publisher"}
+    if row is not None:
+        return {"name": name, "kind": kind, "resolved": False, "by": "register", "source": row["id"],
+                "basis": NOT_CURRENT.get(row.get("status"), f"the register of sources holds it as {row.get('status')}")}
+    return {"name": name, "kind": kind, "resolved": False, "by": None,
+            "basis": ("the register of sources could not be read" if rows is None else
+                      "no row of the register of sources names it")}
+
+
+def screen_other(text: str, rows: Any) -> Tuple[str, Dict[str, Any]]:
+    """W1808 - the text with every authority of the other kinds that resolves against no row removed, and what was done:
+    each shown, with its row; each removed, by its kind, why and how many times - never its name."""
+    said: List[Dict[str, Any]] = []
+    for kind, pat in OTHER_KINDS:
+        for m in pat.finditer(text):
+            words = " ".join(m.group(0).split()).split()
+            #  a capitalised word before the title (a sentence's first word, an article, "Under") is not part of it:
+            #  each shorter name of the same shape is tried, longest first, and the first a row names is the name; with
+            #  none, the name is the match less its leading words of that kind
+            cands = [" ".join(words[i:]) for i in range(len(words)) if pat.fullmatch(" ".join(words[i:]))]
+            got = next((r for r in (resolve_other(c, kind, rows) for c in cands) if r["resolved"]), None)
+            if got is None:
+                n = next((c for c in cands if c.split()[0] not in _STARTERS), cands[-1] if cands else " ".join(words))
+                got = resolve_other(n, kind, rows)
+            if not any(s["name"] == got["name"] for s in said):
+                said.append(got)
+    out, withheld = text, []
+    for s in sorted((s for s in said if not s["resolved"]), key=lambda s: -len(s["name"])):
+        out, times = re.subn(re.escape(s["name"]).replace(r"\ ", r"\s+"), OTHER_WITHHELD.format(kind=s["kind"]), out)
+        withheld.append({"kind": s["kind"], "basis": s["basis"], "times": times})
+    shown = [s for s in said if s["resolved"]]
+    basis = ("no statutory instrument, regulations, order, rules, code of practice or neutral citation is named in this "
+             "answer" if not said else
+             (f"{len(shown)} of {len(said)} other named authorit{'y' if len(said) == 1 else 'ies'} resolve against a row "
+              "of the register of sources" + (f"; {len(withheld)} removed from the text" if withheld else "")))
+    return out, {"shown": shown, "withheld": withheld, "basis": basis}
+
+
 def screen(text: Any) -> Tuple[str, Dict[str, Any]]:
     """The text with every Act that resolves against no held source withheld, and what was done: each Act shown, with
     the source it resolves against; and, for each one withheld, why and how many times - never its name, which would
@@ -83,4 +150,6 @@ def screen(text: Any) -> Tuple[str, Dict[str, Any]]:
     basis = ("no Act is named in this answer" if not said else
              (f"{len(shown)} of {len(said)} Act(s) named resolve against a source this platform holds"
               + (f"; {len(withheld)} withheld from the text" if withheld else "")))
-    return out, {"shown": shown, "withheld": withheld, "basis": basis}
+    #  W1808 (P5.20 clause 4) - and the other kinds of authority, said apart so what is said of Acts is unchanged
+    out, other = screen_other(out, rows)
+    return out, {"shown": shown, "withheld": withheld, "basis": basis, "other": other}
