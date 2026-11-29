@@ -57081,19 +57081,21 @@ def test_w672_a_decision_says_who_decided_an_issued_key_is_admitted_on_its_hash_
     import agentic_core.auth.core as _au
     _doc = _au.__doc__ or ""
     assert "admitted only when its stored hash verifies" in _doc, "the module no longer says how a key is admitted"
+    #  CHANGED ON PURPOSE (W1710, built in merged round M02 and landed as W1712, 2026-11-29): every writer of the
+    #  users store (the key routes among them) and the key lookup read it whole with _load_users_strict, and an
+    #  account not in it is not found (404), so the account the key belongs to is made in a users store of the
+    #  test's own (a file in a fresh directory) rather than handed to the tolerant _load_users alone
+    import shutil as _sh672
+    import tempfile as _tf672
+    _dir672 = _tf672.mkdtemp()
+    monkeypatch.setattr(_au, "_USER_STORE", pathlib.Path(_dir672) / "users.json")
     monkeypatch.setattr(_au, "auth_enabled", lambda: True)
-    _users = {"amina": {"username": "amina", "api_keys": []}}
-    monkeypatch.setattr(_au, "_load_users", lambda: _users)
-    monkeypatch.setattr(_au, "_save_users", lambda u: None)
+    _au._save_users({"amina": {"username": "amina", "api_keys": []}})
     _res = asyncio.new_event_loop().run_until_complete(_au.generate_api_key({"username": "amina"}))
     assert _res["api_key"].startswith("wstn_") and _res["accepted"] is True, _res
     assert "does not expire" in _res["accepted_basis"] and "Revoke it" in _res["accepted_basis"], _res["accepted_basis"]
     #    and the answer is TRUE: the key it just issued resolves to the person it was issued to, and the same
     #    key with one character changed resolves to nobody (the prefix finds, the hash admits)
-    _saved = {}
-    monkeypatch.setattr(_au, "auth_enabled", lambda: True)
-    monkeypatch.setattr(_au, "_load_users", lambda: _saved or _users)
-    monkeypatch.setattr(_au, "_save_users", lambda u: _saved.update(u))
     _res2 = asyncio.new_event_loop().run_until_complete(_au.generate_api_key({"username": "amina"}))
     _key = _res2["api_key"]
     assert (_au._user_for_api_key(_key) or {}).get("username") == "amina"
@@ -57112,6 +57114,7 @@ def test_w672_a_decision_says_who_decided_an_issued_key_is_admitted_on_its_hash_
     _rv = asyncio.new_event_loop().run_until_complete(_au.revoke_api_key(_kid, {"username": "amina"}))
     assert _rv["revoked"] is True and _au._user_for_api_key(_key) is None
     monkeypatch.undo()
+    _sh672.rmtree(_dir672, ignore_errors=True)
 
     # -- 3. the simulator and the string built on it -----------------------------------------------------
     from agentic_core.simverse.causal_simulator import SimVerseCausalSimulator
