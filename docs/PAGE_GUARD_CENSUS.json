@@ -1,19 +1,19 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 514,
+  "tests_naming_a_page": 516,
   "of_them_driving_no_route": 108,
-  "seen": 333,
-  "source": 58,
+  "seen": 334,
+  "source": 59,
   "unclassified": 123,
   "overridden": 1,
-  "scan_only_seen_claims": 331,
+  "scan_only_seen_claims": 332,
   "held_by_render": 4,
-  "pages": 168,
-  "rendered_test_files": 189,
-  "testids_declared": 1594,
-  "testids_exercised": 979,
-  "testids_not_exercised": 615,
+  "pages": 169,
+  "rendered_test_files": 191,
+  "testids_declared": 1602,
+  "testids_exercised": 986,
+  "testids_not_exercised": 616,
   "testid_templates": 81,
   "testid_templates_exercised": 37
  },
@@ -262,14 +262,14 @@
    "testids_exercised": 6
   },
   "apps/workstation-superapp/src/components/HifzPractice.tsx": {
-   "tests": 7,
-   "seen": 4,
-   "source": 0,
+   "tests": 10,
+   "seen": 6,
+   "source": 1,
    "unclassified": 3,
-   "driving_a_route": 5,
-   "rendered_tests": 2,
-   "testids": 28,
-   "testids_exercised": 19
+   "driving_a_route": 8,
+   "rendered_tests": 3,
+   "testids": 33,
+   "testids_exercised": 22
   },
   "apps/workstation-superapp/src/components/InstrumentCellPanel.tsx": {
    "tests": 7,
@@ -372,14 +372,14 @@
    "testids_exercised": 0
   },
   "apps/workstation-superapp/src/components/QEPStudio.tsx": {
-   "tests": 26,
-   "seen": 16,
+   "tests": 27,
+   "seen": 17,
    "source": 4,
    "unclassified": 6,
-   "driving_a_route": 19,
-   "rendered_tests": 3,
-   "testids": 44,
-   "testids_exercised": 22
+   "driving_a_route": 20,
+   "rendered_tests": 4,
+   "testids": 39,
+   "testids_exercised": 21
   },
   "apps/workstation-superapp/src/components/QepDonorStatement.tsx": {
    "tests": 2,
@@ -790,6 +790,16 @@
    "rendered_tests": 1,
    "testids": 5,
    "testids_exercised": 2
+  },
+  "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx": {
+   "tests": 4,
+   "seen": 4,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 3,
+   "rendered_tests": 0,
+   "testids": 8,
+   "testids_exercised": 5
   },
   "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.tsx": {
    "tests": 6,
@@ -2089,6 +2099,7 @@
    "kind": "unclassified",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx"
    ]
@@ -2225,6 +2236,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx"
    ],
@@ -2456,6 +2468,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
@@ -2660,6 +2673,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.test.tsx",
@@ -3269,6 +3283,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
@@ -3391,6 +3406,7 @@
    "drives_route": false,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.test.tsx"
    ]
@@ -3407,12 +3423,14 @@
   },
   "test_w1073_fu1260_the_quran_studio_says_a_verse_only_under_the_reference_asked_for_and_each_failure_in_its_card": {
    "pages": [
-    "apps/workstation-superapp/src/components/QEPStudio.tsx"
+    "apps/workstation-superapp/src/components/QEPStudio.tsx",
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx"
    ],
    "drives_route": false,
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx"
    ]
@@ -4713,9 +4731,11 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx"
    ]
@@ -4728,9 +4748,11 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx"
    ]
@@ -4743,9 +4765,11 @@
    "drives_route": true,
    "kind": "unclassified",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx"
    ]
@@ -4757,6 +4781,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.test.tsx"
    ]
@@ -4859,12 +4884,18 @@
   },
   "test_w1746_the_privacy_facts_are_measured_and_the_cheap_minimisations_hold": {
    "pages": [
-    "apps/workstation-superapp/src/components/QEPStudio.tsx"
+    "apps/workstation-superapp/src/components/HifzPractice.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.tsx",
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx"
    ],
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
+    "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx",
+    "apps/workstation-superapp/src/components/HifzPractice.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx"
    ]
@@ -4992,6 +5023,37 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.test.tsx"
+   ]
+  },
+  "test_w1773_a_lesson_has_a_record_and_a_reviewer_track_before_any_content_and_a_learner_can_reach_the_verses_lessons": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HifzPractice.tsx"
+   ],
+   "drives_route": true,
+   "kind": "source",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
+    "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx",
+    "apps/workstation-superapp/src/components/HifzPractice.test.tsx"
+   ]
+  },
+  "test_w1774_listening_is_offered_beside_practice_with_its_reciter_and_riwayah_and_the_adult_journey_is_driven": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HifzPractice.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.tsx",
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx"
+   ],
+   "drives_route": true,
+   "kind": "seen",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
+    "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx",
+    "apps/workstation-superapp/src/components/HifzPractice.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx"
    ]
@@ -6901,6 +6963,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx"
    ]
@@ -7089,6 +7152,7 @@
    "kind": "unclassified",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/pages/CognitionIntegration.test.tsx",
@@ -7150,6 +7214,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/components/BiometricStatus.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/BusinessPlan.test.tsx",
@@ -7335,6 +7400,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx"
    ]
@@ -7353,6 +7419,7 @@
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
@@ -7557,6 +7624,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
@@ -7623,6 +7691,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
@@ -7901,6 +7970,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/components/PlanOpening.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.test.tsx",
@@ -7978,9 +8048,11 @@
    "drives_route": false,
    "kind": "unclassified",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx"
    ]
@@ -7993,9 +8065,11 @@
    "drives_route": true,
    "kind": "unclassified",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx"
    ]
@@ -8044,6 +8118,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx"
    ]
@@ -8181,12 +8256,14 @@
   },
   "test_w717_a_reference_recitation_is_listened_to_and_nothing_listens_to_the_learner": {
    "pages": [
-    "apps/workstation-superapp/src/components/QEPStudio.tsx"
+    "apps/workstation-superapp/src/components/QEPStudio.tsx",
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx"
    ],
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx"
    ]
@@ -9069,6 +9146,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx"
    ]
@@ -9656,6 +9734,7 @@
    "kind": "source",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx"
    ]
@@ -9743,6 +9822,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/components/AskPerson.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/pages/create/CreatorStudio.test.tsx",
@@ -16554,6 +16634,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.test.tsx"
    ]
@@ -16618,6 +16699,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.test.tsx"
    ]
   },
@@ -16627,6 +16709,47 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "hifz-lesson": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HifzPractice.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx"
+   ]
+  },
+  "hifz-lesson-draft": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HifzPractice.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "hifz-lessons": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HifzPractice.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "hifz-lessons-basis": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HifzPractice.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx"
+   ]
+  },
+  "hifz-lessons-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HifzPractice.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx"
+   ]
   },
   "hifz-memorised-basis": {
    "pages": [
@@ -18279,40 +18402,71 @@
   },
   "listen-basis": {
    "pages": [
-    "apps/workstation-superapp/src/components/QEPStudio.tsx"
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx"
+   ]
   },
   "listen-no-timing": {
    "pages": [
-    "apps/workstation-superapp/src/components/QEPStudio.tsx"
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx"
    ],
    "exercised": false,
    "queried_by": []
   },
   "listen-play-notice": {
    "pages": [
-    "apps/workstation-superapp/src/components/QEPStudio.tsx"
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx"
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx"
+   ]
+  },
+  "listen-reciter": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx"
    ]
   },
   "listen-reference": {
    "pages": [
-    "apps/workstation-superapp/src/components/QEPStudio.tsx"
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx"
    ],
    "exercised": false,
    "queried_by": []
   },
   "listen-refusal": {
    "pages": [
-    "apps/workstation-superapp/src/components/QEPStudio.tsx"
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx"
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "listen-speed": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx"
+   ]
+  },
+  "listen-timings-differ": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx"
+   ]
   },
   "listing-unpriced": {
    "pages": [
