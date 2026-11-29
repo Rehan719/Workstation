@@ -270,4 +270,14 @@ def review_statement(tool: str, today: Optional[_dt.date] = None) -> Dict[str, A
                 "an agent's review of this tool exists and does not raise its tier: "
                 + "; ".join(f"{a}'s review is not held to the run that calibrated it ({why})" for a, why in _apart))
             out["basis"] += "; " + out["review_not_held_to_run"]
+    #  W1817 (P5.15 clause 8) - a miss repeated on this tool asks a person's check, said with the tool's tier; a miss
+    #  never changes the tier, and a store that cannot be read is said, never read as no check
+    try:
+        from agentic_core.api import _review_misses as _rm
+        _checks = _rm.checks_asked(tool)
+    except Exception as e:                    # noqa: BLE001
+        out["persons_check_said"] = f"whether a person's check is asked for could not be read ({e.__class__.__name__})"
+    else:
+        if _checks:
+            out["persons_check_asked"] = [c["said"] for c in _checks]
     return out

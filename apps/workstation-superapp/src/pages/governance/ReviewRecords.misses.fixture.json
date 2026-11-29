@@ -1,0 +1,66 @@
+{
+ "records": {
+  "records": [
+   {
+    "tool": "care_handover",
+    "tier": "reviewed_by_workstation_agent",
+    "date": "2026-11-29",
+    "checklist": "the care set's checklist (made up for W1817)",
+    "sources_read": [
+     {
+      "source": "rcp-news2",
+      "page": "a made-up page",
+      "read_on": "2026-11-19"
+     }
+    ],
+    "tool_version": "w1817-made-up-version",
+    "model": "w1817-stand-in-model",
+    "build": "w1817-made-up-build",
+    "agent": "care-reviewer",
+    "discipline": "care",
+    "could_not_check": "nothing (made up for W1817)",
+    "record_id": "rev-9f3f270f38",
+    "entered_by": "single-user-mode",
+    "entered_at": "2026-11-29T19:18:50Z",
+    "counts": false,
+    "why_not": "the agent that reviewed is not calibrated on planted defects and clean answers: this agent has never been run on the calibration set",
+    "agent_calibration": {
+     "agent": "care-reviewer",
+     "discipline": "care",
+     "label": "Uncalibrated",
+     "basis": "never run on its calibration set (version 3-written: 10 planted cases, 6 clean), so it has no catch rate and no false-alarm rate, and no review by it raises a tool's tier",
+     "calibrated": false,
+     "reason": "never_run"
+    },
+    "agent_rates": null,
+    "agent_misses": {
+     "said": "2 misses recorded against this agent's reviews",
+     "count": 2,
+     "basis": "A miss is a later finding against one of this agent's reviews, recorded by an administrator with where it was found. Its rates are its calibration run's and a miss does not change them, nor the review it was missed in."
+    }
+   },
+   {
+    "tool": "care_handover",
+    "tier": "signed_by_a_qualified_person",
+    "date": "2026-11-29",
+    "name": "A Made-up Person",
+    "credential_as_stated": "a made-up credential",
+    "reviewed": "the handover draft (made up for W1817)",
+    "lapses_on": "2027-11-29",
+    "record_id": "rev-80332afba0",
+    "entered_by": "single-user-mode",
+    "entered_at": "2026-11-29T19:18:50Z",
+    "counts": true,
+    "why_not": null
+   }
+  ],
+  "total": 2,
+  "counted": 1,
+  "tools": {
+   "care_handover": "Signed by a qualified person"
+  },
+  "credential_basis": "this platform does not verify a person's credential; it records what the person stated",
+  "money_readiness": "Money readiness has three rungs: virtual (simulated WST only), on paper (an entity's records, invoices and books, P5.9), and a payment provider's test mode. Its reviews stop at the second rung, on paper. The third, a payment provider's test mode, waits behind the real-money boundary (P4.6) and the compliance review before it, and no review here reaches a payment path.",
+  "basis": "every stored record, each judged now by the rule of the tier it claims; a signature that has lapsed since it was entered no longer counts"
+ }
+}

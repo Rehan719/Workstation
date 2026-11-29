@@ -258,6 +258,7 @@
   },
   "apps/workstation-superapp/src/components/WaitingPanel.fixture.json": {
    "written_by": [
+    "W1817",
     "W1096",
     "W1095",
     "W1092",
@@ -272,6 +273,9 @@
    "not_kept": [
     "w1087_capture.py",
     "w1086_capture.py"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1817_capture_reads.py"
    ]
   },
   "apps/workstation-superapp/src/components/WhereHelpIs.fixture.json": {
@@ -1079,14 +1083,24 @@
   },
   "apps/workstation-superapp/src/pages/governance/ReviewRecords.fixture.json": {
    "written_by": [
+    "W1817",
     "W1732",
     "W1183",
     "W922"
    ],
    "scripts": [
+    "scripts/round_tools/captures/w1817_capture_money.py",
     "scripts/round_tools/captures/w1183_capture.py",
     "scripts/round_tools/captures/w922_capture.py",
     "scripts/round_tools/captures/w1195d_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/governance/ReviewRecords.misses.fixture.json": {
+   "written_by": [
+    "W1817"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1817_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.fixture.json": {
