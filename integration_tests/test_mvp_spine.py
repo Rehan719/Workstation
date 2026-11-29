@@ -118074,6 +118074,16 @@ _W1677_THIRD_PARTY = {
         kind="quoted", licence="NICE's terms for its guidance",
         why="the retired falls entry's record quotes NICE NG249 recommendation 1.1.1 word for word (FU-1817)",
         holds=("Recommendation 1.1.1: do not use falls risk prediction tools to predict a person's risk of falling.",)),
+    #  CHANGED ON PURPOSE (W1774, merged round M24, round 1773, 2026-11-29): the listening routes' captured answers carry the
+    #  credit the route serves, which keeps the Tanzil Project's copyright notice word for word as its terms ask (docs/
+    #  SOURCES.json); the notice is the Arabic text's licence, not the project's code's, so it alone is passed over
+    "apps/workstation-superapp/src/components/HifzPractice.listen.fixture.json": dict(
+        kind="quoted", licence="the Tanzil Project's terms for its Quran text: Creative Commons Attribution 3.0, verbatim "
+                               "copies only, its notice kept",
+        why="the hidden-verse card's captured answers (W1773) carry each verse's credit as the route serves it, and the "
+            "credit keeps the Tanzil Project's copyright notice as its terms ask",
+        holds=("Tanzil Quran Text\\nCopyright (C) 2007-2021 Tanzil Project\\nLicense: Creative Commons Attribution 3.0",),
+        notice=("Tanzil Quran Text\\nCopyright (C) 2007-2021 Tanzil Project\\nLicense: Creative Commons Attribution 3.0",)),
 }
 #  An open licence on a path of the project's own code stands only on the Owner's dated word, written here as
 #  "OWNER RULING yyyy-mm-dd ...". None has been given.
@@ -118153,7 +118163,9 @@ def _w1677_findings(root, files):
         read += 1
         if excused:
             continue
-        for said in blank.get(rel, ()):
+        #  CHANGED ON PURPOSE (W1774, merged round M24, round 1773, 2026-11-29): a quoted file's third-party notice
+        #  (its entry's notice) is passed over like the covenant's credit; the rest of the file is held to every check
+        for said in tuple(blank.get(rel, ())) + tuple((entry or {}).get("notice", ())):
             text = text.replace(said, " ")
         if "spdx-license-identifier" in text.lower():
             for v in spdx.findall(text):
