@@ -113908,7 +113908,11 @@ def test_w1501_the_owners_afternoon_rulings_of_2026_11_27_are_recorded_where_rea
             rid == "FU-1883" and r["status"] == "done" and r.get("closed_by") == "W1740") or (
             #  CHANGED ON PURPOSE (W1711, landed as W1712, 2026-11-28, review 1): recovery is built as decision 13 rules
             #  (python -m agentic_core.auth.recover_account over SSH, no email); the ruling's note on the row stands
-            rid == "FU-1931" and r["status"] == "done" and r.get("closed_by") == "W1712"), (
+            rid == "FU-1931" and r["status"] == "done" and r.get("closed_by") == "W1712") or (
+            #  CHANGED ON PURPOSE (W1716, merged round M12, 2026-11-29): decision 14's hold (FU-1887) and decision 19's
+            #  entity record (FU-1863) are built by a build round, not by the ruling, and close in W1716's close step;
+            #  the ruling's note on each row stands
+            rid in ("FU-1887", "FU-1863") and r["status"] == "done" and r.get("closed_by") == "W1716"), (
             rid, r["status"], "the ruling closes nothing")
         assert (r.get("note") or "").count(rm) == 1, (rid, "does not carry this round's note once")
         said = r["note"].split(rm, 1)[1]

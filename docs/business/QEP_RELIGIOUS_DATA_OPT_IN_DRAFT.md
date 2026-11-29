@@ -1,5 +1,7 @@
 # DRAFT, not published: the Quran platform's religious-data opt-in, awaiting the Owner and the solicitor
 
+**DRAFT until the Owner ratifies it.**
+
 **The words a signed-in learner opts in to before the Quran platform keeps anything about their practice.** Written by
 W1729 (merged round M14, row FU-1930) for the Owner and the solicitor, on the Owner's ruling of 2026-11-22 (consent and
 privacy first). It is held: it is not a Privacy Policy or Terms of Use, it claims no legal sufficiency, and no person
@@ -42,7 +44,7 @@ verses and check a written recollection: none of these keeps anything about you.
 
 - Whether the dated note of an opt-in and a withdrawal is kept after a person deletes their record (it holds only the
   account's key, the dates and the wording's fingerprint) is put to the solicitor (W1729's question 4); until then it
-  is kept.
-- The 14 days is the daily snapshot the deployment guide sets (docs/DEPLOYMENT.md step 5), inside the publisher's 90.
+  is kept. [deferred]
+- The 14 days is the daily snapshot the deployment guide sets (docs/DEPLOYMENT.md step 5), inside the publisher's 90. [observed]
 - The sentence on listening follows the measured facts in docs/PRIVACY_FACTS.json (W1746): the audio is fetched by the
-  browser from the publisher's address when the person presses play; it is not proxied through the platform.
+  browser from the publisher's address when the person presses play; it is not proxied through the platform. [observed]
