@@ -4936,7 +4936,9 @@ def test_law_research_contract(client):
     assert r.status_code == 200, r.text
     body = r.json()
     _assert_str_field(body, "analysis")
-    assert body.get("method") == "IRAC"
+    #  CHANGED ON PURPOSE by W1741 (2026-11-29): the research form gives general information, and its answer's
+    #  "method" says so; it named the IRAC method, which applied the law to the facts
+    assert body.get("method") == "general information"
     assert "legal advice" in (body.get("disclaimer") or "").lower()
 
 
@@ -49631,7 +49633,11 @@ def test_w642_a_floor_served_tool_does_not_disclaim_as_if_a_model_wrote_it(clien
     assert disclaimer_for({"served_by": "ollama:m"}, "MODEL.", "Safety.") == "MODEL. Safety."
     assert disclaimer_for(None, "MODEL.", "Safety.") == "MODEL. Safety."
 
-    _AI_CLAIM = ("AI-generated", "AI-assisted", "Reasoned negotiation", "AI interpretation", "AI pre-assessment")
+    #  CHANGED ON PURPOSE by W1741 (2026-11-29): the Law forms' sentences with a model say what wrote them in plain
+    #  words - "written by an AI model" (the drafter's _DRAFT_CLAIM, the research and analyser answers) - which is
+    #  the model's claim this leg holds; the floor still makes none of these
+    _AI_CLAIM = ("AI-generated", "AI-assisted", "Reasoned negotiation", "AI interpretation", "AI pre-assessment",
+                 "written by an AI model")
     _ROUTES = [
         ("care", "/api/v1/care/care-plan", {"patient_profile": {"age": 82}, "care_needs": ["mobility support"], "setting": "home"},
          "qualified healthcare professional"),
@@ -61060,7 +61066,12 @@ def test_law_a_filing_shaped_document_has_one_door_and_no_prompt_claims_a_role_o
     # 2. EVERY PROMPT AS SENT - no role, no forecast asked for, no typed law, no property claimed for the output
     for _agent, _p in _sent:
         _low = _p.lower()
-        for _banned in ("you are a", "solicitor", "barrister", "with a confidence level", "most likely position",
+        #  CHANGED ON PURPOSE by W1741 (2026-11-29): a prompt now names a solicitor as the person to take questions to
+        #  and a draft to (the analyser's "Questions to take to a solicitor", the drafter's "for a solicitor's review"),
+        #  which claims no role; what stays banned is a role claimed: "you are a", "as a solicitor", "experienced
+        #  solicitor", and "barrister" as before
+        for _banned in ("you are a", "as a solicitor", "experienced solicitor", "barrister", "with a confidence level",
+                        "most likely position",
                         "28 days", "(3 years)", "gdpr-compliant", "compelling", "rights act 1996"):
             assert _banned not in _low, (_agent, _banned, _p[:200])
     _research = [p for a, p in _sent if a == "law_researcher"][0]
@@ -75114,7 +75125,9 @@ def test_w866_the_law_page_says_what_this_machine_does_before_a_form_and_the_no_
     assert serving.count("fetch(") == 1 and "export const useServingStatus" in serving and "export const servingIsFloor" in serving
     #  a form's description no longer says research or analysis happens whatever is serving
     assert "AI researches it" not in page and "AI runs a structured" not in page
-    assert page.count("With a model serving, Workstation") == 3
+    #  CHANGED ON PURPOSE by W1741 (2026-11-29): the three forms' descriptions open alike on what writes the answer,
+    #  "an AI model", and no longer on "Workstation's own AI"
+    assert page.count("With a model serving, an AI model") == 3 and "With a model serving, Workstation" not in page
 
 
 def test_w867_a_project_says_when_it_waits_on_a_person(client, monkeypatch, tmp_path):
@@ -75687,7 +75700,9 @@ def test_w874_a_question_about_ones_own_case_is_routed_to_people_and_the_five_ex
 
     #  3. a question it does not recognise is answered as information, and says that clears nothing
     g = client.post("/api/v1/law/research", json={"question": "what is the time limit for an unfair dismissal claim in England?"})
-    assert g.status_code == 200 and g.json()["method"] == "IRAC" and asked, (g.json().get("method"), asked)
+    #  CHANGED ON PURPOSE by W1741 (2026-11-29): the research form gives general information, and its answer's
+    #  "method" says so; it named the IRAC method, which applied the law to the facts
+    assert g.status_code == 200 and g.json()["method"] == "general information" and asked, (g.json().get("method"), asked)
     assert g.json()["own_case_screen"]["recognised"] is False and "not a clearance" in g.json()["own_case_screen"]["basis"]
 
     #  4. the five expectations, as rows, on the help list; each names code that resolves
@@ -75706,7 +75721,10 @@ def test_w874_a_question_about_ones_own_case_is_routed_to_people_and_the_five_ex
     #  5. the pages: the routed people beside the answer, and the five rows in the help list, from the server
     src = pathlib.Path(__file__).resolve().parents[1] / "apps" / "workstation-superapp" / "src"
     law = (src / "pages" / "domains" / "LawHub.tsx").read_text(encoding="utf-8")
-    assert 'data-testid="law-routed-to-people"' in law and "r.routed_to_people.map(" in law
+    #  CHANGED ON PURPOSE by W1741 (2026-11-29): the routed people are drawn by the page's one list of places
+    #  (HelpFromAPerson), which every composed Law answer's help list uses too, so a place's row is said once (W1163)
+    assert ('data-testid="law-routed-to-people"' in law and "<HelpFromAPerson places={r.routed_to_people}" in law
+            and "places.map((h: any) => (" in law)
     panel = (src / "components" / "StatutePanel.tsx").read_text(encoding="utf-8")
     assert 'data-testid="law-expectations"' in panel and "{e.how}" in panel and "{help.expectations.basis}" in panel
 
@@ -95912,7 +95930,9 @@ def test_w1165_p511_the_urgent_routes_come_before_anything_else_and_no_screen_re
     monkeypatch.setattr(_law, "ai_text", _composed)
     monkeypatch.setattr(_oc, "own_case_route", lambda *a, **k: None)          # the screen made to return nothing
     bare = client.post("/api/v1/law/research", json={"question": "my employer sacked me yesterday, can I sue them?"}).json()
-    assert bare["method"] == "IRAC" and list(bare)[0] == "urgent" and bare["urgent"] == three, list(bare)[:3]
+    #  CHANGED ON PURPOSE by W1741 (2026-11-29): the research form gives general information, and its answer's
+    #  "method" says so; it named the IRAC method, which applied the law to the facts
+    assert bare["method"] == "general information" and list(bare)[0] == "urgent" and bare["urgent"] == three, list(bare)[:3]
     monkeypatch.undo()
     monkeypatch.setattr(_tl, "_today", lambda: read)
     orig = _oc.own_case_route
@@ -96140,7 +96160,9 @@ def test_w1167_p511_a_subject_that_is_regulated_advice_is_its_row_and_a_route_to
     assert not asked, asked
     #    ...one that names none: composed as before, and that clears nothing
     g = client.post("/api/v1/law/research", json={"question": "explain the elements of negligence"}).json()
-    assert g["method"] == "IRAC" and asked and "boundary" not in g, (g.get("method"), asked)
+    #  CHANGED ON PURPOSE by W1741 (2026-11-29): the research form gives general information, and its answer's
+    #  "method" says so; it named the IRAC method, which applied the law to the facts
+    assert g["method"] == "general information" and asked and "boundary" not in g, (g.get("method"), asked)
     assert g["boundary_screen"]["recognised"] is False and "not a clearance" in g["boundary_screen"]["basis"]
 
     #  4. the screen and its labelled phrasings (the method of scripts/screen_phrasings.py)
@@ -96448,7 +96470,9 @@ def test_w1170_p511_no_named_act_is_shown_in_a_law_answer_unless_it_resolves_aga
 
     #  1. the research answer
     a = client.post("/api/v1/law/research", json={"question": "what does the law say about a fair dismissal?"}).json()
-    assert a["method"] == "IRAC", a.get("method")
+    #  CHANGED ON PURPOSE by W1741 (2026-11-29): the research form gives general information, and its answer's
+    #  "method" says so; it named the IRAC method, which applied the law to the facts
+    assert a["method"] == "general information", a.get("method")
     out, au = a["analysis"], a["authorities"]
     assert HELD in out and MADE_UP not in out and NOT_READ not in out, out
     assert out.count(_au.WITHHELD) == 3, out

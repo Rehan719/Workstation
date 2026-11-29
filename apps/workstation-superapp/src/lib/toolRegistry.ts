@@ -42,9 +42,10 @@ export const TOOL_REGISTRY: DomainTools[] = [
   ]},
   { name: 'Law', route: '/law', tools: [
     //  W662 (FU-726) - a FORM tool now: it runs on the shared DomainTool like the two below it
-    form('compliance', 'Legal Document Analyser', 'Analyse a contract or legal document for key clauses, risks, compliance points and missing provisions.'),
-    form('draft', 'Legal Document Drafter', 'Draft a clause-numbered legal document from a template for your parties and jurisdiction.'),
-    form('research', 'Legal Research (IRAC)', 'Research a legal question by the IRAC method with practical steps, risks and next actions. Informational only — not legal advice.'),
+    //  W1741 - each title and description says plainly what the form does and does not do
+    form('compliance', 'What the clauses of a document commonly mean', 'Explains in general terms what clauses of this kind commonly mean and lists questions for a solicitor. It does not assess the risks in your document, recommend changes or propose terms.'),
+    form('draft', 'Legal Document Drafter', 'Writes a first draft from a template for your parties: a starting point a solicitor must review before anyone relies on it, signs it or sends it.'),
+    form('research', 'General legal information', 'General information about the law, the options people commonly have and where to get help. It does not apply the law to your situation or say what you should do. Not legal advice.'),
   ]},
   { name: 'Care', route: '/care', tools: [
     form('clinical', 'Clinical Handover (SBAR)', 'Compose a structured clinical handover in the SBAR/ISBAR framework.'),

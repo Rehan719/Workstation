@@ -192,4 +192,45 @@ describe('LawHub, rendered against the Law routes\' own answers', () => {
     expect([body.template_id, body.parties, body.custom_instructions]).toEqual(
       [asked.template_id, asked.parties, asked.custom_instructions]);
   });
+
+  // W1741 (P5.15) - a composed research answer: the urgent routes first, the answer, and the help from a person under
+  // it, each place with what it is for and for whom; the form asks for no facts
+  it('a composed research answer shows the urgent routes first and the help from a person under it', async () => {
+    serve();
+    const a = captured.research_composed;
+    const post = vi.spyOn(axios, 'post').mockResolvedValue({ data: a } as never);
+    mount();
+    fireEvent.click(await screen.findByRole('button', { name: 'Research' }));
+    expect(screen.queryByLabelText('Context / facts (optional)')).toBeNull();
+    fireEvent.change(screen.getByLabelText('Legal question'), { target: { value: a.question } });
+    fireEvent.click(screen.getByRole('button', { name: /Research question/ }));
+    const help = await screen.findByTestId('law-research-help');
+    expect(post.mock.calls[0][0]).toBe('/api/v1/law/research');
+    expect((post.mock.calls[0][1] as Record<string, unknown>).context).toBeUndefined();
+    expect(a.method).toBe('general information');
+    const items = Array.from(help.querySelectorAll('li'));
+    expect(items).toHaveLength(a.help_from_a_person.length);
+    items.forEach((li, i) => expect(li.textContent).toContain(`${a.help_from_a_person[i].name} - ${a.help_from_a_person[i].for_what}`));
+    expect(screen.getByTestId('law-research-urgent').compareDocumentPosition(help) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByTestId('law-routed-to-people')).toBeNull();
+  });
+
+  // W1741 - the analyser explains what clauses of a kind commonly mean: its focus defaults to the general one and its
+  // options say what each asks for; its answer carries the help from a person; no form says "own AI"
+  it('the analyser defaults to the general focus with plain labels, and its answer carries the help list', async () => {
+    serve();
+    const a = captured.analyse_composed;
+    vi.spyOn(axios, 'post').mockResolvedValue({ data: a } as never);
+    mount();
+    const focus = await screen.findByLabelText('What to explain') as HTMLSelectElement;
+    expect(focus.value).toBe('general');
+    expect(Array.from(focus.options).map(o => o.textContent)).toEqual(['The clauses in general',
+      'Clauses people often ask a solicitor about', 'Clauses that relate to rules such as data protection',
+      'Clauses often discussed before signing']);
+    expect(document.body.textContent).not.toContain('own AI');
+    fireEvent.change(screen.getByLabelText('Legal document text'), { target: { value: 'This made-up agreement.' } });
+    fireEvent.click(screen.getByRole('button', { name: /Analyse document/ }));
+    const help = await screen.findByTestId('law-analyse-help');
+    expect(help.querySelectorAll('li')).toHaveLength(a.help_from_a_person.length);
+  });
 });

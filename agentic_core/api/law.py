@@ -30,10 +30,76 @@ DOCUMENT_LIMIT = 8000          # how much of a pasted document is handed over; t
 
 router = APIRouter(prefix="/api/v1/law", tags=["law"])
 
-#  W627 (FU-536) - the floor's disclaimer says what the floor did, which was no legal research at all
-_FLOOR_LAW = ("Composed by the native floor, not by a model: NO legal research or analysis was performed, no law "
-              "was looked up, and the 'Relevant Law' and 'Conclusion' headings hold terms from your question. "
-              "It is not legal advice - consult a qualified solicitor.")
+#  W1741 (P5.15's RELEASE ruling; the Owner's rulings of 2026-10-12, advice 3 and 5: information and a route to an
+#  authorised person, never advice; no outcome, probability or confidence anywhere in Law) - THE LAW FORMS GIVE
+#  GENERAL INFORMATION. Each form's headings are one constant: its prompt is built from them, and so is the sentence its
+#  answer carries when no model composed it, so the sentence names only headings that form has. The native floor fills
+#  a prompt's "## " headings with terms from the request (ai/native/engine.py), the part in brackets left out.
+RESEARCH_HEADINGS = (
+    ("The question in general terms", "the legal question put as a general one, about no one's situation"),
+    ("The law that may bear on it", "name a statute or case ONLY if you can give its exact title; if you are not "
+                                    "certain it exists and is in force, say that it must be checked and do not name it"),
+    ("How it generally works", "in general terms"),
+    ("What the general law does not settle", "where it depends on facts, or is uncertain, say so"),
+    ("Options people in this position commonly have", "in general terms only: never which one anyone should take, "
+                                                      "and never a plan of what to do"),
+    ("Time limits", "say that one may apply and that it must be checked today at the official source; never state a "
+                    "period from memory"),
+    ("Where to get help from a person", "the kinds of people and services that help with a question like this"),
+)
+#  the research headings whose words the floor fills with the question's terms, as the old sentence named two
+RESEARCH_FLOOR_FILLS = ("The law that may bear on it", "How it generally works")
+ANALYSE_HEADINGS = (
+    ("What kind of document this appears to be", "give no view on whether it is valid, enforceable or fair"),
+    ("Its clauses, and what clauses of this kind commonly mean",
+     "a table: Clause | What clauses of this kind commonly do; never whether this clause is good, risky, fair or "
+     "enforceable"),
+    ("Questions to take to a solicitor", "questions only: no answer, no advice on what to do and no proposed wording; "
+                                         "a question may ask whether something documents of this kind often contain "
+                                         "is absent"),
+    ("Where to get help from a person", "the kinds of people and services that can read a document like this"),
+)
+ANALYSE_FLOOR_FILLS = ("Its clauses, and what clauses of this kind commonly mean",)
+RESEARCH_METHOD = "general information"
+GENERAL_ONLY_SAID = "This gives general information only and does not apply the law to anyone's situation."
+#  what the research prompt tells the model, held apart so a guard reads the sentence the prompt carries
+RESEARCH_INSTRUCTION = ("Give general information on the law and on the options people commonly have. Do not apply "
+                        "the law to anyone's facts, do not say what anyone should do, and recommend nothing.")
+FACTS_INSTRUCTION = (f"If the question describes a particular person's situation, say first: \"{GENERAL_ONLY_SAID}\" "
+                     "Then answer in general terms.")
+ANALYSE_INSTRUCTION = ("Explain in general terms what the clauses of a document of this kind commonly mean, and list "
+                       "questions to take to a solicitor. Do not assess this document, its risks or what to do: do not "
+                       "grade it, do not say whether it complies, and propose no position and no wording.")
+CONTEXT_BASIS = ("read only to decide whether the question is routed to people; not given to the model")
+#  W1741 - each composed answer's own sentence, with a model: what it is, who wrote it, that no person reviewed it,
+#  what it does not do, and where to take it. "On this machine" is not said: the provenance label says what served.
+RESEARCH_SAID = ("This is general information written by an AI model and reviewed by no person. It does not apply the "
+                 "law to anyone's situation and is not legal advice: take it to a solicitor, or to one of the places "
+                 "listed under it.")
+ANALYSE_SAID = ("This is a general explanation written by an AI model and reviewed by no person. It does not assess "
+                "this document, its risks or what to do, and is not legal advice: take it to a solicitor, or to one "
+                "of the places listed under it.")
+
+
+def _floor_said(fills: tuple, of: str) -> str:
+    """W1741 - the sentence a form's answer carries when the native floor composed it, naming only that form's own
+    headings. W627 (FU-536): it says the floor did no legal research at all."""
+    named = " and ".join(f"'{h}'" for h in fills)
+    return (f"Composed by the native floor, not by a model: NO legal research or analysis was performed, no law was "
+            f"looked up, and the {named} heading{'s hold' if len(fills) > 1 else ' holds'} terms from your {of}. "
+            "It is not legal advice - consult a qualified solicitor.")
+
+
+#  W627 (FU-536), W1741 - the research form's sentence keeps its name: the expectations rows resolve it by name
+_FLOOR_LAW = _floor_said(RESEARCH_FLOOR_FILLS, "question")
+_FLOOR_ANALYSE = _floor_said(ANALYSE_FLOOR_FILLS, "document")
+
+
+def _help_list() -> list:
+    """W1741 - every composed Law answer carries the routes to help from a person, as the own-case route builds them
+    (each place a row of the directory, with its nations and the day its page was read)."""
+    from agentic_core.legal import directory as _dir
+    return _dir.rows(HELP_FROM_A_PERSON)
 
 _TEMPLATES = [
     {"id": "nda", "name": "Non-Disclosure Agreement", "category": "Contracts", "jurisdiction": "England & Wales"},
@@ -50,26 +116,27 @@ _TEMPLATES = [
 
 _TEMPLATE_PROMPTS: dict[str, str] = {
     "nda": (
-        "Draft a legally sound Non-Disclosure Agreement (NDA) under English law. "
+        "Write a first draft, for a solicitor's review, of a Non-Disclosure Agreement (NDA) under English law. "
         "Include: parties, recitals, definition of confidential information, obligations, "
         "permitted disclosures, duration (a field the parties fill), remedies, governing law (England & Wales), "
         "and signature blocks. Mark all customisable fields with [SQUARE BRACKETS]."
     ),
     "employment_contract": (
-        "Draft an employment contract under English law. "
+        "Write a first draft, for a solicitor's review, of an employment contract under English law. "
         "Include: job title, remuneration, hours, holiday entitlement (leave the figure as a field and say "
         "the current statutory minimum must be checked at the official source), "
         "notice periods, IP ownership, restrictive covenants, disciplinary procedure reference, "
         "and governing law. Mark all customisable fields with [SQUARE BRACKETS]."
     ),
     "service_agreement": (
-        "Draft a Service Level Agreement (SLA) under English law. "
+        "Write a first draft, for a solicitor's review, of a Service Level Agreement (SLA) under English law. "
         "Include: services scope, service levels (uptime, response times), "
         "payment terms, IP ownership, liability cap, termination provisions, "
         "and dispute resolution. Mark customisable fields with [SQUARE BRACKETS]."
     ),
     "privacy_policy": (
-        "Draft a Privacy Policy for a UK-based digital service that addresses the UK GDPR's notice "
+        "Write a first draft, for a solicitor's review, of a Privacy Policy for a UK-based digital service that "
+        "addresses the UK GDPR's notice "
         "requirements; do not describe the draft as compliant. "
         "Include: data controller details, legal basis for processing, data categories collected, "
         "retention periods, data subject rights (access, erasure, portability), "
@@ -203,32 +270,35 @@ class AnalyseRequest(BaseModel):
 @router.post("/analyse", openapi_extra={"x-review-tool": "law_analyst"})
 async def analyse_document(req: AnalyseRequest):
     """
-    Analyse a legal document using AI. Returns structured risk assessment,
-    key clauses summary, and recommendations.
+    Explain in general terms what the clauses of a document of this kind commonly mean, and list questions to take
+    to a solicitor (W1741). It does not assess the document, its risks or what to do.
     """
+    #  W1741 - the four focus ids stay (the API and the fabric read them); none grades this document, says whether it
+    #  complies, or proposes a position or wording
     focus_instruction = {
-        "general": "Provide a comprehensive analysis covering all key aspects.",
-        "risk": "Focus on identifying legal risks, unfavourable clauses, and liability exposure.",
-        "compliance": "Focus on regulatory compliance issues, especially GDPR, employment law, and consumer protection.",
-        "negotiation": "Identify clauses that are negotiable, unfavourable positions, and suggested counterproposals.",
-    }.get(req.analysis_focus, "Provide a comprehensive analysis covering all key aspects.")
+        "general": "Explain in general terms what the document's clauses commonly mean.",
+        "risk": ("Explain in general terms the kinds of clause people commonly ask a solicitor about, such as those on "
+                 "liability, termination and payment, and put each as a question; do not say whether any clause here "
+                 "is risky."),
+        "compliance": ("Explain in general terms which kinds of clause relate to rules such as data protection, "
+                       "employment or consumer law, and put each as a question for a solicitor; do not say whether "
+                       "this document complies."),
+        "negotiation": ("Explain the kinds of clause commonly discussed before a document of this kind is signed, and "
+                        "put each as a question for a solicitor; propose no position and no wording."),
+    }.get(req.analysis_focus, "Explain in general terms what the document's clauses commonly mean.")
 
     prompt = (
-        f"Analyse the following {req.document_type} document as it reads under {req.jurisdiction} law. "
-        f"Claim no professional role. Give no probability, forecast or confidence figure.\n\n"
+        f"Explain a {req.document_type} document read under {req.jurisdiction} law, in general terms. "
+        f"Claim no professional role. Give no probability, forecast or confidence figure.\n"
+        f"{ANALYSE_INSTRUCTION}\n\n"
         f"Document type: {req.document_type}\n"
         f"Jurisdiction: {req.jurisdiction}\n"
-        f"Analysis focus: {req.analysis_focus}\n\n"
+        f"Focus: {req.analysis_focus}\n\n"
         + MATERIAL_SLOT + "\n\n"
         + f"{focus_instruction}\n\n"
-        "Structure your analysis with these sections:\n"
-        "## Executive Summary\n"
-        "## Key Clauses (table: Clause | Assessment | Risk Level)\n"
-        "## Legal Risks (numbered list with severity: HIGH/MEDIUM/LOW)\n"
-        "## Missing Provisions\n"
-        "## Recommendations\n"
-        "## Red Flags (if any)\n\n"
-        "Be specific, cite clause numbers where present. Use plain English where possible."
+        "Structure your answer with these sections:\n"
+        + "".join(f"## {h} ({how})\n" for h, how in ANALYSE_HEADINGS)
+        + "\nCite clause numbers where present. Use plain English."
     )
 
     #  W680 - the document is handed to the helper as MATERIAL: marked as data, cut there and the cut RECORDED.
@@ -255,13 +325,12 @@ async def analyse_document(req: AnalyseRequest):
         "analysis": analysis,
         "authorities": _named1170,                       # W1170
         "document_read": {k: _mat.get(k) for k in ("chars", "read_chars", "read_whole", "basis")} if _mat else None,
+        #  W1741 - every composed Law answer carries the routes to help from a person
+        "help_from_a_person": _help_list(),
         "ai_provenance": provenance,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        #  W627 (FU-536) - "AI-generated" analysis is not what the floor produced
-        "disclaimer": (_FLOOR_LAW if provenance.get("floor_note") else
-            "This analysis is AI-generated for informational purposes only. "
-            "It does not constitute legal advice. Consult a qualified solicitor for legal matters."
-        ),
+        #  W627 (FU-536), W1741 - the floor's own sentence, naming only this form's headings; a model's, what it is
+        "disclaimer": _FLOOR_ANALYSE if provenance.get("floor_note") else ANALYSE_SAID,
     }
 
 
@@ -275,9 +344,9 @@ class ResearchRequest(BaseModel):
 
 @router.post("/research", openapi_extra={"x-review-tool": "law_researcher"})
 async def legal_research(req: ResearchRequest):
-    """Structured legal research / issue analysis using the IRAC method (Issue → Relevant Law → Application →
-    Conclusion) with practical considerations, risks, and next steps. AI-generated informational guidance —
-    NOT legal advice."""
+    """General information on a legal question: the law that may bear on it, how it generally works, what it does not
+    settle, the options people commonly have, time limits and where to get help (W1741). It never applies the law to a
+    person's facts or says what anyone should do. NOT legal advice."""
     #  W874 (FU-1082, P5.20 clause 5) - A QUESTION ABOUT THE PERSON'S OWN LIVE DISPUTE IS ROUTED TO PEOPLE, before
     #  anything composes: no model and no floor is asked. The screen may route; recognising nothing is not a clearance.
     from agentic_core.legal.own_case import COVERAGE as _cov874, own_case_route as _own874
@@ -333,24 +402,18 @@ async def legal_research(req: ResearchRequest):
             "disclaimer": ("Not answered: a question on a subject that is regulated advice is routed to an "
                            "authorised person. Nothing here is legal advice."),
         }
+    #  W1741 - GENERAL INFORMATION, NEVER THE LAW APPLIED TO A PERSON'S FACTS. The form's "context" is read above, by
+    #  the own-case and regulated-subject screens only, and never given to the model: facts are what turn information
+    #  into advice. The two routed branches above are unchanged.
     prompt = (
-        f"Set out the following {req.area_of_law} question under {req.jurisdiction} law using the IRAC "
-        f"method. Claim no professional role.\n\n"
+        f"Give general information about the following {req.area_of_law} question under {req.jurisdiction} law. "
+        f"Claim no professional role.\n"
+        f"{RESEARCH_INSTRUCTION}\n{FACTS_INSTRUCTION}\n"
+        "Give no probability, forecast or confidence figure, and never say what a court or tribunal would decide.\n\n"
         f"Question: {req.question}\nJurisdiction: {req.jurisdiction}\nArea of law: {req.area_of_law}\n"
-        + (f"Context: {req.context}\n" if req.context else "")
-        + "\nStructure your analysis with these sections:\n"
-        "## Issue (the precise legal question(s) at stake)\n"
-        "## Relevant Law (the statutes, regulations, and established legal principles that apply — name them specifically)\n"
-        "## Application (apply the law to the facts; reason through both sides)\n"
-        "## Conclusion (what the sources named above support and what they do not settle; give no "
-        "probability, forecast or confidence figure, and do not say what a court or tribunal would decide)\n"
-        "## Practical Considerations (steps to take, evidence needed, any time limits / limitation periods)\n"
-        "## Risks & Caveats\n"
-        "## Recommended Next Steps\n\n"
-        "Name a statute or case ONLY if you can give its exact title; if you are not certain it exists and "
-        "is in force, say that it must be checked and do not name it. Use plain English. Where the law is "
-        "uncertain or fact-dependent, say so. Where a time limit may apply, say that one may and that it "
-        "must be checked today at the official source - never state a period from memory."
+        "\nStructure your answer with these sections:\n"
+        + "".join(f"## {h} ({how})\n" for h, how in RESEARCH_HEADINGS)
+        + "\nUse plain English."
     )
 
     analysis, provenance = await ai_text(prompt, "law_researcher", realm=req.realm,
@@ -367,8 +430,13 @@ async def legal_research(req: ResearchRequest):
         "jurisdiction": req.jurisdiction,
         "area_of_law": req.area_of_law,
         "analysis": analysis,
-        "method": "IRAC",
+        "method": RESEARCH_METHOD,                       # W1741 - it named a method; it says what the answer is now
         "authorities": _named1170,                       # W1170 - what the text names, and what was withheld
+        #  W1741 - the form's context is read by the screens and never given to the model
+        "context_basis": CONTEXT_BASIS,
+        #  W1741 - every composed Law answer carries the routes to help from a person (not `routed_to_people`, which
+        #  means the question was routed)
+        "help_from_a_person": _help_list(),
         #  W874 (FU-1082) - the screen did not recognise a question about the person's own case; that clears nothing
         "own_case_screen": {"recognised": False, "coverage": _cov874,
                             "basis": "not recognised as a question about the person's own case, which is not a clearance"},
@@ -377,16 +445,14 @@ async def legal_research(req: ResearchRequest):
                             "basis": "not recognised as a subject that is regulated advice, which is not a clearance"},
         "ai_provenance": provenance,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "disclaimer": (_FLOOR_LAW if provenance.get("floor_note") else
-            "This legal research is AI-generated for informational purposes only and does NOT constitute "
-            "legal advice. Laws change and outcomes are fact-specific — consult a qualified solicitor."
-        ),
+        #  W627 (FU-536), W1741 - the floor's own sentence, naming only this form's headings; a model's, what it is
+        "disclaimer": _FLOOR_LAW if provenance.get("floor_note") else RESEARCH_SAID,
     }
 
 
 #  The drafter's disclaimer, in two parts: what a model's draft is, and what any draft needs before use. W866 named
 #  them here so the list of Law tools says, before the form, the sentence the answer carries when the floor served.
-_DRAFT_CLAIM = "This document is AI-generated and provided as a starting point only."
+_DRAFT_CLAIM = "This draft was written by an AI model as a starting point only."      # W1741
 _DRAFT_SAFETY = ("It must be reviewed by a qualified solicitor before use. "
                  #  P3.23 — the not-legal-advice statement is on EVERY response a person reads, not only the matter's
                  "Nothing here is legal advice.")
@@ -459,8 +525,9 @@ async def generate_document(req: GenerateRequest):
     #  a listed template with no prompt of its own drafts from the generic one (W1194: only a listed id gets here)
     base_prompt = _TEMPLATE_PROMPTS.get(
         req.template_id,
-        f"Draft a comprehensive {req.template_id.replace('_', ' ')} agreement under {req.jurisdiction} law. "
-        "Include all standard clauses, mark customisable fields with [SQUARE BRACKETS]."
+        f"Write a first draft, for a solicitor's review, of a {req.template_id.replace('_', ' ')} agreement under "
+        f"{req.jurisdiction} law, with the usual clauses of a document of its kind. Mark customisable fields with "
+        "[SQUARE BRACKETS]."
     )
 
     parties_context = ""
@@ -472,7 +539,7 @@ async def generate_document(req: GenerateRequest):
         f"Jurisdiction: {req.jurisdiction}\n"
         + parties_context
         + (f"Additional instructions: {req.custom_instructions}\n" if req.custom_instructions else "")
-        + "\nGenerate the complete legal document now in Markdown format with proper headings and clause numbering."
+        + "\nWrite the draft now, in Markdown, with headings and numbered clauses."      # W1741
     )
 
     #  P3.30 (ledger v15 R5[8]) - THE PARTY NAMES ARE THE PERSON'S WORDS TOO. Only the instructions were named,
@@ -634,7 +701,7 @@ def law_tools():
     return {
         "needs_no_model": [dict(t) for t in NO_MODEL_TOOLS],
         "needs_a_model": [
-            {"id": "compliance", "route": "/api/v1/law/analyse", "when_no_model_serves": _FLOOR_LAW},
+            {"id": "compliance", "route": "/api/v1/law/analyse", "when_no_model_serves": _FLOOR_ANALYSE},   # W1741
             {"id": "draft", "route": "/api/v1/law/generate",
              "when_no_model_serves": disclaimer_for({"floor_note": "the native floor"}, _DRAFT_CLAIM, _DRAFT_SAFETY)},
             {"id": "research", "route": "/api/v1/law/research", "when_no_model_serves": _FLOOR_LAW},

@@ -27,6 +27,24 @@ const readFailure = (e: unknown) => (e instanceof ApiError || e instanceof TypeE
 
 const LAW_TABS = ['compliance', 'draft', 'research'] as const;
 
+//  W1741 (P5.15) - THE ONE LIST OF PLACES A PERSON CAN GO, drawn the same way under every Law answer that carries one:
+//  a question routed to people (W874, W1167) and every composed answer (W1741). Each place with what it is for, for
+//  whom and the day its page was read, in the server's words (placeSaid, said once in this page's code: W1163). The
+//  caller draws the box and its id.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const HelpFromAPerson: React.FC<{ places: any[]; heading: string; tone: string }> = ({ places, heading, tone }) => (
+  <>
+    <p className={`text-[10px] font-bold ${tone}`}>{heading}</p>
+    <ul className="space-y-1">
+      {places.map((h: any) => (
+        <li key={h.link} className="text-[10px] text-slate-300"><a href={h.link} target="_blank" rel="noreferrer" className="underline text-sky-400">{h.name}</a> - {h.for_what}
+          {/* W1163 (P5.11 clause 3) - for whom, and when the page that says so was read */}
+          <span data-testid="law-routed-checked" className="block text-[9px] text-slate-500">{placeSaid(h)}</span></li>
+      ))}
+    </ul>
+  </>
+);
+
 export const LawHub: React.FC = () => {
   const T = toolsFor('/law');   // W470 — the one tool registry the front doors count from
   const navigate = useNavigate();
@@ -186,7 +204,7 @@ export const LawHub: React.FC = () => {
             {activeTab === 'research' ? (
               <DomainTool
                 title={T['research'].title}
-                description={<>Ask a legal question. With a model serving, Workstation's <span className="text-aura">own</span> AI composes an answer under the IRAC headings (Issue · Relevant Law · Application · Conclusion) with practical steps, risks and next actions, in-house. Informational only — not legal advice.</>}
+                description={<>General information about the law on a question, the options people commonly have, and where to get help from a person. With a model serving, an AI model writes the answer; it does not apply the law to your situation or say what you should do. Not legal advice.</>}
                 endpoint="/api/v1/law/research"
                 resultKey="analysis"
                 submitLabel="Research question"
@@ -213,27 +231,22 @@ export const LawHub: React.FC = () => {
                   /* W874 (FU-1082), W1167 - a question about the person's own case, or on a subject that is
                      regulated advice, is routed to people: who they are */
                   <div data-testid="law-routed-to-people" className="p-3 rounded-xl bg-slate-950 border border-amber-500/30 space-y-1">
-                    <p className="text-[10px] font-bold text-amber-300">Help from a person</p>
-                    <ul className="space-y-1">
-                      {r.routed_to_people.map((h: any) => (
-                        <li key={h.link} className="text-[10px] text-slate-300"><a href={h.link} target="_blank" rel="noreferrer" className="underline text-sky-400">{h.name}</a> - {h.for_what}
-                          {/* W1163 (P5.11 clause 3) - for whom, and when the page that says so was read */}
-                          <span data-testid="law-routed-checked" className="block text-[9px] text-slate-500">{placeSaid(h)}</span></li>
-                      ))}
-                    </ul>
+                    <HelpFromAPerson places={r.routed_to_people} heading="Help from a person" tone="text-amber-300" />
                   </div>
-                ) : null}</>}
+                ) : null}
+                  {Array.isArray(r?.help_from_a_person) && r.help_from_a_person.length > 0 && (
+                    <div data-testid="law-research-help" className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                      <HelpFromAPerson places={r.help_from_a_person} heading="Help from a person" tone="text-slate-300" /></div>)}</>}
                 fields={[
                   { name: 'question', label: 'Legal question', type: 'textarea', placeholder: 'e.g. Can an employer enforce a 12-month non-compete clause against a junior employee?' },
                   { name: 'area_of_law', label: 'Area of law', type: 'select', options: ['general', 'contract', 'employment', 'intellectual property', 'data protection', 'dispute resolution', 'company', 'property', 'consumer'], default: 'general' },
                   { name: 'jurisdiction', label: 'Jurisdiction', type: 'text', default: 'England & Wales' },
-                  { name: 'context', label: 'Context / facts (optional)', type: 'textarea', placeholder: 'Any relevant facts or background…' },
                 ]}
               />
             ) : activeTab === 'draft' ? (
               <DomainTool
                 title={T['draft'].title}
-                description={<>Pick a template. With a model serving, Workstation's <span className="text-aura">own</span> AI drafts the full document (clause-numbered Markdown) for your parties and jurisdiction, in-house.
+                description={<>Pick a template. With a model serving, an AI model writes a first draft from the template for your parties: a starting point that a solicitor must review before anyone relies on it, signs it or sends it.
                   {(templatesHeld?.templates ?? []).length > 0 && (
                     <span className="block text-[10px] text-amber-400 mt-1" data-testid="law-templates-held">
                       Held for a qualified read: {(templatesHeld!.templates ?? []).map(t => templateNames[t] ?? t).join(', ')} - {templatesHeld!.reason}
@@ -261,13 +274,18 @@ export const LawHub: React.FC = () => {
                  downloaded, refined and saved to My Work. It was a hand-built form that showed none of those. */
               <DomainTool
                 title={T['compliance'].title}
-                description={<>Paste a contract or legal document. With a model serving, Workstation's <span className="text-aura">own</span> AI composes a structured England &amp; Wales analysis (key clauses, risks, missing provisions, recommendations), in-house.</>}
+                description={<>Paste a contract or other legal document. With a model serving, an AI model explains in general terms what clauses of this kind commonly mean and lists questions to take to a solicitor; it does not assess your document's risks, recommend changes or propose terms. Not legal advice.</>}
                 endpoint="/api/v1/law/analyse"
                 resultKey="analysis"
                 submitLabel="Analyse document"
+                renderExtra={(r: any) => (Array.isArray(r?.help_from_a_person) && r.help_from_a_person.length > 0
+                  ? <div data-testid="law-analyse-help" className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                    <HelpFromAPerson places={r.help_from_a_person} heading="Help from a person" tone="text-slate-300" /></div> : null)}
                 fields={[
                   { name: 'document_text', label: 'Legal document text', type: 'textarea', placeholder: 'Paste the legal document text here…' },
-                  { name: 'analysis_focus', label: 'Analysis focus', type: 'select', options: ['general', 'risk', 'compliance', 'negotiation'], default: 'risk' },
+                  //  W1741 - the four ids stay (the route and the fabric read them); the labels say what each asks for
+                  { name: 'analysis_focus', label: 'What to explain', type: 'select', options: ['general', 'risk', 'compliance', 'negotiation'],
+                    optionLabels: { general: 'The clauses in general', risk: 'Clauses people often ask a solicitor about', compliance: 'Clauses that relate to rules such as data protection', negotiation: 'Clauses often discussed before signing' }, default: 'general' },
                 ]}
               />
             )}
