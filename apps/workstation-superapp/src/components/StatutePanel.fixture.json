@@ -321,23 +321,35 @@
       "id": "accuracy",
       "expectation": "a minimum level of accuracy",
       "state": "partly",
-      "how": "Enacted law is shown word for word from its publisher, with a fidelity check that can fail, and text that does not match its own record is not shown. A composed answer's accuracy is not measured; with no model serving nothing is researched at all, and each answer says which it was.",
+      "how": "Enacted law is shown word for word from its publisher, with a fidelity check that can fail, and text that does not match its own record is not shown. A composed answer's accuracy is not measured; with no model serving nothing is researched at all, and each answer says which it was. What no test drives: a composed answer's accuracy is not measured by any test.",
       "made_true_by": [
        "agentic_core.legal.statute:fidelity",
        "agentic_core.api.law:_FLOOR_LAW"
       ],
-      "made_true_by_missing": []
+      "made_true_by_missing": [],
+      "driven_by": [
+       "integration_tests/test_mvp_spine.py::test_w1170_p511_no_named_act_is_shown_in_a_law_answer_unless_it_resolves_against_a_held_source",
+       "integration_tests/test_lane_l_w1808.py::test_w1808_law_names_only_what_resolves_the_routed_answer_quotes_its_material_and_each_expectation_names_its_test"
+      ],
+      "driven_by_missing": [],
+      "not_driven": "a composed answer's accuracy is not measured by any test"
      },
      {
       "id": "consent",
       "expectation": "no consequential action without informed consent",
       "state": "met",
-      "how": "Nothing is filed, sent or signed. A filing-shaped document is assembled as a draft and stays one until the Owner approves it.",
+      "how": "Nothing is filed, sent or signed. A filing-shaped document is assembled as a draft and stays one until the Owner approves it, and the clerk that assembles it serves only on the Owner's own install: a production deployment serves it to no one.",
       "made_true_by": [
        "agentic_core.legal.specialist:approve",
-       "agentic_core.api.law:matter_approve"
+       "agentic_core.api.law:matter_approve",
+       "agentic_core.api.law:matter_served_here"
       ],
-      "made_true_by_missing": []
+      "made_true_by_missing": [],
+      "driven_by": [
+       "integration_tests/test_mvp_spine.py::test_w610_p323_",
+       "integration_tests/test_lane_l_w1742.py::test_w1742_the_matter_clerk_serves_on_the_owners_own_install_only_and_the_law_page_says_plainly_what_it_is"
+      ],
+      "driven_by_missing": []
      },
      {
       "id": "oversight",
@@ -348,28 +360,42 @@
        "agentic_core.api._review_tier:review_statement",
        "agentic_core.legal.own_case:own_case_route"
       ],
-      "made_true_by_missing": []
+      "made_true_by_missing": [],
+      "driven_by": [
+       "integration_tests/test_mvp_spine.py::test_w874_a_question_about_ones_own_case_is_routed_to_people_and_the_five_expectations_are_rows"
+      ],
+      "driven_by_missing": []
      },
      {
       "id": "redress",
       "expectation": "access to redress",
       "state": "partly",
-      "how": "The help list says how to complain to the Owner of this platform, and that no ombudsman or regulator handles complaints about it, because it is not a regulated provider.",
+      "how": "The help list says how to complain to the Owner of this platform, and that no ombudsman or regulator handles complaints about it, because it is not a regulated provider. What no test drives: no test drives a complaint through to an answer from the Owner.",
       "made_true_by": [
        "agentic_core.api.law:help_from_a_person"
       ],
-      "made_true_by_missing": []
+      "made_true_by_missing": [],
+      "driven_by": [
+       "integration_tests/test_mvp_spine.py::test_w953_"
+      ],
+      "driven_by_missing": [],
+      "not_driven": "no test drives a complaint through to an answer from the Owner"
      },
      {
       "id": "personal_data",
       "expectation": "protection of personal data",
       "state": "partly",
-      "how": "While the external switch is off, no question leaves this machine; a person's words reach the model marked as data, and the matter folder is never sent anywhere. What is asked is kept on this machine: a person's workspace history can be cleared by them, and the record of interactions and the memory layer keep what was asked and are not cleared on request.",
+      "how": "While the external switch is off, no question leaves this machine; a person's words reach the model marked as data, and the matter folder is never sent anywhere. What is asked is kept on this machine: a person's workspace history can be cleared by them, and the record of interactions and the memory layer keep what was asked and are not cleared on request. What no test drives: no test drives the record of interactions or the memory layer being cleared on request.",
       "made_true_by": [
        "agentic_core.api._ai_provenance:MATERIAL_SLOT",
        "agentic_core.legal.bundle:status"
       ],
-      "made_true_by_missing": []
+      "made_true_by_missing": [],
+      "driven_by": [
+       "integration_tests/test_mvp_spine.py::test_w952_fu1189_nothing_a_person_types_into_a_domain_tool_is_stored_before_sign_in"
+      ],
+      "driven_by_missing": [],
+      "not_driven": "no test drives the record of interactions or the memory layer being cleared on request"
      }
     ],
     "source": "lsb-ai-consumer-expectations-2026",

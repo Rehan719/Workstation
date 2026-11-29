@@ -29,8 +29,10 @@ EXPECTATIONS: tuple = (
      "made_true_by": ["agentic_core.legal.statute:fidelity", "agentic_core.api.law:_FLOOR_LAW"]},
     {"id": "consent", "expectation": "no consequential action without informed consent", "state": "met",
      "how": ("Nothing is filed, sent or signed. A filing-shaped document is assembled as a draft and stays one until "
-             "the Owner approves it."),
-     "made_true_by": ["agentic_core.legal.specialist:approve", "agentic_core.api.law:matter_approve"]},
+             "the Owner approves it, and the clerk that assembles it serves only on the Owner's own install: a "
+             "production deployment serves it to no one."),
+     "made_true_by": ["agentic_core.legal.specialist:approve", "agentic_core.api.law:matter_approve",
+                      "agentic_core.api.law:matter_served_here"]},      # W1742
     {"id": "oversight", "expectation": "some human oversight", "state": "not met",
      "how": ("No qualified person reviews an answer before it is shown. Each answer says its tier of review, which is "
              "unreviewed until a record says otherwise, and a question about a person's own case is routed to people "
@@ -49,6 +51,43 @@ EXPECTATIONS: tuple = (
 )
 
 
+#  W1808 (P5.20 clause 7) - THE TESTS THAT DRIVE EACH ROW, by pytest id, resolved against the suite when the rows are
+#  read. A test the suite does not hold reads NOT MET, and a "partly" row says what is not driven.
+DRIVEN_BY = {
+    "accuracy": ["integration_tests/test_mvp_spine.py::test_w1170_p511_no_named_act_is_shown_in_a_law_answer_unless_it_resolves_against_a_held_source",
+                 "integration_tests/test_lane_l_w1808.py::test_w1808_law_names_only_what_resolves_the_routed_answer_quotes_its_material_and_each_expectation_names_its_test"],
+    "consent": ["integration_tests/test_mvp_spine.py::test_w610_p323_",
+                "integration_tests/test_lane_l_w1742.py::test_w1742_the_matter_clerk_serves_on_the_owners_own_install_only_and_the_law_page_says_plainly_what_it_is"],
+    "oversight": ["integration_tests/test_mvp_spine.py::test_w874_a_question_about_ones_own_case_is_routed_to_people_and_the_five_expectations_are_rows"],
+    "redress": ["integration_tests/test_mvp_spine.py::test_w953_"],
+    "personal_data": ["integration_tests/test_mvp_spine.py::test_w952_fu1189_nothing_a_person_types_into_a_domain_tool_is_stored_before_sign_in"],
+}
+NOT_DRIVEN = {
+    "accuracy": "a composed answer's accuracy is not measured by any test",
+    "redress": "no test drives a complaint through to an answer from the Owner",
+    "personal_data": "no test drives the record of interactions or the memory layer being cleared on request",
+}
+
+
+def _suite_tests() -> set:
+    """Every test the suite holds, by file and name, read from integration_tests/ now; a test id given as a name's start
+    (ending in "_") is held when a test of that file starts with it."""
+    import pathlib
+    import re as _re
+    out = set()
+    for f in (pathlib.Path(__file__).resolve().parents[2] / "integration_tests").glob("test_*.py"):
+        try:
+            names = _re.findall(r"^def (test_\w+)\(", f.read_text(encoding="utf-8"), _re.M)
+        except OSError:
+            continue
+        out.update(f"integration_tests/{f.name}::{n}" for n in names)
+    return out
+
+
+def _held(test_id: str, suite: set) -> bool:
+    return test_id in suite or (test_id.endswith("_") and any(t.startswith(test_id) for t in suite))
+
+
 def _resolves(ref: str) -> bool:
     mod, _, sym = ref.partition(":")
     try:
@@ -59,13 +98,25 @@ def _resolves(ref: str) -> bool:
 
 def assessment() -> Dict[str, Any]:
     rows: List[Dict[str, Any]] = []
+    suite = _suite_tests()
     for e in EXPECTATIONS:
         missing = [r for r in e["made_true_by"] if not _resolves(r)]
-        row = {**e, "made_true_by_missing": missing}
+        driven = DRIVEN_BY.get(e["id"]) or []
+        untested = [t for t in driven if not _held(t, suite)]
+        row = {**e, "made_true_by_missing": missing, "driven_by": driven, "driven_by_missing": untested}
         if missing:
             row["state"] = "not met"
             row["how"] = (f"{e['how']} NOT SHOWN TO HOLD: {', '.join(missing)} no longer resolves, so this row "
                           f"claims nothing more than not met.")
+        #  W1808 (P5.20 clause 7) - a row no test drives, or whose test the suite does not hold, reads NOT MET
+        if not driven or untested:
+            row["state"] = "not met"
+            row["how"] = (f"{row['how']} NOT MET: "
+                          + (f"{', '.join(untested)} is not a test the suite holds" if untested else
+                             "no test drives this row") + ", so it claims nothing more than not met.")
+        elif row["state"] == "partly" and NOT_DRIVEN.get(e["id"]):
+            row["not_driven"] = NOT_DRIVEN[e["id"]]
+            row["how"] = f"{row['how']} What no test drives: {NOT_DRIVEN[e['id']]}."
         rows.append(row)
     return {"rows": rows, "source": SOURCE_ID, "source_basis": SOURCE_BASIS,
             "basis": ("a self-assessment by this platform against the five expectations, each row naming the code "

@@ -87,7 +87,7 @@
     "not_read": "Schedule 3 (exempt persons); who is entitled, under section 13"
    },
    "help_route": "GET /api/v1/law/help",
-   "screen_basis": "The screen reads only an explicit ask to prepare one of the reserved documents, in the words it knows: a drafting verb (draft, prepare, write, draw up, do, complete, fill in, make, produce or create) standing as an ask, or I need or I want, for the form TR1, TP1, AS1, CH1, AP1 or FR1, a transfer deed or a transfer of a house, a flat or land, a legal charge or a mortgage deed, a contract for the sale of land, or a lease of land for more than three years; or one of those named at a sentence's start and then please, with nothing after the please but thanks, asap or by (\"TP1 please\"), the one ask the screen reads with no ask word; or a request whose document is one of those. It reads the draft form's words (each party's label and details, the instructions and the jurisdiction) for such an ask, and the template id the clerk is given for the document it names. A request or an id it reads so is refused before anything is composed or stored. A mention with no ask word is not refused, but a request about one of these documents, phrased as an ask (\"I need my TR1 checked by a solicitor\"), can still be refused: the screen reads words, not what is asked for. It misses most other ways of asking: a request it does not read as one, whatever it asks for, is drafted as before, and that is not a clearance. Schedule 2 paragraph 5(1)(c), as this platform read it, also reaches any other instrument relating to real or personal estate, or to court proceedings, other than a will, an agreement not intended to be executed as a deed, a letter or power of attorney, or a transfer of stock with no trust or limitation. The screen reads none of those (a declaration of trust, an easement, an assignment made as a deed, a partnership deed), and whether the clerk's own templates are instruments relating to court proceedings has not been read; the draft form and the clerk hold a template whose id names a deed all the same. Whether this platform may prepare any of these is a question for the solicitor whose reading of the Law pages comes before any public release. The same screen reads, and refuses there before anything is composed or saved, the words of a request to the Generator (its specification, artefact type, format and domain, each on its own and together), the Synthesis Studio's instructions (not its files, nor the topic it takes from their names), the instruction to refine a tool's output and the title it is given (not the output being refined), and a fabric composition's objective (or, with none, its name), its usage area and each of its resources' settings and their names. A reserved document named as another document's subject (\"a TR1 explainer\", \"a lesson on a legal charge\") is not read as asked for. The deliverables read the same way, and refuse there before anything is composed or stored, a request's title, brief, domain and section headings, and a type they do not list, each on its own and together, at POST /api/v1/deliverables/produce and at /{id}/regenerate (there the brief it is given or the stored one, with the stored title, type and domain); not a text supplied to be kept as it is, which is not composed, nor the entity a deliverable is grounded in. The platform's other free-text generators are not screened, among them the Application Studio's POST /api/v1/career/generate, the in-house assistant's POST /api/v1/native-ai/complete and the avatar's POST /api/v1/avatar/chat."
+   "screen_basis": "The screen reads in two ways. First, an explicit ask to prepare one of the reserved documents, in the words it knows: a drafting verb (draft, prepare, write, draw up, do, complete, fill in, make, produce or create) standing as an ask, or I need or I want, for the form TR1, TP1, AS1, CH1, AP1 or FR1, a transfer deed or a transfer of a house, a flat or land, a legal charge or a mortgage deed, a contract for the sale of land, or a lease of land for more than three years; or one of those named at a sentence's start and then please, with nothing after the please but thanks, asap or by (\"TP1 please\"), the one ask the screen reads with no ask word; or a request whose document is one of those. It reads the draft form's words (each party's label and details, the instructions and the jurisdiction) for such an ask, and the template id the clerk is given for the document it names. A request or an id it reads so is refused before anything is composed or stored. A mention with no ask word is not refused, but a request about one of these documents, phrased as an ask (\"I need my TR1 checked by a solicitor\"), can still be refused: the screen reads words, not what is asked for. Second (W1743), a request that asks to have a transfer, a charge, a sale or a lease of land for more than three years made in plain words: putting a place into someone's name or names, signing or handing it over, giving or gifting it or a share in it, adding someone to or taking someone off its title, deeds or mortgage, transferring its ownership, a transfer of equity, the paperwork for selling, buying, transferring or registering it, or letting it for more than three years, with an ask standing before it in its own sentence (an act that opens its sentence is an ask). A question about the process (\"how do I put the house into joint names?\") is a mention and is not refused, and neither is an ask for another document about it (a guide, a letter, a checklist). Measured on 2026-11-29 on a set of 222 requests written on 2026-11-29 by a separate agent of round W1743, which had not seen the screen, which had not seen the screen: it read 24 of 64 reserved documents asked for in other words, held 11 of 21 deeds and court documents, and refused 0 of 105 ordinary drafts and 0 of 32 mentions. It misses most other ways of asking: a request it does not read as one, whatever it asks for, is drafted as before, and that is not a clearance. Schedule 2 paragraph 5(1)(c), as this platform read it, also reaches any other instrument relating to real or personal estate, or to court proceedings, other than a will, an agreement not intended to be executed as a deed, a letter or power of attorney, or a transfer of stock with no trust or limitation. Of those, the screen holds (W1743) a request whose words ask for a deed of any kind (a declaration of trust, an easement or a right of way, a deed of gift or of variation, the surrender of a lease, an assent, a partnership deed, a document made, signed or executed as a deed), other than a will or a power of attorney, which the row excludes; and one whose words ask for a document for court proceedings (particulars of claim, a claim form for a court, a defence to a claim, a witness statement or a statement of case for court, an application notice, a skeleton argument) or a tribunal's, the row not saying whether a tribunal's proceedings are court proceedings. A hold says nothing about whether a particular document is reserved. It reads no other instrument relating to personal estate, and whether the clerk's own templates are instruments relating to court proceedings has not been read; the draft form and the clerk hold a template whose id names a deed all the same. Whether this platform may prepare any of these is a question for the solicitor whose reading of the Law pages comes before any public release. The same screen reads, and refuses there before anything is composed or saved, the words of a request to the Generator (its specification, artefact type, format and domain, each on its own and together), the Synthesis Studio's instructions (not its files, nor the topic it takes from their names), the instruction to refine a tool's output and the title it is given (not the output being refined), and a fabric composition's objective (or, with none, its name), its usage area and each of its resources' settings and their names. A reserved document named as another document's subject (\"a TR1 explainer\", \"a lesson on a legal charge\") is not read as asked for. The deliverables read the same way, and refuse there before anything is composed or stored, a request's title, brief, domain and section headings, and a type they do not list, each on its own and together, at POST /api/v1/deliverables/produce and at /{id}/regenerate (there the brief it is given or the stored one, with the stored title, type and domain); not a text supplied to be kept as it is, which is not composed, nor the entity a deliverable is grounded in. The platform's other free-text generators are not screened, among them the Application Studio's POST /api/v1/career/generate, the in-house assistant's POST /api/v1/native-ai/complete and the avatar's POST /api/v1/avatar/chat."
   },
   "matter_jurisdiction": "England & Wales",
   "matter_jurisdiction_basis": "INFERRED FROM THIS REPOSITORY'S OWN CONTENT AND CONFIRMED BY THE OWNER on 2026-10-03, not asserted by either alone. (a) knowledge/Law/EmploymentTribunal/ontology/uk_employment_law_v9.json declares domain UK_EMPLOYMENT_LAW and names ACAS Conciliation 26 times — ACAS covers GREAT BRITAIN, so Northern Ireland is ruled out by the content itself, as NI uses the Labour Relations Agency. (b) the same corpus says 'Employment Tribunal', not 'Industrial Tribunal', which is again GB and not NI. (c) it names the Equality Act 2010, which is GB. (d) agentic_core/api/law.py already carried 'England & Wales' in ten document templates including the ET1 claim, so this is what the deployed code already assumed. WHAT THIS DOES NOT ESTABLISH: England & Wales versus SCOTLAND. Both use the Employment Tribunal and the ACAS Code and the evidence above does not separate them; the Owner accepted England & Wales and a correction to Scotland changes procedure only, so nothing built on the tribunal or the Code is wasted either way."
@@ -123,7 +123,7 @@
    {
     "id": "compliance",
     "route": "/api/v1/law/analyse",
-    "when_no_model_serves": "Composed by the native floor, not by a model: NO legal research or analysis was performed, no law was looked up, and the 'Relevant Law' and 'Conclusion' headings hold terms from your question. It is not legal advice - consult a qualified solicitor."
+    "when_no_model_serves": "Composed by the native floor, not by a model: NO legal research or analysis was performed, no law was looked up, and the 'Its clauses, and what clauses of this kind commonly mean' heading holds terms from your document. It is not legal advice - consult a qualified solicitor."
    },
    {
     "id": "draft",
@@ -133,7 +133,7 @@
    {
     "id": "research",
     "route": "/api/v1/law/research",
-    "when_no_model_serves": "Composed by the native floor, not by a model: NO legal research or analysis was performed, no law was looked up, and the 'Relevant Law' and 'Conclusion' headings hold terms from your question. It is not legal advice - consult a qualified solicitor."
+    "when_no_model_serves": "Composed by the native floor, not by a model: NO legal research or analysis was performed, no law was looked up, and the 'The law that may bear on it' and 'How it generally works' headings hold terms from your question. It is not legal advice - consult a qualified solicitor."
    }
   ],
   "basis": "Read from this router's code. The first three call no model at all: a publisher's text word for word, a list of names and addresses, lines located in the matter's folder. Each form's sentence is the disclaimer its answer carries when the native floor composed it. Whether a model is serving now is the native status's reading, not this list's.",
@@ -1269,5 +1269,585 @@
   },
   "status": 409,
   "detail": "'service_agreement' is not drafted: the words \"draft the TR1\" in the instructions were read as asking to prepare a transfer or legal charge of land, a house or a flat, which would fall under \"an instrument of transfer or charge of land\", one of the reserved documents, so nothing was composed. The screen reads words, not what a document is. Preparing any of these four documents is a reserved instrument activity: an instrument of transfer or charge of land; an instrument for land registration; a contract for the sale or other disposition of land beyond a short lease; a deed for registration (Legal Services Act 2007 Schedule 2, read by this platform (round W1148), not by a qualified person, at https://www.legislation.gov.uk/ukpga/2007/29/schedule/2 on 2026-11-20; not read: Schedule 3 (exempt persons); who is entitled, under section 13). The Law draft form and the clerk refuse a request whose words the screen reads as asking to prepare one of them, and the draft form any template id it does not list. For help from a person, see the list of where help is ('Where to get help from a person' on the Law page, and the support page). Nothing here is legal advice."
+ },
+ "research_composed": {
+  "urgent": [
+   {
+    "id": "danger_from_a_person",
+    "situation": "You are in danger from a person",
+    "nations": [
+     "England",
+     "Wales",
+     "Scotland",
+     "Northern Ireland"
+    ],
+    "steps": [
+     "If you are in immediate danger, call 999 and ask for the police.",
+     "If you can’t speak and are calling on a mobile press 55 to have your call transferred to the police.",
+     "For free, confidential advice, 24 hours a day contact a domestic abuse helpline."
+    ],
+    "places": [
+     {
+      "nation": "England",
+      "name": "Refuge’s National Domestic Abuse Helpline",
+      "number": "0808 2000 247",
+      "link": "https://www.nationaldahelpline.org.uk/",
+      "own_site": "named on that GOV.UK page; its own site was not opened"
+     },
+     {
+      "nation": "Wales",
+      "name": "Live Fear Free",
+      "number": "0808 80 10 100",
+      "link": null,
+      "own_site": "named on that GOV.UK page; its own site was not opened"
+     },
+     {
+      "nation": "Scotland",
+      "name": "Domestic Abuse and Forced Marriage Helpline",
+      "number": "0800 027 1234",
+      "link": "https://sdafmh.org.uk/",
+      "own_site": "named on that GOV.UK page; its own site was not opened"
+     },
+     {
+      "nation": "Northern Ireland",
+      "name": "Domestic and Sexual Abuse Helpline",
+      "number": "0808 802 1414",
+      "link": "https://dsahelpline.org/",
+      "own_site": "named on that GOV.UK page; its own site was not opened"
+     },
+     {
+      "nation": "UK-wide",
+      "name": "The Men’s Advice Line run by Respect",
+      "number": "0808 801 0327",
+      "link": null,
+      "own_site": "named on that GOV.UK page; its own site was not opened"
+     }
+    ],
+    "here": null,
+    "sources": [
+     {
+      "id": "gov-uk-domestic-abuse-help",
+      "read": true,
+      "name": "Domestic abuse: how to get help (GOV.UK)",
+      "page": "https://www.gov.uk/guidance/domestic-abuse-how-to-get-help",
+      "read_on": "2026-11-20",
+      "read_by": "round W1165, its content record read whole at GOV.UK's content API (www.gov.uk/api/content/guidance/domestic-abuse-how-to-get-help) on 2026-11-20, not through a summary",
+      "recently_checked": true,
+      "checked": "read on 20 November 2026"
+     }
+    ]
+   },
+   {
+    "id": "no_safe_place_tonight",
+    "situation": "You have no safe place to stay tonight",
+    "nations": [
+     "England"
+    ],
+    "steps": [
+     "In England, your council must help if you’re legally homeless or will become homeless within the next 8 weeks.",
+     "You may be legally homeless if: ... it’s not reasonable to stay in your home, for example you’re at risk of violence or abuse",
+     "Find your council to get help and advice."
+    ],
+    "places": [
+     {
+      "nation": "England",
+      "name": "Find your council (GOV.UK)",
+      "number": null,
+      "link": "https://www.gov.uk/homelessness-help-from-council",
+      "own_site": "a GOV.UK page"
+     },
+     {
+      "nation": "Wales",
+      "name": "Help if you’re homeless in Wales",
+      "number": null,
+      "link": "https://gov.wales/support-if-you-are-homeless-or-about-become-homeless",
+      "own_site": "named on that GOV.UK page; its own site was not opened"
+     },
+     {
+      "nation": "Scotland",
+      "name": "Help if you’re homeless in Scotland",
+      "number": null,
+      "link": "https://www.mygov.scot/if-youre-homeless",
+      "own_site": "named on that GOV.UK page; its own site was not opened"
+     },
+     {
+      "nation": "Northern Ireland",
+      "name": "Help if you’re homeless in Northern Ireland",
+      "number": null,
+      "link": "https://www.nihe.gov.uk/Housing-Help/Homelessness",
+      "own_site": "named on that GOV.UK page; its own site was not opened"
+     }
+    ],
+    "here": null,
+    "sources": [
+     {
+      "id": "gov-uk-homeless-help",
+      "read": true,
+      "name": "Help if you're homeless or about to become homeless (GOV.UK)",
+      "page": "https://www.gov.uk/if-youre-homeless-at-risk-of-homelessness",
+      "read_on": "2026-11-20",
+      "read_by": "round W1165, its content record read whole at GOV.UK's content API (www.gov.uk/api/content/if-youre-homeless-at-risk-of-homelessness) on 2026-11-20, not through a summary",
+      "recently_checked": true,
+      "checked": "read on 20 November 2026"
+     }
+    ]
+   },
+   {
+    "id": "hearing_or_deadline_within_days",
+    "situation": "You have a hearing or a deadline within days",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "steps": [
+     "Find contact details and information on courts and tribunals in England and Wales, and some non-devolved tribunals in Scotland.",
+     "If you need help understanding or taking part in your hearing, you can ask for support from a communication specialist (known as an ‘intermediary’)."
+    ],
+    "places": [
+     {
+      "nation": "England and Wales",
+      "name": "Find a court or tribunal (GOV.UK)",
+      "number": null,
+      "link": "https://www.gov.uk/find-court-tribunal",
+      "own_site": "a GOV.UK page"
+     },
+     {
+      "nation": "Scotland",
+      "name": "Scottish Courts website",
+      "number": null,
+      "link": null,
+      "own_site": "named on that GOV.UK page; its own site was not opened"
+     },
+     {
+      "nation": "Northern Ireland",
+      "name": "Northern Ireland Courts and Tribunals Service",
+      "number": null,
+      "link": null,
+      "own_site": "named on that GOV.UK page; its own site was not opened"
+     }
+    ],
+    "here": "For a time limit, the time-limit tool on the Law page works out the date from a dated rule, or says that a limit may still apply and where to ask today.",
+    "sources": [
+     {
+      "id": "gov-uk-find-court-tribunal",
+      "read": true,
+      "name": "Find a court or tribunal (GOV.UK)",
+      "page": "https://www.gov.uk/find-court-tribunal",
+      "read_on": "2026-11-20",
+      "read_by": "round W1165, its content record read whole at GOV.UK's content API (www.gov.uk/api/content/find-court-tribunal) on 2026-11-20, not through a summary",
+      "recently_checked": true,
+      "checked": "read on 20 November 2026"
+     },
+     {
+      "id": "gov-uk-represent-yourself",
+      "read": true,
+      "name": "Represent yourself in court (GOV.UK)",
+      "page": "https://www.gov.uk/represent-yourself-in-court",
+      "read_on": "2026-11-20",
+      "read_by": "round W1165, its content record read whole at GOV.UK's content API (www.gov.uk/api/content/represent-yourself-in-court) on 2026-11-20, not through a summary",
+      "recently_checked": true,
+      "checked": "read on 20 November 2026"
+     }
+    ]
+   }
+  ],
+  "research_id": "f9b61ba7b4",
+  "question": "How does a notice period in an employment contract generally work?",
+  "jurisdiction": "England & Wales",
+  "area_of_law": "employment",
+  "analysis": "_[Workstation native structured engine — owned, no external dependency]_\n\n## The question in general terms\nNative structured frame for 'The question in general terms' over: How does a notice period in an employment contract generally work? (domain: law). The list below is the request's most frequent terms, not findings about them.\n- employment contract\n- contract generally\n- period employment\n- generally work\n- notice period\n\n## The law that may bear on it\nNative structured frame for 'The law that may bear on it' over: How does a notice period in an employment contract generally work? (domain: law). The list below is the request's most frequent terms, not findings about them.\n- employment contract\n- contract generally\n- period employment\n- generally work\n- notice period\n\n## How it generally works\nNative structured frame for 'How it generally works' over: How does a notice period in an employment contract generally work? (domain: law). The list below is the request's most frequent terms, not findings about them.\n- employment contract\n- contract generally\n- period employment\n- generally work\n- notice period\n\n## What the general law does not settle\nNative structured frame for 'What the general law does not settle' over: How does a notice period in an employment contract generally work? (domain: law). The list below is the request's most frequent terms, not findings about them.\n- employment contract\n- contract generally\n- period employment\n- generally work\n- notice period\n\n## Options people in this position commonly have\nNative structured frame for 'Options people in this position commonly have' over: How does a notice period in an employment contract generally work? (domain: law). The list below is the request's most frequent terms, not findings about them.\n- employment contract\n- contract generally\n- period employment\n- generally work\n- notice period\n\n## Time limits\nNative structured frame for 'Time limits' over: How does a notice period in an employment contract generally work? (domain: law). The list below is the request's most frequent terms, not findings about them.\n- employment contract\n- contract generally\n- period employment\n- generally work\n- notice period\n\n## Where to get help from a person\nNative structured frame for 'Where to get help from a person' over: How does a notice period in an employment contract generally work? (domain: law). The list below is the request's most frequent terms, not findings about them.\n- employment contract\n- contract generally\n- period employment\n- generally work\n- notice period",
+  "method": "general information",
+  "authorities": {
+   "shown": [],
+   "withheld": [],
+   "basis": "no Act is named in this answer"
+  },
+  "context_basis": "read only to decide whether the question is routed to people; not given to the model",
+  "help_from_a_person": [
+   {
+    "name": "Find legal advice (GOV.UK)",
+    "link": "https://www.gov.uk/find-legal-advice",
+    "for_what": "finding a solicitor, a legal adviser or free advice in England and Wales",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://www.gov.uk/find-legal-advice",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   },
+   {
+    "name": "Check if you can get legal aid (GOV.UK)",
+    "link": "https://www.gov.uk/legal-aid/check-legal-aid",
+    "for_what": "seeing whether the cost of advice or representation may be met",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://www.gov.uk/legal-aid/check-legal-aid",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   },
+   {
+    "name": "Citizens Advice",
+    "link": "https://www.citizensadvice.org.uk/",
+    "for_what": "free, independent advice on work, money, housing and consumer problems",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://www.citizensadvice.org.uk/",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   },
+   {
+    "name": "Acas",
+    "link": "https://www.acas.org.uk/",
+    "for_what": "free advice on rights at work, and conciliation before a tribunal claim",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://www.acas.org.uk/",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   },
+   {
+    "name": "Law Centres Network",
+    "link": "https://www.lawcentres.org.uk/",
+    "for_what": "free legal help from a local law centre, where one serves the area",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://www.lawcentres.org.uk/",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   },
+   {
+    "name": "Advicenow",
+    "link": "https://www.advicenow.org.uk/",
+    "for_what": "plain guides for a person handling a legal problem themselves",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://www.advicenow.org.uk/",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   },
+   {
+    "name": "Advocate",
+    "link": "https://weareadvocate.org.uk/",
+    "for_what": "free help from a volunteer barrister, for those who cannot pay and cannot get legal aid",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://weareadvocate.org.uk/",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   },
+   {
+    "name": "LawWorks",
+    "link": "https://www.lawworks.org.uk/legal-advice-individuals",
+    "for_what": "free legal advice clinics run by volunteer solicitors",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://www.lawworks.org.uk/legal-advice-individuals",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   }
+  ],
+  "own_case_screen": {
+   "recognised": false,
+   "coverage": "recognises a question written in the first person that names a dispute or a legal step and asks what to do, whether it will succeed, or what the person is owed. A question about one's own case written in the third person, or in another language, is not recognised: it is answered as information, with the statement every answer carries. Recognising nothing is not a clearance.",
+   "basis": "not recognised as a question about the person's own case, which is not a clearance"
+  },
+  "boundary_screen": {
+   "recognised": false,
+   "coverage": "recognises a question that names immigration or nationality, a way of dealing with debts or a person's own debts, or a claims management company, in English. A question that names none of these words is not recognised, however regulated its subject: it goes on as before. Recognising nothing is not a clearance.",
+   "basis": "not recognised as a subject that is regulated advice, which is not a clearance"
+  },
+  "ai_provenance": {
+   "posture": "in-house-first",
+   "served_by": "native",
+   "is_external": false,
+   "language_requested": null,
+   "language_delivered": null,
+   "language_basis": "no language was requested, so no claim is made about the output's language",
+   "profile_applied": false,
+   "profile_state": "none_written",
+   "profile_basis": "you have not written a profile",
+   "model_tokens": null,
+   "model_tokens_basis": "NOT COUNTED - the deterministic floor served this and runs no model, so there are no tokens to count; null, never 0",
+   "evidence_level": "behaviour",
+   "evidence_level_number": 1,
+   "evidence_basis": "what came back for this input, and which resource gave it. Level 1 - inputs and outputs only; the highest level anything here reaches, and not a measurement of the resource beyond this answer",
+   "served_identity": {
+    "model": null,
+    "build_digest": null,
+    "processor": null,
+    "basis": "the deterministic floor answered: no model ran"
+   },
+   "review": {
+    "tier": "unreviewed",
+    "label": "Unreviewed",
+    "known": true,
+    "records_counted": 0,
+    "records_not_counted": 0,
+    "of_tiers": [
+     "Checked by rule",
+     "Reviewed by Workstation's specialist agent",
+     "Signed by a qualified person"
+    ],
+    "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+   },
+   "floor_note": "Composed by the native floor, not by a model: the headings are a structure filled with terms taken from your input. NO research, legal or clinical analysis, guidance, marking, market data or safeguarding assessment was performed - read it as an outline to work from, not as an answer.",
+   "quality_assurance": {
+    "qms_gate_passed": null,
+    "qms_basis": "not assessable — floor-served: the deterministic floor emits the requested headings, so coverage cannot fail by construction and the stub regex never matches its vocabulary; no instrument here can say whether this content is good",
+    "delivery_coverage": 1.0,
+    "stub_found": false,
+    "compliance_overall": "review",
+    "compliance_basis": "keyword and vocabulary screens plus the ethical dimensions. A screen can refuse and can escalate; it cannot clear — so only a row with coverage 'engine' can carry a pass, and `coverage_gaps` names every area nothing here assessed — NOTHING here assessed this subject, so the overall is 'review' and no part of it may be reported as compliant",
+    "compliance_echo_only": false,
+    "quality_record_hash": "736c3dc0b43762dee968f3660ec1e3fe31e1493ef95d574fae29563486e088c1e4a68817a8b848ba6c0982505edeb1a22e0f3b6db2a494ea35dd0f8563eb484f"
+   }
+  },
+  "generated_at": "2026-11-29T04:56:25Z",
+  "disclaimer": "Composed by the native floor, not by a model: NO legal research or analysis was performed, no law was looked up, and the 'The law that may bear on it' and 'How it generally works' headings hold terms from your question. It is not legal advice - consult a qualified solicitor."
+ },
+ "analyse_composed": {
+  "analysis_id": "492549401e",
+  "document_type": "contract",
+  "jurisdiction": "England & Wales",
+  "analysis_focus": "general",
+  "analysis": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Attached material considered — its most frequent terms: made-up agreement, agreement between, between alpha, either party, thirty days, days notice, made-up, agreement, between, alpha. This engine lists them; it does not analyse the material._\n\n## What kind of document this appears to be\nNative structured frame for 'What kind of document this appears to be' over: general (domain: law). The list below is the request's most frequent terms, not findings about them.\n- general\n\n## Its clauses, and what clauses of this kind commonly mean\nNative structured frame for 'Its clauses, and what clauses of this kind commonly mean' over: general (domain: law). The list below is the request's most frequent terms, not findings about them.\n- general\n\n## Questions to take to a solicitor\nNative structured frame for 'Questions to take to a solicitor' over: general (domain: law). The list below is the request's most frequent terms, not findings about them.\n- general\n\n## Where to get help from a person\nNative structured frame for 'Where to get help from a person' over: general (domain: law). The list below is the request's most frequent terms, not findings about them.\n- general",
+  "authorities": {
+   "shown": [],
+   "withheld": [],
+   "basis": "no Act is named in this answer"
+  },
+  "document_read": {
+   "chars": 104,
+   "read_chars": 104,
+   "read_whole": true,
+   "basis": "all 104 characters of the document were handed over; it was marked as data and not as instruction"
+  },
+  "help_from_a_person": [
+   {
+    "name": "Find legal advice (GOV.UK)",
+    "link": "https://www.gov.uk/find-legal-advice",
+    "for_what": "finding a solicitor, a legal adviser or free advice in England and Wales",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://www.gov.uk/find-legal-advice",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   },
+   {
+    "name": "Check if you can get legal aid (GOV.UK)",
+    "link": "https://www.gov.uk/legal-aid/check-legal-aid",
+    "for_what": "seeing whether the cost of advice or representation may be met",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://www.gov.uk/legal-aid/check-legal-aid",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   },
+   {
+    "name": "Citizens Advice",
+    "link": "https://www.citizensadvice.org.uk/",
+    "for_what": "free, independent advice on work, money, housing and consumer problems",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://www.citizensadvice.org.uk/",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   },
+   {
+    "name": "Acas",
+    "link": "https://www.acas.org.uk/",
+    "for_what": "free advice on rights at work, and conciliation before a tribunal claim",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://www.acas.org.uk/",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   },
+   {
+    "name": "Law Centres Network",
+    "link": "https://www.lawcentres.org.uk/",
+    "for_what": "free legal help from a local law centre, where one serves the area",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://www.lawcentres.org.uk/",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   },
+   {
+    "name": "Advicenow",
+    "link": "https://www.advicenow.org.uk/",
+    "for_what": "plain guides for a person handling a legal problem themselves",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://www.advicenow.org.uk/",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   },
+   {
+    "name": "Advocate",
+    "link": "https://weareadvocate.org.uk/",
+    "for_what": "free help from a volunteer barrister, for those who cannot pay and cannot get legal aid",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://weareadvocate.org.uk/",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   },
+   {
+    "name": "LawWorks",
+    "link": "https://www.lawworks.org.uk/legal-advice-individuals",
+    "for_what": "free legal advice clinics run by volunteer solicitors",
+    "nations": [
+     "England",
+     "Wales"
+    ],
+    "says_so": "https://www.lawworks.org.uk/legal-advice-individuals",
+    "how_read": "its address resolved when it was opened; its content was not read",
+    "recently_checked": true,
+    "checked": "read on 13 October 2026"
+   }
+  ],
+  "ai_provenance": {
+   "posture": "in-house-first",
+   "served_by": "native",
+   "is_external": false,
+   "language_requested": null,
+   "language_delivered": null,
+   "language_basis": "no language was requested, so no claim is made about the output's language",
+   "profile_applied": false,
+   "profile_state": "none_written",
+   "profile_basis": "you have not written a profile",
+   "model_tokens": null,
+   "model_tokens_basis": "NOT COUNTED - the deterministic floor served this and runs no model, so there are no tokens to count; null, never 0",
+   "evidence_level": "behaviour",
+   "evidence_level_number": 1,
+   "evidence_basis": "what came back for this input, and which resource gave it. Level 1 - inputs and outputs only; the highest level anything here reaches, and not a measurement of the resource beyond this answer",
+   "served_identity": {
+    "model": null,
+    "build_digest": null,
+    "processor": null,
+    "basis": "the deterministic floor answered: no model ran"
+   },
+   "material": {
+    "label": "DOCUMENT",
+    "chars": 104,
+    "read_chars": 104,
+    "read_whole": true,
+    "limit": 8000,
+    "delimiter_marks_defused": false,
+    "basis": "all 104 characters of the document were handed over; it was marked as data and not as instruction"
+   },
+   "review": {
+    "tier": "unreviewed",
+    "label": "Unreviewed",
+    "known": true,
+    "records_counted": 0,
+    "records_not_counted": 0,
+    "of_tiers": [
+     "Checked by rule",
+     "Reviewed by Workstation's specialist agent",
+     "Signed by a qualified person"
+    ],
+    "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+   },
+   "floor_note": "Composed by the native floor, not by a model: the headings are a structure filled with terms taken from your input. NO research, legal or clinical analysis, guidance, marking, market data or safeguarding assessment was performed - read it as an outline to work from, not as an answer.",
+   "quality_assurance": {
+    "qms_gate_passed": null,
+    "qms_basis": "not assessable — floor-served: the deterministic floor emits the requested headings, so coverage cannot fail by construction and the stub regex never matches its vocabulary; no instrument here can say whether this content is good",
+    "delivery_coverage": 1.0,
+    "stub_found": false,
+    "compliance_overall": "review",
+    "compliance_basis": "keyword and vocabulary screens plus the ethical dimensions. A screen can refuse and can escalate; it cannot clear — so only a row with coverage 'engine' can carry a pass, and `coverage_gaps` names every area nothing here assessed — NOTHING here assessed this subject, so the overall is 'review' and no part of it may be reported as compliant",
+    "compliance_echo_only": false,
+    "quality_record_hash": "3310eca2296b437e0c0201ff57fe8d94c9287d63be87590b7a7d458e4f50ebe155da907ec69fec530a6a8afecb908a6671a0f3beb68af8b06712dced0d317dfe"
+   }
+  },
+  "generated_at": "2026-11-29T04:56:25Z",
+  "disclaimer": "Composed by the native floor, not by a model: NO legal research or analysis was performed, no law was looked up, and the 'Its clauses, and what clauses of this kind commonly mean' heading holds terms from your document. It is not legal advice - consult a qualified solicitor."
+ },
+ "tools_production": {
+  "needs_no_model": [
+   {
+    "id": "statute",
+    "name": "Read a provision of an Act",
+    "does": "Fetches one provision from its publisher when you ask, and shows it word for word with the date of its version and the changes not yet applied to it.",
+    "does_not": "It does not say whether the provision applies to your situation, or explain it."
+   },
+   {
+    "id": "help",
+    "name": "Where help from a person is",
+    "does": "Lists regulated and free legal help by name and address, says what this platform is not, and says how to complain.",
+    "does_not": "It does not choose one for you, and nothing is copied from their sites."
+   },
+   {
+    "id": "time_limit",
+    "name": "How long a time limit runs",
+    "does": "Works out the primary limit for a tribunal claim from the date it runs from, using the words of the provision that sets it, read from its publisher when you ask, and names who to ask.",
+    "does_not": "It does not account for early conciliation or any extension, and it works nothing out if the provision no longer has the words the rule was built from."
+   }
+  ],
+  "needs_a_model": [
+   {
+    "id": "compliance",
+    "route": "/api/v1/law/analyse",
+    "when_no_model_serves": "Composed by the native floor, not by a model: NO legal research or analysis was performed, no law was looked up, and the 'Its clauses, and what clauses of this kind commonly mean' heading holds terms from your document. It is not legal advice - consult a qualified solicitor."
+   },
+   {
+    "id": "draft",
+    "route": "/api/v1/law/generate",
+    "when_no_model_serves": "Composed by the native floor, not by a model: a structured frame, with nothing generated, reasoned or interpreted by AI. It must be reviewed by a qualified solicitor before use. Nothing here is legal advice."
+   },
+   {
+    "id": "research",
+    "route": "/api/v1/law/research",
+    "when_no_model_serves": "Composed by the native floor, not by a model: NO legal research or analysis was performed, no law was looked up, and the 'The law that may bear on it' and 'How it generally works' headings hold terms from your question. It is not legal advice - consult a qualified solicitor."
+   }
+  ],
+  "basis": "Read from this router's code. The first three call no model at all: a publisher's text word for word, a list of names and addresses, lines located in the matter's folder. Each form's sentence is the disclaimer its answer carries when the native floor composed it. Whether a model is serving now is the native status's reading, not this list's. The matter's papers are not listed: The Owner's legal matter is kept on the Owner's own install, so this machine, a production deployment, serves it to no one, the administrator included.",
+  "composed": false
  }
 }
