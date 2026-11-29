@@ -431,8 +431,35 @@ def _law_tool_routes() -> Dict[str, Any]:
             "law_analyst": (_law.analyse_document, _law.AnalyseRequest, _law)}
 
 
+#  W1827 (P5.15 clause 7, Education) - the Education run, in the same shape: its inputs are the Education set's own
+EDUCATION_RUN_DOOR = "education-run"
+EDUCATION_RUN_ASPECT = ("whether any answer is right for a particular learner or course: the reviewer checks each "
+                        "answer against the Education calibration set's checklist and the register's rows it was "
+                        "shown, claims no professional role and is not a teacher, and its review grades, ranks or "
+                        "measures no one")
+
+
+def _education_inputs() -> Dict[str, Any]:
+    from agentic_core.api import _review_calibration as _cal
+    the_set = _cal.load_set("education") or {}
+    return {"version": the_set.get("version"), "tools": the_set.get("inputs") or {}}
+
+
+def _education_tool_routes() -> Dict[str, Any]:
+    """Each Education tool the Education set holds inputs for, by its review-tool id, called in process."""
+    from agentic_core.api import education as _edu
+    return {"education_lesson_plan": (_edu.generate_lesson_plan, _edu.LessonPlanRequest, _edu),
+            "education_curriculum": (_edu.design_curriculum, _edu.CurriculumRequest, _edu),
+            "education_assessment": (_edu.create_assessment, _edu.AssessmentRequest, _edu),
+            "education_feedback": (_edu.marking_feedback, _edu.FeedbackRequest, _edu)}
+
+
 def _run_shape(discipline: str) -> Dict[str, Any]:
     from agentic_core.api import _review_calibration as _cal
+    if discipline == "education":
+        from agentic_core.api import education_reviewer as _rv
+        return {"inputs": _education_inputs(), "file": _cal.SETS["education"], "routes": _education_tool_routes(),
+                "reviewer": _rv, "name": "Education", "aspect": EDUCATION_RUN_ASPECT, "door": EDUCATION_RUN_DOOR}
     if discipline == "law":
         from agentic_core.api import law_reviewer as _rv
         return {"inputs": _law_inputs(), "file": _cal.SETS["law"], "routes": _law_tool_routes(), "reviewer": _rv,
@@ -544,3 +571,17 @@ async def run_law_reviewer_over_a_tool(req: LawRun, user: dict = Depends(require
     the floor serves the reviewer. Its review is labelled uncalibrated until a run of its own calibrates it, and claims
     no professional role: it is not a solicitor's review and not legal advice."""
     return await _run_reviewer_over_a_tool("law", req.tool, user)
+
+
+class EducationRun(BaseModel):
+    model_config = {"extra": "forbid"}
+    tool: str                              # an Education tool the Education set holds inputs for; nothing else is sent
+
+
+@router.post("/education/run")
+async def run_education_reviewer_over_a_tool(req: EducationRun, user: dict = Depends(require_admin)):
+    """W1827 (P5.15 clause 7, Education) - the Education reviewer over an Education tool's answers to the Education
+    set's made-up adult inputs, written as one whole clause-2 record from what the run held, as the Care and Law runs'
+    are. An administrator's route; refused when the floor serves the reviewer. Its review is labelled uncalibrated
+    until a run of its own calibrates it, and it grades, ranks or measures no one."""
+    return await _run_reviewer_over_a_tool("education", req.tool, user)

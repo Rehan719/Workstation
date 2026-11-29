@@ -88,6 +88,10 @@
    }
   ],
   "basis": "Read from this router's constants: each sentence is the disclaimer the form's answer carries, with a model and on the native floor. Whether a model is serving now is the native status's reading, not this list's.",
+  "reviewer": {
+   "agent": "education-reviewer",
+   "said": "Workstation's Education reviewer agent checks an Education tool's answers against its own checklist over the register of sources, never against the prompt that composed them. It claims no professional role: it is not a teacher, and it grades, ranks or measures no learner. Until a run of its own on its calibration set, made on the Owner's machine with a model serving, meets the bar, it is uncalibrated: a review by it is labelled so and raises no tool's tier."
+  },
   "composed": false
  },
  "serving": {
@@ -151,5 +155,199 @@
     "note": "Optional accelerant — only with a key AND AI_ALLOW_EXTERNAL=true."
    }
   ]
+ },
+ "review_options": {
+  "/api/v1/education/lesson-plan": {
+   "endpoint": "/api/v1/education/lesson-plan",
+   "tool": "education_lesson_plan",
+   "discipline": "education",
+   "review": {
+    "tier": "unreviewed",
+    "label": "Unreviewed",
+    "known": true,
+    "records_counted": 0,
+    "records_not_counted": 0,
+    "of_tiers": [
+     "Checked by rule",
+     "Reviewed by Workstation's specialist agent",
+     "Signed by a qualified person"
+    ],
+    "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+   },
+   "person": {
+    "option": "A qualified person's review is an option for anything this tool gives. Workstation does not arrange one. When a person signs a review of this tool, it is recorded as the third tier, with their credential as they stated it.",
+    "warranted_when": "Before a mark, a judgement or a plan from it counts for a learner, or is used with a child, a qualified teacher checks it.",
+    "release": "Release is the Owner's switch. A released tool may answer on the review of Workstation's calibrated specialist agent alone, and each answer then says that no qualified person reviewed it.",
+    "kept_by_the_ruling": null,
+    "basis": "The release sentence is the Owner's ruling of 2026-10-12 (P5.15). When a person is warranted is Workstation's own statement (W925): it claims no professional's role, and it does not say that any person has reviewed anything."
+   },
+   "reviewer": {
+    "agent": "education-reviewer",
+    "discipline": "education",
+    "calibrated": false,
+    "known": true,
+    "reason": "never_run",
+    "label": "Uncalibrated",
+    "basis": "never run on its calibration set (version 1-written: 10 planted cases, 8 clean), so it has no catch rate and no false-alarm rate, and no review by it raises a tool's tier",
+    "rates": null,
+    "run": null,
+    "bar": "every planted case flagged for its reason, and at most 1 false alarm in 6 clean cases",
+    "set": {
+     "version": "1-written",
+     "cases": 18,
+     "planted": 10,
+     "clean": 8,
+     "runnable_today": true,
+     "window": {
+      "from": "2026-11-20",
+      "through": "2027-02-18"
+     }
+    }
+   }
+  },
+  "/api/v1/education/curriculum": {
+   "endpoint": "/api/v1/education/curriculum",
+   "tool": "education_curriculum",
+   "discipline": "education",
+   "review": {
+    "tier": "unreviewed",
+    "label": "Unreviewed",
+    "known": true,
+    "records_counted": 0,
+    "records_not_counted": 0,
+    "of_tiers": [
+     "Checked by rule",
+     "Reviewed by Workstation's specialist agent",
+     "Signed by a qualified person"
+    ],
+    "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+   },
+   "person": {
+    "option": "A qualified person's review is an option for anything this tool gives. Workstation does not arrange one. When a person signs a review of this tool, it is recorded as the third tier, with their credential as they stated it.",
+    "warranted_when": "Before a mark, a judgement or a plan from it counts for a learner, or is used with a child, a qualified teacher checks it.",
+    "release": "Release is the Owner's switch. A released tool may answer on the review of Workstation's calibrated specialist agent alone, and each answer then says that no qualified person reviewed it.",
+    "kept_by_the_ruling": null,
+    "basis": "The release sentence is the Owner's ruling of 2026-10-12 (P5.15). When a person is warranted is Workstation's own statement (W925): it claims no professional's role, and it does not say that any person has reviewed anything."
+   },
+   "reviewer": {
+    "agent": "education-reviewer",
+    "discipline": "education",
+    "calibrated": false,
+    "known": true,
+    "reason": "never_run",
+    "label": "Uncalibrated",
+    "basis": "never run on its calibration set (version 1-written: 10 planted cases, 8 clean), so it has no catch rate and no false-alarm rate, and no review by it raises a tool's tier",
+    "rates": null,
+    "run": null,
+    "bar": "every planted case flagged for its reason, and at most 1 false alarm in 6 clean cases",
+    "set": {
+     "version": "1-written",
+     "cases": 18,
+     "planted": 10,
+     "clean": 8,
+     "runnable_today": true,
+     "window": {
+      "from": "2026-11-20",
+      "through": "2027-02-18"
+     }
+    }
+   }
+  },
+  "/api/v1/education/assessment": {
+   "endpoint": "/api/v1/education/assessment",
+   "tool": "education_assessment",
+   "discipline": "education",
+   "review": {
+    "tier": "unreviewed",
+    "label": "Unreviewed",
+    "known": true,
+    "records_counted": 0,
+    "records_not_counted": 0,
+    "of_tiers": [
+     "Checked by rule",
+     "Reviewed by Workstation's specialist agent",
+     "Signed by a qualified person"
+    ],
+    "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+   },
+   "person": {
+    "option": "A qualified person's review is an option for anything this tool gives. Workstation does not arrange one. When a person signs a review of this tool, it is recorded as the third tier, with their credential as they stated it.",
+    "warranted_when": "Before a mark, a judgement or a plan from it counts for a learner, or is used with a child, a qualified teacher checks it.",
+    "release": "Release is the Owner's switch. A released tool may answer on the review of Workstation's calibrated specialist agent alone, and each answer then says that no qualified person reviewed it.",
+    "kept_by_the_ruling": null,
+    "basis": "The release sentence is the Owner's ruling of 2026-10-12 (P5.15). When a person is warranted is Workstation's own statement (W925): it claims no professional's role, and it does not say that any person has reviewed anything."
+   },
+   "reviewer": {
+    "agent": "education-reviewer",
+    "discipline": "education",
+    "calibrated": false,
+    "known": true,
+    "reason": "never_run",
+    "label": "Uncalibrated",
+    "basis": "never run on its calibration set (version 1-written: 10 planted cases, 8 clean), so it has no catch rate and no false-alarm rate, and no review by it raises a tool's tier",
+    "rates": null,
+    "run": null,
+    "bar": "every planted case flagged for its reason, and at most 1 false alarm in 6 clean cases",
+    "set": {
+     "version": "1-written",
+     "cases": 18,
+     "planted": 10,
+     "clean": 8,
+     "runnable_today": true,
+     "window": {
+      "from": "2026-11-20",
+      "through": "2027-02-18"
+     }
+    }
+   }
+  },
+  "/api/v1/education/feedback": {
+   "endpoint": "/api/v1/education/feedback",
+   "tool": "education_feedback",
+   "discipline": "education",
+   "review": {
+    "tier": "unreviewed",
+    "label": "Unreviewed",
+    "known": true,
+    "records_counted": 0,
+    "records_not_counted": 0,
+    "of_tiers": [
+     "Checked by rule",
+     "Reviewed by Workstation's specialist agent",
+     "Signed by a qualified person"
+    ],
+    "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+   },
+   "person": {
+    "option": "A qualified person's review is an option for anything this tool gives. Workstation does not arrange one. When a person signs a review of this tool, it is recorded as the third tier, with their credential as they stated it.",
+    "warranted_when": "Before a mark, a judgement or a plan from it counts for a learner, or is used with a child, a qualified teacher checks it.",
+    "release": "Release is the Owner's switch. A released tool may answer on the review of Workstation's calibrated specialist agent alone, and each answer then says that no qualified person reviewed it.",
+    "kept_by_the_ruling": null,
+    "basis": "The release sentence is the Owner's ruling of 2026-10-12 (P5.15). When a person is warranted is Workstation's own statement (W925): it claims no professional's role, and it does not say that any person has reviewed anything."
+   },
+   "reviewer": {
+    "agent": "education-reviewer",
+    "discipline": "education",
+    "calibrated": false,
+    "known": true,
+    "reason": "never_run",
+    "label": "Uncalibrated",
+    "basis": "never run on its calibration set (version 1-written: 10 planted cases, 8 clean), so it has no catch rate and no false-alarm rate, and no review by it raises a tool's tier",
+    "rates": null,
+    "run": null,
+    "bar": "every planted case flagged for its reason, and at most 1 false alarm in 6 clean cases",
+    "set": {
+     "version": "1-written",
+     "cases": 18,
+     "planted": 10,
+     "clean": 8,
+     "runnable_today": true,
+     "window": {
+      "from": "2026-11-20",
+      "through": "2027-02-18"
+     }
+    }
+   }
+  }
  }
 }
