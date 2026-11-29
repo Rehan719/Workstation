@@ -88885,7 +88885,9 @@ def test_w1080_p518_a_party_is_a_person_or_a_registered_body_and_an_agreements_s
     e = plain(ex.json())["facts"][3]
     assert e["recorded"] and (e["entered_by"], e["version"], e["hash"], e["signed_on"]) == (who["one"], 2, h2, yday), e
     assert e["entered_at"] and e["evidence"] == ex_body["evidence"] and e["formalities_met"] == ex_body["formalities_met"]
-    assert e["formalities_the_law_requires"] is None and e["law_basis"] == _ag.LAW_NOT_READ and e["of_current_text"] is True
+    #  CHANGED ON PURPOSE by W1812 (2026-11-29, P5.18 clause 8): the law basis names the three execution rows read on
+    #  2026-11-20 and what each did not read; it said they had not been read
+    assert e["formalities_the_law_requires"] is None and e["law_basis"] == _ag.law_basis() and e["of_current_text"] is True
     assert act("executed", ex_body).status_code == 409
     fixed = act("text", {"text": text2 + " A third.", "from_hash": h2}, method="put")
     assert fixed.status_code == 409 and "a variation is an agreement record of its own" in fixed.json()["detail"]
@@ -104205,8 +104207,10 @@ def test_w1195_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the_
     for tid in ("partnership_deed", "lease_deed", "deed_of_trust", "transfer_deed"):  # held first, as the draft form
         #  holds a deed (second review S5)
         r = client.post("/api/v1/law/matter/assemble", json={"template_id": tid})
+        #  CHANGED ON PURPOSE by W1812 (2026-11-29, P5.18 clause 8): the hold's reason carries the row it rests on
+        #  and the day that row was read (held_reason())
         assert r.status_code == 409 and r.json()["detail"] == (
-            f"'{tid}' is held and is not assembled here: {_sp.HELD_REASON} For help from a person, see "
+            f"'{tid}' is held and is not assembled here: {_sp.held_reason()} For help from a person, see "
             f"{_sp.HELP_PLACES}. Nothing here is legal advice."), (tid, r.status_code, r.text[:300])
     assert _stored() == before, "an artefact was stored under an id that names a reserved document or a deed"
     for tid in ("nda", "witness_statement", "et1_claim"):

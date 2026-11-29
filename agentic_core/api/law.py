@@ -215,7 +215,7 @@ async def matter_assemble(req: AssembleRequest, user: dict | None = Depends(get_
     #  refused, before anything is assembled or stored, saying what the screen read
     if specialist.held_for_a_qualified_read(req.template_id):
         raise HTTPException(status_code=409, detail=(
-            f"'{req.template_id}' is held and is not assembled here: {specialist.HELD_REASON} "
+            f"'{req.template_id}' is held and is not assembled here: {specialist.held_reason()} "
             f"For help from a person, see {specialist.HELP_PLACES}. Nothing here is legal advice."))
     _kind = specialist.reserved_match(req.template_id, as_id=True)
     if _kind:
@@ -526,11 +526,11 @@ async def generate_document(req: GenerateRequest):
     #  W714 (OWNER RULING 2026-10-13) - a deed is held until a qualified person has read the Schedule. Refused
     #  here, before anything is composed, so the page and the resource runner receive the same answer.
     from agentic_core.legal.specialist import HELD_REASON as _held_reason, held_for_a_qualified_read as _held
-    from agentic_core.legal.specialist import HELP_PLACES as _help1194
+    from agentic_core.legal.specialist import HELP_PLACES as _help1194, held_reason as _sp_held_reason   # W1812
     if _held(req.template_id):
         #  W1194 (review R6) - the hold says where help is, as the reserved refusal does; its reason is W714's
         raise HTTPException(status_code=409, detail=(
-            f"'{req.template_id}' is held and is not generated here: {_held_reason} "
+            f"'{req.template_id}' is held and is not generated here: {_sp_held_reason()} "
             f"For help from a person, see {_help1194}. Nothing here is legal advice."))
     #  W1194 (P5.18 clause 4) - THE DRAFT FORM DRAFTS ONLY THE TEMPLATES IT LISTS. Any other id was composed from
     #  the generic prompt below, so a land transfer or a contract for the sale of land,
