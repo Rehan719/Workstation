@@ -133326,7 +133326,7 @@ def test_w1750_a_page_left_open_across_another_tabs_sign_in_sends_no_act_and_sho
     read = lambda rel: (src / rel).read_text(encoding="utf-8").replace("\r\n", "\n")  # noqa: E731
 
     def code(text):                                    # the code alone: no // or /* */ comment
-        text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+        text = _slash_star_restored(re.sub(r"/\*.*?\*/", "", _slash_star_masked(text), flags=re.S))   # W872's pair
         return "\n".join(re.sub(r"(^|\s)//.*$", r"\1", ln) for ln in text.splitlines())
 
     #  S1. one place each: axios or window.fetch
