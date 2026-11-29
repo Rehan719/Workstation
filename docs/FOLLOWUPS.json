@@ -30143,11 +30143,14 @@
       "severity": "high",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1695",
       "note": "",
       "slot_source": "P5.1: the isolation rows FU-1262 and FU-1263 (W1075, W1077) are this item's; this is their kind",
-      "tier": 1
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1695: a metabolic cycle's user_projects stage (agentic_core/economy/metabolism.py) reads its venture candidates through the entity's owner. agentic_core/economy/ventures.py cycle_reader(vsb_id) hands real_candidates the account of the owner the entity's record carries (owner_id, the field W320's economy check reads; the account read from the users store as get_current_user reads one), so the rule is user_can_access's, as W442 applies it to the candidates route: an owner's cycle scores, names and records only the owner's own projects and living entities, an administrator's every person's. Both paths reach that stage: POST /api/v1/economy/cycle and the heartbeat's rotation (living_vsbs.operate_vsb through governed_cycle_sync). The federation view W442 kept for the cycle's internal path is kept with sign-in off (the cycle is as it was and says nothing new) and for an entity whose record names no owner (with sign-in on only an administrator may cycle or read one); an owner with no account reads only their own, and an entity whose record cannot be read is read as no one's (the curated demo set stands in). With sign-in on the answer says whose view it read (candidates_read_as), naming no one. GET /api/v1/economy/ventures/portfolio, and the board pack that reads it, answers a position recorded earlier in a record the owner cannot read without its name or id, counted with what was invested in it, what reached it and what came back from it under withheld_positions (so invested_total, funded_total_wst and returns_total reconcile with the holdings shown), and last_funding the same; the store keeps it as written, and the board pack's venture block carries withheld_positions beside the count and the total (W1695 review 2). What it names is the owner's own harvest and the demo set: a record the stores no longer hold (a project its owner deleted, a record that cannot be read, an entity off the living roster) is read as one naming no owner, which user_can_access gives administrators only, so it is withheld from everyone else (W1695 review 1; test_w1695 deletes A's project and the twin's position in it stays withheld). GET /api/v1/economy/ventures/candidates reads the same view as the entity's next cycle. The split, the platform fee (W1124) and the Capital Fund's posting are made before the stage and read no candidate: test_w1695 holds a twin entity's cycle, run with the federation view the base read, to the same intake, reserve, profit, fee (posted), split base, split by stage, fund contribution, owner share and venture budget on the same revenue, and the Capital Fund's total moved by exactly the capital_fund stage on the route, the twin and the heartbeat's path; the owner's view is the federation view less what the owner cannot read, in order, so an entity whose candidates were all its own scores what it scored before. test_w1695 drives two accounts and a canary in A's entity name and project title: B's cycle by the route and by operate_vsb (revenue recorded as a sale of its listing records it, virtual WST) names none of A's records in its answer, its portfolio or its recorded positions, and A's own cycle names A's project. The cut of each store to its first 40 records before the owner's view is read is registered as its own row (W1695 part 2, P5.1, medium)."
     },
     {
       "id": "FU-1993",
@@ -30661,6 +30664,23 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P5.1: the cost of W1694's narrowing (FU-1994 part 1) of the listings to a person's own records, which is that item's work"
+    },
+    {
+      "id": "FU-2022",
+      "title": "A cycle's venture candidates are cut to the first 40 projects and living entities before the owner's view is read, so other people's records crowd out the owner's own",
+      "why": "Found in W1695 (2026-11-28), which closes FU-1992: a metabolic cycle's user_projects stage now reads its candidates through the entity's owner (ventures.cycle_reader hands real_candidates the owner's account, and user_can_access keeps what that owner may read). real_candidates in agentic_core/economy/ventures.py cuts each store to its first 40 records BEFORE that rule is applied: _all_projects()[:cap], the 40 newest projects of every person, and list(_living().items())[:cap], the first 40 entities on the living roster, which are the oldest. With sign-in on, an owner's own projects older than every person's 40 newest, and the owner's own living entities past the roster's first 40, are never scored: other people's records crowd them out, and the stage's share goes to what is left of the owner's, or to the curated demo set, from which no investee is credited (§12 credits only a live entity). On a site with more than one person this is the common case, not the edge: anyone whose entities join the roster after its first 40 never has them scored, so the §12 credit to their own live entities never happens, and another account can push an owner's projects out of the 40 newest by saving 40 of its own (the store is read newest saved first). So what an owner's cycle and candidates panel show moves with other people's activity, naming no one: another account's saving changes which of the owner's own projects are candidates and whether the demo set stands in (W1695 review 2). The candidates panel then shows the demo set while saying it is shown only when the platform is empty. Virtual WST, and nothing is named or credited to another person (W1695 review 1 raised the row from low to medium for that reach). The federation view (sign-in off, an administrator's entity, an entity whose record names no owner) is cut exactly as before. GET /api/v1/economy/ventures/candidates reads the same harvest. W1695 leaves the cut where it is: moving it after the rule changes what the candidates route answers every person and reads up to every entity record on the roster per cycle, where it read 40. ACCEPT: with sign-in on, a cycle scores up to 40 of the projects and up to 40 of the living entities its entity's owner may read, whatever stands before them in the stores; the federation view is cut as it is today (the same 40 of each, in the same order); the candidates route answers the same harvest; held by a guard that puts more than 40 of another person's records before the owner's own.",
+      "source": "W1695 (FU-1992: a cycle's venture candidates read through the entity's owner), building it",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/economy/ventures.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1, as FU-1992 (W1695): the isolation rows FU-1262 and FU-1263 (W1075, W1077) are this item's, and this is how far the owner's view of a cycle's candidates reaches"
     }
   ],
   "routes": [

@@ -519,12 +519,20 @@ class EconomicMetabolism:
         ventures_alloc = None
         try:
             if splits.get("user_projects", 0.0) > 0:
-                from .ventures import VentureIntelligence, record_positions, real_candidates
+                from .ventures import VentureIntelligence, cycle_reader, record_positions, real_candidates
                 # §6 — competitively select from the platform's REAL projects + living VSB offspring
                 # (deterministic metrics from live state); the curated demo set only when the
                 # platform is empty (honestly flagged via using_demo_candidates).
-                cands = real_candidates(exclude_vsb=self.vsb_id)
+                #  W1695 (FU-1992) - READ THROUGH THE ENTITY'S OWNER, on every path that runs a cycle (the route and
+                #  the heartbeat's rotation both come here). With no user this was the federation view, which with
+                #  sign-in on scored every person's projects and entities, named them in this answer and recorded
+                #  them in this entity's portfolio. The split, the platform fee and the Capital Fund's posting are
+                #  made above, before this stage, and read no candidate, so none of them moves.
+                _reader1695, _read_as1695 = cycle_reader(self.vsb_id)
+                cands = real_candidates(exclude_vsb=self.vsb_id, user=_reader1695)
                 ventures_alloc = VentureIntelligence(cands or None).allocate(splits["user_projects"])
+                if _read_as1695:                       # sign-in on: whose view was read, said without anyone's name
+                    ventures_alloc["candidates_read_as"] = _read_as1695
                 record_positions(self.vsb_id, ventures_alloc)
                 #  W623 (FU-539, M1 v9 R6.0) — THE FUNDING STATE IS READ BACK, NOT ASSUMED. allocate() is written
                 #  before anything is funded and stamps every position "recorded_unfunded"; record_positions then
