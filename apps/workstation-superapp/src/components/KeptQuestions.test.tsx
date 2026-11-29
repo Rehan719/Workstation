@@ -2,6 +2,13 @@
 // (KeptQuestions.fixture.json, captured by S/w1744_capture.py on a fresh root with made-up accounts and questions):
 // the list, a delete that takes a row and shows the server's sentence, a refused delete said in the server's words, a
 // failed read said as a failure (never an empty list), and nothing drawn with sign-in off.
+// Capture (W1769): KeptQuestions.fixture.json - its capture script is not kept; how it was captured: W1744 (merged
+// round M18; W1745 and W1758): KeptQuestions.fixture.json captured from the app's own routes on a fresh root with
+// made-up accounts and questions, sign-in on by monkeypatch only, as a pytest file run after M18's guards: two Law
+// questions asked, the kept rows listed, a delete of an unknown row refused and one row deleted, the list after, the
+// store made unreadable and read, and the list asked for with sign-in off. Its script (w1744_capture.py) is not kept in
+// the tree: it names the build machine's scratch folder as where it writes the two fixtures, which no tracked file may
+// name (test_w1769's screen of a kept script: a machine's path).
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';

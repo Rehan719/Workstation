@@ -134,6 +134,15 @@
     "w1673_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/components/KeptQuestions.fixture.json": {
+   "written_by": [
+    "W1744"
+   ],
+   "how": "W1744 (merged round M18; W1745 and W1758): KeptQuestions.fixture.json captured from the app's own routes on a fresh root with made-up accounts and questions, sign-in on by monkeypatch only, as a pytest file run after M18's guards: two Law questions asked, the kept rows listed, a delete of an unknown row refused and one row deleted, the list after, the store made unreadable and read, and the list asked for with sign-in off. Its script (w1744_capture.py) is not kept in the tree: it names the build machine's scratch folder as where it writes the two fixtures, which no tracked file may name (test_w1769's screen of a kept script: a machine's path).",
+   "not_kept": [
+    "w1744_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/components/LearnTeachModule.fixture.json": {
    "written_by": [
     "W1068"
@@ -525,6 +534,15 @@
    ],
    "scripts": [
     "scripts/round_tools/captures/w1005_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/MyWeek.fixture.json": {
+   "written_by": [
+    "W1744"
+   ],
+   "how": "W1744 (merged round M18; W1802): MyWeek.fixture.json captured from the app's own routes on a fresh root with made-up accounts and a made-up week, sign-in on by monkeypatch only, as a pytest file run after M18's guards: the held answer, then (opened in the capture's own process only) the empty list, nothing shared, an entry written and read back, shared with one account, and what that account sees. Its script (w1744_capture.py) is not kept in the tree: it names the build machine's scratch folder as where it writes the two fixtures, which no tracked file may name (test_w1769's screen of a kept script: a machine's path).",
+   "not_kept": [
+    "w1744_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/OperationalExcellence.fixture.json": {
@@ -1291,6 +1309,7 @@
   "w1706_capture.py": "it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch",
   "w1722_capture.py": "its code builds an address on an outside host",
   "w1729_capture_consent.py": "it imports the Quran content provider's module, which only the religious-domain API may import (test_w1724's census of its uses)",
+  "w1744_capture.py": "it names the build machine's scratch folder as where it writes the two fixtures, which no tracked file may name (test_w1769's screen of a kept script: a machine's path)",
   "w1773_capture_listen.py": "it stands in for the Quran content provider's module, which only the religious-domain API may import (test_w1724's census of its uses)"
  }
 }

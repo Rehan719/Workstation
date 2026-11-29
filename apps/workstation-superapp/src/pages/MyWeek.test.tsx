@@ -2,6 +2,13 @@
 // captured by S/w1744_capture.py on a fresh root with made-up accounts and a made-up week): held, the page shows the
 // route's held sentence and nothing else; opened (in the capture's own process only), it writes an entry, reads it
 // back and shares that one entry with one account.
+// Capture (W1769): MyWeek.fixture.json - its capture script is not kept; how it was captured: W1744 (merged round M18;
+// W1802): MyWeek.fixture.json captured from the app's own routes on a fresh root with made-up accounts and a made-up
+// week, sign-in on by monkeypatch only, as a pytest file run after M18's guards: the held answer, then (opened in the
+// capture's own process only) the empty list, nothing shared, an entry written and read back, shared with one account,
+// and what that account sees. Its script (w1744_capture.py) is not kept in the tree: it names the build machine's
+// scratch folder as where it writes the two fixtures, which no tracked file may name (test_w1769's screen of a kept
+// script: a machine's path).
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
