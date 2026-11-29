@@ -431,10 +431,33 @@ TEACHING_SCREEN = (
     "it reads whenever it is asked for is read whoever it is for ('a curriculum overview for parents'), and the first "
     "'for' after a document's name may belong to another phrase ('a parents' guide to our Quran classes for children' "
     "is read as for children); and it does not read a misspelt word or another language's word for the lesson ('Wirte "
-    "a lesson plan', 'a dars', 'a halaqa'); and a word it reads as turning to another subject stops the ask's reach, "
-    "so 'RE' before the document's name is read as 're', regarding, and the ask is not read ('Write a Year 7 RE "
-    "lesson on prayer', 'an RE worksheet on wudu'), though 'a lesson on prayer for my RE class' is (W1689's review "
-    "2). A general document "
+    "a lesson plan', 'a dars', 'a halaqa'). RE or RS, the name schools give Religious Education or Religious "
+    "Studies, typed in capitals or as R.E. or R.S. and not followed by a colon, is read as the subject's "
+    "name, not as 're', regarding, which turns to another subject (W1699; W1689's review 2 found it read so and the "
+    "ask composed), and so are Religious Education and Religious Studies spelled out with a capital R: before the "
+    "document's name it does not stop the ask's reach ('Write a Year 7 RE lesson on prayer', 'an RE worksheet on "
+    "wudu', 'RE lesson plan on the Quran for Year 5'); just before the name of a document read only for learners, "
+    "or with a word joined to it by a hyphen between, that name followed by the sentence's end or a joining word, "
+    "it says that the document is for them unless the first 'for' after its name names others ('an RE quiz on "
+    "wudu', 'a Religious Education quiz on the Quran'), though not with another word between ('an RE department "
+    "guide', 'an RE revision quiz') or other words after that name ('an RE presentation to governors', 'an RE "
+    "guide to wudu'), and such a document is read whoever it is meant for when no 'for' says ('an RE presentation "
+    "on our Islam provision'), each one the reader reaches, not the field's first only ('Write a summary on our "
+    "trip. Then write an RE quiz on wudu.'; W1699's review 2); each field being read on its own, a title or a type "
+    "that is only the name and such a document is read so whatever the brief says of whom it is for ('RE "
+    "Overview', 'Governors' RE Presentation'), as is one whose 'for' stands in a later sentence ('Write an RE "
+    "presentation on Ramadan. It is for the governors.'); after the name it says which learners ('a quiz on wudu "
+    "for my RE class') or, alone after a 'for' and before the sentence's end or a joining word, that they are "
+    "learners ('slides for RE on salah'), whatever RE names there, the department or someone's initials ('a guide "
+    "for RE on marking the coursework', 'a presentation for RE for the governors', 'notes for R.S. on the Ramadan "
+    "rota'), though not after a 'for' and other words with no learners named after it ('a quiz on wudu for GCSE "
+    "RE'); so each is read as 'a "
+    "lesson plan on prayer for my RE class' is. A syllabus the name stands before is read as before, the name "
+    "stopping the reach there, since a syllabus sets out what a course covers and is not a lesson's content ('a "
+    "GCSE RE syllabus outline' is composed, though a syllabus asked for with no RE before its name is read as "
+    "teaching); 're' typed otherwise, 're:', 'RE:' and 'regarding' still turn to another subject ('Write something "
+    "re the lesson plans'); and RE in capitals meaning regarding, with no colon, is read as the subject's name, as "
+    "RE, RS, R.E. and R.S. meaning anything else are (someone's initials). A general document "
     "about religion is not read as teaching and is composed (the ruling of 2026-10-10).")
 
 
@@ -455,7 +478,116 @@ def teaching_asked(text: Any, opening: bool = True, asking: bool = True) -> Opti
             continue
         return " ".join(m.group(0).split())
     return (_asked1685(text, _TEACHING1685, opening=opening, asking=asking)
-            or _asked1685(text, _FOR_LEARNERS1685, after=_for_learners1685, opening=opening, asking=asking))
+            or _asked1685(text, _FOR_LEARNERS1685, after=_for_learners1685, opening=opening, asking=asking)
+            or _subject_named1699(text, opening, asking))      # W1699 - RE, the subject's name, read as such
+
+
+
+#  ══ W1699 (P5.12) - "RE", THE NAME SCHOOLS GIVE RELIGIOUS EDUCATION, IS READ AS THE SUBJECT'S NAME ════════════════
+#  The fold reads "RE" as "re", which _BREAK1685 holds as "regarding" ("a note re the budget"), so an ask's reach
+#  stopped at it and "Write a Year 7 RE lesson on prayer" was composed (W1689's review 2: 0 of 115 such asks refused,
+#  82 of the same subjects asked "for my RE class"); "for my RE class" did not say a quiz was for a class, and "R.E."
+#  was read as two sentences. A field that names its subject so - RE or RS in capitals, R.E. or R.S., or Religious
+#  Education or Religious Studies spelled out with a capital R (W1699's review 1: "a Religious Education quiz on the
+#  Quran" and "for my Religious Education class" were composed; the capital keeps the field read below, which is
+#  folded, from naming it again), not followed by a colon (an email's "RE:" is regarding; an "RE-themed quiz" names the
+#  subject) - is read again by the reader's own functions, each such name read as the subject's: as a
+#  word that says which learners and never stops the reach (_WHICH1699, which the words between 'for' and the
+#  learners hold: "for my RE class" says a class); alone after a 'for' and before the sentence's end or a joining
+#  word, as the learners themselves (_WHO1699: "slides for RE on salah"); and just before the name of a document read
+#  only for learners (or with a word joined to it by a hyphen between, "an RE-themed quiz"), that name followed by the
+#  sentence's end or a joining word as a field's opening document is, as saying it is for them unless the first 'for'
+#  after its name names others ("an RE quiz on wudu"). W1699's review 1: read with any word between the name and the
+#  document's and any words after the document's, "an RE department guide", "an RE subject leader's summary", "an RE
+#  presentation to governors" and "RE notes from the department meeting" on a subject the rule flags were refused,
+#  general documents the ruling keeps. W1699's review 2: such a document is judged where the reader reaches it, as
+#  W1685's own 'for' is (_Placed1699), so an earlier ask for one the name does not stand before ("Write a summary on
+#  our trip. Then write an RE quiz on wudu.") no longer hides a later ask; the build read the field's first such ask
+#  only and let it go when the name did not stand before its document. A syllabus
+#  the name stands before ("a GCSE RE syllabus outline") is read as before, the name stopping the reach there: a
+#  syllabus sets out what a course covers, not a lesson's content. "re" typed otherwise, "re:", "RE:" and "regarding"
+#  still turn to another subject; TEACHING_SCREEN says so.
+_SUBJECT1699 = re.compile(r"(?<![^\W_])(?:R\.\s?[ES]\.?|R[ES]|R(?i:eligious\s+(?:education|studies)))"
+                          r"(?![^\W_])(?!\s*:)")
+_NAME1699 = "re1699"           # where such a name stands while the field is folded: one word, replaced below
+_WHICH1699, _WHO1699 = "religious", "pupils"
+
+
+class _Placed1699:
+    """W1699's review 2 - W1685's documents read only for learners (_FOR_LEARNERS1685), matched as they are, the place
+    of the last one asked about kept, so that the reading's AFTER knows which document's sentence it is given: the
+    reader asks AFTER of a document just after matching it there (_asked1685's _named), and a document that fails it
+    stops that ask's reach and the next ask is read, as for W1685's own 'for'."""
+
+    def __init__(self) -> None:
+        self.at = -1
+
+    def match(self, f: str, pos: int = 0) -> Any:
+        self.at = pos
+        return _FOR_LEARNERS1685.match(f, pos)
+
+
+def _for_them1699(rest: str) -> bool:
+    """W1699 - the document's name is followed by the sentence's end or a joining word (W1685's _OPENS1685, as a field's
+    opening document is read; W1699's review 1), and the first 'for' after it that says whom names learners, or none
+    says whom: W1685's own rule (_for_learners1685), read with learners after the rest of the sentence."""
+    return ((rest.split(" ", 2)[1:2] or [""])[0] in _OPENS1685
+            and _for_learners1685(rest + "for " + _WHO1699 + " "))
+
+
+def _subject_named1699(text: Any, opening: bool = True, asking: bool = True) -> Optional[str]:
+    """W1699 (P5.12) - the words that ask for teaching for learners in a field that names its subject as RE or RS (or
+    Religious Education or Religious Studies spelled out, W1699's review 1), read by the reader's own functions with
+    each such name read as the subject's and not as 're', regarding (the comment above says how); None when the field
+    names it so nowhere or no ask is read so, which is NOT a clearance. The words are the field's, the name as typed
+    (its dots read as the fold reads them), so _as_typed1685 finds them. Each look ahead is bounded, as the reader's
+    are."""
+    import unicodedata
+    typed = unicodedata.normalize("NFKC", str(text or ""))
+    found = list(_SUBJECT1699.finditer(typed))
+    names = [" ".join(re.findall(r"[a-z0-9]+", m.group(0).casefold())) for m in found]
+    if not names:
+        return None
+    joined = [typed[m.end():m.end() + 1] == "-" for m in found]     # "RE-themed": a word joined to the name
+    words = _fold1685(_SUBJECT1699.sub(" " + _NAME1699 + " ", typed)).split()
+    at = [i for i, w in enumerate(words) if w == _NAME1699][:len(names)]
+    shown, read, start = list(words), list(words), [0]
+    for w in words:
+        start.append(start[-1] + len(w) + 1)        # where the space before each word is, in the folded field
+    folded = " " + " ".join(words) + " "
+    for i, name in zip(at, names):
+        shown[i] = name
+        #  the nearest document's name the reach would meet after the name, of either kind W1685 reads
+        end = start[min(i + 2 + _REACH1685, len(words))] + 1
+        docs = [m for m in (_TEACHING1685.search(folded, start[i + 1], end),
+                            _FOR_LEARNERS1685.search(folded, start[i + 1], end)) if m]
+        doc = min(docs, key=lambda m: m.start()) if docs else None
+        if doc and doc.group(0).startswith(" syllab"):
+            read[i] = "re"                          # before a syllabus: read as before, the reach stops there
+        elif i and words[i - 1] == "for" and (words[i + 1] if i + 1 < len(words) else "") in _OPENS1685:
+            read[i] = _WHO1699                     # "for RE" alone: the learners
+        else:
+            read[i] = _WHICH1699                    # which learners; never a word that stops the reach
+    f = " " + " ".join(read) + " "
+    near = [0]
+    for w in read:
+        near.append(near[-1] + len(w) + 1)          # where the space before each word is, in the field as read
+    #  W1699's review 1 - where a document's name stands just after a name: the next word, or the one after it when a
+    #  word is joined to the name by a hyphen ("an RE-themed quiz")
+    just = {near[j] for i, hyphen in zip(at, joined)
+            for j in range(i + 1, min(i + 3 if hyphen else i + 2, len(read)))}
+
+    def _span(said: str) -> range:
+        first = f.count(" ", 0, max(0, f.find(" " + said + " ")))
+        return range(first, first + len(said.split()))
+    said = teaching_asked(f, opening, asking)
+    if not said:
+        #  a document read only for learners, the name standing just before it and no 'for' after it naming others,
+        #  judged at each such document the reader reaches (W1699's review 2)
+        placed = _Placed1699()
+        said = _asked1685(f, placed, after=lambda rest: placed.at in just and _for_them1699(rest), opening=opening,
+                          asking=asking)
+    return " ".join(shown[j] for j in _span(said)) if said else None
 
 
 def _load() -> List[Dict[str, Any]]:
