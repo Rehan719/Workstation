@@ -69942,7 +69942,9 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         "scripts/purge_memory_contamination.py": "a one-time Owner-run remediation",
         "scripts/round_tools/patch.py": "an editing helper", "scripts/followups.py": "the register CLI",
         "scripts/night_sim.py": "a forecast", "scripts/plan_night.py": "a plan generator",
-        "scripts/session_forecast.py": "a forecast", "scripts/soak_organism.py": "a long-running soak driver"}
+        "scripts/session_forecast.py": "a forecast", "scripts/soak_organism.py": "a long-running soak driver",
+        #  W1722 (M09, 2026-11-28): the Quran content scan reports tracked files by path only
+        "scripts/quran_content_scan.py": "a scan of tracked files, reported by path only"}
     _tracked = _sp.run(["git", "ls-files", "scripts/*.py", "scripts/round_tools/*.py", "scripts/*.mjs"],
                        cwd=_root, capture_output=True, text=True, check=True).stdout.split()
     assert _tracked, "git listed no scripts, so the census examined nothing"
