@@ -103380,10 +103380,20 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
             ("POST", V + "/review-gates/{stage}/decision"): ("test_w1207",),
             ("POST", ES + "/retire"): ("test_w1207",),
             ("POST", ES + "/sign"): ("test_w934", "test_w1207")}
-    assert mixed == set(HELD), ("an entity route with a second path parameter is not named with the test that holds "
-                                "it, or a named one is gone", sorted(mixed ^ set(HELD)))
+    #  CHANGED ON PURPOSE by the M11 base fix (W1800, W1801; 2026-11-29): M11's people routes add two to the class.
+    #  The second person is driven on both here (B2b); the first person's answer, the positive control, is
+    #  test_w1800's (a seat filled) and test_w1801's (a run released), which open H26 for the Owner's review accounts
+    P = "/api/v1/people/{vsb_id}"
+    HELD_M11 = {("PUT", P + "/seats/{seat_id}/fill"): ("test_w1800", "test_w1207"),
+                ("POST", P + "/pay-runs/{run_id}/release"): ("test_w1801", "test_w1207"),
+                #  CHANGED ON PURPOSE by M28's base fix (W1803; 2026-11-29): a posting's reversal, driven in B2b
+                ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse"): ("test_w1803", "test_w1207")}
+    assert mixed == set(HELD) | set(HELD_M11), ("an entity route with a second path parameter is not named with the "
+                                                "test that holds it, or a named one is gone",
+                                                sorted(mixed ^ (set(HELD) | set(HELD_M11))))
     suite = pathlib.Path(__file__).read_text(encoding="utf-8")
-    assert all(f"\ndef {t}_" in suite for ts in HELD.values() for t in ts), "a test named for a route is not in the suite"
+    assert all(f"\ndef {t}_" in suite for ts in (*HELD.values(), *HELD_M11.values()) for t in ts), (
+        "a test named for a route is not in the suite")
     SLASH = ("GET", V + "/mobile/page/")                 # the phone app's own address: no second parameter, same handler
     assert SLASH in mounted and SLASH not in mixed
 
@@ -103468,6 +103478,24 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
         if canary in r2.text or who["one"] in r2.text:
             wrong.append((key, "the second person was answered with the first person's canary or name"))
     assert wrong == [], wrong
+    #  B2b (the M11 base fix, 2026-11-29): the two people routes, driven as the second person on the first person's
+    #  entity and on an id naming none, with values the routes accept; each answers 404 exactly as the id naming none
+    M11_DRIVE = {("PUT", P + "/seats/{seat_id}/fill"): ({"seat_id": "dir_finance"}, {"kind": "none"}),
+                 ("POST", P + "/pay-runs/{run_id}/release"): ({"run_id": "run-000000000000"}, None),
+                 ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse"): (
+                     {"posting_id": "w1207-no-posting"}, {"reason": "w1207 a made-up reason"})}
+    assert set(M11_DRIVE) == set(HELD_M11), "a held people route is not driven"
+    for (method, tmpl), (fills, body) in M11_DRIVE.items():
+        got = {}
+        for eid in (vid, missing):
+            path = tmpl.replace("{vsb_id}", eid)
+            for n, v in fills.items():
+                path = path.replace("{" + n + "}", v)
+            r = client.request(method, path, headers=H["two"], json=body)
+            seen.append((method, path, "two", r.status_code))
+            got[eid] = (r.status_code, norm(r.text, eid), r.text)
+        assert got[vid][0] == 404 and got[vid][:2] == got[missing][:2], ((method, tmpl), got[vid][:2], got[missing][:2])
+        assert canary not in got[vid][2] and who["one"] not in got[vid][2], ((method, tmpl), "the first person's canary")
 
     #  B3. nothing of the first person's changed under the second person's calls
     rec = _vs._load_vsb(vid)
