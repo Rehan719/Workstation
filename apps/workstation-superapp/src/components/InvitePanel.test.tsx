@@ -11,6 +11,7 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import InvitePanel, { INVITE_ROLES, SEND_IT_YOURSELF } from './InvitePanel';
+import captured from './InvitePanel.fixture.json';   // W1673 - the tester-roles route's answers
 
 type Reply = { status: number; body: unknown };
 const ok = (body: unknown): Reply => ({ status: 200, body });
@@ -121,5 +122,84 @@ describe('the invite page, rendered against the invite route\'s answers', () => 
     render(<InvitePanel />);
     await invite();
     expect(await screen.findByText(/The link made for this email address before no longer works\./)).toBeTruthy();
+  });
+});
+
+// W1673 - the tester roles, against what GET /api/v1/auth/tester-roles answered on a fresh store with sign-in on
+// (InvitePanel.fixture.json, captured by w1673_capture.py: on a machine that is no tester sandbox, and inside one). The
+// select offers the roles the route says can be invited here, so the child learner only inside a sandbox; the
+// synthetic AI tester's box sends the mark; a person's invitation sends neither. An invitation's answer is written in
+// the shape the invite route answers, its link's token a made-up stand-in.
+describe('the tester roles on the invite page, against what the tester-roles route answered (W1673)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    localStorage.clear();
+    sessionStorage.clear();
+  });
+
+  function serveTesters(roles: Reply, made: Reply = INVITED) {
+    const calls: { method: string; url: string; body?: unknown }[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      const method = (init?.method ?? 'GET').toUpperCase();
+      calls.push({ method, url, body: init?.body ? JSON.parse(String(init.body)) : undefined });
+      const r = url === '/api/v1/auth/me' ? AN_ADMIN
+        : url === '/api/v1/auth/tester-roles' ? roles
+        : method === 'POST' && url === '/api/v1/auth/invite' ? made
+        : { status: 404, body: { detail: `not served in this test: ${method} ${url}` } };
+      return { ok: r.status < 400, status: r.status, statusText: '', json: async () => r.body };
+    }));
+    return calls;
+  }
+  const offered = () => Array.from((screen.getByLabelText('Tester role') as HTMLSelectElement).options).map(o => o.value);
+  const LABEL: string = captured.tester_roles.body.ai_simulated_label;
+
+  it('offers the roles the route says can be invited here, the child learner only inside a tester sandbox', async () => {
+    const outside: any[] = captured.tester_roles.body.roles;
+    const inside: any[] = captured.tester_roles_sandbox.body.roles;
+    expect(outside.find(r => r.id === 'child-learner')?.invitable_here).toBe(false);
+    expect(inside.find(r => r.id === 'child-learner')?.invitable_here).toBe(true);
+    serveTesters(captured.tester_roles);
+    const { unmount } = render(<InvitePanel />);
+    await waitFor(() => expect(offered()).toContain('teacher'));
+    expect(offered()).toEqual(['', ...outside.filter(r => r.invitable_here).map(r => r.id)]);
+    expect(offered()).not.toContain('child-learner');
+    unmount();
+    serveTesters(captured.tester_roles_sandbox);
+    render(<InvitePanel />);
+    await waitFor(() => expect(offered()).toContain('child-learner'));
+    expect(offered()).toEqual(['', ...inside.map(r => r.id)]);
+  });
+
+  it('a synthetic AI tester invited in a tester role sends the role and the mark, and the answer says them', async () => {
+    const calls = serveTesters(captured.tester_roles, ok({ ...(INVITED.body as object),
+      username: 'ai-tester-teacher@example.com', name: 'AI tester (Teacher)', tester_role: 'teacher', synthetic: true }));
+    render(<InvitePanel />);
+    await waitFor(() => expect(offered()).toContain('teacher'));
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'AI tester (Teacher)' } });
+    fireEvent.change(screen.getByLabelText('Email address'), { target: { value: 'ai-tester-teacher@example.com' } });
+    fireEvent.change(screen.getByLabelText('Tester role'), { target: { value: 'teacher' } });
+    fireEvent.click(screen.getByLabelText('Synthetic AI tester'));
+    await waitFor(() => expect(screen.getByTestId('invite-synthetic-label').textContent)
+      .toBe(`Its account and every record it makes are marked: ${LABEL}`));
+    fireEvent.click(screen.getByRole('button', { name: 'Create the invitation' }));
+    await waitFor(() => expect(screen.getByTestId('invite-made-tester').textContent)
+      .toBe(`Tester role: Teacher. A synthetic AI tester: ${LABEL}`));
+    expect(calls.filter(c => c.method === 'POST')).toEqual([{ method: 'POST', url: '/api/v1/auth/invite', body: {
+      name: 'AI tester (Teacher)', email: 'ai-tester-teacher@example.com', role: 'reviewer', tester_role: 'teacher',
+      synthetic: true } }]);
+  });
+
+  it('says a tester-roles read that failed, offers no tester role, and sends a person\'s invitation as before', async () => {
+    const calls = serveTesters({ status: 403, body: { detail: 'Admin access required.' } });
+    render(<InvitePanel />);
+    await waitFor(() => expect(screen.getByTestId('invite-tester-roles-note').textContent).toBe(
+      'The tester roles could not be read (Failed (HTTP 403): Admin access required.), so this page invites a person in '
+      + 'no tester role.'));
+    expect(offered()).toEqual(['']);
+    await invite();
+    await waitFor(() => expect(screen.queryByTestId('invite-link')).not.toBeNull());
+    expect(screen.queryByTestId('invite-made-tester')).toBeNull();
+    expect(calls.filter(c => c.method === 'POST').map(c => c.body)).toEqual([
+      { name: 'A Made-up Reviewer', email: 'reviewer@example.com', role: 'reviewer' }]);
   });
 });

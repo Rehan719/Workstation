@@ -552,11 +552,19 @@ def _refuse_what_a_reviewer_may_not(user: dict, request) -> None:
 def reviewer_mark(record):
     """W1672 - a record whose owner (owner_id) is a reviewer's account carries owner_role "reviewer", so it is told
     apart from a real user's. Read from the users store at the write, with sign-in on; a mark once written is kept.
-    Returns the record, so a store writes reviewer_mark(record)."""
+    Returns the record, so a store writes reviewer_mark(record).
+    W1673 - when that account is a synthetic AI tester's, the record also carries ai_simulated true and the account's
+    tester role (agentic_core/auth/testers.py), read in the same one read of the users store; every other record is
+    marked as before, and a person's carries no such key."""
     if isinstance(record, dict) and record.get(REVIEWER_MARK) != REVIEWER_ROLE and auth_enabled():
         owner = record.get("owner_id")
-        if isinstance(owner, str) and owner and is_reviewer(_load_users().get(owner)):
+        acct = _load_users().get(owner) if isinstance(owner, str) and owner else None
+        if is_reviewer(acct):
             record[REVIEWER_MARK] = REVIEWER_ROLE
+            from agentic_core.auth import testers as _testers          # W1673
+            if _testers.is_synthetic(acct):
+                record[_testers.AI_SIMULATED] = True
+                record[_testers.TESTER_ROLE_FIELD] = _testers.tester_role_of(acct)
     return record
 
 
@@ -1070,12 +1078,18 @@ async def self_serve_signup(req: SignupRequest, request: Request = None):
 async def me(current_user: dict | None = Depends(get_current_user)):
     if not auth_enabled():
         return {"auth_enabled": False, "message": "Single-user mode — no auth required."}
+    if not isinstance(current_user, dict):           # W1673 (test_w868) - a call from code passes no person
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    from agentic_core.auth import testers as _testers  # W1673
     return {
         "user_id": current_user["user_id"],
         "username": current_user["username"],
         "role": current_user["role"],
         "created_at": current_user["created_at"],
         "api_keys_count": len(current_user.get("api_keys", [])),
+        #  W1673 - the account's tester role (one of the eleven, or none) and whether it is a synthetic AI tester's
+        "tester_role": _testers.tester_role_of(current_user),
+        "synthetic": _testers.is_synthetic(current_user),
     }
 
 
@@ -1137,6 +1151,7 @@ async def revoke_api_key(key_id: str, current_user: dict | None = Depends(get_cu
 @router.get("/users")
 async def list_users(_admin: dict = Depends(require_admin)):
     """List all users. Admin only."""
+    from agentic_core.auth import testers as _testers  # W1673
     users = _load_users_strict()                 # W1710 - an unreadable store is said, never listed as empty
     return {
         "users": [
@@ -1148,6 +1163,9 @@ async def list_users(_admin: dict = Depends(require_admin)):
                 #  W1672 - whether the account's access was revoked, and when
                 "access_revoked": access_revoked(u),
                 "revoked_at": (u.get(REVOKED) or {}).get("at") if isinstance(u.get(REVOKED), dict) else None,
+                #  W1673 - its tester role (one of the eleven, or none) and whether it is a synthetic AI tester's
+                "tester_role": _testers.tester_role_of(u),
+                "synthetic": _testers.is_synthetic(u),
                 #  W1706 - an account under a name no account may hold is said, and kept (no key on any other)
                 **_name_held_said(u["username"]),
             }

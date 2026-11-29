@@ -2,11 +2,13 @@
  "me_reviewer": {
   "status": 200,
   "body": {
-   "user_id": "bce2205f-7902-4d29-818a-91ffac39cf9c",
+   "user_id": "f09a2c1a-f51d-4d62-a8bd-b985e8930673",
    "username": "w1672-reviewer",
    "role": "reviewer",
-   "created_at": "2026-11-27T21:34:00Z",
-   "api_keys_count": 0
+   "created_at": "2026-11-28T14:31:36Z",
+   "api_keys_count": 0,
+   "tester_role": null,
+   "synthetic": false
   }
  },
  "me_admin": {
@@ -16,18 +18,20 @@
    "username": "w1672-owner",
    "role": "admin",
    "created_at": "2026-11-27T21:00:00Z",
-   "api_keys_count": 0
+   "api_keys_count": 0,
+   "tester_role": null,
+   "synthetic": false
   }
  },
  "feedback_kept": {
   "status": 200,
   "body": {
    "status": "kept",
-   "feedback_id": "0da33486de64",
+   "feedback_id": "518b7621eb9c",
    "page": "/law",
    "owner_id": "w1672-reviewer",
    "owner_role": "reviewer",
-   "left_at": "2026-11-27T21:34:01Z"
+   "left_at": "2026-11-28T14:31:37Z"
   }
  },
  "feedback_refused": {

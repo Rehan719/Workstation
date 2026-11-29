@@ -7486,6 +7486,13 @@ PHASE P4 — THE OWNER'S HAND (Tier 4; delivered_by: owner-switch; pre-flights b
       model only, for those requests); W1697 builds that call and closes the row. Decision 1, its timeline estimate:
       the AI tester passes about mid to late January, then the live pass; the real invitations in February
       (FU-1998).
+      UPDATED 2026-11-28 (W1673): wave 3 re-scoped (W1683's notes said W1673 could split or re-scope it): W1673 the
+      tester roles, W1674 the feedback workflow per role, W1675 the sandbox and the persona run, W1676 the findings and
+      the loop; the testers' row's why names the earlier numbering. The eleven main tasks are in
+      agentic_core/auth/testers.py, proposed by the round design, not ruled when the round was designed; the Owner
+      accepted the design's recommendations on 2026-11-28 (about 14:15) and asked that AI reviewers carry out tasks
+      on the platform that can be replayed for calibration, verification and quality checks, so each main task is
+      written there as a task that can be replayed, as data.
       OWNER RULING 2026-11-28 (about 14:15 UK time, in chat: the nine decisions of that afternoon's update and the
       testers' direction accepted) (W1740), in the Owner's words: "Owner decisions I want to go with your
       recommendations, also for testers I want AI Agent reviewers to be carrying out tasks on Workstation that you can

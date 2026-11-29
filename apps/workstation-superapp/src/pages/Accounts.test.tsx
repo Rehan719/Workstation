@@ -1,5 +1,7 @@
 // W1672 - the administrator's accounts page, against what the routes answered on a fresh store with sign-in on
-// (Accounts.fixture.json, captured by w1672_capture.py: the accounts of a made-up administrator, reviewer and user
+// (Accounts.fixture.json, captured by w1672_capture.py, and again by w1673_capture.py once /users said each account's
+// tester role and synthetic mark, with users_testers: the accounts after a synthetic AI tester and a made-up person
+// were invited in tester roles. The accounts of a made-up administrator, reviewer and user
 // before and after the reviewer's access was revoked, the revoke route's answer, its answer for a name no account
 // holds, and the list's refusal to the reviewer). Every account is listed with its role and whether it can sign in;
 // "Revoke access" is offered for each that is not an administrator's, asks once, posts to the account's own revoke
@@ -9,7 +11,7 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import captured from './Accounts.fixture.json';
-import { Accounts } from './Accounts';
+import { AI_SIMULATED_LABEL, Accounts } from './Accounts';
 
 type Answer = { status: number; body: any };
 const USERS = '/api/v1/auth/users';
@@ -95,5 +97,25 @@ describe('Accounts, the administrator\'s page (W1672)', () => {
     await waitFor(() => expect(screen.getByTestId('accounts-read-failed').textContent).toBe(
       `The accounts could not be read: Failed (HTTP ${captured.users_refused.status}): ${captured.users_refused.body.detail}`));
     expect(screen.queryByRole('button', { name: 'Revoke access' })).toBeNull();
+  });
+
+  //  W1673 - each account's tester role, and a synthetic AI tester's labelled in the label's own words
+  it('shows each account\'s tester role, and labels a synthetic AI tester\'s account AI-simulated', async () => {
+    serve(captured.users_testers);
+    render(<Accounts />);
+    const users: any[] = captured.users_testers.body.users;
+    const ai = users.find(u => u.synthetic === true && u.tester_role);
+    const person = users.find(u => u.synthetic === false && u.tester_role);
+    expect(Boolean(ai && person)).toBe(true);
+    await waitFor(() => expect(within(row(ai.username)).getByTestId('account-ai-simulated').textContent)
+      .toBe(AI_SIMULATED_LABEL));
+    expect(within(row(ai.username)).getByTestId('account-tester-role').textContent).toBe(`Tester role ${ai.tester_role}`);
+    expect(within(row(person.username)).getByTestId('account-tester-role').textContent)
+      .toBe(`Tester role ${person.tester_role}`);
+    expect(within(row(person.username)).queryByTestId('account-ai-simulated')).toBeNull();
+    for (const u of users.filter(x => !x.tester_role && !x.synthetic)) {
+      expect(within(row(u.username)).queryByTestId('account-tester-role')).toBeNull();
+      expect(within(row(u.username)).queryByTestId('account-ai-simulated')).toBeNull();
+    }
   });
 });

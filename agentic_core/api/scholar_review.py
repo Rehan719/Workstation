@@ -370,6 +370,21 @@ NONE_READ = ("none: an item awaiting or holding a scholar's decision is read by 
              "administrator only, and no item records who submitted it, so none can be shown as yours")
 
 
+#  W1673 - a tester's account (one in a tester role, or a synthetic AI tester's) never approves or returns religious
+#  content, on the roster or not (the Owner, 2026-11-27): both decisions refuse it before anything is read or written
+TESTER_DECIDES_NOT = ("A tester's account (one in a tester role, or a synthetic AI tester's) never approves or returns "
+                      "religious content, on the roster or not; nothing was recorded.")
+
+
+def _refuse_a_tester(user) -> None:
+    """W1673 - refuse a decision by a tester's account. A tester role of any value, or the synthetic mark read as
+    testers.is_synthetic reads it (any doubt is synthetic), is a tester's."""
+    from agentic_core.auth import testers as _testers
+    if isinstance(user, dict) and (user.get("tester_role") is not None or _testers.tester_role_of(user)
+                                   or _testers.is_synthetic(user)):
+        raise HTTPException(status_code=403, detail=TESTER_DECIDES_NOT)
+
+
 def _reader(user) -> Optional[str]:
     """W1698 - how this caller reads the review store: "everyone" (sign-in off, or an administrator - user_can_access on
     a record naming no one), "scholar" (an account on the roster, by waiting._reviewer, the platform's rule for whom a
@@ -485,6 +500,7 @@ async def scholar_review_retire(scholar_id: str, req: RetireRequest, user: dict 
 @router.post("/decide")
 async def scholar_review_decide(req: DecisionRequest, user: dict | None = Depends(get_current_user)):
     if auth_enabled():
+        _refuse_a_tester(user)                   # W1673 - before the account's name is compared
         me = user.get("username") if isinstance(user, dict) else None
         if me != req.scholar_id:
             raise HTTPException(status_code=403, detail=(
@@ -532,6 +548,7 @@ def scholar_pack_document(user: dict | None = Depends(get_current_user)):
 def scholar_pack_decide(req: PackDecisionRequest, user: dict | None = Depends(get_current_user)):
     from agentic_core.religious_domain.approval_pack import decide as _decide_pack
     if auth_enabled():
+        _refuse_a_tester(user)                   # W1673 - before the account's name is compared
         me = user.get("username") if isinstance(user, dict) else None
         if me != req.scholar_id:
             raise HTTPException(status_code=403, detail=(
