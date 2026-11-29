@@ -646,6 +646,13 @@ app.include_router(refine_api.router, dependencies=[_Depends(_get_current_user)]
 from agentic_core.api import user_workspace as user_workspace_api
 app.include_router(user_workspace_api.router, dependencies=[_Depends(_get_current_user)])
 
+#  W1692 (P5.9) - the Owner's sole-trader pack: a ledger from a bank's CSV export and a Self Assessment self-employment
+#  summary. Its router carries its own gate (pack_gate, then pack_owner): on the Owner's own install with sign-in off
+#  (not a production deployment), or with sign-in on where the machine's own setting SOLE_TRADER_PACK_ENABLED turns it
+#  on, and then for the administrator alone; a machine where it is off answers 404 (agentic_core/api/sole_trader.py)
+from agentic_core.api import sole_trader as sole_trader_api
+app.include_router(sole_trader_api.router, dependencies=[_Depends(_get_current_user)])
+
 # ── Health ────────────────────────────────────────────────────────────────────
 
 import datetime

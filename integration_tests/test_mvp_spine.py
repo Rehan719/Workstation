@@ -116678,7 +116678,10 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
     assert {("GET", "/api/v1/auth/users"), ("POST", "/api/v1/auth/users/{username}/revoke")} <= set(admin_ops)
     roles_ts = (src / "lib/roles.ts").read_text(encoding="utf-8")
     admin_pages = re.findall(r"'([\w-]+)'", roles_ts[roles_ts.index("export const ADMIN_PAGES"):].split(";", 1)[0])
-    assert sorted(admin_pages) == ["accounts", "admin", "organism", "sovereign-evolution"], admin_pages
+    #  W1692 (2026-11-28), CHANGED ON PURPOSE: the Owner's sole-trader pack is an administrator's page too. Its routes
+    #  answer the administrator alone by their own gate (agentic_core/api/sole_trader.py), not require_admin, so the
+    #  census above does not reach them, and the page is listed by hand
+    assert sorted(admin_pages) == ["accounts", "admin", "organism", "sole-trader", "sovereign-evolution"], admin_pages
     app_tsx = (src / "App.tsx").read_text(encoding="utf-8")
     imports = {m.group(2) or m.group(1): m.group(3) for m in re.finditer(
         r"import \{ (\w+)(?: as (\w+))? \} from '\./(pages/[^']+)'", app_tsx)}
@@ -122112,3 +122115,847 @@ def test_w1689_the_teaching_routes_read_a_curly_apostrophe_marks_and_the_widened
         assert len(got) == 1 and got[0]["slot"] == "P5.12" and got[0]["files"][:1] == [files], (start, got[:1])
         assert got[0]["status"] == "open" or str(got[0].get("closed_by") or "") > "W1689", got[0]["status"]
     _dv._save(kept)
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1692 - the Owner's sole-trader pack, part 1: a ledger from a bank's CSV export and a self-employment summary
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1692_the_sole_trader_pack_reads_a_bank_export_counts_only_what_the_owner_confirms_and_ties_to_the_pence(
+        client, tmp_path, monkeypatch):
+    """W1692 (P5.9; the Owner's direction and rulings of 2026-11-28: sole trader first, the work done in-house, the
+    Owner alone signs in, submits, pays and verifies identity; decision 11: the pack runs on the Owner's own install,
+    its records on the Owner's machine, and it is off on the public server unless the Owner turns it on). Part 1 of 2,
+    driven through the real routes on made-up figures only (no real bank line, name, account number or address):
+    1. THE RECORDS: under the data root, in a folder of their own, written whole by the tree's atomic write helper,
+       and the folder is ignored by git;
+    2. THE BANK EXPORT: the common shapes are read (a date, a description and an amount; a date, a description, a paid
+       in and a paid out; a preamble above the header row; a semicolon's columns; the usual date forms and money with
+       a pound sign and thousands; a debit/credit column beside an unsigned amount), and a line keeps its date,
+       description and amount only (a balance is not read); read twice, it adds nothing; each file it cannot read
+       whole is refused in a sentence and nothing is written (among them a figure such as 1,234.56 split by a comma
+       outside quotes, a totals or balance row, a sign inside brackets, a debit/credit mark that is not DR or CR);
+    3. NOTHING IS SUMMARISED UNTIL CONFIRMED: every imported line waits; the summary counts none of them;
+    4. APPEND-ONLY: a wrong entry is answered by a reversal entry carrying the opposite amount, the first entry kept
+       byte for byte, and the totals follow; nothing is edited or deleted at any step; the refusals (a second
+       confirmation, a reversal of a reversal or of a reversed entry, an unknown id, a category the pack has not, no
+       reason, a note too long) write nothing; receipts are not stored, a note only;
+    5. INTEGER PENCE: every amount is an int, read as text (amounts a float would round wrong among them), and the
+       summary's totals tie to the ledger exactly, recomputed here from the export's text with Decimal; a ledger whose
+       entries and lines differ is refused, not shown;
+    6. THE ALLOWANCE COMPARED: both profits shown and the lower named (the allowance lower, the expenses lower, the
+       two equal, and an income under the allowance, which deducts no more than the income);
+    7. EVERY RATE, THRESHOLD AND DEADLINE carries the GOV.UK page it was read from and the date it was read, or says
+       NOT READ and carries no figure; a tax year no page was read for carries none;
+    8. THE GATE: with sign-in on, a caller who is not signed in is refused 401 first, as on every asking route
+       (W683); with the setting off every route answers 404 to anyone signed in, the administrator too, and writes
+       nothing; with the setting on, 403 to an account that is not the administrator's, and the Owner's answers to
+       the administrator; with sign-in off, the Owner's answers; the setting is read as the word true only, is off by
+       default and is set nowhere in the tree; every route of the pack is gated;
+    9. THE SENTENCE: every answer of the pack, every refusal among them, says prepared, checked, not advice, the
+       Owner is responsible and nothing is filed by the platform;
+    10. THE PAGE: in the Owner's area (App.tsx, the sidebar, roles.ts's administrator's pages), its rendered test's
+        answers are what the routes answer, the times aside, and it says the same sentence;
+    11. NO FILE IN THE TREE holds anything shaped like a UK bank sort code and account number pair, or a National
+        Insurance number.
+    review 2: a figure split by a comma outside quotes is refused in a row of the header's own width too (1,234.56 was
+    read as £1.00 where a bank leaves off an empty last cell); a line not yet settled (a pending block, a status of
+    pending or reverted), a currency other than GBP, a fee in a column of its own, a time given in a zone and a space
+    inside a figure are refused; a no-break space is read; Debit/Credit marks under any column name give the
+    direction; a sort code and account number pair in a description is masked before it is kept; the import's answer
+    says the date order with the earliest and latest date, and which sign was read as paid in; a confirmation names
+    the line's date and amount, held against the line's own, and its answer says them with what the entry does; and a
+    production deployment with sign-in off never serves the pack, whatever the setting."""
+    import copy
+    import decimal
+    import json
+    import pathlib
+    import re
+    import subprocess
+    import uuid
+
+    from fastapi.routing import APIRoute
+
+    from agentic_core import config as _config
+    from agentic_core.api import sole_trader as st
+    from agentic_core.api import sole_trader_pages as pg
+    from agentic_core.auth import core
+    root = pathlib.Path(__file__).resolve().parents[1]
+    src = root / "apps/workstation-superapp/src"
+    read = lambda rel: (root / rel).read_text(encoding="utf-8")  # noqa: E731
+    API = "/api/v1/sole-trader"
+    SAID = st.SAID
+    data = tmp_path / "data"
+    real_data_path = _config.data_path
+    under = lambda d: (lambda *parts: d.joinpath(*parts))  # noqa: E731
+    monkeypatch.setattr(st, "data_path", under(data))
+    monkeypatch.setattr(_config, "data_path", under(data))
+    monkeypatch.delenv("AUTH_ENABLED", raising=False)
+    monkeypatch.delenv(st.SETTING, raising=False)
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
+    assert SAID == ("Prepared, checked, not advice: the Owner is responsible for every figure entered with HMRC, and "
+                    "nothing is filed by the platform.")
+
+    #  every answer of the pack is kept, to hold the sentence on each (9)
+    answered = []
+
+    def call(method, path, **kw):
+        r = client.request(method, API + path, **kw)
+        answered.append((method, path, r.status_code, r.json()))
+        return r
+
+    writes = []
+    real_write = st.atomic_write_json
+
+    def spy(path, obj, *a, **k):
+        writes.append((pathlib.Path(path), json.dumps(obj, sort_keys=True)))
+        return real_write(path, obj, *a, **k)
+    monkeypatch.setattr(st, "atomic_write_json", spy)
+    held = lambda: json.loads(st.store_path().read_text(encoding="utf-8"))  # noqa: E731
+    raw = lambda: st.store_path().read_bytes() if st.store_path().exists() else b""  # noqa: E731
+
+    #  1. THE RECORDS: a folder of its own under the data root, ignored by git
+    assert st.store_path() == data / "sole_trader_pack" / "ledger.json" == _config.data_path(st.FOLDER, st.LEDGER)
+    assert (st.FOLDER, st.LEDGER) == ("sole_trader_pack", "ledger.json")
+    assert "    return data_path(FOLDER, LEDGER)\n" in read("agentic_core/api/sole_trader.py")
+    assert real_data_path(st.FOLDER, st.LEDGER) == pathlib.Path(_config.settings.data_dir) / "sole_trader_pack" / "ledger.json"
+    assert 'data_dir: str = field(default_factory=lambda: os.getenv("DATA_DIR", "data"))' in read("agentic_core/config.py")
+    assert "data/sole_trader_pack/" in read(".gitignore").splitlines(), "the pack's folder has no rule of its own"
+    for rel in ("data/sole_trader_pack/ledger.json", "data/sole_trader_pack/"):
+        ig = subprocess.run(["git", "-C", str(root), "check-ignore", "-q", "--no-index", rel], capture_output=True)
+        assert ig.returncode == 0, (rel, "is not ignored by git")
+    tracked = subprocess.run(["git", "-C", str(root), "ls-files", "data/sole_trader_pack"], capture_output=True, text=True)
+    assert tracked.returncode == 0 and tracked.stdout.strip() == "", "a record of the pack is tracked"
+
+    #  2. THE BANK EXPORT, in the common shapes (made-up figures; the descriptions say so)
+    CSV_A = ("Date,Description,Amount,Balance\n"
+             "07/04/2026,W1692 made-up client fee,1200.00,1450.00\n"
+             "08/04/2026,W1692 made-up stationery,-4.35,1445.65\n"
+             "09/04/2026,W1692 made-up train fare,-0.29,1445.36\n"
+             "10/04/2026,W1692 made-up groceries,-23.10,1422.26\n"
+             "11/04/2026,W1692 made-up move to savings,-100.00,1322.26\n"
+             "\n")
+    CSV_B = ("W1692 made-up statement\nPeriod,April 2026\n\n"
+             "Transaction Date,Transaction Type,Transaction Description,Debit Amount,Credit Amount,Balance\n"
+             "12 Apr 2026,FPI,W1692 made-up second fee,,\"£1,250.50\",2572.76\n"
+             "2026-04-13,DEB,W1692 made-up software,1.15,,2571.61\n"
+             "14-April-26,DEB,W1692 made-up refund to a client,0.29,0.00,2571.32\n")
+    CSV_C = "Date;Details;Money in;Money out\n15.04.2026;W1692 made-up course;;(nought)\n"
+    CSV_C_GOOD = "Date;Details;Money in;Money out\n15.04.2026;W1692 made-up course;;19.99\n"
+    r = call("POST", "/ledger/import", json={"csv": CSV_A})
+    assert r.status_code == 200, r.text[:300]
+    a = r.json()
+    assert (a["read"], a["added"], a["already_held"], a["import_id"]) == (5, 5, 0, "I0001"), a
+    assert a["shape"] == st.SHAPES[0] and a["columns"] == {"date": "Date", "description": "Description", "amount": "Amount"}
+    assert "nothing is counted before" in a["waiting"]
+    #  review 2: (b) the date order read, the earliest and the latest date, and that each would read month first too;
+    #  (c) which sign was read as paid in, with the count and the total each way
+    assert a["dates"] == {"read_as": ["day/month/year"], "earliest": "2026-04-07", "latest": "2026-04-11",
+                          "either_way": True, "two_digit_year": False, "said": (
+        "Dates read as day/month/year: the earliest 2026-04-07, the latest 2026-04-11. No day/month/year date in this "
+        "file has a day above 12, so each would read month first too: check those two against the bank's statement, "
+        "since a file written month first is read wrongly here.")}, a["dates"]
+    assert (a["signs"]["paid_in"], a["signs"]["paid_out"], a["signs"]["nought"]) == (
+        {"count": 1, "total_pence": 120000}, {"count": 4, "total_pence": -12774}, 0), a["signs"]
+    assert a["signs"]["said"].startswith("Signs: an amount above nought is read as paid in and one below nought as paid "
+                                         "out, as a bank's account writes it; 1 line(s) paid in, £1,200.00, and 4 paid "
+                                         "out, £127.74. A card's export that writes a purchase above nought"), a["signs"]
+    r = call("POST", "/ledger/import", json={"csv": CSV_B})
+    assert r.status_code == 200 and r.json()["shape"] == st.SHAPES[1], r.text[:300]
+    assert r.json()["columns"] == {"date": "Transaction Date", "description": "Transaction Description",
+                                   "paid_in": "Credit Amount", "paid_out": "Debit Amount"}, r.json()
+    assert r.json()["dates"]["read_as"] == ["year-month-day", "day month-name year"] and r.json()[
+        "dates"]["two_digit_year"] is True and r.json()["dates"]["said"].endswith(
+        "A two-digit year is read in the 2000s (26 as 2026)."), r.json()["dates"]
+    assert r.json()["signs"]["said"].startswith("Signs: the Credit Amount column is read as paid in and the Debit "
+                                                "Amount column as paid out; 1 line(s) paid in, £1,250.50, and 2 paid "
+                                                "out, £1.44."), r.json()["signs"]
+    bad_c = call("POST", "/ledger/import", json={"csv": CSV_C})
+    assert bad_c.status_code == 422 and "Row 2's paid out '(nought)' is not an amount" in bad_c.json()["detail"]
+    r = call("POST", "/ledger/import", json={"csv": CSV_C_GOOD})
+    assert r.status_code == 200 and r.json()["added"] == 1, r.text[:300]
+    for text, n in ((CSV_A, 5), (CSV_B, 3)):        # read twice, an export adds nothing
+        again = call("POST", "/ledger/import", json={"csv": text})
+        assert again.status_code == 200, again.text[:200]
+        assert (again.json()["added"], again.json()["already_held"], again.json()["import_id"]) == (0, n, None), again.json()
+    lines = held()["lines"]
+    assert len(lines) == 9 and len({ln["line_id"] for ln in lines}) == 9
+    KEPT = {"line_id", "date", "description", "amount_pence", "row", "import_id", "fingerprint", "imported_at",
+            "imported_by"}
+    assert all(set(ln) == KEPT for ln in lines), [sorted(set(ln) - KEPT) for ln in lines]
+    assert not re.search(r"1450\.00|2572\.76|Balance|FPI|DEB", json.dumps(lines)), "a column the pack does not keep was kept"
+    got = {ln["description"]: (ln["date"], ln["amount_pence"]) for ln in lines}
+    assert got == {
+        "W1692 made-up client fee": ("2026-04-07", 120000), "W1692 made-up stationery": ("2026-04-08", -435),
+        "W1692 made-up train fare": ("2026-04-09", -29), "W1692 made-up groceries": ("2026-04-10", -2310),
+        "W1692 made-up move to savings": ("2026-04-11", -10000), "W1692 made-up second fee": ("2026-04-12", 125050),
+        "W1692 made-up software": ("2026-04-13", -115), "W1692 made-up refund to a client": ("2026-04-14", -29),
+        "W1692 made-up course": ("2026-04-15", -1999)}, got
+    #  a float would round these wrong: int(float("4.35") * 100) is 434, int(float("1.15") * 100) is 114
+    assert int(float("4.35") * 100) == 434 and int(float("1.15") * 100) == 114 and int(float("0.29") * 100) == 28
+    assert all(type(ln["amount_pence"]) is int for ln in lines)
+    #  each file it cannot read whole: refused in a sentence, nothing written
+    before = raw()
+    n_writes = len(writes)
+    REFUSED = (
+        ("Item,Cost\nW1692 made-up item,1.00\n", st.NO_HEADER),
+        ("Date,Description,Amount\n31/02/2026,W1692 made-up,1.00\n", "Row 2's date '31/02/2026' is not a date this reads"),
+        ("Date,Description,Amount\n01/05/2026,W1692 made-up,1.005\n", "Row 2's amount '1.005' is not an amount"),
+        ("Date,Description,Amount\n01/05/2026,W1692 made-up,1.5e3\n", "Row 2's amount '1.5e3' is not an amount"),
+        ("Date,Description,Amount\n01/05/2026,W1692 made-up,\n", "Row 2 has no amount"),
+        ("Date,Details,Paid in,Paid out\n01/05/2026,W1692 made-up,1.00,2.00\n", "has both a paid-in and a paid-out"),
+        ("Date,Details,Paid in,Paid out\n01/05/2026,W1692 made-up,,\n", "neither a paid-in nor a paid-out"),
+        ("Date,Details,Paid in,Paid out\n01/05/2026,W1692 made-up,,-2.00\n", "below nought"),
+        ("Date,Description,Amount,Paid in\n01/05/2026,W1692 made-up,1.00,\n", "an amount column and a paid-in"),
+        ("Date,Description,Amount\n01/05/2026,W1692 made-up �,1.00\n", "not UTF-8 text"),
+        ("Date,Description,Amount\n", "holds no transaction"),
+        ("", "The file is empty"),
+        (None, "carries no CSV text"),
+        ("Date,Description,Amount\n" + "01/05/2026,W1692 made-up,1.00\n" * (st.MAX_ROWS + 1), "more than"),
+        #  review 1: a figure split by a comma outside quotes is refused, never read as its first part (1,234.56 as
+        #  £1.00), with or without an empty cell after it; a totals or balance row is not a bank line; a sign inside
+        #  brackets says the direction twice; a debit/credit mark is DR or CR, and agrees with a signed amount
+        ("Date,Description,Amount\n01/05/2026,W1692 made-up fee,1,234.56\n", "do not line up with the header row"),
+        ("Date,Description,Amount,Balance\n01/05/2026,W1692 made-up fee,1,234.56,\n", "do not line up with the header"),
+        ("Date,Details,Paid in,Paid out\n01/05/2026,W1692 made-up shop,,1,234.56\n", "do not line up with the header"),
+        ("Date,Description,Amount\n01/05/2026,W1692 made-up fee,12.00\n31/05/2026,Total,12.00\n",
+         "Row 3 reads as a totals or balance row ('Total')"),
+        ("Date,Details,Paid in,Paid out\n01/05/2026,W1692 made-up fee,12.00,\n31/05/2026,Closing balance,512.00,\n",
+         "reads as a totals or balance row ('Closing balance')"),
+        ("Date,Description,Amount\n01/05/2026,W1692 made-up fee,12.00\n,Totals,12.00\n", "totals or balance row"),
+        ("Date,Description,Amount\n01/05/2026,W1692 made-up,(-12.00)\n", "Row 2's amount '(-12.00)' is not an amount"),
+        ("Date,Description,Amount\n01/05/2026,W1692 made-up,(+12.00)\n", "Row 2's amount '(+12.00)' is not an amount"),
+        ("Date,Description,Amount\n01/05/2026,W1692 made-up,1000000000.00\n", "£1,000,000,000 or more"),
+        ("Date,Description,Amount,DR/CR\n01/05/2026,W1692 made-up,12.00,X\n", "mark 'X' is not DR or CR"),
+        ("Date,Description,Amount,DR/CR\n01/05/2026,W1692 made-up,-12.00,CR\n", "mark 'CR' contradicts"),
+        #  review 2: (a) a figure split by a comma outside quotes in a row of the header's own width (a bank that leaves
+        #  off an empty last cell), in either shape, with two commas too, and a whole amount beside a three-digit balance
+        #  (which cannot be told from one); a line not yet settled; a currency or a fee the amount does not hold; a time
+        #  in a zone; a space inside a figure
+        ("Date,Description,Amount,Balance\n01/05/2026,W1692 made-up fee,1,234.56\n",
+         "its amount '1' and the cell after it '234.56' may be one figure"),
+        ("Date,Description,Paid in,Paid out,Balance\n01/05/2026,W1692 made-up shop,,1,234.56\n",
+         "its paid out '1' and the cell after it '234.56' may be one figure"),
+        ("Date,Description,Amount,Balance,Notes\n01/05/2026,W1692 made-up fee,1,234,567.89\n",
+         "its amount '1' and the cell after it '234' may be one figure"),
+        ("Date,Description,Amount,Balance\n01/05/2026,W1692 made-up fee,5,123.45\n", "Export the file again with its "
+                                                                                    "amounts in quotes"),
+        ("Date,Description,Amount\n,Pending transactions,\n01/05/2026,W1692 made-up shop,-5.00\n",
+         "Row 2 heads a block of transactions not yet settled ('Pending transactions')"),
+        ("Date,Description,Amount,Status\n01/05/2026,W1692 made-up shop,-5.00,Pending\n",
+         "Row 2 is marked 'Pending' in its Status column, not settled"),
+        ("Completed Date,Description,Amount,State\n2026-05-01 10:00:00,W1692 made-up shop,-5.00,REVERTED\n",
+         "marked 'REVERTED' in its State column"),
+        ("Date,Description,Amount,Currency\n01/05/2026,W1692 made-up shop,-5.00,EUR\n", "currency is 'EUR', not GBP"),
+        ("Date,Description,Amount,Fee\n01/05/2026,W1692 made-up shop,-5.00,0.50\n", "carries a fee of '0.50'"),
+        ("Date,Description,Amount\n2026-04-05T23:30:00Z,W1692 made-up shop,-5.00\n", "carries a time zone"),
+        ("Date,Description,Amount\n01/05/2026,W1692 made-up shop,12 50\n", "Row 2's amount '12 50' is not an amount"),
+        ("Date,Description,Amount\n01/05/2026,W1692 made-up shop,-12.00,99\n",
+         "Row 2's cells do not line up with the header row's (a figure such as 1,234.56 written without quotes"),
+    )
+    for text, says in REFUSED:
+        r = call("POST", "/ledger/import", json={"csv": text})
+        detail = r.json().get("detail", "")
+        assert r.status_code == 422 and says in detail and "nothing was imported" in detail.lower(), (
+            says[:40], r.status_code, detail[:200])
+    for body in ("not json", "[1, 2]"):
+        r = call("POST", "/ledger/import", content=body, headers={"Content-Type": "application/json"})
+        assert r.status_code == 422 and "nothing was written" in r.json()["detail"], r.text[:200]
+    assert raw() == before and len(writes) == n_writes, "a refused file wrote something"
+    #  review 1: a debit/credit column gives the direction of an unsigned amount (by its name, or as the one column
+    #  whose every mark is DR or CR), never read as paid in; a column of other marks is not one
+    for text, sign in (("Date,Description,Amount,DR/CR\n01/05/2026,W1692 made-up shop,12.00,DR\n"
+                        "02/05/2026,W1692 made-up fee,50.00,CR\n03/05/2026,W1692 made-up refund,-3.00,DR\n", "DR/CR"),
+                       ("Date,Description,Amount,Type\n01/05/2026,W1692 made-up shop,12.00,dr\n"
+                        "02/05/2026,W1692 made-up fee,50.00,CR\n03/05/2026,W1692 made-up refund,(3.00),DR\n", "Type")):
+        got_s = st.read_export(text)
+        assert [ln["amount_pence"] for ln in got_s["lines"]] == [-1200, 5000, -300] and got_s["columns"]["sign"] == sign, got_s
+    got_s = st.read_export("Date,Description,Amount,Type\n01/05/2026,W1692 made-up shop,-12.00,DEB\n"
+                           "02/05/2026,W1692 made-up fee,50.00,CR\n")
+    assert [ln["amount_pence"] for ln in got_s["lines"]] == [-1200, 5000] and "sign" not in got_s["columns"], got_s
+    got_s = st.read_export("Date,Description,Amount\n01/05/2026,W1692 made-up total of the day,-12.00,\n"
+                           "02/05/2026,W1692 made-up fee,\"1,234.56\",\n")
+    assert [ln["amount_pence"] for ln in got_s["lines"]] == [-1200, 123456], got_s
+    assert st.pence("£999,999,999.99", row=2, what="amount") == 99999999999
+    #  review 2: Debit/Credit marks under a column of any name give the direction (and the letters D and C both); one
+    #  letter alone is another flag; a no-break or narrow space is a space; a space only beside a sign or between
+    #  groups of three digits; a fee of nought and a GBP currency are read
+    for text, sign in (("Date,Description,Amount,Type\n01/05/2026,W1692 made-up shop,12.00,Debit\n"
+                        "02/05/2026,W1692 made-up fee,50.00,CREDIT\n", "Type"),
+                       ("Date,Description,Amount,Transaction Type\n01/05/2026,W1692 made-up shop,12.00,D\n"
+                        "02/05/2026,W1692 made-up fee,50.00,C\n", "Transaction Type")):
+        got_s = st.read_export(text)
+        assert [ln["amount_pence"] for ln in got_s["lines"]] == [-1200, 5000] and got_s["columns"]["sign"] == sign, got_s
+        assert got_s["signs"]["rule"].startswith(f"the {sign} column's DR or Debit is read as paid out"), got_s["signs"]
+    got_s = st.read_export("Date,Description,Amount,Cleared\n01/05/2026,W1692 made-up shop,-12.00,C\n")
+    assert [ln["amount_pence"] for ln in got_s["lines"]] == [-1200] and "sign" not in got_s["columns"], got_s
+    for cell, want in (("£" + chr(160) + "12.00", 1200), ("1" + chr(160) + "234.56", 123456), ("1" + chr(8239) + "234.56",
+                       123456), ("- £12.00", -1200), ("1 234 567.89", 123456789), ("( 12.00 )", -1200)):
+        assert st.pence(cell, row=2, what="amount") == want, (cell, want)
+    for cell in ("12 50", "1 2.00", "1 2345", "12.00 DR"):
+        try:
+            st.pence(cell, row=2, what="amount")
+            raise AssertionError(("a space inside a figure was read", cell))
+        except st.HTTPException as e:
+            assert e.status_code == 422 and "is not an amount" in e.detail, (cell, e.detail)
+    got_s = st.read_export("Completed Date,Description,Amount,Fee,Currency,State\n2026-05-02 10:00:00,W1692 made-up "
+                           "shop,-10.00,0.00,GBP,COMPLETED\n")
+    assert [(ln["date"], ln["amount_pence"]) for ln in got_s["lines"]] == [("2026-05-02", -1000)], got_s
+    #  review 2: a sort code and account number written together in a description, either order, or a UK IBAN, is
+    #  masked before the line is kept (the last four digits stay); a lone eight-digit reference is not
+    made_sc, made_ac = "-".join(("11", "22", "33")), "1234" + "5678"
+    made_iban = "GB" + "29" + "NWBK" + "6016" + "1331" + "9268" + "19"
+    got_s = st.read_export(f"Date,Description,Amount\n01/05/2026,W1692 made-up to {made_sc} {made_ac} savings,-12.00\n"
+                           f"02/05/2026,W1692 made-up from {made_ac} sc {made_sc.replace('-', '')},5.00\n"
+                           f"03/05/2026,W1692 made-up to {made_iban} ref,-1.00\n"
+                           f"04/05/2026,W1692 made-up invoice {made_ac},2.00\n")
+    assert [ln["description"] for ln in got_s["lines"]] == [
+        "W1692 made-up to **-**-** ****5678 savings", "W1692 made-up from ****5678 sc **-**-**",
+        "W1692 made-up to GB** **** 6819 ref", f"W1692 made-up invoice {made_ac}"], got_s["lines"]
+    #  review 2: (b) a file whose days are all 12 or under is said to read month first too; one with a day above 12 is
+    #  not; (c) a card's export whose every line is above nought is said so
+    got_s = st.read_export("Date,Description,Amount\n04/01/2026,W1692 made-up shop,12.00\n04/02/2026,W1692 made-up "
+                           "shop,3.00\n")
+    assert (got_s["dates"]["earliest"], got_s["dates"]["latest"], got_s["dates"]["either_way"]) == (
+        "2026-01-04", "2026-02-04", True), got_s["dates"]
+    assert got_s["signs"]["said"].endswith("Every line of this file was read as paid in.") and "A card's export that "\
+        "writes a purchase above nought is read the account's way here" in got_s["signs"]["said"], got_s["signs"]
+    assert st.read_export("Date,Description,Amount\n13/04/2026,W1692 made-up shop,-1.00\n")["dates"]["either_way"] is False
+    assert st.read_export("Date,Description,Amount\n04/04/2026,W1692 made-up shop,-1.00\n")["dates"]["either_way"] is False
+
+    #  3. NOTHING IS SUMMARISED UNTIL CONFIRMED
+    ledger = call("GET", "/ledger").json()
+    assert all(ln["state"] == "waiting" and ln["category"] is None for ln in ledger["lines"])
+    assert ledger["counts"] == {"lines": 9, "waiting": 9, "confirmed": 0, "entries": 0}
+    assert [c["category"] for c in ledger["categories"]] == list(st.CATEGORY_IDS)
+    assert st.CATEGORY_IDS == ("income", *(f"expense:{s}" for s, _t in pg.EXPENSE_CATEGORIES), "personal", "transfer")
+    assert ledger["receipts"] == st.NO_RECEIPTS and ledger["tax_year_shown"] == "2026-27"
+    s = call("GET", "/summary", params={"tax_year": "2026-27"}).json()
+    assert s["income"]["total_pence"] == 0 and s["expenses_total_pence"] == 0, (s["income"], s["expenses_total_pence"])
+    assert set(s["tie_out"]["by_category_pence"].values()) == {0} and s["tie_out"]["confirmed"]["count"] == 0
+    assert s["tie_out"]["waiting"]["count"] == 9 and s["tie_out"]["ties"] is True
+    assert s["waiting"] == "9 line(s) of this tax year wait for the Owner's category and are not counted."
+    ids = {ln["description"].replace("W1692 made-up ", ""): ln["line_id"] for ln in ledger["lines"]}
+
+    #  4. APPEND-ONLY: confirm, a wrong entry answered by a reversal, confirm again
+    snapshots = []
+
+    def appended():
+        now = held()
+        if snapshots:
+            last = snapshots[-1]
+            assert now["lines"][:len(last["lines"])] == last["lines"], "a line was edited or deleted"
+            assert now["entries"][:len(last["entries"])] == last["entries"], "an entry was edited or deleted"
+        snapshots.append(copy.deepcopy(now))
+        return now
+
+    appended()
+
+    def seen(line_id):      # review 2: the line's date and amount, as the page shows and sends them
+        ln = next(x for x in held()["lines"] if x["line_id"] == line_id)
+        return {"amount_pence": ln["amount_pence"], "date": ln["date"]}
+    confirm = lambda line, cat, note="": call("POST", "/ledger/confirm", json=dict({  # noqa: E731
+        "line_id": ids[line], "category": cat, "note": note}, **seen(ids[line])))
+    r = confirm("client fee", "income", "W1692 made-up: the invoice is in the Owner's own folder")
+    assert r.status_code == 200 and r.json()["entry"]["entry_id"] == "E00001", r.text[:300]
+    assert r.json()["confirmed"] == ("2026-04-07, £1,200.00 paid in, confirmed as Income from the trade (E00001): it "
+                                     "adds £1,200.00 to the income from the trade."), r.json()
+    assert r.json()["receipts"] == st.NO_RECEIPTS and r.json()["entry"]["note"].startswith("W1692 made-up")
+    appended()
+    r = confirm("stationery", "expense:travel")
+    assert r.json()["confirmed"] == ("2026-04-08, £4.35 paid out, confirmed as Car, van and travel expenses (E00002): "
+                                     "it adds £4.35 to Car, van and travel expenses."), r.json()
+    wrong = r.json()["entry"]
+    first_bytes = json.dumps(wrong, sort_keys=True)
+    appended()
+    s = call("GET", "/summary", params={"tax_year": "2026-27"}).json()
+    by = {x["category"]: x["total_pence"] for x in s["expenses"]}
+    assert (s["income"]["total_pence"], by["expense:travel"], by["expense:office-property"]) == (120000, 435, 0), by
+    r = call("POST", "/ledger/reverse", json={"entry_id": wrong["entry_id"], "reason": "W1692 made-up: it is stationery"})
+    assert r.status_code == 200, r.text[:300]
+    rev = r.json()["entry"]
+    assert r.json()["reversed"] == ("2026-04-08, £4.35 paid out, confirmed as Car, van and travel expenses (E00002), is "
+                                    "answered by E00003, which carries the opposite amount."), r.json()
+    assert (rev["kind"], rev["reverses"], rev["amount_pence"], rev["category"], rev["line_id"]) == (
+        "reversal", wrong["entry_id"], 435, "expense:travel", ids["stationery"]), rev
+    now = appended()
+    assert json.dumps(next(e for e in now["entries"] if e["entry_id"] == wrong["entry_id"]), sort_keys=True) == first_bytes
+    assert len(now["entries"]) == 3 and now["lines"] == snapshots[0]["lines"]
+    view = {ln["line_id"]: ln for ln in call("GET", "/ledger").json()["lines"]}
+    assert view[ids["stationery"]]["state"] == "waiting", "a reversed line does not wait again"
+    s = call("GET", "/summary", params={"tax_year": "2026-27"}).json()
+    by = {x["category"]: x["total_pence"] for x in s["expenses"]}
+    assert by["expense:travel"] == 0 and s["tie_out"]["by_category_pence"]["expense:travel"] == 0, by
+    #  the refusals write nothing
+    before = raw()
+    for path, body, code, says in (
+            ("/ledger/reverse", {"entry_id": wrong["entry_id"], "reason": "W1692 again"}, 409, "already reversed"),
+            ("/ledger/reverse", {"entry_id": rev["entry_id"], "reason": "W1692"}, 409, "A reversal is not reversed"),
+            ("/ledger/reverse", {"entry_id": "E99999", "reason": "W1692"}, 404, "No entry"),
+            ("/ledger/reverse", {"entry_id": "E00001", "reason": "  "}, 422, "A reason is needed"),
+            ("/ledger/reverse", {"entry_id": "E00001"}, 422, "A reason is needed"),
+            ("/ledger/confirm", dict({"line_id": ids["client fee"], "category": "income"}, **seen(ids["client fee"])), 409,
+             "already confirmed as income"),
+            ("/ledger/confirm", {"line_id": "L000000000000", "category": "income", "amount_pence": 1,
+                                 "date": "2026-04-07"}, 404, "No line"),
+            ("/ledger/confirm", {"line_id": ids["groceries"], "category": "expense:groceries"}, 422, "not a category"),
+            ("/ledger/confirm", {"line_id": ids["groceries"]}, 422, "not a category"),
+            ("/ledger/confirm", dict({"line_id": ids["groceries"], "category": "personal", "note": "x" * 501},
+                                     **seen(ids["groceries"])), 422, "longer than 500"),
+            ("/ledger/confirm", dict({"line_id": ids["groceries"], "category": "personal", "note": ["W1692"]},
+                                     **seen(ids["groceries"])), 422, "must be text"),
+            #  review 2: a confirmation that does not name the line's date and amount, or names others, writes nothing
+            ("/ledger/confirm", {"line_id": ids["groceries"], "category": "personal"}, 422,
+             "names the line's date and its amount in whole pence"),
+            ("/ledger/confirm", {"line_id": ids["groceries"], "category": "personal", "amount_pence": -2310.0,
+                                 "date": "2026-04-10"}, 422, "names the line's date"),
+            ("/ledger/confirm", {"line_id": ids["groceries"], "category": "personal", "amount_pence": True,
+                                 "date": "2026-04-10"}, 422, "names the line's date"),
+            ("/ledger/confirm", {"line_id": ids["groceries"], "category": "personal", "amount_pence": 2310,
+                                 "date": "2026-04-10"}, 409,
+             "That line is 2026-04-10, £23.10 paid out, not the 2026-04-10, £23.10 paid in confirmed"),
+            ("/ledger/confirm", {"line_id": ids["groceries"], "category": "personal", "amount_pence": -2310,
+                                 "date": "2026-04-11"}, 409, "not the 2026-04-11, £23.10 paid out confirmed")):
+        r = call("POST", path, json=body)
+        assert r.status_code == code and says in r.json()["detail"] and "Nothing was written" in r.json()["detail"].replace(
+            "nothing was written", "Nothing was written"), (path, body, r.status_code, r.text[:200])
+    assert raw() == before, "a refused confirmation or reversal wrote something"
+    effects = []
+    for line, cat in (("stationery", "expense:office-property"), ("train fare", "expense:travel"),
+                      ("groceries", "personal"), ("move to savings", "transfer"), ("second fee", "income"),
+                      ("software", "expense:office-property"), ("refund to a client", "income"),
+                      ("course", "expense:training-courses")):
+        r = confirm(line, cat)
+        assert r.status_code == 200, line
+        effects.append(r.json()["confirmed"].rsplit("): ", 1)[1])
+        appended()
+    assert effects == ["it adds £4.35 to Office, property and equipment.", "it adds £0.29 to Car, van and travel expenses.",
+                       "it is on no page of the summary.", "it is on no page of the summary.",
+                       "it adds £1,250.50 to the income from the trade.", "it adds £1.15 to Office, property and equipment.",
+                       "it takes £0.29 off the income from the trade.", "it adds £19.99 to Training courses."], effects
+    #  no route edits or deletes: the pack's routes are GET and POST only, and none takes a file
+    pack = [rt for rt in client.app.routes if isinstance(rt, APIRoute) and rt.path.startswith(API)]
+    assert sorted((sorted(rt.methods)[0], rt.path) for rt in pack) == [
+        ("GET", f"{API}/ledger"), ("GET", f"{API}/summary"), ("POST", f"{API}/ledger/confirm"),
+        ("POST", f"{API}/ledger/import"), ("POST", f"{API}/ledger/reverse")], [rt.path for rt in pack]
+    assert not any("receipt" in rt.path or "UploadFile" in str(rt.dependant.body_params) for rt in pack)
+
+    #  5. INTEGER PENCE: the totals tie to the ledger exactly, recomputed here from the export's text with Decimal
+    def pence_of(text):
+        t = text.replace("£", "").replace(",", "")
+        return int(decimal.Decimal(t) * 100)
+    cat_of = {"client fee": "income", "stationery": "expense:office-property", "train fare": "expense:travel",
+              "groceries": "personal", "move to savings": "transfer", "second fee": "income",
+              "software": "expense:office-property", "refund to a client": "income", "course": "expense:training-courses"}
+    signed = {"client fee": pence_of("1200.00"), "stationery": -pence_of("4.35"), "train fare": -pence_of("0.29"),
+              "groceries": -pence_of("23.10"), "move to savings": -pence_of("100.00"), "second fee": pence_of("£1,250.50"),
+              "software": -pence_of("1.15"), "refund to a client": -pence_of("0.29"), "course": -pence_of("19.99")}
+    want = {c: 0 for c in st.CATEGORY_IDS}
+    for k, v in signed.items():
+        want[cat_of[k]] += v
+    s = call("GET", "/summary", params={"tax_year": "2026-27"}).json()
+    assert s["tie_out"]["by_category_pence"] == want, (s["tie_out"]["by_category_pence"], want)
+    assert s["income"]["total_pence"] == want["income"] == 245021
+    by = {x["category"]: x["total_pence"] for x in s["expenses"]}
+    assert by == {c: -want[c] for c in st.CATEGORY_IDS if c.startswith("expense:")} and s["expenses_total_pence"] == 2578
+    assert s["not_on_the_pages"] == {"personal_pence": -2310, "transfer_pence": -10000}
+    assert s["tie_out"]["lines"] == {"count": 9, "total_pence": sum(signed.values())} == s["tie_out"]["confirmed"]
+    assert s["tie_out"]["waiting"] == {"count": 0, "total_pence": 0} and s["tie_out"]["ties"] is True
+    assert s["tie_out"]["entries"]["total_pence"] == sum(signed.values()) and s["tie_out"]["entries"]["count"] == 11
+
+    def ints(o, at="summary"):
+        if isinstance(o, float):
+            raise AssertionError(("a float in the pack's answer", at))
+        if isinstance(o, dict):
+            for k, v in o.items():
+                ints(v, f"{at}.{k}")
+        if isinstance(o, list):
+            for i, v in enumerate(o):
+                ints(v, f"{at}[{i}]")
+    ints(s)
+    ints(held(), "ledger")
+    assert "float(" not in _code_only(read("agentic_core/api/sole_trader.py")), "the pack reads money through a float"
+    #  a ledger whose entries and lines differ is refused, not shown
+    good = raw()
+    tampered = json.loads(good)
+    tampered["entries"][0]["amount_pence"] += 1
+    st.store_path().write_text(json.dumps(tampered), encoding="utf-8")
+    r = call("GET", "/summary", params={"tax_year": "2026-27"})
+    assert r.status_code == 409 and "does not tie" in r.json()["detail"] and "E00001" in r.json()["detail"], r.text[:300]
+    #  review 1: a store edited by hand into another shape (a float amount, a category the pack has not) is refused in
+    #  a sentence, 503, never read on into an error of its own or a float in an answer
+    for path_in, key, value in ((("lines", 0), "amount_pence", 435.0), (("entries", 0), "category", "expense:groceries"),
+                                (("lines", 1), "date", "07/04/2026")):
+        shaped = json.loads(good)
+        shaped[path_in[0]][path_in[1]][key] = value
+        st.store_path().write_text(json.dumps(shaped), encoding="utf-8")
+        for where in ("/ledger", "/summary?tax_year=2026-27"):
+            r = call("GET", where)
+            assert r.status_code == 503 and "not in the pack's shape" in r.json()["detail"], (key, where, r.text[:200])
+    st.store_path().write_bytes(good)
+    r = call("GET", "/summary", params={"tax_year": "2026-27"})
+    assert r.status_code == 200
+    for p, obj in writes:
+        assert p == st.store_path(), ("the pack wrote outside its folder", p)
+    assert writes and json.loads(writes[-1][1]) == json.loads(good), "the ledger was not written by the atomic helper"
+    assert not [p for p in (data / st.FOLDER).iterdir() if p.name != st.LEDGER], "the pack left a file beside its ledger"
+
+    #  6. THE ALLOWANCE COMPARED (2026-27 above: the allowance is lower), then in 2025-26, step by step
+    c = s["allowance_compared"]
+    assert (c["profit_with_expenses_pence"], c["allowance_deducted_pence"], c["profit_with_allowance_pence"], c["lower"]) == (
+        242443, 100000, 145021, "allowance"), c
+    assert c["sentence"].startswith("On these figures the trading allowance gives the lower profit, £1,450.21, against "
+                                    "£2,424.43 with the actual expenses.") and "the Owner's choice" in c["sentence"]
+    assert c["rule"] == list(pg.ALLOWANCE_WORDS[1:]) and c["allowance"]["page"] == pg.PAGES["trading-allowance"]["url"]
+    CSV_Y = ("Date,Description,Amount\n"
+             "06/04/2025,W1692 made-up first sale,600.00\n"
+             "07/04/2025,W1692 made-up equipment,-1200.00\n"
+             "08/04/2025,W1692 made-up later sale,1000.00\n"
+             "05/04/2026,W1692 made-up last day's cost,-1000.00\n")
+    assert call("POST", "/ledger/import", json={"csv": CSV_Y}).json()["added"] == 4
+    ids.update({ln["description"].replace("W1692 made-up ", ""): ln["line_id"] for ln in call("GET", "/ledger").json()["lines"]})
+    year = lambda: call("GET", "/summary", params={"tax_year": "2025-26"}).json()["allowance_compared"]  # noqa: E731
+    confirm("first sale", "income")
+    c = year()      # an income under the allowance: no more than the income is deducted
+    assert (c["profit_with_expenses_pence"], c["allowance_deducted_pence"], c["profit_with_allowance_pence"], c["lower"]) == (
+        60000, 60000, 0, "allowance"), c
+    e = confirm("equipment", "expense:office-property").json()["entry"]["entry_id"]
+    c = year()      # expenses above the income: a loss, lower than the allowance's nought
+    assert (c["profit_with_expenses_pence"], c["profit_with_allowance_pence"], c["lower"]) == (-60000, 0, "expenses"), c
+    assert c["sentence"].startswith("On these figures the actual expenses give the lower profit, -£600.00, against £0.00")
+    confirm("later sale", "income")
+    c = year()
+    assert (c["profit_with_expenses_pence"], c["profit_with_allowance_pence"], c["lower"]) == (40000, 60000, "expenses"), c
+    call("POST", "/ledger/reverse", json={"entry_id": e, "reason": "W1692 made-up: a capital item, not this"})
+    confirm("last day's cost", "expense:office-property")
+    c = year()      # the last day of the tax year counts in it; the two profits equal
+    assert (c["profit_with_expenses_pence"], c["profit_with_allowance_pence"], c["lower"]) == (60000, 60000, "equal"), c
+    assert c["sentence"].startswith("On these figures both give the same profit, £600.00.")
+    s25 = call("GET", "/summary", params={"tax_year": "2025-26"}).json()
+    assert (s25["from"], s25["to"], s25["tie_out"]["lines"]["count"], s25["tie_out"]["waiting"]["count"]) == (
+        "2025-04-06", "2026-04-05", 4, 1), s25["tie_out"]
+    assert s25["tie_out"]["ties"] and s25["income"]["total_pence"] == 160000 and s25["expenses_total_pence"] == 100000
+    assert call("GET", "/summary", params={"tax_year": "2026-27"}).json()["tie_out"] == s["tie_out"], "a year leaked"
+    for bad in ("2025-27", "2025", "25-26", "2025-26x"):
+        r = call("GET", "/summary", params={"tax_year": bad})
+        assert r.status_code == 422 and "written like 2025-26" in r.json()["detail"], (bad, r.text[:200])
+
+    #  7. EVERY RATE, THRESHOLD AND DEADLINE carries its page and the date it was read, or NOT READ and no figure
+    FIG = ("pence", "percent")
+
+    def sourced(item, where):
+        if item.get("status") == "NOT READ":
+            assert not any(k in item for k in FIG) and not item.get("date") and item.get("why"), (where, item)
+            return "not read"
+        assert item["page"].startswith("https://www.gov.uk/") and item["read_on"] == pg.READ_ON == "2026-11-28", (
+            where, item)
+        assert item.get("page_status") == "READ" and item.get("page_title") and item.get("words"), (where, item)
+        assert any(isinstance(item.get(k), int) for k in FIG) or item.get("date") or item.get("as_said"), (where, item)
+        return "read"
+    for yr, summ in (("2026-27", s), ("2025-26", s25)):
+        seen = [sourced(x, (yr, "rate", x["what"])) for x in summ["rates"]]
+        seen += [sourced(x, (yr, "check", x["what"])) for x in summ["checks"]]
+        seen += [sourced(x, (yr, "deadline", x["what"])) for x in summ["deadlines"]]
+        seen.append(sourced(summ["allowance_compared"]["allowance"], (yr, "allowance")))
+        assert seen.count("read") >= 10, (yr, seen)
+        for x in summ["expenses"]:
+            assert x["page"].startswith(pg.PAGES["expenses-guide"]["url"] + "/") and x["read_on"] == pg.READ_ON, x
+            assert x["short_pages_box"]["status"] == "NOT READ" and "box" in x["short_pages_box"]["why"], x
+    assert [x["date"] for x in s25["deadlines"] if x.get("date")] == ["2026-10-05", "2026-10-31", "2026-12-30",
+                                                                      "2027-01-31", "2027-01-31"], s25["deadlines"]
+    assert [x.get("status") for x in s["deadlines"]] == [None, "NOT READ"] and s["deadlines"][0]["date"] == "2027-10-05"
+    rates = {(yr, x["what"]): x.get("pence", x.get("percent")) for yr, summ in (("2025-26", s25), ("2026-27", s))
+             for x in summ["rates"]}
+    assert [rates[(yr, pg.FIGURES[(yr, k)]["what"])] for yr in ("2025-26", "2026-27") for k in (
+        "class2-spt", "class2-week", "class4-lpl", "class4-upl", "class4-main", "class4-upper")] == [
+        684500, 350, 1257000, 5027000, 6, 2, 710500, 365, 1257000, 5027000, 6, 2], rates
+    for (yr, key), f in pg.FIGURES.items():
+        assert yr in pg.TAX_YEARS and pg.PAGES[f["page"]]["status"] == "READ" and f.get("words"), (yr, key)
+        assert sum(isinstance(f.get(k), int) for k in FIG) == 1, (yr, key, "a figure is not one integer")
+    for pid, p in pg.PAGES.items():
+        if p["status"] == "READ":
+            assert p["url"].startswith("https://www.gov.uk/") and p["read_on"] == pg.READ_ON and p["last_updated"], pid
+        else:
+            assert p["status"] == "NOT READ" and p["tried_on"] == pg.READ_ON and "was not read" in p["why"], pid
+    assert {pid for pid, p in pg.PAGES.items() if p["status"] == "NOT READ"} == {
+        "short-pages-form-2025-26", "short-pages-notes-2025-26"}
+    s24 = call("GET", "/summary", params={"tax_year": "2024-25"}).json()
+    assert all(x.get("status") == "NOT READ" and not any(k in x for k in FIG) for x in s24["rates"] + s24["checks"]), s24
+    assert s24["allowance_compared"]["lower"] is None and s24["deadlines"][0]["status"] == "NOT READ"
+    #  review 1: a figure the pack does not carry for a year is said as that (the pages read give some figures for
+    #  2024 to 2025, so "no page gives it" would not be true), by its name
+    assert all(x["why"] == ("the pack records this figure for the tax years 2025-26 and 2026-27 only, from the pages "
+                            "read on 2026-11-28; none is recorded for 2024-25") and x["what"] == pg.FIGURES[
+        ("2026-27", k)]["what"] for x, k in zip(s24["rates"], ("class2-spt", "class2-week", "class4-lpl", "class4-upl",
+                                                              "class4-main", "class4-upper"))), s24["rates"]
+    assert "registered before but did not need to send a tax return for the tax year 2024 to 2025" in s25["deadlines"][0][
+        "words"] and "or registered before" in s25["deadlines"][0]["what"]
+    #  review 1: EACH CHECK MAKES ITS PAGE'S OWN TEST - more than (registering, Class 4), at or above (Class 2: the
+    #  guide's "£7,105 or more"), driven at the thresholds on a data root of its own; the guide's rule carries the guide
+    monkeypatch.setattr(st, "data_path", under(tmp_path / "thresholds"))
+    assert call("POST", "/ledger/import", json={"csv": "Date,Description,Amount\n06/04/2026,W1692 made-up sale,7105.00\n"
+                                                        "06/04/2025,W1692 made-up sale,1000.00\n"}).json()["added"] == 2
+    for ln in call("GET", "/ledger").json()["lines"]:
+        assert call("POST", "/ledger/confirm", json={"line_id": ln["line_id"], "category": "income", "amount_pence": ln[
+            "amount_pence"], "date": ln["date"]}).status_code == 200
+    at = {yr: call("GET", "/summary", params={"tax_year": yr}).json()["checks"] for yr in ("2025-26", "2026-27")}
+    told = {yr: [(x["what"].split(":")[0], x["against"], x["figure_pence"], x["test"], x["meets"], x["position"])
+                 for x in at[yr]] for yr in at}
+    assert told["2026-27"] == [
+        ("Gross trading income above which you register for Self Assessment", "gross income from the trade, confirmed",
+         710500, "more than", True, "above it"),
+        ("Class 4", "profit with the actual expenses", 710500, "more than", False, "not above it"),
+        ("Class 2", "profit with the actual expenses", 710500, "at or above", True, "at or above it"),
+        ("Class 4", "profit with the trading allowance", 610500, "more than", False, "not above it"),
+        ("Class 2", "profit with the trading allowance", 610500, "at or above", False, "below it")], told["2026-27"]
+    assert told["2025-26"][0][2:] == (100000, "more than", False, "not above it"), told["2025-26"]
+    for x in at["2026-27"] + at["2025-26"]:
+        if x["test"] == "at or above":
+            assert x["rule_source"]["page"] == pg.PAGES["ni-guide"]["url"] and x["rule_source"]["read_on"] == pg.READ_ON
+            assert x["rule_source"]["words"] == list(pg.NI_GUIDE_WORDS[:2]) and "at or above it" in x["rule"]
+        else:
+            assert "rule_source" not in x and x["rule"].startswith("more than it"), x
+    monkeypatch.setattr(st, "data_path", under(data))
+
+    #  8. THE GATE
+    store = tmp_path / "users.json"
+    monkeypatch.setattr(core, "_USER_STORE", store)
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    run = uuid.uuid4().hex[:6]
+    PW = f"w1692 a made-up password {run}"
+    OWNER, ANN = f"w1692-owner-{run}", f"w1692-ann-{run}"
+    store.write_text(json.dumps({
+        "admin": {"user_id": f"w1692-admin-{run}", "username": "admin", "role": "admin", "password_source": "owner-set",
+                  "hashed_password": core._pwd_ctx.hash(f"w1692 the admin's made-up password {run}"),
+                  "created_at": "2026-11-28T08:00:00Z", "api_keys": []},
+        OWNER: {"user_id": f"{OWNER}-id", "username": OWNER, "role": "admin", "hashed_password": core._pwd_ctx.hash(PW),
+                "created_at": "2026-11-28T08:00:00Z", "api_keys": []},
+        ANN: {"user_id": f"{ANN}-id", "username": ANN, "role": "user", "hashed_password": core._pwd_ctx.hash(PW),
+              "created_at": "2026-11-28T08:00:00Z", "api_keys": []}}), encoding="utf-8")
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+
+    def bearer(name):
+        r = client.post("/api/v1/auth/token", data={"username": name, "password": PW})
+        assert r.status_code == 200, (name, r.status_code)
+        return {"Authorization": f"Bearer {r.json()['access_token']}"}
+    owner, ann = bearer(OWNER), bearer(ANN)
+    before = raw()
+    every = [("GET", "/ledger", {}), ("GET", "/summary?tax_year=2026-27", {}),
+             ("POST", "/ledger/import", {"json": {"csv": CSV_C_GOOD.replace("15.04", "16.04")}}),
+             ("POST", "/ledger/confirm", {"json": {"line_id": ids["first sale"], "category": "income"}}),
+             ("POST", "/ledger/reverse", {"json": {"entry_id": "E00001", "reason": "W1692 gate"}})]
+    for setting in (None, "false", "1", "yes", "on", "enabled"):     # off: the word true only turns it on
+        if setting is None:
+            monkeypatch.delenv(st.SETTING, raising=False)
+        else:
+            monkeypatch.setenv(st.SETTING, setting)
+        for method, path, kw in every:
+            r = call(method, path, **kw)
+            assert r.status_code == 401 and r.json()["detail"].endswith(SAID), (setting, path, r.status_code)
+        for who, h in (("the user", ann), ("the administrator", owner)):
+            for method, path, kw in every:
+                r = call(method, path, headers=h, **kw)
+                assert (r.status_code, r.json()["detail"]) == (404, f"{st.OFF} {SAID}"), (setting, who, path, r.text[:200])
+    assert raw() == before, "the pack wrote with sign-in on and the setting off"
+    for setting in ("true", " TRUE "):
+        monkeypatch.setenv(st.SETTING, setting)
+        for method, path, kw in every:
+            r = call(method, path, **kw)
+            assert r.status_code == 401 and r.json()["detail"].endswith(SAID), (path, r.status_code, r.text[:200])
+            r = call(method, path, headers=ann, **kw)
+            assert (r.status_code, r.json()["detail"]) == (403, f"{st.NOT_OWNER} {SAID}"), (path, r.text[:200])
+        assert raw() == before, "the pack wrote for a caller who is not the Owner"
+        assert call("GET", "/ledger", headers=owner).status_code == 200
+    r = call("POST", "/ledger/import", headers=owner, json={"csv": CSV_C_GOOD.replace("15.04", "16.04")})
+    assert r.status_code == 200 and r.json()["added"] == 1, r.text[:200]
+    assert held()["lines"][-1]["imported_by"] == OWNER
+    #  review 2: with sign-in on, the setting counts on a production deployment too (the public server runs so)
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    assert call("GET", "/ledger", headers=owner).status_code == 200
+    monkeypatch.delenv("AUTH_ENABLED", raising=False)
+    monkeypatch.delenv(st.SETTING, raising=False)
+    #  review 2: SIGN-IN OFF ON A PRODUCTION DEPLOYMENT (every image the tree builds sets ENVIRONMENT production, and
+    #  render.yaml and the local compose file run it with sign-in off, where every caller is taken for the Owner): every
+    #  route answers 404, the setting whatever it says, and writes nothing
+    before = raw()
+    for env in ("production", "prod", " Production "):
+        monkeypatch.setenv("ENVIRONMENT", env)
+        for setting in (None, "true"):
+            if setting is None:
+                monkeypatch.delenv(st.SETTING, raising=False)
+            else:
+                monkeypatch.setenv(st.SETTING, setting)
+            for method, path, kw in every:
+                r = call(method, path, **kw)
+                assert (r.status_code, r.json()["detail"]) == (404, f"{st.OFF} {SAID}"), (env, setting, path, r.text[:200])
+    assert raw() == before, "the pack wrote on a production deployment with sign-in off"
+    monkeypatch.delenv(st.SETTING, raising=False)
+    for env in ("development", "staging"):
+        monkeypatch.setenv("ENVIRONMENT", env)
+        assert call("GET", "/ledger").status_code == 200, env
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
+    assert call("GET", "/ledger").status_code == 200, "with sign-in off the Owner's install is refused"
+    for rt in pack:     # every route of the pack: who is calling, the gate, then the Owner
+        calls = [getattr(d.call, "__name__", "") for d in rt.dependant.dependencies]
+        assert calls[:3] == ["get_current_user", "pack_gate", "pack_owner"] and isinstance(rt, st.SaidRoute), (rt.path, calls)
+        for dep in rt.dependant.dependencies[1:3]:
+            assert [d.call for d in dep.dependencies] == [core.get_current_user], rt.path
+    gate = _code_only(read("agentic_core/api/sole_trader.py"))
+    assert 'return os.getenv(SETTING, "false").strip().lower() == "true"' in gate and st.SETTING == "SOLE_TRADER_PACK_ENABLED"
+    assert ("    if core.auth_enabled():\n        if not pack_on():\n            raise _refused(404, OFF)\n"
+            "    elif on_a_production_machine():\n        raise _refused(404, OFF)\n") in gate, "the gate is not as read"
+    assert 'return os.getenv("ENVIRONMENT", "development").strip().lower() in ("production", "prod")' in gate
+    assert 'user.get("role") != "admin"' in gate
+    listed = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+                            capture_output=True, check=True).stdout.decode("utf-8").split("\0")
+    on = re.compile(r"SOLE_TRADER_PACK_ENABLED\W{0,4}(?:=|:)\s*['\"]?\s*(?:true|1|yes|on)\b", re.I)
+    set_at = []
+    for rel in listed:
+        if not rel or rel == "integration_tests/test_mvp_spine.py" or rel.startswith(("_archive/", "docs/fidelity_runs/")):
+            continue
+        try:
+            text = (root / rel).read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        if "SOLE_TRADER_PACK_ENABLED" in text and on.search(text):
+            set_at.append(rel)
+    assert set_at == [], ("the pack's setting is set in the tree", set_at)
+    doc = " ".join(read("docs/SOLE_TRADER_PACK.md").split())
+    for need in ("SOLE_TRADER_PACK_ENABLED", "off by default", "sign-in off", "data/sole_trader_pack/", SAID,
+                 "production deployment", "masked"):
+        assert need in doc, ("the pack's document does not say", need)
+
+    #  9. THE SENTENCE, on every answer of the pack, every refusal among them
+    assert len(answered) >= 150, len(answered)
+    missing = [(m, p, code) for m, p, code, body in answered
+               if not ((code < 400 and body.get("said") == SAID) or (code >= 400 and str(body.get("detail", "")).endswith(SAID)))]
+    assert missing == [], ("an answer of the pack does not say prepared, checked, not advice", missing[:8])
+
+    #  10. THE PAGE, in the Owner's area, and its rendered test's answers are the routes' own
+    app_tsx = read("apps/workstation-superapp/src/App.tsx")
+    assert "import { SoleTrader } from './pages/SoleTrader';" in app_tsx
+    assert app_tsx.count('<Route path="/sole-trader" element={<SoleTrader />} />') == 1
+    side = _code_only(read("apps/workstation-superapp/src/components/layout/Sidebar.tsx"))
+    assert "{ name: 'Sole trader',     icon: Coins,       id: 'sole-trader' }," in side
+    side_sys = side[side.index("id: 'system-facet'"):]
+    assert side_sys.index("id: 'accounts'") < side_sys.index("id: 'sole-trader'") < side_sys.index("id: 'settings'")
+    roles_ts = read("apps/workstation-superapp/src/lib/roles.ts")
+    admin_pages = re.findall(r"'([\w-]+)'", roles_ts[roles_ts.index("export const ADMIN_PAGES"):].split(";", 1)[0])
+    assert "sole-trader" in admin_pages, "the pack's page is shown to an account that is not the administrator's"
+    page = _code_only(read("apps/workstation-superapp/src/pages/SoleTrader.tsx"))
+    assert f"export const SAID = '{SAID}';" in page and '<p data-testid="sole-trader-said"' in page
+    assert page.count("{SAID}") == 1 and "parseFloat" not in page and "toFixed" not in page and "Number(" not in page
+    assert "${c.position} (${c.rule})" in page and "c.above" not in page and "<Source s={c.rule_source} />" in page
+    #  review 2: every confirm and reverse step shows the date and the amount it acts on, and the confirmation sends them
+    assert "amount_pence: line.amount_pence, date: line.date" in page and ">Confirm {line.date}, {shown(line.amount_pence)}<" in page
+    assert ">Reverse the entry: {line.date}, {shown(line.amount_pence)}<" in page and "{direction(line.amount_pence)}" in page
+    assert "${r.dates.said} ${r.signs.said}" in page and "`Confirmed: ${r.confirmed}`" in page
+    assert re.findall(r"apiJson<[^(]*\(\s*`\$\{API\}([^`?]+)", page) == ["/ledger", "/summary", "/ledger/import",
+                                                                         "/ledger/confirm", "/ledger/reverse"]
+    spec = read("apps/workstation-superapp/src/pages/SoleTrader.test.tsx")
+    assert spec.count("\n  it('") == 7 and "import captured from './SoleTrader.fixture.json';" in spec
+    assert "<Route" not in spec
+    fx = json.loads(read("apps/workstation-superapp/src/pages/SoleTrader.fixture.json"))
+    #  the routes answer the fixture, on a fresh data root, the times aside
+    monkeypatch.setattr(st, "data_path", under(tmp_path / "fixture"))
+    CSV_F = ("Date,Description,Amount,Balance\n"
+             "05/04/2026,W1692 made-up opening sale,250.00,250.00\n"
+             "07/04/2026,W1692 made-up client fee,1200.00,1450.00\n"
+             "08/04/2026,W1692 made-up stationery,-4.35,1445.65\n"
+             "09/04/2026,W1692 made-up train fare,-0.29,1445.36\n"
+             "10/04/2026,W1692 made-up groceries,-23.10,1422.26\n"
+             "11/04/2026,W1692 made-up move to savings,-100.00,1322.26\n")
+    live = {}
+
+    def keep(name, r):
+        live[name] = {"status": r.status_code, "body": r.json()}
+        return r.json()
+    keep("import", call("POST", "/ledger/import", json={"csv": CSV_F}))
+    keep("import_refused", call("POST", "/ledger/import", json={"csv": "Item,Cost\nW1692 made-up item,1.00\n"}))
+    w = keep("ledger_waiting", call("GET", "/ledger"))
+    keep("summary_waiting", call("GET", "/summary", params={"tax_year": "2026-27"}))
+    fid = {ln["description"].replace("W1692 made-up ", ""): ln["line_id"] for ln in w["lines"]}
+    fshown = {ln["line_id"]: {"amount_pence": ln["amount_pence"], "date": ln["date"]} for ln in w["lines"]}
+    post = lambda path, body: call("POST", f"/ledger/{path}", json=(  # noqa: E731
+        dict(body, **fshown[body["line_id"]]) if path == "confirm" else body))
+    keep("confirm", post("confirm", {"line_id": fid["client fee"], "category": "income",
+                                     "note": "W1692 made-up: the invoice is in the Owner's own folder"}))
+    wrong_f = post("confirm", {"line_id": fid["stationery"], "category": "expense:travel"}).json()["entry"]["entry_id"]
+    keep("ledger_wrong", call("GET", "/ledger"))
+    keep("reverse", post("reverse", {"entry_id": wrong_f, "reason": "W1692 made-up: it is stationery, not travel"}))
+    for name, cat in (("stationery", "expense:office-property"), ("train fare", "expense:travel"),
+                      ("groceries", "personal"), ("move to savings", "transfer"), ("opening sale", "income")):
+        assert post("confirm", {"line_id": fid[name], "category": cat}).status_code == 200, name
+    keep("confirm_refused", post("confirm", {"line_id": fid["client fee"], "category": "income"}))
+    keep("ledger_after", call("GET", "/ledger"))
+    keep("summary_after", call("GET", "/summary", params={"tax_year": "2026-27"}))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    keep("off", call("GET", "/ledger", headers=owner))
+    monkeypatch.delenv("AUTH_ENABLED", raising=False)
+
+    def timeless(o):
+        if isinstance(o, dict):
+            return {k: timeless(v) for k, v in o.items() if k not in ("at", "imported_at")}
+        if isinstance(o, list):
+            return [timeless(v) for v in o]
+        return o
+    assert sorted(k for k in fx if k != "_note") == sorted(live), sorted(fx)
+    differ = [k for k in live if timeless(fx[k]) != timeless(live[k])]
+    assert differ == [], ("the page's rendered test serves what the routes no longer answer", differ)
+    assert fx["off"]["status"] == 404 and fx["summary_after"]["body"]["tie_out"]["ties"] is True
+    assert fx["import"]["body"]["dates"]["either_way"] is True and "confirmed" in fx["confirm"]["body"]
+
+    #  review 2: (c) a card's export whose purchases are written above nought: the import says every line was read as
+    #  paid in, and a purchase confirmed as an expense is said to take money off it; a masked description is what is
+    #  kept, and no account number reaches the store or an answer
+    monkeypatch.setattr(st, "data_path", under(tmp_path / "card"))
+    r = call("POST", "/ledger/import", json={"csv": f"Date,Description,Amount\n20/04/2026,W1692 made-up card shop,12.00\n"
+                                                    f"21/04/2026,W1692 made-up to {made_sc} {made_ac},3.00\n"})
+    assert r.status_code == 200 and r.json()["signs"]["said"].endswith("Every line of this file was read as paid in."), r.text[:400]
+    card = call("GET", "/ledger").json()["lines"]
+    r = call("POST", "/ledger/confirm", json={"line_id": card[0]["line_id"], "category": "expense:office-property",
+                                              "amount_pence": 1200, "date": "2026-04-20"})
+    assert r.json()["confirmed"] == (f"2026-04-20, £12.00 paid in, confirmed as Office, property and equipment "
+                                     f"({r.json()['entry']['entry_id']}): it takes £12.00 off Office, property and "
+                                     f"equipment."), r.json()
+    assert card[1]["description"] == "W1692 made-up to **-**-** ****5678", card[1]
+    assert made_ac.encode() not in raw() and made_sc.encode() not in raw(), "a bank detail reached the store"
+    assert call("GET", "/ledger").status_code == 200
+    assert not [a[:3] for a in answered if made_ac in json.dumps(a[3])], "a bank detail reached an answer"
+    monkeypatch.setattr(st, "data_path", under(data))
+
+    #  11. NO FILE IN THE TREE holds a sort code and account number pair, or a National Insurance number
+    sort = r"(?<![\w.-])\d{2}(?:-\d{2}-| \d{2} )\d{2}(?![\w.-])"
+    eight = r"(?<![\w.-])\d{8}(?![\w.-])"
+    pair = re.compile(r"(?<![\w.-])\d{6}[ ,;|\t]{1,3}\d{8}(?![\w.-])|" + sort + r"[^\n\d]{0,40}" + eight
+                      + "|" + eight + r"[^\n\d]{0,40}" + sort)
+    nino = re.compile(r"(?<![A-Za-z0-9])(?!BG|GB|KN|NK|NT|TN|ZZ)[A-CEGHJ-PR-TW-Z][A-CEGHJ-NPR-TW-Z] ?\d{2} ?\d{2} ?\d{2} "
+                      r"?[A-D](?![A-Za-z0-9])")
+    made_up_sort = "-".join(str(n) for n in (11, 22, 33))
+    made_up_account = str(10 ** 7 + 2345678)
+    made_up_nino = chr(65) + chr(66) + str(123456) + chr(67)
+    for probe in (f"{made_up_sort},{made_up_account}", f"sort code {made_up_sort}, account {made_up_account}",
+                  f"{made_up_account} {made_up_sort.replace('-', ' ')}", made_up_sort.replace("-", "") + " " + made_up_account):
+        assert pair.search(probe), ("the scan misses a pair", probe)
+    for probe in (made_up_nino, f"{made_up_nino[:2]} 12 34 56 {made_up_nino[-1]}"):
+        assert nino.search(probe), ("the scan misses a number", probe)
+    for clean in ("2026-11-28 12345678", "12:34:56 12345678", "QQ123456C", "BG123456A", "v1.22.33 12345678"):
+        assert not pair.search(clean) and not nino.search(clean), ("the scan finds what is not one", clean)
+    found, scanned = [], 0
+    for rel in listed:
+        if not rel:
+            continue
+        try:
+            text = (root / rel).read_bytes()
+        except OSError:
+            continue
+        if b"\0" in text[:4096]:
+            continue
+        try:
+            text = text.decode("utf-8")
+        except UnicodeDecodeError:
+            continue
+        scanned += 1
+        found += [(rel, m.group(0)[:3] + "...") for rx in (pair, nino) for m in rx.finditer(text)]
+    assert scanned > 1000, scanned
+    assert found == [], ("a file in the tree holds a sort code and account number pair, or a National Insurance number",
+                         found[:10])

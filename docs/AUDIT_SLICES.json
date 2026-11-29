@@ -33,11 +33,12 @@
   },
   {
    "id": "capital-pricing-payments",
-   "holds": "the capital fund, a price in WST and the payment rail's simulation",
+   "holds": "the capital fund, a price in WST and the payment rail's simulation, and the Owner's own sole-trader pack (a ledger and a self-employment summary)",
    "modules": [
     "agentic_core.api.capital_fund",
     "agentic_core.api.pricing",
-    "agentic_core.api.v310.payments"
+    "agentic_core.api.v310.payments",
+    "agentic_core.api.sole_trader"
    ],
    "pages": []
   },
