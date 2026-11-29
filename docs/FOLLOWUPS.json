@@ -31675,6 +31675,54 @@
       "note": "",
       "slot_source": "P5.12 clauses 8 and 4, the Owner's ruling of 2026-10-12 (education: routes with the date read and the ninety-day rule)",
       "tier": 3
+    },
+    {
+      "id": "FU-2063",
+      "title": "No Owner review accounts: the Owner cannot sign in as an adult learner or as a made-up child to see every feature built and held from the public as that kind of user would, and no command makes, lists or revokes such accounts (P6.20)",
+      "why": "The Owner's rulings of 2026-11-28 (~20:45 and ~22:20 UK): every built feature is to be ON for the Owner to review, nothing released to the public, through three accounts - the existing administrator, an adult learner, and a made-up child under 13 with the Owner's adult account as its guardian and consent recorded - each made by one command on the machine with its password set there; reviewers later get the same kinds, revocable in one step; records these accounts make marked and left out of totals and exports. At the base only the administrator existed, M07's seam (approval_pack.review_account_opens) opened nothing, and no account could see a held feature. ACCEPT: the command (make-adult, make-child, list, revoke-all) as revoke_access is run; the children's gate open for these accounts alone; the child in child mode and the guardian's notice to the adult; every account made and every revoke-all logged, every use counted; their records marked and out of the totals; no approval step skipped.",
+      "source": "W1950 (the review-access design of 2026-11-28, as the Owner changed it that evening)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/auth/review_accounts.py",
+        "agentic_core/auth/core.py",
+        "agentic_core/religious_domain/approval_pack.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "done",
+      "closed_by": "W1950",
+      "note": "",
+      "slot_source": "P6.20 (review access), designed 2026-11-28 and changed by the Owner the same evening to three Owner accounts; no P6 item is in this tree's plan, so it rides P4.1, the invited stage's sign-in and reviewer accounts (W1672, W1711), whose command style it follows",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1950 (P6.20, the review-access brief as the Owner changed it on 28 Nov ~22:20 UK): \"No Owner review accounts: the Owner cannot sign in as an adult learner or as a made-up child\". agentic_core/auth/review_accounts.py, the Owner's command on the machine (make-adult [--reviewer], make-child --guardian, list, revoke-all; the store read whole before core is imported; passwords by getpass, only hashes stored), makes an adult learner and a made-up child under 13 (an invented display name, an age band, no birth date, the guardian's consent recorded) beside the unchanged admin; M07's seam filled, so the children's gate opens for these accounts alone; /me says child mode for the child and the guardian's notice for the adult; the band on every page; every account made and every revoke-all logged, every use counted per account, hold and day; their feedback and sign-in days out of the totals; no approval step asks the register. Held by test_w1950.",
+      "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2064",
+      "title": "The holds are not in one register: each held feature keeps its own check, so no list says what is held, what releases it to the public and whether a review account sees it (P6.20)",
+      "why": "Found in the review-access design (S/review_access_items_draft.md, 2026-11-28): the holds H01-H25 (the children's tools, the companion, the shared recording, child accounts, real money and the rest) were each held by their own code or not yet built, with no one register naming the site, the release condition and whether the Owner's review accounts see it, so a later held round had nothing to register against and no census could find a hold that skips the check. ACCEPT: docs/HOLDS_REGISTER.json with H01-H25; agentic_core/holds.py is_open(hold_id, user) asked by every built gate; H10 and H25 never open; a census of sites in the guard.",
+      "source": "W1950 (the review-access design of 2026-11-28, as the Owner changed it that evening)",
+      "found": "2026-11-29",
+      "files": [
+        "docs/HOLDS_REGISTER.json",
+        "agentic_core/holds.py",
+        "agentic_core/religious_domain/approval_pack.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "done",
+      "closed_by": "W1950",
+      "note": "",
+      "slot_source": "P6.20 (review access), designed 2026-11-28 and changed by the Owner the same evening to three Owner accounts; no P6 item is in this tree's plan, so it rides P4.1, the invited stage's sign-in and reviewer accounts (W1672, W1711), whose command style it follows",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1950 (P6.20, the review-access brief as the Owner changed it on 28 Nov ~22:20 UK): \"The holds are not in one register\". docs/HOLDS_REGISTER.json holds H01-H25 as designed (H01, H24 and H25 built at this base; the rest registered for the rounds that build them), and agentic_core/holds.py is_open(hold_id, user), asked by the children's gate; H10 and H25 never open for a review account. Held by test_w1950's census (every built gate's site asks is_open for its own id, every is_open call names a row, every 423 is the gate's).",
+      "closed_on": "2026-11-29"
     }
   ],
   "routes": [

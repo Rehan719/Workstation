@@ -32,9 +32,11 @@ from agentic_core.religious_domain import approval_pack as _ap
 from agentic_core.religious_domain.memorization import practice as _practice
 
 
-def _held() -> None:
-    """THE GATE, asked before every handler on this router. Held: 423, with the gate's own sentence."""
-    gate = _ap.children_tools_open()
+def _held(user: dict | None = Depends(get_current_user)) -> None:
+    """THE GATE, asked before every handler on this router. Held: 423, with the gate's own sentence. W1950 - the
+    signed-in person is passed (app_mvp already requires one for this router; with sign-in off it is None), so the gate
+    opens for the Owner's review accounts (H01) and for no one else."""
+    gate = _ap.children_tools_open(user) if isinstance(user, dict) else _ap.children_tools_open()
     if not gate["open"]:
         raise HTTPException(status_code=423, detail=gate["basis"])
 

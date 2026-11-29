@@ -132487,7 +132487,9 @@ def test_w1728_the_childrens_gate_opens_only_on_a_dated_owner_release_record_and
               *({"username": "x", "kind": k} for k in ap.REVIEW_ACCOUNT_KINDS),
               *({"username": "x", "account_kind": k} for k in ap.REVIEW_ACCOUNT_KINDS)):
         assert ap.review_account_opens(u) is False, u
-    assert "gate = _ap.children_tools_open()\n" in inspect.getsource(qc._held)
+    #  W1950 - the seam is filled and the gate is asked for the signed-in person (the dicts above, shaped by a caller,
+    #  still open nothing: the kind is read from the users store)
+    assert "gate = _ap.children_tools_open(user) if isinstance(user, dict) else _ap.children_tools_open()\n" in inspect.getsource(qc._held)
 
     #  6. RECEIVES AND RETAINS, IN EACH ENTRY, THE DOCUMENT AND THE CARD
     pack_md = client.get("/api/v1/scholar-review/pack.md", headers=H["sch"]).text
@@ -133494,7 +133496,9 @@ def test_w1710_the_users_store_is_never_replaced_a_refusal_tells_no_name_a_perso
                 ("agentic_core/api/change_control.py", "admins_counted"): "writes nothing from it: a count of the "
                 "administrators",
                 ("agentic_core/api/agent_hub.py", "_accounts_now"): "writes nothing from it: the hub's reading of who "
-                "holds an account"}
+                "holds an account",
+                ("agentic_core/auth/core.py", "review_said"): "writes nothing from it: what /me says of a review "
+                "account and its guardian's notices (W1950)"}
     found = set()
     for p in sorted((root / "agentic_core").rglob("*.py")):
         if "_archive" in p.parts:
@@ -135003,6 +135007,8 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
                                                "(declared ahead of it)",
         "agentic_core/api/scholar_review.py": "a tester's account is refused a scholar's decision and the pack's, on "
                                               "the roster or not (review 1, 2026-11-29)",
+        "agentic_core/auth/review_accounts.py": "W1950 - a made-up child's record, under the account's child key and "
+                                                "never the account's own field, carries synthetic true (H24)",
     }
     readers = sorted(p.relative_to(root).as_posix() for p in (root / "agentic_core").rglob("*.py")
                      if reader.search(p.read_text(encoding="utf-8", errors="replace")))
@@ -135606,3 +135612,375 @@ def test_w1820_educations_routes_out_and_frameworks_name_their_pages_and_the_dat
         hit = [x for x in reg if x.get("title") == title]
         assert len(hit) == 1 and hit[0]["slot"] == "P5.12", (title[:60], len(hit))
         assert hit[0]["status"] == "open" or (closes and hit[0].get("closed_by") == "W1720"), hit[0]["status"]
+
+
+# ── W1950 (P6.20, review access; a sign-in and children's round, two reviews) ─────────────────────────────────────
+_W1950_SWITCHES = ("AUTH_ENABLED", "SELF_SERVE_SIGNUP", "AI_ALLOW_EXTERNAL", "REAL_MONEY_ENABLED",
+                   "SOLE_TRADER_PACK_ENABLED")
+_W1950_FILES = ("agentic_core/auth/review_accounts.py", "agentic_core/holds.py", "docs/HOLDS_REGISTER.json",
+                "agentic_core/auth/core.py", "agentic_core/religious_domain/approval_pack.py",
+                "agentic_core/api/qep_children.py", "agentic_core/api/v200/contribute.py", "docs/DEPLOYMENT.md",
+                "apps/workstation-superapp/src/components/ReviewBand.tsx",
+                "apps/workstation-superapp/src/components/layout/Shell.tsx")
+_W1950_NEW = ("agentic_core/auth/review_accounts.py", "agentic_core/holds.py", "docs/HOLDS_REGISTER.json",
+              "apps/workstation-superapp/src/components/ReviewBand.tsx")
+_W1950_ROWS = ("No Owner review accounts: the Owner cannot sign in as an adult learner or as a made-up child",
+               "The holds are not in one register")
+
+
+def _w1950_stores(client, monkeypatch, tmp_path, tag):
+    """W1950 - this test's own users store (an admin, a user, a viewer and a W1672 reviewer), review-accounts log and
+    uses, scholar review stores, pack decisions, release records, sign-in days and feedback, with sign-in on in this
+    process only (monkeypatch)."""
+    import json
+    from agentic_core.api import scholar_review as sr
+    from agentic_core.api.v200 import contribute as fb
+    from agentic_core.auth import core, review_accounts as ra, sign_in_days as sd
+    from agentic_core.religious_domain import approval_pack as ap
+    store = tmp_path / "users.json"
+    monkeypatch.setattr(core, "_USER_STORE", store)
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    monkeypatch.setattr(ra, "_store", lambda: store)
+    monkeypatch.setattr(sr, "_review_path", lambda: tmp_path / "scholar_review.json")
+    monkeypatch.setattr(sr, "_roster_path", lambda: tmp_path / "scholar_roster.json")
+    monkeypatch.setattr(ap, "_store_path", lambda: tmp_path / "scholar_pack_decisions.json")
+    monkeypatch.setattr(ap, "_release_path", lambda: tmp_path / "owner_release_records.json")
+    monkeypatch.setattr(sd, "_path", lambda: tmp_path / "sign_in_days.json")
+    monkeypatch.setattr(fb, "FEEDBACK_STORE", tmp_path / "feedback.json")
+    pw = f"w1950 a made-up password {tag}"
+    roles = {"user": "user", "view": core.READ_ONLY_ROLE, "rev": core.REVIEWER_ROLE}
+    names = {k: f"w1950-{k}-{tag}" for k in roles}
+    store.write_text(json.dumps({
+        "admin": {"user_id": f"w1950-admin-{tag}", "username": "admin", "role": "admin", "password_source": "owner-set",
+                  "hashed_password": core._pwd_ctx.hash(pw), "created_at": "2026-11-29T09:00:00Z", "api_keys": []},
+        **{n: {"user_id": f"{n}-id", "username": n, "role": roles[k], "hashed_password": core._pwd_ctx.hash(pw),
+               "created_at": "2026-11-29T09:00:00Z", "api_keys": []} for k, n in names.items()}}), encoding="utf-8")
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    names["adm"] = "admin"
+    return pw, names
+
+
+def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_the_public(client, monkeypatch,
+                                                                                            tmp_path):
+    """W1950 (P6.20; the Owner's ruling of 28 Nov 2026 ~22:20 UK): three Owner accounts - the admin unchanged, an adult
+    learner and a made-up child under it - made by the Owner's command on the machine; every built hold opens for an
+    account of kind owner-review or reviewer and for no one else; nothing public. Held here with sign-in on in this
+    process only (monkeypatch) and every store this test's own:
+    L1 THE CENSUS: H01-H25 in the register; each built row's site carries its check, each gate row's site asks
+       is_open for its id; every is_open call in agentic_core names a row; every 423 in agentic_core is the gate's;
+       H10 and H25 never open; no route module makes or revokes a review account;
+    L2 every other account (the admin, a user, a viewer, a W1672 reviewer) and sign-in off see each held route exactly
+       as the gate's base logic says (423, its basis), and /me as before; the seam opens for no dict a caller shapes;
+    L3 the adult, the made-up child and a reviewer's adult reach the held tools (200), each use counted once per
+       account, hold and day; /me says child mode for the child and the guardian's notice for the adult; the scholar's
+       decision is still refused to them and the release records and pack decisions stay byte for byte;
+    L4 the command refuses the admin's name, a held name in any case, a bad shape, a guardian that is not an adult
+       review account, a password on its command line and a confirmation not typed again, each writing nothing;
+       revoke-all revokes every review account in one write, the admin untouched, and none opens a hold after;
+    L5 every account made and the revoke-all are lines of the log, by the command; a review account's feedback is
+       marked and left out of the total; its sign-in days are not recorded;
+    L6 a child that is not made-up (unmarked, or carrying a birth date) is refused; no file this round wrote sets one
+       of the five switches; FU-RA-1 and FU-RA-2's rows, found by title, open on P4.1 or closed by W1950."""
+    import json
+    import pathlib
+    import re
+    import uuid
+    from agentic_core import holds
+    from agentic_core.auth import core, review_accounts as ra
+    from agentic_core.auth import sign_in_days as sd
+    from agentic_core.religious_domain import approval_pack as ap
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    root = pathlib.Path(__file__).resolve().parents[1]
+    tag = uuid.uuid4().hex[:6]
+    pw, N = _w1950_stores(client, monkeypatch, tmp_path, tag)
+    store = core._USER_STORE
+    kids = ap.CHILDREN_PREFIX
+    held_routes = [f"{kids}/reflection/prompts", f"{kids}/check-in/questions"]
+
+    #  L1 - THE CENSUS
+    reg = json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))
+    rows = {r["id"]: r for r in reg["holds"]}
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 26)], list(rows)
+    assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
+    assert all(r["released_on"] is None for r in rows.values())
+    built = {k: r for k, r in rows.items() if r["built"]}
+    assert set(built) >= {"H01", "H24", "H25"}, set(built)
+    for k, r in built.items():
+        site = (root / r["site"]["file"]).read_text(encoding="utf-8")
+        assert r["site"]["check"] in site, k
+        if r["how"] == "gate":
+            assert f'is_open("{k}", ' in site, k
+    calls = set()
+    for p in (root / "agentic_core").rglob("*.py"):
+        t = p.read_text(encoding="utf-8", errors="replace")
+        calls |= set(re.findall(r'holds\.is_open\("([^"]+)"', t))
+        if re.search(r"status_code=423|HTTP_423", t):
+            assert p.name == "qep_children.py" and "children_tools_open(" in t, p
+        if "agentic_core/api/" in p.as_posix() or p.parent.name == "api":
+            assert "review_accounts" not in t or p.name == "contribute.py", p
+            assert not re.search(r"\.(make|revoke_all)\(", t) or "review_accounts" not in t, p
+    assert calls and calls <= set(rows), calls
+    pack_src = (root / "agentic_core/religious_domain/approval_pack.py").read_text(encoding="utf-8")
+    assert 'if not ok and review_account_opens(user) and _holds.is_open("H01", user):' in pack_src
+    for approver in ("agentic_core/api/scholar_review.py", "agentic_core/owner_records.py"):
+        t = (root / approver).read_text(encoding="utf-8")
+        assert "is_open(" not in t and "review_account" not in t, approver
+
+    #  the accounts the command makes, through its own make (the function main calls after getpass)
+    def made(name, **kw):
+        acct, why = ra.make(name, hashed=core._pwd_ctx.hash(pw), **kw)
+        assert why is None and acct, (name, why)
+        return acct
+    before_admin = json.loads(store.read_text(encoding="utf-8"))["admin"]
+    adult = made(f"w1950-adult-{tag}", mode=ra.ADULT)
+    child = made(f"w1950-child-{tag}", mode=ra.CHILD, guardian=adult["username"])
+    radult = made(f"w1950-radult-{tag}", mode=ra.ADULT, kind=ra.REVIEWER_KIND)
+    assert (adult["role"], adult["account_kind"], child["role"], child["account_kind"]) == (
+        "user", "owner-review", "user", "owner-review")
+    assert (radult["role"], radult["account_kind"]) == (core.REVIEWER_ROLE, "reviewer")
+    c = child["child"]
+    assert set(c) == ra.CHILD_FIELDS and c["synthetic"] is True and c["under_13"] is True
+    assert c["display_name"] in ra.CHILD_DISPLAY_NAMES and c["age_band"] in ra.AGE_BANDS
+    assert c["guardian"] == adult["username"] and c["consent"]["by"] == adult["username"] and c["consent"]["at"]
+    assert not any(k in json.dumps(child) for k in ("birth", "dob", "photo"))
+    assert json.loads(store.read_text(encoding="utf-8"))["admin"] == before_admin
+    N.update(adult=adult["username"], child=child["username"], radult=radult["username"])
+
+    #  L4 - the command's refusals, each writing nothing
+    raw = store.read_bytes()
+    for name, kw in ((f"ADMIN", {"mode": ra.ADULT}), ("admin", {"mode": ra.ADULT}),
+                     (adult["username"].upper(), {"mode": ra.ADULT}), (N["user"], {"mode": ra.ADULT}),
+                     ("-x", {"mode": ra.ADULT}), ("a b", {"mode": ra.ADULT}),
+                     (f"w1950-c2-{tag}", {"mode": ra.CHILD, "guardian": N["user"]}),
+                     (f"w1950-c3-{tag}", {"mode": ra.CHILD, "guardian": N["rev"]}),
+                     (f"w1950-c4-{tag}", {"mode": ra.CHILD, "guardian": child["username"]}),
+                     (f"w1950-c5-{tag}", {"mode": ra.CHILD, "guardian": "admin"}),
+                     (f"w1950-c6-{tag}", {"mode": ra.CHILD, "guardian": adult["username"], "band": "13-15"})):
+        acct, why = ra.make(name, hashed="x", **kw)
+        assert acct is None and why, name
+    assert store.read_bytes() == raw
+    assert ra.main(["make-adult", f"w1950-cli-{tag}", pw]) == 2
+    assert ra.main(["make-adult"]) == 2 and ra.main(["grant", N["user"]]) == 2
+    monkeypatch.setattr("builtins.input", lambda prompt="": "not the name")
+    assert ra.main(["make-adult", f"w1950-cli-{tag}"]) == 1
+    #  review 1 - make-child asks the child's name again, then its guardian's; ctrl-C at the password is a refusal
+    monkeypatch.setattr("getpass.getpass", lambda prompt="": pw)
+    monkeypatch.setattr("builtins.input", lambda prompt="": adult["username"])
+    assert ra.main(["make-child", f"w1950-cli-{tag}", "--guardian", adult["username"]]) == 1
+
+    def _ctrl_c(prompt=""):
+        raise KeyboardInterrupt
+    monkeypatch.setattr("builtins.input", lambda prompt="": f"w1950-cli-{tag}")
+    monkeypatch.setattr("getpass.getpass", _ctrl_c)
+    assert ra.main(["make-adult", f"w1950-cli-{tag}"]) == 1
+    assert store.read_bytes() == raw
+
+    #  L6 - a child that is not a made-up child is refused
+    real = dict(c, synthetic=False)
+    assert ra._refuse_a_real_child(real)
+    assert ra._refuse_a_real_child(dict(c, birth_date="2018-01-01"))
+    assert ra._refuse_a_real_child(dict(c, display_name="Someone Else"))
+    assert ra._refuse_a_real_child(c) is None and holds.released("H24") is False
+
+    #  sign in every account through the real token route
+    heads = {}
+    for k in ("adm", "user", "view", "rev", "adult", "child", "radult"):
+        t = client.post("/api/v1/auth/token", data={"username": N[k], "password": pw})
+        assert t.status_code == 200, (k, t.status_code, t.text[:200])
+        heads[k] = {"Authorization": f"Bearer {t.json()['access_token']}"}
+
+    #  L2 - every other account sees the held tools as the gate's base logic says, and /me as before
+    held = ap.children_tools_open()
+    assert held["open"] is False and held["basis"].startswith("HELD: ")
+    for k in ("adm", "user", "view", "rev"):
+        for path in held_routes:
+            r = client.get(path, headers=heads[k])
+            assert (r.status_code, r.json()) == (423, {"detail": held["basis"]}), (k, path, r.status_code)
+        me = client.get("/api/v1/auth/me", headers=heads[k]).json()
+        assert set(me) == {"user_id", "username", "role", "created_at", "api_keys_count", "tester_role",
+                           "synthetic"}, (k, me)                    # W1673's two keys; no review_account
+        assert core.review_account_kind(json.loads(store.read_text(encoding="utf-8"))[N[k]]) is None
+    for u in (None, {}, {"username": "x", "kind": "owner-review"}, {"username": "x", "account_kind": "reviewer"},
+              {"username": adult["username"], "account_kind": "owner-review"},          # no id: not the account
+              {"username": adult["username"], "user_id": "another-id"},
+              {"username": "admin", "role": "admin", "user_id": before_admin["user_id"]}):
+        assert ap.review_account_opens(u) is False and holds.is_open("H01", u) is False, u
+    assert not ra.uses_path().exists()
+
+    #  L3 - the review accounts reach the held tools, each use counted
+    for k in ("adult", "child", "radult"):
+        for path in held_routes + held_routes:
+            r = client.get(path, headers=heads[k])
+            assert r.status_code == 200, (k, path, r.status_code, r.text[:200])
+        acct = json.loads(store.read_text(encoding="utf-8"))[N[k]]
+        g = ap.children_tools_open(acct)
+        assert g["open"] is True and g["review_account"] is True and g["band"] == holds.BAND
+        assert g["released"] is False and g["pack_state"] == held["pack_state"]
+        assert holds.is_open("H25", acct) is False and holds.is_open("H10", acct) is False
+    #  review 2 - the register file edited by hand: H10 and H25 still never open; a register not read whole opens
+    #  nothing (423, the gate's sentence), and every other account is as before
+    real_register = holds.REGISTER
+    hand = tmp_path / "HOLDS_REGISTER.json"
+    edited = json.loads(real_register.read_text(encoding="utf-8"))
+    for r in edited["holds"]:
+        r["opens_for_review_accounts"] = True
+    hand.write_text(json.dumps(edited), encoding="utf-8")
+    monkeypatch.setattr(holds, "REGISTER", hand)
+    acct = json.loads(store.read_text(encoding="utf-8"))[N["adult"]]
+    assert holds.is_open("H25", acct) is False and holds.is_open("H10", acct) is False
+    hand.write_text('{"holds": [', encoding="utf-8")
+    assert holds.is_open("H01", acct) is False
+    r = client.get(held_routes[0], headers=heads["adult"])
+    assert (r.status_code, r.json()) == (423, {"detail": held["basis"]}), r.status_code
+    monkeypatch.setattr(holds, "REGISTER", real_register)
+    #  review 2 - the admin's list of accounts says which are review accounts (no key on any other)
+    listed_users = {u["username"]: u for u in client.get("/api/v1/auth/users", headers=heads["adm"]).json()["users"]}
+    assert (listed_users[N["adult"]]["review_account"], listed_users[N["child"]]["review_account"]) == (
+        "owner-review adult", "owner-review child")
+    assert all("review_account" not in listed_users[N[k]] for k in ("adm", "user", "view", "rev"))
+    uses = json.loads(ra.uses_path().read_text(encoding="utf-8"))
+    mine = [u for u in uses.values() if u["hold"] == "H01"]
+    assert sorted(u["account"] for u in mine) == sorted(N[k] for k in ("adult", "child", "radult")), mine
+    assert all(u["count"] >= 4 for u in mine) and len(uses) == len(mine)
+    me_a = client.get("/api/v1/auth/me", headers=heads["adult"]).json()["review_account"]
+    me_c = client.get("/api/v1/auth/me", headers=heads["child"]).json()["review_account"]
+    assert (me_a["mode"], me_a["band"], me_c["mode"], me_c["band"]) == ("adult", holds.BAND, "child", holds.BAND)
+    assert [n["child"] for n in me_a["guardian_notices"]] == [child["username"]]
+    assert c["display_name"] in me_a["guardian_notices"][0]["said"] and me_c["said"].startswith("Child mode")
+    #  review 2 - the child's /me says plainly that the child's own view is still to come
+    assert me_c["child_view"] == core.CHILD_VIEW_TO_COME and "still to come" in me_c["said"]
+    assert "child_view" not in me_a and "still to come" not in me_a["said"]
+    assert me_c["child"] == {"display_name": c["display_name"], "age_band": c["age_band"], "guardian": adult["username"]}
+    #     no approval step is skipped: the scholar's decision is refused to them, and nothing is decided or released
+    pack_store, rel_store = ap._store_path(), ap._release_path()
+    snap = [p.read_bytes() if p.exists() else None for p in (pack_store, rel_store)]
+    seen = client.get("/api/v1/scholar-review/pack", headers=heads["adult"]).json().get("pack_hash", "")
+    for k in ("adult", "child", "radult"):
+        r = client.post("/api/v1/scholar-review/pack/decide", headers=heads[k],
+                        json={"scholar_id": N[k], "decision": "approve", "seen_hash": seen, "notes": "w1950"})
+        assert r.status_code >= 400, (k, r.status_code)
+    assert [p.read_bytes() if p.exists() else None for p in (pack_store, rel_store)] == snap
+    assert ap.children_tools_open()["open"] is False
+
+    #  L5 - the log, the marks and the totals
+    log = ra.read_log()
+    assert [(x["event"], x["account"]) for x in log] == [("made", N[k]) for k in ("adult", "child", "radult")]
+    assert all(x["by"] == ra.BY and "H01" in x["holds_open_for_review_accounts"] for x in log)
+    assert pw not in store.read_text(encoding="utf-8") and pw not in ra.log_path().read_text(encoding="utf-8")
+    days = json.loads(sd._path().read_text(encoding="utf-8")) if sd._path().exists() else {}
+    assert {adult["user_id"], child["user_id"], radult["user_id"]}.isdisjoint(days), days
+    assert f"{N['user']}-id" in days
+    for k in ("adult", "user"):
+        r = client.post("/api/v200/contribute/feedback", headers=heads[k], json={"text": f"w1950 {k}", "page": "/"})
+        assert r.status_code == 200, (k, r.status_code, r.text[:200])
+    listed = client.get("/api/v200/contribute/feedback", headers=heads["adm"]).json()
+    assert len(listed["feedback"]) == 2 and listed["total"] == 1 and listed["review_records_not_counted"] == 1
+    marked = [f for f in json.loads((tmp_path / "feedback.json").read_text(encoding="utf-8"))
+              if f.get("review_account")]
+    assert [f["owner_id"] for f in marked] == [N["adult"]]
+    assert core.is_review_record({"owner_id": N["child"]}) and not core.is_review_record({"owner_id": N["user"]})
+    #  review 1 - a make whose store write fails leaves no name held as a review account's (a "not-made" line); a last
+    #  line a crash cut off is passed over (and cut off before the next line); a log not read whole refuses the
+    #  feedback total (503), never a 500
+    real_save = core._save_users
+
+    def _disk_full(users):
+        raise OSError("review 1: the disk is full")
+    monkeypatch.setattr(core, "_save_users", _disk_full)
+    gone = f"w1950-gone-{tag}"
+    assert ra.make(gone, mode=ra.ADULT, hashed="x")[0] is None
+    monkeypatch.setattr(core, "_save_users", real_save)
+    assert gone not in json.loads(store.read_text(encoding="utf-8"))
+    assert [x["event"] for x in ra.read_log()[-2:]] == ["made", "not-made"]
+    assert gone not in ra.logged_names() and not core.is_review_record({"owner_id": gone})
+    n_lines = len(ra.read_log())
+    with open(ra.log_path(), "a", encoding="utf-8") as f:
+        f.write('{"event": "made", "account": "w1950-cut')
+    assert len(ra.read_log()) == n_lines
+    assert client.get("/api/v200/contribute/feedback", headers=heads["user"]).status_code == 200
+    good = ra.log_path().read_bytes()
+    ra.log_path().write_bytes(b"not a record\n" + good)
+    assert client.get("/api/v200/contribute/feedback", headers=heads["user"]).status_code == 503
+    ra.log_path().write_bytes(good)
+
+    #  L4 - revoke-all: one write, every review account, the admin untouched; no hold opens after
+    pre_admin = json.loads(store.read_text(encoding="utf-8"))["admin"]
+    done, why = ra.revoke_all()
+    assert why is None and sorted(done) == sorted(N[k] for k in ("adult", "child", "radult"))
+    after = json.loads(store.read_text(encoding="utf-8"))
+    assert after["admin"] == pre_admin and all(core.access_revoked(after[N[k]]) for k in ("adult", "child", "radult"))
+    assert not any(core.access_revoked(after[N[k]]) for k in ("user", "view", "rev"))
+    assert ra.read_log()[-1]["event"] == "revoked-all" and sorted(ra.read_log()[-1]["accounts"]) == sorted(done)
+    assert ra.log_path().read_bytes().endswith(b"\n") and b"w1950-cut" not in ra.log_path().read_bytes()
+    for k in ("adult", "child", "radult"):
+        assert client.get(held_routes[0], headers=heads[k]).status_code == 401
+        assert holds.is_open("H01", after[N[k]]) is False
+    assert core.is_review_record({"owner_id": N["adult"]})             # still told apart after the revoke
+    assert ra.revoke_all() == ([], None)
+
+    #  review 2 - L7 A CHILD'S ACCESS ENDS WITH ITS GUARDIAN'S: the guardian alone revoked (the admin's revoke route),
+    #  the child is refused at sign-in, at every request (its token and its API key) and by is_open, each with the
+    #  sentence; and a "made" line a kill -9 left (no store write, no "not-made" line) holds no name
+    g2 = made(f"w1950-g2-{tag}", mode=ra.ADULT)
+    c2 = made(f"w1950-c2b-{tag}", mode=ra.CHILD, guardian=g2["username"])
+    t = client.post("/api/v1/auth/token", data={"username": c2["username"], "password": pw})
+    assert t.status_code == 200, t.text[:200]
+    h2 = {"Authorization": f"Bearer {t.json()['access_token']}"}
+    assert client.get(held_routes[0], headers=h2).status_code == 200
+    key2 = client.post("/api/v1/auth/api-key", headers=h2).json()["api_key"]
+    hk2 = {"Authorization": f"Bearer {key2}"}
+    assert client.get(held_routes[0], headers=hk2).status_code == 200
+    r = client.post(f"/api/v1/auth/users/{g2['username']}/revoke", headers=heads["adm"])
+    assert r.status_code == 200 and r.json()["children_access_ended"] == [c2["username"]], r.text[:300]
+    now = json.loads(store.read_text(encoding="utf-8"))
+    assert not core.access_revoked(now[c2["username"]])                 # the child itself was not revoked
+    assert core.review_account_kind(now[c2["username"]]) is None and holds.is_open("H01", now[c2["username"]]) is False
+    assert ap.children_tools_open(now[c2["username"]])["open"] is False
+    for hh in (h2, hk2):
+        for path in (held_routes[0], "/api/v1/auth/me"):
+            r = client.get(path, headers=hh)
+            assert (r.status_code, r.json().get("detail")) == (401, core.CHILD_ACCESS_ENDED), (path, r.status_code)
+    r = client.post("/api/v1/auth/token", data={"username": c2["username"], "password": pw})
+    assert (r.status_code, r.json().get("detail")) == (403, core.CHILD_ACCESS_ENDED), r.status_code
+    assert any(ln.startswith(c2["username"] + ":") and "ACCESS ENDED WITH ITS GUARDIAN'S" in ln
+               for ln in ra.listing(now))
+    assert not client.post(f"/api/v1/auth/users/{N['user']}/revoke", headers=heads["adm"]).json().get(
+        "children_access_ended")
+    orphan = f"w1950-orphan-{tag}"
+    ra.log_event({"event": "made", "account": orphan, "account_id": f"{orphan}-id", "kind": "owner-review",
+                  "mode": "adult"})
+    assert orphan not in ra.logged_names() and not core.is_review_record({"owner_id": orphan})
+    assert c2["username"] in ra.logged_names()
+    from agentic_core.auth import names as _names                       # removed: still a review account's
+    with core._users_mutation():
+        u = core._load_users_strict()
+        gone_c2 = u.pop(c2["username"])
+        core._save_users(u)
+    _names.record_removed(c2["username"], gone_c2["user_id"])
+    assert c2["username"] in ra.logged_names()
+
+    #  sign-in off: no review account, every hold as before
+    monkeypatch.delenv("AUTH_ENABLED", raising=False)
+    assert core.review_account_kind(after[N["user"]]) is None and ap.children_tools_open(after[N["adult"]])["open"] is False
+
+    #  L6 - the five switches set in no file this round wrote; the rows
+    def _w1950_text(rel):
+        t = (root / rel).read_text(encoding="utf-8")
+        cut = {"agentic_core/auth/core.py": ("#  W1950 (P6.20", "def is_reviewer_record("),
+               "docs/DEPLOYMENT.md": ("The Owner's review accounts (W1950", "Records these accounts make are marked")}
+        if rel in cut:
+            a, b = cut[rel]
+            return t[t.index(a):t.index(b)]
+        return t if rel in _W1950_NEW else "\n".join(ln for ln in t.splitlines() if "W1950" in ln)
+    for rel in _W1950_FILES:
+        t = _w1950_text(rel)
+        for sw in _W1950_SWITCHES:
+            assert not re.search(sw + r"\w*\s*[:=]\s*[\"']?(true|1|yes|on)\b", t, re.I), (rel, sw)
+            assert not re.search(r"environ\[[\"']" + sw, t) and "setenv(\"" + sw not in t, (rel, sw)
+    items = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+    for title in _W1950_ROWS:
+        found = [r for r in items if isinstance(r, dict) and str(r.get("title", "")).startswith(title)]
+        assert len(found) == 1, title
+        r = found[0]
+        assert (r["status"] == "open" and r["slot"] == "P4.1") or r.get("closed_by") == "W1950", r

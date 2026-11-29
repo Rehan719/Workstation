@@ -376,15 +376,18 @@ def released(st: Dict[str, Any]) -> tuple:
 
 
 #  W1728 - THE SEAM W1950 FILLS (the Owner's ruling of 28 Nov ~22:20 UK): the account kinds W1950 builds open this
-#  hold for themselves, and for no one else. "reviewer" here is W1950's account kind, not W1672's reviewer role. No
-#  account kind exists in this tree, so this opens nothing: W1950 fills this one function and passes the signed-in
-#  person from qep_children._held, and the gate's three conditions for everyone else stay as they are.
+#  hold for themselves, and for no one else. "reviewer" here is W1950's account kind, not W1672's reviewer role.
+#  W1950 - filled: the kind is read from the users store (core.review_account_kind: by the signed-in account's name and
+#  id, made by the Owner's command, not revoked, sign-in on), never from the dict a caller passes; qep_children._held
+#  passes the signed-in person, and the gate's three conditions for everyone else stay as they are.
 REVIEW_ACCOUNT_KINDS = ("owner-review", "reviewer")
 
 
 def review_account_opens(user: Any = None) -> bool:
-    """Whether `user` is a review account that may see the held children's tools. None is, in this tree."""
-    return False
+    """Whether `user` is a review account that may see the held children's tools (W1950): one the Owner's command
+    made, of a kind in REVIEW_ACCOUNT_KINDS. Every other account, and everyone with sign-in off, is not."""
+    from agentic_core.auth.core import review_account_kind
+    return review_account_kind(user) in REVIEW_ACCOUNT_KINDS
 
 
 def children_tools_open(user: Any = None) -> Dict[str, Any]:
@@ -406,8 +409,10 @@ def children_tools_open(user: Any = None) -> Dict[str, Any]:
     out = {"open": ok, "pack_hash": st["pack_hash"], "pack_state": st["state"], "released": rel,
            "basis": (f"open: sign-in is on, the current pack is approved, and {rel_said}" if ok
                      else "HELD: " + "; and ".join(why))}
-    if not ok and review_account_opens(user):
-        out.update(open=True, basis="open for this review account only; held from the public: " + "; and ".join(why))
+    from agentic_core import holds as _holds      # W1950 - the register's H01, asked only when the gate is held
+    if not ok and review_account_opens(user) and _holds.is_open("H01", user):
+        out.update(open=True, review_account=True, band=_holds.BAND,
+                   basis="open for this review account only; held from the public: " + "; and ".join(why))
     return out
 
 

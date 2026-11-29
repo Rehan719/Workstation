@@ -1,0 +1,48 @@
+// W1950 (P6.20) - THE REVIEW BAND. The Owner's review accounts (an adult learner's and a made-up child's, made by the
+// Owner's command on the machine: agentic_core/auth/review_accounts.py) see every feature built and held from the
+// public. Every page they are shown carries this band, read from GET /api/v1/auth/me's review_account, which the server
+// adds for those accounts only: the band's words, what the account is (the child in child mode), and, for an adult,
+// the guardian's notice of each child account made under it. Review 2: for the child, a line that says the child's own
+// view is still to come (W1958-W1959), so the Owner is not misled into reading these pages as a child's screens.
+// For every other account, and with sign-in off, the
+// answer has no review_account and nothing is drawn: the page is as before.
+import React, { useEffect, useState } from 'react';
+
+type Notice = { child: string; said: string };
+type Review = { band: string; mode: string; said: string; child_view?: string; guardian_notices?: Notice[] };
+
+function reviewOf(d: any): Review | null {
+  const r = d?.review_account;
+  return r && typeof r.band === 'string' && typeof r.said === 'string' ? r : null;
+}
+
+export function ReviewBand() {
+  const [review, setReview] = useState<Review | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetch('/api/v1/auth/me')
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => { if (live) setReview(reviewOf(d)); })
+      .catch(() => undefined);
+    return () => { live = false; };
+  }, []);
+  if (!review) return null;
+  const notices = Array.isArray(review.guardian_notices) ? review.guardian_notices : [];
+  return (
+    <div data-testid="review-band" role="note"
+      className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-2 text-xs text-amber-200">
+      <p data-testid="review-band-text" className="font-black uppercase tracking-widest">{review.band}</p>
+      <p data-testid="review-band-said">{review.said}</p>
+      {review.mode === 'child' && (
+        <p data-testid="review-band-child-view">
+          {typeof review.child_view === 'string' && review.child_view ? review.child_view : 'The child\'s own view is still to come.'}
+        </p>
+      )}
+      {notices.map(n => (
+        <p key={n.child} data-testid="guardian-notice">{n.said}</p>
+      ))}
+    </div>
+  );
+}
+
+export default ReviewBand;
