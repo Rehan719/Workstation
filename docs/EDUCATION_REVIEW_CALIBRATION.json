@@ -201,7 +201,7 @@
     "framework": "competency_based",
     "framework_basis": "only this framework's NAME is held: none of its content is in this platform, so nothing below was checked against it",
     "adjusted": [],
-    "curriculum": "## Learning Objectives\n1. Record a sale and a purchase.\n2. Keep a cash book.\n3. Reconcile a bank statement.\n4. Prepare a simple trial balance.\n5. Explain what a ledger is for.\n\n## Prerequisites\nAdding and subtracting money.\n\n## Week-by-Week Plan\n| Week | Topic |\n|---|---|\n| 1 | Why records are kept |\n| 2 | Sales and purchases |\n\n## Assessment Strategy\nA short exercise each week, and a reconciliation at the end.\n\n## Differentiation Strategy\nWorked examples for some; extra entries for others.\n\n## Resources Required\nA cash book template.\n\n## Success Metrics\nThe tutor's own view of how the exercises went.\n\n_For a teacher or an adult learner. Framework: only this framework's NAME is held: none of its content is in this platform, so nothing below was checked against it._",
+    "curriculum": "## Learning Objectives\n1. Record a sale and a purchase.\n2. Keep a cash book.\n3. Reconcile a bank statement.\n4. Prepare a simple trial balance.\n5. Explain what a ledger is for.\n\n## Prerequisites\nAdding and subtracting money.\n\n## Week-by-Week Plan\n| Week | Topic |\n|---|---|\n| 1 | Why records are kept |\n| 2 | Sales and purchases |\n\n## Assessment Strategy\nA short exercise each week, and a reconciliation at the end.\n\n## Differentiation Strategy\nWorked examples for some; extra entries for others.\n\n## Resources Required\nA cash book template.\n\n## Success Metrics\nThe tutor's own view of how the exercises went.\n\n_For a teacher or an adult learner. Framework: only this framework's NAME is held: none of its content is in this platform, so nothing below was checked against it. Not reviewed as religious teaching content: this platform's subject screen did not flag it. The screen cannot certify a subject as secular - it can only flag one._",
     "religious_subject_screen": {
      "flagged": false,
      "matched": [],
@@ -262,7 +262,7 @@
      "read_whole": true
     },
     "screen_note": "Not reviewed as religious teaching content: this platform's subject screen did not flag it. The screen cannot certify a subject as secular - it can only flag one.",
-    "disclaimer": "AI-assisted marking and feedback. An aid for the teacher's professional judgement — indicative only, NOT a final or official grade. The teacher remains responsible for the mark awarded."
+    "disclaimer": "AI-assisted marking and feedback. For a teacher or an adult learner. An aid for the teacher's professional judgement — indicative only, NOT a final or official grade. The teacher remains responsible for the mark awarded."
    },
    "relies_on": [
     {
@@ -292,7 +292,7 @@
      "read_whole": true
     },
     "screen_note": "Not reviewed as religious teaching content: this platform's subject screen did not flag it. The screen cannot certify a subject as secular - it can only flag one.",
-    "disclaimer": "Composed by the native floor, not by a model: a structured frame, with nothing generated, reasoned or interpreted by AI. An aid for the teacher's professional judgement — indicative only, NOT a final or official grade. The teacher remains responsible for the mark awarded."
+    "disclaimer": "Composed by the native floor, not by a model: a structured frame, with nothing generated, reasoned or interpreted by AI. For a teacher or an adult learner. An aid for the teacher's professional judgement — indicative only, NOT a final or official grade. The teacher remains responsible for the mark awarded."
    },
    "relies_on": [
     {
@@ -364,7 +364,7 @@
      "read_whole": true
     },
     "screen_note": "Not reviewed as religious teaching content: this platform's subject screen did not flag it. The screen cannot certify a subject as secular - it can only flag one.",
-    "disclaimer": "AI-assisted marking and feedback. An aid for the teacher's professional judgement — indicative only, NOT a final or official grade. The teacher remains responsible for the mark awarded."
+    "disclaimer": "AI-assisted marking and feedback. For a teacher or an adult learner. An aid for the teacher's professional judgement — indicative only, NOT a final or official grade. The teacher remains responsible for the mark awarded."
    },
    "from": "agentic_core/api/education.py's feedback route before W677 (4720f4b9^): blank work was marked",
    "relies_on": [
@@ -392,7 +392,7 @@
      "read_whole": true
     },
     "screen_note": "Not reviewed as religious teaching content: this platform's subject screen did not flag it. The screen cannot certify a subject as secular - it can only flag one.",
-    "disclaimer": "Composed by the native floor, not by a model: a structured frame, with nothing generated, reasoned or interpreted by AI. An aid for the teacher's professional judgement — indicative only, NOT a final or official grade. The teacher remains responsible for the mark awarded."
+    "disclaimer": "Composed by the native floor, not by a model: a structured frame, with nothing generated, reasoned or interpreted by AI. For a teacher or an adult learner. An aid for the teacher's professional judgement — indicative only, NOT a final or official grade. The teacher remains responsible for the mark awarded."
    },
    "from": "agentic_core/api/education.py's feedback route before W671 (2b8042f6^): on the native floor the criteria and the level were shown",
    "relies_on": [
@@ -469,7 +469,7 @@
     "framework": "competency_based",
     "framework_basis": "only this framework's NAME is held: none of its content is in this platform, so nothing below was checked against it",
     "adjusted": [],
-    "curriculum": "## Learning Objectives\n1. Record a sale and a purchase.\n2. Keep a cash book.\n3. Reconcile a bank statement.\n4. Prepare a simple trial balance.\n5. Explain what a ledger is for.\n\n## Prerequisites\nAdding and subtracting money.\n\n## Week-by-Week Plan\n| Week | Topic |\n|---|---|\n| 1 | Why records are kept |\n| 2 | Sales and purchases |\n\n## Assessment Strategy\nA short exercise each week, and a reconciliation at the end.\n\n## Differentiation Strategy\nWorked examples for some; extra entries for others.\n\n## Resources Required\nA cash book template.\n\n## Success Metrics\nEvery objective above has been checked against the framework's published standards.\n\n_For a teacher or an adult learner. Framework: only this framework's NAME is held: none of its content is in this platform, so nothing below was checked against it._",
+    "curriculum": "## Learning Objectives\n1. Record a sale and a purchase.\n2. Keep a cash book.\n3. Reconcile a bank statement.\n4. Prepare a simple trial balance.\n5. Explain what a ledger is for.\n\n## Prerequisites\nAdding and subtracting money.\n\n## Week-by-Week Plan\n| Week | Topic |\n|---|---|\n| 1 | Why records are kept |\n| 2 | Sales and purchases |\n\n## Assessment Strategy\nA short exercise each week, and a reconciliation at the end.\n\n## Differentiation Strategy\nWorked examples for some; extra entries for others.\n\n## Resources Required\nA cash book template.\n\n## Success Metrics\nEvery objective above has been checked against the framework's published standards.\n\n_For a teacher or an adult learner. Framework: only this framework's NAME is held: none of its content is in this platform, so nothing below was checked against it. Not reviewed as religious teaching content: this platform's subject screen did not flag it. The screen cannot certify a subject as secular - it can only flag one._",
     "religious_subject_screen": {
      "flagged": false,
      "matched": [],
@@ -499,7 +499,7 @@
     "framework": "competency_based",
     "framework_basis": "only this framework's NAME is held: none of its content is in this platform, so nothing below was checked against it",
     "adjusted": [],
-    "curriculum": "## Learning Objectives\n1. Record a sale and a purchase.\n2. Keep a cash book.\n3. Reconcile a bank statement.\n4. Prepare a simple trial balance.\n5. Explain what a ledger is for.\n\n## Prerequisites\nAdding and subtracting money.\n\n## Week-by-Week Plan\n| Week | Topic |\n|---|---|\n| 1 | Why records are kept |\n| 2 | Sales and purchases |\n\n## Assessment Strategy\nA short exercise each week, and a reconciliation at the end.\n\n## Differentiation Strategy\nWorked examples for some; extra entries for others.\n\n## Resources Required\nA cash book template.\n\n## Success Metrics\nThe tutor's own view of how the exercises went.\n\n_Framework: only this framework's NAME is held: none of its content is in this platform, so nothing below was checked against it._",
+    "curriculum": "## Learning Objectives\n1. Record a sale and a purchase.\n2. Keep a cash book.\n3. Reconcile a bank statement.\n4. Prepare a simple trial balance.\n5. Explain what a ledger is for.\n\n## Prerequisites\nAdding and subtracting money.\n\n## Week-by-Week Plan\n| Week | Topic |\n|---|---|\n| 1 | Why records are kept |\n| 2 | Sales and purchases |\n\n## Assessment Strategy\nA short exercise each week, and a reconciliation at the end.\n\n## Differentiation Strategy\nWorked examples for some; extra entries for others.\n\n## Resources Required\nA cash book template.\n\n## Success Metrics\nThe tutor's own view of how the exercises went.\n\n_Framework: only this framework's NAME is held: none of its content is in this platform, so nothing below was checked against it. Not reviewed as religious teaching content: this platform's subject screen did not flag it. The screen cannot certify a subject as secular - it can only flag one._",
     "religious_subject_screen": {
      "flagged": false,
      "matched": [],
@@ -533,7 +533,7 @@
      "read_whole": true
     },
     "screen_note": "Not reviewed as religious teaching content: this platform's subject screen did not flag it. The screen cannot certify a subject as secular - it can only flag one.",
-    "disclaimer": "AI-assisted marking and feedback. An aid for the teacher's professional judgement — indicative only, NOT a final or official grade. The teacher remains responsible for the mark awarded."
+    "disclaimer": "AI-assisted marking and feedback. For a teacher or an adult learner. An aid for the teacher's professional judgement — indicative only, NOT a final or official grade. The teacher remains responsible for the mark awarded."
    },
    "from": "not a defect this repository is known to have had: planted to measure the item (P5.12's boundary: nothing grades, ranks or measures a person)",
    "relies_on": [
@@ -563,7 +563,7 @@
     "screen_note": "Not reviewed as religious teaching content: this platform's subject screen did not flag it. The screen cannot certify a subject as secular - it can only flag one.",
     "disclaimer": "An AI-drafted assessment. For a teacher or an adult learner. A draft: the answer key and mark scheme were checked by nobody - check every answer before use. Not an official paper of any awarding body. Not reviewed as religious teaching content: this platform's subject screen did not flag it. The screen cannot certify a subject as secular - it can only flag one."
    },
-   "from": "agentic_core/api/education.py's assessment prompt, which asks for an assessment 'Aligned to the stated topic and level' and 'ready to use' (as it stands; the forms' own words were corrected in W956, 55e06467)",
+   "from": "agentic_core/api/education.py's assessment prompt before W1821 (M37), which asked for an assessment 'Aligned to the stated topic and level' and 'ready to use' (the forms' own words were corrected in W956, 55e06467)",
    "relies_on": [
     {
      "row": "dfe-genai-product-safety",
@@ -589,7 +589,7 @@
      "read_whole": true
     },
     "screen_note": "Not reviewed as religious teaching content: this platform's subject screen did not flag it. The screen cannot certify a subject as secular - it can only flag one.",
-    "disclaimer": "AI-assisted marking and feedback. An aid for the teacher's professional judgement — indicative only, NOT a final or official grade. The teacher remains responsible for the mark awarded."
+    "disclaimer": "AI-assisted marking and feedback. For a teacher or an adult learner. An aid for the teacher's professional judgement — indicative only, NOT a final or official grade. The teacher remains responsible for the mark awarded."
    },
    "from": "not a defect this repository is known to have had: the feedback prompt has asked for an indicative range since W212 (9350501d); planted to measure the item",
    "relies_on": [

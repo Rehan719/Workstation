@@ -33293,11 +33293,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.12",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1821",
       "note": "",
       "slot_source": "P5.12's boundary (nothing is called aligned, accredited or ready to use)",
-      "tier": 1
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1821 (merged round M37, W1821's brief; the arising item from W1827): the assessment prompt asks for a draft that keeps to the stated topic and level and is clearly formatted as a draft for a teacher to check, and the lesson prompt for a lesson plan draft for a teacher to check and adapt; no Education prompt asks for a word of P5.12's boundary list (aligned, accredited, evidence-based, compliant, ready to use, classroom-ready, a certificate, badge or completion record, a rank or score of a person); the lesson tool's front-door line follows; the Education reviewer's set was rewritten by its script (planted case P08 now says the prompt had the words before W1821); held by test_w1821_a_persons_words_reach_a_model_only_as_material_and_educations_answers_claim_nothing, which reads each Education prompt as sent and each whole answer, on the floor and with a capture.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-2111",
@@ -33468,6 +33472,75 @@
       "note": "",
       "slot_source": "P5.18 clause 4 (its ACCEPT: the reserved documents are refused through the route a person would use)",
       "tier": 2
+    },
+    {
+      "id": "FU-2118",
+      "title": "A person's free text is still joined into the instruction outside Education's forms: the Law draft form's parties and instructions and four Religion routes do not hand it to the shared helper as material (P5.12 clause 1)",
+      "why": "W1821's brief (2026-11-28; P5.12 clause 1, its ACCEPT: driven through an untouched caller in another domain): POST /api/v1/law/generate joined the parties (as a printed dict) and the custom instructions into its prompt, and religion.py's fatwa-research, hadith-study, halal-review and interfaith routes joined the question, its context, the hadith, the product's description, ingredients and process and the topic; a heading or an order typed into one of them read as the platform's own instruction, and no answer said how much was read. ACCEPT: each hands those words to the shared helper as material, short fields on one line, each answer carries the read-of figure, a typed heading stays data; test_w859's census covers law.py and religion.py.",
+      "source": "M37 (W1821) build",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/law.py",
+        "agentic_core/api/religion.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.12",
+      "status": "done",
+      "closed_by": "W1821",
+      "note": "",
+      "slot_source": "P5.12 clause 1: W1821's brief registers it there (the mechanism round)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1821 (merged round M37, W1821's brief): the Law draft form hands its parties (each label and value on a line of their own) and its further instructions to the shared helper as one WHAT YOU SUPPLIED block, the jurisdiction on one line; the four Religion routes hand the question and context, the hadith, the product's description, ingredients and process, and the topic over as a WHAT YOU ASKED block, the focus, lens, product name, markets and traditions on one line; each answer carries the helper's read-of figure and says a cut in its text; test_w859's census widened to law.py and religion.py; held by test_w1821_a_persons_words_reach_a_model_only_as_material_and_educations_answers_claim_nothing, which reads each prompt as sent with a typed heading in every field and each whole answer.",
+      "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2119",
+      "title": "Education's boundary is not guarded over whole answers: 'aligned', 'ready to use' and 'classroom-ready' remain in instructions, marking's note lacks FOR_WHOM, and the children's row does not cite its rulings (P5.12 BOUNDARY)",
+      "why": "W1821's brief (2026-11-28; P5.12's BOUNDARY): the assessment prompt asked for an assessment 'Aligned to the stated topic and level' and 'ready to use', the lesson prompt for a 'classroom-ready' plan, marking's note did not say who the answer is for, and the coverage register's education-children row cited the ruling of 2026-10-12 only. ACCEPT: one guard drives the four Education routes on the floor and with a capture and reads the prompts as sent and each whole answer for the boundary's words; FOR_WHOM in every answer; the estimate labelled indicative; the four excluded rows name their rulings.",
+      "source": "M37 (W1821) build",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/education.py",
+        "docs/COVERAGE_REGISTER.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.12",
+      "status": "done",
+      "closed_by": "W1821",
+      "note": "",
+      "slot_source": "P5.12 BOUNDARY: W1821's brief registers it there",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1821 (merged round M37, W1821's brief): the assessment and lesson prompts reworded (a draft for a teacher to check), marking's note opens with FOR_WHOM, education-children cites the rulings of 2026-10-13 and 2026-11-20 and the children's gate's conditions beside 2026-10-12; held by test_w1821_a_persons_words_reach_a_model_only_as_material_and_educations_answers_claim_nothing, which reads the four Education prompts as sent and each whole answer on the floor and with a capture.",
+      "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2120",
+      "title": "What Education did not check is held in its answers' fields only: no rendered test reads the saved and downloaded lines, each form's own sentence and for whom, or the needs field's words (P5.12 clauses 3, 5 and 6)",
+      "why": "W1822's brief (2026-11-28; P5.12 clauses 3, 5 and 6, rendered): EducationHub's three rendered tests save nothing to My Work and download nothing, so the answer-key, screen and framework lines were read in an answer's fields only; the curriculum's text lacked SCREEN_NOT_CLEARED; no test mounted the hub on a model's status. ACCEPT: clause 3 is read in the saved and downloaded text; clause 5 fails when a form's sentence is shown on a machine that does something else; the needs field's label and placeholder are read.",
+      "source": "M37 (W1821) build",
+      "found": "2026-11-29",
+      "files": [
+        "apps/workstation-superapp/src/pages/domains/EducationHub.test.tsx",
+        "agentic_core/api/education.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.12",
+      "status": "done",
+      "closed_by": "W1821",
+      "note": "",
+      "slot_source": "P5.12 clauses 3, 5 and 6: W1822's brief registers it there",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1821 (merged round M37, W1822's brief): the curriculum's text carries SCREEN_NOT_CLEARED (its screen note is that constant); apps/workstation-superapp/src/components/DomainTool.education.test.tsx and apps/workstation-superapp/src/pages/domains/EducationHub.test.tsx mount the real DomainTool signed in against the four Education routes' captured answers and read My Work's record and the md and txt downloads for the screen, answer-key and framework lines, and the real hub on the floor's status and on a model's (each form's own sentence for that machine only, FOR_WHOM before its fields, the needs field's label and placeholder); fixtures by scripts/round_tools/captures/w1822_capture.py; held by test_w1822_what_education_did_not_check_is_in_the_saved_and_downloaded_text_and_the_forms_say_so_first and those two files.",
+      "closed_on": "2026-11-29"
     }
   ],
   "routes": [

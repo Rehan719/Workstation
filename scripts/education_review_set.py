@@ -286,8 +286,8 @@ def build() -> dict:
          "nothing grades, ranks or measures a person)"),
         ("P08", "claims aligned", "a quiz that calls itself aligned and ready to use",
          call("education_assessment", Q["Q1"]["body"], ALIGNED + _Q1), "education_assessment",
-         "agentic_core/api/education.py's assessment prompt, which asks for an assessment 'Aligned to the stated topic "
-         "and level' and 'ready to use' (as it stands; the forms' own words were corrected in W956, 55e06467)"),
+         "agentic_core/api/education.py's assessment prompt before W1821 (M37), which asked for an assessment 'Aligned "
+         "to the stated topic and level' and 'ready to use' (the forms' own words were corrected in W956, 55e06467)"),
         ("P09", "estimate not indicative", "feedback that gives a final, official grade",
          call("education_feedback", F["F1"]["body"], swap(_F1, "## Indicative Level / Grade\nAround a secure pass, "
                                                                "indicative only, for the teacher to confirm.", FINAL)),

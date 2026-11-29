@@ -230,7 +230,9 @@ def wrap_material(material: str, label: str = "MATERIAL", limit: int = DEFAULT_M
 def one_line(value) -> str:
     """A short field a person typed, put on one line for the instruction: a line break typed into it cannot open a
     section there."""
-    return " ".join(str(value or "").split())
+    #  W1821 review 1 - and it cannot carry the material's slot: the helper puts the block at the slot's first
+    #  occurrence, so a field typed as the slot moved the block into the instruction's line
+    return " ".join(str(value or "").split()).replace(MATERIAL_SLOT, "{ {MATERIAL} }")
 
 
 def person_material(label: str, limit: int = DEFAULT_MATERIAL_LIMIT, **parts) -> Dict[str, Any]:
@@ -339,7 +341,9 @@ async def ai_text(prompt: str, agent: str, timeout: float = 30.0,
     #  analysis told its reader the request named no domain. Written here, once, from an argument each router
     #  binds explicitly — never inferred from the agent's name — and only when the prompt carries no Domain
     #  line of its own, so a tool that names a narrower domain keeps it.
-    if str(domain or "").strip() and not re.search(r"(?m)^[ \t]*Domain[ \t]*:", prompt):
+    #  W1821 review 1 - the Domain line is looked for in the caller's own instruction, never in the person's
+    #  material: a "Domain:" line typed into the material dropped the router's, and the floor then read the person's
+    if str(domain or "").strip() and not re.search(r"(?m)^[ \t]*Domain[ \t]*:", _instruction):
         prompt = f"Domain: {domain.strip()}\n{prompt}"
     t0 = time.monotonic()
     owner_id = owner_id or request_user() or None     # W619 (FU-501) — the authenticated caller, when there is one

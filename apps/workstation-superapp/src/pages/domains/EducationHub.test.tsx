@@ -112,3 +112,64 @@ describe('EducationHub, rendered against the education routes\' own answers', ()
     await waitFor(() => expect(screen.getAllByTestId('education-tier-reviewer')).toHaveLength(3));
   });
 });
+
+// M37 (W1822; P5.12 clauses 5 and 6) - BEFORE EACH FORM, WHAT THIS MACHINE DOES WITH IT TODAY. Each form's sentence is the
+// one its answer carries on the machine the page is on - the floor's status (captured.serving) or a model's
+// (captured.serving_model: the status route's answer while the model register listed one local stand-in, captured by
+// w1822_capture.py) - and never the other machine's; each says who the form is for, before its first field; and the
+// lesson form's needs field says, in its label and its placeholder, not to name a pupil. The status is read once per
+// page load, so each case loads the page anew.
+const FOR_WHOM = 'For a teacher or an adult learner.';
+const NEEDS_LABEL = 'Needs to plan for (do not name a pupil)';
+const NEEDS_PLACEHOLDER = 'e.g. two learners need large print. Never a name: what you type is sent as typed.';
+const modelServing = captured.serving_model;
+const TABS = [['Lessons', 'lesson_plan'], ['Curriculum', 'curriculum'], ['Assessment', 'assessment'],
+  ['Marking', 'feedback']] as const;
+type Said = 'with_a_model' | 'when_no_model_serves';
+
+async function mountOn(status: unknown) {
+  vi.resetModules();
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+    const body = url === FRAMEWORKS ? captured.frameworks : url === TOOLS ? captured.tools
+      : url === '/api/v1/native-ai/status' ? status : {};
+    return { ok: true, status: 200, statusText: '', json: async () => body };
+  }));
+  const { AdaptiveUIProvider: Provider } = await import('../../components/AdaptiveUIProvider');
+  const { EducationHub: Hub } = await import('./EducationHub');
+  render(<MemoryRouter><Provider><Hub /></Provider></MemoryRouter>);
+}
+
+describe('EducationHub says before each form what this machine does with it today, and for whom', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const machines: ReadonlyArray<readonly [string, unknown, Said, Said]> = [
+    ['the native floor', captured.serving, 'when_no_model_serves', 'with_a_model'],
+    ['a model', modelServing, 'with_a_model', 'when_no_model_serves'],
+  ];
+  for (const [machine, status, own, other] of machines) {
+    it(`on ${machine}, each form says its own sentence for that machine only, and for whom, before its fields`, async () => {
+      expect((status as { is_real_model?: boolean }).is_real_model).toBe(own === 'with_a_model');
+      await mountOn(status);
+      for (const [tab, id] of TABS) {
+        fireEvent.click(screen.getByRole('button', { name: tab }));
+        const form = captured.tools.forms.find(f => f.id === id)!;
+        await waitFor(() => expect(screen.getByTestId('education-form-says').textContent).toContain(form[own]));
+        const says = screen.getByTestId('education-form-says');
+        expect(says.textContent).not.toContain(form[other]);
+        expect(says.textContent).toContain(FOR_WHOM);
+        const firstField = document.querySelector('input, textarea, select');
+        expect(firstField).not.toBeNull();
+        expect(says.compareDocumentPosition(firstField as Node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      }
+    });
+  }
+
+  it('the lesson form\'s needs field says, in its label and its placeholder, not to name a pupil', async () => {
+    await mountOn(captured.serving);
+    fireEvent.click(screen.getByRole('button', { name: 'Lessons' }));
+    await waitFor(() => expect(screen.getByText(NEEDS_LABEL)).toBeTruthy());
+    expect((screen.getByPlaceholderText(NEEDS_PLACEHOLDER) as HTMLTextAreaElement).tagName).toBe('TEXTAREA');
+  });
+});

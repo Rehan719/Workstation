@@ -35,7 +35,8 @@ export const TOOL_REGISTRY: DomainTools[] = [
     form('literature', 'Literature Review', 'Map the literature into a themed review outline (themes, key works, gaps).'),
   ]},
   { name: 'Education', route: '/education', tools: [
-    form('lessons', 'Lesson Plan Generator', 'A classroom-ready lesson plan (objectives, sequence, differentiation, assessment).'),
+    //  W1821 (P5.12's boundary) - a draft for a teacher to check, never a plan called ready for a classroom
+    form('lessons', 'Lesson Plan Generator', 'A lesson plan draft for a teacher to check and adapt (objectives, sequence, differentiation, assessment).'),
     form('curriculum', 'Curriculum Designer', 'A week-by-week curriculum outline with objectives and assessment. Only a framework\'s name is held, so nothing is checked against one.'),
     form('assessment', 'Assessment Builder', 'Quizzes, rubrics, exams, project briefs and formative checks with mark schemes.'),
     form('feedback', 'Marking & Feedback', 'Mark a student’s work against the task and rubric with constructive feedback and an indicative level. An aid to your judgement, never a grade.'),

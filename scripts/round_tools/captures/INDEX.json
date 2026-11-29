@@ -50,6 +50,14 @@
     "scripts/round_tools/captures/w1168_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/components/DomainTool.education.fixture.json": {
+   "written_by": [
+    "W1821"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1822_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/components/DomainTool.fixture.json": {
    "written_by": [
     "W1716",
@@ -753,9 +761,11 @@
   },
   "apps/workstation-superapp/src/pages/domains/EducationHub.fixture.json": {
    "written_by": [
+    "W1821",
     "W1004"
    ],
    "scripts": [
+    "scripts/round_tools/captures/w1822_capture.py",
     "scripts/round_tools/captures/w1004_capture.py"
    ]
   },
