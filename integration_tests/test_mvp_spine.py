@@ -62923,10 +62923,16 @@ def test_w684_a_portion_is_set_by_a_person_in_three_tracks_and_the_platform_prop
     assert empty["portions"] == {"new_lesson": None, "recent_revision": None, "old_revision": None}
     assert empty["tracks_set"] == 0 and empty["proposed_by_platform"] is False
     assert "proposes no portion" in empty["defaults_basis"]
+    #  W1727 (2026-11-28), ON PURPOSE: the Owner ruled on 2026-11-22 that the "my teacher set this" label is hidden until
+    #  P5.17 clause 4, and the route now refuses set_by "teacher" with nothing written; the learner's own portion saves
+    hidden = client.post("/api/v1/qep/hifz/portion", json={"uid": uid, "track": "new_lesson", "unit": "page",
+                                                          "start": 2, "end": 2, "set_by": "teacher"})
+    assert hidden.status_code == 422 and "hidden until a teacher can be named and verified" in hidden.json()["detail"]
+    assert client.get(f"/api/v1/qep/hifz/portions/{uid}").json()["tracks_set"] == 0, "a refused portion was written"
     ok = client.post("/api/v1/qep/hifz/portion", json={"uid": uid, "track": "new_lesson", "unit": "page",
-                                                      "start": 2, "end": 2, "set_by": "teacher"})
+                                                      "start": 2, "end": 2, "set_by": "learner"})
     assert ok.status_code == 200, ok.text
-    assert ok.json()["portion"]["set_by"] == "teacher" and ok.json()["proposed_by_platform"] is False
+    assert ok.json()["portion"]["set_by"] == "learner" and ok.json()["proposed_by_platform"] is False
     assert client.post("/api/v1/qep/hifz/portion", json={"uid": uid, "track": "old_revision", "unit": "juz",
                                                         "start": 30, "end": 30}).status_code == 200
     assert client.post("/api/v1/qep/hifz/portion", json={"uid": uid, "track": "recent_revision",
@@ -130707,3 +130713,669 @@ def test_w1756_the_wellbeing_dpia_is_drafted_for_review_and_every_statement_of_l
     dp = [r for r in reg if r.get("title", "").startswith("A data protection impact assessment is to be drafted before "
                                                           "any health-related wellbeing entry")]
     assert len(dp) == 1 and (dp[0]["status"] == "open" or dp[0].get("closed_by") == "W1740"), "the DPIA row"
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1723 (merged round M04, P5.17; religious) - W1723, W1725, W1726 and W1727, one guard each. No Quran text is in any
+#  of them: every verse a stub answers with is plain abjad letters built with chr(), never a word of scripture.
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+def _w1723_letters(*codes):
+    return "".join(chr(c) for c in codes)
+
+
+def _w1723_verses():
+    """Seven made-up verses for surah 1 (abjad letters built with chr(), never a verse), of four words each; 1:3 and
+    1:5 share a run of three words, so the similar-verse route pairs them."""
+    word = lambda i, j: _w1723_letters(0x0628 + (i * 3 + j) % 20, 0x0644, 0x0645 + j % 3)
+    shared = [word(9, 0), word(9, 1), word(9, 2)]
+    out = {}
+    for a in range(1, 8):
+        w = [word(a, j) for j in range(4)]
+        if a in (3, 5):
+            w = shared + [word(a, 3)]
+        out[(1, a)] = " ".join(w)
+    return out
+
+
+def _w1723_plant(monkeypatch, verses=None, extra=None):
+    """The fetch replaced: the platform's Quran cache answers the made-up verses (each with a made-up juz and page) and
+    surah 1 made of them, and nothing else; no source is reached."""
+    import agentic_core.religious_domain.api as _q
+    verses = _w1723_verses() if verses is None else verses
+    stamp = "2026-11-28T00:00:00Z"
+    table = {}
+    for (s, a), text in verses.items():
+        d = {"data": {"text": text, "juz": 7, "page": 400 + a, "surah": {"name": "w1723 made-up name"}}}
+        for name in (f"ayah_{s}_{a}_quran-uthmani", f"ayah_full_{s}_{a}_quran-uthmani"):
+            table[name] = {"fetched_at": stamp, "data": d}
+    table["surah_1_quran-uthmani"] = {"fetched_at": stamp, "data": {"data": {
+        "name": "w1723 made-up name", "englishNameTranslation": "w1723 made-up",
+        "ayahs": [{"numberInSurah": a, "text": verses[(1, a)]} for a in range(1, 8) if (1, a) in verses]}}}
+    table.update(extra or {})
+    monkeypatch.setattr(_q, "_cache_read", lambda name: table.get(name))
+    return _q, verses
+
+
+def _w1723_row(title):
+    import json
+    import pathlib
+    reg = json.loads((pathlib.Path(__file__).resolve().parents[1] / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
+    got = [r for r in reg["items"] if isinstance(r, dict) and r.get("title") == title]
+    assert len(got) == 1, ("the row is not in the register once, by its title", title, len(got))
+    return got[0]
+
+
+def _w1723_closed_or_open(title):
+    r = _w1723_row(title)
+    assert r["status"] == "open" or (r["status"] == "done" and r.get("closed_by") == "W1723"), (title, r["status"],
+                                                                                                 r.get("closed_by"))
+    return r
+
+
+def test_w1723_no_model_written_arabic_is_queued_for_a_scholar_and_the_recall_figure_is_shown_and_never_stored(
+        client, monkeypatch, caplog, tmp_path):
+    """W1723 (FU-1961, FU-1960; P5.17). The tajweed lesson and curriculum doors queued whatever the gateway returned for
+    a scholar with no strip of their own, and the lesson prompt asked for an Arabic name and example words; the recall
+    check said nothing about storing its figures, and the coach logged the figure. Held here, with the gateway replaced
+    by a stub that answers chr()-built Arabic letters (presentation forms, a joiner, a run split across lines):
+    1. at /tajweed/lesson and /curriculum the queued body holds no Arabic script and holds WITHHELD_MARK, the answer
+       counts the passages, nothing is published (the roster empty), and the captured prompts ask for nothing in Arabic,
+       no Arabic name and no example words; every caller of submit_if_new is censused, and the two doors strip before
+       they queue; W738's floor rule is still applied by the orchestrator and the gateway;
+    2. under the Owner's ruling of 2026-11-28 a lesson names a verse by reference only, and the verses an approved lesson
+       names are inserted from the sourced edition, read twice and checked byte for byte; an unpublished lesson inserts
+       none;
+    3. the analyse answer shows its figures and says stored False with a basis naming decision 10;
+    4. no captured log record over the check holds the figure or a marker, and the coach's line says a check was made;
+    5. no file under any data root the test sets, written since the check began, holds the figure or the marker list;
+    6. the coverage register's typed-recall row is a journey this guard drives;
+    7. every outside host the Quran platform's mounted code names is a host of a register row that permits something,
+       and a copy of a QEP module with an unregistered host, or a host of a row with empty permits, is refused by the
+       same function; the dormant connectors are named, not admitted, and nothing mounted imports them;
+    8. the studio's recall block shows the answer's sentence and types none of its own;
+    9. both rows, found by title, are open or closed by W1723."""
+    import asyncio
+    import inspect
+    import json
+    import logging
+    import os
+    import pathlib
+    import re
+    import sys
+    import time
+    import uuid
+    import agentic_core.religious_domain.api as _q
+    from agentic_core.api import scholar_review as _sr
+    from agentic_core.religious_domain import composed_text as _ct
+    root = pathlib.Path(__file__).resolve().parents[1]
+    L = _w1723_letters
+    ar = L(0x062B, 0x0636, 0x0638)          # plain letters, no word
+    composed = (f"## The rule\nArabic name: {ar}\n## Examples\n1. {ar}{chr(0x200D)}{L(0x0642, 0x063A)} - an example\n"
+                f"2. {chr(0xFEFB)}{chr(0xFDF2)}\nsplit {ar}\n{L(0x0646, 0x0648, 0x0631)}\n")
+    prompts = []
+
+    async def _stub(prompt, **kw):
+        prompts.append(prompt)
+        return {"output": composed, "served_by": "w1723-stub-model"}
+    monkeypatch.setattr(_q.gateway, "query_meta", _stub)
+
+    # ── 1. the two doors ───────────────────────────────────────────────────────────────────────────────────────────
+    rp = _sr._roster_path()
+    saved = rp.read_bytes() if rp.exists() else None
+    try:
+        if rp.exists():
+            rp.unlink()
+        assert _sr.roster_is_empty()
+        rule = f"w1723rule{uuid.uuid4().hex[:8]}"
+        les = client.post("/api/v1/qep/tajweed/lesson", json={"rule_name": rule})
+        assert les.status_code == 200, les.text[:300]
+        L1 = les.json()
+        subject = f"W1723 made-up subject {uuid.uuid4().hex[:8]}"
+        cur = client.post("/api/v1/qep/curriculum", json={"subject": subject, "duration_weeks": 6})
+        assert cur.status_code == 200, cur.text[:300]
+        C1 = cur.json()
+        recs = _sr._load(_sr._review_path())
+        for key, ans, field in ((f"tajweed_lesson:{rule}:beginner", L1, "lesson_plan"),
+                                (f"qep_curriculum:{subject}:Intermediate:6", C1, "curriculum")):
+            body = recs[key]["body"]
+            assert not _ct.ARABIC_SCRIPT_RE.search(body), ("model-written Arabic was queued for a scholar", key)
+            assert _ct.WITHHELD_MARK in body and "## Examples" in body, (key, body[:300])
+            assert ans["arabic"]["arabic_passages_withheld"] >= 3 and "withheld" in ans["arabic"]["basis"], ans["arabic"]
+            assert ans[field] is None and ans["review_state"] == "withheld" and ans["scholar_reviewed"] is False, key
+            assert not _ct.ARABIC_SCRIPT_RE.search(json.dumps(ans, ensure_ascii=False)), ("Arabic in the answer", key)
+    finally:
+        if saved is not None:
+            rp.write_bytes(saved)
+        elif rp.exists():
+            rp.unlink()
+    assert len(prompts) == 2, len(prompts)
+    for p in prompts:
+        assert _q._NO_ARABIC_ASKED in p, p[-300:]
+        low = p.lower()
+        for asked in ("arabic name", "example words", "example word", "you are a", "you are an"):
+            assert asked not in low, ("a prompt asks for", asked)
+    assert L1["examples_basis"] == _q.LESSON_EXAMPLES_BASIS and L1["example_passages"] == []
+    #  the census of every door that queues for a scholar: each strips at its own door or is a person's own words
+    callers = {}
+    for f in sorted((root / "agentic_core").rglob("*.py")):
+        t = f.read_text(encoding="utf-8")
+        n = len(re.findall(r"(?<!def )\bsubmit_if_new\(", t))
+        if n:
+            callers[f.relative_to(root).as_posix()] = n
+    assert callers == {"agentic_core/api/qep_intelligence.py": 1, "agentic_core/api/religion.py": 1,
+                       "agentic_core/api/scholar_review.py": 1, "agentic_core/religious_domain/api.py": 2,
+                       "agentic_core/reactor/religion/qep_authoring/qep_authoring.py": 1}, (
+        "a door that queues for a scholar was added or removed: census it in the notes", callers)
+    for fn in (_q.tajweed_lesson, _q.qep_curriculum):
+        src = inspect.getsource(fn)
+        assert -1 < src.index("_withhold_arabic(meta.get(\"output\")") < src.index("submit_if_new("), fn.__name__
+    for rel in ("agentic_core/ai/native/orchestrator.py", "agentic_core/ai/gateway.py"):
+        assert "apply_arabic_rule(" in (root / rel).read_text(encoding="utf-8"), ("W738's floor rule is gone", rel)
+
+    # ── 2. a verse named by reference is inserted from the sourced edition, byte-checked ───────────────────────────
+    _, verses = _w1723_plant(monkeypatch)
+    got = asyncio.run(_q._example_passages1723(
+        "Heard at [verse 1:2] and at [Verse 1:2] again, and at [verse 1:9] (no such verse), [verse 115:1]."))
+    assert [g["ref"] for g in got] == ["1:2"] and got[0]["byte_checked"] is True, got
+    #  (review 2) only a reference stated as an example, by the marker the prompt asks for, is read: a time, a ratio
+    #  or a bare reference in ordinary text inserts nothing
+    assert asyncio.run(_q._example_passages1723("Class at 10:30, then 1:2 and 1:4; a ratio of 1:3.")) == [], (
+        "ordinary text was read as a verse the lesson names")
+    assert "[verse surah:ayah]" in _q._NO_ARABIC_ASKED and "[verse surah:ayah]" in prompts[0], prompts[0][-400:]
+    assert got[0]["text_arabic"].encode("utf-8") == verses[(1, 2)].encode("utf-8"), "the inserted text is not the edition's"
+    assert got[0]["passage_id"] == "quran-uthmani/hafs-an-asim/1:2" and "Tanzil" in got[0]["credit"]
+    assert asyncio.run(_q._example_passages1723(None)) == []
+    #  (review 1) two reads that differ, or a source that answers nothing, show nothing in the verse's place
+    _reads = {"n": 0}
+
+    async def _unsteady(s, a):
+        _reads["n"] += 1
+        return verses[(1, 2)] + (L(0x064E) if _reads["n"] % 2 == 0 else "")
+    monkeypatch.setattr(_q, "fetch_ayah_arabic", _unsteady)
+    got = asyncio.run(_q._example_passages1723("Heard at [verse 1:2]."))
+    assert _reads["n"] == 2 and got[0]["byte_checked"] is False and got[0]["text_arabic"] is None, got
+    assert got[0]["sha256"] is None, got
+
+    async def _silent(s, a):
+        return None
+    monkeypatch.setattr(_q, "fetch_ayah_arabic", _silent)
+    got = asyncio.run(_q._example_passages1723("Heard at [verse 1:2]."))
+    assert got[0]["byte_checked"] is False and got[0]["text_arabic"] is None, got
+    monkeypatch.undo()
+    _, verses = _w1723_plant(monkeypatch)
+    #  (review 1) through the door: a lesson naming verses inserts none until a scholar on the roster approves it, the
+    #  approved one inserts exactly the edition's bytes and no other Arabic, and a rejected one inserts none again
+    named = (f"## The rule\nArabic name: {ar}\n## Where it is heard\n[verse 1:2] and [verse 1:4]\n"
+             f"## Practice\nPractise at 10:30, and again over 1:3 and 1:5 in a ratio of 2:1\n")  # (review 2) not markers
+
+    async def _naming(prompt, **kw):
+        return {"output": named, "served_by": "w1723-stub-model"}
+    monkeypatch.setattr(_q.gateway, "query_meta", _naming)
+    saved = rp.read_bytes() if rp.exists() else None
+    try:
+        _sr.add_scholar("w1723-scholar", "W1723 made-up scholar", "stated", added_by="w1723 guard")
+        rule2 = f"w1723named{uuid.uuid4().hex[:8]}"
+        key2 = f"tajweed_lesson:{rule2}:beginner"
+        before = client.post("/api/v1/qep/tajweed/lesson", json={"rule_name": rule2}).json()
+        assert before["lesson_plan"] is None and before["example_passages"] == [], before["example_passages"]
+        assert _sr.decide(key2, "w1723-scholar", True)["ok"]
+        after = client.post("/api/v1/qep/tajweed/lesson", json={"rule_name": rule2}).json()
+        assert after["review_state"] == "approved" and after["lesson_plan"], after["review_note"]
+        assert not _ct.ARABIC_SCRIPT_RE.search(after["lesson_plan"]), "model-written Arabic was published"
+        shown = after["example_passages"]
+        assert [p["ref"] for p in shown] == ["1:2", "1:4"] and all(p["byte_checked"] for p in shown), shown
+        for p in shown:
+            s_, a_ = map(int, p["ref"].split(":"))
+            assert p["text_arabic"].encode("utf-8") == verses[(s_, a_)].encode("utf-8"), p["ref"]
+        sourced = {m for p in shown for m in _ct.ARABIC_SCRIPT_RE.findall(p["text_arabic"])}
+        assert set(_ct.ARABIC_SCRIPT_RE.findall(json.dumps(after, ensure_ascii=False))) <= sourced, (
+            "Arabic in the approved answer that is not the edition's")
+        assert _sr.decide(key2, "w1723-scholar", False)["ok"]
+        rejected = client.post("/api/v1/qep/tajweed/lesson", json={"rule_name": rule2}).json()
+        assert rejected["lesson_plan"] is None and rejected["example_passages"] == [], rejected["example_passages"]
+    finally:
+        if saved is not None:
+            rp.write_bytes(saved)
+        elif rp.exists():
+            rp.unlink()
+    #  (review 1) the page draws a verse only under a published lesson and only when it was checked
+    _qs2 = _code_only((root / "apps/workstation-superapp/src/components/QEPStudio.tsx").read_text(encoding="utf-8"))
+    assert ("{lesson.lesson_plan != null && (lesson.example_passages ?? []).filter(p => p.byte_checked && "
+            "p.text_arabic).map(p => (") in _qs2
+    _vt2 = (root / "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx").read_text(encoding="utf-8")
+    assert "it('draws a lesson\\'s named verse only once the lesson is approved and only when it was checked'" in _vt2
+
+    # ── 3-5. the recall check: shown, never stored, never logged ───────────────────────────────────────────────────
+    ref = " ".join([L(0x0628, 0x064E, 0x0627, 0x0628), L(0x0633, 0x0645, 0x0639), L(0x0646, 0x0648, 0x0631),
+                    L(0x062F, 0x0631, 0x0633)])
+    attempt = " ".join([L(0x0628, 0x0627, 0x0628), L(0x0633, 0x064E, 0x0645), L(0x0646, 0x0648),
+                        L(0x062F, 0x0631, 0x0633)])
+
+    async def _fetch(s, a):
+        return ref if (s, a) == (1, 2) else None
+    monkeypatch.setattr(_q, "fetch_ayah_arabic", _fetch)
+    caplog.set_level(logging.INFO)
+    caplog.clear()
+    t0 = time.time() - 1
+    an = client.post("/api/v1/qep/tajweed/analyse", json={"surah": 1, "ayah": 2, "recited_text": attempt})
+    assert an.status_code == 200, an.text[:300]
+    A = an.json()
+    cmp_ = A["comparison"]
+    assert cmp_["comparable"] is True and cmp_["missing_rule_markers"], cmp_
+    assert A["stored"] is False and "decision 10" in A["stored_basis"] and "not stored" in A["stored_basis"], A
+    assert A["stored_basis"] == _q.RECALL_NOT_STORED and A["measures"] == _q.RECALL_MEASURES
+    sim = cmp_["text_similarity"]
+    figures = sorted({str(sim), f"{sim:.3f}"})
+    assert len(str(sim)) >= 5, ("the figure is too short to search for", sim)
+    markers = list(cmp_["missing_rule_markers"])
+    logged = [r.getMessage() for r in caplog.records]
+    assert any("TajwidCoach: a written recall was compared" in m for m in logged), ("the log was not read", logged[-5:])
+    for m in logged:
+        for s in figures + markers:
+            assert s not in m, ("the recall figure or a marker was logged", m[:200])
+    roots = {os.environ.get(k) for k in ("DATA_DIR", "WORKSTATION_DATA_DIR", "PROJECTS_DIR")}
+    ueg = os.environ.get("WORKSTATION_UEG_PATH")
+    roots |= {os.path.dirname(ueg)} if ueg else set()
+    roots = [pathlib.Path(r) for r in roots if r and pathlib.Path(r).is_dir()]
+    assert roots, "no data root was set, so nothing was searched"
+    read = 0
+    for r in roots:
+        for f in r.rglob("*"):
+            try:
+                if not f.is_file() or f.stat().st_mtime < t0 or f.stat().st_size > 5_000_000:
+                    continue
+                blob = f.read_bytes()
+            except OSError:
+                continue
+            read += 1
+            assert read < 20000, "the census stopped: too many files"
+            for s in figures + markers:
+                assert s.encode("utf-8") not in blob, ("the recall figure or a marker was stored", str(f), s)
+
+    # ── 6. the coverage row ─────────────────────────────────────────────────────────────────────────────────────────
+    cov = {r["id"]: r for r in json.loads((root / "docs/COVERAGE_REGISTER.json").read_text(encoding="utf-8"))["rows"]}
+    row = cov["qep-written-recall"]
+    assert row["state"] == "journey" and row["driven_by"] == inspect.currentframe().f_code.co_name, row
+    assert "never stored" in row["today"] and "recitation" in row["today"] and row["domain"] == "Quran platform"
+
+    # ── 7. the positive host check ──────────────────────────────────────────────────────────────────────────────────
+    sys.path.insert(0, str(root / "scripts"))
+    import sources_check as _sc
+    reg = json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))
+    hits, files = _sc.quran_hosts_not_permitted(reg)
+    assert hits == [] and files >= 10, (hits, files)
+    mounted = {f.relative_to(root).as_posix() for f in _sc.quran_mounted_files()}
+    assert {"agentic_core/religious_domain/api.py", "agentic_core/religious_domain/quran_foundation.py",
+            "apps/workstation-superapp/src/components/HifzPractice.tsx"} <= mounted
+    for dormant in _sc.QURAN_DORMANT:
+        assert (root / dormant).is_file() and dormant not in mounted, dormant
+        mod = dormant[:-3].replace("/", ".")
+        for m in mounted:
+            assert mod not in (root / m).read_text(encoding="utf-8"), ("a mounted module imports the dormant", m, mod)
+    plant = tmp_path / "agentic_core" / "api"
+    plant.mkdir(parents=True)
+    base = (root / "agentic_core/api/qep_children.py").read_text(encoding="utf-8")
+    (plant / "qep_children.py").write_text(base + "\n_W1723 = 'https://w1723-unregistered.example/v1'\n", encoding="utf-8")
+    (plant / "qep_w1723b.py").write_text(base + "\n_W1723 = 'https://everyayah.com/data/'\n", encoding="utf-8")
+    phits, pfiles = _sc.quran_hosts_not_permitted(reg, root=tmp_path)
+    assert pfiles == 2 and sorted(phits) == [("agentic_core/api/qep_children.py", "w1723-unregistered.example"),
+                                             ("agentic_core/api/qep_w1723b.py", "everyayah.com")], phits
+
+    # ── 8. the page ─────────────────────────────────────────────────────────────────────────────────────────────────
+    qs = _code_only((root / "apps/workstation-superapp/src/components/QEPStudio.tsx").read_text(encoding="utf-8"))
+    assert "if (reviewing.current === forRef) setRecallSaid({ stored_basis: d.stored_basis, measures: d.measures });" in qs
+    assert '<p data-testid="recall-not-stored" className="text-[8px] text-slate-500 mt-1">{recallSaid.stored_basis}</p>' in qs
+    assert "shown for this check only" not in qs and "decision 10" not in qs, "the page types the answer's sentence"
+    vt = (root / "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx").read_text(encoding="utf-8")
+    assert "expect(screen.getByTestId('recall-not-stored').textContent).toBe(captured.recalled.body.stored_basis)" in vt
+    fx = json.loads((root / "apps/workstation-superapp/src/components/QEPStudio.fixture.json").read_text(encoding="utf-8"))
+    assert fx["recalled"]["body"]["stored_basis"] == _q.RECALL_NOT_STORED and fx["recalled"]["body"]["stored"] is False
+
+    # ── 9. the rows ─────────────────────────────────────────────────────────────────────────────────────────────────
+    _w1723_closed_or_open("The tajweed lesson and curriculum doors may queue model-written Arabic for a scholar")
+    _w1723_closed_or_open("No guard holds QEP decision 10: the written-recall similarity is shown at the moment of the "
+                          "check and never stored")
+
+
+W1725_TANZIL_NOTICE_ROW = ("The Tanzil Project's copyright notice is not held in the register of sources in its exact "
+                           "words, so the Quran answers say where it is read instead of showing it")
+W1726_LAYOUT_ROW = ("alquran.cloud's terms and its page and juz metadata have not been re-read for the layout they follow, "
+                    "so page and juz portions stay labelled not mapped")
+
+
+def test_w1725_every_quran_answer_carries_its_sources_credit_register_row_permits_and_a_stable_passage_id(
+        client, monkeypatch):
+    """W1725 (FU-1921; P5.17 restart round R1). No answer credited Tanzil or Quran Academy, though the register's rows
+    permit the text only on that condition; no answer named a register row or its permits; no passage id existed; the
+    export carried no provenance. Held here with the fetch replaced (chr()-built letters, never a verse):
+    1. the surah and ayah answers credit the Tanzil Project with its row's page, Quran Academy and alquran.cloud, name
+       the rows and each row's permits as SOURCES.json holds them, and serve the text byte for byte as fetched; the
+       tajwid-annotated edition is refused as withdrawn, with its reason;
+    2. the practice answers (the hidden verse, its next word, similar verses) carry the same and a passage id;
+    3. the translation answers name the translator, the work, alquran.cloud's row and that the translation's own row is
+       not yet entered;
+    4. the schedule, review, portion and progress answers carry passage ids, and the stored record is byte for byte
+       what it was and holds none;
+    5. the export carries a provenance block: the edition, the credit, the rows, the scheme and each reference's id;
+    6. every served edition has its rows, each in the register, and the check refuses a planted edition with none or a
+       row the register does not hold; the same verse has the same id at every door;
+    7. the pages draw the credit from the answer and type none, and the rendered tests show it;
+    8. FU-1921 open or closed by W1723, and the outside-reading row on Tanzil's notice registered by title.
+    R1's first bullet (the foundation module's header, and its guard over the foundation's content) is W1724's: it is
+    not built twice here."""
+    import asyncio
+    import json
+    import pathlib
+    import uuid
+    from agentic_core.religious_domain import passages as _pa
+    root = pathlib.Path(__file__).resolve().parents[1]
+    rows = {r["id"]: r for r in json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))["rows"]}
+    tr_text = "W1725 made up: placeholder words standing in for a translation of 1:2"
+    _q, verses = _w1723_plant(monkeypatch, extra={"translation_1_2_en.pickthall": {
+        "fetched_at": "2026-11-28T00:00:00Z", "data": {"data": {"text": tr_text, "edition": {"identifier": "en.pickthall"}}}}})
+    PID = "quran-uthmani/hafs-an-asim/1:2"
+
+    def credited(ans, ids):
+        assert [r["id"] for r in ans["register_rows"]] == list(ids), ans["register_rows"]
+        for r in ans["register_rows"]:
+            assert r["held"] is True and r["permits"] == rows[r["id"]]["permits"] and r["page"] == rows[r["id"]]["page"], r
+        return ans["credit"]
+
+    # ── 1. surah and ayah ───────────────────────────────────────────────────────────────────────────────────────────
+    S = client.get("/api/v1/qep/surah/1").json()
+    c = credited(S, ("tanzil-text-licence", "alquran-cloud-terms"))
+    for need in ("the Tanzil Project", rows["tanzil-text-licence"]["page"], "Quran Academy", "alquran.cloud",
+                 rows["alquran-cloud-terms"]["page"], "its copyright notice is read at that page"):
+        assert need in c, (need, c)
+    assert [a["text_arabic"].encode("utf-8") for a in S["ayaat"]] == [verses[(1, a)].encode("utf-8") for a in range(1, 8)]
+    assert S["ayaat"][1]["passage_id"] == PID
+    A = client.get("/api/v1/qep/ayah/1/2").json()
+    assert credited(A, ("tanzil-text-licence", "alquran-cloud-terms")) == c and A["passage_id"] == PID
+    assert A["text_arabic"].encode("utf-8") == verses[(1, 2)].encode("utf-8")
+    gone = client.get("/api/v1/qep/surah/1", params={"edition": "quran-tajweed"})
+    assert gone.status_code == 422 and "withdrawn" in gone.json()["detail"] and "credit" in gone.json()["detail"], gone.text
+
+    # ── 2. the practice answers ─────────────────────────────────────────────────────────────────────────────────────
+    H = client.get("/api/v1/qep/hifz/practice/1/2").json()
+    N = client.get("/api/v1/qep/hifz/practice/1/2/next", params={"after_words": 1}).json()
+    M = client.get("/api/v1/qep/hifz/similar", params={"surahs": "1"}).json()
+    for ans in (H, N, M):
+        assert credited(ans, ("tanzil-text-licence", "alquran-cloud-terms")) == c
+    assert H["passage_id"] == N["passage_id"] == PID
+    pair = next(p for p in M["pairs"] if (p["a"], p["b"]) == ("1:3", "1:5"))
+    assert (pair["a_passage_id"], pair["b_passage_id"]) == ("quran-uthmani/hafs-an-asim/1:3", "quran-uthmani/hafs-an-asim/1:5")
+
+    # ── 3. the translation ──────────────────────────────────────────────────────────────────────────────────────────
+    T = client.get("/api/v1/qep/translation/1/2").json()
+    tc = credited(T, ("alquran-cloud-terms",))
+    assert T["translation_text"] == tr_text and T["translator"] in tc and T["work"] in tc and "alquran.cloud" in tc, tc
+    assert T["translation_row"] is None and "no row of its own" in T["translation_row_basis"], T
+    for e in client.get("/api/v1/qep/translation/editions").json()["editions"]:
+        assert credited(e, ("alquran-cloud-terms",)) == _q._credit(e["edition"]), e["edition"]
+    import agentic_core.religious_domain.quran_foundation as _qf
+
+    async def _reciters():
+        return {"reciters": []}
+    monkeypatch.setattr(_qf, "chapter_reciters", _reciters)
+    R = client.get("/api/v1/qep/recitation/reciters").json()
+    assert [r["id"] for r in R["register_rows"]] == ["quran-foundation-developer-terms"], R
+
+    # ── 4. cards, portions and progress; the stored record unchanged ────────────────────────────────────────────────
+    uid = f"w1725-{uuid.uuid4().hex[:8]}"
+    sc = client.post("/api/v1/qep/hifz/schedule", json={"uid": uid, "surah_number": 1, "ayaat_range": [2, 4]}).json()
+    assert [x["passage_id"] for x in sc["schedule"]] == [f"quran-uthmani/hafs-an-asim/1:{a}" for a in (2, 3, 4)], sc
+    rv = client.post("/api/v1/qep/hifz/review", json={"uid": uid, "ayah_ref": "1:2", "quality": 4}).json()
+    assert rv["passage_id"] == PID, rv
+    po = client.post("/api/v1/qep/hifz/portion", json={"uid": uid, "track": "recent_revision", "unit": "ayah_range",
+                                                       "start": "1:1", "end": "1:7"}).json()
+    assert po["portion_mapping"]["passage_ids"] == ["quran-uthmani/hafs-an-asim/1:1", "quran-uthmani/hafs-an-asim/1:7"]
+    raw = _q._hifz_path(uid).read_bytes()
+    pr = client.get(f"/api/v1/qep/hifz/progress/{uid}").json()
+    assert {d["ref"]: d["passage_id"] for d in pr["due_passages"]} == {r: _q._pid(r) for r in pr["due_refs"]}
+    assert all(d["passage_id"].endswith("/" + d["ref"]) for d in pr["due_passages"])
+    client.get(f"/api/v1/qep/hifz/portions/{uid}")
+    assert _q._hifz_path(uid).read_bytes() == raw and b"passage_id" not in raw, "a read rewrote the stored record"
+
+    # ── 5. the export ───────────────────────────────────────────────────────────────────────────────────────────────
+    monkeypatch.setattr(_q, "_auth_on", lambda: True)
+    ex = asyncio.run(_q.learner_export(uid, user={"username": uid}))
+    pv = ex["provenance"]
+    assert pv["editions"] == ["quran-uthmani"] and pv["credit"] == c and pv["passage_id_scheme"] == _pa.PASSAGE_ID_SCHEME
+    assert pv["passage_ids"] == {f"1:{a}": f"quran-uthmani/hafs-an-asim/1:{a}" for a in (2, 3, 4)}, pv["passage_ids"]
+    assert [r["id"] for r in pv["register_rows"]] == ["tanzil-text-licence", "alquran-cloud-terms"]
+    assert _q._hifz_path(uid).read_bytes() == raw, "the export rewrote the record"
+    monkeypatch.setattr(_q, "_auth_on", lambda: False)
+
+    # ── 6. the edition table, and one id at every door ──────────────────────────────────────────────────────────────
+    assert _q._edition_rows_problems() == [], _q._edition_rows_problems()
+    served = sorted(_q._ALLOWED_EDITIONS) + sorted(_q._TRANSLATION_EDITIONS)
+    assert set(served) <= set(_q._EDITION_ROWS) and "quran-tajweed" not in _q._ALLOWED_EDITIONS
+    planted = _q._edition_rows_problems(served=served + ["quran-w1725-planted"])
+    assert planted == ["quran-w1725-planted: served, and no register row is named for it"], planted
+    bad = _q._edition_rows_problems(table={**_q._EDITION_ROWS, "quran-uthmani": ("w1725-no-such-row",)})
+    assert bad == ["quran-uthmani: names the row w1725-no-such-row, which the register does not hold"], bad
+    assert len({A["passage_id"], H["passage_id"], N["passage_id"], sc["schedule"][0]["passage_id"], rv["passage_id"],
+                pv["passage_ids"]["1:2"], _pa.ref_passage_id("quran-uthmani", "Hafs an Asim", "1:2")}) == 1
+
+    # ── 7. the pages ────────────────────────────────────────────────────────────────────────────────────────────────
+    src = root / "apps/workstation-superapp/src/components"
+    qs = _code_only((src / "QEPStudio.tsx").read_text(encoding="utf-8"))
+    hp = _code_only((src / "HifzPractice.tsx").read_text(encoding="utf-8"))
+    assert '<p data-testid="reader-credit" className="text-[9px] text-slate-600 mb-3">{surahMeta.credit}</p>' in qs
+    assert '<p data-testid="review-credit" className="text-[9px] text-slate-600 mb-1">{reviewAyah.credit}</p>' in qs
+    assert '<p data-testid="hifz-hidden-credit" className="text-[9px] text-slate-600 mb-1 leading-relaxed">{hidden.credit}</p>' in hp
+    for page, name in ((qs, "QEPStudio"), (hp, "HifzPractice")):
+        for typed in ("Tanzil", "Quran Academy", "tanzil.net"):
+            assert typed not in page, ("a page types the credit", name, typed)
+    for vt, needs in (("QEPStudio.sources.test.tsx", ("reader-credit", "review-credit")),
+                      ("HifzPractice.recall.test.tsx", ("hifz-hidden-credit",))):
+        t = (src / vt).read_text(encoding="utf-8")
+        assert all(f"getByTestId('{n}').textContent).toBe(" in t for n in needs), vt
+    fx = json.loads((src / "QEPStudio.fixture.json").read_text(encoding="utf-8"))
+    assert "the Tanzil Project" in fx["surah_1"]["body"]["credit"] and fx["ayah_1_2"]["body"]["credit"] == fx["surah_1"]["body"]["credit"]
+
+    # ── 8. the rows ─────────────────────────────────────────────────────────────────────────────────────────────────
+    _w1723_closed_or_open("The Quran platform's answers do not carry each source's credit, register row and permits, or "
+                          "a stable passage id (restart round R1)")
+    nr = _w1723_row(W1725_TANZIL_NOTICE_ROW)
+    assert nr["status"] == "open" and nr["slot"] == "P5.17", nr
+
+
+def test_w1726_each_passage_says_its_edition_numbering_layout_and_riwayah_and_page_and_juz_portions_are_labelled_not_mapped(
+        client, monkeypatch):
+    """W1726 (FU-1922; P5.17 restart round R2). Nothing recorded the numbering, the page and juz scheme or the rows a
+    passage comes from; a page portion was said to be "the fifteen-line Madinah page, the one layout in use", which the
+    source is not verified to follow (the Owner's ruling of 2026-11-22: accepted only if alquran.cloud's terms and
+    metadata, re-read, state the 604-page Madinah layout; meanwhile page and juz portions stay settable, labelled not
+    mapped). Held here with the fetch replaced (chr()-built letters, a juz and a page):
+    1. every practice answer carries the one record, each field, the numbering's total computed from _AYAH_COUNTS (it
+       follows the table when the table is changed);
+    2. a page and a juz portion are saved and every answer carrying them says not mapped, why and what would change it;
+       an ayah range says mapped;
+    3. validate_portion's sentence asserts no layout;
+    4. the ayah answer's juz and page carry their basis, the hidden verse's juz and page are the source's, and both
+       pages draw them from the answer;
+    5. /status states the numbering, and the practice card shows it from the answer;
+    6. the outside-reading row (by title) is open, and FU-1922 is open or closed by W1723."""
+    import json
+    import pathlib
+    import uuid
+    from agentic_core.religious_domain.memorization import practice as _pr
+    root = pathlib.Path(__file__).resolve().parents[1]
+    _q, verses = _w1723_plant(monkeypatch)
+    total = sum(_q._AYAH_COUNTS)
+
+    def recorded(c):
+        assert set(c) >= {"edition", "script", "riwayah", "riwayah_said", "numbering", "page_and_juz", "register_rows",
+                          "basis"}, sorted(c)
+        assert (c["edition"], c["script"], c["riwayah"]) == ("quran-uthmani", "Uthmani", "Hafs an Asim"), c
+        assert c["numbering"]["ayaat"] == total and c["numbering"]["surahs"] == 114 and str(total) in c["numbering"]["said"]
+        pj = c["page_and_juz"]
+        assert pj["layout_verified"] is False and "NOT VERIFIED" in pj["said"] and pj["register_row"] == "alquran-cloud-terms"
+        assert c["register_rows"] == ["tanzil-text-licence", "alquran-cloud-terms"]
+        return c
+
+    # ── 1. every practice answer ────────────────────────────────────────────────────────────────────────────────────
+    uid = f"w1726-{uuid.uuid4().hex[:8]}"
+    H = client.get("/api/v1/qep/hifz/practice/1/2").json()
+    answers = {"hidden": H,
+               "next": client.get("/api/v1/qep/hifz/practice/1/2/next", params={"after_words": 1}).json(),
+               "similar": client.get("/api/v1/qep/hifz/similar", params={"surahs": "1"}).json(),
+               "schedule": client.post("/api/v1/qep/hifz/schedule", json={"uid": uid, "surah_number": 1,
+                                                                          "ayaat_range": [2, 3]}).json(),
+               "review": client.post("/api/v1/qep/hifz/review", json={"uid": uid, "ayah_ref": "1:2", "quality": 3}).json()}
+    pg = client.post("/api/v1/qep/hifz/portion", json={"uid": uid, "track": "new_lesson", "unit": "page", "start": 3,
+                                                       "end": 4})
+    jz = client.post("/api/v1/qep/hifz/portion", json={"uid": uid, "track": "old_revision", "unit": "juz", "start": 30,
+                                                       "end": 30})
+    ay = client.post("/api/v1/qep/hifz/portion", json={"uid": uid, "track": "recent_revision", "unit": "ayah_range",
+                                                       "start": "1:1", "end": "1:7"})
+    assert pg.status_code == jz.status_code == ay.status_code == 200, (pg.text[:200], jz.text[:200], ay.text[:200])
+    answers.update(page=pg.json(), juz=jz.json(), ayah_range=ay.json(),
+                   portions=client.get(f"/api/v1/qep/hifz/portions/{uid}").json(),
+                   progress=client.get(f"/api/v1/qep/hifz/progress/{uid}").json())
+    for name, ans in answers.items():
+        assert "correspondence" in ans, ("a practice answer carries no record", name)
+        recorded(ans["correspondence"])
+    import agentic_core.religious_domain.api as _qq
+    orig = _qq._AYAH_COUNTS
+    changed = list(orig)
+    changed[114] += 1
+    monkeypatch.setattr(_qq, "_AYAH_COUNTS", changed)
+    assert _qq._numbering()["ayaat"] == total + 1, "the numbering's total is typed, not computed"
+    monkeypatch.setattr(_qq, "_AYAH_COUNTS", orig)
+
+    # ── 2. not mapped, and mapped ───────────────────────────────────────────────────────────────────────────────────
+    for unit, m in (("page", answers["page"]["portion_mapping"]), ("juz", answers["juz"]["portion_mapping"]),
+                    ("page", answers["portions"]["portion_mappings"]["new_lesson"]),
+                    ("juz", answers["portions"]["portion_mappings"]["old_revision"])):
+        assert m["mapped"] is False and m["label"] == "boundaries not verified: labelled not mapped", m
+        assert m["said"].startswith(m["label"]) and "layout those numbers follow is not verified" in m["said"], m
+        assert f"a {unit} portion" in m["said"] and "register of sources" in m["would_change_it"], m
+        assert "604-page Madinah layout" in m["would_change_it"], m
+    for m in (answers["ayah_range"]["portion_mapping"], answers["portions"]["portion_mappings"]["recent_revision"]):
+        assert m["mapped"] is True and m["said"].startswith("mapped:") and len(m["passage_ids"]) == 2, m
+    assert answers["portions"]["tracks_set"] == 3
+
+    # ── 3. the portion's sentence asserts no layout ────────────────────────────────────────────────────────────────
+    said = " ".join(_pr.validate_portion("new_lesson", "page", 0, 1)["problems"])
+    assert "one layout in use" not in said and "fifteen-line" not in said and "not verified" in said, said
+    prac = (root / "agentic_core/religious_domain/memorization/practice.py").read_text(encoding="utf-8")
+    assert "the one layout in use" not in prac
+
+    # ── 4. juz and page, with their basis ──────────────────────────────────────────────────────────────────────────
+    A = client.get("/api/v1/qep/ayah/1/2").json()
+    assert (A["juz"], A["page"]) == (7, 402) and A["juz_page_basis"] == _qq._page_juz()["said"], A
+    recorded(A["correspondence"])
+    assert (H["juz"], H["page"], H["juz_page_basis"]) == (7, 402, _qq._page_juz()["said"]), H
+    src = root / "apps/workstation-superapp/src/components"
+    qs = _code_only((src / "QEPStudio.tsx").read_text(encoding="utf-8"))
+    hp = _code_only((src / "HifzPractice.tsx").read_text(encoding="utf-8"))
+    assert "juz {reviewAyah.juz ?? 'not given'} · page {reviewAyah.page ?? 'not given'} · {reviewAyah.juz_page_basis}" in qs
+    assert "juz {hidden.juz ?? 'not given'} · page {hidden.page ?? 'not given'} · {hidden.juz_page_basis}" in hp
+    for page in (qs, hp):
+        assert "NOT VERIFIED" not in page and "Madinah" not in page, "a page types the basis"
+
+    # ── 5. the numbering said where a learner practises ────────────────────────────────────────────────────────────
+    st = client.get("/api/v1/qep/status").json()
+    assert st["numbering"] == _qq._numbering() and st["numbering"]["ayaat"] == total, st.get("numbering")
+    assert "{hidden.correspondence.numbering.said}" in hp
+    t = (src / "HifzPractice.recall.test.tsx").read_text(encoding="utf-8")
+    assert "card.getByTestId('hifz-hidden-numbering').textContent).toBe(h.correspondence.numbering.said)" in t
+    assert "card.getByTestId('hifz-hidden-juz-page').textContent).toBe(" in t
+
+    # ── 6. the rows ─────────────────────────────────────────────────────────────────────────────────────────────────
+    lr = _w1723_row(W1726_LAYOUT_ROW)
+    assert lr["status"] == "open" and lr["slot"] == "P5.17", lr
+    _w1723_closed_or_open("Nothing records which edition, numbering, page and juz scheme and riwayah a passage is "
+                          "verified for, so a page or juz portion is not known to correspond (restart round R2)")
+
+
+def test_w1727_recall_is_tried_from_the_hidden_verse_card_the_pair_drill_reveals_on_request_and_the_teacher_label_is_hidden(
+        client):
+    """W1727 (FU-1923; P5.17 restart round R3). Typed recall was reached only from the studio's review card; the similar
+    verses printed where each verse continues at once; the plan offered "my teacher set this" and the route saved it,
+    though the Owner ruled on 2026-11-22 that the label is hidden until P5.17 clause 4. Held here:
+    1. the hidden-verse card's recall sends the practised verse's surah and ayah (never the boxes') and the typed text
+       only, to the review card's route, and draws the answer's figures with their bases, its scope, what it measures
+       and its not-stored sentence, typing none;
+    2. a pair's continuations are drawn only under that pair's reveal;
+    3. the plan has no teacher label and no set-by select, and sends every portion as the learner's;
+    4. POST /hifz/portion with set_by "teacher" answers 422 with the ruling's sentence and writes nothing; "learner"
+       saves; a portion stored earlier as a teacher's is said as stated and not verified;
+    5. the rendered test types a recall and shows the captured answer's sentences, and hides then reveals a pair (its
+       own file, so W1071's seven cases stay as test_w1071 counts them);
+    6. FU-1923 open or closed by W1723."""
+    import json
+    import pathlib
+    import re
+    import uuid
+    import agentic_core.religious_domain.api as _q
+    root = pathlib.Path(__file__).resolve().parents[1]
+    src = root / "apps/workstation-superapp/src/components"
+    raw = (src / "HifzPractice.tsx").read_text(encoding="utf-8")
+    hp = _code_only(raw)
+    from agentic_core.religious_domain.composed_text import ARABIC_SCRIPT_RE as _arabic
+    assert not _arabic.search(raw), "the panel holds Arabic"
+
+    # ── 1. recall from the hidden-verse card ───────────────────────────────────────────────────────────────────────
+    h = hp[hp.index("const compareRecall = async () => {"):]
+    h = h[:h.index("\n  };\n")]
+    assert "if (!practising) return;\n    const at = practising;" in h, h
+    assert ("apiJson<RecallAnswer>('/api/v1/qep/tajweed/analyse', { method: 'POST', body: { surah: at.surah, ayah: "
+            "at.ayah, recited_text: recallText } })") in h, h
+    assert "{ surah, ayah" not in h and "surah: surah" not in h, "the recall is sent with the boxes' verse"
+    card = hp[hp.index('data-testid="hifz-hidden"'):hp.index("Similar verses, side by side")]
+    for drawn in ("{recall.measures}", "{recall.comparison.similarity_basis}", "{recall.comparison.exact_similarity_basis}",
+                  "{recall.comparison.scope}", "{recall.comparison.reason}", "{recall.stored_basis}"):
+        assert card.count(drawn) == 1, drawn
+    assert 'aria-label="Your written recall of this verse" dir="rtl" lang="ar"' in card and "onClick={compareRecall}" in card
+    for typed in ("not stored", "written recall:", "recitation"):
+        assert typed not in card.lower(), ("the card types a sentence the answer says", typed)
+
+    # ── 2. the pair drill ──────────────────────────────────────────────────────────────────────────────────────────
+    assert hp.count("p.a_continues") == 1 and hp.count("p.b_continues") == 1
+    gate = "{!p.whole_verse_identical && (continuing[`${p.a}-${p.b}`] ? ("
+    assert gate in hp and hp.index(gate) < hp.index("p.a_continues") < hp.index("Show where each continues")
+    assert "setContinuing(c => ({ ...c, [`${p.a}-${p.b}`]: true }))" in hp and "setContinuing({});" in hp
+
+    # ── 3. no teacher label on the page ────────────────────────────────────────────────────────────────────────────
+    assert "my teacher set this" not in raw and 'aria-label="Set by"' not in raw and "setSetBy" not in raw
+    assert "end: asValue(end), set_by: 'learner' } });" in hp
+
+    # ── 4. the route refuses the label; an earlier one is said as stated ───────────────────────────────────────────
+    uid = f"w1727-{uuid.uuid4().hex[:8]}"
+    t = client.post("/api/v1/qep/hifz/portion", json={"uid": uid, "track": "new_lesson", "unit": "juz", "start": 1,
+                                                      "end": 1, "set_by": "teacher"})
+    assert t.status_code == 422 and t.json()["detail"] == _q.TEACHER_LABEL_HIDDEN, t.text[:300]
+    assert "P5.17 clause 4" in t.json()["detail"] and "nothing was saved" in t.json()["detail"]
+    assert not _q._hifz_path(uid).exists(), "a refused portion wrote the learner's file"
+    ok = client.post("/api/v1/qep/hifz/portion", json={"uid": uid, "track": "new_lesson", "unit": "juz", "start": 1,
+                                                       "end": 1, "set_by": "learner"})
+    assert ok.status_code == 200 and ok.json()["portion"]["set_by"] == "learner", ok.text[:200]
+    with _q.store_lock(_q._hifz_path(uid)):
+        rec = _q._load_hifz(uid)
+        rec["portions"]["old_revision"] = {"unit": "juz", "start": 30, "end": 30, "set_by": "teacher",
+                                           "set_at": "2026-11-15T08:00:00Z"}
+        _q._save_hifz(uid, rec)
+    got = client.get(f"/api/v1/qep/hifz/portions/{uid}").json()
+    assert got["set_by_said"]["old_revision"].startswith("stated as a teacher's, not verified"), got["set_by_said"]
+    assert got["set_by_said"]["new_lesson"] == "set by the learner, as the caller stated; not verified"
+    assert got["portions"]["old_revision"]["set_by"] == "teacher", "the earlier record was rewritten"
+    assert "{plan?.set_by_said?.[t] ?? p.set_by}" in hp
+
+    # ── 5. the rendered test ───────────────────────────────────────────────────────────────────────────────────────
+    vt = (src / "HifzPractice.recall.test.tsx").read_text(encoding="utf-8")
+    assert vt.count("\n  it('") == 4 and "import captured from './HifzPractice.fixture.json';" in vt
+    assert "expect(screen.getByTestId('hifz-recall-not-stored').textContent).toBe(r.stored_basis))" in vt
+    assert "expect(asked.filter(x => x.url === ANALYSE).map(x => x.body)).toEqual([captured.recall_ask]);" in vt
+    assert "expect(screen.queryAllByTestId('hifz-pair-continues')).toHaveLength(0);" in vt
+    assert (src / "HifzPractice.test.tsx").read_text(encoding="utf-8").count("\n  it('") == 7
+    fx = json.loads((src / "HifzPractice.fixture.json").read_text(encoding="utf-8"))
+    assert fx["recall_ask"] == {"surah": 1, "ayah": 1, "recited_text": "placeholder1 words1"}
+    assert fx["recall_1_1"]["body"]["stored_basis"] == _q.RECALL_NOT_STORED
+    assert fx["portion_teacher_refused"] == {"status": 422, "body": {"detail": _q.TEACHER_LABEL_HIDDEN}}
+
+    # ── 6. the row ─────────────────────────────────────────────────────────────────────────────────────────────────
+    _w1723_closed_or_open("Typed recall is reached only from the review card and similar verses have no practice step "
+                          "(restart round R3)")

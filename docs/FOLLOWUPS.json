@@ -28771,10 +28771,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1723",
       "note": "",
-      "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a first-release round of P5.17, the Quran platform's item; no route claims the Quran platform's files"
+      "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a first-release round of P5.17, the Quran platform's item; no route claims the Quran platform's files",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The Quran platform's answers do not carry each source's credit, register row and permits, or a stable passage id (restart round R1)\". Built in W1723 (merged round M04: W1725, 2026-11-28) and held by test_w1725_every_quran_answer_carries_its_sources_credit_register_row_permits_and_a_stable_passage_id. One table (_EDITION_ROWS) maps each served edition, Arabic and translation, to its register rows; one helper (_credit) builds the credit from the rows: the Tanzil Project with its row's page and the terms it records, its copyright notice said as read at that page because the register does not hold its exact words (registered by W1723 part 2 as an outside reading, by title), Quran Academy as alquran.cloud's terms ask, alquran.cloud as the service; a translation's translator and work, its own row said as not yet entered (FU-1889 enters it). Every answer that carries sourced text (surah, ayah, the hidden verse and its next word, similar verses, the translation and its editions list, the two recitation routes) names its rows and each row's permits as the register holds them (passages.rows_said). The tajwid-annotated edition, whose source no row names, is withdrawn and refused with the reason (the Owner's question 1 of W1725, its recommendation). A new module (agentic_core/religious_domain/passages.py) derives a stable passage id (edition/riwayah/surah:ayah), never stored, on the practice answers, the schedule and review cards, the portions and the progress answer's due items; the export carries a provenance block. The studio's and the practice card's credit lines draw the answer's credit (QEPStudio.sources.test.tsx, HifzPractice.recall.test.tsx). R1's first bullet (the foundation module's header and its guard over the foundation's content) is W1724's (merged round M09, FU-1910) and is not built twice here."
     },
     {
       "id": "FU-1922",
@@ -28789,10 +28792,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1723",
       "note": "",
-      "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a first-release round of P5.17, the Quran platform's item; no route claims the Quran platform's files"
+      "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a first-release round of P5.17, the Quran platform's item; no route claims the Quran platform's files",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Nothing records which edition, numbering, page and juz scheme and riwayah a passage is verified for, so a page or juz portion is not known to correspond (restart round R2)\". Built in W1723 (merged round M04: W1726, 2026-11-28) and held by test_w1726_each_passage_says_its_edition_numbering_layout_and_riwayah_and_page_and_juz_portions_are_labelled_not_mapped. _EDITION_PROVENANCE is extended (numbering, page and juz scheme), and one helper (_correspondence) says on every practice answer the edition, script, riwayah (an undeclared one said, never filled in), the numbering (the Hafs, Kufan, count: 114 surahs and the total computed from _AYAH_COUNTS), the page and juz scheme (as the source numbers them; the layout NOT VERIFIED, with the reason and the row alquran-cloud-terms) and the rows each comes from. Page and juz portions stay settable, as ruled, and every answer that carries one says \"boundaries not verified: labelled not mapped\", why, and what would change it; an ayah range says mapped. validate_portion no longer says \"the one layout in use\". The ayah answer's juz and page carry their basis and both pages show them from the answer; /status and the practice card state the numbering. R2's first step, the re-read of alquran.cloud's terms and page and juz metadata, is registered by W1723 part 2 as its own outside-reading row, by title (the Owner's question 1 of W1726, its recommendation)."
     },
     {
       "id": "FU-1923",
@@ -28808,10 +28814,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1723",
       "note": "",
-      "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a first-release round of P5.17, the Quran platform's item; no route claims the Quran platform's files"
+      "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a first-release round of P5.17, the Quran platform's item; no route claims the Quran platform's files",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Typed recall is reached only from the review card and similar verses have no practice step (restart round R3)\". Built in W1723 (merged round M04: W1727, 2026-11-28) and held by test_w1727_recall_is_tried_from_the_hidden_verse_card_the_pair_drill_reveals_on_request_and_the_teacher_label_is_hidden. The hidden-verse card has a written-recall box (dir rtl, lang ar, its placeholder in English) whose compare posts the practised verse's surah and ayah (W1071's rule) and the typed text to the review card's route, and shows the answer's figures with their bases, its scope, what it measures and its not-stored sentence; no new route. Each similar pair holds back where each verse continues until the learner asks for that pair; nothing is typed, judged, counted or kept. The plan's set-by select is gone; POST /hifz/portion refuses set_by \"teacher\" (422, the ruling's sentence, nothing written: the Owner's question 1 of W1727, its recommendation), and a portion saved earlier as a teacher's is said as stated and not verified (set_by_said). test_w684's teacher leg moved on purpose with a dated comment; the new rendered cases are in their own file (HifzPractice.recall.test.tsx), so test_w1071's seven cases are unmoved."
     },
     {
       "id": "FU-1924",
@@ -29509,11 +29518,14 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1723",
       "note": "",
       "slot_source": "P5.17: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1547 (W1500)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No guard holds QEP decision 10: the written-recall similarity is shown at the moment of the check and never stored\". Built in W1723 (merged round M04, 2026-11-28) and held by test_w1723_no_model_written_arabic_is_queued_for_a_scholar_and_the_recall_figure_is_shown_and_never_stored. POST /api/v1/qep/tajweed/analyse says stored False with stored_basis (RECALL_NOT_STORED, naming the Owner's ruling of 2026-11-22, decision 10) and what it measures (RECALL_MEASURES); the studio's recall block and the practice card show those sentences from the answer and type none; the coach's log line keeps no figure. The guard drives a comparable check (chr()-built letters) and finds the figure and the marker list in no captured log record and in no file written under any data root since the check began. The coverage register's qep-written-recall row is a journey this guard drives, and says nothing is said about recitation. The positive host check (scripts/sources_check.py quran_hosts_not_permitted over the mounted QEP code: the religious_domain package, api/qep_*.py, the QEP pages and HifzPractice) finds every outside host a host of a register row whose permits name something, refuses a planted unregistered host and a host of a row with empty permits in a copy of a QEP module, and names the dormant reactor and connectors modules as unreachable (nothing mounted imports them), not admitted."
     },
     {
       "id": "FU-1961",
@@ -29527,11 +29539,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1723",
       "note": "",
       "slot_source": "P5.17: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1548 (W1500)",
-      "tier": 1
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The tajweed lesson and curriculum doors may queue model-written Arabic for a scholar\". Built in W1723 (merged round M04, 2026-11-28) and held by test_w1723_no_model_written_arabic_is_queued_for_a_scholar_and_the_recall_figure_is_shown_and_never_stored. POST /api/v1/qep/tajweed/lesson and /api/v1/qep/curriculum apply composed_text.withhold_arabic (W738's rule, reused, not copied) to what was composed before submit_if_new and published_body, so the queued body and any body a scholar later approves holds no Arabic script and holds WITHHELD_MARK where a run was; each answer carries the record (arabic: how many passages were withheld) beside the floor's (arabic_at_floor). The lesson prompt no longer asks for an Arabic name or example words, and both prompts ask for nothing in Arabic script (_NO_ARABIC_ASKED). Under the Owner's ruling of 2026-11-28 (AI work with Qur'anic Arabic refers to passages; the page inserts the verified text, byte-checked) a lesson may name a verse by reference only, written as [verse surah:ayah] (no other text, such as a time like 10:30, is read as a reference), and an APPROVED lesson's references are shown in the sourced edition's words, read twice and checked byte for byte (_example_passages1723, example_passages; LESSON_EXAMPLES_BASIS): the brief's \"no examples at all\" is replaced by that form. Census of submit_if_new's callers (held by the guard): the two doors strip at their own door; religion.py's five tools, qep_intelligence's translation and the floor reach the queue through the gateway, whose orchestrator and fallback floor withhold Arabic script (no Arabic-script language is passed on those calls); qep_authoring and the reflection prompts queue a person's own words. No caller can queue model-written Arabic, so no row was registered. Driven with a stub answering chr()-built letters (presentation forms, a joiner, a run split across lines); 11 python blinds of W1723's turn the guard red."
     },
     {
       "id": "FU-1962",
@@ -31223,6 +31238,45 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P4.1 (as the arising list says): a request any signed-in person can send holds a server worker, which is the sign-in readiness work's to bound before the switch"
+    },
+    {
+      "id": "FU-2047",
+      "title": "The Tanzil Project's copyright notice is not held in the register of sources in its exact words, so the Quran answers say where it is read instead of showing it",
+      "why": "Found in W1723's build (merged round M04, W1725; 2026-11-28). Every answer that carries the Arabic text now credits the Tanzil Project with its row's page and the terms the row records (tanzil-text-licence: show the text verbatim, crediting the Tanzil Project with a link to tanzil.net and keeping its copyright notice). The row does not hold the notice's exact words (its not_read: the page's exact wording character for character), and the build session could not reach the page, so each answer says the notice is read at the publisher's page rather than show words the register does not hold. OUTSIDE READING: read the Tanzil text licence page word for word and record the notice in the row as the register records a reading (the page, the date read, who read it), in a `notice` field; the credit helper (_credit in agentic_core/religious_domain/api.py) then shows it on every answer. ACCEPT: the row holds the notice as read, with its date and reader; every Quran answer's credit shows those words; a guard holds the answer and the row equal.",
+      "source": "W1723 (merged round M04: the Quran platform's credits and editions, its build)",
+      "found": "2026-11-29",
+      "files": [
+        "docs/SOURCES.json",
+        "agentic_core/religious_domain/api.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.17 clause 6 (every source a row in the register with its terms and the date read) and the restart's rounds R1 and R2 (the Owner's QEP Restart Vision and rulings of 2026-11-22)",
+      "tier": 2
+    },
+    {
+      "id": "FU-2048",
+      "title": "alquran.cloud's terms and its page and juz metadata have not been re-read for the layout they follow, so page and juz portions stay labelled not mapped",
+      "why": "Found in W1723's build (merged round M04, W1726; 2026-11-28), as R2's first step (FU-1922, the Owner's ruling of 2026-11-22: re-read the alquran.cloud terms and metadata first and accept it only if it states the 604-page Madinah layout; meanwhile page and juz portions stay settable but labelled not mapped). W1726 built the record and the labels: each passage says its numbering (the Hafs, Kufan, count, computed) and that its page and juz are numbered as the source numbers them, the layout NOT VERIFIED, and every page or juz portion says boundaries not verified: labelled not mapped. OUTSIDE READING: re-read alquran.cloud's terms and its page and juz metadata (docs/SOURCES.json, alquran-cloud-terms, not_read) and record what layout they state. ACCEPT: the row records the reading with its date and reader; if it states the 604-page Madinah layout, a layout source is accepted as a register row, page and juz portions are mapped against it and say so, and the labels change by the round that does it; if not, the row says so and the labels stay.",
+      "source": "W1723 (merged round M04: the Quran platform's credits and editions, its build)",
+      "found": "2026-11-29",
+      "files": [
+        "docs/SOURCES.json",
+        "agentic_core/religious_domain/api.py",
+        "agentic_core/religious_domain/memorization/practice.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.17 clause 6 (every source a row in the register with its terms and the date read) and the restart's rounds R1 and R2 (the Owner's QEP Restart Vision and rulings of 2026-11-22)",
+      "tier": 2
     }
   ],
   "routes": [

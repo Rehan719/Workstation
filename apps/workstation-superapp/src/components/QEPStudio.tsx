@@ -22,6 +22,7 @@ interface Ayah { number_in_surah: number; text_arabic: string }
 interface CorpusProvenance {
   source?: string; edition?: string; script?: string | null; riwayah?: string | null;
   licence?: string; provenance_basis?: string; basmala?: string | null; basmala_note?: string | null;
+  credit?: string; juz?: number | null; page?: number | null; juz_page_basis?: string;
 }
 interface HifzProgress { total_ayaat_in_schedule: number; total_ayaat_memorised: number; due_today: number; due_refs: string[]; total_sessions: number; identity_verified?: boolean; identity_basis?: string }
 interface MonthCount { month: string; days_reviewed: number; awards_recorded: number }
@@ -222,6 +223,7 @@ export const QEPStudio: React.FC = () => {
     reviewing.current = ref;
     setReviewRef(ref); setReviewAyah(null); setReviewResult(null); setRecall(null); setRecallText(''); setMeaning(null);
     setListen(null); setListenRefusal(''); setLitWord(null); setReviewErr('');
+    setRecallSaid(null);
     const [s, a] = ref.split(':');
     try {
       const d = await apiJson(`/api/v1/qep/ayah/${s}/${a}`);
@@ -243,6 +245,8 @@ export const QEPStudio: React.FC = () => {
   // ── written-recall check (TEXT only — never a recitation judgement) ──
   const [recallText, setRecallText] = useState('');
   const [recall, setRecall] = useState<Recall | null>(null);
+  //  W1723 (FU-1960) - what the answer says beside its figures: that they are not stored, and what they measure
+  const [recallSaid, setRecallSaid] = useState<{ stored_basis?: string; measures?: string } | null>(null);
   const checkRecall = async () => {
     if (!reviewAyah) return;
     const forRef = reviewRef;
@@ -252,6 +256,7 @@ export const QEPStudio: React.FC = () => {
       const [rs, ra] = (forRef ?? '').split(':').map(Number);
       const d = await apiJson('/api/v1/qep/tajweed/analyse', { method: 'POST', body: { surah: rs, ayah: ra, recited_text: recallText } });
       if (reviewing.current === forRef) setRecall(d.comparison);
+      if (reviewing.current === forRef) setRecallSaid({ stored_basis: d.stored_basis, measures: d.measures });
     } catch (e) { if (reviewing.current === forRef) setReviewErr(`The recollection was not compared: ${errorMessage(e)}`); }
     setBusy('');
   };
@@ -260,7 +265,10 @@ export const QEPStudio: React.FC = () => {
   const [rule, setRule] = useState('idgham');
   // W613 (FU-477) — review_state / review_note / withheld_note are TYPED and RENDERED: a withheld lesson
   // showed the "outline" chip and an empty box, and never the reason nothing appeared.
-  const [lesson, setLesson] = useState<{ lesson_plan: string | null; served_by: string; floor_served: boolean; floor_note?: string; disclaimer: string; review_state?: string; review_note?: string; withheld_note?: string | null } | null>(null);
+  const [lesson, setLesson] = useState<{ lesson_plan: string | null; served_by: string; floor_served: boolean; floor_note?: string; disclaimer: string; review_state?: string; review_note?: string; withheld_note?: string | null;
+    //  W1723 - what the door withheld, and the verses an approved lesson names, in the sourced edition's words
+    arabic?: { arabic_passages_withheld: number; basis: string | null }; examples_basis?: string;
+    example_passages?: { ref: string; passage_id: string; text_arabic: string | null; byte_checked: boolean; credit?: string }[] } | null>(null);
   const runLesson = async () => {
     setBusy('lesson'); setLessonErr(''); setLesson(null);
     try { setLesson(await apiJson('/api/v1/qep/tajweed/lesson', { method: 'POST', body: { rule_name: rule } })); }
@@ -374,6 +382,8 @@ export const QEPStudio: React.FC = () => {
               </p>
               {surahMeta?.provenance_basis && <p data-testid="reader-provenance-basis" className="text-[9px] text-slate-600 mb-1">{surahMeta.provenance_basis}</p>}
               {surahMeta?.licence && <p data-testid="reader-licence" className="text-[9px] text-slate-600 mb-3">Licence: {surahMeta.licence}</p>}
+              {/* W1725 (FU-1921) - the credit the register rows give, in the answer's words */}
+              {surahMeta?.credit && <p data-testid="reader-credit" className="text-[9px] text-slate-600 mb-3">{surahMeta.credit}</p>}
             </>
           )}
           <div className="flex items-center gap-2 flex-wrap">
@@ -450,6 +460,11 @@ export const QEPStudio: React.FC = () => {
               <p data-testid="review-provenance" className="text-[9px] text-slate-500 mb-2" title={reviewAyah.provenance_basis || undefined}>
                 {reviewAyah.source ?? 'source not stated'} · edition {reviewAyah.edition ?? 'not stated'} · {reviewAyah.riwayah ? `riwayah ${reviewAyah.riwayah}` : 'riwayah not declared'}
               </p>
+              {/* W1725 (FU-1921) - the credit, and W1726 (FU-1922) - the source's juz and page with their basis, from the answer */}
+              {reviewAyah.credit && <p data-testid="review-credit" className="text-[9px] text-slate-600 mb-1">{reviewAyah.credit}</p>}
+              {reviewAyah.juz_page_basis && (
+                <p data-testid="review-juz-page" className="text-[9px] text-slate-600 mb-2">juz {reviewAyah.juz ?? 'not given'} · page {reviewAyah.page ?? 'not given'} · {reviewAyah.juz_page_basis}</p>
+              )}
               <div data-testid="listen-reference" className="mb-2">
                 <button type="button" onClick={() => startListening()} disabled={busy === 'listen'}
                   className="text-[9px] font-bold text-sky-400 hover:text-sky-300 underline underline-offset-2">
@@ -546,6 +561,8 @@ export const QEPStudio: React.FC = () => {
                     <p className="text-[8px] text-slate-600 italic mt-1">{recall.scope}</p>
                   </div>
                 ) : <p className="text-[10px] text-amber-400 mt-2">{recall.reason}</p>)}
+                {/* W1723 (FU-1960) - decision 10: the figures are shown for this check and not stored, in the answer's words */}
+                {recall && recallSaid?.stored_basis && <p data-testid="recall-not-stored" className="text-[8px] text-slate-500 mt-1">{recallSaid.stored_basis}</p>}
               </div>
             </div>
           )}
@@ -576,6 +593,15 @@ export const QEPStudio: React.FC = () => {
               {lesson.lesson_plan == null
                 ? <p className="text-[11px] text-amber-200/80" data-testid="qep-lesson-withheld">{lesson.withheld_note || lesson.review_note || 'Withheld: this lesson has not been approved by a scholar.'}</p>
                 : <p className="text-[11px] text-slate-300 whitespace-pre-wrap max-h-40 overflow-y-auto">{lesson.lesson_plan}</p>}
+              {/* W1723 - a verse an approved lesson names is shown in the sourced edition's words, checked byte for byte */}
+              {lesson.lesson_plan != null && (lesson.example_passages ?? []).filter(p => p.byte_checked && p.text_arabic).map(p => (
+                <div key={p.passage_id} data-testid="qep-lesson-passage" className="mt-1.5">
+                  <p dir="rtl" lang="ar" className="text-base text-white leading-loose font-arabic">{p.text_arabic}</p>
+                  <p className="text-[8px] text-slate-500">{p.ref} · {p.credit}</p>
+                </div>
+              ))}
+              {lesson.examples_basis && <p data-testid="qep-lesson-examples" className="text-[8px] text-slate-500 mt-1.5">{lesson.examples_basis}</p>}
+              {lesson.arabic?.basis && <p data-testid="qep-lesson-arabic-withheld" className="text-[8px] text-amber-300/80 mt-1">{lesson.arabic.basis}</p>}
               <p className="text-[8px] text-slate-600 italic mt-1.5">{lesson.disclaimer}</p>
             </div>
           )}

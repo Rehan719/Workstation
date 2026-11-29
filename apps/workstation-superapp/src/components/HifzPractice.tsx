@@ -9,8 +9,17 @@ import { apiJson, errorMessage } from '../lib/api';
 // is told what the learner recalled, and nothing here shows a score, a count of mistakes or a rank.
 
 type Portion = { unit: string; start: number | string; end: number | string; set_by: string; set_at: string } | null;
-interface Portions { tracks: string[]; portions: Record<string, Portion>; tracks_set: number; defaults_basis: string; earlier_portions_kept: number; identity_verified?: boolean; identity_basis?: string }
-interface Hidden { ref: string; shown: string; hidden_words: number; total_words: number; revealed: boolean; text?: string; basis: string; judged_basis: string; source?: string; edition?: string; riwayah?: string | null }
+interface Portions { tracks: string[]; portions: Record<string, Portion>; tracks_set: number; defaults_basis: string; earlier_portions_kept: number; identity_verified?: boolean; identity_basis?: string;
+  //  W1726 - each portion's mapping, and W1727 - who set it, in the server's words
+  portion_mappings?: Record<string, { said?: string } | null>; set_by_said?: Record<string, string | null> }
+interface Hidden { ref: string; shown: string; hidden_words: number; total_words: number; revealed: boolean; text?: string; basis: string; judged_basis: string; source?: string; edition?: string; riwayah?: string | null;
+  //  W1725 - the credit; W1726 - the numbering, and the source's juz and page with their basis
+  credit?: string; correspondence?: { numbering?: { said?: string } }; juz?: number | null; page?: number | null; juz_page_basis?: string }
+//  W1727 - the written-recall answer (the review card's route): its figures with their bases, and its own sentences
+interface RecallAnswer {
+  comparison: { comparable: boolean; reason?: string; text_similarity?: number; similarity_basis?: string; exact_similarity?: number; exact_similarity_basis?: string; scope?: string };
+  measures?: string; stored_basis?: string;
+}
 interface Pair { a: string; b: string; shared_words: number; shared: string; a_continues: string | null; b_continues: string | null; whole_verse_identical: boolean }
 interface Similar { pairs: Pair[]; pairs_found: number; pairs_returned: number; verses_examined: number; verses_not_available: number; complete_for_these_surahs: boolean; basis: string; scholar_reviewed_basis: string }
 
@@ -31,14 +40,14 @@ export const HifzPractice: React.FC<{ uid: string }> = ({ uid }) => {
   const [unit, setUnit] = useState('page');
   const [start, setStart] = useState('');
   const [end, setEnd] = useState('');
-  const [setBy, setSetBy] = useState('learner');
   const loadPlan = () => apiJson<Portions>(`/api/v1/qep/hifz/portions/${encodeURIComponent(uid)}`).then(setPlan).catch(e => setPlanErr(errorMessage(e)));
   useEffect(() => { loadPlan(); }, [uid]);
   const savePortion = async () => {
     setBusy('portion'); setPlanErr('');
     const asValue = (v: string) => (unit === 'ayah_range' ? v.trim() : Number(v));
     try {
-      await apiJson('/api/v1/qep/hifz/portion', { method: 'POST', body: { uid, track, unit, start: asValue(start), end: asValue(end), set_by: setBy } });
+      //  W1727 (FU-1923) - every portion the page sets is the learner's: the teacher label is hidden, as ruled
+      await apiJson('/api/v1/qep/hifz/portion', { method: 'POST', body: { uid, track, unit, start: asValue(start), end: asValue(end), set_by: 'learner' } });
       await loadPlan();
     } catch (e) { setPlanErr(errorMessage(e)); }
     setBusy('');
@@ -54,6 +63,9 @@ export const HifzPractice: React.FC<{ uid: string }> = ({ uid }) => {
   //  Surah and Ayah boxes say when they are pressed: a box changed after Begin added another verse's word to the
   //  words shown
   const [practising, setPractising] = useState<{ surah: number; ayah: number } | null>(null);
+  //  W1727 (FU-1923) - a written recall of the verse being practised
+  const [recallText, setRecallText] = useState('');
+  const [recall, setRecall] = useState<RecallAnswer | null>(null);
   const openHidden = async (reveal = false) => {
     const at = reveal && practising ? practising : { surah, ayah };
     setBusy('hidden'); setHiddenErr('');
@@ -61,6 +73,7 @@ export const HifzPractice: React.FC<{ uid: string }> = ({ uid }) => {
       const r = await apiJson<Hidden>(`/api/v1/qep/hifz/practice/${at.surah}/${at.ayah}${reveal ? '?reveal=true' : ''}`);
       setHidden(r); setPractising(at);
       if (!reveal) { setSeen(r.shown ? [r.shown] : []); setEnded(r.hidden_words === 0); }
+      if (!reveal) { setRecall(null); setRecallText(''); }
     } catch (e) { setHidden(null); setPractising(null); setHiddenErr(errorMessage(e)); }
     setBusy('');
   };
@@ -75,11 +88,26 @@ export const HifzPractice: React.FC<{ uid: string }> = ({ uid }) => {
     setBusy('');
   };
 
+  //  W1727 (FU-1923) - the recall is of the verse in `practising` (W1071's rule), never of what the boxes say, and goes
+  //  to the route the review card uses; what comes back is shown in the server's words
+  const compareRecall = async () => {
+    if (!practising) return;
+    const at = practising;
+    setBusy('recall'); setHiddenErr(''); setRecall(null);
+    try {
+      setRecall(await apiJson<RecallAnswer>('/api/v1/qep/tajweed/analyse', { method: 'POST', body: { surah: at.surah, ayah: at.ayah, recited_text: recallText } }));
+    } catch (e) { setHiddenErr(errorMessage(e)); }
+    setBusy('');
+  };
+
   // ── similar verses ──
   const [surahs, setSurahs] = useState('');
   const [similar, setSimilar] = useState<Similar | null>(null);
+  //  W1727 (FU-1923) - THE PAIR DRILL. The route returns where each verse of a pair continues; the page holds both back,
+  //  as the hidden verse is held back, until the learner asks for that pair. Nothing is typed, judged, counted or kept.
+  const [continuing, setContinuing] = useState<Record<string, boolean>>({});
   const findSimilar = async () => {
-    setBusy('similar'); setSimilarErr(''); setSimilar(null);
+    setBusy('similar'); setSimilarErr(''); setSimilar(null); setContinuing({});
     try { setSimilar(await apiJson<Similar>(`/api/v1/qep/hifz/similar?surahs=${encodeURIComponent(surahs.trim())}`)); }
     catch (e) { setSimilarErr(errorMessage(e)); }
     setBusy('');
@@ -102,8 +130,9 @@ export const HifzPractice: React.FC<{ uid: string }> = ({ uid }) => {
             return (
               <div key={t} data-testid={`hifz-track-${t}`} className="p-2 rounded-lg border border-slate-900">
                 <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">{TRACK_LABEL[t] ?? t}</p>
-                {p ? <p className="text-[11px] text-white">{p.unit.replace('_', ' ')} {String(p.start)}{String(p.start) !== String(p.end) ? ` to ${String(p.end)}` : ''} <span className="text-[9px] text-slate-500">· set by {p.set_by}</span></p>
+                {p ? <p className="text-[11px] text-white">{p.unit.replace('_', ' ')} {String(p.start)}{String(p.start) !== String(p.end) ? ` to ${String(p.end)}` : ''} <span data-testid="hifz-track-set-by" className="text-[9px] text-slate-500">· {plan?.set_by_said?.[t] ?? p.set_by}</span></p>
                    : <p className="text-[11px] text-slate-500">not set</p>}
+                {p && plan?.portion_mappings?.[t]?.said && <p data-testid="hifz-track-mapping" className="text-[9px] text-slate-500 leading-relaxed">{plan.portion_mappings[t]?.said}</p>}
               </div>
             );
           })}
@@ -117,9 +146,6 @@ export const HifzPractice: React.FC<{ uid: string }> = ({ uid }) => {
           </select>
           <input aria-label="From" value={start} onChange={e => setStart(e.target.value)} placeholder={unit === 'ayah_range' ? '2:1' : 'from'} className={`${inputCls} w-20`} />
           <input aria-label="To" value={end} onChange={e => setEnd(e.target.value)} placeholder={unit === 'ayah_range' ? '2:5' : 'to'} className={`${inputCls} w-20`} />
-          <select aria-label="Set by" value={setBy} onChange={e => setSetBy(e.target.value)} className={inputCls}>
-            <option value="learner">I set this</option><option value="teacher">my teacher set this</option>
-          </select>
           <Button onClick={savePortion} disabled={busy === 'portion' || !start || !end} className="flex items-center gap-1.5 bg-slate-900 text-aura text-[10px]">
             {busy === 'portion' ? <Loader2 size={11} className="animate-spin" /> : <ListChecks size={11} />} Set portion
           </Button>
@@ -145,11 +171,38 @@ export const HifzPractice: React.FC<{ uid: string }> = ({ uid }) => {
               {hidden.ref} · {hidden.revealed ? hidden.total_words : seen.length} of {hidden.total_words} words shown
               {hidden.source ? ` · ${hidden.source}` : ''}{hidden.edition ? ` · ${hidden.edition}` : ''}{hidden.riwayah ? ` · ${hidden.riwayah}` : ''}
             </p>
+            {/* W1725 (FU-1921) - the credit; W1726 (FU-1922) - the numbering and the source's juz and page, all from the answer */}
+            {hidden.credit && <p data-testid="hifz-hidden-credit" className="text-[9px] text-slate-600 mb-1 leading-relaxed">{hidden.credit}</p>}
+            {hidden.correspondence?.numbering?.said && <p data-testid="hifz-hidden-numbering" className="text-[9px] text-slate-600 mb-1 leading-relaxed">{hidden.correspondence.numbering.said}</p>}
+            {hidden.juz_page_basis && <p data-testid="hifz-hidden-juz-page" className="text-[9px] text-slate-600 mb-2 leading-relaxed">juz {hidden.juz ?? 'not given'} · page {hidden.page ?? 'not given'} · {hidden.juz_page_basis}</p>}
             <div className="flex flex-wrap gap-2 mb-2">
               <Button onClick={nextWord} disabled={busy === 'next' || ended || hidden.revealed} className="bg-slate-900 text-slate-200 text-[10px]">Next word</Button>
               <Button onClick={() => openHidden(true)} disabled={busy === 'hidden' || hidden.revealed} className="bg-slate-900 text-slate-200 text-[10px]">Show the whole verse</Button>
             </div>
             <p data-testid="hifz-hidden-judged" className="text-[9px] text-slate-600 leading-relaxed">{hidden.judged_basis}</p>
+            {/* W1727 (FU-1923) - written recall of the verse being practised; every sentence below is the answer's */}
+            <div className="pt-2 mt-2 border-t border-slate-900">
+              <textarea aria-label="Your written recall of this verse" dir="rtl" lang="ar" rows={2} value={recallText} onChange={e => setRecallText(e.target.value)}
+                placeholder="type the verse from memory, in Arabic" className={`${inputCls} w-full mb-1.5`} />
+              <Button onClick={compareRecall} disabled={busy === 'recall' || !recallText.trim() || !practising} className="bg-slate-900 text-aura text-[10px]">
+                {busy === 'recall' ? <Loader2 size={11} className="animate-spin" /> : 'Compare my written recall'}
+              </Button>
+              {recall && (
+                <div data-testid="hifz-recall" className="mt-2 space-y-1">
+                  {recall.measures && <p data-testid="hifz-recall-measures" className="text-[9px] text-slate-400 leading-relaxed">{recall.measures}</p>}
+                  {recall.comparison.comparable ? (
+                    <>
+                      <p data-testid="hifz-recall-letters" className="text-[11px] text-white">letters {Math.round((recall.comparison.text_similarity ?? 0) * 100)}% <span className="text-[9px] text-slate-500">· {recall.comparison.similarity_basis}</span></p>
+                      {recall.comparison.exact_similarity != null && (
+                        <p data-testid="hifz-recall-exact" className="text-[9px] text-slate-500">every mark {Math.round(recall.comparison.exact_similarity * 100)}% · {recall.comparison.exact_similarity_basis}</p>
+                      )}
+                      {recall.comparison.scope && <p data-testid="hifz-recall-scope" className="text-[8px] text-slate-600 italic">{recall.comparison.scope}</p>}
+                    </>
+                  ) : <p data-testid="hifz-recall-reason" className="text-[10px] text-amber-400">{recall.comparison.reason}</p>}
+                  {recall.stored_basis && <p data-testid="hifz-recall-not-stored" className="text-[8px] text-slate-500 leading-relaxed">{recall.stored_basis}</p>}
+                </div>
+              )}
+            </div>
           </div>
         )}
       </Card>
@@ -176,11 +229,15 @@ export const HifzPractice: React.FC<{ uid: string }> = ({ uid }) => {
                 <div key={`${p.a}-${p.b}`} data-testid={`hifz-pair-${p.a}-${p.b}`} className="p-2 rounded-lg border border-slate-900">
                   <p className="text-[10px] font-mono text-slate-400">{p.a} and {p.b} · {p.shared_words} words shared{p.whole_verse_identical ? ' · the whole verse is the same' : ''}</p>
                   <p dir="rtl" lang="ar" className="text-base text-white leading-loose">{p.shared}</p>
-                  {!p.whole_verse_identical && (
-                    <p className="text-[9px] text-slate-500">
+                  {!p.whole_verse_identical && (continuing[`${p.a}-${p.b}`] ? (
+                    <p data-testid="hifz-pair-continues" className="text-[9px] text-slate-500">
                       then {p.a} continues <span dir="rtl" lang="ar" className="text-sm text-slate-200">{p.a_continues ?? '(ends)'}</span> and {p.b} continues <span dir="rtl" lang="ar" className="text-sm text-slate-200">{p.b_continues ?? '(ends)'}</span>
                     </p>
-                  )}
+                  ) : (
+                    <button type="button" aria-label={`Show where ${p.a} and ${p.b} each continue`}
+                      onClick={() => setContinuing(c => ({ ...c, [`${p.a}-${p.b}`]: true }))}
+                      className="text-[9px] font-bold text-sky-400 hover:text-sky-300 underline underline-offset-2">Show where each continues</button>
+                  ))}
                 </div>
               ))}
             </div>

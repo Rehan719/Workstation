@@ -616,6 +616,15 @@
    "driven_by": "test_w684_hidden_verse_practice_sends_only_what_is_shown_and_judges_nothing"
   },
   {
+   "id": "qep-written-recall",
+   "domain": "Quran platform",
+   "nation": "any - the sourced text and its practice are the same everywhere",
+   "subject": "Typed recall of a verse, compared with the sourced text",
+   "state": "journey",
+   "today": "a learner types a verse from memory on the hidden-verse card or the review card and sees how its letters compare with the verse as fetched, each figure saying what it compares; the figures are shown for that check only and never stored. Nothing is said about recitation: nothing here hears one",
+   "driven_by": "test_w1723_no_model_written_arabic_is_queued_for_a_scholar_and_the_recall_figure_is_shown_and_never_stored"
+  },
+  {
    "id": "qep-similar-verses",
    "domain": "Quran platform",
    "nation": "any - the sourced text and its practice are the same everywhere",
