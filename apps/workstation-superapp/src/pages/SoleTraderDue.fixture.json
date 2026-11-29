@@ -1,0 +1,2296 @@
+{
+ "_note": "W1693 - captured by w1693_capture.py from the sole-trader routes' own answers on made-up figures, on the machine's date fixed at 2026-11-28; test_w1693 holds that the routes answer this, the times aside",
+ "company_pack_empty": {
+  "status": 200,
+  "body": {
+   "held": "Drafted and held: the platform acts on none of it, files nothing and pays nothing. A company is formed only on the first of the four triggers, and then by the Owner.",
+   "ruling": {
+    "ruled": "the Owner's ruling R4 of 2026-11-28 (about 01:35 UK), recorded in docs/business/FORMATION_WORKPACK.md",
+    "on": "2026-11-28",
+    "words": "sole trader first, and no company now. The triggers: a company is formed on the first of these",
+    "id": "R4"
+   },
+   "source": "docs/business/FORMATION_WORKPACK.md",
+   "triggers": [
+    {
+     "n": 1,
+     "trigger": "A customer's first payment, or an organisation's contract.",
+     "ruling": {
+      "ruled": "the Owner's ruling R4 of 2026-11-28 (about 01:35 UK), recorded in docs/business/FORMATION_WORKPACK.md",
+      "on": "2026-11-28",
+      "words": "sole trader first, and no company now. The triggers: a company is formed on the first of these",
+      "id": "R4"
+     },
+     "reads": "No line of the ledger is confirmed as income from the trade yet."
+    },
+    {
+     "n": 2,
+     "trigger": "More than a handful of outside users on the legal or care tools.",
+     "ruling": {
+      "ruled": "the Owner's ruling R4 of 2026-11-28 (about 01:35 UK), recorded in docs/business/FORMATION_WORKPACK.md",
+      "on": "2026-11-28",
+      "words": "sole trader first, and no company now. The triggers: a company is formed on the first of these",
+      "id": "R4"
+     },
+     "reads": "The pack reads nothing for this trigger: the Owner reads it."
+    },
+    {
+     "n": 3,
+     "trigger": "Investment, or a partner joining.",
+     "ruling": {
+      "ruled": "the Owner's ruling R4 of 2026-11-28 (about 01:35 UK), recorded in docs/business/FORMATION_WORKPACK.md",
+      "on": "2026-11-28",
+      "words": "sole trader first, and no company now. The triggers: a company is formed on the first of these",
+      "id": "R4"
+     },
+     "reads": "The pack reads nothing for this trigger: the Owner reads it."
+    },
+    {
+     "n": 4,
+     "trigger": "Profits at which a company would pay less tax, modelled in-house.",
+     "ruling": {
+      "ruled": "the Owner's ruling R4 of 2026-11-28 (about 01:35 UK), recorded in docs/business/FORMATION_WORKPACK.md",
+      "on": "2026-11-28",
+      "words": "sole trader first, and no company now. The triggers: a company is formed on the first of these",
+      "id": "R4"
+     },
+     "reads": "The pack computes no tax, so it cannot say when a company would pay less; the ruling has that modelled in-house, and this pack does not model it."
+    }
+   ],
+   "recorded": {
+    "on": "2026-11-28",
+    "recorded": "none of the four is hit",
+    "by": "by W1693, on the Owner's rulings of 2026-11-28"
+   },
+   "trigger_check": "As recorded on 2026-11-28 (by W1693, on the Owner's rulings of 2026-11-28): none of the four is hit. The ledger holds no income from the trade confirmed by the Owner.",
+   "takes": [
+    {
+     "words": "It is registered before it starts trading, and may then stay dormant. Its directors keep company and accounting records, confirm Companies House's information in a confirmation statement, and file accounts and tax returns; they stay legally responsible even when they hire help.",
+     "as_said": "as docs/business/FORMATION_WORKPACK.md (Route 2) gives the page",
+     "page": "https://www.gov.uk/limited-company-formation",
+     "page_title": "Set up a private limited company",
+     "page_status": "READ",
+     "read_on": "2026-11-20",
+     "read_by": "W1149, for docs/business/FORMATION_WORKPACK.md"
+    }
+   ],
+   "steps": [
+    {
+     "n": 6,
+     "step": "Incorporation at Companies House, online: the Owner submits, pays and verifies identity.",
+     "figures": [
+      {
+       "what": "Incorporation, online",
+       "pence": 10000,
+       "words": "Incorporation | £100 | £100 | £124 (online, software, paper)",
+       "page": "https://www.gov.uk/government/publications/companies-house-fees/companies-house-fees",
+       "page_title": "Companies House fees",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "step": "The confirmation statement, each year: the Owner, online at Companies House.",
+     "figures": [
+      {
+       "what": "The confirmation statement, online",
+       "pence": 5000,
+       "words": "Confirmation statement fee (with your first statement in the 12 month payment period) | £50 | £50 | £110 (online, software, paper)",
+       "page": "https://www.gov.uk/government/publications/companies-house-fees/companies-house-fees",
+       "page_title": "Companies House fees",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "step": "The annual accounts (micro-entity, FRS 105) and the Corporation Tax return (CT600): prepared in-house and checked, then filed by the Owner, the accounts at Companies House and the return through the cheapest recognised software.",
+     "figures": [],
+     "rules": [
+      {
+       "words": "The ‘File your accounts and Company Tax Return’ online service closed on 31 March 2026.",
+       "page": "https://www.gov.uk/guidance/closure-of-the-service-to-file-your-company-accounts-and-tax-return",
+       "page_title": "Filing company accounts and tax returns if you previously used the HMRC online service",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "From 1 April 2026 you should use commercial software to file annual accounts and Company Tax Returns with HMRC.",
+       "page": "https://www.gov.uk/guidance/closure-of-the-service-to-file-your-company-accounts-and-tax-return",
+       "page_title": "Filing company accounts and tax returns if you previously used the HMRC online service",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "You need to continue to file annual accounts with Companies House.",
+       "page": "https://www.gov.uk/guidance/closure-of-the-service-to-file-your-company-accounts-and-tax-return",
+       "page_title": "Filing company accounts and tax returns if you previously used the HMRC online service",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      }
+     ],
+     "not_read": "the price of a recognised software route: NOT READ, so none is given"
+    },
+    {
+     "n": 9,
+     "step": "The mark's transfer to the company: an IP assignment deed signed by the Owner, then the TM16 filed and paid by the Owner at the UK IPO.",
+     "figures": [
+      {
+       "what": "Form TM16, to record a change of ownership",
+       "pence": 6000,
+       "words": "TM16 | Application to record a change of ownership | £60 | April 2026",
+       "page": "https://www.gov.uk/government/publications/trade-mark-forms-and-fees/trade-mark-forms-and-fees",
+       "page_title": "Trade mark forms and fees",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      }
+     ]
+    }
+   ],
+   "contents": [
+    {
+     "what": "The micro-entity accounts (FRS 105)",
+     "held": "held: no figure until a company exists; FRS 105 is named by the Owner's direction, and no page on it was read"
+    },
+    {
+     "what": "The CT600 figures",
+     "held": "held: none until a company's first accounting period"
+    },
+    {
+     "what": "The IP assignment deed",
+     "held": "held: not drafted here; the deed is signed by the Owner, and its text waits for the trigger"
+    },
+    {
+     "what": "A TM16 checklist",
+     "held": "the form TM16 records the change of ownership, filed and paid by the Owner (step 9)"
+    },
+    {
+     "what": "The filing route",
+     "held": "Companies House online (steps 6 and 7); HMRC through commercial software since 1 April 2026 (step 8)"
+    },
+    {
+     "what": "The confirmation statement",
+     "held": "each year, online, by the Owner (step 7)"
+    },
+    {
+     "what": "The deadlines",
+     "held": "NOT READ: no page on a company's filing deadlines was read, so no date is given"
+    }
+   ],
+   "deadlines": {
+    "page": null,
+    "page_title": "A company's filing deadlines (accounts, confirmation statement, CT600)",
+    "page_status": "NOT READ",
+    "tried_on": "2026-11-28",
+    "page_why": "no page on a company's filing deadlines was read by the pack, so it was not read and no date is given"
+   },
+   "said": "Prepared, checked, not advice: the Owner is responsible for every figure entered with HMRC, and nothing is filed by the platform."
+  }
+ },
+ "checklist_empty": {
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "ico-fee",
+     "what": "Pay the ICO data protection fee",
+     "when": "Before the outside reviewer; not needed for the AI testers",
+     "how": "On the ICO's own registration service, paid by the Owner by direct debit, each year",
+     "derived": {
+      "what": "Tier 1, paid by direct debit",
+      "pence": 4700,
+      "derived": "the tier 1 fee less the direct debit discount, both from the guide: the ruling's GBP 47"
+     },
+     "platform": "The platform pays nothing and registers nothing: the Owner registers and pays the ICO.",
+     "ruling": {
+      "ruled": "the Owner's ruling of 2026-11-28 (about 07:30 UK), decision 8",
+      "on": "2026-11-28",
+      "words": "ICO fee GBP 47 by direct debit before the outside reviewer (not needed for AI testers).",
+      "id": "8"
+     },
+     "figures": [
+      {
+       "what": "The fee for tier 1 (micro organisations)",
+       "pence": 5200,
+       "words": "You have a maximum turnover of £632,000 for your financial year or no more than 10 members of staff. The fee for tier 1 is £52.",
+       "page": "https://ico.org.uk/for-organisations/data-protection-fee/data-protection-fee/",
+       "page_title": "Guide to the data protection fee (the ICO)",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "what": "The discount for paying by direct debit",
+       "pence": 500,
+       "words": "If you choose to pay your fee by direct debit, you will receive an automatic discount of £5 at the point of payment.",
+       "page": "https://ico.org.uk/for-organisations/data-protection-fee/data-protection-fee/",
+       "page_title": "Guide to the data protection fee (the ICO)",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      }
+     ],
+     "rules": [
+      {
+       "words": "Under the Data Protection (Charges and Information) Regulations 2018, organisations (including sole traders) that use personal information need to pay a data protection fee, unless they are exempt.",
+       "page": "https://ico.org.uk/for-organisations/data-protection-fee/",
+       "page_title": "Data protection fee (the ICO)",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "On Monday 17 February 2025 the cost of the data protection fee increased following a government consultation on proposed changes.",
+       "page": "https://ico.org.uk/for-organisations/data-protection-fee/changes-to-the-data-protection-fee/",
+       "page_title": "Changes to the data protection fee (the ICO)",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "Use this service to renew your annual data protection fee.",
+       "page": "https://ico.org.uk/for-organisations/data-protection-fee/register/",
+       "page_title": "Register (the ICO's data protection fee)",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "We will use the information to process your payment and maintain the public register. We will publish all the information you provide, except where we say otherwise.",
+       "page": "https://ico.org.uk/for-organisations/data-protection-fee/register/",
+       "page_title": "Register (the ICO's data protection fee)",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      }
+     ],
+     "not_read": []
+    },
+    {
+     "id": "business-name",
+     "what": "Say the Owner's name and an address on the business's paperwork, when trading under a business name",
+     "when": "From the first business letter, order, invoice, receipt or demand for payment under a business name",
+     "how": "A business name is one other than the Owner's own surname, with no addition but a forename or initial (section 1200, read as the pack paraphrases it). Under one, the Owner's name and an address at which documents can be served go on the documents section 1202 names, in writing to anyone who asks, and on a notice at premises customers or suppliers reach; the name must not include the words the GOV.UK page lists. Where the site is an information society service, it makes available the provider's name, the geographic address where the provider is established, and details that let the provider be contacted rapidly and directly, an e-mail address among them (regulation 6(1)(a) to (c) of the 2002 regulations, the third as the pack paraphrases it)",
+     "platform": "The platform files nothing and writes neither the Owner's name nor any address: the Owner writes them on the documents, at the address the Owner chooses, and none is kept here.",
+     "figures": [],
+     "rules": [
+      {
+       "words": "You can trade under your own name, or you can choose another name for your business.",
+       "page": "https://www.gov.uk/become-sole-trader/choose-your-business-name",
+       "page_title": "Become a sole trader: Choose your business name",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "Sole trader names must not: include ‘limited’, ‘Ltd’, ‘limited liability partnership’, ‘LLP’, ‘public limited company’ or ‘plc’; be offensive; be too similar to another company’s trademarked name",
+       "page": "https://www.gov.uk/become-sole-trader/choose-your-business-name",
+       "page_title": "Become a sole trader: Choose your business name",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "You must include your name and business name (if you have one) on official paperwork, for example invoices and letters.",
+       "page": "https://www.gov.uk/become-sole-trader/choose-your-business-name",
+       "page_title": "Become a sole trader: Choose your business name",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "This Chapter applies to an individual or partnership carrying on business in the United Kingdom under a business name.",
+       "page": "https://www.legislation.gov.uk/ukpga/2006/46/section/1200",
+       "page_title": "Companies Act 2006, section 1200: Application of this Chapter",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "The “information required by this Chapter” is— (a) in the case of an individual, the individual's name; ... and, in relation to each person so named, an address at which service of any document relating in any way to the business will be effective.",
+       "page": "https://www.legislation.gov.uk/ukpga/2006/46/section/1201",
+       "page_title": "Companies Act 2006, section 1201: Information required to be disclosed",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "If the individual or partnership has a place of business in the United Kingdom, the address must be in the United Kingdom.",
+       "page": "https://www.legislation.gov.uk/ukpga/2006/46/section/1201",
+       "page_title": "Companies Act 2006, section 1201: Information required to be disclosed",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "A person to whom this Chapter applies must state the information required by this Chapter, in legible characters, on all— (a) business letters, (b) written orders for goods or services to be supplied to the business, (c) invoices and receipts issued in the course of the business, and (d) written demands for payment of debts arising in the course of the business.",
+       "page": "https://www.legislation.gov.uk/ukpga/2006/46/section/1202",
+       "page_title": "Companies Act 2006, section 1202: Disclosure required: business documents etc",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "A person to whom this Chapter applies must secure that the information required by this Chapter is immediately given, by written notice, to any person with whom anything is done or discussed in the course of the business and who asks for that information.",
+       "page": "https://www.legislation.gov.uk/ukpga/2006/46/section/1202",
+       "page_title": "Companies Act 2006, section 1202: Disclosure required: business documents etc",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "A person to whom this Chapter applies must, in any premises— (a) where the business is carried on, and (b) to which customers of the business or suppliers of goods or services to the business have access, display in a prominent position, so that it may easily be read by such customers or suppliers, a notice containing the information required by this Chapter.",
+       "page": "https://www.legislation.gov.uk/ukpga/2006/46/section/1204",
+       "page_title": "Companies Act 2006, section 1204: Disclosure required: business premises",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "A person providing an information society service shall make available to the recipient of the service and any relevant enforcement authority, in a form and manner which is easily, directly and permanently accessible, the following information— (a) the name of the service provider; (b) the geographic address at which the service provider is established;",
+       "page": "https://www.legislation.gov.uk/uksi/2002/2013/regulation/6",
+       "page_title": "The Electronic Commerce (EC Directive) Regulations 2002, regulation 6: General information to be provided by a person providing an information society service",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "We will publish all the information you provide, except where we say otherwise.",
+       "page": "https://ico.org.uk/for-organisations/data-protection-fee/register/",
+       "page_title": "Register (the ICO's data protection fee)",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      }
+     ],
+     "not_read": [
+      {
+       "page": null,
+       "page_title": "What the 2002 regulations count as an information society service",
+       "page_status": "NOT READ",
+       "tried_on": "2026-11-28",
+       "page_why": "the regulations' own definitions were not read by the pack, so it was not read whether the platform's site is such a service, and nothing is said of it"
+      }
+     ]
+    },
+    {
+     "id": "self-assessment",
+     "what": "Register for Self Assessment, once gross trading income in a tax year is more than £1,000",
+     "when": "By 5 October after the end of the tax year in which the threshold is passed",
+     "how": "On HMRC's online service, by the Owner: registering for Self Assessment is how a sole trader registers",
+     "platform": "The platform registers nothing and files nothing: the Owner registers with HMRC.",
+     "ruling": {
+      "ruled": "the Owner's ruling of 2026-11-28 (about 07:30 UK), decision 9",
+      "on": "2026-11-28",
+      "words": "Self Assessment: no action until trading income nears GBP 1,000 in a tax year; [its other half, a check of the Owner's own before any trading income, is of a personal kind, kept privately and not written here]",
+      "id": "9"
+     },
+     "figures": [],
+     "rules": [
+      {
+       "words": "If your gross income for a tax year is more than £1,000, you must register for Self Assessment by 5 October in the following tax year.",
+       "page": "https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income",
+       "page_title": "Tax-free allowances on property and trading income",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "You must tell HM Revenue and Customs (HMRC) by 5 October 2026 if you need to complete a tax return for the previous tax year",
+       "page": "https://www.gov.uk/register-for-self-assessment",
+       "page_title": "Check how to register for Self Assessment",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "You register as a sole trader by registering for Self Assessment.",
+       "page": "https://www.gov.uk/become-sole-trader/register-sole-trader",
+       "page_title": "Become a sole trader: Register as a sole trader",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      }
+     ],
+     "not_read": [],
+     "from_the_ledger": [
+      {
+       "tax_year": "2025-26",
+       "income_pence": 0,
+       "waiting": 0,
+       "threshold": {
+        "what": "Gross trading income above which you register for Self Assessment",
+        "pence": 100000,
+        "page": "https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income",
+        "words": "gross trading income over £1,000 — register for Self Assessment",
+        "page_title": "Tax-free allowances on property and trading income",
+        "page_status": "READ",
+        "read_on": "2026-11-28"
+       },
+       "test": "more than",
+       "meets": false,
+       "position": "not above it",
+       "register_by": {
+        "what": "Tell HMRC you need to complete a return (register for Self Assessment), if you have not sent a return before, or registered before but did not need to send one for 2024 to 2025",
+        "date": "2026-10-05",
+        "page": "https://www.gov.uk/register-for-self-assessment",
+        "words": "You must tell HM Revenue and Customs (HMRC) by 5 October 2026 if you need to complete a tax return for the previous tax year and you have either: not sent a tax return before; registered before but did not need to send a tax return for the tax year 2024 to 2025",
+        "page_title": "Check how to register for Self Assessment",
+        "page_status": "READ",
+        "read_on": "2026-11-28"
+       },
+       "said": "Confirmed income from the trade for 2025-26: £0.00, not above it (£1,000.00): the threshold is not passed on these figures, and the Owner's ruling takes no action until the year's trading income nears it."
+      },
+      {
+       "tax_year": "2026-27",
+       "income_pence": 0,
+       "waiting": 0,
+       "threshold": {
+        "what": "Gross trading income above which you register for Self Assessment",
+        "pence": 100000,
+        "page": "https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income",
+        "words": "gross trading income over £1,000 — register for Self Assessment",
+        "page_title": "Tax-free allowances on property and trading income",
+        "page_status": "READ",
+        "read_on": "2026-11-28"
+       },
+       "test": "more than",
+       "meets": false,
+       "position": "not above it",
+       "register_by": {
+        "what": "Tell HMRC you need to complete a return (register for Self Assessment), once gross trading income is more than £1,000",
+        "date": "2027-10-05",
+        "page": "https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income",
+        "derived": "5 October in the tax year after the tax year 2026 to 2027, by the rule the page states",
+        "words": "If your gross income for a tax year is more than £1,000, you must register for Self Assessment by 5 October in the following tax year.",
+        "page_title": "Tax-free allowances on property and trading income",
+        "page_status": "READ",
+        "read_on": "2026-11-28"
+       },
+       "said": "Confirmed income from the trade for 2026-27: £0.00, not above it (£1,000.00): the threshold is not passed on these figures, and the Owner's ruling takes no action until the year's trading income nears it."
+      }
+     ]
+    },
+    {
+     "id": "own-check",
+     "what": "The Owner's own check before any trading income (decision 9's other half)",
+     "when": "Before any trading income",
+     "how": "Of a personal kind and kept privately: the pack reads nothing for it, and nothing of it or of the Owner's circumstances is written here",
+     "platform": "The platform checks nothing of the Owner's circumstances and keeps no record of them.",
+     "ruling": {
+      "ruled": "the Owner's ruling of 2026-11-28 (about 07:30 UK), decision 9",
+      "on": "2026-11-28",
+      "words": "Self Assessment: no action until trading income nears GBP 1,000 in a tax year; [its other half, a check of the Owner's own before any trading income, is of a personal kind, kept privately and not written here]",
+      "id": "9"
+     },
+     "figures": [],
+     "rules": [],
+     "not_read": [
+      {
+       "page": null,
+       "page_title": "What the Owner's own check before any trading income covers (decision 9)",
+       "page_status": "NOT READ",
+       "tried_on": "2026-11-28",
+       "page_why": "the check is of a personal kind and kept privately: no page on it was read by the pack, and nothing of it or of the Owner's circumstances is written here, so it was not read and nothing is said of it"
+      }
+     ],
+     "from_the_ledger": {
+      "count": 0,
+      "earliest": null,
+      "said": "No line of the ledger is confirmed as income from the trade yet."
+     }
+    }
+   ],
+   "kept": "The checklist keeps no tick: the Owner works through it and keeps the record of what is done; the platform files, registers and pays nothing.",
+   "said": "Prepared, checked, not advice: the Owner is responsible for every figure entered with HMRC, and nothing is filed by the platform."
+  }
+ },
+ "ledger": {
+  "status": 200,
+  "body": {
+   "lines": [
+    {
+     "line_id": "L8430cb61e11c",
+     "date": "2025-04-06",
+     "description": "W1693 made-up first sale",
+     "amount_pence": 150000,
+     "row": 2,
+     "import_id": "I0001",
+     "fingerprint": "8430cb61e11ca55cce438122dfbc61e172b616433eef6f54f227670bb1a93a84",
+     "imported_at": "2026-11-28T11:23:36Z",
+     "imported_by": "the Owner",
+     "state": "confirmed",
+     "category": "income",
+     "entry_id": "E00001"
+    },
+    {
+     "line_id": "L979ba8eb25a2",
+     "date": "2025-04-07",
+     "description": "W1693 made-up paper",
+     "amount_pence": -1200,
+     "row": 3,
+     "import_id": "I0001",
+     "fingerprint": "979ba8eb25a2db48ef7880159ed975086b06d44ec5aa2169ff4ab439adf259c6",
+     "imported_at": "2026-11-28T11:23:36Z",
+     "imported_by": "the Owner",
+     "state": "confirmed",
+     "category": "expense:office-property",
+     "entry_id": "E00002"
+    },
+    {
+     "line_id": "L7ccc61bea6fe",
+     "date": "2025-04-08",
+     "description": "W1693 made-up accountant",
+     "amount_pence": -3000,
+     "row": 4,
+     "import_id": "I0001",
+     "fingerprint": "7ccc61bea6fe0b6f105d36bf3c88fb4ef67ec93fa36d321100806f51503f6ff9",
+     "imported_at": "2026-11-28T11:23:36Z",
+     "imported_by": "the Owner",
+     "state": "confirmed",
+     "category": "expense:legal-financial",
+     "entry_id": "E00003"
+    },
+    {
+     "line_id": "L12c160fcb901",
+     "date": "2025-04-09",
+     "description": "W1693 made-up train",
+     "amount_pence": -550,
+     "row": 5,
+     "import_id": "I0001",
+     "fingerprint": "12c160fcb9014362df9bee492856354b905daab0cfdcdcdd553d85a2dece1796",
+     "imported_at": "2026-11-28T11:23:36Z",
+     "imported_by": "the Owner",
+     "state": "confirmed",
+     "category": "expense:travel",
+     "entry_id": "E00004"
+    },
+    {
+     "line_id": "La93c831c4b23",
+     "date": "2025-04-10",
+     "description": "W1693 made-up course",
+     "amount_pence": -2000,
+     "row": 6,
+     "import_id": "I0001",
+     "fingerprint": "a93c831c4b2327bcf54f886fb5dde4d02d35e36f3679637b6fcbb4ded02b8e9b",
+     "imported_at": "2026-11-28T11:23:36Z",
+     "imported_by": "the Owner",
+     "state": "confirmed",
+     "category": "expense:training-courses",
+     "entry_id": "E00005"
+    },
+    {
+     "line_id": "Le15827e04968",
+     "date": "2025-04-11",
+     "description": "W1693 made-up later sale",
+     "amount_pence": 7525,
+     "row": 7,
+     "import_id": "I0001",
+     "fingerprint": "e15827e049688003c8dfa98e7064404cce83a41991fb8340fbdd464547e8603e",
+     "imported_at": "2026-11-28T11:23:36Z",
+     "imported_by": "the Owner",
+     "state": "waiting",
+     "category": null,
+     "entry_id": null
+    }
+   ],
+   "entries": [
+    {
+     "entry_id": "E00001",
+     "kind": "confirm",
+     "line_id": "L8430cb61e11c",
+     "category": "income",
+     "amount_pence": 150000,
+     "date": "2025-04-06",
+     "note": "",
+     "by": "the Owner",
+     "at": "2026-11-28T11:23:36Z"
+    },
+    {
+     "entry_id": "E00002",
+     "kind": "confirm",
+     "line_id": "L979ba8eb25a2",
+     "category": "expense:office-property",
+     "amount_pence": -1200,
+     "date": "2025-04-07",
+     "note": "",
+     "by": "the Owner",
+     "at": "2026-11-28T11:23:37Z"
+    },
+    {
+     "entry_id": "E00003",
+     "kind": "confirm",
+     "line_id": "L7ccc61bea6fe",
+     "category": "expense:legal-financial",
+     "amount_pence": -3000,
+     "date": "2025-04-08",
+     "note": "",
+     "by": "the Owner",
+     "at": "2026-11-28T11:23:37Z"
+    },
+    {
+     "entry_id": "E00004",
+     "kind": "confirm",
+     "line_id": "L12c160fcb901",
+     "category": "expense:travel",
+     "amount_pence": -550,
+     "date": "2025-04-09",
+     "note": "",
+     "by": "the Owner",
+     "at": "2026-11-28T11:23:37Z"
+    },
+    {
+     "entry_id": "E00005",
+     "kind": "confirm",
+     "line_id": "La93c831c4b23",
+     "category": "expense:training-courses",
+     "amount_pence": -2000,
+     "date": "2025-04-10",
+     "note": "",
+     "by": "the Owner",
+     "at": "2026-11-28T11:23:37Z"
+    }
+   ],
+   "categories": [
+    {
+     "category": "income",
+     "label": "Income from the trade"
+    },
+    {
+     "category": "expense:office-property",
+     "label": "Office, property and equipment",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/office-property",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:travel",
+     "label": "Car, van and travel expenses",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/travel",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:clothing",
+     "label": "Clothing expenses",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/clothing",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:staff",
+     "label": "Staff expenses",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/staff",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:reselling-goods",
+     "label": "Reselling goods",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/reselling-goods",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:legal-financial",
+     "label": "Legal and financial costs",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/legal-financial",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:marketing-entertainment-subscriptions",
+     "label": "Marketing and entertainment",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/marketing-entertainment-subscriptions",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:subscriptions",
+     "label": "Subscriptions",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/subscriptions",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "expense:training-courses",
+     "label": "Training courses",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/training-courses",
+     "read_on": "2026-11-28"
+    },
+    {
+     "category": "personal",
+     "label": "Personal: not the business's"
+    },
+    {
+     "category": "transfer",
+     "label": "A transfer between the Owner's own accounts"
+    }
+   ],
+   "counts": {
+    "lines": 6,
+    "waiting": 1,
+    "confirmed": 5,
+    "entries": 5
+   },
+   "tax_years": [
+    "2025-26",
+    "2026-27"
+   ],
+   "tax_year_shown": "2025-26",
+   "records": "under the data root, in sole_trader_pack/ledger.json, on this machine",
+   "receipts": "Receipts are not stored by the platform: a note says where the Owner keeps each one.",
+   "said": "Prepared, checked, not advice: the Owner is responsible for every figure entered with HMRC, and nothing is filed by the platform."
+  }
+ },
+ "summary_2025_26": {
+  "status": 200,
+  "body": {
+   "tax_year": "2025-26",
+   "from": "2025-04-06",
+   "to": "2026-04-05",
+   "counted": "confirmed entries only; a line waiting for the Owner's category is not counted",
+   "income": {
+    "category": "income",
+    "label": "Income from the trade",
+    "total_pence": 150000,
+    "short_pages_box": {
+     "status": "READ",
+     "why": "the form for the tax year 2025 to 2026 was read by the Owner's local session on 2026-11-28 (its box numbers and labels, as reported), and its notes the same day (what they say beside the boxes, as reported); which box each category goes in is the pack's mapping, read against the labels, since the notes explain no box one by one beyond its label",
+     "boxes": [
+      "9"
+     ],
+     "labels": [
+      "turnover"
+     ],
+     "reason": "the pack's one income category, the trade's takings, against box 9's label (turnover); the pack keeps no category for any other business income (box 10)",
+     "mapping": "The pack's mapping of its categories to the form's boxes, read against the form's labels as the Owner's local session reported them and against the guide's parts; the notes, read the same day, explain no box one by one beyond its label, so the mapping stays the pack's own and the Owner checks each line against the form."
+    }
+   },
+   "expenses": [
+    {
+     "category": "expense:office-property",
+     "label": "Office, property and equipment",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/office-property",
+     "read_on": "2026-11-28",
+     "total_pence": 1200,
+     "short_pages_box": {
+      "status": "READ",
+      "why": "the form for the tax year 2025 to 2026 was read by the Owner's local session on 2026-11-28 (its box numbers and labels, as reported), and its notes the same day (what they say beside the boxes, as reported); which box each category goes in is the pack's mapping, read against the labels, since the notes explain no box one by one beyond its label",
+      "boxes": [
+       "14",
+       "15",
+       "18"
+      ],
+      "labels": [
+       "rent, rates, power and insurance",
+       "repairs and maintenance",
+       "phone, fax, stationery and office costs"
+      ],
+      "reason": "the guide's part names stationery and phone bills (box 18's label), rent, rates, power and insurance costs (box 14's) and repairs and maintenance of business premises and equipment (box 15's)",
+      "mapping": "The pack's mapping of its categories to the form's boxes, read against the form's labels as the Owner's local session reported them and against the guide's parts; the notes, read the same day, explain no box one by one beyond its label, so the mapping stays the pack's own and the Owner checks each line against the form.",
+      "split": "This category spans more than one of the form's boxes and the pack does not split it: its total is given together with that of any other category that shares one of those boxes, for all their boxes at once, for the Owner to divide by the lines' descriptions."
+     }
+    },
+    {
+     "category": "expense:travel",
+     "label": "Car, van and travel expenses",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/travel",
+     "read_on": "2026-11-28",
+     "total_pence": 550,
+     "short_pages_box": {
+      "status": "READ",
+      "why": "the form for the tax year 2025 to 2026 was read by the Owner's local session on 2026-11-28 (its box numbers and labels, as reported), and its notes the same day (what they say beside the boxes, as reported); which box each category goes in is the pack's mapping, read against the labels, since the notes explain no box one by one beyond its label",
+      "boxes": [
+       "12"
+      ],
+      "labels": [
+       "car, van and travel"
+      ],
+      "reason": "box 12's label (car, van and travel); the notes add only the business share of car running costs",
+      "mapping": "The pack's mapping of its categories to the form's boxes, read against the form's labels as the Owner's local session reported them and against the guide's parts; the notes, read the same day, explain no box one by one beyond its label, so the mapping stays the pack's own and the Owner checks each line against the form."
+     }
+    },
+    {
+     "category": "expense:clothing",
+     "label": "Clothing expenses",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/clothing",
+     "read_on": "2026-11-28",
+     "total_pence": 0,
+     "short_pages_box": {
+      "status": "READ",
+      "why": "the form for the tax year 2025 to 2026 was read by the Owner's local session on 2026-11-28 (its box numbers and labels, as reported), and its notes the same day (what they say beside the boxes, as reported); which box each category goes in is the pack's mapping, read against the labels, since the notes explain no box one by one beyond its label",
+      "boxes": [
+       "19"
+      ],
+      "labels": [
+       "other allowable expenses"
+      ],
+      "reason": "the form's labels name no clothing, so other allowable expenses",
+      "mapping": "The pack's mapping of its categories to the form's boxes, read against the form's labels as the Owner's local session reported them and against the guide's parts; the notes, read the same day, explain no box one by one beyond its label, so the mapping stays the pack's own and the Owner checks each line against the form."
+     }
+    },
+    {
+     "category": "expense:staff",
+     "label": "Staff expenses",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/staff",
+     "read_on": "2026-11-28",
+     "total_pence": 0,
+     "short_pages_box": {
+      "status": "READ",
+      "why": "the form for the tax year 2025 to 2026 was read by the Owner's local session on 2026-11-28 (its box numbers and labels, as reported), and its notes the same day (what they say beside the boxes, as reported); which box each category goes in is the pack's mapping, read against the labels, since the notes explain no box one by one beyond its label",
+      "boxes": [
+       "13"
+      ],
+      "labels": [
+       "wages and staff costs"
+      ],
+      "reason": "box 13's label (wages and staff costs)",
+      "mapping": "The pack's mapping of its categories to the form's boxes, read against the form's labels as the Owner's local session reported them and against the guide's parts; the notes, read the same day, explain no box one by one beyond its label, so the mapping stays the pack's own and the Owner checks each line against the form."
+     }
+    },
+    {
+     "category": "expense:reselling-goods",
+     "label": "Reselling goods",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/reselling-goods",
+     "read_on": "2026-11-28",
+     "total_pence": 0,
+     "short_pages_box": {
+      "status": "READ",
+      "why": "the form for the tax year 2025 to 2026 was read by the Owner's local session on 2026-11-28 (its box numbers and labels, as reported), and its notes the same day (what they say beside the boxes, as reported); which box each category goes in is the pack's mapping, read against the labels, since the notes explain no box one by one beyond its label",
+      "boxes": [
+       "11"
+      ],
+      "labels": [
+       "goods for resale/used"
+      ],
+      "reason": "box 11's label (goods for resale/used)",
+      "mapping": "The pack's mapping of its categories to the form's boxes, read against the form's labels as the Owner's local session reported them and against the guide's parts; the notes, read the same day, explain no box one by one beyond its label, so the mapping stays the pack's own and the Owner checks each line against the form."
+     }
+    },
+    {
+     "category": "expense:legal-financial",
+     "label": "Legal and financial costs",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/legal-financial",
+     "read_on": "2026-11-28",
+     "total_pence": 3000,
+     "short_pages_box": {
+      "status": "READ",
+      "why": "the form for the tax year 2025 to 2026 was read by the Owner's local session on 2026-11-28 (its box numbers and labels, as reported), and its notes the same day (what they say beside the boxes, as reported); which box each category goes in is the pack's mapping, read against the labels, since the notes explain no box one by one beyond its label",
+      "boxes": [
+       "14",
+       "16",
+       "17"
+      ],
+      "labels": [
+       "rent, rates, power and insurance",
+       "accountancy, legal and professional fees",
+       "interest and bank/card charges"
+      ],
+      "reason": "the guide's part names accountancy, legal and other professional fees (box 16's label), bank, overdraft and credit card charges and interest (box 17's) and insurance policies, which of the form's labels only box 14's names",
+      "mapping": "The pack's mapping of its categories to the form's boxes, read against the form's labels as the Owner's local session reported them and against the guide's parts; the notes, read the same day, explain no box one by one beyond its label, so the mapping stays the pack's own and the Owner checks each line against the form.",
+      "split": "This category spans more than one of the form's boxes and the pack does not split it: its total is given together with that of any other category that shares one of those boxes, for all their boxes at once, for the Owner to divide by the lines' descriptions."
+     }
+    },
+    {
+     "category": "expense:marketing-entertainment-subscriptions",
+     "label": "Marketing and entertainment",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/marketing-entertainment-subscriptions",
+     "read_on": "2026-11-28",
+     "total_pence": 0,
+     "short_pages_box": {
+      "status": "READ",
+      "why": "the form for the tax year 2025 to 2026 was read by the Owner's local session on 2026-11-28 (its box numbers and labels, as reported), and its notes the same day (what they say beside the boxes, as reported); which box each category goes in is the pack's mapping, read against the labels, since the notes explain no box one by one beyond its label",
+      "boxes": [
+       "19"
+      ],
+      "labels": [
+       "other allowable expenses"
+      ],
+      "reason": "the form's labels name no marketing, so other allowable expenses; the notes say client entertaining is not an allowable expense",
+      "mapping": "The pack's mapping of its categories to the form's boxes, read against the form's labels as the Owner's local session reported them and against the guide's parts; the notes, read the same day, explain no box one by one beyond its label, so the mapping stays the pack's own and the Owner checks each line against the form."
+     }
+    },
+    {
+     "category": "expense:subscriptions",
+     "label": "Subscriptions",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/subscriptions",
+     "read_on": "2026-11-28",
+     "total_pence": 0,
+     "short_pages_box": {
+      "status": "READ",
+      "why": "the form for the tax year 2025 to 2026 was read by the Owner's local session on 2026-11-28 (its box numbers and labels, as reported), and its notes the same day (what they say beside the boxes, as reported); which box each category goes in is the pack's mapping, read against the labels, since the notes explain no box one by one beyond its label",
+      "boxes": [
+       "19"
+      ],
+      "labels": [
+       "other allowable expenses"
+      ],
+      "reason": "the form's labels name no subscriptions, so other allowable expenses",
+      "mapping": "The pack's mapping of its categories to the form's boxes, read against the form's labels as the Owner's local session reported them and against the guide's parts; the notes, read the same day, explain no box one by one beyond its label, so the mapping stays the pack's own and the Owner checks each line against the form."
+     }
+    },
+    {
+     "category": "expense:training-courses",
+     "label": "Training courses",
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed/training-courses",
+     "read_on": "2026-11-28",
+     "total_pence": 2000,
+     "short_pages_box": {
+      "status": "READ",
+      "why": "the form for the tax year 2025 to 2026 was read by the Owner's local session on 2026-11-28 (its box numbers and labels, as reported), and its notes the same day (what they say beside the boxes, as reported); which box each category goes in is the pack's mapping, read against the labels, since the notes explain no box one by one beyond its label",
+      "boxes": [
+       "19"
+      ],
+      "labels": [
+       "other allowable expenses"
+      ],
+      "reason": "the form's labels name no training, so other allowable expenses",
+      "mapping": "The pack's mapping of its categories to the form's boxes, read against the form's labels as the Owner's local session reported them and against the guide's parts; the notes, read the same day, explain no box one by one beyond its label, so the mapping stays the pack's own and the Owner checks each line against the form."
+     }
+    }
+   ],
+   "expenses_total_pence": 6750,
+   "not_on_the_pages": {
+    "personal_pence": 0,
+    "transfer_pence": 0
+   },
+   "allowance_compared": {
+    "profit_with_expenses_pence": 143250,
+    "expenses_pence": 6750,
+    "allowance": {
+     "what": "The trading allowance",
+     "pence": 100000,
+     "page": "https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income",
+     "words": "The trading allowance is a tax exemption of up to £1,000 a year for individuals with trading income from: self-employment",
+     "page_title": "Tax-free allowances on property and trading income",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    },
+    "allowance_deducted_pence": 100000,
+    "profit_with_allowance_pence": 50000,
+    "lower": "allowance",
+    "rule": [
+     "If you use the allowances you can deduct up to £1,000, but not more than the amount of your income.",
+     "If your expenses are more than your income it may be beneficial to claim expenses instead of the allowances.",
+     "You cannot deduct any other expenses or allowances if you claim the allowances."
+    ],
+    "sentence": "On these figures the trading allowance gives the lower profit, £500.00, against £1,432.50 with the actual expenses. The page says no other expense or allowance is deducted when the allowance is claimed; which to use is the Owner's choice."
+   },
+   "checks": [
+    {
+     "what": "Gross trading income above which you register for Self Assessment",
+     "pence": 100000,
+     "page": "https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income",
+     "words": "gross trading income over £1,000 — register for Self Assessment",
+     "page_title": "Tax-free allowances on property and trading income",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "against": "gross income from the trade, confirmed",
+     "figure_pence": 150000,
+     "test": "more than",
+     "meets": true,
+     "position": "above it",
+     "rule": "more than it, the page says to register for Self Assessment"
+    },
+    {
+     "what": "Class 4: Lower Profits Limit, a year",
+     "pence": 1257000,
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "words": "Self-employed people pay Class 4 National Insurance on profits above the Lower Profits Limit",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "against": "profit with the actual expenses",
+     "figure_pence": 143250,
+     "test": "more than",
+     "meets": false,
+     "position": "not above it",
+     "rule": "more than it, the page says Class 4 is paid on the profit above it"
+    },
+    {
+     "what": "Class 2: Small Profits Threshold, a year",
+     "pence": 684500,
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "words": "Small Profits Threshold amount per year",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "against": "profit with the actual expenses",
+     "figure_pence": 143250,
+     "test": "at or above",
+     "meets": false,
+     "position": "below it",
+     "rule": "at or above it, the guide says Class 2 contributions are treated as having been paid (the guide's rule, read for the tax year 2026 to 2027)",
+     "rule_source": {
+      "page": "https://www.gov.uk/self-employed-national-insurance-rates",
+      "page_title": "Self-employed National Insurance rates",
+      "page_status": "READ",
+      "read_on": "2026-11-28",
+      "words": [
+       "If your profits are £7,105 or more a year",
+       "Class 2 contributions are treated as having been paid to protect your National Insurance record."
+      ]
+     }
+    },
+    {
+     "what": "Class 4: Lower Profits Limit, a year",
+     "pence": 1257000,
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "words": "Self-employed people pay Class 4 National Insurance on profits above the Lower Profits Limit",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "against": "profit with the trading allowance",
+     "figure_pence": 50000,
+     "test": "more than",
+     "meets": false,
+     "position": "not above it",
+     "rule": "more than it, the page says Class 4 is paid on the profit above it"
+    },
+    {
+     "what": "Class 2: Small Profits Threshold, a year",
+     "pence": 684500,
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "words": "Small Profits Threshold amount per year",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "against": "profit with the trading allowance",
+     "figure_pence": 50000,
+     "test": "at or above",
+     "meets": false,
+     "position": "below it",
+     "rule": "at or above it, the guide says Class 2 contributions are treated as having been paid (the guide's rule, read for the tax year 2026 to 2027)",
+     "rule_source": {
+      "page": "https://www.gov.uk/self-employed-national-insurance-rates",
+      "page_title": "Self-employed National Insurance rates",
+      "page_status": "READ",
+      "read_on": "2026-11-28",
+      "words": [
+       "If your profits are £7,105 or more a year",
+       "Class 2 contributions are treated as having been paid to protect your National Insurance record."
+      ]
+     }
+    }
+   ],
+   "rates": [
+    {
+     "what": "Class 2: Small Profits Threshold, a year",
+     "pence": 684500,
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "words": "Small Profits Threshold amount per year",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    },
+    {
+     "what": "Class 2: rate a week (voluntary below the Small Profits Threshold)",
+     "pence": 350,
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "words": "Rate per week",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    },
+    {
+     "what": "Class 4: Lower Profits Limit, a year",
+     "pence": 1257000,
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "words": "Self-employed people pay Class 4 National Insurance on profits above the Lower Profits Limit",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    },
+    {
+     "what": "Class 4: Upper Profits Limit, a year",
+     "pence": 5027000,
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "words": "Self-employed people pay a lower rate of Class 4 National Insurance on profits above the Upper Profits Limit",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    },
+    {
+     "what": "Class 4: rate between the Lower and Upper Profits Limits",
+     "percent": 6,
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "words": "Rate between Lower Profits Limit to the Upper Profits Limit",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    },
+    {
+     "what": "Class 4: rate above the Upper Profits Limit",
+     "percent": 2,
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "words": "Rate above Upper Profits Limit",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    }
+   ],
+   "deadlines": [
+    {
+     "what": "Tell HMRC you need to complete a return (register for Self Assessment), if you have not sent a return before, or registered before but did not need to send one for 2024 to 2025",
+     "date": "2026-10-05",
+     "page": "https://www.gov.uk/register-for-self-assessment",
+     "words": "You must tell HM Revenue and Customs (HMRC) by 5 October 2026 if you need to complete a tax return for the previous tax year and you have either: not sent a tax return before; registered before but did not need to send a tax return for the tax year 2024 to 2025",
+     "page_title": "Check how to register for Self Assessment",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    },
+    {
+     "what": "A paper return reaches HMRC",
+     "date": "2026-10-31",
+     "page": "https://www.gov.uk/self-assessment-tax-returns/deadlines",
+     "words": "HMRC must receive your paper tax return by 11:59pm on 31 October 2026",
+     "page_title": "Self Assessment tax returns: Deadlines",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    },
+    {
+     "what": "An online return is submitted, if the bill is to be paid through the tax code",
+     "date": "2026-12-30",
+     "page": "https://www.gov.uk/self-assessment-tax-returns/deadlines",
+     "words": "If you want to pay your Self Assessment bill through your tax code, you must submit it by 11:59pm on 30 December 2026.",
+     "page_title": "Self Assessment tax returns: Deadlines",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    },
+    {
+     "what": "An online return is submitted",
+     "date": "2027-01-31",
+     "page": "https://www.gov.uk/self-assessment-tax-returns/deadlines",
+     "words": "You must submit your online tax return by 11:59pm on 31 January 2027",
+     "page_title": "Self Assessment tax returns: Deadlines",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    },
+    {
+     "what": "The tax owed is paid",
+     "date": "2027-01-31",
+     "page": "https://www.gov.uk/self-assessment-tax-returns/deadlines",
+     "words": "You need to pay your Self Assessment tax by 11:59pm on 31 January 2027",
+     "page_title": "Self Assessment tax returns: Deadlines",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    },
+    {
+     "what": "A second payment on account, where payments on account are made",
+     "date": null,
+     "page": "https://www.gov.uk/self-assessment-tax-returns/deadlines",
+     "as_said": "31 July, with no year given",
+     "words": "There is a second payment deadline of 31 July if you make payments towards your bill - these are known as ‘payments on account’.",
+     "page_title": "Self Assessment tax returns: Deadlines",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    }
+   ],
+   "short_pages": {
+    "page": "https://www.gov.uk/government/publications/self-assessment-self-employment-short-sa103s",
+    "page_title": "Self Assessment: self-employment (short) (SA103S)",
+    "page_status": "READ",
+    "read_on": "2026-11-28",
+    "words": "If you’re self employed, have relatively simple tax affairs and your annual business turnover was below the VAT threshold for the tax year, use the SA103S short version of the self-employment supplementary pages when filing your SA100 tax return.",
+    "box": {
+     "status": "READ",
+     "why": "the form for the tax year 2025 to 2026 was read by the Owner's local session on 2026-11-28 (its box numbers and labels, as reported), and its notes the same day (what they say beside the boxes, as reported); which box each category goes in is the pack's mapping, read against the labels, since the notes explain no box one by one beyond its label"
+    }
+   },
+   "boxes": {
+    "status": "READ",
+    "why": "the form for the tax year 2025 to 2026 was read by the Owner's local session on 2026-11-28 (its box numbers and labels, as reported), and its notes the same day (what they say beside the boxes, as reported); which box each category goes in is the pack's mapping, read against the labels, since the notes explain no box one by one beyond its label",
+    "form": {
+     "page": "https://assets.publishing.service.gov.uk/media/69c12ae013101e9908704a53/SA103S-2026.pdf",
+     "page_title": "Self-employment (short) (2026), the form for the tax year 2025 to 2026",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "read_by": "the Owner's local session"
+    },
+    "notes": {
+     "page": "https://assets.publishing.service.gov.uk/media/69ce15395cf899414a0bc69f/SA103S_Notes_2026.pdf",
+     "page_title": "Self employment (short) notes (2026), for the tax year 2025 to 2026",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "read_by": "the Owner's local session"
+    },
+    "mapping": "The pack's mapping of its categories to the form's boxes, read against the form's labels as the Owner's local session reported them and against the guide's parts; the notes, read the same day, explain no box one by one beyond its label, so the mapping stays the pack's own and the Owner checks each line against the form.",
+    "bases": [
+     {
+      "basis": "with the actual expenses",
+      "rows": [
+       {
+        "box": "9",
+        "label": "turnover",
+        "pence": 150000,
+        "from": [
+         "income"
+        ],
+        "said": "£1,500.00: the income from the trade, confirmed"
+       },
+       {
+        "box": "10",
+        "label": "any other business income",
+        "pence": null,
+        "from": [],
+        "said": "nothing: the pack keeps no category for any other business income"
+       },
+       {
+        "box": "10.1",
+        "label": "trading income allowance",
+        "pence": null,
+        "from": [],
+        "said": "nothing on this basis: the actual expenses are deducted instead",
+        "notes": "if the trading income allowance is claimed, boxes 11 to 20 are left empty"
+       },
+       {
+        "box": "11",
+        "label": "goods for resale/used",
+        "pence": 0,
+        "from": [
+         "expense:reselling-goods"
+        ],
+        "said": "£0.00: Reselling goods"
+       },
+       {
+        "box": "12",
+        "label": "car, van and travel",
+        "pence": 550,
+        "from": [
+         "expense:travel"
+        ],
+        "said": "£5.50: Car, van and travel expenses",
+        "notes": "car, van and travel after private use; the notes add only the business share of car running costs"
+       },
+       {
+        "box": "13",
+        "label": "wages and staff costs",
+        "pence": 0,
+        "from": [
+         "expense:staff"
+        ],
+        "said": "£0.00: Staff expenses"
+       },
+       {
+        "box": "14",
+        "label": "rent, rates, power and insurance",
+        "pence": null,
+        "from": [
+         "expense:office-property",
+         "expense:legal-financial"
+        ],
+        "said": "with boxes 14, 15, 16, 17 and 18 together: £42.00"
+       },
+       {
+        "box": "15",
+        "label": "repairs and maintenance",
+        "pence": null,
+        "from": [
+         "expense:office-property",
+         "expense:legal-financial"
+        ],
+        "said": "with boxes 14, 15, 16, 17 and 18 together: £42.00"
+       },
+       {
+        "box": "16",
+        "label": "accountancy, legal and professional fees",
+        "pence": null,
+        "from": [
+         "expense:office-property",
+         "expense:legal-financial"
+        ],
+        "said": "with boxes 14, 15, 16, 17 and 18 together: £42.00"
+       },
+       {
+        "box": "17",
+        "label": "interest and bank/card charges",
+        "pence": null,
+        "from": [
+         "expense:office-property",
+         "expense:legal-financial"
+        ],
+        "said": "with boxes 14, 15, 16, 17 and 18 together: £42.00"
+       },
+       {
+        "box": "18",
+        "label": "phone, fax, stationery and office costs",
+        "pence": null,
+        "from": [
+         "expense:office-property",
+         "expense:legal-financial"
+        ],
+        "said": "with boxes 14, 15, 16, 17 and 18 together: £42.00"
+       },
+       {
+        "box": "19",
+        "label": "other allowable expenses",
+        "pence": 2000,
+        "from": [
+         "expense:clothing",
+         "expense:marketing-entertainment-subscriptions",
+         "expense:subscriptions",
+         "expense:training-courses"
+        ],
+        "said": "£20.00: Clothing expenses, Marketing and entertainment, Subscriptions, Training courses",
+        "notes": "client entertaining is not an allowable expense"
+       },
+       {
+        "box": "20",
+        "label": "total allowable expenses (boxes 11-19)",
+        "pence": 6750,
+        "from": [
+         "expense:office-property",
+         "expense:travel",
+         "expense:clothing",
+         "expense:staff",
+         "expense:reselling-goods",
+         "expense:legal-financial",
+         "expense:marketing-entertainment-subscriptions",
+         "expense:subscriptions",
+         "expense:training-courses"
+        ],
+        "said": "£67.50: every allowable expense, confirmed",
+        "notes": "the total of boxes 11 to 19"
+       },
+       {
+        "box": "21",
+        "label": "net profit",
+        "pence": 143250,
+        "from": [],
+        "said": "£1,432.50: the profit with the actual expenses, above nought"
+       },
+       {
+        "box": "22",
+        "label": "net loss",
+        "pence": null,
+        "from": [],
+        "said": "nothing: the profit with the actual expenses is above nought"
+       }
+      ]
+     },
+     {
+      "basis": "with the trading allowance",
+      "rows": [
+       {
+        "box": "9",
+        "label": "turnover",
+        "pence": 150000,
+        "from": [
+         "income"
+        ],
+        "said": "£1,500.00: the income from the trade, confirmed"
+       },
+       {
+        "box": "10",
+        "label": "any other business income",
+        "pence": null,
+        "from": [],
+        "said": "nothing: the pack keeps no category for any other business income"
+       },
+       {
+        "box": "10.1",
+        "label": "trading income allowance",
+        "pence": 100000,
+        "from": [],
+        "said": "£1,000.00: the trading allowance deducted, if the Owner claims it",
+        "notes": "if the trading income allowance is claimed, boxes 11 to 20 are left empty"
+       },
+       {
+        "box": "11",
+        "label": "goods for resale/used",
+        "pence": null,
+        "from": [],
+        "said": "nothing on this basis: no other expense or allowance is deducted when the allowance is claimed, the allowance page says"
+       },
+       {
+        "box": "12",
+        "label": "car, van and travel",
+        "pence": null,
+        "from": [],
+        "said": "nothing on this basis: no other expense or allowance is deducted when the allowance is claimed, the allowance page says",
+        "notes": "car, van and travel after private use; the notes add only the business share of car running costs"
+       },
+       {
+        "box": "13",
+        "label": "wages and staff costs",
+        "pence": null,
+        "from": [],
+        "said": "nothing on this basis: no other expense or allowance is deducted when the allowance is claimed, the allowance page says"
+       },
+       {
+        "box": "14",
+        "label": "rent, rates, power and insurance",
+        "pence": null,
+        "from": [],
+        "said": "nothing on this basis: no other expense or allowance is deducted when the allowance is claimed, the allowance page says"
+       },
+       {
+        "box": "15",
+        "label": "repairs and maintenance",
+        "pence": null,
+        "from": [],
+        "said": "nothing on this basis: no other expense or allowance is deducted when the allowance is claimed, the allowance page says"
+       },
+       {
+        "box": "16",
+        "label": "accountancy, legal and professional fees",
+        "pence": null,
+        "from": [],
+        "said": "nothing on this basis: no other expense or allowance is deducted when the allowance is claimed, the allowance page says"
+       },
+       {
+        "box": "17",
+        "label": "interest and bank/card charges",
+        "pence": null,
+        "from": [],
+        "said": "nothing on this basis: no other expense or allowance is deducted when the allowance is claimed, the allowance page says"
+       },
+       {
+        "box": "18",
+        "label": "phone, fax, stationery and office costs",
+        "pence": null,
+        "from": [],
+        "said": "nothing on this basis: no other expense or allowance is deducted when the allowance is claimed, the allowance page says"
+       },
+       {
+        "box": "19",
+        "label": "other allowable expenses",
+        "pence": null,
+        "from": [],
+        "said": "nothing on this basis: no other expense or allowance is deducted when the allowance is claimed, the allowance page says",
+        "notes": "client entertaining is not an allowable expense"
+       },
+       {
+        "box": "20",
+        "label": "total allowable expenses (boxes 11-19)",
+        "pence": null,
+        "from": [],
+        "said": "nothing on this basis: no other expense or allowance is deducted when the allowance is claimed, the allowance page says",
+        "notes": "the total of boxes 11 to 19"
+       },
+       {
+        "box": "21",
+        "label": "net profit",
+        "pence": 50000,
+        "from": [],
+        "said": "£500.00: the profit with the trading allowance, above nought"
+       },
+       {
+        "box": "22",
+        "label": "net loss",
+        "pence": null,
+        "from": [],
+        "said": "nothing: the profit with the trading allowance is above nought"
+       }
+      ]
+     }
+    ],
+    "groups": [
+     {
+      "boxes": [
+       "14",
+       "15",
+       "16",
+       "17",
+       "18"
+      ],
+      "pence": 4200,
+      "from": [
+       "expense:office-property",
+       "expense:legal-financial"
+      ],
+      "said": "£42.00 for boxes 14, 15, 16, 17 and 18 together: Office, property and equipment, Legal and financial costs. These categories share box 14 between the boxes they span, and the pack does not split a category: their total is given for these boxes together, for the Owner to divide by the lines' descriptions."
+     }
+    ],
+    "box20_only": {
+     "what": "Turnover below which the notes say the total expenses may be given in box 20 alone",
+     "pence": 9000000,
+     "page": "https://assets.publishing.service.gov.uk/media/69ce15395cf899414a0bc69f/SA103S_Notes_2026.pdf",
+     "words": "If your annual turnover was below £90,000, you may just put your total expenses in box 20",
+     "form_as_reported": "turnover below £90,000 may give total expenses in box 20 only",
+     "page_title": "Self employment (short) notes (2026), for the tax year 2025 to 2026",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "read_by": "the Owner's local session",
+     "against": "income from the trade, confirmed",
+     "figure_pence": 150000,
+     "test": "below",
+     "meets": true,
+     "position": "below it",
+     "said": "Income from the trade £1,500.00 is below £90,000.00: the notes say “If your annual turnover was below £90,000, you may just put your total expenses in box 20” (as the Owner's local session read them)."
+    },
+    "notes_general": {
+     "coverage": "the notes do not explain boxes 11 to 19 one by one: each box covers what its label on the form says",
+     "not_allowable": "entertaining, depreciation and a sole trader's own drawings are not allowable expenses",
+     "detail": "the notes give the detail in Helpsheet 222, which the pack has NOT READ"
+    },
+    "computes": "No tax is computed: each box is given the pack's totals, as the summary shows them."
+   },
+   "tie_out": {
+    "lines": {
+     "count": 6,
+     "total_pence": 150775
+    },
+    "confirmed": {
+     "count": 5,
+     "total_pence": 143250
+    },
+    "waiting": {
+     "count": 1,
+     "total_pence": 7525
+    },
+    "entries": {
+     "count": 5,
+     "total_pence": 143250
+    },
+    "by_category_pence": {
+     "income": 150000,
+     "expense:office-property": -1200,
+     "expense:travel": -550,
+     "expense:clothing": 0,
+     "expense:staff": 0,
+     "expense:reselling-goods": 0,
+     "expense:legal-financial": -3000,
+     "expense:marketing-entertainment-subscriptions": 0,
+     "expense:subscriptions": 0,
+     "expense:training-courses": -2000,
+     "personal": 0,
+     "transfer": 0
+    },
+    "ties": true
+   },
+   "waiting": "1 line(s) of this tax year wait for the Owner's category and are not counted.",
+   "pages": [
+    {
+     "page": "https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income",
+     "page_title": "Tax-free allowances on property and trading income",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "id": "trading-allowance"
+    },
+    {
+     "page": "https://www.gov.uk/government/publications/self-assessment-self-employment-short-sa103s",
+     "page_title": "Self Assessment: self-employment (short) (SA103S)",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "id": "short-pages"
+    },
+    {
+     "page": "https://assets.publishing.service.gov.uk/media/69c12ae013101e9908704a53/SA103S-2026.pdf",
+     "page_title": "Self-employment (short) (2026), the form for the tax year 2025 to 2026",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "read_by": "the Owner's local session",
+     "id": "short-pages-form-2025-26"
+    },
+    {
+     "page": "https://assets.publishing.service.gov.uk/media/69ce15395cf899414a0bc69f/SA103S_Notes_2026.pdf",
+     "page_title": "Self employment (short) notes (2026), for the tax year 2025 to 2026",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "read_by": "the Owner's local session",
+     "id": "short-pages-notes-2025-26"
+    },
+    {
+     "page": "https://www.gov.uk/expenses-if-youre-self-employed",
+     "page_title": "Expenses if you're self-employed",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "id": "expenses-guide"
+    },
+    {
+     "page": "https://www.gov.uk/register-for-self-assessment",
+     "page_title": "Check how to register for Self Assessment",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "id": "register"
+    },
+    {
+     "page": "https://www.gov.uk/self-assessment-tax-returns/who-must-send-a-tax-return",
+     "page_title": "Self Assessment tax returns: Who must send a tax return",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "id": "who-must-send"
+    },
+    {
+     "page": "https://www.gov.uk/self-assessment-tax-returns/deadlines",
+     "page_title": "Self Assessment tax returns: Deadlines",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "id": "deadlines"
+    },
+    {
+     "page": "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+     "page_title": "Rates and allowances: National Insurance contributions",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "id": "ni-rates"
+    },
+    {
+     "page": "https://www.gov.uk/self-employed-national-insurance-rates",
+     "page_title": "Self-employed National Insurance rates",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "id": "ni-guide"
+    }
+   ],
+   "computes": "No tax is computed: the totals, the thresholds and the deadlines are shown as the pages give them.",
+   "said": "Prepared, checked, not advice: the Owner is responsible for every figure entered with HMRC, and nothing is filed by the platform."
+  }
+ },
+ "calendar": {
+  "status": 200,
+  "body": {
+   "on": "2026-11-28",
+   "dated": [
+    {
+     "what": "Tell HMRC you need to complete a return (register for Self Assessment), if you have not sent a return before, or registered before but did not need to send one for 2024 to 2025",
+     "date": "2026-10-05",
+     "page": "https://www.gov.uk/register-for-self-assessment",
+     "words": "You must tell HM Revenue and Customs (HMRC) by 5 October 2026 if you need to complete a tax return for the previous tax year and you have either: not sent a tax return before; registered before but did not need to send a tax return for the tax year 2024 to 2025",
+     "tax_year": "2025-26",
+     "page_title": "Check how to register for Self Assessment",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "when": "passed"
+    },
+    {
+     "what": "A paper return reaches HMRC",
+     "date": "2026-10-31",
+     "page": "https://www.gov.uk/self-assessment-tax-returns/deadlines",
+     "words": "HMRC must receive your paper tax return by 11:59pm on 31 October 2026",
+     "tax_year": "2025-26",
+     "page_title": "Self Assessment tax returns: Deadlines",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "when": "passed"
+    },
+    {
+     "what": "An online return is submitted, if the bill is to be paid through the tax code",
+     "date": "2026-12-30",
+     "page": "https://www.gov.uk/self-assessment-tax-returns/deadlines",
+     "words": "If you want to pay your Self Assessment bill through your tax code, you must submit it by 11:59pm on 30 December 2026.",
+     "tax_year": "2025-26",
+     "page_title": "Self Assessment tax returns: Deadlines",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "when": "to come"
+    },
+    {
+     "what": "An online return is submitted",
+     "date": "2027-01-31",
+     "page": "https://www.gov.uk/self-assessment-tax-returns/deadlines",
+     "words": "You must submit your online tax return by 11:59pm on 31 January 2027",
+     "tax_year": "2025-26",
+     "page_title": "Self Assessment tax returns: Deadlines",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "when": "to come"
+    },
+    {
+     "what": "The tax owed is paid",
+     "date": "2027-01-31",
+     "page": "https://www.gov.uk/self-assessment-tax-returns/deadlines",
+     "words": "You need to pay your Self Assessment tax by 11:59pm on 31 January 2027",
+     "tax_year": "2025-26",
+     "page_title": "Self Assessment tax returns: Deadlines",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "when": "to come"
+    },
+    {
+     "what": "Tell HMRC you need to complete a return (register for Self Assessment), once gross trading income is more than £1,000",
+     "date": "2027-10-05",
+     "page": "https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income",
+     "derived": "5 October in the tax year after the tax year 2026 to 2027, by the rule the page states",
+     "words": "If your gross income for a tax year is more than £1,000, you must register for Self Assessment by 5 October in the following tax year.",
+     "tax_year": "2026-27",
+     "page_title": "Tax-free allowances on property and trading income",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "when": "to come"
+    }
+   ],
+   "undated": [
+    {
+     "what": "A second payment on account, where payments on account are made",
+     "date": null,
+     "page": "https://www.gov.uk/self-assessment-tax-returns/deadlines",
+     "as_said": "31 July, with no year given",
+     "words": "There is a second payment deadline of 31 July if you make payments towards your bill - these are known as ‘payments on account’.",
+     "tax_year": "2025-26",
+     "page_title": "Self Assessment tax returns: Deadlines",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    },
+    {
+     "what": "The ICO data protection fee is paid",
+     "as_said": "before the outside reviewer",
+     "ruling": {
+      "ruled": "the Owner's ruling of 2026-11-28 (about 07:30 UK), decision 8",
+      "on": "2026-11-28",
+      "words": "ICO fee GBP 47 by direct debit before the outside reviewer (not needed for AI testers).",
+      "id": "8"
+     }
+    },
+    {
+     "what": "The Owner's own check, of a personal kind",
+     "as_said": "before any trading income",
+     "ruling": {
+      "ruled": "the Owner's ruling of 2026-11-28 (about 07:30 UK), decision 9",
+      "on": "2026-11-28",
+      "words": "Self Assessment: no action until trading income nears GBP 1,000 in a tax year; [its other half, a check of the Owner's own before any trading income, is of a personal kind, kept privately and not written here]",
+      "id": "9"
+     }
+    }
+   ],
+   "not_read": [
+    {
+     "what": "The paper return, the online return and the payment",
+     "date": null,
+     "status": "NOT READ",
+     "page": "https://www.gov.uk/self-assessment-tax-returns/deadlines",
+     "why": "the deadlines page, read 2026-11-28, states them for the tax year 2025 to 2026 only, so no date is given for 2026 to 2027",
+     "tax_year": "2026-27",
+     "page_title": "Self Assessment tax returns: Deadlines",
+     "page_status": "READ",
+     "read_on": "2026-11-28"
+    },
+    {
+     "what": "Every deadline of any other tax year",
+     "status": "NOT READ",
+     "why": "the pages read on 2026-11-28 state the deadlines for the tax year 2025 to 2026 and the registering rule only, so no other year's date is given"
+    }
+   ],
+   "registering": [
+    {
+     "tax_year": "2025-26",
+     "income_pence": 150000,
+     "waiting": 1,
+     "threshold": {
+      "what": "Gross trading income above which you register for Self Assessment",
+      "pence": 100000,
+      "page": "https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income",
+      "words": "gross trading income over £1,000 — register for Self Assessment",
+      "page_title": "Tax-free allowances on property and trading income",
+      "page_status": "READ",
+      "read_on": "2026-11-28"
+     },
+     "test": "more than",
+     "meets": true,
+     "position": "above it",
+     "register_by": {
+      "what": "Tell HMRC you need to complete a return (register for Self Assessment), if you have not sent a return before, or registered before but did not need to send one for 2024 to 2025",
+      "date": "2026-10-05",
+      "page": "https://www.gov.uk/register-for-self-assessment",
+      "words": "You must tell HM Revenue and Customs (HMRC) by 5 October 2026 if you need to complete a tax return for the previous tax year and you have either: not sent a tax return before; registered before but did not need to send a tax return for the tax year 2024 to 2025",
+      "page_title": "Check how to register for Self Assessment",
+      "page_status": "READ",
+      "read_on": "2026-11-28"
+     },
+     "said": "Confirmed income from the trade for 2025-26: £1,500.00, above it (£1,000.00): more than it, the page says to register for Self Assessment, by 2026-10-05. 1 line(s) of the year wait for the Owner's category and are not counted."
+    },
+    {
+     "tax_year": "2026-27",
+     "income_pence": 0,
+     "waiting": 0,
+     "threshold": {
+      "what": "Gross trading income above which you register for Self Assessment",
+      "pence": 100000,
+      "page": "https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income",
+      "words": "gross trading income over £1,000 — register for Self Assessment",
+      "page_title": "Tax-free allowances on property and trading income",
+      "page_status": "READ",
+      "read_on": "2026-11-28"
+     },
+     "test": "more than",
+     "meets": false,
+     "position": "not above it",
+     "register_by": {
+      "what": "Tell HMRC you need to complete a return (register for Self Assessment), once gross trading income is more than £1,000",
+      "date": "2027-10-05",
+      "page": "https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income",
+      "derived": "5 October in the tax year after the tax year 2026 to 2027, by the rule the page states",
+      "words": "If your gross income for a tax year is more than £1,000, you must register for Self Assessment by 5 October in the following tax year.",
+      "page_title": "Tax-free allowances on property and trading income",
+      "page_status": "READ",
+      "read_on": "2026-11-28"
+     },
+     "said": "Confirmed income from the trade for 2026-27: £0.00, not above it (£1,000.00): the threshold is not passed on these figures, and the Owner's ruling takes no action until the year's trading income nears it."
+    }
+   ],
+   "reminders": "The calendar is read on this page only: the platform sends no reminder, e-mail or notice, and files nothing.",
+   "said": "Prepared, checked, not advice: the Owner is responsible for every figure entered with HMRC, and nothing is filed by the platform."
+  }
+ },
+ "checklist": {
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "id": "ico-fee",
+     "what": "Pay the ICO data protection fee",
+     "when": "Before the outside reviewer; not needed for the AI testers",
+     "how": "On the ICO's own registration service, paid by the Owner by direct debit, each year",
+     "derived": {
+      "what": "Tier 1, paid by direct debit",
+      "pence": 4700,
+      "derived": "the tier 1 fee less the direct debit discount, both from the guide: the ruling's GBP 47"
+     },
+     "platform": "The platform pays nothing and registers nothing: the Owner registers and pays the ICO.",
+     "ruling": {
+      "ruled": "the Owner's ruling of 2026-11-28 (about 07:30 UK), decision 8",
+      "on": "2026-11-28",
+      "words": "ICO fee GBP 47 by direct debit before the outside reviewer (not needed for AI testers).",
+      "id": "8"
+     },
+     "figures": [
+      {
+       "what": "The fee for tier 1 (micro organisations)",
+       "pence": 5200,
+       "words": "You have a maximum turnover of £632,000 for your financial year or no more than 10 members of staff. The fee for tier 1 is £52.",
+       "page": "https://ico.org.uk/for-organisations/data-protection-fee/data-protection-fee/",
+       "page_title": "Guide to the data protection fee (the ICO)",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "what": "The discount for paying by direct debit",
+       "pence": 500,
+       "words": "If you choose to pay your fee by direct debit, you will receive an automatic discount of £5 at the point of payment.",
+       "page": "https://ico.org.uk/for-organisations/data-protection-fee/data-protection-fee/",
+       "page_title": "Guide to the data protection fee (the ICO)",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      }
+     ],
+     "rules": [
+      {
+       "words": "Under the Data Protection (Charges and Information) Regulations 2018, organisations (including sole traders) that use personal information need to pay a data protection fee, unless they are exempt.",
+       "page": "https://ico.org.uk/for-organisations/data-protection-fee/",
+       "page_title": "Data protection fee (the ICO)",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "On Monday 17 February 2025 the cost of the data protection fee increased following a government consultation on proposed changes.",
+       "page": "https://ico.org.uk/for-organisations/data-protection-fee/changes-to-the-data-protection-fee/",
+       "page_title": "Changes to the data protection fee (the ICO)",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "Use this service to renew your annual data protection fee.",
+       "page": "https://ico.org.uk/for-organisations/data-protection-fee/register/",
+       "page_title": "Register (the ICO's data protection fee)",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "We will use the information to process your payment and maintain the public register. We will publish all the information you provide, except where we say otherwise.",
+       "page": "https://ico.org.uk/for-organisations/data-protection-fee/register/",
+       "page_title": "Register (the ICO's data protection fee)",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      }
+     ],
+     "not_read": []
+    },
+    {
+     "id": "business-name",
+     "what": "Say the Owner's name and an address on the business's paperwork, when trading under a business name",
+     "when": "From the first business letter, order, invoice, receipt or demand for payment under a business name",
+     "how": "A business name is one other than the Owner's own surname, with no addition but a forename or initial (section 1200, read as the pack paraphrases it). Under one, the Owner's name and an address at which documents can be served go on the documents section 1202 names, in writing to anyone who asks, and on a notice at premises customers or suppliers reach; the name must not include the words the GOV.UK page lists. Where the site is an information society service, it makes available the provider's name, the geographic address where the provider is established, and details that let the provider be contacted rapidly and directly, an e-mail address among them (regulation 6(1)(a) to (c) of the 2002 regulations, the third as the pack paraphrases it)",
+     "platform": "The platform files nothing and writes neither the Owner's name nor any address: the Owner writes them on the documents, at the address the Owner chooses, and none is kept here.",
+     "figures": [],
+     "rules": [
+      {
+       "words": "You can trade under your own name, or you can choose another name for your business.",
+       "page": "https://www.gov.uk/become-sole-trader/choose-your-business-name",
+       "page_title": "Become a sole trader: Choose your business name",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "Sole trader names must not: include ‘limited’, ‘Ltd’, ‘limited liability partnership’, ‘LLP’, ‘public limited company’ or ‘plc’; be offensive; be too similar to another company’s trademarked name",
+       "page": "https://www.gov.uk/become-sole-trader/choose-your-business-name",
+       "page_title": "Become a sole trader: Choose your business name",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "You must include your name and business name (if you have one) on official paperwork, for example invoices and letters.",
+       "page": "https://www.gov.uk/become-sole-trader/choose-your-business-name",
+       "page_title": "Become a sole trader: Choose your business name",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "This Chapter applies to an individual or partnership carrying on business in the United Kingdom under a business name.",
+       "page": "https://www.legislation.gov.uk/ukpga/2006/46/section/1200",
+       "page_title": "Companies Act 2006, section 1200: Application of this Chapter",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "The “information required by this Chapter” is— (a) in the case of an individual, the individual's name; ... and, in relation to each person so named, an address at which service of any document relating in any way to the business will be effective.",
+       "page": "https://www.legislation.gov.uk/ukpga/2006/46/section/1201",
+       "page_title": "Companies Act 2006, section 1201: Information required to be disclosed",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "If the individual or partnership has a place of business in the United Kingdom, the address must be in the United Kingdom.",
+       "page": "https://www.legislation.gov.uk/ukpga/2006/46/section/1201",
+       "page_title": "Companies Act 2006, section 1201: Information required to be disclosed",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "A person to whom this Chapter applies must state the information required by this Chapter, in legible characters, on all— (a) business letters, (b) written orders for goods or services to be supplied to the business, (c) invoices and receipts issued in the course of the business, and (d) written demands for payment of debts arising in the course of the business.",
+       "page": "https://www.legislation.gov.uk/ukpga/2006/46/section/1202",
+       "page_title": "Companies Act 2006, section 1202: Disclosure required: business documents etc",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "A person to whom this Chapter applies must secure that the information required by this Chapter is immediately given, by written notice, to any person with whom anything is done or discussed in the course of the business and who asks for that information.",
+       "page": "https://www.legislation.gov.uk/ukpga/2006/46/section/1202",
+       "page_title": "Companies Act 2006, section 1202: Disclosure required: business documents etc",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "A person to whom this Chapter applies must, in any premises— (a) where the business is carried on, and (b) to which customers of the business or suppliers of goods or services to the business have access, display in a prominent position, so that it may easily be read by such customers or suppliers, a notice containing the information required by this Chapter.",
+       "page": "https://www.legislation.gov.uk/ukpga/2006/46/section/1204",
+       "page_title": "Companies Act 2006, section 1204: Disclosure required: business premises",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "A person providing an information society service shall make available to the recipient of the service and any relevant enforcement authority, in a form and manner which is easily, directly and permanently accessible, the following information— (a) the name of the service provider; (b) the geographic address at which the service provider is established;",
+       "page": "https://www.legislation.gov.uk/uksi/2002/2013/regulation/6",
+       "page_title": "The Electronic Commerce (EC Directive) Regulations 2002, regulation 6: General information to be provided by a person providing an information society service",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "We will publish all the information you provide, except where we say otherwise.",
+       "page": "https://ico.org.uk/for-organisations/data-protection-fee/register/",
+       "page_title": "Register (the ICO's data protection fee)",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      }
+     ],
+     "not_read": [
+      {
+       "page": null,
+       "page_title": "What the 2002 regulations count as an information society service",
+       "page_status": "NOT READ",
+       "tried_on": "2026-11-28",
+       "page_why": "the regulations' own definitions were not read by the pack, so it was not read whether the platform's site is such a service, and nothing is said of it"
+      }
+     ]
+    },
+    {
+     "id": "self-assessment",
+     "what": "Register for Self Assessment, once gross trading income in a tax year is more than £1,000",
+     "when": "By 5 October after the end of the tax year in which the threshold is passed",
+     "how": "On HMRC's online service, by the Owner: registering for Self Assessment is how a sole trader registers",
+     "platform": "The platform registers nothing and files nothing: the Owner registers with HMRC.",
+     "ruling": {
+      "ruled": "the Owner's ruling of 2026-11-28 (about 07:30 UK), decision 9",
+      "on": "2026-11-28",
+      "words": "Self Assessment: no action until trading income nears GBP 1,000 in a tax year; [its other half, a check of the Owner's own before any trading income, is of a personal kind, kept privately and not written here]",
+      "id": "9"
+     },
+     "figures": [],
+     "rules": [
+      {
+       "words": "If your gross income for a tax year is more than £1,000, you must register for Self Assessment by 5 October in the following tax year.",
+       "page": "https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income",
+       "page_title": "Tax-free allowances on property and trading income",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "You must tell HM Revenue and Customs (HMRC) by 5 October 2026 if you need to complete a tax return for the previous tax year",
+       "page": "https://www.gov.uk/register-for-self-assessment",
+       "page_title": "Check how to register for Self Assessment",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "You register as a sole trader by registering for Self Assessment.",
+       "page": "https://www.gov.uk/become-sole-trader/register-sole-trader",
+       "page_title": "Become a sole trader: Register as a sole trader",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      }
+     ],
+     "not_read": [],
+     "from_the_ledger": [
+      {
+       "tax_year": "2025-26",
+       "income_pence": 150000,
+       "waiting": 1,
+       "threshold": {
+        "what": "Gross trading income above which you register for Self Assessment",
+        "pence": 100000,
+        "page": "https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income",
+        "words": "gross trading income over £1,000 — register for Self Assessment",
+        "page_title": "Tax-free allowances on property and trading income",
+        "page_status": "READ",
+        "read_on": "2026-11-28"
+       },
+       "test": "more than",
+       "meets": true,
+       "position": "above it",
+       "register_by": {
+        "what": "Tell HMRC you need to complete a return (register for Self Assessment), if you have not sent a return before, or registered before but did not need to send one for 2024 to 2025",
+        "date": "2026-10-05",
+        "page": "https://www.gov.uk/register-for-self-assessment",
+        "words": "You must tell HM Revenue and Customs (HMRC) by 5 October 2026 if you need to complete a tax return for the previous tax year and you have either: not sent a tax return before; registered before but did not need to send a tax return for the tax year 2024 to 2025",
+        "page_title": "Check how to register for Self Assessment",
+        "page_status": "READ",
+        "read_on": "2026-11-28"
+       },
+       "said": "Confirmed income from the trade for 2025-26: £1,500.00, above it (£1,000.00): more than it, the page says to register for Self Assessment, by 2026-10-05. 1 line(s) of the year wait for the Owner's category and are not counted."
+      },
+      {
+       "tax_year": "2026-27",
+       "income_pence": 0,
+       "waiting": 0,
+       "threshold": {
+        "what": "Gross trading income above which you register for Self Assessment",
+        "pence": 100000,
+        "page": "https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income",
+        "words": "gross trading income over £1,000 — register for Self Assessment",
+        "page_title": "Tax-free allowances on property and trading income",
+        "page_status": "READ",
+        "read_on": "2026-11-28"
+       },
+       "test": "more than",
+       "meets": false,
+       "position": "not above it",
+       "register_by": {
+        "what": "Tell HMRC you need to complete a return (register for Self Assessment), once gross trading income is more than £1,000",
+        "date": "2027-10-05",
+        "page": "https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income",
+        "derived": "5 October in the tax year after the tax year 2026 to 2027, by the rule the page states",
+        "words": "If your gross income for a tax year is more than £1,000, you must register for Self Assessment by 5 October in the following tax year.",
+        "page_title": "Tax-free allowances on property and trading income",
+        "page_status": "READ",
+        "read_on": "2026-11-28"
+       },
+       "said": "Confirmed income from the trade for 2026-27: £0.00, not above it (£1,000.00): the threshold is not passed on these figures, and the Owner's ruling takes no action until the year's trading income nears it."
+      }
+     ]
+    },
+    {
+     "id": "own-check",
+     "what": "The Owner's own check before any trading income (decision 9's other half)",
+     "when": "Before any trading income",
+     "how": "Of a personal kind and kept privately: the pack reads nothing for it, and nothing of it or of the Owner's circumstances is written here",
+     "platform": "The platform checks nothing of the Owner's circumstances and keeps no record of them.",
+     "ruling": {
+      "ruled": "the Owner's ruling of 2026-11-28 (about 07:30 UK), decision 9",
+      "on": "2026-11-28",
+      "words": "Self Assessment: no action until trading income nears GBP 1,000 in a tax year; [its other half, a check of the Owner's own before any trading income, is of a personal kind, kept privately and not written here]",
+      "id": "9"
+     },
+     "figures": [],
+     "rules": [],
+     "not_read": [
+      {
+       "page": null,
+       "page_title": "What the Owner's own check before any trading income covers (decision 9)",
+       "page_status": "NOT READ",
+       "tried_on": "2026-11-28",
+       "page_why": "the check is of a personal kind and kept privately: no page on it was read by the pack, and nothing of it or of the Owner's circumstances is written here, so it was not read and nothing is said of it"
+      }
+     ],
+     "from_the_ledger": {
+      "count": 1,
+      "earliest": "2025-04-06",
+      "said": "1 line(s) paid in are confirmed as income from the trade, the earliest dated 2025-04-06: the ruling puts this check before any trading income, so it is due now if it has not been made."
+     }
+    }
+   ],
+   "kept": "The checklist keeps no tick: the Owner works through it and keeps the record of what is done; the platform files, registers and pays nothing.",
+   "said": "Prepared, checked, not advice: the Owner is responsible for every figure entered with HMRC, and nothing is filed by the platform."
+  }
+ },
+ "company_pack": {
+  "status": 200,
+  "body": {
+   "held": "Drafted and held: the platform acts on none of it, files nothing and pays nothing. A company is formed only on the first of the four triggers, and then by the Owner.",
+   "ruling": {
+    "ruled": "the Owner's ruling R4 of 2026-11-28 (about 01:35 UK), recorded in docs/business/FORMATION_WORKPACK.md",
+    "on": "2026-11-28",
+    "words": "sole trader first, and no company now. The triggers: a company is formed on the first of these",
+    "id": "R4"
+   },
+   "source": "docs/business/FORMATION_WORKPACK.md",
+   "triggers": [
+    {
+     "n": 1,
+     "trigger": "A customer's first payment, or an organisation's contract.",
+     "ruling": {
+      "ruled": "the Owner's ruling R4 of 2026-11-28 (about 01:35 UK), recorded in docs/business/FORMATION_WORKPACK.md",
+      "on": "2026-11-28",
+      "words": "sole trader first, and no company now. The triggers: a company is formed on the first of these",
+      "id": "R4"
+     },
+     "reads": "1 line(s) paid in are confirmed as income from the trade, the earliest dated 2025-04-06: a customer's first payment is this trigger, so the Owner reads it now."
+    },
+    {
+     "n": 2,
+     "trigger": "More than a handful of outside users on the legal or care tools.",
+     "ruling": {
+      "ruled": "the Owner's ruling R4 of 2026-11-28 (about 01:35 UK), recorded in docs/business/FORMATION_WORKPACK.md",
+      "on": "2026-11-28",
+      "words": "sole trader first, and no company now. The triggers: a company is formed on the first of these",
+      "id": "R4"
+     },
+     "reads": "The pack reads nothing for this trigger: the Owner reads it."
+    },
+    {
+     "n": 3,
+     "trigger": "Investment, or a partner joining.",
+     "ruling": {
+      "ruled": "the Owner's ruling R4 of 2026-11-28 (about 01:35 UK), recorded in docs/business/FORMATION_WORKPACK.md",
+      "on": "2026-11-28",
+      "words": "sole trader first, and no company now. The triggers: a company is formed on the first of these",
+      "id": "R4"
+     },
+     "reads": "The pack reads nothing for this trigger: the Owner reads it."
+    },
+    {
+     "n": 4,
+     "trigger": "Profits at which a company would pay less tax, modelled in-house.",
+     "ruling": {
+      "ruled": "the Owner's ruling R4 of 2026-11-28 (about 01:35 UK), recorded in docs/business/FORMATION_WORKPACK.md",
+      "on": "2026-11-28",
+      "words": "sole trader first, and no company now. The triggers: a company is formed on the first of these",
+      "id": "R4"
+     },
+     "reads": "The pack computes no tax, so it cannot say when a company would pay less; the ruling has that modelled in-house, and this pack does not model it."
+    }
+   ],
+   "recorded": {
+    "on": "2026-11-28",
+    "recorded": "none of the four is hit",
+    "by": "by W1693, on the Owner's rulings of 2026-11-28"
+   },
+   "trigger_check": "As recorded on 2026-11-28 (by W1693, on the Owner's rulings of 2026-11-28): none of the four is hit. The ledger now holds income from the trade confirmed by the Owner, so the first trigger is the Owner's to read again.",
+   "takes": [
+    {
+     "words": "It is registered before it starts trading, and may then stay dormant. Its directors keep company and accounting records, confirm Companies House's information in a confirmation statement, and file accounts and tax returns; they stay legally responsible even when they hire help.",
+     "as_said": "as docs/business/FORMATION_WORKPACK.md (Route 2) gives the page",
+     "page": "https://www.gov.uk/limited-company-formation",
+     "page_title": "Set up a private limited company",
+     "page_status": "READ",
+     "read_on": "2026-11-20",
+     "read_by": "W1149, for docs/business/FORMATION_WORKPACK.md"
+    }
+   ],
+   "steps": [
+    {
+     "n": 6,
+     "step": "Incorporation at Companies House, online: the Owner submits, pays and verifies identity.",
+     "figures": [
+      {
+       "what": "Incorporation, online",
+       "pence": 10000,
+       "words": "Incorporation | £100 | £100 | £124 (online, software, paper)",
+       "page": "https://www.gov.uk/government/publications/companies-house-fees/companies-house-fees",
+       "page_title": "Companies House fees",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "step": "The confirmation statement, each year: the Owner, online at Companies House.",
+     "figures": [
+      {
+       "what": "The confirmation statement, online",
+       "pence": 5000,
+       "words": "Confirmation statement fee (with your first statement in the 12 month payment period) | £50 | £50 | £110 (online, software, paper)",
+       "page": "https://www.gov.uk/government/publications/companies-house-fees/companies-house-fees",
+       "page_title": "Companies House fees",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "step": "The annual accounts (micro-entity, FRS 105) and the Corporation Tax return (CT600): prepared in-house and checked, then filed by the Owner, the accounts at Companies House and the return through the cheapest recognised software.",
+     "figures": [],
+     "rules": [
+      {
+       "words": "The ‘File your accounts and Company Tax Return’ online service closed on 31 March 2026.",
+       "page": "https://www.gov.uk/guidance/closure-of-the-service-to-file-your-company-accounts-and-tax-return",
+       "page_title": "Filing company accounts and tax returns if you previously used the HMRC online service",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "From 1 April 2026 you should use commercial software to file annual accounts and Company Tax Returns with HMRC.",
+       "page": "https://www.gov.uk/guidance/closure-of-the-service-to-file-your-company-accounts-and-tax-return",
+       "page_title": "Filing company accounts and tax returns if you previously used the HMRC online service",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      },
+      {
+       "words": "You need to continue to file annual accounts with Companies House.",
+       "page": "https://www.gov.uk/guidance/closure-of-the-service-to-file-your-company-accounts-and-tax-return",
+       "page_title": "Filing company accounts and tax returns if you previously used the HMRC online service",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      }
+     ],
+     "not_read": "the price of a recognised software route: NOT READ, so none is given"
+    },
+    {
+     "n": 9,
+     "step": "The mark's transfer to the company: an IP assignment deed signed by the Owner, then the TM16 filed and paid by the Owner at the UK IPO.",
+     "figures": [
+      {
+       "what": "Form TM16, to record a change of ownership",
+       "pence": 6000,
+       "words": "TM16 | Application to record a change of ownership | £60 | April 2026",
+       "page": "https://www.gov.uk/government/publications/trade-mark-forms-and-fees/trade-mark-forms-and-fees",
+       "page_title": "Trade mark forms and fees",
+       "page_status": "READ",
+       "read_on": "2026-11-28"
+      }
+     ]
+    }
+   ],
+   "contents": [
+    {
+     "what": "The micro-entity accounts (FRS 105)",
+     "held": "held: no figure until a company exists; FRS 105 is named by the Owner's direction, and no page on it was read"
+    },
+    {
+     "what": "The CT600 figures",
+     "held": "held: none until a company's first accounting period"
+    },
+    {
+     "what": "The IP assignment deed",
+     "held": "held: not drafted here; the deed is signed by the Owner, and its text waits for the trigger"
+    },
+    {
+     "what": "A TM16 checklist",
+     "held": "the form TM16 records the change of ownership, filed and paid by the Owner (step 9)"
+    },
+    {
+     "what": "The filing route",
+     "held": "Companies House online (steps 6 and 7); HMRC through commercial software since 1 April 2026 (step 8)"
+    },
+    {
+     "what": "The confirmation statement",
+     "held": "each year, online, by the Owner (step 7)"
+    },
+    {
+     "what": "The deadlines",
+     "held": "NOT READ: no page on a company's filing deadlines was read, so no date is given"
+    }
+   ],
+   "deadlines": {
+    "page": null,
+    "page_title": "A company's filing deadlines (accounts, confirmation statement, CT600)",
+    "page_status": "NOT READ",
+    "tried_on": "2026-11-28",
+    "page_why": "no page on a company's filing deadlines was read by the pack, so it was not read and no date is given"
+   },
+   "said": "Prepared, checked, not advice: the Owner is responsible for every figure entered with HMRC, and nothing is filed by the platform."
+  }
+ },
+ "off": {
+  "status": 404,
+  "body": {
+   "detail": "The sole-trader pack is off on this machine: it runs on the Owner's own install, with sign-in off on a machine that is not a production deployment, or with sign-in on where the machine's own setting SOLE_TRADER_PACK_ENABLED turns it on, and then for the administrator alone, so nothing of it is served here. Prepared, checked, not advice: the Owner is responsible for every figure entered with HMRC, and nothing is filed by the platform."
+  }
+ }
+}

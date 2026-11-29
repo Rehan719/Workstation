@@ -1,4 +1,4 @@
-# The sole-trader pack (part 1 of 2, W1692)
+# The sole-trader pack (W1692 and W1693)
 
 Prepared, checked, not advice: the Owner is responsible for every figure entered with HMRC, and nothing is filed by the platform.
 
@@ -75,9 +75,11 @@ from, the date it was read and the page's own words.
 - Tax-free allowances on property and trading income: the trading allowance, £1,000, and its rule; registering above
   £1,000 of gross trading income, by 5 October after the tax year. Read.
 - Self Assessment: self-employment (short) (SA103S), the publication page. Read. The form and its notes for the tax
-  year 2025 to 2026 are files on assets.publishing.service.gov.uk, which this session's network refused: NOT READ, so
-  the summary gives no box number, and the expense categories are those of the guide below. The page lists no form for
-  2026 to 2027.
+  year 2025 to 2026 are files on assets.publishing.service.gov.uk, which this session's network refused, and the
+  expense categories are those of the guide below. The page lists no form for 2026 to 2027. W1693: the form for 2025
+  to 2026 was read on 2026-11-28 by the Owner's local session, on the Owner's own machine, which reported its box
+  numbers and their labels, in short; the pack records them as reported. The notes were read the same day by the
+  same session, with a PDF text tool; what they say beside the boxes is recorded as reported.
 - Expenses if you're self-employed, and its parts: the allowable-expense categories. Read.
 - Check how to register for Self Assessment, and Self Assessment tax returns (who must send a return, registering, the
   deadlines). Read. The deadlines are stated there for the tax year 2025 to 2026 only; for 2026 to 2027 they are NOT
@@ -85,8 +87,49 @@ from, the date it was read and the page's own words.
 - Rates and allowances: National Insurance contributions (2025 to 2026 and 2026 to 2027), and Self-employed National
   Insurance rates (2026 to 2027). Read.
 
-## Part 2 (not built)
+## Part 2 (W1693)
 
-- The ICO data protection fee and the business-name disclosure checklist.
-- The deadlines calendar.
-- The company pack, drafted and held for a trigger.
+The same gate and the same sentence; nothing in part 2 writes, files, pays or sends anything.
+
+- The short pages' boxes, for the tax year 2025 to 2026 only (the form read, as above): box 9 turnover, box 10 any
+  other business income, box 10.1 the trading income allowance, boxes 11 to 19 the expenses, box 20 their total, box
+  21 net profit and box 22 net loss. The summary names each category's boxes by the pack's own mapping, read against
+  the form's labels as reported and the guide's parts (the notes, read the same day, explain no box one by one
+  beyond its label), and lists the boxes with their figures on each basis, with what the notes say beside boxes
+  10.1, 12, 19 and 20: with the actual expenses, and with the trading allowance
+  (box 10.1, and no expense, as the allowance page says). Two categories span several boxes (Office, property and
+  equipment: boxes 14, 15 and 18; Legal and financial costs: boxes 14, 16 and 17), so boxes 14 to 18 are given their
+  total together, for the Owner to divide. A year whose confirmed income is below nought (refunds above the takings)
+  gives box 9, the turnover, no figure, since no page read says how such a year is entered; boxes 21 and 22 stay the
+  summary's profit. The notes' rule ("If your annual turnover was below £90,000, you may just
+  put your total expenses in box 20") is compared with the income. The notes also say that entertaining, depreciation
+  and a sole trader's own drawings are not allowable, and give the detail in Helpsheet 222 (NOT READ). Any other tax
+  year: NOT READ, and no box is named.
+- The checklist the Owner works through (`GET /api/v1/sole-trader/checklist`): the ICO data protection fee (before the
+  outside reviewer, by the Owner's ruling of 2026-11-28, decision 8; £52 for tier 1 and £5 off by direct debit, read
+  on the ICO's own pages that day; the ICO publishes what a registration gives, except where it says otherwise); the
+  business-name disclosure (GOV.UK's Become a sole trader, and sections 1200, 1201, 1202 and 1204 of the Companies Act
+  2006, read that day: under a name other than the Owner's own surname, the Owner's name and an address for documents
+  on the business's letters, orders, invoices, receipts and demands, in writing on request, and on a notice at
+  premises customers reach; and regulation 6 of the Electronic Commerce Regulations 2002, read that day: a site that
+  is an information society service makes available the provider's name, geographic address and contact details, an
+  e-mail address among them; whether the platform's site is one, by the regulations' definitions, NOT READ);
+  registering for Self Assessment by 5 October after the tax year whose gross trading income is more than £1,000, with
+  the ledger's confirmed income for each year compared; and the Owner's own check before any trading income (decision
+  9's other half: of a personal kind and kept privately, so the pack reads nothing for it and nothing of it or of the
+  Owner's circumstances is written). The checklist keeps no tick.
+- The deadlines calendar (`GET /api/v1/sole-trader/calendar`): the dates the pages gave for 2025 to 2026 (registering
+  5 October 2026, a paper return 31 October 2026, an online return for the tax code 30 December 2026, an online return
+  31 January 2027, the payment 31 January 2027), each with its page and the date it was read, said as passed or to
+  come on the machine's date; the second payment on account (31 July, with no year given) and the rulings' events
+  undated; registering for 2026 to 2027 by the allowance page's rule (5 October 2027, derived); the other 2026 to 2027
+  deadlines and every other year NOT READ. It is read on the page only: the platform sends no reminder.
+- The company pack, drafted and held (`GET /api/v1/sole-trader/company-pack`): what incorporating would take, from
+  `docs/business/FORMATION_WORKPACK.md` (steps 6 to 9 of the in-house route, and its contents), each cost with the
+  page it was read from on 2026-11-28 (Companies House's fees: incorporation online £100, the confirmation statement
+  £50; the UK IPO's fees: TM16 £60; HMRC's online service for a company's accounts and return closed on 31 March
+  2026), a company's own deadlines NOT READ; held behind the four triggers of the Owner's ruling R4, with the trigger
+  check the Owner reads (none hit, as recorded on 2026-11-28; the ledger's confirmed income said for the first). The
+  platform acts on none of it.
+- The page: below the summary on Sole trader, the calendar, the checklist and the company pack, each read again when
+  the ledger is.

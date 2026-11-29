@@ -550,6 +550,10 @@
      "why": "the publication page, read 2026-11-28, lists the form and notes for the tax years up to 2025 to 2026 and none for 2026 to 2027, so no box number is given"
     }
    },
+   "boxes": {
+    "status": "NOT READ",
+    "why": "the publication page, read 2026-11-28, lists the form and notes for the tax years up to 2025 to 2026 and none for 2026 to 2027, so no box number is given"
+   },
    "tie_out": {
     "lines": {
      "count": 5,
@@ -602,17 +606,17 @@
     {
      "page": "https://assets.publishing.service.gov.uk/media/69c12ae013101e9908704a53/SA103S-2026.pdf",
      "page_title": "Self-employment (short) (2026), the form for the tax year 2025 to 2026",
-     "page_status": "NOT READ",
-     "tried_on": "2026-11-28",
-     "page_why": "the file is on assets.publishing.service.gov.uk, which this session's network refused on 2026-11-28, so it was not read and nothing is said from it",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "read_by": "the Owner's local session",
      "id": "short-pages-form-2025-26"
     },
     {
      "page": "https://assets.publishing.service.gov.uk/media/69ce15395cf899414a0bc69f/SA103S_Notes_2026.pdf",
      "page_title": "Self employment (short) notes (2026), for the tax year 2025 to 2026",
-     "page_status": "NOT READ",
-     "tried_on": "2026-11-28",
-     "page_why": "the file is on assets.publishing.service.gov.uk, which this session's network refused on 2026-11-28, so it was not read and nothing is said from it",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "read_by": "the Owner's local session",
      "id": "short-pages-notes-2025-26"
     },
     {
@@ -1499,6 +1503,10 @@
      "why": "the publication page, read 2026-11-28, lists the form and notes for the tax years up to 2025 to 2026 and none for 2026 to 2027, so no box number is given"
     }
    },
+   "boxes": {
+    "status": "NOT READ",
+    "why": "the publication page, read 2026-11-28, lists the form and notes for the tax years up to 2025 to 2026 and none for 2026 to 2027, so no box number is given"
+   },
    "tie_out": {
     "lines": {
      "count": 5,
@@ -1551,17 +1559,17 @@
     {
      "page": "https://assets.publishing.service.gov.uk/media/69c12ae013101e9908704a53/SA103S-2026.pdf",
      "page_title": "Self-employment (short) (2026), the form for the tax year 2025 to 2026",
-     "page_status": "NOT READ",
-     "tried_on": "2026-11-28",
-     "page_why": "the file is on assets.publishing.service.gov.uk, which this session's network refused on 2026-11-28, so it was not read and nothing is said from it",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "read_by": "the Owner's local session",
      "id": "short-pages-form-2025-26"
     },
     {
      "page": "https://assets.publishing.service.gov.uk/media/69ce15395cf899414a0bc69f/SA103S_Notes_2026.pdf",
      "page_title": "Self employment (short) notes (2026), for the tax year 2025 to 2026",
-     "page_status": "NOT READ",
-     "tried_on": "2026-11-28",
-     "page_why": "the file is on assets.publishing.service.gov.uk, which this session's network refused on 2026-11-28, so it was not read and nothing is said from it",
+     "page_status": "READ",
+     "read_on": "2026-11-28",
+     "read_by": "the Owner's local session",
      "id": "short-pages-notes-2025-26"
     },
     {

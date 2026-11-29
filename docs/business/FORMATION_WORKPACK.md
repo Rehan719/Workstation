@@ -110,6 +110,7 @@ Held for the trigger, as a company:
 ### The company pack, held for the trigger
 
 - Its contents, drafted by a later round and held until the first trigger, nothing in it filed before then: the micro-entity accounts (FRS 105); the CT600 figures; the IP assignment deed; a TM16 checklist; the filing route (Companies House's WebFiling, and the cheapest recognised Corporation Tax software); the confirmation statement; and the deadlines. [deferred] [owner-defined, 2026-11-28]
+- Drafted on 2026-11-28 (W1693) and held: the sole-trader pack's read-only `GET /api/v1/sole-trader/company-pack` gives what incorporating would take from this section, steps 6 to 9 above with each cost read again on its own page that day, a company's deadlines still not read, and the trigger check the Owner reads, none of the four triggers hit as recorded that day. The platform files, pays and forms nothing. [owner-defined, 2026-11-28]
 
 ## The worksheet: placeholders only
 
