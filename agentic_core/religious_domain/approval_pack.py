@@ -262,9 +262,11 @@ def children_tools_open() -> Dict[str, Any]:
             "basis": "open: sign-in is on and the current pack is approved" if ok else "HELD: " + "; and ".join(why)}
 
 
-def as_document() -> str:
-    """The pack as ONE document a scholar can read, print or keep (Markdown)."""
-    st = assemble()
+def as_document(pack: Optional[Dict[str, Any]] = None) -> str:
+    """The pack as ONE document a scholar can read, print or keep (Markdown). W1698 - `pack` is the pack as the caller
+    may read it (agentic_core/api/scholar_review.py narrows its learner content with sign-in on); assembled whole when
+    none is given."""
+    st = assemble() if pack is None else pack
     lines = [f"# The approval pack for the children's tools", "",
              f"Pack {st['pack_hash']} - state: {st['state'].replace('_', ' ')}. {st['basis']}.", "",
              "One decision covers everything below. A change to any part re-opens review.", "",
@@ -283,7 +285,9 @@ def as_document() -> str:
         lines += ["", f"Where any Arabic comes from: {t.get('arabic_from')}", ""]
     lines += ["## 3. Learner-facing text awaiting or holding a decision", ""]
     if not st["sections"]["learner_content"]:
-        lines.append("None is in the review store yet.")
+        #  W1698 - a section withheld from this reader is said as withheld, never as one with nothing in it
+        lines.append(str(st.get("learner_content_basis")) if st.get("learner_content_withheld")
+                     else "None is in the review store yet.")
     for i in st["sections"]["learner_content"]:
         lines += [f"### {i['content_key']} ({i.get('surface')}) - {i.get('state')}", "", str(i.get("body") or ""), ""]
     return "\n".join(lines) + "\n"

@@ -31,12 +31,29 @@ from pydantic import BaseModel, Field
 
 from agentic_core.api._ai_provenance import ai_text, person_said
 from agentic_core.attestation import attest
-from agentic_core.auth.core import get_current_user
+from agentic_core.auth.core import auth_enabled, get_current_user, request_owner_id, user_can_access
 from agentic_core.support import satisfaction, tickets
 from agentic_core.ueg.registry import ueg_ledger
 from agentic_core.api._ai_provenance import (failed_call_evidence as _failed_call_evidence)   # W727
 
 router = APIRouter(prefix="/api/v1/support", tags=["autonomous-support"])
+
+#  W1698 (FU-1994 part 2) - WHOSE A TICKET AND A RATING ARE. With sign-in on, a ticket is confirmed by the account that
+#  asked it or by an administrator (user_can_access on its user_id); another person's ticket is answered as an id that
+#  names none, and nothing is written. GET /satisfaction lists a person the ratings they gave (given_by user:<username>,
+#  stamped given_by_verified as the signed-in account since W1698) and an administrator every one; a rating that names
+#  no account, or names one unstamped (given before W1698, or with sign-in off), is an administrator's to read. With
+#  sign-in off every ticket and rating is the one person's, as before. What every
+#  signed-in account reads alike, and why:
+PLATFORM_WIDE = {
+    "GET /api/v1/support/sla": (
+        "the resolution rate over every confirmed ticket, with its counts and its method: the platform's own figure, "
+        "a ratio and sums naming no ticket, question or person"),
+    "GET /api/v1/support/satisfaction: mean, count, state, scale, subject, distribution, rejected_non_explicit, basis,"
+    " method": (
+        "the satisfaction figure over every explicit rating, the one the organism's selection reads (agentic_core/"
+        "organism/selection.py): a mean, counts, the scale and the method, naming no rating's comment or who gave it"),
+}
 
 #  The next step a ticket carries when its answer did not come through. "Not resolved" is never the end of
 #  the record — the item's body requires an unresolved ticket to state what happens next.
@@ -44,7 +61,8 @@ _ESCALATION = ("escalated: a human reviewer picks this up. The platform did not 
                "claims it did")
 
 
-async def _attest_and_log(event: str, payload: Dict[str, Any], actor: str) -> Dict[str, Any]:
+async def _attest_and_log(event: str, payload: Dict[str, Any], actor: str, *, verified: bool = False,
+                          claimed: Optional[str] = None) -> Dict[str, Any]:
     """Attest a ticket event and append it to the UEG — and REPORT a failed append rather than assume it.
 
     The attestation is P3.15's real one (a keyed MAC over canonical bytes, with a named key source), not a
@@ -52,10 +70,15 @@ async def _attest_and_log(event: str, payload: Dict[str, Any], actor: str) -> Di
     package is built on: an event that did NOT reach the ledger must not render as one that did, exactly as
     an unconfirmed ticket must not render as a resolved one. So the append is reported three ways — recorded
     with an entry, or not recorded with the reason — and the caller is never left to infer which.
+
+    W1698 (FU-1994 part 2) - `verified`: the actor is the signed-in account the server read (with sign-in on), stamped
+    actor_verified in the hashed payload as W1694 stamps POST /api/v1/ueg/log; `claimed`: a source the request named,
+    kept beside it as actor_claimed, a label that decides nothing. Neither is written when not verified.
     """
     att = attest(payload)
     try:
-        entry = await ueg_ledger.log_event(f"support.{event}", {**payload, "attestation": att}, actor=actor)
+        entry = await ueg_ledger.log_event(f"support.{event}", {**payload, "attestation": att}, actor=actor,
+                                           **({"actor_verified": True, "actor_claimed": claimed} if verified else {}))
         #  BOTH RETURNS CARRY THE SAME KEYS. A success branch that omitted `basis` would hand every reader
         #  a key that exists only on failure, so the page would read undefined on the normal path and the
         #  one branch a reader most needs to render would be the one it had no field for.
@@ -74,6 +97,33 @@ async def _attest_and_log(event: str, payload: Dict[str, Any], actor: str) -> Di
                 "basis": (f"NOT RECORDED in the ledger ({e.__class__.__name__}: {e}). The attestation above "
                           f"is real and re-verifiable, but nothing was appended, so do not read this event "
                           f"as logged")}
+
+
+def _who(user, named: str) -> tuple:
+    """W1698 (FU-1994 part 2) - WHO SAID IT: (the record's source, the ledger's actor, a claimed source, verified).
+    A confirmation and a rating were written under whatever source the request named in `by` - on the ticket or the
+    rating, and as the ledger's actor - which is the defect W1694 fixed on POST /api/v1/ueg/log, by another door. With
+    sign-in on the signed-in account said it: the record's source is user:<username>, the ledger's actor is the account
+    (request_owner_id), stamped actor_verified, and a source the request named is kept beside it as actor_claimed, a
+    label that decides nothing (a process that confirms an outcome calls tickets.confirm in code, naming itself). With
+    sign-in off (one person) the source the request names, or user:<name>, as before."""
+    named = str(named or "").strip()
+    if not auth_enabled():
+        by = named or f"user:{(user or {}).get('username') or 'anonymous'}"
+        return by, by, None, False
+    who = request_owner_id(user)
+    return f"user:{who}", who, (named or None), True
+
+
+def _rater(row) -> Optional[str]:
+    """W1698 (review 1) - the account a rating names as who gave it (given_by user:<username>), or None: a rating that
+    names no account is an administrator's to read (user_can_access). Review 2 - only a rating the server stamped as
+    the signed-in account's (given_by_verified, written since W1698 with sign-in on) names one. A rating given before
+    W1698, or with sign-in off, carries whatever source its request named, a claim anyone could make, so it is an
+    administrator's, as W1694 reads an unstamped event at GET /api/v1/ueg/recent."""
+    given = (str(row.get("given_by") or "") if isinstance(row, dict) and row.get("given_by_verified") is True
+             else "")
+    return (given[len("user:"):] or None) if given.startswith("user:") else None
 
 
 class AskRequest(BaseModel):
@@ -140,7 +190,7 @@ async def support_ask(req: AskRequest, user: dict | None = Depends(get_current_u
         #  The ANSWER is not attested — its provenance and the ticket's outcome are. Attesting the text
         #  would make the ledger a second copy of the answer, and P3.19's rule against a second store of
         #  numbers has the same root: one place holds a fact, and everything else points at it.
-        "resolved": None}, _uid)
+        "resolved": None}, _uid, verified=bool(auth_enabled() and isinstance(user, dict)))   # W1698 - who asked
 
     return {
         "ticket_id": t["id"],
@@ -162,18 +212,29 @@ async def support_ask(req: AskRequest, user: dict | None = Depends(get_current_u
 @router.post("/confirm")
 async def support_confirm(req: ConfirmRequest,
                           user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
-    """Record a confirmation — the only writer of `resolved`."""
-    _by = req.by.strip() or f"user:{(user or {}).get('username') or 'anonymous'}"
+    """Record a confirmation — the only writer of `resolved`. W1698 - with sign-in on, the signed-in account
+    confirmed it (_who): a source the request names is kept as a label only; and the ticket is the caller's own, or
+    the caller an administrator: another person's ticket is answered as an id that names none, and nothing changes."""
+    if auth_enabled():
+        _asked = tickets.get(req.ticket_id)
+        if not (isinstance(_asked, dict) and user_can_access(user if isinstance(user, dict) else None,
+                                                             _asked.get("user_id"))):
+            raise HTTPException(status_code=404, detail=f"no ticket {req.ticket_id}")
+    _by, _actor, _claimed, _verified = _who(user, req.by)
     try:
         rec = tickets.confirm(req.ticket_id, req.resolved, _by)
     except KeyError:
         raise HTTPException(status_code=404, detail=f"no ticket {req.ticket_id}")
     _ledger = await _attest_and_log("confirmed", {
-        "ticket_id": rec["id"], "confirmed": rec["confirmed"], "confirmed_by": rec["confirmed_by"]}, _by)
-    return {"ticket_id": rec["id"], "confirmed": rec["confirmed"], "confirmed_by": rec["confirmed_by"],
-            "ledger": _ledger,
-            "basis": ("recorded from a confirmation naming its source. Nothing on this platform confirms a "
-                      "resolution on a user's behalf")}
+        "ticket_id": rec["id"], "confirmed": rec["confirmed"], "confirmed_by": rec["confirmed_by"]}, _actor,
+        verified=_verified, claimed=_claimed)
+    out = {"ticket_id": rec["id"], "confirmed": rec["confirmed"], "confirmed_by": rec["confirmed_by"],
+           "ledger": _ledger,
+           "basis": ("recorded from a confirmation naming its source. Nothing on this platform confirms a "
+                     "resolution on a user's behalf")}
+    if _verified:                     # W1698 - with sign-in on, said: the account, and what the request named
+        out.update({"by_verified": True, "by_claimed": _claimed})
+    return out
 
 
 @router.post("/policy-change")
@@ -250,17 +311,20 @@ async def support_record_satisfaction(req: RatingRequest,
     per-individual preference model and no behavioural aggregate. This route is the only writer, and it
     writes only what a person passed in.
     """
-    _by = req.by.strip() or f"user:{(user or {}).get('username') or 'anonymous'}"
+    #  W1698 - with sign-in on, the signed-in account gave it (_who): a source the request names is kept as a label;
+    #  review 2 - and the rating is stamped as the account's (given_by_verified), the stamp the listing reads
+    _by, _actor, _claimed, _verified = _who(user, req.by)
     try:
-        rec = satisfaction.record_rating(req.subject, req.rating, _by, comment=req.comment)
+        rec = satisfaction.record_rating(req.subject, req.rating, _by, comment=req.comment,
+                                         given_by_verified=_verified)
     except (TypeError, ValueError) as exc:
         #  the refusal travels to the caller with its reason. A clamped or coerced rating would read as
         #  one somebody gave, which is the whole thing this clause is against.
         raise HTTPException(status_code=422, detail=str(exc))
     _ledger = await _attest_and_log("satisfaction_rating", {
         "rating_id": rec["id"], "subject": rec["subject"], "rating": rec["rating"],
-        "signal": rec["signal"]}, _by)
-    return {
+        "signal": rec["signal"]}, _actor, verified=_verified, claimed=_claimed)
+    out = {
         "rating_id": rec["id"], "subject": rec["subject"], "rating": rec["rating"],
         "scale": f'{rec["scale_min"]}-{rec["scale_max"]}', "given_by": rec["given_by"],
         "signal": rec["signal"], "ledger": _ledger,
@@ -268,6 +332,9 @@ async def support_record_satisfaction(req: RatingRequest,
                   "platform rates its own work on a user's behalf, and nothing is inferred from how "
                   "anyone behaved"),
     }
+    if _verified:                     # W1698 - with sign-in on, said: the account, and what the request named
+        out.update({"by_verified": True, "by_claimed": _claimed})
+    return out
 
 
 @router.get("/satisfaction")
@@ -280,9 +347,16 @@ async def support_satisfaction(subject: Optional[str] = None,
     above: silence is excluded from both sides rather than counted either way.
     """
     s = satisfaction.summary(subject)
-    return {
+    #  W1698 (review 1) - the figure is every rating's (PLATFORM_WIDE). The ratings listed are, with sign-in on, the
+    #  ones a person gave (_rater), and every one to an administrator, with sign-in off or to a call from code that
+    #  names no account (user_can_access on a record naming no one); each carries its comment and who gave it
+    _everyone = user_can_access(user if isinstance(user, dict) else None, None)
+    _recent = (satisfaction.ratings(limit=20, subject=subject) if _everyone else
+               [r for r in satisfaction.ratings(limit=1 << 30, subject=subject)
+                if user_can_access(user, _rater(r))][:20])
+    out = {
         **s,
-        "recent": satisfaction.ratings(limit=20, subject=subject),
+        "recent": _recent,
         "simulated": False,
         "inferred_from_behaviour": False,
         "method": ("the mean of ratings a person gave explicitly, on a declared 1-5 scale. A rating is "
@@ -290,3 +364,8 @@ async def support_satisfaction(subject: Optional[str] = None,
                    "inferred from how anyone behaved - no dwell time, no implicit signal and no "
                    "behavioural aggregate (Owner's ruling 2026-10-03c, option (a))"),
     }
+    if auth_enabled():                # W1698 (review 1) - whose ratings are listed
+        out["recent_basis"] = (
+            "every rating: an administrator reads them all" if _everyone else
+            "the ratings you gave; the figure above is every rating's, and another person's rating is not listed")
+    return out
