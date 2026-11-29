@@ -156,6 +156,11 @@ def _forge_carries1508(a: Dict[str, Any]) -> tuple:
 #  kept domain says why (kept_in).
 @_dc1508.declares_by_domain(_forge_carries1508)
 async def _execute(req: ForgeRunRequest) -> Dict[str, Any]:
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this run", "forge", ("the objective", req.objective), ("the name", req.name),
+                           ("the domain", req.domain), ("the realm", req.realm), ("the usage area", req.usage_area),
+                           *[("a stage's settings", s.config) for s in req.stages])
     #  P3.30 (ledger v16 R4.12) - AN UNKNOWN STAGE IS REFUSED, NOT REPLACED. Unknown types were filtered out,
     #  and when none was left the default three-stage pipeline ran in their place: a caller who asked for a
     #  stage that does not exist received a different pipeline's run with nothing to say so, and a mixed list

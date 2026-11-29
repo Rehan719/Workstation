@@ -663,6 +663,16 @@ app.include_router(sole_trader_api.router, dependencies=[_Depends(_get_current_u
 from agentic_core.api import people as people_api
 app.include_router(people_api.router, dependencies=[_Depends(_get_current_user)])
 
+#  W1758 (merged round M18; P4.2) - what is kept of a signed-in person's questions on the Care, Education, Science,
+#  Employment and Religion pages, seen and deleted by them (the Law page's own routes are on law.py's router)
+from agentic_core.api import kept as kept_api
+app.include_router(kept_api.router, dependencies=[_Depends(_get_current_user)])
+
+#  W1802 (merged round M18; P5.8 clause 3) - a person's own record of their week: held from the public (hold H07),
+#  answering 423 before any read or write until it opens (agentic_core/api/wellbeing.py)
+from agentic_core.api import wellbeing as wellbeing_api
+app.include_router(wellbeing_api.router, dependencies=[_Depends(_get_current_user)])
+
 # ── Health ────────────────────────────────────────────────────────────────────
 
 import datetime

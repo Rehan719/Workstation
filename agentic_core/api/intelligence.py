@@ -1245,6 +1245,10 @@ async def authorship_intelligence_engine(req: AuthorshipRequest):
     evidence weaving → peer review → revision → integrity audit → publication readiness.
     Streamed as SSE.
     """
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this paper", "authorship", ("the topic", req.topic), ("the genre", req.genre),
+                           ("the domain", req.domain), ("the audience", req.audience))
     return StreamingResponse(
         _run_authorship_stream(req),
         media_type="text/event-stream",

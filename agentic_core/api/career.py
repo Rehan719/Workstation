@@ -210,6 +210,18 @@ async def generate_career_docs(req: GenerateRequest):
     """
     if not req.output_types:
         raise HTTPException(status_code=400, detail="At least one output_type required.")
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    from agentic_core.legal import specialist as _sp1744
+    _unlisted1744 = [str(t) for t in req.output_types if t not in _OUTPUT_PROMPTS]
+    if _unlisted1744:
+        #  it composed "a professional <type> document" for a type it does not list, so a reserved instrument named
+        #  as a type was composed: refused here, as the Law draft form refuses an id it does not list (W1194)
+        raise HTTPException(status_code=404, detail=(
+            f"'{_unlisted1744[0]}' is not an output type the Application Studio composes, and nothing is composed for "
+            f"a type it does not list. It composes only these {len(_OUTPUT_PROMPTS)}: {', '.join(_OUTPUT_PROMPTS)}."))
+    #  review 1 of M18 - the company's website and the LinkedIn address are typed and go into the prompt as words
+    _sp1744.refuse_at_door("this application", "career", ("the instructions", req.instructions),
+                           ("the company's website", req.company_website), ("the LinkedIn address", req.linkedin_url))
 
     # Retrieve uploaded file content from ingestion registry
     profile_context = ""

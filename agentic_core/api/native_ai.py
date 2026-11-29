@@ -1576,6 +1576,11 @@ async def native_ensemble(req: EnsembleRequest):
     """§6 — run a prompt across MULTIPLE owned models in parallel, then synthesise a consensus. Owned
     orchestration as a composable resource; every member reports which owned resource served it."""
     _refuse_nothing_asked(req.prompt, "prompt")   # W1065
+    #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs
+    from agentic_core.legal import specialist as _sp1744
+    _help1744 = _sp1744.reserved_help(("the prompt", req.prompt))
+    if _help1744:
+        return _sp1744.reserved_help_answer(_help1744, "final", agent=req.agent, members=[], synthesis=None)
     #  W627 (FU-531) - the same constitutional pre-gate and response checkpoint /complete and /swarm carry
     from agentic_core.ai.gateway import console_pre_gate, console_post_gate
     _halt = console_pre_gate(req.agent)
@@ -1608,6 +1613,13 @@ async def native_ensemble(req: EnsembleRequest):
 @_states_level("/complete")
 async def native_complete(req: CompleteRequest):
     _refuse_nothing_asked(req.prompt, "prompt")   # W1065 - before the gates: an empty ask is not a request
+    #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs
+    from agentic_core.legal import specialist as _sp1744
+    _help1744 = _sp1744.reserved_help(("the prompt", req.prompt))
+    if _help1744:
+        from agentic_core.ai.native.orchestrator import REFUSED_TOKENS_BASIS as _rtb1744
+        return _sp1744.reserved_help_answer(_help1744, "output", resources_tried=[], model_tokens=None,
+                                            model_tokens_basis=_rtb1744)
     # W619 (FU-496) — the console reaches the orchestrator directly, so it gets the gateway's gates here
     from agentic_core.ai.gateway import console_pre_gate, console_post_gate
     _halt = console_pre_gate(req.agent)
@@ -1662,6 +1674,13 @@ async def native_swarm(req: SwarmRequest):
         raise HTTPException(status_code=422, detail=(
             f"this run names {len(stages)} stages and a run attempts at most {_max_stages} ({_max_basis}). "
             f"Nothing was run."))
+    #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs
+    from agentic_core.legal import specialist as _sp1744
+    _help1744 = _sp1744.reserved_help(("the context", req.context),
+                                      *[("a stage's instruction", s["instruction"]) for s in stages])
+    if _help1744:
+        return _sp1744.reserved_help_answer(_help1744, "final", agent=req.agent, stages=0, trace=[], any_external=False,
+                                            homeostasis=None)
     if not stages:
         stages = [
             {"role": "analyst", "instruction": "Analyse the objective and key factors."},
@@ -2151,6 +2170,11 @@ async def native_tree(req: TreeRequest, user: dict | None = Depends(get_current_
     W1705 - the run's ledger event, which carries the goal, is written under the signed-in account
     (account_to_stamp, a non-dict read as no account); with sign-in off as before."""
     _refuse_nothing_asked(req.goal, "goal")   # W1065
+    #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs
+    from agentic_core.legal import specialist as _sp1744
+    _help1744 = _sp1744.reserved_help(("the goal", req.goal), ("the context", req.context))
+    if _help1744:
+        return _sp1744.reserved_help_answer(_help1744, "final", goal=req.goal, nodes=[])
     #  W627 (FU-531) - gated as /complete and /swarm are; the orchestrator itself applies no policy
     from agentic_core.ai.gateway import console_pre_gate, console_post_gate
     _halt = console_pre_gate("tree")

@@ -1,4 +1,5 @@
 import { StartProjectCTA } from '../../components/StartProjectCTA';
+import KeptQuestions from '../../components/KeptQuestions';   // W1758 (M18)
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, Badge, Button } from '@workstation/ui';
@@ -267,6 +268,8 @@ export const EducationHub: React.FC = () => {
           })}
         </ul>
       </Card>
+      {/* W1758 (M18; P4.2) - what is kept of your questions on this page, seen and deleted by you (signed in) */}
+      <Card className="p-6"><KeptQuestions page="education" title="What is kept of your Education questions" /></Card>
     </div>
   );
 };

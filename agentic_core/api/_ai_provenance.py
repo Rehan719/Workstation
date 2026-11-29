@@ -295,7 +295,7 @@ async def ai_text(prompt: str, agent: str, timeout: float = 30.0,
                   user_text: str | None = None,
                   material: str | None = None, material_label: str = "MATERIAL",
                   material_limit: int = DEFAULT_MATERIAL_LIMIT,
-                  context: Dict[str, Any] | None = None) -> Tuple[str, Dict[str, Any]]:
+                  context: Dict[str, Any] | None = None, recall: bool = True) -> Tuple[str, Dict[str, Any]]:
     """Return (text, provenance) where provenance = {posture, served_by, is_external}.
 
     Every call is recorded into the operational-excellence learning loop (best-effort, non-critical)
@@ -353,7 +353,10 @@ async def ai_text(prompt: str, agent: str, timeout: float = 30.0,
                                    #  P3.6 clause (2) — the request's own language, so the output can be
                                    #  labelled when it is not delivered in it ("the defect is silent
                                    #  English"). One seam, so all six domain tools are covered at once.
-                                   language=request_language())
+                                   language=request_language(),
+                                   #  W1745 (M18) - recall off only when asked (the Law page's), so a stand-in
+                                   #  query_meta of the old shape is called as before everywhere else
+                                   **({} if recall else {"recall": False}))
     output = res.get("output", "")
     served_by = res.get("served_by", "native")
     is_external = bool(res.get("is_external"))

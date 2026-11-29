@@ -94,6 +94,11 @@ def _refuse_nothing_asked(prompt: str) -> None:
 async def ai_completion(req: AIQuery):
     prompt = req.prompt or req.query
     _refuse_nothing_asked(prompt)   # W1046
+    #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs
+    from agentic_core.legal import specialist as _sp1744
+    _help1744 = _sp1744.reserved_help(("the prompt", prompt))
+    if _help1744:
+        return _sp1744.reserved_help_answer(_help1744, "completion", prompt=prompt[:120])
     # W506 (P2.2) - the completion says what served it. `served_by` is None on the failure path, which is
     # a different statement from the floor having served it, so the two cases stay distinguishable.
     _served, _ext = None, False
@@ -117,6 +122,11 @@ async def ai_completion(req: AIQuery):
 async def ai_query(req: AIQuery, user: dict | None = Depends(get_current_user)):
     prompt = req.query or req.prompt
     _refuse_nothing_asked(prompt)   # W1046
+    #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs
+    from agentic_core.legal import specialist as _sp1744
+    _help1744 = _sp1744.reserved_help(("the query", prompt))
+    if _help1744:
+        return _sp1744.reserved_help_answer(_help1744, "answer", ok=True, error=None, query=prompt[:120])
     # W491 (refutation) — a failure was returned as the ANSWER ("[unavailable: …]"), a non-empty string
     # that every caller then rendered as the model's output. A caller cannot tell success from failure by
     # looking at a string, so the outcome is a field: `ok` plus `error`, and `answer` is null when nothing

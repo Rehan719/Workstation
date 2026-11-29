@@ -683,10 +683,21 @@ def _problem_detail(problem: str, limit: int = 3000) -> str:
     return "\n".join(rest)[:limit]
 
 
+def _screen1744(req) -> None:
+    """W1744 (M18; FU-1906 part b) - the journey's and an establishment's own words, read before anything is composed
+    or stored: the problem, the name, the domain and the realm (not the stages a journey composed)."""
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this journey", "genesis", ("the problem", getattr(req, "problem", "")),
+                           ("the name", getattr(req, "name", "")), ("the domain", getattr(req, "domain", "")),
+                           ("the realm", getattr(req, "realm", "")))
+
+
 @router.post("/journey")
 @_declares_journey_class                  # W1242 - its calls carry the class the request declares
 async def genesis_journey(req: JourneyRequest, user: dict | None = Depends(get_current_user)):
     """Run the full intelligently-autonomous Concept → Commercialisation cascade."""
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    _screen1744(req)
 
     # In-house-first AI with provenance: the synthesis stages record which OWNED resource
     # served them (this local _q shadows the module helper for the journey's stages).
@@ -2122,6 +2133,8 @@ async def genesis_establish(req: EstablishRequest, user: dict | None = Depends(g
     #  never block generation, so a refusal raised there is SWALLOWED and the entity created parentless in
     #  silence - this item's own defect wearing a fix's costume. The detail carries `message` first because a
     #  dict detail reaching a page as a React child throws (W597).
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    _screen1744(req)
     from agentic_core.economy.living_vsbs import resolve_parent as _rp, PARENT_UNRESOLVED as _PU
     _lin_chk = _rp(getattr(req, "parent_vsb", "") or "")
     #  W1075 - another person's entity as the parent is answered as a parent that does not exist
@@ -2424,6 +2437,8 @@ async def genesis_establish_stream(req: EstablishRequest, user: dict | None = De
     import uuid as _uuid
     import time as _time
 
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    _screen1744(req)
     _own753 = entity_owner_stamp(user, req.owner_id)   # §17.5 + W753 (FU-1048) — server-side owner stamp
     req.owner_id = _own753["owner_id"]
     req.__dict__["_w1736_caller"] = user if isinstance(user, dict) else None   # W1736 - whose journey it may read

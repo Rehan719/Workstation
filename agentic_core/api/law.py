@@ -25,7 +25,9 @@ from agentic_core.api._ai_provenance import MATERIAL_SLOT      # W680 - a person
 
 #  W637 (FU-597) — this router's domain, bound once. Every ai_text call below carries it, so the native floor
 #  prints the real domain instead of "the request named no domain".
-ai_text = functools.partial(_ai_text, domain="law")
+#  W1745 (M18; P4.2, the Owner's question 1) - and kept for no recall: a Law question's row is kept in the person's own
+#  log, which they see and delete below (/law/kept), and nothing of it enters the recall store another tool reads
+ai_text = functools.partial(_ai_text, domain="law", recall=False)
 DOCUMENT_LIMIT = 8000          # how much of a pasted document is handed over; the rest is SAID to be unread
 
 router = APIRouter(prefix="/api/v1/law", tags=["law"])
@@ -792,6 +794,30 @@ def what_to_gather():
     composed."""
     from agentic_core.legal import checklists as _cl1168
     return {"checklists": _cl1168.rows(), "basis": _cl1168.BASIS, "composed": False}
+
+
+#  W1745 (M18; P4.2) - WHAT IS KEPT OF A PERSON'S LAW QUESTIONS, SEEN AND DELETED BY THEM: their own rows of the
+#  interaction log for the three Law forms and the recall entries made from each, one at a time or all. The answers
+#  are built in agentic_core/api/kept.py, which serves the other domain pages the same way (W1758).
+@router.get("/kept")
+async def law_kept(user: dict | None = Depends(get_current_user)):
+    """The signed-in person's own Law rows, whole, with how many recall entries go with each."""
+    from agentic_core.api import kept as _kept1745
+    return _kept1745.listed("law", user if isinstance(user, dict) else None)
+
+
+@router.delete("/kept/{rowid}")
+async def law_kept_forget_one(rowid: str, user: dict | None = Depends(get_current_user)):
+    """One of the person's own Law rows and its recall entries; another person's row, or none, is answered 404 alike."""
+    from agentic_core.api import kept as _kept1745
+    return _kept1745.deleted("law", user if isinstance(user, dict) else None, rowid)
+
+
+@router.delete("/kept")
+async def law_kept_forget_all(user: dict | None = Depends(get_current_user)):
+    """All of the person's own Law rows and their recall entries."""
+    from agentic_core.api import kept as _kept1745
+    return _kept1745.deleted("law", user if isinstance(user, dict) else None, None)
 
 
 @router.get("/help")

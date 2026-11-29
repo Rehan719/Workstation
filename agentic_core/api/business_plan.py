@@ -758,6 +758,9 @@ class GenerateRequest(BaseModel):
 async def generate_plan(req: GenerateRequest, user: dict | None = Depends(_get_current_user)):
     """Chief-mediated AI generation/refresh of the living business plan from org state + vision."""
     _reach_or_404(user, req.scope)
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this business plan", "business_plan", ("the context", req.context))
     plan = _load_or_503(req.scope)
     # Ground in the live vision realisation where available.
     realisation = None

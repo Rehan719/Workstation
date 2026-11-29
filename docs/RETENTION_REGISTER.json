@@ -1302,7 +1302,8 @@
    ],
    "erasure": {
     "method": "agentic_core.retention.erase: the interaction log (deleted under secure_delete, then VACUUM)",
-    "key": "the account's name (owner_id)"
+    "key": "the account's name (owner_id)",
+    "persons_own": "with sign-in on, the person's own: their questions on the Law page and on the Care, Education, Science, Employment and Religion pages are listed to them and deleted by them, one at a time or all (GET and DELETE /api/v1/law/kept and /api/v1/kept/{page}; agentic_core/api/kept.py, through agentic_core.ai.logger.delete_rows under secure_delete and VACUUM, and agentic_core.ai.memory.VectorMemory.forget), beside the administrator's erasure; a Law question is kept for no recall (W1745, W1758)"
    },
    "unattributed": "a deliverable's model call (POST /api/v1/deliverables/produce) keeps its prompt here with no owner, so an erasure by the owner's key does not reach those rows: registered by title (\"A deliverable's model call keeps the person's brief in the AI memory store and the interaction log with no owner, so an erasure cannot reach it\")",
    "period": {
@@ -1516,7 +1517,8 @@
    ],
    "erasure": {
     "method": "agentic_core.retention.erase: the AI memory store",
-    "key": "the account's name (metadata.owner_id)"
+    "key": "the account's name (metadata.owner_id)",
+    "persons_own": "with sign-in on, the person's own: their questions on the Law page and on the Care, Education, Science, Employment and Religion pages are listed to them and deleted by them, one at a time or all (GET and DELETE /api/v1/law/kept and /api/v1/kept/{page}; agentic_core/api/kept.py, through agentic_core.ai.logger.delete_rows under secure_delete and VACUUM, and agentic_core.ai.memory.VectorMemory.forget), beside the administrator's erasure; a Law question is kept for no recall (W1745, W1758)"
    },
    "unattributed": "a deliverable's model call (POST /api/v1/deliverables/produce) keeps its prompt here with no owner, so an erasure by the owner's key does not reach those rows: registered by title (\"A deliverable's model call keeps the person's brief in the AI memory store and the interaction log with no owner, so an erasure cannot reach it\")",
    "period": {
@@ -2898,6 +2900,29 @@
    "erasure": {
     "method": "agentic_core.retention.erase: the work budget's per-owner figure",
     "key": "the account's name"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "wellbeing/entries.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/wellbeing.py:_store_path"
+   ],
+   "lives": [
+    "wellbeing/entries.json"
+   ],
+   "reached": false,
+   "why_not_reached": "held (hold H07, W1802): every route answers 423 before any read or write until sign-in is on and the Owner's dated release or a review account opens it, so the retention drive's made-up person writes nothing here; W1802's guard opens it in its own process and drives the eraser below",
+   "holds": "per person: the entries they chose to write about their own week (an ISO week and their text), each with the one account it is shared with, if any, and when it was written; no score, rating or health field",
+   "erasure": {
+    "method": "agentic_core.retention.erase: a person's record of their week and every share to them (W1802, held: hold H07)",
+    "key": "the account's name (owner; shared_with)"
    },
    "period": {
     "decided": false,

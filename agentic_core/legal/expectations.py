@@ -45,9 +45,16 @@ EXPECTATIONS: tuple = (
     {"id": "personal_data", "expectation": "protection of personal data", "state": "partly",
      "how": ("While the external switch is off, no question leaves this machine; a person's words reach the model "
              "marked as data, and the matter folder is never sent anywhere. What is asked is kept on this machine: "
-             "a person's workspace history can be cleared by them, and the record of interactions and the memory "
-             "layer keep what was asked and are not cleared on request."),
-     "made_true_by": ["agentic_core.api._ai_provenance:MATERIAL_SLOT", "agentic_core.legal.bundle:status"]},
+             "a person's workspace history can be cleared by them, and (W1745, W1758) a signed-in person sees and "
+             "deletes what the record of interactions and the memory layer keep of their questions, one at a time or "
+             "all, on the Law page and on the Care, Education, Science, Employment and Religion pages; a Law question "
+             "is not kept for recall at all. With sign-in off nothing typed into a form is kept with its words."),
+     "made_true_by": ["agentic_core.api._ai_provenance:MATERIAL_SLOT", "agentic_core.legal.bundle:status",
+                      #  W1745, W1758 (M18) - the routes and the helpers they rest on
+                      "agentic_core.api.law:law_kept", "agentic_core.api.law:law_kept_forget_one",
+                      "agentic_core.api.law:law_kept_forget_all", "agentic_core.api.kept:kept_list",
+                      "agentic_core.ai.logger:rows_for", "agentic_core.ai.logger:delete_rows",
+                      "agentic_core.ai.memory:VectorMemory"]},
 )
 
 
@@ -61,12 +68,17 @@ DRIVEN_BY = {
                 "integration_tests/test_mvp_spine.py::test_w1742_the_matter_clerk_serves_on_the_owners_own_install_only_and_the_law_page_says_plainly_what_it_is"],
     "oversight": ["integration_tests/test_mvp_spine.py::test_w874_a_question_about_ones_own_case_is_routed_to_people_and_the_five_expectations_are_rows"],
     "redress": ["integration_tests/test_mvp_spine.py::test_w953_"],
-    "personal_data": ["integration_tests/test_mvp_spine.py::test_w952_fu1189_nothing_a_person_types_into_a_domain_tool_is_stored_before_sign_in"],
+    "personal_data": ["integration_tests/test_mvp_spine.py::test_w952_fu1189_nothing_a_person_types_into_a_domain_tool_is_stored_before_sign_in",
+                      #  W1745, W1758 (M18) - a person's kept questions seen and deleted on the six pages
+                      "integration_tests/test_mvp_spine.py::test_w1745_a_signed_in_person_sees_and_deletes_what_is_kept_of_their_law_questions",
+                      "integration_tests/test_mvp_spine.py::test_w1758_a_signed_in_person_sees_and_deletes_what_is_kept_of_their_questions_on_every_domain_page"],
 }
 NOT_DRIVEN = {
     "accuracy": "a composed answer's accuracy is not measured by any test",
     "redress": "no test drives a complaint through to an answer from the Owner",
-    "personal_data": "no test drives the record of interactions or the memory layer being cleared on request",
+    "personal_data": ("the questions a person asks outside the six pages' tools (the assistant, the avatar and the other "
+                      "free-text routes) have no route that clears them on request, only the erasure of the account, "
+                      "so no test drives that"),
 }
 
 

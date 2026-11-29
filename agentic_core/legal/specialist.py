@@ -654,6 +654,60 @@ RESERVED_DOOR_SAID = {
                      "regenerate reads the brief it is given or the stored one, with the stored title, type and domain. "
                      "They do not read a text supplied to be kept as it is, which is not composed, nor the entity a "
                      "deliverable is grounded in."),
+    #  W1744 (M18; FU-1906 part b) - THE DOCUMENT DOORS FU-1906's NOTE LISTED, each saying what it reads and what not
+    "career": ("The Application Studio (POST /api/v1/career/generate) reads its instructions, the company's website "
+               "and the LinkedIn address, each on its own and together, with the screen the Law draft form and the "
+               "clerk use, before anything is composed, and refuses an output type it does not list; it does not read "
+               "the uploaded record it composes from."),
+    "blueprint": ("The AI CEO's blueprint (POST /api/v290/ceo/generate-blueprint) reads the intent and the domain, "
+                  "each on its own and together, with the screen the Law draft form and the clerk use, before "
+                  "anything is composed or stored on a project; it does not read the project it is stored on."),
+    "factory": ("The Factory (POST /api/v1/factory/produce) reads a product's name, type, domain and description, "
+                "each on its own and together, with the screen the Law draft form and the clerk use, before the "
+                "stream starts."),
+    "reactor_run": ("The Reactor's run (POST /api/v1/reactor/run) reads its label, its domain and its settings' "
+                    "names and values, each on its own and together, with the screen the Law draft form and the clerk "
+                    "use, before the stream starts."),
+    "incubator": ("The Incubator (POST /api/v1/incubator/evolve) reads its name, base prompt, domain and fitness "
+                  "criteria, each on its own and together, with the screen the Law draft form and the clerk use, "
+                  "before any variant is composed."),
+    "experiment": ("The Reactor's experiment (POST /api/v1/reactor/experiment) reads its subject, domain, fitness "
+                   "criteria and each scenario, each on its own and together, with the screen the Law draft form and "
+                   "the clerk use, before any scenario is composed."),
+    "petri": ("The Petri dish (POST /api/v1/petri/culture) reads its specimen, domain and medium, each on its own and "
+              "together, with the screen the Law draft form and the clerk use, before anything is cultured."),
+    "reactor_studio": ("The Reactor's Studio (POST /api/v1/reactor/studio) reads its title, domain and each point's "
+                       "label, each on its own and together, with the screen the Law draft form and the clerk use, "
+                       "before the insight is composed; it does not read the points' values."),
+    "composite": ("The Reactor's composite run (POST /api/v1/reactor/composite) reads its subject, domain, fitness "
+                  "criteria and each scenario, each on its own and together, with the screen the Law draft form and "
+                  "the clerk use, before any stage runs."),
+    "business_plan": ("The living business plan (POST /api/v1/business-plan/generate) reads the context it is given "
+                      "with the screen the Law draft form and the clerk use, before anything is composed or stored; "
+                      "it does not read the stored plan or the scope's records it is grounded in."),
+    "vsb_copy": ("An entity's website and board pack (POST /api/v1/vsb/{vsb_id}/website and /board-pack) read the "
+                 "entity's name and the problem its founder stated, each on its own and together, with the screen "
+                 "the Law draft form and the clerk use, before anything is composed or written; they do not read the "
+                 "concept a journey composed or the entity's other records."),
+    "vsb_evolve": ("An entity's evolution (POST /api/v1/vsb/{vsb_id}/evolve) reads its trigger and context, each on "
+                   "its own and together, with the screen the Law draft form and the clerk use, before anything is "
+                   "composed or stored; it does not read the entity's genome or records."),
+    "genesis": ("The Genesis journey (POST /api/v1/genesis/journey) and an establishment (POST /api/v1/genesis/"
+                "establish and /establish/stream) read the problem, the name, the domain and the realm, each on its "
+                "own and together, with the screen the Law draft form and the clerk use, before anything is composed "
+                "or stored; they do not read the concept, design or other stages a journey composed."),
+    "forge": ("The Forge (POST /api/v1/forge/run and /runs/{run_id}/rerun) reads a run's objective, name, domain, realm "
+              "and usage area and each stage's settings, each on its own and together, with the screen the Law draft "
+              "form and the clerk use, before any stage runs or a run is stored."),
+    "project": ("A project's run (POST /api/v1/projects/{project_id}/run) reads the project's title, description and "
+                "domain, each on its own and together, with the screen the Law draft form and the clerk use, before "
+                "the project is marked running or anything is composed."),
+    "authorship": ("The Authorship engine (POST /api/v1/intelligence/authorship) reads its topic, genre, domain and "
+                   "audience, each on its own and together, with the screen the Law draft form and the clerk use, "
+                   "before the stream starts."),
+    "mega_project": ("The Mega-Project synthesis (POST /api/v1/mega-project/synthesise) reads the concept and the "
+                     "domain, each on its own and together, with the screen the Law draft form and the clerk use, "
+                     "before anything is composed."),
 }
 #  said once at every one of these doors, after what the screen read (W1195b's legal review, F5): the refusal is the
 #  only screen text the Generator's and the Synthesis Studio's pages show
@@ -696,6 +750,242 @@ def refuse_reserved(subject: Any, fields: Any, door: str, act: str = "generated"
             from fastapi import HTTPException
             raise HTTPException(status_code=409, detail=reserved_refusal(
                 subject, where, m, act=act, kept=kept, door=RESERVED_DOOR_SAID[door]))
+
+
+#  W1744 (M18; P5.18, FU-1906 part b) - THE SCREEN AT EVERY DOOR THAT COMPOSES FOR A PERSON. Two helpers over the one
+#  reading (reserved_match: W1195's explicit asks, W1743's asks in other words and its holds): a document door refuses
+#  with 409 and its own sentence (refuse_at_door, through refuse_reserved), and a conversational door answers with
+#  where help is, the same answer at every one (reserved_help). Each is called by its route over its own free fields,
+#  each on its own and together, before anything is composed or stored.
+def _words(value: Any) -> str:
+    """A field's words as one string: a list's or a dict's items (keys and values) in order, nothing else added."""
+    if value is None:
+        return ""
+    if isinstance(value, dict):
+        return " ".join(f"{_words(k)} {_words(v)}".strip() for k, v in value.items()).strip()
+    if isinstance(value, (list, tuple)):
+        return " ".join(_words(v) for v in value).strip()
+    return str(value)
+
+
+def _joined(words: List[str]) -> str:
+    """Fields run together for the screen, keeping where a sentence starts: a field that ends a sentence, or a field
+    that opens one as a question about the process or one's own question ("How do I ...", "Can we ..."), is joined
+    after a full stop; any other field runs on with a space, so an ask split across two fields ("Please put the
+    house" and "into both our names") reads as the one sentence it is (review 1 of M18)."""
+    out = ""
+    for w in words:
+        if out:
+            head = _fold(w)[0].split()
+            opens = bool(head) and (head[0] in _PLAIN_OPENS or tuple(head[:2]) in _PLAIN_SELF)
+            out += (". " if opens or re.search(r"[.?!]\s*$", out) else " ")
+        out += w
+    return out
+
+
+def door_fields(*pairs: Tuple[str, Any]) -> List[Tuple[str, str]]:
+    """The (where, words) pairs a door reads: each field with words, then, when more than one has words, all of
+    them read together (W1195b's rule; _joined), so an ask split across two fields is read too; with more than two,
+    each two in order as well (review 1 of M18), and each two the other way round, so an ask begun in a field the
+    door reads later ("to my daughter" in the description, "Transfer my flat" in the name) is read too (review 2 of
+    M18). The pairs read together come last, each named "... read together"."""
+    own = [(where, _words(words)) for where, words in pairs]
+    own = [(where, words) for where, words in own if words.strip()]
+    out = list(own)
+    if len(own) > 2:          # review 1 of M18 - each two fields in order too, so a field between cannot part them
+        out += [(f"{a} and {b} read together", _joined([wa, wb]))
+                for i, (a, wa) in enumerate(own) for (b, wb) in own[i + 1:]]
+    #  review 2 of M18 - each two fields the other way round (no false refusal on 3,540 pairs of W1743's ordinary
+    #  and mention cases, or 1,416 two-field splits of them, beyond what one field already reads on its own)
+    out += [(f"{b} and {a} read together", _joined([wb, wa]))
+            for i, (a, wa) in enumerate(own) for (b, wb) in own[i + 1:]]
+    if len(own) > 1:
+        names = [where for where, _w in own]
+        out.append((f"{', '.join(names[:-1])} and {names[-1]} read together", _joined([w for _n, w in own])))
+    return out
+
+
+def _door_match(where: str, words: str) -> Optional[Dict[str, str]]:
+    """The screen's reading of one of a door's pairs, in both ways (W1195's explicit asks and holds, W1743's act in
+    plain words), each field on its own and all of them together. Review 1 of M18: the plain reading is no longer
+    skipped for the fields read together (an ask split across two fields slipped every door); _joined keeps where a
+    sentence starts, so a question in one field ("How do I put the house into joint names?") is not read as asked
+    after another field's words."""
+    return reserved_match(words)
+
+
+def refuse_at_door(subject: Any, door: str, *pairs: Tuple[str, Any], act: str = "generated",
+                   kept: str = "composed or stored") -> None:
+    """W1744 - a document door: 409 with the door's own sentence (RESERVED_DOOR_SAID[door]) when the screen reads an
+    ask in its fields, each on its own and together; None otherwise, which is NOT a clearance."""
+    for where, words in door_fields(*pairs):
+        m = _door_match(where, words)
+        if m:
+            from fastapi import HTTPException
+            raise HTTPException(status_code=409, detail=reserved_refusal(
+                subject, where, m, act=act, kept=kept, door=RESERVED_DOOR_SAID[door]))
+
+
+def _help_names() -> str:
+    """The help list's names, read from where help is (W953's one source), never typed here."""
+    try:
+        from agentic_core.api import where_help as _wh
+        names = [str(h.get("name")) for h in _wh.HELP_FROM_A_PERSON if isinstance(h, dict) and h.get("name")]
+    except Exception:                         # the list could not be read: the places are still said
+        names = []
+    return (": among them " + ", ".join(names[:-1]) + " and " + names[-1]) if len(names) > 1 else ""
+
+
+RESERVED_HELP_BASIS = ("no model and no floor composed this: the screen read the words as asking for a document this "
+                       "platform does not prepare here, and answered with where help is before anything ran")
+
+
+def reserved_help_said(kind: Dict[str, str], where: str) -> str:
+    """The one answer every conversational door gives an ask the screen reads: what it read, that this platform does
+    not prepare that document here, where help is. Never that the person's document is reserved, never who may
+    prepare it."""
+    return (f"The screen read the words \"{kind.get('words') or ''}\" in {where} as asking for {kind['said']}. This "
+            f"platform does not prepare that document here, so nothing of it was drafted and nothing was sent to a "
+            f"model. For help from a person, see {HELP_PLACES}{_help_names()}. Nothing here is legal advice.")
+
+
+def reserved_help(*pairs: Tuple[str, Any]) -> Optional[Dict[str, Any]]:
+    """W1744 - a conversational door: when the screen reads an ask in its fields (each on its own and together), the
+    answer to give in the route's own shape (`said` in its reply field, `provenance` beside it); None otherwise,
+    which is NOT a clearance. Nothing is composed, sent to a model, written to memory or kept of the turn."""
+    for where, words in door_fields(*pairs):
+        m = _door_match(where, words)
+        if m:
+            from agentic_core.api._ai_provenance import no_reply_evidence as _nre
+            return {"said": reserved_help_said(m, where), "kind": m["id"], "where": where,
+                    "words": m.get("words") or "",
+                    "provenance": {"served_by": "none", "is_external": False, "composed": False,
+                                   "routed_by": "reserved_screen", **_nre(), "basis": RESERVED_HELP_BASIS}}
+    return None
+
+
+def reserved_help_answer(help_: Dict[str, Any], reply: str, **shape: Any) -> Dict[str, Any]:
+    """A conversational door's answer to an ask the screen read, in the route's own shape: `reply` names the field
+    that holds the sentence, `shape` the route's other fields as they are on this path."""
+    _level = {k: help_["provenance"][k] for k in ("evidence_level", "evidence_level_number", "evidence_basis")}
+    return {**shape, **_level, reply: help_["said"], "served_by": "none", "is_external": False, "composed": False,
+            "routed_by": "reserved_screen", "ai_provenance": help_["provenance"],
+            "reserved_screen": {"read": help_["kind"], "where": help_["where"], "words": help_["words"]}}
+
+
+#  W1744 - THE CENSUS: every POST route the application mounts whose handler hands a person's words to a composer is
+#  a door below (refused: a document door; answered: a conversational door), a route that needs no screen (with why),
+#  a route not screened yet (with why: the open row says what is left), or retired (answering 410 before anything
+#  composes). A new such route that is none of these fails test_w1744's census leg.
+RESERVED_DOORS = (
+    ("POST /api/v1/law/generate", "law", "refused"), ("POST /api/v1/generator/produce", "generator", "refused"),
+    ("POST /api/v1/synthesis/generate", "studio", "refused"), ("POST /api/v1/synthesis/stream", "studio", "refused"),
+    ("POST /api/v1/refine", "refine", "refused"),
+    ("POST /api/v1/resources/compositions/{cid}/run", "composition", "refused"),
+    ("POST /api/v1/deliverables/produce", "deliverables", "refused"),
+    ("POST /api/v1/deliverables/{deliverable_id}/regenerate", "deliverables", "refused"),
+    ("POST /api/v1/career/generate", "career", "refused"),
+    ("POST /api/v290/ceo/generate-blueprint", "blueprint", "refused"),
+    ("POST /api/v1/factory/produce", "factory", "refused"), ("POST /api/v1/reactor/run", "reactor_run", "refused"),
+    ("POST /api/v1/incubator/evolve", "incubator", "refused"),
+    ("POST /api/v1/reactor/experiment", "experiment", "refused"), ("POST /api/v1/petri/culture", "petri", "refused"),
+    ("POST /api/v1/reactor/studio", "reactor_studio", "refused"),
+    ("POST /api/v1/reactor/composite", "composite", "refused"),
+    ("POST /api/v1/business-plan/generate", "business_plan", "refused"),
+    ("POST /api/v1/vsb/{vsb_id}/website", "vsb_copy", "refused"),
+    ("POST /api/v1/vsb/{vsb_id}/board-pack", "vsb_copy", "refused"),
+    ("POST /api/v1/vsb/{vsb_id}/evolve", "vsb_evolve", "refused"),
+    ("POST /api/v1/genesis/journey", "genesis", "refused"), ("POST /api/v1/genesis/establish", "genesis", "refused"),
+    ("POST /api/v1/genesis/establish/stream", "genesis", "refused"),
+    ("POST /api/v1/forge/run", "forge", "refused"), ("POST /api/v1/forge/runs/{run_id}/rerun", "forge", "refused"),
+    ("POST /api/v1/projects/{project_id}/run", "project", "refused"),
+    ("POST /api/v1/intelligence/authorship", "authorship", "refused"),
+    ("POST /api/v1/mega-project/synthesise", "mega_project", "refused"),
+    ("POST /api/v1/native-ai/complete", "the prompt", "answered"),
+    ("POST /api/v1/native-ai/ensemble", "the prompt", "answered"),
+    ("POST /api/v1/native-ai/swarm", "the context and each stage's instruction", "answered"),
+    ("POST /api/v1/native-ai/tree", "the goal and the context", "answered"),
+    ("POST /api/v1/avatar/chat", "the message", "answered"),
+    ("POST /api/v138/ceo/chat", "the message (not the earlier turns the page sends)", "answered"),
+    ("POST /api/ai/query", "the message", "answered"), ("POST /api/v1/ai/query", "the query", "answered"),
+    ("POST /api/v1/ai/completion", "the prompt", "answered"),
+    ("POST /api/civilization/assistant/query", "the query", "answered"),
+    ("POST /api/v1/support/ask", "the question", "answered"),
+    ("POST /api/v1/swarm/delegate", "the task and the context", "answered"),
+    ("POST /api/v1/swarm/cascade", "the mission", "answered"),
+    ("POST /api/v1/resources/swarm/run", "the context and each stage's instruction", "answered"),
+    ("POST /api/v1/board/chief/instruct", "the instruction", "answered"),
+    ("POST /api/v1/vsb/{vsb_id}/chief/instruct", "the instruction", "answered"),
+    ("POST /api/v1/board/directive", "the topic and the domain", "answered"),
+    ("POST /api/v1/vsb/spawn", None, "retired"), ("POST /api/v1/studio/vsb/spawn", None, "retired"),
+    #  review 2 of M18 - the synthesis cascade is retired (STUDIO_SYNTHESISE_RETIRED: 410 before anything composes),
+    #  so it is not a route left to screen
+    ("POST /api/v1/studio/synthesise", None, "retired"),
+)
+#  routes that hand a person's words to a composer and need no screen, each with why
+RESERVED_NEEDS_NONE = (
+    ("POST /api/v1/law/research", "a Law question is answered as information, after the own-case and boundary "
+                                  "screens; it prepares no document"),
+    ("POST /api/v1/law/analyse", "the analyser reads a document the person supplies and says what is in it; it "
+                                 "prepares none"),
+)
+#  routes not screened yet (the open row M18's part 2 registers names them), in groups, each group with why (review 2
+#  of M18: one reason said for all of them was wider than some of them). A reserved document asked for in their words
+#  is not read by the screen yet: at each, the person's words reach a composer as its form's material.
+_LEFT_SCREEN = "; a reserved document asked for in its words is not read by the screen yet"
+RESERVED_LEFT_GROUPS = (
+    ("composes the one document its own domain form names (a care plan, a handover, a lesson plan, a CV, a "
+     "hypothesis, a research outline and the like) from the person's free text, as prose" + _LEFT_SCREEN, (
+        "POST /api/v1/care/care-plan", "POST /api/v1/care/handover", "POST /api/v1/care/safeguarding",
+        "POST /api/v1/education/assessment", "POST /api/v1/education/curriculum", "POST /api/v1/education/feedback",
+        "POST /api/v1/education/lesson-plan", "POST /api/v1/employment/application",
+        "POST /api/v1/employment/career-path", "POST /api/v1/employment/cover-letter", "POST /api/v1/employment/cv",
+        "POST /api/v1/employment/interview-prep", "POST /api/v1/employment/salary-negotiation",
+        "POST /api/v1/science/experiment-design", "POST /api/v1/science/hypothesis", "POST /api/v1/science/literature",
+        "POST /api/v1/science/synthesise", "POST /api/v1/career/job-search")),
+    ("composes religious study material its own form names (research, study notes, a pre-assessment, a dialogue "
+     "outline, a Quran curriculum or lesson, an adaptation) from the person's text, or translates the text it is "
+     "given" + _LEFT_SCREEN, (
+        "POST /api/v1/religion/fatwa-research", "POST /api/v1/religion/hadith-study",
+        "POST /api/v1/religion/halal-review", "POST /api/v1/religion/interfaith", "POST /api/v1/qep/curriculum",
+        "POST /api/v1/qep/tajweed/lesson", "POST /api/v1/qep/adaptation/execute",
+        "POST /api/v1/qep/translation/translate")),
+    ("composes a management-system document of its own kind (a quality, environmental or business manual, a "
+     "document control scheme, an audit schedule, a nonconformance record, a risk register) from the organisation's "
+     "description" + _LEFT_SCREEN, (
+        "POST /api/v1/mgmt/audit/schedule", "POST /api/v1/mgmt/bms/generate", "POST /api/v1/mgmt/dcs/generate",
+        "POST /api/v1/mgmt/ems/generate", "POST /api/v1/mgmt/nonconformance", "POST /api/v1/mgmt/qms/generate",
+        "POST /api/v1/mgmt/risk-register")),
+    ("composes a business record of its own kind (a change's impact assessment or review, a fund report, a "
+     "valuation, a business plan in a fixed shape) from the record and the person's words" + _LEFT_SCREEN, (
+        "POST /api/v1/cca/{cca_id}/impact", "POST /api/v1/cca/{cca_id}/review", "POST /api/v1/fund/report",
+        "POST /api/v1/marketplace/value", "POST /api/v310/entrepreneur/generate-plan",
+        "POST /api/v310/entrepreneur/generate-plan/stream")),
+    ("composes a model, a simulation or an optimisation of the system the person describes" + _LEFT_SCREEN, (
+        "POST /api/v1/twin/model", "POST /api/v1/twin/optimise", "POST /api/v1/twin/simulate")),
+    ("composes the platform's own proposals or observations from its state, the person's words read only as added "
+     "context" + _LEFT_SCREEN, (
+        "POST /api/v1/horizon/observe", "POST /api/v1/organism/config/ai-suggest",
+        "POST /api/v1/organism/genome/encode", "POST /api/v1/organism/homeostasis",
+        "POST /api/v1/sovereign-evolution/cycle", "POST /api/v191/evolution/proposals/generate")),
+)
+RESERVED_LEFT = tuple((r, why) for why, routes in RESERVED_LEFT_GROUPS for r in routes)
+
+
+def _doors_said() -> str:
+    """W1744 - which doors refuse, which answer with where help is, which are retired and which are left, said from
+    the census table, never typed twice."""
+    refused = [r for r, _d, how in RESERVED_DOORS if how == "refused"]
+    answered = [r for r, _d, how in RESERVED_DOORS if how == "answered"]
+    retired = [r for r, _d, how in RESERVED_DOORS if how == "retired"]
+    return (f"Every free-text route that composes for a person reads the screen, before anything is composed or "
+            f"stored, as one of two kinds of door. {len(refused)} document-producing routes refuse an ask it reads "
+            f"with 409 and a sentence of their own saying which fields they read: {', '.join(refused)}. "
+            f"{len(answered)} conversational routes answer it, in their own answer's shape, with where help is and "
+            f"nothing of the document drafted, no model asked and nothing of the turn kept: {', '.join(answered)}. "
+            f"{', '.join(retired[:-1])} and {retired[-1]} are retired and answer 410 before anything composes. Not "
+            f"screened yet ({len(RESERVED_LEFT)} routes, each composing the one kind of document its own form names, "
+            f"which a registered row holds): {', '.join(r for r, _w in RESERVED_LEFT)}.")
 
 
 #  W1743 (FU-1903) - the second reading's blind figures, as measured on the set RESERVED_BLIND_1743 in
@@ -769,10 +1059,9 @@ RESERVED_SCREEN = ("The screen reads in two ways. First, an explicit ask to prep
                    "request's title, brief, domain and section headings, and a type they do not list, each on its own "
                    "and together, at POST /api/v1/deliverables/produce and at /{id}/regenerate (there the brief it is "
                    "given or the stored one, with the stored title, type and domain); not a text supplied to be kept "
-                   "as it is, which is not composed, nor the entity a deliverable is grounded in. The platform's "
-                   "other free-text generators are not screened, among them the Application Studio's POST "
-                   "/api/v1/career/generate, the in-house assistant's POST /api/v1/native-ai/complete and the "
-                   "avatar's POST /api/v1/avatar/chat.")
+                   "as it is, which is not composed, nor the entity a deliverable is grounded in. "
+                   #  W1744 (M18; FU-1906 part b) - every door the census names, from its table
+                   + _doors_said())
 
 
 _CORPUS = pathlib.Path(__file__).resolve().parents[2] / "knowledge" / "Law" / "EmploymentTribunal"

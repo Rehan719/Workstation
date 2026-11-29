@@ -530,6 +530,12 @@ def _erase_care_holds(name, acct):
     return hold.erase_owner(name)
 
 
+def _erase_wellbeing(name, acct):
+    """W1802 (M18) - a person's record of their week: their entries, and every share to them, taken out."""
+    from agentic_core.api import wellbeing
+    return wellbeing.erase_person(name)
+
+
 def _erase_seats(name, acct):
     """M11's seats (people/seats.json, built in M11, in review): a fill that names the erased account's id is taken
     out, by that exact id; the seat then shows what its roster says fills it. A tree without the store erases none."""
@@ -579,6 +585,8 @@ ERASERS = {
     "care/holds.json": ("held care scores (W1718)", "the account's name (owner)", _erase_care_holds),
     "people/seats.json": ("a seat's person fill (M11's store, built in M11, in review)", "the account's id",
                           _erase_seats),
+    "wellbeing/entries.json": ("a person's record of their week and every share to them (W1802, held: hold H07)",
+                               "the account's name (owner; shared_with)", _erase_wellbeing),
 }
 ERASE_ORDER = tuple(ERASERS)
 #  what the erasure keeps, with its reason (the register's entries say the same)

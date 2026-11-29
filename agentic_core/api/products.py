@@ -123,6 +123,10 @@ async def reactor_run(req: ReactorRunRequest) -> StreamingResponse:
       {"done": true, "run_id": "...", "duration_ms": N, "served_by": "...", "is_external": bool}
       {"error": "..."}
     """
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this simulation", "reactor_run", ("the label", req.label), ("the domain", req.domain),
+                           ("the settings", req.params))
     start = time.perf_counter()
 
     async def stream() -> AsyncIterator[str]:
@@ -186,6 +190,10 @@ async def factory_produce(req: ProductionRequest) -> StreamingResponse:
     Stream production of a real AI-generated artefact — driven by the OWNED native swarm (§6).
     SSE format same as reactor/run (done event carries served_by / is_external provenance).
     """
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this product", "factory", ("the name", req.name), ("the product type", req.product_type),
+                           ("the domain", req.domain), ("the description", req.description))
     start = time.perf_counter()
 
     async def stream() -> AsyncIterator[str]:
@@ -457,6 +465,10 @@ async def incubator_evolve(req: EvolveTournamentRequest) -> TournamentResult:
     """Run the §7 Reactor's parameterised generation/evolution loop: each generation produces N variations
     at the given `temperature` (diversity), scores + ranks them; across `iterations` generations the winner
     is `mutation`-evolved into the next generation's base. Returns the final leaderboard + analysis."""
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this tournament", "incubator", ("the name", req.name), ("the base prompt", req.base_prompt),
+                           ("the domain", req.domain), ("the fitness criteria", req.fitness_criteria))
     n = min(max(req.variants, 2), 5)
     gens = min(max(req.iterations, 1), 4)          # cap the evolution loop
     temperature = min(max(req.temperature, 0.0), 1.0)
@@ -568,6 +580,10 @@ async def reactor_experiment(req: ExperimentRequest) -> ExperimentResult:
     scenarios = [s.strip() for s in req.scenarios if s and s.strip()][:6]
     if not scenarios:
         raise HTTPException(status_code=400, detail="Provide at least one 'what-if' scenario.")
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this experiment", "experiment", ("the subject", req.subject), ("the domain", req.domain),
+                           ("the fitness criteria", req.fitness_criteria), *[("a scenario", s) for s in scenarios])
     eid = uuid.uuid4().hex[:10]
     prov: dict = {"posture": "in-house-first", "served_by": {}, "any_external": False, **_reply_evidence()}
 
@@ -653,6 +669,10 @@ async def petri_culture(req: PetriRequest) -> PetriResult:
     from the Reactor's multi-scenario what-ifs and the Incubator's evolutionary tournament."""
     if not req.specimen.strip():
         raise HTTPException(status_code=400, detail="Provide a specimen (idea/hypothesis) to culture.")
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this culture", "petri", ("the specimen", req.specimen), ("the domain", req.domain),
+                           ("the medium", req.medium))
     passages = max(1, min(3, int(req.iterations)))
     cid = uuid.uuid4().hex[:10]
     prov: dict = {"posture": "in-house-first", "served_by": {}, "any_external": False, **_reply_evidence()}
@@ -739,6 +759,10 @@ async def reactor_studio(req: StudioRequest) -> StudioResult:
     pts = [p for p in req.series if p.label and p.label.strip()]
     if not pts:
         raise HTTPException(status_code=400, detail="Provide at least one data point (label + value).")
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this chart", "reactor_studio", ("the title", req.title), ("the domain", req.domain),
+                           *[("a point's label", p.label) for p in pts])
     chart_type = req.chart_type if req.chart_type in ("bar", "line", "scatter") else "bar"
     values = [p.value for p in pts]
     total = round(sum(values), 4)
@@ -1089,6 +1113,10 @@ async def reactor_composite(req: ReactorCompositeRequest):
     """The §7 Reactor = Incubator (Temperature/Mutation/Iteration evolution) + Experimentation (what-if
     scenarios) + Studio (2D analytics & insight over the real evolution fitness) — one orchestrated run
     on Workstation's OWN native swarm. Reconfigurable · rerunnable · reusable."""
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this composite run", "composite", ("the subject", req.subject), ("the domain", req.domain),
+                           ("the fitness criteria", req.fitness_criteria), *[("a scenario", s) for s in req.scenarios])
     return await run_reactor_composite(
         req.subject, domain=req.domain, variants=req.variants, temperature=req.temperature,
         mutation=req.mutation, iterations=req.iterations, scenarios=req.scenarios,

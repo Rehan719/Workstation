@@ -40,6 +40,9 @@ class SynthesiseRequest(BaseModel):
 async def synthesise(req: SynthesiseRequest):
     """Synthesise investor-grade mega-project deliverables on the native fabric (no fabricated
     numbers — figures are framed as to-be-modelled, grounded in the concept)."""
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this synthesis", "mega_project", ("the concept", req.concept), ("the domain", req.domain))
     prompt = (
         "You are the Mega-Project Synthesis Engine. Produce honest, investor-grade deliverables for a "
         "large-scale concept. Do NOT invent specific figures — frame valuations, ROI and confidence as "

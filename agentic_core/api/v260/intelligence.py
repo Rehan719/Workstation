@@ -27,6 +27,11 @@ async def assistant_query(query: str):
     # landed in no account's namespace. An agent label is given here; the owner stays unset because this
     # legacy route takes no principal, and W496 made an unattributed completion land in a namespace
     # recall never reads - so it is unattributed on purpose and says so, rather than silently.
+    #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs
+    from agentic_core.legal import specialist as _sp1744
+    _help1744 = _sp1744.reserved_help(("the query", query))
+    if _help1744:
+        return _sp1744.reserved_help_answer(_help1744, "response", confidence=None, actions=[])
     _ar = await gateway.query_meta(query, agent="v260_assistant", augment=False, user_text=query)
     ai_response = _ar.get("output", "")
     #  ledger v17 R5.2 - a fixed confidence figure and two fixed links were returned for every query. Nothing

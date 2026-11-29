@@ -12,6 +12,7 @@ import { DashboardNew as Dashboard } from './pages/DashboardNew';
 // GrandOpsDashboard + IntrospectionDashboard archived — fabricated static infra/reasoning metrics
 // (no backend); redundant with /organism + the real cognition pages.
 import { MyWork } from './pages/MyWork';
+import { MyWeek } from './pages/MyWeek';   // W1802 (M18; P5.8 clause 3) - held from the public (hold H07)
 import { Settings } from './pages/Settings';
 // Organism · Heartbeat · Cognition consolidated into one tabbed OrganismHub (§8 living organism).
 import { OrganismHub } from './pages/organism/OrganismHub';
@@ -183,6 +184,7 @@ function App() {
           <Route path="/"               element={<Dashboard />} />
           <Route path="/dashboard"      element={<Navigate to="/" replace />} />
           <Route path="/my-work"        element={<MyWork />} />
+          <Route path="/my-week"        element={<MyWeek />} />
           <Route path="/organism"       element={<OrganismHub />} />
           <Route path="/heartbeat"      element={<Navigate to="/organism?tab=heartbeat" replace />} />
           <Route path="/cognition"      element={<Navigate to="/organism?tab=cognition" replace />} />

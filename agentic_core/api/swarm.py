@@ -127,6 +127,12 @@ async def delegate_task(req: DelegateRequest, user: dict | None = Depends(get_cu
     #  W659 - a request for a religious ruling is refused at this door as it is at the engines', before anything runs
     from agentic_core.religious_domain.composed_text import refuse_faith_ruling
     refuse_faith_ruling(f"{req.task} {req.context}", "delegation")
+    #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs: no run is kept
+    from agentic_core.legal import specialist as _sp1744
+    _help1744 = _sp1744.reserved_help(("the task", req.task), ("the context", req.context))
+    if _help1744:
+        return _sp1744.reserved_help_answer(_help1744, "ceo_synthesis", run_id=None, task=req.task,
+                                            agents_engaged=[], agent_responses={})
     run_id = uuid.uuid4().hex[:10]
     start = time.perf_counter()
     #  W1094 (FU-1273) - the person this delegation is kept for: with sign-in on, the one signed in
@@ -656,6 +662,13 @@ async def cascade_orchestration(req: CascadeRequest,
     #  carried a jurisprudence role and nothing between the request and the tiers asked what was being asked.
     from agentic_core.religious_domain.composed_text import refuse_faith_ruling as _refuse_ruling659
     _refuse_ruling659(req.mission, "mission")
+    #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs: a route's
+    #  call only (an in-code cascade passes no user, W829, and carries an entity's own mission)
+    if user is None or isinstance(user, dict):
+        from agentic_core.legal import specialist as _sp1744
+        _help1744 = _sp1744.reserved_help(("the mission", req.mission))
+        if _help1744:
+            return _sp1744.reserved_help_answer(_help1744, "final", run_id=None, mission=req.mission)
     run_id = uuid.uuid4().hex[:10]
     start = time.perf_counter()
     # W452 (P1.4) — a cascade scoped to a VSB consults its Mode 3 review gates before a single

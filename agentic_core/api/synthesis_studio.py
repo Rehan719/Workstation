@@ -445,6 +445,7 @@ async def spawn_vsb_entity(req: SpawnRequest, user: dict | None = Depends(get_cu
     Spawn a VSB entity from an existing project.
     Generates a compact VSB structure without the full cascade.
     """
+    #  W1744 (M18) - retired: if this route is ever restored, the reserved screen (refuse_at_door) comes first
     if STUDIO_SPAWN_RETIRED:           # P3.30 r5 - read at call time; refused before anything is composed
         from fastapi import HTTPException
         raise HTTPException(status_code=410, detail=STUDIO_SPAWN_RETIRED_REASON)

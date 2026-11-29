@@ -78,11 +78,13 @@
   },
   {
    "id": "projects-and-workspace",
-   "holds": "a person's projects and workspace, and the one list of what waits on them",
+   "holds": "a person's projects and workspace, and the one list of what waits on them, what is kept of a person's questions on the domain pages, and a person's record of their week (held)",
    "modules": [
     "agentic_core.projects.api",
     "agentic_core.api.user_workspace",
-    "agentic_core.api.waiting"
+    "agentic_core.api.waiting",
+    "agentic_core.api.kept",
+    "agentic_core.api.wellbeing"
    ],
    "pages": [
     "./pages/projects"

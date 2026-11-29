@@ -974,6 +974,17 @@ async def ceo_chat(req: ChatRequest, user: dict | None = Depends(get_current_use
         _v = _load_vsb(scope)
         if not _v or not user_can_access(user if isinstance(user, dict) else None, _v.get("owner_id")):
             raise HTTPException(status_code=404, detail=f"scope {scope} not found")
+    #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs
+    from agentic_core.legal import specialist as _sp1744
+    _help1744 = _sp1744.reserved_help(("the message", req.message))
+    if _help1744:
+        _done1744 = {k: v for k, v in _sp1744.reserved_help_answer(_help1744, "content").items() if k != "content"}
+
+        async def _said1744():
+            yield f"data: {json.dumps({'content': _help1744['said'], 'done': False})}\n\n"
+            yield f"data: {json.dumps({**_done1744, 'done': True})}\n\n"
+        return StreamingResponse(_said1744(), media_type="text/event-stream",
+                                 headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
     _admin1713 = isinstance(user, dict) and user.get("role") == "admin"     # W1713 - the old entries are theirs
     return StreamingResponse(generate_ceo_stream(req.message, scope, owner_id, admin=_admin1713),
                              media_type="text/event-stream",

@@ -1,3 +1,4 @@
+import KeptQuestions from '../../components/KeptQuestions';   // W1758 (M18)
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -416,6 +417,8 @@ export const ReligionHub: React.FC = () => {
                 bans). Removed rather than replaced: no real source exists for any of it. */}
          </div>
       </div>
+      {/* W1758 (M18; P4.2) - what is kept of your questions on this page, seen and deleted by you (signed in) */}
+      <Card className="p-6"><KeptQuestions page="religion" title="What is kept of your Religion questions" /></Card>
     </div>
   );
 };

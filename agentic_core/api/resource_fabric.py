@@ -3820,6 +3820,14 @@ async def run_swarm(req: RunSwarmRequest, user: dict | None = Depends(get_curren
         raise HTTPException(status_code=422, detail=(
             f"this cascade holds {len(stages)} stages and a run attempts at most {_max_stages} "
             f"({_max_basis}). Nothing was run."))
+    #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs: the request's
+    #  context and each stage's instruction (not the living entity's grounding the run adds)
+    from agentic_core.legal import specialist as _sp1744
+    _help1744 = _sp1744.reserved_help(("the context", req.context),
+                                      *[("a stage's instruction", (s or {}).get("instruction")) for s in stages
+                                        if isinstance(s, dict)])
+    if _help1744:
+        return _sp1744.reserved_help_answer(_help1744, "final", run_id=None, swarm_id=req.swarm_id, trace=[])
     from agentic_core.ai.native import orchestrator
     _t0 = time.perf_counter()
     # W509 (FU-009) — the run's own identity, minted BEFORE the run so the outcome row, the ledger entry

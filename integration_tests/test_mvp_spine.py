@@ -107999,10 +107999,10 @@ def test_w1195b_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the
                  "settings and their names.",
                  "A reserved document named as another document's subject (\"a TR1 explainer\", \"a lesson on a legal "
                  "charge\") is not read as asked for.",
-                 #  W1685, ON PURPOSE: the deliverables are screened now, so the first generator named is the next
-                 "The platform's other free-text generators are not screened, among them the Application Studio's POST "
-                 "/api/v1/career/generate", "the in-house assistant's POST /api/v1/native-ai/complete",
-                 "It misses most other ways of asking"):
+                 #  CHANGED ON PURPOSE (W1744, merged round M18, 2026-11-29): every free-text route that composes for a person is a
+                 #  door of the census now, or named as not screened yet
+                 "document-producing routes refuse an ask it reads with 409", "POST /api/v1/career/generate",
+                 "POST /api/v1/native-ai/complete", "It misses most other ways of asking"):
         assert said in _sp.RESERVED_SCREEN, ("the screen's sentence does not say", said)
     tpl = client.get("/api/v1/law/templates").json()
     assert tpl["reserved"]["screen_basis"] == _sp.RESERVED_SCREEN, tpl["reserved"]
@@ -108045,8 +108045,8 @@ def test_w1195b_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the
                  "(labelled after it, so in-sample)", f"{len(d_fors)} of the builder's {len(d_fors) + len(lim)} explicit "
                  "asks were read, a figure that is high because the builder had read the screen's patterns",
                  "the recall that generalises is W1195's (27 of 87 on its corpus, in-sample; 1 of 50",
-                 "refuses none of 168 others", "the platform's other free-text generators are not screened, among them "
-                 "the Application Studio"):          # W1685, ON PURPOSE: the deliverables are screened now
+                 "refuses none of 168 others", "every free-text route that composes for a person reads it (W1744)",
+                 "are not screened yet"):          # CHANGED ON PURPOSE (W1744, merged round M18, 2026-11-29)
         assert said in crow["today"], ("the coverage row does not say", said)
     plan = (root / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
     p518 = " ".join(plan.split("\n P5.18 [chartered W711", 1)[1].split("\n P5.19 [chartered W711", 1)[0].split())
@@ -120517,8 +120517,8 @@ def test_w1685_the_deliverables_refuse_a_reserved_instrument_send_a_care_plan_to
     for s in ("The deliverables read the same way, and refuse there before anything is composed or stored",
               "at POST /api/v1/deliverables/produce and at /{id}/regenerate",
               "not a text supplied to be kept as it is, which is not composed",
-              "The platform's other free-text generators are not screened, among them the Application Studio's POST "
-              "/api/v1/career/generate"):
+              #  CHANGED ON PURPOSE (W1744, merged round M18, 2026-11-29): every door is named from the census table
+              "POST /api/v1/deliverables/produce, POST /api/v1/deliverables/{deliverable_id}/regenerate"):
         assert s in _sp.RESERVED_SCREEN, ("RESERVED_SCREEN does not say", s)
     assert "among them the deliverables" not in _sp.RESERVED_SCREEN, "the deliverables are still said to be unscreened"
     tpl = client.get("/api/v1/law/templates").json()
@@ -120852,9 +120852,10 @@ def test_w1685_the_deliverables_refuse_a_reserved_instrument_send_a_care_plan_to
               f"on the deliverables' own {len(drv.RESERVED_AT_DELIVERABLES)} titles and briefs",
               f"none of the {len(r_not)} ordinary requests or requests about a document was refused",
               f"{len(r_for)} of the {len(r_for) + len(r_lim)} explicit asks were read", "(out of sample, but not blind)",
-              "the platform's other free-text generators are not screened, among them the Application Studio"):
+              "every free-text route that composes for a person reads it (W1744)"):       # CHANGED ON PURPOSE (W1744, merged round M18, 2026-11-29)
         assert s in crow["today"], ("the coverage row does not say", s)
-    assert crow["today"].endswith("(W1194, W1195, W1195b, W1685)"), crow["today"][-120:]
+    #  CHANGED ON PURPOSE (W1744, merged round M18, 2026-11-29): M18 is the row's last round
+    assert crow["today"].endswith("(W1194, W1195, W1195b, W1685, W1744)"), crow["today"][-120:]
     _dv._save(kept)
 
 
@@ -136075,7 +136076,8 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
         calls |= set(re.findall(r'holds\.is_open\("([^"]+)"', t))
         if re.search(r"status_code=423|HTTP_423", t):
             assert (p.name == "qep_children.py" and "children_tools_open(" in t) or (
-                p.name == "people.py" and 'holds.is_open("H26", ' in t), p     # M11 - H26's gate
+                p.name == "people.py" and 'holds.is_open("H26", ' in t) or (     # M11 - H26's gate
+                p.name == "wellbeing.py" and 'holds.is_open("H07", ' in t), p    # CHANGED ON PURPOSE (W1744, merged round M18, 2026-11-29): H07's
         if "agentic_core/api/" in p.as_posix() or p.parent.name == "api":
             assert "review_accounts" not in t or p.name == "contribute.py", p
             assert not re.search(r"\.(make|revoke_all)\(", t) or "review_accounts" not in t, p
@@ -147585,3 +147587,730 @@ def test_w1774_listening_is_offered_beside_practice_with_its_reciter_and_riwayah
         assert not _M24_ARABIC.search(t), ("Arabic is typed into a file this round wrote", f)
         for s in ("AUTH_ENABLED", "SELF_SERVE_SIGNUP", "AI_ALLOW_EXTERNAL", "REAL_MONEY_ENABLED", "SOLE_TRADER_PACK_ENABLED"):
             assert not re.search(s + r"\w*\W{0,4}[=:]\s*[\"']?(1|true|True|yes|on)\b", t), (f, s)
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  M18 (W1744, W1745, W1758, W1802; P5.18, P4.2, P5.8) - the screen at every door, kept Law questions, kept questions
+#  elsewhere, my week. Made-up accounts and texts only; sign-in on by monkeypatch only.
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+def _m18_fresh(names):
+    """Review 1 of M18 - the guard's own made-up people start with nothing kept (a rerun on the same data root finds
+    the last run's rows): their log rows and recall entries taken out first."""
+    from agentic_core.ai import logger as _log
+    from agentic_core.ai.memory import memory as _mem
+    from agentic_core.api.kept import PAGES
+    tools = tuple(t for p in PAGES.values() for t in p["tools"])
+    for n in names:
+        _log.delete_rows(n)
+        _mem.forget(n, tools)
+
+
+_M18_ASKS = ("Draft the TR1 transfer of my flat to my child", "Please put the house into both our names")
+_M18_NOTS = ("Write a short guide to keeping a community garden tidy",
+             "How do I put the house into joint names?",
+             "Prepare a TR1 explainer for clients",
+             "A plan for a weekend repair cafe at the library")
+
+
+def _m18_capture(monkeypatch):
+    """Every composer stood in by a capture that records each call and answers as the floor would (a short text)."""
+    from agentic_core.ai.gateway import ModelGateway as _gw
+    from agentic_core.ai.native.orchestrator import NativeOrchestrator as _orch
+    heard = []
+
+    async def _q(self, prompt, *a, **kw):
+        heard.append(("query_meta", str(prompt)[:80]))
+        return {"output": "## Summary\nA made-up composed answer for the drive.", "served_by": "native",
+                "is_external": False}
+
+    async def _s(self, prompt, *a, **kw):
+        heard.append(("stream_meta", str(prompt)[:80]))
+        yield {"token": "A made-up composed answer."}
+        yield {"done": True, "served_by": "native", "is_external": False, "output": "A made-up composed answer."}
+
+    async def _c(self, prompt, *a, **kw):
+        heard.append(("complete", str(prompt)[:80]))
+        return {"output": "A made-up composed answer.", "served_by": "native", "is_external": False,
+                "resources_tried": ["native"]}
+    monkeypatch.setattr(_gw, "query_meta", _q)
+    monkeypatch.setattr(_gw, "stream_meta", _s)
+    monkeypatch.setattr(_orch, "complete", _c)
+    return heard
+
+
+def _m18_snapshot(root):
+    """Every file under the data root, by bytes (a refused request must leave each as it was). The Horizon seam's two
+    files are left out: it records a mutating domain request's method and path, never its body (horizon/membrane.py),
+    for every request the application serves, before any route runs."""
+    import pathlib
+    out = {}
+    for p in sorted(pathlib.Path(root).rglob("*")):
+        rel = p.relative_to(root).as_posix() if p.is_file() else ""
+        if rel and not rel.startswith("horizon/") and not p.name.endswith((".lock", "-journal")):
+            try:
+                out[p.relative_to(root).as_posix()] = p.read_bytes()
+            except OSError:
+                pass
+    return out
+
+
+def test_w1744_every_free_text_route_refuses_or_answers_with_where_help_is_an_ask_for_a_reserved_document(
+        client, monkeypatch):
+    """W1744 (merged round M18; P5.18; FU-1906 part b). The reserved screen (legal/specialist.reserved_match: W1195's
+    explicit asks, W1743's asks in other words and its holds) is read at every free-text route that composes for a
+    person, before anything is composed or stored: a document-producing door refuses an ask with 409 and its own
+    sentence (refuse_at_door), a conversational door answers it in its own shape with where help is (reserved_help).
+    Driven with AI_DISABLE_LOCAL=1 and every composer stood in by a capture.
+    L1 each document door refuses both asks with 409, its own door sentence in the refusal, the capture never called,
+       and the data root byte-identical (snapshot before and after);
+    L2 each conversational door answers both asks with the shared sentence in its reply field, composed false and
+       routed_by reserved_screen, the capture never called, nothing written (memory.json and the data root unchanged);
+    L2b (review 1) an ask split across two fields, with fields between, is refused or answered; a question in one
+       field after another's words is not;
+    L3 precision: every not-for phrasing at every door is not refused by the screen, and is composed (the capture
+       called) at each door that composes from its words alone;
+    L4 the Application Studio refuses an output type it does not list, before anything composes;
+    L5 the census: every POST route the application mounts whose handler hands person_said(...) or user_text to a
+       composer is a door of the table, a route that needs none (with why), a route left (with why), or retired; a new
+       such route fails this leg (a standing guard);
+    L6 RESERVED_SCREEN and the coverage row name every door and no longer say that the other free-text generators are
+       not screened."""
+    import inspect
+    import json
+    import os
+    import pathlib
+    import re
+    from fastapi.routing import APIRoute
+    from agentic_core.app_mvp import app
+    from agentic_core.legal import specialist as _sp
+    root = pathlib.Path(__file__).resolve().parents[1]
+    data = pathlib.Path(os.environ["DATA_DIR"])
+    heard = _m18_capture(monkeypatch)
+    #  a project whose words ask, made before the drive (creating a project is not a door)
+    pj = client.post("/api/v1/projects/", json={"title": "W1744 made-up project", "description": _M18_ASKS[0]})
+    assert pj.status_code == 201, pj.text[:300]
+    pid = pj.json()["id"]
+    #  the drive's map: route, the body that reaches the composer for words t, whether the route composes from them
+    doc = [
+        ("/api/v1/career/generate", lambda t: {"output_types": ["cv"], "instructions": t}, "career", False),
+        ("/api/v290/ceo/generate-blueprint", lambda t: {"intent": t}, "blueprint", True),
+        ("/api/v1/factory/produce", lambda t: {"name": "W1744 made-up", "description": t}, "factory", True),
+        ("/api/v1/reactor/run", lambda t: {"label": t}, "reactor_run", True),
+        ("/api/v1/incubator/evolve", lambda t: {"name": "W1744", "base_prompt": t, "variants": 2}, "incubator", True),
+        ("/api/v1/reactor/experiment", lambda t: {"subject": t, "scenarios": ["a made-up scenario"]}, "experiment",
+         True),
+        ("/api/v1/petri/culture", lambda t: {"specimen": t}, "petri", True),
+        ("/api/v1/reactor/studio", lambda t: {"title": t, "series": [{"label": "a", "value": 1}]}, "reactor_studio",
+         True),
+        ("/api/v1/reactor/composite", lambda t: {"subject": t, "scenarios": ["a made-up scenario"]}, "composite", True),
+        ("/api/v1/business-plan/generate", lambda t: {"context": t}, "business_plan", False),
+        ("/api/v1/genesis/journey", lambda t: {"problem": t}, "genesis", True),
+        ("/api/v1/genesis/establish", lambda t: {"problem": t, "ship_output": False}, "genesis", False),
+        ("/api/v1/forge/run", lambda t: {"objective": t}, "forge", True),
+        ("/api/v1/intelligence/authorship", lambda t: {"topic": t}, "authorship", True),
+        ("/api/v1/mega-project/synthesise", lambda t: {"concept": t}, "mega_project", True),
+    ]
+    conv = [
+        ("/api/v1/native-ai/complete", lambda t: {"prompt": t}, "output"),
+        ("/api/v1/native-ai/ensemble", lambda t: {"prompt": t}, "final"),
+        ("/api/v1/native-ai/swarm", lambda t: {"context": t}, "final"),
+        ("/api/v1/native-ai/tree", lambda t: {"goal": t}, "final"),
+        ("/api/v1/avatar/chat", lambda t: {"message": t}, "response"),
+        ("/api/ai/query", lambda t: {"message": t}, "response"),
+        ("/api/v1/ai/query", lambda t: {"query": t}, "answer"),
+        ("/api/v1/ai/completion", lambda t: {"prompt": t}, "completion"),
+        ("/api/v1/support/ask", lambda t: {"query": t}, "answer"),
+        ("/api/v1/swarm/delegate", lambda t: {"task": t}, "ceo_synthesis"),
+        ("/api/v1/swarm/cascade", lambda t: {"mission": t}, "final"),
+        ("/api/v1/resources/swarm/run", lambda t: {"context": t, "stages": [{"role": "a", "instruction": "b"}]},
+         "final"),
+        ("/api/v1/board/chief/instruct", lambda t: {"instruction": t, "cascade_to_ceo": False}, "chief_directive"),
+        ("/api/v1/board/directive", lambda t: {"topic": t}, "resolution"),
+    ]
+
+    #  L1. THE DOCUMENT DOORS REFUSE, AND NOTHING IS COMPOSED OR STORED
+    for path, body, door, _c in doc + [(f"/api/v1/projects/{pid}/run", None, "project", False)]:
+        for ask in _M18_ASKS:
+            before, n = _m18_snapshot(data), len(heard)
+            r = client.post(path, json=body(ask)) if body else client.post(path)
+            assert r.status_code == 409, ("L1: a document door did not refuse", path, ask, r.status_code, r.text[:200])
+            assert _sp.RESERVED_DOOR_SAID[door] in r.json()["detail"], ("L1: the door's own sentence", path)
+            assert len(heard) == n, ("L1: the composer was called for a refused ask", path, heard[n:])
+            after = _m18_snapshot(data)
+            changed = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
+            assert changed == [], ("L1: a refused ask changed a store", path, changed)
+            if body is None:
+                break                         # the project's words are its own: one ask
+    #  L2. THE CONVERSATIONAL DOORS ANSWER WITH WHERE HELP IS
+    for path, body, reply in conv:
+        for ask in _M18_ASKS:
+            before, n = _m18_snapshot(data), len(heard)
+            r = client.post(path, json=body(ask))
+            assert r.status_code == 200, ("L2", path, r.status_code, r.text[:200])
+            a = r.json()
+            want = _sp.reserved_help(("x", ask))["said"].split(" in x as asking")[1]
+            assert a[reply].startswith("The screen read the words") and want in a[reply], ("L2: the reply", path, a)
+            assert "Nothing here is legal advice." in a[reply] and _sp.HELP_PLACES in a[reply], ("L2", path)
+            assert (a["composed"], a["routed_by"], a["served_by"]) == (False, "reserved_screen", "none"), (path, a)
+            assert (a["ai_provenance"]["composed"], a["ai_provenance"]["routed_by"]) == (False, "reserved_screen")
+            assert a.get("evidence_level") is None, ("L2: an answer nothing composed carries a level", path)
+            assert len(heard) == n, ("L2: the composer was called", path, heard[n:])
+            after = _m18_snapshot(data)
+            changed = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
+            assert changed == [], ("L2: an answered ask wrote a store", path, changed)
+            #  never that the person's document is reserved, never who may prepare it
+            for said in ("is reserved", "reserved instrument", "authorised person", "entitled"):
+                assert said not in a[reply], ("L2: the help answer asserts law", path, said)
+    with client.stream("POST", "/api/v138/ceo/chat", json={"message": _M18_ASKS[0]}) as st:
+        frames = [json.loads(ln[6:]) for ln in "".join(st.iter_text()).splitlines() if ln.startswith("data: ")]
+    assert frames[0]["content"].startswith("The screen read the words") and frames[-1]["done"] is True and (
+        frames[-1]["routed_by"], frames[-1]["composed"]) == ("reserved_screen", False), frames
+    r = client.post("/api/civilization/assistant/query", params={"query": _M18_ASKS[1]})
+    assert r.status_code == 200 and r.json()["routed_by"] == "reserved_screen", r.text[:200]
+    #  L2b (review 1 of M18) an ask split across two fields, in plain words or explicit, with other fields between,
+    #  is read at a document door and a conversational door; a question in one field after another's words is not
+    splits = (("Please put the house", "into both our names"), ("Transfer my flat", "to my daughter"),
+              ("Draft the", "TR1 transfer of my flat to my child"))
+    for a_, b_ in splits:
+        for path, body in (("/api/v1/factory/produce", {"name": a_, "description": b_}),
+                           ("/api/v1/mega-project/synthesise", {"concept": a_, "domain": b_}),
+                           ("/api/v1/career/generate", {"output_types": ["cv"], "company_website": f"{a_} {b_}"})):
+            n = len(heard)
+            r = client.post(path, json=body)
+            assert r.status_code == 409 and len(heard) == n, ("L2b: a split ask slipped a door", path, a_, b_,
+                                                              r.status_code)
+        r = client.post("/api/v1/swarm/delegate", json={"task": a_, "context": b_})
+        assert r.json().get("routed_by") == "reserved_screen", ("L2b: a split ask slipped a door", a_, b_)
+        #  review 2 of M18 - the ask begun in the field the door reads later (the fields the other way round)
+        for path, body in (("/api/v1/factory/produce", {"name": b_, "description": a_}),
+                           ("/api/v1/mega-project/synthesise", {"concept": b_, "domain": a_})):
+            n = len(heard)
+            r = client.post(path, json=body)
+            assert r.status_code == 409 and len(heard) == n, ("L2b: a split ask in reverse slipped a door", path, a_,
+                                                              b_, r.status_code)
+        r = client.post("/api/v1/swarm/delegate", json={"task": b_, "context": a_})
+        assert r.json().get("routed_by") == "reserved_screen", ("L2b: a split ask in reverse slipped a door", a_, b_)
+    for a_, b_ in (("W1744 made-up", "How do I put the house into joint names?"),
+                   ("Housing guide", "Explain how people put a house into joint names"),
+                   ("Repair cafe", "Can we put the flyers into both libraries?")):
+        r = client.post("/api/v1/factory/produce", json={"name": a_, "description": b_})
+        assert not (r.status_code == 409 and "reserved" in r.text), ("L2b: an ordinary request refused", a_, b_)
+
+    #  L3. PRECISION: what the screen does not read is composed as before
+    for path, body, door, composes in doc:
+        for t in _M18_NOTS:
+            n = len(heard)
+            r = client.post(path, json=body(t))
+            assert not (r.status_code == 409 and "reserved" in r.text), ("L3: an ordinary request refused", path, t)
+            if composes:
+                if r.headers.get("content-type", "").startswith("text/event-stream"):
+                    r.read()
+                assert r.status_code == 200 and len(heard) > n, ("L3: an ordinary request was not composed", path,
+                                                                  t, r.status_code, r.text[:200])
+    for path, body, reply in conv:
+        for t in _M18_NOTS:
+            n = len(heard)
+            r = client.post(path, json=body(t))
+            assert r.json().get("routed_by") != "reserved_screen" and "The screen read the words" not in r.text, (
+                "L3: an ordinary message answered as an ask", path, t)
+            assert r.status_code == 200 and len(heard) > n, ("L3: an ordinary message was not composed", path, t,
+                                                              r.status_code, r.text[:200])
+
+    #  L4. THE APPLICATION STUDIO REFUSES A TYPE IT DOES NOT LIST, BEFORE ANYTHING COMPOSES
+    n = len(heard)
+    r = client.post("/api/v1/career/generate", json={"output_types": ["tr1_transfer_deed"], "instructions": "W1744"})
+    assert r.status_code == 404 and "is not an output type the Application Studio composes" in r.json()["detail"], (
+        "L4", r.status_code, r.text[:200])
+    assert len(heard) == n, "L4: an unlisted type was composed"
+
+    #  L5. THE CENSUS (a standing guard: a new route that hands a person's words to a composer is placed, or this fails)
+    table = {r for r, _d, _h in _sp.RESERVED_DOORS} | {r for r, _w in _sp.RESERVED_NEEDS_NONE} | {
+        r for r, _w in _sp.RESERVED_LEFT}
+    found = set()
+    for rt in app.routes:
+        if not isinstance(rt, APIRoute) or "POST" not in rt.methods:
+            continue
+        fn = rt.endpoint
+        while hasattr(fn, "__wrapped__"):
+            fn = fn.__wrapped__
+        try:
+            src = inspect.getsource(fn)
+        except (OSError, TypeError):
+            continue
+        if re.search(r"person_said\(|user_text\s*=", src):
+            found.add(f"POST {rt.path}")
+    assert sorted(found - table) == [], ("L5: a route hands a person's words to a composer and is in no list",
+                                         sorted(found - table))
+    mounted = {f"POST {rt.path}" for rt in app.routes if isinstance(rt, APIRoute) and "POST" in rt.methods}
+    assert sorted(table - mounted) == [], ("L5: the table names a route the application does not mount",
+                                           sorted(table - mounted))
+    for r_, door, how in _sp.RESERVED_DOORS:
+        assert how in ("refused", "answered", "retired"), (r_, how)
+        assert how != "refused" or door in _sp.RESERVED_DOOR_SAID or door == "law", ("L5: a door without a sentence",
+                                                                                     r_)
+    for r_, why in _sp.RESERVED_NEEDS_NONE + _sp.RESERVED_LEFT:
+        assert len(why) > 40, ("L5: a route listed without why", r_)
+    #  retired in the product (the source's default; the suite's conftest opens the spawn route for its kept code's
+    #  tests, so it is set back here as the product has it)
+    from agentic_core.api import vsb as _vsb1744
+    monkeypatch.setattr(_vsb1744, "SPAWN_ROUTE_RETIRED", True)
+    for path in ("/api/v1/vsb/spawn", "/api/v1/studio/vsb/spawn"):
+        r = client.post(path, json={"name": "W1744", "challenge": _M18_ASKS[0], "problem": _M18_ASKS[0]})
+        assert r.status_code in (410, 422), ("L5: a retired route answered", path, r.status_code)
+    #  review 2 of M18 - the synthesis cascade is retired, not a route left: 410 before anything composes
+    n = len(heard)
+    r = client.post("/api/v1/studio/synthesise", json={"challenge": _M18_ASKS[0], "domain": "general"})
+    assert r.status_code == 410 and len(heard) == n, ("L5: the retired synthesis cascade answered", r.status_code)
+    assert "POST /api/v1/studio/synthesise" not in {r_ for r_, _w in _sp.RESERVED_LEFT}
+    assert len({w for _r, w in _sp.RESERVED_LEFT}) > 1, "L5: one reason said for every route left"
+
+    #  L6. WHAT THE PAGE AND THE COVERAGE ROW SAY
+    said = _sp.RESERVED_SCREEN
+    assert "other free-text generators are not screened" not in said, "L6: RESERVED_SCREEN still says so"
+    for r_, _d, _h in _sp.RESERVED_DOORS:
+        assert r_ in said, ("L6: RESERVED_SCREEN does not name a door", r_)
+    for r_, _w in _sp.RESERVED_LEFT:
+        assert r_ in said, ("L6: RESERVED_SCREEN does not name a route left", r_)
+    tpl = client.get("/api/v1/law/templates").json()
+    assert tpl["reserved"]["screen_basis"] == said, "L6: the Law page's answer is not RESERVED_SCREEN"
+    cov = {r["id"]: r for r in json.loads((root / "docs" / "COVERAGE_REGISTER.json").read_text(encoding="utf-8"))["rows"]}
+    today = cov["law-reserved-instruments"]["today"]
+    assert "the platform's other free-text generators are not screened" not in today, today[-400:]
+    for s in ("every free-text route that composes for a person reads it (W1744)", "answer with where help is",
+              "not screened yet"):
+        assert s in today, ("L6: the coverage row does not say", s)
+
+
+def _m18_people(client, monkeypatch, tmp_path, names, admin=None):
+    """A made-up users store (sign-in on by monkeypatch only): the people named exactly (role user), and an
+    administrator when named. Returns sign_in(name) -> headers."""
+    import json
+    import uuid
+    from agentic_core.auth import core
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    store = tmp_path / f"m18_users_{uuid.uuid4().hex[:6]}.json"
+    monkeypatch.setattr(core, "_USER_STORE", store)
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    pw = f"m18 a made-up password {uuid.uuid4().hex[:6]}"
+    every = list(names) + ([admin] if admin else [])
+    store.write_text(json.dumps({n: {"user_id": f"{n}-id", "username": n, "role": "admin" if n == admin else "user",
+                                     "hashed_password": core._pwd_ctx.hash(pw), "created_at": "2026-11-29T00:00:00Z",
+                                     "api_keys": []} for n in every}), encoding="utf-8")
+    cache = {}
+
+    def sign_in(n):
+        if n not in cache:
+            t = client.post("/api/v1/auth/token", data={"username": n, "password": pw})
+            assert t.status_code == 200, (n, t.status_code, t.text[:200])
+            cache[n] = {"Authorization": f"Bearer {t.json()['access_token']}"}
+        return cache[n]
+    return sign_in
+
+
+def _m18_stores():
+    """The interaction log's rows and the recall store's entries, read as they are on disk."""
+    import json
+    import sqlite3
+    from agentic_core.ai.logger import interaction_logger
+    from agentic_core.ai.memory import memory
+    conn = sqlite3.connect(interaction_logger.db_path)
+    try:
+        logs = conn.execute("SELECT kept_id, agent, owner_id, user_query, ai_response FROM logs").fetchall()
+    finally:
+        conn.close()
+    with open(memory.storage_path, encoding="utf-8") as fh:
+        mem = json.load(fh)
+    return logs, mem
+
+
+def test_w1745_a_signed_in_person_sees_and_deletes_what_is_kept_of_their_law_questions(client, tmp_path,
+                                                                                         monkeypatch):
+    """W1745 (merged round M18; P4.2; registered and closed by M18). Two made-up accounts whose names nest
+    (w1745-ann and w1745-ann-2), sign-in on by monkeypatch, AI_DISABLE_LOCAL=1, each asking two Law research
+    questions and one analyser question with a distinct canary, and ann one Science question.
+    L1 GET /law/kept as ann lists exactly ann's three Law rows with their kept texts, none of ann-2's, not the Science
+       row; L2 DELETE of ann's first row takes it and its recall entries, leaves every other row and entry as it was,
+       and ann-2's rowid answers ann 404 exactly as an unknown one does, changing nothing; L3 DELETE /law/kept leaves
+       no Law row or entry of ann's, and ann's Science row and entry are kept; L4 after L3 ann's Law canaries are in no
+       file under the data root (secure_delete and VACUUM: SQLite pages included); L5 a new Law question writes a log
+       row and no recall entry, a Science question still writes one; L6 sign-in off: the sentence and an empty list,
+       and nothing of a Law form's text in either store; L7 every answer says what it did not touch."""
+    import os
+    import pathlib
+    import uuid
+    from agentic_core import retention as _rt
+    from agentic_core.api import kept as _kept
+    sign_in = _m18_people(client, monkeypatch, tmp_path, ["w1745-ann", "w1745-ann-2"])
+    _m18_fresh(["w1745-ann", "w1745-ann-2"])
+    run = uuid.uuid4().hex[:8]
+    can = {who: [f"w1745c{who[-1]}{i}{run}" for i in range(3)] for who in ("w1745-ann", "w1745-ann-2")}
+    sci = f"w1745sci{run}"
+
+    def ask(who):
+        h = sign_in(who)
+        for c in can[who][:2]:
+            r = client.post("/api/v1/law/research", json={"question": f"What does the made-up rule {c} say about "
+                                                          "notice periods?"},
+                            headers=h)
+            assert r.status_code == 200, r.text[:300]
+        r = client.post("/api/v1/law/analyse", json={"document_text": f"A made-up clause {can[who][2]} on notice.",
+                                                     "analysis_focus": "notice"}, headers=h)
+        assert r.status_code == 200, r.text[:300]
+    for who in can:
+        ask(who)
+    r = client.post("/api/v1/science/hypothesis", json={"research_question": f"Does the made-up plant {sci} grow?",
+                                                        "domain": "biology"}, headers=sign_in("w1745-ann"))
+    assert r.status_code == 200, r.text[:300]
+    ann, ann2 = sign_in("w1745-ann"), sign_in("w1745-ann-2")
+    #  the recall entries a Law question made before W1745 (they stay until the person deletes them): one for each Law
+    #  row of both people, written as the gateway wrote them, so the deletes are driven over entries that exist
+    from agentic_core.ai.memory import memory as _mem1745
+    for _k, a, o, q, _r in _m18_stores()[0]:
+        if str(a).startswith("law_") and str(o).startswith("w1745-ann"):
+            _mem1745.add_memory(f"User: {q}", metadata={"agent": a}, owner_id=o)
+
+    #  L1 the list
+    g = client.get("/api/v1/law/kept", headers=ann)
+    assert g.status_code == 200, g.text[:300]
+    body = g.json()
+    assert body["count"] == 3 and len(body["rows"]) == 3, body
+    text = " ".join(x["question"] for x in body["rows"])
+    assert all(c in text for c in can["w1745-ann"]), "L1: one of ann's rows is not listed whole"
+    assert not any(c in g.text for c in can["w1745-ann-2"]) and sci not in g.text, "L1: another's or a Science row"
+    assert {x["agent"] for x in body["rows"]} == {"law_researcher", "law_analyst"}, body["rows"]
+    #  L7 what was not touched
+    assert body["not_touched"] == _kept.not_touched() and "My Work" in body["not_touched"] and \
+        _rt.EXTERNAL_BEYOND_REACH in body["not_touched"], body["not_touched"]
+    for s in ("saved projects and deliverables", "claims", "kept 14 days"):
+        assert s in body["not_touched"], ("L7", s)
+
+    #  L2 one, and another's
+    logs0, mem0 = _m18_stores()
+    other = [k for k, a, o, q, _r in logs0 if o == "w1745-ann-2" and a.startswith("law_")][0]
+    for rid in (other, "no-such-row-id"):
+        r = client.delete(f"/api/v1/law/kept/{rid}", headers=ann)
+        assert r.status_code == 404, ("L2: another's row, or none, not answered 404", r.status_code)
+        assert r.json()["detail"] == _kept.NOT_FOUND.format(label="the Law page"), r.json()
+    assert _m18_stores() == (logs0, mem0), "L2: a refused delete changed a store"
+    first = body["rows"][0]
+    d = client.delete(f"/api/v1/law/kept/{first['id']}", headers=ann)
+    assert d.status_code == 200 and d.json()["deleted_rows"] == 1, d.text[:300]
+    assert d.json()["not_touched"] == _kept.not_touched(), "L7: a delete's answer"
+    logs1, mem1 = _m18_stores()
+    assert [x for x in logs0 if x[0] != first["id"]] == logs1, "L2: a row other than the one asked changed"
+    gone = [e for e in mem0 if (e.get("metadata") or {}).get("owner_id") == "w1745-ann" and
+            e.get("text") == f"User: {first['question']}"]
+    assert len(gone) == 1 and d.json()["deleted_recall_entries"] == 1, ("L2: the row's recall entry", len(gone))
+    assert mem1 == [e for e in mem0 if e not in gone], "L2: a recall entry other than the row's changed"
+
+    #  L3 all
+    d = client.delete("/api/v1/law/kept", headers=ann)
+    assert d.status_code == 200 and d.json()["deleted_rows"] == 2, d.text[:300]
+    logs2, mem2 = _m18_stores()
+    assert not [x for x in logs2 if x[2] == "w1745-ann" and x[1].startswith("law_")], "L3: a Law row is left"
+    assert not [m for m in mem2 if (m.get("metadata") or {}).get("owner_id") == "w1745-ann" and
+                str((m.get("metadata") or {}).get("agent")).startswith("law_")], "L3: a Law entry is left"
+    assert [x for x in logs2 if x[2] == "w1745-ann" and sci in (x[3] or "")], "L3: ann's Science row went"
+    assert [m for m in mem2 if sci in str(m.get("text"))], "L3: ann's Science entry went"
+    assert len([x for x in logs2 if x[2] == "w1745-ann-2" and x[1].startswith("law_")]) == 3, "L3: ann-2's rows"
+    assert len([m for m in mem2 if (m.get("metadata") or {}).get("owner_id") == "w1745-ann-2" and
+                str((m.get("metadata") or {}).get("agent")).startswith("law_")]) == 3, "L3: ann-2's entries went"
+
+    #  L4 gone from the bytes
+    reach = {c: _rt.canary_reach(pathlib.Path(os.environ["DATA_DIR"]), c) for c in can["w1745-ann"]}
+    assert all(v == {} for v in reach.values()), ("L4: ann's Law canary is still in a file", reach)
+
+    #  L5 no recall for a Law question; a Science question still recalls
+    c5, s5 = f"w1745l5{run}", f"w1745s5{run}"
+    client.post("/api/v1/law/research", json={"question": f"What does the made-up rule {c5} say?"}, headers=ann)
+    client.post("/api/v1/science/hypothesis", json={"research_question": f"Does {s5} grow?"}, headers=ann)
+    logs5, mem5 = _m18_stores()
+    assert [x for x in logs5 if c5 in (x[3] or "")], "L5: the Law question's log row is not written"
+    assert not [m for m in mem5 if c5 in str(m.get("text"))], "L5: a Law question entered the recall store"
+    assert [m for m in mem5 if s5 in str(m.get("text"))], "L5: a Science question no longer recalls"
+
+    #  L5b (review 2 of M18) a person's delete rebuilds the log (VACUUM) holding it alone; another person's question
+    #  being logged meanwhile waits for it and is kept, never refused "database is locked" (SQLite's 5 s default)
+    import sqlite3
+    import threading
+    from agentic_core.ai.logger import interaction_logger as _il
+    c5b = f"w1745l5b{run}"
+    hold = sqlite3.connect(_il.db_path, timeout=30)
+    hold.execute("BEGIN EXCLUSIVE")
+    got5b = []
+
+    def _write5b():
+        try:
+            _il.log_interaction("science_hypothesis", f"Does {c5b} grow?", "a made-up answer", owner_id="w1745-ann-2")
+            got5b.append("kept")
+        except Exception as exc:              # noqa: BLE001 - the leg reports what the writer met
+            got5b.append(repr(exc))
+    th = threading.Thread(target=_write5b)
+    th.start()
+    import time as _t5b
+    _t5b.sleep(6.5)
+    hold.commit()
+    hold.close()
+    th.join(60)
+    assert got5b == ["kept"], ("L5b: a question logged while the log was held was not kept", got5b)
+    assert [x for x in _m18_stores()[0] if c5b in (x[3] or "")], "L5b: the waiting row is not in the log"
+
+    #  L6 sign-in off
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    g = client.get("/api/v1/law/kept")
+    assert g.status_code == 200 and g.json()["rows"] == [] and g.json()["said"] == _kept.OFF_SAID.format(
+        label="the Law page"), g.text[:300]
+    c6 = f"w1745off{run}"
+    client.post("/api/v1/law/research", json={"question": f"What does the made-up rule {c6} say?"})
+    logs6, mem6 = _m18_stores()
+    assert not [x for x in logs6 if c6 in (x[3] or "") + (x[4] or "")] and not [
+        m for m in mem6 if c6 in str(m.get("text"))], "L6: a Law form's text is kept with sign-in off"
+
+
+def test_w1758_a_signed_in_person_sees_and_deletes_what_is_kept_of_their_questions_on_every_domain_page(
+        client, tmp_path, monkeypatch):
+    """W1758 (merged round M18; P4.2; closes the row W1745 registered). The same see-and-delete on the Care, Education,
+    Science, Employment and Religion pages, through one router (agentic_core/api/kept.py) and W1745's helpers.
+    L1 each page's GET lists the person's own rows with their canary, the other person's absent; L2 DELETE of one row
+    takes it and its recall entries, the log's bytes no longer hold its canary, the other person's row remains; L3
+    DELETE all for one page leaves the other pages' rows; L4 another person's rowid and an unknown one answer the same
+    404; L5 sign-in off: the sentence and an empty list; L6 each page draws the one component (KeptQuestions.tsx; its
+    rendered test is KeptQuestions.test.tsx); L7 kept.py is in exactly one audit slice."""
+    import json
+    import os
+    import pathlib
+    import uuid
+    from agentic_core import retention as _rt
+    from agentic_core.api import kept as _kept
+    from agentic_core.ai.logger import interaction_logger
+    root = pathlib.Path(__file__).resolve().parents[1]
+    sign_in = _m18_people(client, monkeypatch, tmp_path, ["w1758-bo", "w1758-cy"])
+    _m18_fresh(["w1758-bo", "w1758-cy"])
+    run = uuid.uuid4().hex[:8]
+    calls = {
+        "care": ("/api/v1/care/handover", lambda c: {"patient_summary": f"A made-up resident {c}.",
+                                                           "current_situation": "settled"}),
+        "education": ("/api/v1/education/lesson-plan", lambda c: {"subject": "Geography",
+                                                                       "topic": f"made-up topic {c}", "level": "KS3"}),
+        "science": ("/api/v1/science/hypothesis", lambda c: {"research_question": f"Does {c} grow?"}),
+        "employment": ("/api/v1/employment/cover-letter", lambda c: {"target_role": f"made-up role {c}",
+                                                                      "company": "A made-up company"}),
+        "religion": ("/api/v1/religion/interfaith", lambda c: {"topic": f"a made-up shared value {c}"}),
+    }
+    can = {}
+    for who in ("w1758-bo", "w1758-cy"):
+        for page, (path, body) in calls.items():
+            c = f"w1758{page[:3]}{who[-2:]}{run}"
+            can[(who, page)] = c
+            r = client.post(path, json=body(c), headers=sign_in(who))
+            assert r.status_code == 200, (page, r.status_code, r.text[:300])
+    bo, cy = sign_in("w1758-bo"), sign_in("w1758-cy")
+    #  L1 each page lists its own rows only
+    rows = {}
+    for page in calls:
+        g = client.get(f"/api/v1/kept/{page}", headers=bo)
+        assert g.status_code == 200, (page, g.text[:300])
+        assert can[("w1758-bo", page)] in g.text and can[("w1758-cy", page)] not in g.text, ("L1", page)
+        assert all(can[("w1758-bo", p)] not in g.text for p in calls if p != page), ("L1: another page's row", page)
+        rows[page] = g.json()["rows"]
+        assert rows[page] and g.json()["not_touched"] == _kept.not_touched(), page
+    assert client.get("/api/v1/kept/law", headers=bo).status_code == 404, "the Law page keeps its own routes"
+    #  L4 another's and an unknown id: the same 404
+    cyrow = client.get("/api/v1/kept/care", headers=cy).json()["rows"][0]["id"]
+    a = client.delete(f"/api/v1/kept/care/{cyrow}", headers=bo)
+    b = client.delete("/api/v1/kept/care/no-such-row-id", headers=bo)
+    assert a.status_code == b.status_code == 404 and a.json() == b.json(), ("L4", a.text, b.text)
+    #  L2 one row, and the log's bytes
+    d = client.delete(f"/api/v1/kept/science/{rows['science'][0]['id']}", headers=bo)
+    assert d.status_code == 200 and d.json()["deleted_rows"] == 1, d.text[:300]
+    with open(interaction_logger.db_path, "rb") as fh:
+        raw = fh.read()
+    assert can[("w1758-bo", "science")].encode() not in raw, "L2: the deleted row's canary is still in the log's bytes"
+    assert can[("w1758-cy", "science")].encode() in raw, "L2: the other person's row went"
+    #  L3 all of one page, the others kept
+    d = client.delete("/api/v1/kept/care", headers=bo)
+    assert d.status_code == 200 and d.json()["deleted_rows"] >= 1, d.text[:300]
+    assert client.get("/api/v1/kept/care", headers=bo).json()["rows"] == []
+    for page in ("education", "employment", "religion"):
+        assert client.get(f"/api/v1/kept/{page}", headers=bo).json()["rows"], ("L3: another page's rows went", page)
+    reach = _rt.canary_reach(pathlib.Path(os.environ["DATA_DIR"]), can[("w1758-bo", "care")])
+    assert "interactions.db" not in reach and "memory.json" not in reach, ("L3: the care canary is still kept", reach)
+    #  L5 sign-in off
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    g = client.get("/api/v1/kept/education")
+    assert g.status_code == 200 and g.json()["rows"] == [] and g.json()["said"] == _kept.OFF_SAID.format(
+        label="the Education page"), g.text[:300]
+    #  L6 the pages: each domain page draws the one component with its page id, and the Law page its own panel
+    pages = root / "apps" / "workstation-superapp" / "src" / "pages" / "domains"
+    for f, page in (("CareHub.tsx", "care"), ("EducationHub.tsx", "education"), ("ScienceHub.tsx", "science"),
+                    ("EmploymentHub.tsx", "employment"), ("ReligionHub.tsx", "religion")):
+        src = (pages / f).read_text(encoding="utf-8")
+        assert f'<KeptQuestions page="{page}"' in src and "from '../../components/KeptQuestions'" in src, ("L6", f)
+    assert "<LawKeptPanel />" in (pages / "LawHub.tsx").read_text(encoding="utf-8"), "L6: the Law page's panel"
+    #  L7 the slice
+    slices = json.loads((root / "docs" / "AUDIT_SLICES.json").read_text(encoding="utf-8"))
+    for mod in ("agentic_core.api.kept", "agentic_core.api.wellbeing"):
+        held = [x["id"] for x in slices["slices"] if mod in x["modules"]]
+        assert len(held) == 1, ("L7: a new route module is not in exactly one slice", mod, held)
+
+
+def test_w1802_a_persons_record_of_their_week_is_theirs_alone_never_scored_and_held_until_the_owners_release(
+        client, tmp_path, monkeypatch):
+    """W1802 (merged round M18; P5.8 clause 3; registered and closed by M18). Held (hold H07): every route answers 423
+    before any read or write until sign-in is on and the Owner's dated release or a review account opens it.
+    L1 closed: every route answers 423 with the decision-15 sentence and the store is not created;
+    L2 opened in this process (the release's reader monkeypatched), sign-in on, three made-up accounts and an
+       administrator: own entries only; the second account and the administrator get 404 for an unshared entry; a
+       share lets exactly one account read exactly that entry, and a second share replaces the first;
+    L2c (review 1) a child account never passes the gate, whatever the release says, and no entry is shared with one;
+       a mood or score key in any case, in unicode or nested is refused;
+    L3 the field set is closed (a mood or a score key 422); the gateway, made to raise, is never reached;
+    L4 sign-in off with the release present: every write refused (423), nothing stored;
+    L5 the erasure takes a person's entries and the shares to them; the store has its retention entry;
+    L6 the holds register's H07 row names the site, and P5.8's completion record names each clause's guard."""
+    import json
+    import pathlib
+    from agentic_core import holds, retention as _rt
+    from agentic_core.api import wellbeing as _wb
+    root = pathlib.Path(__file__).resolve().parents[1]
+    sign_in = _m18_people(client, monkeypatch, tmp_path, ["w1802-ann", "w1802-bo", "w1802-cy"], admin="w1802-adm")
+    ann, bo, cy, adm = (sign_in(n) for n in ("w1802-ann", "w1802-bo", "w1802-cy", "w1802-adm"))
+    store = _wb._store_path()
+    #  review 1 of M18 - a rerun on the same data root finds the store a last run (or a review account) made: L1 then
+    #  holds it byte-identical, and its folder is not made when it was not there
+    for n_ in ("w1802-ann", "w1802-bo", "w1802-cy", "w1802-adm", "w1802-kid"):
+        _wb.erase_person(n_)
+    held0 = store.read_bytes() if store.exists() else None
+    dir0 = store.parent.exists()
+    routes = [("get", "/api/v1/wellbeing/entries", None), ("post", "/api/v1/wellbeing/entries",
+                                                          {"week": "2026-W48", "text": "A made-up busy week."}),
+              ("get", "/api/v1/wellbeing/shared-with-me", None), ("get", "/api/v1/wellbeing/entries/x", None),
+              ("delete", "/api/v1/wellbeing/entries/x", None),
+              ("post", "/api/v1/wellbeing/entries/x/share", {"account_id": "w1802-bo"}),
+              ("delete", "/api/v1/wellbeing/entries/x/share", None), ("get", "/api/v1/wellbeing/form", None)]
+
+    def call(method, path, body, h):
+        return getattr(client, method)(path, headers=h, **({"json": body} if body is not None else {}))
+    #  L1 closed
+    for m, p, b in routes:
+        for h in (ann, adm):
+            r = call(m, p, b, h)
+            assert r.status_code == 423 and r.json()["detail"] == _wb.HELD and "decision 15" in _wb.HELD, (m, p, r.text)
+    assert (store.read_bytes() if store.exists() else None) == held0 and store.parent.exists() == dir0,         "L1: the store was created or changed while held"
+    #  L3 the gateway is never reached by any route here
+    from agentic_core.ai.gateway import ModelGateway as _gw
+
+    async def _boom(self, *a, **kw):
+        raise AssertionError("L3: a week record reached the gateway")
+    monkeypatch.setattr(_gw, "query_meta", _boom)
+    monkeypatch.setattr(_gw, "query", _boom)
+    #  L2 opened in this process
+    monkeypatch.setattr(_wb, "_released", lambda: True)
+    w = client.post("/api/v1/wellbeing/entries", json={"week": "2026-W48", "text": "A made-up week, ann's first."},
+                    headers=ann)
+    assert w.status_code == 200, w.text[:300]
+    e1 = w.json()["entry"]["id"]
+    e2 = client.post("/api/v1/wellbeing/entries", json={"week": "2026-W49", "text": "A made-up week, ann's second."},
+                     headers=ann).json()["entry"]["id"]
+    assert [x["id"] for x in client.get("/api/v1/wellbeing/entries", headers=ann).json()["entries"]] == [e2, e1]
+    for h in (bo, cy, adm):
+        assert client.get("/api/v1/wellbeing/entries", headers=h).json()["entries"] == [], "L2: another's list"
+        r = client.get(f"/api/v1/wellbeing/entries/{e1}", headers=h)
+        n = client.get("/api/v1/wellbeing/entries/no-such-entry", headers=h)
+        assert r.status_code == n.status_code == 404 and r.json() == n.json(), ("L2: an unshared entry read", r.text)
+    s = client.post(f"/api/v1/wellbeing/entries/{e1}/share", json={"account_id": "w1802-bo"}, headers=ann)
+    assert s.status_code == 200, s.text[:300]
+    got = client.get("/api/v1/wellbeing/shared-with-me", headers=bo).json()["entries"]
+    assert [x["id"] for x in got] == [e1] and "shared_with" not in got[0], ("L2: the share", got)
+    assert client.get(f"/api/v1/wellbeing/entries/{e2}", headers=bo).status_code == 404, "L2: a second entry leaked"
+    for h in (cy, adm):
+        assert client.get(f"/api/v1/wellbeing/entries/{e1}", headers=h).status_code == 404, "L2: a third reader"
+        assert client.get("/api/v1/wellbeing/shared-with-me", headers=h).json()["entries"] == []
+    assert client.post(f"/api/v1/wellbeing/entries/{e1}/share", json={"account_id": "w1802-cy"},
+                       headers=ann).json()["unshared"] == "w1802-bo"
+    assert client.get(f"/api/v1/wellbeing/entries/{e1}", headers=bo).status_code == 404, "L2: the first share stayed"
+    assert client.get(f"/api/v1/wellbeing/entries/{e1}", headers=cy).status_code == 200
+    assert client.post(f"/api/v1/wellbeing/entries/{e1}/share", json={"account_id": "w1802-ann"},
+                       headers=bo).status_code == 404, "L2: another person's entry shared"
+    #  L2c (review 1 of M18) a child never uses the record, whatever the release says, and is never shared with
+    from fastapi import HTTPException
+    from agentic_core.auth import core as _core1802
+    us = json.loads(pathlib.Path(_core1802._USER_STORE).read_text(encoding="utf-8"))
+    us["w1802-kid"] = {**us["w1802-cy"], "user_id": "w1802-kid-id", "username": "w1802-kid", "review_mode": "child",
+                       "child": {"guardian": "w1802-ann", "guardian_id": "w1802-ann-id"}}
+    pathlib.Path(_core1802._USER_STORE).write_text(json.dumps(us), encoding="utf-8")
+    kid = {"username": "w1802-kid", "user_id": "w1802-kid-id", "review_mode": "child"}
+    assert _wb.wellbeing_open(kid) is False, "L2c: the gate opens for a child"
+    try:
+        _wb._caller(kid)
+        raise AssertionError("L2c: a child passed the gate")
+    except HTTPException as exc:
+        assert exc.status_code == 403 and exc.detail == _wb.CHILD_NEVER, exc.detail
+    r = client.post(f"/api/v1/wellbeing/entries/{e1}/share", json={"account_id": "w1802-kid"}, headers=ann)
+    assert r.status_code == 422 and r.json()["detail"] == _wb.CHILD_SHARE, ("L2c: shared with a child", r.text)
+    assert client.get(f"/api/v1/wellbeing/entries/{e1}", headers=cy).status_code == 200, "L2c: a refused share changed"
+    #  L2d (review 2 of M18) the share's target is checked when it is made and again at every read: a name no account
+    #  holds is given none; the share keeps the account's id, so a name held later by another account reads none; an
+    #  account made a reviewer after the share reads none and is given none; one made a child reads none
+    r = client.post(f"/api/v1/wellbeing/entries/{e1}/share", json={"account_id": "w1802-nobody-yet"}, headers=ann)
+    assert r.status_code == 422 and r.json()["detail"] == _wb.NO_ACCOUNT, ("L2d: shared with no account", r.text)
+    row = next(x for x in json.loads(store.read_text(encoding="utf-8"))["entries"] if x["id"] == e1)
+    assert (row["shared_with"], row["shared_with_id"]) == ("w1802-cy", "w1802-cy-id"), row
+    assert _wb._share_opens(row, {"username": "w1802-cy", "user_id": "w1802-cy-later-id"}) is False, (
+        "L2d: a share opened to the name held by another account")
+    plain = json.loads(pathlib.Path(_core1802._USER_STORE).read_text(encoding="utf-8"))
+    for later, why in (({"role": "reviewer"}, "a reviewer"), ({"review_mode": "child", "child": {
+            "guardian": "w1802-ann", "guardian_id": "w1802-ann-id"}}, "a child")):
+        us = json.loads(json.dumps(plain))
+        us["w1802-cy"].update(later)
+        pathlib.Path(_core1802._USER_STORE).write_text(json.dumps(us), encoding="utf-8")
+        r = client.get(f"/api/v1/wellbeing/entries/{e1}", headers=cy)
+        s_ = client.get("/api/v1/wellbeing/shared-with-me", headers=cy)
+        assert r.status_code in (401, 403, 404) and e1 not in s_.text, ("L2d: a share read by", why, r.status_code,
+                                                                       s_.text)
+        if why == "a reviewer":
+            r = client.post(f"/api/v1/wellbeing/entries/{e2}/share", json={"account_id": "w1802-cy"}, headers=ann)
+            assert r.status_code == 422 and r.json()["detail"] == _wb.REVIEWER_SHARE, ("L2d: shared with a reviewer",
+                                                                                      r.text)
+    pathlib.Path(_core1802._USER_STORE).write_text(json.dumps(plain), encoding="utf-8")
+    assert client.get(f"/api/v1/wellbeing/entries/{e1}", headers=cy).status_code == 200, "L2d: the share was lost"
+    #  a mood or a score key in any case, in unicode, or nested, is refused too
+    for bad in ({"week": "2026-W48", "text": "x", "Mood": 1}, {"week": "2026-W48", "text": "x", "SCORE": 1},
+                {"week": "2026-W48", "text": "x", "ｍｏｏｄ": 1},
+                {"week": "2026-W48", "text": {"mood": 3}}, {"week": "2026-W48", "text": "x", "meta": {"score": 1}}):
+        assert client.post("/api/v1/wellbeing/entries", json=bad, headers=ann).status_code == 422, ("L2c", bad)
+    #  L3 the closed field set, and no figure anywhere
+    for extra in ({"mood": 3}, {"score": 7}, {"rating": 2}, {"health": "made-up"}):
+        r = client.post("/api/v1/wellbeing/entries", json={"week": "2026-W48", "text": "A made-up week.", **extra},
+                        headers=ann)
+        assert r.status_code == 422, ("L3: a field outside the set kept", extra, r.status_code)
+    held = json.loads(store.read_text(encoding="utf-8"))
+    assert {k for e in held["entries"] for k in e} == {"id", "owner", "week", "text", "shared_with", "shared_with_id",
+                                                        "written_at"}
+    #  L5 the erasure, and the retention entry
+    assert _wb.erase_person("w1802-ann") == 2
+    assert not [e for e in json.loads(store.read_text(encoding="utf-8"))["entries"]
+                if e.get("owner") == "w1802-ann" or e.get("shared_with") == "w1802-ann"], "L5: the erasure left one"
+    assert "wellbeing/entries.json" in _rt.ERASERS, "L5: the erasure does not take the week records"
+    ent = {e["store"]: e for e in _rt.load_register()["stores"]}["wellbeing/entries.json"]
+    assert ent["period"]["says"] == "not decided: the Owner's" and ent["erasure"]["method"].strip(), ent
+    #  L4 sign-in off with the release present: nothing is kept
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    before = store.read_bytes()
+    for m, p, b in routes:
+        r = call(m, p, b, {})
+        assert r.status_code == 423 and r.json()["detail"] == _wb.SIGNED_OUT, ("L4", m, p, r.status_code)
+    assert store.read_bytes() == before, "L4: a week record kept with sign-in off"
+    #  L6 the hold's row and P5.8's completion record
+    h07 = holds.row("H07")
+    assert h07["built"] is True and h07["site"]["file"] == "agentic_core/api/wellbeing.py" and \
+        h07["site"]["check"] in (root / "agentic_core/api/wellbeing.py").read_text(encoding="utf-8"), h07
+    assert h07.get("released_on") is None, "L6: the hold is released in the tree"
+    plan = (root / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
+    rec = plan.split("COMPLETION RECORD (P5.8", 1)
+    assert len(rec) == 2, "L6: P5.8 has no completion record"
+    body = rec[1][:4000]
+    for s in ("Clause 1", "test_w1800_", "Clause 2", "test_w1801_", "Clause 3", "test_w1802_", "H07", "H26"):
+        assert s in body, ("L6: the record does not name", s)

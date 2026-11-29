@@ -90,9 +90,12 @@
   {
    "id": "H07",
    "what": "my week, the wellbeing record",
-   "built_by": "W1802",
-   "built": false,
-   "site": null,
+   "built_by": "W1802 (built in W1744, merged round M18)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/wellbeing.py",
+    "check": "holds.is_open(\"H07\", user)"
+   },
    "how": "gate",
    "opens_to_the_public_when": "the solicitor has read the DPIA and the Owner's dated release",
    "released_on": null,

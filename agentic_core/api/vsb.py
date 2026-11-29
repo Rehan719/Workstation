@@ -1358,6 +1358,10 @@ async def generate_vsb_website(vsb_id: str, user: dict | None = Depends(get_curr
     _refuse_pending_name(vsb)   # W450 — no public surface under a pending working name
     _refuse_gated(vsb, "website")   # W452 (refuter F3) — the ship's parts honour the gate as the ship does
     name, challenge, domain = vsb.get("name"), vsb.get("challenge", ""), vsb.get("domain", "enterprise")
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this entity's website", "vsb_copy", ("the entity's name", name),
+                           ("the problem its founder stated", challenge))
     concept = _blueprint(vsb)["concept"]     # W301 - canonical accessor (both shapes)
     prov: dict = {"posture": "in-house-first", "served_by": {}, "any_external": False, **_reply_evidence()}
     #  W670 (ledger v16 R2.8) - WHICH PATH EACH BLOCK OF COPY TOOK: "composed" (a model's text, accepted) or
@@ -2158,6 +2162,10 @@ async def generate_vsb_board_pack(vsb_id: str, user: dict | None = Depends(get_c
     name, challenge = vsb.get("name"), vsb.get("challenge", "")
     bp = _blueprint(vsb)                     # W301 - canonical accessor (both shapes)
     _refuse_empty_blueprint(vsb, bp)          # W471 — no concept recorded, no pack
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this entity's board pack", "vsb_copy", ("the entity's name", name),
+                           ("the problem its founder stated", challenge))
     concept, commercial = _recorded_concept(vsb, bp), bp["commercialisation"]
     concept_source = _concept_source(vsb, bp)
     concept_label = "Concept" if concept_source == "blueprint" else "Founder's problem statement (no concept recorded yet)"
@@ -3644,6 +3652,7 @@ async def spawn_vsb(req: SpawnRequest, user: dict | None = Depends(get_current_u
     The cognitive cascade, MJM, GaaS gate, and genome encoding happen
     before the AI synthesis cascade begins.
     """
+    #  W1744 (M18) - retired: if this route is ever restored, the reserved screen (refuse_at_door) comes first
     if SPAWN_ROUTE_RETIRED:            # read at call time, and before the stream: a 410 after status 200 is lost
         raise HTTPException(status_code=410, detail=SPAWN_ROUTE_RETIRED_REASON)
     # §17.5 user isolation — with auth enabled the owner is ALWAYS the authenticated user
@@ -4192,6 +4201,10 @@ async def evolve_vsb(vsb_id: str, req: EvolveRequest, user: dict | None = Depend
     """
     vsb = _require_vsb_access(vsb_id, user)
     _refuse_gated(vsb, "evolve")   # W452 — Mode 3 gates gate
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this entity's evolution", "vsb_evolve", ("the trigger", req.trigger),
+                           ("the context", req.context))
 
     # §8 (W310) — the genome is EXPRESSED here: the entity's genome spec, epigenetic traits and
     # previously-APPLIED mutations genuinely shape the next evolution (a real read, not decoration).

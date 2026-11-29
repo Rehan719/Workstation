@@ -17,6 +17,11 @@ async def ai_query(req: QueryRequest, user: dict | None = Depends(get_current_us
     # §17.5 invariant 1 (W343) — the caller's identity reaches the memory layer: without it,
     # authenticated chat landed in the shared platform namespace (scoping without teeth).
     owner = user.get("username") if isinstance(user, dict) else None
+    #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs
+    from agentic_core.legal import specialist as _sp1744
+    _help1744 = _sp1744.reserved_help(("the message", req.message))
+    if _help1744:
+        return _sp1744.reserved_help_answer(_help1744, "response", governance_checkpoint=None)
     # W506 (P2.2) - query_meta, so the reply says which OWNED resource served it. `owner_id` was already
     # threaded here (FU-276 attribution); `augment=False` is stated because a repo-wide guard requires the
     # recall decision at every call site rather than inherited from the default.

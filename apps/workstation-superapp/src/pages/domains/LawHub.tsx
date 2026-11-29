@@ -12,6 +12,7 @@ import ChecklistsPanel from '../../components/ChecklistsPanel';   // W1168 (P5.1
 import AgreementsPanel from '../../components/AgreementsPanel';   // W1081 (P5.18)
 import AssetsPanel from '../../components/AssetsPanel';   // W1083 (P5.19)
 import WaitingPanel from '../../components/WaitingPanel';   // W1086 (P5.18 clause 3)
+import LawKeptPanel from '../../components/LawKeptPanel';   // W1745 (M18; P4.2)
 import { DomainTool } from '../../components/DomainTool';
 import { toolsFor } from '../../lib/toolRegistry';
 import { useTab } from '../../lib/useTab';   // W1027 - the tab is in the address
@@ -382,6 +383,11 @@ export const LawHub: React.FC = () => {
           apart, nothing computed across them, and nothing connected or controlled */}
       <Card className="p-6">
         <AssetsPanel />
+      </Card>
+
+      {/* W1745 (M18; P4.2) - what is kept of your Law questions, seen and deleted by you (signed in) */}
+      <Card className="p-6">
+        <LawKeptPanel />
       </Card>
     </div>
   );

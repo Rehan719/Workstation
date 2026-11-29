@@ -205,6 +205,9 @@ async def generate_blueprint(req: BlueprintRequest) -> BlueprintResponse:
     realm, domain, and lifecycle stage.
     Optionally stores the deliverable on an existing project.
     """
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this blueprint", "blueprint", ("the intent", req.intent), ("the domain", req.domain))
     # §17.1 (W434) — REALM REACHED NOTHING HERE. `system` was assigned from _REALM_SYSTEMS and then
     # never referenced again: the whole persona table was dead code, and the only other mention of
     # the name in this file is a comment. Measured before the fix: the same intent at

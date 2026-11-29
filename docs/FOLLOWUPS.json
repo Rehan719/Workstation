@@ -28772,10 +28772,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.18",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1744",
       "note": "2026-11-28 (W1685): the deliverables routes are screened. POST /api/v1/deliverables/produce and /{id}/regenerate read a request's title, brief, domain and section headings, and a type the deliverables do not list, each on its own and together (at a regenerate the brief it is given or the stored one, with the stored title, type and domain), with legal/specialist.refuse_reserved before anything is composed or stored, and refuse an explicit ask the screen reads with 409 and the route's own door sentence (RESERVED_DOOR_SAID['deliverables']); a text supplied to be kept as it is is not read, since nothing composes it. The route's own labelled phrasings went into scripts/screen_phrasings.py first (RESERVED_AT_DELIVERABLES, 47: none of 33 ordinary requests or requests about a document refused, 12 of 14 explicit asks read, out of sample but not blind), and RESERVED_SCREEN and the coverage row law-reserved-instruments say the deliverables are screened; test_w1685 holds it. What remains of THE WORK, so the row stays open: the screen, with a door sentence of its own and the route's own labelled phrasings, at the Application Studio (POST /api/v1/career/generate, which also refuses an output type it does not list), the Creator Studio, the Factory, the Incubator, the Reactor and the Petri dish, the business plan, an entity's own documents (website, board pack and evolve), the Genesis journey, the Forge, the projects runner, the Authorship engine and the mega-project synthesiser, the in-house assistant and the Native AI console (complete, swarm, ensemble and tree), the avatar and the entity cockpit's chat, the AI CEO's chat, the Solutions Platform, support, the swarm and the fabric's swarm runner, and the Board's Chief; for a conversational route, the decision first; and the two retired spawning routes still need it before either is restored.",
-      "slot_source": "P5.18 clause 4's ACCEPT: the reserved documents are refused through the route a person would use, and these are routes a person would use"
+      "slot_source": "P5.18 clause 4's ACCEPT: the reserved documents are refused through the route a person would use, and these are routes a person would use",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1744 (merged round M18, absorbing W1744's brief; FU-1906 part b): every route of this row's census reads the reserved screen before anything is composed or stored - the document-producing routes (the Application Studio, which also refuses an output type it does not list, the AI CEO's blueprint, the Factory and the Reactor's runs, the Incubator, the Petri dish, the business plan, an entity's website, board pack and evolution, the Genesis journey and an establishment, the Forge's run and rerun, a project's run, the Authorship engine, the Mega-Project synthesis) refuse an ask with 409 and their own RESERVED_DOOR_SAID sentence (legal/specialist.refuse_at_door), and the conversational routes (the in-house assistant's complete, ensemble, swarm and tree, the avatar, the AI CEO's chat, the Solutions and integration queries, support, the swarm's delegation and cascade, the fabric's swarm run, the Board's Chief and directive and a founder's entity Chief) answer it in their own shape with where help is, composed false and routed_by reserved_screen, no model asked, nothing written to memory and no turn kept (reserved_help); the two retired spawn routes and the retired synthesis cascade (studio/synthesise) answer 410 first; RESERVED_SCREEN and the coverage row say so from the census table; the routes the census found beyond this row's list are a registered open row by title (\"A reserved instrument asked for in the words of a domain tool, a management system's generator or another free-text route M18's census names as not screened yet is composed\"); held by test_w1744_every_free_text_route_refuses_or_answers_with_where_help_is_an_ask_for_a_reserved_document.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1907",
@@ -33372,6 +33376,98 @@
         "by": "W1738",
         "on": "2026-11-29"
       }
+    },
+    {
+      "id": "FU-2114",
+      "title": "A signed-in person's Law questions and answers are kept in the interaction log and the recall store, and nothing lets them see or delete them",
+      "why": "Found by the solicitor's point 10 (S/solicitor_pack/law_pages_export.md) and W1745's brief (2026-11-28): ai/gateway.py writes every completion with its owner to interactions.db (ai/logger.py: the whole prompt with any pasted document, and the answer) and to memory.json (ai/memory.py: 'User: <prompt>', with the agent and the owner); no route read either back for a person or deleted from them, and legal/expectations.py's personal_data row said they 'keep what was asked and are not cleared on request'. ACCEPT: a signed-in person lists their own Law rows and deletes one or all, the log's rows under secure_delete and VACUUM; another person's row answers 404 as an unknown one does; a Law question writes no recall entry.",
+      "source": "M18 (W1744) build",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/ai/logger.py",
+        "agentic_core/ai/memory.py",
+        "agentic_core/api/law.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "done",
+      "closed_by": "W1744",
+      "note": "",
+      "slot_source": "P4.2 (personal data): W1745's brief registers it there (the privacy notice draft's section 9)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1744 (merged round M18, W1745's brief): GET/DELETE /api/v1/law/kept and /law/kept/{rowid} on law.py's router, through agentic_core/api/kept.py's listed() and deleted() over ai/logger.py's rows_for and delete_rows (owner and tool matched exactly; PRAGMA secure_delete=ON, then VACUUM; a kept id per row that a VACUUM never renumbers) and ai/memory.py's entries_for and forget (read strictly, under the store's lock); a Law question is kept for no recall (ai_text's recall flag, the gateway's memory write skipped on both paths); LawKeptPanel on the Law page; held by test_w1745_a_signed_in_person_sees_and_deletes_what_is_kept_of_their_law_questions.",
+      "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2115",
+      "title": "A signed-in person cannot see or delete what is kept of their questions on the Care, Education, Science, Employment and Religion pages, as they can on the Law page since W1745",
+      "why": "Registered by W1745's brief (question 2, recommended yes): the helpers W1745 builds take any list of tools, so the other domain pages follow in one small round. NEXT: the same helpers mounted on each page.",
+      "source": "M18 (W1744) build",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/kept.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "done",
+      "closed_by": "W1744",
+      "note": "",
+      "slot_source": "P4.2 (personal data): W1745's brief registers it there, beside its own row",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1744 (merged round M18, W1758's brief): agentic_core/api/kept.py serves GET/DELETE /api/v1/kept/{page} and /kept/{page}/{rowid} for care, education, science, employment and religion, one table naming each page's tools, with the Law page's answers (listed, deleted, the same 404, the sign-in-off sentence); KeptQuestions.tsx on the five pages; the Religion page says a learner's Quran practice is the opt-in's; held by test_w1758_a_signed_in_person_sees_and_deletes_what_is_kept_of_their_questions_on_every_domain_page.",
+      "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2116",
+      "title": "A person cannot keep their own record of their week: no entry they write is kept for them alone, shared only by their choice, and never scored (P5.8 clause 3)",
+      "why": "P5.8 clause 3 (OWNER 2026-10-11): what a person chooses to write about their own week and workload, readable by that person and by nobody else unless they share that entry; never a score, never read by a model to judge anyone; built only once sign-in is on; built with no health field (2026-11-22); held until the impact assessment's research and the solicitor (decision 15, 2026-11-27). W1802's brief.",
+      "source": "M18 (W1744) build",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/wellbeing.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.8",
+      "status": "done",
+      "closed_by": "W1744",
+      "note": "",
+      "slot_source": "P5.8 clause 3: the item's own last clause",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1744 (merged round M18, W1802's brief): agentic_core/api/wellbeing.py, held by hold H07 (423 before any read or write until sign-in is on and the Owner's dated release or a review account opens it); a closed field set (week, text; a mood or score key 422); an entry read by its writer and the one account it is shared with, an administrator answered 404; no model called; one store with its retention entry and its eraser; MyWeek.tsx; held by test_w1802_a_persons_record_of_their_week_is_theirs_alone_never_scored_and_held_until_the_owners_release.",
+      "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2117",
+      "title": "A reserved instrument asked for in the words of a domain tool, a management system's generator or another free-text route M18's census names as not screened yet is composed",
+      "why": "Found by W1744 (merged round M18, 2026-11-29): its census of every POST route whose handler hands a person's words to a composer (person_said or user_text) found 48 routes beyond FU-1906's list that the reserved screen does not read: the Care, Education, Employment, Science and Religion tools, the QEP generators, the management systems' generators, the digital twin, the fund report and valuation, the evolution and sovereign-evolution cycles, the Horizon observation, the organism's suggestions, Change Control's impact and review, the job search and the entrepreneur plan (legal/specialist.RESERVED_LEFT lists them; RESERVED_SCREEN names them on the Law page). Each composes the one kind of document its own form names, with the person's words as its material, so a reserved document asked for there is composed as that tool's document. ACCEPT: each route calls legal/specialist.refuse_at_door (a document) or reserved_help (a conversation) over its free fields before anything is composed or stored, and moves from RESERVED_LEFT into RESERVED_DOORS; test_w1744's census leg holds the list.",
+      "source": "M18 (W1744) build",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/legal/specialist.py",
+        "agentic_core/api/care.py",
+        "agentic_core/api/education.py",
+        "agentic_core/api/employment.py",
+        "agentic_core/api/science.py",
+        "agentic_core/api/religion.py",
+        "agentic_core/api/management_systems.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.18",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.18 clause 4 (its ACCEPT: the reserved documents are refused through the route a person would use)",
+      "tier": 2
     }
   ],
   "routes": [

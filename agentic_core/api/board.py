@@ -922,6 +922,13 @@ async def instruct_chief(req: ChiefInstruction, user: dict | None, *, entity: "D
     read through its access check; STAMP the record fields that route stamps (the entity's owner and who
     instructed), in place of the apex route's request_owner_id stamp. Nothing here starts later on its own: the
     cascade to the AI CEO runs in this call only, because the caller asked for it (decision 16)."""
+    #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs: both routes
+    #  (the apex's and a founder's entity's) come here, so no directive is kept
+    from agentic_core.legal import specialist as _sp1744
+    _help1744 = _sp1744.reserved_help(("the instruction", req.instruction))
+    if _help1744:
+        return _sp1744.reserved_help_answer(_help1744, "chief_directive", directive_id=None, scope=req.scope,
+                                            objectives_added=[], ceo_action_plan=None)
     #  W812 (FU-1153) - THE OWNER IS THE CONFIGURED ONE when the request names none, never a name in the code. What
     #  was asked is kept apart, so the record can say which it was.
     from agentic_core.config import single_user_owner as _suo812
@@ -1258,6 +1265,12 @@ async def board_directive(req: BoardDirective, user: dict | None = Depends(get_c
     deterministically, EACH contributes through its own AI call GROUNDED in live readings of the
     systems it owns, and the Chief chairs a synthesis over the directors' ACTUAL inputs — no more
     single-call invented 'Director Inputs'."""
+    #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs
+    from agentic_core.legal import specialist as _sp1744
+    _help1744 = _sp1744.reserved_help(("the topic", req.topic), ("the domain", req.domain))
+    if _help1744:
+        return _sp1744.reserved_help_answer(_help1744, "resolution", kind="board_directive", topic=req.topic,
+                                            director_inputs={}, directors_engaged=[])
     provenance: Dict[str, Any] = {"posture": "in-house-first", "served_by": {}, "any_external": False, **_reply_evidence()}
     directors = _relevant_directors(req.topic, req.domain)
     director_inputs: Dict[str, Dict[str, str]] = {}

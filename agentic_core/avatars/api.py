@@ -133,6 +133,12 @@ class ChatResponse(BaseModel):
     #  an empty list (no forced suggestion - that is designed and tested); this says an empty list means no
     #  KEYWORD matched, which is not the same as no area of the platform fitting the question.
     suggested_areas_basis: Optional[str] = None
+    #  W1744 (M18; FU-1906 part b) - set only when the screen read the message as an ask for a reserved document:
+    #  nothing composed it, the answer is where help is
+    composed: Optional[bool] = None
+    routed_by: Optional[str] = None
+    reserved_screen: Optional[Dict[str, Any]] = None
+    ai_provenance: Optional[Dict[str, Any]] = None
 
 
 # ── §5/§9 guided navigation — the avatar can take the user to any platform area ──
@@ -540,6 +546,13 @@ async def chat(request: ChatRequest, user: dict | None = Depends(get_current_use
     _img_intake = _image_intake()
     session_id = _get_or_create_session(request.session_id, owner_id=_owner)   # W350 — stamped
     session = _require_session_access(session_id, user)   # resuming another tenant's id → 404
+    #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs (no turn of it is kept in
+    #  the session's history)
+    from agentic_core.legal import specialist as _sp1744
+    _help1744 = _sp1744.reserved_help(("the message", request.message))
+    if _help1744:
+        return ChatResponse(**_sp1744.reserved_help_answer(_help1744, "response", session_id=session_id,
+                                                           context=request.context))
     history: List[Dict[str, str]] = session["history"]
 
     session["context"] = request.context

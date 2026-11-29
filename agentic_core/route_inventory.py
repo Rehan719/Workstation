@@ -112,8 +112,17 @@ for _k in ("aid", "cid", "run_id", "uid", "defect_id", "listing_id", "sid", "pro
 #  M11's seats (agentic_core/api/people.py, built in M11, in review): PUT /api/v1/people/{vsb_id}/seats/{seat_id}/fill
 KINDS["seat_id"] = (NOT_DRIVEN_YET, _DATED + " (a seat of M11's, built in M11, in review: an entity's PUT, which "
                                              "test_w1075_ does not drive)")
+#  M18 (W1745, W1758, W1802) - a person's kept question (its kept id) and a person's week entry: each is driven as a
+#  second person by its own round's guard (test_w1745_ L2, test_w1758_ L4, test_w1802_ L2: the same 404 as an id that
+#  names nothing), not by this census's recipes, so they rest on NOT_DRIVEN_ROW here
+KINDS["rowid"] = (NOT_DRIVEN_YET, _DATED + " (a person's kept question on a domain page: test_w1745_ and test_w1758_ "
+                                           "drive it as a second person)")
+KINDS["entry_id"] = (NOT_DRIVEN_YET, _DATED + " (a person's record of their week, held by hold H07: test_w1802_ "
+                                              "drives it as a second person and as an administrator)")
+KINDS["page"] = (CATALOGUE, "a domain page's id, one of the five fixed pages agentic_core/api/kept.py serves (W1758)")
 #  one route's own class, where it is not its parameter's (each with why)
 ROUTE_CLASS = {
+    ("DELETE", "/api/v1/kept/{page}/{rowid}"): KINDS["rowid"],
     ("GET", "/api/v260/user/preferences"): (RETIRED, "W692: retired, 410 to everyone (USER_PREFERENCES_ROUTE_RETIRED)"),
     ("GET", "/api/v260/user/recommendations"): (RETIRED, "W692: retired with the preferences route, 410 to everyone"),
     ("POST", "/api/v260/user/activity"): (RETIRED, "W692: retired with the preferences route, 410 to everyone"),

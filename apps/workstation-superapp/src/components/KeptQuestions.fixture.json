@@ -1,0 +1,100 @@
+{
+ "listed": {
+  "status": 200,
+  "body": {
+   "page": "law",
+   "page_label": "the Law page",
+   "not_touched": "This does not touch: the copies My Work keeps of an answer (cleared from My Work), saved projects and deliverables, claims (which keep a fingerprint of an answer only), and the daily snapshots of the data disk, kept 14 days (docs/DEPLOYMENT.md, step 5). Whether any of these questions was sent to an external provider is not recorded in the log. A prompt this platform sent to an external provider is beyond its reach: nothing here can remove it, and nothing is claimed about how long the provider keeps it.",
+   "signed_in": true,
+   "rows": [
+    {
+     "id": "a3cba9d12d8e476b",
+     "when": "2026-11-29T10:58:51.939503",
+     "agent": "law_researcher",
+     "question": "Domain: law\nGive general information about the following general question under England & Wales law. Claim no professional role.\nGive general information on the law and on the options people commonly have. Do not apply the law to anyone's facts, do not say what anyone should do, and recommend nothing.\nIf the question describes a particular person's situation, say first: \"This gives general information only and does not apply the law to anyone's situation.\" Then answer in general terms.\nGive no probability, forecast or confidence figure, and never say what a court or tribunal would decide.\n\nQuestion: What does a made-up notice clause usually say?\nJurisdiction: England & Wales\nArea of law: general\n\nStructure your answer with these sections:\n## The question in general terms (the legal question put as a general one, about no one's situation)\n## The law that may bear on it (name a statute or case ONLY if you can give its exact title; if you are not certain it exists and is in force, say that it must be checked and do not name it)\n## How it generally works (in general terms)\n## What the general law does not settle (where it depends on facts, or is uncertain, say so)\n## Options people in this position commonly have (in general terms only: never which one anyone should take, and never a plan of what to do)\n## Time limits (say that one may apply and that it must be checked today at the official source; never state a period from memory)\n## Where to get help from a person (the kinds of people and services that help with a question like this)\n\nUse plain English.",
+     "answer": "_[Workstation native structured engine \u2014 owned, no external dependency]_\n\n## The question in general terms\nNative structured frame for 'The question in general terms' over: What does a made-up notice clause usually say? (domain: law). The list below is the request's most frequent terms, not findings about them.\n- made-up notice\n- clause usually\n- notice clause\n- does made-up\n- usually say\n\n## The law that may bear on it\nNative structured frame for 'The law that may bear on it' over: What does a made-up notice clause usually say? (domain: law). The list below is the request's most frequent terms, not findings about them.\n- made-up notice\n- clause usually\n- notice clause\n- does made-up\n- usually say\n\n## How it generally works\nNative structured frame for 'How it generally works' over: What does a made-up notice clause usually say? (domain: law). The list below is the request's most frequent terms, not findings about them.\n- made-up notice\n- clause usually\n- notice clause\n- does made-up\n- usually say\n\n## What the general law does not settle\nNative structured frame for 'What the general law does not settle' over: What does a made-up notice clause usually say? (domain: law). The list below is the request's most frequent terms, not findings about them.\n- made-up notice\n- clause usually\n- notice clause\n- does made-up\n- usually say\n\n## Options people in this position commonly have\nNative structured frame for 'Options people in this position commonly have' over: What does a made-up notice clause usually say? (domain: law). The list below is the request's most frequent terms, not findings about them.\n- made-up notice\n- clause usually\n- notice clause\n- does made-up\n- usually say\n\n## Time limits\nNative structured frame for 'Time limits' over: What does a made-up notice clause usually say? (domain: law). The list below is the request's most frequent terms, not findings about them.\n- made-up notice\n- clause usually\n- notice clause\n- does made-up\n- usually say\n\n## Where to get help from a person\nNative structured frame for 'Where to get help from a person' over: What does a made-up notice clause usually say? (domain: law). The list below is the request's most frequent terms, not findings about them.\n- made-up notice\n- clause usually\n- notice clause\n- does made-up\n- usually say",
+     "question_length": 1576,
+     "answer_length": 2301,
+     "form": "the legal research form",
+     "recall_entries": 0
+    },
+    {
+     "id": "d2eaabb4185b4ce4",
+     "when": "2026-11-29T10:58:52.009135",
+     "agent": "law_researcher",
+     "question": "Domain: law\nGive general information about the following general question under England & Wales law. Claim no professional role.\nGive general information on the law and on the options people commonly have. Do not apply the law to anyone's facts, do not say what anyone should do, and recommend nothing.\nIf the question describes a particular person's situation, say first: \"This gives general information only and does not apply the law to anyone's situation.\" Then answer in general terms.\nGive no probability, forecast or confidence figure, and never say what a court or tribunal would decide.\n\nQuestion: What is a made-up break clause?\nJurisdiction: England & Wales\nArea of law: general\n\nStructure your answer with these sections:\n## The question in general terms (the legal question put as a general one, about no one's situation)\n## The law that may bear on it (name a statute or case ONLY if you can give its exact title; if you are not certain it exists and is in force, say that it must be checked and do not name it)\n## How it generally works (in general terms)\n## What the general law does not settle (where it depends on facts, or is uncertain, say so)\n## Options people in this position commonly have (in general terms only: never which one anyone should take, and never a plan of what to do)\n## Time limits (say that one may apply and that it must be checked today at the official source; never state a period from memory)\n## Where to get help from a person (the kinds of people and services that help with a question like this)\n\nUse plain English.",
+     "answer": "_[Workstation native structured engine \u2014 owned, no external dependency]_\n\n## The question in general terms\nNative structured frame for 'The question in general terms' over: What is a made-up break clause? (domain: law). The list below is the request's most frequent terms, not findings about them.\n- made-up break\n- what made-up\n- break clause\n\n## The law that may bear on it\nNative structured frame for 'The law that may bear on it' over: What is a made-up break clause? (domain: law). The list below is the request's most frequent terms, not findings about them.\n- made-up break\n- what made-up\n- break clause\n\n## How it generally works\nNative structured frame for 'How it generally works' over: What is a made-up break clause? (domain: law). The list below is the request's most frequent terms, not findings about them.\n- made-up break\n- what made-up\n- break clause\n\n## What the general law does not settle\nNative structured frame for 'What the general law does not settle' over: What is a made-up break clause? (domain: law). The list below is the request's most frequent terms, not findings about them.\n- made-up break\n- what made-up\n- break clause\n\n## Options people in this position commonly have\nNative structured frame for 'Options people in this position commonly have' over: What is a made-up break clause? (domain: law). The list below is the request's most frequent terms, not findings about them.\n- made-up break\n- what made-up\n- break clause\n\n## Time limits\nNative structured frame for 'Time limits' over: What is a made-up break clause? (domain: law). The list below is the request's most frequent terms, not findings about them.\n- made-up break\n- what made-up\n- break clause\n\n## Where to get help from a person\nNative structured frame for 'Where to get help from a person' over: What is a made-up break clause? (domain: law). The list below is the request's most frequent terms, not findings about them.\n- made-up break\n- what made-up\n- break clause",
+     "question_length": 1561,
+     "answer_length": 1965,
+     "form": "the legal research form",
+     "recall_entries": 0
+    }
+   ],
+   "count": 2,
+   "question_basis": "Each question is kept as the whole prompt the tool sent (its instructions with your words and anything you pasted), and each answer as it was given.",
+   "recall_entries_total": 0,
+   "said": "2 of your questions on the Law page are kept, with 0 recall entries made from them. Each can be deleted here, one at a time or all."
+  }
+ },
+ "refused": {
+  "status": 404,
+  "body": {
+   "detail": "No kept question of yours on the Law page has that id, so nothing was deleted."
+  }
+ },
+ "deleted": {
+  "status": 200,
+  "body": {
+   "page": "law",
+   "signed_in": true,
+   "deleted_rows": 1,
+   "deleted_recall_entries": 0,
+   "said": "That question and its answer were deleted from the interaction log, with 0 recall entries made from it. The log's deleted rows were overwritten and the file rebuilt, so nothing of them stays in it.",
+   "not_touched": "This does not touch: the copies My Work keeps of an answer (cleared from My Work), saved projects and deliverables, claims (which keep a fingerprint of an answer only), and the daily snapshots of the data disk, kept 14 days (docs/DEPLOYMENT.md, step 5). Whether any of these questions was sent to an external provider is not recorded in the log. A prompt this platform sent to an external provider is beyond its reach: nothing here can remove it, and nothing is claimed about how long the provider keeps it."
+  }
+ },
+ "after": {
+  "status": 200,
+  "body": {
+   "page": "law",
+   "page_label": "the Law page",
+   "not_touched": "This does not touch: the copies My Work keeps of an answer (cleared from My Work), saved projects and deliverables, claims (which keep a fingerprint of an answer only), and the daily snapshots of the data disk, kept 14 days (docs/DEPLOYMENT.md, step 5). Whether any of these questions was sent to an external provider is not recorded in the log. A prompt this platform sent to an external provider is beyond its reach: nothing here can remove it, and nothing is claimed about how long the provider keeps it.",
+   "signed_in": true,
+   "rows": [
+    {
+     "id": "d2eaabb4185b4ce4",
+     "when": "2026-11-29T10:58:52.009135",
+     "agent": "law_researcher",
+     "question": "Domain: law\nGive general information about the following general question under England & Wales law. Claim no professional role.\nGive general information on the law and on the options people commonly have. Do not apply the law to anyone's facts, do not say what anyone should do, and recommend nothing.\nIf the question describes a particular person's situation, say first: \"This gives general information only and does not apply the law to anyone's situation.\" Then answer in general terms.\nGive no probability, forecast or confidence figure, and never say what a court or tribunal would decide.\n\nQuestion: What is a made-up break clause?\nJurisdiction: England & Wales\nArea of law: general\n\nStructure your answer with these sections:\n## The question in general terms (the legal question put as a general one, about no one's situation)\n## The law that may bear on it (name a statute or case ONLY if you can give its exact title; if you are not certain it exists and is in force, say that it must be checked and do not name it)\n## How it generally works (in general terms)\n## What the general law does not settle (where it depends on facts, or is uncertain, say so)\n## Options people in this position commonly have (in general terms only: never which one anyone should take, and never a plan of what to do)\n## Time limits (say that one may apply and that it must be checked today at the official source; never state a period from memory)\n## Where to get help from a person (the kinds of people and services that help with a question like this)\n\nUse plain English.",
+     "answer": "_[Workstation native structured engine \u2014 owned, no external dependency]_\n\n## The question in general terms\nNative structured frame for 'The question in general terms' over: What is a made-up break clause? (domain: law). The list below is the request's most frequent terms, not findings about them.\n- made-up break\n- what made-up\n- break clause\n\n## The law that may bear on it\nNative structured frame for 'The law that may bear on it' over: What is a made-up break clause? (domain: law). The list below is the request's most frequent terms, not findings about them.\n- made-up break\n- what made-up\n- break clause\n\n## How it generally works\nNative structured frame for 'How it generally works' over: What is a made-up break clause? (domain: law). The list below is the request's most frequent terms, not findings about them.\n- made-up break\n- what made-up\n- break clause\n\n## What the general law does not settle\nNative structured frame for 'What the general law does not settle' over: What is a made-up break clause? (domain: law). The list below is the request's most frequent terms, not findings about them.\n- made-up break\n- what made-up\n- break clause\n\n## Options people in this position commonly have\nNative structured frame for 'Options people in this position commonly have' over: What is a made-up break clause? (domain: law). The list below is the request's most frequent terms, not findings about them.\n- made-up break\n- what made-up\n- break clause\n\n## Time limits\nNative structured frame for 'Time limits' over: What is a made-up break clause? (domain: law). The list below is the request's most frequent terms, not findings about them.\n- made-up break\n- what made-up\n- break clause\n\n## Where to get help from a person\nNative structured frame for 'Where to get help from a person' over: What is a made-up break clause? (domain: law). The list below is the request's most frequent terms, not findings about them.\n- made-up break\n- what made-up\n- break clause",
+     "question_length": 1561,
+     "answer_length": 1965,
+     "form": "the legal research form",
+     "recall_entries": 0
+    }
+   ],
+   "count": 1,
+   "question_basis": "Each question is kept as the whole prompt the tool sent (its instructions with your words and anything you pasted), and each answer as it was given.",
+   "recall_entries_total": 0,
+   "said": "1 of your questions on the Law page are kept, with 0 recall entries made from them. Each can be deleted here, one at a time or all."
+  }
+ },
+ "unreadable": {
+  "status": 503,
+  "body": {
+   "detail": "the AI memory store could not be read whole (not valid JSON: Expecting property name enclosed in double quotes: line 1 column 3 (char 2)); nothing was listed or deleted"
+  }
+ },
+ "signed_out": {
+  "status": 200,
+  "body": {
+   "page": "law",
+   "page_label": "the Law page",
+   "not_touched": "This does not touch: the copies My Work keeps of an answer (cleared from My Work), saved projects and deliverables, claims (which keep a fingerprint of an answer only), and the daily snapshots of the data disk, kept 14 days (docs/DEPLOYMENT.md, step 5). Whether any of these questions was sent to an external provider is not recorded in the log. A prompt this platform sent to an external provider is beyond its reach: nothing here can remove it, and nothing is claimed about how long the provider keeps it.",
+   "signed_in": false,
+   "rows": [],
+   "count": 0,
+   "said": "Sign-in is off, so nothing typed into a form on the Law page is kept with its words, and there is nothing to show or delete."
+  }
+ }
+}

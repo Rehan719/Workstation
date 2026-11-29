@@ -294,6 +294,12 @@ def not_kept(text) -> str:
     return f"[NOT KEPT: {len(str(text or ''))} characters - {NOT_KEPT_BASIS}]"
 
 
+#  W1745 (M18; P4.2, the Owner's question 1 built as recommended) - a call its caller keeps for no recall (the Law
+#  page's): its log row is kept, for the person to see and delete, and nothing of it enters the recall store
+RECALL_OFF_BASIS = ("this call is kept for no recall (a Law question): its row in the interaction log is kept, which "
+                    "the person can see and delete on the Law page, and nothing of it enters the recall store")
+
+
 class ModelGateway:
     """WHO SERVES A COMPLETION - in-house first, and the two entry paths do not order resources the same way.
 
@@ -479,7 +485,7 @@ class ModelGateway:
                          owner_id: str | None = None, augment: bool = _RECALL_OFF,
                          governance: dict | None = None,
                          language: str | None = None, user_text: str | None = None,
-                         keep_text: bool = True) -> dict:
+                         keep_text: bool = True, recall: bool = True) -> dict:
         """Like `query()` but returns PROVENANCE — {output, served_by, is_external} — so callers
         can surface which OWNED resource served the completion (Genesis/Forge/Transformation use
         this to prove their cascades run in-house). Same in-house-first routing as `query()`.
@@ -620,9 +626,9 @@ class ModelGateway:
         # away the half recall exists for: what the person said. The interaction LOG above keeps both
         # either way - that is an audit trail, not a recall pool.
         _floor = self._is_floor(served_by)
-        _stored = (not _floor) and keep_text
-        if not keep_text:
-            pass                                 # W952 (FU-1189) - nothing of this call is kept for recall
+        _stored = (not _floor) and keep_text and recall
+        if not keep_text or not recall:
+            pass                                 # W952 (FU-1189); W1745 (M18) - a call kept for no recall
         elif _floor:
             memory.add_memory(f"User: {prompt}",
                               metadata={"agent": agent, "ai_reply_withheld": "served by the "
@@ -653,6 +659,7 @@ class ModelGateway:
                 "recall_not_stored_because": (
                     None if _stored else
                     NOT_KEPT_BASIS if not keep_text else
+                    RECALL_OFF_BASIS if not recall else
                     "the deterministic floor served this, so its structured prose was withheld from the "
                     "recall pool - it is the engine's own framing, not prior knowledge. Your own "
                     "message was kept."),
@@ -734,7 +741,8 @@ class ModelGateway:
     async def stream_meta(self, prompt: str, agent: str = "assistant",
                           owner_id: str | None = None, augment: bool = _RECALL_OFF,
                           user_text: str | None = None, language: str | None = None,
-                          prefer_external: bool = False, data_class: str | None = None) -> AsyncIterator[dict]:
+                          prefer_external: bool = False, data_class: str | None = None,
+                          recall: bool = True) -> AsyncIterator[dict]:
         """W738 - the stream with the Arabic rule: each token passes ArabicStreamFilter (unless the person asked
         for an Arabic-script language), and the terminal frame's text is ruled inside _final."""
         from agentic_core.religious_domain.composed_text import ArabicStreamFilter, arabic_script_requested
@@ -742,7 +750,8 @@ class ModelGateway:
         _flt = ArabicStreamFilter()
         async for ev in self._stream_meta_inner(prompt, agent=agent, owner_id=owner_id, augment=augment,
                                                 user_text=user_text, language=language,
-                                                prefer_external=prefer_external, data_class=data_class):
+                                                prefer_external=prefer_external, data_class=data_class,
+                                                recall=recall):
             if "token" in ev and not _keep:
                 _t = _flt.feed(ev["token"])
                 if _t:
@@ -753,7 +762,8 @@ class ModelGateway:
     async def _stream_meta_inner(self, prompt: str, agent: str = "assistant",
                                  owner_id: str | None = None, augment: bool = _RECALL_OFF,
                                  user_text: str | None = None, language: str | None = None,
-                                 prefer_external: bool = False, data_class: str | None = None) -> AsyncIterator[dict]:
+                                 prefer_external: bool = False, data_class: str | None = None,
+                                 recall: bool = True) -> AsyncIterator[dict]:
         """Yield {"token": …} events then ONE terminal {"done": True, "served_by", "is_external",
         "output", "guardrail_passed", "profile_applied"} — IN-HOUSE FIRST (§6), in the same order as
         query_meta since W755 (FU-1124, Owner ruling 2026-11-06; see the class docstring):
@@ -812,7 +822,9 @@ class ModelGateway:
                 # W505 (P2.1) — the same rule as query_meta, at the second writer. A truth fix is done
                 # only when EVERY writer says the new truth (W475), and this path stores too: the user's
                 # words are kept, the floor's prose is not.
-                if self._is_floor(served_by):
+                if not recall:
+                    pass                         # W1745 (M18) - a call kept for no recall
+                elif self._is_floor(served_by):
                     memory.add_memory(f"User: {prompt}",
                                       metadata={"agent": agent, "ai_reply_withheld": "served by the "
                                                 "deterministic floor",

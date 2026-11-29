@@ -538,6 +538,10 @@ async def run_project(project_id: str,
     project = _load_scoped(project_id, user)
     if project.status == "running":
         raise HTTPException(status_code=409, detail="Project is already running")
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored (before the project is marked running)
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this project", "project", ("the project's title", project.title),
+                           ("the project's description", project.description), ("the project's domain", project.domain))
 
     project.status = "running"
     _save(project)
