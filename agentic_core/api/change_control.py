@@ -69,7 +69,8 @@ reflex, the VSB evolution apply, the economy cycle) name the mechanism instead. 
                                        economy_material hold is never implemented here: refused 409 while an
                                        action can still release it or that cannot be determined, otherwise
                                        retired as 'withdrawn' — admin only)
-  GET  /api/v1/cca/impact/{cca_id}  — AI impact assessment
+  GET  /api/v1/cca/impact/{cca_id}  — the change's stored impact assessment (composes nothing: W1712)
+  POST /api/v1/cca/{cca_id}/impact  — compose the AI impact assessment once and store it on the change
   GET  /api/v1/cca                  — every change record
   GET  /api/v1/cca/implemented      — implemented change log
   POST /api/v1/cca/{cca_id}/twin-prevalidate — run/refresh the §17.5 pre-validation
@@ -2482,11 +2483,41 @@ def ratify_change(cca_id: str, decision: str, notes: str, principal: str, verifi
                      "Refused — the change is rejected and will not be implemented.")}
 
 
+#  W1712 (FU-1871, FU-1905) - A READ COMPOSES NOTHING. The GET ran a model, recorded a checkpoint, an outcome and a
+#  work-budget spend, and fired a signal, for any reader and for a link followed from another site. The GET now answers
+#  the change's stored assessment, or says none has been composed; the POST composes it once, stores it on the change
+#  under the change's lock and fires the signal. W1077's check is on both: another person's change is not found, and
+#  nothing is composed for it; a reader (viewer) is refused the POST by its method at the floor.
+IMPACT_KEY = "impact_assessment_stored"
+IMPACT_NONE = ("No impact assessment has been composed for this change: a GET composes nothing. POST "
+               "/api/v1/cca/{cca_id}/impact composes one and stores it on the change.")
+
+
 @router.get("/impact/{cca_id}")
 async def impact_assessment(cca_id: str, user: dict | None = Depends(get_current_user)):
-    """AI-generated impact assessment for a change request."""
+    """The change's stored impact assessment (W1712: composed by POST /{cca_id}/impact; this read composes nothing)."""
+    if user is not None and not isinstance(user, dict):
+        user = None
     c = _load_change(cca_id)
-    #  W1077 - another person's change is answered as one that does not exist (an assessment was composed for it)
+    #  W1077 - another person's change is answered as one that does not exist
+    if not _caller_may_see_change(c, user):
+        raise HTTPException(status_code=404, detail=f"Change {cca_id} not found.")
+    stored = c.get(IMPACT_KEY) if isinstance(c.get(IMPACT_KEY), dict) else None
+    if stored is None:
+        return {"cca_id": cca_id, "assessment": None, "composed": False,
+                "basis": IMPACT_NONE.format(cca_id=cca_id)}
+    return {"cca_id": cca_id, "assessment": stored.get("assessment"), "organism_mode": stored.get("organism_mode"),
+            "composed": True, "composed_at": stored.get("composed_at"),
+            "basis": "the assessment as it was stored when it was composed; this read composes nothing"}
+
+
+@router.post("/{cca_id}/impact")
+async def compose_impact_assessment(cca_id: str, user: dict | None = Depends(get_current_user)):
+    """AI-generated impact assessment for a change request, composed once and stored on the change (W1712)."""
+    if user is not None and not isinstance(user, dict):
+        user = None
+    c = _load_change(cca_id)
+    #  W1077 - another person's change is answered as one that does not exist, and nothing is composed for it
     if not _caller_may_see_change(c, user):
         raise HTTPException(status_code=404, detail=f"Change {cca_id} not found.")
 
@@ -2510,8 +2541,13 @@ async def impact_assessment(cca_id: str, user: dict | None = Depends(get_current
                                    user_text=_change_said(c),
                                    owner_id=(user.get("username") if isinstance(user, dict) else None))   # W1077
     assessment = _ia.get("output", "")
+    stored = {"assessment": assessment, "organism_mode": ctx["mode"], "served_by": _ia.get("served_by"),
+              "composed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+              "composed_by": request_owner_id(user, "single-user-mode")}
+    _update_change(cca_id, lambda fresh: fresh.__setitem__(IMPACT_KEY, stored))   # W1712 - under the change's lock
     biobus.fire_signal("cognitive", "cca.impact", f"Impact assessed: {c['title']}", 0.4)
-    return {"cca_id": cca_id, "assessment": assessment, "organism_mode": ctx["mode"]}
+    return {"cca_id": cca_id, "assessment": assessment, "organism_mode": ctx["mode"], "composed": True,
+            "composed_at": stored["composed_at"]}
 
 
 @router.get("")

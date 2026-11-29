@@ -7,12 +7,14 @@
 // Registration stays Owner-curated (the backend's /register is admin-only by design) — the login
 // page never pretends self-serve signup exists.
 import { silenceIsRight } from '../components/ReadFailures';   // W961 (FU-1181)
-import axios from 'axios';
+import axios, { AxiosError } from 'axios';
 import type { AxiosResponse, InternalAxiosRequestConfig } from 'axios';   // W1253 - an axios call sent again
 import { bodyOrNull } from './api';   // W960 (FU-1181)
 import { bodyDetail } from './api';   // W1013 - a refusal's reason, in the one reading
 import { sameSignIn } from './sameSignIn';   // W1691 - the same-sign-in rule W1688's read and push ask
 import { newerForSameAccount } from './sameSignIn';   // W1700 - a token another tab renewed the same sign-in to
+//  W1750 (FU-2031) - the sign-in this page load acts for, and whether a call is an act it may not send now
+import { installPageSignIn, refusesAct, PAGE_SIGN_IN_CHANGED_ACT } from './pageSignIn';
 
 const KEY = 'workstation_token';
 //  W1253 - the refresh token the sign-in hands out beside the access token (lib/auth.ts renews a session with it)
@@ -184,6 +186,13 @@ let installed = false;
 export function installAuth(): void {
   if (installed) return;
   installed = true;
+  //  W1750 (FU-2031) - A PAGE LEFT OPEN ACROSS ANOTHER TAB'S SIGN-IN ACTS FOR NOBODY. The sign-in this page load acts for
+  //  is held from here (lib/pageSignIn.ts); once another tab signs in as someone else, or out, both wrappers below refuse
+  //  every act (an /api call that is not GET or HEAD, but the sign-in routes) in the browser, before anything reaches the
+  //  network: axios with an error whose response is 409 and the sentence, fetch with a Response(409) that carries it. A
+  //  read is let through (it answers for the account signed in now, and App.tsx's shell shows none of it). The renewal's
+  //  own send (sendRaw) is not wrapped: it carries the token it renews.
+  installPageSignIn();
   // §14 (W317) — the documented 401→/login redirect is REAL now: a session that expires (or a
   // token that was revoked) lands the user on the login page instead of an app full of silently
   // failing calls. The login page itself is exempt so its own error text keeps working.
@@ -194,6 +203,11 @@ export function installAuth(): void {
   // W1253 - and first, one silent refresh (retryToken); only a 401 it could not cure goes to sign in (ended401).
   type Sent = { _w1253SentWith?: string | null; _w1253Again?: boolean };
   axios.interceptors.request.use(cfg => {
+    if (refusesAct(cfg.method, cfg.url ?? '')) {   // W1750 - not sent: the page's sign-in changed in another tab
+      const data = { detail: PAGE_SIGN_IN_CHANGED_ACT };
+      return Promise.reject(new AxiosError(PAGE_SIGN_IN_CHANGED_ACT, 'ERR_PAGE_SIGN_IN_CHANGED', cfg, null,
+        { data, status: 409, statusText: 'Conflict', headers: {}, config: cfg } as AxiosResponse));
+    }
     const t = getToken();
     if (t && (cfg.url ?? '').startsWith('/api')) {
       cfg.headers = cfg.headers ?? {};
@@ -236,6 +250,12 @@ export function installAuth(): void {
   sendRaw = origFetch;
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+    //  W1750 - an act is answered here, in the browser, once the page's sign-in changed in another tab: nothing is sent
+    const method = init?.method ?? (typeof Request !== 'undefined' && input instanceof Request ? input.method : 'GET');
+    if (refusesAct(method, url)) {
+      return new Response(JSON.stringify({ detail: PAGE_SIGN_IN_CHANGED_ACT }),
+                          { status: 409, headers: { 'Content-Type': 'application/json' } });
+    }
     const t = getToken();
     //  W1253 - a call that may be sent again keeps a copy of its Request, whose body the first send uses up
     const spare = t && url.startsWith('/api') && typeof Request !== 'undefined' && input instanceof Request ? input.clone() : input;

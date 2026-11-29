@@ -7,7 +7,8 @@ These endpoints replace simulated/hardcoded pages with real AI execution:
   POST /api/v1/factory/produce    — generate a production artifact (AI)
   POST /api/v1/incubator/evolve   — prompt tournament: N variations → scored → ranked
   GET  /api/v1/intelligence/insights   — portfolio-derived insights (no random)
-  GET  /api/v1/intelligence/forecasts  — AI-written 90-day forecast for the portfolio
+  GET  /api/v1/intelligence/forecasts  — the stored 90-day forecast for the portfolio (composes nothing: W1712)
+  POST /api/v1/intelligence/forecasts  — compose the forecast (AI-written) and store it
 """
 from __future__ import annotations
 
@@ -932,26 +933,41 @@ async def intelligence_insights() -> dict:
         }
 
 
+#  W1712 (FU-1871, FU-1905) - A READ COMPOSES NOTHING AND WRITES NOTHING. The GET ran a model and rewrote its cache
+#  whenever the cache was an hour old, so a link followed from another site, or a reader, spent work and wrote. The GET
+#  now answers the stored forecast, or says none has been composed and that a POST composes one; the POST (a new
+#  method on the same path; nothing in the pages calls the route, so nothing breaks) composes it and stores it whole.
+FORECAST_NONE = ("No forecast has been composed: a GET composes nothing. POST /api/v1/intelligence/forecasts composes "
+                 "one from the portfolio and stores it.")
+
+
+def _forecast_path():
+    return data_path("forecasts_cache.json")
+
+
 @router.get("/api/v1/intelligence/forecasts")
 async def intelligence_forecasts() -> dict:
-    """
-    AI-written 90-day portfolio forecast.
-    Replaces the missing /api/v320/intelligence/forecasts that caused 404s.
-    Cached: re-generates at most once per hour (uses file mtime).
-    """
-    import os
-    from pathlib import Path
-
-    cache_path = data_path("forecasts_cache.json")
-    cache_path.parent.mkdir(parents=True, exist_ok=True)
-
-    # Return cached forecast if less than 1 hour old
-    if cache_path.exists() and (time.time() - cache_path.stat().st_mtime) < 3600:
+    """The stored 90-day portfolio forecast (W1712: composed by the POST; this read runs no model and writes nothing)."""
+    path = _forecast_path()
+    stored = None
+    if path.is_file():
         try:
-            return json.loads(cache_path.read_text())
-        except Exception:
-            pass
+            stored = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            stored = None
+    if not isinstance(stored, dict) or not isinstance(stored.get("forecast"), str):
+        return {"forecast": None, "composed": False, "basis": FORECAST_NONE}
+    return {**stored, "composed": True, "basis": ("the forecast as it was stored when POST "
+                                                  "/api/v1/intelligence/forecasts composed it; this read composes "
+                                                  "nothing")}
 
+
+@router.post("/api/v1/intelligence/forecasts")
+async def compose_intelligence_forecast() -> dict:
+    """AI-written 90-day portfolio forecast, composed and stored (W1712: the GET reads it).
+    Replaces the missing /api/v320/intelligence/forecasts that caused 404s."""
+    from agentic_core.config import atomic_write_json, store_lock
+    projects = []
     try:
         from agentic_core.projects.api import _all_projects
         projects = _all_projects()
@@ -980,11 +996,13 @@ async def intelligence_forecasts() -> dict:
         "served_by": _fr.get("served_by"),
         "is_external": bool(_fr.get("is_external")),
         "generated_at": time.time(),
-        "portfolio_size": len(projects) if 'projects' in dir() else 0,
-        "valid_until": time.time() + 3600,
+        "portfolio_size": len(projects),
     }
-    cache_path.write_text(json.dumps(result, indent=2))
-    return result
+    path = _forecast_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with store_lock(path):                              # W1712 - written whole, never torn
+        atomic_write_json(path, result)
+    return {**result, "composed": True}
 
 
 # ── Reactor (composite) ─────────────────────────────────────────────────────────

@@ -19,6 +19,7 @@ import { bodyOrNull, bodyDetail } from '../../lib/api';   // W982; W1013: bodyDe
 import { Card, Button } from '@workstation/ui';
 import { Radio, Loader2, AlertCircle, ShieldCheck, Send, Inbox, Users } from 'lucide-react';
 import { Technical } from '../TechnicalDetails';   // W1257 - how the feed is carried is a technical label
+import { PAGE_SIGN_IN_CHANGED_EVENT } from '../../lib/pageSignIn';   // W1750
 
 interface HubMsg {
   id: string; timestamp: string; sender_id: string; sender_role: string;
@@ -101,7 +102,17 @@ const AgentHubPanel: React.FC = () => {
         }
       } catch { silenceIsRight('a hub stream frame that is not a message (a heartbeat or a gap) has nothing to render')(); }
     };
-    return () => { es.close(); if (pollRef.current) clearInterval(pollRef.current); };
+    //  W1750 (FU-2031) - a stream opened for the last person feeds nobody once another tab signs in as someone else
+    const onSignInChanged = () => {
+      es.close();
+      if (pollRef.current) { clearInterval(pollRef.current); pollRef.current = null; }
+      setFeedMode('off');
+    };
+    window.addEventListener(PAGE_SIGN_IN_CHANGED_EVENT, onSignInChanged);
+    return () => {
+      window.removeEventListener(PAGE_SIGN_IN_CHANGED_EVENT, onSignInChanged);
+      es.close(); if (pollRef.current) clearInterval(pollRef.current);
+    };
   }, []);
 
   const post = async () => {

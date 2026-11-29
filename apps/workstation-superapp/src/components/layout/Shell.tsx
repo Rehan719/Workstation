@@ -7,6 +7,7 @@ import { CommandPalette } from './CommandPalette';
 import { FourthColumn } from './FourthColumn';
 import { useStore } from '@workstation/shared';
 import { useResilientWebSocket } from '../../hooks/useResilientWebSocket';
+import { getToken } from '../../lib/auth';
 import { Panel, PanelGroup, PanelResizeHandle, type ImperativePanelHandle } from 'react-resizable-panels';
 import { AvatarWidget } from '../avatar/AvatarWidget';
 import { VoiceVisualizer } from '../avatar/VoiceVisualizer';
@@ -33,6 +34,15 @@ function useIsMobile(): boolean {
   }, []);
   return mobile;
 }
+
+//  W1712 (FU-1896) - the stream socket's protocols: the fixed one the server selects, and the access token beside it
+//  (never in the URL), read at every connect so a reconnect sends the token held now. Sign-in off: the token, if any,
+//  is not asked for and the server selects the fixed protocol all the same.
+export const STREAM_PROTOCOL = 'workstation.streams.v1';
+export const streamProtocols = (): string[] => {
+  const token = getToken();
+  return token ? [STREAM_PROTOCOL, token] : [STREAM_PROTOCOL];
+};
 
 export const Shell: React.FC<ShellProps> = ({ children }) => {
   const activeTab = useStore(state => state.currentTab);
@@ -91,7 +101,7 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
     if (data.type === 'SYSTEM_VITALS') {
       updateSystemVitals(data.payload);
     }
-  });
+  }, streamProtocols);
 
   const isMobile = useIsMobile();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);

@@ -34,12 +34,12 @@ app = FastAPI(
     version="1.0.0",
 )
 
+#  W1712 (FU-1855) - with CORS_ORIGINS unset or empty, only the local origins (localhost, 127.0.0.1, [::1], any port)
+#  may read the answers, never '*'; an explicit list is read as before (request_guard.cors_arguments)
+from agentic_core.request_guard import cors_arguments as _cors_arguments  # noqa: E402
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    **_cors_arguments(settings.cors_origins),
 )
 
 
@@ -873,22 +873,71 @@ async def claude_status():
 
 # ── Real-time vitals WebSocket ────────────────────────────────────────────────
 
+#  W1712 (FU-1896) - THE STREAM SOCKET ASKS WHO IS LISTENING, with sign-in on. The page offers two protocols in
+#  Sec-WebSocket-Protocol: the fixed one, which the server selects on accept, and its access token (never in the URL,
+#  which an access log keeps; never echoed: the server selects the fixed one). The token is checked as get_current_user
+#  checks a bearer: an access token of its own account, its sign-in not ended (W1503), access not revoked (W1672); an
+#  API key or a refresh token is not taken. Otherwise the socket is closed with 1008 before it is accepted. Review 1:
+#  the socket keeps what W1703's held_sign_in keeps for the hub's stream (the token's claims, never the token) and is
+#  judged at every broadcast by held_sign_in.ended against the accounts store read once for the broadcast (its expiry,
+#  its account, its generation and chain, access revoked), so one whose sign-in ends while it is open is closed then.
+#  With sign-in off nothing is asked, as before.
+STREAM_PROTOCOL = "workstation.streams.v1"
+
+
+def _offered_protocols(websocket) -> list[str]:
+    raw = ",".join(websocket.headers.getlist("sec-websocket-protocol"))
+    return [p.strip() for p in raw.split(",") if p.strip()]
+
+
+async def _stream_listener(token):
+    """The account a socket's token admits, as get_current_user admits a bearer; None for anything else."""
+    from agentic_core.auth import core as _core
+    if not isinstance(token, str) or not token or token.startswith(_core.API_KEY_MARK):
+        return None
+    try:
+        user = await _core.get_current_user(token=token, request=None)
+    except Exception:                                  # noqa: BLE001 - every refusal of the token is a refusal here
+        return None
+    return user if isinstance(user, dict) else None
+
+
 class _VSManager:
     def __init__(self):
         self.connections: list[WebSocket] = []
+        self._held: dict = {}                          # W1712 - id(socket) -> held_sign_in.held(): claims, no token
 
-    async def connect(self, ws: WebSocket):
-        await ws.accept()
+    async def connect(self, ws: WebSocket, subprotocol=None, token=None):
+        from agentic_core.auth import held_sign_in as _held1712
+        await ws.accept(subprotocol=subprotocol)
         self.connections.append(ws)
+        #  an access token's claims (W1703's held(); the handshake refuses an API key); None with sign-in off
+        hold = _held1712.held(token, {}) if token else None
+        if hold is not None:
+            self._held[id(ws)] = hold
 
     def disconnect(self, ws: WebSocket):
         self.connections.discard(ws) if hasattr(self.connections, 'discard') else None
         if ws in self.connections:
             self.connections.remove(ws)
+        self._held.pop(id(ws), None)
 
     async def broadcast(self, payload: dict):
+        from agentic_core.auth import held_sign_in as _held1712
         dead = []
+        accounts = None
         for ws in list(self.connections):
+            hold = self._held.get(id(ws))
+            if hold is not None and accounts is None:   # read once a broadcast, as the hub's stream reads it
+                from agentic_core.api.agent_hub import _accounts_now
+                accounts = _accounts_now()
+            if hold is not None and _held1712.ended(hold, accounts) is not None:
+                try:                                   # W1712 - its sign-in ended while it was open
+                    await ws.close(code=1008)
+                except Exception:
+                    pass
+                dead.append(ws)
+                continue
             try:
                 await ws.send_json(payload)
             except Exception:
@@ -901,7 +950,17 @@ _ws = _VSManager()
 
 @app.websocket("/api/v154/ws/streams")
 async def ws_stream(websocket: WebSocket):
-    await _ws.connect(websocket)
+    from agentic_core.auth.core import auth_enabled as _auth_on1712
+    offered = _offered_protocols(websocket)
+    chosen = STREAM_PROTOCOL if STREAM_PROTOCOL in offered else None
+    token = None
+    if _auth_on1712():                                 # W1712 - with sign-in on, who is listening
+        others = [p for p in offered if p != STREAM_PROTOCOL]
+        token = others[0] if chosen and len(others) == 1 else None
+        if await _stream_listener(token) is None:
+            await websocket.close(code=1008)           # before it is accepted; nothing is said of why
+            return
+    await _ws.connect(websocket, subprotocol=chosen, token=token)
     try:
         while True:
             await websocket.receive_text()

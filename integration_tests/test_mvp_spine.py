@@ -50464,7 +50464,8 @@ def test_w651_every_gateway_call_says_what_the_person_wrote_or_is_named_as_havin
     _NOTHING_TYPED = {
         ("career.py", "auto_classify_upload"): "classifies an uploaded file; the person typed nothing",
         ("religion.py", "quran_tafsir"): "takes verse numbers; the floor withholds this tool whole (W637)",
-        ("products.py", "intelligence_forecasts"): "composed from the portfolio's stored state",
+        #  CHANGED ON PURPOSE (W1712, 2026-11-28): the GET composes nothing; the POST's function composes the forecast
+        ("products.py", "compose_intelligence_forecast"): "composed from the portfolio's stored state",
         ("products.py", "run_reactor_sim"): "a domain, a label and parameter values; no sentence a person wrote",
         ("transformation.py", "assess"): "composed from computed realisation figures",
         ("native_ai.py", "evaluate_model"): "the fixed probe set",
@@ -63163,7 +63164,13 @@ def test_w686_the_read_only_role_is_refused_every_write_and_no_read(client, monk
     assert len(writes) > 150 and len(reads) > 150, (len(writes), len(reads))
     READ_ONLY = "its role is read-only"
     let_through = []
+    #  CHANGED ON PURPOSE (W1710, landed as W1712, 2026-11-28, review 1): POST /api/v1/auth/sign-out-everywhere is
+    #  every role's (a reader ends their own sign-ins: core.SIGN_OUT_EVERYWHERE_PATH), and it ends the reader's token, so
+    #  it is not driven here; test_w1710 holds that a reader may and that it ends only the caller's own sign-ins
+    assert [r["path"] for r in writes].count(auth_core.SIGN_OUT_EVERYWHERE_PATH) == 1
     for r in writes:
+        if r["path"] == auth_core.SIGN_OUT_EVERYWHERE_PATH:
+            continue
         got = client.request(r["method"], _re.sub(r"\{[^}]+\}", "x", r["path"]), headers=reader)
         if got.status_code != 403 or READ_ONLY not in got.text:
             let_through.append(f"{r['method']} {r['path']} -> {got.status_code}")
@@ -75927,8 +75934,11 @@ def test_w878_a_document_says_which_metrics_are_measured_and_what_would_measure_
             assert client.get(m.group(1)).status_code == 200, (r["metric"], m.group(1))
     states = {r["metric"]: r["state"] for r in rows}
     #  what the row named as unmeasured is said as unmeasured
-    for absent in ("A person completing a task", "A person returning", "Real-money revenue", "Customers who pay"):
+    #  CHANGED ON PURPOSE (W1710, landed as W1712, 2026-11-28): a person returning is counted from sign-in days now,
+    #  PARTLY (GET /api/v1/auth/returns), with its limit said; test_w1710 holds it
+    for absent in ("A person completing a task", "Real-money revenue", "Customers who pay"):
         assert states.get(absent) == "NOT MEASURED", (absent, states.get(absent))
+    assert states.get("A person returning") == "PARTLY", states.get("A person returning")
     assert "virtual WST" in doc and "Owner" in doc
 
 
@@ -99659,8 +99669,9 @@ fi
                  "stop the page's request.",
                  "With sign-in on, every route except those docs/PUBLIC_ROUTES.json makes public on purpose acts only on "
                  "a request that carries a token, which a page from another site does not hold.",
+                 #  CHANGED ON PURPOSE (W1712, 2026-11-28): with sign-in on the stream socket asks for a sign-in
                  "A program can still send failed sign-ins, and five for one name block that name's sign-in for up to "
-                 f"15 minutes, and the stream socket answers a program that asks ({origin_id}).",
+                 f"15 minutes ({origin_id}).",
                  "`jwt_secret.key` under DATA_DIR", "Nothing sets it", "only its hash is stored",
                  "The password is never kept in a file of its own; the signing secret's own file is on the data disk",
                  "A users store that is not there, or cannot be read whole, is refused",
@@ -99760,6 +99771,12 @@ fi
     remove = titled("No command removes an account from the users store, so an unwanted one is removed only by editing "
                     "users.json by hand")
     for r in (left, origin, remove):
+        #  CHANGED ON PURPOSE (W1710, built in merged round M02 and landed as W1712, 2026-11-28): the users store's
+        #  row is built (the boot never writes over a store it cannot read); test_w1710 holds it
+        if r is left and r["status"] == "done":
+            assert (r.get("closed_by"), r.get("because"), r["slot"], bool(r.get("owner_gated"))) == (
+                "W1712", "built", "P4.1", False), r
+            continue
         if r is remove and r["status"] == "done":        # W1198 closed it as built; test_w1198 holds the command
             assert (r.get("closed_by"), r.get("because"), r["slot"], bool(r.get("owner_gated"))) == (
                 "W1198", "built", "P4.1", False), r
@@ -101351,9 +101368,12 @@ def test_w1198_fu1836_an_account_is_removed_with_remove_account_which_reads_the_
     assert r.returncode == 0 and r.stdout.startswith(shown) and said_right(r.stdout[len(shown):]), (
         r.returncode, r.stdout[-700:], r.stderr[-700:])
     after = folder()
-    assert sorted(after) == sorted(before), ("the command wrote an event or a file of its own",
-                                            sorted(set(after) ^ set(before)))
-    assert [k for k in after if after[k] != before[k]] == ["users.json"], "something beside the users store changed"
+    #  CHANGED ON PURPOSE (W1711, landed as W1712, 2026-11-28): the command records the removed name in the names'
+    #  history beside the users store (agentic_core/auth/names.py), so a removed name goes to no one else
+    assert sorted(after) == sorted(set(before) | {"names_history.json"}), (
+        "the command wrote an event or a file of its own", sorted(set(after) ^ set(before)))
+    assert [k for k in after if after[k] != before.get(k)] == ["names_history.json", "users.json"], (
+        "something beside the users store and the names' history changed")
     assert json.loads(store.read_text(encoding="utf-8")) == {"admin": users["admin"], "bob": users["bob"]}, (
         "another account changed, or alice or the key is still there")
 
@@ -101407,8 +101427,10 @@ def test_w1198_fu1836_an_account_is_removed_with_remove_account_which_reads_the_
         assert folder() == held, "a store locked by another writer was written"
         r = own_process(code="import agentic_core.config as c; real = c.store_lock; c.store_lock = lambda p: real(p, "
                         "timeout=0.2); " + first)            # remove() called first, the same lock held
+        #  CHANGED ON PURPOSE (W1710, landed as W1712, 2026-11-28): core's import writes nothing over a store that
+        #  exists, so it takes no lock and succeeds; remove() is then refused under the lock, as before
         assert r.returncode == 0 and "(None, 'the users store stayed locked by another writer (" in r.stdout and (
-            "core not imported" in r.stdout), (r.returncode, r.stdout[-500:], r.stderr[-500:])
+            "core imported" in r.stdout or "core not imported" in r.stdout), (r.returncode, r.stdout[-500:])
         assert folder() == held, "remove(), called first, wrote a store locked by another writer"
     finally:
         lock.unlink()
@@ -104990,7 +105012,9 @@ def test_w1203_a_model_becomes_the_default_only_when_an_administrator_promotes_a
     rt["during"]["w1203-race"] = lambda: (in_read.set(), release.wait(10))
 
     async def _race():
-        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=client.app), base_url="http://w1203.test") as ac:
+        #  CHANGED ON PURPOSE (W1712's review 2, 2026-11-28): the local default refuses a dotted Host that is not local
+        #  under /api/ (a name rebound to 127.0.0.1 sends no Sec-Fetch header over http), so the client names one label
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=client.app), base_url="http://w1203") as ac:
             task = asyncio.ensure_future(ac.post(pre + "/lifecycle/promote", json={"model": "w1203-race"}))
             for _ in range(500):
                 if in_read.is_set():
@@ -106210,7 +106234,9 @@ def test_w1202_fu1835_through_the_tunnel_no_page_from_another_origin_or_host_act
         else:
             monkeypatch.setenv("CORS_ORIGINS", cors)
         assert not rg.guard_state().on, ("the guard acts without its own setting", cors)
-        stop_runs(client, EVIL, ("guard off, CORS_ORIGINS", cors))
+        #  CHANGED ON PURPOSE (W1712, 2026-11-28): with neither setting the release machine's guard is off and its
+        #  local default runs, which refuses a page of another site (test_w1712 holds it), so a program is driven here
+        stop_runs(client, {}, ("guard off, CORS_ORIGINS", cors))
         assert client.get("/health", headers=EVIL).status_code == 200
     monkeypatch.delenv("CORS_ORIGINS", raising=False)
     caplog.set_level(logging.WARNING, logger="workstation.request_guard")
@@ -106221,7 +106247,10 @@ def test_w1202_fu1835_through_the_tunnel_no_page_from_another_origin_or_host_act
         monkeypatch.setenv(HOSTS, hosts)
         state = rg.guard_state()
         assert not state.on, ("the guard acts on a setting it could not read", page, hosts)
-        stop_runs(client, EVIL, ("guard off", page, hosts))
+        #  CHANGED ON PURPOSE (W1712 and its review 1, 2026-11-28): an empty setting runs the local default, and so does
+        #  an entry the guard cannot read (it fails closed), which refuses EVIL (test_w1712 holds it), so a program is
+        #  driven here
+        stop_runs(client, {}, ("guard off", page, hosts))
         if page.strip():
             assert state.reason and ("not scheme://host[:port]" in state.reason or "not a host name" in state.reason), (
                 page, hosts, state.reason)
@@ -106287,9 +106316,13 @@ def test_w1202_fu1835_through_the_tunnel_no_page_from_another_origin_or_host_act
     assert "content-type" not in {k.lower() for k in got.request.headers}, got.request.headers
     refused(got, 403, "a page's registration")
     assert store.read_bytes() == before, "the refused registration changed the users store"
-    monkeypatch.setenv(PAGE, "")                         # ...where the guard off does not answer the same request
-    made = tunnel.post("/api/v1/auth/register", content=sent.encode("utf-8"), headers=EVIL)
-    assert "refused_by" not in made.text, ("the leg could not fail: the guard answers with its setting empty",
+    #  CHANGED ON PURPOSE (W1712 and its review 1, 2026-11-28): an empty setting, and one the guard cannot read, run
+    #  the local default now, which refuses the same request; the guard wholly off is a state no setting makes, so it
+    #  is stood in for this one request alone
+    with monkeypatch.context() as off:                   # ...where the guard off does not answer the same request
+        off.setattr(rg, "guard_state", lambda environ=None: rg.GuardState(False))
+        made = tunnel.post("/api/v1/auth/register", content=sent.encode("utf-8"), headers=EVIL)
+    assert "refused_by" not in made.text, ("the leg could not fail: the guard answers when wholly off",
                                            made.status_code, made.text[:200])
     store.write_bytes(before)                            # whatever the route itself did with it
     monkeypatch.setenv(PAGE, TUNNEL)
@@ -106396,11 +106429,13 @@ def test_w1202_fu1835_through_the_tunnel_no_page_from_another_origin_or_host_act
     for said in ("a request with no Origin: a program", "a preflight (OPTIONS)",
                  "a page's cross-site GET still runs, though the page cannot read its answer, when it is a link followed "
                  "from another site or comes from a browser that sends no Sec-Fetch headers",
-                 "GET /api/v1/qep/adaptation/registry saves its store when it is read, until W1220",
-                 "GET /api/v1/intelligence/forecasts makes a gateway call and rewrites its cache, at most once an hour",
-                 "GET /api/v1/cca/impact/{cca_id} makes a gateway call for a change whose id is known",
+                 #  CHANGED ON PURPOSE (W1712, 2026-11-28): no read acts now, and unset or empty runs the local default
+                 "GET /api/v1/qep/adaptation/registry answers the registry from memory and saves nothing",
+                 "GET /api/v1/intelligence/forecasts answers the stored forecast, which a POST composes",
+                 "GET /api/v1/cca/impact/{cca_id} answers the change's stored assessment, which a POST to "
+                 "/api/v1/cca/{cca_id}/impact composes",
                  "a stream socket under such a Host is closed with code 1008 before it is accepted, with no sentence",
-                 "Unset or empty, the guard is off, in silence",
+                 "Unset or empty, the release machine's guard is off and its LOCAL DEFAULT runs instead",
                  "It is never keyed on CORS_ORIGINS", "the membrane, which observes only what reaches the app, does "
                  "not observe it", "a split deployment"):
         assert said in module, ("the module does not say", said)
@@ -106411,10 +106446,14 @@ def test_w1202_fu1835_through_the_tunnel_no_page_from_another_origin_or_host_act
     rows = {r.get("id"): r for r in json.loads(read("docs/FOLLOWUPS.json"))["items"] if isinstance(r, dict)}
     local = [r for r in rows.values() if r.get("title", "").startswith("With CORS_ORIGINS unset, or set by a .env "
                                                                          "copied from .env.example, the Owner's own")]
-    assert len(local) == 1 and local[0]["status"] == "open", ("the local platform's row is not open", local)
+    #  CHANGED ON PURPOSE (W1712, 2026-11-28): the local platform's row is built by W1712 (its local default)
+    assert len(local) == 1 and (local[0]["status"], local[0].get("closed_by")) in (("open", None), ("done", "W1712")), (
+        "the local platform's row is neither open nor closed by W1712", local)
     reads = [r for r in rows.values() if r.get("title", "").startswith("Three GET routes act when a link from another "
                                                                          "site is followed through the tunnel")]
-    assert len(reads) == 1 and (reads[0]["status"], reads[0]["slot"], reads[0]["severity"]) == ("open", "P4.1", "low"), (
+    #  CHANGED ON PURPOSE (W1712, 2026-11-28): the reads' row is built by W1712 (no read composes or writes)
+    assert len(reads) == 1 and (reads[0]["status"], reads[0]["slot"], reads[0]["severity"]) in (
+        ("open", "P4.1", "low"), ("done", "P4.1", "low")) and reads[0].get("closed_by") in (None, "W1712"), (
         "the reads' row is not registered open on P4.1, low", reads)
     for said in ("GET /api/v1/intelligence/forecasts", "GET /api/v1/cca/impact/CCA_ID", "a GET calls no gateway and "
                  "writes nothing", "Sec-Fetch-Mode not navigate"):
@@ -106426,19 +106465,19 @@ def test_w1202_fu1835_through_the_tunnel_no_page_from_another_origin_or_host_act
                  "browser cannot act through the tunnel either",
                  "a setting the release machine alone is given: the tunnel's two origins in WORKSTATION_PAGE_ORIGINS, "
                  "http://localhost:8800 and http://127.0.0.1:8800, so the page works opened either way",
-                 f"So the Owner's own local platform is not changed by it ({local[0]['id']}).",
+                 #  CHANGED ON PURPOSE (W1712, 2026-11-28): the local default runs on the Owner's own platform, and no
+                 #  read composes or writes
+                 f"the same check runs as its local default since W1712 ({local[0]['id']})",
                  "A page of another site cannot have the browser read the platform's API by an image or a fetch either.",
                  "A link followed from another site still opens, and its read still runs, though the page cannot read "
-                 "the answer, and three reads act when they run: GET /api/v1/qep/adaptation/registry saves its store, "
-                 "until W1220; GET /api/v1/intelligence/forecasts makes a gateway call and rewrites its cache, at most "
-                 "once an hour; and GET /api/v1/cca/impact/CCA_ID makes a gateway call for a change whose id is known "
-                 f"({reads[0]['id']}).",
+                 f"the answer; since W1712 no read composes or writes ({reads[0]['id']})",
                  "A program on the computer still acts, since it sends no Origin, which is why sign-in is turned on "
                  "right after the password.",
                  "While the tunnel is open and sign-in is off, anything on the Owner's computer that opens the "
                  "forwarded port acts as the platform's administrator.",
+                 #  CHANGED ON PURPOSE (W1712, 2026-11-28): with sign-in on the stream socket asks for a sign-in
                  "A program can still send failed sign-ins, and five for one name block that name's sign-in for up to "
-                 "15 minutes, and the stream socket answers a program that asks (FU-1835)."):
+                 "15 minutes (FU-1835)."):
         assert said in seven, ("step 7 does not say", said)
     for gone in ("while sign-in is off the platform acts on those requests as for the administrator, making an account "
                  "included, and its stream socket and a host name rebound to 127.0.0.1 on the Owner's computer, where "
@@ -107494,8 +107533,8 @@ def test_w1210_every_duration_is_read_from_the_monotonic_clock(client, monkeypat
         "agentic_core/config.py": ("_time.time() - _os.path.getmtime(", "the age of a lock file's mtime"),
         "agentic_core/api/organism_status.py": ("recent_cutoff = _time.time() - 30 * 86400",
                                                 "a cutoff against stored stamps"),
-        "agentic_core/api/products.py": ("(time.time() - cache_path.stat().st_mtime) < 3600",
-                                         "the age of a cache file's mtime"),
+        #  CHANGED ON PURPOSE (W1712, 2026-11-28, review 1): products.py's forecast had an hour's cache by its file's
+        #  mtime; the GET now answers the stored forecast and the POST composes it (FU-1871), so no age is read there
         "agentic_core/api/economy.py": ("_time.time() - float(cl.get(\"at_epoch\") or 0)",
                                         "the age of a stored settle-claim stamp"),
         "agentic_core/gaas/v5/circuit_breaker_rl.py": ("cutoff = time.time() - self.window_seconds",
@@ -108636,6 +108675,12 @@ def test_w1237_after_a_sign_in_or_sign_out_made_in_the_page_the_sidebar_says_the
     for f in shell:
         code = _code_only(f.read_text(encoding="utf-8"))
         for call in ("whoami(", "getToken(", "/api/v1/auth/me"):
+            #  CHANGED ON PURPOSE (W1712, 2026-11-28, review 1): Shell.tsx reads the token in streamProtocols alone, at each
+            #  connect of the stream socket, to offer it as the socket's sign-in (FU-1896); that is no session shown in a
+            #  panel, and test_w1712 holds it
+            if (f.name, call) == ("Shell.tsx", "getToken(") and code.count(call) == 1 and (
+                    "export const streamProtocols = (): string[] => {\n  const token = getToken();" in code):
+                continue
             assert call not in code, (f.name, call, "a panel of the shell reads the session itself: read it through useIdentity")
     #  5. the rendered test and its fixture
     t = (src / "components/layout/Sidebar.test.tsx").read_text(encoding="utf-8")
@@ -113623,7 +113668,10 @@ def test_w1501_the_owners_afternoon_rulings_of_2026_11_27_are_recorded_where_rea
             rid == "FU-1937" and r["status"] == "done" and r.get("closed_by") == "W1508") or (
             #  W1740 (2026-11-28), ON PURPOSE: the DPIA row (decision 15's) closes on its draft landing, W1756 in
             #  merged round M01, landed as W1740; the ruling's note on the row stands
-            rid == "FU-1883" and r["status"] == "done" and r.get("closed_by") == "W1740"), (
+            rid == "FU-1883" and r["status"] == "done" and r.get("closed_by") == "W1740") or (
+            #  CHANGED ON PURPOSE (W1711, landed as W1712, 2026-11-28, review 1): recovery is built as decision 13 rules
+            #  (python -m agentic_core.auth.recover_account over SSH, no email); the ruling's note on the row stands
+            rid == "FU-1931" and r["status"] == "done" and r.get("closed_by") == "W1712"), (
             rid, r["status"], "the ruling closes nothing")
         assert (r.get("note") or "").count(rm) == 1, (rid, "does not carry this round's note once")
         said = r["note"].split(rm, 1)[1]
@@ -114490,7 +114538,8 @@ def test_w1503_fu1897_a_refresh_token_is_retired_on_use_a_replay_ends_its_sign_i
     for fn, found in ((core.login, "held = users.get(form.username)"),
                       (core.refresh, "user = users.get(username) if isinstance(username, str) else None")):
         src = inspect.getsource(fn)
-        locked = re.search(r"\n( +)with _users_mutation\(\):\n\1    users = _load_users\(\)\n\1    "
+        #  CHANGED ON PURPOSE (W1710, landed as W1712, 2026-11-28): the read under the lock is the strict one
+        locked = re.search(r"\n( +)with _users_mutation\(\):\n\1    users = _load_users(?:_strict)?\(\)\n\1    "
                            + re.escape(found) + r"\n((?:\1    .*\n|\n)*)", src)
         assert locked and "_save_users(users)" in locked.group(2), (
             fn.__name__, "the record is not read again, checked and written whole under the store's lock")
@@ -121786,8 +121835,12 @@ def test_w1691_a_renewal_answered_after_a_change_of_who_is_signed_in_stores_noth
     setters = re.compile(r"import \{[^}]*\b(?:setToken|clearToken|setRefreshToken)\b[^}]*\} from '[./]*(?:lib/)?auth'")
     holders = sorted(f for f, c in code.items()
                      if setters.search(c) or "'workstation_token'" in c or "'workstation_refresh'" in c)
-    assert holders == ["components/layout/Sidebar.tsx", "lib/auth.ts", "lib/useIdentity.ts", "pages/Login.tsx"], (
-        "a token is stored or removed from a file this guard has not read", holders)
+    #  CHANGED ON PURPOSE (W1750, landed as W1712, 2026-11-28, review 1): lib/pageSignIn.ts names the token's key to
+    #  READ it (the sign-in this page load acts for) and stores or removes nothing; test_w1750 holds it
+    assert holders == ["components/layout/Sidebar.tsx", "lib/auth.ts", "lib/pageSignIn.ts", "lib/useIdentity.ts",
+                       "pages/Login.tsx"], ("a token is stored or removed from a file this guard has not read", holders)
+    assert "localStorage.setItem(" not in code["lib/pageSignIn.ts"] and "localStorage.removeItem(" not in code[
+        "lib/pageSignIn.ts"] and not setters.search(code["lib/pageSignIn.ts"]), "lib/pageSignIn.ts stores a token"
     hook = code["lib/useIdentity.ts"]
     assert "setItem(" not in hook and "removeItem(" not in hook, "the identity hook writes the token it only reads"
     side = code["components/layout/Sidebar.tsx"]
@@ -125431,14 +125484,20 @@ def test_w1700_a_page_left_open_acts_only_for_its_person_a_401_after_another_tab
         assert (rows[0]["status"], rows[0].get("closed_by")) in (("open", None), ("done", "W1700")), (title, rows[0]["status"])
     left = [r for r in items if r.get("title") == ("A page left open while another tab of the browser signs in as someone "
                                                    "else still shows the last person's work until it is reloaded")]
-    assert len(left) == 1 and (left[0]["slot"], left[0]["severity"], left[0]["status"]) == ("P4.1", "low", "open") and (
+    #  CHANGED ON PURPOSE (W1750, landed as W1712, 2026-11-28): the row is built (the shell around the routed pages);
+    #  test_w1750 holds it
+    assert len(left) == 1 and (left[0]["slot"], left[0]["severity"]) == ("P4.1", "low") and (
+        left[0]["status"], left[0].get("closed_by")) in (("open", None), ("done", "W1712")) and (
         FE + "components/layout/WorkspaceSync.tsx" in left[0]["files"]), ("the row part 2 registers", left)
     #    review 2: every other page's acts, by the review's census (an administrator's act, or what was typed kept in the
     #    next person's account): their own row, open
     acts = [r for r in items if r.get("title") == (
         "A page left open while another tab of the browser signs in as someone else still sends its acts under the next "
         "person's sign-in, an administrator's included, on every page but My Work and Settings")]
-    assert len(acts) == 1 and (acts[0]["slot"], acts[0]["severity"], acts[0]["status"]) == ("P4.1", "high", "open"), (
+    #  CHANGED ON PURPOSE (W1750, landed as W1712, 2026-11-28): the row is built (lib/pageSignIn.ts and the token
+    #  layer's two wrappers); test_w1750 holds it
+    assert len(acts) == 1 and (acts[0]["slot"], acts[0]["severity"]) == ("P4.1", "high") and (
+        acts[0]["status"], acts[0].get("closed_by")) in (("open", None), ("done", "W1712")), (
         "the row part 2 registers for the other pages' acts", acts)
     for rel in ("pages/enterprise/BoardOfDirectors.tsx", "components/DomainTool.tsx", "pages/synthesis/GenesisJourney.tsx",
                 "components/FeedbackBox.tsx", "pages/marketplace/LivingMarketplace.tsx"):
@@ -132690,3 +132749,1160 @@ def test_w1813_the_childrens_pack_is_decided_whole_and_every_tool_is_held_on_a_s
         text = f.read_text(encoding="utf-8")
         assert not re.search(r"(?:AUTH_ENABLED|AI_ALLOW_EXTERNAL|SELF_SERVE_SIGNUP|REAL_MONEY_ENABLED|"
                              r"SOLE_TRADER_PACK_ENABLED)\s*=", text), f.name
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  M02 (integrated as W1712) - the security and isolation round: W1712, W1750, W1710, W1711, one guard each
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def _m02_rows_by_title(prefix):
+    import json
+    import pathlib
+    reg = json.loads((pathlib.Path(__file__).resolve().parents[1] / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
+    return [r for r in reg["items"] if isinstance(r, dict) and str(r.get("title", "")).startswith(prefix)]
+
+
+def _m02_switches_stay_off(rels):
+    """No file the round writes sets a switch: AUTH_ENABLED, SELF_SERVE_SIGNUP(_ENABLED), AI_ALLOW_EXTERNAL,
+    REAL_MONEY_ENABLED or SOLE_TRADER_PACK_ENABLED are given a value only by a test's monkeypatch (an environment line,
+    an export, os.environ or putenv; a sentence that names a value is not a setting)."""
+    import pathlib
+    import re
+    root = pathlib.Path(__file__).resolve().parents[1]
+    names = r"(AUTH_ENABLED|SELF_SERVE_SIGNUP(?:_ENABLED)?|AI_ALLOW_EXTERNAL|REAL_MONEY_ENABLED|SOLE_TRADER_PACK_ENABLED)"
+    line_set = re.compile(r"^\s*(?:export\s+|ENV\s+)?" + names + r"\s*[=\s]\s*['\"]?(?:true|1|yes|on)\b", re.I | re.M)
+    code_set = re.compile(r"os\.environ\[\s*['\"]" + names + r"['\"]\s*\]\s*=(?!=)|(?:os\.environ\.setdefault|putenv)\("
+                          r"\s*['\"]" + names)
+    for rel in rels:
+        text = (root / rel).read_text(encoding="utf-8")
+        hit = line_set.search(text) or code_set.search(text)
+        assert not hit, (rel, "sets a switch", hit.group(0) if hit else None)
+
+
+def _m02_vitest(root, rel, prefix, tmp_path):
+    """Run one vitest file alone (--no-cache); answer {case title: status} for the cases whose title starts with prefix.
+    None where the frontend's runner is not installed (the backend CI job installs no node modules)."""
+    import json
+    import pathlib
+    import shutil
+    import subprocess
+    app_dir = root / "apps" / "workstation-superapp"
+    runner = next((p_ for p_ in (app_dir / "node_modules/vitest/vitest.mjs", root / "node_modules/vitest/vitest.mjs")
+                   if p_.is_file()), None)
+    node = shutil.which("node")
+    if runner is None or node is None:
+        return None
+    report = tmp_path / (pathlib.Path(rel).name + ".json")
+    ran = subprocess.run([node, str(runner), "run", "--no-cache", "--no-file-parallelism", "--maxWorkers=1",
+                          "--minWorkers=1", "--reporter=json", f"--outputFile={report}", "src/" + rel], cwd=app_dir,
+                         capture_output=True, text=True, timeout=600)
+    assert report.is_file(), (rel, "wrote no report", ran.returncode, ran.stdout[-1500:], ran.stderr[-1500:])
+    res = json.loads(report.read_text(encoding="utf-8"))
+    cases = {c["title"]: c["status"] for t in res["testResults"] for c in t["assertionResults"]}
+    assert ran.returncode == 0 and res["numFailedTests"] == 0, (rel, "did not pass", {k: v for k, v in cases.items()
+                                                                                      if v != "passed"},
+                                                                ran.stdout[-1500:])
+    return {k: v for k, v in cases.items() if k.startswith(prefix)}
+
+
+def test_w1712_no_page_of_another_site_acts_on_the_owners_own_platform_a_read_writes_nothing_and_the_socket_asks(
+        client, tmp_path, monkeypatch, caplog):
+    """W1712 (P4.1, a security round): four rows, found by title. FU-1855 "With CORS_ORIGINS unset, or set by a .env
+    copied from .env.example, the Owner's own local platform takes a write from a page of any site while sign-in is
+    off"; FU-1896 "The stream socket takes no sign-in token even with sign-in on, ..."; FU-1871 "Two reading routes run
+    a model, ..."; FU-1905 "Three GET routes act when a link from another site is followed through the tunnel while
+    sign-in is off: ...". Held through the real app (heartbeat stop patched, the gateway spied, a made-up users store):
+    L1 the local default, sign-in off, neither setting: a write with Origin http://evil.example, null, or none with
+       Sec-Fetch-Site cross-site is refused 403 and the stop never runs; the registration exploit (a JSON body with no
+       Content-Type) is refused and the users store's bytes are unchanged; a cross-site non-navigating read under /api/
+       from another site is refused; a browser's request under Host evil.example:8000 answers 400;
+    L2 still working: the Owner's pages (localhost:8000, the Vite proxy's localhost:5173 with its Host rewritten,
+       127.0.0.1, [::1]), a program with no Origin, a cross-site read whose Origin is local, a link followed, a
+       preflight; /health for every Host a program sends;
+    L3 CORS: unset, a page of another site is given no Access-Control-Allow-Origin and a local page its own origin; an
+       explicit CORS_ORIGINS is read as before, '*' set on purpose kept;
+    L4 reads compose and write nothing: GET impact, GET forecasts and GET the registry make no gateway call and leave
+       every byte of the data root as it was; each POST composes once and stores it, and the next GET answers it; a
+       second person's GET and POST on the change are 404 with nothing composed; a reader's POST is 403;
+    L5 the socket with sign-in on: no token, a refresh token, a revoked account's and an ended sign-in's token are
+       closed 1008 before accept; a live access token in Sec-WebSocket-Protocol is accepted with the fixed protocol and
+       is in no log record; a socket whose sign-in ends while open is closed at its next broadcast; sign-in off accepts
+       with none. The page offers the protocols and puts no token in a URL (a source read, and the hook's rendered
+       test, run here alone where the runner is installed);
+    L6 the release machine's guard is unchanged (W1202's shapes, two calls each); the switches stay off; the rows."""
+    import asyncio
+    import hashlib
+    import json
+    import logging
+    import pathlib
+    import re
+    import time
+    import uuid
+    import pytest
+    from starlette.testclient import TestClient
+    from starlette.websockets import WebSocketDisconnect
+    from agentic_core import app_mvp as _app
+    from agentic_core import config as _config
+    from agentic_core import request_guard as rg
+    from agentic_core.ai.gateway import gateway as _gw
+    from agentic_core.auth import core
+    from agentic_core.organism import heartbeat as _hb_mod
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    root = pathlib.Path(__file__).resolve().parents[1]
+    read = lambda rel: (root / rel).read_text(encoding="utf-8")  # noqa: E731
+    PAGE, HOSTS = rg.PAGE_ORIGINS_VAR, rg.SERVED_HOSTS_VAR
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    monkeypatch.delenv(PAGE, raising=False)
+    monkeypatch.delenv(HOSTS, raising=False)
+    monkeypatch.setattr(rg, "_STATE_CACHE", {})
+    monkeypatch.setattr(rg, "_SAID_OFF", set())
+    stops = []
+    monkeypatch.setattr(_hb_mod.heartbeat, "stop", lambda: stops.append(1))
+    calls = []
+
+    async def _spy(prompt, *a, **kw):
+        calls.append(prompt[:60])
+        return {"output": f"W1712 made-up composed text {len(calls)}", "served_by": "native", "is_external": False}
+    monkeypatch.setattr(_gw, "query_meta", _spy)
+    run = uuid.uuid4().hex[:6]
+    store = tmp_path / "users.json"
+    monkeypatch.setattr(core, "_USER_STORE", store)
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    PW = f"w1712 a made-up password {run}"
+    ROLE = {"one": "user", "two": "user", "reader": "viewer", "gone": "user", "ends": "user"}
+    names = {k: f"w1712-{k}-{run}" for k in ROLE}
+    store.write_text(json.dumps({
+        "admin": {"user_id": f"w1712-admin-{run}", "username": "admin", "role": "admin", "password_source": "owner-set",
+                  "hashed_password": core._pwd_ctx.hash(f"w1712 the admin's made-up password {run}"),
+                  "created_at": "2026-11-28T12:00:00Z", "api_keys": []},
+        **{n: {"user_id": f"{n}-id", "username": n, "role": ROLE[k], "hashed_password": core._pwd_ctx.hash(PW),
+               "created_at": "2026-11-28T12:00:00Z", "api_keys": []} for k, n in names.items()}}), encoding="utf-8")
+    STOP = "/api/v1/heartbeat/stop"
+    EVIL = {"Origin": "http://evil.example"}
+    assert not rg.guard_state().on and rg.guard_state().local, "the local default is not what runs with neither setting"
+
+    def stop_runs(c, headers, what):
+        stops.clear()
+        got = c.post(STOP, headers=headers)
+        assert got.status_code == 200 and stops == [1], (what, "did not reach the stop", got.status_code, got.text[:200])
+
+    def local_refused(got, status, what):
+        assert got.status_code == status, (what, "was not refused", got.status_code, got.text[:200])
+        body = got.json()
+        assert body.get("refused_by") == rg.LOCAL_REFUSED_BY, (what, body)
+        d = body["detail"]
+        assert d.startswith("Refused: ") and d.endswith("Nothing ran (W1712).") and "local default" in d and (
+            "WORKSTATION_PAGE_ORIGINS" in d and "the release machine's setting names its own origins" in d), (what, d)
+        return d
+
+    #  L1. THE LOCAL DEFAULT REFUSES ANOTHER SITE'S PAGE (a browser's requests go to the Owner's own host)
+    page = TestClient(_app.app, base_url="http://localhost:8000")
+    for headers, what in ((EVIL, "a page of another site"), ({"Origin": "null"}, "a page whose Origin is null"),
+                          ({"Sec-Fetch-Site": "cross-site"}, "a page of another site that sent no Origin"),
+                          ({"Origin": "http://localhost.evil.example:8000"}, "a look-alike host")):
+        for method in ("POST", "DELETE"):
+            stops.clear()
+            local_refused(page.request(method, STOP, headers=headers), 403, (what, method))
+            assert stops == [], (what, method, "ran the stop although it was refused")
+    before = store.read_bytes()
+    sent = json.dumps({"username": f"w1712-stranger-{run}", "password": "w1712 a made-up password", "role": "admin"})
+    got = page.post("/api/v1/auth/register", content=sent.encode("utf-8"), headers=EVIL)
+    assert "content-type" not in {k.lower() for k in got.request.headers}, got.request.headers
+    local_refused(got, 403, "a page's registration")
+    assert store.read_bytes() == before, "the refused registration changed the users store"
+    READ = "/api/v1/auth/status"
+    for mode in ("no-cors", "cors"):
+        local_refused(page.get(READ, headers={**EVIL, "Sec-Fetch-Site": "cross-site", "Sec-Fetch-Mode": mode}), 403,
+                      ("a page of another site's read", mode))
+        local_refused(page.get(READ, headers={"Sec-Fetch-Site": "cross-site", "Sec-Fetch-Mode": mode}), 403,
+                      ("a page of another site's image", mode))
+    rebound = local_refused(page.get(READ, headers={"Host": "evil.example:8000", "Sec-Fetch-Site": "same-origin"}), 400,
+                            "a rebound host")
+    assert "'evil.example:8000'" in rebound, rebound
+    stops.clear()
+    local_refused(page.post(STOP, headers={"Host": "evil.example:8000", "Origin": "http://localhost:8000",
+                                             "Sec-Fetch-Site": "same-origin"}), 400, "a rebound write")
+    assert stops == []
+    #  review 2: a page of a name rebound to 127.0.0.1 and served over plain http sends no Sec-Fetch header (a browser
+    #  sends them only to https or localhost); its same-origin read of the accounts list was answered. Refused now,
+    #  under /api/ and at the socket, for any dotted Host that is not local; an IP address and a one-label name are not
+    UA = {"User-Agent": "Mozilla/5.0 (made up for W1712's review 2)"}
+    for path in ("/api/v1/auth/users", READ):
+        local_refused(page.get(path, headers={**UA, "Host": "evil.example:8000"}), 400, ("a rebound read over http", path))
+        local_refused(page.get(path, headers={"Host": "evil.example"}), 400, ("a rebound read, no headers", path))
+    with pytest.raises(WebSocketDisconnect) as closed:
+        with client.websocket_connect("/api/v154/ws/streams", headers={"Host": "evil.example:8000"}):
+            pass
+    assert closed.value.code == 1008, ("a rebound name opened the stream socket", closed.value.code)
+    for host in ("workstation:8000", "testserver", "192.168.1.20:8000", "[::1]:8000", "localhost."):
+        assert page.get(READ, headers={**UA, "Host": host}).status_code == 200, ("a program's Host is refused", host)
+
+    #  L2. STILL WORKING
+    for origin in ("http://localhost:8000", "http://localhost:5173", "http://127.0.0.1:8000", "http://[::1]:8000",
+                   "https://localhost"):
+        stop_runs(page, {"Origin": origin}, ("the Owner's own page", origin))
+    stop_runs(page, {"Origin": "http://localhost:5173", "Host": "localhost:8000", "Sec-Fetch-Site": "same-origin"},
+              "the Vite dev server's proxy")
+    stop_runs(client, {}, "a program, which sends no Origin (Host testserver)")
+    stop_runs(page, {"Sec-Fetch-Site": "same-origin", "Host": "127.0.0.1:8000"}, "the Owner's page without an Origin")
+    assert page.get(READ, headers={"Origin": "http://localhost:5173", "Sec-Fetch-Site": "cross-site",
+                                     "Sec-Fetch-Mode": "cors", "Host": "127.0.0.1:8000"}).status_code == 200, (
+        "a page on localhost calling 127.0.0.1 across sites is refused")
+    assert page.get(READ, headers={"Sec-Fetch-Site": "cross-site", "Sec-Fetch-Mode": "navigate",
+                                     "Host": "localhost:8000"}).status_code == 200, "a link followed is refused"
+    stops.clear()
+    pre = page.options(STOP, headers={"Origin": "http://localhost:5173", "Access-Control-Request-Method": "POST"})
+    assert pre.status_code == 200 and "refused_by" not in pre.text and stops == [], (pre.status_code, pre.text[:200])
+    for host in ("testserver", "localhost:8000", "workstation:8000", "evil.example", "[::1]:8000"):
+        assert client.get("/health", headers={"Host": host}).status_code == 200, ("a program's Host is checked", host)
+    #  a stream socket of another origin is closed before it is accepted; the Owner's own opens
+    with pytest.raises(WebSocketDisconnect) as closed:
+        with client.websocket_connect("/api/v154/ws/streams", headers={"origin": "http://evil.example"}):
+            pass
+    assert closed.value.code == 1008, ("a page of another site opened the stream socket", closed.value.code)
+    with client.websocket_connect("/api/v154/ws/streams", headers={"origin": "http://localhost:5173"}) as ws:
+        assert ws is not None
+
+    #  L3. CORS
+    for_evil = client.get("/health", headers=EVIL)
+    assert for_evil.status_code == 200 and "access-control-allow-origin" not in {k.lower() for k in for_evil.headers}, (
+        dict(for_evil.headers))
+    own = client.get("/health", headers={"Origin": "http://localhost:5173"})
+    assert own.headers.get("access-control-allow-origin") == "http://localhost:5173", dict(own.headers)
+    monkeypatch.delenv("CORS_ORIGINS", raising=False)
+    assert _config.Settings().cors_origins == [], "an unset CORS_ORIGINS is not the local default"
+    assert rg.cors_arguments([])["allow_origin_regex"] == rg.LOCAL_ORIGIN_REGEX and rg.cors_arguments([])[
+        "allow_origins"] == []
+    from starlette.applications import Starlette
+    from starlette.middleware.cors import CORSMiddleware
+    from starlette.responses import PlainTextResponse
+    from starlette.routing import Route
+
+    def cors_for(value, origin):
+        if value is None:
+            monkeypatch.delenv("CORS_ORIGINS", raising=False)
+        else:
+            monkeypatch.setenv("CORS_ORIGINS", value)
+        inner = Starlette(routes=[Route("/", lambda r: PlainTextResponse("ok"))])
+        inner.add_middleware(CORSMiddleware, **rg.cors_arguments(_config.Settings().cors_origins))
+        return TestClient(inner).get("/", headers={"Origin": origin}).headers.get("access-control-allow-origin")
+    assert cors_for(None, "http://evil.example") is None and cors_for(None, "http://127.0.0.1:5173") == (
+        "http://127.0.0.1:5173") and cors_for(None, "http://[::1]:8000") == "http://[::1]:8000"
+    assert cors_for(None, "http://localhost.evil.example") is None
+    assert cors_for("https://app.example.com", "https://app.example.com") == "https://app.example.com"
+    assert cors_for("https://app.example.com", "http://localhost:5173") is None, "an explicit list is not read as given"
+    assert cors_for("*", "http://evil.example") in ("*", "http://evil.example"), "'*' set on purpose is not kept"
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("CORS_ORIGINS", "*")
+    assert any("CORS is set to '*' in production" in w for w in _config.Settings().validate())
+    monkeypatch.delenv("CORS_ORIGINS", raising=False)
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
+
+    #  L4. READS COMPOSE NOTHING AND WRITE NOTHING (sign-in on, in this process only)
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+
+    def token(name):
+        t = client.post("/api/v1/auth/token", data={"username": name, "password": PW})
+        assert t.status_code == 200, (name, t.status_code, t.text[:200])
+        return t.json()
+    TOK = {k: token(n) for k, n in names.items()}
+    H = {k: {"Authorization": f"Bearer {t['access_token']}"} for k, t in TOK.items()}
+    sub = client.post("/api/v1/cca/submit", headers=H["one"], json={
+        "title": f"W1712 made-up change {run}", "description": "a made-up change for the guard", "change_type":
+        "config_minor"})
+    assert sub.status_code == 200, sub.text[:300]
+    cca = sub.json().get("cca_id")
+    assert cca, sub.json()
+    #  review 1: a forecast an earlier run stored in the shared test store is not this run's (the guard failed on its
+    #  second run in one tree), so it is taken away before the reads are watched
+    from agentic_core.api import products as _products
+    _products._forecast_path().unlink(missing_ok=True)
+    data_root = _config.data_path(".").resolve()
+
+    def snapshot():
+        return {p.relative_to(data_root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                for p in sorted(data_root.rglob("*")) if p.is_file()}
+    calls.clear()
+    held = snapshot()
+    assert held, "the data root holds nothing, so the snapshot could not see a write"
+    imp = client.get(f"/api/v1/cca/impact/{cca}", headers=H["one"])
+    assert imp.status_code == 200 and imp.json()["assessment"] is None and imp.json()["composed"] is False and (
+        f"POST /api/v1/cca/{cca}/impact" in imp.json()["basis"]), imp.text[:300]
+    fc = client.get("/api/v1/intelligence/forecasts", headers=H["one"])
+    assert fc.status_code == 200 and fc.json()["forecast"] is None and "POST /api/v1/intelligence/forecasts" in (
+        fc.json()["basis"]), fc.text[:300]
+    reg = client.get("/api/v1/qep/adaptation/registry", headers=H["one"])
+    assert reg.status_code == 200 and reg.json()["count"] >= 2, reg.text[:200]
+    for who in ("two", "reader"):
+        assert client.get(f"/api/v1/cca/impact/{cca}", headers=H[who]).status_code == 404, who
+    assert client.post(f"/api/v1/cca/{cca}/impact", headers=H["two"]).status_code == 404, "another person's change"
+    assert client.post(f"/api/v1/cca/{cca}/impact", headers=H["reader"]).status_code == 403, "a reader composed"
+    assert client.post("/api/v1/intelligence/forecasts", headers=H["reader"]).status_code == 403, "a reader composed"
+    assert calls == [], ("a read, another person or a reader ran a model", calls)
+    changed = sorted(k for k in set(held) | set(snapshot()) if held.get(k) != snapshot().get(k))
+    assert changed == [], ("a read wrote under the data root", changed)
+    #  ...the POSTs compose once, and the GET answers what they stored
+    made = client.post(f"/api/v1/cca/{cca}/impact", headers=H["one"])
+    assert made.status_code == 200 and made.json()["assessment"] == "W1712 made-up composed text 1" and len(calls) == 1, (
+        made.text[:300], calls)
+    again = client.get(f"/api/v1/cca/impact/{cca}", headers=H["one"]).json()
+    assert again["assessment"] == "W1712 made-up composed text 1" and again["composed"] is True and len(calls) == 1
+    assert json.loads((data_root / "change_control" / f"{cca}.json").read_text(encoding="utf-8"))[
+        "impact_assessment_stored"]["assessment"] == "W1712 made-up composed text 1"
+    made = client.post("/api/v1/intelligence/forecasts", headers=H["one"])
+    assert made.status_code == 200 and made.json()["forecast"] == "W1712 made-up composed text 2" and len(calls) == 2
+    stored = client.get("/api/v1/intelligence/forecasts", headers=H["one"]).json()
+    assert stored["forecast"] == "W1712 made-up composed text 2" and stored["composed"] is True and len(calls) == 2
+    held = snapshot()
+    for _ in range(2):
+        client.get("/api/v1/intelligence/forecasts", headers=H["one"])
+        client.get(f"/api/v1/cca/impact/{cca}", headers=H["one"])
+        client.get("/api/v1/qep/adaptation/registry", headers=H["one"])
+    assert snapshot() == held and len(calls) == 2, "a read of a stored answer wrote or composed"
+
+    #  L5. THE SOCKET, sign-in on
+    P = _app.STREAM_PROTOCOL
+    with core._users_mutation():
+        users = json.loads(store.read_text(encoding="utf-8"))
+        core.revoke_access(users[names["gone"]], by="admin")
+        core.end_every_sign_in(users[names["ends"]])
+        core._save_users(users)
+    caplog.set_level(logging.DEBUG)
+    for offered, what in (([], "no token"), ([P], "the fixed protocol alone"),
+                          ([P, TOK["one"]["refresh_token"]], "a refresh token"),
+                          ([P, TOK["gone"]["access_token"]], "a revoked account's token"),
+                          ([P, TOK["ends"]["access_token"]], "an ended sign-in's token"),
+                          ([TOK["one"]["access_token"]], "a token without the fixed protocol"),
+                          ([P, "w1712-not-a-token"], "a made-up token")):
+        with pytest.raises(WebSocketDisconnect) as closed:
+            with client.websocket_connect("/api/v154/ws/streams", subprotocols=offered):
+                pass
+        assert closed.value.code == 1008, (what, "was accepted", closed.value.code)
+    live = TOK["one"]["access_token"]
+    with client.websocket_connect("/api/v154/ws/streams", subprotocols=[P, live]) as ws:
+        assert ws.accepted_subprotocol == P, ("the server did not select the fixed protocol", ws.accepted_subprotocol)
+    assert not [r for r in caplog.records if live in r.getMessage()], "the socket's token is in a log record"
+
+    class _Stub:
+        def __init__(self):
+            self.sent, self.closed, self.proto = [], None, "unset"
+
+        async def accept(self, subprotocol=None):
+            self.proto = subprotocol
+
+        async def send_json(self, payload):
+            self.sent.append(payload)
+
+        async def close(self, code=1000):
+            self.closed = code
+    mgr, held_open, other = _app._VSManager(), _Stub(), _Stub()
+
+    async def _drive():
+        await mgr.connect(held_open, subprotocol=P, token=TOK["two"]["access_token"])
+        await mgr.connect(other, subprotocol=P, token=live)
+        await mgr.broadcast({"type": "W1712"})
+        assert held_open.sent == [{"type": "W1712"}] and held_open.closed is None, "a live sign-in's socket was not fed"
+        with core._users_mutation():
+            users = json.loads(store.read_text(encoding="utf-8"))
+            core.end_every_sign_in(users[names["two"]])
+            core._save_users(users)
+        await mgr.broadcast({"type": "W1712 again"})
+        assert held_open.closed == 1008 and held_open.sent == [{"type": "W1712"}] and held_open not in mgr.connections, (
+            "a socket whose sign-in ended was fed at the next broadcast")
+        assert other.sent == [{"type": "W1712"}, {"type": "W1712 again"}] and other in mgr.connections
+        #  review 1: W1703's held_sign_in judges it - the claims kept, never the token, and a token past its expiry
+        assert live not in repr(mgr.__dict__) and TOK["two"]["access_token"] not in repr(mgr.__dict__), (
+            "the socket manager keeps a token")
+        from agentic_core.auth import held_sign_in as _hs
+        monkeypatch.setattr(_hs, "_clock", lambda: time.time() + 10 * 86400)
+        await mgr.broadcast({"type": "W1712 expired"})
+        monkeypatch.setattr(_hs, "_clock", time.time)
+        assert other.closed == 1008 and other not in mgr.connections and other.sent[-1] == {"type": "W1712 again"}, (
+            "a socket whose token ran out was fed")
+    asyncio.run(_drive())
+    #  ...sign-in off: nothing is asked
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    with client.websocket_connect("/api/v154/ws/streams") as ws:
+        assert ws.accepted_subprotocol is None
+    with client.websocket_connect("/api/v154/ws/streams", subprotocols=[P]) as ws:
+        assert ws.accepted_subprotocol == P
+    #  ...the page: the protocols offered, the token read at each connect, and in no URL
+    FE = "apps/workstation-superapp/src/"
+    shell = read(FE + "components/layout/Shell.tsx").replace("\r\n", "\n")
+    hook = read(FE + "hooks/useResilientWebSocket.ts")
+    assert "import { getToken } from '../../lib/auth';" in shell and "export const STREAM_PROTOCOL = " \
+        f"'{P}';" in shell, "the page's fixed protocol is not the server's"
+    assert "  }, streamProtocols);\n" in shell and "return token ? [STREAM_PROTOCOL, token] : [STREAM_PROTOCOL];" in shell
+    assert "const offered = protocols ? protocols() : undefined;" in hook and (
+        "new WebSocket(url, offered)" in hook), "the hook does not offer the protocols at each connect"
+    for src_ in (shell, hook):
+        for line in src_.splitlines():
+            if "WebSocket(" in line or "ws/streams" in line:
+                assert not re.search(r"token|[?&]t=", line.split("//")[0].replace("protocols", "")
+                                     .replace("offered", "")), ("a token in the socket's URL", line)
+    cases = _m02_vitest(root, "hooks/useResilientWebSocket.test.ts", "W1712", tmp_path)
+    if cases is not None:
+        assert cases and set(cases.values()) == {"passed"} and len(cases) >= 2, cases
+
+    #  L6. THE RELEASE MACHINE'S GUARD IS UNCHANGED; the switches; the rows
+    monkeypatch.setenv(PAGE, "http://localhost:8800,http://127.0.0.1:8800")
+    assert rg.guard_state().on and not rg.guard_state().local
+    tunnel = TestClient(_app.app, base_url="http://localhost:8800")
+    for origin in ("http://localhost:8800", "http://127.0.0.1:8800"):
+        stop_runs(tunnel, {"Origin": origin}, ("the tunnel's page", origin))
+    for headers in ({"Origin": "http://localhost:5173"}, EVIL):          # another local port is not the tunnel's page
+        stops.clear()
+        r = tunnel.post(STOP, headers=headers)
+        assert r.status_code == 403 and r.json()["refused_by"] == "W1202 request guard (FU-1835)" and stops == [], (
+            headers, r.text[:200])
+    for host in ("evil.example:8800", "workstation:8000"):
+        r = tunnel.get("/health", headers={"Host": host})
+        assert r.status_code == 400 and r.json()["refused_by"] == "W1202 request guard (FU-1835)", (host, r.text[:200])
+    #  review 1: an entry the guard cannot read fails closed - the local default runs in its place, and says why
+    for page_, hosts_ in (("w1712-not-an-origin", ""), ("http://localhost:8800", "w1712.example:443")):
+        monkeypatch.setenv(PAGE, page_)
+        monkeypatch.setenv(HOSTS, hosts_)
+        state_ = rg.guard_state()
+        assert not state_.on and state_.local and "the local default runs in its place" in state_.reason, (
+            page_, hosts_, state_.reason)
+        stops.clear()
+        r = client.post(STOP, headers=EVIL)
+        assert r.status_code == 403 and r.json()["refused_by"] == rg.LOCAL_REFUSED_BY and stops == [], (
+            "a setting the guard cannot read let a page of another site act", page_, hosts_, r.text[:200])
+        r = tunnel.get("/api/v1/dashboard/summary", headers={"Host": "w1712.example", "Sec-Fetch-Site": "none"})
+        assert r.status_code == 400 and r.json()["refused_by"] == rg.LOCAL_REFUSED_BY, (page_, r.text[:200])
+        stop_runs(client, {}, ("a program, the setting not read", page_, hosts_))
+    monkeypatch.delenv(HOSTS)
+    monkeypatch.delenv(PAGE)
+    _m02_switches_stay_off(["agentic_core/request_guard.py", "agentic_core/app_mvp.py", "agentic_core/config.py",
+                            "agentic_core/api/products.py", "agentic_core/api/change_control.py",
+                            "agentic_core/api/qep_intelligence.py", "docs/DEPLOYMENT.md", ".env.example"])
+    module = " ".join(read("agentic_core/request_guard.py").split())
+    for said in ("Unset or empty, the release machine's guard is off and its LOCAL DEFAULT runs instead (W1712, "
+                 "FU-1855)", "WHAT THE LOCAL DEFAULT REFUSES (W1712)", "A program's request, with no Sec-Fetch "
+                 "headers, is not Host-checked here", "none of the three reads that acted when they ran does"):
+        assert said in module, ("the module does not say", said)
+    for gone in ("Unset or empty, the guard is off, in silence", "Three reads act when they run"):
+        assert gone not in module, ("the module still says", gone)
+    sec = read("docs/DEPLOYMENT.md").split("## The Google Cloud deploy, step by step (P4.5)", 1)[1].split("\n## ", 1)[0]
+    seven = " ".join(re.split(r"^\*\*Step \d+\. ", sec, flags=re.M)[7].split())
+    for said in ("the same check runs as its local default since W1712 (FU-1855)", "since W1712 no read composes or "
+                 "writes (FU-1905)", "the stream socket answers only a page that offers a live sign-in's access token "
+                 "(W1712, FU-1896)"):
+        assert said in seven, ("step 7 does not say", said)
+    for gone in ("So the Owner's own local platform is not changed by it", "three reads act when they run",
+                 "the stream socket answers a program that asks"):
+        assert gone not in seven, ("step 7 still says", gone)
+    for title in ("With CORS_ORIGINS unset, or set by a .env copied from .env.example, the Owner's own local platform "
+                  "takes a write from a page of any site while sign-in is off",
+                  "The stream socket takes no sign-in token even with sign-in on",
+                  "Two reading routes run a model, so a reader's call records a checkpoint",
+                  "Three GET routes act when a link from another site is followed through the tunnel"):
+        rows = _m02_rows_by_title(title)
+        assert len(rows) == 1 and (rows[0]["status"], rows[0].get("closed_by")) in (("open", None), ("done", "W1712")), (
+            title, [(r["id"], r["status"], r.get("closed_by")) for r in rows])
+    census = _m02_rows_by_title("No census holds a read to writing nothing")
+    assert len(census) == 1 and census[0]["status"] == "open" and "W1712" in (census[0].get("note") or ""), (
+        "the P5.10 read-census row does not carry W1712's dated note", [(r["id"], r["status"]) for r in census])
+
+
+def test_w1750_a_page_left_open_across_another_tabs_sign_in_sends_no_act_and_shows_nothing_of_the_last_persons(tmp_path):
+    """W1750 (P4.1, FU-2031 high and FU-2030 low, found by title): "A page left open while another tab of the browser
+    signs in as someone else still sends its acts under the next person's sign-in, an administrator's included, ..." and
+    "... still shows the last person's work until it is reloaded". Held here:
+    S1 every write in the pages goes through axios or window.fetch: no sendBeacon, XMLHttpRequest or service-worker
+       message in any file of src but the tests;
+    S2 lib/pageSignIn.ts holds the page's sign-in (heard at installAuth), hears 'storage' for the token and a whole-store
+       clear, asks sameSignIn, and dispatches its event once; lib/auth.ts's two wrappers each ask it before a non-GET
+       /api send (the axios interceptor first of all, the fetch wrapper before its first send), and the renewal's
+       sendRaw is not wrapped;
+    S3 App.tsx wraps the routed pages in <PageSignInShell> (around the route table, not a route); the workspace push,
+       the hub's EventSource and the resilient socket each ask it or hear it;
+    S4 the rendered tests (lib/pageSignIn.test.tsx, L1-L7, and the socket's case in hooks/useResilientWebSocket.test.ts),
+       each run here alone where the frontend's runner is installed: refused before the network for axios, fetch and
+       apiJson after another tab's sign-in as someone else, a sign-out or a clear; sent after a renewal of the same
+       account or a sign-in in this tab; reads and the sign-in routes let through; the shell replaces the page with the
+       notice and its reload button; the push sends nothing and the streams close;
+    S5 W1700's act-level notice stays (its guard and tests are unchanged); the switches stay off; the rows."""
+    import pathlib
+    import re
+    root = pathlib.Path(__file__).resolve().parents[1]
+    src = root / "apps/workstation-superapp/src"
+    read = lambda rel: (src / rel).read_text(encoding="utf-8").replace("\r\n", "\n")  # noqa: E731
+
+    def code(text):                                    # the code alone: no // or /* */ comment
+        text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+        return "\n".join(re.sub(r"(^|\s)//.*$", r"\1", ln) for ln in text.splitlines())
+
+    #  S1. one place each: axios or window.fetch
+    raw_paths = []
+    for p in sorted(src.rglob("*")):
+        if p.suffix not in (".ts", ".tsx") or ".test." in p.name or p.name.endswith(".d.ts"):
+            continue
+        body = code(p.read_text(encoding="utf-8"))
+        if re.search(r"\bsendBeacon\b|\bXMLHttpRequest\b|serviceWorker\b[^\n]*postMessage|controller\.postMessage", body):
+            raw_paths.append(p.relative_to(src).as_posix())
+    assert raw_paths == [], ("a page writes outside axios and window.fetch, past the sign-in check", raw_paths)
+    files = [p for p in src.rglob("*.ts*") if ".test." not in p.name]
+    assert len(files) > 150, ("the census reads too few files to be the census", len(files))
+
+    #  S2. the module and the two wrappers
+    mod = code(read("lib/pageSignIn.ts"))
+    assert "import { sameSignIn } from './sameSignIn';" in mod and "export const PAGE_SIGN_IN_CHANGED_EVENT = " \
+        "'ws:page-signin-changed';" in mod
+    assert "window.addEventListener('storage'" in mod and "e.key !== KEY && e.key !== null" in mod and (
+        "window.addEventListener('ws:identity'" in mod) and "sameSignIn(actsFor, now)" in mod, "the module hears otherwise"
+    assert "if (HANDS_OUT_TOKENS.includes(url.split('?')[0])) return false;" in mod and (
+        "const HANDS_OUT_TOKENS = ['/api/v1/auth/token', '/api/v1/auth/refresh', '/api/v1/auth/signup'];" in mod) and (
+        "url.startsWith('/api/v1/auth/')" not in mod) and "m !== 'GET' && m !== 'HEAD'" in mod, (
+        "the page lets an act through that is not a sign-in (review 1)")
+    auth = code(read("lib/auth.ts"))
+    assert "import { installPageSignIn, refusesAct, PAGE_SIGN_IN_CHANGED_ACT } from './pageSignIn';" in auth
+    inst = auth.split("export function installAuth(): void {", 1)[1]
+    assert inst.index("installPageSignIn();") < inst.index("axios.interceptors.request.use(")
+    inter = inst.split("axios.interceptors.request.use(cfg => {", 1)[1].split("});", 1)[0]
+    assert inter.strip().startswith("if (refusesAct(cfg.method, cfg.url ?? '')) {") and "Promise.reject(new AxiosError(" \
+        "PAGE_SIGN_IN_CHANGED_ACT" in inter and "status: 409" in inter, ("the axios interceptor does not ask first", inter[:300])
+    wrap = inst.split("window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {", 1)[1]
+    assert "if (refusesAct(method, url)) {" in wrap and wrap.index("if (refusesAct(method, url)) {") < wrap.index(
+        "await origFetch("), "the fetch wrapper does not ask before it sends"
+    assert "status: 409" in wrap.split("await origFetch(", 1)[0] and "PAGE_SIGN_IN_CHANGED_ACT" in wrap.split(
+        "await origFetch(", 1)[0]
+    exch = auth.split("async function exchange(): Promise<string | null> {", 1)[1].split("\n}\n", 1)[0]
+    assert "sendRaw('/api/v1/auth/refresh'" in exch and "refusesAct" not in exch, "the renewal's own send is wrapped"
+
+    #  S3. the shell around the routes, and the three listeners
+    app = code(read("App.tsx"))
+    assert "import { PageSignInShell } from './components/PageSignInShell';" in app
+    assert app.count("<PageSignInShell>") == 1 and app.count("</PageSignInShell>") == 1
+    shell_ = app.split("<PageSignInShell>", 1)[1].split("</PageSignInShell>", 1)[0]
+    assert shell_.strip().startswith("<ErrorBoundary>") and "<Routes>" in shell_ and "</Routes>" in shell_, (
+        "the routed pages are not inside the shell")
+    assert not re.search(r"element=\{\s*<PageSignInShell", app) and "path=" not in app.split("<PageSignInShell>")[0].split(
+        "<Shell>")[-1], "the shell is a route, or a route sits outside it"
+    sig = code(read("components/PageSignInShell.tsx"))
+    assert 'data-testid="page-signin-changed"' in sig and 'data-testid="page-signin-reload"' in sig and (
+        "window.location.reload()" in sig) and "export const PAGE_SIGNED_IN_ELSEWHERE = " in sig, "the notice is not the shell's"
+    assert "if (!changed) return <>{children}</>;" in sig
+    push = code(read("lib/outputHistory.ts")).split("export function scheduleWorkspacePush(): void {", 1)[1].split(
+        "\n}\n", 1)[0]
+    assert push.count("if (pageSignInChanged()) return;") == 2 and (
+        "if (!stillSignedInAs(askedWith)) return; try { if (pageSignInChanged()) return; const res = await fetch(" in " ".join(
+            push.split())), (
+        "the push does not ask twice whether the page's sign-in changed")
+    hub = code(read("components/organism/AgentHubPanel.tsx"))
+    assert "window.addEventListener(PAGE_SIGN_IN_CHANGED_EVENT, onSignInChanged);" in hub and "es.close();" in hub.split(
+        "const onSignInChanged = () => {", 1)[1].split("};", 1)[0]
+    hook = code(read("hooks/useResilientWebSocket.ts"))
+    assert "window.addEventListener(PAGE_SIGN_IN_CHANGED_EVENT, onSignInChanged);" in hook and (
+        "if (pageSignInChanged()) return;" in hook)
+
+    #  S4. the rendered tests, each alone
+    cases = _m02_vitest(root, "lib/pageSignIn.test.tsx", "W1750", tmp_path)
+    if cases is not None:
+        assert sorted(cases) == sorted(k for k in cases if k.startswith("W1750 L")) and len(cases) == 9 and set(
+            cases.values()) == {"passed"}, cases
+        sock = _m02_vitest(root, "hooks/useResilientWebSocket.test.ts", "W1750", tmp_path)
+        assert len(sock) == 1 and set(sock.values()) == {"passed"}, sock
+
+    #  S5. W1700's line stays; the switches; the rows
+    assert "<SignInChanged />" in read("pages/MyWork.tsx") and "<SignInChanged />" in read("pages/Settings.tsx")
+    for title in ("A page left open while another tab of the browser signs in as someone else still sends its acts under "
+                  "the next person's sign-in",
+                  "A page left open while another tab of the browser signs in as someone else still shows the last "
+                  "person's work until it is reloaded"):
+        rows = _m02_rows_by_title(title)
+        assert len(rows) == 1 and (rows[0]["status"], rows[0].get("closed_by")) in (("open", None), ("done", "W1712")), (
+            title, [(r["id"], r["status"], r.get("closed_by")) for r in rows])
+
+
+def test_w1710_the_users_store_is_never_replaced_a_refusal_tells_no_name_a_person_ends_every_sign_in_and_returns_are_counted(
+        client, tmp_path, monkeypatch):
+    """W1710 (P4.1/P4.2), five rows found by title: FU-1834 "A users store that cannot be read is replaced at boot by a
+    new one that holds only the admin"; FU-1894 "A sign-in for a name no account holds answers sooner than one with a
+    wrong password, ..."; FU-1895 "With self-serve sign-up on, a signup refused as already existing is not counted ...";
+    FU-1897 "A refresh token is never retired and no session can be ended, ..." (its last leg: a route that ends a
+    person's sign-ins); FU-1878 "The return measurement the Owner scheduled on 2026-11-22 ...". Made-up store, sign-in on
+    by monkeypatch only:
+    L1 never replaced: torn JSON, a byte-order mark, a JSON list, zero bytes (and a file the OS refuses, where it
+       does): the bootstrap writes nothing, register, signup, the sign-in, the renewal, the API key and the revoke route
+       answer 503 with the sentence, the bytes unchanged, the canaries still there; /auth/status says it; a missing file
+       gets the admin; the good bytes back, a person signs in;
+    L2 the census: every caller of core._load_users() in agentic_core is listed with why it writes nothing from it, and
+       every function of core.py that writes the store reads it strictly;
+    L3 one verification for each refused sign-in: an unknown name, a wrong password, an invited account;
+    L4 the probe counted: two 'already exists' then a third signup are 429; a 422 and a reserved name's 409 do not count;
+    L5 sign out everywhere: both of ann's sign-ins end, access and refresh alike, ann's API key still admits ann, bo's
+       sign-in is untouched, the store holds no token or password; with sign-in off 409 and no write;
+    L6 returns counted: account ids and dates only; 2 people with a day, 1 with two or more, 1 back within 7 days; a
+       person is refused the count; sign-in off answers NOT MEASURED and records nothing; a day not written refuses no
+       sign-in; METRICS_MEASURED.md's row names the route;
+    L7 the switches stay off; the rows."""
+    import ast
+    import hashlib
+    import json
+    import os
+    import pathlib
+    import uuid
+    import pytest
+    from agentic_core.auth import core
+    from agentic_core.auth import sign_in_days as sid
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    root = pathlib.Path(__file__).resolve().parents[1]
+    run = uuid.uuid4().hex[:6]
+    PW, APW = f"w1710 a made-up password {run}", f"w1710 the admin's made-up password {run}"
+    ANN, BO, CY = f"w1710-ann-{run}", f"w1710-bo-{run}", f"w1710-cy-{run}@example.com"
+    CAN = {ANN: f"w1710-canary-ann-{run}", BO: f"w1710-canary-bo-{run}"}
+    hashed = core._pwd_ctx.hash(PW)
+    good = {"admin": {"user_id": f"w1710-admin-{run}", "username": "admin", "role": "admin", "password_source":
+                      "owner-set", "hashed_password": core._pwd_ctx.hash(APW), "created_at": "2026-11-28T12:00:00Z",
+                      "api_keys": []},
+            **{n: {"user_id": f"w1710-uid-{i}-{run}", "username": n, "role": "user", "hashed_password": hashed,
+                   "created_at": f"2026-11-28T12:00:00Z {CAN[n]}", "api_keys": []} for i, n in enumerate((ANN, BO))},
+            CY: {"user_id": f"{CY}-id", "username": CY, "email": CY, "role": "reviewer", "hashed_password": None,
+                 "status": "invited", "created_at": "2026-11-28T12:00:00Z", "api_keys": []}}
+    store = tmp_path / "users.json"
+    good_bytes = json.dumps(good, indent=2).encode("utf-8")
+    store.write_bytes(good_bytes)
+    monkeypatch.setattr(core, "_USER_STORE", store)
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    days_file = tmp_path / "sign_in_days.json"
+    monkeypatch.setattr(sid, "_path", lambda: days_file)
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    monkeypatch.setenv("SELF_SERVE_SIGNUP_ENABLED", "true")
+    sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()  # noqa: E731
+
+    def sign_in(name, pw=PW):
+        r = client.post("/api/v1/auth/token", data={"username": name, "password": pw})
+        assert r.status_code == 200, (name, r.status_code, r.text[:200])
+        return r.json()
+    adm = sign_in("admin", APW)
+    ann0 = sign_in(ANN)
+    AH = {"Authorization": f"Bearer {adm['access_token']}"}
+    core._ATTEMPTS.clear()
+
+    #  L1. NEVER REPLACED
+    bad = {"torn JSON": good_bytes[: len(good_bytes) // 2], "a byte-order mark": b"\xef\xbb\xbf" + good_bytes,
+           "a JSON list": b"[" + good_bytes + b"]", "zero bytes": b""}
+    for what, raw in bad.items():
+        p = tmp_path / f"users-{abs(hash(what))}.json"
+        p.write_bytes(raw)
+        monkeypatch.setattr(core, "_USER_STORE", p)
+        before = sha(p)
+        core._create_default_admin()
+        calls = [("register", client.post("/api/v1/auth/register", headers=AH, json={"username": f"w1710-new-{run}",
+                                                                                     "password": PW})),
+                 ("signup", client.post("/api/v1/auth/signup", json={"username": f"w1710-new-{run}", "password": PW})),
+                 ("token", client.post("/api/v1/auth/token", data={"username": ANN, "password": PW})),
+                 ("refresh", client.post("/api/v1/auth/refresh", json={"refresh_token": ann0["refresh_token"]})),
+                 ("api-key", client.post("/api/v1/auth/api-key", headers=AH)),
+                 ("revoke", client.post(f"/api/v1/auth/users/{BO}/revoke", headers=AH))]
+        for name, r in calls:
+            assert r.status_code == 503 and r.json()["detail"] == core.USERS_STORE_UNREAD, (what, name, r.status_code,
+                                                                                            r.text[:200])
+        assert sha(p) == before, (what, "the store's bytes changed")
+        if what in ("a byte-order mark", "a JSON list"):
+            assert all(c.encode() in p.read_bytes() for c in CAN.values()), (what, "a canary is gone")
+        st = client.get("/api/v1/auth/status").json()
+        assert st["users_store_readable"] is False and "could not be read whole" in st["users_store_basis"], st
+        assert "w1710-canary" not in json.dumps(st)
+        core._ATTEMPTS.clear()
+    if hasattr(os, "geteuid") and os.geteuid() != 0:          # a file the OS refuses (root reads every file)
+        p = tmp_path / "users-refused.json"
+        p.write_bytes(good_bytes)
+        p.chmod(0)
+        monkeypatch.setattr(core, "_USER_STORE", p)
+        core._create_default_admin()
+        assert client.post("/api/v1/auth/token", data={"username": ANN, "password": PW}).status_code == 503
+        p.chmod(0o600)
+        assert p.read_bytes() == good_bytes
+    missing = tmp_path / "users-missing.json"
+    monkeypatch.setattr(core, "_USER_STORE", missing)
+    core._create_default_admin()
+    made = json.loads(missing.read_text(encoding="utf-8"))
+    assert list(made) == ["admin"] and made["admin"]["role"] == "admin", "a missing store does not get the admin"
+    empty = tmp_path / "users-no-admin.json"
+    empty.write_text(json.dumps({ANN: good[ANN]}), encoding="utf-8")
+    monkeypatch.setattr(core, "_USER_STORE", empty)
+    before = sha(empty)
+    core._create_default_admin()
+    assert sha(empty) == before, "a store that holds no administrator was written"
+    monkeypatch.setattr(core, "_USER_STORE", store)
+    assert client.get("/api/v1/auth/status").json()["users_store_readable"] is True
+    sign_in(ANN)
+
+    #  L2. THE CENSUS
+    TOLERANT = {("agentic_core/auth/core.py", "_get_user"): "writes nothing from it: one account, read for the request "
+                "layer's profile and ventures.py",
+                ("agentic_core/auth/core.py", "reviewer_mark"): "writes nothing from it: whether a record's owner is a "
+                "reviewer",
+                ("agentic_core/auth/core.py", "is_reviewer_record"): "writes nothing from it: whether a record's owner "
+                "is a reviewer's account now (W1711)",
+                ("agentic_core/auth/invite.py", "set_password_from_link"): "writes nothing from it: a first look for the "
+                "link before the lock; the write reads whole (_store_whole)",
+                ("agentic_core/api/change_control.py", "admins_counted"): "writes nothing from it: a count of the "
+                "administrators",
+                ("agentic_core/api/agent_hub.py", "_accounts_now"): "writes nothing from it: the hub's reading of who "
+                "holds an account"}
+    found = set()
+    for p in sorted((root / "agentic_core").rglob("*.py")):
+        if "_archive" in p.parts:
+            continue
+        tree = ast.parse(p.read_text(encoding="utf-8"))
+        for fn in ast.walk(tree):
+            if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                for c in ast.walk(fn):
+                    if isinstance(c, ast.Call) and (getattr(c.func, "attr", None) or getattr(c.func, "id", None)) == \
+                            "_load_users":
+                        found.add((p.relative_to(root).as_posix(), fn.name))
+    assert found == set(TOLERANT), ("a caller of the tolerant read is not in the census, or one listed is gone",
+                                    sorted(found ^ set(TOLERANT)))
+    assert all("writes nothing from it" in why for why in TOLERANT.values())
+    tree = ast.parse((root / "agentic_core/auth/core.py").read_text(encoding="utf-8"))
+    writers = []
+    for fn in ast.walk(tree):
+        if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)) and fn.name != "_save_users":
+            names = {(getattr(c.func, "attr", None) or getattr(c.func, "id", None)) for c in ast.walk(fn)
+                     if isinstance(c, ast.Call)}
+            if "_save_users" in names:
+                writers.append(fn.name)
+                assert "_load_users" not in names and "_load_users_strict" in names, (fn.name, "writes from a read "
+                                                                                      "that is not whole")
+    assert len(writers) >= 9, ("the census of the writers sees too few", writers)
+
+    #  L3. ONE VERIFICATION FOR EACH REFUSED SIGN-IN
+    real_verify = core._pwd_ctx.verify
+    counted, depth = [], [0]
+
+    def spy(secret, h, **kw):                 # the calls login makes; passlib's dummy verification calls verify again
+        if depth[0] == 0:
+            counted.append(h)
+        depth[0] += 1
+        try:
+            return real_verify(secret, h, **kw)
+        finally:
+            depth[0] -= 1
+    monkeypatch.setattr(core._pwd_ctx, "verify", spy)
+    for name, pw, what in ((f"w1710-nobody-{run}", PW, "a name no account holds"), (ANN, "w1710 wrong", "a wrong "
+                           "password"), (CY, PW, "an invited account")):
+        counted.clear()
+        r = client.post("/api/v1/auth/token", data={"username": name, "password": pw})
+        assert r.status_code == 401 and len(counted) == 1 and depth == [0], (what, r.status_code, len(counted))
+        if what != "a wrong password":
+            assert counted == [None], (what, "was not verified against None, which runs the dummy verification")
+    monkeypatch.setattr(core._pwd_ctx, "verify", real_verify)
+    core._ATTEMPTS.clear()
+
+    #  L4. THE PROBE IS COUNTED
+    monkeypatch.setattr(core, "SIGNUPS_PER_ADDRESS", 2)
+    for _ in range(2):
+        r = client.post("/api/v1/auth/signup", json={"username": ANN, "password": PW})
+        assert r.status_code == 409 and "already exists" in r.text, (r.status_code, r.text[:200])
+    r = client.post("/api/v1/auth/signup", json={"username": f"w1710-fresh-{run}", "password": PW})
+    assert r.status_code == 429 and "Nothing was checked or created" in r.text, (r.status_code, r.text[:200])
+    core._ATTEMPTS.clear()
+    for body, status in (({"username": "w1", "password": PW}, 422), ({"username": "default", "password": PW}, 409),
+                         ({"username": "w1", "password": PW}, 422)):
+        assert client.post("/api/v1/auth/signup", json=body).status_code == status, body
+    r = client.post("/api/v1/auth/signup", json={"username": f"w1710-fresh-{run}", "password": PW})
+    assert r.status_code == 200, ("a 422 or a reserved name's 409 was counted", r.status_code, r.text[:200])
+    core._ATTEMPTS.clear()
+    monkeypatch.setattr(core, "SIGNUPS_PER_ADDRESS", 5)
+
+    #  L5. SIGN OUT EVERYWHERE
+    a1, a2, b1 = sign_in(ANN), sign_in(ANN), sign_in(BO)
+    key = client.post("/api/v1/auth/api-key", headers={"Authorization": f"Bearer {a1['access_token']}"}).json()["api_key"]
+    before_ann = len(core._live_chains(json.loads(store.read_text(encoding="utf-8"))[ANN], __import__("time").time()))
+    r = client.post("/api/v1/auth/sign-out-everywhere", headers={"Authorization": f"Bearer {a2['access_token']}"})
+    assert r.status_code == 200, r.text[:300]
+    out = r.json()
+    assert (out["ended"], out["api_keys_kept"]) == (before_ann, 1) and before_ann >= 2, (out, before_ann)
+    assert "DELETE /api/v1/auth/api-key/" in out["said"]
+    for t in (a1, a2):
+        r = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {t['access_token']}"})
+        assert r.status_code == 401 and r.json()["detail"] == core.SIGNED_OUT_EVERYWHERE, (r.status_code, r.text[:200])
+        r = client.post("/api/v1/auth/refresh", json={"refresh_token": t["refresh_token"]})
+        assert r.status_code == 401, (r.status_code, r.text[:200])
+    assert client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {key}"}).json()["username"] == ANN
+    assert client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {b1['access_token']}"}).status_code == 200
+    assert client.post("/api/v1/auth/refresh", json={"refresh_token": b1["refresh_token"]}).status_code == 200
+    held = store.read_text(encoding="utf-8")
+    assert all(x not in held for x in (a1["access_token"], a2["refresh_token"], key, PW)), "the store holds a secret"
+    assert CAN[BO] in held and json.loads(held)[BO].get(core.ENDED_HOW) is None, "another account was touched"
+    viewer = {"Authorization": f"Bearer {sign_in(ANN)['access_token']}"}
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    before = sha(store)
+    r = client.post("/api/v1/auth/sign-out-everywhere")
+    assert r.status_code == 409 and r.json()["detail"] == core.SIGN_OUT_OFF and sha(store) == before, r.text[:200]
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    #  ...a reader (the read-only role) ends their own too
+    with core._users_mutation():
+        users = core._load_users_strict()
+        users[ANN]["role"] = core.READ_ONLY_ROLE
+        core._save_users(users)
+    assert client.post("/api/v1/auth/sign-out-everywhere", headers=viewer).status_code == 200, "a reader may not"
+    assert client.post("/api/v1/auth/api-key", headers={"Authorization": f"Bearer {sign_in(ANN)['access_token']}"}
+                       ).status_code == 403, "the read-only role writes elsewhere"
+    with core._users_mutation():
+        users = core._load_users_strict()
+        users[ANN]["role"] = "user"
+        core._save_users(users)
+
+    #  L6. RETURNS COUNTED
+    days_file.unlink(missing_ok=True)
+    DAY = 1801000000.0 - (1801000000.0 % 86400) + 3600     # a made-up day, an hour after midnight UTC
+    for at, name in ((DAY, ANN), (DAY + 600, ANN), (DAY, BO), (DAY + 2 * 86400, ANN)):
+        monkeypatch.setattr(sid, "_now", lambda at=at: at)
+        sign_in(name)
+    held = json.loads(days_file.read_text(encoding="utf-8"))
+    assert set(held) == {good[ANN]["user_id"], good[BO]["user_id"]}, held
+    assert [len(v) for v in (held[good[ANN]["user_id"]], held[good[BO]["user_id"]])] == [2, 1], held
+    text = days_file.read_text(encoding="utf-8")
+    assert ANN not in text and BO not in text and not __import__("re").search(r"\d{2}:\d{2}|T\d", text) and all(
+        len(d) == 10 and d[4] == "-" for v in held.values() for d in v), ("the days keep more than a date", text)
+    got = client.get("/api/v1/auth/returns", headers=AH).json()
+    assert (got["people_with_a_sign_in_day"]["count"], got["people_with_two_or_more_days"]["count"],
+            got["came_back_within_7_days"]["count"]) == (2, 1, 1), got
+    assert all("denominator" in got[k] and "of" in got[k] for k in ("people_with_a_sign_in_day",
+                                                                     "people_with_two_or_more_days",
+                                                                     "came_back_within_7_days"))
+    assert "sign-in days alone" in got["basis"] and ANN not in json.dumps(got) and good[ANN]["user_id"] not in json.dumps(
+        got)
+    ann_h = {"Authorization": f"Bearer {sign_in(ANN)['access_token']}"}
+    assert client.get("/api/v1/auth/returns", headers=ann_h).status_code == 403, "a person read the count"
+    before = sha(days_file)
+    monkeypatch.setattr(sid, "_now", lambda: DAY + 9 * 86400)         # a day no one has yet
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    assert client.get("/api/v1/auth/returns").json()["state"] == "NOT MEASURED"
+    r = client.post("/api/v1/auth/token", data={"username": ANN, "password": PW})
+    assert r.status_code == 200, ("the sign-in with sign-in off is not answered as before", r.status_code)
+    assert sha(days_file) == before, "a sign-in day was recorded with sign-in off"
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    blocker = tmp_path / "w1710-a-file"
+    blocker.write_text("x", encoding="utf-8")
+    monkeypatch.setattr(sid, "_path", lambda: blocker / "sign_in_days.json")
+    monkeypatch.setattr(sid, "_now", lambda: DAY + 5 * 86400)
+    sign_in(ANN)                                          # a day that cannot be written refuses no sign-in
+    import threading
+    done = []                                             # every call below in a thread of its own, waited on 20 s
+    t_ = threading.Thread(target=lambda: done.append(sid.record(good[ANN]["user_id"])), daemon=True)
+    t_.start()
+    t_.join(20)
+    assert done == [False], ("the day's write raised, said it was held, or waited on a lock a failure kept", done)
+    done.clear()
+    #  ...and the failure let go of the store's lock: another thread records the next day (it waited for ever before)
+    monkeypatch.setattr(sid, "_path", lambda: days_file)
+    t_ = threading.Thread(target=lambda: done.append(sid.record(good[BO]["user_id"])), daemon=True)
+    t_.start()
+    t_.join(20)
+    blocked = tmp_path / "w1710-b-file"
+    blocked.write_text("x", encoding="utf-8")
+    monkeypatch.setattr(sid, "_path", lambda: blocked / "sign_in_days.json")
+    t_ = threading.Thread(target=lambda: done.append(sid.record(good[BO]["user_id"])), daemon=True)
+    t_.start()
+    t_.join(20)
+    t_ = threading.Thread(target=lambda: done.append(sid.record(good[BO]["user_id"])), daemon=True)
+    t_.start()
+    t_.join(20)
+    assert done == [True, False, False], ("a failed day's write kept its lock: the next record in another thread waited", done)
+
+    def broken(_uid):
+        raise OSError("w1710 a made-up failure")
+    monkeypatch.setattr(sid, "record", broken)            # ...and a recorder that raises refuses none either
+    sign_in(ANN)
+    rows = {}
+    for ln in (root / "docs/business/METRICS_MEASURED.md").read_text(encoding="utf-8").splitlines():
+        cells = [c.strip() for c in ln.strip().strip("|").split("|")]
+        if len(cells) == 7:
+            rows[cells[0]] = cells
+    assert rows["A person returning"][1] == "PARTLY" and rows["A person returning"][3] == "GET /api/v1/auth/returns", (
+        rows.get("A person returning"))
+
+    #  L7. THE SWITCHES; THE ROWS
+    _m02_switches_stay_off(["agentic_core/auth/core.py", "agentic_core/auth/sign_in_days.py",
+                            "docs/business/METRICS_MEASURED.md", "docs/DEPLOYMENT.md"])
+    for title in ("A users store that cannot be read is replaced at boot by a new one that holds only the admin",
+                  "A sign-in for a name no account holds answers sooner than one with a wrong password",
+                  "With self-serve sign-up on, a signup refused as already existing is not counted toward the address",
+                  "A refresh token is never retired and no session can be ended",
+                  "The return measurement the Owner scheduled on 2026-11-22 as a pre-flight of the invited stage"):
+        rows_ = _m02_rows_by_title(title)
+        assert len(rows_) == 1 and (rows_[0]["status"], rows_[0].get("closed_by")) in (("open", None), ("done", "W1712")), (
+            title, [(r["id"], r["status"], r.get("closed_by")) for r in rows_])
+    left = _m02_rows_by_title("No page offers a person the sign-out-everywhere route")
+    assert len(left) == 1 and (left[0]["status"], left[0]["slot"]) == ("open", "P4.1"), left
+
+
+def test_w1711_a_removed_name_goes_to_no_one_else_a_reviewers_records_stay_a_reviewers_and_recovery_is_a_link_over_ssh(
+        client, tmp_path, monkeypatch, capsys, caplog):
+    """W1711 (P4.1), three rows found by title: FU-1891 "A person's records are owned by their account's name, so after a
+    removal without an erasure, an account given that name is shown them"; FU-1931 "Account recovery is not in the
+    sign-in readiness work (restart later item c)"; FU-1991 "A reviewer's records outside the entity and feedback stores
+    carry no reviewer mark: ...". Made-up store, sign-in on by monkeypatch only:
+    L1 a removed name refused: ann's workspace saved, ann removed by the command; the administrator's register of the
+       name and of it in another case and spacing, and signup: 409, users.json unchanged; an invited account removed
+       and invited again: 409; "w1711-ann-...-2" registers and reads none of ann's work; the register with
+       returning_person gives the name back, said, and that account reads ann's work;
+    L2 the history: never inside users.json; a torn history makes register, signup and the invitation 503 with nothing
+       created; the command writes it whole;
+    L3 recovery: the command (input patched) prints one link, ends both of ann-2's sign-ins; the set-password route sets
+       the password from it on the active account and retires it; the old password fails, the new signs in; the link
+       again, and an expired one, answer LINK_REFUSED; the command refuses the admin (naming set_password), an invited
+       account, a revoked one, an unknown name and an unreadable store (bytes unchanged); the token is in no log record,
+       no printed line but the one, no answer and no file;
+    L4 a reviewer's records: rev makes a project, a change request and a listing through the real routes; rev removed;
+       core.is_reviewer_record says reviewer for each and for records stamped as the other stores stamp them, and not
+       for ann-2's or the administrator's; a reviewer made before the history is taken in when it is made; the census
+       names every caller of request_owner_id with its reason;
+    L5 sign-in off: register and signup answer as before; the switches stay off; the rows."""
+    import json
+    import pathlib
+    import re
+    import time
+    import uuid
+    import pytest
+    from agentic_core import config as _config
+    from agentic_core.auth import core, invite, names, recover_account, remove_account
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    root = pathlib.Path(__file__).resolve().parents[1]
+    run = uuid.uuid4().hex[:6]
+    PW, APW, NEWPW = f"w1711 a made-up password {run}", f"w1711 the admin's made-up password {run}", \
+        f"w1711 a made-up new password {run}"
+    ANN, ANN2, REV, OLD = f"w1711-ann-{run}", f"w1711-ann-{run}-2", f"w1711-rev-{run}", f"w1711-oldrev-{run}"
+    CY = f"w1711-cy-{run}@example.com"
+    CAN = f"w1711-canary-{run}"
+    users = {"admin": {"user_id": f"w1711-uid-admin-{run}", "username": "admin", "role": "admin", "password_source":
+                       "owner-set", "hashed_password": core._pwd_ctx.hash(APW), "created_at": "2026-11-28T12:00:00Z",
+                       "api_keys": []}}
+    for i, (n, role) in enumerate(((ANN, "user"), (REV, "reviewer"), (OLD, "reviewer"))):
+        users[n] = {"user_id": f"w1711-uid-{i}-{run}", "username": n, "role": role, "hashed_password":
+                    core._pwd_ctx.hash(PW), "created_at": "2026-11-28T12:00:00Z", "api_keys": []}
+    store = tmp_path / "users.json"
+    store.write_text(json.dumps(users, indent=2), encoding="utf-8")
+    hist = tmp_path / "names_history.json"
+    monkeypatch.setattr(core, "_USER_STORE", store)
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    monkeypatch.setenv("SELF_SERVE_SIGNUP_ENABLED", "true")
+    assert names.path() == hist and not hist.exists()
+    real_data_path = _config.data_path
+    monkeypatch.setattr(_config, "data_path", lambda rel="": store if str(rel) == "users.json" else real_data_path(rel))
+
+    def sign_in(name, pw=PW):
+        r = client.post("/api/v1/auth/token", data={"username": name, "password": pw})
+        assert r.status_code == 200, (name, r.status_code, r.text[:200])
+        return r.json()
+
+    def bearer(t):
+        return {"Authorization": f"Bearer {t['access_token']}"}
+
+    def command(module, name):
+        monkeypatch.setattr("builtins.input", lambda prompt="": name)
+        rc = module.main([name])
+        return rc, capsys.readouterr()
+    AH = bearer(sign_in("admin", APW))
+    r = client.put("/api/v1/user/workspace", headers=bearer(sign_in(ANN)), json={"history": [
+        {"id": f"w1711-{run}", "tool": "w1711", "output": f"made up {CAN}", "ts": 1.0}], "prefs": {}})
+    assert r.status_code == 200, r.text[:200]
+
+    #  L1. A REMOVED NAME IS REFUSED
+    rc, out = command(remove_account, ANN)
+    assert rc == 0 and remove_account.RULE in out.out, (rc, out.out[-300:], out.err[-300:])
+    held = json.loads(hist.read_text(encoding="utf-8"))
+    assert names.key(ANN) in held["removed"] and held["removed"][names.key(ANN)]["user_id"] == users[ANN]["user_id"]
+    assert {names.key(REV), names.key(OLD)} <= set(held["reviewers"]), "the reviewers held were not taken in"
+    before = store.read_bytes()
+    for name in (ANN, f"  {ANN.upper()} ", ANN.replace("-", "-", 1)):
+        r = client.post("/api/v1/auth/register", headers=AH, json={"username": name, "password": PW})
+        assert r.status_code == 409 and r.json()["detail"] == names.REMOVED_REFUSED, (name, r.status_code, r.text[:200])
+    r = client.post("/api/v1/auth/signup", json={"username": ANN, "password": PW})
+    assert r.status_code == 409 and r.json()["detail"] == names.REMOVED_REFUSED, r.text[:200]
+    r = client.post("/api/v1/auth/signup", json={"username": ANN, "password": PW, "returning_person": True})
+    assert r.status_code == 409 and r.json()["detail"] == names.REMOVED_REFUSED, "the returning field taken at signup"
+    #  review 2: a signup whose first check ran before a removal it then waited on (the removal lists the name under the
+    #  users store's lock) is refused under that lock, the names asked again
+    with monkeypatch.context() as raced:
+        raced.setattr(core, "_reserved_name_refusal", lambda *a, **kw: None)
+        r = client.post("/api/v1/auth/signup", json={"username": ANN, "password": PW})
+    assert r.status_code == 409 and r.json()["detail"] == names.REMOVED_REFUSED, ("a removal raced a signup", r.text[:200])
+    assert store.read_bytes() == before, "a refused name changed the users store"
+    core._ATTEMPTS.clear()
+    r = client.post("/api/v1/auth/invite", headers=AH, json={"name": "W1711 made-up", "email": CY, "role": "reviewer"})
+    assert r.status_code == 200, r.text[:200]
+    assert names.key(CY) in json.loads(hist.read_text(encoding="utf-8"))["reviewers"], "an invited reviewer not kept"
+    assert command(remove_account, CY)[0] == 0
+    r = client.post("/api/v1/auth/invite", headers=AH, json={"name": "W1711 made-up", "email": CY, "role": "reviewer"})
+    assert r.status_code == 409 and r.json()["detail"] == names.REMOVED_REFUSED, r.text[:200]
+    r = client.post("/api/v1/auth/register", headers=AH, json={"username": ANN2, "password": PW})
+    assert r.status_code == 200 and "given_back" not in r.json(), r.text[:200]
+    got = client.get("/api/v1/user/workspace", headers=bearer(sign_in(ANN2)))
+    assert got.status_code == 200 and CAN not in got.text, "a name holding the removed one read its work"
+    r = client.post("/api/v1/auth/register", headers=AH, json={"username": ANN, "password": PW, "returning_person": True})
+    assert r.status_code == 200 and r.json().get("given_back") == names.GIVEN_BACK, r.text[:200]
+    assert names.key(ANN) not in json.loads(hist.read_text(encoding="utf-8"))["removed"]
+    assert CAN in client.get("/api/v1/user/workspace", headers=bearer(sign_in(ANN))).text, "the records did not come back"
+
+    #  L2. THE HISTORY: beside the users store, read whole
+    held_users = json.loads(store.read_text(encoding="utf-8"))
+    assert not ({"removed", "reviewers", "made_at"} & set(held_users)) and all(
+        "removed" not in v and "since" not in v for v in held_users.values()), "the history is inside users.json"
+    good_hist = hist.read_bytes()
+    hist.write_bytes(good_hist[: len(good_hist) // 2])
+    before = store.read_bytes()
+    for r in (client.post("/api/v1/auth/register", headers=AH, json={"username": f"w1711-new-{run}", "password": PW}),
+              client.post("/api/v1/auth/signup", json={"username": f"w1711-new-{run}", "password": PW}),
+              client.post("/api/v1/auth/invite", headers=AH, json={"name": "W1711", "email": f"w1711-new-{run}@example.com",
+                                                                   "role": "reviewer"})):
+        assert r.status_code == 503 and r.json()["detail"] == names.HISTORY_UNREAD, (r.status_code, r.text[:200])
+    assert store.read_bytes() == before, "a route created an account over a history it could not read"
+    hist.write_bytes(good_hist)
+    core._ATTEMPTS.clear()
+
+    #  L3. RECOVERY, BY A LINK OVER SSH
+    s1, s2 = sign_in(ANN2), sign_in(ANN2)
+    caplog.set_level("DEBUG")
+    rc, out = command(recover_account, ANN2)
+    s3 = sign_in(ANN2)                     # a sign-in made after the command, with the old password, ends at the link
+    links = re.findall(r"/set-password#token=([A-Za-z0-9_-]+)", out.out)
+    assert rc == 0 and len(links) == 1 and "sent no email" in out.out and out.err == "", (rc, out.out[-400:], out.err)
+    token = links[0]
+    assert out.out.count(token) == 1, "the token is printed more than once"
+    for s in (s1, s2):
+        assert client.get("/api/v1/auth/me", headers=bearer(s)).status_code == 401, "a sign-in survived the recovery"
+    rec = json.loads(store.read_text(encoding="utf-8"))[ANN2]
+    assert rec[invite.LINK_FIELD]["purpose"] == recover_account.RECOVERY and token not in store.read_text("utf-8")
+    answers = []
+    r = client.post("/api/v1/auth/set-password", json={"token": token, "password": NEWPW, "password_again": NEWPW})
+    answers.append(r.text)
+    assert r.status_code == 200, r.text[:200]
+    rec = json.loads(store.read_text(encoding="utf-8"))[ANN2]
+    assert (rec.get("status", "active"), rec["password_source"], invite.LINK_FIELD in rec) == (
+        "active", invite.SET_BY_RECOVERY_LINK, False), rec.get("password_source")
+    assert client.post("/api/v1/auth/token", data={"username": ANN2, "password": PW}).status_code == 401
+    assert client.get("/api/v1/auth/me", headers=bearer(s3)).status_code == 401, "the link kept a sign-in"
+    sign_in(ANN2, NEWPW)
+    r = client.post("/api/v1/auth/set-password", json={"token": token, "password": NEWPW, "password_again": NEWPW})
+    answers.append(r.text)
+    assert r.status_code == 400 and r.json()["detail"] == invite.LINK_REFUSED, "the link worked twice"
+    rc, out2 = command(recover_account, ANN2)
+    later = re.findall(r"/set-password#token=([A-Za-z0-9_-]+)", out2.out)[0]
+    with core._users_mutation():
+        u = core._load_users_strict()
+        u[ANN2][invite.LINK_FIELD]["exp"] = time.time() - 1
+        core._save_users(u)
+    r = client.post("/api/v1/auth/set-password", json={"token": later, "password": NEWPW, "password_again": NEWPW})
+    answers.append(r.text)
+    assert r.status_code == 400 and r.json()["detail"] == invite.LINK_REFUSED, "an expired link worked"
+    DEE = f"w1711-dee-{run}@example.com"
+    assert client.post("/api/v1/auth/invite", headers=AH, json={"name": "W1711", "email": DEE, "role": "reviewer"}
+                       ).status_code == 200
+    assert client.post(f"/api/v1/auth/users/{OLD}/revoke", headers=AH).status_code == 200
+    for name, said in (("admin", "set_password"), (DEE, "invite it again"), (OLD, "revoked"),
+                       (f"w1711-nobody-{run}", "holds no account")):
+        before = store.read_bytes()
+        rc, o = command(recover_account, name)
+        assert rc == 1 and said in o.err and "/set-password#token=" not in o.out + o.err, (name, o.err[-300:])
+        assert store.read_bytes() == before, (name, "a refused recovery changed the store")
+    good_users = store.read_bytes()
+    store.write_bytes(good_users[:40])
+    rc, o = command(recover_account, ANN)
+    assert rc == 1 and "could not be read whole" in o.err and store.read_bytes() == good_users[:40], o.err[-300:]
+    store.write_bytes(good_users)
+    for t in (token, later):
+        assert not [r_ for r_ in caplog.records if t in r_.getMessage()], "the token is in a log record"
+        assert not any(t in a for a in answers), "the token is in an answer"
+        for p in list(tmp_path.rglob("*")) + list(pathlib.Path(real_data_path(".")).rglob("*")):
+            if p.is_file() and p.stat().st_size < 5_000_000:
+                assert t.encode() not in p.read_bytes(), ("the token is in a file", p.name)
+
+    #  L4. A REVIEWER'S RECORDS, TOLD APART AFTER THE REVIEWER IS REMOVED
+    RH = bearer(sign_in(REV))
+    proj = client.post("/api/v1/projects/", headers=RH, json={"title": f"W1711 made-up project {run}",
+                                                              "description": "made up for the guard"})
+    assert proj.status_code == 201, proj.text[:200]
+    cca = client.post("/api/v1/cca/submit", headers=RH, json={"title": f"W1711 made-up change {run}",
+                                                              "description": "made up for the guard"})
+    assert cca.status_code == 200, cca.text[:200]
+    from agentic_core.api import change_control as _cc
+    change = json.loads(_cc._cca_path(cca.json()["cca_id"]).read_text(encoding="utf-8"))
+    listing = client.post("/api/v1/marketplace/listings", headers=RH, json={"name": f"W1711 made-up listing {run}"})
+    assert listing.status_code == 200, listing.text[:200]
+    mine = client.post("/api/v1/projects/", headers=bearer(sign_in(ANN2, NEWPW)), json={
+        "title": f"W1711 made-up project of ann-2 {run}", "description": "made up"})
+    made = [proj.json(), change, listing.json().get("listing", listing.json())]
+    #  ...review 1: a names' history that cannot be read whole removes nothing, so a removed name is never left free
+    assert hist.exists()
+    held_users, held_hist = store.read_bytes(), hist.read_bytes()
+    hist.write_text("{w1711 a made-up torn history", encoding="utf-8")
+    acct, why = remove_account.remove(REV)
+    assert acct is None and "names' history" in str(why), ("a removal went on past a history it could not read", why)
+    assert store.read_bytes() == held_users, "the account was removed though its name could not be recorded"
+    hist.write_bytes(held_hist)
+    acct, why = remove_account.remove(REV)
+    assert acct is not None and why is None, why
+    assert REV not in json.loads(store.read_text(encoding="utf-8"))
+    for rec_ in made + [{"owner": REV}, {"owner_id": REV, "category": "upload"}, {"uploaded_by": REV},
+                        {"owner_id": OLD}]:
+        assert core.is_reviewer_record(rec_), ("a reviewer's record is not told apart", str(rec_)[:160])
+    for rec_ in (mine.json(), {"owner_id": "admin"}, {"owner_id": ANN2}, {"owner_role": "AI CEO", "owner": ANN2}, {}):
+        assert not core.is_reviewer_record(rec_), ("a record is told a reviewer's that is not", str(rec_)[:160])
+    CENSUS = {
+        "agentic_core/api/v200/contribute.py": "marked at save (reviewer_mark)",
+        "agentic_core/api/vsb.py": "marked at save (reviewer_mark)",
+        "agentic_core/api/synthesis_studio.py": "marked at save (reviewer_mark)",
+        "agentic_core/projects/api.py": "told by the history: a project carries the owner's account name (owner_id)",
+        "agentic_core/api/change_control.py": "told by the history: a change carries it (submitted_by)",
+        "agentic_core/api/marketplace.py": "told by the history: a listing carries it (creator_id)",
+        "agentic_core/api/business_plan.py": "told by the history: a plan carries it (owner); an objective's owner_role "
+                                             "is its delegated tier and is never written with the reviewer's mark",
+        "agentic_core/api/deliverables.py": "told by the history: a deliverable carries it (owner_id)",
+        "agentic_core/ingestion/api.py": "told by the history: an upload carries it (owner_id)",
+        "agentic_core/api/career.py": "told by the history: an upload carries it (owner_id)",
+        "agentic_core/synthesis/api.py": "told by the history: a synthesis carries it (owner_id)",
+        "agentic_core/api/user_workspace.py": "told by the history: a workspace is kept under it (owner_id)",
+        "agentic_core/avatars/api.py": "told by the history: a conversation is kept under it (owner_id)",
+        "agentic_core/api/v138/ceo.py": "told by the history: a generation carries it (owner_id)",
+        "agentic_core/api/support.py": "told by the history: a ticket carries it (owner_id)",
+        "agentic_core/api/ueg.py": "a reviewer is refused every write here (REVIEWER_REFUSED: POST /api/v1/ueg/log)",
+        "agentic_core/api/capital_fund.py": "a reviewer is refused every write here that stamps it (REVIEWER_REFUSED: "
+                                            "the fund's allocations); its requests carry the name (requested_by)",
+        "agentic_core/api/economy.py": "a reviewer is refused every write here that stamps it (REVIEWER_REFUSED: "
+                                       "transfers and the cycle); its requests carry the name (requested_by)",
+        "agentic_core/api/board.py": "told by the history: a board record carries it (owner)",
+        "agentic_core/api/swarm.py": "told by the history: a curation carries it (by)",
+        "agentic_core/api/resource_fabric.py": "told by the history: a reservation carries it (owner_id)",
+        "agentic_core/organism/reconfiguration.py": "a reviewer is refused every write here (REVIEWER_REFUSED: "
+                                                    "POST /api/v1/organism/config/update and reset)",
+        "agentic_core/api/genesis.py": "told by the history: an entity carries it (owner_id), and vsb.py marks it at save",
+        "agentic_core/economy/turnover.py": "told by the history: an entity carries its parent's owner (owner_id)",
+    }
+    stamping = sorted({p.relative_to(root).as_posix() for p in (root / "agentic_core").rglob("*.py")
+                       if "_archive" not in p.parts and p.name != "core.py" and re.search(
+                           r"\b_?request_owner_id\(|\bentity_owner_stamp\(", p.read_text(encoding="utf-8"))})
+    assert len(stamping) >= 20 and set(stamping) == set(CENSUS), ("a caller of request_owner_id is not in the census, "
+                                                                  "or one listed is gone", sorted(set(stamping) ^
+                                                                                                  set(CENSUS)))
+    assert all(re.match(r"marked at save|told by the history|a reviewer is refused", w) for w in CENSUS.values())
+    for f in ("agentic_core/api/v200/contribute.py", "agentic_core/api/vsb.py", "agentic_core/api/synthesis_studio.py"):
+        assert "reviewer_mark(" in (root / f).read_text(encoding="utf-8"), f
+    refused = {p for _w, routes in core.REVIEWER_REFUSED for _m, p in routes}
+    assert {"/api/v1/ueg/log", "/api/v1/organism/config/update", "/api/v1/fund/allocate", "/api/v1/economy/transfer"} <= (
+        refused), "a refusal the census rests on is gone"
+    assert "REVIEWER_MARK" not in (root / "agentic_core/api/business_plan.py").read_text(encoding="utf-8")
+
+    #  L5. SIGN-IN OFF; THE SWITCHES; THE ROWS
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    r = client.post("/api/v1/auth/register", json={"username": f"w1711-off-{run}", "password": PW})
+    assert r.status_code == 200, r.text[:200]
+    assert client.post("/api/v1/auth/signup", json={"username": f"w1711-off2-{run}", "password": PW}).status_code == 409
+    _m02_switches_stay_off(["agentic_core/auth/core.py", "agentic_core/auth/names.py",
+                            "agentic_core/auth/recover_account.py", "agentic_core/auth/remove_account.py",
+                            "agentic_core/auth/invite.py", "docs/DEPLOYMENT.md"])
+    for title in ("A person's records are owned by their account's name, so after a removal without an erasure",
+                  "Account recovery is not in the sign-in readiness work",
+                  "A reviewer's records outside the entity and feedback stores carry no reviewer mark"):
+        rows_ = _m02_rows_by_title(title)
+        assert len(rows_) == 1 and (rows_[0]["status"], rows_[0].get("closed_by")) in (("open", None), ("done", "W1712")), (
+            title, [(r_["id"], r_["status"], r_.get("closed_by")) for r_ in rows_])

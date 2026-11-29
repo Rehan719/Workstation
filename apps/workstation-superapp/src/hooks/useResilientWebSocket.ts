@@ -1,19 +1,25 @@
 import { useState, useEffect, useRef } from 'react';
+import { pageSignInChanged, PAGE_SIGN_IN_CHANGED_EVENT } from '../lib/pageSignIn';   // W1750
 
-export const useResilientWebSocket = (url: string, onMessage: (data: any) => void) => {
+//  W1712 (FU-1896) - `protocols` is called at every connect, so a reconnect reads the token again; the token goes in
+//  Sec-WebSocket-Protocol beside the fixed protocol the server selects, never in the URL (an access log keeps a URL)
+export const useResilientWebSocket = (url: string, onMessage: (data: any) => void,
+                                      protocols?: () => string[] | undefined) => {
   const ws = useRef<WebSocket | null>(null);
   const reconnectTimeout = useRef<number | null>(null);
   const [status, setStatus] = useState<'CONNECTING' | 'CONNECTED' | 'DISCONNECTED'>('DISCONNECTED');
   const retryCount = useRef(0);
 
   const connect = () => {
+    if (pageSignInChanged()) return;   // W1750 - opened for no one once another tab signed in as someone else
     if (
       ws.current?.readyState === WebSocket.OPEN ||
       ws.current?.readyState === WebSocket.CONNECTING
     ) return;
 
     setStatus('CONNECTING');
-    ws.current = new WebSocket(url);
+    const offered = protocols ? protocols() : undefined;
+    ws.current = offered && offered.length ? new WebSocket(url, offered) : new WebSocket(url);
 
     ws.current.onopen = () => {
       setStatus('CONNECTED');
@@ -43,6 +49,21 @@ export const useResilientWebSocket = (url: string, onMessage: (data: any) => voi
       ws.current?.close();
     };
   };
+
+  //  W1750 (FU-2031) - a socket opened for the last person is closed, and not opened again, once another tab of this
+  //  browser signs in as someone else, or out
+  useEffect(() => {
+    const onSignInChanged = () => {
+      if (reconnectTimeout.current) clearTimeout(reconnectTimeout.current);
+      if (ws.current) {
+        ws.current.onclose = null;
+        ws.current.close();
+      }
+      setStatus('DISCONNECTED');
+    };
+    window.addEventListener(PAGE_SIGN_IN_CHANGED_EVENT, onSignInChanged);
+    return () => window.removeEventListener(PAGE_SIGN_IN_CHANGED_EVENT, onSignInChanged);
+  }, []);
 
   useEffect(() => {
     // Deferred so React 18 StrictMode's mount->cleanup->mount dev-only
