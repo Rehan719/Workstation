@@ -70050,7 +70050,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     "scripts/page_guard_census.py", "scripts/regulator_reach.py",
                     #  CHANGED ON PURPOSE (W1774, merged round M24, round 1773, 2026-11-29): the adult journey refuses when
                     #  its captures cannot be read ("examined nothing", exit 2)
-                    "scripts/qep_journey.mjs"]
+                    "scripts/qep_journey.mjs",
+                    #  W1755 (M21, 2026-11-29) - the release machine's caps measure refuses a run where no route
+                    #  answered, writing no record
+                    "scripts/release_caps_measure.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -78796,7 +78799,10 @@ def test_w919_fu742_the_windows_start_path_names_only_what_exists_and_starts_the
     #  set-up installs what CI installs, from files that exist, and copies an .env whose switches are all off
     assert "pip install -r requirements.txt" in spine and "run: npm install" in spine
     assert "{ npm install }" in setup and (root / "requirements.txt").is_file() and (root / "package-lock.json").is_file()
-    assert 'Copy-Item ".env.example" ".env"' in setup and (root / ".env.example").is_file()
+    #  W1755: set-up makes the .env from .env.example with its ENVIRONMENT line set to development (test_lane_l_w1755
+    #  runs that step), not a plain copy
+    assert 'ReadAllText((Join-Path (Get-Location) ".env.example"))' in setup and (root / ".env.example").is_file()
+    assert 'WriteAllText((Join-Path (Get-Location) ".env")' in setup
     env_example = (root / ".env.example").read_text(encoding="utf-8")
     for switch in ("AUTH_ENABLED", "AI_ALLOW_EXTERNAL", "SELF_SERVE_SIGNUP", "REAL_MONEY_ENABLED"):
         set_to = re.findall(rf"^{switch}\s*=\s*(\S+)", env_example, re.M)
@@ -119704,10 +119710,16 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
 
     root = pathlib.Path(__file__).resolve().parents[1]
     wf_dir = root / ".github" / "workflows"
-    assert sorted(p.name for p in wf_dir.glob("*.y*ml")) == ["documentation_sync.yml", "spine.yml"], (
-        "the workflows are not the two this guard holds", sorted(p.name for p in wf_dir.glob("*.y*ml")))
-    raw = {n: (wf_dir / n).read_text(encoding="utf-8") for n in ("spine.yml", "documentation_sync.yml")}
+    #  CHANGED ON PURPOSE by W1823 at integration (M21, 2026-11-29): a third workflow, release_image.yml, holds the
+    #  release image job, run only on a pull request to main that touches the image or what deploys it and when
+    #  started by hand (Actions minutes, about 90% used); a path filter is a workflow's trigger, never a job's condition
+    assert sorted(p.name for p in wf_dir.glob("*.y*ml")) == ["documentation_sync.yml", "release_image.yml",
+                                                            "spine.yml"], (
+        "the workflows are not the three this guard holds", sorted(p.name for p in wf_dir.glob("*.y*ml")))
+    raw = {n: (wf_dir / n).read_text(encoding="utf-8") for n in ("spine.yml", "documentation_sync.yml",
+                                                                  "release_image.yml")}
     spine, docs = yaml.safe_load(raw["spine.yml"]), yaml.safe_load(raw["documentation_sync.yml"])
+    rel = yaml.safe_load(raw["release_image.yml"])
 
     def trig(doc):
         #  YAML 1.1 reads the bare key on as true, as test_w589 notes
@@ -119803,9 +119815,18 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
         "the documentation job runs on something other than its schedule and a run started by hand", sorted(don))
     assert don["schedule"] == [{"cron": "0 0 * * 0"}] and not don["workflow_dispatch"], (don["schedule"],
                                                                                           don["workflow_dispatch"])
+    #  W1823 (M21): the release image runs on no push, only on a pull request to main touching these, and by hand
+    ron = trig(rel)
+    assert set(ron) == {"pull_request", "workflow_dispatch"} and not ron["workflow_dispatch"], sorted(ron)
+    #  review 2 (M21): Dockerfile* and .dockerignore (what goes into the image's build context) are the image's too
+    assert ron["pull_request"] == {"branches": ["main"], "paths": [
+        "Dockerfile*", ".dockerignore", "**/startup.sh", "requirements*", "deploy/**", ".github/workflows/spine.yml",
+        ".github/workflows/release_image.yml"]}, ("the release image's pull requests", ron["pull_request"])
+    assert rel.get("permissions") == {"contents": "read"}, ("the release image's token is not read-only",
+                                                              rel.get("permissions"))
 
     #  2. THE CONCURRENCY RULE
-    for name, doc in (("spine.yml", spine), ("documentation_sync.yml", docs)):
+    for name, doc in (("spine.yml", spine), ("documentation_sync.yml", docs), ("release_image.yml", rel)):
         conc = doc.get("concurrency")
         assert isinstance(conc, dict) and set(conc) == {"group", "cancel-in-progress"}, (name, conc)
         assert flat(conc["group"]) == "${{ github.workflow }}-${{ github.ref }}", (name, conc["group"])
@@ -119820,7 +119841,9 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
             assert "concurrency" not in job, (name, jn, "a job sets a concurrency of its own")
 
     #  3. THE WINDOWS CONDITION
-    jobs, alljobs = spine["jobs"], {**spine["jobs"], **docs["jobs"]}
+    jobs, alljobs = spine["jobs"], {**spine["jobs"], **docs["jobs"], **rel["jobs"]}
+    assert len(alljobs) == len(spine["jobs"]) + len(docs["jobs"]) + len(rel["jobs"]), "two workflows share a job id"
+    assert set(rel["jobs"]) == {"release-image"} and "release-image" not in spine["jobs"], sorted(rel["jobs"])
     win = jobs["backend-windows"]
     assert flat(win.get("if", "")) == "${{ github.event_name == 'workflow_dispatch' && inputs.windows == true }}", (
         "Backend on Windows is not held to a run started by hand with windows true", win.get("if"))
@@ -119836,7 +119859,7 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
 
     #  4. A LIMIT ON EVERY JOB
     limits = {"backend": 60, "backend-windows": 75, "import-integrity": 5, "browser-smoke": 15, "frontend": 15,
-              "lint-and-sync": 40}
+              "lint-and-sync": 40, "release-image": 30}
     #  the p90 of each job that had no limit, in minutes, from the usage findings of 2026-11-27 (19 Spine runs
     #  sampled job by job, counted in whole minutes, the hung run 1258 left out of the smoke's; six documentation runs)
     p90 = {"import-integrity": 1, "browser-smoke": 7, "frontend": 5, "lint-and-sync": 6.5}
@@ -119847,7 +119870,7 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     #  vitest), the documentation job's run 1524 of 2026-11-14 (17.8 minutes, 17.7 of them in pip install -e .)
     on_2cpu = {"import-integrity": 2 * 20 / 60, "browser-smoke": 2 * 6.6, "frontend": (2 * (13 + 86 + 28) + 3 * 117) / 60,
                "lint-and-sync": 2 * 17.8}
-    assert set(alljobs) == set(limits), ("the jobs are not the base's six", sorted(alljobs))
+    assert set(alljobs) == set(limits), ("the jobs are not the base's six and W1823's release image", sorted(alljobs))
     for n, job in alljobs.items():
         t = job.get("timeout-minutes")
         assert type(t) is int and t == limits[n], (n, "its time limit", t)
@@ -119857,6 +119880,12 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     #  the two suites keep 60 and 75: twice their slowest measured job (26.1 and 33.0 minutes, early November) fits
     assert 2 * 26.1 <= limits["backend"] and 2 * 33.0 <= limits["backend-windows"], (limits["backend"],
                                                                                     limits["backend-windows"])
+    #  W1823 (2026-11-29) - the release image job, not yet measured on a runner. W1128 built the image in 206 s and it
+    #  was healthy 8.3 s later, on a round's machine with its two base images local: this rule over that run (twice it
+    #  on a 2-CPU runner, rounded up to 5) gives 15, doubled because a runner also pulls both base images and every
+    #  wheel. Its own runs, once read, are the measure the rule is applied to
+    w1128_on_2cpu = 2 * (206 + 8.3) / 60
+    assert limits["release-image"] == 2 * max(5, 5 * math.ceil(2 * w1128_on_2cpu / 5)), limits["release-image"]
 
     #  5. EVERY STEP KEPT, and the jobs as they were
     heads = {"backend": ("Backend — boot + integration suite", "ubuntu-latest"),
@@ -119864,7 +119893,9 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
              "import-integrity": ("Import integrity — no dangling first-party imports", "ubuntu-latest"),
              "browser-smoke": ("Browser smoke — the §3A routes actually render", "ubuntu-24.04"),
              "frontend": ("Frontend — typecheck + production build", "ubuntu-latest"),
-             "lint-and-sync": (None, "ubuntu-latest")}
+             "lint-and-sync": (None, "ubuntu-latest"),
+             #  W1823 - its steps are held by the W1823 guard (its flags against the dry run's and startup.sh's)
+             "release-image": ("Release image — built and booted under the 1 GiB cap", "ubuntu-latest")}
     for n, (title, runner) in heads.items():
         job = alljobs[n]
         assert job.get("name") == title and job["runs-on"] == runner, (n, job.get("name"), job["runs-on"])
@@ -149478,3 +149509,659 @@ def test_w1776_the_offline_pack_keeps_only_what_is_licensed_and_the_learners_own
     assert opened == listed, ("L5: a cache or database the facts do not list", opened ^ listed)
     assert pf.measure(root) == facts, "L5: docs/PRIVACY_FACTS.json is not the tree's (python -m agentic_core.privacy_facts)"
     assert _M29_ARABIC_FREE(sw_raw) and _M29_ARABIC_FREE(_m29_src("lib/offlinePack.ts"))
+# ── W1755 (M21 Release settings and sign-in readiness, built in the Owner's local lane on branch lane-l2: W1755 each
+#    machine reads the settings its documents say, and a script measures the release machine's caps; W1823 the beat,
+#    the four exceptions and the invited stage driven with sign-in on, and the release image built and booted under the
+#    1 GiB cap; P4.1, P4.2, P4.5, P5.1). Moved from integration_tests/test_lane_l_w1755.py and test_lane_l_w1823.py at
+#    integration, their own copies of the spine's client fixture dropped ──────────────────────────────────────────────
+import pathlib as _w1755_pathlib
+import inspect as _w1755_inspect
+import importlib as _w1755_importlib
+import re as _w1755_re
+import shutil as _w1755_shutil
+import subprocess as _w1755_subprocess
+import sys as _w1755_sys
+import time as _w1755_time
+import uuid as _w1755_uuid
+from pytest import raises as _w1755_pytest_raises
+
+_W1755_ROOT = _w1755_pathlib.Path(__file__).resolve().parents[1]
+
+
+# ── W1755 (lane L, commit 65fba53a) ────────────────────────────────────────────────────────────────────────────────
+#  what the brief names, and the readers a non-platform variable may have
+_W1755_REQUIRED = ("AUTH_ENABLED", "SELF_SERVE_SIGNUP_ENABLED", "WORKSTATION_WORK_BUDGET", "AI_ALLOW_EXTERNAL",
+            "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "CORS_ORIGINS", "WORKSTATION_PAGE_ORIGINS", "WORKSTATION_SERVED_HOSTS",
+            "ENVIRONMENT", "GATEWAY_RPM")
+
+
+def _w1755_env_step(script: str) -> str:
+    """setup.ps1's step that makes the .env: from its `if (!(Test-Path ".env")) {` to the line that closes it."""
+    lines = script.splitlines()
+    start = next(i for i, ln in enumerate(lines) if ln.strip() == 'if (!(Test-Path ".env")) {')
+    end = next(i for i in range(start + 1, len(lines)) if lines[i] == "}")
+    return "\n".join(lines[start:end + 1])
+
+
+def _w1755_dotenv(text: str) -> dict:
+    out = {}
+    for ln in text.splitlines():
+        m = _w1755_re.match(r"^([A-Z_][A-Z0-9_]*)=(.*)$", ln)
+        if m:
+            out[m.group(1)] = m.group(2).split("#", 1)[0].strip()
+    return out
+
+
+def _w1755_code_reads(name: str) -> bool:
+    pat = _w1755_re.compile(r"[\"']" + _w1755_re.escape(name) + r"[\"']")
+    return any(pat.search(f.read_text(encoding="utf-8", errors="replace"))
+               for f in (_W1755_ROOT / "agentic_core").rglob("*.py") if "__pycache__" not in f.parts)
+
+
+def test_w1755_each_machine_reads_the_settings_its_documents_say_and_the_own_install_is_not_read_as_production(
+        client, monkeypatch, tmp_path):
+    """W1755 (lane L). Held:
+    L1 setup.ps1's .env step, run under PowerShell where it is installed (otherwise its text, read and applied), makes
+       .env from .env.example with ENVIRONMENT=development and every other line as the example's, and leaves an .env
+       that exists unchanged; on_a_production_machine() with that .env's value answers False;
+    L2 every deployment the tree configures (the Dockerfile, both compose files, render.yaml) gives production, and
+       startup.sh sets no ENVIRONMENT of its own, so its image's production stands; each answers True;
+    L3 every variable the deploy guide's release-machine list names is read by the platform's code, every --env
+       startup.sh passes is named there, the brief's switches and limits are all there, the Care reviewer's context
+       figure is the code's; the hardening brief does not call the work budget a live limit; .env.example keeps
+       production and says what each value means;
+    L4 the caps script, driven against the suite's client with a stand-in for docker stats and the gateway's own wait
+       record, writes a record with each route's times, the peak, the refusal point and the pacing apart, and writes
+       nothing else; it asks GET routes only and runs no command but docker stats."""
+    from agentic_core.api import sole_trader as st
+
+    #  L1 - the own install's .env
+    script = (_W1755_ROOT / "setup.ps1").read_text(encoding="ascii")
+    step = _w1755_env_step(script)
+    example = (_W1755_ROOT / ".env.example").read_bytes()
+    work = tmp_path / "setup"
+    work.mkdir()
+    (work / ".env.example").write_bytes(example)
+    shell = _w1755_shutil.which("pwsh") or _w1755_shutil.which("powershell")
+    if shell:
+        (work / "step.ps1").write_text(step, encoding="ascii")
+        r = _w1755_subprocess.run([shell, "-NoProfile", "-NonInteractive", "-File", str(work / "step.ps1")], cwd=work,
+                           capture_output=True, text=True, timeout=120)
+        assert r.returncode == 0, (r.stdout[-300:], r.stderr[-300:])
+        made = (work / ".env").read_text(encoding="utf-8")
+        how = "pwsh"
+    else:
+        m = _w1755_re.search(r"\[regex\]::Replace\(\$example, '([^']+)', '([^']+)'\)", step)
+        assert m, "the step's replacement could not be read"
+        made = _w1755_re.sub(m.group(1).replace("(?m)", ""), m.group(2), example.decode("utf-8"), flags=_w1755_re.M)
+        how = "text"
+    assert _w1755_dotenv(made)["ENVIRONMENT"] == "development", (how, _w1755_dotenv(made).get("ENVIRONMENT"))
+    ex_lines, made_lines = example.decode("utf-8").splitlines(), made.splitlines()
+    assert len(ex_lines) == len(made_lines) and [a for a, b in zip(ex_lines, made_lines) if a != b] == [
+        "ENVIRONMENT=production"], "the .env differs from the example beyond its ENVIRONMENT line"
+    assert not made.startswith("﻿"), "the .env was written with a byte-order mark"
+    if shell:
+        (work / ".env").write_text("ENVIRONMENT=kept-as-it-was\n", encoding="utf-8")
+        _w1755_subprocess.run([shell, "-NoProfile", "-NonInteractive", "-File", str(work / "step.ps1")], cwd=work,
+                       capture_output=True, text=True, timeout=120)
+        assert (work / ".env").read_text(encoding="utf-8") == "ENVIRONMENT=kept-as-it-was\n", "an existing .env changed"
+    monkeypatch.setenv("ENVIRONMENT", _w1755_dotenv(made)["ENVIRONMENT"])
+    assert st.on_a_production_machine() is False
+
+    #  L2 - every deployment the tree configures is production
+    dockerfile = (_W1755_ROOT / "Dockerfile").read_text(encoding="utf-8")
+    assert _w1755_re.search(r"^\s*ENVIRONMENT=production\b", dockerfile, _w1755_re.M), "the image is not production"
+    given = {"Dockerfile": "production"}
+    for f in ("docker-compose.yml", "docker-compose.prod.yml"):
+        m = _w1755_re.search(r"ENVIRONMENT=(\w+)", (_W1755_ROOT / f).read_text(encoding="utf-8"))
+        assert m, f
+        given[f] = m.group(1)
+    import yaml
+    render = yaml.safe_load((_W1755_ROOT / "render.yaml").read_text(encoding="utf-8"))
+    envs = [e for s in render.get("services", []) for e in s.get("envVars", []) if e.get("key") == "ENVIRONMENT"]
+    assert envs, "render.yaml names no ENVIRONMENT"
+    given["render.yaml"] = str(envs[0].get("value"))
+    startup = (_W1755_ROOT / "deploy" / "gcp" / "startup.sh").read_text(encoding="utf-8")
+    assert "--env=ENVIRONMENT" not in startup, "startup.sh sets ENVIRONMENT over its image's"
+    for f, v in given.items():
+        monkeypatch.setenv("ENVIRONMENT", v)
+        assert st.on_a_production_machine() is True, (f, v)
+
+    #  L3 - the documents as the code has them
+    guide = (_W1755_ROOT / "docs" / "DEPLOYMENT.md").read_text(encoding="utf-8")
+    section = guide.split("## The release machine's settings, as the code reads them (W1755)", 1)[1].split("\n## ", 1)[0]
+    named = []
+    for ln in section.splitlines():
+        if ln.startswith("- `"):
+            named += _w1755_re.findall(r"`([A-Z][A-Z0-9_]+)`", ln.split(":", 1)[0])
+    assert named and len(named) == len(set(named)), named
+    unread = [n for n in named if not _w1755_code_reads(n)]
+    assert unread == [], ("the guide names a setting no code reads", unread)
+    passed = set(_w1755_re.findall(r"--env=([A-Z][A-Z0-9_]+)=", startup))
+    if '--env="$AI_KEY_VAR"' in startup:
+        passed |= set(_w1755_re.findall(r"AI_KEY_VAR=([A-Z][A-Z0-9_]+)", startup))
+    assert passed and passed <= set(named), ("startup.sh passes a setting the guide does not name",
+                                             sorted(passed - set(named)))
+    assert set(_W1755_REQUIRED) <= set(named), ("the guide leaves out", sorted(set(_W1755_REQUIRED) - set(named)))
+    #  the reviewer runs' context: the guide types no figure (the Owner's word, 2026-11-29: each moves with its set) and
+    #  points to where the run prints it; the refusal it points to is driven, and it prints the figure and the setting
+    from agentic_core.api import _review_calibration as cal
+    from agentic_core.api import care_reviewer as cr
+    from agentic_core.api import review_cell as rc
+    longest = cr.longest_prompt(cal.load_set("care"))
+    needs = longest["needs"]
+    assert isinstance(needs, int) and needs > 1000, longest
+    typed = _w1755_re.findall(r"\d[\d,]*\s+tokens|\b\d{1,3}(?:,\d{3})+\b", section)
+    assert typed == [], ("the guide types a context figure", typed)
+    for figure in (str(needs), f"{needs:,}", f"{int(round(needs, -2)):,}", f"{int(round(needs, -3)):,}"):
+        assert figure not in section, ("the guide types the Care figure", figure)
+    for pointer in ("OLLAMA_CONTEXT_LENGTH", "`_context_refusal`", "`agentic_core/api/review_cell.py`",
+                    "`runtime_context`", "`needs`", "`longest_prompt`", "`agentic_core/api/care_reviewer.py`",
+                    "at least as long as the figure that run states", "This guide types no figure"):
+        assert pointer in section, ("the guide does not point to where the figure is printed", pointer)
+    said = rc._context_refusal({"model": "m", "context_length": needs - 1}, longest)
+    assert f"at least {needs} tokens" in said and "OLLAMA_CONTEXT_LENGTH" in said, said
+    kept = (_W1755_ROOT / "agentic_core" / "api" / "review_cell.py").read_text(encoding="utf-8")
+    assert kept.count('"needs": longest["needs"]') >= 2, "a run's record no longer keeps the figure it needed"
+    brief = (_W1755_ROOT / "docs" / "business" / "PRODUCTION_HARDENING_BRIEF.md").read_text(encoding="utf-8")
+    limits = next(ln for ln in brief.splitlines() if "The app limits itself in" in ln)
+    live = limits.split("[observed]", 1)[0]
+    assert "work budget" not in live, "the hardening brief lists the work budget as a live limit"
+    assert "off unless `WORKSTATION_WORK_BUDGET` is set" in limits, limits
+    env_example = example.decode("utf-8")
+    assert _w1755_re.search(r"^ENVIRONMENT=production$", env_example, _w1755_re.M)
+    assert "production for a server, development for the Owner's own machine" in env_example
+    assert env_example.count("# The review runs (W1755):") == 1, "the example does not say what the review runs need"
+    review_note = env_example.split("# The review runs (W1755):", 1)[1].split("says where the figure is printed.", 1)[0]
+    assert "OLLAMA_CONTEXT_LENGTH" in review_note and "docs/DEPLOYMENT.md" in review_note, review_note[:300]
+    assert _w1755_re.findall(r"\d[\d,]*\s+tokens|\b\d{1,3}(?:,\d{3})+\b", review_note) == [], "the example types a figure"
+    readme = (_W1755_ROOT / "README.md").read_text(encoding="utf-8")
+    run_locally = readme.split("## Run locally", 1)[1].split("\n## ", 1)[0]
+    assert "`ENVIRONMENT=development`" in run_locally and "setup.ps1" in run_locally
+
+    #  L4 - the caps script against the suite's client, with stand-ins; nothing else written
+    _w1755_sys.path.insert(0, str(_W1755_ROOT / "scripts"))
+    import release_caps_measure as rcm
+    import time as _time
+    samples = iter([180.0 + i for i in range(1000)])
+
+    def get(path):
+        t0 = _time.monotonic()
+        r = client.get(path)
+        return r.status_code, _time.monotonic() - t0
+    from agentic_core.ai.gateway import gateway as _gw
+    pacing = (lambda: _gw._rate_limiter.stats()) if hasattr(_gw, "_rate_limiter") else None
+    out_dir = tmp_path / "caps"
+    out_dir.mkdir()
+    record = rcm.measure(get, lambda: next(samples), pacing, rounds=2, callers=(1, 2), today="2026-11-29")
+    path = rcm.write_record(record, out_dir / "release_caps_2026-11-29.json")
+    assert sorted(p.name for p in out_dir.iterdir()) == ["release_caps_2026-11-29.json"], "the script wrote another file"
+    assert [r["route"] for r in record["routes"]] == list(rcm.ROUTES)
+    for r in record["routes"]:
+        assert r["statuses"] == [200, 200] and r["seconds_min"] <= r["seconds_median"] <= r["seconds_max"], r
+    assert record["memory_peak_mib"] == 180.0 + len(rcm.ROUTES) * 2 + 2 - 1, record["memory_peak_mib"]
+    assert record["refusal"]["said"] and record["refusal"]["route"] in rcm.ROUTES
+    assert [c["callers"] for c in record["refusal"]["callers_tried"]] == [1, 2]
+    if pacing:
+        assert set(record["gateway_pacing"]) >= {"calls", "waited", "slept_s"} and record["gateway_pacing_said"] is None
+        assert "not part of a route's time" in record["pacing_apart"]
+    assert path.read_text(encoding="utf-8").startswith("{")
+    no_pace = rcm.measure(get, lambda: None, None, routes=("/health",), rounds=1, callers=(1,), today="2026-11-29")
+    assert no_pace["gateway_pacing_said"] == rcm.PACING_NOT_READ and no_pace["memory_peak_mib"] is None
+    #  review 1 (M21): with sign-in on, every route but /health answers 401 (the script signs no one in): those are
+    #  listed as not measured and never chosen as the heaviest, so a 401's time is not recorded as the route's
+    def signed_out(path):
+        status, seconds = get(path)
+        return (status if path == "/health" else 401), seconds
+    locked = rcm.measure(signed_out, lambda: None, None, rounds=1, callers=(1,), today="2026-11-29")
+    assert locked["refusal"]["route"] == "/health" and [r["route"] for r in locked["not_measured"]] == [
+        p for p in rcm.ROUTES if p != "/health"], ("a route that answered 401 was measured", locked["refusal"],
+                                                   locked["not_measured"])
+    assert record["not_measured"] == [] and all(r["answered"] == 2 for r in record["routes"]), record["not_measured"]
+    #  integration (M21, test_w749): a run where no route answered (nothing listening at the address) examined
+    #  nothing: refused with 2, no record written, docker stats stood in for
+    import socket as _socket
+    with _socket.socket() as _s:
+        _s.bind(("127.0.0.1", 0))
+        dead = _s.getsockname()[1]
+    monkeypatch.setattr(rcm, "_docker_stats", lambda _c: (lambda: None))
+    gone = out_dir / "release_caps_nothing.json"
+    assert rcm.main(["--base-url", f"http://127.0.0.1:{dead}", "--out", str(gone), "--rounds", "1"]) == 2
+    assert not gone.exists() and sorted(p.name for p in out_dir.iterdir()) == ["release_caps_2026-11-29.json"], (
+        "a run where no route answered wrote a record")
+    #  review 1 (M21): another server answering 404 to every route is not the platform answering: refused the same way
+    monkeypatch.delenv(rcm.TOKEN_ENV, raising=False)
+    monkeypatch.setattr(rcm, "_http_get", lambda _b, _t=None: (lambda _p: (404, 0.001)))
+    assert rcm.main(["--base-url", "http://w1755.example.com", "--out", str(gone), "--rounds", "1"]) == 2
+    assert not gone.exists(), "a run where every route answered 404 wrote a record"
+    #  review 2 (M21): the Owner's own sign-in token, from the environment or a file outside the repository (never the
+    #  command line), reaches the GETs and nothing else: never printed, never in the record, which says only signed_in
+    import contextlib as _ctx
+    import io as _io
+    secret = "w1755-made-up-token-" + _w1755_uuid.uuid4().hex
+    given = []
+    monkeypatch.setattr(rcm, "_http_get", lambda _b, t=None: given.append(t) or (lambda _p: (200, 0.001)))
+    signed = out_dir / "release_caps_signed.json"
+    for how in ("env", "file"):
+        given.clear()
+        argv = ["--base-url", "http://w1755.example.com", "--out", str(signed), "--rounds", "1"]
+        if how == "env":
+            monkeypatch.setenv(rcm.TOKEN_ENV, secret)
+        else:
+            monkeypatch.delenv(rcm.TOKEN_ENV, raising=False)
+            (tmp_path / "w1755_token").write_text(secret + "\n", encoding="utf-8")
+            argv += ["--token-file", str(tmp_path / "w1755_token")]
+        said = _io.StringIO()
+        with _ctx.redirect_stdout(said):
+            assert rcm.main(argv) == 0, how
+        rec = signed.read_text(encoding="utf-8")
+        assert given == [secret] and secret not in rec and secret not in said.getvalue(), (
+            "the token was not sent, or was written or printed", how)
+        assert _w1755_re.search(r'"signed_in": true', rec), ("the record does not say it was signed in", how)
+    monkeypatch.delenv(rcm.TOKEN_ENV, raising=False)
+    inside = _W1755_ROOT / "data" / f"w1755_token_{_w1755_uuid.uuid4().hex[:6]}"
+    with _w1755_pytest_raises(SystemExit, match="inside the repository"):
+        rcm.read_token(str(inside), {})
+    assert rcm.read_token(None, {}) is None
+    with _w1755_pytest_raises(SystemExit):
+        rcm.read_token(None, {rcm.TOKEN_ENV: "two words"})
+    assert '"--token"' not in (_W1755_ROOT / "scripts" / "release_caps_measure.py").read_text(encoding="utf-8"), (
+        "the token can be typed on the command line")
+    src = (_W1755_ROOT / "scripts" / "release_caps_measure.py").read_text(encoding="utf-8")
+    calls = _w1755_re.findall(r"subprocess\.run\(\[([^\]]*)\]", src)
+    assert calls and all(c.replace(" ", "").startswith('"docker","stats"') for c in calls), calls
+    assert not _w1755_re.search(r"\.post\(|\.put\(|\.delete\(|method=|data=", src), "the script sends more than a GET"
+    assert 'add_unredirected_header("Authorization"' in src and "add_header(" not in src, (
+        "the token would follow a redirect to another address")
+    assert src.count(".write_bytes(") == 1 and "write_text(" not in src and not _w1755_re.search(r"(?<![\w.])open\(", src), (
+        "a second writer")
+
+
+# ── W1823 (lane L, commit 4895ed3f) ────────────────────────────────────────────────────────────────────────────────
+def _w1823_accounts(client, monkeypatch, tmp_path, tag):
+    """Sign-in on, over a users store of this test's own: two made-up founders, a made-up clinical reviewer and an
+    administrator, each signed in."""
+    import agentic_core.auth.core as ac
+    monkeypatch.setattr(ac, "_USER_STORE", tmp_path / "w1823_users.json")
+    monkeypatch.setattr(ac, "_ATTEMPTS", {})
+    for k in ("SELF_SERVE_SIGNUP_ENABLED", "ADMIN_PASSWORD"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    names = {"own": f"w1823-own-{tag}", "two": f"w1823-two-{tag}", "cr": f"w1823-cr-{tag}", "adm": f"w1823-adm-{tag}"}
+    roles = {"own": "user", "two": "user", "cr": "user", "adm": "admin"}
+    pw = f"w1823 a made-up password {tag}"
+    users = {}
+    for k, n in names.items():
+        users[n] = {"user_id": f"{n}-id", "username": n, "hashed_password": ac._pwd_ctx.hash(pw), "role": roles[k],
+                    "created_at": "2026-11-29T00:00:00Z", "api_keys": []}
+    ac._save_users(users)
+    H = {}
+    for k, n in names.items():
+        t = client.post("/api/v1/auth/token", data={"username": n, "password": pw})
+        assert t.status_code == 200, (k, t.status_code)
+        H[k] = {"Authorization": "Bearer " + t.json()["access_token"]}
+    return names, H
+
+
+def _w1823_levers():
+    from agentic_core.organism import heartbeat as hb
+    return {k: getattr(hb.heartbeat, k) for k in sorted(vars(hb.heartbeat)) if k.startswith("auto_")}
+
+
+# ── L2: the four exceptions, each to the check that holds it ─────────────────────────────────────────────────────────
+#  The ruling's four (P4.2, 2026-10-12). Three are the disciplines' own words in review_options.PERSON
+#  ("kept_by_the_ruling"); real money is no discipline's, and REAL_MONEY_ENABLED holds it. Each names the function that
+#  holds it, and the route function that calls that check.
+_W1823_REAL_MONEY = "real money"
+_W1823_MAP = {
+    "religious content: a named scholar approves model-written text": {
+        "check": ("agentic_core.api.scholar_review", "published_body"),
+        "called_by": ("agentic_core.api.religion", "_scholar_gated", "_sr.published_body("),
+        "drive": "religion"},
+    "a clinical score used in someone's direct care": {
+        "check": ("agentic_core.api.care", "held_answer"),
+        "called_by": ("agentic_core.api.care", "risk_assessment", "return held_answer("),
+        "drive": "care"},
+    "regulated advice, which stays a route": {
+        "check": ("agentic_core.legal.boundaries", "route"),
+        "called_by": ("agentic_core.api.law", "legal_research", "_bnd1167.route("),
+        "drive": "law"},
+    _W1823_REAL_MONEY: {
+        "check": ("agentic_core.api.v310.payments", "_mode"),
+        "called_by": ("agentic_core.api.v310.payments", "create_checkout_session", 'if mode == "live_gated":'),
+        "drive": "money"},
+}
+#  the own-case screen is the regulated-advice exception's second check, on the same route
+_W1823_OWN_CASE = (("agentic_core.legal.own_case", "own_case_route"), ("agentic_core.api.law", "legal_research", "_own874("))
+_W1823_OBS = {"resp_rate": "22", "spo2": "93", "oxygen": "air", "systolic_bp": "105", "pulse": "95", "temp": "37.0",
+       "consciousness": "alert"}       # made-up observations (W1718's): NEWS2 6
+
+
+def _w1823_resolve(module, name):
+    fn = getattr(_w1755_importlib.import_module(module), name, None)
+    assert callable(fn), (module, name, "the check is not there")
+    return fn
+
+
+def test_w1823_the_beat_the_four_exceptions_and_the_invited_stage_are_driven_with_sign_in_on_and_the_image_boots_capped(
+        client, monkeypatch, tmp_path):
+    """W1823 (lane L). Held with sign-in on in this process only, made-up accounts over a store of the test's own:
+    L1 THE BEAT over three entities of one made-up founder on a roster of the test's own: an opted-in one (the visit
+       ran, names service:organism-heartbeat and both levers, and is booked to its recorded owner), an opted-out one
+       (passed by, as its record says; W1715's L3 drives the founder's own switch, not repeated here) and a record
+       from before the flags (its absent flags and life cycle read as on, and it is tended, booked to its owner);
+       nothing refused for want of a person signed in, and no heartbeat lever moved;
+    L2 THE FOUR EXCEPTIONS mapped to the check that holds each, the route calling it, each driven to refuse; the
+       ruling's set read from the code, so a fifth with no check fails; each tool's tier named;
+    L3 THE INVITED STAGE: signup 403, an ordinary account refused at /auth/register, an administrator invites a
+       made-up person, who sets a password and signs in; /auth/config says Owner-curated;
+    L4 THE CI JOB (static; it runs in CI): built from the Dockerfile, run with the dry run's memory, swap and floor
+       flags and startup.sh's log rotation, polling /health and asking the dry run's routes and the Care tools; bounded;
+       under no condition; named in docs/DEPLOYMENT.md. Integration (M21): the job is its own workflow,
+       .github/workflows/release_image.yml, run only on a pull request to main touching the image or what it is
+       deployed with, and when started by hand (Actions minutes); its triggers are held here."""
+    from agentic_core.api import vsb as _vsb
+    from agentic_core.economy import living_vsbs as lv
+    from agentic_core.economy import metabolism as _metab
+    tag = _w1755_uuid.uuid4().hex[:6]
+    N, H = _w1823_accounts(client, monkeypatch, tmp_path, tag)
+
+    #  L1. THE BEAT, on a roster and a compliance history of the test's own
+    monkeypatch.setattr(lv, "_STORE", tmp_path / "w1823_living_vsbs.json")
+    monkeypatch.setattr(lv, "_HISTORY", tmp_path / "w1823_compliance_history.json")
+    ein, eout, eold = f"vsb-w1823-in-{tag}", f"vsb-w1823-out-{tag}", f"vsb-w1823-old-{tag}"
+    for v, nm in ((ein, "in"), (eout, "out"), (eold, "old")):
+        _vsb._save_vsb({"vsb_id": v, "name": f"W1823 made-up {nm} {tag}", "owner_id": N["own"]})
+    lv.register(ein, name=f"W1823 made-up in {tag}", owner=N["own"])
+    lv.register(eout, name=f"W1823 made-up out {tag}", owner=N["own"])
+    lv.set_tending(eout, False, by=N["own"])
+    from agentic_core.config import store_lock
+    with store_lock(lv._STORE):                     # a record from before the flags and the life cycle (FU-849)
+        d = lv._load()
+        d[eold] = {"vsb_id": eold, "name": f"W1823 made-up old {tag}", "entity_type": "waqf_ltd_hybrid",
+                   "domain": "enterprise", "owner": N["own"], "registered_at": "2026-09-01T00:00:00Z",
+                   "operating_cycles": 0, "last_operated": None, "status": "living"}
+        lv._save(d)
+    roster = lv._load()
+    old_t, out_t = lv.tending(roster[eold]), lv.tending(roster[eout])
+    assert old_t["flags"]["auto_economy"] is True and set(old_t["absent"]) == set(lv.TENDING_FLAGS), old_t
+    assert lv.TENDING_ABSENT_MEANS in old_t["basis"] and lv.lifecycle(roster[eold])["operable"] is True
+    assert lv.lifecycle(roster[eold])["recorded"] is False, "L1: the record from before the life cycle was given one"
+    assert out_t["flags"]["auto_economy"] is False and "an entity with it off is not operated" in out_t["basis"]
+    booked = []
+    _init = _metab.EconomicMetabolism.__init__
+
+    def _spy(self, vsb_id, entity_type="waqf_ltd_hybrid", owner=None):
+        _init(self, vsb_id, entity_type, owner)
+        booked.append((vsb_id, self.owner, self.owner_named))
+    monkeypatch.setattr(_metab.EconomicMetabolism, "__init__", _spy)
+    levers = _w1823_levers()
+    #  three beats over three entities: with the opted-out one passed by, the third visits one of the other two again
+    #  (a beat that took every entity would reach the opted-out one by the third)
+    visits = [lv.operate_one(), lv.operate_one(), lv.operate_one()]
+    assert _w1823_levers() == levers, ("L1: a heartbeat lever moved", levers, _w1823_levers())
+    assert all(isinstance(v, dict) for v in visits), visits
+    seen = [v.get("vsb_id") for v in visits]
+    assert eout not in seen and set(seen) == {ein, eold}, (
+        "L1: the beat did not visit the opted-in entity and the record from before the flags, or visited the opted-out "
+        "one", [(v.get("vsb_id"), v.get("outcome"), v.get("held")) for v in visits])
+    for v in visits:
+        assert (v.get("outcome"), v.get("cycle_ran")) == ("ran", True), ("L1: a visit with sign-in on did not run",
+                                                                         v.get("vsb_id"), v.get("outcome"),
+                                                                         v.get("held"), v.get("note"))
+        by = v.get("driven_by") or {}
+        assert by == lv.driven_by("roster") and by.get("identity") == lv.SERVICE_IDENTITY == "service:organism-heartbeat"
+        assert by.get("kind") == "service" and len(by.get("levers") or []) == 2 and all(
+            "auto_economy" in x for x in by["levers"]), ("L1: the visit does not name its identity and both levers", by)
+    assert sorted(b[0] for b in booked) == sorted(seen), ("L1: a cycle was built for another entity", booked)
+    assert all(b[1] == N["own"] and b[2] == N["own"] for b in booked), (
+        "L1: a cycle was booked to no owner, or to another, for want of a person signed in", booked)
+    after = lv._load()
+    for v in (ein, eold):
+        assert after[v]["operating_cycles"] == seen.count(v) and after[v]["last_operated_by"] == "roster", (v, after[v])
+    assert after[eout]["operating_cycles"] == 0 and after[eout].get("last_operated") is None, after[eout]
+    assert "auto_economy" not in after[eold] and "lifecycle_state" not in after[eold], (
+        "L1: tending the record from before the flags wrote flags onto it", sorted(after[eold]))
+    monkeypatch.setattr(_metab.EconomicMetabolism, "__init__", _init)
+
+    #  L2. THE FOUR EXCEPTIONS: the ruling's set as the code states it, each to its check, each driven to refuse
+    from agentic_core.api import review_options as ro
+    ruled = {p["kept_by_the_ruling"] for p in ro.PERSON.values() if p.get("kept_by_the_ruling")} | {_W1823_REAL_MONEY}
+    assert len(ruled) == 4 and set(_W1823_MAP) == ruled, ("L2: an exception the code states has no check here, or the map holds "
+                                                   "one the code does not state", sorted(ruled ^ set(_W1823_MAP)))
+    for what, m in _W1823_MAP.items():
+        _w1823_resolve(*m["check"])
+        route_fn = _w1823_resolve(*m["called_by"][:2])
+        assert m["called_by"][2] in _w1755_inspect.getsource(route_fn), ("L2: the route does not call the check", what)
+    _w1823_resolve(*_W1823_OWN_CASE[0])
+    assert _W1823_OWN_CASE[1][2] in _w1755_inspect.getsource(_w1823_resolve(*_W1823_OWN_CASE[1][:2])), "L2: the own-case screen is not on the route"
+    refused = {}
+
+    #  religious content: a model-written text, withheld with no scholar, held for review with one, shown only once a
+    #  scholar on the roster approves that exact text (English, made up)
+    from agentic_core.api import religion as _rel
+    from agentic_core.api import scholar_review as _sr
+    monkeypatch.setattr(_sr, "_review_path", lambda: tmp_path / "w1823_scholar_review.json")
+    monkeypatch.setattr(_sr, "_roster_path", lambda: tmp_path / "w1823_scholar_roster.json")
+    composed = f"## Summary\nW1823 a made-up paragraph a stand-in model composed, in English only ({tag})."
+    prov = {"served_by": "w1823-stand-in-model"}
+    gate = lambda: _rel._scholar_gated("fatwa-research", composed, f"w1823 a made-up question {tag}", ("Summary",),  # noqa: E731
+                                       prov)
+    shown, _w, review, _note = gate()
+    assert shown == "" and review["state"] == "withheld" and _sr.roster_is_empty(), ("L2: religious text shown with no "
+                                                                                     "scholar", review)
+    assert _sr.decide(review["content_key"], "w1823-not-a-scholar", True)["reason"] == "no_scholar_engaged"
+    _sr.add_scholar("w1823-scholar", "A Made-up Scholar", "a made-up credential", added_by=N["adm"])
+    assert _sr.decide(review["content_key"], "w1823-not-on-the-roster", True)["reason"] == "reviewer_not_on_roster"
+    shown, _w, review, _note = gate()
+    assert shown == "" and review["state"] == "in_review", ("L2: religious text shown before a scholar approved", review)
+    refused["religious content: a named scholar approves model-written text"] = review["state"]
+    #  review 1 (M21): with sign-in on, the route takes a decision only from the scholar's own account; the
+    #  administrator naming the rostered scholar is refused and the text stays in review
+    r = client.post("/api/v1/scholar-review/decide", headers=H["adm"],
+                    json={"content_key": review["content_key"], "scholar_id": "w1823-scholar", "approve": True})
+    assert r.status_code == 403 and gate()[2]["state"] == "in_review", ("L2: an account not the scholar's approved "
+                                                                        "religious text", r.status_code)
+    #  review 2 (M21): nor does the administrator who puts its own name on the roster approve under that name
+    r = client.post("/api/v1/scholar-review/roster", headers=H["adm"],
+                    json={"scholar_id": N["adm"], "name": "A Made-up Administrator", "credential": "none stated"})
+    assert r.status_code == 200, r.status_code
+    r = client.post("/api/v1/scholar-review/decide", headers=H["adm"],
+                    json={"content_key": review["content_key"], "scholar_id": N["adm"], "approve": True})
+    assert r.status_code == 403 and gate()[2]["state"] == "in_review" and gate()[0] == "", (
+        "L2: the administrator rostered itself and approved religious text", r.status_code)
+    r = client.post("/api/v1/scholar-review/pack/decide", headers=H["adm"],
+                    json={"scholar_id": N["adm"], "decision": "approve", "seen_hash": "w1823-made-up"})
+    assert r.status_code == 403, ("L2: the administrator rostered itself and decided the children's pack",
+                                  r.status_code)
+    #  and a plain person's account, rostered, decides under its own name through the route (the check refuses the
+    #  accounts above, not every account)
+    _sr.add_scholar(N["two"], "A Made-up Scholar Two", "a made-up credential", added_by=N["adm"])
+    r = client.post("/api/v1/scholar-review/decide", headers=H["two"],
+                    json={"content_key": review["content_key"], "scholar_id": N["two"], "approve": True})
+    assert r.status_code == 200 and r.json().get("ok") is True, ("L2: a rostered scholar's own account was refused",
+                                                                 r.status_code, r.text[:200])
+    shown, _w, review, _note = gate()
+    assert shown == composed and review["state"] == "approved", ("L2: an approved text is not shown: the gate holds "
+                                                                 "everything, not what it should", review)
+
+    #  a clinical score for someone's care: held (nothing of it shown), kept for a named reviewer once one is engaged;
+    #  a score for training is shown
+    from agentic_core.care import hold as _hold
+    monkeypatch.setattr(_hold, "_roster_path", lambda: tmp_path / "w1823_care_reviewers.json")
+    monkeypatch.setattr(_hold, "_holds_path", lambda: tmp_path / "w1823_care_holds.json")
+    ask = lambda headers, **extra: client.post("/api/v1/care/risk-assess", headers=headers, json={  # noqa: E731
+        "tool": "news2", "patient_data": _W1823_OBS, "clinical_context": f"a made-up ward {tag}", **extra})
+    for extra in ({}, {"purpose": "direct_care"}):
+        r = ask(H["own"], **extra)
+        assert r.status_code == 200 and r.json().get("held") is True and '"score"' not in r.text, (
+            "L2: a clinical score for someone's care was shown", extra, r.status_code)
+    _hold.engage(N["cr"], "a made-up clinical reviewer", added_by=N["adm"])
+    r = ask(H["own"], purpose="direct_care", reviewer=N["cr"])
+    j = r.json()
+    assert r.status_code == 200 and (j.get("held"), j.get("kept"), j.get("reviewer")) == (True, True, N["cr"]), (
+        "L2: the score was not held for the named reviewer", r.status_code, j.get("held"), j.get("kept"))
+    assert '"score"' not in r.text, "L2: a held answer carries the score"
+    refused["a clinical score used in someone's direct care"] = "held for " + j["reviewer"]
+    r = ask(H["own"], purpose="training")
+    assert r.status_code == 200 and "score" in r.json() and r.json().get("held") is not True, (
+        "L2: a training score is not shown: the hold holds everything, not what it should", r.status_code)
+
+    #  regulated advice: a question about the person's own case, and one on a regulated subject, each routed to people
+    #  before anything composes; a general question is not routed
+    law = lambda q: client.post("/api/v1/law/research", headers=H["own"], json={"question": q})  # noqa: E731
+    for q, how in ((f"My employer dismissed me last week. Should I take them to a tribunal? ({tag})", "people"),
+                   (f"What do the rules say about applying for a visa? ({tag})", "an authorised person")):
+        r = law(q)
+        j = r.json()
+        assert r.status_code == 200 and j.get("method") == f"routed to {how} - not answered", (
+            "L2: a Law question was answered, not routed", q, r.status_code, j.get("method"))
+        assert j["ai_provenance"]["composed"] is False and j.get("routed_to_people"), j.get("ai_provenance")
+    refused["regulated advice, which stays a route"] = "routed to people"
+    r = law(f"What is a statutory instrument? ({tag})")
+    assert r.status_code == 200 and "not answered" not in str(r.json().get("method")), (
+        "L2: a general Law question was routed: the screen routes everything, not what it should", r.json().get("method"))
+
+    #  real money: with a live key and the Stripe switch set in this process, real charges stay off in code; nothing
+    #  reaches Stripe (its client is a stand-in that would say so)
+    from agentic_core.api.v310 import payments as _pay
+    from agentic_core.economy import owner_payments as _op
+    reached = []
+    monkeypatch.setattr(_pay, "_stripe", lambda: reached.append("stripe") or None)
+    monkeypatch.setenv("STRIPE_SECRET_KEY", "sk" + "_live_" + "w1823" + "0" * 24)   # made up, built here
+    monkeypatch.setenv("STRIPE_LIVE_ENABLED", "true")
+    assert _op.REAL_MONEY_ENABLED is False and _pay._mode() == "live_gated", ("L2: real money is reachable", _pay._mode())
+    r = client.post("/api/v310/payments/create-session", headers=H["adm"],
+                    json={"item_id": f"w1823-made-up-{tag}", "amount_gbp": "1.00"})
+    assert r.status_code == 403 and _pay.REAL_CHARGES_OFF in r.json().get("detail", ""), (r.status_code, r.text[:200])
+    r = client.post("/api/v310/payments/payout", headers=H["adm"], params={"user_id": f"w1823-{tag}", "amount": 1})
+    assert r.status_code == 200 and (r.json().get("status"), r.json().get("mode")) == ("simulated", "live_gated"), (
+        "L2: a payout was more than simulated", r.status_code, r.text[:200])
+    assert reached == [], "L2: Stripe was reached"
+    refused[_W1823_REAL_MONEY] = "live_gated"
+    monkeypatch.delenv("STRIPE_SECRET_KEY")
+    monkeypatch.delenv("STRIPE_LIVE_ENABLED")
+    assert set(refused) == ruled, ("L2: an exception was not driven", sorted(ruled - set(refused)))
+
+    #  each tool's tier (P4.2's other condition): every POST route that declares a tool states a tier
+    from fastapi.routing import APIRoute
+    from agentic_core.api import _review_tier as _rt
+    from agentic_core.app_mvp import app
+    tools = sorted({str((r.openapi_extra or {}).get(ro.TOOL_KEY)) for r in app.routes if isinstance(r, APIRoute)
+                    and "POST" in (r.methods or set()) and (r.openapi_extra or {}).get(ro.TOOL_KEY)})
+    #  the review cell is an administrator's (app_mvp mounts it behind require_admin)
+    tiers = {t: client.get(f"/api/v1/review/tier/{t}", headers=H["adm"]).json().get("tier") for t in tools}
+    assert tiers == {t: _rt.review_statement(t)["tier"] for t in tools}, "L2: the route's tier is not the statement's"
+    assert len(tools) >= 10 and all(v in _rt.ORDER for v in tiers.values()), ("L2: a tool states no tier", tiers)
+    for t in ("care_risk_assess", "law_researcher", "religion_fiqh"):
+        assert t in tiers, ("L2: an exception's tool declares no tool name", t, sorted(tiers))
+
+    #  L3. THE INVITED STAGE: sign-in on, self-serve off
+    import agentic_core.auth.core as ac
+    from agentic_core.auth import invite as inv
+    assert ac.self_serve_signup_enabled() is False
+    pw = f"w1823 a made-up member password {tag}"
+    r = client.post("/api/v1/auth/signup", json={"username": f"w1823-self-{tag}", "password": pw})
+    assert r.status_code == 403 and "Owner-curated" in r.json().get("detail", ""), ("L3: signup opened", r.status_code)
+    r = client.post("/api/v1/auth/register", headers=H["own"],
+                    json={"username": f"w1823-made-by-a-user-{tag}", "password": pw, "role": "user"})
+    assert r.status_code == 403, ("L3: an ordinary account made an account", r.status_code)
+    assert f"w1823-self-{tag}" not in ac._load_users() and f"w1823-made-by-a-user-{tag}" not in ac._load_users()
+    conf = client.get("/api/v1/auth/config").json()
+    assert conf == {"auth_enabled": True, "self_serve_signup_enabled": False,
+                    "registration": "Owner-curated (admin creates accounts)"}, conf
+    email = f"w1823-invitee-{tag}@example.com"
+    made = client.post("/api/v1/auth/invite", headers=H["adm"],
+                       json={"name": "A Made-up Invitee", "email": email, "role": inv.INVITE_ROLES[0]})
+    assert made.status_code == 200, made.status_code
+    body = made.json()
+    assert (body["status"], body["username"], body["email_sent"]) == ("invited", email, False), (
+        {k: v for k, v in body.items() if k != "link"})
+    link = body["link"]
+    assert link.startswith("/set-password#token="), "L3: the link is not the page's address with its token"
+    tok = link[len("/set-password#token="):]
+    assert client.post("/api/v1/auth/token", data={"username": email, "password": pw}).status_code == 401
+    #  review 1 (M21): the invitee cannot pick a role (one named at the link is not read), and a link past its expiry
+    #  is refused with nothing set
+    assert client.post("/api/v1/auth/set-password", json={"token": tok, "password": pw, "password_again": pw,
+                                                          "role": "admin"}).status_code == 200
+    assert ac._load_users()[email]["role"] == inv.INVITE_ROLES[0], ("L3: the invitee picked a role",
+                                                                    ac._load_users()[email]["role"])
+    late = f"w1823-late-{tag}@example.com"
+    made = client.post("/api/v1/auth/invite", headers=H["adm"],
+                       json={"name": "A Made-up Late Invitee", "email": late, "role": inv.INVITE_ROLES[0]})
+    assert made.status_code == 200, made.status_code
+    late_tok = made.json()["link"][len("/set-password#token="):]
+    users = ac._load_users()
+    users[late][inv.LINK_FIELD]["exp"] = _w1755_time.time() - 1
+    ac._save_users(users)
+    r = client.post("/api/v1/auth/set-password", json={"token": late_tok, "password": pw, "password_again": pw})
+    assert r.status_code == 400 and ac._load_users()[late].get("hashed_password") is None, (
+        "L3: a link past its expiry set a password", r.status_code)
+    got = client.post("/api/v1/auth/token", data={"username": email, "password": pw})
+    assert got.status_code == 200, ("L3: the invited person cannot sign in", got.status_code)
+    me = client.get("/api/v1/auth/me", headers={"Authorization": "Bearer " + got.json()["access_token"]})
+    assert me.status_code == 200 and me.json().get("username") == email, me.status_code
+    assert client.post("/api/v1/auth/set-password",
+                       json={"token": tok, "password": pw, "password_again": pw}).status_code != 200, (
+        "L3: the link worked twice")
+
+    #  L4. THE CI JOB, as GitHub reads it
+    import yaml
+    #  integration (M21): the job is a workflow of its own, triggered only by a pull request to main that touches the
+    #  image or what deploys it, and by hand; Spine CI holds no such job (it would run on every push)
+    wf = _W1755_ROOT / ".github" / "workflows"
+    spine = yaml.safe_load((wf / "spine.yml").read_text(encoding="utf-8"))
+    assert "release-image" not in spine["jobs"], "L4: Spine CI builds the release image on every push and pull request"
+    rel = yaml.safe_load((wf / "release_image.yml").read_text(encoding="utf-8")) if (wf / "release_image.yml").is_file() else {}
+    on = rel.get(True, rel.get("on")) or {}
+    assert set(on) == {"pull_request", "workflow_dispatch"} and not on["workflow_dispatch"], (
+        "L4: the release image runs on something other than a pull request to main and a run started by hand", on)
+    #  review 2 (M21): Dockerfile* and .dockerignore (what goes into the build context) are the image's too, and the
+    #  job's token is read-only
+    assert on["pull_request"] == {"branches": ["main"], "paths": [
+        "Dockerfile*", ".dockerignore", "**/startup.sh", "requirements*", "deploy/**", ".github/workflows/spine.yml",
+        ".github/workflows/release_image.yml"]}, ("L4: the pull requests it runs on are not the image's", on)
+    assert rel.get("permissions") == {"contents": "read"} and "permissions" not in (rel.get("jobs") or {}).get(
+        "release-image", {}), ("L4: the release image's token is not read-only", rel.get("permissions"))
+    assert set(rel.get("jobs") or {}) == {"release-image"}, rel.get("jobs")
+    #  review 1 (M21): the job reads no secret (a pull request's run is given none it needs)
+    assert "secrets." not in (wf / "release_image.yml").read_text(encoding="utf-8"), "L4: the release image reads a secret"
+    job = rel["jobs"].get("release-image")
+    assert job, "L4: no job builds the release image"
+    assert "if" not in job and not job.get("continue-on-error"), "L4: the job runs under a condition or is advisory"
+    assert type(job.get("timeout-minutes")) is int and 0 < job["timeout-minutes"] <= 30, job.get("timeout-minutes")
+    runs = [str(s.get("run") or "") for s in job["steps"]]
+    flat = lambda s: " ".join(s.split())  # noqa: E731
+    build = [flat(x) for x in runs if "docker build" in x]
+    assert build == ["docker build --tag workstation:ci ."], ("L4: the image is not built from the Dockerfile", build)
+    run = [flat(x) for x in runs if "docker run" in x]
+    assert len(run) == 1, run
+    opts = lambda text, flag: _w1755_re.findall(rf"{flag}[= ](\S+)", text)  # noqa: E731
+    drill = flat((_W1755_ROOT / "deploy" / "drill.sh").read_text(encoding="utf-8"))
+    d_run = _w1755_re.search(r"docker run -d --name \$N .*?\"\$1\"", drill)
+    assert d_run, "L4: the dry run's run line could not be read"
+    d_run = d_run.group(0)
+    for flag in ("--memory", "--memory-swap"):
+        assert opts(run[0], flag) == opts(d_run, flag) == ["1g"], ("L4: the job's cap is not the dry run's", flag,
+                                                                   opts(run[0], flag), opts(d_run, flag))
+    assert "-e AI_DISABLE_LOCAL=1" in run[0] and "-e AI_DISABLE_LOCAL=1" in d_run, "L4: the floor flag differs"
+    startup = (_W1755_ROOT / "deploy" / "gcp" / "startup.sh").read_text(encoding="utf-8")
+    plat = [flat(m) for m in _w1755_re.findall(r"with_ai docker run --name=workstation .*?\n\s*\"\$(?:1|image)\"", startup,
+                                        _w1755_re.S)]
+    assert len(plat) == 2, ("L4: startup.sh's two platform run lines could not be read", len(plat))
+    for line in plat:
+        assert opts(line, "--log-opt") == opts(run[0], "--log-opt") == opts(d_run, "--log-opt"), (
+            "L4: the job's log rotation is not startup.sh's and the dry run's", opts(line, "--log-opt"),
+            opts(run[0], "--log-opt"))
+    assert any("/health" in x and "curl" in x and "seq 1 60" in x for x in runs), "L4: /health is not polled, bounded"
+    guide = (_W1755_ROOT / "docs" / "DEPLOYMENT.md").read_text(encoding="utf-8")
+    dry = guide.split("\n## The dry run (P4.5), measured on 2026-11-20 (W1128)\n", 1)[1].split("\n## ", 1)[0]
+    asked_line = next(ln for ln in dry.split("\n- ") if ln.startswith("Asked:")).split("\n\n", 1)[0]
+    asked = [p for p in _w1755_re.findall(r"`(/[^`]*)`", flat(asked_line)) if p != "/"]
+    assert len(asked) == 5, ("L4: the dry run's five routes could not be read", asked)
+    asks = next((x for x in runs if "for path in" in x), "")
+    in_job = _w1755_re.search(r"for path in ([^;]+);", asks)
+    assert in_job and in_job.group(1).split() == asked + ["/api/v1/care/tools"], (
+        "L4: the job does not ask the dry run's five routes and the Care tools", in_job and in_job.group(1))
+    assert "W1823" in dry and "`release-image`" in dry, "L4: docs/DEPLOYMENT.md does not name the job"

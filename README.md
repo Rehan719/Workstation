@@ -68,6 +68,11 @@ cp .env.example .env
 # Leave unset to run fully in-house on the native fabric.
 ```
 
+On your own machine, change the copied line `ENVIRONMENT=production` to `ENVIRONMENT=development`: production is a
+server's setting, and on a production machine what runs on the Owner's own install only (the Owner's archive and own
+fields, the matter's clerk, the sole-trader pack) does not run. On Windows, `setup.ps1` makes the `.env` with
+`development` for you. An `.env` you already have is yours to change.
+
 ### 3. Backend
 
 ```bash

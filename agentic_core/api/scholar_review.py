@@ -542,6 +542,30 @@ def _decide_any(content_key: str, scholar_id: str, approve: bool, note: str, ent
     return decide(content_key, scholar_id, approve, note, entered_by=entered_by, attestation=attestation)
 
 
+NOT_A_SCHOLARS_DECISION = ("Religious content is not decided by the administrator's account or a child's, even with "
+                           "its name on the scholar roster: the scholar decides from their own account. Nothing was "
+                           "recorded.")
+
+
+def _refuse_not_a_scholars_account(user, content_key=None) -> None:
+    """Review 2 of M21 (2026-11-29) - probed with sign-in on: the administrator's account put its own name on the roster
+    (POST /roster) and then approved a model-written religious text under that name at /decide, and the text was shown;
+    M24's check (lessons.not_a_scholars_account) held only a lesson's key. Now, of any key and of the children's pack,
+    a rostered name whose account is the administrator's or a child's is refused (403, nothing written). A reviewer's
+    account (W1671's invited role) still decides as before (W1673 holds it); a tester's is
+    refused first by _refuse_a_tester; a lesson's key is left to _decide_any, which refuses in the lesson's own words;
+    and a name not on the roster to the decision, which refuses it as before (409)."""
+    from agentic_core.auth import core as _core
+    from agentic_core.religious_domain import lessons as _lessons
+    if content_key is not None and str(content_key).startswith(_lessons.KEY_PREFIX):
+        return
+    me = user.get("username") if isinstance(user, dict) else None
+    if not isinstance(roster().get(me), dict):
+        return
+    if not isinstance(user, dict) or user.get("role") == "admin" or _core.is_child_account(user):
+        raise HTTPException(status_code=403, detail=NOT_A_SCHOLARS_DECISION)
+
+
 @router.post("/decide")
 async def scholar_review_decide(req: DecisionRequest, user: dict | None = Depends(get_current_user)):
     if auth_enabled():
@@ -551,6 +575,7 @@ async def scholar_review_decide(req: DecisionRequest, user: dict | None = Depend
             raise HTTPException(status_code=403, detail=(
                 "With authentication on, a decision is entered only by the scholar's own account "
                 f"({req.scholar_id!r}); nobody decides on a scholar's behalf."))
+        _refuse_not_a_scholars_account(user, req.content_key)     # review 2 of M21 - every key, not only a lesson's
         out = _decide_any(req.content_key, req.scholar_id, req.approve, req.note,
                           entered_by=str(me), attestation=OWN_ACCOUNT, user=user)
     else:
@@ -599,6 +624,7 @@ def scholar_pack_decide(req: PackDecisionRequest, user: dict | None = Depends(ge
             raise HTTPException(status_code=403, detail=(
                 "With authentication on, a decision on the pack is entered only by the scholar's own account "
                 f"({req.scholar_id!r}); nobody decides on a scholar's behalf."))
+        _refuse_not_a_scholars_account(user)     # review 2 of M21
         out = _decide_pack(req.scholar_id, req.decision, req.notes, req.section_notes, seen_hash=req.seen_hash,
                            entered_by=str(me), attestation=OWN_ACCOUNT)
     else:

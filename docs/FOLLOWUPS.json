@@ -27685,10 +27685,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.5",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1755",
       "note": "",
-      "slot_source": "P4.5 and P2.41 share one guard; this half is the deploy's documents"
+      "slot_source": "P4.5 and P2.41 share one guard; this half is the deploy's documents",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1755 (M21, the Owner's local lane, branch lane-l2; P4.5): \"The hardening brief lists the work budget as a live limit, and the deploy guide names neither the work budget nor self-serve sign-up, nor what the release machine and its image set\". The brief's limits line names three limits, the gateway's with its figure (20 a minute unless GATEWAY_RPM), and says the work budget is off unless WORKSTATION_WORK_BUDGET is true and that no deployment the tree configures sets it. docs/DEPLOYMENT.md's \"The release machine's settings, as the code reads them (W1755)\" names twelve settings, each with the file that sets it (or that nothing does) and the code that reads it; every --env startup.sh passes is named; the review runs' paragraph types no context figure and points to where it is printed (the refusal, naming OLLAMA_CONTEXT_LENGTH, and each run's record). Held by test_w1755_each_machine_reads_the_settings_its_documents_say_and_the_own_install_is_not_read_as_production (L3).",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1857",
@@ -31631,11 +31635,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1755",
       "note": "",
       "slot_source": "P5.1, as W1701 (the Owner's ruling of 2026-11-28, decision 3): where the Owner's own records are served, the Owner's install and not the public server, is the round's own kind",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1755 (M21, the Owner's local lane, branch lane-l2; P5.1): \"A fresh .env copied whole from .env.example ... is read as a production deployment\". setup.ps1 makes .env from .env.example with its one ENVIRONMENT line set to development (UTF-8, no byte-order mark; an .env already there is never changed; the script stays ASCII); .env.example keeps production as a server's default and says above the line what each value means and what does not run on a production machine; README's Run locally says to change the copied line by hand and that setup.ps1 does it on Windows. Every deployment the tree configures (the Dockerfile, both compose files, render.yaml) is still read as production by on_a_production_machine, and startup.sh sets no ENVIRONMENT over its image's. The Owner's own .env: already development on the Owner's install, checked 29 Nov. Held by test_w1755_each_machine_reads_the_settings_its_documents_say_and_the_own_install_is_not_read_as_production (L1, L2).",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-2037",
@@ -33701,6 +33709,110 @@
       "closed_by": null,
       "note": "",
       "slot_source": "the Quran platform's item (P5.17): found while building its restart round R6 and later item e in merged round M29"
+    },
+    {
+      "id": "FU-2128",
+      "title": "The heartbeat is not driven with sign-in on over an opted-in entity, an opted-out one and a record from before the flags (P4.1's readiness)",
+      "why": "No test drove the beat with sign-in on: whether a visit is booked to the service identity and the entity's recorded owner, whether an opted-out entity is passed by, and whether a record from before the flags reads as on, were not seen. ACCEPT: test_w1823_the_beat_the_four_exceptions_and_the_invited_stage_are_driven_with_sign_in_on_and_the_image_boots_capped L1 passes and fails with its blinds planted; three beats visit the opted-in entity and the old record and pass the opted-out one by; no lever moves.",
+      "source": "W1755 (M21, built in the Owner's local lane on branch lane-l2: W1755 each machine reads the settings its documents say, W1823 the sign-in readiness pieces no round carried)",
+      "found": "2026-11-29",
+      "files": [
+        "integration_tests/test_mvp_spine.py",
+        "agentic_core/economy/living_vsbs.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "done",
+      "closed_by": "W1755",
+      "note": "",
+      "slot_source": "P4.1 (sign-in readiness): the heartbeat with sign-in on",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1823 (M21, the Owner's local lane, branch lane-l2; P4.1), landed as W1755: \"The heartbeat is not driven with sign-in on over an opted-in entity, an opted-out one and a record from before the flags\". With sign-in on in the guard's own process, three beats (operate_one) over a roster of the guard's own visit the opted-in entity and the record from before the flags and pass the opted-out one by; each visit's driven_by names service:organism-heartbeat, its kind and both levers; each cycle's metabolism is built for the entity's recorded owner; the old record's absent flags read as on and tending it writes no flag; no lever moves. The drive found nothing to fix; no product code changed for it. Held by test_w1823_the_beat_the_four_exceptions_and_the_invited_stage_are_driven_with_sign_in_on_and_the_image_boots_capped (L1).",
+      "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2129",
+      "title": "No guard maps the four exceptions to release on the platform's own review to the check that holds each and drives each to refuse, and the invited stage is not driven with sign-in on and self-serve off (P4.2)",
+      "why": "The ruling's four exceptions (religious content, a clinical score for someone's care, regulated advice, real money) were held by separate guards, none mapping the set read from the code to its checks; the invited stage was not driven end to end with self-serve off. ACCEPT: test_w1823_the_beat_the_four_exceptions_and_the_invited_stage_are_driven_with_sign_in_on_and_the_image_boots_capped L2 and L3 pass and fail with their blinds planted; a fifth exception stated in the code with no check fails the map; signup 403, an invited made-up person sets a password once and signs in.",
+      "source": "W1755 (M21, built in the Owner's local lane on branch lane-l2: W1755 each machine reads the settings its documents say, W1823 the sign-in readiness pieces no round carried)",
+      "found": "2026-11-29",
+      "files": [
+        "integration_tests/test_mvp_spine.py",
+        "agentic_core/api/review_options.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "done",
+      "closed_by": "W1755",
+      "note": "",
+      "slot_source": "P4.2 (the invited stage): the ruling's four exceptions",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1823 (M21, the Owner's local lane, branch lane-l2; P4.2), landed as W1755: \"No guard maps the four exceptions to release on the platform's own review to the check that holds each and drives each to refuse\". The set is read from the code (review_options.PERSON's kept_by_the_ruling, and real money): religious content withheld until a scholar on the roster approves that exact text; a clinical score for someone's care held; a question about the person's own case or a regulated subject routed to people before anything composes; real money refused (REAL_MONEY_ENABLED False in code, a charge 403, a payout simulated, the payment client never reached); each mapped to its check and the route calling it; a fifth stated with no check fails. Each tool's tier is stated. The invited stage with self-serve off: signup 403, an invited made-up person on example.com sets a password once and signs in. Held by test_w1823_the_beat_the_four_exceptions_and_the_invited_stage_are_driven_with_sign_in_on_and_the_image_boots_capped (L2, L3).",
+      "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2130",
+      "title": "No CI job builds the release image and boots it under the release machine's memory cap (P4.5)",
+      "why": "The image's boot and its fit under the 1 GiB cap were held once by hand (W1128), never in CI. Built in W1823 as the release-image job, in its own workflow (.github/workflows/release_image.yml) at integration, run only on a pull request to main touching the image or what deploys it, and by hand. ACCEPT: test_w1823_the_beat_the_four_exceptions_and_the_invited_stage_are_driven_with_sign_in_on_and_the_image_boots_capped L4 and test_w1678 green, and the job's first run green on GitHub, read (it has not run: no runner is reached from the lane or from integration).",
+      "source": "W1755 (M21, built in the Owner's local lane on branch lane-l2: W1755 each machine reads the settings its documents say, W1823 the sign-in readiness pieces no round carried)",
+      "found": "2026-11-29",
+      "files": [
+        ".github/workflows/release_image.yml",
+        "docs/DEPLOYMENT.md",
+        "integration_tests/test_mvp_spine.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.5 (the release machine): the plan's optional CI image job",
+      "tier": 2
+    },
+    {
+      "id": "FU-2131",
+      "title": "The release image job's time limit (30 minutes) rests on W1128's run on a round's machine, not on its own runs: apply W1678's rule to its first runs",
+      "why": "W1678's rule sets each limit from the job's own measured runs; the release image job has none yet, so its limit is W1128's build and boot doubled for the runner and doubled again for the pulls. ACCEPT: the limit and test_w1678's basis recomputed from the job's own measured runs by W1678's rule.",
+      "source": "W1755 (M21, built in the Owner's local lane on branch lane-l2: W1755 each machine reads the settings its documents say, W1823 the sign-in readiness pieces no round carried)",
+      "found": "2026-11-29",
+      "files": [
+        ".github/workflows/release_image.yml",
+        "integration_tests/test_mvp_spine.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.5 (the release machine): W1678's rule on the new job",
+      "tier": 2
+    },
+    {
+      "id": "FU-2132",
+      "title": "No route serves the AI gateway's wait record, so a caps run over HTTP reports the gateway's pacing as not read and cannot separate it from a route's time",
+      "why": "Found by W1755: the gateway's wait record (FU-1141's) is kept in the server's own process and no route serves it, so scripts/release_caps_measure.py over HTTP says PACING_NOT_READ. ACCEPT: an administrator's read route serves the wait record; the script reads it over HTTP, and its record keeps the pacing apart from the routes' times.",
+      "source": "W1755 (M21, built in the Owner's local lane on branch lane-l2: W1755 each machine reads the settings its documents say, W1823 the sign-in readiness pieces no round carried)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/ai/gateway.py",
+        "scripts/release_caps_measure.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.5",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.5 (the release machine's caps): the pacing read apart",
+      "tier": 2
     }
   ],
   "routes": [

@@ -1,0 +1,69 @@
+name: Release image (built and booted under the 1 GiB cap)
+
+#  W1823 (P4.5, 2026-11-29) - THE RELEASE IMAGE, BUILT AND BOOTED UNDER THE RELEASE MACHINE'S MEMORY CAP (the plan's
+#  optional piece; the brief's recommendation, built). The image is built from the Dockerfile as the release machine's
+#  is, and run with the dry run's flags (deploy/drill.sh: a 1 GiB cap, no swap beyond it, the floor only) and the log
+#  rotation deploy/gcp/startup.sh gives the platform; the W1823 guard holds the flags to both files. It waits for
+#  /health, then asks the five routes the dry run asked (W1128) and /api/v1/care/tools, each to answer 200, and says
+#  the container's memory.
+#  INTEGRATION (M21, 2026-11-29) - ITS OWN WORKFLOW, NOT A SPINE CI JOB. Actions minutes are about 90% used, so the job
+#  does not run on every push and pull request: only on a pull request to main that touches the image or what it is
+#  deployed with (the Dockerfile, .dockerignore, startup.sh, the requirements, deploy/, Spine CI's file and this one), and when
+#  started by hand. A path filter is a workflow's trigger, not a job's condition, so it is a workflow of its own (W1678
+#  holds every Spine CI job but Windows to no condition, and a run of Spine CI started by hand runs all of them).
+#  BOUNDED, and not yet measured on a runner: W1128 built the image in 206 s and it was healthy 8.3 s later, on a
+#  round's machine with its two base images local. W1678's rule over that figure (twice the run on a 2-CPU runner,
+#  rounded up to 5) gives 15; a runner also pulls both base images and every wheel, so the limit is twice that, 30,
+#  until this job's own runs are read and the rule is applied to them.
+on:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'Dockerfile*'
+      - '.dockerignore'
+      - '**/startup.sh'
+      - 'requirements*'
+      - 'deploy/**'
+      - '.github/workflows/spine.yml'
+      - '.github/workflows/release_image.yml'
+  workflow_dispatch:
+
+#  review 2 (M21): the job's token reads the code and nothing else (it pushes, comments and publishes nothing)
+permissions:
+  contents: read
+
+#  W1678's rule, as Spine CI has it: one run at a time per workflow and ref, a pull request's older run cancelled
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  release-image:
+    name: Release image — built and booted under the 1 GiB cap
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image from the Dockerfile
+        run: docker build --tag workstation:ci .
+      - name: Run it as the dry run does (1 GiB, no swap beyond it, the floor only)
+        run: >-
+          docker run --detach --name workstation-ci --publish=127.0.0.1:8000:8000
+          --log-opt max-size=10m --log-opt max-file=3 --memory=1g --memory-swap=1g -e AI_DISABLE_LOCAL=1
+          workstation:ci
+      - name: Wait for /health (at most 120 seconds)
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS -o /dev/null http://127.0.0.1:8000/health; then echo "healthy within $((i * 2)) seconds"; exit 0; fi
+            sleep 2
+          done
+          echo "not healthy within 120 seconds"; docker logs --tail 200 workstation-ci; exit 1
+      - name: Ask the dry run's five routes and the Care tools
+        run: |
+          for path in /health /api/v1/plan /api/v1/plan/followups /api/v1/catalog/products /api/v1/law/bundle /api/v1/care/tools; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:8000$path")
+            echo "$path $code"
+            [ "$code" = "200" ] || { docker logs --tail 200 workstation-ci; exit 1; }
+          done
+      - name: The container's memory, under its cap
+        run: docker stats --no-stream --format '{{.MemUsage}}' workstation-ci
