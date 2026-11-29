@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import time
 import uuid
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 from agentic_core.config import atomic_write_json, data_path, read_json_strict, store_lock
 
@@ -302,12 +302,17 @@ def listing(limit: int = 50) -> List[Dict[str, Any]]:
     return _read()[-limit:][::-1]
 
 
-def set_reflection_tag(intent_id: str, text: Optional[str], by: str) -> Dict[str, Any]:
+def set_reflection_tag(intent_id: str, text: Optional[str], by: str,
+                       may: Optional[Callable[[Dict[str, Any]], bool]] = None) -> Dict[str, Any]:
     """Set or CLEAR the user's own reflection tag. Nothing but a user may call this.
 
     `by` must name a user. An AI-written value here would be the platform's account of the person
     replacing the person's own, which is the one thing this field exists to prevent — so a caller that
     cannot name a user is refused rather than defaulted to one.
+
+    W1701 - `may`: with sign-in on the route passes whether this caller may write a record (their own, or any to an
+    administrator). A record it may not write is answered as one that does not exist, judged under the store's lock on
+    the record as it stands, and nothing is written. None (sign-in off, and every caller in code) changes nothing.
     """
     if not isinstance(by, str) or not by.strip():
         raise ValueError("a reflection tag records WHO set it; an unattributed write is refused")
@@ -322,6 +327,8 @@ def set_reflection_tag(intent_id: str, text: Optional[str], by: str) -> Dict[str
         for r in rows:
             if r.get("intent_id") != intent_id:
                 continue
+            if may is not None and not may(r):
+                raise KeyError(f"no intent record {intent_id}")       # W1701 - another person's: an id naming none
             r["reflection_tag"] = _text
             r["reflection_tag_by"] = _by if _text is not None else None
             r["reflection_tag_at"] = time.time() if _text is not None else None

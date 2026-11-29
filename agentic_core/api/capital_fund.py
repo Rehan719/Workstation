@@ -48,6 +48,12 @@ PLATFORM_WIDE = {
         "the reconciliation's totals over every ledger, as the fund's own figures are: what cycles set aside for the "
         "fund, what it received and how much of it simulations and registered entities set aside; sums and a count, "
         "naming no entity or person"),
+    #  W1701 - the portfolio's own figures, beside the allocations, requests and reversals it lists a person (theirs)
+    "GET /api/v1/fund/portfolio: total_capital, allocated, available, currency, store_incomplete,"
+    " allocations_are_incomplete": (
+        "the shared Capital Fund's own figures, as GET /fund/status gives them (its capital, what is allocated and "
+        "available, its currency), and whether its store could be read whole; none names an entity, a project or a "
+        "person"),
 }
 
 _FUND_STORE = data_path("capital_fund.json")
@@ -637,6 +643,11 @@ def _allocate_governed(req: "AllocateRequest", fund: dict, user: dict | None):
     pid = str(req.project_id)
     _shown = pid[:80]
     who = recipient_known(pid)
+    #  W1701 - with sign-in on, a recipient that is another person's entity or project is answered as an id that names
+    #  none, before anything is filed (W1075's rule for a record filed against an entity by a caller-named id); an
+    #  administrator, sign-in off and a call from code that names no account, as before
+    if who["known"] is True and not user_can_access(user, None) and not _recipient_is_yours(pid, user, {}):
+        who = {**who, "known": False, "kind": None}
     if who["known"] is None:
         raise HTTPException(status_code=503, detail=(
             f"Whether '{_shown}' is a registered entity or a project could not be read ({who['why_unknown']}), "
@@ -857,6 +868,10 @@ async def reverse_allocation(allocation_id: str, req: ReverseAllocationRequest,
         except StoreUnavailable as e:
             raise HTTPException(status_code=503, detail=f"{e}. Nothing was reversed.")
     target = next((a for a in fund.get("allocations", []) if a.get("allocation_id") == allocation_id), None)
+    #  W1701 - with sign-in on, another person's allocation is answered as one that is not recorded, and nothing is
+    #  filed; an administrator, sign-in off and a call from code that names no account, as before
+    if target is not None and not user_can_access(_u, None) and not _yours(target, _u, {}):
+        target = None
     if target is None:
         raise HTTPException(status_code=404, detail=f"No allocation '{_shown}' is recorded in the fund.")
     if target.get("status") != "active":
@@ -947,11 +962,62 @@ async def reverse_allocation(allocation_id: str, req: ReverseAllocationRequest,
                       f"allocation is kept, marked reversed, with its reason. No real money moved.")}
 
 
+#  W1701 (the Owner's ruling of 2026-11-28, decision 3, with W1698's high row) - WHOSE AN ALLOCATION IS. With sign-in on,
+#  GET /fund/portfolio lists a person the allocations and allocation requests that are theirs, and the reversal requests
+#  of those allocations, and POST /fund/report names only theirs among the largest allocations in its prompt. An
+#  allocation or a request is a person's when they asked for it (requested_by, which the server stamps with the
+#  signed-in account, requested_by_verified) or when the recipient it names is their own entity (W1075's
+#  entity_for_caller) or their own project (the project store's scoped read). by_domain and by_realm sum theirs: a
+#  domain is the requester's own word. An administrator reads every one, and so does a call from code that names no
+#  account (the fabric's in-process reading, which takes the fund's totals only); the fund's own figures stay the whole
+#  fund's (PLATFORM_WIDE). With sign-in off every one, as before.
+LISTED_ALL = "every allocation, allocation request and reversal request: an administrator reads the whole fund"
+LISTED_YOURS = ("the allocations and allocation requests that are yours (to your own entities and projects, or asked "
+                "for by you) and the reversal requests of those allocations; by_domain and by_realm sum yours, and the "
+                "fund's own figures (its capital, what is allocated and what is available) are the whole fund's")
+
+
+def _recipient_is_yours(rid, user, seen: dict) -> bool:
+    """W1701 - does this recipient id name an entity (W1075's entity_for_caller) or a project (the project store's own
+    scoped read, which answers another person's project as one that does not exist) this caller may read? Read once per
+    id; an id that names neither, or that could not be read, is not the caller's."""
+    rid = str(rid or "")
+    if rid not in seen:
+        from agentic_core.api.vsb import entity_for_caller
+        yours = entity_for_caller(rid, user) is not None
+        if not yours and _SAFE_PROJECT_ID.fullmatch(rid):
+            try:
+                from agentic_core.projects import api as _pj
+                _pj._load_scoped(rid, user)
+                yours = True
+            except Exception:                           # noqa: BLE001 - not found, another's or unreadable: not theirs
+                yours = False
+        seen[rid] = yours
+    return seen[rid]
+
+
+def _yours(row, user, seen: dict) -> bool:
+    """W1701 - an allocation or an allocation request is the caller's when they asked for it (requested_by, stamped by
+    the server with the signed-in account) or when its recipient is theirs."""
+    if not isinstance(row, dict) or not isinstance(user, dict):
+        return False
+    if row.get("requested_by_verified") is True and row.get("requested_by") == user.get("username"):
+        return True
+    return _recipient_is_yours(row.get("project_id"), user, seen)
+
+
 @router.get("/fund/portfolio")
-async def fund_portfolio():
-    """Portfolio view of all capital allocations."""
+async def fund_portfolio(user: dict | None = Depends(get_current_user)):
+    """Portfolio view of all capital allocations. W1701 - with sign-in on, a person is listed their own allocations,
+    requests and reversals (the fund's own figures are PLATFORM_WIDE); an administrator, sign-in off or a call from code
+    that names no account, every one."""
     fund = _load_fund_or_503()
     allocations = fund.get("allocations", [])
+    _caller = user if isinstance(user, dict) else None
+    everyone = user_can_access(_caller, None)
+    _seen: dict = {}
+    if not everyone:
+        allocations = [a for a in allocations if _yours(a, _caller, _seen)]
 
     by_domain: dict[str, float] = {}
     by_realm: dict[str, float] = {}
@@ -966,7 +1032,11 @@ async def fund_portfolio():
     #  request has moved nothing.
     _requests, _requests_basis = _fund_requests(fund)
     _reversals861, _reversals_basis861 = _reversal_requests()          # W861 (FU-1005)
-    return {
+    if not everyone:                     # W1701 - a person's own requests, and the reversals of their own allocations
+        _ids = {a.get("allocation_id") for a in allocations} - {None}
+        _requests = None if _requests is None else [r for r in _requests if _yours(r, _caller, _seen)]
+        _reversals861 = None if _reversals861 is None else [r for r in _reversals861 if r.get("allocation_id") in _ids]
+    out = {
         "total_capital": fund["total_capital"],
         "allocated": fund["allocated"],
         "available": fund["available"],
@@ -988,8 +1058,12 @@ async def fund_portfolio():
             "the fund store could not be read whole, so allocations after the readable part are "
             "MISSING from this portfolio and from every by_domain and by_realm total in it"
             if fund.get("balances_are_incomplete")
-            else "every allocation recorded in the fund store"),
+            else "every allocation recorded in the fund store" if everyone
+            else "every allocation recorded in the fund store that is yours (listed_basis says which)"),
     }
+    if auth_enabled():
+        out["listed_basis"] = LISTED_ALL if everyone else LISTED_YOURS
+    return out
 
 
 class FundReportRequest(BaseModel):
@@ -998,9 +1072,15 @@ class FundReportRequest(BaseModel):
 
 
 @router.post("/fund/report")
-async def generate_fund_report(req: FundReportRequest):
-    """AI-generated Capital Fund performance report."""
+async def generate_fund_report(req: FundReportRequest, user: dict | None = Depends(get_current_user)):
+    """AI-generated Capital Fund performance report. W1701 - with sign-in on, the largest allocations its prompt names
+    are the caller's own (an administrator's, every one); the fund's figures in it are the whole fund's."""
     fund = _load_fund_or_503()
+    _caller = user if isinstance(user, dict) else None
+    everyone = user_can_access(_caller, None)
+    _seen: dict = {}
+    _named = (fund.get("allocations") if everyone else
+              [a for a in (fund.get("allocations") or []) if _yours(a, _caller, _seen)])
     portfolio_summary = (
         f"Total capital: {fund['total_capital']} WST\n"
         f"Allocated: {fund['allocated']} WST ({round(fund['allocated']/fund['total_capital']*100, 1)}%)\n"
@@ -1008,12 +1088,16 @@ async def generate_fund_report(req: FundReportRequest):
         f"Active allocations: {len(fund.get('allocations', []))}\n"
     )
 
-    if fund.get("allocations"):
-        top_allocs = sorted(fund["allocations"], key=lambda x: x["amount"], reverse=True)[:5]
-        portfolio_summary += "Top allocations:\n" + "\n".join(
+    if _named:
+        top_allocs = sorted(_named, key=lambda x: x["amount"], reverse=True)[:5]
+        portfolio_summary += ("Top allocations:\n" if everyone else
+                              "Top allocations to your own entities and projects, or asked for by you:\n") + "\n".join(
             f"  - {a['project_name']} ({a['domain']}): {a['amount']} WST — {a['purpose']}"
             for a in top_allocs
         )
+    elif not everyone and fund.get("allocations"):
+        portfolio_summary += ("Top allocations: none of the fund's allocations is to your own entities or projects or "
+                              "asked for by you, so none is named.\n")
 
     prompt = (
         f"You are writing a report on a VIRTUAL capital fund (no real money is held or invested). "
@@ -1031,7 +1115,11 @@ async def generate_fund_report(req: FundReportRequest):
 
     biobus.fire_signal("cognitive", "fund.report", f"Fund report: {req.focus}/{req.period}", 0.5)
     # W444 — provenance: a floor-served scaffold used to ship as an unlabelled CIO analysis.
-    meta = await gateway.query_meta(prompt, agent="fund_manager", augment=False, user_text=(req.focus or None))
+    #  W1701 review 1 - with sign-in on the caller is in scope, so the call threads them (FU-276's rule, test_w575): the
+    #  prompt, which names their own allocations (an administrator's, every one), is kept in their own namespace, as the
+    #  valuation's is; with sign-in off no account is named, and it is kept unattributed, as before
+    meta = await gateway.query_meta(prompt, agent="fund_manager", augment=False,
+                                    owner_id=(_caller or {}).get("username"), user_text=(req.focus or None))
     biobus.record_operation("fund_report", "fund.report", success=True)
 
     return {**_reply_evidence(meta.get('served_by')), 
@@ -1044,6 +1132,11 @@ async def generate_fund_report(req: FundReportRequest):
         **({"floor_note": "structured floor — a deterministic outline, not model analysis"}
            if meta.get("served_by") == "native" else {}),
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        **({"named_basis": (
+            "the largest allocations the report's prompt names are the whole fund's: an administrator reads every "
+            "allocation" if everyone else
+            "the largest allocations the report's prompt names are yours only (to your own entities and projects, or "
+            "asked for by you); the fund's figures in it are the whole fund's")} if auth_enabled() else {}),
     }
 
 

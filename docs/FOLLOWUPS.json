@@ -30783,11 +30783,14 @@
       "severity": "high",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1701",
       "note": "",
       "slot_source": "P5.1, as FU-1994 (W1672 review 2, W1694, W1698): a store a signed-in person's words reach is the isolation rows' kind",
-      "tier": 1
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built (the row titled \"Horizon's intent records, reflection tags, lessons and the Owner's archive, and the fund's portfolio and report, are read or written by every signed-in account\", registered by W1698's part 2; its id here is the one it carries on _int_v45h with W1698 applied). By the Owner's ruling of 2026-11-28 (decision 3): on a production machine (the sole-trader pack's rule, on_a_production_machine, reused) POST /api/v1/horizon/archive/scan, GET /horizon/archive and /horizon/archive/search and POST /horizon/consumption/owner-field answer 404 to everyone, the administrator included, whatever sign-in says, in a sentence that says the Owner's archive or the Owner's own fields are kept on the Owner's own install and what makes a machine a production deployment (its ENVIRONMENT setting, as the image, both compose files and render.yaml set it, held by test_w1701), and GET /horizon/consumption shows the Owner's fields to no one there; with sign-in off on such a machine GET /horizon/records, /lessons, /consumption and POST /reflection answer 404 too (every caller is taken for the Owner there); elsewhere, with sign-in on, the archive is the administrator's (403 to anyone else, in its own sentence), and with sign-in off on the Owner's own install (a machine whose ENVIRONMENT names neither production nor prod) everything is as before; a .env copied from .env.example names production, so an install set up that way is refused these routes until the line is taken out (the row W1701's part 2 registers, review 1). With sign-in on, POST /horizon/observe and POST /horizon/lessons stamp the signed-in account (owner_id) and GET /records and /lessons list a person their own and an administrator every one, a record with no stamp (the observing seam's, a gate's, or one written before this round) the administrator's, said in records_basis and lessons_basis; POST /reflection writes on the caller's own record only (agentic_core/horizon/kernel.py set_reflection_tag's `may`, under the store's lock), another person's answered as an id that names none. GET /api/v1/fund/portfolio lists a person the allocations and requests to their own entities (W1075's entity_for_caller) and projects or asked for by them, and the reversals of those, by_domain and by_realm theirs, the fund's figures declared platform-wide; POST /fund/report names only the caller's own among the largest allocations in its prompt; POST /fund/allocate and /fund/allocations/{id}/reverse answer another person's recipient or allocation as an id that names none, before anything is filed. The Horizon page says a refused archive in the route's sentence and offers no search over it; the Wallet says whose allocations it lists. test_w1701; blinds in blinds_w1701.py and blinds_w1701_vitest.py."
     },
     {
       "id": "FU-2027",
@@ -30948,6 +30951,44 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P5.18, as FU-1906 is: what the deliverables' screen for a reserved instrument reads is clause 4 of that item, and the care and teaching screens ride beside it at the same door"
+    },
+    {
+      "id": "FU-2035",
+      "title": "The fabric's capital-fund reading hands whoever composes every allocation's domain word, whoever asked for the allocation",
+      "why": "Found in W1701 (2026-11-28), by the census its guard holds of every module that reads the fund's allocations. agentic_core/api/resource_fabric.py runs the capital_fund resource by calling fund_portfolio() in process as no account, so the portfolio answers it with every allocation, as a call from code that names no account is answered (W1698, W1701), and it puts the portfolio's by_domain into the reading it returns to the composition that ran it. by_domain sums the allocations by their domain, a word the request names (POST /api/v1/fund/allocate's domain; the Wallet sends none, so \"general\"): with sign-in on, a person who composes with that resource reads another person's domain words. The fund's totals beside it are platform-wide (PLATFORM_WIDE in agentic_core/api/capital_fund.py). With sign-in off nothing changes. ACCEPT: the fabric reads the fund's totals only, or the portfolio as the person composing; held by a guard that requests an allocation as one person with a made-up domain and composes with the resource as a second.",
+      "source": "W1701 (the Owner's ruling of 2026-11-28, decision 3: its census of the fund's other readers)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/resource_fabric.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1, as FU-1994 and W1698's high row (W1698, W1701): a store a signed-in person's words reach is the isolation rows' kind",
+      "tier": 2
+    },
+    {
+      "id": "FU-2036",
+      "title": "A fresh .env copied whole from .env.example, as README.md's Run locally and setup.ps1 make it, names ENVIRONMENT production, so an install set up that way is read as a production deployment and refuses what runs on the Owner's own install only",
+      "why": "Found in W1701's review 1 (2026-11-28). The Owner's rulings run the Owner's archive, the Owner's own fields and the Owner's own Horizon records (2026-11-28, decision 3) and the sole-trader pack (decision 11) on the Owner's local install only. W1692's review 2 reads that install as a machine that is not a production deployment (agentic_core/api/sole_trader.py on_a_production_machine: ENVIRONMENT production or prod is one; the Owner's install was taken to leave it unset), and W1701 reuses the rule. But .env.example sets ENVIRONMENT=production, README.md's Run locally says to copy it to .env, setup.ps1 copies it when there is no .env, and agentic_core/app_mvp.py loads that .env at boot (python-dotenv, which does not override a variable already set). Probed in the review through the real routes, with the environment .env.example gives (ENVIRONMENT production, sign-in off): GET /api/v1/horizon/records and /lessons answer 404 in RECORDS_KEPT_ELSEWHERE and GET /horizon/archive 404 in ARCHIVE_KEPT_ELSEWHERE, as /consumption, /reflection, the inbox scan, the search and the Owner-field write do, and the sole-trader pack answers 404 in its OFF sentence, on a machine set up that way. Nothing is lost (the stores are unchanged) and nothing is served to anyone else; each W1701 refusal says what makes a machine one (review 1). The public server's own files set production themselves (the Dockerfile's ENV, both compose files and render.yaml; deploy/gcp/startup.sh runs the image and sets no ENVIRONMENT), held by test_w1701, so .env.example's line is what only a machine set up from the example reads, and it is the safe default for one that serves the public. The Owner's own machine does not carry the line (W1701's review 2, from the Owner's local session of 2026-11-28): its .env named no ENVIRONMENT and nothing else there sets it, so it read as development, config.py's default, and ENVIRONMENT=development is now set there. The risk is a fresh set-up, or a later one, that copies .env.example whole: that install needs the line taken out or set to development. With ENVIRONMENT unset nothing changes. ACCEPT: the Owner's own install, set up as README.md and setup.ps1 say, is read as a machine that is not a production deployment while every deployment the platform's own files configure is still read as one (for example, the local set-up writes ENVIRONMENT=development into the .env it makes, and README.md says so); held by a guard that reads the .env the set-up makes and each deployment's environment through on_a_production_machine.",
+      "source": "W1701 (the Owner's ruling of 2026-11-28, decision 3: its review 1, on the production rule's reach)",
+      "found": "2026-11-29",
+      "files": [
+        ".env.example",
+        "setup.ps1",
+        "README.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1, as W1701 (the Owner's ruling of 2026-11-28, decision 3): where the Owner's own records are served, the Owner's install and not the public server, is the round's own kind",
+      "tier": 2
     }
   ],
   "routes": [
