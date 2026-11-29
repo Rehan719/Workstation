@@ -1121,7 +1121,9 @@ async def genesis_journey(req: JourneyRequest, user: dict | None = Depends(get_c
     #  whole: a person who writes "develop" still gets the stage.
     _realm_label654 = REALM_LABELS.get(normalise_realm(req.realm), "Enterprise")
     _concept654 = (concept or "").replace(realm_directive(req.realm), " ")
-    _concept654 = __import__("re").sub(r"(?i)\bRealm:\s*" + __import__("re").escape(_realm_label654) + r"\b", " ", _concept654)
+    #  Base-fix for W1731 (landed in W1730's commit; 2026-11-29, test_w657): the floor's lead now says "_Realm chosen:
+    #  <label>._", so that form is removed too; the italic's "_" is a word character, so no \b before "Realm"
+    _concept654 = __import__("re").sub(r"(?i)(?<![A-Za-z])Realm( chosen)?:\s*" + __import__("re").escape(_realm_label654) + r"\b", " ", _concept654)
     _concept654 = __import__("re").sub(r"(?i)\b" + __import__("re").escape(_realm_label654) + r"\s+realm\b", " ", _concept654)
     _derived = [d for d in _derived_branches(f"{req.problem} {_concept654}")
                 if d["id"] in _DERIVED_STAGE_SPECS]

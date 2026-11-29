@@ -1567,7 +1567,7 @@ def test_capital_compounds_and_proposals_commercialise(client):
     assert mine["status"] == "curated" and len(mine.get("curated", [])) == 1
 
 
-def test_economy_fed_by_real_work(client):
+def test_economy_fed_by_real_work(client, monkeypatch, tmp_path):
     # §12×§5 (W293) — the economic organism is FED by the enterprise's REAL work: the fabricated
     # flat 1000-WST tick is GONE. An idle entity runs an honest ZERO-revenue maintenance cycle; a
     # marketplace sale attributed to the VSB and a QMS-passed VSB-scoped cascade delivery (declared
@@ -1576,6 +1576,11 @@ def test_economy_fed_by_real_work(client):
     import uuid as _uuid
     from agentic_core.economy.living_vsbs import register, operate_one
     from agentic_core.economy.revenue import pending_summary
+    #  Base-fix (2026-11-29): the test runs on a roster of its own. The beat is round-robin, least recently operated
+    #  first, and the shared test store (data/_test_store, kept between runs) fills with entities, so after the first
+    #  tick 40 ticks no longer came round to this one
+    from agentic_core.economy import living_vsbs as _lv
+    monkeypatch.setattr(_lv, "_STORE", tmp_path / "living_vsbs.json")
     vid = f"vsb-w293-{_uuid.uuid4().hex[:6]}"
     register(vid, name="W293 Halal Ventures", domain="care")
 
@@ -5612,7 +5617,7 @@ def test_two_authenticated_users_memory_isolated(client, monkeypatch):
     monkeypatch.setenv("AUTH_ENABLED", "false")
 
 
-def test_round8_product_loop_contracts(client):
+def test_round8_product_loop_contracts(client, monkeypatch, tmp_path):
     # Round-8 Batch C — the operate→drift→re-ship loop made convergent and visible:
     # W340 (a zero-activity maintenance cycle no longer marks the shipped repo stale — the audit
     # measured perpetual 5-surface re-ship churn per beat; ties in the operate rotation break by
@@ -5635,6 +5640,9 @@ def test_round8_product_loop_contracts(client):
     s3 = client.get(f"/api/v1/vsb/{vid}/repo/ship").json()
     assert s3.get("stale") is True and "owner-driven" in str(s3.get("stale_reason", ""))
     # burst-fair rotation
+    #  Base-fix (2026-11-29): on a roster of its own. The ids are fixed and the shared test store (data/_test_store,
+    #  kept between runs) fills with entities, so 9 beats came round to none of the three
+    monkeypatch.setattr(lv, "_STORE", tmp_path / "living_vsbs.json")
     for n in ("c1", "c2", "c3"):
         lv.register(f"vsb-w8c-{n}", f"W8C {n}", entity_type="waqf_ltd_hybrid", owner="made-up-owner")
     from collections import Counter
@@ -130882,7 +130890,8 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
     r = titled(_W1740_ROW)
     assert (r["slot"], r["severity"], r.get("files")) == ("P4.1", "low", ["agentic_core/api/deliverables.py"]), r["slot"]
     assert r["source"].startswith("W1740 (the arising list of 2026-11-28: W1699 review 2") and not r["owner_gated"]
-    assert r["status"] == "open" or r.get("closed_by") == "W1752", (r["status"], r.get("closed_by"))
+    #  CHANGED ON PURPOSE (W1751, merged round M17, 2026-11-29): M17 closes the row (W1752's brief) by W1751, its number
+    assert r["status"] == "open" or r.get("closed_by") in ("W1752", "W1751"), (r["status"], r.get("closed_by"))
     assert "ACCEPT: " in r["why"] and r["why"].rindex("ACCEPT: ") > len(r["why"]) // 2, "no ACCEPT at the end of its why"
     assert "600 KB" in r["why"] and "40 KB" in r["why"], "the row does not say what was measured"
     written += [r["title"], r["why"], r["source"], r.get("slot_source") or ""]
@@ -134935,8 +134944,9 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
         for sid, path in r["areas"]:
             assert sid in side_ids and path in page_paths and sid not in admin_pages, (r["id"], "an area", sid, path)
     #  CHANGED ON PURPOSE (W1713, merged round M08, 2026-11-29): the founder's Chief and Board rows are closed and the
-    #  founder's task reads the entity's own routes, so two titles are waited on: the care score's hold and the opt-in
-    assert len(waited) >= 2, ("the care score's hold and the opt-in", len(waited))
+    #  founder's task reads the entity's own routes. CHANGED ON PURPOSE (W1716, merged round M12, 2026-11-29): the care
+    #  score's hold is built and its row closed (FU-1887), so one title is waited on: the opt-in
+    assert len(waited) >= 1, ("the opt-in", len(waited))
     under = sorted(op for op in ops if op[1].startswith(_ap.CHILDREN_PREFIX + "/"))
     child = testers.role("child-learner")
     assert sorted(child["main_task_routes"]) == under and len(under) >= 8, (

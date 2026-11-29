@@ -63,7 +63,8 @@ def not_a_clinical_reviewer(acct) -> str | None:
     from agentic_core.auth import testers as _t
     if not isinstance(acct, dict):
         return NOT_A_CLINICAL_REVIEWER
-    if (acct.get("role") in (_core.REVIEWER_ROLE, _core.READ_ONLY_ROLE) or _t.tester_role_of(acct)
+    #  base-fix (2026-11-29, test_w1672): the same two roles, each compared on its own, as every role check is
+    if (_core.is_reviewer(acct) or acct.get("role") == _core.READ_ONLY_ROLE or _t.tester_role_of(acct)
             or acct.get(_t.TESTER_ROLE_FIELD) is not None or _t.is_synthetic(acct)
             or acct.get("account_kind") in _core.REVIEW_ACCOUNT_KINDS or acct.get("review_made_by")
             or _core.is_child_account(acct) or _core.access_revoked(acct)):

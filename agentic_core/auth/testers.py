@@ -90,8 +90,6 @@ ALLOWED_CAPITALS = ("England", "Wales", "Qur'an")
 #  ── the open rows the main tasks wait on, by their titles (ids shift when rounds are integrated)
 #  W1713 (M08, 2026-11-29): the founder's Chief and Board rows are closed (W1714, W1715 built the entity's own
 #  routes), so the founder's task waits on neither
-_A_SCORE_HELD = ("Nothing holds a person for a clinical score used in someone's direct care: NEWS2's score and band "
-                 "are returned to any caller at the unreviewed tier, though the review options name that exception")
 #  W1729 (M14, review 2, 2026-11-29): the opt-in is built and its row closed; keeping a tester's progress now waits for the
 #  Owner's approval of the wording, which follows the solicitor's advice (FU-1817's engagement), so the task waits on that
 _AN_OPT_IN = ("OWNER: one solicitor's engagement before anyone but you is invited - the Law pages before any public "
@@ -605,8 +603,9 @@ TESTER_ROLES: Tuple[Dict[str, Any], ...] = (
         ),
         "public_routes": (),
         "admin_until": (),
-        #  nothing holds a clinical score for a named person yet: the task checks that it is held
-        "waits_on": (_A_SCORE_HELD,),
+        #  base-fix (2026-11-29, test_w1673): W1716 (M12) built the hold and closed its row (FU-1887), so the task
+        #  waits on no closed row; its risk step reads the held answer
+        "waits_on": (),
         "never": (
             "Never enters a real patient, a real person's details or real clinical data: every case is made up.",
             "Never uses an answer in anyone's care.",

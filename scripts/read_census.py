@@ -165,7 +165,8 @@ def plant(app):
     async def _file():
         from agentic_core.config import data_path
         p = data_path("w1737_planted.json")
-        p.write_text(json.dumps({"n": (json.loads(p.read_text()) if p.exists() else {"n": 0})["n"] + 1}))
+        p.write_text(json.dumps({"n": (json.loads(p.read_text()) if p.exists() else {"n": 0})["n"] + 1}),
+                     newline="\n")                       # base-fix 2026-11-29 (test_w1189): LF on every machine
         return {"ok": True}
 
     @r.get("/chain")
@@ -206,7 +207,7 @@ def plant(app):
         from agentic_core.config import data_path
         p = data_path("w1737_planted_store.json")
         if not p.exists():                                   # a store a read creates the first time only
-            p.write_text("[]")
+            p.write_text("[]", newline="\n")               # base-fix 2026-11-29 (test_w1189): LF
         return {"ok": True}
 
     app.include_router(r)
