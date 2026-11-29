@@ -180,7 +180,8 @@ async def gaas_intercept(req: InterceptRequest):
 
 
 @router.get("/ueg/events")
-async def gaas_ueg_events(limit: int = 50, user: dict | None = Depends(get_current_user)):
+#  W1703 (FU-2021) - a plain function, so the server runs it off the event loop: the ledger is read whole here
+def gaas_ueg_events(limit: int = 50, user: dict | None = Depends(get_current_user)):
     """Recent constitutional events from the Unified Event Graph (audit trail). W460 — each event carries
     `flag` (flagged | review | recorded) computed from what the event IS; the stored nodes are untouched.
     W1694 - with sign-in on, a person is answered with the events of their own entities only, and an administrator with

@@ -25,19 +25,31 @@ W443 truth pass — what this IS and IS NOT:
     record made with sign-in off ('local') is an administrator's. With sign-in
     off (one person) every record is theirs, as before. PLATFORM_WIDE names what
     every account reads alike, and why.
+  • Per account, with sign-in on (W1703: FU-2016, FU-2017, FU-2018, FU-2021):
+    the retention sweep keeps each owner's newest records, so one person's posts
+    never remove another person's (_sweep_store); a stream ends, saying why, when
+    the sign-in it was opened with ends (agentic_core/auth/held_sign_in.py); a
+    post tells a person how many of their own streams received it, and an agent
+    id is held per account, so neither answer says another account is there; a
+    person's listing reads their own files only (_OwnerIndex), off the event loop.
+    With sign-in off every answer is as before.
 
 Stores (all under data_path, the platform store conventions):
     agent_messages/{timestamp}_{sender_id}.json
-    agent_registry/{agent_id}.json
+    agent_registry/{agent_id}.json                (sign-in off, and before W1703)
+    agent_registry/{agent_id}@{account key}.json  (W1703: an account's own, sign-in on)
     handoffs/{timestamp}_{from_agent}.json
+    agent_hub_retention.json, beside them         (W1703: what each sweep removed, per owner)
 """
 
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import os
 import re
+import threading
 import uuid
 from pathlib import Path
 from typing import Any, AsyncIterator, Literal, Optional
@@ -46,6 +58,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
+from agentic_core.auth import held_sign_in
 from agentic_core.auth.core import auth_enabled, get_current_user, user_can_access
 from agentic_core.config import StoreUnavailable, atomic_write_json, data_path, read_json_strict, store_lock
 from agentic_core.organism.biobus import biobus
@@ -59,44 +72,80 @@ for _d in (_MSG_DIR, _REG_DIR, _HANDOFF_DIR):
 
 # Retention: message files accumulate one per post; the sweep keeps the newest N so an
 # unattended deployment cannot grow without bound (checked every _SWEEP_EVERY posts).
+#  W1703 (FU-2016) - THE RULE: EACH OWNER'S NEWEST N RECORDS ARE KEPT, never the store's newest N. A record's owner is the
+#  principal the server stamped on it (a message's posted_by, a work-order's filed_by), and each owner's records are
+#  counted on their own: each account's, an administrator's as theirs; the records made with sign-in off (stamped
+#  'local', or on no one) as one owner's; and the files the hub cannot read, which cannot be told whose they are, as
+#  another's. So no account's writes, however many, remove another owner's records; a sweep removes only what is past
+#  an owner's own N. What it removes is recorded per owner beside the stores (_RETENTION_FILE) and said in that owner's
+#  work-order listing (its retention key), and to an administrator for every owner.
 _MAX_MESSAGE_FILES = 5000
 _MAX_HANDOFF_FILES = 2000
 _SWEEP_EVERY = 100
 _post_counter = 0
+_RETENTION_FILE = "agent_hub_retention.json"
 
 # ── In-process fan-out bus ────────────────────────────────────────────────────
 _SSE_CLIENTS: list[asyncio.Queue] = []
+#  W1703 (FU-2017) - how often, at most, an open stream that is sent nothing has the sign-in it was opened with judged
+#  again (its heartbeat): a stream whose sign-in ended is ended at its next event or at its next tick, whichever first
+_STREAM_CHECK_S = 15.0
 
 
-async def _broadcast(payload: dict, owner: str | None) -> int:
-    """Push a dict to every connected SSE queue whose subscriber may read it; returns how
-    many clients actually received it. A full (slow) client's queue is marked dropped — the
+async def _broadcast(payload: dict, owner: str | None) -> list:
+    """Push a dict to every connected SSE queue whose subscriber may read it; returns the
+    subscribers that actually received it (their accounts as they stand now; None with sign-in
+    off), one per stream. A full (slow) client's queue is marked dropped — the
     client gets a one-time 'gap' event on its next drain instead of silently missing history.
     W1694 - `owner` is the owner of the hub record the event carries (_hub_owner), and each
     queue holds who subscribed (hub_reader): a subscriber is sent the event only when it may
     read that record (_may_read), so a second person's stream carries none of the first
-    person's messages, registrations or work-orders. With sign-in off, every subscriber."""
+    person's messages, registrations or work-orders. With sign-in off, every subscriber.
+    W1703 - what a poster is told of these is _told (FU-2018); the motor signal counts them all."""
     serialised = json.dumps(payload, default=str)
-    delivered = 0
+    reached: list = []
     #  W1694 review 1 - each subscriber is judged by its account as the accounts store holds it at this event, never by
     #  the copy taken when it subscribed: a stream whose account was removed, revoked or had every sign-in ended since
     #  is ended (_reader_now, _end_stream), and an account whose role changed is judged by its role now
+    #  W1703 (FU-2017) - and first by the sign-in it was opened with (_stream_now): an access token past its expiry, a
+    #  sign-in ended (a replayed refresh token ends its chain) and a revoked API key end it, saying which
     accounts = _accounts_now() if (_SSE_CLIENTS and auth_enabled()) else {}
     for q in list(_SSE_CLIENTS):
         reader = getattr(q, "hub_reader", None)
         if auth_enabled():
-            reader = _reader_now(reader, accounts)
+            reader, why = _stream_now(q, accounts)
             if reader is None:
-                _end_stream(q)
+                _end_stream(q, why)
                 continue
         if not _may_read(reader, owner):
             continue
         try:
             q.put_nowait(serialised)
-            delivered += 1
+            reached.append(reader)
         except asyncio.QueueFull:
             setattr(q, "dropped_events", True)
-    return delivered
+    return reached
+
+
+def _told(reached: list, user) -> int:
+    """W1703 (FU-2018) - how many of the streams a post reached its poster is told of. With sign-in off, every one (one
+    person). With it on, an administrator is told every stream that received it (an administrator reads every record),
+    and a person only their own: the streams their account opened. Another account's stream, an administrator's among
+    them, is never counted to a person, so the count tells no one that anyone else is subscribed now."""
+    if _may_read(user, None):
+        return len(reached)
+    return sum(1 for r in reached if isinstance(r, dict) and isinstance(user, dict)
+               and r.get("username") == user.get("username") and r.get("user_id") == user.get("user_id"))
+
+
+def _told_basis(user) -> dict:
+    """W1703 (FU-2018) - with sign-in on, the answer says whose streams the count is: nothing is added with it off."""
+    if not auth_enabled():
+        return {}
+    return {"delivered_basis": ("every open stream that received it, any account's: an administrator reads every record"
+                                if _may_read(user, None) else
+                                "the streams your own account opened that received it; another account's stream is "
+                                "never counted to you, so this says nothing about who else is subscribed")}
 
 
 # ── Identity / filename safety (W443) ─────────────────────────────────────────
@@ -169,12 +218,49 @@ def _reader_now(reader, accounts: dict):
     return now
 
 
-def _end_stream(q) -> None:
-    """W1694 review 1 - a stream whose account is not as it was is taken off the bus and told that it ended."""
+def _stream_now(q, accounts: dict):
+    """W1703 (FU-2017) - (the account a stream reads as now, None) while it may go on, or (None, why it ended). The
+    sign-in it was opened with is judged first (held_sign_in.ended: a token's expiry, its chain and generation, a key's
+    revocation), then its account as it stands (_reader_now, W1694). A stream opened by an in-process call that passed
+    no credential holds none, and is judged by its account alone, as W1694 built it; the route always passes one.
+    W1703 review 1 - and by what the floor gives its account now: an account that became a reviewer's since is refused
+    this route by get_current_user (W1672's list, read from core), so its open stream ends too, in core's words."""
+    why = held_sign_in.ended(getattr(q, "hub_sign_in", None), accounts)
+    if why:
+        return None, f"The stream has ended. {why}"
+    reader = _reader_now(getattr(q, "hub_reader", None), accounts)
+    refused = _refused_to_a_reviewer(reader)
+    if refused:
+        return None, f"The stream has ended. {refused}"
+    return reader, None
+
+
+def _refused_to_a_reviewer(reader) -> str | None:
+    """W1703 review 1 - core's sentence when the floor refuses a reviewer's account the stream (W1672's
+    _REVIEWER_REFUSED_AT), else None. An account whose role became the reviewer's after it subscribed was still fed."""
+    from agentic_core.auth import core as _core
+    what = _core._REVIEWER_REFUSED_AT.get(("GET", "/api/v1/hub/stream"))
+    return _core.REVIEWER_REFUSAL.format(what=what) if what and _core.is_reviewer(reader) else None
+
+
+def _ended_frame(q) -> str:
+    """W1703 (FU-2017) - the frame a stream closes with, saying why: the sign-in's own sentence when that is what ended,
+    W1694's sentence when the account is not as it was."""
+    why = getattr(q, "hub_ended_why", None)
+    if not why:
+        return _ENDED_FRAME
+    return "data: " + json.dumps({"event": "ended", "note": why}) + "\n\n"
+
+
+def _end_stream(q, why: str | None = None) -> None:
+    """W1694 review 1 - a stream whose account is not as it was is taken off the bus and told that it ended. W1703 -
+    and one whose sign-in ended, told why (`why`, sent as the ended frame's note)."""
     try:
         _SSE_CLIENTS.remove(q)
     except ValueError:
         pass
+    if why and not getattr(q, "hub_ended", False):
+        setattr(q, "hub_ended_why", why)
     setattr(q, "hub_ended", True)
     try:
         q.put_nowait(_STREAM_ENDED)
@@ -182,14 +268,25 @@ def _end_stream(q) -> None:
         pass                        # its generator reads hub_ended at its next read or heartbeat
 
 
+#  W1703 review 1 - the answer to an account under the name the hub writes on the records made with sign-in off
+SIGN_IN_OFF_NAME_REFUSED = ("An account named 'local' cannot use the agent hub: 'local' is the name the hub writes on "
+                            "the records made while sign-in was off, which are an administrator's, so this account's "
+                            "records could not be told from those. Nothing was read or written.")
+
+
 def _require_hub_user(user: dict | None, action: str) -> str:
     """W443 — the hub is the channel where instructions for the platform's agents
     travel; under auth every op requires an authenticated principal. Single-user
-    mode (auth off) has no tenant boundary and acts as 'local'."""
+    mode (auth off) has no tenant boundary and acts as 'local'.
+    W1703 review 1 - with sign-in on, an account named 'local' (no rule refuses the name at sign-up) is refused every
+    hub op, whatever its role: its records would be stamped as the ones made with sign-in off are, read as an
+    administrator's, and counted with them by the retention sweep, so its posts would remove them (_sweep_store)."""
     if not auth_enabled():
         return "local"
     if not isinstance(user, dict) or not user.get("username"):
         raise HTTPException(status_code=401, detail=f"Authentication required to {action} on the agent hub.")
+    if _hub_owner(user["username"]) is None:
+        raise HTTPException(status_code=403, detail=SIGN_IN_OFF_NAME_REFUSED)
     return str(user["username"])
 
 
@@ -284,22 +381,111 @@ def _msg_path(timestamp_str: str, sender_id: str) -> Path:
     return _MSG_DIR / f"{safe_ts}_{sender_id}.json"
 
 
+class _OwnerIndex:
+    """W1703 (FU-2021, FU-2016) - WHOSE EACH FILE IN A HUB STORE IS, kept in this process's memory beside the store. A
+    record's owner is the principal the server stamped on it when it was written (a message's posted_by, a work-order's
+    filed_by) and its channel is set when it is written; no op changes either. So a file is read once to learn them,
+    and again only when its size, its modification time or its inode is not what was read (a work-order's status move
+    rewrites the file whole, a new inode). Every listing and every sweep reads the directory's entries (names and stat,
+    no file's words) and the files new or changed since, so a person's listing reads their own files and no other
+    person's, and the sweep counts each owner's files without reading the store. With several workers each keeps its
+    own index of the same files; what it holds is the files' own unchanging stamps, so each answers alike."""
+
+    def __init__(self, field: str):
+        self.field = field
+        self._lock = threading.Lock()
+        self._seen: dict = {}            # str(directory) -> {file name: (signature, readable, stamp, channel)}
+        self.reads = 0                   # files read to learn their owner, since the process started
+
+    def files(self, directory: Path) -> list:
+        """(modification time in ns, file name, size, inode) of each .json file in the store, newest first - a tie in
+        time broken by the name, which begins with the time the record was written - read from the directory alone; a
+        file gone between the listing and its stat is left out."""
+        out = []
+        try:
+            with os.scandir(directory) as it:
+                for e in it:
+                    name = e.name
+                    if not name.endswith(".json"):
+                        continue
+                    try:
+                        if not e.is_file():
+                            continue
+                        st = e.stat()
+                    except OSError:
+                        continue
+                    out.append((st.st_mtime_ns, name, st.st_size, st.st_ino))
+        except OSError:
+            return []
+        out.sort(reverse=True)
+        return out
+
+    def entries(self, directory: Path) -> list:
+        """(file name, modification time in ns, readable, the owner's stamp, the channel) of each .json file, newest
+        first: a file is read only when it is new to the index or changed since it was read."""
+        listed = self.files(directory)
+        key = str(directory)
+        out = []
+        with self._lock:
+            known = self._seen.get(key, {})
+            now: dict = {}
+            for mtime, name, size, ino in listed:
+                sig = (mtime, size, ino)
+                held = known.get(name)
+                if held is None or held[0] != sig:
+                    held = (sig, *self._learn(directory / name))
+                now[name] = held
+                out.append((name, mtime, held[1], held[2], held[3]))
+            self._seen[key] = now          # a file no longer in the store is no longer held
+        return out
+
+    def _learn(self, path: Path) -> tuple:
+        self.reads += 1
+        try:
+            rec = json.loads(path.read_text(encoding="utf-8"))
+        except (ValueError, OSError):
+            return False, None, None
+        if not isinstance(rec, dict):
+            return False, None, None
+        return True, rec.get(self.field, "local"), rec.get("channel")
+
+
+_MESSAGES_INDEX = _OwnerIndex("posted_by")
+_HANDOFFS_INDEX = _OwnerIndex("filed_by")
+
+
 def _load_all_messages(channel: Optional[str] = None, limit: int = 100, user: dict | None = None) -> list[dict]:
     """Load messages from disk, newest-first, with optional channel filter. W1694 - only the messages `user` may read
-    (_may_read on the server-stamped posted_by), so the limit counts the caller's own."""
-    files = sorted(_MSG_DIR.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)
+    (_may_read on the server-stamped posted_by), so the limit counts the caller's own.
+    W1703 (FU-2021) - a caller who reads every record (sign-in off, or an administrator) reads the store newest first
+    until the limit, as before; a person's own messages are found in _MESSAGES_INDEX, which knows each file's owner and
+    channel, and only theirs are read (each read again here, so a file changed since it was indexed is judged as it
+    is). list_messages runs this off the event loop."""
     results: list[dict] = []
-    for f in files:
+    if _may_read(user, None):
+        for _mtime, name, _size, _ino in _MESSAGES_INDEX.files(_MSG_DIR):
+            if len(results) >= limit:
+                break
+            try:
+                data = json.loads((_MSG_DIR / name).read_text(encoding="utf-8"))
+            except (json.JSONDecodeError, OSError):
+                continue  # corrupt or partially written file — skip
+            if not isinstance(data, dict) or (channel and data.get("channel") != channel):
+                continue
+            results.append(data)
+        return results
+    for name, _mtime, readable, stamp, ch in _MESSAGES_INDEX.entries(_MSG_DIR):
         if len(results) >= limit:
             break
+        if not readable or (channel and ch != channel) or not _may_read(user, _hub_owner(stamp)):
+            continue          # W1694 - another person's message is not listed (W1703 - and not read)
         try:
-            data = json.loads(f.read_text(encoding="utf-8"))
+            data = json.loads((_MSG_DIR / name).read_text(encoding="utf-8"))
         except (json.JSONDecodeError, OSError):
-            continue  # corrupt or partially written file — skip
-        if channel and data.get("channel") != channel:
             continue
-        if not isinstance(data, dict) or not _may_read(user, _hub_owner(data.get("posted_by", "local"))):
-            continue          # W1694 - another person's message is not listed
+        if not isinstance(data, dict) or (channel and data.get("channel") != channel) \
+                or not _may_read(user, _hub_owner(data.get("posted_by", "local"))):
+            continue
         results.append(data)
     return results
 
@@ -314,25 +500,164 @@ def _load_all_agents() -> list[dict]:
     return records
 
 
-def _sweep_dir(directory: Path, keep: int) -> None:
+def _owner_group(readable: bool, stamp) -> tuple:
+    """W1703 (FU-2016) - whose a record is, for retention: an account's own, the records made with sign-in off (one
+    owner), or the files that cannot be read (another)."""
+    if not readable:
+        return ("unreadable",)
+    owner = _hub_owner(stamp)
+    return ("made_with_sign_in_off",) if owner is None else ("account", owner)
+
+
+def _sweep_store(directory: Path, keep: int, index: _OwnerIndex) -> dict:
     """Keep the newest `keep` files in a hub store (unbounded growth guard). W443 refuter
     catch: the sweep originally covered messages only and its counter advanced only on plain
     posts — registrations and handoffs also write files and now advance it too, and the
-    handoff letterbox has its own cap."""
+    handoff letterbox has its own cap.
+    W1703 (FU-2016) - the newest `keep` OF EACH OWNER, by the rule set out above _MAX_MESSAGE_FILES: each file is
+    counted with its owner's (the index knows whose it is) and only what is past an owner's own `keep` is removed.
+    Answers how many of each owner's files it removed.
+    W1703 review 1 - only the files this sweep removed are counted: one already gone (another worker's sweep, or an
+    overlapping one in this process, removed it first) is not counted twice."""
+    groups: dict = {}
+    for name, _mtime, readable, stamp, _ch in index.entries(directory):       # newest first
+        groups.setdefault(_owner_group(readable, stamp), []).append(name)
+    removed: dict = {}
+    for group, names in groups.items():
+        for old in names[keep:]:
+            try:
+                (directory / old).unlink()
+            except OSError:                                  # FileNotFoundError among them: not removed by this sweep
+                continue
+            removed[group] = removed.get(group, 0) + 1
+    return removed
+
+
+def _retention_path() -> Path:
+    return _MSG_DIR.parent / _RETENTION_FILE
+
+
+def _count(v) -> int:
+    return v if isinstance(v, int) and not isinstance(v, bool) and v >= 0 else 0
+
+
+def _record_removed(removed: dict) -> None:
+    """W1703 (FU-2016) - what a sweep removed, added to each owner's count beside the stores with when it was removed,
+    so the owner can be told (_retention_said). Read and written whole under the record's lock; a record that cannot be
+    read whole is left as it is (W472), and the removal is logged instead."""
+    path, at = _retention_path(), _iso_now()
     try:
-        files = sorted(directory.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)
-        for old in files[keep:]:
-            old.unlink(missing_ok=True)
-    except OSError:
-        pass
+        with store_lock(path):
+            rec = read_json_strict(path, dict, expect=dict)
+            for kind, by_group in removed.items():
+                for group, n in by_group.items():
+                    slot = rec.setdefault("accounts", {}).setdefault(group[1], {}) if group[0] == "account" \
+                        else rec.setdefault(group[0], {})
+                    slot[kind] = _count(slot.get(kind)) + n
+                    slot["last_removed_at"] = at
+            atomic_write_json(path, rec)
+    except Exception as exc:                                   # noqa: BLE001 - never into the write that swept
+        import logging
+        logging.getLogger("agent_hub").warning("the hub's retention removed %s, and its record was not written (%s)",
+                                               {k: {"/".join(g): n for g, n in v.items()} for k, v in removed.items()},
+                                               exc)
 
 
-def _count_write_and_maybe_sweep() -> None:
+def _retention_said(user) -> dict:
+    """W1703 (FU-2016) - the retention rule and what it has removed, said in the work-order listing with sign-in on:
+    of the caller's own records, or, for an administrator, of every owner's."""
+    rule = (f"each owner keeps their newest {_MAX_MESSAGE_FILES} messages and newest {_MAX_HANDOFF_FILES} work-orders: "
+            "the oldest past that are removed, and another account's writes never remove yours")
+    try:
+        rec = read_json_strict(_retention_path(), dict, expect=dict)
+    except StoreUnavailable as e:
+        return {"rule": rule, "removed": None, "removed_basis": f"the record of what was removed could not be read ({e})"}
+    if _may_read(user, None):
+        return {"rule": rule, "removed": rec, "removed_basis": "every owner's, as each sweep recorded it"}
+    accounts = rec.get("accounts") if isinstance(rec.get("accounts"), dict) else {}
+    mine = accounts.get(str((user or {}).get("username")))
+    mine = mine if isinstance(mine, dict) else {}
+    return {"rule": rule, "removed": {"messages": _count(mine.get("messages")),
+                                      "work_orders": _count(mine.get("work_orders")),
+                                      "last_removed_at": mine.get("last_removed_at")},
+            "removed_basis": "of your own records, as each sweep recorded it"}
+
+
+def _sweep_hub() -> dict:
+    """W1703 (FU-2016) - both stores swept, each owner's newest kept, and what was removed recorded per owner. Run off
+    the event loop; nothing it meets is raised into the write that set it off."""
+    removed: dict = {}
+    for kind, directory, keep, index in (("messages", _MSG_DIR, _MAX_MESSAGE_FILES, _MESSAGES_INDEX),
+                                         ("work_orders", _HANDOFF_DIR, _MAX_HANDOFF_FILES, _HANDOFFS_INDEX)):
+        try:
+            removed[kind] = _sweep_store(directory, keep, index)
+        except Exception:                                      # noqa: BLE001 - a store that fails is left as it is
+            removed[kind] = {}
+    if any(removed.values()):
+        _record_removed(removed)
+    return removed
+
+
+async def _count_write_and_maybe_sweep() -> None:
     global _post_counter
     _post_counter += 1
     if _post_counter % _SWEEP_EVERY == 0:
-        _sweep_dir(_MSG_DIR, _MAX_MESSAGE_FILES)
-        _sweep_dir(_HANDOFF_DIR, _MAX_HANDOFF_FILES)
+        await asyncio.to_thread(_sweep_hub)            # W1703 - each owner's newest kept, off the event loop
+
+
+# ── Agent registry, per account (W1703) ──────────────────────────────────────
+
+def _account_key(user) -> str:
+    """W1703 (FU-2018) - the part of a registration's file name that says whose it is: a hash of the account's name, so
+    any name makes a safe file name and no name is written into one."""
+    return hashlib.sha256(str((user or {}).get("username")).encode("utf-8")).hexdigest()[:24]
+
+
+def _is_own(rec, user) -> bool:
+    """W1703 (FU-2018) - is a registration the caller's own: it names them, or, for an administrator, it was made with
+    sign-in off (an administrator's, by the platform's rule). With sign-in off every registration is the one person's."""
+    if not auth_enabled():
+        return True
+    if not isinstance(rec, dict) or not isinstance(user, dict):
+        return False
+    owner = _owner_for_access(rec)
+    return owner == user.get("username") if owner is not None else _may_read(user, None)
+
+
+def _registration_path(agent_id: str, user) -> Path:
+    """W1703 (FU-2018) - AGENT IDS ARE HELD PER ACCOUNT. With sign-in off the registry is one namespace, as before
+    ({agent_id}.json). With it on, a registration is written in its registrant's own name ({agent_id}@{account
+    key}.json), so one account's registration of an id never stops, answers or touches another account's of the same
+    id, and registering or removing one says nothing about whether anyone else holds it: W1694's 409 ("registered by
+    another user") told a second person an id was held. A registration in the one namespace (made with sign-in off, or
+    before this round) stays its owner's and is used as theirs (_is_own); one that cannot be read cannot be told whose
+    and is no one's own here. Answers the caller's own registration's file, which may not exist yet."""
+    plain = _REG_DIR / f"{agent_id}.json"
+    if not auth_enabled():
+        return plain
+    mine = _REG_DIR / f"{agent_id}@{_account_key(user)}.json"
+    if mine.exists() or not plain.exists():
+        return mine
+    try:
+        rec = read_json_strict(plain, None, expect=dict)
+    except StoreUnavailable:
+        return mine
+    return plain if _is_own(rec, user) else mine
+
+
+def _registrations_of(agent_id: str) -> list:
+    """W1703 (FU-2018) - every registration of an id, whoever's (an administrator's removal reads them): its file in the
+    one namespace and each account's own, each read tolerantly (None when it cannot be read)."""
+    paths = ([_REG_DIR / f"{agent_id}.json"] if (_REG_DIR / f"{agent_id}.json").exists() else []) + sorted(
+        _REG_DIR.glob(f"{agent_id}@*.json"))
+    out = []
+    for p in paths:
+        try:
+            rec = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            rec = None
+        out.append((p, rec if isinstance(rec, dict) else None))
+    return out
 
 
 # ── Router ────────────────────────────────────────────────────────────────────
@@ -357,7 +682,10 @@ async def post_message(req: PostMessageRequest,
 
     The response reports `delivered_to_live_subscribers` — the number of connected
     stream clients that actually received it. Zero means the message is stored but
-    nobody was listening; nothing on the platform consumes hub messages by itself."""
+    nobody was listening; nothing on the platform consumes hub messages by itself.
+    W1703 (FU-2018) - with sign-in on, a person is told how many of their own streams
+    received it and an administrator how many of every account's (delivered_basis
+    says which), so no person learns from it that another account is subscribed."""
     principal = _require_hub_user(user, "post a message")
     _safe_id(req.sender_id, "sender_id")
 
@@ -375,31 +703,32 @@ async def post_message(req: PostMessageRequest,
     # touch the sender's registry record (last_active) if registered — under the store
     # lock, with the platform's atomic writer (the old bespoke rename silently failed
     # on Windows every time, freezing last_active at registration forever)
-    reg_path = _REG_DIR / f"{msg.sender_id}.json"
+    reg_path = _registration_path(msg.sender_id, user)          # W1703 - the caller's own registration of that id
     if reg_path.exists():
         try:
             with store_lock(reg_path):
                 rec = read_json_strict(reg_path, None, expect=dict)          # W472 — a registration it cannot read whole is left alone
                 #  W1694 - only the caller's own registration is touched: a sender_id is a label any caller may write,
                 #  and another person's registration is theirs to change
-                if isinstance(rec, dict) and _may_read(user, _owner_for_access(rec)):
+                if isinstance(rec, dict) and _is_own(rec, user):
                     rec["last_active"] = msg.timestamp
                     atomic_write_json(reg_path, rec)
         except (OSError, TimeoutError, StoreUnavailable):
             pass  # non-fatal; the message itself is already persisted, and an unreadable registration is not rewritten
 
-    delivered = await _broadcast({"event": "message", "data": msg.model_dump()}, _hub_owner(principal))   # W1694
+    reached = await _broadcast({"event": "message", "data": msg.model_dump()}, _hub_owner(principal))   # W1694
 
     # W443 — organism telemetry stays honest: a motor signal means communication, and
     # communication requires a receiver. A message nobody received fires nothing (the
     # old code counted letters in a dead letterbox as "organism thinking"). The source
     # carries hub provenance so it can never masquerade as an organic signal.
-    if delivered > 0:
+    if reached:
         biobus.fire_signal("motor", f"hub:{msg.sender_id}",
                            f"[{msg.channel}] {msg.content[:80]}", 0.4)
 
-    _count_write_and_maybe_sweep()
-    return {**msg.model_dump(), "delivered_to_live_subscribers": delivered}
+    await _count_write_and_maybe_sweep()
+    #  W1703 (FU-2018) - the poster is told of their own streams only (an administrator of every one), and whose they are
+    return {**msg.model_dump(), "delivered_to_live_subscribers": _told(reached, user), **_told_basis(user)}
 
 
 @router.get("/messages", response_model=list[HubMessage])
@@ -412,7 +741,9 @@ async def list_messages(
     against the schema is skipped like a corrupt file, never a 500 for the listing."""
     _require_hub_user(user, "read messages")
     out: list[HubMessage] = []
-    for r in _load_all_messages(channel=channel, limit=limit, user=user):     # W1694 - the caller's own
+    #  W1694 - the caller's own; W1703 (FU-2021) - read off the event loop, a person's from their own files only
+    rows = await asyncio.to_thread(_load_all_messages, channel, limit, user)
+    for r in rows:
         try:
             out.append(HubMessage(**r))
         except Exception:
@@ -424,25 +755,34 @@ async def list_messages(
 async def stream_messages(
     channel: Optional[str] = Query(default=None),
     user: dict | None = Depends(get_current_user),
+    token: Optional[str] = Depends(held_sign_in.bearer),
 ) -> StreamingResponse:
     """Server-Sent Events stream of new hub messages (single-process scope).
 
     Semantics are AT-MOST-ONCE: a client whose queue backs up (256 pending) has
     events dropped and receives one `{"event": "gap"}` marker on its next drain
-    so it knows history was missed. A 15s heartbeat keeps proxies alive."""
+    so it knows history was missed. A 15s heartbeat keeps proxies alive.
+    W1703 (FU-2017) - with sign-in on the stream holds the sign-in it was opened with
+    (the bearer: an access token's claims, an API key's id) and ends when that sign-in
+    ends: judged at each event and at each heartbeat (_STREAM_CHECK_S), it closes with
+    an {"event": "ended"} frame whose note says why."""
     _require_hub_user(user, "subscribe to the stream")
     client_queue: asyncio.Queue = asyncio.Queue(maxsize=256)
     #  W1694 - who subscribed: _broadcast sends this queue only the events of records this subscriber may read
     setattr(client_queue, "hub_reader", user)
+    if auth_enabled():
+        #  W1703 (FU-2017) - and what it was opened with (an API key is found by its stored hash, off the event loop)
+        setattr(client_queue, "hub_sign_in", await asyncio.to_thread(
+            held_sign_in.held, token if isinstance(token, str) else None, user))
     _SSE_CLIENTS.append(client_queue)
 
     async def event_generator() -> AsyncIterator[str]:
         try:
             while True:
                 try:
-                    raw = await asyncio.wait_for(client_queue.get(), timeout=15.0)
+                    raw = await asyncio.wait_for(client_queue.get(), timeout=_STREAM_CHECK_S)
                     if raw is _STREAM_ENDED or getattr(client_queue, "hub_ended", False):
-                        yield _ENDED_FRAME          # W1694 review 1 - its account is not as it was (_end_stream)
+                        yield _ended_frame(client_queue)   # W1694 review 1 - its account is not as it was; W1703 - or its sign-in ended
                         return
                     if getattr(client_queue, "dropped_events", False):
                         setattr(client_queue, "dropped_events", False)
@@ -455,8 +795,16 @@ async def stream_messages(
                     yield f"data: {raw}\n\n"
                 except asyncio.TimeoutError:
                     if getattr(client_queue, "hub_ended", False):     # W1694 review 1 - ended while the queue was full
-                        yield _ENDED_FRAME
+                        yield _ended_frame(client_queue)
                         return
+                    if auth_enabled():
+                        #  W1703 (FU-2017) - at each heartbeat the sign-in and the account are judged as they stand now,
+                        #  so a stream sent nothing still ends within _STREAM_CHECK_S of its sign-in's end
+                        _reader, why = _stream_now(client_queue, _accounts_now())
+                        if _reader is None:
+                            _end_stream(client_queue, why)
+                            yield _ended_frame(client_queue)
+                            return
                     yield ": heartbeat\n\n"
         except asyncio.CancelledError:
             pass
@@ -484,7 +832,10 @@ async def register_agent(req: RegisterAgentRequest,
                          user: dict | None = Depends(get_current_user)) -> AgentRecord:
     """Register an agent session. Re-registration refreshes the record (genuinely
     idempotent now — the old bespoke writer raised on overwrite on Windows, so the
-    docstring's 'idempotent' claim 500'd exactly where the platform runs)."""
+    docstring's 'idempotent' claim 500'd exactly where the platform runs).
+    W1703 (FU-2018) - with sign-in on, an agent id is held per account (_registration_path):
+    the caller's registration is their own, whoever else holds the same id, and is
+    refreshed by them alone; nothing here says whether anyone else holds it."""
     principal = _require_hub_user(user, "register an agent")
     _safe_id(req.agent_id, "agent_id")
 
@@ -494,7 +845,7 @@ async def register_agent(req: RegisterAgentRequest,
         capability_tags=[t[:80] for t in req.capability_tags],
         registered_by=principal,
     )
-    reg_path = _REG_DIR / f"{req.agent_id}.json"
+    reg_path = _registration_path(req.agent_id, user)          # W1703 - the caller's own
     with store_lock(reg_path):
         try:
             prev = read_json_strict(reg_path, None, expect=dict)               # W472 — never overwrite what cannot be read whole
@@ -504,9 +855,13 @@ async def register_agent(req: RegisterAgentRequest,
             # W443 refuter catch: without this, an authenticated tenant could OVERWRITE another
             # user's registration (re-stamping registered_by) and then pass the deregister gate —
             # the "registrant or admin only" claim was circumventable via overwrite-then-delete.
-            if auth_enabled() and not user_can_access(user, _owner_for_access(prev)):
+            # W1703 - the file is the caller's own, so another's is never here; a registration that stopped being
+            # theirs between the two reads (another administrator's write) is left as it is, said in words that name
+            # no one and say nothing of anyone else's
+            if auth_enabled() and not _is_own(prev, user):
                 raise HTTPException(status_code=409, detail=(
-                    f"Agent id '{req.agent_id}' is registered by another user."))
+                    f"Agent id '{req.agent_id}' changed while it was being registered, and nothing was written: "
+                    "register it again."))
             if prev.get("registered_at"):
                 record.registered_at = prev["registered_at"]   # a refresh, not a rebirth
         atomic_write_json(reg_path, record.model_dump())
@@ -521,7 +876,7 @@ async def register_agent(req: RegisterAgentRequest,
     )
     atomic_write_json(_msg_path(system_msg.timestamp, system_msg.sender_id), system_msg.model_dump())
     await _broadcast({"event": "agent_registered", "data": record.model_dump()}, _hub_owner(principal))   # W1694
-    _count_write_and_maybe_sweep()
+    await _count_write_and_maybe_sweep()
     return record
 
 
@@ -558,11 +913,31 @@ async def list_agents(user: dict | None = Depends(get_current_user)) -> dict:
 
 @router.delete("/agents/{agent_id}", status_code=200)
 async def deregister_agent(agent_id: str,
+                           registered_by: Optional[str] = Query(default=None, max_length=200, description=(
+                               "An administrator's choice of whose registration of the id to remove, when more than "
+                               "one account holds it (W1703). A person's own is removed whatever it names.")),
                            user: dict | None = Depends(get_current_user)) -> dict:
-    """Remove an agent from the registry (registrant or admin only under auth)."""
+    """Remove an agent from the registry (registrant or admin only under auth).
+    W1703 (FU-2018) - with sign-in on, a person removes their own registration of the id, and an id they hold none of
+    is answered as one no one holds, in the same words, whoever else holds it. An administrator removes their own, or
+    else the one registration of the id another account holds; when several accounts hold it, `registered_by` says
+    whose, and without it the answer names them (an administrator reads every registration)."""
     principal = _require_hub_user(user, "deregister an agent")
     _safe_id(agent_id, "agent_id")
-    reg_path = _REG_DIR / f"{agent_id}.json"
+    reg_path = _registration_path(agent_id, user)              # W1703 - the caller's own
+    if auth_enabled() and _may_read(user, None) and (registered_by is not None or not reg_path.exists()):
+        held = [(p, r) for p, r in _registrations_of(agent_id)
+                if registered_by is None or (isinstance(r, dict) and str(r.get("registered_by")) == registered_by)]
+        if len(held) > 1:
+            raise HTTPException(status_code=409, detail=(
+                f"Agent id '{agent_id}' is registered by {len(held)} accounts ("
+                + ", ".join(sorted(str((r or {}).get("registered_by") or "a registration that cannot be read")
+                                   for _p, r in held))
+                + "): name whose to remove with registered_by. Nothing was removed."))
+        if held:
+            reg_path = held[0][0]
+        elif registered_by is not None:
+            raise HTTPException(status_code=404, detail=f"Agent '{agent_id}' is not registered.")
     if not reg_path.exists():
         raise HTTPException(status_code=404, detail=f"Agent '{agent_id}' is not registered.")
     try:
@@ -632,17 +1007,18 @@ async def create_handoff(req: HandoffRequest,
     )
     atomic_write_json(_msg_path(notification_msg.timestamp, notification_msg.sender_id),
                       notification_msg.model_dump())
-    delivered = await _broadcast({"event": "handoff_created", "data": {
+    reached = await _broadcast({"event": "handoff_created", "data": {
         **notification_msg.model_dump(), "handoff_id": handoff_id,
     }}, _hub_owner(principal))   # W1694
-    _count_write_and_maybe_sweep()
+    await _count_write_and_maybe_sweep()
 
     return {
         "status": "recorded",
         "handoff_id": handoff_id,
         "message_id": notification_msg.id,
         "channel": "engineering",
-        "delivered_to_live_subscribers": delivered,
+        "delivered_to_live_subscribers": _told(reached, user),     # W1703 (FU-2018) - a person's own streams only
+        **_told_basis(user),
         "note": ("Work-order recorded and visible at GET /hub/handoffs. No executor is "
                  "subscribed to the hub — nothing will run this automatically."),
     }
@@ -652,28 +1028,48 @@ async def create_handoff(req: HandoffRequest,
 async def list_handoffs(limit: int = Query(default=50, ge=1, le=200),
                         user: dict | None = Depends(get_current_user)) -> dict:
     """The work-order letterbox, newest-first — the listing the original design
-    promised and never built (handoffs were write-only files nobody could see)."""
+    promised and never built (handoffs were write-only files nobody could see).
+    W1703 - read off the event loop, a person's from their own files only (FU-2021); with
+    sign-in on it says the retention rule and what it removed of the caller's (FU-2016)."""
     _require_hub_user(user, "list handoffs")
-    files = sorted(_HANDOFF_DIR.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)
+    return await asyncio.to_thread(_handoffs_listing, limit, user)
+
+
+def _handoffs_listing(limit: int, user) -> dict:
+    """W1703 (FU-2021) - GET /hub/handoffs's answer, run off the event loop: every work-order newest first for a caller
+    who reads every record, and a person's own found in _HANDOFFS_INDEX, only theirs read."""
     #  W1694 - with sign-in off, or for an administrator, every work-order, as before; a person is listed their own, and
     #  total_on_disk counts their own: another person's is neither listed nor counted
     everyone = _may_read(user, None)
     rows: list[dict] = []
-    held = 0
-    for f in (files[:limit] if everyone else files):
-        try:
-            rec = json.loads(f.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, OSError):
-            continue
-        if not everyone:
+    if everyone:
+        files = _HANDOFFS_INDEX.files(_HANDOFF_DIR)
+        for _mtime, name, _size, _ino in files[:limit]:
+            try:
+                rec = json.loads((_HANDOFF_DIR / name).read_text(encoding="utf-8"))
+            except (json.JSONDecodeError, OSError):
+                continue
+            rows.append(rec)
+        held = len(files)
+    else:
+        own = [name for name, _mtime, readable, stamp, _ch in _HANDOFFS_INDEX.entries(_HANDOFF_DIR)
+               if readable and _may_read(user, _hub_owner(stamp))]
+        for name in own:
+            if len(rows) >= limit:
+                break
+            try:
+                rec = json.loads((_HANDOFF_DIR / name).read_text(encoding="utf-8"))
+            except (json.JSONDecodeError, OSError):
+                continue
             if not isinstance(rec, dict) or not _may_read(user, _hub_owner(rec.get("filed_by"))):
                 continue
-            held += 1
-            if len(rows) >= limit:
-                continue
-        rows.append(rec)
-    return {"handoffs": rows, "total_on_disk": len(files) if everyone else held,
-            "note": "records only — no executor is subscribed; statuses move via POST /hub/handoffs/{id}/status"}
+            rows.append(rec)
+        held = len(own)
+    out = {"handoffs": rows, "total_on_disk": held,
+           "note": "records only — no executor is subscribed; statuses move via POST /hub/handoffs/{id}/status"}
+    if auth_enabled():
+        out["retention"] = _retention_said(user)          # W1703 (FU-2016) - what the sweep removed, and its rule
+    return out
 
 
 @router.post("/handoffs/{handoff_id}/status")

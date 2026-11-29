@@ -328,7 +328,8 @@ async def v154_constitution_articles():
 
 # ── Evidence graph (from the gaas.v5 UEG) ────────────────────────────────────
 @router.get("/api/v1/evidence/graph")
-async def evidence_graph(user: dict | None = Depends(get_current_user)):
+#  W1703 (FU-2021) - a plain function, so the server runs it off the event loop: the ledger is read whole here
+def evidence_graph(user: dict | None = Depends(get_current_user)):
     """W1694 review 1 (FU-1994 part 1) - THE CONSTITUTIONAL LEDGER'S EVENTS BY ANOTHER DOOR. A node's label is the
     event's action, which for an intent the gate judged (POST /api/v1/gaas/intercept) is the words of the person who
     sent it, and every account was given the last 40. With sign-in on a person is given the nodes of the events of

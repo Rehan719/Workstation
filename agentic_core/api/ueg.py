@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 from typing import Any, Dict, List
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -41,6 +42,76 @@ def _writer(payload: dict) -> str | None:
     return None
 
 
+class _StampedLines:
+    """W1703 (FU-2021) - WHERE EACH ACCOUNT'S EVENTS ARE IN THE PROVENANCE CHAIN, kept in this process's memory. The
+    chain is append-only, one event a line (VSBUEGLogger.log_event), so this reads only the bytes written since it last
+    read, and keeps, for each account an event was stamped on (_writer: actor_verified, the server's stamp), where its
+    lines begin. A person's listing then reads their own lines and no one else's, where it parsed every line of the
+    chain on every call. A file that is not the one read (another inode, or shorter than what was read) is read again
+    from its start, and a line still being written is read the next time; the listing judges each line again as it
+    reads it (_writer), so a line changed in place is never listed as anyone's it is not.
+    W1703 review 1 - and a chain rewritten in place (the same inode, truncated and written again as long or longer) is
+    not the one read either: the last line read is looked at again on each call (_as_read), and when it is not where
+    and what it was the chain is read again from its start."""
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._file = None                     # (path, inode) of the chain read
+        self._read_to = 0                     # bytes of it read
+        self._at: Dict[str, List[int]] = {}   # account -> where each of its stamped lines begins
+        self.lines_parsed = 0                 # lines parsed to index them, since the process started
+        self._tail = None                     # (where the last line read begins, its bytes), None before any is read
+
+    def _as_read(self, path: str) -> bool:
+        """W1703 review 1 - whether the last line read is still where it was, byte for byte."""
+        if self._tail is None:
+            return True
+        off, raw = self._tail
+        try:
+            with open(path, "rb") as f:
+                f.seek(off)
+                return f.read(len(raw)) == raw
+        except OSError:
+            return False
+
+    def lines(self, path: str, who: Any, want: int) -> List[str]:
+        """The newest `want` lines of the chain stamped as `who`'s, oldest first, as readlines gives them."""
+        if not isinstance(who, str) or not who:
+            return []
+        with self._lock:
+            st = os.stat(path)
+            if self._file != (path, st.st_ino) or st.st_size < self._read_to or not self._as_read(path):
+                self._file, self._read_to, self._at, self._tail = (path, st.st_ino), 0, {}, None
+            if st.st_size > self._read_to:
+                with open(path, "rb") as f:
+                    f.seek(self._read_to)
+                    pos = self._read_to
+                    while pos < st.st_size:
+                        raw = f.readline()
+                        if not raw.endswith(b"\n"):
+                            break                     # a line still being written: read the next time
+                        self.lines_parsed += 1
+                        try:
+                            w = _writer(json.loads(raw).get("payload"))
+                        except (ValueError, AttributeError):
+                            w = None
+                        if w:
+                            self._at.setdefault(w, []).append(pos)
+                        self._tail = (pos, raw)
+                        pos += len(raw)
+                    self._read_to = pos
+            at = self._at.get(who, [])[-want:] if want > 0 else []
+        out: List[str] = []
+        with open(path, "rb") as f:
+            for off in at:
+                f.seek(off)
+                out.append(f.readline().decode("utf-8", errors="replace"))
+        return out
+
+
+_STAMPED = _StampedLines()
+
+
 @router.get("/verify")
 async def verify_chain():
     """Verify the whole audit chain's cryptographic integrity. §13 (W327): every entry's content
@@ -55,10 +126,12 @@ async def verify_chain():
 
 
 @router.get("/recent")
-async def recent_events(limit: int = 10, user: dict | None = Depends(get_current_user)):
+def recent_events(limit: int = 10, user: dict | None = Depends(get_current_user)):
     """Most-recent ledger events (event type · actor · timestamp · hash). Real, from the chain file.
     W1694 - with sign-in on, a person is answered with the events they wrote and an administrator with every event;
-    with sign-in off, every event, as before."""
+    with sign-in off, every event, as before.
+    W1703 (FU-2021) - a plain function, so the server runs it off the event loop; a person's events are read from their
+    own lines of the chain only (_STAMPED), not from every line."""
     path = ueg_ledger.log_path
     want = max(1, min(limit, 200))
     #  W1694 - a caller who may read a record naming no one (sign-in off, or an administrator) reads every event
@@ -66,8 +139,11 @@ async def recent_events(limit: int = 10, user: dict | None = Depends(get_current
     events: List[Dict[str, Any]] = []
     if os.path.exists(path):
         try:
-            with open(path, "r", encoding="utf-8") as f:
-                lines = f.readlines()
+            if everyone:
+                with open(path, "r", encoding="utf-8") as f:
+                    lines = f.readlines()
+            else:                     # W1703 - the caller's own lines, the newest `want`, each judged again below
+                lines = _STAMPED.lines(path, (user or {}).get("username"), want)
             for line in (lines[-want:] if everyone else reversed(lines)):
                 if not everyone and len(events) >= want:
                     break
