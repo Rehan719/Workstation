@@ -130747,7 +130747,9 @@ def test_w1799_every_open_item_is_re_read_clause_by_clause_and_each_clause_left_
     sec = doc[a:b]
     assert "CHECKED 2026-11-28 (W1799" in sec and "FINDINGS" in sec
     #  L1
-    open_items = [i["slot"] for i in _fu.plan_items(fable) if not i["done"]]
+    #  W1949 (2026-11-29), ON PURPOSE: Phase 6 was chartered after this check, so the section measures the items
+    #  open outside it, as they were on 2026-11-28
+    open_items = [i["slot"] for i in _fu.plan_items(fable) if not i["done"] and i["phase"] != "P6"]
     parts = re.split(r"(?m)^### (P\d+\.\d+) — [^\n]*\n", sec)
     named = parts[1::2]
     assert sorted(named) == sorted(open_items) and len(named) == len(set(named)), (
@@ -139833,3 +139835,240 @@ def test_w1735_the_document_control_ledger_is_anchored_a_seal_whose_save_failed_
     assert m3.status_code == 200 and m3.json()["version"] == 2, m3.text[:300]
     assert cl.read_bytes() == bad, "(e) an unreadable changelog was written over"
     assert "could not be read whole" in m3.json()["changelog_not_written"] and "left as it is" in json.dumps(m3.json())
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1949 (records) - Phase 6 in the delivery plan: P6.1-P6.20, each in the plan's own item form, P6.16-P6.20 in the
+#  forms the Owner ruled on 2026-11-28 (about 20:45 to 22:40), P6.20 built in part by W1950, P6.19 by W1958, and
+#  P5.22's gate waiting for every P6 item (the Owner, about 17:15 and 19:15)
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+_W1949_TITLES = [
+    "IDENTITY AND ROLES: A SECOND FACTOR, AN OUTSIDE SIGN-IN, THE TEACHER ROLE, INSTITUTIONS",
+    "ADMINISTRATION, MODERATION, NOTIFICATIONS, SETTINGS AND LANGUAGES",
+    "CURRICULUM: HUMAN LESSONS THROUGH THE VERSIONED GATE, FOUR TRACKS, QUIZZES, PATHS, COMPLETION",
+    "MEMORISATION EXTRAS, AND OPT-IN ADULT STREAKS",
+    "TEACHING BEYOND THE FIRST SLICE, A PRIVATE CIRCLE'S BOARD, AND COLLABORATIVE LEARNING INSIGHTS",
+    "REFLECTION, WORSHIP AND GUIDANCE FOR ADULTS",
+    "COMMUNITY: DISCUSSION SPACES, EVENTS, ASK A SCHOLAR BY PEOPLE",
+    "LIVE TEACHING, HELD UNTIL THE FIRST STAGE'S REVIEW",
+    "IMMERSIVE LEARNING, HELD UNTIL ITS BENEFIT IS JUDGED",
+    "THE GUARDIAN LINK AND PARENTAL INSIGHTS, BUILT, HELD FROM THE PUBLIC, ON FOR REVIEW-ACCESS ACCOUNTS",
+    "DONATIONS AND STEWARDSHIP, IN VIRTUAL WST",
+    "LAUNCH FROM AN INSTITUTION'S LEARNING PLATFORM, HELD",
+    "DESCRIBE AND OUTPUT IN EVERY MEDIUM THE VISION NAMES",
+    "SIMULATION, THE FORGE FACILITIES, REGULATION THAT REGULATES, AND THE PHASE'S RECORDS",
+    "AN OPERATING ENTERPRISE SERVES ITS CUSTOMERS",
+    "RECITATION SCORING, LABELLED AI-GENERATED AND CALIBRATED AUTONOMOUSLY",
+    "AI ASK-A-SCHOLAR, LABELLED AI-GENERATED, EVERY SENTENCE CHECKED AGAINST ITS CITED SOURCE",
+    "AI AND QUR'AN ARABIC: THE ARABIC IS ALWAYS THE VERIFIED SOURCE; THE AI SELECTS, QUOTES AND EXPLAINS",
+    "CHILD ACCOUNTS AND CHILD MODE: UNDER 13, A GUARDIAN LINK, CONSENT PER FEATURE, SAFEGUARDING",
+    "THE OWNER'S REVIEW ACCOUNTS: THREE ACCOUNTS IN PLACE OF A GRANTS SYSTEM, NOTHING PUBLIC",
+]
+#  the Owner's own words, as said in chat on 2026-11-28 (each quoted whole, in quotation marks, where it stands)
+_W1949_Q = {
+    "1910": ("yes to question one about scope I want 'complete as per vision' so yes every item in the plan built in "
+             "full before the audit. I want complete vision realised please"),
+    "2045A": ("all features built i want to be able to review so should be switched on noting is being released to "
+              "public yet only i have access for foreseeable future reviewers who also would need to be able to see "
+              "all built features permissions can be sent out before commercial release"),
+    "2045B": ("scoring a recitation, ask an AI 'Ask-a-Scholar', an AI composing Qur'an Arabic, child accounts on the "
+              "live site features i feel are critical for AI mediated Quran Education Platform so must be carefully "
+              "calibrated validated verified not excluded"),
+    "2045C": "i want to see a completed product as per vision and additional content to plan",
+    "2150": ("Children should get these features to aid their learning, again features should be calibrated validated "
+             "verification and guardians informed on signup as with adult users"),
+    "2220": ("instead of grants system I want 3 accounts the admin se for me already and additionally a adult user "
+             "account for me and a child user account for me so i can see what each will see/experience"),
+}
+#  the record's words for the default of about 22:40 on the forms still standing (not the Owner's words: unquoted)
+_W1949_D2240 = ("BUILD X2 (AI-scored practice competitions, labelled, prizes judged by people), X3 (opt-in adult "
+                "leaderboards in a private circle), X4 (opt-in adult streaks), X11 (flag-only AI moderation), X16 live "
+                "transcription (held for a recording policy), X17 AR overlay (after P6.16 calibrated, labelled AI); "
+                "KEEP OUT X5, X6, X7 (as a score), X10, X12 (individuals), X14 (until an accrediting partner), X18, "
+                "X19, X20; X13 built and held (money switch)")
+_W1949_LABEL = "AI-generated, not reviewed by a teacher/scholar"
+#  the Owner's words of about 17:15 and the record's words of about 19:15 (quoted as the record's), at P5.22
+_W1949_Q1715 = "I want a complete product as per vision, so complete before audit"
+#  the Owner's words of 2026-11-29 about 05:00 UTC, at P6.11 ("to to" as written)
+_W1949_Q0500 = ("I want QEP P6.11 Donations and stewardship, in virtual WST to be separate to to Workstation ie QEP "
+                "must act as a trust that has its separate accounting open and transparent")
+_W1949_R1915 = ("the vision's features no item charters (video classes, AR/VR, Fitrah profiling, forums and study "
+                "circles, donations, parental insights and the rest) are built BEFORE THE AUDIT, each in the form the "
+                "Owner's rules allow")
+#  the forms the default of about 22:40 keeps out, each with the reason the vision census records
+_W1949_KEPT_OUT = {"X5": "decision 12", "X6": "A.9.4", "X7 as a score": "A.9.5", "X10": "A.9.3", "X12": "2026-10-12",
+                   "X14": "A.12.2", "X18": "dated technology", "X19": "the publisher's terms",
+                   "X20": "beneficiaries' identities"}
+#  the rows W1958 closed for P6.19 (found by title), and the two it left open
+_W1949_W1958 = {"FU-2071": "a made-up child's review account sees the adult app",
+                "FU-2072": "no consent record names each AI feature for a child",
+                "FU-2073": "the Children's Code's fifteen standards are not recorded",
+                "FU-2074": "no census of the routes a child account can reach"}
+#  where each quotation stands (the phase heading is "P6"), and the reshaped forms each of P6.16-P6.20 must state
+_W1949_WHERE = {"P6": ("1910", "2045A", "2045B", "2045C"), "P6.16": ("2150",), "P6.19": ("2150",), "P6.20": ("2220",)}
+_W1949_SAYS = {
+    "P6.16": [f'"{_W1949_LABEL}"', "CALIBRATION runs autonomously against trusted, licence-checked references",
+              "word-level errors by the known text", "open-licensed reference recitations with synthesised errors",
+              "a rule below its threshold is not shown", "a teacher's review is optional (a later spot-check), not a "
+              "gate before the user sees it, while access is the Owner and reviewers only",
+              "revisited with the solicitor before any public release", "the guardian can switch it off at any time",
+              "not kept unless the guardian consents", "AI-scored practice competitions for adults, labelled, prizes "
+              "judged by people", "no competition holds a child (X5)", "no audio leaves the machine"],
+    "P6.17": [f'"{_W1949_LABEL}"', "CALIBRATION runs autonomously", "answers checked sentence by sentence against "
+              "their cited sources", "refused with a pointer to a local scholar",
+              "a scholar's review is optional (a later spot-check), not a gate before the user sees it",
+              '"ask your teacher or your parent or guardian"', "the guardian can switch it off at any time",
+              "the model runs with AI_ALLOW_EXTERNAL off"],
+    "P6.11": [f'OWNER RULING 2026-11-29 (about 05:00 UTC, in chat), in the Owner\'s words: "{_W1949_Q0500}"',
+              "keeps its own separate ledger, which is never the Workstation's books nor the shared Capital Fund",
+              "nothing is co-mingled", "QEP ACTS AS A TRUST: money given for it is held for its purpose only",
+              "published totals, and income and spending by purpose, with no donor or learner named",
+              "it stays in virtual WST, with REAL_MONEY_ENABLED off",
+              "forming a legal trust or charity is the Owner's act, after the solicitor",
+              "nothing in the product claims a registered status", "a planted cross-posting refused",
+              "says QEP is a registered trust or charity"],
+    "P6.18": ["checked byte for byte against the licensed dataset", "the renderer inserts the dataset's bytes, never "
+              "the model's", "never a translation of its own (X10 stays out)", "one changed letter (built with chr())"],
+    "P6.19": ["names each feature",
+              "the guardian can switch either AI feature (P6.16, P6.17) off for their child at any time",
+              "AI-generated and not checked by a teacher or scholar, and how it is calibrated",
+              "a non-synthetic child cannot be created while H24 has no dated release",
+              "no boards, events, peer Q&A or Ask a Scholar by people for a child account",
+              "made-up children only until the Owner's release"],
+    "P6.20": ["THREE OWNER ACCOUNTS, no per-account grant system", "the existing administrator account, unchanged",
+              "a made-up child under 13 with the Owner's adult account as its guardian and consent recorded",
+              "never by an HTTP route", "a hold opens for an account whose kind is \"owner-review\" or \"reviewer\", "
+              "and for no one else", "REVIEWERS LATER get accounts of the same kinds by the same command",
+              "revocable in one step", "BUILT IN PART (W1950, landed 2026-11-29)", "NOT YET:"],
+}
+#  the forms the Owner's rulings replaced: none may be stated as what an item builds
+_W1949_NEVER = {
+    "P6.16": ["every score is a draft until a named teacher", "a score without a teacher's review is refused",
+              "no competition scoring (X2)"],
+    "P6.17": ["nothing reaches the asker before that", "a draft is never served to the asker"],
+    "P6.19": ["Ask a Scholar for a child account"],
+    "P6.20": ["REVIEW GRANT", "review grant", "grant|revoke", "a live grant"],
+}
+
+
+def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_in_the_forms_the_owner_ruled():
+    """W1949 (records): the Owner asked that about twenty new P6 items be added to the plan: the vision's features, the
+    four features and the accounts and child mode. Held:
+    L1 plan_items() reads P6.1 to P6.20, in order, last in the plan, in phase P6 whose heading declares delivered_by:
+       build, each with its title as written, none done or malformed-done, none held, no earlier item read in P6;
+    L2 each item's block names its CLAUSES (numbered from (1)), its ACCEPT (a sentence of its own) and its ROUNDS;
+    L3 the Owner's words are quoted word for word, in quotation marks, where each stands; the default of about 22:40
+       stands word for word in the heading, and each form it builds is placed at its item;
+    L4 P6.16-P6.20 state the reshaped forms (the label, autonomous calibration, children with guardians, three Owner
+       accounts) and none states a form the rulings replaced;
+    L4b P6.11 quotes the Owner's ruling of 2026-11-29 (about 05:00 UTC) word for word and states its clauses (its own
+       ledger, a trust, open books, virtual WST, no registered status claimed) with testable ACCEPT legs;
+    L5 P6.20 says BUILT IN PART by W1950 and names the two rows W1950 closed, each done by W1950 on P4.1; P6.19 says
+       BUILT IN PART by W1958, names the four rows W1958 closed (each done by W1958) and, under NOT YET, the two it left
+       open (the vetting row FU-2075 by its area, the Owner's row FU-2076 by id, each open);
+    L5b the heading names each form the default of about 22:40 keeps out, each with its reason, and does not call the
+       default the Owner's; P5.22's block carries the dated line (the 17:15 words quoted, the 19:15 record quoted as
+       the record's) saying the audit starts only when every Phase 6 item is closed as well, and the heading says so;
+    L6 the plans' generated blocks are in lockstep (followups check names no lockstep problem), PLAN NOW counts P6
+       0/20, and the living plan's changelog carries this round's entry once;
+    L7 no row is registered by W1949, and no row rides a P6 item."""
+    import json
+    import pathlib
+    import re
+    from agentic_core import plan_followups as _fu
+    root = pathlib.Path(__file__).resolve().parents[1]
+    fable = (root / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
+    living = (root / "docs" / "WORKSTATION_IDBO_LIVING_PLAN.md").read_bytes().decode("utf-8")
+    reg = json.loads((root / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))
+    rows = {r["id"]: r for r in reg["items"]}
+    flat = lambda t: " ".join(t.split())   # noqa: E731
+    #  L1
+    items = _fu.plan_items(fable)
+    p6 = [i for i in items if i["phase"] == "P6"]
+    want = [f"P6.{n}" for n in range(1, 21)]
+    assert [i["slot"] for i in p6] == want, [i["slot"] for i in p6]
+    assert [i["slot"] for i in items][-20:] == want, "an earlier item is read inside Phase 6, or P6 is not last"
+    for it, title in zip(p6, _W1949_TITLES):
+        assert it["title"] == title, (it["slot"], it["title"])
+        assert it["delivered_by"] == "build" and not it["done"] and not it["malformed_done"], it
+        assert it["held_until"] is None and it["hold_problem"] is None, it
+    heads = re.findall(r"(?m)^PHASE P6\b(.*)$", fable)
+    assert len(heads) == 1 and "delivered_by: build" in heads[0], heads
+    body = _fu.delivery_plan_body(fable)
+    assert body and body.index("\nPHASE P6") > body.index("\n P5.22 "), "Phase 6 is not after Phase 5 in the plan"
+    blocks = _fu._item_blocks(body)
+    heading = flat(body[body.index("\nPHASE P6"):body.index("\n P6.1 ")])
+    #  L2
+    for slot in want:
+        b = blocks[slot]
+        for part in ("CLAUSES: (1) ", "ACCEPT: ", "ROUNDS: "):
+            assert len(re.findall(r"(?m)^      " + re.escape(part), b)) == 1, (slot, part, "not a line of its own once")
+        acc = flat(b.split("\n      ACCEPT: ", 1)[1].split("\n      ROUNDS: ", 1)[0].split("\n      BUILT", 1)[0])
+        assert len(acc) > 80 and acc.endswith("."), (slot, "the ACCEPT says too little", acc[:80])
+        cl = flat(b.split("CLAUSES: ", 1)[1].split("\n      ACCEPT: ", 1)[0])
+        nums = [int(n) for n in re.findall(r"\((\d+)\) ", cl)]
+        assert nums and nums == list(range(1, max(nums) + 1)), (slot, "clauses not numbered from (1) in order", nums)
+    #  L3
+    texts = {"P6": heading, **{s: flat(blocks[s]) for s in want}}
+    for where, keys in _W1949_WHERE.items():
+        for k in keys:
+            assert f'"{_W1949_Q[k]}"' in texts[where], (where, k, "the Owner's words are not quoted word for word")
+    every = flat(body[body.index("\nPHASE P6"):])
+    for k, q in _W1949_Q.items():
+        lead = q[:24]
+        for m in re.finditer(re.escape(lead), every):
+            assert every[m.start():m.start() + len(q)] == q, (k, "a quotation of the Owner's words was changed")
+    assert heading.count(_W1949_D2240) == 1, "the default of about 22:40 is not in the heading word for word"
+    assert f'"{_W1949_D2240}' not in heading, "the record's words are quoted as if they were the Owner's"
+    for form, slot in (("X2", "P6.16"), ("X3", "P6.5"), ("X4", "P6.4"), ("X11", "P6.2"), ("X16", "P6.8"),
+                       ("X17", "P6.9"), ("X13", "P6.11")):
+        assert f"{form} at {slot}" in heading and form in texts[slot], (form, slot, "a built form is not placed")
+    #  L4
+    for slot, says in _W1949_SAYS.items():
+        for s in says:
+            assert s in texts[slot], (slot, "does not state", s)
+    for slot, never in _W1949_NEVER.items():
+        for s in never:
+            assert s not in texts[slot], (slot, "states a form the rulings replaced", s)
+    assert "about 21:40" in texts["P6.16"] and "about 21:40" in texts["P6.17"]
+    assert "about 21:50" in texts["P6.17"] and "child mode" in texts["P6.17"]
+    #  L5
+    built = texts["P6.20"].split("BUILT IN PART (W1950", 1)[1]
+    for fid, says in (("FU-2063", "no Owner review accounts"), ("FU-2064", "the holds are not in one register")):
+        assert f"{fid} ({says})" in built, (fid, "not named with what it was")
+        assert (rows[fid]["status"], rows[fid]["closed_by"], rows[fid]["slot"]) == ("done", "W1950", "P4.1"), fid
+        assert rows[fid]["title"].lower().startswith(says.lower()[:16]), (fid, rows[fid]["title"][:40])
+    b19 = texts["P6.19"].split("BUILT IN PART (W1958, landed 2026-11-29", 1)
+    assert len(b19) == 2, "P6.19 does not say BUILT IN PART by W1958"
+    done19, notyet19 = b19[1].split("NOT YET:", 1)
+    for fid, says in _W1949_W1958.items():
+        assert f"{fid} ({says})" in done19, (fid, "not named with what it was")
+        assert (rows[fid]["status"], rows[fid]["closed_by"]) == ("done", "W1958"), fid
+        assert rows[fid]["title"].lower().startswith(says.lower()[:16]), (fid, rows[fid]["title"][:40])
+    notyet19 = notyet19.split("ROUNDS:", 1)[0]
+    assert "(FU-2076, open)" in notyet19 and rows["FU-2076"]["status"] == "open", "the safeguarding lead's row"
+    #  FU-2075 rides P4.1, so the item names its area, not its id (followups check)
+    assert "vetting record" in notyet19 and "(open, its row riding P4.1)" in notyet19, "the vetting row's area"
+    assert rows["FU-2075"]["status"] == "open" and "FU-2075" not in texts["P6.19"], "FU-2075"
+    #  L5b
+    assert "The default of about 22:40" in heading and "Owner's default" not in heading, "the default called the Owner's"
+    kept = heading.split("KEPT OUT, with the reasons", 1)
+    assert len(kept) == 2, "the kept-out forms are not named with their reasons"
+    kept = kept[1].split("X8's swarm form", 1)[0]
+    for form, why in _W1949_KEPT_OUT.items():
+        assert re.search(re.escape(form) + r", [^;]*" + re.escape(why), kept), (form, "not kept out with its reason")
+    assert "P5.22's gate waits for every P6 item" in heading
+    p522 = flat(blocks["P5.22"])
+    line = p522.split("(W1949): THIS AUDIT'S GATE WAITS FOR PHASE 6.", 1)
+    assert len(line) == 2, "P5.22 has no dated line widening its gate"
+    assert f'in the Owner\'s words: "{_W1949_Q1715}"' in line[1] and f'as the record reads, that "{_W1949_R1915}"' in line[1]
+    assert "every Phase 5 build item is closed AND every Phase 6 item (P6.1-P6.20) is closed" in line[1]
+    #  L6
+    probs = _fu.check(reg, fable, living, root)
+    assert not [p for p in probs if p in _fu.LOCKSTEP or "P6." in p], probs
+    now = _fu._block(fable, _fu.PLAN_BEGIN, _fu.PLAN_END)
+    assert "P6 0/20" in now and "P6 0/20" in _fu._block(living, _fu.PLAN_BEGIN, _fu.PLAN_END), now[-200:]
+    assert living.count("- **2026-11-29 (W1949)**") == 1 and "\r\n- **2026-11-29 (W1949)**" in living
+    #  L7
+    assert not [r["id"] for r in reg["items"] if "W1949" in str(r.get("found", "")) + str(r.get("source", ""))]
+    assert not [r["id"] for r in reg["items"] if str(r.get("slot")).startswith("P6.")]
