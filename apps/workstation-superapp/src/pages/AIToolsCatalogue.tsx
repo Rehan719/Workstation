@@ -9,8 +9,9 @@ import { ServingNow } from '../components/ServingNow';   // W737 (FU-739)
 // W470 — every entry and every count comes from the ONE tool registry the hubs mount from
 // (src/lib/toolRegistry.ts); this file adds only the icons. The suite fails when a hub and the
 // registry disagree.
-// All tools run on Workstation's OWN native fabric (honest in-house provenance) and are runnable,
-// iteratively refinable, and exportable (Copy / Download .md).
+// All tools run on Workstation's OWN native fabric (honest in-house provenance) and are runnable and exportable
+// (Copy / Download .md), and iteratively refinable but for the Care page's tools (W1708 review 2: their answers say
+// refine is not offered, since a refine would rewrite them with none of their form's checks).
 const ICONS: Record<string, React.ComponentType<any>> = {
   Law: Scale, Science: Microscope, Care: HeartPulse, Education: GraduationCap, Religion: Heart, Employment: Briefcase,
 };
@@ -33,7 +34,7 @@ export const AIToolsCatalogue: React.FC = () => (
         <span className="text-highlight"> own</span> fabric by default — the owned local model when one is up, the
         deterministic floor otherwise, and an external accelerant only if the Owner enables it. Each run's badge names
         which served it:
-        {FORMS} form tools whose output is <span className="text-aura">runnable, iteratively refinable, and exportable</span> (Copy / Download),
+        {FORMS} form tools whose output is <span className="text-aura">runnable and exportable</span> (Copy / Download) and iteratively refinable, but for the Care tools, whose answers say why refine is not offered there,
         {SURFACES} hand-built surfaces, and the Religion domain's QEP flagship — each labelled below.
       </p>
       <ServingNow />

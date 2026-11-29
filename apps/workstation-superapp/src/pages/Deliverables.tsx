@@ -27,9 +27,15 @@ interface QualityAssurance {
     compliance?: { overall?: string; compliant?: boolean; verdicts?: { framework: string; status: string }[] } };
   biomimetic?: { immune?: { health?: number }; circadian?: string; layers?: string[]; self?: string };
 }
+// W1708 (FU-2006) - what a refine's answer said it was, kept with the version saved from it: its tier of review and
+// each check it went through, in the refine's own sentences
+interface RefineKept {
+  refine_id?: string | null; review?: { tier?: string; label?: string; basis?: string };
+  checks?: { by?: string; check?: string; said?: string }[]; basis?: string;
+}
 interface Deliverable {
   id: string; type: string; title: string; brief: string; sections: string[];
-  content: string; ai_provenance: { posture: string; served_by: string; is_external: boolean };
+  content: string; ai_provenance: { posture: string; served_by: string; is_external: boolean; refine?: RefineKept };
   quality_assurance?: QualityAssurance;
   // W574 (M1 R2.5) — the payload has always carried `atp_measured` and `atp_basis` saying the ratio
   // is a simulation that cannot fall; the type stopped at the number, so the only fields that could
@@ -38,7 +44,7 @@ interface Deliverable {
                                                  energy_ratio?: number | null; energy_basis?: string } } | null;
   // §13 (W-versions) — each version carries its full stored text (the API already returns it);
   // the UI now lets the user read any prior version, not just the count.
-  versions: { created_at: string; content?: string; brief?: string }[];
+  versions: { created_at: string; content?: string; brief?: string; ai_provenance?: { refine?: RefineKept } }[];
   // §13 (W425) — a regeneration is now an IMPROVEMENT pass over the prior draft, and whether it
   // actually improved is MEASURED. It has to reach the screen: the old behaviour replaced the
   // content unconditionally, so a worse draft could displace a better one with nothing said.
@@ -152,11 +158,18 @@ export const Deliverables: React.FC = () => {
       if (rj?.refine_withheld) throw new Error(`Scholar review — the rewrite is withheld and no new version was saved: ${String(rj?.review_note || 'it awaits a named scholar\'s review')}`);
       const refined = String(rj?.refined ?? '');
       if (!refined.trim()) throw new Error('refine returned empty content');
+      //  W1708 (FU-2006) - a refine's rewrite is saved WITH WHAT IT WAS: its tier of review and the checks it went
+      //  through, as the refine said them, kept with the version. An answer that says neither is not saved, so no
+      //  version is kept as an unchecked document (a care plan asked for in a refine is refused before it is composed)
+      const review = rj?.ai_provenance?.review;
+      const checks = Array.isArray(rj?.checks) ? rj.checks : [];
+      if (!review?.label || !checks.length) throw new Error('The refine did not say its tier of review and the checks it went through, so its text was not saved as a new version.');
       step = 'version';
       setSelected(await apiJson(`/api/v1/deliverables/${selected.id}/regenerate`, {
         method: 'POST',
         // W449 — the next version is the refiner's text verbatim: the gate is told who refined it
-        body: { content: refined, source_served_by: rj?.ai_provenance?.served_by ?? null },
+        body: { content: refined, source_served_by: rj?.ai_provenance?.served_by ?? null,
+                refine: { refine_id: rj?.refine_id ?? null, review, checks } },
       }));
       setRefineInstr('');
       await loadList();
@@ -367,6 +380,14 @@ Document-controlled under the QMS (DCMS) · record ${selected.quality_assurance.
                     : selected.content) ?? ''
                 } />
               </div>
+              {/* W1708 (FU-2006) - a version saved from a refine says what it was: the refine's tier of review and each
+                  check it went through, in the refine's own words, as they were kept with it */}
+              {(() => { const rf = (viewVer !== null ? selected.versions[viewVer]?.ai_provenance : selected.ai_provenance)?.refine;
+                return rf && (
+                <div data-testid="deliverable-refine-said" className="mt-2 text-[10px] text-slate-400 leading-relaxed space-y-0.5">
+                  <p>{`This version is a refine's rewrite, kept as the refine returned it. Its tier of review: ${rf.review?.label ?? 'not said'}${rf.review?.basis ? ` (${rf.review.basis})` : ''}.`}</p>
+                  {(rf.checks || []).map((c, i) => <p key={i} data-testid="deliverable-refine-check">{c.said}</p>)}
+                </div>); })()}
               <div className="mt-3 flex items-end gap-2">
                 <input value={regenBrief} onChange={e => setRegenBrief(e.target.value)}
                   className="flex-1 text-[11px] bg-slate-950 border border-slate-900 rounded-xl p-2.5 text-slate-300"

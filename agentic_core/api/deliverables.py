@@ -199,7 +199,7 @@ def _fold1685(text: Any) -> str:
 
 
 def _asked1685(text: Any, noun: "re.Pattern[str]", after: Any = None, opening: bool = True,
-               asking: bool = True) -> Optional[str]:
+               asking: bool = True, recast: bool = False) -> Optional[str]:
     """The folded words that ask for the document NOUN names, or None (which is NOT a clearance): an ask reaching the
     noun past at most _REACH1685 words, none of them a break or another document's noun; or, when OPENING, the noun
     opening the field (after a determiner and at most four other words) and followed by its sentence's end or a joining
@@ -212,7 +212,10 @@ def _asked1685(text: Any, noun: "re.Pattern[str]", after: Any = None, opening: b
     mum"), not when the noun goes on to be described ("We need care plans reviewed monthly"). ASKING is False for the
     type read with the brief, whose ask words are the brief's own and are read there.
     AFTER, when given, must hold of the rest of the noun's sentence too (the teaching screen's 'for learners'). Each look
-    ahead is bounded, so a long field costs no more than its length."""
+    ahead is bounded, so a long field costs no more than its length.
+    RECAST (W1708, FU-2006) also reads a refine's own way of asking (_reworked1708), after the ask words and before the
+    opening rule, and a need or want whose document is followed by from, based, using, out or made; only a refine
+    passes it, so what the deliverables read is unchanged."""
     f = _fold1685(text)
 
     def _named(pos: int) -> Optional[int]:
@@ -241,7 +244,8 @@ def _asked1685(text: Any, noun: "re.Pattern[str]", after: Any = None, opening: b
         for _k in range(_REACH1685 + 1):
             end = _named(pos)
             if end:
-                if drafting or (f[end:end + 80].split(" ", 2)[1:2] or [""])[0] in _NEED_OPENS1685:
+                opens = _NEED_OPENS1708 if recast else _NEED_OPENS1685      # W1708 - a refine's "from these notes"
+                if drafting or (f[end:end + 80].split(" ", 2)[1:2] or [""])[0] in opens:
                     return " ".join(f[m.start():end].split())
                 break             # a need or want whose document goes on to be described: a statement about it
             nxt = f.find(" ", pos + 1)
@@ -250,6 +254,10 @@ def _asked1685(text: Any, noun: "re.Pattern[str]", after: Any = None, opening: b
                 other = other or (drafting and (w in _OTHER_DOC1685 or bool(noun.match(f, pos))))
                 break
             pos = nxt
+    if recast and asking:         # W1708 (FU-2006) - a refine's own way of asking: it reworks or turns its draft
+        said = _reworked1708(f, noun, _named)
+        if said:
+            return said
     if not opening:
         return None
     pos, words = 0, f[:400].split(" . ", 1)[0].split()
@@ -277,6 +285,164 @@ def _as_typed1685(text: Any, folded: str) -> str:
     m = re.search(r"(?<![^\W_])" + r"[\W_]+".join(re.escape(w) for w in folded.split()) + r"(?![^\W_])",
                   unicodedata.normalize("NFKC", str(text or "")), re.I)
     return " ".join(m.group(0).split()) if m else folded
+
+
+#  ══ W1708 (P5.13 FU-2006) - A REFINE'S OWN WAY OF ASKING, read when RECAST ═════════════════════════════════════════
+#  A refine (POST /api/v1/refine) is given a draft and an instruction, and its instruction asks by reworking the draft or
+#  turning it into another: "Rewrite this as a care plan for my mum", "Turn these notes into a care plan", "Use this to
+#  draft a care plan", "Shorten the care plan". The ask words above read none of those, so a refine reads its
+#  instruction and the title it is given with RECAST, and the screen then also reads, after the ask words, a verb that
+#  reworks or turns a draft (_REWORK_WORDS1708) opening a sentence (after a greeting, please or can you, as a drafting
+#  verb may) or after please or can you, or a need or want for the draft turned, rewritten or made into another
+#  ("I want this turned into a care plan"). Its object is the words after it, at most _OBJECT1708 of them: a care plan
+#  there is what it works on ("Shorten the care plan"), unless the words after the noun turn the draft into another
+#  document by name ("Turn the care plan into a letter to my GP"), or unless a break word, another document's noun or a
+#  noun an adjunct follows came before it in the object, which then names a subject ("Rewrite the paragraph about care
+#  plans"). Past as, into, like, in, or to before a determiner, a possessive, a drafting verb, be or the noun ("to say
+#  we write care plans" says why, and is part of the object), comes what the draft becomes: a care plan there, past at
+#  most _REACH1685 words, none a break word, another document's noun or a noun an adjunct follows, is read ("Turn my
+#  notes about Gran into a care plan"). Add, insert or include, and the need or want, read a care plan only there, or,
+#  for add, insert and include, as what is added when the sentence ends or a joining word follows it ("Add a care plan
+#  for my dad"). The negations and a statement after a mission or the like stop it as they stop an ask. The
+#  deliverables do not pass RECAST, so what they read is unchanged; refine.py's REFINE_CARE_SCREEN says what a refine
+#  reads and what it does not.
+_REWORK_WORDS1708 = (r"rewrite|re write|redo|re do|redraft|rework|re work|revise|edit|update|improve|expand|extend|"
+                     r"shorten|simplify|tighten|tidy|polish|proofread|correct|fix|clarify|rephrase|reword|restructure|"
+                     r"re structure|reorganise|reorganize|rearrange|reformat|re format|format|finish|continue|"
+                     r"personalise|personalize|tailor|adapt|turn|convert|change|transform|recast|reshape|make|present|"
+                     r"put|lay out|set out|use|add|insert|include")
+_REWORK1708 = re.compile(
+    r"(?:^|(?<= \.)) " + _LEAD1685 + r"(?:" + _YOU1685 + r"|help (?:me|us) (?:to )?)?(?:" + _REWORK_WORDS1708
+    + r")(?= )"
+    r"| (?:please|kindly|pls|plz) (?:" + _REWORK_WORDS1708 + r")(?= )"
+    r"| " + _YOU1685 + r"(?:" + _REWORK_WORDS1708 + r")(?= )")
+#  a need or want for the draft turned into another ("I want this turned into a care plan", "we need these notes made
+#  into a care plan"): read only past what it becomes
+_WANT_TURNED1708 = re.compile(
+    r" (?:i|we) (?:(?:really|also|just|only) )?(?:need|want|would like|d like)(?: [a-z]+){1,4}? (?:turned|converted|"
+    r"rewritten|re written|made|changed|put|written up|reformatted|restructured|reworked|redone|redrafted)(?= )")
+_OBJECT1708 = 10
+_BECOMES1708 = frozenset(("as", "into", "to", "like", "in"))       # what the draft becomes, or where a part goes
+_TO_OPENS1708 = _DET1685 | _ARTICLES1685 | frozenset((
+    "be", "become", "form", "draft", "redraft", "write", "prepare", "create", "make", "produce", "design", "develop",
+    "build", "generate", "compose"))
+_ADDS1708 = frozenset(("add", "insert", "include"))
+_NEED_OPENS1708 = _NEED_OPENS1685 | frozenset(("from", "based", "using", "out", "made"))
+#  W1708 review 1 - WHAT THE DRAFT BECOMES, said with no verb the reading above holds: "Now as a care plan", "Same again
+#  but as a care plan", "Into a care plan please", "Develop this into a care plan", "Lay this out as a care plan",
+#  "Rewrite it in the form of a care plan", "Can this be a care plan?", "This needs to be a care plan". As, into, in to,
+#  or in the form (shape, format, style, layout, structure) of; or this, it, these or that, then be or become at most two
+#  words on; then a care plan within three words, none a break word, another document's noun or of, in, at, than or or.
+#  Not when a negation, or a word that asks about a subject (what, how, why, explain and the like), comes earlier in its
+#  sentence ("Don't make it read as a care plan", "Explain what goes into a care plan"), nor after a mission or the like.
+#  Read only when the verbs above read nothing, so what they read is said as before. Of review 1's held-out asks it
+#  read 23 that nothing above read (of 114: 103 read with it, 80 without), and none of its 101 others.
+_BECOME1708 = re.compile(r" (?:as|into|in to|in the (?:form|shape|format|style|layout|structure) of)(?= )"
+                         r"| (?:this|it|these|that)(?: [a-z]+){0,2}? (?:be|become|becomes)(?= )")
+_ASKED_ABOUT1708 = frozenset(("what", "how", "why", "which", "whether", "when", "where", "explain", "explaining",
+                              "describe", "describing"))
+_BECOME_STOPS1708 = frozenset(("of", "in", "at", "than", "or"))
+_NOT_T1708 = frozenset(("don", "doesn", "didn", "won", "wouldn", "shouldn", "can", "couldn", "isn", "mustn"))
+
+
+def _became1708(f: str, m: Any, named: Any) -> Optional[str]:
+    """W1708 review 1 - from M (as, into, in the form of, or the draft and be or become), the folded words that reach a
+    care plan as what the draft becomes, or None (the comment above _BECOME1708 says when). Bounded: at most 240
+    characters of its sentence before it, and three words after it."""
+    lo = max(0, m.start() - 240)
+    cut = f.rfind(" . ", lo, m.start())
+    before = f[(cut + 3 if cut >= 0 else lo):m.start()].split()[-24:]
+    if any(w in _NEG1685 or w in _ASKED_ABOUT1708 for w in before) or any(
+            w == "t" and p in _NOT_T1708 for p, w in zip(before, before[1:])):
+        return None
+    if cut >= 0 and _stated1685(f, cut + 2):
+        return None               # "Our mission: turn every visit into a care plan" says what is done
+    pos = m.end()
+    for _k in range(4):
+        end = named(pos)
+        if end:
+            return " ".join(f[m.start():end].split())
+        nxt = f.find(" ", pos + 1)
+        w = f[pos + 1:nxt] if nxt >= 0 else ""
+        if nxt < 0 or not w or w in _BREAK1685 or w in _OTHER_DOC1685 or w in _BECOME_STOPS1708:
+            return None
+        pos = nxt
+    return None
+
+
+def _turned_into_another1708(f: str, end: int) -> bool:
+    """W1708 - whether the words after a noun ending at END turn the draft into another document by name ("Turn the care
+    plan into a letter to my GP"): one of _BECOMES1708 within the next three words of the sentence, and another
+    document's noun within the four after it."""
+    w = f[end:end + 200].split(" . ", 1)[0].split()
+    for i, x in enumerate(w[:3]):
+        if x in _BECOMES1708:
+            return any(y in _OTHER_DOC1685 for y in w[i + 1:i + 5])
+    return False
+
+
+def _reach1708(f: str, m: Any, noun: "re.Pattern[str]", named: Any, mode: str) -> Optional[str]:
+    """W1708 - from the ask M ("rework", "adds" or "turned"), the folded words that reach the noun as the comment above
+    _REWORK_WORDS1708 says, or None. Bounded: at most _OBJECT1708 words of object, then _REACH1685 of what it becomes."""
+    pos, becomes, about, k = m.end(), False, False, 0
+    while k <= (_REACH1685 if becomes else _OBJECT1708):
+        end = named(pos)
+        if end and (becomes or not about):
+            if becomes:
+                return " ".join(f[m.start():end].split())
+            follows = (f[end:end + 80].split(" ", 2)[1:2] or [""])[0]
+            if mode == "rework":
+                return None if _turned_into_another1708(f, end) else " ".join(f[m.start():end].split())
+            if mode == "adds" and follows in _OPENS1685:
+                return " ".join(f[m.start():end].split())
+        nxt = f.find(" ", pos + 1)
+        w = f[pos + 1:nxt] if nxt >= 0 else ""
+        if nxt < 0 or not w or w == ".":
+            return None
+        here = noun.match(f, pos)
+        if becomes:
+            if w in _BREAK1685 or w in _OTHER_DOC1685 or here:
+                return None
+        elif w in _BECOMES1708 and (w != "to" or (f[nxt:nxt + 40].split(" ", 2)[1:2] or [""])[0] in _TO_OPENS1708
+                                     or f[nxt:nxt + 60].split(" ", 3)[2:3] == ["s"] or noun.match(f, nxt)):
+            becomes, k = True, -1           # what the draft becomes: past at most _REACH1685 more words
+        elif w in _BREAK1685 or w in _OTHER_DOC1685 or here or w in _BECOMES1708:
+            about = True                    # the object names another document or a subject: a care plan after it is
+            if here:                        # not what is worked on
+                nxt = here.end()
+        pos, k = nxt, k + 1
+    return None
+
+
+def _reworked1708(f: str, noun: "re.Pattern[str]", named: Any) -> Optional[str]:
+    """W1708 (FU-2006) - the folded words of a refine's ask that reworks or turns its draft and reaches the document NOUN
+    names (the comment above _REWORK_WORDS1708 says how), or None, which is NOT a clearance. F is the field as _fold1685
+    folds it; NAMED is _asked1685's reader of the noun at a position, which reads none an adjunct follows ("a care plan
+    template"). Each look ahead is bounded, as the ask words' are."""
+    for rx in (_REWORK1708, _WANT_TURNED1708):
+        for m in rx.finditer(f):
+            before = f[max(0, m.start() - 40):m.start()].split(" . ")[-1].split()
+            if any(w in _NEG1685 for w in before[-3:]) or " ".join(before[-2:]) in (
+                    "do not", "don t", "does not", "doesn t", "did not", "didn t"):
+                continue
+            if _stated1685(f, m.start()):
+                continue          # "Our values: rewrite care plans with the person" says what is done
+            mode = ("turned" if rx is _WANT_TURNED1708 else
+                    "adds" if m.group(0).split()[-1] in _ADDS1708 else "rework")
+            said = _reach1708(f, m, noun, named, mode)
+            if said:
+                return said
+    #  W1708 review 1 - what the draft becomes, with no verb held above: read only where the document's name follows
+    #  within 200 characters, so a field of many "as" costs no more than its length
+    import bisect as _bisect1708
+    starts = [x.start() for x in noun.finditer(f)]
+    for m in (_BECOME1708.finditer(f) if starts else ()):
+        i = _bisect1708.bisect_left(starts, m.end())
+        if i < len(starts) and starts[i] - m.end() <= 200:
+            said = _became1708(f, m, named)
+            if said:
+                return said
+    return None
 
 
 #  ── THE CARE-PLAN SCREEN (FU-1985) ─────────────────────────────────────────────────────────────────────────────────
@@ -315,27 +481,45 @@ CARE_PLAN_SCREEN = (
     "in words it does not list ('a dog care plan', 'a care plan for the school's laptops'), a section of a document "
     "named for care plans ('Write the care plan section of our inspection response'), and an entity's mission a page "
     "writes into the brief, as the person's words (the Spawn Studio writes '<type> for <name>: <mission>'); and it "
-    "does not read a misspelt word or another language's word for the document ('Wrtie a care plan', 'a Pflegeplan').")
+    "does not read a misspelt word or another language's word for the document ('Wrtie a care plan', 'a Pflegeplan'). "
+    #  W1708 (FU-2006) - a refine reads its instruction and title by this screen too, with its own way of asking
+    "A refine (POST /api/v1/refine) reads the instruction and the title it is given by this screen, with a refine's "
+    "own way of asking ('Rewrite this as a care plan for my mum', 'Turn these notes into a care plan'), and refuses "
+    "such an ask there, before anything is composed, with this screen's sentence; refine.REFINE_CARE_SCREEN says what "
+    "it reads and what it does not. The deliverables do not read that way of asking.")
 
 
-def care_plan_asked(text: Any, opening: bool = True, asking: bool = True) -> Optional[str]:
+def care_plan_asked(text: Any, opening: bool = True, asking: bool = True, recast: bool = False) -> Optional[str]:
     """W1685 (FU-1985) - the folded words that ask for a care plan, or None (which is NOT a clearance); OPENING False
     reads an ask word only (the domain, a section heading), ASKING False the field's opening only (the type read with
-    the brief). CARE_PLAN_SCREEN says what it reads and what it does not."""
-    return _asked1685(text, _CARE_PLAN1685, opening=opening, asking=asking)
+    the brief). CARE_PLAN_SCREEN says what it reads and what it does not. RECAST (W1708, FU-2006) adds a refine's own
+    way of asking; only a refine passes it."""
+    return _asked1685(text, _CARE_PLAN1685, opening=opening, asking=asking, recast=recast)
 
 
-def _care_page_refusal(subject: str, where: str, words: str, act: str) -> str:
+#  W1708 (FU-2006) - the Care Plan form, named and said once: for the deliverables' sentence below and a refine's
+CARE_PLAN_TAB_SAID = "the Care page's Care Plan tab (/care?tab=care-plan)"
+
+
+def care_page_said() -> str:
+    """W1708 (FU-2006) - what the Care Plan form does, in the Care form's own words (agentic_core/api/care.py,
+    CLINICIAN_ONLY_SUBJECTS): the clause W1685's sentence says after the tab's name, said here once, for the
+    deliverables' sentence and for a refine's (agentic_core/api/refine.py)."""
+    from agentic_core.api.care import CLINICIAN_ONLY_SUBJECTS as _cos
+    return (f"it arranges only what is supplied about the person, as a draft organiser no professional has reviewed, "
+            f"says nothing about {', '.join(_cos[:-1])} or {_cos[-1]}, and says the tier of review its tool has reached.")
+
+
+def _care_page_refusal(subject: str, where: str, words: str, act: str,
+                       composes_none: str = "the deliverables do not compose", kept: str = "composed or stored") -> str:
     """W1685 (FU-1985) - the sentence that sends an explicit ask for a care plan to the Care page, in the Care form's own
     words (agentic_core/api/care.py, CLINICIAN_ONLY_SUBJECTS): what that form never writes, and that its answer says
-    the tier of review its tool has reached (review_said, on every Care answer)."""
-    from agentic_core.api.care import CLINICIAN_ONLY_SUBJECTS as _cos
-    return (f"'{subject}' is not {act}: the words \"{words}\" in {where} were read as asking for a care plan, which the "
-            f"deliverables do not compose, so nothing was composed or stored. Use the Care page's Care Plan tab "
-            f"(/care?tab=care-plan): it arranges only what is supplied about the person, as a draft organiser no "
-            f"professional has reviewed, says nothing about {', '.join(_cos[:-1])} or {_cos[-1]}, and says the tier of "
-            f"review its tool has reached. The screen reads words, not what a document is, and misses most other ways "
-            f"of asking, so a request it does not refuse is not cleared.")
+    the tier of review its tool has reached (review_said, on every Care answer). W1708 (FU-2006): a refine says it with
+    its own door (COMPOSES_NONE "a refine does not compose", KEPT "composed"); the deliverables' sentence is as it was."""
+    return (f"'{subject}' is not {act}: the words \"{words}\" in {where} were read as asking for a care plan, which "
+            f"{composes_none}, so nothing was {kept}. Use {CARE_PLAN_TAB_SAID}: {care_page_said()} The screen reads "
+            f"words, not what a document is, and misses most other ways of asking, so a request it does not refuse is "
+            f"not cleared.")
 
 
 #  ── THE TEACHING SCREEN (FU-1986) ──────────────────────────────────────────────────────────────────────────────────
@@ -800,6 +984,73 @@ class RegenerateRequest(BaseModel):
     source_served_by: Any = None      # W449 — origin of a verbatim `content` (see ProduceRequest)
     content: str = ""                 # §3A (W308): DEVELOP — refined text persists as the next
                                       # version VERBATIM (no regeneration), same QMS gate
+    #  W1708 (FU-2006) - what the refine whose rewrite `content` is said it was: its tier of review and its checks (any
+    #  shape is taken, so one that is not a refine's record is refused by _refine_kept1708's own sentence)
+    refine: Any = None
+
+
+#  ══ W1708 (P5.13 FU-2006) - A REFINE'S REWRITE IS KEPT WITH WHAT IT WAS ═══════════════════════════════════════════
+#  The Deliverables page saves what POST /api/v1/refine returned as a deliverable's next version, through regenerate with
+#  that text, which is kept verbatim and not read; it was kept as a caller's own text, with nothing of the refine's tier
+#  of review or of the checks it went through. The page now passes what the refine's answer said it was (`refine`: its
+#  tier, review_said("refiner") as every composed answer says it, W1185, and each check, in the refine's own
+#  sentences); the version keeps it, checked against the refine's own: the tier must be the refiner's as it stands
+#  (review_said, the one function: its tier, label and basis), the three checks the refine's own, by their names
+#  (refine.REFINE_CHECKS1708), the reserved-instrument and care checks in the refine's own sentences and the
+#  religious-content reading one the refine writes, a named scholar's approval only as the review store holds it for
+#  this exact text (refine.religious_read_kept1708), so no page or script can keep a tier, a basis or a check the
+#  refine did not give (W1708's review 1 found a check of any name and words, a basis of the caller's and "a named
+#  scholar approved this exact rewrite" each kept and shown). What is kept is the refine's own tier and names, not the
+#  caller's copy of them. A text offered as a refine's that carries less, or other, is refused before anything is
+#  stored. A care plan asked for in a refine is refused there (agentic_core/api/refine.py, W1708), so the page has none
+#  to save. Nothing refines or screens the text again here: what the refine read, it read before composing it.
+REFINE_KEPT_BASIS = ("what the refine's answer said it was - its tier of review and each check it went through, in the "
+                     "refine's own sentences - as the page that saved this version passed them on, checked against "
+                     "the refine's own (the refiner's tier of review as it stood, the refine's own names and sentences "
+                     "for its checks, and a named scholar's approval only where the review store holds one for this "
+                     "exact text); no refine is stored, so that this text is the one that refine returned is not "
+                     "checked, but for a scholar's approval; the text is kept as it was passed on, and nothing refined "
+                     "or screened it again when it was saved")
+
+
+def _refine_kept1708(rec: Any, content: Any = "") -> Optional[Dict[str, Any]]:
+    """W1708 (FU-2006) - the record a version saved from a refine keeps (REFINE_KEPT_BASIS), or None when the caller
+    passed none (its own verbatim text, kept as before). The record kept is the refine's own: the refiner's tier of
+    review as the one function says it now (its tier, label and basis), and the refine's three checks by their names
+    (refine.REFINE_CHECKS1708), in the refine's sentences, the religious-content reading one the refine writes for
+    CONTENT, this exact text (refine.religious_read_kept1708). A record that carries less or other - no tier, another
+    tier or basis, a check missing, added, renamed, out of order or in other words, a reading no refine gives - is
+    refused (422) before anything is stored, so a refine's rewrite is never kept as an unchecked document, nor under a
+    tier, a basis or a check the refine did not give. W1708's review 1: the record kept was the caller's copy, and a
+    check of any name and words, a basis of the caller's and "a named scholar approved this exact rewrite" over a text
+    no scholar saw were each kept and shown on the page."""
+    if rec is None:
+        return None
+
+    def _said(v: Any, most: int = 2000) -> Optional[str]:
+        return (" ".join(v.split())[:most] or None) if isinstance(v, str) else None
+    rec = rec if isinstance(rec, dict) else {}
+    review = rec.get("review") if isinstance(rec.get("review"), dict) else {}
+    checks = rec.get("checks") if isinstance(rec.get("checks"), list) else []
+    #  the refine's own words, which a kept record must carry: the refiner's tier as it stands, and its checks
+    from agentic_core.api import refine as _rf1708
+    from agentic_core.api._ai_provenance import review_said as _tier1708
+    tier = _tier1708("refiner")
+    own_review = {k: _said(tier.get(k)) for k in ("tier", "label", "basis") if _said(tier.get(k))}
+    given = {k: _said(review.get(k)) for k in ("tier", "label", "basis") if _said(review.get(k))}
+    names = [(c.get("by"), c.get("check")) if isinstance(c, dict) else None for c in checks]
+    said = [c.get("said") if isinstance(c, dict) else None for c in checks]
+    if (not given.get("label") or given != own_review or names != [tuple(n) for n in _rf1708.REFINE_CHECKS1708]
+            or said[:2] != [_rf1708.REFINE_RESERVED_READ, _rf1708.REFINE_CARE_READ]
+            or not _rf1708.religious_read_kept1708(said[2], content)):
+        raise HTTPException(status_code=422, detail=(
+            "This text is offered as a refine's rewrite and does not carry the refine's own tier of review and the "
+            "checks it went through, so it was not saved as a new version: refine it again and save what that refine "
+            "returns."))
+    return {"refine_id": _said(rec.get("refine_id"), 40), "review": own_review,
+            "checks": [{"by": by, "check": check, "said": s}
+                       for (by, check), s in zip(_rf1708.REFINE_CHECKS1708, said)],
+            "basis": REFINE_KEPT_BASIS}
 
 
 @router.get("/types")
@@ -1749,12 +2000,15 @@ async def regenerate(deliverable_id: str, req: RegenerateRequest,
             if req.content.strip():
                 # §3A (W308) — DEVELOP: a refined draft (e.g. /refine output) persists as the next
                 # version VERBATIM — the develop loop lands in history instead of evaporating in the UI.
+                #  W1708 (FU-2006) - a refine's rewrite is kept WITH WHAT IT WAS, its tier and its checks, or refused
+                _rf1708 = _refine_kept1708(req.refine, req.content)
                 gen = {"content": req.content, "sections": sections or [
                            m.group(1).strip() for m in
                            re.finditer(r"^#{1,2}\s+(.+)$", req.content, flags=re.M)][:24],
                        "ai_provenance": {**_no_reply_evidence(), "served_by": "verbatim-ingest", "is_external": False,
                                          "source_served_by": req.source_served_by,
-                                         "note": "refined content supplied verbatim — not regenerated"}}
+                                         "note": "refined content supplied verbatim — not regenerated",
+                                         **({"refine": _rf1708} if _rf1708 else {})}}
             else:
                 #  W1685 (FU-1906 part a, FU-1985, FU-1986) - what this version would be composed from, read before
                 #  anything is composed or stored: the brief given or the stored one, the stored title, type and domain

@@ -126,6 +126,10 @@ interface DomainToolProps {
   // W1261 (the Owner's ruling 4 of 2026-11-27) - an Education form: the person's confirmation that the learners are
   // adults and no child's details were entered, unticked by default, sent with one request and unticked as it goes
   adultLearners?: boolean;
+  // W1708 review 1 (FU-2006) - "Refine this output" is offered, or a sentence in its place says it is not: off where the
+  // route refuses every refine of the form's answer, as for the Care page's four tools (POST /api/v1/refine sends a Care
+  // tool's draft back to its form), so the card never offers an act that always refuses
+  refinable?: boolean;
 }
 
 /**
@@ -193,8 +197,13 @@ export const keepsNothing = (endpoint: string) =>
   OWN_MATTER_SURFACES.some(s => endpoint.startsWith(s)) && !isSignedIn();
 export const KEEPS_NOTHING = ('Nothing typed into this form is kept, and neither is its answer: a person\'s own '
   + 'matter is kept only for someone signed in.');
+//  W1708 review 1 (FU-2006) - said in the place of "Refine this output" on a form whose route refuses every refine of its
+//  answer (the Care page's tools: a refine would rewrite the draft with none of the checks the tool's form applies)
+export const REFINE_NOT_OFFERED = ('Refine is not offered for this tool\'s answer: a refine would rewrite it with none of '
+  + 'the checks this form applies, and with the refiner\'s tier of review, not this tool\'s. To change it, change what '
+  + 'you supply on the form above and run it again.');
 
-const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoint, fields, resultKey, submitLabel = 'Generate', renderExtra, claimable = true, adultLearners = false }) => {
+const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoint, fields, resultKey, submitLabel = 'Generate', renderExtra, claimable = true, adultLearners = false, refinable = true }) => {
   //  P3.6 clause (1) — this surface READS the translation; the fallback is the English it hardcoded
   const { t } = useT();
   const navigate = useNavigate();
@@ -609,7 +618,11 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
           )}
           {result.disclaimer && <p className="text-[10px] text-slate-600 italic leading-relaxed">{result.disclaimer}</p>}
 
-          {/* Iterative refinement — advance/develop/refine this output in-house, each step builds on the last */}
+          {/* Iterative refinement — advance/develop/refine this output in-house, each step builds on the last.
+              W1708 review 1 - not offered where the route refuses every refine of this form's answer: said instead */}
+          {!refinable ? (
+            <p data-testid="refine-not-offered" className="pt-3 border-t border-slate-800/60 text-[10px] text-slate-400 leading-relaxed">{REFINE_NOT_OFFERED}</p>
+          ) : (
           <div className="pt-3 border-t border-slate-800/60 space-y-2">
             <label className="text-[9px] font-black uppercase tracking-widest text-slate-500">Refine this output</label>
             {refineNote && <p role="status" data-testid="refine-withheld" className="text-[10px] text-amber-400 font-semibold leading-relaxed">Scholar review — the rewrite is withheld: {refineNote}</p>}
@@ -629,6 +642,7 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
             {/* W1690 - beside the button: the rewrite was set aside, because who is signed in changed while it was on its way */}
             {refineAside && <p role="status" className="text-[10px] font-bold text-amber-400 leading-relaxed">{refineAside}</p>}
           </div>
+          )}
 
           {/* W965 (FU-1190) - say this answer is wrong: a claim a person decides, raised on the answer as it is shown */}
           {claimable && (

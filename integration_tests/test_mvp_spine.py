@@ -4911,8 +4911,11 @@ def test_avatar_all_language_in_house(client):
 def test_refine_iterates_in_house(client):
     # Iterative refinement: ANY tool output can be advanced in-house via /api/v1/refine, building on
     # the previous version. Returns the FULL refined text + honest in-house provenance.
-    r = client.post("/api/v1/refine", json={"previous": "## Plan\nA brief care plan.",
-                                            "instruction": "Add a falls-prevention section.", "context": "Care Plan"})
+    # W1708 (FU-2006, on purpose): this refined a draft titled "Care Plan" with a falls-prevention section added - a care
+    # plan the refiner composes with none of the Care form's checks, which a refine now refuses and sends to the Care
+    # page (test_w1708 drives that request); iterating in-house is shown on a project plan
+    r = client.post("/api/v1/refine", json={"previous": "## Plan\nA brief project plan.",
+                                            "instruction": "Add a timeline section.", "context": "Project Plan"})
     assert r.status_code == 200, r.text
     body = r.json()
     assert body.get("refined")
@@ -124491,6 +124494,8 @@ def test_w1698_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_o
         #  another's (read as code, comments left out)
         OTHER_DOORS = {
             "agentic_core/api/qep_children.py": "the reflection tool shows only prompts a scholar approved, as approved",
+            # W1708 (2026-11-28): refine.py reads the review store only to ask whether a scholar approved this exact text
+            "agentic_core/api/refine.py": "a kept record names a scholar's approval only when the review store holds one for that exact text; it hands the caller nothing of the store",
             "agentic_core/api/resource_fabric.py": "the fabric calls fund_status() in process and reads only its totals",
             "agentic_core/api/waiting.py": "a review waits on a scholar by the same rule (_reviewer), a ticket on its asker",
             "agentic_core/horizon/membrane.py": "the observing seam writes consumption records and reads none",
@@ -129199,3 +129204,618 @@ def test_w1703_with_sign_in_on_the_hub_keeps_each_accounts_records_ends_a_stream
         for d in (hub._MSG_DIR, hub._HANDOFF_DIR, hub._REG_DIR):
             for f in d.glob("*.json"):
                 f.unlink(missing_ok=True)
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1708 - a care plan asked for in a refine, and a Care tool's draft, are sent to the Care page before anything is
+#  composed, and the Deliverables page saves a refine's rewrite with its tier of review and its checks
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1708_a_care_plan_asked_for_in_a_refine_goes_to_the_care_page_and_a_saved_refine_says_its_tier_and_checks(
+        client, monkeypatch, tmp_path):
+    """W1708 (P5.13, FU-2006, medium; a safety round on care). POST /api/v1/refine (every tool's result card posts there,
+    the Care page's among them, and the Deliverables page saves what it returns as a deliverable's next version) read its
+    instruction and title for a reserved instrument (W1195b) and held a model's rewrite of religious content for a
+    scholar (W671), and read nothing for a care plan: "Rewrite this as a care plan for my mum" was composed by the
+    refiner, with the refiner's tier of review and none of the Care form's checks, and the page saved it as a caller's
+    own verbatim text. Held here, with no model (the floor answers; every composer call is counted, none replaced):
+    1. a care plan asked for in the instruction, in many phrasings (W1685's ask words and a refine's own way of asking),
+       or in the title it is given (the request test_refine_iterates_in_house sent before this round among them), and a
+       draft the page says came from one of the Care page's own tools, are refused with 409 and the sentence that sends
+       the person to the Care page, before any composer is called; an ask to prepare a reserved instrument is still
+       W1195b's refusal, read first;
+    2. ordinary refines (business, legal, education) and refines that mention care compose as before, each with one
+       composer call, the draft kept on the floor's path, and say what they went through (`checks`, three sentences)
+       beside the refiner's tier (ai_provenance.review, by the one function W1185 says every tier by);
+    3. NOTHING LEAVES: with the external switch on in THIS process only (model_resource.external_allowed replaced, a
+       placeholder key, a stand-in provider recording what would leave, the saved profile read as empty), a call that
+       declares a class that may leave reaches the stand-in, and no refine - a care ask, a Care tool's draft, an
+       ordinary one, or one that carries a person's care details or a child's - sends it anything; the Care form's own
+       route keeps its call in too, with its checks and its tier;
+    4. with sign-in on (monkeypatch only), a refine with no token is refused 401 before anything is composed, and a
+       signed-in person's care ask meets the same sentence while an ordinary refine composes; a deliverable produced,
+       refined and saved by that person keeps the refine's record, and another account cannot save into it;
+    5. THE DELIVERABLES PAGE SAVES THE CHECKED RESULT WITH ITS TIER: regenerate keeps with a version saved from a refine
+       what the refine's answer said it was (its tier and its checks), refuses (422) a text offered as a refine's that
+       carries neither, before anything is stored, and keeps another caller's verbatim text as before; the page sends
+       the record and refuses an answer without it, and shows it on the version; Deliverables.fixture.json's refine,
+       version and care-refusal answers are the routes' answers now; the rendered test (Deliverables.refine.test.tsx,
+       run alone with --no-cache) holds the page;
+    6. ONE SOURCE OF THE CHECKS: refine.py copies neither the Care form's checks nor the screen (it reads the
+       deliverables' care_plan_asked with recast and says the deliverables' sentence, in the Care form's own words, and
+       finds the Care tools by the Care router's own routes); the deliverables' own reading and sentence are unchanged;
+    7. the refine's labelled phrasings (scripts/screen_phrasings.py, CARE_PLAN_AT_REFINE) agree with the reading but for
+       its stated limits, and REFINE_CARE_SCREEN's examples are so;
+    8. the register: FU-2006, found by its title, open on P5.13, or closed by W1708, and the row part 2 registers (another
+       Care tool's document asked for in words) open on P5.13; test_refine_iterates_in_house no longer sends the
+       request this round refuses; no switch is set in any file;
+    REVIEW 1 (2026-11-28) added: what the draft becomes, asked with no verb the reading held ("Now as a care plan",
+    "Can this be a care plan?"), is refused, and the ordinary refines it might over-read compose; a record kept with a
+    version is the refine's own, so a check added, renamed or out of order, a basis of the caller's, and a scholar's
+    approval no review store holds for that exact text are refused (each was kept and shown), while a refine a named
+    scholar approved is kept with that approval and the same record over another text is not; and the Care page's
+    result cards say refine is not offered in the place of an act that always refused (DomainTool's refinable,
+    CareHub.refine.test.tsx)."""
+    import asyncio
+    import importlib.util
+    import inspect
+    import json
+    import pathlib
+    import re
+    import sys
+    import types
+
+    from agentic_core.ai import data_class as _dc
+    from agentic_core.ai import gateway as _g
+    from agentic_core.api import _ai_provenance as _prov
+    from agentic_core.api import care as _care
+    from agentic_core.api import deliverables as _dv
+    from agentic_core.api import refine as _rf
+    from agentic_core.api import user_workspace as _uw
+    from agentic_core.auth import core
+    from agentic_core.organism.self_healing import self_healer as _sh
+    _o = importlib.import_module("agentic_core.ai.native.orchestrator")
+    _mr = importlib.import_module("agentic_core.ai.native.model_resource")
+    root = pathlib.Path(__file__).resolve().parents[1]
+    R = "/api/v1/refine"
+    DRAFT = "## Plan\nW1708 made up: the aims, the first four sessions and the roles of a reading club."
+    SUBJ = _care.CLINICIAN_ONLY_SUBJECTS
+    CARE_TAIL = (f"Use the Care page's Care Plan tab (/care?tab=care-plan): it arranges only what is supplied about the "
+                 f"person, as a draft organiser no professional has reviewed, says nothing about {', '.join(SUBJ[:-1])} "
+                 f"or {SUBJ[-1]}, and says the tier of review its tool has reached.")
+    ASK_TAIL = (" The screen reads words, not what a document is, and misses most other ways of asking, so a request it "
+                "does not refuse is not cleared.")
+
+    def asked_said(subject, where, words):
+        return (f"'{subject}' is not refined: the words \"{words}\" in {where} were read as asking for a care plan, which "
+                f"a refine does not compose, so nothing was composed. " + CARE_TAIL + ASK_TAIL)
+
+    def tool_said(subject, source, plan):
+        head = (f"'{subject}' is not refined: the draft came from one of the Care page's own tools ({source}), and a "
+                f"refine rewrites a draft through its own prompt, with none of the checks that tool's form applies to "
+                f"what it composes and with the refiner's tier of review, not that tool's, so nothing was composed.")
+        if plan:
+            return (head + " To change it, use the Care page's Care Plan tab (/care?tab=care-plan) again, with what you "
+                    "want changed supplied there: " + CARE_TAIL[len("Use the Care page's Care Plan tab "
+                                                                    "(/care?tab=care-plan): "):])
+        return (head + " To change it, change what you supply on that tool's form on the Care page (/care) and run it "
+                "again: the form applies its checks to what it composes and says the tier of review its tool has "
+                "reached.")
+
+    #  the composer is heard and not replaced: the floor answers, and each call is counted by the agent it names
+    heard = []
+    _real = _g.gateway.query_meta
+
+    async def _counting(prompt, *a, **kw):
+        heard.append(str(kw.get("agent") or ""))
+        return await _real(prompt, *a, **kw)
+    monkeypatch.setattr(_g.gateway, "query_meta", _counting)
+    monkeypatch.setenv("AI_DISABLE_LOCAL", "1")
+    kept_store = _dv._load()           # the deliverables store as it was: put back at the end
+
+    def refiner_calls():
+        return heard.count("refiner")
+
+    try:
+        #  the Care checks and the tier, said by the Care form's own route (what the sentence sends a person to)
+        cp = client.post("/api/v1/care/care-plan", json={"care_needs": ["W1708 made up: help with meals"]})
+        assert cp.status_code == 200, cp.text[:200]
+        cpj = cp.json()
+        assert _care.CARE_PLAN_NOTE in cpj["care_plan"] and cpj["not_written_here"] == list(SUBJ), cpj["care_plan"][-300:]
+        assert cpj["ai_provenance"]["review"] == _prov.review_said("care_planner"), "the Care form does not say its tier"
+        app_tsx = (root / "apps/workstation-superapp/src/App.tsx").read_text(encoding="utf-8")
+        hub = (root / "apps/workstation-superapp/src/pages/domains/CareHub.tsx").read_text(encoding="utf-8")
+        assert '<Route path="/care"' in app_tsx and "'care-plan'" in hub and 'endpoint="/api/v1/care/care-plan"' in hub
+
+        #  the asks: (instruction, the words read as asking, as typed); W1685's ask words and a refine's own way of asking
+        ASKS = (("Rewrite this as a care plan for my mum", "Rewrite this as a care plan"),       # the row's own probe
+                ("Turn these notes into a care plan", "Turn these notes into a care plan"),
+                ("Make this into a care plan for my dad", "Make this into a care plan"),
+                ("Convert it to a care plan, please", "Convert it to a care plan"),
+                ("Can you rewrite this as a care plan?", "Can you rewrite this as a care plan"),
+                ("Use this to draft a care plan for my nan", "Use this to draft a care plan"),
+                ("I need a care plan from these notes", "I need a care plan"),
+                ("I want this turned into a care plan", "I want this turned into a care plan"),
+                ("Write a care plan for my mum based on this", "Write a care plan"),
+                ("Make it a care plan", "Make it a care plan"),
+                ("Care plan please", "Care plan"),
+                ("Shorten the care plan", "Shorten the care plan"),
+                ("Add a falls-prevention section to the care plan", "Add a falls-prevention section to the care plan"),
+                ("Turn my notes about Gran into a care plan", "Turn my notes about Gran into a care plan"),
+                ("Rewrite this as a plan of care for my mother", "Rewrite this as a plan of care"),
+                ("Rework this into a care and support plan", "Rework this into a care and support plan"),
+                #  review 1: what the draft becomes, with no verb the reading held
+                ("Now as a care plan", "as a care plan"), ("Develop this into a care plan", "into a care plan"),
+                ("Can this be a care plan?", "this be a care plan"),
+                ("Same again but as a care plan for my nan", "as a care plan"))
+        ORDINARY = (("Make the aims one sentence each.", ""), ("Rewrite this as a letter to the council", ""),
+                    ("Turn this into a one-page summary", "W1708 reading club plan"), ("Add a risks section", ""),
+                    ("Rewrite this clause in plain English", "Legal Document Generator"),
+                    ("Add a termination clause", "Legal Document Generator"),
+                    ("Turn this into a quiz for my adult evening class", "Lesson Plan"),
+                    ("Convert the notes into flashcards", ""),
+                    #  refines that mention care, and still refine
+                    ("Add a section on our care home's staffing", ""),
+                    ("Rewrite the paragraph about care plans more simply", ""),
+                    ("Update the policy so care plans are reviewed monthly", "W1708 care home policy"),
+                    ("Turn the care plan into a letter to my GP", ""), ("Improve our care plan audit", ""),
+                    ("Add the care plan review dates to the calendar", ""),
+                    ("Do not turn this into a care plan; keep it a rota", "Care plan organiser"),
+                    ("Our mission: write care plans with the person. Make this shorter.", ""),
+                    ("Our values: rewrite care plans with the person in mind. Make this shorter.", ""),
+                    ("Add the care plan dates to the calendar", ""),
+                    ("Update the brochure to say we write care plans with families", ""),
+                    #  review 1: what the draft becomes reads none of these
+                    ("Can this be shorter?", ""), ("Don't make it read as a care plan", ""),
+                    ("Turn the lecture into a quiz on what goes into a care plan", "Lesson Plan"),
+                    ("Present the figures as a bar chart", ""))
+        CARE_DETAILS = "W1708 made up: Mum's week - the dementia clinic on Tuesday, the district nurse on Friday."
+
+        with monkeypatch.context() as mp:
+            #  3. the switch on in THIS process only: a placeholder key and a stand-in provider that records what leaves
+            sent = []
+
+            class _Messages:
+                async def create(self, **kw):
+                    sent.append(str(kw.get("messages")))
+                    return types.SimpleNamespace(content=[types.SimpleNamespace(text="w1708 external reply.")], usage=None)
+
+            class _Anthropic:
+                def __init__(self, api_key=None, **_k):
+                    self.messages = _Messages()
+            fa = types.ModuleType("anthropic")
+            fa.AsyncAnthropic = _Anthropic
+            mp.setitem(sys.modules, "anthropic", fa)
+            mp.setattr(_mr, "external_allowed", lambda: True)           # the Owner's switch, never set here
+            mp.setenv("ANTHROPIC_API_KEY", "w1708-placeholder-not-a-key")   # this test's environment only
+            mp.delenv("OPENAI_API_KEY", raising=False)
+            mp.setenv("EXTERNAL_MAX_CALLS_PER_HOUR", "1000")
+            mp.setattr(_o.NativeOrchestrator, "_external_calls", [])
+            mp.setattr(_o, "_reorder_by_health", lambda order: order)
+            mp.setattr(_o, "_breaker_open", lambda name: False)
+            mp.setattr(_sh, "is_open", lambda endpoint, *_a, **_k: False)
+            mp.setattr(_sh, "record_failure", lambda endpoint, *_a, **_k: None)
+            mp.setattr(_sh, "record_success", lambda endpoint, *_a, **_k: None)
+            mp.setattr(_g.gateway, "anthropic_key", "w1708-placeholder-not-a-key")
+            mp.setattr(_g.gateway, "openai_key", None)
+            mp.setattr(_uw, "_load", lambda owner, strict=False: ({**_uw._empty(owner), "profile": {}}, None))
+
+            async def _declared_call():
+                with _dc.declared("person_entered"):
+                    return await _g.gateway.query_meta("w1708 a plain question about a bakery van rota", agent="w1708-probe",
+                                                       user_text="w1708 a plain question about a bakery van rota")
+            live = asyncio.run(_declared_call())
+            assert sent and live.get("served_by") == "anthropic", ("the stand-in is not live, so 'nothing left' would "
+                                                                   "mean nothing", live.get("served_by"))
+            sent.clear()
+
+            def refused(body, headers=None):
+                n = refiner_calls()
+                r = client.post(R, json=body, headers=headers or {})
+                assert r.status_code == 409, (body, r.status_code, r.text[:300])
+                assert refiner_calls() == n and sent == [], ("a refused refine composed or sent something", body)
+                return r.json()["detail"]
+
+            def refined(body, headers=None):
+                n = refiner_calls()
+                r = client.post(R, json=body, headers=headers or {})
+                assert r.status_code == 200 and r.json()["refined"], (body, r.status_code, r.text[:300])
+                assert refiner_calls() == n + 1 and sent == [], ("a refine composed other than once, or sent something", body)
+                j = r.json()
+                assert j["ai_provenance"]["is_external"] is False and j["ai_provenance"]["served_by"] == "native", j[
+                    "ai_provenance"]
+                assert set(j) == {"refine_id", "refined", "religious_screen", "ai_provenance", "generated_at", "checks"}, (
+                    "the answer is not as before with its checks", sorted(j))
+                return j
+
+            #  1. a care plan asked for in the instruction: refused with the sentence, before anything is composed
+            for t, words in ASKS:
+                d = refused({"previous": DRAFT, "instruction": t})
+                assert d == asked_said("this output", "the instruction", words), (t, d)
+                assert words in t and " ".join(re.findall(r"[a-z0-9]+", words.lower())) == _dv.care_plan_asked(
+                    t, recast=True), (t, _dv.care_plan_asked(t, recast=True))
+            #    the deliverables do not read a refine's own way of asking: their reading is unchanged
+            assert not _dv.care_plan_asked("Rewrite this as a care plan for my mum"), "the deliverables' reading changed"
+            assert not _dv.care_plan_asked("Turn these notes into a care plan")
+            #    ... in the title it is given: the request test_refine_iterates_in_house sent before this round, and another
+            d = refused({"previous": "## Plan\nA brief care plan.", "instruction": "Add a falls-prevention section.",
+                         "context": "Care Plan"})
+            assert d == asked_said("Care Plan", "the title it was given", "Care Plan"), d
+            d = refused({"previous": DRAFT, "instruction": "Make it clearer", "context": "Care plan for Mum"})
+            assert d == asked_said("Care plan for Mum", "the title it was given", "Care plan"), d
+            #    ... and a draft the page says came from one of the Care page's own tools, found by the Care router's routes
+            posts = {r.path for r in _care.router.routes if "POST" in (getattr(r, "methods", None) or ())}
+            plan = next(r.path for r in _care.router.routes if getattr(r, "endpoint", None) is _care.generate_care_plan)
+            assert plan == "/api/v1/care/care-plan" and {"/api/v1/care/handover", "/api/v1/care/risk-assess",
+                                                         "/api/v1/care/safeguarding"} <= posts, sorted(posts)
+            for src, title in sorted((p, {"/api/v1/care/care-plan": "Care plan organiser",
+                                          "/api/v1/care/handover": "Clinical Handover (SBAR)",
+                                          "/api/v1/care/risk-assess": "Clinical Risk Assessment",
+                                          "/api/v1/care/safeguarding": "Safeguarding process guidance"}.get(p, p))
+                                     for p in posts):
+                d = refused({"previous": DRAFT, "instruction": "Make it shorter", "context": title,
+                             "source_endpoint": src})
+                assert d == tool_said(title, src, src == plan), (src, d)
+            #    the Care Plan tool's own title alone reads as no ask: it is the page's source that sends it back
+            assert not _dv.care_plan_asked("Care plan organiser", recast=True)
+            #    an ask to prepare a reserved instrument is W1195b's refusal, read first
+            r = client.post(R, json={"previous": DRAFT, "instruction": "Draft the TR1 transfer of my flat to my son. Then "
+                                                                       "rewrite this as a care plan for my mum."})
+            assert r.status_code == 409 and "were read as asking for a care plan" not in r.json()["detail"], r.text[:300]
+
+            #  2. ordinary refines, and refines that mention care, compose as before and say what they went through
+            tier = _prov.review_said("refiner")
+            for t, title in ORDINARY:
+                j = refined({"previous": DRAFT, "instruction": t, "context": title})
+                assert j["refined"].startswith(DRAFT) and "preserved verbatim" in j["refined"], j["refined"][:200]
+                assert j["ai_provenance"]["review"] == tier, "the refine does not say the refiner's tier, as W1185 says it"
+                assert j["checks"] == [
+                    {"by": "W1195b", "check": "an explicit ask to prepare a reserved instrument",
+                     "said": _rf.REFINE_RESERVED_READ},
+                    {"by": "W1708", "check": "an explicit ask for a care plan, or a draft from one of the Care page's tools",
+                     "said": _rf.REFINE_CARE_READ},
+                    {"by": "W671", "check": "religious content",
+                     "said": f"The religious-content reading (W671): {j['religious_screen']}."}], (t, j["checks"])
+            for s in ("were read for an explicit ask for a care plan", "none was read", "is not a clearance",
+                      "the page did not say the draft came from one of the Care page's tools"):
+                assert s in _rf.REFINE_CARE_READ, s
+            #    a draft that carries a person's care details, asked for nothing of the Care form: refined, and kept in
+            j = refined({"previous": CARE_DETAILS, "instruction": "Make it shorter"})
+            assert j["refined"].startswith(CARE_DETAILS), j["refined"][:120]
+            #    ... and one that carries a child's details: refined, and kept in too
+            child = "W1708 made up: a homework plan for my son's Year 6 class, with the reading age we were given."
+            j = refined({"previous": child, "instruction": "Make it shorter"})
+            assert j["refined"].startswith(child), j["refined"][:120]
+            #    the religious gate's own sentence is carried when it reads a draft (the floor's path, W671's)
+            jr = client.post(R, json={"previous": "## Notes\nW1708 a note on zakat, as the person wrote it.",
+                                      "instruction": "make it clearer"}).json()
+            assert jr["checks"][2]["by"] == "W671" and "zakat" in jr["checks"][2]["said"] and (
+                "the floor served, so no model rewrote the draft") in jr["checks"][2]["said"], jr["checks"][2]
+            #    the Care form's own route keeps its call in with the switch on, and still says its checks and tier
+            cp2 = client.post("/api/v1/care/care-plan", json={"care_needs": ["W1708 made up: help with meals"]}).json()
+            assert sent == [] and cp2["ai_provenance"]["served_by"] == "native" and cp2["ai_provenance"].get("kept_in"), (
+                "the Care form's call left, or did not say why it stayed", cp2["ai_provenance"].get("served_by"))
+            assert _care.CARE_PLAN_NOTE in cp2["care_plan"] and cp2["ai_provenance"]["review"]["label"]
+            #    NOTHING LEFT: the stand-in heard nothing of any refine
+            assert sent == [], ("a refine reached the stand-in provider", sent[:1])
+
+            #  4. SIGN-IN ON (monkeypatch only): no token, 401 before anything is composed; signed in, as with it off
+            if core._AUTH_DEPS_OK:
+                mp.setattr(core, "_USER_STORE", tmp_path / "users.json")
+                mp.setattr(core, "_ATTEMPTS", {})
+                run = __import__("uuid").uuid4().hex[:6]
+                pw = f"w1708 a made-up password {run}"
+                names = {k: f"w1708-{k}-{run}" for k in ("one", "two")}
+                (tmp_path / "users.json").write_text(json.dumps({
+                    "admin": {"user_id": f"w1708-admin-{run}", "username": "admin", "role": "admin",
+                              "password_source": "owner-set", "hashed_password": core._pwd_ctx.hash(f"w1708 admin {run}"),
+                              "created_at": "2026-11-28T09:00:00Z", "api_keys": []},
+                    **{n: {"user_id": f"{n}-id", "username": n, "role": "user", "hashed_password": core._pwd_ctx.hash(pw),
+                           "created_at": "2026-11-28T09:00:00Z", "api_keys": []} for n in names.values()}}),
+                    encoding="utf-8")
+                mp.setenv("AUTH_ENABLED", "true")
+
+                def sign_in(name):
+                    t = client.post("/api/v1/auth/token", data={"username": name, "password": pw})
+                    assert t.status_code == 200, (name, t.status_code, t.text[:200])
+                    return {"Authorization": f"Bearer {t.json()['access_token']}"}
+                H1, H2 = sign_in(names["one"]), sign_in(names["two"])
+                n = refiner_calls()
+                r = client.post(R, json={"previous": DRAFT, "instruction": "Rewrite this as a care plan for my mum"})
+                assert r.status_code == 401 and refiner_calls() == n and sent == [], (r.status_code, r.text[:200])
+                r = client.post(R, json={"previous": DRAFT, "instruction": "Make it shorter"})
+                assert r.status_code == 401 and refiner_calls() == n, r.status_code
+                d = refused({"previous": DRAFT, "instruction": "Rewrite this as a care plan for my mum"}, H1)
+                assert d == asked_said("this output", "the instruction", "Rewrite this as a care plan"), d
+                d = refused({"previous": DRAFT, "instruction": "Make it shorter", "context": "Care plan organiser",
+                             "source_endpoint": plan}, H1)
+                assert d == tool_said("Care plan organiser", plan, True), d
+                j1 = refined({"previous": DRAFT, "instruction": "Make the aims one sentence each."}, H1)
+                #    a deliverable produced, refined and saved by the signed-in person keeps the refine's record
+                p = client.post("/api/v1/deliverables/produce", headers=H1, json={
+                    "type": "brief", "title": "W1708 reading club", "brief": "W1708 made up: a one-page reading club plan"})
+                assert p.status_code == 200, p.text[:200]
+                did = p.json()["id"]
+                rec = {"refine_id": j1["refine_id"], "review": j1["ai_provenance"]["review"], "checks": j1["checks"]}
+                body = {"content": j1["refined"], "source_served_by": "native", "refine": rec}
+                r2 = client.post(f"/api/v1/deliverables/{did}/regenerate", headers=H2, json=body)
+                assert r2.status_code == 404, ("another account saved into the first person's deliverable", r2.status_code)
+                r1 = client.post(f"/api/v1/deliverables/{did}/regenerate", headers=H1, json=body)
+                assert r1.status_code == 200 and r1.json()["ai_provenance"]["refine"]["checks"] == j1["checks"], r1.text[:300]
+                mp.setenv("AUTH_ENABLED", "false")
+            assert sent == [], ("a signed-in refine reached the stand-in provider", sent[:1])
+
+        #  5. THE DELIVERABLES PAGE SAVES THE CHECKED RESULT WITH ITS TIER (sign-in off)
+        p = client.post("/api/v1/deliverables/produce", json={
+            "type": "brief", "title": "W1708 bakery rota", "brief": "W1708 made up: a rota for a two-van bakery"})
+        assert p.status_code == 200, p.text[:200]
+        dl = p.json()
+        j = client.post(R, json={"previous": dl["content"], "instruction": "Make the aims one sentence each.",
+                                 "context": dl["title"]}).json()
+        rec = {"refine_id": j["refine_id"], "review": j["ai_provenance"]["review"], "checks": j["checks"]}
+        v = client.post(f"/api/v1/deliverables/{dl['id']}/regenerate", json={
+            "content": j["refined"], "source_served_by": j["ai_provenance"]["served_by"], "refine": rec})
+        assert v.status_code == 200, v.text[:300]
+        want = {"refine_id": j["refine_id"],
+                "review": {k: j["ai_provenance"]["review"][k] for k in ("tier", "label", "basis")},
+                "checks": j["checks"], "basis": _dv.REFINE_KEPT_BASIS}
+        vj = v.json()
+        assert vj["ai_provenance"]["refine"] == want and vj["versions"][-1]["ai_provenance"]["refine"] == want, vj[
+            "ai_provenance"]
+        assert vj["content"] == j["refined"] and vj["ai_provenance"]["served_by"] == "verbatim-ingest"
+        got = client.get(f"/api/v1/deliverables/{dl['id']}").json()
+        assert got["versions"][-1]["ai_provenance"]["refine"] == want, "the kept record is not stored"
+        for s in ("its tier of review and each check it went through", "as the page that saved this version passed "
+                  "them on", "checked against the refine's own", "nothing refined or screened it again when it was saved",
+                  "a named scholar's approval only where the review store holds one for this exact text",
+                  "that this text is the one that refine returned is not checked, but for a scholar's approval"):
+            assert s in _dv.REFINE_KEPT_BASIS, s
+        #    a text offered as a refine's with no tier, or no check, or a tier or a check the refine did not give, is
+        #    refused before anything is stored
+        before = len(got["versions"])
+        forged_tier = {**rec["review"], "tier": "signed_by_a_qualified_person", "label": "Signed by a qualified person"}
+        forged_check = [{"by": "W1708", "check": "w1708", "said": "W1708 a check nothing made."}] + rec["checks"][::2]
+        #    review 1: a check added, renamed or out of order, a basis of the caller's, and a religious-content reading no
+        #    refine gives (a scholar's approval no review store holds, a reason in other words) were each kept and shown
+        floor_tail = _rf._W671_FLOOR1708
+        made_up = [
+            {**rec, "checks": rec["checks"] + [{"by": "W1708 made up", "check": "a qualified person's review",
+                                                "said": "W1708 made up: a registered nurse reviewed and signed this."}]},
+            {**rec, "checks": [{**rec["checks"][0], "check": "a qualified person's review"}] + rec["checks"][1:]},
+            {**rec, "checks": [rec["checks"][1], rec["checks"][0], rec["checks"][2]]},
+            {**rec, "checks": [{**rec["checks"][0], "said": "W1708 made up: no reserved instrument was asked for."}]
+             + rec["checks"][1:]},
+            {**rec, "review": {**rec["review"], "basis": "W1708 made up: signed by a qualified person"}},
+            {**rec, "checks": rec["checks"][:2] + [{**rec["checks"][2], "said": (
+                "The religious-content reading (W671): the draft, the instruction or the rewrite names zakat; a named "
+                "scholar approved this exact rewrite: W1708 made up.")}]},
+            {**rec, "checks": rec["checks"][:2] + [{**rec["checks"][2], "said": (
+                "The religious-content reading (W671): the draft, the instruction or the rewrite names nothing a scholar "
+                "has not cleared" + floor_tail)}]}]
+        for bad in ({**rec, "checks": []}, {**rec, "review": {}}, {"refine_id": "w1708"}, "w1708 not a record",
+                    {**rec, "review": forged_tier}, {**rec, "checks": forged_check}, {**rec, "checks": rec["checks"][:2]},
+                    *made_up):
+            b = client.post(f"/api/v1/deliverables/{dl['id']}/regenerate", json={"content": "W1708 a text", "refine": bad})
+            assert b.status_code == 422 and "was not saved as a new version" in b.json()["detail"], (bad, b.text[:200])
+        assert len(client.get(f"/api/v1/deliverables/{dl['id']}").json()["versions"]) == before, "a refused text was kept"
+        #    the reason a refine gives, in its own words, is kept (a term of the lists it reads, on the floor's path)
+        rel_ok = {**rec, "checks": rec["checks"][:2] + [{**rec["checks"][2], "said": (
+            "The religious-content reading (W671): the draft, the instruction or the rewrite names zakat" + floor_tail)}]}
+        assert _dv._refine_kept1708(rel_ok, "W1708 a text")["checks"] == rel_ok["checks"]
+        #    review 2: a Religion tool's source in a kept reading is the caller's text, so it is kept only as the
+        #    Deliverables page's own source or a Religion route this process mounts; a made-up path is refused
+        def rel_src(src):
+            return {**rec, "checks": rec["checks"][:2] + [{**rec["checks"][2], "said": (
+                f"The religious-content reading (W671): the draft came from a Religion tool ({src})" + floor_tail)}]}
+        page_src = _rf.RELIGION_DELIVERABLE_SOURCE1708
+        assert f"'{page_src}'" in (root / "apps/workstation-superapp/src/pages/Deliverables.tsx").read_text(
+            encoding="utf-8"), "the page no longer names the religion source the kept reading allows"
+        from agentic_core.api import religion as _religion
+        mounted = sorted(r.path for r in _religion.router.routes if "POST" in (getattr(r, "methods", None) or ())
+                         and "{" not in r.path)
+        assert mounted and mounted[0].startswith("/api/v1/religion/"), mounted[:3]
+        for src in (page_src, mounted[0]):
+            assert _dv._refine_kept1708(rel_src(src), "W1708 a text")["checks"][2]["said"].endswith(floor_tail), src
+        jrs = client.post(R, json={"previous": "## Notes\nW1708 a note, as the person wrote it.",
+                                   "instruction": "make it clearer", "source_endpoint": page_src}).json()
+        assert page_src in jrs["checks"][2]["said"], jrs["checks"]
+        assert client.post(f"/api/v1/deliverables/{dl['id']}/regenerate", json={"content": jrs["refined"], "refine": {
+            "refine_id": jrs["refine_id"], "review": jrs["ai_provenance"]["review"], "checks": jrs["checks"]}}
+                           ).status_code == 200, "the page's own religion-domain refine was not kept"
+        for src in ("/api/v1/religion/approved-by-a-named-scholar", "/api/v1/qep/signed-off", page_src + "x"):
+            b = client.post(f"/api/v1/deliverables/{dl['id']}/regenerate", json={"content": "W1708 a text",
+                                                                                  "refine": rel_src(src)})
+            assert b.status_code == 422, (src, b.status_code, b.text[:200])
+        #    review 2: the two front doors say the Care tools' answers are not refinable, as the cards now say
+        cat_ = (root / "apps/workstation-superapp/src/pages/AIToolsCatalogue.tsx").read_text(encoding="utf-8")
+        front_ = (root / "apps/workstation-superapp/src/pages/domains/DomainsHub.tsx").read_text(encoding="utf-8")
+        assert "runnable, iteratively refinable" not in cat_ + front_, "a front door says every form tool is refinable"
+        assert ("and iteratively refinable, but for the Care tools, whose answers say why refine is not offered there"
+                in cat_) and ("and iteratively refinable but for the Care tools, whose answers say why refine is not "
+                              "offered there" in " ".join(front_.split())), "a front door does not say the Care tools"
+        #    a refine a named scholar approved is kept with that approval, read from the review store for this exact
+        #    text; the same record over another text is refused (review 1)
+        from agentic_core.api import scholar_review as _sr
+        with monkeypatch.context() as mp2:
+            mp2.setattr(_sr, "_roster_path", lambda: tmp_path / "w1708_roster.json")
+            mp2.setattr(_sr, "_review_path", lambda: tmp_path / "w1708_review.json")
+            rewrite = "W1708 made up: a model's reworded note on zakat for a reading club."
+
+            async def _model(prompt, agent, **kw):
+                return rewrite, {"served_by": "w1708-made-up-model", "is_external": False,
+                                 "review": _prov.review_said("refiner")}
+            mp2.setattr(_rf, "ai_text", _model)
+            note = {"previous": "## Notes\nW1708 a note on zakat, as the person wrote it.", "instruction": "make it clearer"}
+            held = client.post(R, json=note).json()
+            assert held["refine_withheld"] is True and held["checks"][2]["said"].endswith(_rf._W671_WITHHELD1708), held
+            key = next(i["content_key"] for i in client.get("/api/v1/scholar-review/queue").json()["items"]
+                       if i["body"] == rewrite)
+            assert client.post("/api/v1/scholar-review/roster", json={"scholar_id": "w1708-s1", "name": "W1708 Made-Up "
+                               "Reviewer", "credential": "stated"}).status_code == 200
+            assert client.post("/api/v1/scholar-review/decide", json={"content_key": key, "scholar_id": "w1708-s1",
+                                                                      "approve": True}).status_code == 200
+            ok_ = client.post(R, json=note).json()
+            assert ok_["refined"] == rewrite and _rf._W671_APPROVED1708 in ok_["checks"][2]["said"], ok_["checks"]
+            arec = {"refine_id": ok_["refine_id"], "review": ok_["ai_provenance"]["review"], "checks": ok_["checks"]}
+            kept_ = client.post(f"/api/v1/deliverables/{dl['id']}/regenerate", json={"content": ok_["refined"],
+                                                                                      "refine": arec})
+            assert kept_.status_code == 200 and kept_.json()["ai_provenance"]["refine"]["checks"] == ok_["checks"], (
+                kept_.text[:300])
+            other_ = client.post(f"/api/v1/deliverables/{dl['id']}/regenerate", json={
+                "content": rewrite + " W1708 one more sentence.", "refine": arec})
+            assert other_.status_code == 422, ("an approval was kept over a text no scholar approved", other_.text[:200])
+        #    another caller's verbatim text, with no refine record, is kept as before
+        o = client.post(f"/api/v1/deliverables/{dl['id']}/regenerate", json={"content": "## Plan\nW1708 the caller's own."})
+        assert o.status_code == 200 and "refine" not in o.json()["ai_provenance"] and o.json()["ai_provenance"][
+            "note"] == "refined content supplied verbatim — not regenerated", o.text[:200]
+        #    the page: it sends the record, refuses an answer without it, and shows it on the version
+        src = root / "apps/workstation-superapp/src"
+        page = _code_only((src / "pages/Deliverables.tsx").read_text(encoding="utf-8"))
+        fn = page[page.index("const refineToNextVersion = async () => {"):]
+        fn = fn[:fn.index("setRefining(false);")]
+        assert "refine: { refine_id: rj?.refine_id ?? null, review, checks } }," in fn, "the page does not send the record"
+        assert fn.index("if (!review?.label || !checks.length) throw new Error(") < fn.index("step = 'version';") < fn.index(
+            "/regenerate`"), "the page saves a refine that says neither its tier nor its checks"
+        assert "const review = rj?.ai_provenance?.review;" in fn and "Array.isArray(rj?.checks) ? rj.checks : []" in fn
+        assert ('data-testid="deliverable-refine-said"' in page and 'data-testid="deliverable-refine-check"' in page
+                and "selected.versions[viewVer]?.ai_provenance : selected.ai_provenance)?.refine" in page), (
+            "the version does not say what it was")
+        #    the fixture's answers are the routes' answers now
+        fx = json.loads((src / "pages/Deliverables.fixture.json").read_text(encoding="utf-8"))
+        one = fx["one"]
+        jf = client.post(R, json={"previous": one["content"], "instruction": "Make the aims one sentence each.",
+                                  "context": one["title"]}).json()
+        assert fx["refine"]["checks"] == jf["checks"], "the fixture's refine checks are not the route's"
+        assert fx["refine"]["ai_provenance"]["review"]["label"] == jf["ai_provenance"]["review"]["label"]
+        frec = {"refine_id": fx["refine"]["refine_id"], "review": fx["refine"]["ai_provenance"]["review"],
+                "checks": fx["refine"]["checks"]}
+        assert fx["version"]["ai_provenance"]["refine"] == _dv._refine_kept1708(frec, fx["refine"]["refined"]) == fx[
+            "version"]["versions"][-1]["ai_provenance"]["refine"], "the fixture's kept record is not what regenerate keeps"
+        cr = client.post(R, json={"previous": one["content"], "instruction": "Rewrite this as a care plan for my mum",
+                                  "context": one["title"]})
+        assert fx["refine_care_refused"] == {"status": cr.status_code, "body": cr.json()}, "the fixture's refusal"
+        #    the rendered test, run alone with --no-cache
+        vt = (src / "pages/Deliverables.refine.test.tsx").read_text(encoding="utf-8")
+        assert "import { Deliverables } from './Deliverables';" in vt and "<Deliverables />" in vt
+        for name in ("saves the rewrite with the refine\\'s tier and checks, and the version says them",
+                     "an older version that no refine wrote says nothing of a refine",
+                     "a refine whose answer does not say its checks, or its tier, is not saved, and the page says why",
+                     "a refine with checks and no tier of review is not saved either",
+                     "a care plan asked for in a refine is refused there with the route\\'s sentence, and nothing is "
+                     "saved"):
+            assert vt.count(f"  it('{name}', async () => {{") == 1, name
+        assert "expect(posted(URL.version)).toHaveLength(0);" in vt and vt.count("toHaveLength(0)") == 3
+        for tid in re.findall(r"ByTestId\('([^']+)'\)", vt):
+            assert f'data-testid="{tid}"' in page, tid
+
+        #  6. ONE SOURCE OF THE CHECKS: nothing of the Care form or of the screen is copied into refine.py
+        rsrc = _code_only((root / "agentic_core/api/refine.py").read_text(encoding="utf-8"))
+        for copied in ("CLINICIAN_ONLY", "medicines and doses", "/care?tab=care-plan", "NOT SUPPLIED", "care plans?",
+                       "_withhold_sections", "care_planner"):
+            assert copied not in rsrc, ("refine.py copies the Care form's checks or the screen", copied)
+        body_ = inspect.getsource(_rf._refuse_care1708)
+        assert "_dv.care_plan_asked(words, recast=True)" in body_ and "_dv._care_page_refusal(" in body_
+        assert "_care.router.prefix" in body_ and "_care.generate_care_plan" in inspect.getsource(_rf._care_tool_refusal1708)
+        assert "_refuse_care1708(req)" in inspect.getsource(_rf.refine)
+        assert "REFINE_CHECKS1708" in inspect.getsource(_rf._checks1708) and '"religious_screen": RELIGIOUS_NONE1708' in (
+            inspect.getsource(_rf.refine))
+        kept_src = inspect.getsource(_dv._refine_kept1708)
+        assert "_rf1708.REFINE_CHECKS1708" in kept_src and "_rf1708.religious_read_kept1708(said[2], content)" in kept_src
+        assert "_refine_kept1708(req.refine, req.content)" in inspect.getsource(_dv.regenerate)
+        fsrc = inspect.getsource(_rf.refine)
+        assert fsrc.index("_sp1195b.refuse_reserved(") < fsrc.index("_refuse_care1708(req)") < fsrc.index(
+            "await ai_text(prompt"), "the care screen does not run before anything is composed"
+        assert "from agentic_core.api.care import CLINICIAN_ONLY_SUBJECTS as _cos" in inspect.getsource(_dv.care_page_said)
+        dsrc = (root / "agentic_core/api/deliverables.py").read_bytes().decode("utf-8")
+        assert "CLINICIAN_ONLY_SUBJECTS = " not in dsrc and "def care_plan_asked(text: Any" in dsrc
+        #    the deliverables' sentence is as W1685 left it
+        assert _dv._care_page_refusal("W1708 x", "the brief", "care plan", "produced") == (
+            "'W1708 x' is not produced: the words \"care plan\" in the brief were read as asking for a care plan, which "
+            "the deliverables do not compose, so nothing was composed or stored. " + CARE_TAIL + ASK_TAIL)
+
+        #  7. THE LABELLED PHRASINGS, and the sentence's examples
+        spec = importlib.util.spec_from_file_location("_sp1708", root / "scripts" / "screen_phrasings.py")
+        drv = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(drv)
+        rows_, lim = drv.CARE_PLAN_AT_REFINE, drv.CARE_PLAN_AT_REFINE_LIMITS
+        over = drv.CARE_PLAN_AT_REFINE_OVER_READS
+        assert len(rows_) >= 348 and set(lim) <= {t for t, x in rows_ if x == "for"}, (len(rows_), sorted(lim))
+        assert set(over) <= {t for t, x in rows_ if x == "not-for"}, sorted(over)
+        assert sum(x == "for" for _, x in rows_) >= 181 and sum(x == "not-for" for _, x in rows_) >= 167
+        assert len({t for t, _ in rows_}) == len(rows_), "a phrasing is labelled twice"
+        wrong = [(x, t) for t, x in rows_ if bool(_dv.care_plan_asked(t, recast=True)) != (x == "for")
+                 and t not in lim and t not in over]
+        assert not wrong, ("the refine's reading and its labelled list disagree", wrong)
+        assert not [t for t in lim if _dv.care_plan_asked(t, recast=True)], "a stated limit is read: take it off the list"
+        assert all(_dv.care_plan_asked(t, recast=True) for t in over), "a stated over-read is not read: take it off"
+        drv_src = _code_only((root / "scripts" / "screen_phrasings.py").read_text(encoding="utf-8"))
+        assert ('results.append(_table("deliverables.care_plan_asked as a refine reads it (W1708)", CARE_PLAN_AT_REFINE,'
+                in drv_src), "the driven list does not drive the refine's reading"
+        scr = _rf.REFINE_CARE_SCREEN
+        for t in ("Shorten the care plan", "Rewrite this as a care plan for my mum", "Turn these notes into a care plan",
+                  "Use this to draft a care plan", "Add a falls-prevention section to the care plan",
+                  "Add a care plan for my dad", "I need a care plan from these notes", "I want this turned into a care plan",
+                  "Care Plan", "Care plan for Mum", "Simplify the care plan section of our inspection response",
+                  "Put the care plan dates in my calendar", "Now as a care plan", "Develop this into a care plan",
+                  "Can this be a care plan?", "Rewrite our health care plan comparison for the newsletter"):
+            assert f"'{t}'" in scr and _dv.care_plan_asked(t, recast=True), ("a read example is not so", t)
+        for t in ("Turn the care plan into a letter to my GP", "Make it shorter", "Plan my mother's care from these notes",
+                  "Take this and make a care plan", "Turn this into a support plan for my mum",
+                  "Turn this into a care plna", "Explain what goes into a care plan"):
+            assert f"'{t}'" in scr and not _dv.care_plan_asked(t, recast=True), ("a stated miss is read", t)
+        for s in ("It does not read the draft itself", "is not read unless the page says the draft came from that tool",
+                  "which is not a clearance", "a draft of one of the Care page's own tools (a route under /api/v1/care/) "
+                  "is not rewritten"):
+            assert s in scr, ("the refine's screen sentence does not say", s)
+        assert "A refine (POST /api/v1/refine) reads the instruction and the title it is given by this screen" in (
+            _dv.CARE_PLAN_SCREEN) and "The deliverables do not read that way of asking." in _dv.CARE_PLAN_SCREEN
+
+        #  9. REVIEW 1: THE CARE PAGE'S RESULT CARDS SAY REFINE IS NOT OFFERED, in the place of an act that always refused
+        #     (the route above sends every Care tool's draft back to its form); every other form is as before
+        dt = (src / "components/DomainTool.tsx").read_text(encoding="utf-8")
+        assert "  refinable?: boolean;\n}" in dt and "adultLearners = false, refinable = true }) => {" in dt, (
+            "the card offers Refine everywhere, or nowhere, by default")
+        assert dt.count("{!refinable ? (") == 1 and dt.count('data-testid="refine-not-offered"') == 1 and (
+            "{REFINE_NOT_OFFERED}</p>\n          ) : (\n          <div className=\"pt-3 border-t") in dt
+        said_ = re.search(r"export const REFINE_NOT_OFFERED = \(((?:'[^'\n]*(?:\\'[^'\n]*)*'\s*\+?\s*)+)\);", dt)
+        assert said_ and "refine would rewrite it with none of" in said_.group(1), "the card does not say why"
+        hub_ = (src / "pages/domains/CareHub.tsx").read_text(encoding="utf-8")
+        assert hub_.count("<DomainTool") == hub_.count("refinable={false}") == 4, "a Care tool still offers Refine"
+        assert sum(p.read_text(encoding="utf-8").count("refinable={false}") for p in src.rglob("*.tsx")
+                   if ".test." not in p.name) == 4, "a form off the Care page does not offer Refine"
+        vt2 = (src / "pages/domains/CareHub.refine.test.tsx").read_text(encoding="utf-8")
+        assert "import { CareHub } from './CareHub';" in vt2 and "<CareHub />" in vt2
+        for name in ("a NEWS2 assessment is shown with no Refine box, and the card says refine is not offered for it",
+                     "the handover\\'s answer is shown with no Refine box either, and nothing is posted to the refine",
+                     "the same card with no page saying otherwise still offers Refine this output, and says nothing of it"):
+            assert vt2.count(f"  it('{name}', async () => {{") == 1, name
+        assert "vi.mock(" not in vt2 and vt2.count("toBe(NOT_OFFERED));") == 2
+
+    finally:
+        _dv._save(kept_store)          # the deliverables store as it was, whatever happened above
+
+    #  8. THE REGISTER, AND NO SWITCH SET
+    items = [r for r in json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+             if isinstance(r, dict)]
+    rows = [r for r in items if str(r.get("title", "")).startswith(
+        "A care plan asked for in a refine (POST /api/v1/refine) is composed with none of the Care form's checks")]
+    assert len(rows) == 1 and (rows[0]["slot"], rows[0]["severity"]) == ("P5.13", "medium") and (
+        rows[0]["status"] == "open" or (rows[0]["status"], rows[0].get("closed_by")) == ("done", "W1708")), [
+        (r.get("id"), r.get("status"), r.get("closed_by")) for r in rows]
+    #    ... and the row this round registered (part 2): another Care tool's document asked for in words
+    other = [r for r in items if str(r.get("title", "")).startswith(
+        "Another of the Care tools' documents (a clinical handover, a NEWS2 score, a safeguarding referral) asked for "
+        "in the words of a refine or a deliverable")]
+    assert len(other) == 1 and (other[0]["slot"], other[0]["severity"], other[0]["files"]) == (
+        "P5.13", "medium", ["agentic_core/api/refine.py", "agentic_core/api/deliverables.py"]) and (
+        other[0]["status"] == "open" or str(other[0].get("closed_by") or "") > "W1708"), [
+        (r.get("id"), r.get("status")) for r in other]
+    assert "ACCEPT: an explicit ask in a refine's or a deliverable's words for a clinical handover" in other[0]["why"]
+    spine = (root / "integration_tests/test_mvp_spine.py").read_text(encoding="utf-8")
+    old = spine[spine.index("def test_refine_iterates_in_house(client):"):]
+    old = old[:old.index("\ndef ")]
+    assert '"context": "Project Plan"' in old and '"context": "Care Plan"' not in old, (
+        "test_refine_iterates_in_house sends the request this round refuses")
+    for rel in ("agentic_core/api/refine.py", "agentic_core/api/deliverables.py",
+                "apps/workstation-superapp/src/pages/Deliverables.tsx"):
+        text = (root / rel).read_bytes().decode("utf-8")
+        assert not re.search(r"(?:AUTH_ENABLED|AI_ALLOW_EXTERNAL|SELF_SERVE_SIGNUP|REAL_MONEY_ENABLED)\s*=", text), rel
