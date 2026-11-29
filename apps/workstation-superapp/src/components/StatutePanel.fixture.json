@@ -332,6 +332,7 @@
        "integration_tests/test_lane_l_w1808.py::test_w1808_law_names_only_what_resolves_the_routed_answer_quotes_its_material_and_each_expectation_names_its_test"
       ],
       "driven_by_missing": [],
+      "driven_by_checked": true,
       "not_driven": "a composed answer's accuracy is not measured by any test"
      },
      {
@@ -349,7 +350,8 @@
        "integration_tests/test_mvp_spine.py::test_w610_p323_",
        "integration_tests/test_lane_l_w1742.py::test_w1742_the_matter_clerk_serves_on_the_owners_own_install_only_and_the_law_page_says_plainly_what_it_is"
       ],
-      "driven_by_missing": []
+      "driven_by_missing": [],
+      "driven_by_checked": true
      },
      {
       "id": "oversight",
@@ -364,7 +366,8 @@
       "driven_by": [
        "integration_tests/test_mvp_spine.py::test_w874_a_question_about_ones_own_case_is_routed_to_people_and_the_five_expectations_are_rows"
       ],
-      "driven_by_missing": []
+      "driven_by_missing": [],
+      "driven_by_checked": true
      },
      {
       "id": "redress",
@@ -379,6 +382,7 @@
        "integration_tests/test_mvp_spine.py::test_w953_"
       ],
       "driven_by_missing": [],
+      "driven_by_checked": true,
       "not_driven": "no test drives a complaint through to an answer from the Owner"
      },
      {
@@ -395,6 +399,7 @@
        "integration_tests/test_mvp_spine.py::test_w952_fu1189_nothing_a_person_types_into_a_domain_tool_is_stored_before_sign_in"
       ],
       "driven_by_missing": [],
+      "driven_by_checked": true,
       "not_driven": "no test drives the record of interactions or the memory layer being cleared on request"
      }
     ],

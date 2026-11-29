@@ -136,6 +136,7 @@ def test_w1808_law_names_only_what_resolves_the_routed_answer_quotes_its_materia
 
     #  L4 - each expectation row names the tests that drive it; a missing one reads NOT MET
     got = EX.assessment()["rows"]
+    drv_consent = tuple(EX.DRIVEN_BY["consent"])
     assert [x["id"] for x in got] == ["accuracy", "consent", "oversight", "redress", "personal_data"]
     for x in got:
         assert x["driven_by"] and x["driven_by_missing"] == [], (x["id"], x["driven_by_missing"])
@@ -144,3 +145,15 @@ def test_w1808_law_names_only_what_resolves_the_routed_answer_quotes_its_materia
     monkeypatch.setitem(EX.DRIVEN_BY, "consent", ["integration_tests/test_mvp_spine.py::test_w1808_no_such_test"])
     planted = next(x for x in EX.assessment()["rows"] if x["id"] == "consent")
     assert planted["state"] == "not met" and "NOT MET" in planted["how"], planted
+    #  where the installation holds no suite (the image ships none), the tests are said not checked, and no row is read
+    #  down to NOT MET for it (after test_w1502)
+    monkeypatch.setitem(EX.DRIVEN_BY, "consent", list(drv_consent))
+    monkeypatch.setattr(EX, "SUITE", "integration_tests_not_held_w1808")
+    away = {x["id"]: x for x in EX.assessment()["rows"]}
+    for x in got:
+        y = away[x["id"]]
+        assert (y["state"], y["driven_by_checked"], y["driven_by_missing"]) == (x["state"], False, None), (x["id"], y)
+        assert y["how"].endswith(EX.SUITE_NOT_HELD) and "NOT MET" not in y["how"].replace(x["how"], ""), y["how"]
+    assert all(x["driven_by_checked"] is True for x in got)
+    from agentic_core.api import registers as _regs
+    assert "GET /api/v1/law/help" in _regs.NOT_IN_THE_IMAGE["integration_tests"]
