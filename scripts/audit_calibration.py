@@ -161,7 +161,7 @@ def sandbox(into: Path, kit: Dict[str, Any], commit: Optional[str] = None, repo:
     sb.apply_plants(code, [{"id": p["id"], **p["patch"]} for p in kit.get("planted") or []])
     (into / "CALIBRATION.json").write_text(json.dumps({"commit": commit, "plants": [p["id"] for p in kit["planted"]],
                                                        "kit_sha256": hashlib.sha256(dump(kit).encode()).hexdigest()},
-                                                      indent=1) + "\n", encoding="utf-8")
+                                                      indent=1) + "\n", encoding="utf-8", newline="\n")
     return code
 
 
