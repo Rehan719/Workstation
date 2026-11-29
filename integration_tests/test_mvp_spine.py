@@ -133294,7 +133294,10 @@ def test_w1712_no_page_of_another_site_acts_on_the_owners_own_platform_a_read_wr
         assert len(rows) == 1 and (rows[0]["status"], rows[0].get("closed_by")) in (("open", None), ("done", "W1712")), (
             title, [(r["id"], r["status"], r.get("closed_by")) for r in rows])
     census = _m02_rows_by_title("No census holds a read to writing nothing")
-    assert len(census) == 1 and census[0]["status"] == "open" and "W1712" in (census[0].get("note") or ""), (
+    #  W1730 (M06, FU-1870), ON PURPOSE, 2026-11-29: the read census is built (W1737), so the row is done, closed by
+    #  W1730; W1712's dated note stays in its note
+    assert len(census) == 1 and (census[0]["status"], census[0].get("closed_by")) in (
+        ("open", None), ("done", "W1730")) and "W1712" in (census[0].get("note") or ""), (
         "the P5.10 read-census row does not carry W1712's dated note", [(r["id"], r["status"]) for r in census])
 
 
