@@ -1,19 +1,19 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 516,
+  "tests_naming_a_page": 517,
   "of_them_driving_no_route": 108,
   "seen": 334,
   "source": 59,
-  "unclassified": 123,
+  "unclassified": 124,
   "overridden": 1,
   "scan_only_seen_claims": 332,
   "held_by_render": 4,
-  "pages": 169,
-  "rendered_test_files": 191,
-  "testids_declared": 1602,
-  "testids_exercised": 986,
-  "testids_not_exercised": 616,
+  "pages": 172,
+  "rendered_test_files": 193,
+  "testids_declared": 1633,
+  "testids_exercised": 1007,
+  "testids_not_exercised": 626,
   "testid_templates": 81,
   "testid_templates_exercised": 37
  },
@@ -290,6 +290,16 @@
    "rendered_tests": 1,
    "testids": 8,
    "testids_exercised": 6
+  },
+  "apps/workstation-superapp/src/components/KeptQuestions.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 16,
+   "testids_exercised": 11
   },
   "apps/workstation-superapp/src/components/LearnTeachModule.tsx": {
    "tests": 4,
@@ -951,6 +961,16 @@
    "testids": 4,
    "testids_exercised": 4
   },
+  "apps/workstation-superapp/src/pages/MyWeek.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 15,
+   "testids_exercised": 10
+  },
   "apps/workstation-superapp/src/pages/MyWork.tsx": {
    "tests": 9,
    "seen": 6,
@@ -1212,11 +1232,11 @@
    "testids_exercised": 13
   },
   "apps/workstation-superapp/src/pages/domains/CareHub.tsx": {
-   "tests": 18,
+   "tests": 19,
    "seen": 11,
    "source": 2,
-   "unclassified": 5,
-   "driving_a_route": 16,
+   "unclassified": 6,
+   "driving_a_route": 17,
    "rendered_tests": 2,
    "testids": 22,
    "testids_exercised": 21
@@ -1232,31 +1252,31 @@
    "testids_exercised": 0
   },
   "apps/workstation-superapp/src/pages/domains/EducationHub.tsx": {
-   "tests": 11,
+   "tests": 12,
    "seen": 6,
    "source": 2,
-   "unclassified": 3,
-   "driving_a_route": 10,
+   "unclassified": 4,
+   "driving_a_route": 11,
    "rendered_tests": 3,
    "testids": 11,
    "testids_exercised": 7
   },
   "apps/workstation-superapp/src/pages/domains/EmploymentHub.tsx": {
-   "tests": 5,
+   "tests": 6,
    "seen": 4,
    "source": 0,
-   "unclassified": 1,
-   "driving_a_route": 5,
+   "unclassified": 2,
+   "driving_a_route": 6,
    "rendered_tests": 1,
    "testids": 0,
    "testids_exercised": 0
   },
   "apps/workstation-superapp/src/pages/domains/LawHub.tsx": {
-   "tests": 24,
+   "tests": 25,
    "seen": 19,
    "source": 0,
-   "unclassified": 5,
-   "driving_a_route": 20,
+   "unclassified": 6,
+   "driving_a_route": 21,
    "rendered_tests": 1,
    "testids": 28,
    "testids_exercised": 18
@@ -1272,21 +1292,21 @@
    "testids_exercised": 2
   },
   "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx": {
-   "tests": 12,
+   "tests": 13,
    "seen": 10,
    "source": 0,
-   "unclassified": 2,
-   "driving_a_route": 8,
+   "unclassified": 3,
+   "driving_a_route": 9,
    "rendered_tests": 2,
    "testids": 13,
    "testids_exercised": 1
   },
   "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx": {
-   "tests": 3,
+   "tests": 4,
    "seen": 3,
    "source": 0,
-   "unclassified": 0,
-   "driving_a_route": 3,
+   "unclassified": 1,
+   "driving_a_route": 4,
    "rendered_tests": 1,
    "testids": 2,
    "testids_exercised": 1
@@ -1372,11 +1392,11 @@
    "testids_exercised": 3
   },
   "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx": {
-   "tests": 73,
+   "tests": 74,
    "seen": 50,
    "source": 12,
-   "unclassified": 11,
-   "driving_a_route": 54,
+   "unclassified": 12,
+   "driving_a_route": 55,
    "rendered_tests": 14,
    "testids": 115,
    "testids_exercised": 54
@@ -4994,6 +5014,30 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
    ]
   },
+  "test_w1758_a_signed_in_person_sees_and_deletes_what_is_kept_of_their_questions_on_every_domain_page": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/domains/CareHub.tsx",
+    "apps/workstation-superapp/src/pages/domains/EducationHub.tsx",
+    "apps/workstation-superapp/src/pages/domains/EmploymentHub.tsx",
+    "apps/workstation-superapp/src/pages/domains/LawHub.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx",
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx"
+   ],
+   "drives_route": true,
+   "kind": "unclassified",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/CareHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/EducationHub.adult.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/EducationHub.numbers.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/EducationHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/EmploymentHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx"
+   ]
+  },
   "test_w1759_the_care_reviewer_reviews_a_care_tools_answers_and_writes_one_whole_record_naming_both_models": {
    "pages": [
     "apps/workstation-superapp/src/pages/governance/ReviewRecords.tsx"
@@ -5062,12 +5106,27 @@
    "pages": [
     "apps/workstation-superapp/src/App.tsx",
     "apps/workstation-superapp/src/components/layout/FourthColumn.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismDashboard.tsx"
    ],
    "drives_route": true,
    "kind": "unclassified",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/layout/FourthColumn.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.actions.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.board.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.chat.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.chief.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.deliverables.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.richtext.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismDashboard.test.tsx"
    ]
   },
@@ -17619,6 +17678,140 @@
    "exercised": false,
    "queried_by": []
   },
+  "kept-act-failed": {
+   "pages": [
+    "apps/workstation-superapp/src/components/KeptQuestions.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/KeptQuestions.test.tsx"
+   ]
+  },
+  "kept-answer": {
+   "pages": [
+    "apps/workstation-superapp/src/components/KeptQuestions.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "kept-cancel-all": {
+   "pages": [
+    "apps/workstation-superapp/src/components/KeptQuestions.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "kept-confirm-all": {
+   "pages": [
+    "apps/workstation-superapp/src/components/KeptQuestions.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/KeptQuestions.test.tsx"
+   ]
+  },
+  "kept-delete": {
+   "pages": [
+    "apps/workstation-superapp/src/components/KeptQuestions.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/KeptQuestions.test.tsx"
+   ]
+  },
+  "kept-delete-all": {
+   "pages": [
+    "apps/workstation-superapp/src/components/KeptQuestions.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/KeptQuestions.test.tsx"
+   ]
+  },
+  "kept-done": {
+   "pages": [
+    "apps/workstation-superapp/src/components/KeptQuestions.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/KeptQuestions.test.tsx"
+   ]
+  },
+  "kept-empty": {
+   "pages": [
+    "apps/workstation-superapp/src/components/KeptQuestions.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/KeptQuestions.test.tsx"
+   ]
+  },
+  "kept-loading": {
+   "pages": [
+    "apps/workstation-superapp/src/components/KeptQuestions.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/KeptQuestions.test.tsx"
+   ]
+  },
+  "kept-not-touched": {
+   "pages": [
+    "apps/workstation-superapp/src/components/KeptQuestions.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/KeptQuestions.test.tsx"
+   ]
+  },
+  "kept-question": {
+   "pages": [
+    "apps/workstation-superapp/src/components/KeptQuestions.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "kept-questions": {
+   "pages": [
+    "apps/workstation-superapp/src/components/KeptQuestions.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "kept-read-failed": {
+   "pages": [
+    "apps/workstation-superapp/src/components/KeptQuestions.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/KeptQuestions.test.tsx"
+   ]
+  },
+  "kept-religion-note": {
+   "pages": [
+    "apps/workstation-superapp/src/components/KeptQuestions.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "kept-row": {
+   "pages": [
+    "apps/workstation-superapp/src/components/KeptQuestions.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/KeptQuestions.test.tsx"
+   ]
+  },
+  "kept-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/KeptQuestions.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/KeptQuestions.test.tsx"
+   ]
+  },
   "language-not-honoured": {
    "pages": [
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx"
@@ -18906,6 +19099,131 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/Contribute.test.tsx"
+   ]
+  },
+  "myweek-act-failed": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/MyWeek.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "myweek-empty": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/MyWeek.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "myweek-entry": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/MyWeek.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/MyWeek.test.tsx"
+   ]
+  },
+  "myweek-form": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/MyWeek.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/MyWeek.test.tsx"
+   ]
+  },
+  "myweek-form-says": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/MyWeek.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/MyWeek.test.tsx"
+   ]
+  },
+  "myweek-held": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/MyWeek.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/MyWeek.test.tsx"
+   ]
+  },
+  "myweek-loading": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/MyWeek.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "myweek-read-failed": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/MyWeek.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "myweek-said": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/MyWeek.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/MyWeek.test.tsx"
+   ]
+  },
+  "myweek-save": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/MyWeek.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/MyWeek.test.tsx"
+   ]
+  },
+  "myweek-share": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/MyWeek.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/MyWeek.test.tsx"
+   ]
+  },
+  "myweek-share-to": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/MyWeek.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/MyWeek.test.tsx"
+   ]
+  },
+  "myweek-shared": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/MyWeek.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "myweek-text": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/MyWeek.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/MyWeek.test.tsx"
+   ]
+  },
+  "myweek-week": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/MyWeek.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/MyWeek.test.tsx"
    ]
   },
   "mywork-asked": {
