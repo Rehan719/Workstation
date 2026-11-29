@@ -63042,7 +63042,10 @@ def test_w684_the_practice_panel_is_on_the_quran_page_and_says_only_what_the_ser
     _root = __import__("pathlib").Path(__file__).resolve().parents[1] / "apps" / "workstation-superapp" / "src" / "components"
     page = (_root / "QEPStudio.tsx").read_text(encoding="utf-8")
     panel = (_root / "HifzPractice.tsx").read_text(encoding="utf-8")
-    assert "import { HifzPractice } from './HifzPractice';" in page and "<HifzPractice uid={uid} />" in page   # W852
+    #  CHANGED ON PURPOSE (W1772, merged round M14, 2026-11-29; FU-1930): the panel is told whether the learner's facts
+    #  are kept (signed in and opted in); it is still mounted with the learner's uid
+    assert "import { HifzPractice } from './HifzPractice';" in page and (
+        "<HifzPractice uid={uid} keepsFacts={signedIn && !!consent?.opted_in} />" in page)   # W852
     for field in ("{plan.defaults_basis}", "{hidden.judged_basis}", "{similar.basis}", "{similar.scholar_reviewed_basis}"):
         assert panel.count(field) == 1, field
     #  the hidden words are never held by the page before they are asked for: the text shown is what was SEEN
@@ -92883,7 +92886,10 @@ def test_w1130_the_readme_says_where_the_plan_stands_what_the_suite_measured_and
 
     fp = (root / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
     live = re.search(r"Done: (\d+) of (\d+) items — P1 (\d+)/(\d+) · P2 (\d+)/(\d+) · P3 (\d+)/(\d+) · "
-                     r"P4 (\d+)/(\d+) · P5 (\d+)/(\d+)\.", fp)
+                     r"P4 (\d+)/(\d+) · P5 (\d+)/(\d+)(?: · P6 (\d+)/(\d+))?\.", fp)
+    #  CHANGED ON PURPOSE (W1949, 2026-11-29): Phase 6 was chartered after the dated figures this reads, so the
+    #  Done line carries P6 and the dated figures are compared with the items outside it
+    outside_p6 = int(live.group(2)) - int(live.group(14) or 0) if live else 0
     assert live, "the plan's generated status has no Done line to compare with"
     names = ["P1", "P2 Reach and disclosure", "P3 Capability", "P4 The Owner's switches",
              "P5 Commercialisation, rehearsed on virtual WST"]
@@ -92896,7 +92902,7 @@ def test_w1130_the_readme_says_where_the_plan_stands_what_the_suite_measured_and
         assert y == live_total and x <= live_done and left == y - x, (name, (x, y, left), (live_done, live_total))
         said_done += x
     tot = re.search(r"from that generated block: \*\*(\d+) of (\d+) plan items done\.\*\*", rd)
-    assert tot and int(tot.group(1)) == said_done and int(tot.group(2)) == int(live.group(2)), "the totals disagree"
+    assert tot and int(tot.group(1)) == said_done and int(tot.group(2)) == outside_p6, "the totals disagree"
     for frag in ("PLAN NOW block of `docs/FABLE_DELIVERY_PROMPT.md`", "`GET /api/v1/plan`", "`docs/FOLLOWUPS.json`",
                  "`docs/AUTONOMOUS_PROGRESS.md` is the cycle log up to 2026-10-03"):
         assert frag in flat, (frag, "the roadmap does not say where the current figures are")
@@ -92962,11 +92968,14 @@ def test_w1131_the_local_prompt_names_every_row_waiting_on_the_owner_and_keeps_o
 
     fp = (root / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
     live = re.search(r"Done: (\d+) of (\d+) items — P1 (\d+)/(\d+) · P2 (\d+)/(\d+) · P3 (\d+)/(\d+) · "
-                     r"P4 (\d+)/(\d+) · P5 (\d+)/(\d+)\.", fp)
+                     r"P4 (\d+)/(\d+) · P5 (\d+)/(\d+)(?: · P6 (\d+)/(\d+))?\.", fp)
+    #  CHANGED ON PURPOSE (W1949, 2026-11-29): Phase 6 was chartered after the dated figures this reads, so the
+    #  Done line carries P6 and the dated figures are compared with the items outside it
+    outside_p6 = int(live.group(2)) - int(live.group(14) or 0) if live else 0
     said = re.search(r"\*\*The plan,\*\* on (\d{4}-\d{2}-\d{2}): (\d+) of (\d+) items done \(P1 (\d+)/(\d+) · "
                      r"P2 (\d+)/(\d+) · P3 (\d+)/(\d+) · P4 (\d+)/(\d+) · P5 (\d+)/(\d+)\)", flat)
     assert live and said, "the plan's figures are not both there to compare"
-    assert int(said.group(3)) == int(live.group(2)), "the notes count a different number of items"
+    assert int(said.group(3)) == outside_p6, "the notes count a different number of items"
     for i in range(5):
         s_done, s_tot = int(said.group(4 + 2 * i)), int(said.group(5 + 2 * i))
         l_done, l_tot = int(live.group(3 + 2 * i)), int(live.group(4 + 2 * i))
