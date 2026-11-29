@@ -128379,3 +128379,308 @@ def test_w1707_with_sign_in_on_a_persons_outcome_rows_reach_no_count_of_the_plat
         assert len(rows) == 1 and rows[0]["slot"] == "P4.1", (title, rows)
         assert "agentic_core/api/operational_excellence.py" in rows[0]["files"], rows[0]
         assert (rows[0]["status"], rows[0].get("closed_by")) in (("open", None), ("done", "W1707")), rows[0]
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1704 - the statistical-rigor monitor keeps a series per account, and a cycle's venture candidates are read through
+#  the entity's owner before they are cut
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1704_a_persons_rigor_figures_and_venture_candidates_are_their_own_whatever_another_person_posts_or_saves(
+        client, tmp_path, monkeypatch, request):
+    """W1704 (P5.1; a records and money round), two rows found by title. With sign-in on in this process only
+    (monkeypatch), on a made-up store of an administrator (the Owner's stand-in) and three people, A, B and C:
+    THE RIGOR MONITOR ("The statistical-rigor monitor keeps one series per metric name for every account, so a
+    person's figures are computed over another person's values"): POST /api/v1/native-ai/rigor kept one series per
+    metric name for the whole process, so a second person's first value came back with n = 4 and an interval over the
+    first person's values.
+    1. Two values are posted with sign-in off: the one person's series, as before, a series that names no account,
+       and the answer is as it was;
+    2. with sign-in on, A's values and B's canary values under the same name are each their own series: n counts the
+       poster's own values, and n, the interval and the p-value are exactly what the poster's own values give (the
+       monitor's method recomputed here), so B's values never enter A's figures nor A's B's;
+    3. the administrator's value joins the series that name no account, the two written with sign-in off (an
+       unstamped series is an administrator's, as W1694 reads an event stamped on no account), and enters no
+       person's figures; each answer says whose series it read and the bound, the method and the bound being what
+       every account reads alike (PLATFORM_WIDE);
+    4. an account removed and a new one given its name starts with no series (a series is kept under the account's
+       id as well as its name);
+    5. THE BOUND, made small here: a series keeps its newest values, and an account a bounded number of series, the
+       one posted to least recently giving way to a new name and named in the answer; nothing B does moves A's;
+    6. sign-in off again: the one monitor, the administrator's value in it, the answer as it was; the provenance chain
+       still verifies.
+    A CYCLE'S VENTURE CANDIDATES ("A cycle's venture candidates are cut to the first 40 projects and living entities
+    before the owner's view is read, so other people's records crowd out the owner's own"): real_candidates cut each
+    store to its first 40 records and then applied the entity owner's view (W1695), so 40 newer projects of another
+    person's, or 40 entities before the owner's on the living roster, crowded the owner's own out.
+    7. A makes an entity and 3 projects; B then saves 50 projects (the store is read newest first) and puts 45
+       entities on the living roster (one with a record that cannot be read) before A's second entity: A's candidates
+       panel (GET /api/v1/economy/ventures/candidates), A's cycle (POST /api/v1/economy/cycle) and the heartbeat's
+       visit (living_vsbs.operate_vsb) score A's 3 projects and A's second entity, name none of B's, and say the cut
+       left nothing of A's out; the positions sum to the budget, and §12 credits A's own live entity;
+    8. B's own entity's panel holds 40 of B's 50 projects and 40 of B's living entities, and says the cut left 10 and
+       4 of them out (the one B entry whose record cannot be read is passed over, neither scored nor counted); a
+       person's view counts what the cut leaves out when the cap is small, too;
+    9. THE FEDERATION VIEW (an administrator's entity) is cut exactly as before: the first 40 projects and the first
+       40 roster entries, in order, the entity itself left out after the cut, and its panel says what stood past it;
+    10. sign-in off: the panel and the cycle answer as they did, every person's records cut as before.
+    At teardown B's synthetic projects are removed and B's synthetic roster entries deregistered (deregistering does
+    not delete an entity; they carry no entity record but the unreadable one, which is removed)."""
+    import inspect
+    import json
+    import math
+    import os
+    import re
+    import uuid
+
+    import numpy as np
+    from scipy import stats
+
+    from agentic_core.api import native_ai as NA
+    from agentic_core.api import vsb as _vsb
+    from agentic_core.auth import core
+    from agentic_core.economy import living_vsbs as _lv
+    from agentic_core.economy import revenue as _rev
+    from agentic_core.economy import ventures as V
+    from agentic_core.projects import api as _pa
+    if not core._AUTH_DEPS_OK:
+        import pytest
+        pytest.skip("auth crypto deps not installed")
+    assert os.getenv("REAL_MONEY_ENABLED", "false").lower() != "true", "REAL_MONEY is on in this process"
+    store = tmp_path / "users.json"
+    monkeypatch.setattr(core, "_USER_STORE", store)
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    monkeypatch.delenv("ADMIN_PASSWORD", raising=False)
+    run = uuid.uuid4().hex[:6]
+    PW = f"w1704 a made-up password {run}"
+    OWNER, A, B, C = f"w1704-owner-{run}", f"w1704-a-{run}", f"w1704-b-{run}", f"w1704-c-{run}"
+
+    def account(name, role, uid=None):
+        return {"user_id": uid or f"{name}-id", "username": name, "role": role,
+                "hashed_password": core._pwd_ctx.hash(PW), "created_at": "2026-11-28T13:00:00Z", "api_keys": []}
+    admin = dict(account("admin", "admin"), hashed_password=core._pwd_ctx.hash(f"w1704 the admin's password {run}"))
+    store.write_text(json.dumps({"admin": admin, OWNER: account(OWNER, "admin"), A: account(A, "user"),
+                                 B: account(B, "user"), C: account(C, "user")}), encoding="utf-8")
+
+    def bearer(name):
+        r = client.post("/api/v1/auth/token", data={"username": name, "password": PW})
+        assert r.status_code == 200, (name, r.status_code, r.text[:200])
+        return {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+    # ══ THE RIGOR MONITOR ══════════════════════════════════════════════════════════════════════════════════
+    M = f"w1704-rate-{run}"
+    OLD_KEYS = {"metric", "value", "baseline", "n", "ci_95", "p_value", "significant", "basis", "method"}
+
+    def post(h, v, name=M):
+        r = client.post("/api/v1/native-ai/rigor", headers=h or {}, json={"metric_name": name, "value": v,
+                                                                           "baseline": 0.0})
+        assert r.status_code == 200, (name, r.status_code, r.text[:300])
+        return r.json()
+
+    def over(got, values):
+        """the figures are exactly what these values, and no others, give (the monitor's method recomputed)"""
+        n = len(values)
+        assert got["n"] == n, ("n counts values that are not the series'", got["n"], n)
+        mean, sem = float(np.mean(values)), float(stats.sem(values))
+        half = sem * float(stats.t.ppf(0.975, n - 1))
+        assert all(math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-9) for a, b in zip(got["ci_95"], (mean - half,
+                                                                                                  mean + half))), got
+        if n >= 3:
+            p = float(stats.ttest_1samp(values, 0.0)[1])
+            assert math.isclose(got["p_value"], p, rel_tol=1e-9, abs_tol=1e-300), (got["p_value"], p)
+        return got
+
+    #  1. sign-in off: the one person's series, the answer as it was
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    off = [post(None, v) for v in (50.0, 52.0)]
+    assert [o["n"] for o in off] == [1, 2] and all(set(o) == OLD_KEYS for o in off), off
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    howner, ha, hb, hc = bearer(OWNER), bearer(A), bearer(B), bearer(C)
+
+    #  2. A's values and B's canary values, under the same name: each its own series
+    a_vals, b_vals = [10.0, 10.4, 10.8], [9000.0, 9100.0, 9050.0]
+    got_a = [post(ha, v) for v in a_vals]
+    assert [g["n"] for g in got_a] == [1, 2, 3], ("A's figures count values that are not A's", [g["n"] for g in got_a])
+    got_b = [post(hb, v) for v in b_vals]
+    assert [g["n"] for g in got_b] == [1, 2, 3], ("B's figures count A's values", [g["n"] for g in got_b])
+    over(got_b[-1], b_vals)
+    a_vals.append(11.2)
+    ga = over(post(ha, 11.2), a_vals)
+    assert ga["ci_95"][1] < 100 and ga["p_value"] < 0.05, ("B's canary values are in A's figures", ga)
+
+    #  3. the administrator: the series that name no account; and an administrator's value is in no person's figures
+    go = over(post(howner, 51.0), [50.0, 52.0, 51.0])
+    a_vals.append(10.6)
+    over(post(ha, 10.6), a_vals)
+    b_vals.append(9075.0)
+    gb = over(post(hb, 9075.0), b_vals)
+    assert (ga["series_basis"], gb["series_basis"], go["series_basis"]) == (
+        NA.RIGOR_PERSON_SERIES, NA.RIGOR_PERSON_SERIES, NA.RIGOR_ADMIN_SERIES), (ga, go)
+    bound = {"values_per_series": NA.RIGOR_VALUES_PER_SERIES, "series_per_account": NA.RIGOR_SERIES_PER_ACCOUNT}
+    assert (NA.RIGOR_VALUES_PER_SERIES, NA.RIGOR_SERIES_PER_ACCOUNT) == (200, 20)
+    assert {k: ga["series_bound"].get(k) for k in bound} == bound and "200" in ga["series_bound"]["basis"], ga
+    assert list(NA.PLATFORM_WIDE) == ["POST /api/v1/native-ai/rigor: method, series_bound"] and all(
+        len(why) > 40 for why in NA.PLATFORM_WIDE.values()), NA.PLATFORM_WIDE
+    for field in ("method", "series_bound"):            # what PLATFORM_WIDE declares: every account reads it alike
+        assert ga[field] == gb[field] == go[field], field
+    assert "series_dropped" not in ga and "series_dropped" not in go
+    code = inspect.getsource(NA._rigor_series)
+    assert "user_can_access(user, None)" in code and not re.search(
+        r"""["']role["']\s*\)?\s*(==|!=|in\b)|\brole\s*(==|!=)""", code), "the administrator's rule is user_can_access's"
+
+    #  4. an account removed, and a new one given its name: it starts with no series
+    assert [post(hc, v)["n"] for v in (3.0, 4.0)] == [1, 2]
+    users = json.loads(store.read_text(encoding="utf-8"))
+    users[C] = account(C, "user", uid=f"{C}-another-id")
+    store.write_text(json.dumps(users), encoding="utf-8")
+    assert post(bearer(C), 5.0)["n"] == 1, "a new account given a removed account's name reads that account's series"
+
+    #  5. THE BOUND (made small here): newest values kept; a new name takes the place of the least recently posted
+    M2, M3 = f"w1704-two-{run}", f"w1704-three-{run}"
+    with monkeypatch.context() as m:
+        m.setattr(NA, "RIGOR_VALUES_PER_SERIES", 3)
+        m.setattr(NA, "RIGOR_SERIES_PER_ACCOUNT", 2)
+        seq = [1.0, 2.0, 4.0, 8.0, 16.0]
+        gs = [post(hb, v, M2) for v in seq]
+        assert [g["n"] for g in gs] == [1, 2, 3, 3, 3], [g["n"] for g in gs]
+        over(gs[-1], seq[-3:])
+        assert {k: gs[-1]["series_bound"].get(k) for k in bound} == {"values_per_series": 3, "series_per_account": 2}
+        b_vals = (b_vals + [9025.0])[-3:]
+        over(post(hb, 9025.0), b_vals)                   # B posts M again: M2 is now the one posted to least recently
+        g3 = post(hb, 1.5, M3)
+        assert g3["n"] == 1 and g3.get("series_dropped") == M2, ("the series posted to least recently gave no way", g3)
+        assert all("series_dropped" not in g for g in gs), "a series was dropped while the account held fewer than two"
+        assert post(hb, 2.5, M2)["n"] == 1, "a series that gave way is still held"
+        a_vals = (a_vals + [10.9])[-3:]
+        over(post(ha, 10.9), a_vals)                     # nothing B did moved A's
+
+    #  6. sign-in off again: the one monitor, with the administrator's value in it, the answer as it was
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    g_off = over(post(None, 53.0), [50.0, 52.0, 51.0, 53.0])
+    assert set(g_off) == OLD_KEYS, sorted(g_off)
+    assert client.get("/api/v1/ueg/verify").json()["chain_valid"] is True
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+
+    # ══ A CYCLE'S VENTURE CANDIDATES ═══════════════════════════════════════════════════════════════════════
+    canary = f"w1704b{uuid.uuid4().hex[:10]}"           # in B's records' titles and names
+    b_projects, synthetic, torn = [], [], []
+
+    def teardown():
+        for pid in b_projects:
+            _pa._path(pid).unlink(missing_ok=True)
+        for vid in synthetic:
+            _lv.deregister(vid)
+        for vid in torn:
+            _vsb._vsb_path(vid).unlink(missing_ok=True)
+    request.addfinalizer(teardown)
+
+    def establish(h, name):
+        r = client.post("/api/v1/genesis/establish", headers=h, json={
+            "problem": f"w1704 a repair cafe for a small town {run}", "ship_output": False, "name": name})
+        assert r.status_code == 200, (name, r.text[:300])
+        return r.json()["vsb_id"]
+
+    def panel(h, vid, top=200):
+        r = client.get("/api/v1/economy/ventures/candidates", headers=h, params={"vsb_id": vid, "top": top})
+        assert r.status_code == 200, (vid, r.status_code, r.text[:300])
+        return r
+
+    a1 = establish(ha, f"W1704 A one {run}")
+    a_projects = []
+    for i in range(3):
+        r = client.post("/api/v1/projects/", headers=ha, json={"title": f"W1704 A project {i} {run}",
+                                                              "description": "w1704", "realm": "general",
+                                                              "domain": "care"})
+        assert r.status_code == 201 and _pa._load(r.json()["id"]).owner_id == A, r.text[:300]
+        a_projects.append(r.json()["id"])
+    for i in range(50):                                 # newer than A's three: the store is read newest first
+        p = _pa.Project(owner_id=B, title=f"W1704 B project {i} {canary}", description="w1704", domain="care")
+        _pa._save(p)
+        b_projects.append(p.id)
+    for i in range(45):                                 # before A's second entity on the living roster
+        vid = f"vsb-w1704-b{i:02d}-{run}"
+        _lv.register(vid, name=f"W1704 B entity {i} {canary}", owner=B, domain="care")
+        synthetic.append(vid)
+    a2 = establish(ha, f"W1704 A two {run}")
+    b1 = establish(hb, f"W1704 B own {canary}")
+    o1 = establish(howner, f"W1704 Owner {run}")
+    torn.append(synthetic[-1])                          # past the roster's first 40: its record cannot be read
+    _vsb._vsb_path(synthetic[-1]).write_text('{"vsb_id": "w1704 torn', encoding="utf-8")
+    roster = list(_lv._load())
+    assert roster.index(a2) > roster.index(synthetic[-1]) >= 45 and len(_pa._all_projects()) >= 53, (
+        "the stores do not stand B's records before A's", roster.index(a2), len(_pa._all_projects()))
+    mine = {f"proj:{p}" for p in a_projects} | {f"vsb:{a2}"}
+    bs = {f"proj:{p}" for p in b_projects} | {f"vsb:{v}" for v in synthetic} | {f"vsb:{b1}"}
+    foreign = lambda text: [m for m in (canary, *b_projects[:3], *synthetic[:3], b1) if m in text]  # noqa: E731
+
+    #  7. A's panel, A's cycle and the heartbeat's visit: A's own, whatever B saved before them
+    r = panel(ha, a1)
+    ids = {c["id"] for c in r.json()["candidates"]}
+    assert mine <= ids and not ids & bs and foreign(r.text) == [], ("A's own records were crowded out, or B's named",
+                                                                    sorted(mine - ids), foreign(r.text))
+    assert r.json()["using_demo_candidates"] is False
+    cc = r.json()["candidates_cut"]
+    assert (cc["cap"], cc["projects_left_out"], cc["living_entities_left_out"]) == (40, 0, 0) and cc[
+        "basis"].startswith("read as this entity's owner may read them, then cut"), cc
+    R = 4000.0
+    cy = client.post("/api/v1/economy/cycle", headers=ha, json={"vsb_id": a1, "revenue": R})
+    assert cy.status_code == 200, cy.text[:300]
+    vi = cy.json()["cycle"]["venture_investment"]
+    pos = {p["id"]: p for p in vi["positions"]}
+    assert mine <= set(pos) and not set(pos) & bs and foreign(cy.text) == [], (sorted(pos), foreign(cy.text))
+    assert vi["candidates_cut"] == cc, ("the cycle's cut is not the panel's, over the same harvest", vi.get(
+        "candidates_cut"), cc)
+    assert round(sum(p["amount_wst"] for p in vi["positions"]), 2) == vi["budget_wst"] == cy.json()["cycle"][
+        "circulation"]["user_projects"]["amount_wst"] > 0, vi["budget_wst"]
+    assert pos[f"vsb:{a2}"]["funding_state"] == "funded", ("§12 does not credit A's own live entity", pos[f"vsb:{a2}"])
+    _rev.record_event(a1, "revenue", R, "marketplace_sale", ref=f"w1704-sale-{run}",
+                      note="w1704 a sale of the entity's listing (virtual WST)")
+    beat = _lv.operate_vsb(a1)
+    assert (beat or {}).get("cycle_ran") is True and foreign(json.dumps(beat)) == [], beat
+    held = V._load_portfolio()[a1]["holdings"]
+    assert all(held[i]["rounds"] == 2 for i in mine) and not set(held) & bs, ("the heartbeat's cycle", sorted(held))
+
+    #  8. B's own panel: B's own, cut at 40 of each, and what the cut left out said
+    rb = panel(hb, b1)
+    ids_b = [c["id"] for c in rb.json()["candidates"]]
+    newest_b = [f"proj:{p.id}" for p in _pa._all_projects() if p.owner_id == B][:40]
+    assert {i for i in ids_b if i.startswith("proj:")} == set(newest_b) and not set(ids_b) & mine, sorted(ids_b)[:5]
+    assert {i for i in ids_b if i.startswith("vsb:")} == {f"vsb:{v}" for v in synthetic[:40]}, "B's living entities"
+    cb = rb.json()["candidates_cut"]
+    assert (cb["cap"], cb["projects_left_out"], cb["living_entities_left_out"]) == (40, 10, 4), cb
+    assert "10 of the owner's projects and 4 of the owner's living entities" in cb["basis"], cb["basis"]
+    reader_a = V.cycle_reader(a1)[0]
+    small = {}
+    got = [c["id"] for c in V.real_candidates(exclude_vsb=a1, cap=2, user=reader_a, cut=small)]
+    newest_a = [f"proj:{p.id}" for p in _pa._all_projects() if p.owner_id == A][:2]
+    assert got == newest_a + [f"vsb:{a2}"] and small == {"cap": 2, "read_before_the_cut": True,
+                                                         "projects_left_out": 1, "living_entities_left_out": 0}, (
+        got, small)
+
+    #  9. THE FEDERATION VIEW: an administrator's entity is cut exactly as before
+    reader_o = V.cycle_reader(o1)[0]
+    fed = {}
+    every = [c["id"] for c in V.real_candidates(exclude_vsb=o1, user=reader_o, cut=fed)]
+    roster, projects = list(_lv._load()), _pa._all_projects()
+    first = [f"proj:{p.id}" for p in projects[:40]] + [f"vsb:{v}" for v in roster[:40] if v != o1]
+    assert every == first == [c["id"] for c in V.real_candidates(exclude_vsb=o1)], "the federation view's cut moved"
+    assert fed == {"cap": 40, "read_before_the_cut": False, "projects_left_out": len(projects) - 40,
+                   "living_entities_left_out": len([v for v in roster[40:] if v != o1])}, fed
+    inside = roster[0]                                  # an entity among the first 40 is left out after the cut
+    assert len([c for c in V.real_candidates(exclude_vsb=inside, user=reader_o) if c["id"].startswith("vsb:")]) == 39
+    co = panel(howner, o1).json()["candidates_cut"]
+    assert (co["projects_left_out"], co["living_entities_left_out"]) == (fed["projects_left_out"], fed[
+        "living_entities_left_out"]) and co["basis"].startswith("the federation view"), co
+
+    #  10. SIGN-IN OFF: the panel and the cycle answer as they did, every person's records cut as before
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    off_panel = panel(None, a1).json()
+    assert set(off_panel) == {"candidates", "method", "method_basis", "using_demo_candidates", "disclaimer"}, sorted(
+        off_panel)
+    assert [c["id"] for c in V.real_candidates(exclude_vsb=a1)] == [f"proj:{p.id}" for p in _pa._all_projects()[:40]] + [
+        f"vsb:{v}" for v in list(_lv._load())[:40] if v != a1]
+    adhoc = f"w1704-one-persons-{run}"
+    r = client.post("/api/v1/economy/cycle", json={"vsb_id": adhoc, "revenue": R})
+    vi_off = (r.json().get("cycle") or {}).get("venture_investment") or {}
+    assert r.status_code == 200 and vi_off.get("positions") and not {"candidates_cut", "candidates_read_as"} & set(
+        vi_off), r.text[:300]
+    monkeypatch.setenv("AUTH_ENABLED", "true")

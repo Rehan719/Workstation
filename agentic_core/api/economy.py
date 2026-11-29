@@ -2520,24 +2520,31 @@ async def venture_candidates(top: int = 8, vsb_id: str = "workstation-idbo",
     in the same bucket tie exactly, so this is an eligibility ordering, not a measured ranking. The
     curated demo set only when the platform is empty (honestly flagged). Virtual/simulated."""
     _require_economy_access(vsb_id, user)
-    from agentic_core.economy.ventures import VentureIntelligence, cycle_reader, real_candidates
+    from agentic_core.economy.ventures import VentureIntelligence, candidates_cut, cycle_reader, real_candidates
     # W442 — the harvest leaked every tenant's project titles + living enterprises to any caller;
     # scoped to what THIS user can access (the internal cycle path keeps the federation view).
     #  W1695 (FU-1992) - the cycle now reads through the entity's owner, so this reads the same view: "the ranked
     #  investment candidates the next cycle selects from" stays true when an administrator opens another person's
     #  entity. The caller is that owner or an administrator (W320 above), so it names nothing the caller cannot read;
     #  with sign-in off, and for an entity that names no owner, the reader is the caller's, as before.
+    #  W1704 - the same harvest the cycle reads, the owner's view read before the cut; with sign-in on the
+    #  answer says how many records the cut left out (counts, naming no record)
     _owner1695 = cycle_reader(vsb_id)[0]
-    vi = VentureIntelligence(real_candidates(exclude_vsb=vsb_id, user=_owner1695 or user) or None)
-    return {"candidates": vi.ranked(top),
-            "method": ("policy score: weighted sum of eligibility constants "
-                       "(outcome .30 + value .25 + benefit .20 + feasibility .15 + strategic_fit .10)"),
-            "method_basis": ("nothing here is measured: the five inputs are constants keyed on stage, "
-                             "operating history, governance and domain, so candidates in the same bucket "
-                             "share a score and their order between each other is arbitrary"),
-            "using_demo_candidates": vi.using_demo,
-            "disclaimer": ("Virtual/simulated WST. Candidates are the platform's REAL projects/VSBs with "
-                           "deterministically-derived metrics — the demo set only when the platform is empty.")}
+    _cut1704: Dict[str, Any] = {}
+    vi = VentureIntelligence(real_candidates(exclude_vsb=vsb_id, user=_owner1695 or user, cut=_cut1704) or None)
+    out = {"candidates": vi.ranked(top),
+           "method": ("policy score: weighted sum of eligibility constants "
+                      "(outcome .30 + value .25 + benefit .20 + feasibility .15 + strategic_fit .10)"),
+           "method_basis": ("nothing here is measured: the five inputs are constants keyed on stage, "
+                            "operating history, governance and domain, so candidates in the same bucket "
+                            "share a score and their order between each other is arbitrary"),
+           "using_demo_candidates": vi.using_demo,
+           "disclaimer": ("Virtual/simulated WST. Candidates are the platform's REAL projects/VSBs with "
+                          "deterministically-derived metrics — the demo set only when the platform is empty.")}
+    from agentic_core.auth.core import auth_enabled as _signin1704
+    if _signin1704():                         # W1704 - with sign-in off the answer is as it was
+        out["candidates_cut"] = candidates_cut(_cut1704)
+    return out
 
 
 class VentureReturnRequest(BaseModel):

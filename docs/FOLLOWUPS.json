@@ -30680,10 +30680,13 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1704",
       "note": "",
-      "slot_source": "P5.1: tenant isolation under sign-in, the class of FU-1994 (W1694's reviews saw it beside that row's part 1), as FU-1262 and FU-1263"
+      "slot_source": "P5.1: tenant isolation under sign-in, the class of FU-1994 (W1694's reviews saw it beside that row's part 1), as FU-1262 and FU-1263",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The statistical-rigor monitor keeps one series per metric name for every account, so a person's figures are computed over another person's values\" (its key is the id the row has where the chain lands it, found by that title). Built in W1704 (2026-11-28) and held by test_w1704. With sign-in on, POST /api/v1/native-ai/rigor (agentic_core/api/native_ai.py, _rigor_series) adds a person's value to their own series, kept in a monitor of their own under their account's name and id (so an account later given a removed account's name starts with none), and computes n, the 95% interval and the p-value over their own values only; an administrator's value (user_can_access on a record naming no one; no role is compared) joins the platform's series, the process's one monitor, which holds every series that names no account: each written with sign-in off and each written before W1704, whoever posted into it. So an unstamped series is an administrator's, as W1694 reads an event stamped on no account: no person's post reads or extends it, and no person's values are pooled with another account's (no route lists a series; it is read only as the figures a post into it answers). Administrators share the platform's series, as they share every record that names no account, so under one name every administrator's values meet there and one administrator's new name can take the place of a series another administrator posts to; the administrator's series_basis says so. With sign-in on every series a post extends is bounded (_rigor_bound: its newest RIGOR_VALUES_PER_SERIES = 200 values, and RIGOR_SERIES_PER_ACCOUNT = 20 series an account keeps, the platform's counting as one, a new name taking the place of the series posted to least recently), and the answer says whose series it read (series_basis), the bound (series_bound) and a series that gave way (series_dropped); the method and the bound, which every account reads alike, are declared in native_ai.py's PLATFORM_WIDE with why. With sign-in off the one monitor is read and the answer is as it was. The series stay in the process's memory, as before (a restart clears them). agentic_core/statistics/live_rigor_monitor.py is not changed: the STATISTICAL_VALIDATION event each validation writes still names no account, which is the row beside this one (\"The native tree run, the org cascade and the statistical check write a person's goal or mission into the provenance ledger with no account attached\"), left open. test_w1704 posts as two people and an administrator with canary values: each person's n, interval and p-value are exactly what their own values give, the administrator's are over the two values written with sign-in off and enter no person's figures, a replaced account starts with none, the bound (made small) keeps the newest values and gives way the series posted to least recently, naming it, and sign-in off is as before; 16 of W1704's 34 blinds are on the monitor."
     },
     {
       "id": "FU-2021",
@@ -30716,10 +30719,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1704",
       "note": "",
-      "slot_source": "P5.1, as FU-1992 (W1695): the isolation rows FU-1262 and FU-1263 (W1075, W1077) are this item's, and this is how far the owner's view of a cycle's candidates reaches"
+      "slot_source": "P5.1, as FU-1992 (W1695): the isolation rows FU-1262 and FU-1263 (W1075, W1077) are this item's, and this is how far the owner's view of a cycle's candidates reaches",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A cycle's venture candidates are cut to the first 40 projects and living entities before the owner's view is read, so other people's records crowd out the owner's own\" (its key is the id the row has where the chain lands it, found by that title). Built in W1704 (2026-11-28) and held by test_w1704. agentic_core/economy/ventures.py real_candidates applies the reader's view before the cut: a reader who may read only some records (a person, by user_can_access, as W1695's cycle_reader hands it the entity's owner) is given up to 40 of the projects and up to 40 of the living entities they may read, in the stores' own order (projects newest first, the living roster in its order), whatever other people's records stand before them, and an entry or entity record that cannot be read is passed over in that view rather than ending the harvest. The federation view (no reader, sign-in off, or an administrator: user_can_access on a record naming no one) is cut exactly as before, the first 40 of each store in the same order with the entity itself left out after the cut. The cut is kept and says how many it left out: real_candidates fills a cut dict and candidates_cut() says it, as candidates_cut in the cycle's venture_investment (agentic_core/economy/metabolism.py, on both paths that run a cycle: POST /api/v1/economy/cycle and the heartbeat's rotation) and in GET /api/v1/economy/ventures/candidates (agentic_core/api/economy.py), with sign-in on only, as counts and the cap naming no record (a person's of the owner's own records, the federation view's of every person's). With sign-in off every answer is as it was. No money figure moves (the split, the platform fee, the Capital Fund's posting and the venture budget come before the stage and read no candidate); which positions the budget goes to does, so §12 now credits an owner's own live entities that stand past the roster's first 40. test_w1704 puts 50 of B's projects and 45 of B's living entities (one whose record cannot be read) before A's own: A's candidates panel, A's cycle and the heartbeat's visit score A's 3 projects and A's second entity and name none of B's, the positions sum to the budget and A's own live entity is credited; B's panel holds 40 of each and says 10 and 4 were left out; an administrator's entity is cut exactly as before and says what stood past the cut; sign-in off is as before; 18 of W1704's 34 blinds are on the candidates. Not done here, and registered by w1704_part2_apply.py (by title): the demo set's sentence this row's why names (\"With sign-in on, the venture candidates panel says the demo set is shown only when the platform is empty, while it stands in whenever none of the records the entity's owner may read is a candidate\"), which no longer follows from the cut and still holds for a person whose own records hold no candidate; and the federation view's harvest, which one entity record that cannot be read among the roster's first 40 still ends (\"One entity record that cannot be read among the living roster's first 40 ends the federation view's harvest of venture candidates there, so the entities after it are not scored\"), kept as it was as this row's ACCEPT asked."
     },
     {
       "id": "FU-2023",
@@ -31062,6 +31068,43 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P5.9, as the pack's row (W1683): the pack's records of what the pages give, for a calendar of what is owed and when that computes no tax and files nothing, are that item's clause 4"
+    },
+    {
+      "id": "FU-2040",
+      "title": "With sign-in on, the venture candidates panel says the demo set is shown only when the platform is empty, while it stands in whenever none of the records the entity's owner may read is a candidate",
+      "why": "Found in W1704 (2026-11-28) and registered by its review 1. GET /api/v1/economy/ventures/candidates (agentic_core/api/economy.py) answers every caller with the disclaimer \"the demo set only when the platform is empty\", and the economy page (apps/workstation-superapp/src/pages/enterprise/EconomyOperations.tsx) labels the set \"DEMO SET (platform has no real candidates yet)\". With sign-in on the harvest is read through the entity's owner (W442 for the panel, W1695 for the cycle, and since W1704 before the cut), so the curated demo set stands in whenever none of the projects and living entities the owner may read is a candidate, while other people's records stand on the platform: probed in W1704's review 1, a person's new entity's panel showed the demo set under that sentence with three of another person's projects in the store. Before W1704 the cut caused it too (the venture cut's row says so); W1704 closes the cut and leaves the sentence. With sign-in off the harvest is the whole platform and the sentence is true. Nothing is named or credited to another person. ACCEPT: with sign-in on the panel's answer says why the demo set stands in (none of the records the entity's owner may read is a candidate) and the page shows that reason in place of \"platform has no real candidates yet\"; with sign-in off both say what they say now; the page's rendered test holds both.",
+      "source": "W1704 review 1 (the venture cut's row: what W1704 leaves not done, 2026-11-28)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/economy.py",
+        "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1, as the venture cut's row (\"A cycle's venture candidates are cut to the first 40 projects and living entities before the owner's view is read, so other people's records crowd out the owner's own\", W1695, W1704): what the harvest of a cycle's venture candidates reads and says, under sign-in and without it",
+      "tier": 1
+    },
+    {
+      "id": "FU-2041",
+      "title": "One entity record that cannot be read among the living roster's first 40 ends the federation view's harvest of venture candidates there, so the entities after it are not scored",
+      "why": "Found in W1695's review 2 (2026-11-28; noted there for the coordinator, not registered) and registered by W1704's review 1. real_candidates (agentic_core/economy/ventures.py) reads the living roster's first 40 entries in the federation view (sign-in off, an administrator's entity, and an entity whose record names no owner) inside one try around the whole loop, and _load_vsb raises on a record that cannot be read (torn JSON), so the harvest of living entities ends at that entry: the readable entities after it among the first 40 are neither scored nor credited by the §12 reinvestment. Probed in W1704's review 1 with sign-in off: a torn record first on a roster of three gave no living candidate, the two readable entities after it included. The cycle's venture stage (on the route and the heartbeat's rotation) and GET /api/v1/economy/ventures/candidates read the same harvest, and candidates_cut (W1704, sign-in on) counts only what stood past the cut, so the entities the torn record stopped are said nowhere. W1704 passes such a record over in a person's view and keeps the federation view exactly as it was, as the venture cut's row asked. Nothing is named or credited to another person, and no money figure moves (the budget goes to what was scored, or to the demo set, which credits no one). ACCEPT: in the federation view an entry or entity record that cannot be read is passed over and the harvest goes on, the roster's first 40 entries otherwise cut as today; the answer says how many could not be read; a guard puts a torn record before readable entities among the first 40, with sign-in off and for an administrator's entity.",
+      "source": "W1704 review 1 (the venture cut's row: what W1704 leaves not done, 2026-11-28)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/economy/ventures.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1, as the venture cut's row (\"A cycle's venture candidates are cut to the first 40 projects and living entities before the owner's view is read, so other people's records crowd out the owner's own\", W1695, W1704): what the harvest of a cycle's venture candidates reads and says, under sign-in and without it",
+      "tier": 2
     }
   ],
   "routes": [
