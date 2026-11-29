@@ -915,11 +915,13 @@ class NativeOrchestrator:
 
     async def orchestrate_tree(self, goal: str, context: str = "", max_parallel: int = 4,
                                prefer_external: bool = False, timeout: float = 30.0,
-                               user_text: Optional[str] = None) -> Dict[str, Any]:
+                               user_text: Optional[str] = None, account: Optional[str] = None) -> Dict[str, Any]:
         """Plan + run an autonomous workflow TREE for a goal — the living-organism cascade: the goal is
         decomposed into a dependency tree, executed IN-HOUSE-FIRST per node with PARALLEL branches,
         biomimetically mediated (immune-throttled parallelism + biobus nervous signals + the learning
-        loop via complete()). Every node reports which OWNED resource served it; never fabricated."""
+        loop via complete()). Every node reports which OWNED resource served it; never fabricated.
+        W1705 - `account`: the signed-in account the run is for, as the route read it (agentic_core/api/ueg.py,
+        account_to_stamp); the run's ledger event, which carries the goal, is written under it."""
         nodes, planner = await self._plan_tree_adaptive(goal, timeout)
         by_id = {n["id"]: n for n in nodes}
         threat = self._immune_threat()
@@ -1194,6 +1196,9 @@ class NativeOrchestrator:
         ueg_hash = None
         try:
             from agentic_core.ueg.registry import ueg_ledger
+            #  W1705 - WHOSE RUN IT IS. A run for a signed-in account is written under it, stamped actor_verified, its
+            #  own label kept as actor_process, so GET /api/v1/ueg/recent lists the goal back to that person and to an
+            #  administrator only; a run for no account (sign-in off, or a caller holding none) is written as before
             ueg_hash = await ueg_ledger.log_event("native.tree.run", {
                 "goal": (goal or "")[:200],
                 "node_count": len(nodes),
@@ -1202,7 +1207,8 @@ class NativeOrchestrator:
                 "any_external": any_external,
                 "qms_passed": (governance or {}).get("qms_passed"),
                 "decision": (decision or {}).get("recommendation"),
-            }, actor="native.tree")
+            }, **({"actor": account, "actor_verified": True, "actor_process": "native.tree"} if account
+                  else {"actor": "native.tree"}))
         except Exception:
             ueg_hash = None
 

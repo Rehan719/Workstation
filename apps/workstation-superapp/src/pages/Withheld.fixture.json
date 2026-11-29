@@ -1504,7 +1504,7 @@
      "checkpoint": 1
     }
    },
-   "events_basis": "the events that name an entity of yours; the summary counts the whole ledger"
+   "events_basis": "the events that name an entity of yours, and those the server stamped as asked for by you; the count is of all of these, and the summary counts the whole ledger"
   }
  },
  "verify_admin": {
@@ -1633,7 +1633,7 @@
      "checkpoint": 1
     }
    },
-   "events_basis": "every event: an administrator reads the whole ledger"
+   "events_basis": "every event: an administrator reads the whole ledger, and the count is of every event"
   }
  },
  "proposals": {

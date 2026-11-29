@@ -30753,11 +30753,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1705",
       "note": "",
       "slot_source": "P5.1, as FU-1994 (W1672 review 2, W1694, W1698): a store a signed-in person's words reach is the isolation rows' kind",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The native tree run, the org cascade and the statistical check write a person's goal or mission into the provenance ledger with no account attached\". Built in W1705 (2026-11-28) and held by test_w1705. With sign-in on, the native tree run (agentic_core/ai/native/orchestrator.py, orchestrate_tree's account, from POST /api/v1/native-ai/tree and from the business plan's POST /api/v1/business-plan/objective/{oid}/orchestrate), the org cascade (agentic_core/api/swarm.py, POST /api/v1/swarm/cascade) and the statistical check (agentic_core/statistics/live_rigor_monitor.py, from POST /api/v1/native-ai/rigor, whatever series W1704 reads for the caller) write the event carrying a person's goal, mission or metric under the signed-in account the route read (agentic_core/api/ueg.py, account_to_stamp: request_owner_id, never a name the request carries), stamped actor_verified as W1694 stamps POST /api/v1/ueg/log, the writer's own label (native.tree, AI CEO, SYSTEM) kept as actor_process, a label that decides nothing (agentic_core/ueg/logger.py writes it into the hashed payload only when given; GET /api/v1/ueg/recent lists it). GET /api/v1/ueg/recent lists each person their own runs and none of another's, and an administrator every one; an entry stamped on no account - written before W1705, or with sign-in off - is an administrator's, as W1694 reads it. With sign-in off every event is written as before. The statistical check's series is kept per account since W1704 (which lands before this round and builds the row beside this one, \"The statistical-rigor monitor keeps one series per metric name for every account, so a person's figures are computed over another person's values\"); this row is its ledger event's account. A cascade another route runs in code (an entity's repository cascade, a contract delivery, a composition's run) holds no account (W829) and is written as before, stamped on none: registered by W1705 part 2 as its own low row, by title (\"A cascade another route runs in code, and the resource fabric's gate requisition, write a signed-in person's mission or action into the ledgers stamped on no account\")."
     },
     {
       "id": "FU-2024",
@@ -30771,11 +30774,14 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1705",
       "note": "",
       "slot_source": "P5.1, as FU-1994 (W1672 review 2, W1694, W1698): a store a signed-in person's words reach is the isolation rows' kind",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"POST /api/v1/gaas/intercept records a caller's action in the constitutional ledger naming no caller or entity\". Built in W1705 (2026-11-28) and held by test_w1705. With sign-in on, POST /api/v1/gaas/intercept (agentic_core/api/constitutional_gaas.py) reads the signed-in account and hands the interceptor a stamp (_caller_stamp: `by`, the account as the server read it, stamped by_verified, and the entities the payload names that W1075's entity_for_caller reads as the caller's own, under vsb_id); agentic_core/gaas/v5/uci_v16_omega.py's intercept writes it into every event of that interception (a checkpoint, a policy halt, a guardrail's withholding, a failure). A name the request carries - a by, an actor, a claimed by_verified, another person's entity - is recorded nowhere, and another person's entity is answered as an id that names none is; the answer says what was recorded (recorded_by, recorded_by_verified, recorded_for_entities, recorded_basis). GET /api/v1/gaas/ueg/events lists a person the events the server stamped as asked for by them (by with by_verified; a Change Control decision only on a change they may see, W1077's rule, since POST /api/v1/cca/{cca_id}/review reads no owner - W1705 review 1) beside their own entities' events, never one naming another person's entity, and so does GET /api/v1/evidence/graph (agentic_core/api/integration_surface.py, the same rule); a `by` no server stamped is a label; an event stamped before W1705, or with no stamp, is an administrator's. With sign-in off, and for the resource fabric's in-process requisition, which holds no account, every event and answer is as before (registered by W1705 part 2 with the cascade's other doors). Beside it, one account's prohibited intent trips the gate's shared breaker for every account: registered by W1705 part 2 as its own low row, by title (\"With sign-in on, one account's prohibited intent trips the constitutional gate's shared breaker, which then halts every account's POST /api/v1/gaas/intercept until an administrator resets it\")."
     },
     {
       "id": "FU-2025",
@@ -30789,11 +30795,14 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1705",
       "note": "",
       "slot_source": "P5.1, as FU-1994 (W1672 review 2, W1694, W1698): a store a signed-in person's words reach is the isolation rows' kind",
-      "tier": 1
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The Constitution page shows \"latest N of M events\" where M counts the whole ledger and N a person's own, and does not show the events' basis\". Built in W1705 (2026-11-28) and held by test_w1705 and the pages' rendered tests. With sign-in on, GET /api/v1/gaas/ueg/events counts the set its listing is taken from (events_total: a person's own events, every event for an administrator; null when the ledger cannot be read whole) beside the summary's whole ledger, says whose they are (events_basis) and gives each event its basis (event_basis: why it is the caller's, or for an administrator who asked for it). apps/workstation-superapp/src/pages/governance/ConstitutionalUI.tsx reads M in \"latest N of M events\" from events_total, so N and M count one set, and shows events_basis, each event's basis and, for a person none of whose events is in a ledger that holds some, that the ledger holds events and none is listed (never \"No constitutional events logged yet\"); GovernanceHub.tsx's event log does the same. ConstitutionalUI.test.tsx and GovernanceHub.test.tsx gain narrowed cases built from the route's own sentences, on purpose; test_w1694's pin on a person's key set moves, on purpose. With sign-in off the answer, the count and the pages are as before."
     },
     {
       "id": "FU-2026",
@@ -31153,6 +31162,46 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P5.13, as FU-2006 and FU-1985 (decision 17 of the assessment, accepted 2026-11-27): an explicit ask for Care-tool output through a general route meets the Care form's checks or is sent to the Care page",
+      "tier": 2
+    },
+    {
+      "id": "FU-2044",
+      "title": "A cascade another route runs in code, and the resource fabric's gate requisition, write a signed-in person's mission or action into the ledgers stamped on no account",
+      "why": "Found in W1705 (2026-11-28). W1705 writes the org cascade's provenance event (agentic_core/api/swarm.py, event org_cascade, carrying the mission) under the signed-in account when POST /api/v1/swarm/cascade is called, and stamps the caller on the constitutional gate's events for POST /api/v1/gaas/intercept (agentic_core/api/constitutional_gaas.py). Three routes run the cascade from code, each holding the signed-in account: an entity's repository cascade (agentic_core/api/vsb.py, run_repo_cascade), a contract delivery (agentic_core/api/economy.py, deliver_contract) and a composition's run (agentic_core/api/resource_fabric.py, run_composition); each passes no user (W829 reads an internal call's Depends marker as nobody, and the spine's tests replace the cascade with doubles that take the request only), so the event carrying the mission - the entity's, the client's brief or the composition's objective - is stamped on none. The resource fabric's gaas_v5 requisition calls gaas_intercept in process with no account (_run_real_resource_handler holds none), so the gate's events for a composition's action name no caller. With sign-in on each is an administrator's to read: nothing reaches another person, and the person it ran for does not read it as theirs. With sign-in off nothing changes. ACCEPT: each door passes the account it holds by a way an HTTP request cannot set (the cascade's test doubles keep working), so the events are stamped as the asker's; a guard runs each door as one person and reads GET /api/v1/ueg/recent and /api/v1/gaas/ueg/events as them and as a second.",
+      "source": "W1705 (P5.1: what the provenance and constitutional ledgers record about who acted)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/swarm.py",
+        "agentic_core/api/vsb.py",
+        "agentic_core/api/economy.py",
+        "agentic_core/api/resource_fabric.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1, as FU-1994 and the rows W1705 builds (W1694, W1698, W1705): a store a signed-in person's words reach is the isolation rows' kind",
+      "tier": 2
+    },
+    {
+      "id": "FU-2045",
+      "title": "With sign-in on, one account's prohibited intent trips the constitutional gate's shared breaker, which then halts every account's POST /api/v1/gaas/intercept until an administrator resets it",
+      "why": "Found in W1705 (2026-11-28), beside the intercept row it builds. POST /api/v1/gaas/intercept (agentic_core/api/constitutional_gaas.py) drives one module-level interceptor, the 'sovereign-node', whose self-tuning breaker (agentic_core/gaas/v5/circuit_breaker_rl.py) is shared by every caller and by the resource fabric's gaas_v5 requisition. A prohibited intent label (article 11.1, e.g. delete_all) is recorded as a severe violation, which trips the breaker on the first (agentic_core/gaas/v5/uci_v16_omega.py: severe=not an escalation). Probed in process: one caller's delete_all was blocked, and the next caller's harmless intent was answered halted, with the first trip's reason. The breaker's other two trips are shared the same way: the violations counted in its one window (violation_trip_count) and the error rate over every caller's attempts, so different accounts' violations and failures add up to one trip; and a reviewer's account may intercept (W1705 review 1 probed it: 200), so an invited tester can halt it too. So with sign-in on one account halts the gate for every account until an administrator resets it (POST /api/v1/gaas/breaker/reset, an administrator's). Since W1705 each halted attempt is recorded under its own caller, so the trip names no one and a person reads only their own halted attempts. With sign-in off the one person's node is theirs. ACCEPT: one account's refused intents and failures halt no other account's and count toward no other account's trip (a breaker per account, or a trip that halts the account that tripped it), the fabric's requisition included, the shared figures on GET /api/v1/gaas/status saying whose they are; a guard trips it as one person, by a severe intent and by the count, and intercepts as a second.",
+      "source": "W1705 (P5.1: what the provenance and constitutional ledgers record about who acted)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/constitutional_gaas.py",
+        "agentic_core/gaas/v5/circuit_breaker_rl.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1, as FU-1994 and the rows W1705 builds (W1694, W1698, W1705): a store a signed-in person's words reach is the isolation rows' kind",
       "tier": 2
     }
   ],

@@ -1349,9 +1349,16 @@ async def cascade_orchestration(req: CascadeRequest,
         governance = {"status": "ungoverned", "arms_length": True, "error": str(exc)}
 
     # ── §6: seal the full org delivery into the UEG hash-chained provenance ledger (verifiable in-house).
+    #  W1705 - WHOSE CASCADE IT IS. The event carries the mission: a cascade run for a signed-in account over this route
+    #  is written under it (account_to_stamp), stamped actor_verified, the AI CEO kept as actor_process, so GET
+    #  /api/v1/ueg/recent lists it back to that person and an administrator only. A cascade another route runs in code
+    #  (a VSB's repository cascade, a contract delivery, a composition's org cascade) passes no user (W829), so it holds
+    #  no account and its event is written as before, stamped on none: an administrator's to read.
     ueg_hash = None
     try:
         from agentic_core.ueg.registry import ueg_ledger
+        from agentic_core.api.ueg import account_to_stamp
+        _for1705 = account_to_stamp(user if isinstance(user, dict) else None)
         ueg_hash = await ueg_ledger.log_event("org_cascade", {**_reply_evidence(provenance['served_by']), 
             "run_id": run_id, "mission": req.mission[:200], "domain": req.domain,
             "tiers": ["chief", "board", "ceo", "csuite", "coe", "bto", "build_to_order"],
@@ -1363,7 +1370,8 @@ async def cascade_orchestration(req: CascadeRequest,
             "delivery_coverage": quality.get("delivery_coverage"),
             "compliance_overall": (quality.get("compliance") or {}).get("overall"),   # §11 (W287)
             "fabric_requisitioned": [f["resource"] for f in fabric_requisitions],
-        }, actor="AI CEO")
+        }, **({"actor": _for1705, "actor_verified": True, "actor_process": "AI CEO"} if _for1705
+              else {"actor": "AI CEO"}))
     except Exception:
         pass
 

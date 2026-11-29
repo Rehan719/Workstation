@@ -335,7 +335,8 @@ def evidence_graph(user: dict | None = Depends(get_current_user)):
     sent it, and every account was given the last 40. With sign-in on a person is given the nodes of the events of
     their own entities, as GET /api/v1/gaas/ueg/events gives them (constitutional_gaas._callers_events), joined only
     where one is the next link of the other in the chain; an administrator every node. With sign-in off every node,
-    as before."""
+    as before. W1705 - by the same rule, the events the server stamped as asked for by the person are theirs too (their
+    own intents, which the gate records naming them)."""
     from agentic_core.auth.core import auth_enabled
     everyone = user_can_access(user, None)
     try:
@@ -356,8 +357,8 @@ def evidence_graph(user: dict | None = Depends(get_current_user)):
     out = {"nodes": graph_nodes, "edges": edges, "source": "gaas.v5 UEG (hash-chained)"}
     if auth_enabled():
         out["nodes_basis"] = ("every event: an administrator reads the whole ledger" if everyone else
-                              "the events that name an entity of yours, an edge only where one is the next link of "
-                              "the other in the chain")
+                              "the events that name an entity of yours, and those the server stamped as asked for by "
+                              "you, an edge only where one is the next link of the other in the chain")
     return out
 
 

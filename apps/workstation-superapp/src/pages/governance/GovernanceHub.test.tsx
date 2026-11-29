@@ -46,6 +46,17 @@ const stat = (label: string) => screen.getByText(label).parentElement?.querySele
 const failures = () => screen.queryAllByTestId('read-failure').map(e => e.textContent);
 const ev = captured.events.events[0];
 const eventRow = `${String(ev.data?.type ?? 'event')} · ${ev.id}`;
+//  W1705 - the answer GET /api/v1/gaas/ueg/events gives a signed-in person (test_w1705 holds these keys on
+//  the route): their own events, each with its basis, counted over the same set beside the whole ledger's summary
+const NARROWED_BASIS = 'the events that name an entity of yours, and those the server stamped as asked for by you; the count is of all of these, and the summary counts the whole ledger';
+const EVENT_BASIS = 'you asked for it, as the server stamped your account';
+const narrowed = (listed: typeof captured.events.events) => ({
+  ...captured.events,
+  events: listed.map(e => ({ ...e, event_basis: EVENT_BASIS })),
+  summary: { ...captured.events.summary, total_events: 61 },
+  events_total: listed.length,
+  events_basis: NARROWED_BASIS,
+});
 
 describe('GovernanceHub (audit), rendered against the ledger and proposal routes\' own answers', () => {
   afterEach(() => {
@@ -80,6 +91,20 @@ describe('GovernanceHub (audit), rendered against the ledger and proposal routes
       'Could not read the event log — Failed (HTTP 502): the event index did not answer'));
     expect(await screen.findByText('Event log unavailable — it could not be read, so this is not a log of none.')).toBeTruthy();
     await waitFor(() => expect(stat('UEG Events')).toBe(String(captured.verify.events)));
+  });
+
+  it('with sign-in off an event says no basis; in a person\'s narrowed log each event says its own', async () => {
+    serve();
+    const a = mount();
+    expect(await screen.findByText(eventRow)).toBeTruthy();
+    expect(screen.queryAllByTestId('event-basis')).toEqual([]);
+    a.unmount();
+
+    serve({ [EVENTS]: ok(narrowed(captured.events.events)) });
+    mount();
+    expect(await screen.findByText(eventRow)).toBeTruthy();
+    expect(screen.getAllByTestId('event-basis').map(p => p.textContent)).toEqual(
+      captured.events.events.map(() => EVENT_BASIS));
   });
 
   it('a refused read of the proposals is not shown as none', async () => {

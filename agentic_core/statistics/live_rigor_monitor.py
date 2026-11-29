@@ -30,7 +30,8 @@ class LiveRigorMonitor:
         self.ci_level = 0.95
         self.metric_history: Dict[str, List[float]] = {}
 
-    async def validate_metric(self, metric_name: str, current_value: float, baseline: float) -> Dict[str, Any]:
+    async def validate_metric(self, metric_name: str, current_value: float, baseline: float,
+                              account: Optional[str] = None) -> Dict[str, Any]:
         series = self.metric_history.setdefault(metric_name, [])
         series.append(current_value)
         n = len(series)
@@ -79,7 +80,11 @@ class LiveRigorMonitor:
             "timestamp": datetime.now(UTC).isoformat(),
         }
 
-        await self.ueg.log_event("STATISTICAL_VALIDATION", result)
+        #  W1705 - WHOSE CHECK IT IS. `account`, the signed-in account the route read (agentic_core/api/ueg.py,
+        #  account_to_stamp): the validation, which carries the metric the caller named, is written under it, stamped
+        #  actor_verified, the monitor's own label kept as actor_process; with no account, as before
+        await self.ueg.log_event("STATISTICAL_VALIDATION", result, **(
+            {"actor": account, "actor_verified": True, "actor_process": "SYSTEM"} if account else {}))
         return result
 
     def _compute_ci(self, data: List[float]) -> Optional[Tuple[float, float]]:
