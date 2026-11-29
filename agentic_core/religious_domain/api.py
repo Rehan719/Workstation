@@ -1657,6 +1657,43 @@ async def qep_lessons(passage: str, user: dict | None = Depends(get_current_user
         raise HTTPException(status_code=503, detail=f"{e}. No lesson is listed in its place.")
 
 
+#  W1775 and W1776 (merged round M29; P5.17) - HOLD H27, THE QURAN PLATFORM'S DEVICE FEATURES.
+#  Hearing yourself (a recording made, replayed and discarded in the learner's own browser tab), the offline copy (the
+#  Tanzil text, and with the learner's opt-in their own record, encrypted on the device), high contrast and a local
+#  practice reminder are built and held from the public: they open for one of the Owner's review accounts only
+#  (agentic_core/holds.py is_open), never for a child's account (the children's tools stay closed), and with sign-in
+#  off for no one. Each runs in the browser alone: this answer is the hold's decision and the sentences the page shows,
+#  and it keeps nothing. Nothing on this platform receives, keeps, compares or scores a learner's recording.
+HEAR_YOURSELF_SAID = "Your recording stays in this browser tab and is never sent or kept; nothing scores it."
+OFFLINE_SAID = ("Keep the text for offline use: the Arabic text you read is kept on this device as the server gave it, "
+                "with its credit to the Tanzil Project and its copyright notice, unchanged (its register row permits "
+                "verbatim copies on those conditions); no translation and no audio is kept. Once your opt-in stands, "
+                "your own schedule and cards are kept too, encrypted on this device, for reading only. Remove the "
+                "offline copy deletes all of it. Nothing is sent to anyone.")
+REMINDER_SAID = ("The reminder is shown by this browser, at the time and on the days you choose, only while a tab of this "
+                 "platform is open, and only once you allow notifications. No server sends it, and nothing is sent to "
+                 "anyone. It is off until you turn it on.")
+DEVICE_HELD = ("Hearing yourself, the offline copy, high contrast and the practice reminder are built and held from the "
+               "public until the Owner releases them; they are on for the Owner's review accounts only, and never for "
+               "a child's account.")
+
+
+@router.get("/device-features", dependencies=_ASKS)
+async def qep_device_features(user: dict | None = Depends(get_current_user)):
+    from agentic_core import holds as _holds
+    who = user if isinstance(user, dict) else None
+    from agentic_core.auth import core as _core
+    #  review 1: a child's account in every shape the platform marks one (child mode or a child record), as the sign-in does
+    child = who is not None and (isinstance(who.get("child"), dict) or _core.is_child_account(who))
+    opened = who is not None and not child and _holds.is_open("H27", who)
+    said = {"hold": "H27", "open": bool(opened), "said": _holds.BAND if opened else DEVICE_HELD,
+            "basis": ("the holds register's row H27, decided for the account signed in by the server; the features "
+                      "run in the browser alone, and this answer keeps nothing")}
+    if opened:
+        said.update(hear_yourself_said=HEAR_YOURSELF_SAID, offline_said=OFFLINE_SAID, reminder_said=REMINDER_SAID)
+    return said
+
+
 _SIMILAR_MAX_SURAHS = 3
 
 

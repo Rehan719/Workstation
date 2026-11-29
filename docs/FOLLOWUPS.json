@@ -29185,8 +29185,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1775",
       "note": "",
       "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a first-release round of P5.17, the Quran platform's item; no route claims the Quran platform's files",
       "tier": 3,
@@ -29195,7 +29195,11 @@
         "file": "apps/workstation-superapp/src/components/QEPStudio.tsx",
         "by": "W1730",
         "on": "2026-11-29"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No local record-and-replay exists beside the reference player (restart round R6, P5.17 clause 2)\". Built in W1775 (merged round M29, with W1776; 2026-11-29; the brief W1775): components/HearYourself.tsx, drawn only beside the reference player on the review card, records the learner at the click on Start only (getUserMedia, MediaRecorder), keeps the take in the component's memory as one Blob, never sent, written to browser storage, a cache or a database, and drops it on Discard and when the card closes; an on-device level meter (AnalyserNode RMS) offers the next word of the text shown after a set quiet, with no speech model, no transcription and no comparison; nothing scores it, and the sentence beside it is the server's. Held by hold H27 (GET /api/v1/qep/device-features: the Owner's review accounts only, never a child's account). test_w717 narrowed on purpose: the listening APIs are allowed in that one component, and banned on every other file of the Quran platform's surface; the religion hub's coach shows the answer's credit as the studio does, and /tajweed/analyse compares written text only. Held by test_w1775_a_learner_hears_themselves_on_the_device_only_and_nothing_listens_anywhere_else and the rendered tests HearYourself.test.tsx (microphone denied, record, replay and discard with no network or store call, the card closed, the quiet) and qep/OfflinePack.test.tsx (held: no recorder).",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1927",
@@ -29357,8 +29361,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1775",
       "note": "",
       "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a later item of the restart, not first release; no route claims the Quran platform's files",
       "tier": 3,
@@ -29367,7 +29371,11 @@
         "file": "apps/workstation-superapp/src/pages/Settings.tsx",
         "by": "W1730",
         "on": "2026-11-29"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No offline pack exists, nor a high-contrast or reminder control (restart later item e)\". Built in W1776 (merged round M29, with W1775; 2026-11-29; the brief W1776): public/sw.js, registered by lib/offlinePack.ts only at the learner's click on the studio's \"Keep the text for offline use\", keeps the answers of the three text routes for exactly the editions the Tanzil row covers (docs/SOURCES.json tanzil-text-licence permits verbatim copies with its credit and notice, which every answer carries unchanged) and the app's own built files; no translation, audio or other route. With the opt-in standing, the learner's own record is kept encrypted on the device (AES-GCM, a key the browser cannot export, IndexedDB) and read back read-only for the same uid and account only; another account's copy is removed unread; no change is queued offline (registered as its own row). \"Remove the offline copy\" deletes the cache, the record and the worker. Settings gains high contrast (lib/highContrast.ts and index.css: every text pair at 7:1 or more) and a practice reminder the browser shows while a tab is open (lib/reminders.ts: off by default, notifications asked for at its click only, no request made), each saved with the preferences. The privacy facts list the cache, the database and the worker. Held by hold H27, and by test_w1776_the_offline_pack_keeps_only_what_is_licensed_and_the_learners_own_record_and_contrast_and_reminders_are_the_learners and the rendered tests qep/OfflinePack.test.tsx and pages/Settings.learner.test.tsx.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1934",
@@ -33657,6 +33665,42 @@
       "note": "",
       "slot_source": "P5.9 (an entity's money on paper): the economy holds' titles",
       "tier": 2
+    },
+    {
+      "id": "FU-2126",
+      "title": "A change made on the Quran platform while offline is not kept to send once the network and the same sign-in return",
+      "why": "Found in W1776 (merged round M29, 2026-11-29). The offline copy (lib/offlinePack.ts, components/qep/OfflinePackOffer.tsx) shows the learner's own schedule and cards read-only when the progress cannot be read, and says that a change made then is not sent and is not kept to send later. The brief's scope 1 asked that changes queue and be sent only after sign-in returns, under the same sign-in (W1750's rule). Not built: a queue keeps a person's acts on the device and replays them later, which needs the same encryption as the record, a refusal when the account signed in has changed (lib/pageSignIn.ts), and a decision on a review made against a schedule the server has since moved. ACCEPT: a review or a trouble spot marked offline is kept encrypted, sent once online under the sign-in it was made in and refused in words under any other, and the server's answer to each is shown; held by a rendered test with a stand-in network that goes away and comes back. ALSO (review 1 of M29): with the network gone the studio cannot read hold H27's answer (GET /api/v1/qep/device-features), so it draws none of the features, the offer and the kept record included (it fails closed): the record is shown read-only only when the progress route fails while the server still answers. Reading it with the network gone needs the hold's last open answer kept for the same account, encrypted with the record, and the offer drawn from it for that account only; held by the same rendered test. ALSO (review 2 of M29): the hold is not the only read the network takes away: the studio's sign-in read (whoami) fails too, so the page takes the local uid and no opt-in, and the offer's opt-in effect would then REMOVE the kept record; the uid and the opt-in the record was kept under must be kept with it (sealed, the same account), and a kept open answer must lapse (a day) so a hold closed or a child mode set since is not outlived.",
+      "source": "W1775 (merged round M29, with W1776; 2026-11-29), found while building",
+      "found": "2026-11-29",
+      "files": [
+        "apps/workstation-superapp/src/lib/offlinePack.ts",
+        "apps/workstation-superapp/src/components/qep/OfflinePackOffer.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Quran platform's item (P5.17): found while building its restart round R6 and later item e in merged round M29"
+    },
+    {
+      "id": "FU-2127",
+      "title": "The religion hub's domain tools offer the browser's voice dictation on the page that holds the Quran studio, and nothing there says where the browser sends the voice",
+      "why": "Found in W1775 (merged round M29, 2026-11-29), by the census test_w1775 holds of every listening API in the app. pages/domains/ReligionHub.tsx draws components/DomainTool.tsx, whose components/DictateButton.tsx starts the browser's SpeechRecognition at a click; some browsers send that sound to their maker's speech service, and the button and Settings say only that the language is set on the browser. It dictates typed questions, not recitation, and is the person's own act, so it was left as it is (no Quran platform file listens, test_w717 and test_w1775 hold). ACCEPT: beside the dictation button, a sentence (the server's or the page's, one place) that the browser may send the voice to its maker's service to turn it into text, and that this platform receives only the text; or the button left out of the religion hub's tools; held by a rendered test of the hub.",
+      "source": "W1775 (merged round M29, with W1776; 2026-11-29), found while building",
+      "found": "2026-11-29",
+      "files": [
+        "apps/workstation-superapp/src/components/DictateButton.tsx",
+        "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Quran platform's item (P5.17): found while building its restart round R6 and later item e in merged round M29"
     }
   ],
   "routes": [

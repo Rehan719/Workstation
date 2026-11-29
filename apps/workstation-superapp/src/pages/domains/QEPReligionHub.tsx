@@ -109,6 +109,7 @@ interface SourcedAyah {
   basmala?: string;
   basmala_separated?: boolean | null;
   basmala_basis?: string | null;
+  credit?: string;                  // W1775 (M29) - whom the text credits, as the studio shows it (W1725)
 }
 
 const TajwidCoach = () => {
@@ -145,6 +146,8 @@ const TajwidCoach = () => {
                           className="text-[9px] font-bold text-slate-500">
                       edition {ayah.edition ?? 'not stated'} · {ayah.riwayah ? `riwayah ${ayah.riwayah}` : 'riwayah not declared'}
                     </span>
+                    {/* W1775 (M29) - the same credit the studio shows beside the text: the answer's own words */}
+                    {ayah.credit && <span data-testid="coach-credit" className="text-[9px] text-slate-500">{ayah.credit}</span>}
                   </>
                 ) : (
                   <Badge color="slate-800">{ayahErr ? 'verse unavailable' : 'retrieving verse…'}</Badge>

@@ -37,6 +37,9 @@ PUBLISHER_FILES = ("agentic_core/legal/guidance.py", "agentic_core/legal/statute
 _LOAD = re.compile(r"""<script[^>]+src\s*=\s*["']?(?:https?:)?//|<link[^>]+href\s*=\s*["']?(?:https?:)?//|"""
                    r"""@import\s+(?:url\()?["']?(?:https?:)?//|url\(\s*["']?(?:https?:)?//""", re.I)
 _SET = re.compile(r"\b(localStorage|sessionStorage)\s*\.\s*setItem\(\s*([^,]+?)\s*,")
+#  W1776 (merged round M29) - a cache opened, a database opened, a service worker registered: each by its name
+_OPEN = re.compile(r"\b(caches|indexedDB)\s*\.\s*open\(\s*([^,)]+?)\s*[,)]")
+_WORKER = re.compile(r"\bserviceWorker\s*\.\s*register\(\s*([^,)]+?)\s*[,)]")
 
 
 class Unread(Exception):
@@ -270,6 +273,7 @@ def browser_storage(root: pathlib.Path) -> Dict[str, Any]:
     store = {"localStorage": [], "sessionStorage": []}
     for (kind, key), writers in sorted(found.items()):
         store[kind].append({"key": key, "written_by": sorted(writers)})
+    store.update(_device_stores(root, src))
     server = [p.relative_to(root).as_posix() for p in sorted((root / "agentic_core").rglob("*.py"))
               if "__pycache__" not in p.parts and p.name != "privacy_facts.py" and re.search(r"set_cookie\(|Set-Cookie", p.read_text(
                   encoding="utf-8", errors="replace"))]
@@ -280,6 +284,31 @@ def browser_storage(root: pathlib.Path) -> Dict[str, Any]:
             "keys_basis": ("each key is read from the setItem call that writes it in page code (tests left out); a "
                            "key ending in * is a prefix the page completes; a new key is a difference --check reports"),
             "consent_basis": "whether any of this needs consent is the solicitor's question, not a fact measured here"}
+
+
+def _device_stores(root: pathlib.Path, src: pathlib.Path) -> Dict[str, Any]:
+    """W1776 (merged round M29) - the caches and IndexedDB databases page code and public/ open, and the service
+    workers page code registers, each by its name with the files that open or register it (tests left out)."""
+    files = [p for p in sorted(src.rglob("*")) if p.suffix in (".ts", ".tsx") and ".test." not in p.name
+             and "__tests__" not in p.parts]
+    pub = root / APP / "public"
+    files += sorted(p for p in pub.rglob("*.js") if p.is_file()) if pub.is_dir() else []
+    opened: Dict[Tuple[str, str], set] = {}
+    workers: Dict[str, set] = {}
+    for p in files:
+        text = p.read_text(encoding="utf-8", errors="replace")
+        consts = dict(re.findall(r"""(?:export\s+)?const\s+([A-Z_][A-Z0-9_]*)\s*=\s*['"]([^'"]+)['"]""", text))
+        rel = p.relative_to(root).as_posix()
+        for kind, arg in _OPEN.findall(text):
+            opened.setdefault((kind, _key(arg.strip(), consts)), set()).add(rel)
+        for arg in _WORKER.findall(text):
+            workers.setdefault(_key(arg.strip(), consts), set()).add(rel)
+    return {"caches": [{"name": n, "opened_by": sorted(w)} for (k, n), w in sorted(opened.items()) if k == "caches"],
+            "indexedDB": [{"name": n, "opened_by": sorted(w)} for (k, n), w in sorted(opened.items()) if k == "indexedDB"],
+            "service_workers": [{"script": s, "registered_by": sorted(w)} for s, w in sorted(workers.items())],
+            "device_stores_basis": ("each cache, database and worker is read from the call that opens or registers it "
+                                    "in page code and public/ (tests left out); a new one is a difference --check "
+                                    "reports")}
 
 
 def _key(arg: str, consts: Dict[str, str]) -> str:

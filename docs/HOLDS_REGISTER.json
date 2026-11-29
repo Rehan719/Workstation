@@ -367,6 +367,23 @@
    "opens_for_review_accounts": true,
    "review_note": "virtual WST only; a seat holds a display label and an account id only; every pay run still held for a person's explicit decision at Change Control",
    "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H27",
+   "what": "the Quran platform's device features: hearing yourself, the offline copy of the text and of the learner's own record, high contrast and a local practice reminder",
+   "built_by": "P5.17; W1775, W1776 (merged round M29)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/api.py",
+    "check": "_holds.is_open(\"H27\", who)",
+    "asked_by": "apps/workstation-superapp/src/lib/deviceHold.ts (GET /api/v1/qep/device-features), read by components/QEPStudio.tsx and components/qep/LearnerDeviceSettings.tsx"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the Owner's dated release, once the privacy notice says what a recording in a browser tab and a record kept on a device are",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "never for a child's account; a review account's recording stays in its tab and is never sent, kept or scored; its offline record is its own, encrypted on the device",
+   "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]
 }

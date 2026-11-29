@@ -7,6 +7,10 @@ import { whoami } from '../lib/auth';
 import { HifzPractice } from './HifzPractice';
 import { AskPerson } from './AskPerson';   // W968 (P5.14 clause 6)
 import { ReferencePlayer } from './qep/ReferencePlayer';   // W1774 (M24) - the one player, here and on the hidden-verse card
+import { HearYourself } from './HearYourself';   // W1775 (M29) - hear yourself, on this device only (hold H27)
+import { OfflinePackOffer } from './qep/OfflinePackOffer';   // W1776 (M29) - the offline copy (hold H27)
+import { readDeviceHold, HELD, type DeviceHold } from '../lib/deviceHold';   // W1775, W1776 (M29) - the server's answer
+import { forgetOwnRecord } from '../lib/offlinePack';   // W1776 (M29) - a deleted record leaves no offline copy
 
 // W439 — the REAL Quran Education Platform surface (Owner directive: QEP lives in the Religion
 // domain). Every capability here is a wired backend route that was AUDITED before wiring:
@@ -63,6 +67,9 @@ export const QEPStudio: React.FC = () => {
   const [consent, setConsent] = useState<Consent | null>(null);
   const [consentMsg, setConsentMsg] = useState('');
   const [busy, setBusy] = useState('');
+  //  W1775 and W1776 (merged round M29) - hold H27, the device features: open only where the server's answer for the
+  //  account signed in says so (the Owner's review accounts); held, nothing of them is drawn
+  const [device, setDevice] = useState<DeviceHold>(HELD);
 
   const getJson = (url: string, set: (d: any) => void) =>
     fetch(url)
@@ -107,11 +114,13 @@ export const QEPStudio: React.FC = () => {
     apiJson('/api/v1/qep/consent').then((d: any) => setConsent(d && d.needed ? d : null)).catch(e => setConsentMsg(errorMessage(e)));
   };
   useEffect(() => { if (signedIn) loadConsent(); }, [signedIn]);
+  useEffect(() => { void readDeviceHold().then(setDevice); }, [signedIn]);   // W1775, W1776 (M29) - hold H27
   const consentAct = async (act: 'opt-in' | 'withdraw') => {
     setConsentMsg('');
     try {
       const d: any = await apiJson(`/api/v1/qep/consent/${act}`, { method: 'POST', body: act === 'opt-in' ? { wording_hash: consent?.wording_hash } : {} });
       setConsent(d);
+      if (act === 'withdraw') void forgetOwnRecord();   // W1776 (M29) review 1 - a withdrawn opt-in leaves no offline copy
       setConsentMsg(String(d.opted_in_basis ?? ''));
     } catch (e) { setConsentMsg(errorMessage(e)); }
   };
@@ -136,6 +145,7 @@ export const QEPStudio: React.FC = () => {
     try {
       const out: any = await apiJson(`/api/v1/qep/learner/${encodeURIComponent(uid ?? LOCAL_UID)}`, { method: 'DELETE' });
       setRecordMsg(`${out.basis}${(out.removed ?? []).length ? `: ${out.removed.join(', ')}` : ''}`);
+      void forgetOwnRecord();   // W1776 (M29) - and the copy of it kept on this device, if any
       loadCore();
     } catch (e) { setRecordMsg(errorMessage(e)); }
   };
@@ -266,6 +276,11 @@ export const QEPStudio: React.FC = () => {
     <div className="space-y-6">
       {loadErrs.length > 0 && (
         <p role="alert" data-testid="qep-sections-unread" className="text-amber-400 text-[10px] font-bold">{loadErrs.length} section(s) failed to load — {loadErrs.slice(0, 2).join(' · ')}</p>
+      )}
+      {/* W1776 (M29) - the offline copy, offered here only; the learner's own record only under their opt-in */}
+      {device.open && (
+        <OfflinePackOffer uid={uid} said={device.offline_said ?? ''} optedIn={consent ? consent.opted_in : (signedIn ? null : false)}
+          progress={progress} progressUnread={!progress && loadErrs.length > 0} onCopy={rec => setProgress(rec)} />
       )}
 
       {/* W685 (OWNER RULING 2026-10-12) — A LEARNER SEES THEIR OWN PROGRESS, NEVER A RANK. The ranking of learners
@@ -457,6 +472,8 @@ export const QEPStudio: React.FC = () => {
                 <p data-testid="review-juz-page" className="text-[9px] text-slate-600 mb-2">juz {reviewAyah.juz ?? 'not given'} · page {reviewAyah.page ?? 'not given'} · {reviewAyah.juz_page_basis}</p>
               )}
               <ReferencePlayer verseRef={reviewRef} shownWords={shownWords} onLit={setLitWord} />
+              {/* W1775 (M29) - beside the player only: the learner hears themselves; kept in this tab, never sent or scored */}
+              {device.open && <HearYourself key={reviewRef} said={device.hear_yourself_said ?? ''} words={shownWords} />}
               {/* W640 — a SOURCED translation of the meanings, shown only when asked for, in its own block
                   under its own label: the translator, the year, the licence basis and the server's statement
                   that it is not the Qur'an all travel with the words. Never composed by a model. */}

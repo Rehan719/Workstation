@@ -66017,8 +66017,25 @@ def test_w717_a_reference_recitation_is_listened_to_and_nothing_listens_to_the_l
     assert "setListenRefusal(errorMessage(e))" in handler and "{listenRefusal}" in block
     assert "{listen && !listenVerse && (" in block and "cannot be played by itself" in block
     #  6. NOTHING LISTENS, RECORDS OR ASSESSES
+    #  CHANGED ON PURPOSE (W1775, merged round M29, round 1775, 2026-11-29): P5.17 clause 2 (the restart's round R6)
+    #  lets a learner hear themselves in components/HearYourself.tsx alone: recorded at the learner's click, kept in the
+    #  tab's memory, never sent, kept or scored. The ban holds for the player and the card as before, and now
+    #  for every other file of the Quran platform's surface; the no-score words hold in the recorder too
     for banned in ("getusermedia", "mediarecorder", "speechrecognition"):
         assert banned not in (flat + sflat).lower(), banned
+    _src717 = root / "apps/workstation-superapp/src"
+    _qep717 = [p for p in sorted((_src717 / "components/qep").glob("*.tsx")) if ".test." not in p.name] + [
+        _src717 / r for r in ("components/HifzPractice.tsx", "components/QEPFlagshipFeatures.tsx",
+                              "components/QepDonorStatement.tsx", "pages/domains/QEPReligionHub.tsx",
+                              "pages/domains/ReligionHub.tsx")]
+    for _p717 in _qep717:
+        _t717 = _code_only(_p717.read_text(encoding="utf-8")).lower()
+        for banned in ("getusermedia", "mediarecorder", "speechrecognition"):
+            assert banned not in _t717, (_p717.name, banned)
+    _hear717 = _code_only((_src717 / "components/HearYourself.tsx").read_text(encoding="utf-8")).lower()
+    assert "getusermedia" in _hear717 and "mediarecorder" in _hear717 and "speechrecognition" not in _hear717
+    for banned in ("score", "grade", "accuracy", "mistake", "correct"):
+        assert banned not in _hear717, banned
     for banned in ("score", "grade", "accuracy", "mistake", "correct"):
         assert banned not in (handler + block).lower(), banned
     #  7. THE SERVER'S SIDE OF THE SAME WORDS: a refusal reaches the page as a sentence, and an answer says it assesses nothing
@@ -125460,8 +125477,12 @@ def test_w1700_a_page_left_open_acts_only_for_its_person_a_401_after_another_tab
     assert len(code) > 100, ("this read almost nothing", len(code))
     assert sorted(f for f, c in code.items() if "atob(" in c or "claims?.uid" in c or ".split('.')[1]" in c) == [
         "lib/sameSignIn.ts"], "a token is decoded somewhere else in the app"
+    #  CHANGED ON PURPOSE (W1775, merged round M29, round 1775, 2026-11-29): lib/offlinePack.ts reads the account
+    #  the learner's own offline record is kept for, and reads it back only for (W1776), through the one reader
     assert sorted(f for f, c in code.items() if re.search(r"\baccountOf\(", c)) == [
-        "lib/drafts.ts", "lib/genesisIdea.ts", "lib/sameSignIn.ts"], "the account is read somewhere this guard does not know"
+        "lib/drafts.ts", "lib/genesisIdea.ts", "lib/offlinePack.ts", "lib/sameSignIn.ts"], (
+        "the account is read somewhere this guard does not know")
+    assert "import { accountOf } from './sameSignIn';" in _code_only(read(FE + "lib/offlinePack.ts"))
 
     #  2. THE PAGES
     mw = _code_only(read(FE + "pages/MyWork.tsx")) + "\n"
@@ -136152,7 +136173,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     reg = json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))
     rows = {r["id"]: r for r in reg["holds"]}
     #  M11 (W1800, W1801) - H26, an entity's seats and its virtual pay runs, built and held as a gate
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 27)], list(rows)
+    #  CHANGED ON PURPOSE (W1775, merged round M29, round 1775, 2026-11-29): H27, the Quran platform's device
+    #  features (hearing yourself, the offline copy, high contrast, the reminder), built and held as a gate
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 28)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -149118,3 +149141,340 @@ def test_w1804_an_invoice_between_two_registered_entities_is_settled_once_throug
                 lv.deregister(v)
             except Exception:
                 pass
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1775 and W1776 (merged round M29, "Religious 4: hear yourself, offline pack and settings"; round 1775; P5.17).
+#  W1775: beside the reference player a learner hears themselves on the device only, and nothing listens anywhere
+#  else on the Quran platform. W1776: the offline copy keeps only the licensed text and the learner's own
+#  record, encrypted; high contrast and the reminder are the learner's own. Both held by hold H27.
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+_M29_APP = "apps/workstation-superapp"
+#  the files of the app that may use a listening API, each for what it is: the browser's dictation of typed text
+#  (DictateButton, the avatar's conversation, the entity cockpit's voice box, Settings' check that dictation exists),
+#  and the learner hearing themselves (HearYourself.tsx, W1775). A new listener anywhere is a difference.
+_M29_LISTENERS = {
+    "getusermedia": {"hooks/useAvatarSession.ts", "components/HearYourself.tsx"},
+    "mediarecorder": {"hooks/useAvatarSession.ts", "components/HearYourself.tsx"},
+    "speechrecognition": {"components/DictateButton.tsx", "hooks/useAvatarSession.ts", "pages/enterprise/VSBCockpit.tsx",
+                          "pages/Settings.tsx"},
+}
+#  the Quran platform's own surface: none of it listens, but the one component
+_M29_QEP = ("components/QEPStudio.tsx", "components/HifzPractice.tsx", "components/QEPFlagshipFeatures.tsx",
+            "components/QepDonorStatement.tsx", "pages/domains/QEPReligionHub.tsx", "pages/domains/ReligionHub.tsx")
+_M29_NO_SCORE = ("score", "grade", "accuracy", "mistake", "correct")
+
+
+def _m29_root():
+    import pathlib
+    return pathlib.Path(__file__).resolve().parents[1]
+
+
+def _m29_src(rel):
+    return (_m29_root() / _M29_APP / "src" / rel).read_text(encoding="utf-8")
+
+
+def _m29_flat(rel):
+    return " ".join(_code_only(_m29_src(rel)).split())
+
+
+def _m29_page_files():
+    src = _m29_root() / _M29_APP / "src"
+    return {p.relative_to(src).as_posix(): p for p in sorted(src.rglob("*")) if p.suffix in (".ts", ".tsx")
+            and ".test." not in p.name and "__tests__" not in p.parts and not p.name.endswith(".d.ts")}
+
+
+def _m29_user(client, who):
+    from agentic_core.auth import core as _ac
+    client.app.dependency_overrides[_ac.get_current_user] = lambda: who
+
+
+def test_w1775_a_learner_hears_themselves_on_the_device_only_and_nothing_listens_anywhere_else(client, monkeypatch):
+    """W1775 (merged round M29; P5.17 clause 2; the restart's round R6). Held here:
+    H1 THE RECORDER: components/HearYourself.tsx asks for the microphone at the click on Start only, keeps the sound in
+       memory as one Blob, sends nothing and writes no store, cache or database, drops the take on Discard and when
+       the card closes, meters the level on the device (AnalyserNode) and offers the next word after the set quiet,
+       and holds none of the no-score words; the sentence beside it is the server's; it is drawn only beside the
+       reference player, only where hold H27 opens, and nowhere else;
+    H2 THE BAN NARROWED: the listening APIs appear in the app only in the files named for them, and on the Quran
+       platform's surface only in HearYourself.tsx (test_w717, changed on purpose, holds the same);
+    H3 THE HOLD: GET /api/v1/qep/device-features opens H27 only where holds.is_open opens it for the account signed in,
+       never for a child's account and never with sign-in off; the register's row H27 is built, its site this route;
+    H4 THE ALTERNATE PATHS: the religion hub's coach (QEPReligionHub.tsx) listens to nobody and shows the answer's
+       edition, riwayah and credit; POST /api/v1/qep/tajweed/analyse compares written text only and says no score,
+       grade or accuracy anywhere in its answer;
+    H5 the rendered tests (HearYourself.test.tsx, qep/OfflinePack.test.tsx) drive what the text cannot."""
+    import json
+    import re
+    root = _m29_root()
+
+    #  H1 - THE RECORDER
+    raw = _m29_src("components/HearYourself.tsx")
+    code = _code_only(raw)
+    flat = " ".join(code.split())
+    assert flat.count("getUserMedia(") == 1 and flat.count("new MediaRecorder(") == 1, "H1: one microphone ask, one recorder"
+    start = flat.split("const start = async () => {", 1)[1].split("const stop = () =>", 1)[0]
+    assert "md.getUserMedia({ audio: true, video: false })" in start and "new MediaRecorder(s)" in start
+    assert re.findall(r"(?<![.\w])start\(\)", flat) == ["start()"] and "onClick={() => void start()}" in flat, (
+        "H1: the recorder is started from somewhere other than the Start button")
+    effects = re.findall(r"useEffect\((.*?)\}, \[\]\);", flat)
+    assert len(effects) == 1 and "getUserMedia" not in effects[0] and "drop();" in effects[0] and "release();" in effects[0], (
+        "H1: the card's close must drop the take and let the microphone go, and ask for nothing")
+    for sent in (r"\bfetch\(", r"XMLHttpRequest", r"sendBeacon", r"WebSocket", r"EventSource", r"apiJson", r"axios",
+                 r"localStorage", r"sessionStorage", r"indexedDB", r"\bcaches\b", r"postMessage", r"FileReader",
+                 r"\bimport\(", r"SpeechRecognition", r"speechSynthesis"):
+        assert not re.search(sent, code), f"H1: HearYourself.tsx reaches {sent}"
+    assert re.findall(r"^import .*$", code, re.M) == ["import React, { useEffect, useRef, useState } from 'react';"], (
+        "H1: an import added")
+    low = code.lower()
+    for word in _M29_NO_SCORE:
+        assert word not in low, f"H1: HearYourself.tsx says {word!r}"
+    discard = flat.split("const discard = () =>", 1)[1].split(";", 1)[0]
+    drop = flat.split("const drop = () => {", 1)[1].split("};", 1)[0]
+    assert "drop()" in discard and "URL.revokeObjectURL(takeRef.current)" in drop and "blob.current = null" in drop
+    assert "analyser.getFloatTimeDomainData(samples)" in flat and "if (Date.now() - quietSince >= quietMs) setOfferNext(true);" in flat
+    assert "if (rms >= QUIET_LEVEL) { quietSince = Date.now(); return; }" in flat and "{said}</p>" in flat
+    assert "t.stop()" in flat
+    #     drawn beside the player only, only where H27 opens, and nowhere else
+    studio = _m29_flat("components/QEPStudio.tsx")
+    assert ("<ReferencePlayer verseRef={reviewRef} shownWords={shownWords} onLit={setLitWord} /> {device.open && <HearYourself "
+            "key={reviewRef} said={device.hear_yourself_said ?? ''} words={shownWords} />}") in studio, "H1: not beside the player"
+    assert studio.count("<HearYourself") == 1 and "useState<DeviceHold>(HELD)" in studio
+    assert "void readDeviceHold().then(setDevice);" in studio
+    users = sorted(k for k, p in _m29_page_files().items() if "HearYourself" in _code_only(p.read_text(encoding="utf-8"))
+                   and k != "components/HearYourself.tsx")
+    assert users == ["components/QEPStudio.tsx"], users
+    hold_lib = _m29_flat("lib/deviceHold.ts")
+    assert "d.open === true ? d :" in hold_lib and "return HELD;" in hold_lib and "open: false" in hold_lib
+
+    #  H2 - THE BAN NARROWED: every listening API by file, across the app
+    found = {k: set() for k in _M29_LISTENERS}
+    for rel, p in _m29_page_files().items():
+        t = _code_only(p.read_text(encoding="utf-8")).lower()
+        for api in _M29_LISTENERS:
+            if api in t:
+                found[api].add(rel)
+    assert found == _M29_LISTENERS, ("H2: a listening API outside the files named for it", found)
+    qep = [k for k in _m29_page_files() if k.startswith("components/qep/")] + list(_M29_QEP)
+    for rel in qep:
+        t = _code_only(_m29_src(rel)).lower()
+        for api in ("getusermedia", "mediarecorder", "speechrecognition", "audiocontext", "createanalyser"):
+            assert api not in t, (f"H2: the Quran platform's {rel} listens ({api})")
+
+    #  H3 - THE HOLD, the server's decision for the account signed in
+    from agentic_core import holds
+    from agentic_core.religious_domain import api as q
+    reg = {r["id"]: r for r in json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))["holds"]}
+    h27 = reg["H27"]
+    assert h27["built"] is True and h27["how"] == "gate" and h27["opens_for_review_accounts"] is True
+    assert h27["released_on"] is None and h27["site"]["file"] == "agentic_core/religious_domain/api.py"
+    api_src = (root / "agentic_core/religious_domain/api.py").read_text(encoding="utf-8")
+    assert h27["site"]["check"] in api_src and api_src.count('is_open("H27", ') == 1
+    route = " ".join(_code_only(api_src.split("async def qep_device_features(", 1)[1].split("\n\n\n", 1)[0]).split())
+    assert "opened = who is not None and not child and _holds.is_open(\"H27\", who)" in route
+    assert "child = who is not None and (isinstance(who.get(\"child\"), dict) or _core.is_child_account(who))" in route
+    asked = []
+
+    def _open_for(hid, user):
+        asked.append((hid, (user or {}).get("username")))
+        return hid == "H27" and (user or {}).get("username") == "w1775-review"
+    try:
+        _m29_user(client, {"username": "w1775-learner", "user_id": "id-w1775-learner", "role": "user"})
+        held = client.get("/api/v1/qep/device-features")
+        assert held.status_code == 200, held.text
+        assert held.json() == {"hold": "H27", "open": False, "said": q.DEVICE_HELD, "basis": held.json()["basis"],
+                               "content_role": "platform"}, held.json()
+        assert q.HEAR_YOURSELF_SAID not in held.text
+        monkeypatch.setattr(holds, "is_open", _open_for)
+        _m29_user(client, {"username": "w1775-review", "user_id": "id-w1775-review", "role": "user"})
+        opened = client.get("/api/v1/qep/device-features").json()
+        assert opened["open"] is True and opened["said"] == holds.BAND, opened
+        assert (opened["hear_yourself_said"], opened["offline_said"], opened["reminder_said"]) == (
+            q.HEAR_YOURSELF_SAID, q.OFFLINE_SAID, q.REMINDER_SAID)
+        assert q.HEAR_YOURSELF_SAID == "Your recording stays in this browser tab and is never sent or kept; nothing scores it."
+        _m29_user(client, {"username": "w1775-review", "user_id": "id-w1775-review", "role": "user",
+                           "child": {"guardian": "w1775-guardian"}})
+        child = client.get("/api/v1/qep/device-features").json()
+        assert child["open"] is False and "hear_yourself_said" not in json.dumps(child), child
+        #  review 1: a child's account in child mode, with no child record, is a child's account too
+        _m29_user(client, {"username": "w1775-review", "user_id": "id-w1775-review", "role": "user", "review_mode": "child"})
+        mode = client.get("/api/v1/qep/device-features").json()
+        assert mode["open"] is False and "hear_yourself_said" not in json.dumps(mode), mode
+        assert asked == [("H27", "w1775-review")], asked
+        client.app.dependency_overrides.clear()
+        monkeypatch.setattr(holds, "is_open", lambda *a: False)
+        off = client.get("/api/v1/qep/device-features").json()
+        assert off["open"] is False and set(off) == {"hold", "open", "said", "basis", "content_role"}, off
+    finally:
+        client.app.dependency_overrides.clear()
+
+    #  H4 - THE ALTERNATE PATHS carry the same provenance and the same no-score rule
+    hub = _m29_flat("pages/domains/QEPReligionHub.tsx")
+    assert "data-testid=\"coach-provenance\"" in hub and "{ayah.credit && <span data-testid=\"coach-credit\"" in hub
+    assert "{ayah.credit}</span>}" in hub and "credit?: string;" in hub
+    r = client.post("/api/v1/qep/tajweed/analyse", json={"ayah_text": "w1775 one two", "recited_text": "w1775 one"})
+    assert r.status_code == 200, r.text
+    body = json.dumps(r.json()).lower()
+    assert not re.search(r'"[a-z_]*(score|grade|accuracy|mistake|correct)[a-z_]*"\s*:', body), body[:400]
+    assert r.json()["kind"] == "written_recall_check" and r.json()["stored"] is False
+    assert r.json()["reference_source"] == "supplied_by_caller" and "says nothing about your recitation" in r.json()["disclaimer"]
+
+    #  H5 - the rendered tests are in the tree with their cases
+    hear = _m29_src("components/HearYourself.test.tsx")
+    for case in ("a microphone not allowed says why and records nothing", "nothing is sent or kept",
+                 "drops the recording when the card closes", "offers the next word of the text shown after the set quiet"):
+        assert case in hear, case
+    assert _M29_ARABIC_FREE(hear) and _M29_ARABIC_FREE(raw)
+
+
+def _M29_ARABIC_FREE(text):
+    import re
+    return not re.search("[" + "".join(f"{chr(a)}-{chr(b)}" for a, b in (
+        (0x600, 0x6FF), (0x750, 0x77F), (0x8A0, 0x8FF), (0xFB50, 0xFDFF), (0xFE70, 0xFEFF))) + "]", text)
+
+
+def test_w1776_the_offline_pack_keeps_only_what_is_licensed_and_the_learners_own_record_and_contrast_and_reminders_are_the_learners(
+        client):
+    """W1776 (merged round M29; P5.17; the restart's later item e). Held here:
+    L1 THE OFFLINE COPY: public/sw.js keeps the answers of the three text routes for exactly the editions the Tanzil
+       row covers, each with its credit and the notice the register holds, and the app's own built files; no
+       translation, recitation, learner or other route, nothing from another site, nothing but GET; it is registered
+       only by lib/offlinePack.ts, at the click on the studio's offer, which only the studio draws and only where H27
+       opens. The learner's own record is kept only with the opt-in standing, encrypted (AES-GCM, a key that cannot be
+       exported), and read back only for the same uid and account; Remove deletes the cache, the record and the worker;
+    L2-L4 the rendered tests: the offer and Remove (qep/OfflinePack.test.tsx), the contrast ratio and the toggle saved,
+       the reminder asked for at its click only, off by default, sending nothing (pages/Settings.learner.test.tsx);
+       Settings keeps its CRLF and mounts the panel once; the reminder and the theme make no request;
+    L5 THE STORAGE CENSUS: the privacy facts list the cache, the database and the worker with the files that open or
+       register them, every one the code opens, and the facts are the tree's."""
+    import json
+    import re
+    root = _m29_root()
+    from agentic_core.religious_domain import api as q
+    from agentic_core.religious_domain import passages as ps
+
+    #  L1 - the worker's list, against the register and the routes
+    sw_raw = (root / _M29_APP / "public/sw.js").read_text(encoding="utf-8")
+    sw = _code_only(sw_raw)
+    eds = json.loads(re.search(r"const TEXT_EDITIONS = (\[[^\]]*\]);", sw).group(1).replace("'", '"'))
+    tanzil = sorted(e for e in q._ALLOWED_EDITIONS if "tanzil-text-licence" in (q._EDITION_ROWS.get(e) or ()))
+    assert sorted(eds) == tanzil and tanzil, (eds, tanzil)
+    assert not set(eds) & set(q._TRANSLATION_EDITIONS), "L1: a translation edition is kept"
+    row = (ps.register_rows() or {})["tanzil-text-licence"]
+    assert "bundle verbatim copies in an application on those conditions" in row["permits"] and row["notice"]
+    for e in eds:
+        credit = q._credit(e)
+        assert row["notice"] in credit and row["page"] in credit, (e, credit)
+        assert q._corpus_provenance(e)["credit"] == credit
+    line = sw.split("const TEXT_ROUTES = [", 1)[1].split("];", 1)[0]
+    routes = [m.replace("\\/", "/") for m in re.findall(r"/(\^.*?\$)/", line)]     # the JS patterns, as Python's
+    assert len(routes) == 3 and all(r.startswith("^/api/v1/qep/") for r in routes), routes
+    for path in ("/api/v1/qep/surah/2", "/api/v1/qep/ayah/2/255", "/api/v1/qep/suwar"):
+        assert sum(bool(re.fullmatch(r[1:-1], path)) for r in routes) == 1, path
+    for path in ("/api/v1/qep/translation/1/1", "/api/v1/qep/translation/editions", "/api/v1/qep/recitation/audio/1",
+                 "/api/v1/qep/hifz/progress/w1776", "/api/v1/qep/learner/w1776/export", "/api/v1/qep/consent",
+                 "/api/v1/qep/lessons", "/api/v1/qep/hifz/practice/1/1", "/api/v1/qep/status", "/api/v1/qep/surah/2/x"):
+        assert not any(re.fullmatch(r[1:-1], path) for r in routes), path
+    have = {(r.methods and sorted(r.methods)[0], r.path) for r in client.app.routes if hasattr(r, "methods")}
+    for p in ("/api/v1/qep/surah/{number}", "/api/v1/qep/ayah/{surah_number}/{ayah_number}", "/api/v1/qep/suwar"):
+        assert ("GET", p) in have, p
+    assert re.findall(r"caches\.open\((\w+)\)", sw) == ["PACK", "PACK"] and "const PACK = 'qep-offline-pack-v1';" in sw
+    assert "if (req.method !== 'GET') return;" in sw and "if (url.origin !== self.location.origin) return false;" in sw
+    #  review 1: a navigation is kept as the page only when it is not the server's own path and its answer is HTML
+    assert "const NOT_THE_PAGE = /^\\/(?:api|docs|openapi|redoc|health|ws)(?:[/.]|$)/;" in sw
+    assert "!NOT_THE_PAGE.test(url.pathname)" in sw and "(r.headers.get('content-type') || '').startsWith('text/html')" in sw
+    #  review 1: Remove holds while the unregistered worker still answers the page: it keeps only while the copy exists,
+    #  and its fallback only reads; the copy is made at install and at the click
+    assert "&& await caches.has(PACK)) {" in " ".join(sw.split()) and "e.waitUntil(caches.open(PACK));" in sw
+    assert "await caches.match(key, { cacheName: PACK });" in sw
+    assert "return edition === null || TEXT_EDITIONS.includes(edition);" in sw and "if (asked.some(k => k !== 'edition')) return false;" in sw
+    assert re.findall(r"\bfetch\(([^)]*)\)", sw) == ["req"] and "const SHELL = [/^\\/assets\\/[A-Za-z0-9_.-]+\\.(?:js|css|woff2?)$/];" in sw
+    for never in ("indexedDB", "postMessage", "Authorization", "localStorage", "importScripts", "http://", "https://",
+                  "translation", "recitation", "hifz", "learner"):
+        assert never not in sw, f"L1: the worker reaches {never}"
+    #     registered by one module only, at the studio's click
+    files = _m29_page_files()
+    reg_sites = sorted(k for k, p in files.items() if re.search(r"serviceWorker\W{0,4}register\b|\bsw\.js\b", _code_only(p.read_text(encoding="utf-8"))))
+    assert reg_sites == ["lib/offlinePack.ts"], reg_sites
+    pack = _m29_flat("lib/offlinePack.ts")
+    assert "await navigator.serviceWorker.register(OFFLINE_WORKER, { scope: '/' });" in pack
+    assert "await navigator.serviceWorker.register(OFFLINE_WORKER, { scope: '/' }); if (typeof caches !== 'undefined') await caches.open(OFFLINE_PACK_CACHE); }" in pack
+    assert "export const OFFLINE_WORKER = '/sw.js';" in pack and "export const OFFLINE_PACK_CACHE = 'qep-offline-pack-v1';" in pack
+    users = sorted(k for k, p in files.items() if "lib/offlinePack" in p.read_text(encoding="utf-8"))
+    assert users == ["components/QEPStudio.tsx", "components/qep/OfflinePackOffer.tsx"], users
+    offer = _m29_flat("components/qep/OfflinePackOffer.tsx")
+    assert re.findall(r"\bkeepForOffline\(\)", offer) == ["keepForOffline()"] and "onClick={() => void keep()}" in offer
+    assert "if (optedIn === true && progress && !copyAt) keepOwnRecord(uid, progress)" in offer
+    assert "if (optedIn === false) { void forgetOwnRecord(); return; }" in offer
+    studio = _m29_flat("components/QEPStudio.tsx")
+    assert studio.count("<OfflinePackOffer") == 1 and "{device.open && ( <OfflinePackOffer uid={uid}" in studio
+    assert "optedIn={consent ? consent.opted_in : (signedIn ? null : false)}" in studio
+    offers = sorted(k for k, p in files.items() if "<OfflinePackOffer" in p.read_text(encoding="utf-8"))
+    assert offers == ["components/QEPStudio.tsx"], offers
+    #     the learner's own record: encrypted, its key not exportable, read back for the same uid and account only
+    keep = pack.split("export async function keepOwnRecord(", 1)[1].split("export async function readOwnRecord(", 1)[0]
+    assert "crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain)" in keep
+    assert "s.put({ uid, account, iv, sealed }, 'record')" in keep and keep.count(".put(") == 1
+    assert "if (account === null) throw new Error(" in keep
+    assert "crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])" in pack
+    read = pack.split("export async function readOwnRecord", 1)[1].split("export function forgetOwnRecord", 1)[0]
+    assert "if (now === null || kept.uid !== uid || kept.account !== now) { await forgetOwnRecord();" in read
+    #     review 2: a record whose key the browser no longer holds (or that does not open under it) is removed, never
+    #     shown in part, and no key is made to read it
+    assert "deviceKey(" not in read and "const key = await idb<CryptoKey | undefined>('readonly', s => s.get('key'));" in read
+    assert "if (opened === null) await forgetOwnRecord(); return opened;" in read and read.count("return ") == 3, read
+    remove = pack.split("export async function removeOfflineCopy(", 1)[1].split("//  ── the learner's own record", 1)[0]
+    for step in ("caches.delete(OFFLINE_PACK_CACHE)", "await forgetOwnRecord()", "reg.unregister()"):
+        assert step in remove, step
+
+    #  L2-L4 - Settings, the theme and the reminder
+    set_raw = (root / _M29_APP / "src/pages/Settings.tsx").read_bytes()
+    assert b"\r\n" in set_raw and set_raw.count(b"\n") == set_raw.count(b"\r\n"), "Settings.tsx lost its CRLF"
+    settings = " ".join(_code_only(set_raw.decode("utf-8")).split())
+    assert settings.count("<LearnerDeviceSettings prefs={prefs} update={update} />") == 1
+    panel = _m29_flat("components/qep/LearnerDeviceSettings.tsx")
+    assert "if (!hold?.open) return null;" in panel and "onClick={() => void allow()}" in panel
+    assert re.findall(r"askReminderPermission\(\)", panel) == ["askReminderPermission()"]
+    assert "const allow = async () => setPermission(await askReminderPermission());" in panel
+    rem = _m29_flat("lib/reminders.ts")
+    assert "export const REMINDER_OFF: ReminderPref = { on: false," in rem and "on: r.on === true" in rem
+    assert "Notification.permission !== 'granted'" in rem and rem.count("Notification.requestPermission()") == 1
+    for lib in ("lib/reminders.ts", "lib/highContrast.ts"):
+        t = _code_only(_m29_src(lib))
+        assert not re.search(r"\bfetch\(|apiJson|axios|sendBeacon|XMLHttpRequest|WebSocket|localStorage", t), lib
+    contrast = _m29_flat("lib/highContrast.ts")
+    assert "export const STATED_RATIO = 7;" in contrast
+    adaptive = _m29_flat("components/AdaptiveUIProvider.tsx")
+    #  review 1: the theme and the reminder follow the hold too, read again at each change of the preferences or sign-in
+    assert ("const open = h.open === true; applyHighContrast(open && p.highContrast === true); stop(); "
+            "stop = open ? startReminders(reminderOf(p.reminder)) : () => undefined;") in adaptive
+    assert "void readDeviceHold().then(h => {" in adaptive and adaptive.count("startReminders(") == 1
+    assert adaptive.count("applyHighContrast(") == 2 and "applyHighContrast(false);" in adaptive
+    for t, cases in (("components/qep/OfflinePack.test.tsx", ("held: nothing of them is drawn", "registered at the click only",
+                                                              "keeps nothing in the clear")),
+                     ("pages/Settings.learner.test.tsx", ("meets the stated ratio on every text pair",
+                                                          "the toggle is saved in the preferences",
+                                                          "asks for notifications at its own click only",
+                                                          "never without permission"))):
+        text = _m29_src(t)
+        for c in cases:
+            assert c in text, (t, c)
+
+    #  L5 - THE STORAGE CENSUS: every cache, database and worker the code opens is in the facts, and the facts are the tree's
+    from agentic_core import privacy_facts as pf
+    facts = json.loads((root / "docs/PRIVACY_FACTS.json").read_text(encoding="utf-8"))
+    keepf = facts["facts"]["kept_in_the_browser"]
+    assert keepf["caches"] == [{"name": "qep-offline-pack-v1", "opened_by": [f"{_M29_APP}/public/sw.js",
+                                                                          f"{_M29_APP}/src/lib/offlinePack.ts"]}], keepf["caches"]
+    assert {"name": "qep-offline-record-v1", "opened_by": [f"{_M29_APP}/src/lib/offlinePack.ts"]} in keepf["indexedDB"]
+    assert keepf["service_workers"] == [{"script": "/sw.js", "registered_by": [f"{_M29_APP}/src/lib/offlinePack.ts"]}]
+    opened = set()
+    pub = [root / _M29_APP / "public/sw.js"]
+    for p in list(files.values()) + pub:
+        t = p.read_text(encoding="utf-8")
+        if re.search(r"\b(caches|indexedDB)\s*\.\s*open\(", t):
+            opened.add(p.relative_to(root).as_posix())
+    listed = {w for k in ("caches", "indexedDB") for e in keepf[k] for w in e["opened_by"]}
+    assert opened == listed, ("L5: a cache or database the facts do not list", opened ^ listed)
+    assert pf.measure(root) == facts, "L5: docs/PRIVACY_FACTS.json is not the tree's (python -m agentic_core.privacy_facts)"
+    assert _M29_ARABIC_FREE(sw_raw) and _M29_ARABIC_FREE(_m29_src("lib/offlinePack.ts"))

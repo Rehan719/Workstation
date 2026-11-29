@@ -35,6 +35,22 @@
   }
 }
 
+/* W1776 (merged round M29; P5.17) - HIGH CONTRAST, the learner's own setting. lib/highContrast.ts puts the
+   class on the root element and sets these variables there; every text pair drawn here is listed in its TEXT_PAIRS and
+   meets 7:1 (pages/Settings.learner.test.tsx computes each). Review 1: every text colour class falls to the dim text first
+   (the named ones after it win), and every element with a background class and content takes the surface, so no text
+   sits on a colour the theme did not choose; an empty bar or dot keeps its own. */
+.ws-high-contrast body, .ws-high-contrast .adaptive-ui-root { background-color: var(--hc-bg) !important; color: var(--hc-text) !important; }
+.ws-high-contrast [class*="text-"] { color: var(--hc-text-dim) !important; }
+.ws-high-contrast [class*="text-slate-"], .ws-high-contrast [class*="text-gray-"], .ws-high-contrast [class*="text-white"] { color: var(--hc-text-dim) !important; }
+.ws-high-contrast [class*="text-aura"], .ws-high-contrast [class*="text-amber-"], .ws-high-contrast [class*="text-highlight"] { color: var(--hc-accent) !important; }
+.ws-high-contrast [class*="text-sky-"], .ws-high-contrast a { color: var(--hc-link) !important; }
+.ws-high-contrast [class*="text-vital"], .ws-high-contrast [class*="text-red-"], .ws-high-contrast [role="alert"] { color: var(--hc-alert) !important; }
+.ws-high-contrast [class*="text-emerald-"], .ws-high-contrast [class*="text-green-"] { color: var(--hc-ok) !important; }
+.ws-high-contrast [class*="bg-slate-"], .ws-high-contrast [class*="bg-surface"], .ws-high-contrast [class*="bg-sovereign"], .ws-high-contrast [class*="bg-black"] { background-color: var(--hc-surface) !important; }
+.ws-high-contrast [class*="border-"] { border-color: var(--hc-border) !important; }
+.ws-high-contrast [class*="bg-"]:not(:empty) { background-color: var(--hc-surface) !important; background-image: none !important; }
+
 /* Accessibility: a visible keyboard-focus ring on interactive elements. :focus-visible only
    matches keyboard navigation, so mouse/touch interaction is unaffected. */
 :focus-visible {

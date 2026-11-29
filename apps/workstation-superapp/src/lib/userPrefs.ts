@@ -18,6 +18,10 @@ export interface UserPrefs {
   fontScale?: 'standard' | 'large';
   guidedMode?: boolean;    // show the guided affordances (default on)
   tone?: 'encouraging' | 'neutral';
+  //  W1776 (merged round M29) - the learner's own: high contrast across the app (lib/highContrast.ts), and
+  //  a practice reminder this browser shows while a tab is open (lib/reminders.ts; off unless turned on)
+  highContrast?: boolean;
+  reminder?: { on: boolean; time: string; days: number[] };
 }
 
 // E7 — supported languages (§9 "accessible to all — all languages"). BCP-47 codes are used by the
