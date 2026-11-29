@@ -328,18 +328,36 @@ async def v154_constitution_articles():
 
 # ── Evidence graph (from the gaas.v5 UEG) ────────────────────────────────────
 @router.get("/api/v1/evidence/graph")
-async def evidence_graph():
+async def evidence_graph(user: dict | None = Depends(get_current_user)):
+    """W1694 review 1 (FU-1994 part 1) - THE CONSTITUTIONAL LEDGER'S EVENTS BY ANOTHER DOOR. A node's label is the
+    event's action, which for an intent the gate judged (POST /api/v1/gaas/intercept) is the words of the person who
+    sent it, and every account was given the last 40. With sign-in on a person is given the nodes of the events of
+    their own entities, as GET /api/v1/gaas/ueg/events gives them (constitutional_gaas._callers_events), joined only
+    where one is the next link of the other in the chain; an administrator every node. With sign-in off every node,
+    as before."""
+    from agentic_core.auth.core import auth_enabled
+    everyone = user_can_access(user, None)
     try:
         from agentic_core.gaas.v5 import UEGLogger
         ueg = UEGLogger()
-        nodes = ueg.recent(40)
+        if everyone:
+            nodes = ueg.recent(40)
+        else:
+            from agentic_core.api.constitutional_gaas import _callers_events
+            nodes = _callers_events(ueg._read().get("nodes") or [], user, 40)
     except Exception:
         nodes = []
     graph_nodes = [{"id": n["id"], "type": n.get("data", {}).get("type", "event"),
                     "label": n.get("data", {}).get("action") or n.get("data", {}).get("type", "event"),
                     "hash": str(n.get("hash", ""))[:12]} for n in nodes]
-    edges = [{"from": nodes[i]["id"], "to": nodes[i + 1]["id"]} for i in range(len(nodes) - 1)]
-    return {"nodes": graph_nodes, "edges": edges, "source": "gaas.v5 UEG (hash-chained)"}
+    edges = [{"from": nodes[i]["id"], "to": nodes[i + 1]["id"]} for i in range(len(nodes) - 1)
+             if everyone or nodes[i + 1].get("previous_hash") == nodes[i].get("hash")]
+    out = {"nodes": graph_nodes, "edges": edges, "source": "gaas.v5 UEG (hash-chained)"}
+    if auth_enabled():
+        out["nodes_basis"] = ("every event: an administrator reads the whole ledger" if everyone else
+                              "the events that name an entity of yours, an edge only where one is the next link of "
+                              "the other in the chain")
+    return out
 
 
 # ── Workstation git history (real) ────────────────────────────────────────────

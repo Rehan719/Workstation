@@ -30553,6 +30553,114 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P5.12, as FU-689 and FU-1986: learner-facing religious teaching composed by a route that should withhold it until a named scholar approves it is that item's class"
+    },
+    {
+      "id": "FU-2016",
+      "title": "With sign-in on, the agent hub's retention sweep keeps the newest records across every account, so one person's posts delete another person's oldest messages and work-orders",
+      "why": "Seen in W1694's review 1 and probed in review 2 (2026-11-28). agentic_core/api/agent_hub.py's _sweep_dir keeps the newest _MAX_MESSAGE_FILES (5000) messages and _MAX_HANDOFF_FILES (2000) work-orders in the whole store, every _SWEEP_EVERY (100) writes, whoever's they are. W1694 made each hub record its owner's to read and move; the sweep still deletes by age across owners. Probed with sign-in on and the cap lowered to 3: a second account's four posts deleted the first person's message, which their own listing no longer held. A busy account sets every other person's retention, and a work-order (a record with its status history) is removed without a word to its person. ACCEPT: retention is counted per owner (each person's newest N; an administrator's and the records made with sign-in off as their own), so no person's writes delete another person's records, and what a sweep removes is said; held by a guard that fills the store as one person and reads the other person's records after.",
+      "source": "W1694 review 2 (FU-1994 part 1's second review, 2026-11-28)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/agent_hub.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1: tenant isolation under sign-in, the class of FU-1994 (W1694's reviews saw it beside that row's part 1), as FU-1262 and FU-1263"
+    },
+    {
+      "id": "FU-2017",
+      "title": "An open hub stream outlives the sign-in that opened it: an access token past its expiry, a sign-in ended by a replayed refresh token and a revoked API key leave it fed",
+      "why": "Found in W1694's review 2 (2026-11-28). W1694's review 1 made GET /api/v1/hub/stream judge each event by the subscriber's account as the accounts store holds it then: a stream is ended when its account is removed, revoked or has every sign-in ended (a password change or the revoke raise the token generation). The stream keeps no credential: the queue holds the account, not the token or key it was opened with, so one sign-in ending does not end it. Probed with sign-in on: an account's first sign-in was ended by a replayed refresh token (W1503: its access token answered 401 from the next request), and the stream opened under it was still sent the account's next post. In the same way a stream opened with an access token is fed after the token's expiry (ACCESS_TOKEN_TTL, 60 minutes by default), and one opened with an API key after DELETE /api/v1/auth/api-key/{key_id}; an administrator's stream carries every person's hub events, so a copied administrator's token that opened one keeps reading them. The hub page never holds a stream with sign-in on (an EventSource carries no bearer, so it polls), so only an API client does. ACCEPT: a stream records what it was opened with (a token's chain, generation and expiry; a key's id) and each event is judged against it as the store holds it, ending the stream as an account's end does; one helper in agentic_core/auth/core.py serves the stream socket of FU-1896 as well; held by a guard that opens streams with a token and with a key, ends each sign-in, and reads only the ended frame after.",
+      "source": "W1694 review 2 (FU-1994 part 1's second review, 2026-11-28)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/agent_hub.py",
+        "agentic_core/auth/core.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1: sign-in on, a long-lived connection that outlives the sign-in that opened it, as FU-1896's stream socket (W1694's review 2)"
+    },
+    {
+      "id": "FU-2018",
+      "title": "The agent hub tells a person of others' presence: a post's delivered_to_live_subscribers counts administrators' open streams, and registering an agent id another person holds answers that it is held",
+      "why": "Seen in W1694's review 1 and probed in review 2 (2026-11-28), with sign-in on. A post's delivered_to_live_subscribers (POST /api/v1/hub/message, /hub/claude-code-handoff) counts every open stream that may read it, and an administrator's stream reads every record, so a person with no stream of their own who posts and is told 1 knows an administrator is watching the hub now (probed: 1). POST /api/v1/hub/agents/register under an agent id another person registered answers 409 \"Agent id '...' is registered by another user.\" (agent ids are one namespace on disk, a file per id), while DELETE /api/v1/hub/agents/{agent_id} answers the same id 404 \"Agent '...' is not registered.\" (probed): the two answers disagree, and the first tells a second person the id is held. Neither names the other person or carries their words. ACCEPT: a person is told how many of their own streams received a post (any other count said to an administrator only), and an agent id another person holds is refused in words that do not say it is held, the same words deregistering it gives, or agent ids are held per owner; held by a guard reading both as a second person.",
+      "source": "W1694 review 2 (FU-1994 part 1's second review, 2026-11-28)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/agent_hub.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1: tenant isolation under sign-in, the class of FU-1994 (W1694's reviews saw it beside that row's part 1), as FU-1262 and FU-1263"
+    },
+    {
+      "id": "FU-2019",
+      "title": "With sign-in on, the support ratings are every account's to read, and a rating or a ticket's confirmation records whoever the request names in `by` as who gave it",
+      "why": "Seen beside FU-1994 by W1694's builder and probed in its review 2 (2026-11-28), with sign-in on and two accounts. GET /api/v1/support/satisfaction (agentic_core/api/support.py) answers every signed-in account with the most recent 20 ratings, whoever gave them: given_by (\"user:<username>\" by default) and the comment; the Support page reads it. POST /support/satisfaction and POST /support/confirm take `by` from the request (_by = req.by.strip() or the signed-in name) and record it as the rating's given_by or the ticket's confirmed_by, and as the actor of the provenance ledger's support event; a ticket's confirmation is not checked against the ticket's person (agentic_core/support/tickets.py confirm). Probed: the second account read the first person's comment and name, and recorded a rating whose given_by named the first person. W1694 gives an event no account was stamped on to an administrator only at GET /api/v1/ueg/recent, so the ledger's copy names no owner there, but the support store's records and the satisfaction figure that P3.27's selection reads take the name as given. ACCEPT: with sign-in on, the signed-in account is recorded as who gave or confirmed (a named `by` kept beside it as a label, as POST /api/v1/ueg/log keeps actor_claimed), a ticket is confirmed by its own person or an administrator, and the ratings listing answers a person with their own (an administrator everyone's), the figure declared platform-wide with why; held by a guard that rates as one person and reads and writes as a second.",
+      "source": "W1694 review 2 (FU-1994 part 1's second review, 2026-11-28)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/support.py",
+        "agentic_core/support/tickets.py",
+        "agentic_core/support/satisfaction.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1: tenant isolation under sign-in, the class of FU-1994 (W1694's reviews saw it beside that row's part 1), as FU-1262 and FU-1263"
+    },
+    {
+      "id": "FU-2020",
+      "title": "The statistical-rigor monitor keeps one series per metric name for every account, so a person's figures are computed over another person's values",
+      "why": "Found in W1694's review 2 (2026-11-28) beside the provenance ledger, which the monitor writes. POST /api/v1/native-ai/rigor (agentic_core/api/native_ai.py, _rigor_monitor) holds one LiveRigorMonitor for the process, whose metric_history (agentic_core/statistics/live_rigor_monitor.py) keeps one list per metric_name, whoever posted it. Probed with sign-in on and two accounts: the first posted three values under a name, and the second's first value under the same name came back with n = 4 and an interval over all four, so a second person reads the first person's series by its effect (n, the interval, the p-value) and changes the first person's figures. The series and the names grow without bound in memory. Each validation is written to the provenance ledger as STATISTICAL_VALIDATION with no account, which W1694 gives to an administrator only. ACCEPT: a series is the caller's own (kept per signed-in account; with sign-in off as before) and bounded, the bound said in the answer; held by a guard that posts as one person and reads n as a second.",
+      "source": "W1694 review 2 (FU-1994 part 1's second review, 2026-11-28)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/statistics/live_rigor_monitor.py",
+        "agentic_core/api/native_ai.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1: tenant isolation under sign-in, the class of FU-1994 (W1694's reviews saw it beside that row's part 1), as FU-1262 and FU-1263"
+    },
+    {
+      "id": "FU-2021",
+      "title": "With sign-in on, a person's listings of the hub and the two ledgers read the whole store on every call, in the server's event loop",
+      "why": "Measured in W1694's review 2 (2026-11-28). W1694 answers a person at GET /api/v1/hub/messages, /hub/handoffs, /api/v1/ueg/recent, /api/v1/gaas/ueg/events and /api/v1/evidence/graph with their own records by walking the store until the limit counts their own, so a person with few records reads all of it. Over a full hub store (5000 messages of about 1 KB and 2000 work-orders, another person's) a person's message listing took 0.22 s against 0.026 s for an administrator, and the work-order listing reads every file to count total_on_disk; each runs synchronously inside an async handler, so the server answers nothing else meanwhile, and the hub page polls the message listing every 10 seconds with sign-in on. GET /ueg/recent parses every line of the provenance chain, which nothing bounds, and /gaas/ueg/events reads two entity records for each distinct entity the ledger names, on every call. ACCEPT: a person's listing reads a bounded part of each store (an index by owner, or a capped walk that says where it stopped) away from the event loop, held by a guard that times a person's listings over a full store.",
+      "source": "W1694 review 2 (FU-1994 part 1's second review, 2026-11-28)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/agent_hub.py",
+        "agentic_core/api/ueg.py",
+        "agentic_core/api/constitutional_gaas.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1: the cost of W1694's narrowing (FU-1994 part 1) of the listings to a person's own records, which is that item's work"
     }
   ],
   "routes": [

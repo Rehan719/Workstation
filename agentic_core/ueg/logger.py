@@ -47,9 +47,13 @@ class VSBUEGLogger:
         except Exception:
             return "0" * 128
 
-    async def log_event(self, event_type: str, data: Dict[str, Any], actor: str = "SYSTEM") -> str:
+    async def log_event(self, event_type: str, data: Dict[str, Any], actor: str = "SYSTEM", *,
+                        actor_verified: bool = False, actor_claimed: Optional[str] = None) -> str:
         """
         Appends a new event to the chain.
+        W1694 (FU-1994 part 1) - actor_verified: the server stamped `actor` as the signed-in account that wrote the event
+        (POST /api/v1/ueg/log with sign-in on); actor_claimed: an actor the request named, kept beside it as a label that
+        decides nothing. Each is in the hashed payload only when given, so every other writer's events are as before.
         """
         payload = {
             "timestamp": time.time_ns(),
@@ -58,6 +62,10 @@ class VSBUEGLogger:
             "actor": actor,
             "parent_hash": self.merkle_root
         }
+        if actor_verified:
+            payload["actor_verified"] = True
+        if actor_claimed is not None:
+            payload["actor_claimed"] = actor_claimed
 
         payload_str = json.dumps(payload, sort_keys=True, default=_ser_default)
         event_hash = hashlib.sha3_512(payload_str.encode()).hexdigest()

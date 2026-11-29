@@ -122959,3 +122959,434 @@ def test_w1692_the_sole_trader_pack_reads_a_bank_export_counts_only_what_the_own
     assert scanned > 1000, scanned
     assert found == [], ("a file in the tree holds a sort code and account number pair, or a National Insurance number",
                          found[:10])
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1694 - FU-1994 part 1: the agent hub, the provenance ledger and the constitutional ledger's events, a person's own
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1694_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_hub_records_or_ledger_events(
+        client, tmp_path, monkeypatch):
+    """W1694 (FU-1994 part 1; a security round). W1672's review 2 found, with sign-in on, that a second account's GET
+    /api/v1/hub/messages, /hub/agents and /hub/handoffs named the first person and gave their words, GET /hub/stream sent
+    every hub event to every subscriber, GET /api/v1/ueg/recent gave every event POST /ueg/log was given, /ueg/log wrote
+    under whatever actor the caller named, and GET /api/v1/gaas/ueg/events gave the first person's entity events (a
+    cycle's revenue and split). Held here, through the real routes with sign-in on in this process only (monkeypatch),
+    on a made-up store of two people (one, two) and an administrator:
+    1. SEEDED AS ONE, SWEPT AS TWO: the first person registers an agent, posts a message, files and moves a work-order,
+       writes a ledger event and runs a cycle on an entity of theirs, each carrying their canary; the second does the
+       same with theirs; a message and a ledger event are written with sign-in off ("local"); the constitutional
+       ledger holds an event naming no entity, one naming both people's entities and one naming the first person's
+       entity below the top. Every GET route of the three modules (a census: a GET route added later is swept or fails
+       here) is called as the second person, with its listing limits at their widest, and answers with none of the
+       first person's name, canary, agent, work-order or entity, and nothing of the records made with sign-in off;
+    2. THE STREAM, for a bounded time: the three subscribe; the first person's five hub acts and one of the second
+       person's are posted through the routes; each subscriber's stream is read until a held promise this test makes is
+       released by it; the first person and the administrator receive the first person's five events, the second
+       person only their own, and a post counts only the subscribers it reached;
+    3. EACH PERSON THEIR OWN, AN ADMINISTRATOR EVERYONE'S: the first person lists their own message, agent, work-order
+       (counted as their own), ledger event and entity events, and none of the second's; the administrator lists both
+       people's and the records made with sign-in off;
+    4. WRITES: the second person's move of the first person's work-order is answered as for an id that names none, and
+       the work-order is unchanged; a message sent under the first person's agent id leaves their registration's
+       last_active as it was; deregistering or re-registering it is refused and it is unchanged; a refusal over a file
+       the hub cannot read names the file to the administrator only;
+    5. WHO WROTE IT: POST /ueg/log as the second person naming the first as the actor is recorded under the second
+       person, verified, the named actor kept as actor_claimed; it is not the first person's event, and an event that
+       names no actor carries no claim;
+    6. WITH SIGN-IN OFF every answer is as before: every record listed, /ueg/log records the actor the request names
+       with no stamp, the answers carry their old keys, and the stream reaches its one subscriber;
+    7. the three modules read ownership through the platform's helpers (user_can_access, request_owner_id,
+       entity_for_caller, names_anothers_entity) and compare no role, and what each declares platform-wide names a
+       GET route of its own, with why.
+    Review 1 (2026-11-28) added two legs. ANOTHER DOOR: a census of every other module's GET route whose handler lists
+    the constitutional ledger's nodes or reads the provenance chain's file finds one, GET /api/v1/evidence/graph, which
+    gave every account the last 40 events with the gate's record of a person's words as a label; it is swept as the
+    second person with the rest, a person's graph holds their own entities' events joined only where the chain joins
+    them, and with sign-in off it answers as before. THE STREAM AS THE ACCOUNT STANDS: a stream opened before its
+    account was revoked, or removed and another account made under its name, is ended at the next event, and an
+    administrator whose role is taken while subscribed is sent nothing that is not theirs."""
+    import asyncio
+    import inspect
+    import json
+    import pathlib
+    import re
+    import uuid
+
+    from fastapi.routing import APIRoute
+
+    from agentic_core.api import agent_hub as hub
+    from agentic_core.api import constitutional_gaas as gaas
+    from agentic_core.api import ueg as ueg_api
+    from agentic_core.auth import core
+    from agentic_core.ueg.registry import ueg_ledger
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    store = tmp_path / "users.json"
+    monkeypatch.setattr(core, "_USER_STORE", store)
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    run = uuid.uuid4().hex[:6]
+    PW = f"w1694 a made-up password {run}"
+    ONE, TWO, ADM = f"w1694-one-{run}", f"w1694-two-{run}", f"w1694-adm-{run}"
+    names = {"one": ONE, "two": TWO, "adm": ADM}
+    store.write_text(json.dumps({     # the platform's admin (a store without one is not the platform's), two people, an administrator
+        "admin": {"user_id": f"w1694-admin-{run}", "username": "admin", "role": "admin", "password_source": "owner-set",
+                  "hashed_password": core._pwd_ctx.hash(f"w1694 the admin's made-up password {run}"),
+                  "created_at": "2026-11-28T09:00:00Z", "api_keys": []},
+        **{n: {"user_id": f"{n}-id", "username": n, "role": "admin" if k == "adm" else "user",
+               "hashed_password": core._pwd_ctx.hash(PW), "created_at": "2026-11-28T09:00:00Z", "api_keys": []}
+           for k, n in names.items()}}), encoding="utf-8")
+    canary = {"one": f"w1694canaryone{run}", "two": f"w1694canarytwo{run}", "off": f"w1694canaryoff{run}"}
+    agent = {"one": f"w1694-agent-1-{run}", "two": f"w1694-agent-2-{run}"}
+    reg = lambda a: json.loads((hub._REG_DIR / f"{a}.json").read_text(encoding="utf-8"))  # noqa: E731
+
+    def hub_files_of_this_run():
+        for d in (hub._MSG_DIR, hub._HANDOFF_DIR, hub._REG_DIR):
+            for f in d.glob("*.json"):
+                try:
+                    if run in f.name or run in f.read_text(encoding="utf-8")[:40000]:
+                        yield f
+                except OSError:
+                    continue
+    try:
+        #  0. WITH SIGN-IN OFF FIRST: a message and a ledger event the one person writes ("local", and a named actor)
+        monkeypatch.setenv("AUTH_ENABLED", "false")
+        r = client.post("/api/v1/hub/message", json={"sender_id": f"w1694-local-{run}", "sender_role": "USER",
+                                                     "content": f"{canary['off']} hub"})
+        assert r.status_code == 201 and r.json()["posted_by"] == "local", r.text[:200]
+        off_log = client.post("/api/v1/ueg/log", json={"event_type": "w1694.off", "data": {"note": canary["off"]},
+                                                       "actor": TWO})
+        assert off_log.status_code == 200 and set(off_log.json()) == {"hash", "algo", "chain_valid"}, off_log.text[:200]
+        monkeypatch.setenv("AUTH_ENABLED", "true")
+
+        def sign_in(name):
+            t = client.post("/api/v1/auth/token", data={"username": name, "password": PW})
+            assert t.status_code == 200, (name, t.status_code, t.text[:200])
+            return {"Authorization": f"Bearer {t.json()['access_token']}"}
+        H = {k: sign_in(n) for k, n in names.items()}
+        U = {k: core._load_users()[n] for k, n in names.items()}
+
+        #  1. SEEDED: each person's hub records, ledger event and entity cycle, each carrying their canary
+        hid, vid, logged = {}, {}, {}
+        for k in ("one", "two"):
+            r = client.post("/api/v1/hub/agents/register", headers=H[k], json={
+                "agent_id": agent[k], "role": "STRATEGY", "capability_tags": [canary[k]]})
+            assert r.status_code == 201 and r.json()["registered_by"] == names[k], r.text[:200]
+            r = client.post("/api/v1/hub/message", headers=H[k], json={
+                "sender_id": agent[k], "sender_role": "STRATEGY", "content": f"{canary[k]} hub", "channel": "general"})
+            assert r.status_code == 201 and r.json()["posted_by"] == names[k], r.text[:200]
+            r = client.post("/api/v1/hub/claude-code-handoff", headers=H[k], json={
+                "from_agent": agent[k], "to_agent": "w1694-board", "task_title": f"{canary[k]} work-order",
+                "task_description": f"{canary[k]} made up", "priority": "low"})
+            assert r.status_code == 201, r.text[:200]
+            hid[k] = r.json()["handoff_id"]
+            r = client.post(f"/api/v1/hub/handoffs/{hid[k]}/status", headers=H[k], json={
+                "status": "in_progress", "note": f"{canary[k]} claimed"})
+            assert r.status_code == 200 and r.json()["by"] == names[k], r.text[:200]
+            r = client.post("/api/v1/ueg/log", headers=H[k], json={"event_type": "w1694.own",
+                                                                   "data": {"note": canary[k]}})
+            assert r.status_code == 200 and (r.json()["actor"], r.json()["actor_verified"], r.json()["actor_claimed"]) \
+                == (names[k], True, None), r.text[:200]
+            logged[k] = r.json()["hash"]
+            r = client.post("/api/v1/genesis/establish", headers=H[k], json={
+                "problem": f"w1694 {canary[k]}", "ship_output": False, "name": f"W1694 {canary[k]}"})
+            assert r.status_code == 200, (k, r.text[:300])
+            vid[k] = r.json()["vsb_id"]
+            r = client.post("/api/v1/economy/cycle", headers=H[k], json={"vsb_id": vid[k], "revenue": 50.0})
+            assert r.status_code == 200, (k, r.text[:300])
+        #  the constitutional ledger: an event naming no entity (a gate's record of one person's words), one naming
+        #  both people's entities, and one naming the first person's entity below its top
+        gaas._UEG.log({"type": "w1694.no_entity", "action": f"{canary['one']} intent"})
+        gaas._UEG.log({"type": "w1694.both", "vsb_id": vid["one"], "parent_vsb_id": vid["two"], "note": "w1694"})
+        gaas._UEG.log({"type": "w1694.nested", "detail": {"run": {"vsb_id": vid["one"]}}, "note": "w1694"})
+        own_one = {canary["one"], ONE, agent["one"], hid["one"], vid["one"]}
+        own_two = {canary["two"], TWO, agent["two"], hid["two"], vid["two"]}
+        local = {canary["off"]}
+        #  a ledger event is told by its hash, read from the listing's events: the chain's head (merkle_root) is the
+        #  hash of the latest event, whoever's, which PLATFORM_WIDE declares
+        hashes = lambda k: {e["hash"] for e in json.loads(read(k, "/api/v1/ueg/recent", {"limit": 200}))["events"]}  # noqa: E731
+        ledger = {"one": logged["one"], "two": logged["two"], "off": off_log.json()["hash"]}
+
+        #  the census: every GET route of the three modules
+        MODS = {hub.__name__, ueg_api.__name__, gaas.__name__}
+        gets = sorted(r.path for r in client.app.routes if isinstance(r, APIRoute) and r.endpoint.__module__ in MODS
+                      and "GET" in (r.methods or ()))
+        assert gets == ["/api/v1/gaas/status", "/api/v1/gaas/ueg/events", "/api/v1/gaas/ueg/verify",
+                        "/api/v1/hub/agents", "/api/v1/hub/handoffs", "/api/v1/hub/messages", "/api/v1/hub/stream",
+                        "/api/v1/ueg/recent", "/api/v1/ueg/verify"], gets
+
+        #  review 1 - ANOTHER DOOR TO THE SAME LEDGERS: every GET route of any other module whose handler lists the
+        #  constitutional ledger's nodes or reads the provenance chain's file is swept beside them (a census)
+        def reads_a_ledger(fn):
+            try:
+                src = inspect.getsource(fn)
+            except (OSError, TypeError):
+                return False
+            return ("UEGLogger" in src and (".recent(" in src or "._read(" in src)) or "ueg_ledger.log_path" in src
+        doors = sorted({r.path for r in client.app.routes if isinstance(r, APIRoute) and "GET" in (r.methods or ())
+                        and r.endpoint.__module__ not in MODS and reads_a_ledger(r.endpoint)})
+        assert doors == ["/api/v1/evidence/graph"], doors
+        WIDEST = {"/api/v1/hub/messages": [{}, {"limit": 500}, {"limit": 500, "channel": "general"},
+                                           {"limit": 500, "channel": "engineering"}],
+                  "/api/v1/hub/handoffs": [{}, {"limit": 200}], "/api/v1/ueg/recent": [{}, {"limit": 200}],
+                  "/api/v1/gaas/ueg/events": [{}, {"limit": 5000}]}
+
+        def read(k, path, params=None):
+            r = client.get(path, headers=H[k], params=params or {})
+            assert r.status_code == 200, (k, path, params, r.status_code, r.text[:200])
+            return r.text
+        seen = []
+        for path in gets + doors:
+            if path == "/api/v1/hub/stream":
+                continue                # an endless stream: read below, for a bounded time
+            for params in WIDEST.get(path, [{}]):
+                text = read("two", path, params)
+                hit = sorted(m for m in own_one | local if m in text)
+                if hit:
+                    seen.append((path, params, hit))
+        assert seen == [], ("the second person read the first person's records, or the records made with sign-in off",
+                            seen)
+        assert hashes("two") & set(ledger.values()) == {ledger["two"]}, "the second person read another's ledger event"
+
+        #  2. THE STREAM, for a bounded time: a held promise, released by this test
+        def as_one_on_the_hub():
+            out = {"message": client.post("/api/v1/hub/message", headers=H["one"], json={
+                "sender_id": agent["one"], "sender_role": "STRATEGY", "content": f"{canary['one']} streamed"})}
+            out["register"] = client.post("/api/v1/hub/agents/register", headers=H["one"], json={
+                "agent_id": f"{agent['one']}-b", "role": "STRATEGY", "capability_tags": [canary["one"]]})
+            out["handoff"] = client.post("/api/v1/hub/claude-code-handoff", headers=H["one"], json={
+                "from_agent": agent["one"], "task_title": f"{canary['one']} streamed", "task_description": "w1694"})
+            out["move"] = client.post(f"/api/v1/hub/handoffs/{out['handoff'].json().get('handoff_id')}/status",
+                                      headers=H["one"], json={"status": "done"})
+            out["leave"] = client.delete(f"/api/v1/hub/agents/{agent['one']}-b", headers=H["one"])
+            out["two"] = client.post("/api/v1/hub/message", headers=H["two"], json={
+                "sender_id": agent["two"], "sender_role": "STRATEGY", "content": f"{canary['two']} streamed"})
+            assert [v.status_code for v in out.values()] == [201, 201, 201, 200, 200, 201], [
+                (k, v.status_code, v.text[:120]) for k, v in out.items()]
+            return {k: v.json() for k, v in out.items()}
+
+        def streamed(readers, act):
+            """Each reader subscribes (the route's own handler, as that person); `act` posts through the routes; then
+            each stream is read until this test releases the promise it holds, every read bounded."""
+            before = list(hub._SSE_CLIENTS)
+
+            async def opened():
+                return {k: (await hub.stream_messages(channel=None, user=u)).body_iterator for k, u in readers.items()}
+
+            async def frames(gen, release):
+                got = []
+                while True:
+                    nxt = asyncio.ensure_future(gen.__anext__())
+                    rel = asyncio.ensure_future(release.wait())
+                    done, _p = await asyncio.wait({nxt, rel}, return_when=asyncio.FIRST_COMPLETED)
+                    rel.cancel()
+                    if nxt in done:
+                        try:
+                            got.append(nxt.result())
+                        except StopAsyncIteration:
+                            break
+                        continue
+                    nxt.cancel()
+                    try:
+                        await nxt
+                    except BaseException:  # noqa: BLE001 - the generator ends on the cancel
+                        pass
+                    break
+                await gen.aclose()
+                return [json.loads(f[len("data: "):]) for f in got if f.startswith("data: ")]
+
+            async def drained(gens):
+                release = asyncio.Event()
+                tasks = {k: asyncio.ensure_future(frames(g, release)) for k, g in gens.items()}
+                await asyncio.sleep(0.5)            # every event was queued before the reads began
+                release.set()                       # the held promise, released here
+                return {k: await asyncio.wait_for(t, timeout=10) for k, t in tasks.items()}
+            try:
+                gens = asyncio.run(opened())
+                posted = act()
+                return posted, asyncio.run(asyncio.wait_for(drained(gens), timeout=30))
+            finally:
+                for q in [q for q in list(hub._SSE_CLIENTS) if q not in before]:
+                    hub._SSE_CLIENTS.remove(q)
+        posted, got = streamed(U, as_one_on_the_hub)
+        kinds = lambda k: sorted(e.get("event") for e in got[k])  # noqa: E731
+        ONES = ["agent_left", "agent_registered", "handoff_created", "handoff_status", "message"]
+        assert kinds("one") == ONES and kinds("adm") == sorted(ONES + ["message"]), (kinds("one"), kinds("adm"))
+        assert kinds("two") == ["message"] and canary["two"] in json.dumps(got["two"]), got["two"]
+        assert not [m for m in own_one if m in json.dumps(got["two"])], ("the second person's stream carried the first "
+                                                                          "person's records", got["two"])
+        assert canary["one"] in json.dumps(got["one"]) and canary["two"] not in json.dumps(got["one"])
+        assert (posted["message"]["delivered_to_live_subscribers"], posted["handoff"]["delivered_to_live_subscribers"],
+                posted["two"]["delivered_to_live_subscribers"]) == (2, 2, 2), posted
+        assert not [q for q in hub._SSE_CLIENTS if getattr(q, "hub_reader", None) in list(U.values())]
+
+        #  2b. (review 1) A STREAM IS JUDGED BY ITS ACCOUNT AS IT STANDS AT EACH EVENT: three more accounts subscribe;
+        #  then one is revoked (W1672's one step), one is removed and another account made under its name, and an
+        #  administrator's role is taken; then events are posted. The revoked and the replaced streams are ended, the
+        #  former administrator is sent nothing that is not theirs, and the administrator is sent every event
+        GONE, RE, WAS = f"w1694-gone-{run}", f"w1694-re-{run}", f"w1694-was-{run}"
+
+        def put_accounts(change):
+            with core._users_mutation():
+                users = core._load_users()
+                change(users)
+                core._save_users(users)
+
+        def made(n, role, uid):
+            return {"user_id": uid, "username": n, "role": role, "hashed_password": core._pwd_ctx.hash(PW),
+                    "created_at": "2026-11-28T09:00:00Z", "api_keys": []}
+        put_accounts(lambda us: us.update({GONE: made(GONE, "user", f"{GONE}-id"), RE: made(RE, "user", f"{RE}-id"),
+                                           WAS: made(WAS, "admin", f"{WAS}-id")}))
+        H["gone"] = sign_in(GONE)
+        r = client.post("/api/v1/hub/claude-code-handoff", headers=H["gone"], json={
+            "from_agent": f"w1694-agent-3-{run}", "task_title": f"w1694 gone {run}", "task_description": "w1694"})
+        assert r.status_code == 201, r.text[:200]
+        gone_hid = r.json()["handoff_id"]
+        then = {k: core._load_users()[n] for k, n in (("gone", GONE), ("re", RE), ("was", WAS), ("adm", ADM))}
+
+        def as_the_accounts_change():
+            out = {"revoke": client.post(f"/api/v1/auth/users/{GONE}/revoke", headers=H["adm"])}
+            put_accounts(lambda us: us.update({RE: made(RE, "user", f"{RE}-another-id")}))
+            put_accounts(lambda us: us[WAS].update({"role": "user"}))
+            H["re"] = sign_in(RE)
+            out["move"] = client.post(f"/api/v1/hub/handoffs/{gone_hid}/status", headers=H["adm"],
+                                      json={"status": "done"})
+            out["re"] = client.post("/api/v1/hub/message", headers=H["re"], json={
+                "sender_id": f"w1694-agent-4-{run}", "sender_role": "USER", "content": f"w1694 the new one {run}"})
+            out["one"] = client.post("/api/v1/hub/message", headers=H["one"], json={
+                "sender_id": agent["one"], "sender_role": "STRATEGY", "content": f"{canary['one']} later"})
+            assert [v.status_code for v in out.values()] == [200, 200, 201, 201], [
+                (k, v.status_code, v.text[:120]) for k, v in out.items()]
+            return {k: v.json() for k, v in out.items()}
+        later, got_b = streamed(then, as_the_accounts_change)
+        kinds_b = {k: sorted(e.get("event") for e in v) for k, v in got_b.items()}
+        assert (kinds_b["gone"], kinds_b["re"], kinds_b["was"]) == (["ended"], ["ended"], []), got_b
+        assert kinds_b["adm"] == ["handoff_status", "message", "message"], kinds_b
+        assert (later["re"]["delivered_to_live_subscribers"], later["one"]["delivered_to_live_subscribers"]) == (1, 1)
+        assert not [q for q in hub._SSE_CLIENTS if getattr(q, "hub_reader", None) in list(then.values())]
+
+        #  3. EACH PERSON THEIR OWN, AN ADMINISTRATOR EVERYONE'S
+        for k, mine, theirs in (("one", own_one, own_two), ("two", own_two, own_one)):
+            text = "".join(read(k, p, q) for p in gets + doors if p != "/api/v1/hub/stream" for q in WIDEST.get(p, [{}]))
+            assert sorted(m for m in mine if m not in text) == [], (k, "a person does not read their own")
+            assert not [m for m in theirs | local if m in text], (k, [m for m in theirs | local if m in text])
+        listed = json.loads(read("one", "/api/v1/hub/handoffs", {"limit": 200}))
+        assert {h["handoff_id"] for h in listed["handoffs"]} == {hid["one"], posted["handoff"]["handoff_id"]}
+        assert listed["total_on_disk"] == 2, ("a person's count of work-orders counted another's", listed["total_on_disk"])
+        assert [a["agent_id"] for a in json.loads(read("one", "/api/v1/hub/agents"))["registered"]] == [agent["one"]]
+        assert len(json.loads(read("one", "/api/v1/hub/agents"))["platform_roster"]) >= 5
+        assert hashes("one") & set(ledger.values()) == {ledger["one"]} and set(ledger.values()) <= hashes("adm")
+        mine_ev = json.loads(read("one", "/api/v1/ueg/recent", {"limit": 200}))
+        assert {e["actor"] for e in mine_ev["events"]} == {ONE} and logged["one"] in {e["hash"] for e in mine_ev["events"]}
+        assert mine_ev["events_basis"].startswith("the events you wrote") and mine_ev["count"] == len(mine_ev["events"])
+        ev = json.loads(read("one", "/api/v1/gaas/ueg/events", {"limit": 5000}))
+        types = {e["data"].get("type") for e in ev["events"]}
+        assert {"economy.cycle_split", "w1694.nested"} <= types and not types & {"w1694.both", "w1694.no_entity"}, types
+        assert all(vid["one"] in json.dumps(e["data"]) for e in ev["events"]) and ev["summary"] == \
+            json.loads(read("adm", "/api/v1/gaas/status"))["ueg"], "a person's events are not their own entity's"
+        assert set(ev) == {"events", "summary", "events_basis"}
+        #  review 1 - the evidence graph: a person's nodes are their own entities' events, an edge only where one is the
+        #  next link of the other in the chain (another person's events lie between); the administrator's carry the
+        #  gate's record of the first person's words
+        g1 = json.loads(read("one", "/api/v1/evidence/graph"))
+        full = json.loads(read("adm", "/api/v1/gaas/ueg/events", {"limit": 5000}))["events"]
+        links = {(a["id"], b["id"]) for a, b in zip(full, full[1:]) if b.get("previous_hash") == a.get("hash")}
+        assert g1["nodes"] and {n["id"] for n in g1["nodes"]} <= {e["id"] for e in ev["events"]}, g1["nodes"]
+        assert {(e["from"], e["to"]) for e in g1["edges"]} <= links and len(g1["edges"]) < len(g1["nodes"]) - 1, g1
+        assert g1["nodes_basis"].startswith("the events that name an entity of yours"), g1["nodes_basis"]
+        assert any(canary["one"] in n["label"] for n in json.loads(read("adm", "/api/v1/evidence/graph"))["nodes"])
+        everything = "".join(read("adm", p, q) for p in gets + doors if p != "/api/v1/hub/stream"
+                             for q in WIDEST.get(p, [{}]))
+        assert sorted(m for m in own_one | own_two | local if m not in everything) == [], "the administrator does not"
+        adm_types = {e["data"].get("type") for e in json.loads(read("adm", "/api/v1/gaas/ueg/events",
+                                                                    {"limit": 5000}))["events"]}
+        assert {"w1694.both", "w1694.no_entity", "w1694.nested"} <= adm_types
+
+        #  4. WRITES: the second person changes none of the first person's hub records
+        before = next(h for h in json.loads(read("adm", "/api/v1/hub/handoffs", {"limit": 200}))["handoffs"]
+                      if h["handoff_id"] == hid["one"])
+        none_id = str(uuid.uuid4())
+        theirs_r = client.post(f"/api/v1/hub/handoffs/{hid['one']}/status", headers=H["two"], json={"status": "done"})
+        nobody_r = client.post(f"/api/v1/hub/handoffs/{none_id}/status", headers=H["two"], json={"status": "done"})
+        assert (theirs_r.status_code, theirs_r.json()["detail"].replace(hid["one"], "X")) == (
+            nobody_r.status_code, nobody_r.json()["detail"].replace(none_id, "X")) and nobody_r.status_code == 404, (
+            theirs_r.status_code, theirs_r.text[:200])
+        after = next(h for h in json.loads(read("adm", "/api/v1/hub/handoffs", {"limit": 200}))["handoffs"]
+                     if h["handoff_id"] == hid["one"])
+        assert after == before, "the second person moved the first person's work-order"
+        held = reg(agent["one"])
+        r = client.post("/api/v1/hub/message", headers=H["two"], json={
+            "sender_id": agent["one"], "sender_role": "STRATEGY", "content": f"{canary['two']} as their agent"})
+        assert r.status_code == 201 and r.json()["posted_by"] == TWO, r.text[:200]
+        assert reg(agent["one"]) == held, "a message under the first person's agent id changed their registration"
+        r = client.delete(f"/api/v1/hub/agents/{agent['one']}", headers=H["two"])
+        assert (r.status_code, r.json()["detail"]) == (404, f"Agent '{agent['one']}' is not registered."), r.text[:200]
+        r = client.post("/api/v1/hub/agents/register", headers=H["two"], json={"agent_id": agent["one"], "role": "CEO"})
+        assert r.status_code == 409 and reg(agent["one"]) == held, r.text[:200]
+        bad = hub._HANDOFF_DIR / f"2026-11-28T09-00-00-000000Z_{agent['one']}-unread.json"
+        bad.write_text("{ not json", encoding="utf-8")
+        try:
+            for k, named in (("two", False), ("adm", True)):
+                r = client.post(f"/api/v1/hub/handoffs/{none_id}/status", headers=H[k], json={"status": "done"})
+                assert r.status_code == 503 and "could NOT be read" in r.json()["detail"], (k, r.text[:200])
+                assert (agent["one"] in r.json()["detail"]) is named, (k, r.json()["detail"][:300])
+        finally:
+            bad.unlink(missing_ok=True)
+
+        #  5. WHO WROTE IT: the second person names the first as the actor
+        r = client.post("/api/v1/ueg/log", headers=H["two"], json={"event_type": "w1694.claim",
+                                                                   "data": {"note": canary["two"]}, "actor": ONE})
+        assert r.status_code == 200 and (r.json()["actor"], r.json()["actor_verified"], r.json()["actor_claimed"]) == (
+            TWO, True, ONE), r.text[:300]
+        claim = r.json()["hash"]
+        with open(ueg_ledger.log_path, "rb") as f:            # the chain's tail, read capped
+            at = f.seek(max(0, f.seek(0, 2) - (1 << 20)))
+            lines = f.read().decode("utf-8", "replace").splitlines()[(1 if at else 0):]
+        tail = [json.loads(ln) for ln in lines if ln.strip()]
+        p = next(e["payload"] for e in tail if e.get("hash") == claim)
+        assert (p["actor"], p.get("actor_verified"), p.get("actor_claimed")) == (TWO, True, ONE), p
+        own_p = next(e["payload"] for e in tail if e.get("hash") == logged["one"])
+        assert own_p["actor"] == ONE and own_p.get("actor_verified") is True and "actor_claimed" not in own_p, own_p
+        off_p = next(e["payload"] for e in tail if e.get("hash") == ledger["off"])
+        assert off_p["actor"] == TWO and "actor_verified" not in off_p and "actor_claimed" not in off_p, off_p
+        assert claim not in hashes("one") and claim in hashes("adm"), "a named actor made it the first person's event"
+        theirs_ev = {e["hash"]: e for e in json.loads(read("two", "/api/v1/ueg/recent", {"limit": 200}))["events"]}
+        assert theirs_ev[claim]["actor"] == TWO and theirs_ev[claim]["actor_claimed"] == ONE
+        assert ledger["off"] not in theirs_ev, "an event naming the person with sign-in off is not theirs"
+        assert ueg_ledger.verify_chain(), "the chain does not verify with the stamped events in it"
+
+        #  6. WITH SIGN-IN OFF every answer is as before
+        monkeypatch.setenv("AUTH_ENABLED", "false")
+        text = "".join(client.get(p, params=q).text for p in gets if p != "/api/v1/hub/stream" for q in WIDEST.get(p, [{}]))
+        assert sorted(m for m in own_one | own_two | local if m not in text) == [], "with sign-in off a record is unlisted"
+        r = client.post("/api/v1/ueg/log", json={"event_type": "w1694.off", "data": {}, "actor": "w1694-named"})
+        assert r.status_code == 200 and set(r.json()) == {"hash", "algo", "chain_valid"}
+        off_ev = next(e for e in client.get("/api/v1/ueg/recent", params={"limit": 5}).json()["events"]
+                      if e["hash"] == r.json()["hash"])
+        assert off_ev["actor"] == "w1694-named" and "actor_verified" not in off_ev and "actor_claimed" not in off_ev
+        assert set(client.get("/api/v1/ueg/recent").json()) == {"events", "count", "merkle_root", "merkle_root_basis"}
+        assert set(client.get("/api/v1/gaas/ueg/events").json()) == {"events", "summary"}
+        assert set(client.get("/api/v1/evidence/graph").json()) == {"nodes", "edges", "source"}
+        h = client.get("/api/v1/hub/handoffs", params={"limit": 200}).json()
+        assert {hid["one"], hid["two"]} <= {x["handoff_id"] for x in h["handoffs"]} and h["total_on_disk"] >= 3
+        alone, alone_got = streamed({"local": None}, lambda: client.post("/api/v1/hub/message", json={
+            "sender_id": f"w1694-local-{run}", "sender_role": "USER", "content": f"{canary['off']} alone"}).json())
+        assert alone["delivered_to_live_subscribers"] == 1 and [e["data"]["content"] for e in alone_got["local"]] == [
+            f"{canary['off']} alone"], (alone, alone_got)
+        monkeypatch.setenv("AUTH_ENABLED", "true")
+
+        #  7. THE PLATFORM'S HELPERS, AND WHAT IS PLATFORM-WIDE
+        for mod, helpers in ((hub, ("user_can_access(",)), (ueg_api, ("user_can_access(", "request_owner_id(")),
+                             (gaas, ("user_can_access(", "entity_for_caller(", "names_anothers_entity("))):
+            code = _code_only(inspect.getsource(mod))
+            assert all(h_ in code for h_ in helpers), (mod.__name__, helpers)
+            assert not re.search(r"""["']role["']\s*\)?\s*(==|!=|in\b)|\brole\s*(==|!=)""", code), (
+                mod.__name__, "compares a role: the administrator's rule is user_can_access's")
+            prefix = {hub: "/api/v1/hub/", ueg_api: "/api/v1/ueg/", gaas: "/api/v1/gaas/"}[mod]
+            assert mod.PLATFORM_WIDE and all(
+                re.fullmatch(r"GET (/api/v1/\S+?)(: \w+)?", w) and w.split()[1].rstrip(":") in gets
+                and w.split()[1].startswith(prefix) and len(why) > 40 for w, why in mod.PLATFORM_WIDE.items()), (
+                mod.__name__, mod.PLATFORM_WIDE)
+    finally:
+        monkeypatch.setenv("AUTH_ENABLED", "false")
+        for f in list(hub_files_of_this_run()):
+            f.unlink(missing_ok=True)
