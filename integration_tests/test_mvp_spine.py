@@ -130396,7 +130396,8 @@ _W1740_T = {
 #  also names that number (S/merged_rounds.md: M04 1723, M10 1720, M12 1716, M16 1732, M23 1738, M39 1761)
 _W1740_CLOSED_BY = {"OWNCORS": ("W1712",), "SCORE": ("W1718", "W1716"), "LIST": ("W1721", "W1720"),
                     "OPTIN": ("W1729",), "TABLE": ("W1732",), "STALL": ("W1739", "W1738"),
-                    "PAGES": ("W1738", "W1770", "W1771", "W1761"), "TRANSLATION": ("W1722",),
+                    #  W1730 (M06, FU-1889), ON PURPOSE, 2026-11-29: M06's part 2 batches the translation row's close
+                    "PAGES": ("W1738", "W1770", "W1771", "W1761"), "TRANSLATION": ("W1722", "W1730"),
                     "CREDITS": ("W1725", "W1723"), "LAYOUT": ("W1726", "W1723"), "CARERUN": ("W1833",)}
 #  each entry's key words, by (item, head); {KEY} is the row found by title
 _W1740_SAYS = {
