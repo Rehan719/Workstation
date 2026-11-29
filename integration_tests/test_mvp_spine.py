@@ -109888,7 +109888,8 @@ def test_w1242c_religious_content_stays_in_under_any_domain_and_the_status_says_
     """W1242c, after W1242 and W1242b (the Owner's ruling of 2026-11-22). Held here:
     1. the screen for an external call flags the Owner's own genesis attempt of 2026-11-22 under every domain, each
        term the brief named in its usual spellings, and Arabic-script text; it flags none of the near misses, which are
-       declared person_entered; the curriculum screen is not widened by it; and a flagged journey still runs, on the
+       declared person_entered (all but one since W1697: the night nurses' study names care material and stays
+       in); the curriculum screen is not widened by it; and a flagged journey still runs, on the
        platform, with nothing sent and the reason said;
     1b. the same attempt in English (the name of God), letters with marks over or under them, the one-word spellings
        and the religious-ruling screen's faith terms are flagged too; Arabic script is shown with plain abjad letters;
@@ -109973,6 +109974,15 @@ def test_w1242c_religious_content_stays_in_under_any_domain_and_the_status_says_
     for text in near:
         r = _ss.screen_religious_content(text)
         assert r["flagged"] is False and r["matched"] == [], ("a near miss was flagged", text, r)
+        #  W1697 (2026-11-28), ON PURPOSE: the Owner's ruling 4 of 2026-11-27 bars care and health material from
+        #  leaving, and Genesis outside its kept domains now reads the one rule's care-and-health and children's-stage
+        #  screens (FU-1996, the safer reading): the night nurses' study is kept on the platform and says why; the
+        #  other near misses, which name neither, are still declared person_entered
+        if text == "a fatigue study for night nurses":
+            _kept1697 = _gen.journey_data_class("science", text)
+            assert _kept1697["data_class"] is None and _kept1697["may_leave"] is False and (
+                "names care or health material (nurses)" in _kept1697["basis"]), ("the study may leave", _kept1697)
+            continue
         assert _gen.journey_data_class("science", text)["data_class"] == "person_entered", text
     #    the curriculum screen, which refuses, is not widened: it still does not hold the name of God
     #    W1689 (2026-11-28), ON PURPOSE: it was widened (wudu, salah or prayer, Ramadan, the Prophet, a surah, an ayah
@@ -112803,7 +112813,8 @@ def test_w1261_education_leaves_only_on_the_persons_confirmation_and_religion_an
        changes, never kept; a journey's own establishment carries it only for the idea that journey was sent with;
        the rendered tests hold it; test_w1242 says why its stream pin changed;
     6. (rebuilt on W1242c's second review) an education establishment's other texts are read for a children's stage
-       too, after the religious-content screen, whose reason wins; a science establishment's are not; the Genesis
+       too, after the religious-content screen, whose reason wins; a science establishment's are read for a child
+       and for care material (W1697), and a plain one is declared as its journey is; the Genesis
        journey's table gives education up and keeps religion and care, while the fabric's entity cascade
        (_KEPT_DOMAINS1242C) and the AI CEO (_CEO_KEPT_IN_DOMAINS), which carry no person's confirmation, keep education;
        no composition carries the tick (the fabric lists no such field), and the lesson plan's special-needs notes
@@ -112865,15 +112876,24 @@ def test_w1261_education_leaves_only_on_the_persons_confirmation_and_religion_an
                             (True, "w1261: children's reading", None), (True, "w1261: phonics for 5th grade", None), (True, "w1261: fifth grade science", None),
                             (True, "w1261: high school chemistry", None), (True, "w1261: reading for teens", None),
                             (True, "w1261: a Y6 SATs revision", None), (True, "w1261: the pupils will learn fractions", None),
-                            (True, "w1261: childcare costs for a small business", "person_entered"),
+                            #  W1697 (2026-11-28), ON PURPOSE: ticked Education reads the one rule's care-and-health
+                            #  screen over every field it sends (FU-1996, the Owner's ruling 4 of 2026-11-27, the
+                            #  safer reading): childcare and nurses named in an adult or business request stay in
+                            (True, "w1261: childcare costs for a small business", None),
                             (True, "w1261: a minor key for adult music learners", "person_entered"),
                             (True, "w1261: GCSE maths resit to grade 4 for adults", "person_entered"),
-                            (True, "w1261: the eye and pupil dilation for adult nurses", "person_entered"),
+                            (True, "w1261: the eye and pupil dilation for adult nurses", None),      # W1697, as above
                             (True, "w1261: statistics for University Year 1", "person_entered"),
                             (True, "w1261: GCSE maths resit for adult learners", "person_entered")):
         r = _dc.education_class(tick, text)
         assert r["data_class"] == cls and r["may_leave"] is (cls is not None), (tick, text, r)
         assert _dc.preflight("anthropic", r["data_class"])["send"] is (cls is not None), (tick, text)
+    #  W1697 (2026-11-28), ON PURPOSE: the two kept since W1697 say why, as the rule's other callers do
+    for _t1697, _term1697 in (("w1261: childcare costs for a small business", "childcare"),
+                              ("w1261: the eye and pupil dilation for adult nurses", "nurses")):
+        _k1697 = _dc.education_class(True, _t1697)
+        assert f"names care or health material ({_term1697})" in _k1697["said"] and (
+            "even with the box ticked" in _k1697["said"]), _k1697
     off = _dc.education_class(False, plain)
     assert "children's data" in off["basis"] and C in off["basis"] and "Ticking" in off["basis"], off
     assert off["said"].startswith("Answered on this platform only.") and f'unless you tick "{C}"' in off["said"], off
@@ -112998,8 +113018,14 @@ def test_w1261_education_leaves_only_on_the_persons_confirmation_and_religion_an
     assert rc["data_class"] is None and "religious content is not sent outside the platform" in rc["basis"], (
         "the children's stage was read before the religious-content screen", rc)
     _sc = _gen.journey_data_class("science", plain, False)
-    assert _gen._establish_class1242c(_sc, _est("science", concept="w1261: a booklet for a Year 6 class")) == _sc, (
-        "a science establishment's texts were read for a children's stage")
+    #  W1697 (2026-11-28), ON PURPOSE: a science establishment's other texts are read by the one rule's children's-stage
+    #  and care-and-health screens too (FU-1996, the Owner's ruling 4 of 2026-11-27, the safer reading): its booklet
+    #  for a Year 6 class stays on the platform and says why; a plain one is still declared as its journey is
+    _sk1697 = _gen._establish_class1242c(_sc, _est("science", concept="w1261: a booklet for a Year 6 class"))
+    assert _sk1697["data_class"] is None and (
+        "names a child or a children's stage of education (Year 6 class)" in _sk1697["basis"]), (
+        "a science establishment's booklet for a Year 6 class may leave", _sk1697)
+    assert _gen._establish_class1242c(_sc, _est("science", concept="w1261: evening classes for adults")) == _sc
 
     async def _est_under_outer():
         with _dc.declared("person_entered"):
@@ -115768,7 +115794,8 @@ def test_w1670_the_first_outside_reviewer_is_an_owner_row_with_its_checklist_and
        professional advice; what is kept, account, entries and feedback, and where; deletion by email, the
        administrator's command removing the account), in plain words, with nothing about prices or charges; its one
        [CONFIRM] strikes the outside-model sentence while the gap its grounds name stands with the switch on (since
-       W1682 the row for the Genesis journey and the ticked Education forms; FU-1947's callers are closed), and its
+       W1682 the row for the Genesis journey and the ticked Education forms, which W1697 closed; FU-1947's callers
+       are closed), and its
        grounds say
        a person's erasure through every store (FU-1863) is not built; where it says the records are (us-central1, the
        14-day backups) is where the deploy guide puts them, and that an administrator reads everything is
@@ -115921,7 +115948,10 @@ def test_w1670_the_first_outside_reviewer_is_an_owner_row_with_its_checklist_and
               #  W1682 (2026-11-28), ON PURPOSE: FU-1941 and FU-1947 are closed, and the row W1682 registers
               #  records the two callers that still read only part of the one rule
               "rows FU-1941 and FU-1947, which it closed",
-              "records the two callers that still read only part of it, the Genesis journey outside its kept domains and the ticked Education forms",
+              #  W1697 (2026-11-28), ON PURPOSE: W1697 reads those two callers by the whole of the rule, and the line
+              #  says so, naming the row it closed
+              "and W1697 read the two callers that had read only part of it, the Genesis journey outside its kept "
+              "domains and the ticked Education forms, by the whole of it",
               "No command yet removes a person's entries from every store their data reaches",
               "a person's erasure through every store is row FU-1863, not built yet",
               "a request to remove the entries as well is carried out by hand",
@@ -118307,7 +118337,10 @@ def test_w1682_the_saved_profile_and_the_fabric_console_and_ceo_calls_are_read_b
         assert rows[rid]["status"] == "open" or (rows[rid]["status"], rows[rid].get("closed_by")) == ("done", "W1682"), (
             rid, rows[rid]["status"], rows[rid].get("closed_by"))
     mine = [r for r in rows.values() if r.get("source") == "W1682 (FU-1947's close, 2026-11-28)"]
-    assert len(mine) == 1 and (mine[0]["status"], mine[0]["slot"], mine[0]["severity"]) == ("open", "P4.2", "high"), [
+    #  W1697 (2026-11-28), ON PURPOSE: W1697 builds what this row asks for, and the chain's close step closes it; it
+    #  is open before that step and closed by W1697 after it
+    assert len(mine) == 1 and (mine[0]["slot"], mine[0]["severity"]) == ("P4.2", "high") and (
+        mine[0]["status"] == "open" or (mine[0]["status"], mine[0].get("closed_by")) == ("done", "W1697")), [
         (r["id"], r["status"]) for r in mine]
     assert mine[0]["title"].startswith("The Genesis journey outside its kept domains and the ticked Education forms read "
                                        "only part of the one rule"), mine[0]["title"]
@@ -118317,7 +118350,10 @@ def test_w1682_the_saved_profile_and_the_fabric_console_and_ceo_calls_are_read_b
               "childcare costs for a small business", "data_class.care_health_named"):
         assert s in mine[0]["why"], ("the row does not say", s)
     notice = (root / "docs/business/INVITED_TESTER_NOTICE_DRAFT.md").read_text(encoding="utf-8")
-    assert f"row {mine[0]['id']} records the two callers that still read only part of it" in notice, "the notice"
+    #  W1697 (2026-11-28), ON PURPOSE: W1697 reads the two callers by the whole rule and rewrites the notice's line: it
+    #  names this row as closed by W1697, and no longer says the two callers still read only part of it
+    assert f"by the whole of it (row {mine[0]['id']}, which it closed)" in notice and (
+        "records the two callers that still read only part of it" not in notice), "the notice"
     assert "Row FU-1947 records three callers" not in notice, "the notice still says FU-1947's callers can carry it out"
     for rel in ("agentic_core/ai/data_class.py", "agentic_core/ai/gateway.py", "agentic_core/api/genesis.py",
                 "agentic_core/api/resource_fabric.py", "agentic_core/api/native_ai.py", "agentic_core/api/v138/ceo.py",
@@ -123663,3 +123699,312 @@ def test_w1695_a_cycle_scores_names_and_records_only_ventures_its_entitys_owner_
     assert (gone.get("holdings"), gone.get("invested_wst")) == (wh["holdings"], wh["invested_wst"]), (gone, wh)
     bp = client.get("/api/v1/economy/board-pack", headers=hb, params={"vsb_id": b2})
     assert bp.status_code == 200 and named(bp.text) == [], ("the board pack named a deleted record", named(bp.text))
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1697 - the Genesis journey outside its kept domains and the ticked Education forms read the whole of the one rule
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1697_the_genesis_journey_and_the_ticked_education_forms_read_the_whole_rule_so_care_and_a_child_stay_in(
+        client, monkeypatch):
+    """W1697 (P4.2; FU-1996, high). The Owner's ruling 4 of 2026-11-27 bars religious content, care and health material
+    and children's education from leaving (data_class.BARRED), and the Owner's decision 7 of 2026-11-28 keeps the
+    external switch off until FU-1996 is fixed; the safer reading is taken (the coordinator's call): a care matter or a
+    child named in an adult or business request stays on the platform. Held here:
+    1. read directly: outside its kept domains a Genesis journey declares nothing, and says why, for care material
+       named in its problem (a fatigue study for night nurses), a child (a homework club for someone's son), a domain
+       kept by its own words (adult education, elderly care) or care named in the domain's words (nursing), and an
+       establishment for a child or care material in what it carries beside its problem (a booklet for a Year 6 class);
+       ticked Education declares nothing, and says why, for care material in any field it sends (childcare costs for a
+       small business, pupil dilation for adult nurses, a learner's work, one objective of a list); a plain science or
+       enterprise journey, a plain establishment and a plain ticked request still declare person_entered (the floor is
+       not raised for everything); data_class.why_kept is the rule's own decision (domain_class over the same texts),
+       says what domain_class says (in the rule's order where a text names two kinds: a child and care material,
+       religious content and either), and keeps a call the rule keeps for a reason it does not name; (review 2) care
+       material or a child written with an accent or in full-width letters, and a soft hyphen or zero-width space
+       inside a word wherever the religious-content screen reads one, is read by the rule's two other screens as that
+       screen reads the text, and an identifier of ASCII alone is not split into words;
+    2. read as code: the three sites ask data_class.why_kept, which asks domain_class, and genesis.py and education.py
+       hold no word list of their own;
+    3. DRIVEN with the switch on in THIS process only (model_resource.external_allowed replaced, a placeholder key, a
+       stand-in provider that records what would leave, the saved profile read as empty): the night-nurse study (and,
+       review 2, the same study typed with an accent), a child in an enterprise journey, the Year 6 booklet establishment on the blocking path and the stream, the
+       childcare costs and the pupil dilation ticked forms, a ticked learner's work naming a hospital's patients, a
+       ticked curriculum for a care home and a ticked education journey on childcare costs send nothing, and each
+       answer says why; a plain science journey, a plain enterprise journey, a plain science establishment and a plain
+       ticked lesson plan reach the stand-in, and nothing of what was kept is in what it was sent;
+    4. the register: FU-1996 (found by its source) open on P4.2 as high, or closed by W1697; W1670's draft notice says
+       the two callers read the whole rule now, naming the row as closed, and its [CONFIRM] is untouched; no switch
+       is set."""
+    import ast
+    import asyncio
+    import importlib
+    import json
+    import pathlib
+    import sys
+    import types
+    from agentic_core.ai import data_class as _dc
+    from agentic_core.ai import gateway as _g
+    from agentic_core.api import genesis as _gen
+    from agentic_core.api import user_workspace as _uw
+    from agentic_core.organism.self_healing import self_healer as _sh
+    _o = importlib.import_module("agentic_core.ai.native.orchestrator")      # the MODULE (W734's note)
+    _mr = importlib.import_module("agentic_core.ai.native.model_resource")
+    root = pathlib.Path(__file__).resolve().parents[1]
+    C = _dc.ADULT_LEARNERS_CONFIRMATION
+    CARE, CHILD = "names care or health material (", "names a child or a children's stage of education ("
+    NURSES, SON = "w1697: a fatigue study for night nurses", "w1697: a homework club for my son"
+    PLAIN_SCI, PLAIN_ENT = "w1697: a tool library's loans and returns", "w1697: a van rota for a bakery cooperative"
+    CHILDCARE, PUPIL = "w1697: childcare costs for a small business", "w1697: the eye and pupil dilation for adult nurses"
+    PLAIN_EDU = "w1697: photosynthesis for an adult evening class"
+    BOOKLET = "w1697: a booklet for a Year 6 class"
+    #  review 2: the same care material and child written with an accent and in full-width letters
+    NURSES_ACC = "w1697: a fatigue study for night nurs" + chr(0xE9) + "s"
+    SON_FW = "w1697: a homework club for my " + "".join(chr(ord(c) + 0xFEE0) for c in "son")
+    JOURNEY_KEPT = "nothing is declared, so no call of this journey leaves the platform: "
+
+    #  1. READ DIRECTLY
+    #    the Genesis journey outside its kept domains: the rest of the one rule, and the reason said
+    for dom, problem, said in (("science", NURSES, "what the journey sends " + CARE + "nurses), and "
+                                + _dc.KEPT_IN_SAID["care_health"]),
+                               ("enterprise", SON, "what the journey sends " + CHILD + "my son), and children's data is "
+                                "not sent outside the platform"),
+                               ("adult education", PLAIN_ENT, "its domain is adult education, and "
+                                + _dc.KEPT_IN_SAID["children_education"]),
+                               ("elderly care", PLAIN_ENT, "its domain is elderly care, and " + _dc.KEPT_IN_SAID["care_health"]),
+                               ("nursing", PLAIN_ENT, "what the journey sends " + CARE + "nursing), and "
+                                + _dc.KEPT_IN_SAID["care_health"])):
+        jc = _gen.journey_data_class(dom, problem)
+        assert jc["data_class"] is None and jc["may_leave"] is False, ("a journey may leave", dom, problem, jc)
+        assert jc["basis"] == JOURNEY_KEPT + said, (dom, problem, jc["basis"])
+    #    the religious-content screen still reads first, its sentence unchanged; the kept domains' sentences unchanged
+    tafsir = _gen.journey_data_class("science", "w1697: a weekly tafsir circle's notes for night nurses")
+    assert tafsir["basis"].endswith("the problem names religious content (tafsir), and religious content is not sent "
+                                    "outside the platform"), tafsir
+    assert _gen.journey_data_class("care", PLAIN_SCI)["basis"].endswith("its domain is care, and "
+                                                                       + _dc.KEPT_IN_SAID["care_health"])
+    #    the floor is not raised for everything: a plain science or enterprise journey still declares person_entered
+    for dom, problem in (("science", PLAIN_SCI), ("enterprise", PLAIN_ENT), ("law", PLAIN_ENT), ("", PLAIN_SCI)):
+        assert _gen.journey_data_class(dom, problem)["data_class"] == "person_entered", (dom, problem)
+    #    an establishment's other texts, in every domain outside the kept ones
+    _sci = _gen.journey_data_class("science", PLAIN_SCI)
+    for dom, concept, said in (("science", BOOKLET, CHILD + "Year 6 class), and children's data is not sent outside "
+                                "the platform"),
+                               ("enterprise", "w1697: a rota for the night nurses' rest room", CARE + "nurses), and "
+                                + _dc.KEPT_IN_SAID["care_health"]),
+                               ("education", "w1697: evening classes on childcare costs", CARE + "childcare), and "
+                                + _dc.KEPT_IN_SAID["care_health"])):
+        rq = _gen.EstablishRequest(problem=PLAIN_SCI, domain=dom, concept=concept, adult_learners_confirmed=True)
+        base = _gen.journey_data_class(dom, PLAIN_SCI, True)
+        assert base["data_class"] == "person_entered", (dom, base)
+        ec = _gen._establish_class1242c(base, rq)
+        assert ec["data_class"] is None and ec["basis"] == (
+            "nothing is declared, so no call of this establishment leaves the platform: what the request carries "
+            "beside its problem " + said), (dom, ec)
+    assert _gen._establish_class1242c(_sci, _gen.EstablishRequest(
+        problem=PLAIN_SCI, domain="science", concept="w1697: a tool library's loan desk")) == _sci, "a plain one was kept"
+    #    an education establishment's children's stage keeps its own sentence, read before the rest of the rule
+    _edu_c = _gen._establish_class1242c(_gen.journey_data_class("education", PLAIN_EDU, True), _gen.EstablishRequest(
+        problem=PLAIN_EDU, domain="education", concept=BOOKLET, adult_learners_confirmed=True))
+    assert "names a children's stage of education (Year 6 class)" in _edu_c["basis"], _edu_c
+    #    ticked Education: care or health material in any field it sends, and the reason said
+    for texts, term in (((CHILDCARE,), "childcare"), ((PUPIL,), "nurses"),
+                        (("Biology", "w1697 respiration", "adult", ["w1697 explain it", "w1697 relate it to a care plan"]),
+                         "care plan"),
+                        (("w1697 my answer on hydration for hospital patients", "Explain hydration", "", "", "Biology",
+                          "constructive"), "hospital")):
+        r = _dc.education_class(True, *texts)
+        assert r["data_class"] is None and r["may_leave"] is False and r["adult_learners_confirmed"] is True, (texts, r)
+        assert r["said"] == (f"Answered on this platform only: what was sent {CARE}{term}), and "
+                             f"{_dc.KEPT_IN_SAID['care_health']}, even with the box ticked."), (texts, r["said"])
+        assert f"it {CARE}{term})" in r["basis"] and f'whether or not "{C}" is ticked' in r["basis"], r["basis"]
+        assert _dc.preflight("anthropic", r["data_class"])["send"] is False
+    ok = _dc.education_class(True, PLAIN_EDU)
+    assert ok["data_class"] == "person_entered" and "no care or health material" in ok["basis"], ok
+    #    a lesson plan's care notes keep their own sentence; an education journey reads the same through education_class
+    assert "special educational needs" in _dc.education_class(True, PLAIN_EDU, "w1697 a wheelchair user",
+                                                               care_notes="w1697 a wheelchair user")["said"]
+    _ej = _gen.journey_data_class("education", "w1697: an evening course on childcare costs for adult learners", True)
+    assert _ej["data_class"] is None and f"it {CARE}childcare)" in _ej["basis"], _ej
+    #    review 2: care material or a child written with a mark or in full-width letters is read by the rule's
+    #    children's-stage and care-and-health screens as the religious-content screen reads such a text, so it stays in
+    #    and says why; a character that is not seen inside a word (a soft hyphen, a zero-width space) is read so
+    #    wherever the religious-content screen reads it (W1689's fold); a text of ASCII alone is read as written, so an
+    #    identifier is not split into words
+    _fw = (lambda s: "".join(chr(ord(c) + 0xFEE0) if "!" <= c <= "~" else c for c in s))     # full-width letters
+    for dom, problem, said in (("science", NURSES_ACC, CARE + "nurses)"), ("enterprise", SON_FW, CHILD + "my son)"),
+                               ("science", "w1697: a rota for a " + _fw("care home"), CARE + "care home)")):
+        jc = _gen.journey_data_class(dom, problem)
+        assert jc["data_class"] is None and ("what the journey sends " + said) in jc["basis"], (dom, problem, jc)
+    _fe = _dc.education_class(True, "Business studies", "w1697 " + _fw("childcare") + " costs for a small business")
+    assert _fe["data_class"] is None and f"{CARE}childcare)" in _fe["said"], _fe
+    _fx = _gen._establish_class1242c(_sci, _gen.EstablishRequest(
+        problem=PLAIN_SCI, domain="science", concept="w1697: a booklet for a " + _fw("Year 6") + " class"))
+    assert _fx["data_class"] is None and (CHILD + "year 6 class)") in _fx["basis"], _fx
+    from agentic_core.religious_domain.subject_screen import screen_religious_content as _src1697
+    for _inv in (chr(0xAD), chr(0x200B)):
+        if _src1697("w1697 taf" + _inv + "sir")["flagged"]:
+            assert _gen.journey_data_class("science", "w1697: a rota for night nur" + _inv + "ses")["data_class"] is None
+            assert _dc.education_class(True, "w1697 child" + _inv + "care costs")["data_class"] is None, hex(ord(_inv))
+    assert _dc.care_health_named("w1697 local_serving_disabled") == "" == _dc.children_stage_named(
+        "w1697 year_6_class_id"), "an identifier of ASCII alone was split into words"
+    #    why_kept is the rule's own decision, and says what the rule says
+    for dom, text in (("science", NURSES), ("enterprise", SON), ("adult education", PLAIN_ENT), ("nursing", PLAIN_ENT),
+                      ("islamic finance", PLAIN_ENT), ("science", PLAIN_SCI), ("", PLAIN_EDU), (None, CHILDCARE),
+                      ("science", "w1697: a sign that reads " + "".join(chr(c) for c in (0x628, 0x64A, 0x62A))),
+                      #  two kinds named at once: the parts are read in the rule's own order, so the reason is its own
+                      ("science", "w1697: a care plan for my son"), ("islamic finance", NURSES),
+                      ("science", "w1697: a tafsir circle for my son"),
+                      #  review 2: read as the religious-content screen folds a text
+                      ("science", NURSES_ACC), ("enterprise", SON_FW)):
+        rule, why = _dc.domain_class("person_entered", dom, text), _dc.why_kept(dom, text)
+        assert (why is None) == (rule["data_class"] is not None), (dom, text, rule, why)
+        if why:
+            assert (why["names"] + ", and " + why["why"]) in rule["kept_in"], (dom, text, why, rule["kept_in"])
+    #    a reason the rule gives that none of the parts names (a screen added later) still keeps the call in, and says so
+    with monkeypatch.context() as mp:
+        mp.setattr(_dc, "domain_class", lambda data_class, domain, *texts: {
+            "data_class": None, "kept_by_domain": False, "kept_in": "w1697: a later screen"})
+        later = _dc.why_kept("science", PLAIN_SCI)
+        assert later and later["by"] == "other" and _gen.journey_data_class("science", PLAIN_SCI)["data_class"] is None
+        assert _dc.education_class(True, PLAIN_EDU)["data_class"] is None, "a later screen's keep was let out"
+
+    #  2. READ AS CODE: the three sites ask the rule, and hold no word list of their own
+    def _fn(rel, name):
+        return next(n for n in ast.walk(ast.parse((root / rel).read_bytes().decode("utf-8")))
+                    if isinstance(n, ast.FunctionDef) and n.name == name)
+
+    def _calls(node):
+        return {ast.unparse(c.func) for c in ast.walk(node) if isinstance(c, ast.Call)}
+    assert "_dc1242.why_kept" in _calls(_fn("agentic_core/api/genesis.py", "journey_data_class"))
+    assert "_dc1242.why_kept" in _calls(_fn("agentic_core/api/genesis.py", "_carried_screened1242c"))
+    assert "why_kept" in _calls(_fn("agentic_core/ai/data_class.py", "education_class"))
+    assert {"domain_class", "children_stage_named", "care_health_named"} <= _calls(_fn("agentic_core/ai/data_class.py",
+                                                                                        "why_kept"))
+    for rel in ("agentic_core/api/genesis.py", "agentic_core/api/education.py"):
+        tree = ast.parse((root / rel).read_bytes().decode("utf-8"))
+        own = [n.value[:40] for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str)
+               and "(?:" in n.value]
+        own += [ast.unparse(c)[:60] for c in ast.walk(tree) if isinstance(c, ast.Call) and ast.unparse(c.func).endswith(
+            (".compile", ".search", ".match", ".fullmatch", ".findall", ".finditer")) and c.args
+                and isinstance(c.args[0], ast.Constant) and "|" in str(c.args[0].value)]
+        assert own == [], (rel, "a word list of its own: the rule's screens are data_class's", own)
+
+    #  3. DRIVEN, the switch on in THIS process only: a placeholder key and a stand-in provider that records what leaves
+    with monkeypatch.context() as mp:
+        sent, ever = [], []
+
+        class _Messages:
+            async def create(self, **kw):
+                sent.append(str(kw.get("messages")))
+                ever.append(sent[-1])
+                return types.SimpleNamespace(content=[types.SimpleNamespace(text="w1697 external reply.")], usage=None)
+
+        class _Anthropic:
+            def __init__(self, api_key=None, **_k):
+                self.messages = _Messages()
+        fa = types.ModuleType("anthropic")
+        fa.AsyncAnthropic = _Anthropic
+        mp.setitem(sys.modules, "anthropic", fa)
+        mp.setattr(_mr, "external_allowed", lambda: True)           # the Owner's switch, never set here
+        mp.setenv("AI_DISABLE_LOCAL", "1")
+        mp.setenv("ANTHROPIC_API_KEY", "w1697-placeholder-not-a-key")   # this test's environment only
+        mp.delenv("OPENAI_API_KEY", raising=False)
+        mp.setenv("EXTERNAL_MAX_CALLS_PER_HOUR", "1000")
+        mp.setattr(_o.NativeOrchestrator, "_external_calls", [])
+        mp.setattr(_o, "_reorder_by_health", lambda order: order)
+        mp.setattr(_o, "_breaker_open", lambda name: False)
+        mp.setattr(_sh, "is_open", lambda endpoint, *_a, **_k: False)
+        mp.setattr(_sh, "record_failure", lambda endpoint, *_a, **_k: None)
+        mp.setattr(_sh, "record_success", lambda endpoint, *_a, **_k: None)
+        mp.setattr(_g.gateway, "anthropic_key", "w1697-placeholder-not-a-key")
+        mp.setattr(_g.gateway, "openai_key", None)
+        #  the saved profile is read as empty, so only what each request sends decides (W1682 reads a profile by the rule)
+        mp.setattr(_uw, "_load", lambda owner, strict=False: ({**_uw._empty(owner), "profile": {}}, None))
+
+        def post(path, body):
+            sent.clear()
+            r = client.post(path, json=body)
+            assert r.status_code == 200, (path, r.status_code, r.text[:300])
+            return r.json()
+
+        #    the Genesis journey: kept, with the reason said, and nothing of it sent
+        for dom, problem, said, word in (("science", NURSES, CARE + "nurses)", "nurses"),
+                                         ("enterprise", SON, CHILD + "my son)", "my son"),
+                                         ("science", NURSES_ACC, CARE + "nurses)", "nurs" + chr(0xE9) + "s"),
+                                         ("education", "w1697: an evening course on childcare costs for adult learners",
+                                          CARE + "childcare)", "childcare")):
+            j = post("/api/v1/genesis/journey", {"problem": problem, "domain": dom, "adult_learners_confirmed": True})
+            assert sent == [] and set(j["ai_provenance"]["served_by"]) == {"native"}, (dom, problem, "left", sent[:1])
+            assert j["external_ai"]["data_class"] is None and said in j["external_ai"]["basis"], (dom, j["external_ai"])
+            assert said in j["no_model"]["how"], (dom, j["no_model"])
+        #    plain journeys still reach the stand-in: the floor is not raised for everything
+        for dom, problem in (("science", PLAIN_SCI), ("enterprise", PLAIN_ENT)):
+            j = post("/api/v1/genesis/journey", {"problem": problem, "domain": dom})
+            assert sent and j["external_ai"]["data_class"] == "person_entered", (dom, "a plain journey was kept", j[
+                "external_ai"])
+            assert j["ai_provenance"]["served_by"].get("anthropic", 0) >= 1, (dom, j["ai_provenance"]["served_by"])
+        #    and the platform's own record of a plain journey keeps no establishment of it in
+        rec = _gen._read_journey(j["journey_id"]) or {}
+        assert rec.get("candidates") and _gen._carried_flagged1242c(_gen.EstablishRequest(
+            problem=PLAIN_ENT, domain="enterprise", journey_id=j["journey_id"],
+            stage_verifications=rec.get("stage_verifications") or {})) is None, "a plain journey's record was flagged"
+        #    an establishment: the booklet for a Year 6 class kept on the blocking path and the stream; a plain one sent
+        est = {"problem": PLAIN_SCI, "domain": "science", "ship_output": False, "ai_provenance": {"served_by": "native"}}
+        kept = post("/api/v1/genesis/establish", {**est, "concept": BOOKLET})
+        assert sent == [], ("an establishment naming a Year 6 class left", sent[:1])
+        assert ("carries beside its problem " + CHILD + "Year 6 class)") in kept["no_model"]["how"], kept["no_model"]
+        sent.clear()
+        s = client.post("/api/v1/genesis/establish/stream", json={**est, "concept": BOOKLET})
+        assert s.status_code == 200 and sent == [], ("the streamed establishment left", sent[:1], s.text[:200])
+        frames = [json.loads(ln[6:]) for ln in s.text.splitlines() if ln.startswith("data: ")]
+        done = [f for f in frames if f.get("stage") == "complete"][-1]["data"]
+        assert ("carries beside its problem " + CHILD + "Year 6 class)") in done["no_model"]["how"], done["no_model"]
+        went = post("/api/v1/genesis/establish", {**est, "concept": "w1697: a tool library's loan desk"})
+        assert sent and "carries beside its problem" not in (went.get("no_model") or {}).get("how", ""), (
+            "a plain establishment did not reach the stand-in", went.get("no_model"))
+        #    the ticked Education forms: care material in any field kept, with the reason said; a plain one sent
+        for path, body, term in (
+                ("/api/v1/education/assessment", {"subject": "Business studies", "topic": CHILDCARE, "level": "adult",
+                                                   "learning_objectives": ["w1697 explain the costs"]}, "childcare"),
+                ("/api/v1/education/lesson-plan", {"subject": "Biology", "topic": PUPIL, "level": "adult evening class"},
+                 "nurses"),
+                ("/api/v1/education/feedback", {"student_work": "w1697 my answer on hydration for hospital patients",
+                                                "task": "Explain hydration", "subject": "Biology"}, "hospital"),
+                ("/api/v1/education/curriculum", {"subject": "w1697 bookkeeping for a care home",
+                                                  "level": "adult learners"}, "care home")):
+            fr = post(path, {**body, "adult_learners_confirmed": True})
+            assert sent == [] and fr["ai_provenance"]["served_by"] == "native", (path, "a ticked care request left")
+            assert fr["external_ai"]["data_class"] is None and f"{CARE}{term})" in fr["external_ai"]["said"], (
+                path, fr["external_ai"])
+        on = post("/api/v1/education/lesson-plan", {"subject": "Biology", "topic": "w1697 photosynthesis",
+                                                    "level": "adult evening class", "adult_learners_confirmed": True})
+        assert sent and on["ai_provenance"]["served_by"] == "anthropic" and on["external_ai"]["data_class"] == (
+            "person_entered"), ("a plain ticked request was kept", on["external_ai"])
+        assert len(ever) >= 4, ("the plain requests reached the stand-in too seldom to mean anything", len(ever))
+        for kept_text in ("fatigue study for night nurses", "homework club for my son", "booklet for a Year 6 class",
+                          "night nurs" + chr(0xE9) + "s",
+                          "childcare costs", "pupil dilation", "hospital patients", "bookkeeping for a care home"):
+            assert not [m for m in ever if kept_text in m], ("what was kept reached the stand-in", kept_text)
+
+    #  4. THE REGISTER, AND NO SWITCH SET
+    rows = [r for r in json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+            if isinstance(r, dict) and r.get("source") == "W1682 (FU-1947's close, 2026-11-28)"]
+    assert len(rows) == 1 and (rows[0]["slot"], rows[0]["severity"]) == ("P4.2", "high") and (
+        rows[0]["status"] == "open" or (rows[0]["status"], rows[0].get("closed_by")) == ("done", "W1697")), [
+        (r.get("id"), r.get("status"), r.get("closed_by")) for r in rows]
+    assert rows[0]["title"].startswith("The Genesis journey outside its kept domains and the ticked Education forms read "
+                                       "only part of the one rule"), rows[0]["title"]
+    #    W1670's draft notice: the line on what each line rests on says the gap is closed; the [CONFIRM] is the Owner's
+    notice = " ".join((root / "docs/business/INVITED_TESTER_NOTICE_DRAFT.md").read_text(encoding="utf-8").split())
+    assert ("and W1697 read the two callers that had read only part of it, the Genesis journey outside its kept domains "
+            f"and the ticked Education forms, by the whole of it (row {rows[0]['id']}, which it closed)") in notice, (
+        "the notice does not say the two callers read the whole rule")
+    assert "still read only part of it" not in notice and "can still leave with the switch on" not in notice, (
+        "the notice still says the two callers read only part of the rule")
+    assert "[CONFIRM: whether the outside model is on when this notice is published, and its provider's name;" in notice
+    _setter = "setenv(" + '"AI_ALLOW_' + 'EXTERNAL"'
+    for rel in ("agentic_core/ai/data_class.py", "agentic_core/api/genesis.py", "agentic_core/api/education.py"):
+        _t = (root / rel).read_bytes().decode("utf-8")
+        assert _setter not in _t and 'environ["AI_ALLOW_' + 'EXTERNAL"] =' not in _t, (rel, "sets the Owner's switch")
+    spine = pathlib.Path(__file__).read_text(encoding="utf-8")
+    assert _setter not in spine[spine.index("\ndef test_w1697_"):], "this guard sets the Owner's switch"

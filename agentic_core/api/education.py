@@ -146,6 +146,9 @@ async def design_curriculum(req: CurriculumRequest):
     #  W1261 (the Owner's ruling 4 of 2026-11-27) - what this request carries may leave the platform only when the
     #  person ticked the confirmation for it and nothing it sends names religious content (data_class.education_class);
     #  otherwise nothing is declared, over any outer declaration, so no call of it is sent out
+    #  W1697 (FU-1996) - nor when the one rule finds care or health material named in any field it sends, whatever is
+    #  ticked (education_class reads data_class.why_kept over every text it is given, as each of the four routes passes
+    #  every field its prompt carries); the answer's external_ai says why
     _ext1261 = _dc1261.education_class(req.adult_learners_confirmed, req.subject, req.level, req.framework)
     with _dc1261.declared_exactly(_ext1261["data_class"]):
         curriculum, provenance = await ai_text(prompt, "education_curriculum", realm=req.realm,
