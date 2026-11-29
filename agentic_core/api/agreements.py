@@ -433,6 +433,7 @@ def _whole(a: dict, parties: Optional[list]) -> dict:
             "versions": [{k: v.get(k) for k in ("version", "hash", "by", "at", "text")} for v in a.get("versions") or []],
             "current": {k: _current(a).get(k) for k in ("version", "hash")},
             "obligations": _obligations(a), "notice": _notice(a), "text_kept": _text_kept(a), "date_basis": DATE_BASIS,
+            "premises": _premises(a),   # W1810 (P5.18 clause 5)
             "facts": _facts(a), "not_legal_advice": NOT_LEGAL_ADVICE}
 
 
@@ -608,7 +609,9 @@ async def approve(aid: str, req: ApprovalRequest, user: dict | None = Depends(ge
             raise HTTPException(status_code=409, detail=(
                 f"Version {ap.get('version')} is already approved, by {ap.get('by')} at {ap.get('at')}, so nothing "
                 f"was changed."))
-        a["approval"] = {"by": who, "at": _now(), "version": cur.get("version"), "hash": cur.get("hash")}
+        a["approval"] = {"by": who, "at": _now(), "version": cur.get("version"), "hash": cur.get("hash"),
+                         #  W1810 - the premises record approved with the text, by its hash: a change to it ends this
+                         **({"premises_hash": a["premises"]["hash"]} if a.get("premises") else {})}
     return _fact(aid, user, _record)
 
 
@@ -770,6 +773,189 @@ async def enter_notice(aid: str, req: NoticeRequest, user: dict | None = Depends
         if a.get("notice"):
             a.setdefault("notice_history", []).append(a["notice"])
         a["notice"] = {"as_stated": as_stated, "clause": clause, "entered_by": who, "entered_at": _now()}
+    return _fact(aid, user, _record)
+
+
+#  W1810 (P5.18 clause 5) - PREMISES: THE RIGHT TO OCCUPY AS THE DOCUMENT STATES IT. A premises record on an agreement
+#  holds the kind (licence or lease, or "not stated"), the term, a break, repair, insurance, consent for use and consent
+#  for alteration, each as a person entered it from the document, against the clause it was read from, with who and
+#  when. Nothing is inferred: a term the person did not enter does not appear, a date is only as the person typed it,
+#  and nothing here decides whether an arrangement is a licence or a lease. An approval names the premises record's
+#  hash beside the text's, so a change to the premises ends it. The statute on renewal is a row of the register of
+#  sources, shown as it was read beside the row of the review under way; this platform states no renewal right.
+PREMISES_FIELDS = ("kind", "term", "break", "repair", "insurance", "consent_for_use", "consent_for_alteration")
+PREMISES_NAMES = {"kind": "Licence or lease", "term": "The term", "break": "A break", "repair": "Repair",
+                  "insurance": "Insurance", "consent_for_use": "Consent for use",
+                  "consent_for_alteration": "Consent for alteration"}
+PREMISES_KINDS = ("licence", "lease", "not stated")
+PREMISES_NONE = "No premises record is entered: nothing about a right to occupy is recorded on this agreement."
+PREMISES_NOT_ENTERED = "Not entered from the document."
+PREMISES_BASIS = ("Each term is as a person entered it from the document, against the clause it was read from: nothing "
+                  "is inferred from another term, no date is computed, and this platform does not decide whether this "
+                  "is a licence or a lease.")
+RENEWAL_ROWS = ("lta-1954-part-2", "lawcom-business-tenancies-renewal")
+NO_RENEWAL_RIGHT = ("This platform states no renewal right for anyone, and does not decide whether the statute applies "
+                    "to this agreement. The statute's row and the row of the review under way are shown as they were "
+                    "read.")
+LIMITS.update({"premises_term": 1000})
+
+
+def _register_rows(ids) -> dict:
+    """W1810 - rows of the register of sources by id, each as it was read, with whether it was read within the
+    register's review window; said in words when the register or a row cannot be read."""
+    from agentic_core.api.assets import _sources_register
+    register, review_days = _sources_register()
+    if register is None:
+        return {"rows": [], "said": "The register of sources could not be read, so no source is shown."}
+    today, rows = _today(), []
+    for sid in ids:
+        r = register.get(sid)
+        if r is None:
+            rows.append({"id": sid, "said": "This row is not in the register of sources."})
+            continue
+        try:
+            fresh = (today - date.fromisoformat(str(r.get("read_on")))).days <= review_days
+        except ValueError:
+            fresh = False
+        rows.append({**{k: r.get(k) for k in ("id", "names", "kind", "nation", "page", "read_on", "read_by", "says",
+                                             "not_read")},
+                     "stands": r.get("status"),   # the register's own marking of the row: current, replaced, ...
+                     "recently_checked": fresh,
+                     **({} if fresh else {"checked_basis": f"read more than {review_days} days ago, and not since"})})
+    return {"rows": rows}
+
+
+def _premises_hash(fields: dict) -> str:
+    import json
+    return _hash(json.dumps({k: [fields[k]["as_stated"], fields[k]["clause"]] for k in sorted(fields)},
+                            ensure_ascii=False, sort_keys=True))
+
+
+def _premises(a: dict) -> dict:
+    p = a.get("premises")
+    if not p:
+        return {"recorded": False, "said": PREMISES_NONE, "names": PREMISES_NAMES}
+    fields = p.get("fields") or {}
+    return {"recorded": True, "version": p.get("version"), "hash": p.get("hash"),
+            "terms": {k: fields[k] for k in PREMISES_FIELDS if k in fields},
+            "not_entered": [k for k in PREMISES_FIELDS if k not in fields], "not_entered_said": PREMISES_NOT_ENTERED,
+            "names": PREMISES_NAMES, "history": a.get("premises_history") or [], "basis": PREMISES_BASIS,
+            "renewal": {**_register_rows(RENEWAL_ROWS), "basis": NO_RENEWAL_RIGHT}}
+
+
+class PremisesRequest(_Asked):
+    """Each term is a field of its own name (a break is 'break'), so the terms are read from what was sent."""
+    from_hash: Optional[str] = None
+
+
+def _premises_terms(req: PremisesRequest) -> dict:
+    """The terms a request gives, each {as_stated, clause}: a term with no clause is refused, the kind is a licence, a
+    lease or 'not stated' as the document states it, and anything else sent is refused by name."""
+    given = dict(req.model_extra or {})
+    unknown = sorted(k for k in given if k not in PREMISES_FIELDS)
+    if unknown:
+        raise HTTPException(status_code=400, detail=(
+            f"A premises record holds {', '.join(PREMISES_FIELDS)}, each as the document states it with the clause it "
+            f"was read from; {', '.join(repr(k) for k in unknown)} {'is' if len(unknown) == 1 else 'are'} not part of "
+            f"it, so nothing was kept."))
+    if not given:
+        raise HTTPException(status_code=400, detail=(
+            "No term was given: a premises record holds the terms as the document states them, each with the clause it "
+            "was read from, so nothing was kept."))
+    out = {}
+    for k in PREMISES_FIELDS:
+        if k not in given:
+            continue
+        v = given[k]
+        name = PREMISES_NAMES[k]
+        if not isinstance(v, dict) or set(v) - {"as_stated", "clause"}:
+            raise HTTPException(status_code=400, detail=(
+                f"{name} is entered as the document states it ('as_stated') and the clause it was read from "
+                f"('clause') only, so nothing was kept."))
+        words = _text(v.get("as_stated"), f"{name}, as the document states it", "premises_term")
+        clause = _text(v.get("clause"), f"The clause {name.lower()} was read from", "clause")
+        if k == "kind":
+            words = words.lower()
+            if words not in PREMISES_KINDS:
+                raise HTTPException(status_code=400, detail=(
+                    f"As the document states it, the right to occupy is a licence ('licence'), a lease ('lease') or "
+                    f"'not stated'; '{words}' is none of them, so nothing was kept. This platform does not decide "
+                    f"which it is."))
+        out[k] = {"as_stated": words, "clause": clause}
+    return out
+
+
+def _put_premises(a: dict, who: str, fields: dict, *, first: bool) -> None:
+    """Keep the premises record, the earlier one in its history; an approval of the agreement ends, with why, when
+    the premises it named are not these."""
+    at = _now()
+    old = a.get("premises")
+    if old:
+        a.setdefault("premises_history", []).append(old)
+    n = int((old or {}).get("version") or 0) + 1
+    h = _premises_hash(fields)
+    a["premises"] = {"version": n, "hash": h, "fields": fields, "entered_by": who, "entered_at": at}
+    ap = a.get("approval")
+    if ap and ap.get("premises_hash") != h:
+        a.setdefault("approvals_ended", []).append({
+            **ap, "ended_at": at, "ended_by": who,
+            "ended_because": (f"a premises record was entered (version 1, {h}) after version {ap.get('version')} of "
+                              f"the text was approved" if first else
+                              f"the premises record changed: its version {n} ({h}) replaced the version approved "
+                              f"({ap.get('premises_hash')})")})
+        a["approval"] = None
+
+
+@router.post("/{aid}/premises")
+async def enter_premises(aid: str, req: PremisesRequest, user: dict | None = Depends(get_current_user)):
+    """W1810 (P5.18 clause 5): the right to occupy as the document states it, each term against its clause, with who
+    and when. Nothing is inferred and no renewal right is stated."""
+    _person(user)
+    if req.from_hash is not None:
+        raise HTTPException(status_code=400, detail=(
+            "A first premises record is entered without a hash; a change to one is sent with PUT and the hash of the "
+            "record it changes, so nothing was kept."))
+    given = _premises_terms(req)
+
+    def _record(a, who):
+        _not_after_end(a, "a premises record")
+        p = a.get("premises")
+        if p:
+            raise HTTPException(status_code=409, detail=(
+                f"A premises record is already entered (version {p.get('version')}, {p.get('hash')}); a change is sent "
+                f"with PUT and that hash, so nothing was changed."))
+        stamp = {"entered_by": who, "entered_at": _now()}
+        _put_premises(a, who, {k: {**v, **stamp} for k, v in given.items()}, first=True)
+    return _fact(aid, user, _record)
+
+
+@router.put("/{aid}/premises")
+async def change_premises(aid: str, req: PremisesRequest, user: dict | None = Depends(get_current_user)):
+    """W1810: a change to the premises record, made from its hash: each term given replaces that term, with who and
+    when; the terms not given stay as entered; the record it replaces is kept in its history."""
+    _person(user)
+    given = _premises_terms(req)
+
+    def _record(a, who):
+        _not_after_end(a, "a change to its premises record")
+        p = a.get("premises")
+        if not p:
+            raise HTTPException(status_code=409, detail=(
+                "No premises record is entered on this agreement yet; the first one is entered with POST, so nothing "
+                "was changed."))
+        if str(req.from_hash or "").strip() != p.get("hash"):
+            raise HTTPException(status_code=409, detail=(
+                f"The premises record is now version {p.get('version')} ({p.get('hash')}), not the version this change "
+                f"was made from, so nothing was changed. Read it again and change that."))
+        fields = {k: dict(v) for k, v in (p.get("fields") or {}).items()}
+        stamp = {"entered_by": who, "entered_at": _now()}
+        for k, v in given.items():
+            fields[k] = {**v, **stamp}
+        if _premises_hash(fields) == p.get("hash"):
+            raise HTTPException(status_code=400, detail=(
+                f"The terms given are version {p.get('version')} of the premises record as it stands, so nothing was "
+                f"changed."))
+        _put_premises(a, who, fields, first=False)
     return _fact(aid, user, _record)
 
 
