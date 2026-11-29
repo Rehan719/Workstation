@@ -680,7 +680,9 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
 
           {/* Offering 1 -> Offering 2 (§3A): take this work end-to-end into a living VSB IDBO enterprise */}
           {/* W1169 - on the advice surface nothing typed is handed on before sign-in */}
-          {primary && (form[primary] || '').trim() && !keepsNothing(endpoint) && (
+          {/* W1742 (P5.15) - no Law answer is handed to Genesis, signed in or not: a person's legal question is not
+              raw material for an enterprise */}
+          {primary && (form[primary] || '').trim() && !endpoint.startsWith(ADVICE_SURFACE) && !keepsNothing(endpoint) && (
             <div className="pt-3 border-t border-slate-800/60 flex items-center justify-between gap-3 flex-wrap">
               <p className="text-[10px] text-slate-500 leading-relaxed max-w-sm">
                 Want to take this further? Commercialise it end-to-end into your own <span className="text-highlight font-bold">VSB IDBO enterprise</span>, run by the heartbeat levers you turn on.

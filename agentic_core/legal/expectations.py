@@ -29,8 +29,10 @@ EXPECTATIONS: tuple = (
      "made_true_by": ["agentic_core.legal.statute:fidelity", "agentic_core.api.law:_FLOOR_LAW"]},
     {"id": "consent", "expectation": "no consequential action without informed consent", "state": "met",
      "how": ("Nothing is filed, sent or signed. A filing-shaped document is assembled as a draft and stays one until "
-             "the Owner approves it."),
-     "made_true_by": ["agentic_core.legal.specialist:approve", "agentic_core.api.law:matter_approve"]},
+             "the Owner approves it, and the clerk that assembles it serves only on the Owner's own install: a "
+             "production deployment serves it to no one."),
+     "made_true_by": ["agentic_core.legal.specialist:approve", "agentic_core.api.law:matter_approve",
+                      "agentic_core.api.law:matter_served_here"]},      # W1742
     {"id": "oversight", "expectation": "some human oversight", "state": "not met",
      "how": ("No qualified person reviews an answer before it is shown. Each answer says its tier of review, which is "
              "unreviewed until a record says otherwise, and a question about a person's own case is routed to people "

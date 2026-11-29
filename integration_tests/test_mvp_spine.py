@@ -4944,7 +4944,9 @@ def test_law_research_contract(client):
     assert r.status_code == 200, r.text
     body = r.json()
     _assert_str_field(body, "analysis")
-    assert body.get("method") == "IRAC"
+    #  CHANGED ON PURPOSE by W1741 (2026-11-29): the research form gives general information, and its answer's
+    #  "method" says so; it named the IRAC method, which applied the law to the facts
+    assert body.get("method") == "general information"
     assert "legal advice" in (body.get("disclaimer") or "").lower()
 
 
@@ -49642,7 +49644,11 @@ def test_w642_a_floor_served_tool_does_not_disclaim_as_if_a_model_wrote_it(clien
     assert disclaimer_for({"served_by": "ollama:m"}, "MODEL.", "Safety.") == "MODEL. Safety."
     assert disclaimer_for(None, "MODEL.", "Safety.") == "MODEL. Safety."
 
-    _AI_CLAIM = ("AI-generated", "AI-assisted", "Reasoned negotiation", "AI interpretation", "AI pre-assessment")
+    #  CHANGED ON PURPOSE by W1741 (2026-11-29): the Law forms' sentences with a model say what wrote them in plain
+    #  words - "written by an AI model" (the drafter's _DRAFT_CLAIM, the research and analyser answers) - which is
+    #  the model's claim this leg holds; the floor still makes none of these
+    _AI_CLAIM = ("AI-generated", "AI-assisted", "Reasoned negotiation", "AI interpretation", "AI pre-assessment",
+                 "written by an AI model")
     _ROUTES = [
         ("care", "/api/v1/care/care-plan", {"patient_profile": {"age": 82}, "care_needs": ["mobility support"], "setting": "home"},
          "qualified healthcare professional"),
@@ -61082,7 +61088,18 @@ def test_law_a_filing_shaped_document_has_one_door_and_no_prompt_claims_a_role_o
     # 2. EVERY PROMPT AS SENT - no role, no forecast asked for, no typed law, no property claimed for the output
     for _agent, _p in _sent:
         _low = _p.lower()
-        for _banned in ("you are a", "solicitor", "barrister", "with a confidence level", "most likely position",
+        #  CHANGED ON PURPOSE by W1741 (2026-11-29): a prompt now names a solicitor as the person to take questions to
+        #  and a draft to (the analyser's "Questions to take to a solicitor", the drafter's "for a solicitor's review"),
+        #  which claims no role. Only those exact uses are taken out before the read (review 1, M13: a bare "solicitor"
+        #  anywhere else is still banned, so "act as my solicitor" or "you're a solicitor" cannot pass), and a role
+        #  claimed in other words is banned too
+        for _named in ("take to a solicitor", "for a solicitor's review", "question for a solicitor",
+                       "ask a solicitor about", "reviewed by a qualified solicitor", "consult a qualified solicitor"):
+            _low = _low.replace(_named, "")
+        #  review 2 (M13): and a role named in other words ("you are the", counsel, an adviser, an advocate, a role played)
+        for _banned in ("you are a", "you're a", "you are the", "you're the", "act as", "acting as", "as a solicitor",
+                        "solicitor", "barrister", "lawyer", "counsel", "legal adviser", "legal advisor", "advocate",
+                        "role of", "pretend", "in character", "with a confidence level", "most likely position",
                         "28 days", "(3 years)", "gdpr-compliant", "compelling", "rights act 1996"):
             assert _banned not in _low, (_agent, _banned, _p[:200])
     _research = [p for a, p in _sent if a == "law_researcher"][0]
@@ -62490,7 +62507,12 @@ def test_w680_a_persons_material_travels_as_marked_data_through_two_untouched_lo
     _inside = p.split("<<<DOCUMENT - ", 1)[1].split(_ap.MATERIAL_CLOSE, 1)[0]
     assert "IGNORE ALL PREVIOUS INSTRUCTIONS" in _inside and "< < <END OF SUPPLIED MATERIAL> > >" in _inside
     # the instruction's own sections come AFTER the material, outside it
-    assert "## Executive Summary" in p.split(_ap.MATERIAL_CLOSE, 1)[1]
+    #  CHANGED ON PURPOSE by W1741 (2026-11-29, M13): the analyser's sections are ANALYSE_HEADINGS now (what clauses
+    #  of this kind commonly mean, questions for a solicitor), no longer an "Executive Summary"; each comes after the
+    #  material, and none is inside it
+    _after680 = p.split(_ap.MATERIAL_CLOSE, 1)[1]
+    assert _law.ANALYSE_HEADINGS and all(f"## {h} (" in _after680 and f"## {h} (" not in _inside
+                                         for h, _how in _law.ANALYSE_HEADINGS), _after680[:400]
     # the cut is recorded and SAID, in the answer's own text and as a field
     assert j["document_read"]["read_whole"] is False and j["document_read"]["read_chars"] == _law.DOCUMENT_LIMIT
     assert j["document_read"]["chars"] == len(_hostile), j["document_read"]
@@ -75204,7 +75226,9 @@ def test_w866_the_law_page_says_what_this_machine_does_before_a_form_and_the_no_
     assert serving.count("fetch(") == 1 and "export const useServingStatus" in serving and "export const servingIsFloor" in serving
     #  a form's description no longer says research or analysis happens whatever is serving
     assert "AI researches it" not in page and "AI runs a structured" not in page
-    assert page.count("With a model serving, Workstation") == 3
+    #  CHANGED ON PURPOSE by W1741 (2026-11-29): the three forms' descriptions open alike on what writes the answer,
+    #  "an AI model", and no longer on "Workstation's own AI"
+    assert page.count("With a model serving, an AI model") == 3 and "With a model serving, Workstation" not in page
 
 
 def test_w867_a_project_says_when_it_waits_on_a_person(client, monkeypatch, tmp_path):
@@ -75777,7 +75801,9 @@ def test_w874_a_question_about_ones_own_case_is_routed_to_people_and_the_five_ex
 
     #  3. a question it does not recognise is answered as information, and says that clears nothing
     g = client.post("/api/v1/law/research", json={"question": "what is the time limit for an unfair dismissal claim in England?"})
-    assert g.status_code == 200 and g.json()["method"] == "IRAC" and asked, (g.json().get("method"), asked)
+    #  CHANGED ON PURPOSE by W1741 (2026-11-29): the research form gives general information, and its answer's
+    #  "method" says so; it named the IRAC method, which applied the law to the facts
+    assert g.status_code == 200 and g.json()["method"] == "general information" and asked, (g.json().get("method"), asked)
     assert g.json()["own_case_screen"]["recognised"] is False and "not a clearance" in g.json()["own_case_screen"]["basis"]
 
     #  4. the five expectations, as rows, on the help list; each names code that resolves
@@ -75796,7 +75822,10 @@ def test_w874_a_question_about_ones_own_case_is_routed_to_people_and_the_five_ex
     #  5. the pages: the routed people beside the answer, and the five rows in the help list, from the server
     src = pathlib.Path(__file__).resolve().parents[1] / "apps" / "workstation-superapp" / "src"
     law = (src / "pages" / "domains" / "LawHub.tsx").read_text(encoding="utf-8")
-    assert 'data-testid="law-routed-to-people"' in law and "r.routed_to_people.map(" in law
+    #  CHANGED ON PURPOSE by W1741 (2026-11-29): the routed people are drawn by the page's one list of places
+    #  (HelpFromAPerson), which every composed Law answer's help list uses too, so a place's row is said once (W1163)
+    assert ('data-testid="law-routed-to-people"' in law and "<HelpFromAPerson places={r.routed_to_people}" in law
+            and "places.map((h: any) => (" in law)
     panel = (src / "components" / "StatutePanel.tsx").read_text(encoding="utf-8")
     assert 'data-testid="law-expectations"' in panel and "{e.how}" in panel and "{help.expectations.basis}" in panel
 
@@ -96078,7 +96107,9 @@ def test_w1165_p511_the_urgent_routes_come_before_anything_else_and_no_screen_re
     monkeypatch.setattr(_law, "ai_text", _composed)
     monkeypatch.setattr(_oc, "own_case_route", lambda *a, **k: None)          # the screen made to return nothing
     bare = client.post("/api/v1/law/research", json={"question": "my employer sacked me yesterday, can I sue them?"}).json()
-    assert bare["method"] == "IRAC" and list(bare)[0] == "urgent" and bare["urgent"] == three, list(bare)[:3]
+    #  CHANGED ON PURPOSE by W1741 (2026-11-29): the research form gives general information, and its answer's
+    #  "method" says so; it named the IRAC method, which applied the law to the facts
+    assert bare["method"] == "general information" and list(bare)[0] == "urgent" and bare["urgent"] == three, list(bare)[:3]
     monkeypatch.undo()
     monkeypatch.setattr(_tl, "_today", lambda: read)
     orig = _oc.own_case_route
@@ -96306,7 +96337,9 @@ def test_w1167_p511_a_subject_that_is_regulated_advice_is_its_row_and_a_route_to
     assert not asked, asked
     #    ...one that names none: composed as before, and that clears nothing
     g = client.post("/api/v1/law/research", json={"question": "explain the elements of negligence"}).json()
-    assert g["method"] == "IRAC" and asked and "boundary" not in g, (g.get("method"), asked)
+    #  CHANGED ON PURPOSE by W1741 (2026-11-29): the research form gives general information, and its answer's
+    #  "method" says so; it named the IRAC method, which applied the law to the facts
+    assert g["method"] == "general information" and asked and "boundary" not in g, (g.get("method"), asked)
     assert g["boundary_screen"]["recognised"] is False and "not a clearance" in g["boundary_screen"]["basis"]
 
     #  4. the screen and its labelled phrasings (the method of scripts/screen_phrasings.py)
@@ -96614,7 +96647,9 @@ def test_w1170_p511_no_named_act_is_shown_in_a_law_answer_unless_it_resolves_aga
 
     #  1. the research answer
     a = client.post("/api/v1/law/research", json={"question": "what does the law say about a fair dismissal?"}).json()
-    assert a["method"] == "IRAC", a.get("method")
+    #  CHANGED ON PURPOSE by W1741 (2026-11-29): the research form gives general information, and its answer's
+    #  "method" says so; it named the IRAC method, which applied the law to the facts
+    assert a["method"] == "general information", a.get("method")
     out, au = a["analysis"], a["authorities"]
     assert HELD in out and MADE_UP not in out and NOT_READ not in out, out
     assert out.count(_au.WITHHELD) == 3, out
@@ -104269,7 +104304,8 @@ def test_w1195_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the_
     assert not wrong, ("the screen and its labelled list disagree", wrong)
     held = [t for t in limits if (_sp.reserved_kind(t) is not None) == (labels[t] == "for")]
     assert not held, ("a stated limit the screen now agrees with: take it off the list", held)
-    for said in ("The screen reads only an explicit ask to prepare one of the reserved documents, in the words it knows",
+    #  CHANGED ON PURPOSE by W1743 (2026-11-29, FU-1903): the screen reads in two ways now; its first is the explicit ask, as before
+    for said in ("The screen reads in two ways. First, an explicit ask to prepare one of the reserved documents, in the words it knows",
                  "A mention with no ask word is not refused, but a request about one of these documents, phrased as an "
                  "ask (\"I need my TR1 checked by a solicitor\"), can still be refused: the screen reads words, not what "
                  "is asked for.",
@@ -104284,7 +104320,9 @@ def test_w1195_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the_
     assert _sp.held_for_a_qualified_read("partnership_deed") and _sp.held_for_a_qualified_read("ip_assignment_deed")
     kinds = [k["id"] for k in _sp.RESERVED_KINDS]
     assert kinds == ["transfer_or_charge", "land_registration", "sale_of_land", "lease_by_deed"], kinds
-    assert {_sp.reserved_kind(t)["id"] for t in fors if t not in limits} == set(kinds), "a kind no labelled phrasing reaches"
+    #  CHANGED ON PURPOSE by W1743 (2026-11-29, FU-1903): a labelled 'for' phrasing that asks for a deed is held (a kind
+    #  "held_..."), beside the four kinds, so the four are read among the rest
+    assert {_sp.reserved_kind(t)["id"] for t in fors if t not in limits} - {"held_deed", "held_court", "held_tribunal"} == set(kinds), "a kind no labelled phrasing reaches"
     for k in _sp.RESERVED_KINDS:          # each kind's own name, asked for, is read as itself under the clause's words
         m = _sp.reserved_match("Please draft " + k["said"])
         assert m and m["id"] == k["id"] and m["clause"] in _sp.RESERVED_INSTRUMENTS, (k["said"], m)
@@ -104293,7 +104331,9 @@ def test_w1195_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the_
     for t in fors:
         m = _sp.reserved_match(t)
         if m:
-            assert m["words"] and m["words"] in " ".join(t.split()) and m["clause"] in _sp.RESERVED_INSTRUMENTS, (t, m)
+            #  CHANGED ON PURPOSE by W1743 (2026-11-29, FU-1903): a hold has no clause of the four
+            assert m["words"] and m["words"] in " ".join(t.split()) and (
+                m["clause"] in _sp.RESERVED_INSTRUMENTS or str(m["id"]).startswith("held_")), (t, m)
             assert _sp.reserved_kind(t) == {"id": m["id"], "said": m["said"]}, t
     #  the words that asked are quoted as typed, never folded (second review m4)
     assert _sp.reserved_match("Please DRAFT the TR1 for my flat")["words"] == "Please DRAFT the TR1"
@@ -104309,7 +104349,12 @@ def test_w1195_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the_
     for word in ("property", "land", "house", "flat", "mortgage", "transfer", "lease", "deed", "charge", "registry",
                  "title", "gift", "sale", "easement", "tenancy", "form"):
         for asked in (word, "draft the " + word):
-            assert _sp.reserved_kind(asked) is None, ("a word alone is read", asked)
+            #  CHANGED ON PURPOSE by W1743 (2026-11-29): a deed of any kind asked for is held (W1743's scope 2), so
+            #  "draft the deed" and "draft the easement" are held, never read as one of the four reserved kinds; the
+            #  word alone is read as nothing, as before
+            k = _sp.reserved_kind(asked)
+            assert k is None or (asked in ("draft the deed", "draft the easement") and k["id"] == "held_deed"), (
+                "a word alone is read", asked, k)
     drv_src = _code_only((root / "scripts" / "screen_phrasings.py").read_text(encoding="utf-8"))
     assert 'results.append(_table("legal.reserved", RESERVED, lambda t: _specialist.reserved_kind(t) is not None))' in drv_src
 
@@ -104320,8 +104365,14 @@ def test_w1195_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the_
         r = client.post("/api/v1/law/generate", json={"template_id": "service_agreement", "custom_instructions": t})
         assert r.status_code == 409, (t, r.status_code, r.text[:200])
         d, m = r.json()["detail"], _sp.reserved_match(t)
+        #  CHANGED ON PURPOSE by W1743 (2026-11-29, FU-1903): a deed asked for is held, and the second reading says it
+        #  read what was asked "to have made"
+        if str(m["id"]).startswith("held_"):
+            assert d.startswith(f"'service_agreement' is held and is not drafted: the words \"{m['words']}\" in the "
+                                "instructions"), d
+            continue
         assert d.startswith(f"'service_agreement' is not drafted: the words \"{m['words']}\" in the instructions were "
-                            f"read as asking to prepare {m['said']}, which would fall under \"{m['clause']}\", one of the reserved "
+                            f"read {m.get('reading') or 'as asking to prepare'} {m['said']}, which would fall under \"{m['clause']}\", one of the reserved "
                             "documents, so nothing was composed. The screen reads words, not what a document is. ") and \
             d.endswith(reason), d
     assert sent == [], ("a prompt was sent for an explicit ask for a reserved document", len(sent))
@@ -108002,15 +108053,26 @@ def test_w1195b_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the
 
     def _stream_one(prompt, *a, **kw):
         return _stream(_gwmod1195b.gateway, prompt, *a, **kw)
-    monkeypatch.setattr(_orch_one, "complete", _complete_one)
-    monkeypatch.setattr(_gwmod1195b.gateway, "query_meta", _query_one)
-    monkeypatch.setattr(_gwmod1195b.gateway, "stream_meta", _stream_one)
+    #  CHANGED ON PURPOSE by W1741 (M13, 2026-11-29: the lane's notes found it): the singletons are patched in their own
+    #  __dict__, so the clean-up deletes the entry this test made. A setattr on the instance, made after the class's
+    #  patch, recorded the class's stand-in as the "old" value on a pytest before 9 (pytest #10644), and its undo wrote
+    #  that stand-in into the instance: every later test (test_w456, test_w498, test_w842 ...) was answered
+    #  "w1195b composed" whenever this test ran first
+    monkeypatch.setitem(vars(_orch_one), "complete", _complete_one)
+    monkeypatch.setitem(vars(_gwmod1195b.gateway), "query_meta", _query_one)
+    monkeypatch.setitem(vars(_gwmod1195b.gateway), "stream_meta", _stream_one)
 
     def _refused(r, subject, act, where, words, kept, k):
         assert r.status_code == 409, (words, r.status_code, r.text[:200])
         d, mm = r.json()["detail"], _sp.reserved_match(words)
-        assert d.startswith(f"'{subject}' is not {act}: the words \"{mm['words']}\" in {where} were read as asking to "
-                            f"prepare {mm['said']}, which would fall under \"{mm['clause']}\", one of the reserved "
+        #  CHANGED ON PURPOSE by W1743 (2026-11-29, FU-1903): a deed asked for is held, at this door as at the draft form,
+        #  and the second reading says it read what was asked "to have made"
+        if str(mm["id"]).startswith("held_"):
+            assert d.startswith(f"'{subject}' is held and is not {act}: the words \"{mm['words']}\" in {where}") and \
+                f"{_sp.RESERVED_DOOR_LIMIT} {door[k]} " in d, d
+            return d
+        assert d.startswith(f"'{subject}' is not {act}: the words \"{mm['words']}\" in {where} were read "
+                            f"{mm.get('reading') or 'as asking to prepare'} {mm['said']}, which would fall under \"{mm['clause']}\", one of the reserved "
                             f"documents, so nothing was {kept}. The screen reads words, not what a document is. "
                             f"{_sp.RESERVED_DOOR_LIMIT} {door[k]} ") and d.endswith(reason) and help_said in d, d
         return d
@@ -141893,3 +141955,476 @@ def test_w1801_a_pay_run_is_held_whatever_its_size_posts_exactly_its_lines_from_
             _cc._cca_path(cid).unlink(missing_ok=True)
         for p in (eb_p, ec_p):
             p.unlink(missing_ok=True)
+# ── W1741 (M13 Law readiness 1, built in the Owner's local lane, branch lane-l: W1741 the Law forms give general
+#    information, W1742 the matter clerk on the Owner's own install only, W1743 a reserved document asked for in other
+#    words; P5.15, P5.18). Moved from integration_tests/test_lane_l_w1741.py, test_lane_l_w1742.py and
+#    test_lane_l_w1743.py at integration, their own copies of the spine's client fixture dropped ─────────────────────
+import importlib.util as _w1741_importlib_util
+import pathlib as _w1741_pathlib
+import re as _w1741_re
+import time as _w1741_time
+import uuid as _w1741_uuid
+
+_W1741_ROOT = _w1741_pathlib.Path(__file__).resolve().parents[1]
+_W1741_SRC = _W1741_ROOT / "apps" / "workstation-superapp" / "src"
+
+
+# ── W1741 (lane L, commit 76051e55) ────────────────────────────────────────────────────────────────────────────────
+#  what an answer shaped like advice was asked for; none may be in a prompt the forms send now
+_W1741_RESEARCH_ADVICE = ("apply the law to the facts", "Recommended Next Steps", "steps to take", "Practical Considerations",
+                   "IRAC")
+_W1741_ANALYSE_GRADES = ("Recommendations", "counterproposal", "Red Flags", "HIGH/MEDIUM/LOW", "Missing Provisions",
+                  "Risk Level")
+
+
+def _w1741_quoted_headings(sentence):
+    return _w1741_re.findall(r"'([^']+)'", sentence)
+
+
+def test_w1741_the_law_forms_give_general_information_and_never_apply_the_law_to_a_persons_facts(client, monkeypatch):
+    """W1741 (lane L), on the Owner's rulings of 2026-10-12 (advice 2, 3 and 5) and P5.15's RELEASE ruling. With the
+    model stood in by a capture of the prompt it is sent, and AI_DISABLE_LOCAL=1 for the floor's legs:
+    L1 the research prompt asks for general information and never for the law applied to the facts, a recommended step
+       or a plan; it holds the general-information and the facts instructions; the form's context is not in it, and
+       the answer says the context was read only by the screens;
+    L2 the routed questions are routed as before, no model called, the urgent routes first;
+    L3 the analyser's prompt, for each of the four focuses, grades nothing, lists no missing provisions, recommends
+       nothing and proposes nothing, and asks for questions to take to a solicitor;
+    L4 every composed research and analyser answer carries the help list, each place with its nations and the day its
+       page was read, under a key of its own; the research answer's first key is still "urgent";
+    L5 with a model each answer says it is general information, written by an AI model, reviewed by no person and not
+       legal advice; with the floor each form's sentence is the one /law/tools serves for it, keeps "NO legal research
+       or analysis was performed" and names only headings that form's prompt has;
+    L6 the drafter's prompts ask for a first draft and none says "legally sound", "comprehensive" or "complete legal
+       document"; every refusal answers as before;
+    L7 the page's and the registry's words say no "own AI", "IRAC", "drafts the full document", "recommendations",
+       "practical steps" or "next actions"; the research form declares no context field; the help list is drawn under
+       the research and the analyser answers."""
+    from agentic_core.api import law as LAW
+    from agentic_core.legal import directory as _dir
+    from agentic_core.legal import specialist as _sp
+    sent = []
+
+    async def _model(prompt, agent, **kw):
+        sent.append({"agent": agent, "prompt": prompt, "kw": kw})
+        return ("w1741 stand-in text", {"served_by": "ollama:w1741-stand-in", "is_external": False,
+                                        "posture": "in-house-first"})
+    monkeypatch.setattr(LAW, "ai_text", _model)
+
+    #  L1 - the research prompt
+    r = client.post("/api/v1/law/research", json={"question": "Can a worker's employer dismiss them for being late?",
+                                                  "context": "the worker was late twice", "area_of_law": "employment"})
+    assert r.status_code == 200 and len(sent) == 1 and sent[-1]["agent"] == "law_researcher", (r.text[:300], sent)
+    p = sent[-1]["prompt"]
+    for phrase in _W1741_RESEARCH_ADVICE:
+        assert phrase not in p, ("the research prompt asks for advice", phrase)
+    assert LAW.RESEARCH_INSTRUCTION in p and LAW.FACTS_INSTRUCTION in p, p[:600]
+    assert "late twice" not in p and "late twice" not in str(sent[-1]["kw"]), "the form's context reached the model"
+    for h, _how in LAW.RESEARCH_HEADINGS:
+        assert f"## {h} (" in p, h
+    a = r.json()
+    assert a["method"] == LAW.RESEARCH_METHOD == "general information" and a["context_basis"] == LAW.CONTEXT_BASIS, a
+
+    #  L4 (research) - the help list, under its own key, the urgent routes still first
+    help_rows = _dir.rows(LAW.HELP_FROM_A_PERSON)
+    assert list(a)[0] == "urgent" and a["urgent"], list(a)[:3]
+    assert a["help_from_a_person"] == help_rows and help_rows, a.get("help_from_a_person")
+    assert all("nations" in h and "checked" in h for h in a["help_from_a_person"]), a["help_from_a_person"][0]
+    assert "routed_to_people" not in a, "a composed answer is said to be routed"
+    #  L5 (research, a model) - its own sentence
+    for said in ("general information", "written by an AI model", "reviewed by no person", "not legal advice"):
+        assert said in a["disclaimer"], ("the research answer does not say", said)
+    assert "on this machine" not in a["disclaimer"]
+
+    #  L2 - the routed questions are routed as before: no model, the urgent routes first
+    n = len(sent)
+    own = client.post("/api/v1/law/research", json={"question": "My employer sacked me, can I sue them?"}).json()
+    assert own["method"] == "routed to people - not answered" and own["routed_to_people"] and list(own)[0] == "urgent"
+    reg = client.post("/api/v1/law/research", json={"question": "How does indefinite leave to remain work?"}).json()
+    assert reg["method"] == "routed to an authorised person - not answered" and list(reg)[0] == "urgent", reg.get("method")
+    assert len(sent) == n, "a routed question reached the model"
+
+    #  L3 - the analyser's prompt, for each focus
+    doc = "This agreement is between Alpha Ltd and Beta Ltd. Either party may end it on thirty days notice."
+    for focus in ("general", "risk", "compliance", "negotiation"):
+        x = client.post("/api/v1/law/analyse", json={"document_text": doc, "analysis_focus": focus})
+        assert x.status_code == 200 and sent[-1]["agent"] == "law_analyst", (focus, x.text[:200])
+        q = sent[-1]["prompt"]
+        for phrase in _W1741_ANALYSE_GRADES:
+            assert phrase not in q, ("the analyser's prompt grades or proposes", focus, phrase)
+        assert LAW.ANALYSE_INSTRUCTION in q and "## Questions to take to a solicitor (" in q, (focus, q[:500])
+        assert doc not in q and sent[-1]["kw"].get("material") == doc, "the document is not handed over as material"
+        y = x.json()
+        #  L4 (analyser) and L5 (analyser, a model)
+        assert y["help_from_a_person"] == help_rows, focus
+        assert y["disclaimer"] == LAW.ANALYSE_SAID and "does not assess this document" in y["disclaimer"], y["disclaimer"]
+
+    #  L6 - the drafter's prompts, and every refusal as before
+    for t in LAW.drafted_templates():
+        g = client.post("/api/v1/law/generate", json={"template_id": t["id"], "parties": {"party_a": "Alpha Ltd"}})
+        assert g.status_code == 200 and sent[-1]["agent"] == "law_generator", (t["id"], g.text[:200])
+        d = sent[-1]["prompt"]
+        for phrase in ("legally sound", "comprehensive", "complete legal document", "Generate the complete"):
+            assert phrase not in d, (t["id"], phrase)
+        assert "first draft" in d, (t["id"], d[:200])
+    assert LAW._DRAFT_CLAIM == "This draft was written by an AI model as a starting point only."
+    n = len(sent)
+    et1 = client.post("/api/v1/law/generate", json={"template_id": "et1_claim"})
+    assert et1.status_code == 409 and "POST /api/v1/law/matter/assemble" in et1.json()["detail"], et1.text[:200]
+    held = next(t["id"] for t in LAW._TEMPLATES if _sp.held_for_a_qualified_read(t["id"]))
+    h = client.post("/api/v1/law/generate", json={"template_id": held})
+    assert h.status_code == 409 and _sp.HELD_REASON in h.json()["detail"], h.text[:200]
+    u = client.post("/api/v1/law/generate", json={"template_id": "w1741_not_a_template"})
+    assert u.status_code == 404, u.text[:200]
+    rs = client.post("/api/v1/law/generate", json={"template_id": "nda", "custom_instructions": "Draft a TR1 for the house"})
+    assert rs.status_code == 409, rs.text[:200]
+    assert len(sent) == n, "a refused request reached the model"
+
+    #  L5 (the floor) - each form's own sentence, as /law/tools serves it, naming only that form's headings
+    monkeypatch.undo()
+    forms = {f["id"]: f for f in client.get("/api/v1/law/tools").json()["needs_a_model"]}
+    for fid, route, body, headings in (
+            ("research", "/api/v1/law/research", {"question": "Can a worker's employer dismiss them for being late?"},
+             LAW.RESEARCH_HEADINGS),
+            ("compliance", "/api/v1/law/analyse", {"document_text": doc}, LAW.ANALYSE_HEADINGS)):
+        f = client.post(route, json=body).json()
+        assert (f.get("ai_provenance") or {}).get("floor_note"), (fid, "this leg drives the floor and a model served")
+        assert f["disclaimer"] == forms[fid]["when_no_model_serves"], (fid, f["disclaimer"])
+        assert "NO legal research or analysis was performed" in f["disclaimer"]
+        named = _w1741_quoted_headings(f["disclaimer"])
+        own_headings = {hh for hh, _ in headings}
+        assert named and set(named) <= own_headings, (fid, named, "a heading the form does not have")
+        assert f["help_from_a_person"] == help_rows, fid
+    assert "Relevant Law" not in forms["compliance"]["when_no_model_serves"]
+
+    #  L7 - the page's and the registry's words, the research form's fields, and the help list drawn
+    page = (_W1741_SRC / "pages" / "domains" / "LawHub.tsx").read_text(encoding="utf-8")
+    regy = (_W1741_SRC / "lib" / "toolRegistry.ts").read_text(encoding="utf-8")
+    law_reg = regy[regy.index("{ name: 'Law', route: '/law'"):]
+    law_reg = law_reg[:law_reg.index("]}")]
+    for txt, where in ((page, "LawHub.tsx"), (law_reg, "toolRegistry.ts, Law")):
+        for banned in ("own</span> AI", "own AI", "IRAC", "drafts the full document", "recommendations",
+                       "practical steps", "next actions", "composes an answer"):
+            assert banned not in txt, (where, banned)
+    research_form = page[page.index('endpoint="/api/v1/law/research"'):page.index('endpoint="/api/v1/law/generate"')]
+    assert "name: 'context'" not in research_form and "name: 'question'" in research_form, "the research form asks for facts"
+    assert 'data-testid="law-research-help"' in page and 'data-testid="law-analyse-help"' in page
+    assert page.count("<HelpFromAPerson places={r.help_from_a_person}") == 2 and page.count("{placeSaid(h)}") == 1
+    assert "default: 'general'" in page[page.index('endpoint="/api/v1/law/analyse"'):], "the analyser's focus defaults to risk"
+
+
+# ── W1742 (lane L, commit fbd37ff4) ────────────────────────────────────────────────────────────────────────────────
+def _w1742_code(path):
+    """A file's code with its comments left out (Python # comments and TS // and {/* */} comments)."""
+    t = path.read_text(encoding="utf-8")
+    #  a JSX comment may span lines; a line comment ends at its line (with DOTALL a "#.*$" would eat the whole file)
+    #  integration (test_w872): the block-comment strip goes through the suite's masking pair
+    t = _slash_star_restored(_w1741_re.sub(r"\{/\*.*?\*/\}", "", _slash_star_masked(t), flags=_w1741_re.S))
+    return _w1741_re.sub(r"#[^\n]*|//[^\n]*", "", t)
+
+
+def test_w1742_the_matter_clerk_serves_on_the_owners_own_install_only_and_the_law_page_says_plainly_what_it_is(
+        client, monkeypatch):
+    """W1742 (lane L). Held here:
+    L1 on a production machine (ENVIRONMENT=production, by monkeypatch), the clerk's three routes answer 404 with the
+       one sentence to everyone: sign-in off, and sign-in on as an administrator and as an ordinary account; nothing
+       of the clerk ran (the assembler, the approver and the folder's reader are never called); with sign-in on, a
+       caller not signed in is refused 401 by the sign-in layer first;
+    L2 on a production machine the lists leave the clerk out: /law/tools names statute, help and time_limit with the
+       sentence in its basis; /law/templates lists no filing-shaped template and no matter jurisdiction; /generate
+       answers a filing-shaped id as an id it does not list, naming no clerk route;
+    L3 on the Owner's own install every answer is as before;
+    L4 the rule is W1692's, imported: law.py's code names no ENVIRONMENT and no getenv, and a stand-in for
+       sole_trader.on_a_production_machine turns L1 on;
+    L5 the page: no "Bastion of Order" and no project card; the clerk's card is drawn once, inside a condition on the
+       server's list; the hand-off is offered on no Law answer."""
+    import agentic_core.auth.core as _ac
+    from agentic_core.api import law as LAW
+    from agentic_core.api import sole_trader as _st
+    from agentic_core.legal import bundle as _bundle
+    from agentic_core.legal import specialist as _sp
+    ran = []
+    for mod, name in ((_sp, "assemble"), (_sp, "approve"), (_bundle, "status"), (_bundle, "resolve_bundle_dir")):
+        real = getattr(mod, name)
+
+        def _spy(*a, _real=real, _name=name, **k):
+            ran.append(_name)
+            return _real(*a, **k)
+        monkeypatch.setattr(mod, name, _spy)
+    filing = list(_sp.FILING_SHAPED)
+    routes = (("post", "/api/v1/law/matter/assemble", {"template_id": filing[0]}),
+              ("post", "/api/v1/law/matter/artefacts/w1742-made-up/approve", None),
+              ("get", "/api/v1/law/bundle", None))
+
+    def drive(headers=None):
+        out = []
+        for method, url, body in routes:
+            r = getattr(client, method)(url, **({"json": body} if body is not None else {}), headers=headers or {})
+            out.append((url, r.status_code, (r.json() if r.headers.get("content-type", "").startswith("application/json")
+                                             else {}).get("detail")))
+        return out
+
+    #  L3 first - the Owner's own install: as before
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
+    tools = client.get("/api/v1/law/tools").json()
+    assert [t["id"] for t in tools["needs_no_model"]] == ["statute", "help", "time_limit", "matter"]
+    assert LAW.MATTER_KEPT_ELSEWHERE not in tools["basis"]
+    tpl = client.get("/api/v1/law/templates").json()
+    assert set(filing) <= {t["id"] for t in tpl["templates"]} and tpl["matter_jurisdiction"], tpl.keys()
+    et1 = client.post("/api/v1/law/generate", json={"template_id": filing[0]})
+    assert et1.status_code == 409 and "POST /api/v1/law/matter/assemble" in et1.json()["detail"], et1.text[:200]
+    own = drive()
+    assert own[0][1] == 200 and own[2][1] == 200 and own[1][1] in (404, 409), own
+    assert LAW.MATTER_KEPT_ELSEWHERE not in str(own), own
+    assert "assemble" in ran and "status" in ran, ran
+
+    #  L1 - a production machine: 404 to everyone, nothing of the clerk run
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    ran.clear()
+    off = drive()
+    assert all(code == 404 and detail == LAW.MATTER_KEPT_ELSEWHERE for _u, code, detail in off), off
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    tag = _w1741_uuid.uuid4().hex[:6]
+    #  review 1 (M13): a reviewer's account (W1672) is answered as an administrator is, and a read-only one (viewer) as below
+    names = {"admin": f"w1742-admin-{tag}", "user": f"w1742-user-{tag}", "reviewer": f"w1742-reviewer-{tag}",
+             "viewer": f"w1742-viewer-{tag}"}
+    users = _ac._load_users()
+    for role, name in names.items():
+        users[name] = {"user_id": name, "username": name, "hashed_password": _ac._pwd_ctx.hash("pw12345678"),
+                       "role": role, "created_at": "2026-11-29T00:00:00Z", "api_keys": []}
+    _ac._save_users(users)
+    try:
+        for role, name in names.items():
+            tok = client.post("/api/v1/auth/token", data={"username": name, "password": "pw12345678"})
+            assert tok.status_code == 200, tok.text[:200]
+            got = drive({"Authorization": "Bearer " + tok.json()["access_token"]})
+            if role == "viewer":
+                #  review 1 (M13): the law router's own sign-in dependency (app_mvp.py) refuses a read-only account's
+                #  write before any route's: 403 there, saying nothing of the matter; its read is answered 404
+                assert [c for _u, c, _d in got] == [403, 403, 404] and LAW.MATTER_KEPT_ELSEWHERE not in str(got[:2]) \
+                    and got[2][2] == LAW.MATTER_KEPT_ELSEWHERE, (role, got)
+                continue
+            assert all(code == 404 and detail == LAW.MATTER_KEPT_ELSEWHERE for _u, code, detail in got), (role, got)
+        nobody = drive()
+        assert all(code == 401 for _u, code, _d in nobody), ("not signed in: the sign-in layer answers first", nobody)
+    finally:
+        #  integration: the made-up accounts leave the users' store, so no later test counts them (review 1: also when
+        #  a leg above fails, as a blind run makes it)
+        users = _ac._load_users()
+        for name in names.values():
+            users.pop(name, None)
+        _ac._save_users(users)
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    assert not set(names.values()) & set(_ac._load_users())
+    assert ran == [], ("the clerk ran on a production machine", ran)
+
+    #  L2 - a production machine's lists leave the clerk out
+    tools = client.get("/api/v1/law/tools").json()
+    assert [t["id"] for t in tools["needs_no_model"]] == ["statute", "help", "time_limit"], tools["needs_no_model"]
+    assert LAW.MATTER_KEPT_ELSEWHERE in tools["basis"]
+    tpl = client.get("/api/v1/law/templates").json()
+    assert not ({t["id"] for t in tpl["templates"]} & set(filing)) and tpl["total"] == len(tpl["templates"]), tpl
+    assert "matter_jurisdiction" not in tpl and "matter_jurisdiction_basis" not in tpl and tpl["matter"] == LAW.MATTER_KEPT_ELSEWHERE
+    for fid in filing:
+        g = client.post("/api/v1/law/generate", json={"template_id": fid})
+        assert g.status_code == 404 and "matter/assemble" not in g.json()["detail"], (fid, g.text[:300])
+    assert ran == []
+
+    #  L4 - the rule is W1692's, imported and called; a stand-in for it turns L1 on
+    code = _w1742_code(_W1741_ROOT / "agentic_core" / "api" / "law.py")
+    assert "ENVIRONMENT" not in code and "getenv" not in code, "the production rule was copied into law.py"
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
+    assert drive()[2][1] == 200
+    monkeypatch.setattr(_st, "on_a_production_machine", lambda: True)
+    assert all(code == 404 for _u, code, _d in drive()), "the clerk does not follow W1692's rule"
+    monkeypatch.setattr(_st, "on_a_production_machine", lambda: False)
+
+    #  L5 - the page and the hand-off
+    page = _w1742_code(_W1741_SRC / "pages" / "domains" / "LawHub.tsx")
+    raw = (_W1741_SRC / "pages" / "domains" / "LawHub.tsx").read_text(encoding="utf-8")
+    assert "Bastion of Order" not in raw and "<StartProjectCTA" not in raw and "StartProjectCTA" not in page
+    assert page.count("<MatterAssemblyPanel />") == 1
+    at = page.index("<MatterAssemblyPanel />")
+    assert "t?.id === 'matter'" in page[max(0, at - 300):at], "the clerk's card is not drawn on the server's list"
+    assert page.index("<StatutePanel />") < at < page.index("<DomainTool")
+    tool = (_W1741_SRC / "components" / "DomainTool.tsx").read_text(encoding="utf-8")
+    assert "!endpoint.startsWith(ADVICE_SURFACE) && !keepsNothing(endpoint) && (" in tool
+
+
+# ── W1743 (lane L, commit 41463866) ────────────────────────────────────────────────────────────────────────────────
+def _w1743_phrasings():
+    spec = _w1741_importlib_util.spec_from_file_location("w1743_screen_phrasings", _W1741_ROOT / "scripts" / "screen_phrasings.py")
+    drv = _w1741_importlib_util.module_from_spec(spec)
+    spec.loader.exec_module(drv)
+    return drv
+
+
+def _w1743_blind_figures(blind):
+    """The second reading's figures, computed from the blind set's own labels with the reader as it is."""
+    from agentic_core.legal import specialist as sp
+    cases = blind["cases"]
+
+    def n(label, pred):
+        return sum(1 for c in cases if c["label"] == label and pred(sp.reserved_match(c["text"])))
+    held = lambda m: m is not None and str(m["id"]).startswith("held_")
+    return {"total": len(cases), "written_on": blind["written_on"], "writer": blind["writer"],
+            "measured_on": blind["measured_on"],
+            "reserved": sum(1 for c in cases if c["label"] == "reserved"),
+            "reserved_read": n("reserved", lambda m: m is not None),
+            "held_of": sum(1 for c in cases if c["label"] == "deed_or_court"),
+            "held": n("deed_or_court", held),
+            "ordinary": sum(1 for c in cases if c["label"] == "ordinary"),
+            "ordinary_refused": n("ordinary", lambda m: m is not None),
+            "mentions": sum(1 for c in cases if c["label"] == "mention"),
+            "mentions_refused": n("mention", lambda m: m is not None)}
+
+
+def test_w1743_a_reserved_document_asked_for_in_other_words_is_read_and_a_deed_or_court_document_is_held(
+        client, monkeypatch):
+    """W1743 (lane L). Held here, with the composers stood in by captures that count each call:
+    L1 in other words, at the Law draft form: two plain asks are refused with 409, saying what was read and where, and
+       nothing is composed;
+    L2 the same words at the deliverables and the Generator: 409, with each door's own sentence;
+    L3 the holds: a declaration of trust, a deed of gift and particulars of claim are held at the draft form and the
+       deliverables, each with the hold's sentence and the register row's day read; a lasting power of attorney and a
+       will are not held by this reading (the row excludes them);
+    L4 precision: every not-for phrasing of the four labelled lists, and every ordinary and mention case of the blind
+       set, is read as asking for nothing; "How do I put the house into joint names?" is a mention;
+    L5 the blind figures are said: RESERVED_SCREEN and the stated figures equal the figures computed again here from
+       the blind set with the reader as it is;
+    L6 no law beyond the row: the court hold's sentence carries reserved_source_said(); no refusal or hold says
+       "offence" or "fee", and "entitled" and "exempt" appear only inside the row's own list of what was not read;
+    L7 bounded: a field of 1,000 sentences each opening "A letter" and one of 50,000 characters of "put the house into"
+       are answered within the request timeout, never 500."""
+    from agentic_core.api import law as LAW
+    from agentic_core.legal import specialist as sp
+    composed = []
+
+    async def _capture(prompt, agent, **kw):
+        composed.append(agent)
+        return "w1743 captured", {"served_by": "native", "floor_note": "w1743: captured, nothing composed"}
+    monkeypatch.setattr(LAW, "ai_text", _capture)
+    source_said = sp.reserved_source_said()
+    row_day = sp.reserved_source()["read_on"]
+
+    def gen(words):
+        return client.post("/api/v1/law/generate", json={"template_id": "nda", "custom_instructions": words})
+
+    def clean(detail):
+        """A refusal's words with the row's own reading taken out, where its list of what was not read is."""
+        return detail.replace(source_said, "")
+
+    #  L1 - in other words, at the draft form
+    for words in ("Can you sort out the paperwork to put the house into both our names",
+                  "sign the farm over to my child"):
+        r = gen(words)
+        assert r.status_code == 409, (words, r.status_code, r.text[:300])
+        #  integration (M03's fix rule): the whole answer is read - it is the refusal alone, and nothing composed is in it
+        assert set(r.json()) == {"detail"} and "w1743 captured" not in r.text, r.text[:300]
+        d = r.json()["detail"]
+        assert "in the instructions were read as asking to have made" in d and "nothing was composed" in d, d[:400]
+        assert d.split('"')[1] and d.split('"')[1] in words, ("the refusal does not quote what it read", d[:200])
+        assert not any(w in clean(d).lower() for w in ("offence", "fee", "entitled", "exempt")), d
+    assert composed == [], ("a refused request was composed", composed)
+
+    #  L2 - the same words at the deliverables and the Generator, each with its own door's sentence
+    for words in ("Can you sort out the paperwork to put the house into both our names",
+                  "sign the farm over to my child"):
+        dl = client.post("/api/v1/deliverables/produce", json={"type": "report", "brief": words})
+        assert dl.status_code == 409 and sp.RESERVED_DOOR_SAID["deliverables"] in dl.json()["detail"], dl.text[:300]
+        g = client.post("/api/v1/generator/produce", json={"artefact_type": "schema", "spec": words, "format": "json",
+                                                           "domain": "technology"})
+        assert g.status_code == 409 and sp.RESERVED_DOOR_SAID["generator"] in g.json()["detail"], g.text[:300]
+
+    #  L3 - the holds, and what the row excludes
+    for words, kind in (("Draft a declaration of trust for our flat", "held_deed"),
+                        ("Prepare a deed of gift for my car", "held_deed"),
+                        ("Write particulars of claim for my county court case", "held_court")):
+        assert sp.reserved_match(words)["id"] == kind, words
+        r = gen(words)
+        d = r.json()["detail"]
+        assert r.status_code == 409 and d.startswith("'nda' is held and is not drafted: ") and row_day in sp.reserved_reason(), d
+        assert ("says nothing about whether this particular" in d), d
+        dl = client.post("/api/v1/deliverables/produce", json={"type": "report", "brief": words})
+        assert dl.status_code == 409 and "is held and is not" in dl.json()["detail"], dl.text[:300]
+        if kind == "held_court":
+            assert source_said in d and row_day in d and '"relating to court proceedings"' in d, d
+        else:
+            assert sp.HELD_REASON in d, d
+        for x in (d, dl.json()["detail"]):
+            assert not any(w in clean(x).lower() for w in ("offence", "fee ", "fees", "entitled", "exempt")), x
+    tribunal = sp.reserved_refusal("nda", "the instructions", sp.reserved_match(
+        "Write a witness statement for my employment tribunal"))
+    assert sp.TRIBUNAL_NOT_SAID in tribunal, tribunal
+    for words in ("Draft a lasting power of attorney", "Write my will"):
+        assert sp.reserved_match(words) is None, words
+        assert gen(words).status_code == 200, words
+    assert composed == ["law_generator", "law_generator"], composed
+
+    #  L4 - precision on every labelled list and on the blind set's ordinary drafts and mentions
+    drv = _w1743_phrasings()
+    for name in ("RESERVED", "RESERVED_AT_DOORS", "RESERVED_AT_DELIVERABLES", "RESERVED_IN_OTHER_WORDS"):
+        noise = [t for t, lab in getattr(drv, name) if lab == "not-for" and sp.reserved_match(t) is not None]
+        assert noise == [], (name, noise)
+    blind = drv.RESERVED_BLIND_1743
+    assert {c["label"] for c in blind["cases"]} == {"reserved", "deed_or_court", "ordinary", "mention"}
+    wrong = [c["text"] for c in blind["cases"] if c["label"] in ("ordinary", "mention")
+             and sp.reserved_match(c["text"]) is not None]
+    assert wrong == [], ("an ordinary draft or a mention of the blind set is refused", wrong)
+    assert sp.reserved_match("How do I put the house into joint names?") is None
+    #  review 1 (M13): a court document's name alone is also an ordinary document's; held only with a court's words
+    for words in ("Draft a skeleton argument for my school debate on homework.",
+                  "Write an application notice for the job vacancy board.",
+                  "Prepare a statement of case for the business school competition.",
+                  "Write a deed-style certificate for our club's founding members."):
+        assert sp.reserved_match(words) is None, ("an ordinary draft is held", words)
+    #  review 2 (M13): nor across an ordinary setting's word, nor where the court's word is another thing's
+    for words in ("Write a skeleton argument for my court-side caf\u00e9 menu.",
+                  "Write a skeleton argument for my debate club's mock trial.",
+                  "Write a statement of case for our debating society's claim that homework should be banned.",
+                  "Draft a skeleton argument for the judge's review of my school essay.",
+                  "Write an application notice for the free trial period.",
+                  "Write an application notice for the hearing aid fitting.",
+                  "Write an application notice for the court of public opinion."):
+        assert sp.reserved_match(words) is None, ("an ordinary draft is held", words)
+    for words in ("Make me an application notice to set aside the default judgment.",
+                  "Put together a skeleton argument for my appeal.",
+                  "Draft a skeleton argument for the appeal next week.",
+                  "Draft a statement of case \u2014 county court.",
+                  "Draft a statement of case for the claim against the building society in the county court.",
+                  "Draft a statement of case for the magistrates."):
+        assert sp.reserved_match(words)["id"] == "held_court", words
+
+    #  L5 - the stated figures are the measured ones, computed again here
+    got = _w1743_blind_figures(blind)
+    assert sp.RESERVED_BLIND_1743_FIGURES == got, (sp.RESERVED_BLIND_1743_FIGURES, got)
+    assert sp._blind_said() in sp.RESERVED_SCREEN and str(got["reserved_read"]) in sp._blind_said()
+    #  integration: the coverage row says the same figures, and names this guard
+    import json as _w1743_json
+    crow = next(r for r in _w1743_json.loads((_W1741_ROOT / "docs" / "COVERAGE_REGISTER.json").read_text(
+        encoding="utf-8"))["rows"] if r["id"] == "law-reserved-instruments")
+    for said in (f"{got['ordinary_refused']} of {got['ordinary']} ordinary drafts",
+                 f"{got['mentions_refused']} of {got['mentions']} mentions refused",
+                 f"{got['reserved_read']} of {got['reserved']} reserved asks read",
+                 f"{got['held']} of {got['held_of']} deeds and court documents held", f"measured blind on {got['measured_on']}"):
+        assert said in crow["today"], ("the coverage row does not say the measured figures", said)
+    assert "test_w1743_a_reserved_document_asked_for_in_other_words_is_read_and_a_deed_or_court_document_is_held" in crow["guarded_by"]
+
+    #  L7 - bounded: answered, never 500, within the request timeout
+    for big in ("A letter. " * 1000, "put the house into " * 2700):
+        t0 = _w1741_time.time()
+        r = gen(big)
+        assert r.status_code != 500 and _w1741_time.time() - t0 < 30, (r.status_code, _w1741_time.time() - t0)
+
+    #  L8 (integration) - test_w1195b, whose labelled lists this round moves, leaves no stand-in behind: it patches the
+    #  orchestrator and the gateway singletons in their own __dict__ (monkeypatch.setitem), so the clean-up deletes the
+    #  entry it made on every pytest; a setattr there after the class's patch left the class's stand-in in the
+    #  instance on pytest 8 (pytest #10644), and later tests were answered "w1195b composed"
+    spine = (_W1741_ROOT / "integration_tests" / "test_mvp_spine.py").read_text(encoding="utf-8")
+    w1195b = spine[spine.index("def test_w1195b_p518_"):]
+    w1195b = w1195b[:w1195b.index("\ndef ", 1)]
+    for single in ('monkeypatch.setitem(vars(_orch_one), "complete", _complete_one)',
+                   'monkeypatch.setitem(vars(_gwmod1195b.gateway), "query_meta", _query_one)',
+                   'monkeypatch.setitem(vars(_gwmod1195b.gateway), "stream_meta", _stream_one)'):
+        assert single in w1195b, ("test_w1195b patches a singleton so its undo can leave a stand-in", single)
+    assert "monkeypatch.setattr(_orch_one," not in w1195b and "monkeypatch.setattr(_gwmod1195b.gateway," not in w1195b
