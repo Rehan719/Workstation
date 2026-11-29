@@ -95270,7 +95270,9 @@ def test_w1158_fu1294_the_genome_ledger_and_the_evidence_graph_live_under_the_da
     assert (rows["FU-1294"]["status"], rows["FU-1294"]["closed_by"]) == ("done", "W1158"), rows["FU-1294"]
     shared = [r for r in rows.values()
               if r["title"].startswith("Each block of the genome ledger holds the genome as one dictionary")]
-    assert len(shared) == 1 and shared[0]["status"] == "open" and shared[0]["source"].startswith("W1158"), shared
+    #  CHANGED ON PURPOSE (W1769, merged round M15, 2026-11-29): M15 closes the shared-genome row (W1764's brief), by W1769
+    assert len(shared) == 1 and (shared[0]["status"] == "open" or (shared[0]["status"], shared[0].get("closed_by"))
+                                 == ("done", "W1769")) and shared[0]["source"].startswith("W1158"), shared
 
 
 def test_w1159_the_suite_never_removes_the_live_repositorys_worktrees_and_cleanup_keeps_work_unless_forced(tmp_path):
@@ -99640,7 +99642,11 @@ fi
                                                "code copy of the commit, to test it with synthetic accounts"),
                  "scripts/boot_signin_check_backend.py": "boots a backend in a throwaway store for the sign-in check",
                  "deploy/https_drill.sh": ("starts the release front on this machine for the HTTPS drill, with sign-in "
-                                           "on, in a test process")}
+                                           "on, in a test process"),
+                 #  CHANGED ON PURPOSE (W1769, merged round M15, 2026-11-29): W1800's capture script, kept
+                 #  in scripts/round_tools/captures/ (test_w1769 holds the folder), is a pytest module run on a copy
+                 "scripts/round_tools/captures/w1800_capture.py": ("W1800's kept capture script, a pytest module run "
+                                                                   "on a copy; sign-in on only through monkeypatch")}
     skip = {".git", "node_modules", "data", "logs", "__pycache__", "dist", "build", ".venv", "venv", "fidelity_runs",
             "_archive", ".pytest_cache", "integration_tests", "tests", "__tests__", "e2e", "test-results", "coverage"}
     setting_on = re.compile(r"\bAUTH_ENABLED\b[\"']?\s*[=:]\s*[\"']?\s*true\b", re.I)
