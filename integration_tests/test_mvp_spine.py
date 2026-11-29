@@ -4119,7 +4119,12 @@ def test_domain_tools_reachable_in_house(client, endpoint, payload, result_key):
     body = r.json()
     assert body.get(result_key), f"{endpoint} missing '{result_key}'"
     prov = body.get("ai_provenance") or {}
-    assert prov.get("posture") == "in-house-first"
+    #  CHANGED ON PURPOSE by W1733 (2026-11-29, FU-1886): an answer nothing composed (the risk door's) asked no
+    #  resource, so it states no posture: it says no call served it, and none is external
+    if prov.get("composed") is False:
+        assert prov.get("served_by") == "none"
+    else:
+        assert prov.get("posture") == "in-house-first"
     assert prov.get("is_external") is False
 
 
@@ -10439,12 +10444,13 @@ def test_w457_care_scoring_computes_both_ways(client, monkeypatch):
         "resp_rate": "22", "spo2": "94", "systolic_bp": "105", "pulse": "95", "temp": "38.2", "consciousness": "alert", "oxygen": "air"},
         "clinical_context": "72yo post-op day 2"}).json()
     assert r["score"]["total"] == 6 and r["score"]["band"] == "medium" and "key threshold for urgent response" in r["score_summary"]
-    assert "COMPUTED SCORE" in seen["prompt"] and "do NOT recompute" in seen["prompt"] and "NEWS2 6" in seen["prompt"]
-    assert "## Score Calculation" not in seen["prompt"]              # the AI is no longer asked to compute
-    assert "computed in-house" in r["disclaimer"] and r["ai_provenance"]["served_by"]
+    #  CHANGED ON PURPOSE by W1733 (2026-11-29, FU-1886): no prompt is sent - the score is the answer, and nothing
+    #  narrates it; an entry with no published arithmetic is refused at the risk door with its own form's route
+    assert seen == {}, ("the risk door sent a prompt", seen)
+    assert "computed in-house" in r["disclaimer"] and r["ai_provenance"]["served_by"] == "none"
     assert score_summary(r["score"]).startswith("NEWS2 6 · medium")
-    r2 = client.post("/api/v1/care/risk-assess", json={"tool": "mental_health", "patient_data": {"mood": "low"}}).json()
-    assert r2["score"]["available"] is False and "no published arithmetic" in r2["score"]["note"]
+    r2 = client.post("/api/v1/care/risk-assess", json={"tool": "mental_health", "patient_data": {"mood": "low"}})
+    assert r2.status_code == 409 and "/api/v1/care/care-plan" in r2.json()["detail"], r2.text[:200]
     #  W677 - the retired entry is refused before anything is composed, and the prompt never calls a count a score
     _n_seen = dict(seen)
     r3 = client.post("/api/v1/care/risk-assess", json={"tool": "falls_risk", "patient_data": {"falls_history": "yes", "age": 70}})
@@ -49681,6 +49687,11 @@ def test_w642_a_floor_served_tool_does_not_disclaim_as_if_a_model_wrote_it(clien
         monkeypatch.undo()
         _d = _j.get("disclaimer") or ""
         assert _safety in _d and FLOOR_DISCLAIMER not in _d, ("a model-served tool carries the floor's disclaimer", _path, _d)
+        #  CHANGED ON PURPOSE by W1733 (2026-11-29, FU-1886): the risk door composes nothing, so with a model or
+        #  without one its disclaimer says nothing was composed and makes no AI claim
+        if _j.get("composed") is False:
+            assert "nothing was composed" in _d and not any(_c in _d for _c in _AI_CLAIM), (_path, _d)
+            continue
         if _mod == "religion":
             #  RETARGETED (REL): with nobody on the roster the model's answer is WITHHELD, so the disclaimer
             #  makes no AI claim over it - it says the answer is withheld. The approved state, where the claim
@@ -54310,14 +54321,15 @@ def test_p3a_r1_a_refusal_or_a_count_says_what_happened(client, monkeypatch):
     assert _draft({"parties": {}}) is None, ("nothing was typed and the call says something was", _said)
     assert _draft({"parties": {"party_a": {"nested": "object"}}}) is None, ("a nested object was stringified", _said)
 
-    def _risk(body):
-        assert client.post("/api/v1/care/risk-assess", json={"tool": "mental_health", **body}).status_code == 200
-        return _said["care"]
-    assert _risk({"patient_data": {"mood": "low", "sleep_hours": 4, "consented": True, "history": {"a": 1}}}) == (
-        "mood: low" + chr(10) + "sleep_hours: 4"), ("the recorded observations did not reach the call", _said)
-    assert _risk({"patient_data": {"mood": "low"}, "clinical_context": "post-op day 2"}) == (
-        "post-op day 2" + chr(10) + "mood: low"), _said
-    assert _risk({"patient_data": {}}) is None, ("nothing was recorded and the call says something was", _said)
+    #  CHANGED ON PURPOSE by W1733 (2026-11-29, FU-1886): the risk narrative is gone - the risk door computes and
+    #  composes nothing, and refuses an entry that is not a score - so nothing a person typed reaches any call there
+    def _risk(tool, body):
+        _said.pop("care", None)
+        r = client.post("/api/v1/care/risk-assess", json={"tool": tool, **body})
+        return r.status_code, _said.get("care", "<no call>")
+    assert _risk("mental_health", {"patient_data": {"mood": "low", "sleep_hours": 4}}) == (409, "<no call>"), _said
+    assert _risk("news2", {"patient_data": {"resp_rate": 18}, "clinical_context": "post-op day 2"}) == (
+        200, "<no call>"), _said
     monkeypatch.undo()
 
     # -- 10. v13 R6[5] THE IMMUNE DOCSTRING names only writers that exist (a source leg: nothing to drive) ---
@@ -62109,8 +62121,11 @@ def test_care_the_falls_count_is_retired_and_the_safeguarding_form_is_the_adult_
     assert "DRAFT" in _h["disclaimer"] and "not been reviewed" in _h["disclaimer"] and "not been sent" in _h["disclaimer"], _h.get("disclaimer")
     client.post("/api/v1/care/care-plan", json={"care_needs": ["w-care mobility"]})
     # 5. EVERY CARE PROMPT AS SENT claims no role and asks for no contacts
+    #  CHANGED ON PURPOSE by W1733 (2026-11-29, FU-1886): the risk door composes nothing, so it sends no prompt at all
+    _n5 = len(_sent)
     client.post("/api/v1/care/risk-assess", json={"tool": "news2", "patient_data": {"respiratory_rate": 25}})
-    assert {"care_safeguarding", "care_handover", "care_planner", "care_risk_assess"} <= {a for a, _ in _sent}, {a for a, _ in _sent}
+    assert len(_sent) == _n5, "the risk door sent a prompt"
+    assert {"care_safeguarding", "care_handover", "care_planner"} <= {a for a, _ in _sent}, {a for a, _ in _sent}
     for _agent, _p in _sent:
         for _banned in ("you are a", "registered nurse", "experienced clinician", "experienced adult safeguarding lead", "specialist supporting", "placeholders"):
             assert _banned not in _p.lower(), (_agent, _banned, _p[:160])
@@ -72596,7 +72611,10 @@ def test_w825_the_law_and_care_selects_read_the_api_lists_and_the_employment_tab
     assert 'data-testid="law-templates-held"' in law and "{templatesHeld!.reason}" in law, "the held template is not said"
 
     tools = client.get("/api/v1/care/tools").json()["tools"]
-    runnable = {x["id"] for x in tools if x.get("type") not in ("withheld", "retired")}
+    #  CHANGED ON PURPOSE by W1733 (2026-11-29, FU-1886): each entry goes to its own door, and the risk select
+    #  offers what the catalogue says is used through the risk door
+    runnable = {x["id"] for x in tools if x.get("door") == "/api/v1/care/risk-assess"}
+    assert runnable == {"news2"}, runnable
     care = _page("CareHub.tsx")
     m = _re.search(r"name: 'tool', label: '[^']*', type: 'select', options: \[([^\]]*)\]", care)
     assert m, "the Care tool select is not where this guard reads it"
@@ -74643,8 +74661,6 @@ def test_w859_the_care_tools_hand_what_the_person_recorded_over_as_material_and_
     cases = [
         ("/api/v1/care/care-plan", {"patient_profile": {"age": "W859AGE" + inj}, "care_needs": ["W859NEED" + inj]},
          "care_planner", ["W859AGE", "W859NEED"]),
-        ("/api/v1/care/risk-assess", {"tool": "news2", "patient_data": {"respiration_rate": 18},
-                                      "clinical_context": "W859CTX" + inj}, "care_risk_assess", ["W859CTX"]),
         ("/api/v1/care/safeguarding", {"concern": "W859CONCERN" + inj, "person_context": "W859PCTX",
                                        "concern_about": "an adult"},
          "care_safeguarding", ["W859CONCERN", "W859PCTX"]),
@@ -74661,10 +74677,12 @@ def test_w859_the_care_tools_hand_what_the_person_recorded_over_as_material_and_
         assert k.get("material_label") == "CARE RECORD" and k.get("material_limit") == _ca859.CARE_MATERIAL_LIMIT
         for w in words:
             assert w not in p and w in k["material"], (path, w)
-    risk_prompt = [s for s in seen if s[1] == "care_risk_assess"][0][0]
-    assert "COMPUTED SCORE" in risk_prompt and "respiration_rate" not in risk_prompt, (
-        "the computed score left the instruction, or the recorded observations are still in it")
-    assert "respiration_rate: 18" in [s for s in seen if s[1] == "care_risk_assess"][0][2]["material"]
+    #  CHANGED ON PURPOSE by W1733 (2026-11-29, FU-1886): the risk door composes nothing, so it sends no instruction
+    #  and no material: what the person recorded reaches no call there
+    _r859 = client.post("/api/v1/care/risk-assess", json={"tool": "news2", "patient_data": {"respiration_rate": 18},
+                                                      "clinical_context": "W859CTX" + inj})
+    assert _r859.status_code == 200 and not [s for s in seen if s[1] == "care_risk_assess"], seen[-1:]
+    assert "W859CTX" not in _r859.text
 
     monkeypatch.setattr(_ca859, "ai_text", real)
     long_sit = "Breathing settled after the nebuliser; observations every hour overnight. " * 200
@@ -78966,6 +78984,11 @@ def test_w925_p515_release_both_options_are_shown_where_a_tool_is_offered_before
                 passed = {c.args[1].value for c in ast.walk(fn) if isinstance(c, ast.Call)
                           and getattr(c.func, "id", "") in ("ai_text", "_ai_text") and len(c.args) > 1
                           and isinstance(c.args[1], ast.Constant)}
+                #  CHANGED ON PURPOSE by W1733 (2026-11-29, FU-1886): a route that composes nothing (the risk
+                #  door) declares its tool too, and says that tool's tier through review_said, which counts here
+                passed = passed or {c.args[0].value for c in ast.walk(fn) if isinstance(c, ast.Call)
+                                    and getattr(c.func, "id", "") == "review_said" and c.args
+                                    and isinstance(c.args[0], ast.Constant)}
                 extra = next((k.value for k in deco.keywords if k.arg == "openapi_extra"), None)
                 said = None
                 if isinstance(extra, ast.Dict):
@@ -80998,8 +81021,10 @@ def test_w952_fu1189_nothing_a_person_types_into_a_domain_tool_is_stored_before_
     tag = uuid.uuid4().hex[:8]
     probes = {f"W952P{tag}{i}" for i in range(5)}
     calls = [
+        #  CHANGED ON PURPOSE by W1733 (2026-11-29, FU-1886): the risk door composes nothing, so it makes no call
+        #  and nothing is logged for it (None below); what it was sent is still searched for in every store
         ("/api/v1/care/risk-assess", {"tool": "news2", "patient_data": {"resp_rate": "18"},
-                                      "clinical_context": f"W952P{tag}0"}, "care_risk_assess"),
+                                      "clinical_context": f"W952P{tag}0"}, None),
         ("/api/v1/care/handover", {"patient_summary": f"W952P{tag}1", "current_situation": "w952 stable"}, "care_handover"),
         ("/api/v1/education/feedback", {"student_work": f"W952P{tag}2 an essay on rivers", "task": "w952 explain",
                                         "subject": "Geography"}, "education_feedback"),
@@ -81029,6 +81054,8 @@ def test_w952_fu1189_nothing_a_person_types_into_a_domain_tool_is_stored_before_
     rows = con.execute("SELECT agent, user_query, ai_response FROM logs ORDER BY rowid DESC LIMIT 40").fetchall()
     con.close()
     for _url, _body, agent in calls:
+        if agent is None:
+            continue
         mine = [r for r in rows if r[0] == agent]
         assert mine and mine[0][1].startswith("[NOT KEPT: ") and mine[0][2].startswith("[NOT KEPT: "), (agent, mine[:1])
         assert _gw.NOT_KEPT_BASIS in mine[0][1]
@@ -90983,9 +91010,10 @@ def test_w1098_fu1275_the_early_warning_score_gives_its_owners_acknowledgement_w
         r = client.post("/api/v1/care/risk-assess", json={"tool": "news2", "patient_data": data})
         assert r.status_code == 200, r.text[:200]
         assert r.json()["score"].get("acknowledgement") == ack, (data, r.json()["score"].get("acknowledgement"))
+    #  CHANGED ON PURPOSE by W1733 (2026-11-29, FU-1886): the frames are refused at the risk door with their own form's route
     for tool in ("mental_health", "dementia_care", "discharge"):
         r = client.post("/api/v1/care/risk-assess", json={"tool": tool, "patient_data": {"mood": "low"}})
-        assert r.status_code == 200 and "acknowledgement" not in (r.json()["score"] or {}), (tool, r.text[:200])
+        assert r.status_code == 409 and "acknowledgement" not in r.text and "care-plan" in r.text, (tool, r.text[:200])
     reg = {row["id"]: row for row in json.loads((root / "docs" / "SOURCES.json").read_text(encoding="utf-8"))["rows"]}
     assert "acknowledgement is given" in reg["rcp-news2"]["says"], "the terms the acknowledgement answers are not held"
     pages = root / "apps" / "workstation-superapp" / "src" / "pages" / "domains"
@@ -91143,7 +91171,8 @@ def test_w1100_fu1054_the_care_reviewer_is_a_different_checklist_over_the_source
                                                       "concern_about": "an adult"}),
                        ("/api/v1/care/handover", {"patient_summary": "w-care 84F", "current_situation": "fell at 0300"})):
         assert client.post(path, json=body).status_code == 200, path
-    assert len(composing) == 4
+    #  CHANGED ON PURPOSE by W1733 (2026-11-29, FU-1886): the risk door composes nothing, so three of the four prompt
+    assert len(composing) == 3
     lines = {ln.strip() for p in composing for ln in p.splitlines() if len(ln.strip()) >= 25}
 
     asked = []
@@ -96529,10 +96558,11 @@ def test_w1171_p512_p513_the_education_and_care_forms_keep_nothing_typed_in_the_
         ends = re.findall(r'endpoint="([^"]+)"', page)
         assert len(ends) == 4 and all(e.startswith(prefix) for e in ends), (rel, ends)
         assert page.count("<DomainTool") == len(ends), (rel, "a form on the page that is not the form tool's")
-    for rel in ("agentic_core/api/education.py", "agentic_core/api/care.py"):
+    #  CHANGED ON PURPOSE by W1733 (2026-11-29, FU-1886): the risk door no longer composes, so care.py has three
+    for rel, n in (("agentic_core/api/education.py", 4), ("agentic_core/api/care.py", 3)):
         code = (root / rel).read_text(encoding="utf-8")
         calls, named = code.count("await ai_text("), code.count("user_text=person_said(")
-        assert calls == named == 4, (rel, calls, named, "a composing call that names no person's words")
+        assert calls == named == n, (rel, calls, named, "a composing call that names no person's words")
 
     #  3. the rendered tests
     spec = (src / "components/DomainTool.test.tsx").read_text(encoding="utf-8")

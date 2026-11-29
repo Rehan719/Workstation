@@ -2,7 +2,7 @@
 Care Domain API — Healthcare pathway and support tools.
 
   POST /api/v1/care/care-plan       — generate a personalised care plan
-  POST /api/v1/care/risk-assess     — AI-assisted risk assessment (NEWS2 / falls / pressure)
+  POST /api/v1/care/risk-assess     — compute a published score (NEWS2): nothing is composed (W1733)
   POST /api/v1/care/safeguarding    — triage a safeguarding concern (Care Act 2014 process guidance)
   POST /api/v1/care/handover        — generate a clinical handover document (SBAR format)
   GET  /api/v1/care/tools           — list available care assessment tools
@@ -82,6 +82,26 @@ _TOOL_SOURCES = {"news2": ("rcp-news2",), "must": ("bapen-must-toolkit",), "wate
                  "mental_health": (), "discharge": (), "safeguarding": ("care-act-2014",)}
 for _t in _TOOLS:
     _t["sources"] = list(_TOOL_SOURCES[_t["id"]])
+
+#  W1733 (FU-1886, P5.13) - EACH ENTRY IS USED THROUGH ITS OWN DOOR, and the catalogue says which: a score through the
+#  risk door, which computes it from the published chart and composes nothing; a frame through the care-plan organiser
+#  (clause 5); the safeguarding entry through the safeguarding form, which asks who the concern is about and the
+#  jurisdiction; a withheld or retired entry through none. A missing mapping fails at import.
+RISK_DOOR, PLAN_DOOR, SAFEGUARDING_DOOR = ("/api/v1/care/risk-assess", "/api/v1/care/care-plan",
+                                           "/api/v1/care/safeguarding")
+_TOOL_DOORS = {"news2": RISK_DOOR, "must": None, "waterlow": None, "falls_risk": None,
+               "dementia_care": PLAN_DOOR, "mental_health": PLAN_DOOR, "discharge": PLAN_DOOR,
+               "safeguarding": SAFEGUARDING_DOOR}
+_DOOR_SAID = {
+    RISK_DOOR: "used through the risk door, which computes the score from the published chart and composes nothing",
+    PLAN_DOOR: (f"not a score: used through the care-plan organiser (POST {PLAN_DOOR}), which arranges what is "
+                "supplied and writes nothing only a clinician may say"),
+    SAFEGUARDING_DOOR: (f"not a score: used through the safeguarding form (POST {SAFEGUARDING_DOOR}), which asks who "
+                        "the concern is about and the jurisdiction"),
+    None: "used through no door: nothing is computed or composed for it"}
+for _t in _TOOLS:
+    _t["door"] = _TOOL_DOORS[_t["id"]]
+    _t["door_said"] = _DOOR_SAID[_t["door"]]
 
 
 def _sources_now(tools):
@@ -247,10 +267,33 @@ class RiskAssessRequest(BaseModel):
     realm: str = ""          # W505 (P2.5) — the taxonomy realm; empty means "unchanged"
 
 
+#  W1733 (FU-1886, P5.13; the rulings of 2026-10-12: nothing is composed that only a clinician may say, and no health
+#  information about a condition, a medicine or a treatment is composed) - THE RISK DOOR COMPOSES NOTHING. It asked a
+#  model for a clinical interpretation, prioritised actions with urgency, escalation triggers and current clinical
+#  guidelines; that prompt is removed, not reworded. A person reads the computed score, its band, the chart's own
+#  clinical response wording as the code holds it from Chart 4, the acknowledgement, the readings missing or not read,
+#  and these typed lines. Nothing is sent to a model and no floor is asked.
+RISK_NOT_COMPOSED = ("Nothing here interprets the score or adds to the chart's response: no diagnosis, triage, "
+                     "escalation or care action is composed.")
+RISK_RESPONSE = "Clinical response (Chart 4, as this platform holds it): "
+RISK_URGENT = "If anyone is in immediate danger, call 999 now."
+RISK_CONTEXT_NOT_READ = ("The clinical context sent was not read: nothing here interprets the score, so nothing "
+                         "reads it.")
+
+
+def _not_a_score(t: dict) -> str:
+    """W1733 (FU-1886) - why an entry that is not a score is refused at the risk door, with the route to its own form."""
+    head = (f"Not assessed: '{t['id']}' ({t['name']}) is not a score, so the risk door computes nothing for it and "
+            f"composes nothing. Its own form is POST {t['door']}")
+    if t["door"] == SAFEGUARDING_DOOR:
+        return head + ", which asks who the concern is about and the jurisdiction. " + RISK_URGENT
+    return head + ", the care-plan organiser, which arranges what is supplied and writes nothing only a clinician may say."
+
+
 @router.post("/risk-assess", openapi_extra={"x-review-tool": "care_risk_assess"})
 async def risk_assessment(req: RiskAssessRequest):
     """
-    AI-assisted risk assessment using a specified clinical tool.
+    Compute a published score (NEWS2) from the observations recorded. Nothing is composed (W1733).
     """
     tool_info = next((t for t in _TOOLS if t["id"] == req.tool), None)
     #  Care item, clause 7 - AN ID THE CATALOGUE DOES NOT HOLD IS REFUSED. It was given a title made from its
@@ -258,7 +301,8 @@ async def risk_assessment(req: RiskAssessRequest):
     if tool_info is None:
         raise HTTPException(status_code=422, detail=(
             f"'{req.tool}' is not a tool this platform holds. The tools are: "
-            + ", ".join(t["id"] for t in _TOOLS if t["type"] not in ("retired", "withheld")) + "."))
+            + ", ".join(t["id"] for t in _TOOLS if t["door"] == RISK_DOOR) + " at this door; the care frames "
+            "and the safeguarding entry each have their own form."))
     #  OWNER RULING 2026-10-12 - A SCORE WITHHELD ON ITS OWNER'S TERMS: nothing is computed and nothing is composed.
     if tool_info["type"] == "withheld":
         from agentic_core.care.scoring import withheld_sentence as _ws
@@ -270,13 +314,16 @@ async def risk_assessment(req: RiskAssessRequest):
             f"The falls count is retired. It implemented {_fr['replaced']}, which its publisher replaced with "
             f"{_fr['replaced_by']}; the replacement says: {_fr['says']} Read it at {_fr['page']} "
             f"(read by this platform on {_fr['read_on']}). No count, trigger or reassurance is returned."))
+    #  W1733 (FU-1886) - AN ENTRY THAT IS NOT A SCORE IS REFUSED HERE, with the route to its own form: the three
+    #  frames and the safeguarding entry were composed under the risk prompt, the last with none of the
+    #  safeguarding form's checks
+    if tool_info["door"] != RISK_DOOR:
+        raise HTTPException(status_code=409, detail=_not_a_score(tool_info))
     tool_name = tool_info["name"]
 
-    # W457 (P1.9, ledger 1.9 / R5.3) — the score is COMPUTED here from the published table (NEWS2 /
-    # MUST / Waterlow; NICE CG161 as a labelled factor count). The old route asked the AI to "show
-    # working" and forwarded the observations verbatim — the assessor's case (NEWS2 6, urgent) came
-    # back with no score under a green pass. The AI now narrates INTERPRETATION of a score it is told
-    # not to recompute; the block is returned first and the page renders it first.
+    # W457 (P1.9, ledger 1.9 / R5.3) — the score is COMPUTED here from the published table. The old route asked
+    # the AI to "show working" and forwarded the observations verbatim — the assessor's case (NEWS2 6, urgent)
+    # came back with no score under a green pass. W1733 - and nothing narrates it now: the block is the answer.
     score = compute_score(req.tool, req.patient_data or {})
     #  W1098 (FU-1275) - THE ACKNOWLEDGEMENT ITS OWNER REQUIRES GOES WITH THE SCORE, whole. W679 kept it on the
     #  catalogue entry, which no page shows; the score a person reads gives the chart's points, band and response
@@ -284,39 +331,19 @@ async def risk_assessment(req: RiskAssessRequest):
     if tool_info.get("acknowledgement") and isinstance(score, dict):
         score = {**score, "acknowledgement": tool_info["acknowledgement"]}
     summary = score_summary(score)
-    heading = "COMPUTED SCORE"
-
-    _mat859 = _material(
-        patient_observations_as_recorded="\n".join(f"  {k}: {v}" for k, v in (req.patient_data or {}).items()),
-        clinical_context=req.clinical_context)
-
-    prompt = (
-        f"Describe what a {tool_name} result of this kind means in general terms, for a qualified "
-        f"clinician to read. Claim no professional role and make no decision about this patient.\n\n"
-        + _block_said("The observations as recorded, and any clinical context, are", _mat859)
-        + f"\n{heading} (authoritative — computed in-house from the published table; do NOT recompute "
-          f"or restate a different total): {summary}\n"
-        + (f"Missing observations: {', '.join(score.get('missing') or [])} — say what recording them would change.\n"
-           if score.get("available") and score.get("missing") else "")
-        + "\nProvide:\n"
-        "## Clinical Interpretation (of the computed score and its components)\n"
-        "## Recommended Actions (prioritised, with urgency, consistent with the computed band)\n"
-        "## Escalation Triggers (what changes would move the score to the next band)\n"
-        "## Documentation Guidance\n\n"
-        "Reference current clinical guidelines. Be specific about thresholds and actions."
-    )
-
-    #  P3.30 (ledger v15 R5[8]) - THE RECORDED OBSERVATIONS ARE THE PERSON'S WORDS TOO. Only the clinical
-    #  context was named, so a request carrying observations and no context told the floor nothing had been
-    #  said. Each observation the person recorded is passed as its own line, "key: value", exactly as the
-    #  prompt above already prints it; a value that is not text or a number is left out, not stringified.
-    _observed = [f"{k}: {v}" for k, v in (req.patient_data or {}).items()
-                 if isinstance(k, str) and isinstance(v, (str, int, float)) and not isinstance(v, bool)
-                 and str(v).strip()]
-    assessment, provenance = await ai_text(prompt, "care_risk_assess", realm=req.realm,
-        user_text=person_said(req.clinical_context, _observed), **_mat859)
-    assessment = _with_cut(assessment, provenance)
-    assessment = ((assessment + "\n\n") if assessment else "") + "_" + NOT_REVIEWED + "_"    # W951 (clause 6)
+    #  W1733 (FU-1886) - THE TEXT HOLDS TYPED LINES ONLY: the chart's clinical response wording as the code holds it,
+    #  the acknowledgement, that nothing interprets it, the emergency line, and NOT_REVIEWED, which clause 6 keeps on
+    #  every Care answer (W951). The score itself is the `score` block, drawn first, and its summary goes before the
+    #  text wherever the text is kept. The clinical context is not read, and the answer says so when one was sent.
+    lines = [RISK_RESPONSE + (str(score.get("response")) if isinstance(score, dict) and score.get("response") else
+                              "none: no band can be given from the observations recorded") + "."]
+    if isinstance(score, dict) and score.get("acknowledgement"):
+        lines.append(score["acknowledgement"])
+    lines += [RISK_NOT_COMPOSED, RISK_URGENT]
+    if str(req.clinical_context or "").strip():
+        lines.append(RISK_CONTEXT_NOT_READ)
+    lines.append("_" + NOT_REVIEWED + "_")
+    assessment = "\n\n".join(lines)
 
     return {
         "assessment_id": uuid.uuid4().hex[:10],
@@ -325,18 +352,23 @@ async def risk_assessment(req: RiskAssessRequest):
         "score": score,                         # the deterministic block — rendered FIRST
         "score_summary": summary,
         "assessment": assessment,
-        "ai_provenance": provenance,
+        "composed": False,
+        "composed_basis": ("the risk door computes the score from the published chart and composes nothing: no model "
+                           "and no floor was asked, and the clinical response is the chart's own wording"),
+        "clinical_context_read": False,
+        #  W1733 - nothing composed this answer, said as the child-concern answer says it (W1185, W1186): no call
+        #  served it, and the tool's tier comes by the one function every Care answer's comes by
+        "ai_provenance": {"served_by": "none", "is_external": False, "composed": False, **no_reply_evidence(),
+                          "review": review_said("care_risk_assess")},
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        #  W642 (FU-651) - TWO claims, each following its own fact: whether a score was computed at all (three
-        #  tools have no published arithmetic and said "computed from the published table" anyway), and what
-        #  served the narrative.
+        #  W642 (FU-651) - each claim follows its own fact: whether a score was computed at all, and (W1733) that
+        #  nothing was composed
         "disclaimer": (
             ("The score is computed in-house from the published table (NEWS2, Royal College of Physicians, "
              "2017) and is a decision aid, not a diagnosis; "
              if isinstance(score, dict) and score.get("available") else
              "NO SCORE WAS COMPUTED: this tool has no published arithmetic here, so nothing below is a score; ")
-            + ("the narrative is a structured frame from the native floor, not an interpretation by AI or by "
-               "a clinician. " if provenance.get("floor_note") else "the narrative is an AI interpretation aid only. ")
+            + "nothing was composed: the response wording is the chart's own. "
             + "Clinical judgement by a qualified professional is required."),
     }
 
@@ -475,6 +507,9 @@ async def generate_handover(req: HandoverRequest):
     handover, provenance = await ai_text(prompt, "care_handover", realm=req.realm,
         user_text=person_said(req.current_situation, req.patient_summary), **_mat859)
     handover = _with_cut(handover, provenance)
+    #  W1733 (P5.13 clause 6) - THE HANDOVER'S OWN TEXT SAYS NO PROFESSIONAL REVIEWED IT, as the risk and safeguarding
+    #  texts do (W951): only its disclaimer field said so, and the text is what is copied, saved and downloaded
+    handover = ((handover + "\n\n") if handover else "") + "_" + NOT_REVIEWED + "_"
 
     return {
         "handover_id": uuid.uuid4().hex[:10],
