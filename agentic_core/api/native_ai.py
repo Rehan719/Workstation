@@ -1178,7 +1178,9 @@ NOT_AN_ANSWER: Dict[tuple, tuple] = {
         1, "a cadence refresh: the fields are derived by a dated rule from stored records; it answers nobody"),
     ("agentic_core/api/vsb.py", "_action_plan_layer"): (
         1, "a cadence refresh: the fields are derived by a dated rule from stored records; it answers nobody"),
-    ("agentic_core/api/board.py", "chief_instruct"): (
+    #  W1713 (2026-11-29) - the Chief's body moved from the route chief_instruct into board.instruct_chief, which both
+    #  routes call, so the UEG ledger entry it writes is declared where it now is
+    ("agentic_core/api/board.py", "instruct_chief"): (
         1, "the ledger entry written about a directive; the directive's own answer is another block"),
     ("agentic_core/api/economy.py", "deliver_contract"): (
         1, "a delivery record that names the run it rests on; the run's own answer states the level"),
