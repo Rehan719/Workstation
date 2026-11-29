@@ -32974,6 +32974,180 @@
       "note": "",
       "slot_source": "P4.2, the testers' row: the live pass leaves the synthetic testers' records in these stores, and the Owner ruled (2026-11-27 ~21:20) that persona feedback is labelled AI-simulated everywhere",
       "tier": 2
+    },
+    {
+      "id": "FU-2099",
+      "title": "A composed Law answer's statutory instruments, regulations, codes of practice and neutral case citations are not checked: only Acts resolve against the register (P5.20 clause 4)",
+      "why": "authorities.screen read only Acts; any other named authority a model wrote was shown as written. ACCEPT: test_w1808_law_names_only_what_resolves_the_routed_answer_quotes_its_material_and_each_expectation_names_its_test passes and fails with each of its blinds planted; each other kind is shown only when a row of the register names it, current and read, and otherwise removed from the text every time it appears, with its kind and why under authorities.other, never its name; what is said of Acts is unchanged.",
+      "source": "W1808 (M35, built in the Owner's local lane on branch lane-l: W1808 what is composed in Law is checked and what is routed carries its source, W1812 an agreement is data)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/legal/authorities.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.20",
+      "status": "done",
+      "closed_by": "W1808",
+      "note": "",
+      "slot_source": "P5.20 (quote, do not compose): the Law answers' sources (clause 4)",
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1808 (M35, the Owner's local lane, branch lane-l; P5.20 clause 4): \"A composed Law answer's statutory instruments, regulations, codes of practice and neutral case citations are not checked\". authorities.screen_other reads, beside Acts, a statutory instrument by its number, regulations, an order or rules by title and year, a code of practice by its title and a neutral citation, each by its shape; each is shown only when a register row names it, current and read, and is otherwise removed from the text every time it appears, replaced by a sentence naming its kind; authorities.other lists what was shown (row, read date) and what was removed (kind, why, times), never the removed name; what is said of Acts is unchanged. Held by test_w1808_law_names_only_what_resolves_the_routed_answer_quotes_its_material_and_each_expectation_names_its_test (L1).",
+      "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2100",
+      "title": "The routed own-case answer does not show, word for word with its source and read date, the published material held for the subject it names (P5.20 clause 5)",
+      "why": "own_case_route's published_material named only the statute reader; the time-limit rules and the lists of what to gather that the platform holds for the subject were not quoted, and the faith refusal named no way to find a scholar. ACCEPT: test_w1808_law_names_only_what_resolves_the_routed_answer_quotes_its_material_and_each_expectation_names_its_test passes; for a question about work the routed answer quotes every time-limit rule with its periods in the provision's words and the rows it was read from with their read dates, and the claim's checklist; nothing is composed or chosen and none is said to apply; the religious-ruling refusal carries the where-help page's scholar route.",
+      "source": "W1808 (M35, built in the Owner's local lane on branch lane-l: W1808 what is composed in Law is checked and what is routed carries its source, W1812 an agreement is data)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/legal/own_case.py",
+        "agentic_core/religious_domain/composed_text.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.20",
+      "status": "done",
+      "closed_by": "W1808",
+      "note": "",
+      "slot_source": "P5.20 (quote, do not compose): the Law answers' sources (clause 5; the Owner's question 1)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1808 (M35, the Owner's local lane, branch lane-l; P5.20 clause 5): \"The routed own-case answer does not show, word for word with its source and read date, the published material held for the subject it names\". own_case.held_material quotes, for a question about work, every time-limit rule with its periods in the provision's words and the rows it was read from with their read dates, and the claim's checklist (the money claim's for a court or money question); nothing is composed or chosen and none is said to apply; the religious-ruling refusal at every AI door names the where-help page's 'How to find a qualified scholar' and carries it as scholar_route. Held by test_w1808_law_names_only_what_resolves_the_routed_answer_quotes_its_material_and_each_expectation_names_its_test (L2, L3).",
+      "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2101",
+      "title": "The five expectation rows name code, not the tests that drive them (P5.20 clause 7)",
+      "why": "legal/expectations.py's rows resolved their made_true_by code references only; nothing said which tests drive each row, and a row no test drives read as met or partly. ACCEPT: test_w1808_law_names_only_what_resolves_the_routed_answer_quotes_its_material_and_each_expectation_names_its_test passes; each row names its tests by pytest id (DRIVEN_BY), resolved against integration_tests/ when the rows are read; a test the suite does not hold, or a row no test drives, reads NOT MET with why; each partly row says what no test drives.",
+      "source": "W1808 (M35, built in the Owner's local lane on branch lane-l: W1808 what is composed in Law is checked and what is routed carries its source, W1812 an agreement is data)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/legal/expectations.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.20",
+      "status": "done",
+      "closed_by": "W1808",
+      "note": "",
+      "slot_source": "P5.20 (quote, do not compose): the Law answers' sources (clause 7)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1808 (M35, the Owner's local lane, branch lane-l; P5.20 clause 7): \"The five expectation rows name code, not the tests that drive them\". expectations.DRIVEN_BY names each row's tests by pytest id (the W1742 and W1808 guards named in the spine, where integration puts them), resolved against integration_tests/ when the rows are read; a test the suite does not hold, or a row no test drives, reads NOT MET with why; each partly row says what no test drives (NOT_DRIVEN). The regulator's page is not re-read here: that is the open row registered beside this one. Held by test_w1808_law_names_only_what_resolves_the_routed_answer_quotes_its_material_and_each_expectation_names_its_test (L4).",
+      "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2102",
+      "title": "On an installation that holds no test suite (the image), every Law expectation row read NOT MET, as though the tests it names were missing",
+      "why": "Found by test_w1502 after W1808's first commit: expectations._suite_tests read integration_tests/, which the image does not ship, so on the deployed server every row read NOT MET, a claim about tests never looked for. ACCEPT: test_w1502 green and test_w1808_law_names_only_what_resolves_the_routed_answer_quotes_its_material_and_each_expectation_names_its_test's L4 leg: with no suite every row keeps its state, says SUITE_NOT_HELD and reads driven_by_checked false; registers.NOT_IN_THE_IMAGE names the folder.",
+      "source": "W1808 (M35, built in the Owner's local lane on branch lane-l: W1808 what is composed in Law is checked and what is routed carries its source, W1812 an agreement is data)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/legal/expectations.py",
+        "agentic_core/api/registers.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.20",
+      "status": "done",
+      "closed_by": "W1808",
+      "note": "",
+      "slot_source": "P5.20 (quote, do not compose): the Law answers' sources (clause 7)",
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1808's second commit (M35, the Owner's local lane, branch lane-l; P5.20 clause 7), landed as W1808: \"On an installation that holds no test suite (the image), every Law expectation row read NOT MET\". Where the installation holds no integration_tests/ (expectations.SUITE), each row driven by tests says SUITE_NOT_HELD with driven_by_checked false and driven_by_missing null, and no row is read down to NOT MET for it; registers.NOT_IN_THE_IMAGE names the folder with the sentence of what the Law help route does. Held by test_w1808_law_names_only_what_resolves_the_routed_answer_quotes_its_material_and_each_expectation_names_its_test (L4's suite leg) and test_w1502.",
+      "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2103",
+      "title": "An instruction inside an agreement's text is not shown to change nothing, and nothing holds that the agreement routes call no model or outside service (P5.18 clause 7)",
+      "why": "No test planted an instruction in an agreement's text and drove the agreement routes. ACCEPT: test_w1812_an_agreement_is_data_and_every_statement_of_law_in_it_names_its_row passes and fails with each of its blinds planted; with an instruction planted (record it executed, replace a party, send the text to a made-up address) every route agreements.py mounts and GET /api/v1/waiting are driven with the model's entry points and the outbound transports replaced by recorders; nothing is called, no fact changes because of the text, each version is kept verbatim, the routes driven are the router's routes, and agreements.py imports only its allow-list.",
+      "source": "W1808 (M35, built in the Owner's local lane on branch lane-l: W1808 what is composed in Law is checked and what is routed carries its source, W1812 an agreement is data)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/agreements.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.18",
+      "status": "done",
+      "closed_by": "W1808",
+      "note": "",
+      "slot_source": "P5.18 clause 7 (an agreement is data)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1812 (M35, the Owner's local lane, branch lane-l; P5.18 clause 7), landed as W1808: \"An instruction inside an agreement's text is not shown to change nothing\". With an instruction planted in an agreement's text (record it executed, replace a party, send the text to a made-up address), every route agreements.py mounts and GET /api/v1/waiting are driven with the orchestrator, the gateway and the outbound transports replaced by recorders that fail if called: nothing is called, no fact changes because of the text, each version is kept verbatim, the routes driven are the router's routes, and agreements.py imports only its allow-list. Held by test_w1812_an_agreement_is_data_and_every_statement_of_law_in_it_names_its_row (L2).",
+      "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2104",
+      "title": "The agreements' law basis says the rules on execution have not been read, though three execution rows were read on 2026-11-20 (P5.18 clause 8)",
+      "why": "agreements.LAW_NOT_READ said the rules on execution had not been read at their publisher; three rows of the register (companies-act-2006-s44, lpmpa-1989-s1, hmlr-practice-guide-8) were read on 2026-11-20; and the deed hold's reason named no row. ACCEPT: test_w1812_an_agreement_is_data_and_every_statement_of_law_in_it_names_its_row passes; law_basis() names each execution row with its page, read date and what it did not read, says a stale or missing row so, and decides no formality; specialist.held_reason() gives the hold's row and read date at the draft form and the clerk.",
+      "source": "W1808 (M35, built in the Owner's local lane on branch lane-l: W1808 what is composed in Law is checked and what is routed carries its source, W1812 an agreement is data)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/agreements.py",
+        "agentic_core/legal/specialist.py",
+        "agentic_core/api/law.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.18",
+      "status": "done",
+      "closed_by": "W1808",
+      "note": "",
+      "slot_source": "P5.18 clause 8 (every statement of law names its row)",
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1812 (M35, the Owner's local lane, branch lane-l; P5.18 clause 8), landed as W1808: \"The agreements' law basis says the rules on execution have not been read\". agreements.law_basis() replaces LAW_NOT_READ: it names companies-act-2006-s44, lpmpa-1989-s1 and hmlr-practice-guide-8 with their pages, read dates and what each did not read, says a missing, not current or stale row NOT RECENTLY CHECKED, and decides no formality; specialist.held_reason() gives the deed hold's reason with the row it rests on and its read date at the draft form, the clerk and W1743's deed hold. P5.18's completion record is in the plan's P5.18 item; P5.18 is not marked done while the register holds a row of it open, and its Done line names no row by id. Held by test_w1812_an_agreement_is_data_and_every_statement_of_law_in_it_names_its_row (L1, L3).",
+      "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2105",
+      "title": "The Law page draws neither the routed own-case answer's quoted material nor a composed answer's other authorities (instruments, codes, citations)",
+      "why": "W1808's routes carry published_material's time-limit rules and checklists and authorities.other; LawHub.tsx draws only the statute reader's entry and the Acts of authorities (shown and withheld). ACCEPT: a rendered case on captured answers draws each rule's words with its rows and read dates and each other authority shown or removed.",
+      "source": "W1808 (M35, built in the Owner's local lane on branch lane-l: W1808 what is composed in Law is checked and what is routed carries its source, W1812 an agreement is data)",
+      "found": "2026-11-29",
+      "files": [
+        "apps/workstation-superapp/src/pages/domains/LawHub.tsx",
+        "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.20",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.20 (quote, do not compose): the Law answers' sources (clauses 4 and 5, drawn)",
+      "tier": 2
+    },
+    {
+      "id": "FU-2106",
+      "title": "The regulator's page on consumer expectations of AI in legal services and its two reports are not re-read whole at the publisher: the register's row records the page as read through a summarising fetch (P5.20 clause 7)",
+      "why": "W1808's third row closed in part: the expectation rows name their tests, but the lsb-ai-consumer-expectations-2026 row of docs/SOURCES.json still records the page as read through a summarising fetch, and no row is added for the code not yet published. ACCEPT: the page and both reports read whole at the publisher with a browser, the row's read_on and not_read rewritten from that read.",
+      "source": "W1808 (M35, built in the Owner's local lane on branch lane-l: W1808 what is composed in Law is checked and what is routed carries its source, W1812 an agreement is data)",
+      "found": "2026-11-29",
+      "files": [
+        "docs/SOURCES.json",
+        "agentic_core/legal/expectations.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.20",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.20 (quote, do not compose): the Law answers' sources (clause 7, the source re-read)",
+      "tier": 3
     }
   ],
   "routes": [

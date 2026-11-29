@@ -34,6 +34,11 @@ HELD_REASON = ("it is a deed, and preparing certain instruments is reserved to a
                "this particular deed is reserved.")
 
 
+def held_reason() -> str:
+    """W1812 (P5.18 clause 8) - the hold's reason with the register row it rests on and the day that row was read."""
+    return f"{HELD_REASON} The reading this rests on: {reserved_source_said()}."
+
+
 def held_for_a_qualified_read(template_id: Any) -> bool:
     """True for a template named as held, and for ANY id that names a deed: the hold is on the kind and never
     only on one spelling (before W1194 the generator composed a document for any id it had never seen)."""
@@ -665,7 +670,7 @@ def reserved_refusal(template_id: Any, where: str, kind: Dict[str, str], act: st
     if str(kind.get("id") or "").startswith("held_"):
         #  W1743 - a deed, or a document for court or tribunal proceedings: held, with W714's reason for a deed and the
         #  register row's own words for a court document; a hold says nothing about whether this document is reserved
-        why = (HELD_REASON if kind["id"] == "held_deed" else
+        why = (held_reason() if kind["id"] == "held_deed" else
                held_court_said() + (" " + TRIBUNAL_NOT_SAID if kind["id"] == "held_tribunal" else "")
                + " This is a hold, and says nothing about whether this particular document is reserved.")
         return (f"'{template_id}' is held and is not {act}: the words \"{kind.get('words') or ''}\" in {where} were read "

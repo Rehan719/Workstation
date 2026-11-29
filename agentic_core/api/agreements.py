@@ -50,8 +50,37 @@ NOT_KEPT = ("Nothing is kept here before sign-in: an agreement record holds its 
 NO_PERSON = "No signed-in person is on this call, so nothing was kept."
 NOT_CHECKED = "This platform did not check it against any register or document."
 AUTHORITY_NOT_VERIFIED = "This platform did not verify this authority; it is recorded as stated, by the person named."
-LAW_NOT_READ = ("Which formalities the law requires is not stated here: the rules on execution have not been read at "
-                "their publisher, so the formalities are the ones the person entered.")
+#  W1812 (P5.18 clause 8) - THE LAW BASIS OF AN EXECUTION NAMES ITS ROWS. It said the rules on execution had not been
+#  read, though three rows of the register were read at their publishers on 2026-11-20. It is built from those rows when
+#  it is said: each row's name, page and read date, what each did not read, and a row that is missing, not current or
+#  read more than the register's review period ago is said so. No formality is decided for anyone: the formalities
+#  shown are the ones the person entered.
+EXECUTION_ROWS = ("companies-act-2006-s44", "lpmpa-1989-s1", "hmlr-practice-guide-8")
+
+
+def law_basis() -> str:
+    """W1812 - which formalities the law requires is not decided here; the rows on execution this platform read, from
+    the register when asked, with what each did not read."""
+    got = _register_rows(EXECUTION_ROWS)
+    if not got["rows"]:
+        return ("Which formalities the law requires is not decided here for anyone: " + got.get("said", "")
+                + " The formalities shown are the ones the person entered.")
+    parts = []
+    for r in got["rows"]:
+        if "page" not in r:
+            parts.append(f"{r['id']}: {r.get('said')}")
+            continue
+        name = (r.get("names") or [r["id"]])[0]
+        said = f"{name} ({r.get('page')}, read {r.get('read_on')}"
+        if r.get("stands") != "current":
+            said += f", held by the register as {r.get('stands')}"
+        if not r.get("recently_checked"):
+            said += ", NOT RECENTLY CHECKED: " + str(r.get("checked_basis") or "not read within the review period")
+        said += f"; not read: {r.get('not_read') or 'nothing is listed as not read'})"
+        parts.append(said)
+    return ("Which formalities the law requires is not decided here for anyone. This platform read the rules on "
+            "execution at their publishers, not a qualified person: " + "; ".join(parts) + ". The formalities shown "
+            "are the ones the person entered, and none is said to be enough or to be needed.")
 NOT_AN_ENTITY = ("{id} is an entity of this platform. An entity here is a record on this platform, not a person in "
                  "law: it has no incorporation, its form is a template for a profit split, and it is never a party to "
                  "an agreement with an outside party. Enter the party as the person or registered body it is.")
@@ -436,7 +465,7 @@ def _facts(a: dict) -> List[dict]:
          "ended_approvals": a.get("approvals_ended") or []},
         {"state": "executed", "recorded": ex is not None,
          **({**ex, "of_current_text": ex.get("hash") == cur.get("hash"), "formalities_the_law_requires": None,
-             "law_basis": LAW_NOT_READ} if ex else {"said": "No execution is recorded."})},
+             "law_basis": law_basis()} if ex else {"said": "No execution is recorded."})},
         {"state": "in_force", "recorded": inf is not None, **(inf or {"said": "That it is in force is not recorded."})},
         {"state": "ended", "recorded": end is not None, **(end or {"said": "No end is recorded."})},
     ]
@@ -672,7 +701,7 @@ async def executed(aid: str, req: ExecutionRequest, user: dict | None = Depends(
     if not met or len(met) > 20:
         raise HTTPException(status_code=400, detail=(
             "An execution says which formalities were met, as the person states them (one to twenty), so nothing "
-            f"was recorded. {LAW_NOT_READ}"))
+            f"was recorded. {law_basis()}"))
 
     def _record(a, who):
         _not_after_end(a, "an execution")

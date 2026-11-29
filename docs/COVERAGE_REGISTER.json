@@ -126,7 +126,7 @@
    "subject": "General legal information on a question, never the law applied to a person's facts",
    "nation": "England",
    "state": "frame",
-   "today": "the research form gives general information (the law that may bear on a question, how it generally works, what it does not settle, the options people commonly have, time limits and where to get help); it never applies the law to anyone's facts or says what anyone should do; its context field is read only by the routing screens; every composed answer carries the help list; with no model serving it returns an outline of its headings filled with the request's own words, and nothing is researched, checked or assessed (W1741)"
+   "today": "the research form gives general information (the law that may bear on a question, how it generally works, what it does not settle, the options people commonly have, time limits and where to get help); it never applies the law to anyone's facts or says what anyone should do; its context field is read only by the routing screens; every composed answer carries the help list; with no model serving it returns an outline of its headings filled with the request's own words, and nothing is researched, checked or assessed (W1741); a composed answer's statutory instruments, regulations, codes of practice and neutral citations are shown only when a row of the register names them, read, and are otherwise removed with their kind and why (W1808)"
   },
   {
    "id": "law-draft",
@@ -724,7 +724,7 @@
    "nation": "Any: the record states no rule of law",
    "state": "journey",
    "driven_by": "test_w1080_p518_a_party_is_a_person_or_a_registered_body_and_an_agreements_six_facts_stay_apart",
-   "today": "on the Law page, a signed-in person enters each party as a person or a registered body with where and when it was read, drafts an agreement on those party records only, and records its review, the approval of one exact version, its execution as their own entry of the evidence and the formalities met, that it is in force and its end, each with who and when; a change to the text ends the approval it had; nothing is kept before sign-in, which formalities the law requires is not stated, and nothing here is legal advice (built in W1080 and W1081)"
+   "today": "on the Law page, a signed-in person enters each party as a person or a registered body with where and when it was read, drafts an agreement on those party records only, and records its review, the approval of one exact version, its execution as their own entry of the evidence and the formalities met, that it is in force and its end, each with who and when; a change to the text ends the approval it had; nothing is kept before sign-in, which formalities the law requires is not stated, and nothing here is legal advice (built in W1080 and W1081); an execution's law basis names the three execution rows read at their publishers on 2026-11-20 and what each did not read, and no formality is decided for anyone (W1812)"
   },
   {
    "id": "law-asset-evidence",
@@ -769,7 +769,7 @@
    "nation": "Any: the record states no rule of law",
    "state": "journey",
    "driven_by": "test_w1085_p518_an_obligation_names_its_clause_and_who_confirmed_it_and_what_falls_due_is_on_one_list",
-   "today": "on the Law page, a signed-in person enters each obligation an agreement's text sets - who owes what to whom, the clause it was read from and the date it falls due as they read it - and confirms it; the notice period is said as not known until it is entered from its clause; what falls due, or waits for a confirmation, is on the one list of what waits on them, which says what it does not read yet; every date is a person's entry, none computed and none taken from a model, and the text is kept as data on this machine (built in W1085 and W1086)"
+   "today": "on the Law page, a signed-in person enters each obligation an agreement's text sets - who owes what to whom, the clause it was read from and the date it falls due as they read it - and confirms it; the notice period is said as not known until it is entered from its clause; what falls due, or waits for a confirmation, is on the one list of what waits on them, which says what it does not read yet; every date is a person's entry, none computed and none taken from a model, and the text is kept as data on this machine (built in W1085 and W1086); an instruction inside an agreement's text changes nothing, calls nothing and sends nothing anywhere, and each version of the text is kept verbatim (W1812)"
   },
   {
    "id": "law-guidance-verbatim",

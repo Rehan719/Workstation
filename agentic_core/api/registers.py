@@ -42,6 +42,9 @@ NOT_IN_THE_IMAGE = {
                                     "capacity as NOT MEASURED in its place"),
     "integration_tests/test_mvp_spine.py": ("the test suite is not shipped; GET /api/v1/registers/coverage says the "
                                             "tests its rows name were not checked here"),
+    #  W1808 (P5.20 clause 7) - the Law help's expectation rows name their tests from the whole suite's folder
+    "integration_tests": ("the test suite is not shipped; GET /api/v1/law/help's expectations say the tests each row "
+                          "names were not checked here, and read no row as not met for it"),
     "apps/workstation-superapp/src": ("the image holds the built pages, not their source; GET "
                                       "/api/v1/registers/sources names it among the places it did not read"),
     #  W1502 - probed from the working folder; the route already said it in words
