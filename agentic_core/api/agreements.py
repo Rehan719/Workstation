@@ -434,6 +434,7 @@ def _whole(a: dict, parties: Optional[list]) -> dict:
             "current": {k: _current(a).get(k) for k in ("version", "hash")},
             "obligations": _obligations(a), "notice": _notice(a), "text_kept": _text_kept(a), "date_basis": DATE_BASIS,
             "premises": _premises(a),   # W1810 (P5.18 clause 5)
+            "equipment": _equipment(a),   # W1811 (P5.18 clause 6)
             "facts": _facts(a), "not_legal_advice": NOT_LEGAL_ADVICE}
 
 
@@ -956,6 +957,236 @@ async def change_premises(aid: str, req: PremisesRequest, user: dict | None = De
                 f"The terms given are version {p.get('version')} of the premises record as it stands, so nothing was "
                 f"changed."))
         _put_premises(a, who, fields, first=False)
+    return _fact(aid, user, _record)
+
+
+#  W1811 (P5.18 clause 6) - EQUIPMENT ARRANGEMENTS AS THE DOCUMENT STATES THEM. An arrangement on an agreement holds
+#  its kind (purchase, hire, lease, hire-purchase, a service subscription, or "not stated"), who owns, possesses,
+#  maintains and insures the equipment, what is returned and when, each as a person entered it against the clause it
+#  was read from, with who and when. The supplier's own label is kept as a label and is never mapped to a treatment.
+#  The accounting treatment is never inferred here: it is handed to the entity's money item (P5.9), with the reporting
+#  regime as the person states it, beside the FRS 102 review's row as it was read. Where an asset record exists the
+#  arrangement names it, and the asset's record names the arrangement; nothing of the asset's six facts changes.
+EQUIPMENT_FIELDS = ("kind", "owns", "possesses", "maintains", "insures", "returned", "returned_when")
+EQUIPMENT_NAMES = {"kind": "Purchase, hire, lease, hire-purchase or a service subscription", "owns": "Who owns it",
+                   "possesses": "Who possesses it", "maintains": "Who maintains it", "insures": "Who insures it",
+                   "returned": "What is returned", "returned_when": "When it is returned"}
+EQUIPMENT_KINDS = ("purchase", "hire", "lease", "hire-purchase", "service subscription", "not stated")
+EQUIPMENT_NONE = "No equipment arrangement is entered on this agreement."
+EQUIPMENT_BASIS = ("Each term is as a person entered it from the document, against the clause it was read from: nothing "
+                   "is inferred from another term or from the supplier's label, no date is computed, and this platform "
+                   "decides no kind for anyone.")
+SUPPLIER_LABEL_BASIS = ("The supplier's own name for the arrangement, kept as a label: it is not the kind the document "
+                        "states, and no treatment is read from it.")
+NO_SUPPLIER_LABEL = "No supplier's label is entered."
+HAND_OFF = "not inferred: handed to the entity's money item (P5.9)"
+HAND_OFF_BASIS = ("The accounting treatment is not stated here, and never inferred from the kind or the supplier's label: "
+                  "it is the entity's money item's to assess (P5.9), on the reporting regime the person states. No tax "
+                  "or accounting outcome is stated.")
+HAND_OFF_LISTED_AS = "declared, not assessed"
+REGIME_NOT_STATED = "The reporting regime is not stated."
+TREATMENT_NOT_ENTERED = ("The accounting treatment is not entered here and never inferred from the supplier's label: it "
+                         "is handed to the entity's money item (P5.9), with the reporting regime as the person states "
+                         "it, so nothing was kept.")
+NO_ASSET = "No asset record is named."
+HAND_OFF_ROWS = ("frc-frs-102-periodic-review-2024",)
+LIMITS.update({"equipment_term": 1000, "reporting_regime": 300, "asset_id": 40})
+
+
+class EquipmentRequest(_Asked):
+    """Each term is a field of its own name, read from what was sent, beside the label, the regime and the asset."""
+    from_hash: Optional[str] = None
+    supplier_label: Optional[Any] = None
+    reporting_regime: Optional[str] = None
+    asset_id: Optional[str] = None
+
+
+def _stated(v, name: str, key: str) -> dict:
+    if not isinstance(v, dict) or set(v) - {"as_stated", "clause"}:
+        raise HTTPException(status_code=400, detail=(
+            f"{name} is entered as the document states it ('as_stated') and the clause it was read from ('clause') "
+            f"only, so nothing was kept."))
+    words = _text(v.get("as_stated"), f"{name}, as the document states it", key)
+    clause = _text(v.get("clause"), f"The clause for {name[0].lower() + name[1:]}", "clause")
+    return {"as_stated": words, "clause": clause}
+
+
+def _equipment_terms(req: EquipmentRequest) -> dict:
+    """The terms a request gives, each {as_stated, clause}; a treatment is refused with the hand-off's reason, and
+    anything else not part of an arrangement is refused by name."""
+    given = dict(req.model_extra or {})
+    if any(k in given for k in ("accounting_treatment", "treatment")):
+        raise HTTPException(status_code=400, detail=TREATMENT_NOT_ENTERED)
+    unknown = sorted(k for k in given if k not in EQUIPMENT_FIELDS)
+    if unknown:
+        raise HTTPException(status_code=400, detail=(
+            f"An equipment arrangement holds {', '.join(EQUIPMENT_FIELDS)}, each as the document states it with the "
+            f"clause it was read from, the supplier's label, the reporting regime as stated and the asset record it "
+            f"names; {', '.join(repr(k) for k in unknown)} {'is' if len(unknown) == 1 else 'are'} not part of it, so "
+            f"nothing was kept."))
+    out = {}
+    for k in EQUIPMENT_FIELDS:
+        if k not in given:
+            continue
+        t = _stated(given[k], EQUIPMENT_NAMES[k], "equipment_term")
+        if k == "kind":
+            t["as_stated"] = t["as_stated"].lower()
+            if t["as_stated"] not in EQUIPMENT_KINDS:
+                raise HTTPException(status_code=400, detail=(
+                    f"As the document states it, the arrangement is {', '.join(repr(x) for x in EQUIPMENT_KINDS[:-1])} "
+                    f"or 'not stated'; '{t['as_stated']}' is none of them, so nothing was kept. This platform decides "
+                    f"no kind, and reads none from the supplier's label."))
+        out[k] = t
+    return out
+
+
+def _asset_named(value, a: dict, user) -> Optional[str]:
+    """An asset record of the agreement's own maker that this caller reaches, or None when none is named."""
+    s = str(value or "").strip()
+    if not s:
+        return None
+    _text(s, "The asset record's id", "asset_id")
+    from agentic_core.api.assets import ASSETS
+    x = next((r for r in _read(ASSETS) if r.get("id") == s), None)
+    if x is None or not _reaches(user, x) or x.get("owner") != a.get("owner"):
+        raise HTTPException(status_code=400, detail=(
+            f"An arrangement names an asset record of this agreement's maker; '{s}' is not one, so nothing was kept."))
+    return s
+
+
+def _equipment_hash(e: dict) -> str:
+    import json
+    terms = e.get("terms") or {}
+    label = e.get("supplier_label") or {}
+    return _hash(json.dumps({"terms": {k: [terms[k]["as_stated"], terms[k]["clause"]] for k in sorted(terms)},
+                             "supplier_label": [label.get("as_stated"), label.get("clause")] if label else None,
+                             "reporting_regime": (e.get("reporting_regime") or {}).get("as_stated"),
+                             "asset_id": e.get("asset_id")}, ensure_ascii=False, sort_keys=True))
+
+
+def _equipment(a: dict) -> dict:
+    rows = a.get("equipment") or []
+    assets = None
+    if any(e.get("asset_id") for e in rows):
+        try:
+            from agentic_core.api.assets import ASSETS
+            assets = {x["id"]: x for x in _read(ASSETS)}
+        except HTTPException as ex:
+            assets = ex.detail
+    hand_rows = _register_rows(HAND_OFF_ROWS) if rows else None
+    out = []
+    for e in rows:
+        terms = e.get("terms") or {}
+        aid = e.get("asset_id")
+        if not aid:
+            asset = {"asset_id": None, "said": NO_ASSET}
+        elif isinstance(assets, str):
+            asset = {"asset_id": aid, "said": f"The asset store could not be read: {assets}"}
+        else:
+            x = (assets or {}).get(aid)
+            asset = {"asset_id": aid, "what": x.get("what")} if x else {
+                "asset_id": aid, "said": "This asset record is not in the asset store."}
+        regime = e.get("reporting_regime")
+        out.append({
+            "id": e.get("id"), "version": e.get("version"), "hash": e.get("hash"),
+            "terms": {k: terms[k] for k in EQUIPMENT_FIELDS if k in terms},
+            "not_entered": [k for k in EQUIPMENT_FIELDS if k not in terms], "not_entered_said": PREMISES_NOT_ENTERED,
+            "supplier_label": ({**e["supplier_label"], "basis": SUPPLIER_LABEL_BASIS} if e.get("supplier_label")
+                               else {"said": NO_SUPPLIER_LABEL}),
+            "asset": asset,
+            "hand_off": {"accounting_treatment": HAND_OFF, "listed_as": HAND_OFF_LISTED_AS,
+                         "reporting_regime": dict(regime) if regime else {"said": REGIME_NOT_STATED},
+                         **hand_rows, "basis": HAND_OFF_BASIS},
+            "entered_by": e.get("entered_by"), "entered_at": e.get("entered_at"), "history": e.get("history") or []})
+    return {"arrangements": out, "names": EQUIPMENT_NAMES, "basis": EQUIPMENT_BASIS,
+            **({} if out else {"said": EQUIPMENT_NONE})}
+
+
+def arrangements_naming(asset: dict, agreements: list) -> List[dict]:
+    """W1811 - the equipment arrangements that name this asset record, on agreements of the asset's own maker: read
+    by the asset's record, which changes nothing else."""
+    out = []
+    for g in agreements:
+        if g.get("owner") != asset.get("owner"):
+            continue
+        for e in g.get("equipment") or []:
+            if e.get("asset_id") == asset.get("id"):
+                out.append({"agreement_id": g.get("id"), "agreement_title": g.get("title"), "arrangement_id": e.get("id"),
+                            "kind": ((e.get("terms") or {}).get("kind") or {}).get("as_stated")})
+    return out
+
+
+def _regime(value, who: str, at: str) -> Optional[dict]:
+    s = _text(value, "The reporting regime, as the person states it", "reporting_regime", required=False)
+    return {"as_stated": s, "entered_by": who, "entered_at": at} if s else None
+
+
+@router.post("/{aid}/equipment")
+async def enter_equipment(aid: str, req: EquipmentRequest, user: dict | None = Depends(get_current_user)):
+    """W1811 (P5.18 clause 6): an equipment arrangement as the document states it, each term against its clause, with
+    the supplier's label kept as a label and the accounting treatment handed to the entity's money item."""
+    _person(user)
+    if req.from_hash is not None:
+        raise HTTPException(status_code=400, detail=(
+            "A new arrangement is entered without a hash; a change to one is sent with PUT to its id and the hash of "
+            "the version it changes, so nothing was kept."))
+    terms = _equipment_terms(req)
+    if not terms:
+        raise HTTPException(status_code=400, detail=(
+            "No term was given: an arrangement holds the terms as the document states them, each with the clause it "
+            "was read from, so nothing was kept."))
+    label = _stated(req.supplier_label, "The supplier's label", "equipment_term") if req.supplier_label is not None else None
+
+    def _record(a, who):
+        _not_after_end(a, "an equipment arrangement")
+        at = _now()
+        stamp = {"entered_by": who, "entered_at": at}
+        e = {"id": f"eqa-{uuid.uuid4().hex[:10]}", "version": 1,
+             "terms": {k: {**v, **stamp} for k, v in terms.items()},
+             "supplier_label": {**label, **stamp} if label else None,
+             "reporting_regime": _regime(req.reporting_regime, who, at),
+             "asset_id": _asset_named(req.asset_id, a, user), **stamp}
+        e["hash"] = _equipment_hash(e)
+        a.setdefault("equipment", []).append(e)
+    return _fact(aid, user, _record)
+
+
+@router.put("/{aid}/equipment/{eid}")
+async def change_equipment(aid: str, eid: str, req: EquipmentRequest, user: dict | None = Depends(get_current_user)):
+    """W1811: a change to one arrangement, made from its hash: each term, the label, the regime or the asset given
+    replaces what it names, with who and when; what is not given stays as entered; the version replaced is kept."""
+    _person(user)
+    terms = _equipment_terms(req)
+    label = _stated(req.supplier_label, "The supplier's label", "equipment_term") if req.supplier_label is not None else None
+
+    def _record(a, who):
+        _not_after_end(a, "a change to an equipment arrangement")
+        e = next((x for x in a.get("equipment") or [] if x.get("id") == eid), None)
+        if e is None:
+            raise HTTPException(status_code=404, detail=f"No equipment arrangement {eid} is on this agreement.")
+        if str(req.from_hash or "").strip() != e.get("hash"):
+            raise HTTPException(status_code=409, detail=(
+                f"The arrangement is now version {e.get('version')} ({e.get('hash')}), not the version this change was "
+                f"made from, so nothing was changed. Read it again and change that."))
+        at = _now()
+        stamp = {"entered_by": who, "entered_at": at}
+        new = {k: (dict(v) if isinstance(v, dict) else v) for k, v in e.items() if k != "history"}
+        new["terms"] = {**{k: dict(v) for k, v in (e.get("terms") or {}).items()},
+                        **{k: {**v, **stamp} for k, v in terms.items()}}
+        if label:
+            new["supplier_label"] = {**label, **stamp}
+        if req.reporting_regime is not None:
+            new["reporting_regime"] = _regime(req.reporting_regime, who, at)
+        if req.asset_id is not None:
+            new["asset_id"] = _asset_named(req.asset_id, a, user)
+        h = _equipment_hash(new)
+        if h == e.get("hash"):
+            raise HTTPException(status_code=400, detail=(
+                f"What was given is version {e.get('version')} of the arrangement as it stands, so nothing was changed."))
+        history = list(e.get("history") or [])
+        history.append({k: v for k, v in e.items() if k != "history"})
+        e.clear()
+        e.update({**new, "version": int(new.get("version") or 0) + 1, "hash": h, "history": history})
     return _fact(aid, user, _record)
 
 
