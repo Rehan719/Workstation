@@ -134778,6 +134778,10 @@ def test_w1795_the_method_learns_only_from_closed_rows_and_says_which_rounds_rec
         ("agentic_core/app_mvp.py", "seconds_spent"): "reads the platform's compute budget for the organism's status",
         ("apps/workstation-superapp/src/pages/organism/OrganismDashboard.tsx", "seconds_spent"): (
             "draws the platform's compute budget"),
+        #  CHANGED ON PURPOSE (W1715 in W1713, merged round M08, 2026-11-29): the cockpit draws an entity's
+        #  own work-budget figure from its own route (FU-1860)
+        ("apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx", "seconds_spent"): (
+            "draws an entity's own share of the platform's model-compute budget window, from its own route"),
     }
     files = [p for p in (root / "agentic_core").rglob("*.py") if "__pycache__" not in p.parts]
     src = root / "apps/workstation-superapp/src"
