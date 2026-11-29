@@ -973,6 +973,27 @@
    "not_read": "the 1954 Act itself; the consultation papers, the interim statement and the responses it links."
   },
   {
+   "id": "lta-1954-part-2",
+   "names": [
+    "Landlord and Tenant Act 1954 Part II"
+   ],
+   "kind": "statute",
+   "nation": [
+    "England",
+    "Wales"
+   ],
+   "status": "current",
+   "page": "https://www.legislation.gov.uk/ukpga/Eliz2/2-3/56/part/II",
+   "read_on": "2026-11-28",
+   "read_by": "round W1810 (lane L, the Owner's local session), the publisher's own page read in a browser on 2026-11-28 between 23:43 and 23:46 UTC, not through a summary; the page said it was up to date with all changes known to be in force on or before 27 November 2026, and that there are changes that may be brought into force at a future date",
+   "says": "Part II as the publisher shows it, up to date to 27 November 2026. It applies to a tenancy where the property comprised in it is or includes premises occupied by the tenant for the purposes of a business the tenant carries on, or for those and other purposes (s.23(1)); a business includes a trade, profession or employment and any activity carried on by a body of persons (s.23(2)). Such a tenancy does not come to an end unless it is terminated in accordance with Part II, and either party may apply to the court for a new tenancy where the landlord has given notice under s.25 or the tenant has made a request under s.26 (s.24(1)). Grounds on which a landlord may oppose an application are listed in s.30(1), among them disrepair from the tenant's failure to repair, persistent delay in paying rent, other substantial breaches, alternative accommodation, the sub-letting of part, and an intention to demolish or reconstruct. A new tenancy is on the terms agreed or, failing agreement, as the court determines, and one for a term of years certain does not exceed fifteen years (s.33). The persons who will be landlord and tenant under a tenancy to be granted for a term of years certain may agree that ss.24 to 28 are excluded, and the agreement is void unless the landlord has served a notice in the form, or substantially the form, set out in Schedule 1 to the Regulatory Reform (Business Tenancies) (England and Wales) Order 2003 and the requirements of Schedule 2 to it are met (s.38A(1), (3)); an agreement to surrender is treated in the same way (s.38A(2), (4)). Part II does not apply to the tenancies listed in s.43(1), among them agricultural holdings, farm business tenancies and mining leases, nor to a tenancy granted for a term certain not exceeding six months unless it provides for renewal or extension beyond six months or the tenant, with any predecessor in the business, has been in occupation for more than twelve months (s.43(3)).",
+   "not_read": "Read in the text: s.23(1), (1A), (2), (3) and (4); s.24(1) to (2C) and the start of s.24(3)(a); s.30(1)(a) to (f); s.33; s.38A(1) to (4); s.43(1)(a) to (d) and s.43(3). Everything else in Part II was read by heading only, not in the text: sections 24A to 24D, 25 to 29B, 31 to 37A, 38 and 39 to 46, and the parts of the sections above not listed as read. The publisher's annotations were set aside, and the 2003 Order that s.38A names was not read. Nothing here says whether Part II applies to any tenancy.",
+   "reform_under_way": "lawcom-business-tenancies-renewal",
+   "used_by": [
+    "agentic_core/api/agreements.py"
+   ]
+  },
+  {
    "id": "gov-ending-commercial-lease-early",
    "names": [
     "ending a commercial property lease early"

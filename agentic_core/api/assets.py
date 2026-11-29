@@ -31,7 +31,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException
 
 from agentic_core.api.agreements import (AGREEMENTS, NOT_AN_ENTITY, PARTIES, _Asked, _entity_named, _mutate, _now,
-                                         _only, _reaches, _read, _today)
+                                         _only, _reaches, _read, _today, arrangements_naming)
 from agentic_core.auth.core import auth_enabled, get_current_user
 
 router = APIRouter(prefix="/api/v1/assets", tags=["assets"])
@@ -225,7 +225,10 @@ def _public(a: dict, parties: list, agreements: list) -> dict:
             "entered_by": a.get("entered_by"), "entered_at": a.get("entered_at"),
             "rules": {**_rules(a), "entered_by": a.get("use_entered_by"), "entered_at": a.get("use_entered_at"),
                       "history": a.get("use_history") or []},
-            "facts": _facts(a), "controlled": False, "controlled_basis": NOT_CONTROLLED, "judged_basis": NOT_JUDGED}
+            "facts": _facts(a), "controlled": False, "controlled_basis": NOT_CONTROLLED, "judged_basis": NOT_JUDGED,
+            #  W1811 (P5.18 clause 6) - the equipment arrangements that name this record; none of the six facts is
+            #  read from them
+            "arrangements": arrangements_naming(a, agreements)}
 
 
 def _mine(rows: list, aid: str, user) -> dict:

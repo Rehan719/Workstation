@@ -137680,3 +137680,524 @@ def test_w1676_a_pass_counts_only_findings_that_reproduce_on_replay_judged_by_de
         assert not re.search(r"(AUTH_ENABLED|SELF_SERVE_SIGNUP\w*|AI_ALLOW_EXTERNAL|REAL_MONEY_ENABLED)\W{0,4}[=:]", t)
         assert not re.search(r"live[_ ]pass[\"']?\s*[:=]\s*(True|true)", t), rel
     assert json.loads(ledger_raw)["live"] is None
+
+
+# ── W1810 (M32, built in the Owner's local lane, branch lane-l: W1810 premises and W1811 equipment arrangements,
+#    P5.18 clauses 5 and 6; moved from integration_tests/test_lane_l_w1810.py and test_lane_l_w1811.py at integration,
+#    their own copies of the spine's client fixture dropped) ─────────────────────────────────────────────────────────
+import re as _w1810_re
+import pathlib as _w1810_pathlib
+
+_W1810_ROOT = _w1810_pathlib.Path(__file__).resolve().parents[1]
+_W1810_STAMP = _w1810_re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
+
+
+def _w1810_strings(o):
+    if isinstance(o, str):
+        yield o
+    elif isinstance(o, dict):
+        for k, v in o.items():
+            yield k
+            yield from _w1810_strings(v)
+    elif isinstance(o, list):
+        for v in o:
+            yield from _w1810_strings(v)
+
+
+def _w1810_keys(o):
+    if isinstance(o, dict):
+        for k, v in o.items():
+            yield k
+            yield from _w1810_keys(v)
+    elif isinstance(o, list):
+        for v in o:
+            yield from _w1810_keys(v)
+
+
+#  what would state a right for someone: none of it is said outside the rows of the register, which are the
+#  publisher's text as read
+_W1810_A_RIGHT = _w1810_re.compile(r"right to (?:renew|a new tenancy)|security of tenure|is protected|protected tenancy|"
+                     r"contracted out|entitled to (?:renew|a new)|may apply to the court|statutory renewal", _w1810_re.I)
+
+
+def test_w1810_a_right_to_occupy_is_recorded_as_the_document_states_it_each_term_against_its_clause(client, monkeypatch):
+    """W1810 (P5.18 clause 5), driven through the routes on made-up parties.
+    L0 with sign-in off a premises record is refused with the agreements' own reason, and nothing is kept.
+    L1 each term is kept with the words entered, the clause it was read from, who and when; a term with no clause is
+       refused; the kind is a licence, a lease or "not stated", never decided here; nothing is inferred: no term the
+       person did not enter appears (a term entered alone leaves the kind not entered), and every word of the record
+       is the person's or the route's own sentence.
+    L2 the statute's row is shown with its read date beside the review's row, as the register holds them, and the
+       answer states no right for anyone.
+    L3 an approval names the premises record's hash; a change to the premises ends it, with why, and so does a first
+       premises record entered after an approval; a change made from an old hash is refused; a second person reads
+       nothing and changes nothing, as for no agreement.
+    W  the Law page's agreements panel draws the premises panel, which calls the agreement routes only, from a fixture
+       of the routes' own answers on made-up parties."""
+    import re
+    import uuid
+    from datetime import datetime, timedelta, timezone
+    import agentic_core.auth.core as _ac
+    import agentic_core.api.agreements as _ag
+    tag = uuid.uuid4().hex[:8]
+    yday = (datetime.now(timezone.utc).date() - timedelta(days=1)).isoformat()
+
+    def stored():
+        p = _ag._path(_ag.AGREEMENTS)
+        return p.read_text(encoding="utf-8") if p.exists() else ""
+
+    #  L0. sign-in off: refused with the agreements' own reason
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    typed = f"W1810 off {tag}"
+    off = client.post("/api/v1/agreements/agr-anything/premises", json={"term": {"as_stated": typed, "clause": "1"}})
+    assert off.status_code == 403 and off.json()["detail"] == _ag.NOT_KEPT, (off.status_code, off.text[:300])
+    assert client.put("/api/v1/agreements/agr-anything/premises", json={
+        "from_hash": "sha256:x", "term": {"as_stated": typed, "clause": "1"}}).status_code == 403
+    assert typed not in stored()
+
+    #  signed in: a first person and a second
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    who = {k: f"w1810-{k}-{tag}" for k in ("one", "two")}
+    users = _ac._load_users()
+    for name in who.values():
+        users[name] = {"user_id": name, "username": name, "hashed_password": _ac._pwd_ctx.hash("pw12345678"),
+                       "role": "user", "created_at": "2026-11-29T00:00:00Z", "api_keys": []}
+    _ac._save_users(users)
+    H = {}
+    for k, name in who.items():
+        tok = client.post("/api/v1/auth/token", data={"username": name, "password": "pw12345678"})
+        assert tok.status_code == 200, tok.text[:200]
+        H[k] = {"Authorization": "Bearer " + tok.json()["access_token"]}
+    one, two = H["one"], H["two"]
+
+    def party(body):
+        r = client.post("/api/v1/agreements/parties", headers=one, json=body)
+        assert r.status_code == 200, r.text[:300]
+        return r.json()["party"]["id"]
+    landlord = party({"kind": "registered_body", "name": f"W1810 Made-up Landlord Ltd {tag}",
+                      "registered_on": "a made-up register (W1810)", "registered_number": f"W1810-{tag}",
+                      "read_from": "the made-up register's page for it (W1810)", "read_on": yday})
+    occupier = party({"kind": "person", "name": f"Bo W1810-Madeup {tag}",
+                      "read_from": "the made-up draft's signature block (W1810)", "read_on": yday})
+
+    def draft(title):
+        r = client.post("/api/v1/agreements", headers=one, json={
+            "title": title, "text": f"{title}: a made-up text of an occupation agreement ({tag}).",
+            "parties": [{"party_id": landlord, "role": "grantor"}, {"party_id": occupier, "role": "occupier"}]})
+        assert r.status_code == 200, r.text[:300]
+        return r.json()
+    a = draft(f"W1810 made-up premises {tag}")
+    aid = a["id"]
+    assert a["premises"] == {"recorded": False, "said": _ag.PREMISES_NONE, "names": _ag.PREMISES_NAMES}, a["premises"]
+
+    def premises(body, h=one, method="post", on=None):
+        return getattr(client, method)(f"/api/v1/agreements/{on or aid}/premises", headers=h, json=body)
+
+    #  L1. each term with its words, its clause, who and when
+    given = {"kind": {"as_stated": "lease", "clause": "clause 1.1"},
+             "term": {"as_stated": f"five years from 1 March 2026 ({tag})", "clause": "clause 2"},
+             "break": {"as_stated": "the occupier may end it on the third anniversary on six months' notice",
+                       "clause": "clause 9"},
+             "repair": {"as_stated": "the occupier keeps the inside in repair", "clause": "clause 5.2"},
+             "insurance": {"as_stated": "the grantor insures the building", "clause": "clause 6"},
+             "consent_for_use": {"as_stated": "use as offices only, other uses with the grantor's consent",
+                                 "clause": "clause 4"}}
+    refused = [
+        ({"term": {"as_stated": "ten years"}}, "The clause the term was read from is needed"),
+        ({"term": {"as_stated": "ten years", "clause": "  "}}, "The clause the term was read from is needed"),
+        ({"kind": {"as_stated": "lease"}}, "The clause licence or lease was read from is needed"),
+        ({"kind": {"as_stated": "a tenancy at will", "clause": "1"}}, "is none of them"),
+        ({"rent": {"as_stated": "made-up rent", "clause": "3"}}, "'rent' is not part of it"),
+        ({"term": "ten years"}, "is entered as the document states it ('as_stated') and the clause"),
+        ({"term": {"as_stated": "ten years", "clause": "2", "means": "a lease"}}, "('clause') only"),
+        ({}, "No term was given"),
+        ({**given, "from_hash": "sha256:x"}, "a change to one is sent with PUT"),
+    ]
+    for body, words in refused:
+        r = premises(body)
+        assert r.status_code == 400 and words in r.json()["detail"], (body, r.status_code, r.text[:300])
+    row = next(x for x in json.loads(stored()) if x.get("id") == aid)
+    assert "premises" not in row and "premises_history" not in row, "a refused premises record was kept"
+    r = premises(given)
+    assert r.status_code == 200, r.text[:300]
+    rec = r.json()["premises"]
+    assert rec["recorded"] is True and rec["version"] == 1 and rec["hash"].startswith("sha256:")
+    assert list(rec["terms"]) == [k for k in _ag.PREMISES_FIELDS if k in given], rec["terms"]
+    for k, v in given.items():
+        t = rec["terms"][k]
+        assert set(t) == {"as_stated", "clause", "entered_by", "entered_at"}, t
+        assert (t["as_stated"], t["clause"], t["entered_by"]) == (v["as_stated"], v["clause"], who["one"]), t
+        assert _W1810_STAMP.fullmatch(t["entered_at"]), t
+    assert rec["not_entered"] == ["consent_for_alteration"] and rec["not_entered_said"] == _ag.PREMISES_NOT_ENTERED
+    assert rec["basis"] == _ag.PREMISES_BASIS
+    #  every word of the record (the review's and the statute's rows apart) is the person's or the route's own
+    own = ({v for t in given.values() for v in t.values()} | {who["one"], rec["hash"], _ag.PREMISES_NOT_ENTERED,
+           _ag.PREMISES_BASIS, _ag.NO_RENEWAL_RIGHT} | set(_ag.PREMISES_FIELDS) | set(_ag.PREMISES_NAMES.values())
+           | {"recorded", "version", "hash", "terms", "not_entered", "not_entered_said", "names", "history", "basis",
+              "renewal", "rows", "as_stated", "clause", "entered_by", "entered_at"})
+    stray = [s for s in _w1810_strings({k: v for k, v in rec.items() if k != "renewal"} | {"renewal": {
+        k: v for k, v in rec["renewal"].items() if k != "rows"}}) if s not in own and not _W1810_STAMP.fullmatch(s)]
+    assert stray == [], ("the premises record says something the person did not enter and the route does not say", stray)
+    assert premises(given).status_code == 409, "a second premises record was entered over the first"
+    #  a term entered alone: the kind is not inferred from it
+    b = draft(f"W1810 made-up term only {tag}")
+    alone = premises({"term": {"as_stated": "a term of ten years certain", "clause": "clause 3"}}, on=b["id"])
+    assert alone.status_code == 200, alone.text[:300]
+    p_alone = alone.json()["premises"]
+    assert list(p_alone["terms"]) == ["term"] and "kind" in p_alone["not_entered"], (
+        "a term the person did not enter appears: the kind was inferred from the term", p_alone["terms"])
+    assert "lease" not in json.dumps(p_alone["terms"]), p_alone["terms"]
+    #  "not stated" is a kind the document can have, entered against where it was looked for
+    ns = premises({"kind": {"as_stated": "Not stated", "clause": "the whole document read"}}, on=draft(
+        f"W1810 made-up not stated {tag}")["id"])
+    assert ns.status_code == 200 and ns.json()["premises"]["terms"]["kind"]["as_stated"] == "not stated", ns.text[:300]
+
+    #  L2. the statute's row beside the review's, as the register holds them; no right stated
+    reg = {r["id"]: r for r in json.loads((_W1810_ROOT / "docs/SOURCES.json").read_text(encoding="utf-8"))["rows"]}
+    rows = rec["renewal"]["rows"]
+    assert [x["id"] for x in rows] == list(_ag.RENEWAL_ROWS) == ["lta-1954-part-2", "lawcom-business-tenancies-renewal"]
+    for x in rows:
+        assert x["read_on"] == reg[x["id"]]["read_on"] and x["page"] == reg[x["id"]]["page"], x
+        assert x["stands"] == reg[x["id"]]["status"] == "current" and x["recently_checked"] in (True, False), x
+        assert "status" not in x, "a row is shown with a key an agreement answer never carries"
+    statute = rows[0]
+    assert statute["kind"] == "statute" and statute["page"].startswith("https://www.legislation.gov.uk/")
+    assert any("1954 Part II" in n for n in statute["names"]) and "read by heading" in statute["not_read"]
+    #  M32 review: the row is what was read at the publisher on 28 Nov 2026 (the local session's reading: ss.23,
+    #  24(1)-(2C), 30(1)(a)-(f), 33, 38A(1)-(4), 43(1) and (3) in the text, the rest by heading, up to date to 27 Nov)
+    assert (statute["read_on"], statute["page"], statute["nation"]) == (
+        "2026-11-28", "https://www.legislation.gov.uk/ukpga/Eliz2/2-3/56/part/II", ["England", "Wales"]), statute
+    for _read in ("s.23(1)", "s.24(1) to (2C)", "s.30(1)(a) to (f)", "s.33", "s.38A(1) to (4)", "s.43(3)"):
+        assert _read in statute["not_read"], ("the row does not say what was read in the text", _read)
+    assert "27 November 2026" in statute["read_by"] and "Nothing here says whether Part II applies" in statute["not_read"]
+    #  M32 review: the statute's row names the review under way (P5.18 clause 5: "a row ... that names the reform")
+    assert reg["lta-1954-part-2"]["reform_under_way"] == "lawcom-business-tenancies-renewal" == rows[1]["id"]
+    assert rows[1]["names"] and reg["lawcom-business-tenancies-renewal"]["kind"] == "law reform project"
+    assert rec["renewal"]["basis"] == _ag.NO_RENEWAL_RIGHT and "states no renewal right" in _ag.NO_RENEWAL_RIGHT
+    whole = r.json()
+    said = [s for s in _w1810_strings({k: v for k, v in whole.items() if k != "premises"}
+                                | {"premises": {k: v for k, v in rec.items() if k != "renewal"}}
+                                | {"renewal": rec["renewal"]["basis"]})]
+    assert not [s for s in said if _W1810_A_RIGHT.search(s)], [s for s in said if _W1810_A_RIGHT.search(s)]
+
+    #  L3. an approval names the premises hash; a change to the premises ends it, with why
+    h1 = rec["hash"]
+    ap = client.post(f"/api/v1/agreements/{aid}/approve", headers=one, json={"hash": whole["current"]["hash"]})
+    assert ap.status_code == 200, ap.text[:300]
+    fact = ap.json()["facts"][2]
+    assert fact["recorded"] is True and fact["premises_hash"] == h1, fact
+    stale = premises({"from_hash": "sha256:" + "0" * 64, "repair": {"as_stated": "x", "clause": "5"}}, method="put")
+    assert stale.status_code == 409 and "not the version this change was made from" in stale.json()["detail"]
+    same = premises({"from_hash": h1, "repair": given["repair"]}, method="put")
+    assert same.status_code == 400 and "as it stands" in same.json()["detail"], same.text[:300]
+    assert premises({"repair": given["repair"]}, method="put").status_code == 409, "a change with no hash was kept"
+    ch = premises({"from_hash": h1, "repair": {"as_stated": "the grantor keeps the structure in repair",
+                                               "clause": "clause 5.1"}}, method="put")
+    assert ch.status_code == 200, ch.text[:300]
+    c = ch.json()
+    p2 = c["premises"]
+    assert p2["version"] == 2 and p2["hash"] != h1 and p2["terms"]["repair"]["clause"] == "clause 5.1"
+    assert {k: p2["terms"][k] for k in given if k != "repair"} == {k: rec["terms"][k] for k in given if k != "repair"}
+    assert [h["hash"] for h in p2["history"]] == [h1], p2["history"]
+    assert c["facts"][2]["recorded"] is False, "a change to the premises left the approval of the earlier ones standing"
+    ended = c["facts"][2]["ended_approvals"]
+    assert len(ended) == 1 and "the premises record changed" in ended[0]["ended_because"] and (
+        p2["hash"] in ended[0]["ended_because"] and h1 in ended[0]["ended_because"]), ended
+    #  a first premises record entered after an approval ends it too
+    d = draft(f"W1810 made-up approved first {tag}")
+    assert client.post(f"/api/v1/agreements/{d['id']}/approve", headers=one,
+                       json={"hash": d["current"]["hash"]}).status_code == 200
+    late = premises({"term": {"as_stated": "a made-up term", "clause": "2"}}, on=d["id"]).json()
+    assert late["facts"][2]["recorded"] is False and "a premises record was entered" in (
+        late["facts"][2]["ended_approvals"][0]["ended_because"]), late["facts"][2]
+    #  a second person: as for no agreement
+    assert client.get(f"/api/v1/agreements/{aid}", headers=two).status_code == 404
+    for method, body in (("post", {"term": {"as_stated": "w1810 two", "clause": "1"}}),
+                         ("put", {"from_hash": p2["hash"], "term": {"as_stated": "w1810 two", "clause": "1"}})):
+        r2 = premises(body, h=two, method=method)
+        assert r2.status_code == 404 and r2.json()["detail"] == f"No agreement record {aid} was found.", r2.text[:300]
+    assert tag not in json.dumps(client.get("/api/v1/agreements", headers=two).json())
+    assert "w1810 two" not in stored()
+    #  M32 review: once the execution is recorded, a premises record entered or corrected after it is kept with its
+    #  history and does not end the approval the execution followed (the executed text is never changed here)
+    x = draft(f"W1810 made-up executed {tag}")
+    assert client.post(f"/api/v1/agreements/{x['id']}/approve", headers=one,
+                       json={"hash": x["current"]["hash"]}).status_code == 200
+    assert client.post(f"/api/v1/agreements/{x['id']}/executed", headers=one, json={
+        "hash": x["current"]["hash"], "signed_on": yday, "evidence": "a made-up signed copy (W1810)",
+        "formalities_met": ["made-up: signed by both"]}).status_code == 200
+    xp = premises({"term": {"as_stated": "a made-up term", "clause": "2"}}, on=x["id"])
+    assert xp.status_code == 200 and xp.json()["facts"][2]["recorded"] is True, (
+        "a premises record entered after the execution ended the approval the execution followed", xp.text[:300])
+    xc = premises({"from_hash": xp.json()["premises"]["hash"], "term": {"as_stated": "a corrected made-up term",
+                                                                         "clause": "2.1"}}, method="put", on=x["id"])
+    assert xc.status_code == 200 and xc.json()["facts"][2]["recorded"] is True and (
+        len(xc.json()["premises"]["history"]) == 1 and not xc.json()["facts"][2]["ended_approvals"]), xc.text[:300]
+    #  after its end nothing is added
+    assert client.post(f"/api/v1/agreements/{b['id']}/ended", headers=one, json={"on": yday, "how": "made-up end"}
+                       ).status_code == 200
+    gone = premises({"from_hash": p_alone["hash"], "break": {"as_stated": "x", "clause": "9"}}, method="put",
+                    on=b["id"])
+    assert gone.status_code == 409 and "end is recorded" in gone.json()["detail"], gone.text[:300]
+
+    #  W. the panel, its wiring and its fixture
+    src = _W1810_ROOT / "apps/workstation-superapp/src"
+    agp = (src / "components/AgreementsPanel.tsx").read_text(encoding="utf-8")
+    assert "import PremisesPanel from './law/PremisesPanel';" in agp and agp.count("<PremisesPanel ") == 1
+    pp = (src / "components/law/PremisesPanel.tsx").read_text(encoding="utf-8")
+    assert set(re.findall(r"/api/v\d+/[\w/{}.-]*", pp)) == {"/api/v1/agreements"}, re.findall(r"/api/v\d+/[\w/{}.-]*", pp)
+    assert "apiJson(" in pp and "fetch(" not in pp and "axios" not in pp
+    for routes_own in ("{premises.said}", "{premises.basis}", "{premises.not_entered_said}", "{premises.renewal.basis}",
+                       "{row.not_read}"):
+        assert routes_own in pp, routes_own
+    test = (src / "components/law/PremisesPanel.test.tsx").read_text(encoding="utf-8")
+    assert "import PremisesPanel from './PremisesPanel';" in test and "import AgreementsPanel from '../AgreementsPanel';" in test
+    fx = json.loads((src / "components/law/PremisesPanel.fixture.json").read_text(encoding="utf-8"))
+    bodies = [v["body"] for v in fx.values() if isinstance(v, dict) and isinstance(v.get("body"), dict)
+              and isinstance(v["body"].get("premises"), dict)]
+    assert len(bodies) >= 4, len(bodies)
+    for bd in bodies:
+        pr = bd["premises"]
+        if pr["recorded"]:
+            assert [x["id"] for x in pr["renewal"]["rows"]] == list(_ag.RENEWAL_ROWS) and (
+                pr["renewal"]["basis"] == _ag.NO_RENEWAL_RIGHT), bd["id"]
+            assert all(set(t) == {"as_stated", "clause", "entered_by", "entered_at"} for t in pr["terms"].values())
+        assert all("W1810" in p["party"]["name"] for p in bd["parties"]), "a party in the fixture is not made up"
+
+
+def test_w1811_an_equipment_arrangement_is_recorded_as_stated_and_its_accounting_is_handed_on_never_inferred(client, monkeypatch):
+    """W1811 (P5.18 clause 6), driven through the routes on made-up parties.
+    L0 with sign-in off an arrangement is refused with the agreements' own reason, and nothing is kept.
+    L1 a made-up hire-purchase arrangement: each term with its words, its clause, who and when; a term with no clause
+       is refused; the supplier's label "lease" is kept as a label while the kind stated is hire-purchase; nothing is
+       inferred: every word of the arrangement is the person's or the route's own; no treatment field but the hand-off.
+    L2 linked to an asset record: the arrangement names the asset and the asset's record names the arrangement; the
+       asset's six facts are unchanged; an asset record of another person is refused.
+    L3 the hand-off reads "not inferred" with the regime as stated and the review's row as the register holds it, the
+       same whatever the label; a planted treatment is refused; a change is made from the hash; a second person reads
+       nothing.
+    W  the agreements panel draws the equipment panel beside the premises panel, the asset's page names the
+       arrangement, and the panel's fixture is the routes' own answers on made-up parties."""
+    import re
+    import uuid
+    from datetime import datetime, timedelta, timezone
+    import agentic_core.auth.core as _ac
+    import agentic_core.api.agreements as _ag
+    tag = uuid.uuid4().hex[:8]
+    yday = (datetime.now(timezone.utc).date() - timedelta(days=1)).isoformat()
+
+    def row_of(aid):
+        p = _ag._path(_ag.AGREEMENTS)
+        return next((x for x in json.loads(p.read_text(encoding="utf-8")) if x.get("id") == aid), None) if p.exists() else None
+
+    #  L0. sign-in off: refused with the agreements' own reason
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    off = client.post("/api/v1/agreements/agr-anything/equipment", json={"kind": {"as_stated": "hire", "clause": "1"}})
+    assert off.status_code == 403 and off.json()["detail"] == _ag.NOT_KEPT, (off.status_code, off.text[:300])
+    assert client.put("/api/v1/agreements/agr-anything/equipment/eqa-x", json={"from_hash": "x"}).status_code == 403
+
+    #  signed in: a first person and a second
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    who = {k: f"w1811-{k}-{tag}" for k in ("one", "two")}
+    users = _ac._load_users()
+    for name in who.values():
+        users[name] = {"user_id": name, "username": name, "hashed_password": _ac._pwd_ctx.hash("pw12345678"),
+                       "role": "user", "created_at": "2026-11-29T00:00:00Z", "api_keys": []}
+    _ac._save_users(users)
+    H = {}
+    for k, name in who.items():
+        tok = client.post("/api/v1/auth/token", data={"username": name, "password": "pw12345678"})
+        assert tok.status_code == 200, tok.text[:200]
+        H[k] = {"Authorization": "Bearer " + tok.json()["access_token"]}
+    one, two = H["one"], H["two"]
+
+    def party(body, h=one):
+        r = client.post("/api/v1/agreements/parties", headers=h, json=body)
+        assert r.status_code == 200, r.text[:300]
+        return r.json()["party"]["id"]
+
+    def made_up(h, n):
+        sup = party({"kind": "registered_body", "name": f"W1811 Made-up Equipment Supplier Ltd {n} {tag}",
+                     "registered_on": "a made-up register (W1811)", "registered_number": f"W1811-{n}-{tag}",
+                     "read_from": "the made-up register's page for it (W1811)", "read_on": yday}, h)
+        cus = party({"kind": "person", "name": f"Di W1811-Madeup {n} {tag}",
+                     "read_from": "the made-up draft's signature block (W1811)", "read_on": yday}, h)
+        r = client.post("/api/v1/agreements", headers=h, json={
+            "title": f"W1811 made-up equipment agreement {n} {tag}", "text": f"A made-up hire-purchase text ({tag}).",
+            "parties": [{"party_id": sup, "role": "supplier"}, {"party_id": cus, "role": "customer"}]})
+        assert r.status_code == 200, r.text[:300]
+        return r.json(), sup, cus
+    a, sup, cus = made_up(one, "one")
+    aid = a["id"]
+    assert a["equipment"] == {"arrangements": [], "names": _ag.EQUIPMENT_NAMES, "basis": _ag.EQUIPMENT_BASIS,
+                              "said": _ag.EQUIPMENT_NONE}, a["equipment"]
+    #  an asset record held under it, for the link
+    ast = client.post("/api/v1/assets", headers=one, json={"what": f"a made-up laboratory instrument ({tag})",
+                                                           "kind": "laboratory_instrument", "owned_by": sup,
+                                                           "possessed_by": cus, "agreement_id": aid})
+    assert ast.status_code == 200, ast.text[:300]
+    asset_id = ast.json()["id"]
+    facts_before = client.get(f"/api/v1/assets/{asset_id}", headers=one).json()["facts"]
+
+    def equip(body, h=one, on=None, eid=None):
+        url = f"/api/v1/agreements/{on or aid}/equipment" + (f"/{eid}" if eid else "")
+        return (client.put if eid else client.post)(url, headers=h, json=body)
+
+    #  L1. each term with its words, its clause, who and when; the label kept as a label
+    given = {"kind": {"as_stated": "hire-purchase", "clause": "clause 1"},
+             "owns": {"as_stated": "the supplier, until the last instalment is paid", "clause": "clause 7.1"},
+             "possesses": {"as_stated": "the customer, from delivery", "clause": "clause 4"},
+             "maintains": {"as_stated": "the customer, at its own cost", "clause": "clause 8"},
+             "insures": {"as_stated": "the customer, for its full replacement value", "clause": "clause 9"},
+             "returned": {"as_stated": f"the instrument and its manuals ({tag})", "clause": "clause 12.2"},
+             "returned_when": {"as_stated": "within 14 days of termination", "clause": "clause 12.1"}}
+    label = {"as_stated": "lease", "clause": "the cover page"}
+    regime = "FRS 102, as the entity's own accounts are prepared (made-up)"
+    refused = [
+        ({"kind": {"as_stated": "hire"}}, "The clause for purchase, hire, lease, hire-purchase or a service subscription is needed"),
+        ({"owns": {"as_stated": "the supplier", "clause": " "}}, "The clause for who owns it is needed"),
+        ({"kind": {"as_stated": "finance lease", "clause": "1"}}, "is none of them"),
+        ({"rent": {"as_stated": "made-up", "clause": "3"}}, "'rent' is not part of it"),
+        ({"owns": "the supplier"}, "('clause') only"),
+        ({**given, "supplier_label": {"as_stated": "lease"}}, "The clause for the supplier's label is needed"),
+        ({**given, "accounting_treatment": "finance lease"}, _ag.TREATMENT_NOT_ENTERED),
+        ({**given, "treatment": "operating lease"}, _ag.TREATMENT_NOT_ENTERED),
+        ({}, "No term was given"),
+        ({**given, "from_hash": "sha256:x"}, "a change to one is sent with PUT"),
+        ({**given, "asset_id": "ast-nothing"}, "'ast-nothing' is not one"),
+    ]
+    for body, words in refused:
+        r = equip(body)
+        assert r.status_code == 400 and words in r.json()["detail"], (body, r.status_code, r.text[:300])
+    assert "equipment" not in (row_of(aid) or {}), "a refused arrangement was kept"
+    r = equip({**given, "supplier_label": label, "reporting_regime": regime, "asset_id": asset_id})
+    assert r.status_code == 200, r.text[:300]
+    whole = r.json()
+    arrs = whole["equipment"]["arrangements"]
+    assert len(arrs) == 1 and "said" not in whole["equipment"], whole["equipment"]
+    e = arrs[0]
+    assert e["id"].startswith("eqa-") and e["version"] == 1 and e["hash"].startswith("sha256:")
+    assert list(e["terms"]) == list(_ag.EQUIPMENT_FIELDS) and e["not_entered"] == []
+    for k, v in given.items():
+        t = e["terms"][k]
+        assert set(t) == {"as_stated", "clause", "entered_by", "entered_at"}, t
+        assert (t["as_stated"], t["clause"], t["entered_by"]) == (v["as_stated"], v["clause"], who["one"]), t
+        assert _W1810_STAMP.fullmatch(t["entered_at"]), t
+    assert e["terms"]["kind"]["as_stated"] == "hire-purchase", "the kind stated was replaced"
+    assert {k: e["supplier_label"][k] for k in ("as_stated", "clause", "entered_by")} == (
+        {**label, "entered_by": who["one"]}) and e["supplier_label"]["basis"] == _ag.SUPPLIER_LABEL_BASIS
+    #  no treatment field but the hand-off's
+    assert [k for k in _w1810_keys(whole) if "treatment" in k.lower()] == ["accounting_treatment"], list(_w1810_keys(whole))
+    #  every word of the arrangement (the register's rows apart) is the person's or the route's own
+    hand = e["hand_off"]
+    own = ({v for t in given.values() for v in t.values()} | set(label.values()) | {regime, who["one"], e["id"], e["hash"],
+           asset_id, ast.json()["what"]}
+           | set(_ag.EQUIPMENT_FIELDS) | {_ag.PREMISES_NOT_ENTERED, _ag.SUPPLIER_LABEL_BASIS, _ag.HAND_OFF,
+                                          _ag.HAND_OFF_BASIS, _ag.HAND_OFF_LISTED_AS}
+           | {"id", "version", "hash", "terms", "not_entered", "not_entered_said", "supplier_label", "asset", "hand_off",
+              "entered_by", "entered_at", "history", "as_stated", "clause", "basis", "asset_id", "what",
+              "accounting_treatment", "listed_as", "reporting_regime", "rows"})
+    stray = [s for s in _w1810_strings({k: v for k, v in e.items() if k != "hand_off"}
+                                 | {"hand_off": {k: v for k, v in hand.items() if k != "rows"}})
+             if s not in own and not _W1810_STAMP.fullmatch(s)]
+    assert stray == [], ("the arrangement says something the person did not enter and the route does not say", stray)
+    #  a term entered alone: nothing else appears
+    b, _, _ = made_up(one, "two")
+    alone = equip({"possesses": {"as_stated": "the customer", "clause": "clause 2"}}, on=b["id"])
+    assert alone.status_code == 200, alone.text[:300]
+    ea = alone.json()["equipment"]["arrangements"][0]
+    assert list(ea["terms"]) == ["possesses"] and ea["not_entered"] == [k for k in _ag.EQUIPMENT_FIELDS if k != "possesses"]
+    assert ea["supplier_label"] == {"said": _ag.NO_SUPPLIER_LABEL} and ea["asset"] == {"asset_id": None, "said": _ag.NO_ASSET}
+
+    #  L2. both records name each other; the asset's six facts are unchanged
+    assert e["asset"] == {"asset_id": asset_id, "what": ast.json()["what"]}, e["asset"]
+    seen = client.get(f"/api/v1/assets/{asset_id}", headers=one).json()
+    assert seen["arrangements"] == [{"agreement_id": aid, "agreement_title": a["title"], "arrangement_id": e["id"],
+                                     "kind": "hire-purchase"}], seen["arrangements"]
+    assert seen["facts"] == facts_before, "an asset's fact changed through the arrangement that names it"
+    assert all(f["evidence"] == [] for f in seen["facts"]), "the arrangement's insurer was read as the asset's insurance"
+    listed = next(x for x in client.get("/api/v1/assets", headers=one).json()["assets"] if x["id"] == asset_id)
+    assert listed["arrangements"] == seen["arrangements"] and listed["facts"] == facts_before
+    #  another person's asset is refused, as any unknown id is
+    a2, s2, c2 = made_up(two, "three")
+    ast2 = client.post("/api/v1/assets", headers=two, json={"what": "a made-up drone (W1811)", "kind": "drone",
+                                                            "owned_by": s2, "possessed_by": c2, "agreement_id": a2["id"]})
+    assert ast2.status_code == 200, ast2.text[:300]
+    theirs = equip({"kind": {"as_stated": "hire", "clause": "1"}, "asset_id": ast2.json()["id"]}, on=b["id"])
+    assert theirs.status_code == 400 and f"'{ast2.json()['id']}' is not one" in theirs.json()["detail"], theirs.text[:300]
+    assert client.get(f"/api/v1/assets/{ast2.json()['id']}", headers=two).json()["arrangements"] == []
+    #  M32 review: an arrangement held on another maker's agreement that names this asset (planted in the store, as
+    #  no route writes one) is not shown on the asset's record: the record names only its own maker's arrangements
+    def _plant(rows):
+        g = next(x for x in rows if x.get("id") == a2["id"])
+        g.setdefault("equipment", []).append({"id": f"eqa-planted-{tag}", "version": 1, "hash": "sha256:planted",
+                                              "terms": {}, "asset_id": asset_id})
+    _ag._mutate(_ag.AGREEMENTS, _plant)
+    assert [x["arrangement_id"] for x in client.get(f"/api/v1/assets/{asset_id}", headers=one).json()[
+        "arrangements"]] == [e["id"]], "the asset's record names an arrangement on another maker's agreement"
+
+    #  L3. the hand-off: "not inferred", the regime as stated, the review's row as the register holds it
+    reg = {x["id"]: x for x in json.loads((_W1810_ROOT / "docs/SOURCES.json").read_text(encoding="utf-8"))["rows"]}
+    assert hand["accounting_treatment"] == _ag.HAND_OFF == "not inferred: handed to the entity's money item (P5.9)"
+    assert hand["listed_as"] == "declared, not assessed" and hand["basis"] == _ag.HAND_OFF_BASIS
+    assert {k: hand["reporting_regime"][k] for k in ("as_stated", "entered_by")} == {"as_stated": regime,
+                                                                                    "entered_by": who["one"]}
+    assert [x["id"] for x in hand["rows"]] == ["frc-frs-102-periodic-review-2024"]
+    frs = hand["rows"][0]
+    assert frs["read_on"] == reg[frs["id"]]["read_on"] and frs["stands"] == reg[frs["id"]]["status"] and "status" not in frs
+    assert ea["hand_off"]["reporting_regime"] == {"said": _ag.REGIME_NOT_STATED}
+    #  the same hand-off whatever the label and the kind: nothing is read from either
+    for lab, kind in (("finance lease", "lease"), ("rental", "hire"), ("subscription", "service subscription"),
+                      ("lease", "purchase")):
+        rr = equip({"kind": {"as_stated": kind, "clause": "1"}, "supplier_label": {"as_stated": lab, "clause": "cover"}},
+                   on=b["id"])
+        assert rr.status_code == 200, rr.text[:300]
+        last = rr.json()["equipment"]["arrangements"][-1]
+        assert {k: v for k, v in last["hand_off"].items() if k != "rows"} == {
+            "accounting_treatment": _ag.HAND_OFF, "listed_as": _ag.HAND_OFF_LISTED_AS,
+            "reporting_regime": {"said": _ag.REGIME_NOT_STATED}, "basis": _ag.HAND_OFF_BASIS}, (lab, last["hand_off"])
+        assert last["terms"]["kind"]["as_stated"] == kind and last["supplier_label"]["as_stated"] == lab
+    #  a change, from the hash
+    eid, h1 = e["id"], e["hash"]
+    stale = equip({"from_hash": "sha256:" + "0" * 64, "maintains": {"as_stated": "x", "clause": "8"}}, eid=eid)
+    assert stale.status_code == 409 and "not the version this change was made from" in stale.json()["detail"]
+    assert equip({"from_hash": h1, "maintains": given["maintains"]}, eid=eid).status_code == 400
+    assert equip({"from_hash": h1, "accounting_treatment": "x"}, eid=eid).json()["detail"] == _ag.TREATMENT_NOT_ENTERED
+    ch = equip({"from_hash": h1, "maintains": {"as_stated": "the supplier, on a service plan", "clause": "clause 8.2"}},
+               eid=eid)
+    assert ch.status_code == 200, ch.text[:300]
+    e2 = ch.json()["equipment"]["arrangements"][0]
+    assert e2["version"] == 2 and e2["hash"] != h1 and e2["terms"]["maintains"]["clause"] == "clause 8.2"
+    assert {k: e2["terms"][k] for k in given if k != "maintains"} == {k: e["terms"][k] for k in given if k != "maintains"}
+    assert [x["hash"] for x in e2["history"]] == [h1] and e2["asset"] == e["asset"] and e2["hand_off"] == hand
+    assert equip({"from_hash": e2["hash"]}, eid="eqa-nothing").status_code == 404
+    #  a second person: as for no agreement
+    for body, eid2 in (({"kind": {"as_stated": "hire", "clause": "1"}}, None), ({"from_hash": e2["hash"]}, eid)):
+        r2 = equip(body, h=two, eid=eid2)
+        assert r2.status_code == 404 and r2.json()["detail"] == f"No agreement record {aid} was found.", r2.text[:300]
+
+    #  W. the panel, its wiring, the asset's page and the fixture
+    src = _W1810_ROOT / "apps/workstation-superapp/src"
+    agp = (src / "components/AgreementsPanel.tsx").read_text(encoding="utf-8")
+    assert "import EquipmentPanel from './law/EquipmentPanel';" in agp and agp.count("<EquipmentPanel ") == 1
+    assert agp.index("<PremisesPanel ") < agp.index("<EquipmentPanel "), "the equipment panel is not beside the premises"
+    ep = (src / "components/law/EquipmentPanel.tsx").read_text(encoding="utf-8")
+    assert set(re.findall(r"/api/v\d+/[\w/{}.-]*", ep)) == {"/api/v1/agreements", "/api/v1/assets"}, re.findall(
+        r"/api/v\d+/[\w/{}.-]*", ep)
+    assert "apiJson(" in ep and "fetch(" not in ep and "axios" not in ep
+    for routes_own in ("{x.hand_off.basis}", "${x.hand_off.accounting_treatment}", "${x.supplier_label.basis}",
+                       "{x.not_entered_said}", "{equipment.basis}", "{row.not_read}"):
+        assert routes_own in ep, routes_own
+    assert not re.search(r"(?i)finance lease|operating lease|right-of-use|capitalis|balance sheet", ep)
+    asp = (src / "components/AssetsPanel.tsx").read_text(encoding="utf-8")
+    assert "(open.arrangements ?? []).map(" in asp and 'data-testid="asset-arrangement"' in asp
+    test = (src / "components/law/EquipmentPanel.test.tsx").read_text(encoding="utf-8")
+    assert "import EquipmentPanel from './EquipmentPanel';" in test and "import AssetsPanel from '../AssetsPanel';" in test
+    fx = json.loads((src / "components/law/EquipmentPanel.fixture.json").read_text(encoding="utf-8"))
+    bodies = [v["body"] for v in fx.values() if isinstance(v, dict) and isinstance(v.get("body"), dict)
+              and isinstance(v["body"].get("equipment"), dict)]
+    assert len(bodies) >= 3, len(bodies)
+    for bd in bodies:
+        for x in bd["equipment"]["arrangements"]:
+            assert x["hand_off"]["accounting_treatment"] == _ag.HAND_OFF, bd["id"]
+        assert all("W1811" in p["party"]["name"] for p in bd["parties"]), "a party in the fixture is not made up"

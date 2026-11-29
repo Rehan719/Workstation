@@ -31740,6 +31740,88 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P4.2, the testers' row's item, where W1673's task specs and W1675's sandbox ride"
+    },
+    {
+      "id": "FU-2066",
+      "title": "An agreement record cannot hold a right to occupy as the document states it (licence or lease, term, break, repair, insurance, consents), and the statutory position on renewal is no register row (P5.18 clause 5)",
+      "why": "P5.18 clause (5) (the Owner's ruling of 2026-10-13, assessment section 31): the right to occupy is recorded as the document states it, each term against its clause, and the statutory position on renewal is a row in the register of sources naming the reform under way. Before this round agreements.py had no premises fields and the register had no row for the 1954 Act's Part II. ACCEPT: test_w1810_a_right_to_occupy_is_recorded_as_the_document_states_it_each_term_against_its_clause passes and fails with any of its blinds planted; PremisesPanel.test.tsx passes; the premises record keeps each term with its words, clause, who and when, refuses a term with no clause, shows no term the person did not enter, shows the statute's row with its read date beside the review's row and states no right, and a change to it before the execution is recorded ends an approval.",
+      "source": "W1810 (M32, built in the Owner's local lane on branch lane-l: W1810 premises, W1811 equipment arrangements)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/agreements.py",
+        "docs/SOURCES.json",
+        "docs/COVERAGE_REGISTER.json",
+        "apps/workstation-superapp/src/components/AgreementsPanel.tsx",
+        "apps/workstation-superapp/src/components/law/PremisesPanel.tsx",
+        "apps/workstation-superapp/src/components/law/PremisesPanel.test.tsx",
+        "apps/workstation-superapp/src/components/law/PremisesPanel.fixture.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.18",
+      "status": "done",
+      "closed_by": "W1810",
+      "note": "",
+      "slot_source": "P5.18 clauses 5 and 6, the Owner's ruling of 2026-10-13 (assessment section 31): premises and equipment arrangements recorded as the document states them",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1810 (M32, the Owner's local lane, branch lane-l; P5.18 clause 5): \"An agreement record cannot hold a right to occupy as the document states it\". POST/PUT /api/v1/agreements/{aid}/premises keep the kind (licence, lease or not stated), the term, a break, repair, insurance, consent for use and for alteration, each {as_stated, clause, entered_by, entered_at}; a term with no clause is refused, nothing is inferred and a term not entered is said as not entered; an approval names the premises hash and a change before the execution is recorded ends it; docs/SOURCES.json gains lta-1954-part-2 (read at the publisher on 2026-11-28, naming the review row lawcom-business-tenancies-renewal), shown beside it with no renewal right stated; components/law/PremisesPanel.tsx draws it in the agreements panel. Held by test_w1810_a_right_to_occupy_is_recorded_as_the_document_states_it_each_term_against_its_clause and PremisesPanel.test.tsx; coverage row law-premises.",
+      "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2067",
+      "title": "An agreement record cannot hold an equipment arrangement (purchase, hire, lease, hire-purchase or a service subscription) as the document states it, and nothing hands its accounting treatment to the entity's money item (P5.18 clause 6)",
+      "why": "P5.18 clause (6): equipment arrangements are recorded as the document states them (who owns, possesses, maintains and insures, what is returned and when), and the accounting treatment is never inferred from a supplier's label and is handed to the finance item (P5.9) with the reporting regime stated; P5.19: an asset record is held under an agreement record. Before this round agreements.py had no equipment fields. ACCEPT: test_w1811_an_equipment_arrangement_is_recorded_as_stated_and_its_accounting_is_handed_on_never_inferred passes and fails with any of its blinds planted; EquipmentPanel.test.tsx passes; an arrangement keeps each term with its words, clause, who and when, keeps the supplier's label as a label beside the kind stated, names its asset record and is named by it with the asset's six facts unchanged, and its accounting treatment reads 'not inferred' with the regime as stated whatever the label.",
+      "source": "W1810 (M32, built in the Owner's local lane on branch lane-l: W1810 premises, W1811 equipment arrangements)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/agreements.py",
+        "agentic_core/api/assets.py",
+        "docs/COVERAGE_REGISTER.json",
+        "apps/workstation-superapp/src/components/AgreementsPanel.tsx",
+        "apps/workstation-superapp/src/components/AssetsPanel.tsx",
+        "apps/workstation-superapp/src/components/law/EquipmentPanel.tsx",
+        "apps/workstation-superapp/src/components/law/EquipmentPanel.test.tsx",
+        "apps/workstation-superapp/src/components/law/EquipmentPanel.fixture.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.18",
+      "status": "done",
+      "closed_by": "W1810",
+      "note": "",
+      "slot_source": "P5.18 clauses 5 and 6, the Owner's ruling of 2026-10-13 (assessment section 31): premises and equipment arrangements recorded as the document states them",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1811 (M32, the Owner's local lane, branch lane-l; P5.18 clause 6), landed as W1810: \"An agreement record cannot hold an equipment arrangement as the document states it\". POST /api/v1/agreements/{aid}/equipment and PUT /{aid}/equipment/{eid} keep the kind, who owns, possesses, maintains and insures, what is returned and when, each against its clause with who and when; the supplier's label is kept as a label; the arrangement names an asset record of the agreement's maker and the asset's record names it, its six facts unchanged; the accounting treatment is \"not inferred: handed to the entity's money item (P5.9)\" with the reporting regime as stated, and a planted treatment is refused; components/law/EquipmentPanel.tsx and AssetsPanel.tsx draw it. Held by test_w1811_an_equipment_arrangement_is_recorded_as_stated_and_its_accounting_is_handed_on_never_inferred and EquipmentPanel.test.tsx; coverage row law-equipment-arrangements.",
+      "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2068",
+      "title": "An approval of an agreement does not name the premises record its approver saw, and a change to an equipment arrangement does not end it",
+      "why": "Found by M32's review (2026-11-29): an approval names the text's hash, sent by the approver, and records the premises record's hash as it stands when the approval is kept, so a premises change made between the approver's read and the approval is approved unseen; and an equipment arrangement is changed from its own hash without ending an approval, as the W1811 brief asked for no binding (its notes left the question to the review). Only the agreement's maker or an administrator writes either, so it is disclosed, not reached. ACCEPT: an approval request names the premises hash it saw (refused when it is not the record's) and the arrangements' hashes, a change to any of them before the execution is recorded ends the approval with why, and a guard drives both.",
+      "source": "W1810 (M32, built in the Owner's local lane on branch lane-l: W1810 premises, W1811 equipment arrangements)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/agreements.py",
+        "apps/workstation-superapp/src/components/AgreementsPanel.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.18",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.18 clauses 5 and 6, the Owner's ruling of 2026-10-13 (assessment section 31): premises and equipment arrangements recorded as the document states them",
+      "tier": 3,
+      "batched_into": {
+        "round": "M35",
+        "file": "agentic_core/api/agreements.py",
+        "by": "W1810",
+        "on": "2026-11-29"
+      }
     }
   ],
   "routes": [
