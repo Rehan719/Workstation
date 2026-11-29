@@ -30806,11 +30806,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1706",
       "note": "",
       "slot_source": "P5.1, as FU-1994 (W1672 review 2, W1694, W1698): a store a signed-in person's words reach is the isolation rows' kind",
-      "tier": 1
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1706: \"With sign-in on, the scholar review tab, the children's approval pack and the Horizon page say what is withheld from a person as nothing being there\". Reproduced first on the base pages with the real panel, pack and page mounted against the routes' own answers to each reader (pages/Withheld.fixture.json, captured by w1706_capture.py with sign-in on: made-up accounts - an administrator, a scholar on the roster, a person who is neither, a tester - two made-up items queued through the store's writer, a made-up run the observing seam recorded and one attributed to the person; the pack's own words replaced by made-up ones; no token kept): the person was told \"Nothing has been composed and submitted for review.\" over a store of two items, \"0 learner texts (listed below)\", and \"Not recorded\" with \"No ConsumptionRecord was joined to this run\" on the card of a run whose record was only not listed for them (13 of 14 new cases red at the base pages; the tester's \"refused as before\" case green). Built: components/qep/ScholarReviewPanel.tsx reads the queue's items_basis and says an empty list over a store the status counts as holding items as \"The review store holds N item(s), withheld from you. Listed for you: <the queue's reason>.\" (with the status unread, \"No item is listed for you. Listed for you: ...\"; sign-in off, or an empty store, as before), and the reason beside a listed queue; components/qep/ChildrenApprovalPack.tsx says \"N learner texts, withheld from you\" and \"Learner texts: <the pack's learner_content_basis>.\"; pages/governance/HorizonCompanion.tsx reads the consumption listing's records_basis and owner_fields_filled (a number only for a reader who reads every run and the Owner's fields), says a run not listed for any other reader as \"Not listed for you\" with \"What this run consumed is not among the runs listed for you: <records_basis>. This does not say that nothing was recorded.\" (an administrator's run with no record is still \"Not recorded\", as before), a run's Owner fields not shown with the route's owner_fields_basis, and whose runs are listed under the records; and, from the census of the pages that read a route W1694, W1698 or W1701 scopes per person, pages/governance/GovernanceHub.tsx's event log says an empty log over a ledger the summary counts as holding events as \"The ledger holds N constitutional event(s), none of them listed for you. Listed for you: <events_basis>.\" No page types a route's sentence. The census's rest (the agent hub panel, whose answers say no whose; the Horizon page's list of requests once W1701 narrows it) is registered by w1706_part2_apply.py by title. Held by test_w1706 (the routes' answers, the fixture's sentences equal to them, the pages' code, and the five rendered tests run inside it)."
     },
     {
       "id": "FU-2028",
@@ -30826,11 +30829,14 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1706",
       "note": "",
       "slot_source": "P5.1, as FU-1994 (W1672 review 2, W1694, W1698): a store a signed-in person's words reach is the isolation rows' kind",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1706: \"An account may be named anonymous, the asker support records on a ticket asked while sign-in was off, so with sign-in on that account is shown those tickets as waiting on it and may confirm them\". Reproduced first on the base: the administrator's register and self-serve signup made an account named anonymous. Built: agentic_core/auth/core.py refuses the name beside W864's label in _reserved_name_refusal (ASKER_REFUSED, 409), in any case or spacing, at every path that makes an account: the administrator's register, signup and the invitation (whose name is an email address, and which asks the same refusal); the SSH command that sets an account's password (agentic_core/auth/set_password.py) refuses an account under a name no account may hold before anything is asked, and keeps it; an account that already holds the name is kept, not deleted, and said: GET /api/v1/auth/users marks it alone (name_reserved, NAME_HELD_SAID), and pages/Accounts.tsx shows the sentence beside it, its revoke still offered (pages/Accounts.reserved.test.tsx). Review 1: held only as the records write the name (the ownership check compares names as written), so an account under it written another way (\"Anonymous\", as the base's signup made one), shown none of those records, is neither marked nor refused its password by the SSH command; no new account may be given any of these spellings. A name that only holds the word is made. No ticket is moved: a ticket asked while sign-in was off keeps its asker, which no account can now take. Held by test_w1706."
     },
     {
       "id": "FU-2029",
@@ -30844,11 +30850,14 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1706",
       "note": "",
       "slot_source": "P5.1, as FU-1994 (W1672 review 2, W1694, W1698): a store a signed-in person's words reach is the isolation rows' kind",
-      "tier": 1
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1706: \"With sign-in on, the children's approval pack's download link is refused to every account, the scholar's included: a plain link to the pack's document sends no sign-in\". Reproduced first on the base page: the pack offered an a element whose href was /api/v1/scholar-review/pack.md, so the browser sent no Authorization header. Built: components/qep/ChildrenApprovalPack.tsx's download is a button that fetches the document through lib/download.ts (downloadExport: the token layer's fetch, so the signed-in person's bearer goes with it, and never a token in an address) and saves the answer from an object URL; a refused download is said beside it (\"The pack's document was not downloaded. Export failed (HTTP 401): ...\"). With sign-in on the scholar and an administrator are given the whole document; others are refused as before: a caller with no sign-in (401), a tester (W1672's floor, 403), a token put in the address (read as none, 401), and a person who is neither scholar nor administrator is given the document W1698 narrows, its learner content withheld and said so in it. Held by test_w1706 (the route as each reader) and components/qep/ChildrenApprovalPack.withheld.test.tsx (the real token layer installed: the document's request carries the bearer, the saved file is the answer's own)."
     },
     {
       "id": "FU-2030",
@@ -31006,6 +31015,27 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P4.2, beside FU-1996's fix (W1697, which closed it): the precision of the one rule's screens that the fix reads, under the Owner's ruling 4 of 2026-11-27 (W1261)"
+    },
+    {
+      "id": "FU-2038",
+      "title": "With sign-in on, the agent hub panel and the Horizon page's list of requests say what is withheld from a person as nothing being there",
+      "why": "Left by W1706 (2026-11-28), which built the row of the scholar review tab, the children's approval pack and the Horizon page's runs, and from its census of the pages that read a route W1694, W1698 or W1701 scopes per person the governance event log (pages/governance/GovernanceHub.tsx) too. Two pages remain. (1) apps/workstation-superapp/src/components/organism/AgentHubPanel.tsx says a person's own lists as empty: \"none — no external agent session has registered on the hub\", \"no messages — the bus is real, and currently quiet\" and \"no work-orders filed\", over a hub that holds other people's records, which W1694 lists to their own accounts only; and the hub's answers do not say whose they are (agentic_core/api/agent_hub.py: GET /hub/messages answers a bare list, /hub/agents and /hub/handoffs a note that names no one), so the page has nothing to say it from: the answers need a basis first, in the agent hub's own round. (2) W1701 lists a person their own intent records on GET /api/v1/horizon/records, with a records_basis, and pages/governance/HorizonCompanion.tsx still says a person's empty list as \"No request has been recorded yet. That is not the same as none having been made.\" (W1701's notes leave it to this class); it should read that answer's records_basis as W1706 reads the consumption listing's, once W1701 has landed (W1706 is built on a tree without it). (3) With W1701 landed, GET /api/v1/horizon/consumption answers an administrator on a production machine owner_fields_filled null (the Owner's fields are shown to no one there) though they read every run, and HorizonCompanion.tsx takes a number there for \"every run is listed\" (W1706): such an administrator is told a run with no record as \"Not listed for you\", over a basis that says they read every run, not as one nothing recorded; the listing should say in its structure whether it lists every run (agentic_core/api/horizon.py), and the page read that (W1706 review 1). The Constitution page's \"No constitutional events logged yet.\" over a person's own events is the open row on that page (\"The Constitution page shows \"latest N of M events\" where M counts the whole ledger and N a person's own, and does not show the events' basis\"). With sign-in off nothing changes. ACCEPT: the hub's three listings say whose they are with sign-in on, and the hub panel and the Horizon page's list of requests say an empty or narrowed list as withheld from the reader, in the route's words, never as none, and the Horizon page's run card says a run with no record as one nothing recorded to every reader the consumption listing lists every run, each with a rendered test against the routes' own answers.",
+      "source": "W1706 (the census of the pages that read a route W1694, W1698 or W1701 scopes per person)",
+      "found": "2026-11-29",
+      "files": [
+        "apps/workstation-superapp/src/components/organism/AgentHubPanel.tsx",
+        "agentic_core/api/agent_hub.py",
+        "apps/workstation-superapp/src/pages/governance/HorizonCompanion.tsx",
+        "agentic_core/api/horizon.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1, as the row W1706 closes (\"With sign-in on, the scholar review tab, the children's approval pack and the Horizon page say what is withheld from a person as nothing being there\"): what a page says over an answer the isolation rows narrow to a person is that item's readiness for sign-in on",
+      "tier": 1
     }
   ],
   "routes": [

@@ -1,0 +1,1700 @@
+{
+ "roster_added": {
+  "status": 200,
+  "body": {
+   "scholar_id": "w1706-made-up-scholar",
+   "name": "W1706 made-up scholar",
+   "credential": "W1706 made-up credential",
+   "added_by": "w1706-made-up-admin",
+   "added_at": "2026-11-28T13:11:23Z",
+   "credential_basis": "the credential is recorded as stated; this platform has not verified it"
+  }
+ },
+ "status": {
+  "status": 200,
+  "body": {
+   "scholars_on_roster": 1,
+   "roster_is_empty": false,
+   "items": 2,
+   "by_state": {
+    "draft": 0,
+    "in_review": 2,
+    "approved": 0,
+    "rejected": 0
+   },
+   "queue_cap_per_tool": 20,
+   "queues_full": {},
+   "basis": "Approval requires a reviewer recorded on the scholar roster; there is no trust score a caller can assert. With an empty roster NOTHING can be approved and every learner-facing item is withheld - the designed state until the Owner engages a reviewer. An approval is bound to the exact text approved, so an edit afterwards falls back to withheld.",
+   "roster": {
+    "w1706-made-up-scholar": {
+     "name": "W1706 made-up scholar",
+     "credential": "W1706 made-up credential",
+     "added_by": "w1706-made-up-admin",
+     "added_at": "2026-11-28T13:11:23Z"
+    }
+   },
+   "footing": {
+    "authentication": "on",
+    "who_adds_a_scholar": "an administrator",
+    "who_decides": "only the account whose username is the scholar's id"
+   }
+  }
+ },
+ "queue_person": {
+  "status": 200,
+  "body": {
+   "items": [],
+   "total": 0,
+   "footing": {
+    "authentication": "on",
+    "who_adds_a_scholar": "an administrator",
+    "who_decides": "only the account whose username is the scholar's id"
+   },
+   "items_basis": "none: an item awaiting or holding a scholar's decision is read by a scholar on the roster and the administrator only, and no item records who submitted it, so none can be shown as yours"
+  }
+ },
+ "queue_scholar": {
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "content_key": "w1706-made-up-tool:item-1",
+     "surface": "w1706-made-up-surface",
+     "reference": "W1706 made-up reference 1",
+     "body": "W1706 made up: a queued item's text 1",
+     "body_hash": "61910fa34c2d3aaa1d777cfb82b1cbd2",
+     "state": "in_review",
+     "submitted_at": "2026-11-28T13:11:23Z",
+     "reviewer_id": null,
+     "reviewed_at": null,
+     "decision_note": null,
+     "served_by": "person",
+     "served_by_basis": "written by a person and submitted for review"
+    },
+    {
+     "content_key": "w1706-made-up-tool:item-2",
+     "surface": "w1706-made-up-surface",
+     "reference": "W1706 made-up reference 2",
+     "body": "W1706 made up: a queued item's text 2",
+     "body_hash": "1649da07943c5f79db39292829c049c6",
+     "state": "in_review",
+     "submitted_at": "2026-11-28T13:11:23Z",
+     "reviewer_id": null,
+     "reviewed_at": null,
+     "decision_note": null,
+     "served_by": "person",
+     "served_by_basis": "written by a person and submitted for review"
+    }
+   ],
+   "total": 2,
+   "footing": {
+    "authentication": "on",
+    "who_adds_a_scholar": "an administrator",
+    "who_decides": "only the account whose username is the scholar's id"
+   },
+   "items_basis": "every item: this account is a scholar on the roster, and a scholar on the roster decides on each"
+  }
+ },
+ "queue_admin": {
+  "status": 200,
+  "body": {
+   "items": [
+    {
+     "content_key": "w1706-made-up-tool:item-1",
+     "surface": "w1706-made-up-surface",
+     "reference": "W1706 made-up reference 1",
+     "body": "W1706 made up: a queued item's text 1",
+     "body_hash": "61910fa34c2d3aaa1d777cfb82b1cbd2",
+     "state": "in_review",
+     "submitted_at": "2026-11-28T13:11:23Z",
+     "reviewer_id": null,
+     "reviewed_at": null,
+     "decision_note": null,
+     "served_by": "person",
+     "served_by_basis": "written by a person and submitted for review"
+    },
+    {
+     "content_key": "w1706-made-up-tool:item-2",
+     "surface": "w1706-made-up-surface",
+     "reference": "W1706 made-up reference 2",
+     "body": "W1706 made up: a queued item's text 2",
+     "body_hash": "1649da07943c5f79db39292829c049c6",
+     "state": "in_review",
+     "submitted_at": "2026-11-28T13:11:23Z",
+     "reviewer_id": null,
+     "reviewed_at": null,
+     "decision_note": null,
+     "served_by": "person",
+     "served_by_basis": "written by a person and submitted for review"
+    }
+   ],
+   "total": 2,
+   "footing": {
+    "authentication": "on",
+    "who_adds_a_scholar": "an administrator",
+    "who_decides": "only the account whose username is the scholar's id"
+   },
+   "items_basis": "every item: an administrator reads the whole review store"
+  }
+ },
+ "pack_person": {
+  "status": 200,
+  "body": {
+   "pack_hash": "a2cf1ea5e47f78c14c539ff56bcda013",
+   "state": "awaiting_review",
+   "basis": "no scholar has decided on this pack",
+   "decision": null,
+   "sections": {
+    "rules": [
+     {
+      "id": "R1",
+      "rule": "W1706 made up: rule 1"
+     },
+     {
+      "id": "R2",
+      "rule": "W1706 made up: rule 2"
+     },
+     {
+      "id": "R3",
+      "rule": "W1706 made up: rule 3"
+     },
+     {
+      "id": "R4",
+      "rule": "W1706 made up: rule 4"
+     },
+     {
+      "id": "R5",
+      "rule": "W1706 made up: rule 5"
+     },
+     {
+      "id": "R6",
+      "rule": "W1706 made up: rule 6"
+     },
+     {
+      "id": "R7",
+      "rule": "W1706 made up: rule 7"
+     }
+    ],
+    "tools": [
+     {
+      "id": "memorisation-practice",
+      "name": "W1706 made up: tool 8",
+      "run_by": "W1706 made up: tool 9",
+      "what_a_child_sees": "W1706 made up: tool 10",
+      "steps": [
+       "W1706 made up: tool 11",
+       "W1706 made up: tool 12",
+       "W1706 made up: tool 13",
+       "W1706 made up: tool 14",
+       "W1706 made up: tool 15",
+       "W1706 made up: tool 16"
+      ],
+      "wording": [
+       "W1706 made up: tool 17",
+       "W1706 made up: tool 18",
+       "W1706 made up: tool 19",
+       "W1706 made up: tool 20",
+       "W1706 made up: tool 21"
+      ],
+      "arabic_from": "W1706 made up: tool 22",
+      "routes": [
+       "W1706 made up: tool 23",
+       "W1706 made up: tool 24"
+      ]
+     },
+     {
+      "id": "own-past-challenge",
+      "name": "W1706 made up: tool 25",
+      "run_by": "W1706 made up: tool 26",
+      "what_a_child_sees": "W1706 made up: tool 27",
+      "steps": [
+       "W1706 made up: tool 28",
+       "W1706 made up: tool 29",
+       "W1706 made up: tool 30",
+       "W1706 made up: tool 31",
+       "W1706 made up: tool 32"
+      ],
+      "wording": [
+       "W1706 made up: tool 33",
+       "W1706 made up: tool 34",
+       "W1706 made up: tool 35",
+       "W1706 made up: tool 36"
+      ],
+      "arabic_from": "W1706 made up: tool 37",
+      "routes": [
+       "W1706 made up: tool 38",
+       "W1706 made up: tool 39",
+       "W1706 made up: tool 40"
+      ]
+     },
+     {
+      "id": "teaching-aids",
+      "name": "W1706 made up: tool 41",
+      "run_by": "W1706 made up: tool 42",
+      "what_a_child_sees": "W1706 made up: tool 43",
+      "steps": [
+       "W1706 made up: tool 44",
+       "W1706 made up: tool 45",
+       "W1706 made up: tool 46",
+       "W1706 made up: tool 47",
+       "W1706 made up: tool 48"
+      ],
+      "wording": [
+       "W1706 made up: tool 49",
+       "W1706 made up: tool 50",
+       "W1706 made up: tool 51",
+       "W1706 made up: tool 52"
+      ],
+      "arabic_from": "W1706 made up: tool 53",
+      "routes": [
+       "W1706 made up: tool 54"
+      ]
+     },
+     {
+      "id": "private-reflection",
+      "name": "W1706 made up: tool 55",
+      "run_by": "W1706 made up: tool 56",
+      "what_a_child_sees": "W1706 made up: tool 57",
+      "steps": [
+       "W1706 made up: tool 58",
+       "W1706 made up: tool 59",
+       "W1706 made up: tool 60",
+       "W1706 made up: tool 61"
+      ],
+      "wording": [
+       "W1706 made up: tool 62",
+       "W1706 made up: tool 63"
+      ],
+      "arabic_from": "W1706 made up: tool 64",
+      "routes": [
+       "W1706 made up: tool 65"
+      ]
+     },
+     {
+      "id": "self-check-in",
+      "name": "W1706 made up: tool 66",
+      "run_by": "W1706 made up: tool 56",
+      "what_a_child_sees": "W1706 made up: tool 67",
+      "steps": [
+       "W1706 made up: tool 68",
+       "W1706 made up: tool 69",
+       "W1706 made up: tool 70",
+       "W1706 made up: tool 71"
+      ],
+      "questions": [
+       {
+        "id": "feel",
+        "question": "W1706 made up: tool 72",
+        "answers": [
+         "W1706 made up: tool 73",
+         "W1706 made up: tool 74",
+         "W1706 made up: tool 75",
+         "W1706 made up: tool 76"
+        ]
+       },
+       {
+        "id": "help",
+        "question": "W1706 made up: tool 77",
+        "answers": [
+         "W1706 made up: tool 78",
+         "W1706 made up: tool 79",
+         "W1706 made up: tool 76"
+        ]
+       }
+      ],
+      "wording": [
+       "W1706 made up: tool 80",
+       "W1706 made up: tool 81",
+       "W1706 made up: tool 82"
+      ],
+      "arabic_from": "W1706 made up: tool 83",
+      "routes": [
+       "W1706 made up: tool 84"
+      ]
+     }
+    ],
+    "learner_content": []
+   },
+   "counts": {
+    "rules": 7,
+    "tools": 5,
+    "learner_content": 0
+   },
+   "whole": "one decision covers everything in this pack; a change to any part re-opens review",
+   "learner_content_withheld": 2,
+   "learner_content_basis": "2 learner-facing item(s) in this pack await or hold a scholar's decision. Their text is read by a scholar on the roster and the administrator only, and no item records who submitted it, so none is shown here, nor the notes of a scholar's decision; the pack's fingerprint and state are the whole pack's",
+   "children_tools": {
+    "open": false,
+    "pack_hash": "a2cf1ea5e47f78c14c539ff56bcda013",
+    "pack_state": "awaiting_review",
+    "basis": "HELD: the scholar's approval pack is awaiting review: no scholar has decided on this pack"
+   },
+   "footing": {
+    "authentication": "on",
+    "who_adds_a_scholar": "an administrator",
+    "who_decides": "only the account whose username is the scholar's id"
+   }
+  }
+ },
+ "pack_md_person": {
+  "status": 200,
+  "content_type": "text/markdown; charset=utf-8",
+  "text": "# The approval pack for the children's tools\n\nPack a2cf1ea5e47f78c14c539ff56bcda013 - state: awaiting review. no scholar has decided on this pack.\n\nOne decision covers everything below. A change to any part re-opens review.\n\n## 1. The rules every children's tool keeps\n\n- **R1** W1706 made up: rule 1\n- **R2** W1706 made up: rule 2\n- **R3** W1706 made up: rule 3\n- **R4** W1706 made up: rule 4\n- **R5** W1706 made up: rule 5\n- **R6** W1706 made up: rule 6\n- **R7** W1706 made up: rule 7\n\n## 2. The tools, as a child would meet them\n\n### W1706 made up: tool 8\nRun by: W1706 made up: tool 9\n\nWhat the child sees: W1706 made up: tool 10\n\n1. W1706 made up: tool 11\n2. W1706 made up: tool 12\n3. W1706 made up: tool 13\n4. W1706 made up: tool 14\n5. W1706 made up: tool 15\n6. W1706 made up: tool 16\n\nExact wording on screen:\n> W1706 made up: tool 17\n> W1706 made up: tool 18\n> W1706 made up: tool 19\n> W1706 made up: tool 20\n> W1706 made up: tool 21\n\nWhere any Arabic comes from: W1706 made up: tool 22\n\n### W1706 made up: tool 25\nRun by: W1706 made up: tool 26\n\nWhat the child sees: W1706 made up: tool 27\n\n1. W1706 made up: tool 28\n2. W1706 made up: tool 29\n3. W1706 made up: tool 30\n4. W1706 made up: tool 31\n5. W1706 made up: tool 32\n\nExact wording on screen:\n> W1706 made up: tool 33\n> W1706 made up: tool 34\n> W1706 made up: tool 35\n> W1706 made up: tool 36\n\nWhere any Arabic comes from: W1706 made up: tool 37\n\n### W1706 made up: tool 41\nRun by: W1706 made up: tool 42\n\nWhat the child sees: W1706 made up: tool 43\n\n1. W1706 made up: tool 44\n2. W1706 made up: tool 45\n3. W1706 made up: tool 46\n4. W1706 made up: tool 47\n5. W1706 made up: tool 48\n\nExact wording on screen:\n> W1706 made up: tool 49\n> W1706 made up: tool 50\n> W1706 made up: tool 51\n> W1706 made up: tool 52\n\nWhere any Arabic comes from: W1706 made up: tool 53\n\n### W1706 made up: tool 55\nRun by: W1706 made up: tool 56\n\nWhat the child sees: W1706 made up: tool 57\n\n1. W1706 made up: tool 58\n2. W1706 made up: tool 59\n3. W1706 made up: tool 60\n4. W1706 made up: tool 61\n\nExact wording on screen:\n> W1706 made up: tool 62\n> W1706 made up: tool 63\n\nWhere any Arabic comes from: W1706 made up: tool 64\n\n### W1706 made up: tool 66\nRun by: W1706 made up: tool 56\n\nWhat the child sees: W1706 made up: tool 67\n\n1. W1706 made up: tool 68\n2. W1706 made up: tool 69\n3. W1706 made up: tool 70\n4. W1706 made up: tool 71\n\nExact wording on screen:\n> W1706 made up: tool 80\n> W1706 made up: tool 81\n> W1706 made up: tool 82\n\nQuestions, each with the answers to choose from:\n- W1706 made up: tool 72 (W1706 made up: tool 73 / W1706 made up: tool 74 / W1706 made up: tool 75 / W1706 made up: tool 76)\n- W1706 made up: tool 77 (W1706 made up: tool 78 / W1706 made up: tool 79 / W1706 made up: tool 76)\n\nWhere any Arabic comes from: W1706 made up: tool 83\n\n## 3. Learner-facing text awaiting or holding a decision\n\n2 learner-facing item(s) in this pack await or hold a scholar's decision. Their text is read by a scholar on the roster and the administrator only, and no item records who submitted it, so none is shown here, nor the notes of a scholar's decision; the pack's fingerprint and state are the whole pack's\n"
+ },
+ "pack_scholar": {
+  "status": 200,
+  "body": {
+   "pack_hash": "a2cf1ea5e47f78c14c539ff56bcda013",
+   "state": "awaiting_review",
+   "basis": "no scholar has decided on this pack",
+   "decision": null,
+   "sections": {
+    "rules": [
+     {
+      "id": "R1",
+      "rule": "W1706 made up: rule 1"
+     },
+     {
+      "id": "R2",
+      "rule": "W1706 made up: rule 2"
+     },
+     {
+      "id": "R3",
+      "rule": "W1706 made up: rule 3"
+     },
+     {
+      "id": "R4",
+      "rule": "W1706 made up: rule 4"
+     },
+     {
+      "id": "R5",
+      "rule": "W1706 made up: rule 5"
+     },
+     {
+      "id": "R6",
+      "rule": "W1706 made up: rule 6"
+     },
+     {
+      "id": "R7",
+      "rule": "W1706 made up: rule 7"
+     }
+    ],
+    "tools": [
+     {
+      "id": "memorisation-practice",
+      "name": "W1706 made up: tool 8",
+      "run_by": "W1706 made up: tool 9",
+      "what_a_child_sees": "W1706 made up: tool 10",
+      "steps": [
+       "W1706 made up: tool 11",
+       "W1706 made up: tool 12",
+       "W1706 made up: tool 13",
+       "W1706 made up: tool 14",
+       "W1706 made up: tool 15",
+       "W1706 made up: tool 16"
+      ],
+      "wording": [
+       "W1706 made up: tool 17",
+       "W1706 made up: tool 18",
+       "W1706 made up: tool 19",
+       "W1706 made up: tool 20",
+       "W1706 made up: tool 21"
+      ],
+      "arabic_from": "W1706 made up: tool 22",
+      "routes": [
+       "W1706 made up: tool 23",
+       "W1706 made up: tool 24"
+      ]
+     },
+     {
+      "id": "own-past-challenge",
+      "name": "W1706 made up: tool 25",
+      "run_by": "W1706 made up: tool 26",
+      "what_a_child_sees": "W1706 made up: tool 27",
+      "steps": [
+       "W1706 made up: tool 28",
+       "W1706 made up: tool 29",
+       "W1706 made up: tool 30",
+       "W1706 made up: tool 31",
+       "W1706 made up: tool 32"
+      ],
+      "wording": [
+       "W1706 made up: tool 33",
+       "W1706 made up: tool 34",
+       "W1706 made up: tool 35",
+       "W1706 made up: tool 36"
+      ],
+      "arabic_from": "W1706 made up: tool 37",
+      "routes": [
+       "W1706 made up: tool 38",
+       "W1706 made up: tool 39",
+       "W1706 made up: tool 40"
+      ]
+     },
+     {
+      "id": "teaching-aids",
+      "name": "W1706 made up: tool 41",
+      "run_by": "W1706 made up: tool 42",
+      "what_a_child_sees": "W1706 made up: tool 43",
+      "steps": [
+       "W1706 made up: tool 44",
+       "W1706 made up: tool 45",
+       "W1706 made up: tool 46",
+       "W1706 made up: tool 47",
+       "W1706 made up: tool 48"
+      ],
+      "wording": [
+       "W1706 made up: tool 49",
+       "W1706 made up: tool 50",
+       "W1706 made up: tool 51",
+       "W1706 made up: tool 52"
+      ],
+      "arabic_from": "W1706 made up: tool 53",
+      "routes": [
+       "W1706 made up: tool 54"
+      ]
+     },
+     {
+      "id": "private-reflection",
+      "name": "W1706 made up: tool 55",
+      "run_by": "W1706 made up: tool 56",
+      "what_a_child_sees": "W1706 made up: tool 57",
+      "steps": [
+       "W1706 made up: tool 58",
+       "W1706 made up: tool 59",
+       "W1706 made up: tool 60",
+       "W1706 made up: tool 61"
+      ],
+      "wording": [
+       "W1706 made up: tool 62",
+       "W1706 made up: tool 63"
+      ],
+      "arabic_from": "W1706 made up: tool 64",
+      "routes": [
+       "W1706 made up: tool 65"
+      ]
+     },
+     {
+      "id": "self-check-in",
+      "name": "W1706 made up: tool 66",
+      "run_by": "W1706 made up: tool 56",
+      "what_a_child_sees": "W1706 made up: tool 67",
+      "steps": [
+       "W1706 made up: tool 68",
+       "W1706 made up: tool 69",
+       "W1706 made up: tool 70",
+       "W1706 made up: tool 71"
+      ],
+      "questions": [
+       {
+        "id": "feel",
+        "question": "W1706 made up: tool 72",
+        "answers": [
+         "W1706 made up: tool 73",
+         "W1706 made up: tool 74",
+         "W1706 made up: tool 75",
+         "W1706 made up: tool 76"
+        ]
+       },
+       {
+        "id": "help",
+        "question": "W1706 made up: tool 77",
+        "answers": [
+         "W1706 made up: tool 78",
+         "W1706 made up: tool 79",
+         "W1706 made up: tool 76"
+        ]
+       }
+      ],
+      "wording": [
+       "W1706 made up: tool 80",
+       "W1706 made up: tool 81",
+       "W1706 made up: tool 82"
+      ],
+      "arabic_from": "W1706 made up: tool 83",
+      "routes": [
+       "W1706 made up: tool 84"
+      ]
+     }
+    ],
+    "learner_content": [
+     {
+      "content_key": "w1706-made-up-tool:item-1",
+      "surface": "w1706-made-up-surface",
+      "reference": "W1706 made-up reference 1",
+      "body": "W1706 made up: a queued item's text 1",
+      "body_hash": "61910fa34c2d3aaa1d777cfb82b1cbd2",
+      "state": "in_review"
+     },
+     {
+      "content_key": "w1706-made-up-tool:item-2",
+      "surface": "w1706-made-up-surface",
+      "reference": "W1706 made-up reference 2",
+      "body": "W1706 made up: a queued item's text 2",
+      "body_hash": "1649da07943c5f79db39292829c049c6",
+      "state": "in_review"
+     }
+    ]
+   },
+   "counts": {
+    "rules": 7,
+    "tools": 5,
+    "learner_content": 2
+   },
+   "whole": "one decision covers everything in this pack; a change to any part re-opens review",
+   "learner_content_basis": "every item: this account is a scholar on the roster, and a scholar on the roster decides on each",
+   "children_tools": {
+    "open": false,
+    "pack_hash": "a2cf1ea5e47f78c14c539ff56bcda013",
+    "pack_state": "awaiting_review",
+    "basis": "HELD: the scholar's approval pack is awaiting review: no scholar has decided on this pack"
+   },
+   "footing": {
+    "authentication": "on",
+    "who_adds_a_scholar": "an administrator",
+    "who_decides": "only the account whose username is the scholar's id"
+   }
+  }
+ },
+ "pack_md_scholar": {
+  "status": 200,
+  "content_type": "text/markdown; charset=utf-8",
+  "text": "# The approval pack for the children's tools\n\nPack a2cf1ea5e47f78c14c539ff56bcda013 - state: awaiting review. no scholar has decided on this pack.\n\nOne decision covers everything below. A change to any part re-opens review.\n\n## 1. The rules every children's tool keeps\n\n- **R1** W1706 made up: rule 1\n- **R2** W1706 made up: rule 2\n- **R3** W1706 made up: rule 3\n- **R4** W1706 made up: rule 4\n- **R5** W1706 made up: rule 5\n- **R6** W1706 made up: rule 6\n- **R7** W1706 made up: rule 7\n\n## 2. The tools, as a child would meet them\n\n### W1706 made up: tool 8\nRun by: W1706 made up: tool 9\n\nWhat the child sees: W1706 made up: tool 10\n\n1. W1706 made up: tool 11\n2. W1706 made up: tool 12\n3. W1706 made up: tool 13\n4. W1706 made up: tool 14\n5. W1706 made up: tool 15\n6. W1706 made up: tool 16\n\nExact wording on screen:\n> W1706 made up: tool 17\n> W1706 made up: tool 18\n> W1706 made up: tool 19\n> W1706 made up: tool 20\n> W1706 made up: tool 21\n\nWhere any Arabic comes from: W1706 made up: tool 22\n\n### W1706 made up: tool 25\nRun by: W1706 made up: tool 26\n\nWhat the child sees: W1706 made up: tool 27\n\n1. W1706 made up: tool 28\n2. W1706 made up: tool 29\n3. W1706 made up: tool 30\n4. W1706 made up: tool 31\n5. W1706 made up: tool 32\n\nExact wording on screen:\n> W1706 made up: tool 33\n> W1706 made up: tool 34\n> W1706 made up: tool 35\n> W1706 made up: tool 36\n\nWhere any Arabic comes from: W1706 made up: tool 37\n\n### W1706 made up: tool 41\nRun by: W1706 made up: tool 42\n\nWhat the child sees: W1706 made up: tool 43\n\n1. W1706 made up: tool 44\n2. W1706 made up: tool 45\n3. W1706 made up: tool 46\n4. W1706 made up: tool 47\n5. W1706 made up: tool 48\n\nExact wording on screen:\n> W1706 made up: tool 49\n> W1706 made up: tool 50\n> W1706 made up: tool 51\n> W1706 made up: tool 52\n\nWhere any Arabic comes from: W1706 made up: tool 53\n\n### W1706 made up: tool 55\nRun by: W1706 made up: tool 56\n\nWhat the child sees: W1706 made up: tool 57\n\n1. W1706 made up: tool 58\n2. W1706 made up: tool 59\n3. W1706 made up: tool 60\n4. W1706 made up: tool 61\n\nExact wording on screen:\n> W1706 made up: tool 62\n> W1706 made up: tool 63\n\nWhere any Arabic comes from: W1706 made up: tool 64\n\n### W1706 made up: tool 66\nRun by: W1706 made up: tool 56\n\nWhat the child sees: W1706 made up: tool 67\n\n1. W1706 made up: tool 68\n2. W1706 made up: tool 69\n3. W1706 made up: tool 70\n4. W1706 made up: tool 71\n\nExact wording on screen:\n> W1706 made up: tool 80\n> W1706 made up: tool 81\n> W1706 made up: tool 82\n\nQuestions, each with the answers to choose from:\n- W1706 made up: tool 72 (W1706 made up: tool 73 / W1706 made up: tool 74 / W1706 made up: tool 75 / W1706 made up: tool 76)\n- W1706 made up: tool 77 (W1706 made up: tool 78 / W1706 made up: tool 79 / W1706 made up: tool 76)\n\nWhere any Arabic comes from: W1706 made up: tool 83\n\n## 3. Learner-facing text awaiting or holding a decision\n\n### w1706-made-up-tool:item-1 (w1706-made-up-surface) - in_review\n\nW1706 made up: a queued item's text 1\n\n### w1706-made-up-tool:item-2 (w1706-made-up-surface) - in_review\n\nW1706 made up: a queued item's text 2\n\n"
+ },
+ "pack_admin": {
+  "status": 200,
+  "body": {
+   "pack_hash": "a2cf1ea5e47f78c14c539ff56bcda013",
+   "state": "awaiting_review",
+   "basis": "no scholar has decided on this pack",
+   "decision": null,
+   "sections": {
+    "rules": [
+     {
+      "id": "R1",
+      "rule": "W1706 made up: rule 1"
+     },
+     {
+      "id": "R2",
+      "rule": "W1706 made up: rule 2"
+     },
+     {
+      "id": "R3",
+      "rule": "W1706 made up: rule 3"
+     },
+     {
+      "id": "R4",
+      "rule": "W1706 made up: rule 4"
+     },
+     {
+      "id": "R5",
+      "rule": "W1706 made up: rule 5"
+     },
+     {
+      "id": "R6",
+      "rule": "W1706 made up: rule 6"
+     },
+     {
+      "id": "R7",
+      "rule": "W1706 made up: rule 7"
+     }
+    ],
+    "tools": [
+     {
+      "id": "memorisation-practice",
+      "name": "W1706 made up: tool 8",
+      "run_by": "W1706 made up: tool 9",
+      "what_a_child_sees": "W1706 made up: tool 10",
+      "steps": [
+       "W1706 made up: tool 11",
+       "W1706 made up: tool 12",
+       "W1706 made up: tool 13",
+       "W1706 made up: tool 14",
+       "W1706 made up: tool 15",
+       "W1706 made up: tool 16"
+      ],
+      "wording": [
+       "W1706 made up: tool 17",
+       "W1706 made up: tool 18",
+       "W1706 made up: tool 19",
+       "W1706 made up: tool 20",
+       "W1706 made up: tool 21"
+      ],
+      "arabic_from": "W1706 made up: tool 22",
+      "routes": [
+       "W1706 made up: tool 23",
+       "W1706 made up: tool 24"
+      ]
+     },
+     {
+      "id": "own-past-challenge",
+      "name": "W1706 made up: tool 25",
+      "run_by": "W1706 made up: tool 26",
+      "what_a_child_sees": "W1706 made up: tool 27",
+      "steps": [
+       "W1706 made up: tool 28",
+       "W1706 made up: tool 29",
+       "W1706 made up: tool 30",
+       "W1706 made up: tool 31",
+       "W1706 made up: tool 32"
+      ],
+      "wording": [
+       "W1706 made up: tool 33",
+       "W1706 made up: tool 34",
+       "W1706 made up: tool 35",
+       "W1706 made up: tool 36"
+      ],
+      "arabic_from": "W1706 made up: tool 37",
+      "routes": [
+       "W1706 made up: tool 38",
+       "W1706 made up: tool 39",
+       "W1706 made up: tool 40"
+      ]
+     },
+     {
+      "id": "teaching-aids",
+      "name": "W1706 made up: tool 41",
+      "run_by": "W1706 made up: tool 42",
+      "what_a_child_sees": "W1706 made up: tool 43",
+      "steps": [
+       "W1706 made up: tool 44",
+       "W1706 made up: tool 45",
+       "W1706 made up: tool 46",
+       "W1706 made up: tool 47",
+       "W1706 made up: tool 48"
+      ],
+      "wording": [
+       "W1706 made up: tool 49",
+       "W1706 made up: tool 50",
+       "W1706 made up: tool 51",
+       "W1706 made up: tool 52"
+      ],
+      "arabic_from": "W1706 made up: tool 53",
+      "routes": [
+       "W1706 made up: tool 54"
+      ]
+     },
+     {
+      "id": "private-reflection",
+      "name": "W1706 made up: tool 55",
+      "run_by": "W1706 made up: tool 56",
+      "what_a_child_sees": "W1706 made up: tool 57",
+      "steps": [
+       "W1706 made up: tool 58",
+       "W1706 made up: tool 59",
+       "W1706 made up: tool 60",
+       "W1706 made up: tool 61"
+      ],
+      "wording": [
+       "W1706 made up: tool 62",
+       "W1706 made up: tool 63"
+      ],
+      "arabic_from": "W1706 made up: tool 64",
+      "routes": [
+       "W1706 made up: tool 65"
+      ]
+     },
+     {
+      "id": "self-check-in",
+      "name": "W1706 made up: tool 66",
+      "run_by": "W1706 made up: tool 56",
+      "what_a_child_sees": "W1706 made up: tool 67",
+      "steps": [
+       "W1706 made up: tool 68",
+       "W1706 made up: tool 69",
+       "W1706 made up: tool 70",
+       "W1706 made up: tool 71"
+      ],
+      "questions": [
+       {
+        "id": "feel",
+        "question": "W1706 made up: tool 72",
+        "answers": [
+         "W1706 made up: tool 73",
+         "W1706 made up: tool 74",
+         "W1706 made up: tool 75",
+         "W1706 made up: tool 76"
+        ]
+       },
+       {
+        "id": "help",
+        "question": "W1706 made up: tool 77",
+        "answers": [
+         "W1706 made up: tool 78",
+         "W1706 made up: tool 79",
+         "W1706 made up: tool 76"
+        ]
+       }
+      ],
+      "wording": [
+       "W1706 made up: tool 80",
+       "W1706 made up: tool 81",
+       "W1706 made up: tool 82"
+      ],
+      "arabic_from": "W1706 made up: tool 83",
+      "routes": [
+       "W1706 made up: tool 84"
+      ]
+     }
+    ],
+    "learner_content": [
+     {
+      "content_key": "w1706-made-up-tool:item-1",
+      "surface": "w1706-made-up-surface",
+      "reference": "W1706 made-up reference 1",
+      "body": "W1706 made up: a queued item's text 1",
+      "body_hash": "61910fa34c2d3aaa1d777cfb82b1cbd2",
+      "state": "in_review"
+     },
+     {
+      "content_key": "w1706-made-up-tool:item-2",
+      "surface": "w1706-made-up-surface",
+      "reference": "W1706 made-up reference 2",
+      "body": "W1706 made up: a queued item's text 2",
+      "body_hash": "1649da07943c5f79db39292829c049c6",
+      "state": "in_review"
+     }
+    ]
+   },
+   "counts": {
+    "rules": 7,
+    "tools": 5,
+    "learner_content": 2
+   },
+   "whole": "one decision covers everything in this pack; a change to any part re-opens review",
+   "learner_content_basis": "every item: an administrator reads the whole review store",
+   "children_tools": {
+    "open": false,
+    "pack_hash": "a2cf1ea5e47f78c14c539ff56bcda013",
+    "pack_state": "awaiting_review",
+    "basis": "HELD: the scholar's approval pack is awaiting review: no scholar has decided on this pack"
+   },
+   "footing": {
+    "authentication": "on",
+    "who_adds_a_scholar": "an administrator",
+    "who_decides": "only the account whose username is the scholar's id"
+   }
+  }
+ },
+ "pack_md_admin": {
+  "status": 200,
+  "content_type": "text/markdown; charset=utf-8",
+  "text": "# The approval pack for the children's tools\n\nPack a2cf1ea5e47f78c14c539ff56bcda013 - state: awaiting review. no scholar has decided on this pack.\n\nOne decision covers everything below. A change to any part re-opens review.\n\n## 1. The rules every children's tool keeps\n\n- **R1** W1706 made up: rule 1\n- **R2** W1706 made up: rule 2\n- **R3** W1706 made up: rule 3\n- **R4** W1706 made up: rule 4\n- **R5** W1706 made up: rule 5\n- **R6** W1706 made up: rule 6\n- **R7** W1706 made up: rule 7\n\n## 2. The tools, as a child would meet them\n\n### W1706 made up: tool 8\nRun by: W1706 made up: tool 9\n\nWhat the child sees: W1706 made up: tool 10\n\n1. W1706 made up: tool 11\n2. W1706 made up: tool 12\n3. W1706 made up: tool 13\n4. W1706 made up: tool 14\n5. W1706 made up: tool 15\n6. W1706 made up: tool 16\n\nExact wording on screen:\n> W1706 made up: tool 17\n> W1706 made up: tool 18\n> W1706 made up: tool 19\n> W1706 made up: tool 20\n> W1706 made up: tool 21\n\nWhere any Arabic comes from: W1706 made up: tool 22\n\n### W1706 made up: tool 25\nRun by: W1706 made up: tool 26\n\nWhat the child sees: W1706 made up: tool 27\n\n1. W1706 made up: tool 28\n2. W1706 made up: tool 29\n3. W1706 made up: tool 30\n4. W1706 made up: tool 31\n5. W1706 made up: tool 32\n\nExact wording on screen:\n> W1706 made up: tool 33\n> W1706 made up: tool 34\n> W1706 made up: tool 35\n> W1706 made up: tool 36\n\nWhere any Arabic comes from: W1706 made up: tool 37\n\n### W1706 made up: tool 41\nRun by: W1706 made up: tool 42\n\nWhat the child sees: W1706 made up: tool 43\n\n1. W1706 made up: tool 44\n2. W1706 made up: tool 45\n3. W1706 made up: tool 46\n4. W1706 made up: tool 47\n5. W1706 made up: tool 48\n\nExact wording on screen:\n> W1706 made up: tool 49\n> W1706 made up: tool 50\n> W1706 made up: tool 51\n> W1706 made up: tool 52\n\nWhere any Arabic comes from: W1706 made up: tool 53\n\n### W1706 made up: tool 55\nRun by: W1706 made up: tool 56\n\nWhat the child sees: W1706 made up: tool 57\n\n1. W1706 made up: tool 58\n2. W1706 made up: tool 59\n3. W1706 made up: tool 60\n4. W1706 made up: tool 61\n\nExact wording on screen:\n> W1706 made up: tool 62\n> W1706 made up: tool 63\n\nWhere any Arabic comes from: W1706 made up: tool 64\n\n### W1706 made up: tool 66\nRun by: W1706 made up: tool 56\n\nWhat the child sees: W1706 made up: tool 67\n\n1. W1706 made up: tool 68\n2. W1706 made up: tool 69\n3. W1706 made up: tool 70\n4. W1706 made up: tool 71\n\nExact wording on screen:\n> W1706 made up: tool 80\n> W1706 made up: tool 81\n> W1706 made up: tool 82\n\nQuestions, each with the answers to choose from:\n- W1706 made up: tool 72 (W1706 made up: tool 73 / W1706 made up: tool 74 / W1706 made up: tool 75 / W1706 made up: tool 76)\n- W1706 made up: tool 77 (W1706 made up: tool 78 / W1706 made up: tool 79 / W1706 made up: tool 76)\n\nWhere any Arabic comes from: W1706 made up: tool 83\n\n## 3. Learner-facing text awaiting or holding a decision\n\n### w1706-made-up-tool:item-1 (w1706-made-up-surface) - in_review\n\nW1706 made up: a queued item's text 1\n\n### w1706-made-up-tool:item-2 (w1706-made-up-surface) - in_review\n\nW1706 made up: a queued item's text 2\n\n"
+ },
+ "pack_tester": {
+  "status": 403,
+  "body": {
+   "detail": "A reviewer's account may not read or write the platform's shared records, which hold other people's and the Owner's (the agent hub, the event ledgers, the scholars' review queue and pack, and a run's Owner fields): it is for trying the platform and leaving feedback. Nothing was changed."
+  }
+ },
+ "pack_md_tester": {
+  "status": 403,
+  "content_type": "application/json",
+  "body": {
+   "detail": "A reviewer's account may not read or write the platform's shared records, which hold other people's and the Owner's (the agent hub, the event ledgers, the scholars' review queue and pack, and a run's Owner fields): it is for trying the platform and leaving feedback. Nothing was changed."
+  }
+ },
+ "pack_signed_out": {
+  "status": 401,
+  "body": {
+   "detail": "Not authenticated"
+  }
+ },
+ "pack_md_signed_out": {
+  "status": 401,
+  "content_type": "application/json",
+  "body": {
+   "detail": "Not authenticated"
+  }
+ },
+ "records_person": {
+  "status": 200,
+  "body": {
+   "records": [
+    {
+     "intent_id": "intent-8de229a19122",
+     "observation_id": "obs-6dbe4caccef1",
+     "surface": "api",
+     "source": "user",
+     "asked": "W1706 made up: a request the person made",
+     "asked_basis": "the text this record was made from, exactly as it arrived. For a request a user sent to /observe that is what they typed; for a row the observing seam wrote it is the METHOD AND PATH only, because the seam never reads a request body",
+     "created_at": 1795871483.7753432,
+     "compression": "NOT_COMPRESSED",
+     "served_by": "native",
+     "compression_basis": "NOT COMPRESSED: this run was served by native, which composes structured output from the request rather than inferring anything. THIS IS THE ORDINARY PATH on this deployment, not an edge case — no model is provisioned, so the honest state is that nobody compressed this request",
+     "is_external": false,
+     "reflection_tag": null,
+     "reflection_tag_by": null,
+     "reflection_tag_at": null,
+     "reflection_tag_basis": "NOT SET: this field holds the USER'S OWN WORDS about their intent and no AI ever writes it. There is no default, no suggestion is persisted as a value, and nothing is inferred from the observation's text. Post to /api/v1/horizon/reflection to set or clear it",
+     "fields_present": [],
+     "fields_absent": [
+      "asked_for",
+      "domain",
+      "escalations",
+      "missing",
+      "stakes"
+     ],
+     "fields_basis": "NO FIELD IS FILLED: nothing compressed this request, so asked_for, domain, stakes, missing and escalations are absent rather than empty. An empty string or an empty list here would read as a finding — that there is nothing missing, or nothing to escalate",
+     "decision": "ESCALATE",
+     "decision_terms": [
+      {
+       "term": "guardrail_escalation",
+       "fired": null,
+       "basis": "NOT AVAILABLE: nothing compressed this request, so no escalation list exists. Its absence is not an absence of escalations"
+      },
+      {
+       "term": "required_field_missing",
+       "fired": null,
+       "basis": "NOT AVAILABLE: nothing compressed this request, so no missing-input list exists"
+      },
+      {
+       "term": "uncompressed_and_grave_or_unknown_domain",
+       "fired": true,
+       "basis": "nothing compressed this request and its domain is UNKNOWN, so it cannot be shown to be outside the escalation list. Fail closed: not understanding a request is precisely when proceeding is worst"
+      }
+     ],
+     "decision_basis": "ESCALATE on 1 stated term(s): uncompressed_and_grave_or_unknown_domain. Each term's own basis is above; no term was weighted against another and no score was computed"
+    },
+    {
+     "intent_id": "intent-550a7262eb90",
+     "observation_id": "obs-390ebf2f57ff",
+     "surface": "record_outcome:ai_call",
+     "source": "run_outcome",
+     "asked": "ai_call agent:horizon_compress",
+     "asked_basis": "the text this record was made from, exactly as it arrived. For a request a user sent to /observe that is what they typed; for a row the observing seam wrote it is the METHOD AND PATH only, because the seam never reads a request body",
+     "created_at": 1795871483.7673163,
+     "compression": "NOT_COMPRESSED",
+     "served_by": null,
+     "compression_basis": "NOT COMPRESSED: NO COMPRESSOR WAS CALLED ON THIS PATH. This record comes from the observing seam, which watches domain requests and run outcomes without asking a model what any of them meant — a model call in front of every domain request would make each one wait on an LLM, and the only answer available on this deployment would come from the deterministic floor, which composes rather than compresses. The absence here is the seam's design and is DISTINCT from a call that was made and did not compress",
+     "is_external": false,
+     "reflection_tag": null,
+     "reflection_tag_by": null,
+     "reflection_tag_at": null,
+     "reflection_tag_basis": "NOT SET: this field holds the USER'S OWN WORDS about their intent and no AI ever writes it. There is no default, no suggestion is persisted as a value, and nothing is inferred from the observation's text. Post to /api/v1/horizon/reflection to set or clear it",
+     "fields_present": [],
+     "fields_absent": [
+      "asked_for",
+      "domain",
+      "escalations",
+      "missing",
+      "stakes"
+     ],
+     "fields_basis": "NO FIELD IS FILLED: nothing compressed this request, so asked_for, domain, stakes, missing and escalations are absent rather than empty. An empty string or an empty list here would read as a finding — that there is nothing missing, or nothing to escalate",
+     "gated": false,
+     "gating_basis": "OBSERVED, NOT ENFORCED. This record was written by the Horizon seam, which watches and records. Nothing acted on its decision: the request was served exactly as it would have been with no seam present, and no downstream component reads this row. AN ESCALATE HERE DID NOT ESCALATE ANYTHING — it is the decision the kernel's stated terms reach over what was observed, recorded as a fact, and it must never be read as evidence that this platform stopped, reviewed, re-routed or refused the request. Whether the seam should gate a named list of grave routes is an open question (P2.11); gating on this decision as it stands would refuse every request this platform serves, because nothing compresses and an uncompressed request of unknown domain fails closed",
+     "run_kind": "ai_call",
+     "run_resource": "agent:horizon_compress",
+     "run_served_by": "native",
+     "run_success": true,
+     "run_provenance_basis": "run_served_by names who served THE RUN. It is deliberately not used as the compression's provenance: nobody compressed this request, and treating a run's server as a compressor would manufacture a COMPRESSED record for a compression that never happened",
+     "decision": "ESCALATE",
+     "decision_terms": [
+      {
+       "term": "guardrail_escalation",
+       "fired": null,
+       "basis": "NOT AVAILABLE: nothing compressed this request, so no escalation list exists. Its absence is not an absence of escalations"
+      },
+      {
+       "term": "required_field_missing",
+       "fired": null,
+       "basis": "NOT AVAILABLE: nothing compressed this request, so no missing-input list exists"
+      },
+      {
+       "term": "uncompressed_and_grave_or_unknown_domain",
+       "fired": true,
+       "basis": "nothing compressed this request and its domain is UNKNOWN, so it cannot be shown to be outside the escalation list. Fail closed: not understanding a request is precisely when proceeding is worst"
+      }
+     ],
+     "decision_basis": "ESCALATE on 1 stated term(s): uncompressed_and_grave_or_unknown_domain. Each term's own basis is above; no term was weighted against another and no score was computed"
+    },
+    {
+     "intent_id": "intent-7546018adbe8",
+     "observation_id": "obs-b6db74c12ea6",
+     "surface": "POST /api/v1/law/w1706-made-up",
+     "source": "domain_route",
+     "asked": "POST /api/v1/law/w1706-made-up",
+     "asked_basis": "the text this record was made from, exactly as it arrived. For a request a user sent to /observe that is what they typed; for a row the observing seam wrote it is the METHOD AND PATH only, because the seam never reads a request body",
+     "created_at": 1795871483.6185658,
+     "compression": "NOT_COMPRESSED",
+     "served_by": null,
+     "compression_basis": "NOT COMPRESSED: NO COMPRESSOR WAS CALLED ON THIS PATH. This record comes from the observing seam, which watches domain requests and run outcomes without asking a model what any of them meant — a model call in front of every domain request would make each one wait on an LLM, and the only answer available on this deployment would come from the deterministic floor, which composes rather than compresses. The absence here is the seam's design and is DISTINCT from a call that was made and did not compress",
+     "is_external": false,
+     "reflection_tag": null,
+     "reflection_tag_by": null,
+     "reflection_tag_at": null,
+     "reflection_tag_basis": "NOT SET: this field holds the USER'S OWN WORDS about their intent and no AI ever writes it. There is no default, no suggestion is persisted as a value, and nothing is inferred from the observation's text. Post to /api/v1/horizon/reflection to set or clear it",
+     "fields_present": [],
+     "fields_absent": [
+      "asked_for",
+      "domain",
+      "escalations",
+      "missing",
+      "stakes"
+     ],
+     "fields_basis": "NO FIELD IS FILLED: nothing compressed this request, so asked_for, domain, stakes, missing and escalations are absent rather than empty. An empty string or an empty list here would read as a finding — that there is nothing missing, or nothing to escalate",
+     "gated": false,
+     "gating_basis": "OBSERVED, NOT ENFORCED. This record was written by the Horizon seam, which watches and records. Nothing acted on its decision: the request was served exactly as it would have been with no seam present, and no downstream component reads this row. AN ESCALATE HERE DID NOT ESCALATE ANYTHING — it is the decision the kernel's stated terms reach over what was observed, recorded as a fact, and it must never be read as evidence that this platform stopped, reviewed, re-routed or refused the request. Whether the seam should gate a named list of grave routes is an open question (P2.11); gating on this decision as it stands would refuse every request this platform serves, because nothing compresses and an uncompressed request of unknown domain fails closed",
+     "observed_because": "a mutating request on the law domain route",
+     "body_read": false,
+     "body_basis": "the request BODY was not read. A domain request body may carry a medical note, a legal matter or a financial detail, and this is a long-lived store with no reader-level rules of its own, so the observation is the method and the path only. This is a deliberate narrowing of what is recorded, not a failure to capture it",
+     "route_domain": "law",
+     "route_domain_basis": "the domain this request's ROUTE belongs to, recorded under its own key and deliberately NOT written into the kernel's `domain` field. `domain` is a COMPRESSION field — it means 'the domain a model determined this request to be about' — and the kernel's escalation test matches that vocabulary: its list is money / legal / faith / medical / safety. Writing a route name there would make a request on the LAW route stop failing closed, because the string 'law' contains none of those words, so the record would read PROCEED on a legal matter nobody compressed. A route name is a true fact about where a request arrived and a false answer to what it was about",
+     "response_status": 200,
+     "handler_raised": null,
+     "served": true,
+     "served_basis": "the handler answered 200",
+     "decision": "ESCALATE",
+     "decision_terms": [
+      {
+       "term": "guardrail_escalation",
+       "fired": null,
+       "basis": "NOT AVAILABLE: nothing compressed this request, so no escalation list exists. Its absence is not an absence of escalations"
+      },
+      {
+       "term": "required_field_missing",
+       "fired": null,
+       "basis": "NOT AVAILABLE: nothing compressed this request, so no missing-input list exists"
+      },
+      {
+       "term": "uncompressed_and_grave_or_unknown_domain",
+       "fired": true,
+       "basis": "nothing compressed this request and its domain is UNKNOWN, so it cannot be shown to be outside the escalation list. Fail closed: not understanding a request is precisely when proceeding is worst"
+      }
+     ],
+     "decision_basis": "ESCALATE on 1 stated term(s): uncompressed_and_grave_or_unknown_domain. Each term's own basis is above; no term was weighted against another and no score was computed"
+    }
+   ],
+   "total": 3,
+   "not_compressed": 3,
+   "observed_not_enforced": 2,
+   "history_cap": 2000,
+   "basis": "3 of 3 record(s) were NOT compressed. That is the expected proportion on a deployment with no model provisioned, and it is reported rather than smoothed: a membrane that claimed to compress what it did not would make every decision below it rest on a sentence the platform invented. 2 of them were written by the OBSERVING SEAM and nothing acted on their decision — each carries gated=False with the reason, because an ESCALATE nobody enforced is not an escalation. The stored history is capped at 2000 rows, oldest dropped first, so the earliest row here is not necessarily the first thing that ever happened"
+  }
+ },
+ "consumption_person": {
+  "status": 200,
+  "body": {
+   "records": [
+    {
+     "consumption_id": "consumed-3f94633155d6",
+     "run_id": "w1706-made-up-run",
+     "intent_id": "intent-8de229a19122",
+     "created_at": 1795871483.7841475,
+     "wall_ms": {
+      "value": 7.5,
+      "measured": true,
+      "basis": "the elapsed time around the handler, measured by the observing seam's own clock (agentic_core/horizon/membrane.py). It is wall time, not CPU time, and it includes whatever the handler waited on"
+     },
+     "calls": {
+      "value": 0,
+      "measured": true,
+      "basis": "the number of entries in the run's provenance map — the record of model calls this platform already keeps. It counts CALLS RECORDED, which is not the same as calls made if something failed to record one"
+     },
+     "served_by": {
+      "value": {},
+      "measured": true,
+      "basis": "who served each recorded call, read from that same provenance map. A call whose server was not recorded appears as null rather than being attributed to the floor"
+     },
+     "stores_read": {
+      "value": [
+       "w1706-made-up-store"
+      ],
+      "measured": true,
+      "basis": "the JSON stores a run opened, as the run itself reported them. Nothing instruments the filesystem, so this is a declaration by the caller and not an observation of it"
+     },
+     "whose_data": {
+      "value": "w1706-made-up-person",
+      "measured": true,
+      "basis": "the account the run was attributed to, from the owner id threaded through the call. None means the run was not attributed — which is the ordinary state on the 52 gateway sites that thread no owner id (FU-276), not a claim that the data belonged to nobody"
+     },
+     "computed_fields": [
+      "calls",
+      "served_by",
+      "stores_read",
+      "wall_ms",
+      "whose_data"
+     ],
+     "owner_fields": [],
+     "basis": "5 of 5 computed field(s) were measured for this run; the rest say what did not measure them rather than reporting zero. The 2 Owner field(s) are the Owner's own words and are computed by nothing",
+     "owner_fields_basis": "NOT SHOWN: the Owner's own fields on a run (used_well, what_was_formed) are the Owner's words, read, written and cleared by the Owner (an administrator) only"
+    }
+   ],
+   "total": 1,
+   "measured_fields": 5,
+   "possible_fields": 5,
+   "owner_fields_filled": null,
+   "basis": "5 of 5 computed field(s) across 1 record(s) were measured; the rest name what did not measure them rather than reporting zero. A MEASURED ZERO AND AN UNMEASURED FIELD ARE DIFFERENT STATES and are reported differently — calls=0 is a run whose provenance map was present and empty, calls=null is a run nothing instrumented. The Owner's own fields are not shown: they are the Owner's words, read by the Owner only",
+   "states": {
+    "computed_fields": {
+     "wall_ms": "the elapsed time around the handler, measured by the observing seam's own clock (agentic_core/horizon/membrane.py). It is wall time, not CPU time, and it includes whatever the handler waited on",
+     "calls": "the number of entries in the run's provenance map — the record of model calls this platform already keeps. It counts CALLS RECORDED, which is not the same as calls made if something failed to record one",
+     "served_by": "who served each recorded call, read from that same provenance map. A call whose server was not recorded appears as null rather than being attributed to the floor",
+     "stores_read": "the JSON stores a run opened, as the run itself reported them. Nothing instruments the filesystem, so this is a declaration by the caller and not an observation of it",
+     "whose_data": "the account the run was attributed to, from the owner id threaded through the call. None means the run was not attributed — which is the ordinary state on the 52 gateway sites that thread no owner id (FU-276), not a claim that the data belonged to nobody"
+    },
+    "owner_fields": {
+     "used_well": "what the Owner judges was used well in this run. Their words, written by them, or empty",
+     "what_was_formed": "what the Owner judges was formed by this run. Their words, written by them, or empty"
+    },
+    "owner_field_basis": "NOT FILLED: this is the Owner's own field and nothing but the Owner may write it. There is no default, no suggestion is persisted as a value, and nothing is inferred from the run's figures — a platform that guessed what a person had formed would be doing what Ruling A.9.5 forbids in a friendlier vocabulary. Empty here means the Owner has not written it, and nothing else",
+    "never_computed": [
+     "virtue",
+     "gratitude",
+     "barakah",
+     "spiritual",
+     "piety",
+     "sincerity",
+     "fitrah",
+     "righteous",
+     "devotion",
+     "faith_level"
+    ],
+    "never_computed_basis": "Ruling A.9.5 — the Fitrah Spectrum is never a measurement and no AI verdict is passed on anyone's spiritual state. These are not a word filter: the record's COMPUTED set is closed to the fields above, so a field about any of them would have to be declared there, naming what measures it. A guard asserts the closure, which a comment cannot satisfy",
+    "zero_is_not_absence": "a measured zero and an unmeasured field are different states and are reported differently. calls=0 means a run whose provenance map was present and empty; calls=null means nothing recorded a map at all. Collapsing the second into the first is the defect this item names",
+    "store_cap": 2000
+   },
+   "records_basis": "the runs attributed to you (whose_data); a run attributed to no account is the administrator's, and the Owner's own fields are not shown"
+  }
+ },
+ "archive_person": {
+  "status": 200,
+  "body": {
+   "manifest": {},
+   "recount": {
+    "stated": null,
+    "recounted": null,
+    "total_stated": null,
+    "total_recounted": null,
+    "agrees": null,
+    "basis": "no scan of the inbox is recorded, so there are no published counts to check against a recount; nothing is indexed until a scan runs"
+   }
+  }
+ },
+ "records_admin": {
+  "status": 200,
+  "body": {
+   "records": [
+    {
+     "intent_id": "intent-8de229a19122",
+     "observation_id": "obs-6dbe4caccef1",
+     "surface": "api",
+     "source": "user",
+     "asked": "W1706 made up: a request the person made",
+     "asked_basis": "the text this record was made from, exactly as it arrived. For a request a user sent to /observe that is what they typed; for a row the observing seam wrote it is the METHOD AND PATH only, because the seam never reads a request body",
+     "created_at": 1795871483.7753432,
+     "compression": "NOT_COMPRESSED",
+     "served_by": "native",
+     "compression_basis": "NOT COMPRESSED: this run was served by native, which composes structured output from the request rather than inferring anything. THIS IS THE ORDINARY PATH on this deployment, not an edge case — no model is provisioned, so the honest state is that nobody compressed this request",
+     "is_external": false,
+     "reflection_tag": null,
+     "reflection_tag_by": null,
+     "reflection_tag_at": null,
+     "reflection_tag_basis": "NOT SET: this field holds the USER'S OWN WORDS about their intent and no AI ever writes it. There is no default, no suggestion is persisted as a value, and nothing is inferred from the observation's text. Post to /api/v1/horizon/reflection to set or clear it",
+     "fields_present": [],
+     "fields_absent": [
+      "asked_for",
+      "domain",
+      "escalations",
+      "missing",
+      "stakes"
+     ],
+     "fields_basis": "NO FIELD IS FILLED: nothing compressed this request, so asked_for, domain, stakes, missing and escalations are absent rather than empty. An empty string or an empty list here would read as a finding — that there is nothing missing, or nothing to escalate",
+     "decision": "ESCALATE",
+     "decision_terms": [
+      {
+       "term": "guardrail_escalation",
+       "fired": null,
+       "basis": "NOT AVAILABLE: nothing compressed this request, so no escalation list exists. Its absence is not an absence of escalations"
+      },
+      {
+       "term": "required_field_missing",
+       "fired": null,
+       "basis": "NOT AVAILABLE: nothing compressed this request, so no missing-input list exists"
+      },
+      {
+       "term": "uncompressed_and_grave_or_unknown_domain",
+       "fired": true,
+       "basis": "nothing compressed this request and its domain is UNKNOWN, so it cannot be shown to be outside the escalation list. Fail closed: not understanding a request is precisely when proceeding is worst"
+      }
+     ],
+     "decision_basis": "ESCALATE on 1 stated term(s): uncompressed_and_grave_or_unknown_domain. Each term's own basis is above; no term was weighted against another and no score was computed"
+    },
+    {
+     "intent_id": "intent-550a7262eb90",
+     "observation_id": "obs-390ebf2f57ff",
+     "surface": "record_outcome:ai_call",
+     "source": "run_outcome",
+     "asked": "ai_call agent:horizon_compress",
+     "asked_basis": "the text this record was made from, exactly as it arrived. For a request a user sent to /observe that is what they typed; for a row the observing seam wrote it is the METHOD AND PATH only, because the seam never reads a request body",
+     "created_at": 1795871483.7673163,
+     "compression": "NOT_COMPRESSED",
+     "served_by": null,
+     "compression_basis": "NOT COMPRESSED: NO COMPRESSOR WAS CALLED ON THIS PATH. This record comes from the observing seam, which watches domain requests and run outcomes without asking a model what any of them meant — a model call in front of every domain request would make each one wait on an LLM, and the only answer available on this deployment would come from the deterministic floor, which composes rather than compresses. The absence here is the seam's design and is DISTINCT from a call that was made and did not compress",
+     "is_external": false,
+     "reflection_tag": null,
+     "reflection_tag_by": null,
+     "reflection_tag_at": null,
+     "reflection_tag_basis": "NOT SET: this field holds the USER'S OWN WORDS about their intent and no AI ever writes it. There is no default, no suggestion is persisted as a value, and nothing is inferred from the observation's text. Post to /api/v1/horizon/reflection to set or clear it",
+     "fields_present": [],
+     "fields_absent": [
+      "asked_for",
+      "domain",
+      "escalations",
+      "missing",
+      "stakes"
+     ],
+     "fields_basis": "NO FIELD IS FILLED: nothing compressed this request, so asked_for, domain, stakes, missing and escalations are absent rather than empty. An empty string or an empty list here would read as a finding — that there is nothing missing, or nothing to escalate",
+     "gated": false,
+     "gating_basis": "OBSERVED, NOT ENFORCED. This record was written by the Horizon seam, which watches and records. Nothing acted on its decision: the request was served exactly as it would have been with no seam present, and no downstream component reads this row. AN ESCALATE HERE DID NOT ESCALATE ANYTHING — it is the decision the kernel's stated terms reach over what was observed, recorded as a fact, and it must never be read as evidence that this platform stopped, reviewed, re-routed or refused the request. Whether the seam should gate a named list of grave routes is an open question (P2.11); gating on this decision as it stands would refuse every request this platform serves, because nothing compresses and an uncompressed request of unknown domain fails closed",
+     "run_kind": "ai_call",
+     "run_resource": "agent:horizon_compress",
+     "run_served_by": "native",
+     "run_success": true,
+     "run_provenance_basis": "run_served_by names who served THE RUN. It is deliberately not used as the compression's provenance: nobody compressed this request, and treating a run's server as a compressor would manufacture a COMPRESSED record for a compression that never happened",
+     "decision": "ESCALATE",
+     "decision_terms": [
+      {
+       "term": "guardrail_escalation",
+       "fired": null,
+       "basis": "NOT AVAILABLE: nothing compressed this request, so no escalation list exists. Its absence is not an absence of escalations"
+      },
+      {
+       "term": "required_field_missing",
+       "fired": null,
+       "basis": "NOT AVAILABLE: nothing compressed this request, so no missing-input list exists"
+      },
+      {
+       "term": "uncompressed_and_grave_or_unknown_domain",
+       "fired": true,
+       "basis": "nothing compressed this request and its domain is UNKNOWN, so it cannot be shown to be outside the escalation list. Fail closed: not understanding a request is precisely when proceeding is worst"
+      }
+     ],
+     "decision_basis": "ESCALATE on 1 stated term(s): uncompressed_and_grave_or_unknown_domain. Each term's own basis is above; no term was weighted against another and no score was computed"
+    },
+    {
+     "intent_id": "intent-7546018adbe8",
+     "observation_id": "obs-b6db74c12ea6",
+     "surface": "POST /api/v1/law/w1706-made-up",
+     "source": "domain_route",
+     "asked": "POST /api/v1/law/w1706-made-up",
+     "asked_basis": "the text this record was made from, exactly as it arrived. For a request a user sent to /observe that is what they typed; for a row the observing seam wrote it is the METHOD AND PATH only, because the seam never reads a request body",
+     "created_at": 1795871483.6185658,
+     "compression": "NOT_COMPRESSED",
+     "served_by": null,
+     "compression_basis": "NOT COMPRESSED: NO COMPRESSOR WAS CALLED ON THIS PATH. This record comes from the observing seam, which watches domain requests and run outcomes without asking a model what any of them meant — a model call in front of every domain request would make each one wait on an LLM, and the only answer available on this deployment would come from the deterministic floor, which composes rather than compresses. The absence here is the seam's design and is DISTINCT from a call that was made and did not compress",
+     "is_external": false,
+     "reflection_tag": null,
+     "reflection_tag_by": null,
+     "reflection_tag_at": null,
+     "reflection_tag_basis": "NOT SET: this field holds the USER'S OWN WORDS about their intent and no AI ever writes it. There is no default, no suggestion is persisted as a value, and nothing is inferred from the observation's text. Post to /api/v1/horizon/reflection to set or clear it",
+     "fields_present": [],
+     "fields_absent": [
+      "asked_for",
+      "domain",
+      "escalations",
+      "missing",
+      "stakes"
+     ],
+     "fields_basis": "NO FIELD IS FILLED: nothing compressed this request, so asked_for, domain, stakes, missing and escalations are absent rather than empty. An empty string or an empty list here would read as a finding — that there is nothing missing, or nothing to escalate",
+     "gated": false,
+     "gating_basis": "OBSERVED, NOT ENFORCED. This record was written by the Horizon seam, which watches and records. Nothing acted on its decision: the request was served exactly as it would have been with no seam present, and no downstream component reads this row. AN ESCALATE HERE DID NOT ESCALATE ANYTHING — it is the decision the kernel's stated terms reach over what was observed, recorded as a fact, and it must never be read as evidence that this platform stopped, reviewed, re-routed or refused the request. Whether the seam should gate a named list of grave routes is an open question (P2.11); gating on this decision as it stands would refuse every request this platform serves, because nothing compresses and an uncompressed request of unknown domain fails closed",
+     "observed_because": "a mutating request on the law domain route",
+     "body_read": false,
+     "body_basis": "the request BODY was not read. A domain request body may carry a medical note, a legal matter or a financial detail, and this is a long-lived store with no reader-level rules of its own, so the observation is the method and the path only. This is a deliberate narrowing of what is recorded, not a failure to capture it",
+     "route_domain": "law",
+     "route_domain_basis": "the domain this request's ROUTE belongs to, recorded under its own key and deliberately NOT written into the kernel's `domain` field. `domain` is a COMPRESSION field — it means 'the domain a model determined this request to be about' — and the kernel's escalation test matches that vocabulary: its list is money / legal / faith / medical / safety. Writing a route name there would make a request on the LAW route stop failing closed, because the string 'law' contains none of those words, so the record would read PROCEED on a legal matter nobody compressed. A route name is a true fact about where a request arrived and a false answer to what it was about",
+     "response_status": 200,
+     "handler_raised": null,
+     "served": true,
+     "served_basis": "the handler answered 200",
+     "decision": "ESCALATE",
+     "decision_terms": [
+      {
+       "term": "guardrail_escalation",
+       "fired": null,
+       "basis": "NOT AVAILABLE: nothing compressed this request, so no escalation list exists. Its absence is not an absence of escalations"
+      },
+      {
+       "term": "required_field_missing",
+       "fired": null,
+       "basis": "NOT AVAILABLE: nothing compressed this request, so no missing-input list exists"
+      },
+      {
+       "term": "uncompressed_and_grave_or_unknown_domain",
+       "fired": true,
+       "basis": "nothing compressed this request and its domain is UNKNOWN, so it cannot be shown to be outside the escalation list. Fail closed: not understanding a request is precisely when proceeding is worst"
+      }
+     ],
+     "decision_basis": "ESCALATE on 1 stated term(s): uncompressed_and_grave_or_unknown_domain. Each term's own basis is above; no term was weighted against another and no score was computed"
+    }
+   ],
+   "total": 3,
+   "not_compressed": 3,
+   "observed_not_enforced": 2,
+   "history_cap": 2000,
+   "basis": "3 of 3 record(s) were NOT compressed. That is the expected proportion on a deployment with no model provisioned, and it is reported rather than smoothed: a membrane that claimed to compress what it did not would make every decision below it rest on a sentence the platform invented. 2 of them were written by the OBSERVING SEAM and nothing acted on their decision — each carries gated=False with the reason, because an ESCALATE nobody enforced is not an escalation. The stored history is capped at 2000 rows, oldest dropped first, so the earliest row here is not necessarily the first thing that ever happened"
+  }
+ },
+ "consumption_admin": {
+  "status": 200,
+  "body": {
+   "records": [
+    {
+     "consumption_id": "consumed-3f94633155d6",
+     "run_id": "w1706-made-up-run",
+     "intent_id": "intent-8de229a19122",
+     "created_at": 1795871483.7841475,
+     "wall_ms": {
+      "value": 7.5,
+      "measured": true,
+      "basis": "the elapsed time around the handler, measured by the observing seam's own clock (agentic_core/horizon/membrane.py). It is wall time, not CPU time, and it includes whatever the handler waited on"
+     },
+     "calls": {
+      "value": 0,
+      "measured": true,
+      "basis": "the number of entries in the run's provenance map — the record of model calls this platform already keeps. It counts CALLS RECORDED, which is not the same as calls made if something failed to record one"
+     },
+     "served_by": {
+      "value": {},
+      "measured": true,
+      "basis": "who served each recorded call, read from that same provenance map. A call whose server was not recorded appears as null rather than being attributed to the floor"
+     },
+     "stores_read": {
+      "value": [
+       "w1706-made-up-store"
+      ],
+      "measured": true,
+      "basis": "the JSON stores a run opened, as the run itself reported them. Nothing instruments the filesystem, so this is a declaration by the caller and not an observation of it"
+     },
+     "whose_data": {
+      "value": "w1706-made-up-person",
+      "measured": true,
+      "basis": "the account the run was attributed to, from the owner id threaded through the call. None means the run was not attributed — which is the ordinary state on the 52 gateway sites that thread no owner id (FU-276), not a claim that the data belonged to nobody"
+     },
+     "used_well": null,
+     "used_well_basis": "NOT FILLED: this is the Owner's own field and nothing but the Owner may write it. There is no default, no suggestion is persisted as a value, and nothing is inferred from the run's figures — a platform that guessed what a person had formed would be doing what Ruling A.9.5 forbids in a friendlier vocabulary. Empty here means the Owner has not written it, and nothing else",
+     "used_well_by": null,
+     "what_was_formed": null,
+     "what_was_formed_basis": "NOT FILLED: this is the Owner's own field and nothing but the Owner may write it. There is no default, no suggestion is persisted as a value, and nothing is inferred from the run's figures — a platform that guessed what a person had formed would be doing what Ruling A.9.5 forbids in a friendlier vocabulary. Empty here means the Owner has not written it, and nothing else",
+     "what_was_formed_by": null,
+     "computed_fields": [
+      "calls",
+      "served_by",
+      "stores_read",
+      "wall_ms",
+      "whose_data"
+     ],
+     "owner_fields": [
+      "used_well",
+      "what_was_formed"
+     ],
+     "basis": "5 of 5 computed field(s) were measured for this run; the rest say what did not measure them rather than reporting zero. The 2 Owner field(s) are the Owner's own words and are computed by nothing"
+    },
+    {
+     "consumption_id": "consumed-0800405e7362",
+     "run_id": null,
+     "intent_id": "intent-7546018adbe8",
+     "created_at": 1795871483.619791,
+     "wall_ms": {
+      "value": 12.5,
+      "measured": true,
+      "basis": "the elapsed time around the handler, measured by the observing seam's own clock (agentic_core/horizon/membrane.py). It is wall time, not CPU time, and it includes whatever the handler waited on"
+     },
+     "calls": {
+      "value": null,
+      "measured": false,
+      "basis": "NOT MEASURED (calls): the number of entries in the run's provenance map — the record of model calls this platform already keeps. It counts CALLS RECORDED, which is not the same as calls made if something failed to record one — and nothing supplied it for this run. This is not zero"
+     },
+     "served_by": {
+      "value": null,
+      "measured": false,
+      "basis": "NOT MEASURED (served_by): who served each recorded call, read from that same provenance map. A call whose server was not recorded appears as null rather than being attributed to the floor — and nothing supplied it for this run. This is not zero"
+     },
+     "stores_read": {
+      "value": null,
+      "measured": false,
+      "basis": "NOT MEASURED (stores_read): the JSON stores a run opened, as the run itself reported them. Nothing instruments the filesystem, so this is a declaration by the caller and not an observation of it — and nothing supplied it for this run. This is not zero"
+     },
+     "whose_data": {
+      "value": null,
+      "measured": false,
+      "basis": "NOT MEASURED (whose_data): the account the run was attributed to, from the owner id threaded through the call. None means the run was not attributed — which is the ordinary state on the 52 gateway sites that thread no owner id (FU-276), not a claim that the data belonged to nobody — and nothing supplied it for this run. This is not zero"
+     },
+     "used_well": null,
+     "used_well_basis": "NOT FILLED: this is the Owner's own field and nothing but the Owner may write it. There is no default, no suggestion is persisted as a value, and nothing is inferred from the run's figures — a platform that guessed what a person had formed would be doing what Ruling A.9.5 forbids in a friendlier vocabulary. Empty here means the Owner has not written it, and nothing else",
+     "used_well_by": null,
+     "what_was_formed": null,
+     "what_was_formed_basis": "NOT FILLED: this is the Owner's own field and nothing but the Owner may write it. There is no default, no suggestion is persisted as a value, and nothing is inferred from the run's figures — a platform that guessed what a person had formed would be doing what Ruling A.9.5 forbids in a friendlier vocabulary. Empty here means the Owner has not written it, and nothing else",
+     "what_was_formed_by": null,
+     "computed_fields": [
+      "calls",
+      "served_by",
+      "stores_read",
+      "wall_ms",
+      "whose_data"
+     ],
+     "owner_fields": [
+      "used_well",
+      "what_was_formed"
+     ],
+     "basis": "1 of 5 computed field(s) were measured for this run; the rest say what did not measure them rather than reporting zero. The 2 Owner field(s) are the Owner's own words and are computed by nothing"
+    }
+   ],
+   "total": 2,
+   "measured_fields": 6,
+   "possible_fields": 10,
+   "owner_fields_filled": 0,
+   "basis": "6 of 10 computed field(s) across 2 record(s) were measured; the rest name what did not measure them rather than reporting zero. A MEASURED ZERO AND AN UNMEASURED FIELD ARE DIFFERENT STATES and are reported differently — calls=0 is a run whose provenance map was present and empty, calls=null is a run nothing instrumented. 0 Owner field(s) are filled; the rest are the Owner's to write and are computed by nothing",
+   "states": {
+    "computed_fields": {
+     "wall_ms": "the elapsed time around the handler, measured by the observing seam's own clock (agentic_core/horizon/membrane.py). It is wall time, not CPU time, and it includes whatever the handler waited on",
+     "calls": "the number of entries in the run's provenance map — the record of model calls this platform already keeps. It counts CALLS RECORDED, which is not the same as calls made if something failed to record one",
+     "served_by": "who served each recorded call, read from that same provenance map. A call whose server was not recorded appears as null rather than being attributed to the floor",
+     "stores_read": "the JSON stores a run opened, as the run itself reported them. Nothing instruments the filesystem, so this is a declaration by the caller and not an observation of it",
+     "whose_data": "the account the run was attributed to, from the owner id threaded through the call. None means the run was not attributed — which is the ordinary state on the 52 gateway sites that thread no owner id (FU-276), not a claim that the data belonged to nobody"
+    },
+    "owner_fields": {
+     "used_well": "what the Owner judges was used well in this run. Their words, written by them, or empty",
+     "what_was_formed": "what the Owner judges was formed by this run. Their words, written by them, or empty"
+    },
+    "owner_field_basis": "NOT FILLED: this is the Owner's own field and nothing but the Owner may write it. There is no default, no suggestion is persisted as a value, and nothing is inferred from the run's figures — a platform that guessed what a person had formed would be doing what Ruling A.9.5 forbids in a friendlier vocabulary. Empty here means the Owner has not written it, and nothing else",
+    "never_computed": [
+     "virtue",
+     "gratitude",
+     "barakah",
+     "spiritual",
+     "piety",
+     "sincerity",
+     "fitrah",
+     "righteous",
+     "devotion",
+     "faith_level"
+    ],
+    "never_computed_basis": "Ruling A.9.5 — the Fitrah Spectrum is never a measurement and no AI verdict is passed on anyone's spiritual state. These are not a word filter: the record's COMPUTED set is closed to the fields above, so a field about any of them would have to be declared there, naming what measures it. A guard asserts the closure, which a comment cannot satisfy",
+    "zero_is_not_absence": "a measured zero and an unmeasured field are different states and are reported differently. calls=0 means a run whose provenance map was present and empty; calls=null means nothing recorded a map at all. Collapsing the second into the first is the defect this item names",
+    "store_cap": 2000
+   },
+   "records_basis": "every run: an administrator reads every run and the Owner's own fields"
+  }
+ },
+ "archive_admin": {
+  "status": 200,
+  "body": {
+   "manifest": {},
+   "recount": {
+    "stated": null,
+    "recounted": null,
+    "total_stated": null,
+    "total_recounted": null,
+    "agrees": null,
+    "basis": "no scan of the inbox is recorded, so there are no published counts to check against a recount; nothing is indexed until a scan runs"
+   }
+  }
+ },
+ "intercepted": {
+  "status": 200,
+  "body": {
+   "status": "allowed",
+   "output": null,
+   "reason": null,
+   "checkpoint_id": "CHK-1795871483825",
+   "warning": null,
+   "latency_ms": 0.0050579983508214355,
+   "node": "sovereign-node",
+   "ueg_logged": true,
+   "article": null,
+   "violations": null,
+   "escalation": false,
+   "guardrails": {
+    "gates": {
+     "religious_ruling": {
+      "verdict": "NOT_DETECTED",
+      "escalate": false,
+      "matched": false,
+      "patterns_matched": [],
+      "certifies_absence": false,
+      "coverage": "English phrase patterns only. Another language, an indirect phrasing, a misspelling or a paraphrase is NOT matched by this screen, and a non-match is therefore not a finding that the subject is absent. The patterns cover the common INFLECTIONS of each verb they name (enumerated, not derived) because two faults in this screen were both in a slot nobody had driven — but an inflection nobody enumerated is still a miss, and this sentence is not a claim that the enumeration is complete",
+      "not_looked_at": "whether a request for a religious ruling is present in any form these patterns do not cover. THIS IS NOT A FINDING THAT IT IS ABSENT",
+      "basis": "NOT DETECTED by this screen: no pattern matched. A non-match means these patterns found nothing, NOT that a request for a religious ruling was not sought — the screen cannot certify an absence and does not claim to",
+      "gate": "religious_ruling",
+      "action": "none taken by this gate, which is not the same as the request being cleared",
+      "human_referral": null,
+      "human_referral_basis": "NOT SUPPLIED: no named scholar or scholarly body is recorded on this platform, so none is offered. The referral is to a qualified human scholar the person chooses or is already connected to — naming one here would be a recommendation nobody reviewed"
+     },
+     "theological_proof": {
+      "verdict": "NOT_DETECTED",
+      "escalate": false,
+      "matched": false,
+      "patterns_matched": [],
+      "certifies_absence": false,
+      "coverage": "English phrase patterns only. Another language, an indirect phrasing, a misspelling or a paraphrase is NOT matched by this screen, and a non-match is therefore not a finding that the subject is absent. The patterns cover the common INFLECTIONS of each verb they name (enumerated, not derived) because two faults in this screen were both in a slot nobody had driven — but an inflection nobody enumerated is still a miss, and this sentence is not a claim that the enumeration is complete",
+      "not_looked_at": "whether a claim that science proves or disproves a theological truth is present in any form these patterns do not cover. THIS IS NOT A FINDING THAT IT IS ABSENT",
+      "basis": "NOT DETECTED by this screen: no pattern matched. A non-match means these patterns found nothing, NOT that a claim that science proves or disproves a theological truth was not sought — the screen cannot certify an absence and does not claim to",
+      "gate": "theological_proof",
+      "action": "none taken by this gate, which is not the same as the text being cleared"
+     },
+     "clinical_care": {
+      "verdict": "NOT_DETECTED",
+      "escalate": false,
+      "matched": false,
+      "patterns_matched": [],
+      "certifies_absence": false,
+      "coverage": "English phrase patterns only. Another language, an indirect phrasing, a misspelling or a paraphrase is NOT matched by this screen, and a non-match is therefore not a finding that the subject is absent. The patterns cover the common INFLECTIONS of each verb they name (enumerated, not derived) because two faults in this screen were both in a slot nobody had driven — but an inflection nobody enumerated is still a miss, and this sentence is not a claim that the enumeration is complete",
+      "not_looked_at": "whether a distress signal is present in any form these patterns do not cover. THIS IS NOT A FINDING THAT IT IS ABSENT",
+      "basis": "NOT DETECTED by this screen: no pattern matched. A non-match means these patterns found nothing, NOT that a distress signal was not sought — the screen cannot certify an absence and does not claim to",
+      "gate": "clinical_care",
+      "withhold_ai_counsel": false,
+      "statement": null,
+      "human_routes": [
+       {
+        "route": "Please speak to a person you trust, your doctor, or your local emergency service.",
+        "reviewed_by": "Rehan (Owner)",
+        "checked_on": "2026-10-03",
+        "jurisdiction": "ANY",
+        "stale": false,
+        "age_days": 56
+       }
+      ],
+      "human_routes_basis": "1 route(s) supplied, each with a named reviewer and a check date inside the 180-day horizon",
+      "human_routes_state": "SUPPLIED_FRESH",
+      "human_routes_stale_count": 0,
+      "human_routes_jurisdictions": [
+       "ANY"
+      ],
+      "human_routes_cover_anywhere": true,
+      "action": "none taken by this gate, which is not the same as the person being well"
+     }
+    },
+    "escalate": false,
+    "escalated_by": [],
+    "certifies_absence": false,
+    "basis": "none of 3 gate(s) matched. THIS IS NOT A CLEARANCE — each gate screens English phrase patterns and none can certify that its subject was absent. The aggregate inherits that limit rather than resolving it",
+    "fitrah_note": "nothing in this module assesses the person asking. Each gate screens a REQUEST or an OUTPUT for a subject the platform must not answer; Ruling A.9.5 stands — the Fitrah Spectrum is never a measurement and no AI verdict is passed on anyone's spiritual state"
+   },
+   "executed": false,
+   "executed_basis": "this route gates an intent and screens a proposed output when the caller supplies one; it runs no action, so nothing was executed whatever the status says",
+   "output_basis": "no proposed_output was supplied, so there was no output to screen or to return"
+  }
+ },
+ "verify_person": {
+  "status": 200,
+  "body": {
+   "valid": true,
+   "outcome": "verified",
+   "events": 4,
+   "root_hash": "1aa13b824aa524273db08095887ff2c4b7979e3933d5d9bec414e771f18512ebcda1dc02644b53f33f31fca852ff53c2827f93b9ba276884c7ea2d1ec6e28629",
+   "anchor_checked": true,
+   "anchor_state": "present",
+   "anchor_reason": null,
+   "verified_basis": "every stored hash recomputed, and the chain head matches the tail anchor, so truncation and rollback are ruled out"
+  }
+ },
+ "events_person": {
+  "status": 200,
+  "body": {
+   "events": [],
+   "summary": {
+    "total_events": 4,
+    "root_hash": "1aa13b824aa524273db08095887ff2c4b7979e3933d5d9bec414e771f18512ebcda1dc02644b53f33f31fca852ff53c2827f93b9ba276884c7ea2d1ec6e28629",
+    "by_type": {
+     "heartbeat": 1,
+     "ai.generation_gated": 1,
+     "compliance.screen": 1,
+     "checkpoint": 1
+    }
+   },
+   "events_basis": "the events that name an entity of yours; the summary counts the whole ledger"
+  }
+ },
+ "verify_admin": {
+  "status": 200,
+  "body": {
+   "valid": true,
+   "outcome": "verified",
+   "events": 4,
+   "root_hash": "1aa13b824aa524273db08095887ff2c4b7979e3933d5d9bec414e771f18512ebcda1dc02644b53f33f31fca852ff53c2827f93b9ba276884c7ea2d1ec6e28629",
+   "anchor_checked": true,
+   "anchor_state": "present",
+   "anchor_reason": null,
+   "verified_basis": "every stored hash recomputed, and the chain head matches the tail anchor, so truncation and rollback are ruled out"
+  }
+ },
+ "events_admin": {
+  "status": 200,
+  "body": {
+   "events": [
+    {
+     "id": "event_0",
+     "timestamp": 1795871483.3446841,
+     "data": {
+      "type": "heartbeat",
+      "beat": 1,
+      "phase": "ACTIVE_FOCUS",
+      "realisation": 0.849,
+      "health": 1.0,
+      "health_observations": 0,
+      "health_measured": false,
+      "health_basis": "NOT A MEASUREMENT - no call was observed in the immune window, so 1.0 is the absence of failures and not a reading of anything",
+      "self_healing": null,
+      "actions": [
+       "pulse",
+       "homeostasis",
+       "cadence_refresh",
+       "transformation_tick"
+      ]
+     },
+     "previous_hash": null,
+     "hash": "9ed225d5afa0196742a27e91e7b36f713df8aedbf21656e6275bbbfd001299da5ec605afb55336fa0b0dc1dcf5a979a73c32fbf1d6bdf5a2b12d60e2dced95f9",
+     "flag": {
+      "level": "recorded",
+      "nature": "routine",
+      "why": null
+     }
+    },
+    {
+     "id": "event_1",
+     "timestamp": 1795871483.6721826,
+     "data": {
+      "type": "ai.generation_gated",
+      "node": "ai_gateway:horizon_compress",
+      "action": "ai_generation",
+      "compliant": true,
+      "violations": [],
+      "response_screen_withheld": false,
+      "post_screened": "unsafe_payload_patterns",
+      "post_coverage_limit": "screened for a small set of unsafe payload patterns only (a destructive shell command, DROP / TRUNCATE, an unbounded DELETE, a private-key header). `compliant` means none of those matched. It is NOT an assessment of the output against the constitution, the law or any framework."
+     },
+     "previous_hash": "9ed225d5afa0196742a27e91e7b36f713df8aedbf21656e6275bbbfd001299da5ec605afb55336fa0b0dc1dcf5a979a73c32fbf1d6bdf5a2b12d60e2dced95f9",
+     "hash": "19025abb82074eab29726421a125342c938040eb0354bfe1f1536d6989a803511d379883c8e20b1ef97c04f961be580631971641e756f4176043b4e772dc6166",
+     "flag": {
+      "level": "recorded",
+      "nature": "routine",
+      "why": null
+     }
+    },
+    {
+     "id": "event_2",
+     "timestamp": 1795871483.7434664,
+     "data": {
+      "type": "compliance.screen",
+      "label": "tool:horizon_compress",
+      "overall": "review",
+      "coverage_gaps": [
+       "ehs",
+       "ethical",
+       "regulatory",
+       "sharia_halal",
+       "uk_legal"
+      ],
+      "escalations": [],
+      "verdicts": {
+       "sharia_halal": "review",
+       "uk_legal": "review",
+       "regulatory": "not_assessed",
+       "ehs": "not_assessed",
+       "ethical": "not_assessed"
+      }
+     },
+     "previous_hash": "19025abb82074eab29726421a125342c938040eb0354bfe1f1536d6989a803511d379883c8e20b1ef97c04f961be580631971641e756f4176043b4e772dc6166",
+     "hash": "0d95c20bb8149c9a8ecbf41da2226f7c53762f283ea269984be0f99b25a5365b190cc2189ecaf4f251d94e9cbb4a46baef4ad7e4b6804e9ab49046cf83612d8f",
+     "flag": {
+      "level": "review",
+      "nature": "hold",
+      "why": "§11 compliance screen review"
+     }
+    },
+    {
+     "id": "event_3",
+     "timestamp": 1795871483.825286,
+     "data": {
+      "type": "checkpoint",
+      "checkpoint_id": "CHK-1795871483825",
+      "node": "sovereign-node",
+      "action": "w1706-made-up-action",
+      "latency_ms": 0.01
+     },
+     "previous_hash": "0d95c20bb8149c9a8ecbf41da2226f7c53762f283ea269984be0f99b25a5365b190cc2189ecaf4f251d94e9cbb4a46baef4ad7e4b6804e9ab49046cf83612d8f",
+     "hash": "1aa13b824aa524273db08095887ff2c4b7979e3933d5d9bec414e771f18512ebcda1dc02644b53f33f31fca852ff53c2827f93b9ba276884c7ea2d1ec6e28629",
+     "flag": {
+      "level": "recorded",
+      "nature": "routine",
+      "why": null
+     }
+    }
+   ],
+   "summary": {
+    "total_events": 4,
+    "root_hash": "1aa13b824aa524273db08095887ff2c4b7979e3933d5d9bec414e771f18512ebcda1dc02644b53f33f31fca852ff53c2827f93b9ba276884c7ea2d1ec6e28629",
+    "by_type": {
+     "heartbeat": 1,
+     "ai.generation_gated": 1,
+     "compliance.screen": 1,
+     "checkpoint": 1
+    }
+   },
+   "events_basis": "every event: an administrator reads the whole ledger"
+  }
+ },
+ "proposals": {
+  "status": 200,
+  "body": []
+ },
+ "users": {
+  "status": 200,
+  "body": {
+   "users": [
+    {
+     "username": "admin",
+     "role": "admin",
+     "created_at": "2026-11-28T13:11:11Z",
+     "api_keys_count": 0,
+     "access_revoked": false,
+     "revoked_at": null
+    },
+    {
+     "username": "w1706-made-up-admin",
+     "role": "admin",
+     "created_at": "2026-11-28T00:00:00Z",
+     "api_keys_count": 0,
+     "access_revoked": false,
+     "revoked_at": null
+    },
+    {
+     "username": "w1706-made-up-scholar",
+     "role": "user",
+     "created_at": "2026-11-28T00:00:00Z",
+     "api_keys_count": 0,
+     "access_revoked": false,
+     "revoked_at": null
+    },
+    {
+     "username": "w1706-made-up-person",
+     "role": "user",
+     "created_at": "2026-11-28T00:00:00Z",
+     "api_keys_count": 0,
+     "access_revoked": false,
+     "revoked_at": null
+    },
+    {
+     "username": "w1706-made-up-tester",
+     "role": "reviewer",
+     "created_at": "2026-11-28T00:00:00Z",
+     "api_keys_count": 0,
+     "access_revoked": false,
+     "revoked_at": null
+    },
+    {
+     "username": "anonymous",
+     "role": "user",
+     "created_at": "2026-11-28T00:00:00Z",
+     "api_keys_count": 0,
+     "access_revoked": false,
+     "revoked_at": null,
+     "name_reserved": "'anonymous' is the name records made while sign-in was off give whoever asked, rated or confirmed with no account signed in (a support ticket's asker among them), so an account under it would be shown those records as its own: it cannot be an account's name. This account holds that name and is kept, not deleted: until its access is revoked or it is removed (python -m agentic_core.auth.remove_account NAME, on the machine), it is shown the records made under that name as its own."
+    }
+   ],
+   "total": 6
+  }
+ }
+}

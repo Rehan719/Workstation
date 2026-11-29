@@ -10,6 +10,7 @@ import { apiJson, errorMessage } from '../lib/api';
 type Account = {
   username: string; role: string; created_at?: string; api_keys_count?: number;
   access_revoked?: boolean; revoked_at?: string | null;
+  name_reserved?: string;   // W1706 - the route's sentence, on an account under a name no account may hold
 };
 type Revoked = { revoked_at: string | null; already_revoked: boolean; sign_ins_ended: number; api_keys_revoked: number };
 
@@ -67,6 +68,9 @@ export const Accounts: React.FC = () => {
                 Role {a.role}; made {a.created_at || 'when not recorded'}; {a.api_keys_count ?? 0} API key(s);{' '}
                 {a.access_revoked ? `access revoked ${a.revoked_at || '(when not recorded)'}` : 'can sign in'}
               </p>
+              {a.name_reserved && (
+                <p data-testid="account-name-reserved" className="text-xs text-amber-400 break-words">{a.name_reserved}</p>
+              )}
               {a.role !== 'admin' && !a.access_revoked && asking !== a.username && (
                 <button type="button" disabled={busy === a.username} onClick={() => setAsking(a.username)}
                   className="text-[10px] font-black uppercase tracking-[0.2em] text-vital">
