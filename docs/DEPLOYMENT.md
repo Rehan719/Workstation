@@ -1006,6 +1006,47 @@ decision 7 writes the bars into the register of barred classes, round W1508). Pr
 ruled: the £20 cap is shared by every entity and the AI CEO, so a fair-use ceiling that cannot be read sends the
 work to the floor (round W1635).
 
+## The release machine's settings, as the code reads them (W1755)
+
+What the release machine (`deploy/gcp/startup.sh`) and its image (`Dockerfile`) set, and what they leave unset, each
+with the file that sets it and the code that reads it. A guard (test_lane_l_w1755) reads this list against the code
+and against the variables `startup.sh` passes. This guide names these settings; it sets none of them.
+
+- `ENVIRONMENT`: the image sets `production` (`Dockerfile`), as both compose files and `render.yaml` do. Read by
+  `agentic_core/config.py` and by `on_a_production_machine` (`agentic_core/api/sole_trader.py`). Every deployment the
+  tree configures is read as production. The Owner's own install is set up as `development` (`setup.ps1`, and README's
+  Run locally for a copy made by hand).
+- `AUTH_ENABLED`: `startup.sh` passes the machine metadata's value. Read by `agentic_core/auth/core.py` and
+  `agentic_core/config.py`. Unset, sign-in is off.
+- `SELF_SERVE_SIGNUP_ENABLED`: left unset by the image and by `startup.sh`, so self-serve sign-up is off. Read by
+  `agentic_core/auth/core.py`.
+- `WORKSTATION_WORK_BUDGET`: left unset by the image and by `startup.sh`, so the work budget reports and enforces
+  nothing. Read by `agentic_core/molecular/work_budget.py`.
+- `AI_ALLOW_EXTERNAL`: the image sets `false`. `startup.sh` passes `false`, or `true` with the key when the metadata
+  turns external models on (step 12). Read by `agentic_core/ai/native/model_resource.py`, `agentic_core/app_mvp.py` and
+  `agentic_core/avatars/api.py`.
+- `ANTHROPIC_API_KEY` / `OPENAI_API_KEY`: `startup.sh` passes the one the metadata names, by name alone, only when
+  external models are on. Otherwise both are unset. Read by the gateway's providers (`agentic_core/ai/`).
+- `CORS_ORIGINS`: `startup.sh` passes the domain's origins. Read by `agentic_core/config.py`.
+- `WORKSTATION_PAGE_ORIGINS` / `WORKSTATION_SERVED_HOSTS`: `startup.sh` passes the domain's origins and its names
+  (step 7). Read by `agentic_core/request_guard.py`.
+- `SITE_HOSTS` / `SITE_VERIFICATION`: `startup.sh` passes the domain's names and the metadata's verification pairs.
+  Read by `agentic_core/site_hosts.py`.
+- `FORWARDED_ALLOW_IPS`: `startup.sh` passes the front's address. Read by uvicorn and by
+  `agentic_core/privacy_facts.py`.
+- `GATEWAY_RPM`: left unset by the image and by `startup.sh`, so the AI gateway paces calls at 20 a minute. Read by
+  `agentic_core/config.py`.
+- `DATA_DIR`: the image sets `/app/data`, the mounted disk. Read by `agentic_core/config.py`.
+
+A reviewer agent's run (the Care reviewer's now; the Law and Education reviewers' once lane E's round E-M41 is
+integrated) needs the local runtime to give its model a context at least as long as the figure that run states. A
+shorter context refuses the run, and the refusal names `OLLAMA_CONTEXT_LENGTH`, the local runtime's own setting, which
+the platform does not read. The figure is printed in that refusal (`_context_refusal` in
+`agentic_core/api/review_cell.py`) and kept in each run's record, under `runtime_context` as `needs`. It is the bytes of
+the longest prompt the run's set sends and of its reply, counted from the set as it stands (`longest_prompt` in
+`agentic_core/api/care_reviewer.py`), so it moves when the set or the register moves; E-M41's second part measures each
+reviewer's figure and writes it down when it lands. This guide types no figure.
+
 ## Payments & money safety (READ BEFORE LAUNCH)
 
 The payments rails (`agentic_core/api/v310/payments.py`) operate in modes

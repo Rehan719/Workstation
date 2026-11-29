@@ -78766,7 +78766,10 @@ def test_w919_fu742_the_windows_start_path_names_only_what_exists_and_starts_the
     #  set-up installs what CI installs, from files that exist, and copies an .env whose switches are all off
     assert "pip install -r requirements.txt" in spine and "run: npm install" in spine
     assert "{ npm install }" in setup and (root / "requirements.txt").is_file() and (root / "package-lock.json").is_file()
-    assert 'Copy-Item ".env.example" ".env"' in setup and (root / ".env.example").is_file()
+    #  W1755: set-up makes the .env from .env.example with its ENVIRONMENT line set to development (test_lane_l_w1755
+    #  runs that step), not a plain copy
+    assert 'ReadAllText((Join-Path (Get-Location) ".env.example"))' in setup and (root / ".env.example").is_file()
+    assert 'WriteAllText((Join-Path (Get-Location) ".env")' in setup
     env_example = (root / ".env.example").read_text(encoding="utf-8")
     for switch in ("AUTH_ENABLED", "AI_ALLOW_EXTERNAL", "SELF_SERVE_SIGNUP", "REAL_MONEY_ENABLED"):
         set_to = re.findall(rf"^{switch}\s*=\s*(\S+)", env_example, re.M)

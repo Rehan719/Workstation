@@ -50,7 +50,7 @@ anything. The deploy itself is plan item P4.5, and the switch is the Owner's.
 
 ## 7. Limits
 
-- The app limits itself in four places: calls through the AI gateway (a governed rate), sign-in attempts per name and per address, external AI calls per hour, and the work budget. [observed]
+- The app limits itself in three places: calls through the AI gateway (a governed rate: 20 a minute unless `GATEWAY_RPM` is set), sign-in attempts per name and per address, and external AI calls per hour. [observed] The work budget is off unless `WORKSTATION_WORK_BUDGET` is set to true: until then it reports what it would admit and enforces nothing (`agentic_core/molecular/work_budget.py`), and no deployment the tree configures sets it. [observed]
 - The app's memory has been measured only on a round's machine, under the release machine's 1 GiB cap: 225 MiB at idle and 253 MiB after the dry run's probes (W1128, recorded in `docs/DEPLOYMENT.md`). Nothing has measured its response times, or its memory on the machine it would run on. [observed]
 - Done looks like this: a load test of stated shape against the target machine, with its peak memory, its slowest routes and the point where it refuses work, recorded with the commit it ran on. [inference]
 
