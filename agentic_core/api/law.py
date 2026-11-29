@@ -151,7 +151,40 @@ _TEMPLATE_PROMPTS: dict[str, str] = {
 def drafted_templates() -> list:
     """W1194 - the listed templates this generator drafts: not the filing-shaped (the clerk's) and not the held."""
     from agentic_core.legal.specialist import FILING_SHAPED as _fs, held_for_a_qualified_read as _held
-    return [t for t in _TEMPLATES if t["id"] not in _fs and not _held(t["id"])]
+    return [t for t in _listed_templates() if t["id"] not in _fs and not _held(t["id"])]
+
+
+#  W1742 (P5.18, P5.15) - THE MATTER CLERK SERVES ON THE OWNER'S OWN INSTALL ONLY. It was built for the Owner's own legal
+#  matter, assembled from one folder named on the Owner's machine, and its routes were served on every machine, so on a
+#  production deployment any signed-in account could assemble a filing-shaped draft. On a production machine its three
+#  routes answer 404 to everyone, the administrator included, whatever sign-in says, before the folder, the store or the
+#  request is read; the lists leave it out. THE PRODUCTION RULE IS W1692'S, IMPORTED AND CALLED AT EACH REQUEST, as
+#  W1701 does for the Owner's archive: never copied here. The Owner's own install is unchanged, sign-in off or on.
+MATTER_KEPT_ELSEWHERE = ("The Owner's legal matter is kept on the Owner's own install, so this machine, a production "
+                         "deployment, serves it to no one, the administrator included.")
+
+
+def matter_served_here() -> bool:
+    """W1742 - whether this machine serves the Owner's matter: not on a production deployment (W1692's rule, imported)."""
+    from agentic_core.api import sole_trader as _st1742
+    return not _st1742.on_a_production_machine()
+
+
+async def _matter_here(user: dict | None = Depends(get_current_user)) -> None:
+    """W1742 - every clerk route's first dependency. The platform's sign-in layer answers first (with sign-in on, a
+    caller not signed in is refused 401 as before); then, on a production machine, 404 to everyone with the sentence,
+    before the route's own checks and before anything is read or stored."""
+    if not matter_served_here():
+        raise HTTPException(status_code=404, detail=MATTER_KEPT_ELSEWHERE)
+
+
+def _listed_templates() -> list:
+    """W1742 - the templates this machine lists: on a production machine, without the filing-shaped ones (they exist for
+    the Owner's own matter, on the Owner's own install)."""
+    if matter_served_here():
+        return _TEMPLATES
+    from agentic_core.legal.specialist import FILING_SHAPED as _fs1742
+    return [t for t in _TEMPLATES if t["id"] not in _fs1742]
 
 
 class ParticularSpec(BaseModel):
@@ -171,7 +204,7 @@ class AssembleRequest(BaseModel):
     authorities: list[str] = []   # names of statutes or cases - each resolved against the corpus or refused
 
 
-@router.post("/matter/assemble")
+@router.post("/matter/assemble", dependencies=[Depends(_matter_here)])        # W1742
 async def matter_assemble(req: AssembleRequest, user: dict | None = Depends(get_current_user)):
     """P3.23 / FU-278 — the legal specialist ASSEMBLES: every particular comes from a located line of a document in
     the one named folder (with its document and line), or is a BLANK; every authority is resolved against the
@@ -192,7 +225,7 @@ async def matter_assemble(req: AssembleRequest, user: dict | None = Depends(get_
     return specialist.assemble(req.template_id, [p.model_dump() for p in req.particulars], req.authorities)
 
 
-@router.post("/matter/artefacts/{artefact_id}/approve")
+@router.post("/matter/artefacts/{artefact_id}/approve", dependencies=[Depends(_matter_here)])    # W1742
 async def matter_approve(artefact_id: str, admin: dict = Depends(require_admin)):
     """The Owner's approval of a filing-shaped artefact - the human gate the ruling of 2026-10-03c requires."""
     from agentic_core.legal import specialist
@@ -202,7 +235,7 @@ async def matter_approve(artefact_id: str, admin: dict = Depends(require_admin))
     return res
 
 
-@router.get("/bundle")
+@router.get("/bundle", dependencies=[Depends(_matter_here)])        # W1742
 async def matter_bundle():
     """P3.23 (W605) — the live matter's ONE named folder: its state, whether indexing may start (MEASURED from
     the folder, never stored), and how many documents it holds. Never a document's contents, and nothing about
@@ -216,9 +249,11 @@ async def list_templates():
     """Return available legal document templates."""
     from agentic_core.legal.specialist import HELD_REASON as _held_reason, held_for_a_qualified_read as _held
     from agentic_core.legal import specialist as _sp1194
-    return {"templates": _TEMPLATES, "total": len(_TEMPLATES),
+    _listed = _listed_templates()       # W1742 - on a production machine, no filing-shaped template
+    _here = matter_served_here()
+    return {"templates": _listed, "total": len(_listed),
             #  W714 - which of these the generator refuses, and why, said beside the list and not inside a row
-            "held": {"templates": [t["id"] for t in _TEMPLATES if _held(t["id"])], "reason": _held_reason},
+            "held": {"templates": [t["id"] for t in _listed if _held(t["id"])], "reason": _held_reason},
             #  W1194 (P5.18 clause 4) - the reserved documents, read from the register of sources when asked
             "reserved": {"kinds": list(_sp1194.RESERVED_INSTRUMENTS), "reason": _sp1194.reserved_reason(),
                          "source": _sp1194.reserved_source(), "help_route": _sp1194.HELP_ROUTE,
@@ -227,8 +262,10 @@ async def list_templates():
             #  Each template's own `jurisdiction` says what that template is FOR, which is legitimately
             #  per-template. THE MATTER's jurisdiction is a different fact with one home and a basis,
             #  published here so a reader can see which is which and where the second came from.
-            "matter_jurisdiction": _MATTER_JURISDICTION,
-            "matter_jurisdiction_basis": _MATTER_JURISDICTION_BASIS}
+            #  W1742 - the matter is the Owner's own: on a production machine its jurisdiction is not served, and
+            #  that is said in one field
+            **({"matter_jurisdiction": _MATTER_JURISDICTION, "matter_jurisdiction_basis": _MATTER_JURISDICTION_BASIS}
+               if _here else {"matter": MATTER_KEPT_ELSEWHERE})}
 
 
 #  THE MATTER'S JURISDICTION HAS ONE HOME, WITH ITS BASIS. It was a typed literal here and in ten
@@ -262,6 +299,8 @@ _MATTER_JURISDICTION, _MATTER_JURISDICTION_BASIS = matter_jurisdiction()
 class AnalyseRequest(BaseModel):
     document_text: str
     document_type: str = "contract"
+    #  W1742 - the form's own default: its value is read from the matter's file (matter.json), and it is this form's
+    #  default, not a statement about the Owner's matter; on a production machine the matter itself is not served
     jurisdiction: str = _MATTER_JURISDICTION
     analysis_focus: str = "general"  # general | risk | compliance | negotiation
     realm: str = ""          # W505 (P2.5) — the taxonomy realm; empty means "unchanged"
@@ -476,7 +515,9 @@ async def generate_document(req: GenerateRequest):
     #  from located lines, refuses an authority it does not hold and keeps the result a draft until the Owner
     #  approves it. This generator had none of that and wrote one from a prompt. It refuses, and names the door.
     from agentic_core.legal.specialist import FILING_SHAPED as _filing_shaped
-    if req.template_id in _filing_shaped:
+    #  W1742 - on a production machine the clerk is not served, so a filing-shaped id is answered as an id this form
+    #  does not list (below), never with the clerk's route
+    if req.template_id in _filing_shaped and matter_served_here():
         raise HTTPException(status_code=409, detail=(
             f"'{req.template_id}' is a filing-shaped document and is not generated here. It is assembled by "
             f"the clerk at POST /api/v1/law/matter/assemble: every particular comes from a located line of a "
@@ -495,7 +536,7 @@ async def generate_document(req: GenerateRequest):
     #  the generic prompt below, so a land transfer or a contract for the sale of land,
     #  was drafted though preparing it is a reserved instrument activity. Refused here, before any prompt is
     #  built, with the templates it drafts and, apart, the reserved documents - never that the id is one of those.
-    if req.template_id not in {t["id"] for t in _TEMPLATES}:
+    if req.template_id not in {t["id"] for t in _listed_templates()}:
         from agentic_core.legal.specialist import reserved_reason as _reserved, unlisted_reason as _unlisted
         _drafted = [t["name"] for t in drafted_templates()]
         raise HTTPException(status_code=404, detail=f"{_unlisted(req.template_id, _drafted)} {_reserved()}")
@@ -698,8 +739,9 @@ async def time_limit(req: TimeLimitRequest):
 def law_tools():
     """W866 (FU-1013) - the Law tools in the order the page shows them, those that call no model first, and what each
     form's answer says when no model composed it. Nothing is composed here."""
+    _here = matter_served_here()        # W1742 - the clerk is listed only where it is served
     return {
-        "needs_no_model": [dict(t) for t in NO_MODEL_TOOLS],
+        "needs_no_model": [dict(t) for t in NO_MODEL_TOOLS if _here or t["id"] != "matter"],
         "needs_a_model": [
             {"id": "compliance", "route": "/api/v1/law/analyse", "when_no_model_serves": _FLOOR_ANALYSE},   # W1741
             {"id": "draft", "route": "/api/v1/law/generate",
@@ -709,7 +751,8 @@ def law_tools():
         "basis": ("Read from this router's code. The first three call no model at all: a publisher's text word for "
                   "word, a list of names and addresses, lines located in the matter's folder. Each form's sentence is "
                   "the disclaimer its answer carries when the native floor composed it. Whether a model is serving "
-                  "now is the native status's reading, not this list's."),
+                  "now is the native status's reading, not this list's."
+                  + ("" if _here else " The matter's papers are not listed: " + MATTER_KEPT_ELSEWHERE)),
         "composed": False,
     }
 

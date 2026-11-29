@@ -1808,5 +1808,46 @@
   },
   "generated_at": "2026-11-29T04:56:25Z",
   "disclaimer": "Composed by the native floor, not by a model: NO legal research or analysis was performed, no law was looked up, and the 'Its clauses, and what clauses of this kind commonly mean' heading holds terms from your document. It is not legal advice - consult a qualified solicitor."
+ },
+ "tools_production": {
+  "needs_no_model": [
+   {
+    "id": "statute",
+    "name": "Read a provision of an Act",
+    "does": "Fetches one provision from its publisher when you ask, and shows it word for word with the date of its version and the changes not yet applied to it.",
+    "does_not": "It does not say whether the provision applies to your situation, or explain it."
+   },
+   {
+    "id": "help",
+    "name": "Where help from a person is",
+    "does": "Lists regulated and free legal help by name and address, says what this platform is not, and says how to complain.",
+    "does_not": "It does not choose one for you, and nothing is copied from their sites."
+   },
+   {
+    "id": "time_limit",
+    "name": "How long a time limit runs",
+    "does": "Works out the primary limit for a tribunal claim from the date it runs from, using the words of the provision that sets it, read from its publisher when you ask, and names who to ask.",
+    "does_not": "It does not account for early conciliation or any extension, and it works nothing out if the provision no longer has the words the rule was built from."
+   }
+  ],
+  "needs_a_model": [
+   {
+    "id": "compliance",
+    "route": "/api/v1/law/analyse",
+    "when_no_model_serves": "Composed by the native floor, not by a model: NO legal research or analysis was performed, no law was looked up, and the 'Its clauses, and what clauses of this kind commonly mean' heading holds terms from your document. It is not legal advice - consult a qualified solicitor."
+   },
+   {
+    "id": "draft",
+    "route": "/api/v1/law/generate",
+    "when_no_model_serves": "Composed by the native floor, not by a model: a structured frame, with nothing generated, reasoned or interpreted by AI. It must be reviewed by a qualified solicitor before use. Nothing here is legal advice."
+   },
+   {
+    "id": "research",
+    "route": "/api/v1/law/research",
+    "when_no_model_serves": "Composed by the native floor, not by a model: NO legal research or analysis was performed, no law was looked up, and the 'The law that may bear on it' and 'How it generally works' headings hold terms from your question. It is not legal advice - consult a qualified solicitor."
+   }
+  ],
+  "basis": "Read from this router's code. The first three call no model at all: a publisher's text word for word, a list of names and addresses, lines located in the matter's folder. Each form's sentence is the disclaimer its answer carries when the native floor composed it. Whether a model is serving now is the native status's reading, not this list's. The matter's papers are not listed: The Owner's legal matter is kept on the Owner's own install, so this machine, a production deployment, serves it to no one, the administrator included.",
+  "composed": false
  }
 }

@@ -341,6 +341,15 @@ describe('DomainTool on the advice surface keeps nothing typed until a person is
     await run('/api/v1/law/research');
     expect(screen.queryByTestId('tool-keeps-nothing')).toBeNull();
     expect(kept()).toContain('w1169 what the person typed');
+    //  W1742 (P5.15) - and no Law answer is handed to Genesis, signed in or not
+    expect(screen.queryByRole('button', { name: /Commercialise via Genesis/ })).toBeNull();
+  });
+
+  // W1742 - another hub's answer, signed in, is still offered the hand-off
+  it('a Science form, signed in: the Genesis hand-off is still offered', async () => {
+    localStorage.setItem('workstation_token', 'w1742-a-token');
+    await run('/api/v1/science/methodology');
+    expect(screen.getByRole('button', { name: /Commercialise via Genesis/ })).toBeTruthy();
   });
 
   it('a form off the advice surface keeps its work, as before', async () => {

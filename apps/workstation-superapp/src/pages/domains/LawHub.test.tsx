@@ -233,4 +233,27 @@ describe('LawHub, rendered against the Law routes\' own answers', () => {
     const help = await screen.findByTestId('law-analyse-help');
     expect(help.querySelectorAll('li')).toHaveLength(a.help_from_a_person.length);
   });
+
+  // W1742 (P5.18, P5.15) - the clerk's card is drawn only when the server lists the clerk; a production deployment's
+  // list (captured with ENVIRONMENT=production in the capture process) does not, and no element of the clerk is drawn.
+  // The heading says plainly what the page is.
+  it('the heading says Law, and the clerk is drawn only when the server lists it', async () => {
+    serve();
+    mount();
+    expect(captured.tools.needs_no_model.map(t => t.id)).toContain('matter');
+    const clerk = () => document.querySelector('[data-testid="matter-assembly-panel"]');
+    await waitFor(() => expect(clerk()).not.toBeNull());
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Law');
+    expect(screen.getByTestId('law-what-this-page-is').textContent).toBe(
+      'General legal information and document tools. Not legal advice.');
+    expect(document.body.textContent).not.toContain('Bastion of Order');
+  });
+
+  it('the list a production deployment serves leaves the clerk out, and no element of the clerk is drawn', async () => {
+    serve({ [TOOLS]: ok(captured.tools_production) });
+    mount();
+    expect(captured.tools_production.needs_no_model.map(t => t.id)).toEqual(['statute', 'help', 'time_limit']);
+    await waitFor(() => expect(screen.getAllByTestId('law-no-model-tool')).toHaveLength(3));
+    expect(document.querySelector('[data-testid="matter-assembly-panel"]')).toBeNull();
+  });
 });

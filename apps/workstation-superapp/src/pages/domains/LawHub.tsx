@@ -1,4 +1,3 @@
-import { StartProjectCTA } from '../../components/StartProjectCTA';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, Badge, Button } from '@workstation/ui';
@@ -121,7 +120,9 @@ export const LawHub: React.FC = () => {
         : urgentNote ? <p data-testid="law-urgent-note" className="text-[11px] font-bold text-rose-300">{urgentNote}</p> : null}
       <header className="flex flex-col @[480px]:flex-row @[480px]:justify-between @[480px]:items-end gap-6">
         <div>
-          <h1 className="text-3xl @[480px]:text-4xl @[680px]:text-6xl font-black mb-1 text-white tracking-tighter uppercase break-words">Bastion of Order</h1>
+          <h1 className="text-3xl @[480px]:text-4xl @[680px]:text-6xl font-black mb-1 text-white tracking-tighter uppercase break-words">Law</h1>
+          {/* W1742 (P5.15) - the heading says plainly what the page is */}
+          <p data-testid="law-what-this-page-is" className="text-[11px] text-slate-300 mb-1">General legal information and document tools. Not legal advice.</p>
           <div className="flex items-center gap-4">
              <p className="text-aura font-black uppercase text-[10px] tracking-[0.3em]">Law Hub • the tools that need no model come first</p>
              {/* W493 (FU-154, sweep S10.5, C4) - these read "GUIDED MODE" / "ENCOURAGING TONE" as
@@ -141,7 +142,6 @@ export const LawHub: React.FC = () => {
            </Button>
         </div>
       </header>
-      <StartProjectCTA realm="law" domain="policy" />
 
       {/* W866 (FU-1013) - WHAT THIS MACHINE DOES IN LAW, before any form. The tools that call no model come first and
           work now; the forms say, before they are filled, what their answer is when no model composes it, in the
@@ -182,10 +182,14 @@ export const LawHub: React.FC = () => {
         {/* W1168 (P5.11 clause 8) - what to gather, each list in the words of the page that gives it */}
         <ChecklistsPanel />
       </Card>
-      {/* P3.23 — the matter specialist: provenance per particular, refused authorities, unresolved checks */}
-      <Card className="p-6">
-        <MatterAssemblyPanel />
-      </Card>
+      {/* P3.23 — the matter specialist: provenance per particular, refused authorities, unresolved checks. W1742
+          (P5.18) - drawn only when the server lists it: it serves the Owner's own matter on the Owner's own install,
+          and a production deployment lists it nowhere. A list not read, or read without it, shows no clerk. */}
+      {(lawTools?.needs_no_model ?? []).some((t: any) => t?.id === 'matter') && (
+        <Card className="p-6">
+          <MatterAssemblyPanel />
+        </Card>
+      )}
 
       <Card className="p-10 space-y-10">
          <div className="flex justify-between items-center border-b border-white/5 pb-8">
@@ -262,7 +266,7 @@ export const LawHub: React.FC = () => {
                 resultKey="document"
                 submitLabel="Draft document"
                 fields={[
-                  { name: 'template_id', label: 'Template', type: 'select', options: (templates && templates.length > 0 ? templates : ['nda', 'employment_contract', 'service_agreement', 'partnership_deed', 'privacy_policy', 'terms_of_service', 'ip_assignment', 'et1_claim', 'cease_desist', 'data_processing_agreement']), optionLabels: templateNames, default: 'nda' },
+                  { name: 'template_id', label: 'Template', type: 'select', options: (templates && templates.length > 0 ? templates : ['nda', 'employment_contract', 'service_agreement', 'partnership_deed', 'privacy_policy', 'terms_of_service', 'ip_assignment', 'data_processing_agreement']), optionLabels: templateNames, default: 'nda' },
                   { name: 'parties', label: 'Parties (key: value per line)', type: 'keyvalue', default: 'party_a: \nparty_b: ' },
                   { name: 'custom_instructions', label: 'Custom instructions (optional)', type: 'textarea', placeholder: 'e.g. 2-year term, mutual confidentiality, governed by English law' },
                   { name: 'jurisdiction', label: 'Jurisdiction', type: 'text', default: 'England & Wales' },
