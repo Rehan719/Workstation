@@ -65335,7 +65335,11 @@ def test_w704_a_reference_recitation_is_fetched_for_the_request_never_stored_and
     assert get[2]["headers"] == {"x-auth-token": "token-1", "x-client-id": FAKE_ID}, get[2]["headers"]
     #  the token is reused while it is good: a second answer asks for content, not for another token
     n = len(calls)
-    assert client.get("/api/v1/qep/recitation/reciters").json()["reciters"] == [{"id": 7, "name": "A STAND-IN RECITER"}]
+    #  CHANGED ON PURPOSE (W1774, merged round M24, round 1773, 2026-11-29): each reciter carries the riwayah the
+    #  publisher states, or None where it states none (the stand-in states none), and the answer says nothing is filled in
+    _w1774_rec = client.get("/api/v1/qep/recitation/reciters").json()
+    assert _w1774_rec["reciters"] == [{"id": 7, "name": "A STAND-IN RECITER", "riwayah": None}], _w1774_rec
+    assert "nothing is filled in" in _w1774_rec["riwayah_basis"], _w1774_rec
     assert [c[0] for c in calls[n:]] == ["GET"] and state["issued"] == 1, calls[n:]
     #  ... and replaced before the publisher's stated expiry
     _qf._token["expires_at"] = 0.0
