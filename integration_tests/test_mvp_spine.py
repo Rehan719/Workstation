@@ -80350,8 +80350,12 @@ def test_w943_p521_every_childrens_tool_route_is_held_and_in_the_pack_and_memori
     assert len(described) == len(set(described)), "a route is described by two tools"
     assert mounted == set(described), ("a children's tool route is not described in the pack, or a described one is "
                                        "not mounted", sorted(mounted ^ set(described)))
+    #  W1958 (2026-11-29) - child mode and the guardian's page (/api/v1/child-mode/) are not children's tools: each answers
+    #  only a made-up child's review account (child_accounts.child_of asks H24) or that child's guardian
     outside = [r.path for r in app.routes if isinstance(r, APIRoute) and "child" in r.path.lower()
-               and not r.path.startswith(prefix + "/")]
+               and not r.path.startswith(prefix + "/") and not r.path.startswith("/api/v1/child-mode/")]
+    assert 'holds.is_open("H24", user)' in (__import__("pathlib").Path(__file__).resolve().parents[1]
+                                           / "agentic_core/auth/child_accounts.py").read_text(encoding="utf-8")
     assert not outside, ("a route names children outside the one prefix the gate holds", outside)
 
     #  2. HELD, with the gate's own sentence, before anything is fetched
@@ -117002,6 +117006,7 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
         ("POST", "/api/v1/organism/config/ai-suggest"): "asks for a suggestion and applies nothing",
         ("POST", "/api/v1/auth/api-key"): "the caller's own platform key, refused with the account at a revocation",
         ("DELETE", "/api/v1/auth/api-key/{key_id}"): "revokes one of the caller's own keys",
+        ("POST", "/api/v1/child-mode/guardian/{child}/withdraw"): "a guardian withdraws consent for its own made-up child (W1958); it ends that child's access, not the caller's",
         ("POST", "/api/v1/economy/living-vsbs/{vsb_id}/lifecycle"): "dormancy and waking; retirement is refused here "
                                                                     "to everyone (P3.26)",
         ("POST", "/api/v1/entity-specialists/{vsb_id}/{specialist_id}/retire"): "retires a specialist, not the entity",
@@ -135869,8 +135874,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     assert (me_a["mode"], me_a["band"], me_c["mode"], me_c["band"]) == ("adult", holds.BAND, "child", holds.BAND)
     assert [n["child"] for n in me_a["guardian_notices"]] == [child["username"]]
     assert c["display_name"] in me_a["guardian_notices"][0]["said"] and me_c["said"].startswith("Child mode")
-    #  review 2 - the child's /me says plainly that the child's own view is still to come
-    assert me_c["child_view"] == core.CHILD_VIEW_TO_COME and "still to come" in me_c["said"]
+    #  review 2 - the child's /me says plainly what the child's own view is. Moved by W1958 (2026-11-29): the view is built,
+    #  so it says child mode, not "still to come"
+    assert me_c["child_view"] == core.CHILD_VIEW and "still to come" not in me_c["said"]
     assert "child_view" not in me_a and "still to come" not in me_a["said"]
     assert me_c["child"] == {"display_name": c["display_name"], "age_band": c["age_band"], "guardian": adult["username"]}
     #     no approval step is skipped: the scholar's decision is refused to them, and nothing is decided or released
@@ -135949,7 +135955,15 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     assert t.status_code == 200, t.text[:200]
     h2 = {"Authorization": f"Bearer {t.json()['access_token']}"}
     assert client.get(held_routes[0], headers=h2).status_code == 200
-    key2 = client.post("/api/v1/auth/api-key", headers=h2).json()["api_key"]
+    #  W1958 (2026-11-29) - child mode refuses the key route to a child (403), so the key is put in the store as the
+    #  route writes one: the leg still holds that a child's key ends with its guardian's access
+    assert client.post("/api/v1/auth/api-key", headers=h2).status_code == 403
+    key2 = f"{core.API_KEY_MARK}{uuid.uuid4().hex}{uuid.uuid4().hex[:16]}"
+    _u1958 = json.loads(store.read_text(encoding="utf-8"))
+    _u1958[c2["username"]].setdefault("api_keys", []).append({"key_id": "w1958k", "key_prefix": key2[:core.API_KEY_PREFIX_LEN],
+                                                         "hashed_key": core._pwd_ctx.hash(key2),
+                                                         "created_at": "2026-11-29T09:00:00Z"})
+    store.write_text(json.dumps(_u1958), encoding="utf-8")
     hk2 = {"Authorization": f"Bearer {key2}"}
     assert client.get(held_routes[0], headers=hk2).status_code == 200
     r = client.post(f"/api/v1/auth/users/{g2['username']}/revoke", headers=heads["adm"])
@@ -138874,3 +138888,285 @@ def test_w1730_the_readings_of_28_nov_are_entered_and_every_found_low_row_rides_
                        ("The Quran reads write their fetch cache on first touch", "M14")):
         r = [x for x in items if x.get("title", "").startswith(start)]
         assert len(r) == 1 and r[0]["tier"] == 3 and r[0]["batched_into"]["round"] == rnd, (start, r)
+# ── W1958 (P6.19, child accounts: W1958 and W1959 as one round; a children's round, two reviews) ───────────────────────
+_W1958_SWITCHES = ("AUTH_ENABLED", "SELF_SERVE_SIGNUP", "AI_ALLOW_EXTERNAL", "REAL_MONEY_ENABLED",
+                   "SOLE_TRADER_PACK_ENABLED")
+_W1958_NEW = ("agentic_core/auth/child_accounts.py", "agentic_core/api/child_mode.py", "docs/CHILDRENS_CODE_HEADINGS.json",
+              "apps/workstation-superapp/src/pages/children/ChildMode.tsx",
+              "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
+              "apps/workstation-superapp/src/components/ChildModeGate.tsx",
+              "apps/workstation-superapp/src/components/GuardianPanel.tsx")
+_W1958_ROWS = ("A made-up child's review account sees the adult app", "No consent record names each AI feature",
+               "The Children's Code's fifteen standards are not recorded", "No census of the routes a child account",
+               "A teacher can be linked to a child's circle with no vetting record",
+               "No safeguarding lead is named")
+
+
+def _w1958_files_scan(roots, marker: bytes) -> list:
+    """Every file under these folders whose bytes carry the marker."""
+    import pathlib
+    hit = []
+    for r in roots:
+        for p in pathlib.Path(r).rglob("*"):
+            if p.is_file():
+                try:
+                    if marker in p.read_bytes():
+                        hit.append(str(p))
+                except OSError:
+                    pass
+    return hit
+
+
+def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult(client, monkeypatch,
+                                                                                            tmp_path):
+    """W1958 (P6.19 clauses 1-5; W1958 and W1959 built as one round; the Owner's rulings of 28 Nov 2026 ~20:45 and
+    ~21:50 UK). A made-up child's review account (W1950) sees child mode in place of the adult app; its guardian's
+    consent record names each AI feature and the guardian switches each off; nothing is faked while a feature's round
+    has not landed; no adult the child does not know can reach it; "tell someone" reaches the safeguarding queue.
+    L1 the child's home answers the child only (every other account 403, sign-in off 404): the five tools, the two
+       learning features labelled in a child's words and coming, tell someone with no lead named and the urgent routes;
+       no ranking, streak or nudge.
+    L2 a child not marked made-up, or whose consent is not attested, is refused child mode while H24 is held.
+    L3 the consent record names each feature, when, who and how verified; the guardian is told at sign-up (the
+       command's notice and /me's); the guardian (and no other adult) switches a feature off and the child sees it off.
+    L4 a personal-case question is refused with "ask your teacher or your parent or guardian"; a learning question is
+       coming; nothing the child typed or recorded is kept anywhere, keeping on or off.
+    L5 THE CONTACT CENSUS: every route a child account may call is its own screens, /me or ending its sign-ins; a child
+       token is refused 403 at every other route tried, a planted message route included.
+    L6 tell someone reaches the safeguarding queue; the administrator reads it; no other account does.
+    L7 withdrawal (the display name typed again) ends the child's access and erases its records.
+    L8 the Children's Code headings: fifteen, each with what is built and this test, and no claim that they are met;
+       the child's view on /me is built (the dated move of W1950's "still to come"); no file this round wrote sets a
+       switch, a name or a model id."""
+    import json
+    import pathlib
+    import re
+    import uuid
+    from fastapi import Depends
+    from agentic_core import holds
+    from agentic_core.api import qep_children as qc
+    from agentic_core.auth import child_accounts as ca, core, review_accounts as ra
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    root = pathlib.Path(__file__).resolve().parents[1]
+    tag = uuid.uuid4().hex[:6]
+    pw, N = _w1950_stores(client, monkeypatch, tmp_path, tag)
+    data = pathlib.Path(tmp_path / "w1958-data")
+    data.mkdir()
+    monkeypatch.setenv("DATA_DIR", str(data))
+    monkeypatch.setenv("WORKSTATION_DATA_DIR", str(data))
+
+    def made(name, **kw):
+        acct, why = ra.make(name, hashed=core._pwd_ctx.hash(pw), **kw)
+        assert why is None and acct, (name, why)
+        return acct
+    adult = made(f"w1958-adult-{tag}", mode=ra.ADULT)
+    other = made(f"w1958-other-{tag}", mode=ra.ADULT)
+    child = made(f"w1958-child-{tag}", mode=ra.CHILD, guardian=adult["username"])
+    N.update(adult=adult["username"], other=other["username"], child=child["username"])
+    heads = {}
+    for k in ("adm", "user", "adult", "other", "child"):
+        t = client.post("/api/v1/auth/token", data={"username": N[k], "password": pw})
+        assert t.status_code == 200, (k, t.status_code, t.text[:200])
+        heads[k] = {"Authorization": f"Bearer {t.json()['access_token']}"}
+    H = "/api/v1/child-mode"
+
+    #  L1 - the child's home, for the child only
+    r = client.get(f"{H}/home", headers=heads["child"])
+    assert r.status_code == 200, r.text[:300]
+    home = r.json()
+    assert (home["display_name"], home["band"]) == (child["child"]["display_name"], holds.BAND)
+    uses = json.loads(ra.uses_path().read_text(encoding="utf-8"))
+    assert [k for k in uses if k.endswith(f"|{child['user_id']}|H24")], uses     # the hold asked, and the use counted
+    assert [t["id"] for t in home["tools"]] == ["memorisation-practice", "own-past-challenge", "teaching-aids",
+                                                 "private-reflection", "self-check-in"]
+    assert [(f["id"], f["on"], f["coming"], f["said"]) for f in home["learning"]] == [
+        ("recitation_scoring", True, True, ca.COMING_CHILD), ("ask_a_scholar", True, True, ca.COMING_CHILD)]
+    assert all("computer" in f["label"].lower() and "not" in f["label"] for f in home["learning"])
+    ts = home["tell_someone"]
+    assert (ts["lead_named"], ts["lead_said"], ts["urgent"]) == (False, ca.NO_LEAD_YET, list(ca.URGENT))
+    rest = json.dumps({k: v for k, v in home.items() if k != "no_ranking"}).lower()
+    assert not re.search(r"streak|rank|leaderboard|points|badge|\bxp\b|come back tomorrow|don't break", rest), rest
+    for k in ("adm", "user", "adult", "other"):
+        r = client.get(f"{H}/home", headers=heads[k])
+        assert r.status_code == 403, (k, r.status_code)
+        assert client.post(f"{H}/tell-someone", headers=heads[k], json={"text": "x"}).status_code == 403, k
+    with monkeypatch.context() as m:
+        m.setenv("AUTH_ENABLED", "false")
+        assert client.get(f"{H}/home").status_code == 404
+
+    #  L2 - not a made-up child, or not attested: refused while H24 is held
+    store = core._USER_STORE
+    keep = store.read_bytes()
+    for change in ({"synthetic": False}, {"consent": dict(child["child"]["consent"], how="a form a stranger filled")},
+                   {"birth_date": "2018-01-01"}):
+        users = json.loads(keep)
+        users[N["child"]]["child"].update(change)
+        store.write_text(json.dumps(users), encoding="utf-8")
+        assert client.get(f"{H}/home", headers=heads["child"]).status_code in (401, 403), change
+        store.write_bytes(keep)
+    assert holds.released("H24") is False and client.get(f"{H}/home", headers=heads["child"]).status_code == 200
+
+    #  L3 - the consent record, the sign-up notice and the guardian's switches
+    g = client.get(f"{H}/guardian", headers=heads["adult"])
+    assert g.status_code == 200, g.text[:300]
+    rec = g.json()["children"]
+    assert [x["child"] for x in rec] == [N["child"]]
+    rec = rec[0]
+    assert (rec["who"], rec["when"], rec["method"]) == (adult["username"], child["child"]["consent"]["at"],
+                                                         ca.OwnerCommandAttests.id)
+    assert [f"{f['name']} (AI-generated)" in rec["what_for"] for f in ca.FEATURES] == [True, True]
+    assert {k: v["on"] for k, v in rec["features"].items()} == {"recitation_scoring": True, "ask_a_scholar": True}
+    assert rec["keep_recordings"]["on"] is False and rec["withdrawn_at"] is None
+    notice = {n["feature"]: n for n in rec["notice"]}
+    for f in ca.FEATURES:
+        n = notice[f["id"]]
+        assert "AI-generated" in n["ai"] and "teacher or scholar does not check" in n["ai"], n
+        assert n["calibrated"] and "switch this off" in n["switch"] and f["rounds"] in n["now"], n
+    #  review 2 (2026-11-29): keeping is said as coming while scoring is, and nothing says a recording is scored today
+    assert notice["keep_recordings"]["now"] == ca.KEEP_NOW and "scored" not in notice["keep_recordings"]["does"]
+    assert client.get(f"{H}/guardian", headers=heads["other"]).json()["children"] == []
+    assert client.get(f"{H}/guardian", headers=heads["child"]).status_code == 403
+    me_a = client.get("/api/v1/auth/me", headers=heads["adult"]).json()["review_account"]
+    assert [n["feature"] for n in me_a["guardian_notices"][0]["signup"]] == ["recitation_scoring", "ask_a_scholar",
+                                                                            "keep_recordings"]
+    told = ca.signup_text(core._get_user(N["child"]))
+    assert all(f["name"] in told and f["ai"] in told for f in ca.FEATURES) and ca.NO_RANKING in told
+    assert "signup_text(acct)" in (root / "agentic_core/auth/review_accounts.py").read_text(encoding="utf-8")
+    off = f"{H}/guardian/{N['child']}/feature/ask_a_scholar"
+    assert client.post(off, headers=heads["other"], json={"on": False}).status_code == 403
+    assert client.post(off, headers=heads["child"], json={"on": False}).status_code == 403
+    assert client.post(f"{H}/guardian/{N['child']}/feature/a-made-up-one", headers=heads["adult"],
+                       json={"on": False}).status_code == 403
+    r = client.post(off, headers=heads["adult"], json={"on": False})
+    assert r.status_code == 200 and r.json()["features"]["ask_a_scholar"]["on"] is False, r.text[:300]
+    home = client.get(f"{H}/home", headers=heads["child"]).json()
+    assert [(f["id"], f["on"], f["said"]) for f in home["learning"]][1] == ("ask_a_scholar", False,
+                                                                            ca.SWITCHED_OFF_CHILD)
+    a = client.post(f"{H}/ask", headers=heads["child"], json={"question": "what does this word mean"}).json()
+    assert (a["answered"], a["said"]) == (False, ca.SWITCHED_OFF_CHILD)
+    assert client.post(off, headers=heads["adult"], json={"on": True}).json()["features"]["ask_a_scholar"]["on"]
+
+    #  L4 - ask and record: refused or coming, and nothing kept
+    mark = f"w1958-marker-{tag}"
+    for q in (f"should I tell my mum {mark}", f"can I stop going {mark}", f"we fight at home {mark}"):   # review 1
+        a = client.post(f"{H}/ask", headers=heads["child"], json={"question": q}).json()
+        assert (a["answered"], a["said"]) == (False, ca.PERSONAL) and ca.ASK_WORDS in a["said"].lower(), a
+    a = client.post(f"{H}/ask", headers=heads["child"], json={"question": f"what is a long vowel {mark}"}).json()
+    assert (a["answered"], a["said"]) == (False, ca.COMING_CHILD), a
+    audio = bytes(range(256)) * 40 + mark.encode()                     # a made-up signal, no voice
+    for keep_on in (False, True):
+        k = client.post(f"{H}/guardian/{N['child']}/keep-recordings", headers=heads["adult"], json={"on": keep_on})
+        assert k.status_code == 200 and k.json()["keep_recordings"]["on"] is keep_on
+        r = client.post(f"{H}/recording", headers=heads["child"], content=audio)
+        assert r.status_code == 200, r.text[:300]
+        assert (r.json()["scored"], r.json()["kept"], r.json()["said"]) == (False, False, ca.COMING_CHILD)
+        assert str(len(audio)) in r.json()["basis"]
+    assert _w1958_files_scan([tmp_path, data], mark.encode()) == []
+    assert client.post(f"{H}/recording", headers=heads["child"],
+                       content=b"\0" * (4 * 1024 * 1024 + 1)).status_code == 413
+
+    #  L5 - THE CONTACT CENSUS
+    from agentic_core.app_mvp import app as _app
+
+    def asks_who(dep) -> bool:
+        return any(d.call is core.get_current_user or asks_who(d) for d in dep.dependencies)
+    reach = set()
+    for rt in _app.routes:
+        dep = getattr(rt, "dependant", None)
+        if dep is None or not asks_who(dep):
+            continue
+        for meth in sorted(getattr(rt, "methods", None) or []):
+            if core.child_may_call(meth, rt.path):
+                reach.add((meth, rt.path))
+    assert reach and all(p.startswith(core.CHILD_MODE_PREFIXES) or (m, p) in core.CHILD_MODE_CALLS for m, p in reach)
+    assert not [p for _, p in reach if re.search(r"messag|board|event|chat|hub|peer|forum|support|ticket|invite|"
+                                                 r"comment|circle|scholar-review", p)], reach
+    assert {p for _, p in reach if p.startswith(H)} == {r.path for r in _app.routes if r.path.startswith(H)}
+    planted = f"/api/v1/w1958-planted-messages-{tag}"
+
+    @_app.post(planted)
+    async def _w1958_planted(body: dict, user: dict | None = Depends(core.get_current_user)):
+        return {"delivered_to": body.get("to")}
+    try:
+        assert client.post(planted, headers=heads["user"], json={"to": N["child"]}).status_code == 200
+        r = client.post(planted, headers=heads["child"], json={"to": N["user"]})
+        assert (r.status_code, r.json()["detail"]) == (403, core.CHILD_MODE_ONLY), r.text[:200]
+    finally:
+        _app.router.routes[:] = [x for x in _app.router.routes if getattr(x, "path", "") != planted]
+    for meth, path in (("post", "/api/v200/contribute/feedback"), ("get", "/api/v1/auth/users"),
+                       ("get", "/api/v200/contribute/feedback"), ("post", "/api/v1/auth/api-key"),
+                       ("get", "/api/v1/auth/returns")):
+        r = getattr(client, meth)(path, headers=heads["child"], **({"json": {"text": "x"}} if meth == "post" else {}))
+        assert (r.status_code, r.json().get("detail")) == (403, core.CHILD_MODE_ONLY), (path, r.status_code)
+    assert client.get("/api/v1/auth/me", headers=heads["child"]).status_code == 200
+    me_c = client.get("/api/v1/auth/me", headers=heads["child"]).json()["review_account"]
+    assert me_c["child_view"] == core.CHILD_VIEW and "still to come" not in me_c["said"]
+    assert client.get(f"{qc._ap.CHILDREN_PREFIX}/check-in/questions", headers=heads["child"]).status_code == 200
+    #  review 1 (2026-11-29): the streams socket asks who is calling with no request; a child's token is refused there
+    from agentic_core.app_mvp import STREAM_PROTOCOL as _sp1958
+    with client.websocket_connect("/api/v154/ws/streams", subprotocols=[_sp1958, heads["user"]["Authorization"][7:]]):
+        pass
+    with pytest.raises(Exception):
+        with client.websocket_connect("/api/v154/ws/streams", subprotocols=[_sp1958, heads["child"]["Authorization"][7:]]):
+            pass
+
+    #  L6 - tell someone, to the safeguarding queue
+    r = client.post(f"{H}/tell-someone", headers=heads["child"], json={"text": f"a made-up worry {tag}", "page": "home"})
+    assert (r.status_code, r.json()["said"], r.json()["lead_named"]) == (200, ca.TOLD, False), r.text[:200]
+    q = client.get(f"{H}/safeguarding", headers=heads["adm"])
+    assert q.status_code == 200 and [m["text"] for m in q.json()["messages"]] == [f"a made-up worry {tag}"]
+    assert q.json()["messages"][0]["child"] == N["child"] and q.json()["said"] == ca.NO_LEAD_YET
+    for k in ("adult", "other", "user", "child"):          # review 2: and an adult review account not the guardian
+        assert client.get(f"{H}/safeguarding", headers=heads[k]).status_code == 403, k
+    src = (root / "apps/workstation-superapp/src/pages/children/ChildMode.tsx").read_text(encoding="utf-8")
+    assert src.count("<TellSomeone home={home} page={view} />") == 1
+    assert src.index("<TellSomeone home={home} page={view} />") > src.index("{feature && ")
+    assert not re.search(r"streak|leaderboard|badge|\bxp\b", src, re.I)
+    app_src = (root / "apps/workstation-superapp/src/App.tsx").read_text(encoding="utf-8")
+    assert app_src.index("<ChildModeGate>") < app_src.index("<ThemeProvider>")
+    assert app_src.index("</ThemeProvider>") < app_src.index("</ChildModeGate>")
+
+    #  L7 - withdrawal ends access and erases
+    practice = pathlib.Path(qc._record_path(N["child"]))
+    practice.parent.mkdir(parents=True, exist_ok=True)
+    practice.write_text(json.dumps({"children": {"1": [{"surah": 1, "from_ayah": 1, "to_ayah": 2}]}}), encoding="utf-8")
+    w = f"{H}/guardian/{N['child']}/withdraw"
+    assert client.post(w, headers=heads["adult"], json={"display_name": "Someone Else"}).status_code == 422
+    assert client.post(w, headers=heads["other"], json={"display_name": child["child"]["display_name"]}).status_code == 403
+    r = client.post(w, headers=heads["adult"], json={"display_name": child["child"]["display_name"]})
+    assert r.status_code == 200, r.text[:300]
+    assert not practice.exists() and "the child's practice record" in r.json()["erased"]
+    left = json.loads(ca.consent_path().read_text(encoding="utf-8"))[child["user_id"]]
+    assert set(left) == {"withdrawn_at", "withdrawn_by", "what"}, left
+    assert core.guardian_refusal(core._get_user(N["child"])) == core.CHILD_CONSENT_WITHDRAWN
+    assert client.get(f"{H}/home", headers=heads["child"]).status_code == 401
+    assert client.get("/api/v1/auth/me", headers=heads["child"]).status_code == 401
+    assert client.post("/api/v1/auth/token", data={"username": N["child"], "password": pw}).status_code >= 400
+    assert holds.is_open("H01", core._get_user(N["child"])) is False
+    assert client.post(off, headers=heads["adult"], json={"on": False}).status_code == 403
+    assert len(client.get(f"{H}/safeguarding", headers=heads["adm"]).json()["messages"]) == 1   # kept for the lead
+
+    #  L8 - the headings, and the files this round wrote
+    hd = json.loads((root / "docs/CHILDRENS_CODE_HEADINGS.json").read_text(encoding="utf-8"))
+    assert [h["n"] for h in hd["headings"]] == list(range(1, 16))
+    assert all(h["built"] and h["test"] == "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_"
+               "unknown_adult" for h in hd["headings"])
+    assert not re.search(r"complian", json.dumps(hd), re.I)
+    #  review 2 (2026-11-29): no heading says a feature still coming works today
+    assert not ca.SEAMS and not re.search(r"is scored|are scored", json.dumps(hd["headings"]), re.I)
+    gate = (root / "apps/workstation-superapp/src/components/ChildModeGate.tsx").read_text(encoding="utf-8")
+    assert "if (mode === 'held') return <Holding failed again={again} />;" in gate      # review 2: it fails closed
+    assert ".catch(() => { if (live) setMode('held'); });" in gate
+    for rel in _W1958_NEW:
+        t = (root / rel).read_text(encoding="utf-8")
+        assert not [s for s in _W1958_SWITCHES if s in t], rel
+        assert not re.search(r"@[a-z0-9-]+\.(com|org|net|uk)|claude-|gpt-[0-9]", t, re.I), rel
+    reg = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+    for i, title in enumerate(_W1958_ROWS):
+        hit = [x for x in reg if isinstance(x, dict) and str(x.get("title", "")).startswith(title)]
+        assert len(hit) == 1, (title, len(hit))
+        if i >= 4:
+            assert hit[0]["status"] == "open", (title, hit[0]["status"])
+        else:
+            assert hit[0]["status"] == "open" or hit[0].get("closed_by") == "W1958", (title, hit[0]["status"])

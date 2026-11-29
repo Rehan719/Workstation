@@ -442,6 +442,9 @@ app.include_router(qep_api.router)
 #  scholar on the roster has approved the current pack
 from agentic_core.api import qep_children as qep_children_api
 app.include_router(qep_children_api.router, dependencies=[_Depends(_get_current_user)])
+#  W1958 (P6.19) - child mode and the guardian's page: a made-up child's review account and its guardian only
+from agentic_core.api import child_mode as child_mode_api
+app.include_router(child_mode_api.router, dependencies=[_Depends(_get_current_user)])
 
 # 45. IDBO Nervous System (signal routing, reflex arcs, arousal state)
 from agentic_core.organism import nervous as nervous_api
@@ -898,6 +901,8 @@ async def _stream_listener(token):
     try:
         user = await _core.get_current_user(token=token, request=None)
     except Exception:                                  # noqa: BLE001 - every refusal of the token is a refusal here
+        return None
+    if _core.is_child_account(user):                   # W1958 - review 1: the socket is outside child mode
         return None
     return user if isinstance(user, dict) else None
 

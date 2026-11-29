@@ -118,6 +118,7 @@ import { SetPassword } from './pages/SetPassword';   // W1671 - the page an invi
 import { installAuth, sendSignedOutToLogin } from './lib/auth';
 import { WorkspaceSync } from './components/layout/WorkspaceSync';   // W1687 - the server workspace, once per sign-in
 import { PageSignInShell } from './components/PageSignInShell';   // W1750 - a page left open across another tab's sign-in
+import { ChildModeGate } from './components/ChildModeGate';   // W1958 - a child's account sees child mode, not the app
 import { applyDocumentDirection } from './lib/i18n';
 
 // W296 - the bearer token rides on every /api call app-wide (honest no-op when auth is off)
@@ -163,6 +164,8 @@ function App() {
   ];
 
   return (
+    //  W1958 (P6.19) - a made-up child's review account is drawn child mode in place of everything below
+    <ChildModeGate>
     <ThemeProvider>
     <AdaptiveUIProvider>
     <ErrorBoundary>
@@ -299,6 +302,7 @@ function App() {
     </ErrorBoundary>
     </AdaptiveUIProvider>
     </ThemeProvider>
+    </ChildModeGate>
   );
 }
 

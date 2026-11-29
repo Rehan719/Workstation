@@ -32179,6 +32179,138 @@
         "by": "W1730",
         "on": "2026-11-29"
       }
+    },
+    {
+      "id": "FU-2071",
+      "title": "A made-up child's review account sees the adult app: no child mode, no age-appropriate navigation to the children's tools and the learning features, and no tell someone on a child's page (P6.19)",
+      "why": "W1950 made a made-up child's review account under the Owner's adult account, and its /me said the child's own view was still to come: the child was shown the platform's ordinary pages. The Owner's rulings of 2026-11-28 (~20:45 and ~21:50 UK) give children the learning features, labelled in words a child understands, with child-mode limits (no ranking, streaks or nudges; a personal-case question refused; a recording scored on the platform's own machine and not kept without the guardian's consent). ACCEPT: child mode in place of the adult app for a child account; the five children's tools and the learning features, each coming until its round lands and never faked; tell someone on every child page to the safeguarding lead's queue.",
+      "source": "W1958 (the child-accounts design of 2026-11-28, P6.19, as the Owner changed it that evening)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/auth/child_accounts.py",
+        "agentic_core/api/child_mode.py",
+        "apps/workstation-superapp/src/pages/children/ChildMode.tsx",
+        "apps/workstation-superapp/src/components/ChildModeGate.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "done",
+      "closed_by": "W1958",
+      "note": "",
+      "slot_source": "P6.19 (child accounts), designed 2026-11-28 and changed by the Owner the same evening; no P6 item is in this tree's plan, so it rides P4.1, the invited stage's sign-in and review accounts (W1672, W1711, W1950), on whose made-up child account it builds",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1958 (P6.19; the W1958 and W1959 briefs as one round, as the Owner changed them on 28 Nov ~21:50 UK): \"A made-up child's review account sees the adult app\". components/ChildModeGate.tsx draws pages/children/ChildMode.tsx in place of the whole adult app when /me says child mode: the five children's tools and the two learning features (recitation scoring, AI Ask-a-Scholar), each labelled in a child's words as made by a computer and each saying plainly that it is coming while its round (W1951-W1953, W1954-W1955) has not landed, nothing faked; a personal-case question refused with \"ask your teacher or your parent or guardian\"; a recording read on this machine and kept by nobody; no ranking, streaks or nudges; tell someone at the foot of every child screen, to the safeguarding lead's queue (agentic_core/auth/child_accounts.py, agentic_core/api/child_mode.py). Held by test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult.",
+      "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2072",
+      "title": "No consent record names each AI feature for a child: the guardian is not told at sign-up what each does, that it is AI-generated and how it is calibrated, and cannot switch one off for the child (P6.19)",
+      "why": "W1950's child record carries the guardian's consent to the account only. The Owner's ruling of 2026-11-28 ~21:50 UK: guardians are told at sign-up, as adult users are, what each AI feature does, that it is AI-generated and not checked by a teacher or scholar, and how it is calibrated; the consent record names each feature; the guardian can switch either off at any time. ACCEPT: a consent record per child (who, what for, when, how verified through a verification-method interface, withdrawn when); the sign-up notice printed by the command and shown on the guardian's account; the switches; withdrawal ending access and erasing the child's records.",
+      "source": "W1958 (the child-accounts design of 2026-11-28, P6.19, as the Owner changed it that evening)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/auth/child_accounts.py",
+        "agentic_core/api/child_mode.py",
+        "apps/workstation-superapp/src/components/GuardianPanel.tsx",
+        "agentic_core/auth/core.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "done",
+      "closed_by": "W1958",
+      "note": "",
+      "slot_source": "P6.19 (child accounts), designed 2026-11-28 and changed by the Owner the same evening; no P6 item is in this tree's plan, so it rides P4.1, the invited stage's sign-in and review accounts (W1672, W1711, W1950), on whose made-up child account it builds",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1958 (P6.19; the W1958 brief as the Owner changed it on 28 Nov ~21:50 UK): \"No consent record names each AI feature for a child\". agentic_core/auth/child_accounts.py keeps a consent record per child (who, what for - each AI feature by name and keeping recordings -, when, how verified through a VerificationMethod, the one built being the Owner's command attesting a made-up guardian, withdrawn when); make-child prints the guardian's sign-up notice of each feature (what it does, AI-generated and not checked by a teacher or scholar, how it is calibrated, that it can be switched off) and /me and the guardian's page (components/GuardianPanel.tsx) show it; the guardian alone switches each feature and keeping recordings; withdrawal ends the child's access (core.guardian_refusal) and erases its records. Held by test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult.",
+      "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2073",
+      "title": "The Children's Code's fifteen standards are not recorded: no table says, standard by standard, what is built for a child account and which test holds it (P6.19)",
+      "why": "The W1959 brief (P6.19 clause 3): the UK Children's Code's fifteen standards as headings, each with what is built and its test, rendered as a table with no claim that the code is met. ACCEPT: docs/CHILDRENS_CODE_HEADINGS.json with the fifteen, shown on the guardian's page, carrying no compliance word.",
+      "source": "W1958 (the child-accounts design of 2026-11-28, P6.19, as the Owner changed it that evening)",
+      "found": "2026-11-29",
+      "files": [
+        "docs/CHILDRENS_CODE_HEADINGS.json",
+        "apps/workstation-superapp/src/components/GuardianPanel.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "done",
+      "closed_by": "W1958",
+      "note": "",
+      "slot_source": "P6.19 (child accounts), designed 2026-11-28 and changed by the Owner the same evening; no P6 item is in this tree's plan, so it rides P4.1, the invited stage's sign-in and review accounts (W1672, W1711, W1950), on whose made-up child account it builds",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1958 (P6.19 clause 3; the W1959 brief): \"The Children's Code's fifteen standards are not recorded\". docs/CHILDRENS_CODE_HEADINGS.json holds the fifteen standards as headings, each with what is built for a child account and its test, and no claim that the code is met; the guardian's page renders it as a table. Held by test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult.",
+      "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2074",
+      "title": "No census of the routes a child account can reach: nothing stops a board, an event, a message or peer questions from reaching a child, so an adult the child does not know could (P6.19)",
+      "why": "The W1959 brief (P6.19 clause 4): a child exchanges messages only with its own circle's vetted teacher and its guardian; boards, events, peer Q&A and Ask a Scholar by people refuse a child account; a census over every messaging route. ACCEPT: a child account reaches only its own screens, /me and ending its sign-ins (one check at the caller dependency, 403 everywhere else); a census of every route that asks who is calling; a planted message route refused.",
+      "source": "W1958 (the child-accounts design of 2026-11-28, P6.19, as the Owner changed it that evening)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/auth/core.py",
+        "agentic_core/api/child_mode.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "done",
+      "closed_by": "W1958",
+      "note": "",
+      "slot_source": "P6.19 (child accounts), designed 2026-11-28 and changed by the Owner the same evening; no P6 item is in this tree's plan, so it rides P4.1, the invited stage's sign-in and review accounts (W1672, W1711, W1950), on whose made-up child account it builds",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1958 (P6.19 clause 4; the W1959 brief): \"No census of the routes a child account can reach\". core.child_may_call: a child account reaches only its own screens (/api/v1/child-mode, the children's tools), /me and ending its sign-ins, refused 403 at the caller dependency everywhere else, so no board, event, message or peer route reaches it; the guard's census walks every route that asks who is calling, and a planted message route is refused to the child. Held by test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult.",
+      "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2075",
+      "title": "A teacher can be linked to a child's circle with no vetting record: no record of the vetting type, date and reference as the Owner enters them (P6.19)",
+      "why": "The W1959 brief (P6.19 clause 5): a teacher is linked to a child's circle only with a vetting record (type, date, reference as the Owner enters them; never the certificate). No teacher-to-child link exists in this tree yet (the guardian link, P6.10, and the circles for numbered children have not landed), so W1958 builds no link and no vetting record: a child account reaches no teacher at all. ACCEPT: the link's round records the vetting before any teacher is linked, and refuses one without it.",
+      "source": "W1958 (the child-accounts design of 2026-11-28, P6.19, as the Owner changed it that evening)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/auth/child_accounts.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P6.19 (child accounts), designed 2026-11-28 and changed by the Owner the same evening; no P6 item is in this tree's plan, so it rides P4.1, the invited stage's sign-in and review accounts (W1672, W1711, W1950), on whose made-up child account it builds",
+      "tier": 2
+    },
+    {
+      "id": "FU-2076",
+      "title": "No safeguarding lead is named: a child's tell someone message is kept for the Owner to read until the Owner names a lead (P6.19)",
+      "why": "W1958 sends every tell someone message to the safeguarding lead's queue and, while no lead is named, says so on the page and shows the urgent routes; the administrator reads the queue meanwhile. Naming the lead is the Owner's (question 50's list). ACCEPT: the Owner names the lead, and the queue is the lead's.",
+      "source": "W1958 (the child-accounts design of 2026-11-28, P6.19, as the Owner changed it that evening)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/auth/child_accounts.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P6.19 (child accounts), designed 2026-11-28 and changed by the Owner the same evening; no P6 item is in this tree's plan, so it rides P4.1, the invited stage's sign-in and review accounts (W1672, W1711, W1950), on whose made-up child account it builds",
+      "tier": 2
     }
   ],
   "routes": [
