@@ -131536,6 +131536,37 @@ def test_w1723_no_model_written_arabic_is_queued_for_a_scholar_and_the_recall_fi
     async def _fetch(s, a):
         return ref if (s, a) == (1, 2) else None
     monkeypatch.setattr(_q, "fetch_ayah_arabic", _fetch)
+    #  isolation (2026-11-29): the full suite's earlier writes reached it. The analyse call appends to stores kept
+    #  whole (the UEG chain, horizon/consumption.json); in a long run they held "0.867" in an earlier test's timestamp
+    #  and the census read the suite's bytes as this check's. The check runs on a store of its own: the data roots,
+    #  config's data_dir and every open UEG chain point at tmp_path, and all of it is searched; the suite's shared
+    #  roots are still searched, a file new since the check whole and a file that was there only past its length
+    import dataclasses
+    from agentic_core import config as _cfg
+    from agentic_core.gaas.v5 import ueg as _ueg
+    shared = {os.environ.get(k) for k in ("DATA_DIR", "WORKSTATION_DATA_DIR", "PROJECTS_DIR")}
+    _uegp = os.environ.get("WORKSTATION_UEG_PATH")
+    shared |= {os.path.dirname(_uegp)} if _uegp else set()
+    shared = [pathlib.Path(r) for r in shared if r and pathlib.Path(r).is_dir()]
+    assert shared, "no data root was set, so nothing was searched"
+    _ueg.UEGLogger()                                   # the default chain is open before it is moved
+    had = {}
+    for r in shared:
+        for f in r.rglob("*"):
+            try:
+                if f.is_file():
+                    had[f] = f.stat().st_size
+            except OSError:
+                continue
+            assert len(had) < 50000, "the census stopped: too many files"
+    own_store = tmp_path / "w1723_own_store"
+    for k, sub in (("DATA_DIR", "data"), ("WORKSTATION_DATA_DIR", "ws_data"), ("PROJECTS_DIR", "projects"),
+                   ("WORKSTATION_UEG_PATH", "ueg")):
+        (own_store / sub).mkdir(parents=True)
+        monkeypatch.setenv(k, str(own_store / sub / "ueg.json") if sub == "ueg" else str(own_store / sub))
+    monkeypatch.setattr(_cfg, "settings", dataclasses.replace(_cfg.settings, data_dir=str(own_store / "data")))
+    for i, chain in enumerate(list(_ueg.UEGLogger._instances.values())):
+        monkeypatch.setattr(chain, "storage_path", str(own_store / "ueg" / f"chain{i}.json"))
     caplog.set_level(logging.INFO)
     caplog.clear()
     t0 = time.time() - 1
@@ -131555,24 +131586,20 @@ def test_w1723_no_model_written_arabic_is_queued_for_a_scholar_and_the_recall_fi
     for m in logged:
         for s in figures + markers:
             assert s not in m, ("the recall figure or a marker was logged", m[:200])
-    roots = {os.environ.get(k) for k in ("DATA_DIR", "WORKSTATION_DATA_DIR", "PROJECTS_DIR")}
-    ueg = os.environ.get("WORKSTATION_UEG_PATH")
-    roots |= {os.path.dirname(ueg)} if ueg else set()
-    roots = [pathlib.Path(r) for r in roots if r and pathlib.Path(r).is_dir()]
-    assert roots, "no data root was set, so nothing was searched"
     read = 0
-    for r in roots:
-        for f in r.rglob("*"):
-            try:
-                if not f.is_file() or f.stat().st_mtime < t0 or f.stat().st_size > 5_000_000:
-                    continue
-                blob = f.read_bytes()
-            except OSError:
+    for f in [*own_store.rglob("*"), *(p for r in shared for p in r.rglob("*"))]:
+        try:
+            if not f.is_file() or f.stat().st_mtime < t0 or f.stat().st_size > 5_000_000:
                 continue
-            read += 1
-            assert read < 20000, "the census stopped: too many files"
-            for s in figures + markers:
-                assert s.encode("utf-8") not in blob, ("the recall figure or a marker was stored", str(f), s)
+            blob = f.read_bytes()
+        except OSError:
+            continue
+        read += 1
+        assert read < 20000, "the census stopped: too many files"
+        for s in figures + markers:
+            b_ = s.encode("utf-8")
+            new = blob[max(0, had[f] - len(b_) + 1):] if f in had else blob    # a file that was there: past its length
+            assert b_ not in new, ("the recall figure or a marker was stored", str(f), s)
 
     # ── 6. the coverage row ─────────────────────────────────────────────────────────────────────────────────────────
     cov = {r["id"]: r for r in json.loads((root / "docs/COVERAGE_REGISTER.json").read_text(encoding="utf-8"))["rows"]}
