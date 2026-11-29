@@ -120,6 +120,9 @@ interface DomainToolProps {
   // W456 — a tool whose response carries MORE than its text (sourced scripture, a range cap, a floor
   // note) renders it here, above the text; the Tafsir tab was dropping all of it on the floor.
   renderExtra?: (result: any) => React.ReactNode;
+  // W1816 (P5.13 clause 3) - what is drawn before anything else of an answer: the Care page's urgent routes, above the
+  // result's heading, its badge, its score and its text. Every form that passes none keeps its order.
+  renderFirst?: (result: any) => React.ReactNode;
   // W965 (FU-1190) - a person can say an answer is wrong (a claim, P5.3). Off only where the route declares no
   // tool, as the Resource Fabric's engine runs do: there is no tool for a claim to name.
   claimable?: boolean;
@@ -206,7 +209,7 @@ export const REFINE_NOT_OFFERED = ('Refine is not offered for this tool\'s answe
   + 'the checks this form applies, and with the refiner\'s tier of review, not this tool\'s. To change it, change what '
   + 'you supply on the form above and run it again.');
 
-const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoint, fields, resultKey, submitLabel = 'Generate', renderExtra, claimable = true, emergencyFirst = false, adultLearners = false, refinable = true }) => {
+const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoint, fields, resultKey, submitLabel = 'Generate', renderExtra, claimable = true, renderFirst, emergencyFirst = false, adultLearners = false, refinable = true }) => {
   //  P3.6 clause (1) — this surface READS the translation; the fallback is the English it hardcoded
   const { t } = useT();
   const navigate = useNavigate();
@@ -508,6 +511,8 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
 
       {result && (
         <Card className="p-6 space-y-3">
+          {/* W1816 (P5.13 clause 3) - drawn before anything else of the answer, where a form passes it */}
+          {renderFirst && renderFirst(result)}
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <h4 className="text-sm font-black text-white uppercase tracking-wide">{t('tool.result', 'Result')}</h4>
             {/* P3.6 clause (2) — THE LABEL A READER SEES. The item names the defect as "silent

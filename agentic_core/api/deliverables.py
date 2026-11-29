@@ -667,7 +667,7 @@ def care_document_first(tool: str) -> str:
     safeguarding ask the children's route the safeguarding form gives (agentic_core/api/care.py); '' for a handover."""
     from agentic_core.api import care as _care
     if tool == "safeguarding":
-        return (f"{_care.RISK_URGENT} If the concern is about a child or young person, {_care.CHILDRENS_ROUTE}. ")
+        return (f"{_care.RISK_URGENT} If the concern is about a child or young person, {_care.childrens_route()}. ")
     return f"{_care.RISK_URGENT} " if tool == "score" else ""
 
 

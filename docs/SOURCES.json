@@ -2295,6 +2295,54 @@
    "licence_read_by": "the Owner's local session, in a browser, 28 Nov 2026 23:34-23:41 UTC, word for word (entered by W1730, merged round M06)"
   },
   {
+   "id": "nhs-when-to-call-999",
+   "names": [
+    "When to call 999 (the NHS website)"
+   ],
+   "kind": "official guidance",
+   "nation": [
+    "England"
+   ],
+   "status": "current",
+   "page": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/",
+   "read_on": "2026-11-29",
+   "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+   "says": "The page gives 'Page last reviewed: 3 February 2023' and 'Next review due: 3 February 2026', a date that has passed. '999 is for life-threatening emergencies like serious road traffic accidents, strokes and heart attacks.' Under how to help the ambulance crew: 'call 999 again if the person's condition changes'. Its footer gives Crown copyright and names no licence.",
+   "not_read": "the health service's pages for Wales, Scotland and Northern Ireland"
+  },
+  {
+   "id": "nhs-urgent-help-mental-health",
+   "names": [
+    "Where to get urgent help for mental health (the NHS website)"
+   ],
+   "kind": "official guidance",
+   "nation": [
+    "England"
+   ],
+   "status": "current",
+   "page": "https://www.nhs.uk/nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health/",
+   "read_on": "2026-11-29",
+   "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+   "says": "The page gives 'Page last reviewed: 23 October 2026' and 'Next review due: 23 October 2029'. 'If you need help for a mental health crisis or emergency, you should get immediate expert advice and assessment.' Under 'Immediate action required': 'Call 999 or go to A&E now if:', 'someone's life is at risk – for example, they have seriously injured themselves or taken an overdose'. Under 'Urgent advice': 'Get help from 111 online or call 111 and select the mental health option.' Its footer gives Crown copyright and names no licence.",
+   "not_read": "the health service's pages for Wales, Scotland and Northern Ireland"
+  },
+  {
+   "id": "nhs-when-to-use-111",
+   "names": [
+    "When to use NHS 111 online or call 111 (the NHS website)"
+   ],
+   "kind": "official guidance",
+   "nation": [
+    "England"
+   ],
+   "status": "current",
+   "page": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-use-111/",
+   "read_on": "2026-11-29",
+   "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+   "says": "The page gives 'Page last reviewed: 14 November 2022' and 'Next review due: 14 November 2025', a date that has passed. 'NHS 111 can help if you think you need medical help right now.' Its footer gives Crown copyright and names no licence.",
+   "not_read": "the health service's pages for Wales, Scotland and Northern Ireland"
+  },
+  {
    "id": "open-justice-licence",
    "names": [
     "the Open Justice Licence's own text"

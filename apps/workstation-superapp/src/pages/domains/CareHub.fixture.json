@@ -1026,11 +1026,154 @@
   }
  },
  "safeguarding_child": {
-  "triage_id": "3b3e3e4fbb",
+  "urgent": [
+   {
+    "id": "seriously_ill_or_injured",
+    "situation": "Someone is seriously ill or injured, and their life may be at risk",
+    "nations": [
+     "England"
+    ],
+    "steps": [
+     "999 is for life-threatening emergencies like serious road traffic accidents, strokes and heart attacks."
+    ],
+    "places": [
+     {
+      "nation": "UK-wide",
+      "name": "999",
+      "number": "999",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     }
+    ],
+    "here": null,
+    "sources": [
+     {
+      "id": "nhs-when-to-call-999",
+      "read": true,
+      "name": "When to call 999 (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     }
+    ],
+    "nations_not_read": [
+     "Wales",
+     "Scotland",
+     "Northern Ireland"
+    ],
+    "not_read_said": "the health service's own page was not read for Wales, Scotland and Northern Ireland, so these steps are the NHS website's, for England"
+   },
+   {
+    "id": "mental_health_crisis",
+    "situation": "Someone is in a mental health crisis",
+    "nations": [
+     "England"
+    ],
+    "steps": [
+     "Call 999 or go to A&E now if:",
+     "someone's life is at risk – for example, they have seriously injured themselves or taken an overdose",
+     "Get help from 111 online or call 111 and select the mental health option."
+    ],
+    "places": [
+     {
+      "nation": "UK-wide",
+      "name": "999",
+      "number": "999",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     },
+     {
+      "nation": "England",
+      "name": "NHS 111, the mental health option",
+      "number": "111",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     }
+    ],
+    "here": null,
+    "sources": [
+     {
+      "id": "nhs-urgent-help-mental-health",
+      "read": true,
+      "name": "Where to get urgent help for mental health (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     }
+    ],
+    "nations_not_read": [
+     "Wales",
+     "Scotland",
+     "Northern Ireland"
+    ],
+    "not_read_said": "the health service's own page was not read for Wales, Scotland and Northern Ireland, so these steps are the NHS website's, for England"
+   },
+   {
+    "id": "getting_worse",
+    "situation": "Someone's condition is getting worse",
+    "nations": [
+     "England"
+    ],
+    "steps": [
+     "NHS 111 can help if you think you need medical help right now.",
+     "999 is for life-threatening emergencies like serious road traffic accidents, strokes and heart attacks."
+    ],
+    "places": [
+     {
+      "nation": "England",
+      "name": "NHS 111",
+      "number": "111",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     },
+     {
+      "nation": "UK-wide",
+      "name": "999",
+      "number": "999",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     }
+    ],
+    "here": null,
+    "sources": [
+     {
+      "id": "nhs-when-to-use-111",
+      "read": true,
+      "name": "When to use NHS 111 online or call 111 (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-use-111/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     },
+     {
+      "id": "nhs-when-to-call-999",
+      "read": true,
+      "name": "When to call 999 (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     }
+    ],
+    "nations_not_read": [
+     "Wales",
+     "Scotland",
+     "Northern Ireland"
+    ],
+    "not_read_said": "the health service's own page was not read for Wales, Scotland and Northern Ireland, so these steps are the NHS website's, for England"
+   }
+  ],
+  "triage_id": "bc69463c80",
   "setting": "community",
   "jurisdiction": "England (Care Act 2014)",
   "concern_about": "a child or young person",
-  "guidance": "**If anyone is in immediate danger, call 999 now - before reading on and before recording anything.** Nothing below replaces that call. What follows is general process guidance, not a decision about this concern.\n\n**A concern about a child or young person is not set out here.** In England, contact the children's social care team at the child's local council, or call 999 if the child is at immediate risk (read at https://www.gov.uk/report-child-abuse on 2026-10-12). Nothing was composed: this platform holds no process for a child's safeguarding concern.",
+  "guidance": "**If anyone is in immediate danger, call 999 now - before reading on and before recording anything.** Nothing below replaces that call. What follows is general process guidance, not a decision about this concern.\n\n**A concern about a child or young person is not set out here.** In England, contact the children's social care team at the child's local council, or call 999 if the child is at immediate risk (https://www.gov.uk/report-child-abuse, read on 22 November 2026). Nothing was composed: this platform holds no process for a child's safeguarding concern.",
   "composed": false,
   "composed_basis": "a child's concern goes to the children's route; nothing about it was sent to a composer and nothing was written about it",
   "ai_provenance": {
@@ -1054,7 +1197,7 @@
     "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
    }
   },
-  "generated_at": "2026-11-22T18:33:20Z",
+  "generated_at": "2026-11-29T18:57:58Z",
   "disclaimer": "If a child is in immediate danger, call 999."
  },
  "safeguarding_adult": {

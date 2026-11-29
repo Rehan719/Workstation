@@ -710,6 +710,7 @@
   },
   "apps/workstation-superapp/src/pages/domains/CareHub.fixture.json": {
    "written_by": [
+    "W1816",
     "W1716",
     "W1732",
     "W1195d",
@@ -721,11 +722,20 @@
     "W976"
    ],
    "scripts": [
+    "scripts/round_tools/captures/w1816_capture_child.py",
     "scripts/round_tools/captures/w1186_capture.py",
     "scripts/round_tools/captures/w1185_capture.py",
     "scripts/round_tools/captures/w1102_capture.py",
     "scripts/round_tools/captures/w1098_capture.py",
     "scripts/round_tools/captures/w976_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/domains/CareHub.urgent.fixture.json": {
+   "written_by": [
+    "W1816"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1816_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/domains/DomainsHub.fixture.json": {

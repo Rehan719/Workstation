@@ -368,12 +368,27 @@ _FALLS_FACTORS = ("falls_history", "gait_balance_mobility_problem", "osteoporosi
 #  29 April 2025, and the replacement's first recommendation is not to use falls-risk prediction tools. It is
 #  not rebuilt on the replacement without a qualified person's review. What this returns is a retirement
 #  record: no count, no trigger and no reassurance.
+def _read_now(sid: str) -> Dict[str, Any]:
+    """W1816 (P5.13 clause 1) - a row of the register of sources as it stands now: its page, the day it was read and by
+    whom, and the one ninety-day rule's sentence (agentic_core/legal/time_limits.checked); a row with no reading says
+    so. Read when an answer is made, so a re-read of the row is what the answer says."""
+    from agentic_core.legal import time_limits as _tl
+    r = (_tl._register() or {}).get(sid) or {}
+    if not r.get("read_on"):
+        return {"page": r.get("page"), "read_on": None, "read_by": None, "recently_checked": False,
+                "checked": "NOT CHECKED - the register of sources holds no reading of it"}
+    return {"page": r.get("page"), "read_on": r["read_on"], "read_by": r.get("read_by"), **_tl.checked(r["read_on"])}
+
+
+#  W1816 - the page, the day it was read and who read it are its row's (nice-ng249), read from the register; the words
+#  are the recommendation the row quotes
+FALLS_ROW = "nice-ng249"
 FALLS_RETIRED = {
     "replaced": "NICE CG161 (12 June 2013)",
     "replaced_by": "NICE NG249 (29 April 2025)",
-    "page": "https://www.nice.org.uk/guidance/ng249/chapter/Recommendations",
     "says": "Recommendation 1.1.1: do not use falls risk prediction tools to predict a person's risk of falling.",
-    "read_on": "2026-10-12", "read_by": "round W676, in a browser at the publisher's page",
+    "row": FALLS_ROW,
+    **{k: v for k, v in _read_now(FALLS_ROW).items() if k in ("page", "read_on", "read_by")},
 }
 _FALLS_RETIRED_SENTENCE = (
     "RETIRED - nothing was counted and nothing was assessed. This entry counted factors under a guideline its "
@@ -399,8 +414,10 @@ _SCORERS = {"news2": score_news2, "must": score_must, "waterlow": score_waterlow
 #  withdrawn; the licence is the Owner's question). The scorer stays in the module; nothing reaches it through
 #  compute_score while its id is here. To restore one, remove its entry - and say in the round what was read.
 WITHHELD_ON_TERMS: Dict[str, Dict[str, Any]] = {
-    "must": {"owner": "BAPEN", "page": "https://www.bapen.org.uk/must-and-self-screening/must-toolkit/",
-             "read_on": "2026-10-12", "terms_read": True,
+    #  W1816 - its page and the day its terms were read are its row's (bapen-must-toolkit), read from the register
+    "must": {"owner": "BAPEN", "row": "bapen-must-toolkit",
+             **{k: v for k, v in _read_now("bapen-must-toolkit").items() if k in ("page", "read_on")},
+             "terms_read": True,
              "says": ("freely available for non-commercial purposes; for commercial purposes permission must be "
                       "sought, a licence agreement signed and a licence fee paid"),
              "why": ("whether a free tool inside a platform that charges for another service is non-commercial "
@@ -417,7 +434,11 @@ WITHHELD_ON_TERMS: Dict[str, Dict[str, Any]] = {
 
 def withheld_sentence(tool: str) -> str:
     w = WITHHELD_ON_TERMS[tool]
-    read = (f"Its owner ({w['owner']}) says, at {w['page']} (read {w['read_on']}): {w['says']}. "
+    #  W1816 - the page and the day are the row's as it stands when this is said, by the ninety-day rule
+    rd = _read_now(w["row"]) if w.get("row") else None
+    read = (f"Its owner ({w['owner']}) says, at {rd['page']} ({rd['checked']}): {w['says']}. "
+            if w["terms_read"] and rd and rd["read_on"] else
+            "Its owner's terms were read, but the register of sources holds no reading of them now. "
             if w["terms_read"] else "")
     return (f"WITHHELD - nothing was computed and nothing was assessed. {read}"
             f"This score is withheld because {w['why']}. Use the owner's own published tool.")

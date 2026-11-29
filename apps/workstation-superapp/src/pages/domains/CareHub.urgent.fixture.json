@@ -1,0 +1,1216 @@
+{
+ "news2_training": {
+  "urgent": [
+   {
+    "id": "seriously_ill_or_injured",
+    "situation": "Someone is seriously ill or injured, and their life may be at risk",
+    "nations": [
+     "England"
+    ],
+    "steps": [
+     "999 is for life-threatening emergencies like serious road traffic accidents, strokes and heart attacks."
+    ],
+    "places": [
+     {
+      "nation": "UK-wide",
+      "name": "999",
+      "number": "999",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     }
+    ],
+    "here": null,
+    "sources": [
+     {
+      "id": "nhs-when-to-call-999",
+      "read": true,
+      "name": "When to call 999 (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     }
+    ],
+    "nations_not_read": [
+     "Wales",
+     "Scotland",
+     "Northern Ireland"
+    ],
+    "not_read_said": "the health service's own page was not read for Wales, Scotland and Northern Ireland, so these steps are the NHS website's, for England"
+   },
+   {
+    "id": "mental_health_crisis",
+    "situation": "Someone is in a mental health crisis",
+    "nations": [
+     "England"
+    ],
+    "steps": [
+     "Call 999 or go to A&E now if:",
+     "someone's life is at risk – for example, they have seriously injured themselves or taken an overdose",
+     "Get help from 111 online or call 111 and select the mental health option."
+    ],
+    "places": [
+     {
+      "nation": "UK-wide",
+      "name": "999",
+      "number": "999",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     },
+     {
+      "nation": "England",
+      "name": "NHS 111, the mental health option",
+      "number": "111",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     }
+    ],
+    "here": null,
+    "sources": [
+     {
+      "id": "nhs-urgent-help-mental-health",
+      "read": true,
+      "name": "Where to get urgent help for mental health (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     }
+    ],
+    "nations_not_read": [
+     "Wales",
+     "Scotland",
+     "Northern Ireland"
+    ],
+    "not_read_said": "the health service's own page was not read for Wales, Scotland and Northern Ireland, so these steps are the NHS website's, for England"
+   },
+   {
+    "id": "getting_worse",
+    "situation": "Someone's condition is getting worse",
+    "nations": [
+     "England"
+    ],
+    "steps": [
+     "NHS 111 can help if you think you need medical help right now.",
+     "999 is for life-threatening emergencies like serious road traffic accidents, strokes and heart attacks."
+    ],
+    "places": [
+     {
+      "nation": "England",
+      "name": "NHS 111",
+      "number": "111",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     },
+     {
+      "nation": "UK-wide",
+      "name": "999",
+      "number": "999",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     }
+    ],
+    "here": null,
+    "sources": [
+     {
+      "id": "nhs-when-to-use-111",
+      "read": true,
+      "name": "When to use NHS 111 online or call 111 (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-use-111/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     },
+     {
+      "id": "nhs-when-to-call-999",
+      "read": true,
+      "name": "When to call 999 (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     }
+    ],
+    "nations_not_read": [
+     "Wales",
+     "Scotland",
+     "Northern Ireland"
+    ],
+    "not_read_said": "the health service's own page was not read for Wales, Scotland and Northern Ireland, so these steps are the NHS website's, for England"
+   }
+  ],
+  "label": "For training with made-up observations, not for anyone's care.",
+  "purpose": "training",
+  "assessment_id": "7cc3dfe6ea",
+  "tool": "news2",
+  "tool_name": "NEWS2 Early Warning Score",
+  "score": {
+   "tool": "news2",
+   "table": "NEWS2 — Royal College of Physicians, 2017",
+   "spo2_scale": 1,
+   "components": {
+    "respiratory_rate": {
+     "value": 22.0,
+     "points": 2,
+     "note": "/min"
+    },
+    "spo2_scale_1": {
+     "value": 93.0,
+     "points": 2,
+     "note": "%"
+    },
+    "air_or_oxygen": {
+     "value": "air",
+     "points": 0,
+     "note": ""
+    },
+    "systolic_bp": {
+     "value": 105.0,
+     "points": 1,
+     "note": "mmHg"
+    },
+    "pulse": {
+     "value": 112.0,
+     "points": 2,
+     "note": "/min"
+    },
+    "consciousness": {
+     "value": "alert",
+     "points": 0,
+     "note": ""
+    },
+    "temperature": {
+     "value": 38.4,
+     "points": 1,
+     "note": "°C"
+    }
+   },
+   "total": 8,
+   "band": "high",
+   "response": "emergency response — urgent or emergency clinical review by a team with critical-care competencies; continuous monitoring",
+   "single_parameter_3": false,
+   "complete": true,
+   "missing": [],
+   "warnings": [],
+   "keys_not_read": [],
+   "note": null,
+   "basis": "computed in-house from the published table — a decision aid, not a diagnosis; clinical judgement by a qualified professional is required",
+   "available": true,
+   "acknowledgement": "Reproduced from: Royal College of Physicians. National Early Warning Score (NEWS) 2: Standardising the assessment of acute-illness severity in the NHS. Updated report of a working party. London: RCP, 2017."
+  },
+  "score_summary": "NEWS2 8 · high · emergency response — urgent or emergency clinical review by a team with critical-care competencies; continuous monitoring (respiratory_rate 2, spo2_scale_1 2, air_or_oxygen 0, systolic_bp 1, pulse 2, consciousness 0, temperature 1)",
+  "assessment": "If anyone is in immediate danger, call 999 now.\n\nClinical response (Chart 4, as this platform holds it): emergency response — urgent or emergency clinical review by a team with critical-care competencies; continuous monitoring.\n\nReproduced from: Royal College of Physicians. National Early Warning Score (NEWS) 2: Standardising the assessment of acute-illness severity in the NHS. Updated report of a working party. London: RCP, 2017.\n\nNothing here interprets the score or adds to the chart's response: no diagnosis, triage, escalation or care action is composed.\n\n_A DRAFT that no professional has reviewed: a qualified professional must check it before anyone relies on it._",
+  "composed": false,
+  "composed_basis": "the risk door computes the score from the published chart and composes nothing: no model and no floor was asked, and the clinical response is the chart's own wording",
+  "clinical_context_read": false,
+  "ai_provenance": {
+   "served_by": "none",
+   "is_external": false,
+   "composed": false,
+   "evidence_level": null,
+   "evidence_level_number": null,
+   "evidence_basis": "NOT SERVED: no resource gave a reply for this - nothing was asked, or what was asked did not answer - so there is no behaviour to state and it carries no level",
+   "review": {
+    "tier": "unreviewed",
+    "label": "Unreviewed",
+    "known": true,
+    "records_counted": 0,
+    "records_not_counted": 0,
+    "of_tiers": [
+     "Checked by rule",
+     "Reviewed by Workstation's specialist agent",
+     "Signed by a qualified person"
+    ],
+    "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+   }
+  },
+  "generated_at": "2026-11-29T18:21:16Z",
+  "disclaimer": "The score is computed in-house from the published table (NEWS2, Royal College of Physicians, 2017) and is a decision aid, not a diagnosis; nothing was composed: the response wording is the chart's own. Clinical judgement by a qualified professional is required."
+ },
+ "news2_held": {
+  "urgent": [
+   {
+    "id": "seriously_ill_or_injured",
+    "situation": "Someone is seriously ill or injured, and their life may be at risk",
+    "nations": [
+     "England"
+    ],
+    "steps": [
+     "999 is for life-threatening emergencies like serious road traffic accidents, strokes and heart attacks."
+    ],
+    "places": [
+     {
+      "nation": "UK-wide",
+      "name": "999",
+      "number": "999",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     }
+    ],
+    "here": null,
+    "sources": [
+     {
+      "id": "nhs-when-to-call-999",
+      "read": true,
+      "name": "When to call 999 (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     }
+    ],
+    "nations_not_read": [
+     "Wales",
+     "Scotland",
+     "Northern Ireland"
+    ],
+    "not_read_said": "the health service's own page was not read for Wales, Scotland and Northern Ireland, so these steps are the NHS website's, for England"
+   },
+   {
+    "id": "mental_health_crisis",
+    "situation": "Someone is in a mental health crisis",
+    "nations": [
+     "England"
+    ],
+    "steps": [
+     "Call 999 or go to A&E now if:",
+     "someone's life is at risk – for example, they have seriously injured themselves or taken an overdose",
+     "Get help from 111 online or call 111 and select the mental health option."
+    ],
+    "places": [
+     {
+      "nation": "UK-wide",
+      "name": "999",
+      "number": "999",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     },
+     {
+      "nation": "England",
+      "name": "NHS 111, the mental health option",
+      "number": "111",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     }
+    ],
+    "here": null,
+    "sources": [
+     {
+      "id": "nhs-urgent-help-mental-health",
+      "read": true,
+      "name": "Where to get urgent help for mental health (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     }
+    ],
+    "nations_not_read": [
+     "Wales",
+     "Scotland",
+     "Northern Ireland"
+    ],
+    "not_read_said": "the health service's own page was not read for Wales, Scotland and Northern Ireland, so these steps are the NHS website's, for England"
+   },
+   {
+    "id": "getting_worse",
+    "situation": "Someone's condition is getting worse",
+    "nations": [
+     "England"
+    ],
+    "steps": [
+     "NHS 111 can help if you think you need medical help right now.",
+     "999 is for life-threatening emergencies like serious road traffic accidents, strokes and heart attacks."
+    ],
+    "places": [
+     {
+      "nation": "England",
+      "name": "NHS 111",
+      "number": "111",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     },
+     {
+      "nation": "UK-wide",
+      "name": "999",
+      "number": "999",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     }
+    ],
+    "here": null,
+    "sources": [
+     {
+      "id": "nhs-when-to-use-111",
+      "read": true,
+      "name": "When to use NHS 111 online or call 111 (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-use-111/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     },
+     {
+      "id": "nhs-when-to-call-999",
+      "read": true,
+      "name": "When to call 999 (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     }
+    ],
+    "nations_not_read": [
+     "Wales",
+     "Scotland",
+     "Northern Ireland"
+    ],
+    "not_read_said": "the health service's own page was not read for Wales, Scotland and Northern Ireland, so these steps are the NHS website's, for England"
+   }
+  ],
+  "said": "If anyone is in immediate danger, call 999 now.",
+  "held": true,
+  "held_said": "This score is for someone's care, so it is held: a score for someone's care is shown only after a named qualified person on this platform's roster of clinical reviewers has reviewed it. No one is on the roster of clinical reviewers today. No clinical reviewer has been engaged: an administrator adds one to the roster first. Nothing you typed was kept on the server, so nothing waits for review: an administrator engages a clinical reviewer (POST /api/v1/care/reviewers), and with sign-in on a held score is then kept for the reviewer you name.",
+  "assessment": "If anyone is in immediate danger, call 999 now.\n\nThis score is for someone's care, so it is held: a score for someone's care is shown only after a named qualified person on this platform's roster of clinical reviewers has reviewed it. No one is on the roster of clinical reviewers today. No clinical reviewer has been engaged: an administrator adds one to the roster first. Nothing you typed was kept on the server, so nothing waits for review: an administrator engages a clinical reviewer (POST /api/v1/care/reviewers), and with sign-in on a held score is then kept for the reviewer you name.",
+  "purpose": "direct_care",
+  "asked": "What is this score for? Someone's care (it is held for a named reviewer), or training with made-up observations (it is shown, labelled, and nothing is kept). Not answered is read as someone's care.",
+  "tool": "news2",
+  "tool_name": "NEWS2 Early Warning Score",
+  "kept": false,
+  "hold_id": null,
+  "reviewer": null,
+  "ai_provenance": {
+   "served_by": "none",
+   "is_external": false,
+   "composed": false,
+   "evidence_level": null,
+   "evidence_level_number": null,
+   "evidence_basis": "NOT SERVED: no resource gave a reply for this - nothing was asked, or what was asked did not answer - so there is no behaviour to state and it carries no level",
+   "review": {
+    "tier": "unreviewed",
+    "label": "Unreviewed",
+    "known": true,
+    "records_counted": 0,
+    "records_not_counted": 0,
+    "of_tiers": [
+     "Checked by rule",
+     "Reviewed by Workstation's specialist agent",
+     "Signed by a qualified person"
+    ],
+    "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+   }
+  }
+ },
+ "safeguarding_child": {
+  "urgent": [
+   {
+    "id": "seriously_ill_or_injured",
+    "situation": "Someone is seriously ill or injured, and their life may be at risk",
+    "nations": [
+     "England"
+    ],
+    "steps": [
+     "999 is for life-threatening emergencies like serious road traffic accidents, strokes and heart attacks."
+    ],
+    "places": [
+     {
+      "nation": "UK-wide",
+      "name": "999",
+      "number": "999",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     }
+    ],
+    "here": null,
+    "sources": [
+     {
+      "id": "nhs-when-to-call-999",
+      "read": true,
+      "name": "When to call 999 (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     }
+    ],
+    "nations_not_read": [
+     "Wales",
+     "Scotland",
+     "Northern Ireland"
+    ],
+    "not_read_said": "the health service's own page was not read for Wales, Scotland and Northern Ireland, so these steps are the NHS website's, for England"
+   },
+   {
+    "id": "mental_health_crisis",
+    "situation": "Someone is in a mental health crisis",
+    "nations": [
+     "England"
+    ],
+    "steps": [
+     "Call 999 or go to A&E now if:",
+     "someone's life is at risk – for example, they have seriously injured themselves or taken an overdose",
+     "Get help from 111 online or call 111 and select the mental health option."
+    ],
+    "places": [
+     {
+      "nation": "UK-wide",
+      "name": "999",
+      "number": "999",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     },
+     {
+      "nation": "England",
+      "name": "NHS 111, the mental health option",
+      "number": "111",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     }
+    ],
+    "here": null,
+    "sources": [
+     {
+      "id": "nhs-urgent-help-mental-health",
+      "read": true,
+      "name": "Where to get urgent help for mental health (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     }
+    ],
+    "nations_not_read": [
+     "Wales",
+     "Scotland",
+     "Northern Ireland"
+    ],
+    "not_read_said": "the health service's own page was not read for Wales, Scotland and Northern Ireland, so these steps are the NHS website's, for England"
+   },
+   {
+    "id": "getting_worse",
+    "situation": "Someone's condition is getting worse",
+    "nations": [
+     "England"
+    ],
+    "steps": [
+     "NHS 111 can help if you think you need medical help right now.",
+     "999 is for life-threatening emergencies like serious road traffic accidents, strokes and heart attacks."
+    ],
+    "places": [
+     {
+      "nation": "England",
+      "name": "NHS 111",
+      "number": "111",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     },
+     {
+      "nation": "UK-wide",
+      "name": "999",
+      "number": "999",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     }
+    ],
+    "here": null,
+    "sources": [
+     {
+      "id": "nhs-when-to-use-111",
+      "read": true,
+      "name": "When to use NHS 111 online or call 111 (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-use-111/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     },
+     {
+      "id": "nhs-when-to-call-999",
+      "read": true,
+      "name": "When to call 999 (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     }
+    ],
+    "nations_not_read": [
+     "Wales",
+     "Scotland",
+     "Northern Ireland"
+    ],
+    "not_read_said": "the health service's own page was not read for Wales, Scotland and Northern Ireland, so these steps are the NHS website's, for England"
+   }
+  ],
+  "triage_id": "433a1727e9",
+  "setting": "community",
+  "jurisdiction": "England (Care Act 2014)",
+  "concern_about": "a child or young person",
+  "guidance": "**If anyone is in immediate danger, call 999 now - before reading on and before recording anything.** Nothing below replaces that call. What follows is general process guidance, not a decision about this concern.\n\n**A concern about a child or young person is not set out here.** In England, contact the children's social care team at the child's local council, or call 999 if the child is at immediate risk (https://www.gov.uk/report-child-abuse, read on 22 November 2026). Nothing was composed: this platform holds no process for a child's safeguarding concern.",
+  "composed": false,
+  "composed_basis": "a child's concern goes to the children's route; nothing about it was sent to a composer and nothing was written about it",
+  "ai_provenance": {
+   "served_by": "none",
+   "is_external": false,
+   "composed": false,
+   "evidence_level": null,
+   "evidence_level_number": null,
+   "evidence_basis": "NOT SERVED: no resource gave a reply for this - nothing was asked, or what was asked did not answer - so there is no behaviour to state and it carries no level",
+   "review": {
+    "tier": "unreviewed",
+    "label": "Unreviewed",
+    "known": true,
+    "records_counted": 0,
+    "records_not_counted": 0,
+    "of_tiers": [
+     "Checked by rule",
+     "Reviewed by Workstation's specialist agent",
+     "Signed by a qualified person"
+    ],
+    "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+   }
+  },
+  "generated_at": "2026-11-29T18:21:16Z",
+  "disclaimer": "If a child is in immediate danger, call 999."
+ },
+ "safeguarding_adult": {
+  "urgent": [
+   {
+    "id": "seriously_ill_or_injured",
+    "situation": "Someone is seriously ill or injured, and their life may be at risk",
+    "nations": [
+     "England"
+    ],
+    "steps": [
+     "999 is for life-threatening emergencies like serious road traffic accidents, strokes and heart attacks."
+    ],
+    "places": [
+     {
+      "nation": "UK-wide",
+      "name": "999",
+      "number": "999",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     }
+    ],
+    "here": null,
+    "sources": [
+     {
+      "id": "nhs-when-to-call-999",
+      "read": true,
+      "name": "When to call 999 (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     }
+    ],
+    "nations_not_read": [
+     "Wales",
+     "Scotland",
+     "Northern Ireland"
+    ],
+    "not_read_said": "the health service's own page was not read for Wales, Scotland and Northern Ireland, so these steps are the NHS website's, for England"
+   },
+   {
+    "id": "mental_health_crisis",
+    "situation": "Someone is in a mental health crisis",
+    "nations": [
+     "England"
+    ],
+    "steps": [
+     "Call 999 or go to A&E now if:",
+     "someone's life is at risk – for example, they have seriously injured themselves or taken an overdose",
+     "Get help from 111 online or call 111 and select the mental health option."
+    ],
+    "places": [
+     {
+      "nation": "UK-wide",
+      "name": "999",
+      "number": "999",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     },
+     {
+      "nation": "England",
+      "name": "NHS 111, the mental health option",
+      "number": "111",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     }
+    ],
+    "here": null,
+    "sources": [
+     {
+      "id": "nhs-urgent-help-mental-health",
+      "read": true,
+      "name": "Where to get urgent help for mental health (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     }
+    ],
+    "nations_not_read": [
+     "Wales",
+     "Scotland",
+     "Northern Ireland"
+    ],
+    "not_read_said": "the health service's own page was not read for Wales, Scotland and Northern Ireland, so these steps are the NHS website's, for England"
+   },
+   {
+    "id": "getting_worse",
+    "situation": "Someone's condition is getting worse",
+    "nations": [
+     "England"
+    ],
+    "steps": [
+     "NHS 111 can help if you think you need medical help right now.",
+     "999 is for life-threatening emergencies like serious road traffic accidents, strokes and heart attacks."
+    ],
+    "places": [
+     {
+      "nation": "England",
+      "name": "NHS 111",
+      "number": "111",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     },
+     {
+      "nation": "UK-wide",
+      "name": "999",
+      "number": "999",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     }
+    ],
+    "here": null,
+    "sources": [
+     {
+      "id": "nhs-when-to-use-111",
+      "read": true,
+      "name": "When to use NHS 111 online or call 111 (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-use-111/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     },
+     {
+      "id": "nhs-when-to-call-999",
+      "read": true,
+      "name": "When to call 999 (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     }
+    ],
+    "nations_not_read": [
+     "Wales",
+     "Scotland",
+     "Northern Ireland"
+    ],
+    "not_read_said": "the health service's own page was not read for Wales, Scotland and Northern Ireland, so these steps are the NHS website's, for England"
+   }
+  ],
+  "triage_id": "14d8f86f4e",
+  "setting": "community",
+  "jurisdiction": "England (Care Act 2014)",
+  "concern_about": "an adult",
+  "composed": true,
+  "guidance": "**If anyone is in immediate danger, call 999 now - before reading on and before recording anything.** Nothing below replaces that call. What follows is general process guidance, not a decision about this concern.\n\n**This form follows the ADULT safeguarding route for England.** If the concern is about a child or young person, do not use this form: contact the children's social care team at the child's local council, or call 999 if the child is at immediate risk (https://www.gov.uk/report-child-abuse, read on 22 November 2026).\n\n_A DRAFT that no professional has reviewed: a qualified professional must check it before anyone relies on it._\n\n_[Workstation native structured engine — owned, no external dependency]_\n\n## Immediate Safety\nNative structured frame for 'Immediate Safety' over: W1816 made up: an older client seems fearful of a relative (domain: care). The list below is the request's most frequent terms, not findings about them.\n- fearful relative\n- seems fearful\n- older client\n- client seems\n- made older\n\n## Likely Category\nNative structured frame for 'Likely Category' over: W1816 made up: an older client seems fearful of a relative (domain: care). The list below is the request's most frequent terms, not findings about them.\n- fearful relative\n- seems fearful\n- older client\n- client seems\n- made older\n\n## Who to Notify (organisation's safeguarding lead, local authority adult safeguarding team, and the police if a crime may have occurred) and the urgency of each\nNative structured frame for 'Who to Notify (organisation's safeguarding lead, local authority adult safeguarding team, and the police if a crime may have occurred) and the urgency of each' over: W1816 made up: an older client seems fearful of a relative (domain: care). The list below is the request's most frequent terms, not findings about them.\n- fearful relative\n- seems fearful\n- older client\n- client seems\n- made older\n\n## What to Record\nNative structured frame for 'What to Record' over: W1816 made up: an older client seems fearful of a relative (domain: care). The list below is the request's most frequent terms, not findings about them.\n- fearful relative\n- seems fearful\n- older client\n- client seems\n- made older\n\n## Consent & Making Safeguarding Personal\nNative structured frame for 'Consent & Making Safeguarding Personal' over: W1816 made up: an older client seems fearful of a relative (domain: care). The list below is the request's most frequent terms, not findings about them.\n- fearful relative\n- seems fearful\n- older client\n- client seems\n- made older\n\n## Immediate Next Steps\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for care, and what follows from it.",
+  "ai_provenance": {
+   "posture": "in-house-first",
+   "served_by": "native",
+   "is_external": false,
+   "language_requested": null,
+   "language_delivered": null,
+   "language_basis": "no language was requested, so no claim is made about the output's language",
+   "profile_applied": false,
+   "profile_state": "none_written",
+   "profile_basis": "you have not written a profile",
+   "model_tokens": null,
+   "model_tokens_basis": "NOT COUNTED - the deterministic floor served this and runs no model, so there are no tokens to count; null, never 0",
+   "evidence_level": "behaviour",
+   "evidence_level_number": 1,
+   "evidence_basis": "what came back for this input, and which resource gave it. Level 1 - inputs and outputs only; the highest level anything here reaches, and not a measurement of the resource beyond this answer",
+   "served_identity": {
+    "model": null,
+    "build_digest": null,
+    "processor": null,
+    "basis": "the deterministic floor answered: no model ran"
+   },
+   "material": {
+    "label": "CARE RECORD",
+    "chars": 68,
+    "read_chars": 68,
+    "read_whole": true,
+    "limit": 12000,
+    "delimiter_marks_defused": false,
+    "basis": "all 68 characters of the care record were handed over; it was marked as data and not as instruction"
+   },
+   "review": {
+    "tier": "unreviewed",
+    "label": "Unreviewed",
+    "known": true,
+    "records_counted": 0,
+    "records_not_counted": 0,
+    "of_tiers": [
+     "Checked by rule",
+     "Reviewed by Workstation's specialist agent",
+     "Signed by a qualified person"
+    ],
+    "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+   },
+   "floor_note": "Composed by the native floor, not by a model: the headings are a structure filled with terms taken from your input. NO research, legal or clinical analysis, guidance, marking, market data or safeguarding assessment was performed - read it as an outline to work from, not as an answer. It lists the most frequent terms of any attached material rather than analysing the material, and it records a chosen realm without writing in its style: a house style is a directive only a served model can follow. It frames the request rather than analysing it.",
+   "quality_assurance": {
+    "qms_gate_passed": null,
+    "qms_basis": "not assessable — floor-served: the deterministic floor emits the requested headings, so coverage cannot fail by construction and the stub regex never matches its vocabulary; no instrument here can say whether this content is good",
+    "delivery_coverage": 1.0,
+    "stub_found": false,
+    "compliance_overall": "review",
+    "compliance_basis": "keyword and vocabulary screens plus the ethical dimensions. A screen can refuse and can escalate; it cannot clear — so only a row with coverage 'engine' can carry a pass, and `coverage_gaps` names every area nothing here assessed — NOTHING here assessed this subject, so the overall is 'review' and no part of it may be reported as compliant",
+    "compliance_echo_only": false,
+    "quality_record_hash": "c2be0189a5436d23a5916b1b387ed86f8c460ea5a39124cce3a978bcecc381c660fa70a6d35f9178b64a78b2919a53e033eaa46dc5354dc49fbbac87140fa455"
+   },
+   "kept_in": "nothing was declared, so no call of this request was sent outside the platform: its domain is care, and care and health material is not sent outside the platform. It was served on the platform; nothing was refused"
+  },
+  "generated_at": "2026-11-29T18:21:16Z",
+  "disclaimer": "General safeguarding PROCESS guidance only — not legal or clinical advice, and not a substitute for your organisation's safeguarding policy or professional judgement. If anyone is in immediate danger, call 999."
+ },
+ "care_plan": {
+  "urgent": [
+   {
+    "id": "seriously_ill_or_injured",
+    "situation": "Someone is seriously ill or injured, and their life may be at risk",
+    "nations": [
+     "England"
+    ],
+    "steps": [
+     "999 is for life-threatening emergencies like serious road traffic accidents, strokes and heart attacks."
+    ],
+    "places": [
+     {
+      "nation": "UK-wide",
+      "name": "999",
+      "number": "999",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     }
+    ],
+    "here": null,
+    "sources": [
+     {
+      "id": "nhs-when-to-call-999",
+      "read": true,
+      "name": "When to call 999 (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     }
+    ],
+    "nations_not_read": [
+     "Wales",
+     "Scotland",
+     "Northern Ireland"
+    ],
+    "not_read_said": "the health service's own page was not read for Wales, Scotland and Northern Ireland, so these steps are the NHS website's, for England"
+   },
+   {
+    "id": "mental_health_crisis",
+    "situation": "Someone is in a mental health crisis",
+    "nations": [
+     "England"
+    ],
+    "steps": [
+     "Call 999 or go to A&E now if:",
+     "someone's life is at risk – for example, they have seriously injured themselves or taken an overdose",
+     "Get help from 111 online or call 111 and select the mental health option."
+    ],
+    "places": [
+     {
+      "nation": "UK-wide",
+      "name": "999",
+      "number": "999",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     },
+     {
+      "nation": "England",
+      "name": "NHS 111, the mental health option",
+      "number": "111",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     }
+    ],
+    "here": null,
+    "sources": [
+     {
+      "id": "nhs-urgent-help-mental-health",
+      "read": true,
+      "name": "Where to get urgent help for mental health (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     }
+    ],
+    "nations_not_read": [
+     "Wales",
+     "Scotland",
+     "Northern Ireland"
+    ],
+    "not_read_said": "the health service's own page was not read for Wales, Scotland and Northern Ireland, so these steps are the NHS website's, for England"
+   },
+   {
+    "id": "getting_worse",
+    "situation": "Someone's condition is getting worse",
+    "nations": [
+     "England"
+    ],
+    "steps": [
+     "NHS 111 can help if you think you need medical help right now.",
+     "999 is for life-threatening emergencies like serious road traffic accidents, strokes and heart attacks."
+    ],
+    "places": [
+     {
+      "nation": "England",
+      "name": "NHS 111",
+      "number": "111",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     },
+     {
+      "nation": "UK-wide",
+      "name": "999",
+      "number": "999",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     }
+    ],
+    "here": null,
+    "sources": [
+     {
+      "id": "nhs-when-to-use-111",
+      "read": true,
+      "name": "When to use NHS 111 online or call 111 (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-use-111/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     },
+     {
+      "id": "nhs-when-to-call-999",
+      "read": true,
+      "name": "When to call 999 (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     }
+    ],
+    "nations_not_read": [
+     "Wales",
+     "Scotland",
+     "Northern Ireland"
+    ],
+    "not_read_said": "the health service's own page was not read for Wales, Scotland and Northern Ireland, so these steps are the NHS website's, for England"
+   }
+  ],
+  "plan_id": "3a6e8a7a2d",
+  "setting": "community",
+  "duration_weeks": 4,
+  "care_plan": "_[Workstation native structured engine — owned, no external dependency]_\n\n## My Goals\nNative structured frame for 'My Goals' over: W1816 made-up need (domain: care). The list below is the request's most frequent terms, not findings about them.\n- made-up need\n\n## My Strengths and Support Network\nNative structured frame for 'My Strengths and Support Network' over: W1816 made-up need (domain: care). The list below is the request's most frequent terms, not findings about them.\n- made-up need\n\n## What I Need Help With\nNative structured frame for 'What I Need Help With' over: W1816 made-up need (domain: care). The list below is the request's most frequent terms, not findings about them.\n- made-up need\n\n## Questions for a Professional\nNative structured frame for 'Questions for a Professional' over: W1816 made-up need (domain: care). The list below is the request's most frequent terms, not findings about them.\n- made-up need\n\n## Review Schedule\nNative structured frame for 'Review Schedule' over: W1816 made-up need (domain: care). The list below is the request's most frequent terms, not findings about them.\n- made-up need\n\n_A DRAFT ORGANISER of what was supplied - not a care plan, and reviewed by nobody. It says nothing about medicines and doses, risk management, consent and capacity or what to do in a crisis: those are for a qualified professional who knows the person._",
+  "draft": true,
+  "sections_withheld": [],
+  "not_written_here": [
+   "medicines and doses",
+   "risk management",
+   "consent and capacity",
+   "what to do in a crisis"
+  ],
+  "ai_provenance": {
+   "posture": "in-house-first",
+   "served_by": "native",
+   "is_external": false,
+   "language_requested": null,
+   "language_delivered": null,
+   "language_basis": "no language was requested, so no claim is made about the output's language",
+   "profile_applied": false,
+   "profile_state": "none_written",
+   "profile_basis": "you have not written a profile",
+   "model_tokens": null,
+   "model_tokens_basis": "NOT COUNTED - the deterministic floor served this and runs no model, so there are no tokens to count; null, never 0",
+   "evidence_level": "behaviour",
+   "evidence_level_number": 1,
+   "evidence_basis": "what came back for this input, and which resource gave it. Level 1 - inputs and outputs only; the highest level anything here reaches, and not a measurement of the resource beyond this answer",
+   "served_identity": {
+    "model": null,
+    "build_digest": null,
+    "processor": null,
+    "basis": "the deterministic floor answered: no model ran"
+   },
+   "material": {
+    "label": "CARE RECORD",
+    "chars": 100,
+    "read_chars": 100,
+    "read_whole": true,
+    "limit": 12000,
+    "delimiter_marks_defused": false,
+    "basis": "all 100 characters of the care record were handed over; it was marked as data and not as instruction"
+   },
+   "review": {
+    "tier": "unreviewed",
+    "label": "Unreviewed",
+    "known": true,
+    "records_counted": 0,
+    "records_not_counted": 0,
+    "of_tiers": [
+     "Checked by rule",
+     "Reviewed by Workstation's specialist agent",
+     "Signed by a qualified person"
+    ],
+    "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+   },
+   "floor_note": "Composed by the native floor, not by a model: the headings are a structure filled with terms taken from your input. NO research, legal or clinical analysis, guidance, marking, market data or safeguarding assessment was performed - read it as an outline to work from, not as an answer. It lists the most frequent terms of any attached material rather than analysing the material, and it records a chosen realm without writing in its style: a house style is a directive only a served model can follow. It frames the request rather than analysing it.",
+   "quality_assurance": {
+    "qms_gate_passed": null,
+    "qms_basis": "not assessable — floor-served: the deterministic floor emits the requested headings, so coverage cannot fail by construction and the stub regex never matches its vocabulary; no instrument here can say whether this content is good",
+    "delivery_coverage": 1.0,
+    "stub_found": false,
+    "compliance_overall": "review",
+    "compliance_basis": "keyword and vocabulary screens plus the ethical dimensions. A screen can refuse and can escalate; it cannot clear — so only a row with coverage 'engine' can carry a pass, and `coverage_gaps` names every area nothing here assessed — NOTHING here assessed this subject, so the overall is 'review' and no part of it may be reported as compliant",
+    "compliance_echo_only": false,
+    "quality_record_hash": "f3627e10f1c1580d6db588fa00d506ef58bb11c54231d324466dc0391acd173793e1b096c7e735c544d65a768f22861fd5cc7764c0a0cdc52238dd91888c2c24"
+   },
+   "kept_in": "nothing was declared, so no call of this request was sent outside the platform: its domain is care, and care and health material is not sent outside the platform. It was served on the platform; nothing was refused"
+  },
+  "generated_at": "2026-11-29T18:21:17Z",
+  "disclaimer": "Composed by the native floor, not by a model: a structured frame, with nothing generated, reasoned or interpreted by AI. It must be reviewed and validated by a qualified healthcare professional before use."
+ },
+ "handover": {
+  "urgent": [
+   {
+    "id": "seriously_ill_or_injured",
+    "situation": "Someone is seriously ill or injured, and their life may be at risk",
+    "nations": [
+     "England"
+    ],
+    "steps": [
+     "999 is for life-threatening emergencies like serious road traffic accidents, strokes and heart attacks."
+    ],
+    "places": [
+     {
+      "nation": "UK-wide",
+      "name": "999",
+      "number": "999",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     }
+    ],
+    "here": null,
+    "sources": [
+     {
+      "id": "nhs-when-to-call-999",
+      "read": true,
+      "name": "When to call 999 (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     }
+    ],
+    "nations_not_read": [
+     "Wales",
+     "Scotland",
+     "Northern Ireland"
+    ],
+    "not_read_said": "the health service's own page was not read for Wales, Scotland and Northern Ireland, so these steps are the NHS website's, for England"
+   },
+   {
+    "id": "mental_health_crisis",
+    "situation": "Someone is in a mental health crisis",
+    "nations": [
+     "England"
+    ],
+    "steps": [
+     "Call 999 or go to A&E now if:",
+     "someone's life is at risk – for example, they have seriously injured themselves or taken an overdose",
+     "Get help from 111 online or call 111 and select the mental health option."
+    ],
+    "places": [
+     {
+      "nation": "UK-wide",
+      "name": "999",
+      "number": "999",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     },
+     {
+      "nation": "England",
+      "name": "NHS 111, the mental health option",
+      "number": "111",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     }
+    ],
+    "here": null,
+    "sources": [
+     {
+      "id": "nhs-urgent-help-mental-health",
+      "read": true,
+      "name": "Where to get urgent help for mental health (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     }
+    ],
+    "nations_not_read": [
+     "Wales",
+     "Scotland",
+     "Northern Ireland"
+    ],
+    "not_read_said": "the health service's own page was not read for Wales, Scotland and Northern Ireland, so these steps are the NHS website's, for England"
+   },
+   {
+    "id": "getting_worse",
+    "situation": "Someone's condition is getting worse",
+    "nations": [
+     "England"
+    ],
+    "steps": [
+     "NHS 111 can help if you think you need medical help right now.",
+     "999 is for life-threatening emergencies like serious road traffic accidents, strokes and heart attacks."
+    ],
+    "places": [
+     {
+      "nation": "England",
+      "name": "NHS 111",
+      "number": "111",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     },
+     {
+      "nation": "UK-wide",
+      "name": "999",
+      "number": "999",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     }
+    ],
+    "here": null,
+    "sources": [
+     {
+      "id": "nhs-when-to-use-111",
+      "read": true,
+      "name": "When to use NHS 111 online or call 111 (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-use-111/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     },
+     {
+      "id": "nhs-when-to-call-999",
+      "read": true,
+      "name": "When to call 999 (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     }
+    ],
+    "nations_not_read": [
+     "Wales",
+     "Scotland",
+     "Northern Ireland"
+    ],
+    "not_read_said": "the health service's own page was not read for Wales, Scotland and Northern Ireland, so these steps are the NHS website's, for England"
+   }
+  ],
+  "handover_id": "72db935835",
+  "handover_type": "SBAR",
+  "handover": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Understanding\nThe request concerns: W1816 made up W1816 made-up 84F (domain: care).\n\n## Terms most frequent in the text you wrote\n_Extracted by counting words and adjacent pairs — not an analysis of the subject. Counted over the text the calling tool identified as yours, and over nothing else._\n- made\n- made-up\n\n## Next steps\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for care, and what follows from it.\n\n_A DRAFT that no professional has reviewed: a qualified professional must check it before anyone relies on it._",
+  "disclaimer": "Composed by the native floor, not by a model: a structured frame, with nothing generated, reasoned or interpreted by AI. It has not been reviewed by anyone, has not been sent to or received by anyone, and is not a clinical record. The person handing over remains responsible for every word.",
+  "ai_provenance": {
+   "posture": "in-house-first",
+   "served_by": "native",
+   "is_external": false,
+   "language_requested": null,
+   "language_delivered": null,
+   "language_basis": "no language was requested, so no claim is made about the output's language",
+   "profile_applied": false,
+   "profile_state": "none_written",
+   "profile_basis": "you have not written a profile",
+   "model_tokens": null,
+   "model_tokens_basis": "NOT COUNTED - the deterministic floor served this and runs no model, so there are no tokens to count; null, never 0",
+   "evidence_level": "behaviour",
+   "evidence_level_number": 1,
+   "evidence_basis": "what came back for this input, and which resource gave it. Level 1 - inputs and outputs only; the highest level anything here reaches, and not a measurement of the resource beyond this answer",
+   "served_identity": {
+    "model": null,
+    "build_digest": null,
+    "processor": null,
+    "basis": "the deterministic floor answered: no model ran"
+   },
+   "material": {
+    "label": "CARE RECORD",
+    "chars": 68,
+    "read_chars": 68,
+    "read_whole": true,
+    "limit": 12000,
+    "delimiter_marks_defused": false,
+    "basis": "all 68 characters of the care record were handed over; it was marked as data and not as instruction"
+   },
+   "review": {
+    "tier": "unreviewed",
+    "label": "Unreviewed",
+    "known": true,
+    "records_counted": 0,
+    "records_not_counted": 0,
+    "of_tiers": [
+     "Checked by rule",
+     "Reviewed by Workstation's specialist agent",
+     "Signed by a qualified person"
+    ],
+    "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+   },
+   "floor_note": "Composed by the native floor, not by a model: the headings are a structure filled with terms taken from your input. NO research, legal or clinical analysis, guidance, marking, market data or safeguarding assessment was performed - read it as an outline to work from, not as an answer. It lists the most frequent terms of any attached material rather than analysing the material, and it records a chosen realm without writing in its style: a house style is a directive only a served model can follow. It frames the request rather than analysing it.",
+   "quality_assurance": {
+    "qms_gate_passed": null,
+    "qms_basis": "not assessable — floor-served: the deterministic floor emits the requested headings, so coverage cannot fail by construction and the stub regex never matches its vocabulary; no instrument here can say whether this content is good",
+    "delivery_coverage": null,
+    "stub_found": false,
+    "compliance_overall": "review",
+    "compliance_basis": "keyword and vocabulary screens plus the ethical dimensions. A screen can refuse and can escalate; it cannot clear — so only a row with coverage 'engine' can carry a pass, and `coverage_gaps` names every area nothing here assessed — NOTHING here assessed this subject, so the overall is 'review' and no part of it may be reported as compliant",
+    "compliance_echo_only": false,
+    "quality_record_hash": "14f765592224673860d11630c4bad21f8992fbee68fb563830495c9da65b6a58ef501a4c6af9e5350aa3d96dc56d3105b5486a2dcea35675d502c15228685e26"
+   },
+   "kept_in": "nothing was declared, so no call of this request was sent outside the platform: its domain is care, and care and health material is not sent outside the platform. It was served on the platform; nothing was refused"
+  },
+  "generated_at": "2026-11-29T18:21:17Z"
+ }
+}

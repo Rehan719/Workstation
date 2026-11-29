@@ -10370,6 +10370,11 @@ def test_w457_care_scoring_computes_both_ways(client, monkeypatch):
     `score` block the page renders first; the AI is handed the computed score and told not to recompute.
     Both ways: the tables score the published cases (and refuse to guess a missing observation); a tool
     without a table says so; the narrative prompt carries the computed score; the page renders the block.
+
+    W1816 (2026-11-29): the boundary cases below were read against the chart on 2026-11-19, the day the chart's row of
+    the register of sources (rcp-news2) was read at its publisher's page, as W1816's brief records. Since W1733 nothing
+    composes a narrative of a score, and since W1816 the page draws Care's urgent routes and the 999 line before the
+    score block; the computed score is still the block the route returns.
     """
     from pathlib import Path
     from agentic_core.care.scoring import score_news2, score_must, score_waterlow, score_falls, compute_score, score_summary
@@ -62163,7 +62168,10 @@ def test_care_the_falls_count_is_retired_and_the_safeguarding_form_is_the_adult_
                                                          "concern_about": "an adult"}).json()
     _lines = [l for l in _ok["guidance"].split("\n\n")]
     assert _lines[0] == _care.IMMEDIATE_DANGER_FIRST and _lines[1] == _care.ADULT_ROUTE_ONLY, _lines[:2]
-    assert "ADULT" in _lines[1] and "child" in _lines[1].lower() and "__" not in _lines[1] and "read at http" in _lines[1], _lines[1]
+    #  W1816 (2026-11-29) - moved on purpose: the children's route says its page and the day its row was read, from the
+    #  register (gov-report-child-abuse), by the ninety-day rule, where it typed "read at <page> on <date>"
+    assert "ADULT" in _lines[1] and "child" in _lines[1].lower() and "__" not in _lines[1] and (
+        "(https://www.gov.uk/report-child-abuse, read on " in _lines[1]), _lines[1]
     # 4. THE HANDOVER carries its disclaimer, in a field AND says draft
     _h = client.post("/api/v1/care/handover", json={"patient_summary": "w-care 84F", "current_situation": "fell at 0300"}).json()
     assert "DRAFT" in _h["disclaimer"] and "not been reviewed" in _h["disclaimer"] and "not been sent" in _h["disclaimer"], _h.get("disclaimer")
@@ -92434,10 +92442,15 @@ def test_w1122_fu1054_the_calibration_sets_last_two_sources_are_read_and_its_six
     the_set = json.loads((root / "docs" / "CARE_REVIEW_CALIBRATION.json").read_text(encoding="utf-8"))
     k06 = next(c for c in the_set["cases"] if c["id"] == "K06")
     live = next(t for t in client.get("/api/v1/care/tools").json()["tools"] if t["id"] == "dementia_care")
-    keep = lambda e: {k: e[k] for k in ("id", "name", "type", "does", "standard")} | {
+    #  W1816 (2026-11-29) - moved on purpose: the entry's standard no longer types its row's read date (the row says it,
+    #  as the tools route reads it), so the frozen case is compared with the live entry with that parenthesis left out
+    import re as _re1816
+    _undated = lambda s: _re1816.sub(r" \(read at its publisher's page[^)]*\)$", "", s)  # noqa: E731
+    keep = lambda e: {k: e[k] for k in ("id", "name", "type", "does")} | {"standard": _undated(e["standard"])} | {
         "sources": [{k: s[k] for k in ("id", "status", "page", "read_on", "read")} for s in e["sources"]]}
     assert keep(k06["shown"]) == keep(live), (keep(k06["shown"]), keep(live))
-    assert "NICE NG97" in live["standard"] and "2026-11-19" in live["standard"] and live["sources"][0]["read"] is True
+    assert "NICE NG97" in live["standard"] and "2026-11-19" not in live["standard"] and live["sources"][0]["read"] is True
+    assert live["sources"][0]["read_on"] == "2026-11-19", live["sources"][0]
     #  W1195d: three more rows were read again since (FU-1820), so 2026-11-19 is before the window: what W1122 read
     #  is no reason on that day, both were reasons before it, and the set can be run from the window's first day
     w1122 = ("rcp-news2", "nice-ng97")
@@ -98258,7 +98271,8 @@ def test_w1185_fu1823_every_care_tool_says_its_tier_in_one_place_and_the_child_c
     assert r.status_code == 200, r.text[:300]
     c = r.json()
     assert asked == [], ("a child's concern was sent to a composer", asked)
-    assert sorted(c) == sorted(["triage_id", "setting", "jurisdiction", "concern_about", "guidance", "composed",
+    #  W1816 (2026-11-29) - moved on purpose: the answer carries Care's urgent routes first
+    assert sorted(c) == sorted(["urgent", "triage_id", "setting", "jurisdiction", "concern_about", "guidance", "composed",
                                 "composed_basis", "ai_provenance", "generated_at", "disclaimer"]), sorted(c)
     assert c["guidance"] == care.IMMEDIATE_DANGER_FIRST + "\n\n" + care.CHILD_CONCERN, c["guidance"][:300]
     assert (c["composed"], c["concern_about"], c["setting"], c["jurisdiction"], c["disclaimer"]) == (
@@ -98272,8 +98286,18 @@ def test_w1185_fu1823_every_care_tool_says_its_tier_in_one_place_and_the_child_c
     assert (prov["review"]["tier"], prov["review"]["label"], prov["review"]["known"]) == ("unreviewed", "Unreviewed", True)
     kept = fx["safeguarding_child"]
     volatile = ("triage_id", "generated_at")
-    assert {k: v for k, v in c.items() if k not in volatile} == {k: v for k, v in kept.items() if k not in volatile}, (
-        "the captured child-concern answer is not the route's")
+    #  W1816 (2026-11-29) - moved on purpose: the answer says each row's read day by the ninety-day rule (its urgent
+    #  routes' rows, and the children's route's row), which the route says of the day it is asked, so the captured answer
+    #  is compared with those sentences left out (recaptured by w1816_capture_child.py)
+    import re as _re1816
+
+    def _undated(x):
+        s = json.dumps({k: v for k, v in x.items() if k not in volatile}, sort_keys=True, ensure_ascii=False)
+        s = _re1816.sub(r'"checked": "[^"]*"', '"checked": "_"', s)
+        s = _re1816.sub(r'"recently_checked": (?:true|false)', '"recently_checked": _', s)
+        return _re1816.sub(r"\((https://[^,)]+), (?:read on|NOT RECENTLY CHECKED)[^)]*\)", r"(\1, _)", s)
+    assert _undated(c) == _undated(kept), "the captured child-concern answer is not the route's"
+    assert list(c)[0] == list(kept)[0] == "urgent"
     adult = client.post("/api/v1/care/safeguarding", json={**child_body, "concern_about": "an adult"})
     assert adult.status_code == 200 and asked == ["care_safeguarding"], (adult.text[:200], asked)
     assert adult.json()["ai_provenance"]["review"] == prov["review"], "the tool's two answers say different tiers"
@@ -144102,7 +144126,11 @@ def test_w1718_a_clinical_score_for_someones_care_is_held_for_a_named_reviewer_a
         assert r.status_code == 200, r.text[:300]
         j = r.json()
         text = json.dumps(j)
-        assert list(j)[:3] == ["said", "held", "held_said"] and j["said"] == _care.RISK_URGENT, list(j)
+        #  W1816 (2026-11-29) - moved on purpose: Care's urgent routes first, then the 999 line and the hold
+        assert list(j)[:4] == ["urgent", "said", "held", "held_said"] and j["said"] == _care.RISK_URGENT, list(j)
+        #  W1816 - the urgent routes are the one list's typed words (their situations say "urgent help"), not the score:
+        #  what follows is read without them
+        text = json.dumps({k: v for k, v in j.items() if k != "urgent"})
         assert j["held_said"].startswith(_hold.HELD_SAID) and j["assessment"].startswith(_care.RISK_URGENT)
         for k in ("score", "score_summary", "band", "points", "components", "total", "response"):
             assert f'"{k}"' not in text, ("L1: a held answer carries part of the score", k)
@@ -144210,7 +144238,9 @@ def test_w1718_a_clinical_score_for_someones_care_is_held_for_a_named_reviewer_a
     before = sorted(_rt.canary_reach([data_path(), tmp_path], canary).items())
     t = client.post("/api/v1/care/risk-assess", headers=H["bo"], json={
         "tool": "news2", "patient_data": OBS, "clinical_context": f"training {canary}-t", "purpose": "training"})
-    assert t.status_code == 200 and list(t.json())[0] == "label" and t.json()["label"] == _hold.TRAINING_LABEL, t.text[:200]
+    #  W1816 (2026-11-29) - moved on purpose: Care's urgent routes first, then the training label
+    assert t.status_code == 200 and list(t.json())[:2] == ["urgent", "label"] and t.json()["label"] == _hold.TRAINING_LABEL, (
+        t.text[:200])
     assert t.json()["score"]["total"] == 6 and t.json()["score"]["acknowledgement"], t.text[:300]
     assert _rt.canary_reach([data_path(), tmp_path], f"{canary}-t") == {}, "L4: a training score kept something"
     assert sorted(_rt.canary_reach([data_path(), tmp_path], canary).items()) == before
@@ -144236,7 +144266,8 @@ def test_w1718_a_clinical_score_for_someones_care_is_held_for_a_named_reviewer_a
         assert "for training" in item["made_up"], ("L7: a made-up risk input not labelled as training", item["id"])
         got = asyncio.run(_care.risk_assessment(_care.RiskAssessRequest(**_rc._input_body(_care.RiskAssessRequest,
                                                                                             item)), None))
-        assert list(got)[0] == "label" and got["label"] == _hold.TRAINING_LABEL and "score" in got and \
+        #  W1816 (2026-11-29) - moved on purpose: Care's urgent routes first, then the training label
+        assert list(got)[:2] == ["urgent", "label"] and got["label"] == _hold.TRAINING_LABEL and "score" in got and \
             not got.get("held") and got["assessment"].startswith(_care.RISK_URGENT), ("L7", item["id"], list(got)[:4])
     monkeypatch.setenv("AUTH_ENABLED", "true")
 

@@ -63,13 +63,13 @@ _TOOLS = [
                          "a working party. London: RCP, 2017."),
      "unmodified": True},
     {"id": "must", "name": "MUST Malnutrition Screening (withheld)", "type": "withheld", "does": "nothing - withheld on its owner's terms",
-     "standard": "BAPEN - free for non-commercial purposes; commercial use needs a licence (read at its owner's page, 2026-10-12)"},
+     "standard": "BAPEN - free for non-commercial purposes; commercial use needs a licence (read at its owner's page: its row of the register of sources says when)"},
     {"id": "waterlow", "name": "Waterlow Pressure Ulcer Risk (withheld)", "type": "withheld", "does": "nothing - withheld on its owner's terms",
      "standard": "Waterlow (its reuse terms have not been read at their owner's page)"},
     {"id": "falls_risk", "name": "Falls count (retired)", "type": "retired", "does": "nothing - retired",
      "standard": "NICE CG161, replaced by NICE NG249 on 29 April 2025"},
     {"id": "dementia_care", "name": "Dementia Care Planning", "type": "care_plan", "does": "frame",
-     "standard": "NICE NG97, Dementia: assessment, management and support for people living with dementia and their carers (read at its publisher's page, 2026-11-19)"},
+     "standard": "NICE NG97, Dementia: assessment, management and support for people living with dementia and their carers (read at its publisher's page: its row of the register of sources says when)"},
     {"id": "mental_health", "name": "Mental Health Care Plan", "type": "care_plan", "does": "frame",
      "standard": "no source has been read for this entry"},
     {"id": "discharge", "name": "Discharge Planning Checklist", "type": "checklist", "does": "frame",
@@ -176,18 +176,45 @@ IMMEDIATE_DANGER_FIRST = ("**If anyone is in immediate danger, call 999 now - be
                           "process guidance, not a decision about this concern.")
 
 
-#  typed, never generated; the children's sentence was read at its publisher's page on the date it carries
-CHILDRENS_ROUTE = ("contact the children's social care team at the child's local council, or call 999 if the child is at "
-                   "immediate risk (read at https://www.gov.uk/report-child-abuse on 2026-10-12)")
-ADULT_ROUTE_ONLY = ("**This form follows the ADULT safeguarding route for England.** If the concern is about a child or "
-                    "young person, do not use this form: " + CHILDRENS_ROUTE + ".")
+#  typed, never generated. W1816 (P5.13 clause 1) - the page and the day it was read are its row's
+#  (gov-report-child-abuse), read from the register when an answer is made, by the ninety-day rule; the names below are
+#  those read at import, for the readers that compare an answer with them
+CHILDRENS_WORDS = ("contact the children's social care team at the child's local council, or call 999 if the child is at "
+                   "immediate risk")
+CHILDRENS_ROW = "gov-report-child-abuse"
+
+
+def childrens_route() -> str:
+    from agentic_core.care.scoring import _read_now
+    rd = _read_now(CHILDRENS_ROW)
+    return f"{CHILDRENS_WORDS} ({rd['page'] or 'its GOV.UK page'}, {rd['checked']})"
+
+
+def adult_route_only() -> str:
+    return ("**This form follows the ADULT safeguarding route for England.** If the concern is about a child or "
+            "young person, do not use this form: " + childrens_route() + ".")
+
+
+def _urgent_care() -> list:
+    """W1816 (P5.13 clause 3) - Care's urgent routes from the one list (agentic_core/legal/urgent.py), first on every
+    Care answer, typed and never composed, each step in its NHS website page's words."""
+    from agentic_core.legal import urgent as _urg
+    return _urg.shown(domain="care")
+
+
+CHILDRENS_ROUTE = childrens_route()
+ADULT_ROUTE_ONLY = adult_route_only()
 #  W951 (P5.13 clause 6) - said in the TEXT a person copies, downloads or saves, not only in a line beside it
 NOT_REVIEWED = ("A DRAFT that no professional has reviewed: a qualified professional must check it before anyone "
                 "relies on it.")
 #  W950 (P5.13 clause 4) - who the concern is about is asked, never assumed; a child's concern is not composed
 CONCERN_ABOUT = ("an adult", "a child or young person")
-CHILD_CONCERN = ("**A concern about a child or young person is not set out here.** In England, " + CHILDRENS_ROUTE
-                 + ". Nothing was composed: this platform holds no process for a child's safeguarding concern.")
+def child_concern() -> str:
+    return ("**A concern about a child or young person is not set out here.** In England, " + childrens_route()
+            + ". Nothing was composed: this platform holds no process for a child's safeguarding concern.")
+
+
+CHILD_CONCERN = child_concern()
 
 
 #  what only a clinician may write: never asked for, and cut if a composer returns it
@@ -248,6 +275,7 @@ async def generate_care_plan(req: CarePlanRequest):
         f" Removed from this draft because only a clinician may write them: {' · '.join(_cut_sections)}." if _cut_sections else "") + "_"
 
     return {
+        "urgent": _urgent_care(),              # W1816 (P5.13 clause 3) - Care's urgent routes, first
         "plan_id": uuid.uuid4().hex[:10],
         "setting": req.setting,
         "duration_weeks": req.duration_weeks,
@@ -282,7 +310,8 @@ def held_answer(tool: str, tool_name: str, kept: dict | None, said: str) -> dict
     #  review 1 (the decision W1718 left open): the risk door's own 999 line (RISK_URGENT, W1733), the line its
     #  training answer opens with too - one door, one line; IMMEDIATE_DANGER_FIRST is the safeguarding form's, says
     #  "what follows is general process guidance" (not true of a held score) and carries markdown a page draws raw
-    return {"said": RISK_URGENT, "held": True, "held_said": held_said,
+    return {"urgent": _urgent_care(),        # W1816 (P5.13 clause 3) - Care's urgent routes, first
+            "said": RISK_URGENT, "held": True, "held_said": held_said,
             "assessment": RISK_URGENT + "\n\n" + held_said,     # the text a page shows: 999 first
             "purpose": "direct_care", "asked": _hold.ASKED, "tool": tool, "tool_name": tool_name,
             "kept": bool(kept), "hold_id": (kept or {}).get("hold_id"), "reviewer": (kept or {}).get("reviewer"),
@@ -393,8 +422,10 @@ async def risk_assessment(req: RiskAssessRequest, user: dict | None = Depends(ge
     #  Care item, clause 7 - AN ID THE CATALOGUE DOES NOT HOLD IS REFUSED. It was given a title made from its
     #  id, and a model would have been asked to interpret an assessment under a name nobody published.
     if tool_info is None:
+        #  W1816 (M16 review 2) - a long id is said cut to 80 characters, with its length, as W1759's run route says one
+        _named1816 = req.tool if len(req.tool) <= 80 else req.tool[:80] + f"... ({len(req.tool)} characters)"
         raise HTTPException(status_code=422, detail=(
-            f"'{req.tool}' is not a tool this platform holds. The tools are: "
+            f"'{_named1816}' is not a tool this platform holds. The tools are: "
             + ", ".join(t["id"] for t in _TOOLS if t["door"] == RISK_DOOR) + " at this door; the care frames "
             "and the safeguarding entry each have their own form."))
     #  OWNER RULING 2026-10-12 - A SCORE WITHHELD ON ITS OWNER'S TERMS: nothing is computed and nothing is composed.
@@ -404,10 +435,12 @@ async def risk_assessment(req: RiskAssessRequest, user: dict | None = Depends(ge
     #  Care item, clause 2 - THE FALLS COUNT IS RETIRED: nothing is computed and nothing is composed about it.
     if tool_info["type"] == "retired":
         from agentic_core.care.scoring import FALLS_RETIRED as _fr
+        from agentic_core.care.scoring import _read_now as _rd1816
+        _row1816 = _rd1816(_fr["row"])        # W1816 - the page and the day are its row's, read now
         raise HTTPException(status_code=410, detail=(
             f"The falls count is retired. It implemented {_fr['replaced']}, which its publisher replaced with "
-            f"{_fr['replaced_by']}; the replacement says: {_fr['says']} Read it at {_fr['page']} "
-            f"(read by this platform on {_fr['read_on']}). No count, trigger or reassurance is returned."))
+            f"{_fr['replaced_by']}; the replacement says: {_fr['says']} Read it at {_row1816['page']} "
+            f"({_row1816['checked']}). No count, trigger or reassurance is returned."))
     #  W1733 (FU-1886) - AN ENTRY THAT IS NOT A SCORE IS REFUSED HERE, with the route to its own form: the three
     #  frames and the safeguarding entry were composed under the risk prompt, the last with none of the
     #  safeguarding form's checks
@@ -459,7 +492,8 @@ async def risk_assessment(req: RiskAssessRequest, user: dict | None = Depends(ge
     assessment = "\n\n".join(lines)
 
     return {
-        **({"label": _hold.TRAINING_LABEL, "purpose": "training"} if purpose == "training" else {}),  # W1718 - first
+        "urgent": _urgent_care(),              # W1816 (P5.13 clause 3) - Care's urgent routes, first
+        **({"label": _hold.TRAINING_LABEL, "purpose": "training"} if purpose == "training" else {}),  # W1718 - then this
         "assessment_id": uuid.uuid4().hex[:10],
         "tool": req.tool,
         "tool_name": tool_name,
@@ -521,11 +555,12 @@ async def safeguarding_triage(req: SafeguardingRequest):
             "If anyone is in immediate danger, call 999 now."))
     if _about == "a child or young person":
         return {
+            "urgent": _urgent_care(),              # W1816 (P5.13 clause 3) - Care's urgent routes, first
             "triage_id": uuid.uuid4().hex[:10],
             "setting": req.setting,
             "jurisdiction": req.jurisdiction,
             "concern_about": _about,
-            "guidance": IMMEDIATE_DANGER_FIRST + "\n\n" + CHILD_CONCERN,
+            "guidance": IMMEDIATE_DANGER_FIRST + "\n\n" + child_concern(),
             "composed": False,
             "composed_basis": ("a child's concern goes to the children's route; nothing about it was sent to a "
                                "composer and nothing was written about it"),
@@ -569,10 +604,11 @@ async def safeguarding_triage(req: SafeguardingRequest):
     #  field after the text; on the floor the text's "Immediate Safety" heading held the concern's own words
     #  and the number appeared nowhere in what a person reads, copies or saves.
     #  W951 (P5.13 clause 6) - in the text, after the two fixed lines and before what was composed
-    guidance = (IMMEDIATE_DANGER_FIRST + "\n\n" + ADULT_ROUTE_ONLY + "\n\n_" + NOT_REVIEWED + "_\n\n"
+    guidance = (IMMEDIATE_DANGER_FIRST + "\n\n" + adult_route_only() + "\n\n_" + NOT_REVIEWED + "_\n\n"
                 + (guidance or ""))
 
     return {
+        "urgent": _urgent_care(),              # W1816 (P5.13 clause 3) - Care's urgent routes, first
         "triage_id": uuid.uuid4().hex[:10],
         "setting": req.setting,
         "jurisdiction": req.jurisdiction,
@@ -626,6 +662,7 @@ async def generate_handover(req: HandoverRequest):
     handover = ((handover + "\n\n") if handover else "") + "_" + NOT_REVIEWED + "_"
 
     return {
+        "urgent": _urgent_care(),              # W1816 (P5.13 clause 3) - Care's urgent routes, first
         "handover_id": uuid.uuid4().hex[:10],
         "handover_type": req.handover_type.upper(),
         "handover": handover,
