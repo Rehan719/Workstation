@@ -14,7 +14,7 @@ This is a self-assessment, not a regulator's finding, and the platform is not a 
 from __future__ import annotations
 
 import importlib
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 SOURCE_ID = "lsb-ai-consumer-expectations-2026"
 SOURCE_BASIS = ("the five expectations as the register of sources records them from the Legal Services Board's page "
@@ -69,13 +69,25 @@ NOT_DRIVEN = {
 }
 
 
-def _suite_tests() -> set:
+#  W1808 (after test_w1502) - THE IMAGE SHIPS NO TEST SUITE. Where this installation holds none, whether each row's
+#  tests are in it is not checked here and is said so, and no row is read down to NOT MET for it: on the deployed
+#  server every row had read NOT MET, a claim about tests that were never looked for
+SUITE = "integration_tests"
+SUITE_NOT_HELD = ("This installation does not hold the test suite, so whether the tests this row names are in it was "
+                  "not checked here. Wherever the suite is run, the check reads it.")
+
+
+def _suite_tests() -> Optional[set]:
     """Every test the suite holds, by file and name, read from integration_tests/ now; a test id given as a name's start
-    (ending in "_") is held when a test of that file starts with it."""
+    (ending in "_") is held when a test of that file starts with it. None where this installation does not hold the
+    suite's folder (the image ships none)."""
     import pathlib
     import re as _re
+    folder = pathlib.Path(__file__).resolve().parents[2] / SUITE
+    if not folder.is_dir():
+        return None
     out = set()
-    for f in (pathlib.Path(__file__).resolve().parents[2] / "integration_tests").glob("test_*.py"):
+    for f in folder.glob("test_*.py"):
         try:
             names = _re.findall(r"^def (test_\w+)\(", f.read_text(encoding="utf-8"), _re.M)
         except OSError:
@@ -102,8 +114,9 @@ def assessment() -> Dict[str, Any]:
     for e in EXPECTATIONS:
         missing = [r for r in e["made_true_by"] if not _resolves(r)]
         driven = DRIVEN_BY.get(e["id"]) or []
-        untested = [t for t in driven if not _held(t, suite)]
-        row = {**e, "made_true_by_missing": missing, "driven_by": driven, "driven_by_missing": untested}
+        untested = [t for t in driven if not _held(t, suite)] if suite is not None else []
+        row = {**e, "made_true_by_missing": missing, "driven_by": driven,
+               "driven_by_missing": untested if suite is not None else None, "driven_by_checked": suite is not None}
         if missing:
             row["state"] = "not met"
             row["how"] = (f"{e['how']} NOT SHOWN TO HOLD: {', '.join(missing)} no longer resolves, so this row "
@@ -117,6 +130,8 @@ def assessment() -> Dict[str, Any]:
         elif row["state"] == "partly" and NOT_DRIVEN.get(e["id"]):
             row["not_driven"] = NOT_DRIVEN[e["id"]]
             row["how"] = f"{row['how']} What no test drives: {NOT_DRIVEN[e['id']]}."
+        if suite is None and driven:
+            row["how"] = f"{row['how']} {SUITE_NOT_HELD}"
         rows.append(row)
     return {"rows": rows, "source": SOURCE_ID, "source_basis": SOURCE_BASIS,
             "basis": ("a self-assessment by this platform against the five expectations, each row naming the code "

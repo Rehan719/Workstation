@@ -117,3 +117,28 @@ All were restored byte for byte, checked by hash; the guard is green after.
 
 ## Reviews
 Two (legal, then ordinary). They are not held in the lane; the cloud holds them at integration.
+
+## After M35: a fix found by test_w1502 (29 Nov, a second commit for this brief)
+test_w1502 ("the image holds every file a route loads at run time, or the route says so") was not among this round's
+neighbours. It failed when lane-l was merged into lane-e for E-M41: `expectations._suite_tests` read
+`integration_tests/`, which the image does not ship, and nothing said what the route does without it.
+- On the deployed server, every expectation row would have read NOT MET. That claims something about tests that were
+  never looked for.
+- THE FIX:
+  - where the installation holds no `integration_tests/` (expectations.SUITE), `_suite_tests()` returns None;
+  - each row driven by tests then says SUITE_NOT_HELD ("...whether the tests this row names are in it was not checked
+    here..."), with `driven_by_checked: false` and `driven_by_missing: null`;
+  - no row is read down to NOT MET for it. A row that names no test still reads NOT MET.
+  - `registers.NOT_IN_THE_IMAGE` gains "integration_tests", with the sentence of what the Law help route does.
+- THE GUARD: L4 gains a leg. With SUITE pointed at a folder that is not there, every row keeps its state, says
+  SUITE_NOT_HELD, and reads `driven_by_checked` false. With the suite, every row reads it true.
+- BLINDS (`blinds_w1808b.py`; files restored and checked by sha256; the guard was green once restored):
+  - F0: expectations.py and registers.py as on W1812's commit (the base): RED (no SUITE);
+  - F1: a missing suite read as a suite that holds no test: RED (accuracy read NOT MET);
+  - F2: the rows do not say the tests were not checked: RED;
+  - F3: the registers do not name the folder: RED (KeyError).
+- TESTS RUN: the 13 spine tests that read the expectations, NOT_IN_THE_IMAGE, not_held_said or the Law help route (test_w499, w723, w724, w874, w953, w1106, w1143, w1163, w1165, w1172, w1194, w1251, w1502) and the W1808 guard. test_w1106 failed on StatutePanel.fixture.json's help answer, where each row now says driven_by_checked: it was recaptured on a scratch store (only that key moved), and test_w1106 then passed, with StatutePanel.test.tsx (3 passed). test_w1502 here names only meta/gaas_v5_ueg.json, a gitignored ledger file this checkout holds from 3 Sep, which the test accepts only when it is absent: that is this machine's state, not the change. It is run again in lane-e's worktree, which does not hold that file, after lane-l is merged there (docs/lanes/LANE-E_W1818.md).
+- Files outside the brief's list: agentic_core/api/registers.py (one entry of NOT_IN_THE_IMAGE).
+- A row it would register and close at integration: (P5.20, medium) "On an installation that holds no test suite (the
+  image), every Law expectation row read NOT MET, as though the tests it names were missing". ACCEPT: test_w1502 green
+  and the W1808 guard's L4 leg. Close note: this fix.
