@@ -22,7 +22,7 @@
      {
       "id": "ltd",
       "name": "Private Limited (Ltd)",
-      "description": "Default commercial company, limited liability.",
+      "description": "A template modelled on a private limited company's profit split",
       "distributes_profit": true,
       "capital_preserved": false,
       "waterfall": {
@@ -106,7 +106,7 @@
      {
       "id": "charity",
       "name": "Charity",
-      "description": "Registered charitable purpose; maximal charitable allocation.",
+      "description": "A template modelled on a charity's allocation: maximal charitable allocation",
       "distributes_profit": false,
       "capital_preserved": true,
       "waterfall": {
@@ -146,7 +146,8 @@
       }
      }
     ],
-    "note": "Selectable at VSB generation. All flows are virtual/simulated WST."
+    "note": "Selectable at VSB generation. All flows are virtual/simulated WST.",
+    "no_company_formed": "An entity here is a record on this platform. Choosing a template forms no company, charity or other legal person, registers nothing and files nothing; a real one is formed only through the official registers, by its founder."
    }
   },
   "/api/v1/economy/living-vsbs": {

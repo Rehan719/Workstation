@@ -1,0 +1,98 @@
+{
+ "lifecycle": {
+  "status": 200,
+  "body": {
+   "evidence_level": "configuration",
+   "evidence_level_number": null,
+   "evidence_basis": "the promoted default and retired names; its `evaluations` are behaviour records. Configuration - what is configured, declared or reachable; below level 1 and not a statement about behaviour",
+   "promoted_default": null,
+   "promoted_default_state": {
+    "promoted": null,
+    "digest_then": null,
+    "digest_now": null,
+    "holds": null,
+    "basis": "no model is promoted"
+   },
+   "effective_default": "w1736-made-up-model",
+   "configured_default": "w1736-made-up-model",
+   "serves": "local_model",
+   "serving_basis": "w1736-made-up-model is installed and serves local calls (from OLLAMA_MODEL)",
+   "served_by_configuration": {
+    "served_by_configuration": true,
+    "basis": "served by configuration (OLLAMA_MODEL), not promoted: no evaluation of this build",
+    "covers": "a model named by configuration stands in for promotion only: it is not an evaluation of the build, and not a reading of its licence",
+    "licence_read": true,
+    "licence_family": "Apache License",
+    "licence_family_basis": "read from the licence text the runtime holds: the licence text's first line begins 'Apache License'",
+    "licence_basis": "the runtime's description of the model, read now"
+   },
+   "local_estate": {
+    "state": "installed",
+    "models": [
+     "w1736-made-up-model"
+    ],
+    "sentence": "the local runtime holds w1736-made-up-model"
+   },
+   "retired": [],
+   "discovered": [
+    "w1736-made-up-model"
+   ],
+   "active_estate": [
+    "w1736-made-up-model"
+   ],
+   "evaluations": [],
+   "evaluations_held": 0,
+   "evaluations_kept_at_most": 50,
+   "evaluations_basis": "every evaluation recorded is held: 0, under the cap of 50 beyond which the oldest are dropped",
+   "store_incomplete": null,
+   "retired_is_incomplete": false,
+   "retired_basis": "every retirement in the lifecycle record"
+  }
+ },
+ "installed": {
+  "status": 200,
+  "body": {
+   "evidence_level": "configuration",
+   "evidence_level_number": null,
+   "evidence_basis": "what the local runtime reports it holds - name, digest, size, parameter size, quantisation, family, format, parameter count, capabilities and licence - read at call time. Configuration - what is configured, declared or reachable; below level 1 and not a statement about behaviour",
+   "read": true,
+   "read_at": "2026-11-29T07:13:22Z",
+   "read_from": "http://w1736-runtime.test:11434/api/tags and http://w1736-runtime.test:11434/api/show for each model",
+   "models": [
+    {
+     "name": "w1736-made-up-model",
+     "routing_name": "w1736-made-up-model",
+     "digest": "sha256:w1736-made-up-build",
+     "size_bytes": 1234,
+     "parameter_size": null,
+     "quantization_level": null,
+     "family": "w1736-made-up-architecture",
+     "family_is": "the runtime's family tag names the model family (its architecture), not a licence",
+     "format": null,
+     "modified_at": null,
+     "parameter_count": null,
+     "capabilities": null,
+     "licence": {
+      "first_line": "Apache License",
+      "chars": 79,
+      "sha256": "88dc9554a09cab389fbe30a7b9f110ddb9fe3460b4a44af9edd6c3dd359e54c1",
+      "basis": "the licence text the runtime holds for this model: its first line, its length and its hash. It is not a reading of what the licence permits"
+     },
+     "show_read": true,
+     "show_basis": null,
+     "licence_read": true,
+     "licence_family": "Apache License",
+     "licence_family_basis": "read from the licence text the runtime holds: the licence text's first line begins 'Apache License'",
+     "not_reported": [
+      "parameter_size",
+      "quantization_level",
+      "format",
+      "parameter_count",
+      "capabilities"
+     ]
+    }
+   ],
+   "basis": "1 model(s), as the local runtime at http://w1736-runtime.test:11434 listed and described them at 2026-11-29T07:13:22Z. Every field is the runtime's own; a field it did not report is null and named under not_reported, never filled in"
+  }
+ }
+}

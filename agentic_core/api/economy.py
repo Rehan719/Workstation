@@ -24,6 +24,7 @@ from pydantic import BaseModel, Field
 from agentic_core.api._strict_models import STRICT
 from agentic_core.auth.core import get_current_user, require_admin, user_can_access   # W879: require_admin
 from agentic_core.economy.entities import ENTITY_TEMPLATES, DEFAULT_ENTITY, get_template
+from agentic_core.economy.entities import NO_COMPANY_FORMED     # W1757 (M19)
 from agentic_core.economy.metabolism import (
     EconomicMetabolism, validate_waterfall, _load_waterfall_overrides,
     _save_waterfall_overrides, _WATERFALL_STAGES, _WATERFALL_OVERRIDES as _WATERFALL_OVERRIDES_PATH,
@@ -148,6 +149,7 @@ async def entity_types():
             for k, v in ENTITY_TEMPLATES.items()
         ],
         "note": "Selectable at VSB generation. All flows are virtual/simulated WST.",
+        "no_company_formed": NO_COMPANY_FORMED,       # W1757 (M19) - beside the forms, for every page that offers one
     }
 
 

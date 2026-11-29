@@ -2639,6 +2639,8 @@ def _read_view(vsb: dict) -> dict:
     is a copy, and `status_derived_at` on it is the moment of the read."""
     v = dict(vsb)
     v["owner_stamp"] = owner_stamp_view(vsb)        # W753 (FU-1048) - given at this read, never stored
+    from agentic_core.economy.entities import NO_COMPANY_FORMED as _ncf1757
+    v["no_company_formed"] = _ncf1757               # W1757 (M19) - given at this read, never stored
     try:
         _rederive(v)
         if isinstance(v.get("living"), dict) and v["living"].get("registered") is not False:

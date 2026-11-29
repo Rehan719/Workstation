@@ -365,6 +365,8 @@ async def model_lifecycle():
             # non-empty but neither the promoted nor the configured name was in it. Both facts are read.
             "serving_basis": _serving_basis(_eff, st.get("default_local"),
                                             configured_default_local(), _estate),
+            #  W1766 (M19; FU-1954) - served by configuration, not promoted: no evaluation of this build; licence read
+            "served_by_configuration": _mr_lc.serving_by_configuration(_eff),
             #  W854 (FU-926) - the reading the serving basis rests on, for the page to say in its own words
             "local_estate": _local_estate_reading854(),
             "retired": st.get("retired") or [],

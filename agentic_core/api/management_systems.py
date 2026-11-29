@@ -7,7 +7,7 @@ deterministic floor serves every generator that is not what comes back: the floo
 requested headings and the response's own floor_note says "it is not model analysis. Review every
 clause before use." What a caller gets is named by that response, never by this docstring.
 
-  POST /api/v1/mgmt/qms/generate     — generate QMS framework (ISO 9001-aligned)
+  POST /api/v1/mgmt/qms/generate     — draft a QMS framework outline (its headings modelled on ISO 9001's)
   POST /api/v1/mgmt/bms/generate     — generate BMS with OKRs and Balanced Scorecard
   POST /api/v1/mgmt/dcs/generate     — generate Document Control System framework
   POST /api/v1/mgmt/audit/schedule   — generate internal audit schedule
@@ -61,6 +61,12 @@ router = APIRouter(prefix="/api/v1/mgmt", tags=["management-systems"])
 STANDARD_NOTE = ("A generated outline to complete and review - not a conformity assessment, and not a statement "
                  "that anything is aligned to, compliant with or certified against a standard. This platform holds "
                  "no standard's text; check the current edition at its publisher.")
+#  W1757 (M19; FU-1884, P5.10's BOUNDARY) - A FRAMEWORK HERE IS AT MOST MODELLED ON A STANDARD'S HEADINGS. A heading's
+#  source is a fact; alignment is a claim. The standards' names are kept as the names of what each outline is modelled
+#  on, said once, beside STANDARD_NOTE.
+MODELLED_ON = ("Each outline here is at most modelled on the headings of the standard it names (for the quality "
+               "outline, the headings of ISO 9001): the standard is named as the source of the headings, and nothing "
+               "more is said of it.")
 EDITIONS_READ = {"read_on": "2026-10-12", "read_by": "round W676, in a browser at the publisher's pages",
                  "says": "the publisher lists 2026 editions of its quality and environmental management standards as current"}
 _STANDARDS = [
@@ -78,7 +84,8 @@ _STANDARDS = [
 
 @router.get("/standards")
 async def list_standards():
-    return {"standards": _STANDARDS, "total": len(_STANDARDS), "note": STANDARD_NOTE, "editions": EDITIONS_READ}
+    return {"standards": _STANDARDS, "total": len(_STANDARDS), "note": STANDARD_NOTE, "modelled_on": MODELLED_ON,
+            "editions": EDITIONS_READ}
 
 
 class QMSRequest(BaseModel):
@@ -91,7 +98,8 @@ class QMSRequest(BaseModel):
 
 @router.post("/qms/generate")
 async def generate_qms(req: QMSRequest):
-    """Generate a complete ISO 9001-aligned Quality Management System framework."""
+    """Draft a Quality Management System framework outline whose headings are modelled on those of ISO 9001; it is
+    a generated outline, not a conformity assessment (STANDARD_NOTE)."""
     prompt = (
         f"Draft a QMS framework outline.\n\n"
         f"Organisation: {req.organisation_name}\n"
@@ -111,7 +119,7 @@ async def generate_qms(req: QMSRequest):
         "## 8. Customer Satisfaction Measurement Approach\n"
         "## 9. Supplier Evaluation Criteria\n"
         "## 10. Continual Improvement Log Template\n"
-        "## 11. Certification Readiness Checklist\n\n"
+        "## 11. Gaps to Close Before Any External Assessment\n\n"
         "Tailor everything specifically to a {size}-sized {domain} organisation. "
         "Be practical and immediately usable."
     )
@@ -125,6 +133,7 @@ async def generate_qms(req: QMSRequest):
         "doc_id": uuid.uuid4().hex[:10],
         "organisation_name": req.organisation_name,
         "standard": "ISO 9001",
+        "modelled_on": MODELLED_ON,                    # W1757 (M19) - what the standard's name here means
         "standard_note": STANDARD_NOTE,
         "editions": EDITIONS_READ,
         "framework": (framework or "") + "\n\n_" + STANDARD_NOTE + "_",
@@ -314,7 +323,8 @@ class EMSRequest(BaseModel):
 
 @router.post("/ems/generate")
 async def generate_ems(req: EMSRequest):
-    """Generate an ISO 14001-aligned Environmental Management System framework."""
+    """Draft an Environmental Management System framework outline whose headings are modelled on those of ISO 14001;
+    it is a generated outline, not a conformity assessment (STANDARD_NOTE)."""
     prompt = (
         f"Draft an environmental management system outline.\n\n"
         f"Organisation: {req.organisation_name}\n"

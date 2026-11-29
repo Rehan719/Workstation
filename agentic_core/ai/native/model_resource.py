@@ -273,6 +273,8 @@ def served_identity(served_by: Any) -> Dict[str, Any]:
             src = "the runtime's list of installed models"
         proc = _processor_of(run) if run else None
         return {"model": name, "build_digest": dg, "processor": proc,
+                #  W1766 (FU-1954) - served by configuration and not promoted is said on the answer's provenance
+                "served_by_configuration": serving_by_configuration(name),
                 "basis": ((f"the model the answer was routed to, and the build digest {src} reports for it now"
                            if dg else
                            "the model the answer was routed to; the runtime reports no digest for it, so which build "
@@ -414,6 +416,63 @@ def configured_default_local() -> Optional[str]:
     return os.getenv("OLLAMA_MODEL", "llama3.2") or None
 
 
+#  W1766 (merged round M19; FU-1954, P3.32; decision 10 of the assessment, accepted 2026-11-27) - SERVING BY THE
+#  CONFIGURED NAME IS SAID AS CONFIGURED AND UNPROMOTED. When nothing is promoted (or the promotion no longer holds),
+#  the local model served is the one OLLAMA_MODEL names, and no evaluation of that build is recorded: every provenance
+#  block that names it (served_identity) and GET /lifecycle say so, with whether the licence text was read. A name set
+#  by configuration stands in for promotion only. A licence family is read from the licence text the runtime holds
+#  (LICENCE_FAMILIES: each entry cites what it matched), else "licence text not read" and no family; the runtime's
+#  "family" tag is the model family (its architecture), never a licence. Revisited when a local model is installed.
+CONFIGURED_UNPROMOTED = "served by configuration (OLLAMA_MODEL), not promoted: no evaluation of this build"
+CONFIGURATION_COVERS = ("a model named by configuration stands in for promotion only: it is not an evaluation of the "
+                        "build, and not a reading of its licence")
+LICENCE_NOT_READ = "licence text not read"
+MODEL_FAMILY_IS_NOT_A_LICENCE = ("the runtime's family tag names the model family (its architecture), not a licence")
+LICENCE_FAMILIES = (
+    (r"^\s*apache license\b", "Apache License", "the licence text's first line begins 'Apache License'"),
+    (r"^\s*mit license\b", "MIT License", "the licence text's first line begins 'MIT License'"),
+    (r"^\s*llama 3\.2 community license", "Llama 3.2 Community License",
+     "the licence text's first line begins 'LLAMA 3.2 COMMUNITY LICENSE'"),
+)
+
+
+def licence_family(licence: Any) -> Dict[str, Any]:
+    """W1766 - the licence family read from the licence text the runtime holds (a described row's "licence": its
+    first line), or none: {"licence_read", "licence_family", "licence_family_basis"}. Never from the family tag."""
+    import re as _re
+    first = licence.get("first_line") if isinstance(licence, dict) else None
+    if not isinstance(first, str) or not first.strip():
+        return {"licence_read": False, "licence_family": None, "licence_family_basis": LICENCE_NOT_READ}
+    for pat, fam, cite in LICENCE_FAMILIES:
+        if _re.search(pat, first, _re.I):
+            return {"licence_read": True, "licence_family": fam,
+                    "licence_family_basis": f"read from the licence text the runtime holds: {cite}"}
+    return {"licence_read": True, "licence_family": None,
+            "licence_family_basis": ("the licence text the runtime holds was read, and its first line matches no "
+                                     "family this platform knows, so no family is named")}
+
+
+def serving_by_configuration(name: Optional[str], described: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """W1766 - is the local model `name` served by configuration, not promoted? {"served_by_configuration", "basis",
+    "covers", "licence_read", "licence_family", "licence_family_basis", "licence_basis"}. When it is, the licence is
+    read from the runtime's description of it (`described`, or one /api/show call); when it is not (a promoted
+    default, another model named, or nothing served), basis is None and nothing is described."""
+    n = str(name or "")
+    n = n[:-len(":latest")] if n.endswith(":latest") else n
+    conf = configured_default_local()
+    st = lifecycle_state()
+    promoted = st.get("default_local")
+    if not n or n != conf or (promoted and effective_default_local() == promoted):
+        return {"served_by_configuration": False, "basis": None, "covers": None, "licence_read": None,
+                "licence_family": None, "licence_family_basis": None,
+                "licence_basis": ("not served by configuration: a promoted default, another model named, or none "
+                                  "served")}
+    one = described if isinstance(described, dict) else describe_installed_one(n)
+    return {"served_by_configuration": True, "basis": CONFIGURED_UNPROMOTED, "covers": CONFIGURATION_COVERS,
+            **licence_family(one.get("licence")),
+            "licence_basis": (one.get("show_basis") or "the runtime's description of the model, read now")}
+
+
 def active_local_models() -> List[str]:
     """Discovered local models MINUS retired ones — what default orchestration may draw on.
     (Explicit ollama:<name> routing remains the user's explicit choice, retired or not.)"""
@@ -472,6 +531,7 @@ def describe_installed(show: bool = True) -> Dict:
                "parameter_size": det.get("parameter_size") or None,
                "quantization_level": det.get("quantization_level") or None,
                "family": det.get("family") or None,
+               "family_is": MODEL_FAMILY_IS_NOT_A_LICENCE,      # W1766 - the tag is the model family, never a licence
                "format": det.get("format") or None,
                "modified_at": m.get("modified_at") or None,
                "parameter_count": None, "capabilities": None, "licence": None,
@@ -479,6 +539,7 @@ def describe_installed(show: bool = True) -> Dict:
                "show_basis": None if show else "not asked: this read lists the models and describes none of them"}
         if show:
             row.update(_described(base, name))               # W1203 - the one parse of a description
+        row.update(licence_family(row.get("licence")))       # W1766 - from the licence text, never the family tag
         _asked = _LISTED_FIELDS + _DESCRIBED_FIELDS if row["show_read"] else _LISTED_FIELDS
         row["not_reported"] = [f for f in _asked if row.get(f) is None]
         models.append(row)

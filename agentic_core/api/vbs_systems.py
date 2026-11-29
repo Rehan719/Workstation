@@ -31,7 +31,7 @@ async def list_systems():
 
 class QMSGate(BaseModel):
     # W440 refuter catch: coverage was unbounded — a percent-style 97 trivially PASSED the
-    # "ISO-9001-aligned" gate (97 >= 0.95), converting failing deliveries into green chips
+    # quality gate (97 >= 0.95), converting failing deliveries into green chips
     coverage: float = Field(default=0.0, ge=0.0, le=1.0)
     stubs_found: bool = False
 
@@ -89,7 +89,7 @@ async def qms_gate(req: QMSGate, user: dict | None = Depends(get_current_user)):
                            "what-if and is not counted in the non-conformance rate")}
 
 
-# ── §10 (W307) — the defect → correction → re-verify loop (ISO 9001 §8.7 / §10.2) ──
+# ── §10 (W307) — the defect → correction → re-verify loop ──
 
 @router.get("/qms/defects")
 async def qms_defects(status: str = "", user: dict | None = Depends(get_current_user)):
@@ -340,7 +340,7 @@ async def dcms_commit(req: DCMSCommit):
 
 @router.get("/qms/document-control")
 async def qms_document_control():
-    """The QMS OWNS the DCMS (ISO 9001 §7.5): document control is a function of the QMS. This exposes the
+    """The QMS OWNS the DCMS: document control is a function of the QMS here. This exposes the
     QMS's document-control posture — proving the DCMS is operated as the QMS's subsystem."""
     return {"qms_owns_dcms": qms.dcms is dcms, **qms.document_control_status(), "real": True,
             "note": ("registered_artifacts and audit_integrity are PERSISTENT (the dcms ledger, "

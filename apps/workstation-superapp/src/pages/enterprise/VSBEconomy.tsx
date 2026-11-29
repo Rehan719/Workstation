@@ -63,6 +63,8 @@ const STAGE_LABEL: Record<string, string> = {
 export const VSBEconomy: React.FC = () => {
   const { failures: readFailures, note: noteRead, clear: clearRead } = useReadFailures();   // W928 - a read that fails is said
   const [types, setTypes] = useState<EntityType[]>([]);
+  //  W1757 (M19) - the server's sentence beside the forms, that no company is formed (never typed here)
+  const [noCompanyFormed, setNoCompanyFormed] = useState('');
   // W298 - the economy surface is SCOPE-AWARE: manage the workstation apex OR any of YOUR
   // established VSBs (the backend was already fully per-VSB; only this UI pinned the apex).
   const [sp] = useSearchParams();
@@ -157,7 +159,10 @@ export const VSBEconomy: React.FC = () => {
       .catch((e: unknown) => setLoadErr(`Could not load the living entities, so nothing is shown rather than stale figures: ${errorMessage(e)}`));
 
   useEffect(() => {
-    apiJson('/api/v1/economy/entity-types').then(d => setTypes(d.types ?? [])).catch(noteRead('the entity types'));
+    apiJson('/api/v1/economy/entity-types').then(d => {
+      setTypes(d.types ?? []);
+      setNoCompanyFormed(typeof d.no_company_formed === 'string' ? d.no_company_formed : '');   // W1757
+    }).catch(noteRead('the entity types'));
     loadOwnerPay();
     loadBoardPack();
     loadLiving();
@@ -361,6 +366,7 @@ export const VSBEconomy: React.FC = () => {
           was not used. */}
       <Card className="p-6">
         <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-4 flex items-center gap-2"><Building2 size={14} /> Legal / Economic Form</h3>
+        {noCompanyFormed && <p data-testid="economy-no-company-formed" className="text-[10px] text-slate-400 font-bold mb-4 leading-relaxed">{noCompanyFormed}</p>}
         {formIgnored && (
           <div className="mb-4 p-3 rounded-xl border border-vital/40 bg-vital/5" data-testid="form-claim-ignored">
             <p className="text-[10px] font-black uppercase tracking-wide text-vital">Your selection is not the form in force</p>

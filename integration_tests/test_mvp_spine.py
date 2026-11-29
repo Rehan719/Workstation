@@ -52946,8 +52946,14 @@ def test_w668_establish_reads_the_journeys_own_record_and_a_status_is_derived_wh
     # -- 2. A JOURNEY ID WITH A FABRICATED CANDIDATE: the record wins -------------------------------------
     _fake = {"id": _cand0.get("id"), "rank": 1, "score": 0.99, "simulation_score": 0.931234, "modelled_score": 0.95,
              "framing": "a candidate nobody modelled"}
+    #  CHANGED ON PURPOSE by W1736 (merged round M19, FU-1869): a journey establishes once and a repeat is 409 naming
+    #  the first entity, so this leg names a second journey of its own; the record still wins over the fabrication
+    _jr2 = client.post("/api/v1/genesis/journey", json={"problem": "A rota tool for night-shift nurses on two wards",
+                                                        "domain": "care", "establish": False}).json()
     _e2 = client.post("/api/v1/genesis/establish", json={**_body, "name": "W668 Rota Two", "selected_candidate": _fake,
-                                                         "journey_id": _jr["journey_id"]})
+                                                         "journey_id": _jr2["journey_id"],
+                                                         "stage_verifications": _jr2["stage_verifications"],
+                                                         "ai_provenance": _jr2["ai_provenance"]})
     assert _e2.status_code == 200, _e2.text[:300]
     _ev2 = _evidence(_e2.json()["vsb_id"])
     assert "0.931234" not in _ev2 and "a candidate nobody modelled" not in _ev2, (
@@ -110397,7 +110403,11 @@ def test_w1242c_religious_content_stays_in_under_any_domain_and_the_status_says_
     assert nm and nm["said"] == j["no_model"]["said"] and nm["how"] == j["no_model"]["how"], (nm, j["no_model"])
     assert nm["saved"].startswith(f"What was saved: your own words, in the entity {en['vsb_id']}, which is registered"), nm
     assert nm["all_calls_floor_served"] == j["ai_provenance"]["served_by"]["native"], nm
-    s = client.post("/api/v1/genesis/establish/stream", json=body)
+    #  CHANGED ON PURPOSE by W1736 (merged round M19, FU-1869): one journey establishes one entity, so the stream
+    #  establishes a second journey of the same problem, which the floor also served whole
+    j2 = client.post("/api/v1/genesis/journey", json={"problem": "w1242c: a tool library's loans and returns",
+                                                      "domain": "science"}).json()
+    s = client.post("/api/v1/genesis/establish/stream", json={**body, "journey_id": j2["journey_id"]})
     assert s.status_code == 200, s.text[:300]
     frames = [json.loads(ln[6:]) for ln in s.text.splitlines() if ln.startswith("data: ")]
     done = [f for f in frames if f.get("stage") == "complete"][-1]["data"]
@@ -114905,7 +114915,13 @@ def test_w1504_a_journey_no_model_wrote_is_established_only_on_a_second_confirma
     vid = ok.json()["vsb_id"]
     assert ok.json()["no_model"]["saved"].startswith(f"What was saved: your own words, in the entity {vid}, which is "
                                                      "registered"), ok.json()["no_model"]
+    #  CHANGED ON PURPOSE by W1736 (merged round M19, FU-1869): one journey establishes one entity, so the stream
+    #  establishes a second journey of its own, which the floor also served whole
+    j2 = client.post("/api/v1/genesis/journey", json={"problem": problem, "domain": "science"}).json()
+    assert set(j2["ai_provenance"]["served_by"]) == {"native"}, ("the second journey was not floor-served, so this "
+                                                                 "leg confirms nothing", j2["ai_provenance"]["served_by"])
     st = client.post("/api/v1/genesis/establish/stream", json={**body, "name": "W1504 Made Up Hall Two",
+                                                               "journey_id": j2["journey_id"],
                                                                "floor_served_confirmed": True})
     assert st.status_code == 200, st.text[:300]
     done = [f for f in frames(st) if f.get("stage") == "complete"]
@@ -142970,3 +142986,509 @@ def test_w1752_a_persons_listings_are_bounded_and_say_what_is_withheld_and_one_a
     for t in ("components/organism/AgentHubPanel.withheld.test.tsx", "pages/governance/HorizonCompanion.requests.test.tsx"):
         assert (root / "apps/workstation-superapp/src" / t).is_file(), t
 
+
+
+def test_w1736_one_journey_establishes_one_entity_and_a_repeat_is_answered_with_it(client, monkeypatch):
+    """W1736 (merged round M19; FU-1869, P5.1; it carries V44's W1217, "C6", with its refutation's fixes). Both establish
+    doors minted a fresh id on every call and nothing marked the journey used, so one journey record established twice
+    made two entities, and the page's own fallback did it after a cut stream. Held here, on the floor:
+      1. a journey, then establish naming it: 200 and entity A; the same body again: 409 whose detail names A
+         (already_established, its message first), and exactly one stored entity names that journey; the record names
+         its owner and its entity;
+      2. two establishes that name no journey: two entities, as before;
+      3. a second journey: entity B, which is not A;
+      4. the stream consumed whole: entity C; the stream again is a real 409 before it starts, and /establish then
+         gives 409 naming C, and one entity names the journey; the form event carries NO_COMPANY_FORMED (W1757);
+      5. a raise after the entity is saved, inside the stream (so no complete frame), then the page's fallback: 409
+         naming the saved entity, and no second one;
+      6. a raise before the save (the name step), then a retry: 200;
+      7. the one-call path (POST /journey with establish true) leaves the mark, and /establish on it is 409;
+      8. with sign-in on in this test only (the auth check patched in process, the caller given by a dependency
+         override): person B naming A's journey reads no record (evidence 'caller' or 'none'), is answered with an
+         entity of B's own, and nothing of A's entity id is in the answer;
+      9. two threads claiming one journey at once: exactly one wins;
+     10. a claim taken whose establishment never ran answers 'being established' (409) within the bound and is
+         released after it, so a retry succeeds;
+     11. (review 1) an establishment whose claim was taken after the bound is refused at its save, whichever of the
+         two reaches the save first: one entity.
+    Nothing is deleted or merged."""
+    import json
+    import threading
+    import pytest
+    from fastapi import HTTPException
+    import agentic_core.api.genesis as _gm
+    import agentic_core.api.vsb as _vm
+    import agentic_core.auth.core as _ac
+    from agentic_core.economy.entities import NO_COMPANY_FORMED
+    problem = "W1736 made-up: a lending shelf for a village hall loses track of who has which item"
+
+    def journey(**extra):
+        r = client.post("/api/v1/genesis/journey", json={"problem": problem, "domain": "commerce",
+                                                         "establish": False, **extra})
+        assert r.status_code == 200, r.text[:300]
+        return r.json()
+
+    def body(j, name):
+        return {"problem": problem, "domain": "commerce", "name": name, "ship_output": False,
+                "floor_served_confirmed": True, "journey_id": j["journey_id"],
+                "concept": j["phase_1_conceptualisation"]["concept"],
+                "selected_candidate": (j["stage_5_model_simulate_rank"].get("candidates") or [{}])[0],
+                "stage_verifications": j["stage_verifications"], "ai_provenance": j["ai_provenance"]}
+
+    def naming(jid):
+        out = []
+        for p in sorted(_vm._VSB_STORE.glob("vsb-*.json")):
+            try:
+                e = json.loads(p.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if ((e.get("genesis_journey") or {}).get("evidence_source") or {}).get("journey_id") == jid:
+                out.append(e["vsb_id"])
+        return out
+
+    def stream(b):
+        r = client.post("/api/v1/genesis/establish/stream", json=b)
+        frames = [json.loads(ln[6:]) for ln in r.text.splitlines() if ln.startswith("data: ")]
+        return r, frames
+
+    # -- 1. one journey, one entity; the repeat is answered with it --------------------------------------------------
+    j1 = journey()
+    rec1 = _gm._read_journey(j1["journey_id"])
+    assert rec1 and rec1.get("owner_id"), ("the journey's record names no owner", rec1 and sorted(rec1))
+    e1 = client.post("/api/v1/genesis/establish", json=body(j1, "W1736 Shelf One"))
+    assert e1.status_code == 200, e1.text[:300]
+    a = e1.json()["vsb_id"]
+    again = client.post("/api/v1/genesis/establish", json=body(j1, "W1736 Shelf One Again"))
+    assert again.status_code == 409, (again.status_code, again.text[:300])
+    d = again.json()["detail"]
+    assert isinstance(d, dict) and list(d)[0] == "message", d
+    assert (d["vsb_id"], d["journey_id"], d["already_established"]) == (a, j1["journey_id"], True), d
+    assert a in d["message"] and "nothing new was made" in d["message"], d
+    assert naming(j1["journey_id"]) == [a], ("one journey made more than one entity", naming(j1["journey_id"]))
+    assert _gm._read_journey(j1["journey_id"]).get("established_vsb") == a
+    assert "establishing" not in _gm._read_journey(j1["journey_id"])
+
+    # -- 2. no journey named: unchanged, two calls make two entities ----------------------------------------------------
+    plain = {"problem": problem, "domain": "commerce", "ship_output": False}
+    p1 = client.post("/api/v1/genesis/establish", json={**plain, "name": "W1736 Plain One"})
+    p2 = client.post("/api/v1/genesis/establish", json={**plain, "name": "W1736 Plain Two"})
+    assert (p1.status_code, p2.status_code) == (200, 200), (p1.text[:200], p2.text[:200])
+    assert p1.json()["vsb_id"] != p2.json()["vsb_id"]
+
+    # -- 3. a second journey is its own ---------------------------------------------------------------------------------
+    j2 = journey()
+    e2 = client.post("/api/v1/genesis/establish", json=body(j2, "W1736 Shelf Two"))
+    assert e2.status_code == 200, e2.text[:300]
+    assert e2.json()["vsb_id"] != a and naming(j2["journey_id"]) == [e2.json()["vsb_id"]]
+
+    # -- 4. the stream claims too, at request time --------------------------------------------------------------------
+    j3 = journey()
+    r3, f3 = stream(body(j3, "W1736 Shelf Three"))
+    assert r3.status_code == 200 and f3 and f3[-1]["stage"] == "complete", (r3.status_code, [f["stage"] for f in f3])
+    c = f3[-1]["data"]["vsb_id"]
+    assert f3[-1]["data"].get("no_company_formed") == NO_COMPANY_FORMED, "the streamed answer does not say it"
+    econ = [f for f in f3 if f["stage"] == "economy"]
+    assert econ and econ[0]["data"]["no_company_formed"] == NO_COMPANY_FORMED and NO_COMPANY_FORMED in econ[0]["content"], (
+        "the event that names the form does not say that no company is formed", econ)
+    r3b = client.post("/api/v1/genesis/establish/stream", json=body(j3, "W1736 Shelf Three Again"))
+    assert r3b.status_code == 409 and r3b.json()["detail"]["vsb_id"] == c, (r3b.status_code, r3b.text[:300])
+    e3 = client.post("/api/v1/genesis/establish", json=body(j3, "W1736 Shelf Three Again"))
+    assert e3.status_code == 409 and e3.json()["detail"]["vsb_id"] == c, (e3.status_code, e3.text[:300])
+    assert naming(j3["journey_id"]) == [c]
+
+    # -- 5. a stream cut after the save, then the page's fallback ---------------------------------------------------------
+    j4 = journey()
+
+    def _cut(*_a, **_k):
+        raise RuntimeError("w1736 made up: the stream is cut after the entity is saved")
+    with monkeypatch.context() as m:
+        m.setattr(_gm, "_deliverable_line", _cut)
+        try:
+            _r4, f4 = stream(body(j4, "W1736 Shelf Four"))
+            assert not [f for f in f4 if f["stage"] == "complete"], "the leg's cut did not stop the complete frame"
+        except RuntimeError:
+            pass
+    saved = naming(j4["journey_id"])
+    assert len(saved) == 1, ("the cut stream did not save its entity, so this leg is vacuous", saved)
+    e4 = client.post("/api/v1/genesis/establish", json=body(j4, "W1736 Shelf Four"))
+    assert e4.status_code == 409 and e4.json()["detail"]["vsb_id"] == saved[0], (e4.status_code, e4.text[:300])
+    assert naming(j4["journey_id"]) == saved, "the fallback after a cut stream made a second entity"
+
+    # -- 6. a raise before the save releases the claim -------------------------------------------------------------------
+    j5 = journey()
+
+    async def _no_name(*_a, **_k):
+        raise RuntimeError("w1736 made up: naming fails before the entity is saved")
+    with monkeypatch.context() as m:
+        m.setattr(_gm, "_derive_name", _no_name)
+        try:
+            r5 = client.post("/api/v1/genesis/establish", json=body(j5, "W1736 Shelf Five"))
+            assert r5.status_code >= 500, r5.text[:200]
+        except RuntimeError:
+            pass
+    assert naming(j5["journey_id"]) == [] and "establishing" not in _gm._read_journey(j5["journey_id"]), (
+        "a failed establishment kept its claim", _gm._read_journey(j5["journey_id"]).get("establishing"))
+    r5b = client.post("/api/v1/genesis/establish", json=body(j5, "W1736 Shelf Five"))
+    assert r5b.status_code == 200, r5b.text[:300]
+
+    # -- 7. the one-call path leaves the mark ---------------------------------------------------------------------------
+    j6 = journey(establish=True, floor_served_confirmed=True, name="W1736 Shelf Six", ship_output=False)
+    made = (j6.get("established_vsb") or {}).get("vsb_id")
+    assert made and _gm._read_journey(j6["journey_id"]).get("established_vsb") == made, (
+        "the one-call path left no mark", j6.get("established_vsb"))
+    e6 = client.post("/api/v1/genesis/establish", json=body(j6, "W1736 Shelf Six Again"))
+    assert e6.status_code == 409 and e6.json()["detail"]["vsb_id"] == made, (e6.status_code, e6.text[:300])
+
+    # -- 8. with sign-in on: another person's journey is a journey with no record ------------------------------------------
+    people = {"a": {"username": "w1736-person-a", "role": "user"}, "b": {"username": "w1736-person-b", "role": "user"}}
+    who = {"now": people["a"]}
+    with monkeypatch.context() as m:
+        m.setattr(_ac, "auth_enabled", lambda: True)
+        client.app.dependency_overrides[_ac.get_current_user] = lambda: who["now"]
+        try:
+            ja = journey()
+            assert _gm._read_journey(ja["journey_id"]).get("owner_id") == "w1736-person-a"
+            ea = client.post("/api/v1/genesis/establish", json=body(ja, "W1736 Shelf A"))
+            assert ea.status_code == 200, ea.text[:300]
+            a_id = ea.json()["vsb_id"]
+            who["now"] = people["b"]
+            eb = client.post("/api/v1/genesis/establish", json=body(ja, "W1736 Shelf B"))
+            assert eb.status_code == 200, (eb.status_code, eb.text[:300])
+            assert a_id not in eb.text, "another person's entity id was given to the person naming the journey"
+            eb_rec = _vm._load_vsb(eb.json()["vsb_id"])
+            assert eb_rec["owner_id"] == "w1736-person-b"
+            assert eb_rec["genesis_journey"]["evidence_source"]["source"] in ("caller", "none"), (
+                "another person's journey record was read for them", eb_rec["genesis_journey"]["evidence_source"])
+            sb = client.post("/api/v1/genesis/establish/stream", json=body(ja, "W1736 Shelf B Streamed"))
+            assert sb.status_code == 200 and a_id not in sb.text, (sb.status_code, sb.text[:300])
+            who["now"] = people["a"]
+            ea2 = client.post("/api/v1/genesis/establish", json=body(ja, "W1736 Shelf A Again"))
+            assert ea2.status_code == 409 and ea2.json()["detail"]["vsb_id"] == a_id, (ea2.status_code, ea2.text[:300])
+        finally:
+            client.app.dependency_overrides.pop(_ac.get_current_user, None)
+
+    # -- 9. two claims at once: one wins ----------------------------------------------------------------------------------
+    jid9 = "jny-" + __import__("uuid").uuid4().hex[:12]
+    _gm._record_journey(jid9, {}, {}, {}, owner_id=None)
+
+    class _Req:
+        def __init__(self, jid):
+            self.journey_id = jid
+    got, gate = [], threading.Barrier(2)
+
+    def _take():
+        gate.wait(timeout=10)
+        try:
+            got.append(("won", _gm._claim_journey(_Req(jid9), None)))
+        except HTTPException as e:
+            got.append(("refused", e.status_code))
+    ts = [threading.Thread(target=_take) for _ in range(2)]
+    for t in ts:
+        t.start()
+    for t in ts:
+        t.join(timeout=30)
+    assert sorted(k for k, _ in got) == ["refused", "won"], got
+    assert [v for k, v in got if k == "refused"] == [409], got
+
+    # -- 10. a claim whose establishment never ran is held within the bound, released after it --------------------------
+    j10 = journey()
+    held = _gm._claim_journey(_Req(j10["journey_id"]), None)
+    assert held and held["vsb_id"].startswith("vsb-")
+    r10 = client.post("/api/v1/genesis/establish", json=body(j10, "W1736 Shelf Ten"))
+    assert r10.status_code == 409 and r10.json()["detail"].get("being_established") is True, r10.text[:300]
+    assert r10.json()["detail"]["already_established"] is False
+    monkeypatch.setattr(_gm, "JOURNEY_CLAIM_BOUND_S", 0)
+    r10b = client.post("/api/v1/genesis/establish", json=body(j10, "W1736 Shelf Ten"))
+    assert r10b.status_code == 200, r10b.text[:300]
+    assert naming(j10["journey_id"]) == [r10b.json()["vsb_id"]]
+    with pytest.raises(HTTPException) as ex:
+        _gm._claim_journey(_Req(j10["journey_id"]), None)
+    assert ex.value.status_code == 409 and ex.value.detail["vsb_id"] == r10b.json()["vsb_id"]
+
+    # -- 11. (review 1) a slow but live establishment past the bound cannot save beside the one that took its claim -----
+    j11 = journey()
+    slow = _gm._claim_journey(_Req(j11["journey_id"]), None)       # the bound is 0 here (leg 10)
+    taker = _gm._claim_journey(_Req(j11["journey_id"]), None)      # the bound passed: the claim is taken
+    assert slow and taker and taker["vsb_id"] != slow["vsb_id"], (slow, taker)
+    saves = []
+
+    class _Store:
+        @staticmethod
+        def _save_vsb(e):
+            saves.append(e["vsb_id"])
+    lost = _gm._save_claimed1736(_Store, {"vsb_id": slow["vsb_id"]}, slow)
+    assert lost and lost["vsb_id"] == taker["vsb_id"] and saves == [], (
+        "an establishment whose claim was taken saved a second entity", lost, saves)
+    assert _gm._save_claimed1736(_Store, {"vsb_id": taker["vsb_id"]}, taker) is None and saves == [taker["vsb_id"]]
+    assert _gm._read_journey(j11["journey_id"]).get("established_vsb") == taker["vsb_id"]
+    lost = _gm._save_claimed1736(_Store, {"vsb_id": slow["vsb_id"]}, slow)
+    assert lost and lost["already_established"] is True and lost["vsb_id"] == taker["vsb_id"], lost
+    assert saves == [taker["vsb_id"]], ("the journey made more than one entity", saves)
+
+    #  and both doors check it: the claim is taken from under each while it runs (inside its naming step)
+    _real_name = _gm._derive_name
+    for door in ("/api/v1/genesis/establish", "/api/v1/genesis/establish/stream"):
+        j12 = journey()
+        took = {}
+
+        async def _taken(*a, **k):
+            took.setdefault("claim", _gm._claim_journey(_Req(j12["journey_id"]), None))
+            return await _real_name(*a, **k)
+        with monkeypatch.context() as m:
+            m.setattr(_gm, "_derive_name", _taken)
+            r12 = client.post(door, json=body(j12, "W1736 Shelf Twelve"))
+        assert took.get("claim"), (door, "the leg's takeover did not run, so it is vacuous")
+        if door.endswith("stream"):
+            f12 = [json.loads(ln[6:]) for ln in r12.text.splitlines() if ln.startswith("data: ")]
+            assert not [f for f in f12 if f["stage"] == "complete"], (door, "a stream whose claim was taken completed")
+        else:
+            assert r12.status_code == 409 and r12.json()["detail"]["vsb_id"] == took["claim"]["vsb_id"], (
+                door, r12.status_code, r12.text[:300])
+        assert naming(j12["journey_id"]) == [], (door, "an establishment whose claim was taken saved an entity",
+                                                 naming(j12["journey_id"]))
+
+    # -- the page: the repeat is said with its entity, and every other refusal as before ---------------------------------
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parents[1]
+    gj = (root / "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx").read_text(encoding="utf-8")
+    assert "const detail = bodyDetail(await bodyOrNull(res), '');" in gj and gj.count("await refusalOf(res)") == 4
+    assert "alreadyEstablishedOf(await bodyOrNull(res.clone()))" in gj and 'data-testid="genesis-already-established"' in gj
+    fx = json.loads((root / "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.fixture.json").read_text(
+        encoding="utf-8"))
+    cap = fx["establish_repeat"]
+    assert cap["status"] == 409 and set(cap["body"]["detail"]) == set(already := _gm.already_established_detail(
+        "jny-000000000000", "vsb-0000000000")) and list(cap["body"]["detail"])[0] == "message", (cap, already)
+
+
+def test_w1757_no_served_text_says_a_company_is_formed_or_a_system_is_aligned_to_a_standard(client):
+    """W1757 (merged round M19; FU-1868 P5.18, FU-1884 P5.10). Where a founder chose or saw an entity's legal form,
+    nothing said that no company is formed, and two template descriptions read as legal facts ("Default commercial
+    company, limited liability."); three served texts called a management system ISO 9001- or ISO 14001-aligned and the
+    systems registry mapped clauses of ISO 9001, against P5.10's BOUNDARY. Held here:
+      L1 GET /api/v1/economy/entity-types: the two descriptions as ruled (2026-11-22), every name unchanged, and the
+         answer carries NO_COMPANY_FORMED; an entity's read carries it too (the Cockpit's identity block, the Studio);
+      L2 the establishment's form event and answer carry it (held in test_w1736's stream leg and here on /establish);
+      L3 each page that offers or shows a form draws the server's sentence, never types it (read as code here; the
+         rendered legs are the pages' vitest files);
+      L4 /api/v1/vbs/systems, /api/v1/mgmt/standards and the generators' route descriptions hold no "aligned", no
+         "compliant" or "certified" next to a standard's name and no clause of a standard; the studio's prompt neither;
+      L5 the census: no string constant in agentic_core's route modules, the VBS registries or the prompt constants
+         holds such a claim, outside ALLOW (empty: each legitimate use names no standard)."""
+    import ast
+    import json
+    import pathlib
+    import re
+    from agentic_core.economy.entities import ENTITY_TEMPLATES, NO_COMPANY_FORMED
+    root = pathlib.Path(__file__).resolve().parents[1]
+    NAMES = {"sole": "Sole Holder", "ltd": "Private Limited (Ltd)", "plc": "Public Limited (PLC)", "trust": "Trust",
+             "waqf": "Waqf (Endowment)", "multinational": "Multinational Group", "nonprofit": "Non-profit",
+             "charity": "Charity", "waqf_ltd_hybrid": "Waqf-Ltd Hybrid (recommended)"}
+
+    # -- L1 -----------------------------------------------------------------------------------------------------------
+    r = client.get("/api/v1/economy/entity-types")
+    assert r.status_code == 200
+    body = r.json()
+    types = {t["id"]: t for t in body["types"]}
+    assert {k: types[k]["name"] for k in NAMES} == NAMES, "a template's name changed"
+    assert types["ltd"]["description"] == "A template modelled on a private limited company's profit split"
+    assert types["charity"]["description"] == "A template modelled on a charity's allocation: maximal charitable allocation"
+    assert body["no_company_formed"] == NO_COMPANY_FORMED
+    for s in ("forms no company, charity or other legal person", "registers nothing and files nothing",
+              "a record on this platform"):
+        assert s in NO_COMPANY_FORMED, s
+    text = json.dumps(body)
+    for old in ("Default commercial company", "Registered charitable purpose"):
+        assert old not in text, ("a description still reads as a legal fact", old)
+    assert len(ENTITY_TEMPLATES) == len(types)
+
+    # -- L2: the blocking establishment's answer, and an entity's read ------------------------------------------------
+    e = client.post("/api/v1/genesis/establish", json={"problem": "W1757 made-up: a repair cafe's sign-up sheet",
+                                                       "domain": "commerce", "name": "W1757 Repair Cafe",
+                                                       "entity_type": "ltd", "ship_output": False})
+    assert e.status_code == 200 and e.json()["no_company_formed"] == NO_COMPANY_FORMED, e.text[:300]
+    v = client.get(f"/api/v1/vsb/{e.json()['vsb_id']}")
+    assert v.status_code == 200 and v.json()["no_company_formed"] == NO_COMPANY_FORMED, v.text[:300]
+
+    # -- L3: every page that offers or shows a form reads the sentence ---------------------------------------------------
+    fe = root / "apps/workstation-superapp/src/pages"
+    for rel, reads in (("enterprise/VSBEconomy.tsx", "d.no_company_formed"), ("synthesis/GenesisJourney.tsx", "d.no_company_formed"),
+                       ("synthesis/GenesisJourney.tsx", "vsb.no_company_formed"),
+                       ("enterprise/VSBCockpit.tsx", "(detail as any).no_company_formed"),
+                       ("enterprise/VSBSpawnStudio.tsx", "d.no_company_formed")):
+        src = (fe / rel).read_text(encoding="utf-8")
+        assert reads in src, (rel, "does not draw the server's sentence")
+        assert NO_COMPANY_FORMED[:60] not in src and "registers nothing and files nothing" not in src, (
+            rel, "types the sentence itself")
+
+    #  review 1: the Cockpit's systems panel names no clause of a standard in its own text either
+    panel = (root / "apps/workstation-superapp/src/components/VBSSystemsPanel.tsx").read_text(encoding="utf-8")
+    assert "§8.7/§10.2" not in panel and "§7.5" not in panel, "the systems panel names a standard's clauses"
+
+    # -- L4: the systems' served answers and descriptions --------------------------------------------------------------
+    #  a standard is named as ISO or IEC (upper case, a word); the claim's words in any case
+    CLAIM = [re.compile(p) for p in (
+        r"\b(ISO|IEC)\b[ /-]*\d{4,5}[^\s,;.]*[ -]?(?i:aligned|compliant|certified)",
+        r"\b(?i:aligned|compliant|conform\w*) (?i:to|with) (ISO|IEC)\b", r"\b(?i:certified) (?i:to|against) (ISO|IEC)\b",
+        r"\b(ISO|IEC)\b[^\n]{0,40}?§\s?\d+\.\d+", r"§\s?\d+\.\d+\s*/\s*§\s?\d+\.\d+")]
+
+    def claims(s):
+        return [p.pattern for p in CLAIM if p.search(s)]
+    for path in ("/api/v1/vbs/systems", "/api/v1/mgmt/standards"):
+        got = client.get(path)
+        assert got.status_code == 200 and not claims(got.text), (path, claims(got.text))
+    std = client.get("/api/v1/mgmt/standards").json()
+    assert "modelled on the headings of" in std["modelled_on"] and std["note"], std
+    ops = client.get("/openapi.json").json()["paths"]
+    for p in ("/api/v1/mgmt/qms/generate", "/api/v1/mgmt/ems/generate", "/api/v1/vbs/qms/document-control"):
+        said = json.dumps(ops[p])
+        assert not claims(said) and "aligned" not in said, (p, claims(said))
+    from agentic_core.api.synthesis_studio import _STAGE_PROMPTS as _sp
+    assert not claims(json.dumps(_sp)) and "aligned" not in _sp["management_systems"], claims(json.dumps(_sp))
+
+    # -- L5: the census ---------------------------------------------------------------------------------------------------
+    ALLOW = {}          # (file, the claim's text) -> why it is not a claim; none is needed today
+    files = sorted(list((root / "agentic_core/api").rglob("*.py")) + list((root / "agentic_core/vbs").glob("*.py"))
+                   + [root / "agentic_core/ai/native/engine.py"])
+    found = []
+    for f in files:
+        rel = f.relative_to(root).as_posix()
+        for node in ast.walk(ast.parse(f.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Constant) and isinstance(node.value, str) and claims(node.value):
+                if (rel, node.value) not in ALLOW:
+                    found.append((rel, node.lineno, node.value[:120]))
+    assert not found, found
+
+
+def test_w1766_a_configured_model_is_said_unpromoted_and_unevaluated_and_stated_reasoning_is_said_as_stated(
+        client, monkeypatch, tmp_path):
+    """W1766 (merged round M19; FU-1954, FU-1955, P3.32; decision 10 of 2026-11-27). Serving by the configured
+    OLLAMA_MODEL name was not said as configured and unpromoted, the family shown beside a model's licence was the
+    runtime's metadata tag, and the AI CEO's introspection log stored caller-supplied text as "the internal reasoning
+    steps". A stand-in runtime (its /api/tags, /api/show and /api/ps answers, for a host that cannot resolve) holds the
+    configured name and nothing is promoted. Held here:
+      L1 GET /lifecycle and a native answer's provenance block (served_identity) carry the basis "served by
+         configuration (OLLAMA_MODEL), not promoted: no evaluation of this build" and licence_read; once a build is
+         promoted (written to the lifecycle record), neither says it;
+      L2 with licence text the map knows, the family read from the text (and its citation); with none, "licence text
+         not read" and no family; the family tag is said as the model family, never as a licence;
+      L3 the introspection record stores stated_reasoning with its basis, and an old record (reasoning_steps) reads as
+         stated; the file is not rewritten by a read. No route or page reads the record today."""
+    import json
+    import httpx
+    from agentic_core.ai.native import model_resource as _mr
+    from agentic_core.ai.ceo import autonomy_pipelines as _apm
+    base = "http://w1766-runtime.test:11434"
+    monkeypatch.setenv("OLLAMA_MODEL", "w1766-made-up-model")      # a made-up name: no model is named here
+    conf = _mr.configured_default_local()
+    assert conf, "no model name is configured, so the leg has nothing to say"
+    monkeypatch.setenv("OLLAMA_URL", base + "/api/generate")
+    monkeypatch.delenv("AI_DISABLE_LOCAL", raising=False)
+    monkeypatch.setattr(_mr, "_lifecycle_path", lambda *_a, **_k: tmp_path / "w1766_model_lifecycle.json")
+    for _cache in (_mr._OLLAMA_CACHE, _mr._MODELS_CACHE):
+        for _k in list(_cache):
+            monkeypatch.setitem(_cache, _k, _cache[_k])
+    monkeypatch.setitem(_mr._MODELS_CACHE, "at", 0)
+    rt = {"licence": "MIT License\nW1766 made-up text standing in for a licence.\n"}
+
+    class _Resp:
+        def __init__(self, code, body):
+            self.status_code, self._body = code, body
+            self.content = json.dumps(body).encode("utf-8")
+
+        def json(self):
+            return self._body
+
+    def _get(url, *a, **k):
+        if str(url) == base + "/api/tags":
+            return _Resp(200, {"models": [{"name": conf, "model": conf, "digest": "sha256:w1766-made-up",
+                                           "details": {"family": "w1766-architecture-tag"}}]})
+        if str(url) == base + "/api/ps":
+            return _Resp(200, {"models": []})
+        return _Resp(404, {})
+
+    def _post(url, *a, **k):
+        if str(url) == base + "/api/show":
+            return _Resp(200, {"license": rt["licence"]} if rt["licence"] else {})
+        return _Resp(500, {"error": "w1766: not answering"})
+    monkeypatch.setattr(httpx, "get", _get)
+    monkeypatch.setattr(httpx, "post", _post)
+
+    # -- L1 -------------------------------------------------------------------------------------------------------------
+    lc = client.get("/api/v1/native-ai/lifecycle")
+    assert lc.status_code == 200, lc.text[:300]
+    lj = lc.json()
+    assert lj["effective_default"] == conf and lj["promoted_default"] is None, (lj["effective_default"], lj["promoted_default"])
+    sbc = lj["served_by_configuration"]
+    assert sbc["served_by_configuration"] is True and sbc["basis"] == _mr.CONFIGURED_UNPROMOTED, sbc
+    assert sbc["basis"] == "served by configuration (OLLAMA_MODEL), not promoted: no evaluation of this build"
+    assert sbc["licence_read"] is True and "stands in for promotion only" in sbc["covers"], sbc
+    assert json.dumps(lj).count(_mr.CONFIGURED_UNPROMOTED) == 1, "the basis is not said once on the lifecycle"
+    sid = _mr.served_identity("ollama")
+    assert sid["model"] == conf and sid["served_by_configuration"]["basis"] == _mr.CONFIGURED_UNPROMOTED, sid
+    assert sid["served_by_configuration"]["licence_read"] is True
+    from agentic_core.ai.gateway import served_identity_of
+    assert served_identity_of("ollama:" + conf)["served_by_configuration"]["served_by_configuration"] is True
+
+    # -- L2 -------------------------------------------------------------------------------------------------------------
+    assert (sbc["licence_family"], sbc["licence_family_basis"]) == (
+        "MIT License", "read from the licence text the runtime holds: the licence text's first line begins 'MIT License'"), sbc
+    inst = client.get("/api/v1/native-ai/lifecycle/installed")
+    assert inst.status_code == 200, inst.text[:300]
+    row = [m for m in inst.json()["models"] if m["name"] == conf][0]
+    assert row["family"] == "w1766-architecture-tag" and row["licence_family"] == "MIT License", row
+    assert "not a licence" in row["family_is"], row
+    assert '"licence_family": "w1766-architecture-tag"' not in inst.text, "the family tag was shown as the licence"
+    rt["licence"] = None
+    none = _mr.serving_by_configuration(conf)
+    assert (none["licence_read"], none["licence_family"], none["licence_family_basis"]) == (
+        False, None, "licence text not read"), none
+    assert _mr.licence_family({"first_line": "w1766-architecture-tag"})["licence_family"] is None
+    rt["licence"] = "W1766 MADE-UP LICENCE TEXT\nnothing the map knows\n"
+    other = _mr.serving_by_configuration(conf)
+    assert other["licence_read"] is True and other["licence_family"] is None, other
+    #  once promoted, the basis is not said
+    st = _mr.lifecycle_state()
+    st["default_local"] = conf
+    _mr.save_lifecycle(st)
+    after = client.get("/api/v1/native-ai/lifecycle").json()
+    assert after["served_by_configuration"]["served_by_configuration"] is False, after["served_by_configuration"]
+    assert after["served_by_configuration"]["basis"] is None
+    assert _mr.served_identity("ollama")["served_by_configuration"]["basis"] is None
+
+    # -- L3 -------------------------------------------------------------------------------------------------------------
+    ap = _apm.AutonomyPipelines(log_dir=str(tmp_path / "autonomy"))
+    entry = ap.log_introspection("w1766 made-up action", ["the caller says so", "and so"], 0.5)
+    assert "reasoning_steps" not in entry and entry["stated_reasoning"] == ["the caller says so", "and so"], entry
+    assert entry["stated_reasoning_basis"] == "stated by the caller; not a trace of the model's internals"
+    on_disk = json.loads((tmp_path / "autonomy" / "introspection.json").read_text(encoding="utf-8"))
+    assert on_disk[-1]["stated_reasoning_basis"] == _apm.STATED_REASONING_BASIS and "reasoning_steps" not in on_disk[-1]
+    old = [{"timestamp": "2026-01-01T00:00:00", "action": "w1766 old", "reasoning_steps": ["old words"],
+            "confidence": 0.1}]
+    old_path = tmp_path / "old" / "introspection.json"
+    old_path.parent.mkdir()
+    old_path.write_text(json.dumps(old), encoding="utf-8")
+    raw = old_path.read_bytes()
+    read = _apm.AutonomyPipelines(log_dir=str(old_path.parent)).read_introspection()
+    assert read == [{"timestamp": "2026-01-01T00:00:00", "action": "w1766 old", "stated_reasoning": ["old words"],
+                     "confidence": 0.1, "stated_reasoning_basis": _apm.STATED_REASONING_BASIS}], read
+    assert old_path.read_bytes() == raw, "a read rewrote the old record on disk"
+    #  a new entry logged beside an old record keeps the old one as it was written
+    ap2 = _apm.AutonomyPipelines(log_dir=str(old_path.parent))
+    ap2.log_introspection("w1766 new action", ["new words"], 0.9)
+    kept = json.loads(old_path.read_text(encoding="utf-8"))
+    assert kept[0] == old[0] and kept[1]["stated_reasoning"] == ["new words"] and len(kept) == 2, kept
+    #  (review 1) two writers on one file each keep the other's records: a list read once per process dropped them
+    ap3 = _apm.AutonomyPipelines(log_dir=str(old_path.parent))
+    ap3.log_introspection("w1766 third", ["c"], 0.3)
+    ap2.log_introspection("w1766 fourth", ["d"], 0.4)
+    kept = json.loads(old_path.read_text(encoding="utf-8"))
+    assert [r["action"] for r in kept] == ["w1766 old", "w1766 new action", "w1766 third", "w1766 fourth"], kept
+    assert kept[0] == old[0], "an old record was rewritten"
+    bad = tmp_path / "bad"
+    bad.mkdir()
+    (bad / "introspection.json").write_text("not a list of records", encoding="utf-8")
+    _apm.AutonomyPipelines(log_dir=str(bad)).log_introspection("w1766 x", ["y"], 0.1)
+    assert (bad / "introspection.json").read_text(encoding="utf-8") == "not a list of records", "an unreadable file was overwritten"
+    src = (__import__("pathlib").Path(__file__).resolve().parents[1] / "agentic_core/ai/ceo/autonomy_pipelines.py"
+           ).read_text(encoding="utf-8")
+    assert "internal reasoning steps" not in src, "the docstring still calls the caller's text internal reasoning"

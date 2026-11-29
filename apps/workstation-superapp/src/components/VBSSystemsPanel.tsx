@@ -212,9 +212,9 @@ export const VBSSystemsPanel: React.FC = () => {
       )}
 
       <div className="grid grid-cols-1 @[900px]:grid-cols-2 gap-4">
-        {/* QMS — gates + the defect loop */}
+        {/* QMS — gates + the defect loop. W1757 (M19, review 1) - no clause of a standard is named (P5.10's BOUNDARY) */}
         <Card className="p-5">
-          <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2 flex items-center gap-2"><ShieldCheck size={14} /> QMS — quality gates + the §8.7/§10.2 defect loop</h4>
+          <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2 flex items-center gap-2"><ShieldCheck size={14} /> QMS — quality gates + the correct→re-verify defect loop</h4>
           {defects && (
             <div className="flex items-center gap-1.5 flex-wrap mb-3">
               <Chip tone="dim">{defects.summary.gates_run} gates run</Chip>

@@ -85,6 +85,8 @@ interface InstalledModel {
   parameter_size: string | null; quantization_level: string | null; family: string | null; format: string | null;
   parameter_count: number | null; capabilities: string[] | null; modified_at: string | null;
   licence: { first_line: string; chars: number; sha256: string; basis: string } | null;
+  //  W1766 (M19) - a licence family is read from the licence text, never from the family tag
+  licence_read?: boolean; licence_family?: string | null; licence_family_basis?: string; family_is?: string;
   show_read: boolean; show_basis: string | null; not_reported: string[];
 }
 interface InstalledModels { read: boolean; read_at: string; read_from: string | null; models: InstalledModel[]; basis: string }
@@ -519,6 +521,9 @@ export const NativeAI: React.FC = () => {
     // empty estate, so this card said "Serving default: llama3.2" beside the page's own
     // "Deterministic floor active". What serves and what is configured are two fields now.
     configured_default?: string | null; serves?: string; serving_basis?: string;
+    //  W1766 (M19; FU-1954) - served by configuration, not promoted: the server's basis and whether the licence was read
+    served_by_configuration?: { served_by_configuration: boolean; basis: string | null; covers: string | null;
+      licence_read: boolean | null; licence_family: string | null; licence_family_basis: string | null } | null;
     // W854 (FU-926) - what is known of the installed local models, read: switched off, not read, none, or installed
     local_estate?: { state: string; sentence: string; models?: string[] } | null;
     // W841 (FU-1087) - whether the promoted default is still the build that was evaluated and promoted
@@ -1088,6 +1093,13 @@ export const NativeAI: React.FC = () => {
                         is no longer installed leaves the configured default serving, and that is said */}
                     {lifecycle.promoted_default && lifecycle.promoted_default === lifecycle.effective_default
                       ? <span className="text-sky-300"> (promoted)</span> : <span> (env default, installed)</span>}
+                    {/* W1766 (M19) - served by configuration and not promoted, as the server says it */}
+                    {lifecycle.served_by_configuration?.served_by_configuration && (
+                      <span className="block text-amber-400/90" data-testid="serving-by-configuration">
+                        {lifecycle.served_by_configuration.basis}; licence read: {lifecycle.served_by_configuration.licence_read ? 'yes' : 'no'}
+                        {lifecycle.served_by_configuration.licence_family ? ` (${lifecycle.served_by_configuration.licence_family})` : ''}. {lifecycle.served_by_configuration.covers}.
+                      </span>
+                    )}
                     {lifecycle.promoted_default_state?.holds === false && (
                       <span className="block text-amber-400/90" data-testid="promoted-default-not-held">
                         Promoted {lifecycle.promoted_default_state.promoted}: {lifecycle.promoted_default_state.basis}
@@ -1151,7 +1163,9 @@ export const NativeAI: React.FC = () => {
               {(installed?.models ?? []).map(m => (
                 <p key={m.name} data-testid="installed-model" className="text-[9px] text-slate-400">
                   <span className="font-mono text-slate-300">{m.name}</span>{m.routing_name !== m.name ? ` (routed as ${m.routing_name})` : ''} · digest {m.digest ? m.digest.slice(0, 12) : 'not reported'} · {m.parameter_size ?? 'parameter size not reported'} · {m.quantization_level ?? 'quantisation not reported'} · licence: {m.licence ? `${m.licence.first_line} (${m.licence.chars} characters)` : (m.show_read ? 'not reported by the runtime' : 'not known')}{m.not_reported.length ? ` · not reported: ${m.not_reported.join(', ')}` : ''}{m.show_basis ? ` · ${m.show_basis}` : ''}
-                  <span data-testid="installed-model-detail" className="block text-slate-600">family {m.family ?? 'not reported'} · format {m.format ?? 'not reported'} · size {m.size_bytes != null ? `${(m.size_bytes / 1e9).toFixed(2)} GB` : 'not reported'} · parameter count {m.parameter_count != null ? m.parameter_count.toLocaleString() : (m.show_read ? 'not reported' : 'not known')} · capabilities {m.capabilities ? m.capabilities.join(', ') : (m.show_read ? 'not reported' : 'not known')} · modified {m.modified_at ?? 'not reported'}</span>
+                  {/* W1766 (M19) - the licence family from the licence text; the family tag is the model's architecture */}
+                  <span data-testid="installed-model-licence-family" className="block text-slate-500">licence family: {m.licence_family ?? (m.licence_family_basis || 'licence text not read')}</span>
+                  <span data-testid="installed-model-detail" className="block text-slate-600">model family (architecture, not a licence) {m.family ?? 'not reported'} · format {m.format ?? 'not reported'} · size {m.size_bytes != null ? `${(m.size_bytes / 1e9).toFixed(2)} GB` : 'not reported'} · parameter count {m.parameter_count != null ? m.parameter_count.toLocaleString() : (m.show_read ? 'not reported' : 'not known')} · capabilities {m.capabilities ? m.capabilities.join(', ') : (m.show_read ? 'not reported' : 'not known')} · modified {m.modified_at ?? 'not reported'}</span>
                 </p>
               ))}
             </div>

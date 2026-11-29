@@ -67,10 +67,10 @@ DISPOSITIONS = {
 class QualityManagementSystem:
     """
     VBS: QMS Gatekeeper.
-    Enforces ISO 9001-aligned quality thresholds and OAM validation.
+    Enforces quality thresholds and OAM validation (W1757: nothing here is aligned to a standard).
 
-    The QMS OWNS the Document Control Management System: in a real quality system (ISO 9001 §7.5),
-    control of documented information is a core *function of* the QMS, not a sibling system. So the QMS
+    The QMS OWNS the Document Control Management System: control of documented information is a
+    core *function of* the QMS here, not a sibling system. So the QMS
     holds the DCMS as its document-control subsystem and exposes `control_document(...)` to place any
     quality record / controlled document under versioned, SHA3-512-sealed control.
 

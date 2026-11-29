@@ -988,6 +988,12 @@ export const VSBCockpit: React.FC = () => {
                     ? `Established through the ${String((detail as any).established_through).replace(/_/g, ' ')}.`
                     : `Established through: ${String((detail as any).established_through_basis ?? 'not returned by the server')}`}
                 </p>
+                {/* W1757 (M19) - the entity's form is a template on this platform: the server's sentence, given at its read */}
+                {(detail as any).no_company_formed && (
+                  <p className="text-[9px] text-slate-500 leading-relaxed" data-testid="cockpit-no-company-formed">
+                    {(detail as any).economy?.entity_name ? `Template: ${(detail as any).economy.entity_name}. ` : ''}{(detail as any).no_company_formed}
+                  </p>
+                )}
                 {/* P3.30 (ledger v16 R2.9) — the sections this entity's own record lists as awaiting the owned model
                     or never provided, each with a box for the founder's own words. Nothing is listed here that the
                     record does not list. */}

@@ -11,6 +11,15 @@ from __future__ import annotations
 
 from typing import Any, Dict
 
+#  W1757 (merged round M19; FU-1868, P5.18) - WHERE A FOUNDER CHOOSES OR SEES AN ENTITY'S LEGAL FORM, ONE SENTENCE SAYS
+#  THAT NO COMPANY IS FORMED. The templates below configure a waterfall on this platform's own record; they form
+#  nothing in law. Served beside GET /api/v1/economy/entity-types, carried on the establishment's form event and its
+#  answer, and given at every read of an entity (api/vsb.py _read_view); every page that offers or shows a form draws
+#  this sentence from the server and never types it. It says what the platform does not do, not what the law requires.
+NO_COMPANY_FORMED = ("An entity here is a record on this platform. Choosing a template forms no company, charity or "
+                     "other legal person, registers nothing and files nothing; a real one is formed only through the "
+                     "official registers, by its founder.")
+
 # Default waterfall (the Owner-approved proposal): Owner 20 / Self 30 / Cap 20 / Users 15 / Charity 15
 _DEFAULT = {"owner": 0.20, "self_investment": 0.30, "capital_fund": 0.20,
             "user_projects": 0.15, "charity": 0.15}
@@ -30,7 +39,9 @@ ENTITY_TEMPLATES: Dict[str, Dict[str, Any]] = {
     },
     "ltd": {
         "name": "Private Limited (Ltd)", "distributes_profit": True, "capital_preserved": False,
-        "description": "Default commercial company, limited liability.",
+        #  W1757 (OWNER RULING 2026-11-22, FU-1868) - what the template models; the old words are in the dated note of
+        #  docs/VSB_ECONOMIC_LEGAL_MODEL.md section 2
+        "description": "A template modelled on a private limited company's profit split",
         "waterfall": dict(_DEFAULT),
     },
     "plc": {
@@ -65,7 +76,7 @@ ENTITY_TEMPLATES: Dict[str, Dict[str, Any]] = {
     },
     "charity": {
         "name": "Charity", "distributes_profit": False, "capital_preserved": True,
-        "description": "Registered charitable purpose; maximal charitable allocation.",
+        "description": "A template modelled on a charity's allocation: maximal charitable allocation",   # W1757
         "waterfall": _norm({"owner": 0.00, "self_investment": 0.15, "capital_fund": 0.10,
                             "user_projects": 0.10, "charity": 0.65}),
     },

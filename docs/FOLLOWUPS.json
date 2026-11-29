@@ -27899,10 +27899,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.18",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1736",
       "note": "",
-      "slot_source": "P5.18 clause 1: an entity's template form is never shown as an incorporation"
+      "slot_source": "P5.18 clause 1: an entity's template form is never shown as an incorporation",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Where a founder chooses or sees an entity's legal form, nothing says that no company is formed\". Built in M19 (W1757's brief, P5.18; the Owner's ruling of 2026-11-22): the Ltd and Charity templates read \"A template modelled on a private limited company's profit split\" and \"A template modelled on a charity's allocation: maximal charitable allocation\", every name kept, the old words in a dated note of docs/VSB_ECONOMIC_LEGAL_MODEL.md section 2; one sentence, economy/entities.NO_COMPANY_FORMED (an entity here is a record on this platform; choosing a template forms no company, charity or other legal person, registers nothing and files nothing; a real one is formed only through the official registers, by its founder), served beside GET /api/v1/economy/entity-types, on the establishment stream's form event, on both establish answers and at each entity read, and drawn from the server by VSBEconomy, Genesis's form step and establishment summary, the Cockpit's identity block and the Spawn Studio. Held by test_w1757_no_served_text_says_a_company_is_formed_or_a_system_is_aligned_to_a_standard, test_w1736 (the form event) and VSBEconomy.form.test.tsx and GenesisJourney.establish.test.tsx.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1869",
@@ -27917,10 +27921,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1736",
       "note": "",
-      "slot_source": "P5.1: one person's journey, driven and read back from its stores"
+      "slot_source": "P5.1: one person's journey, driven and read back from its stores",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Establishing twice from one journey record makes a second entity, and the page's own fallback does it after a cut stream\". Built in M19 (W1736's brief, P5.1; it carries V44's W1217, \"C6\", with its refutation's fixes): the journey's record names its owner and another person's journey reads as one with no record (W1075; a record from before names none and reads as the single-user owner's, W753); one claim (genesis._claim_journey) under the journey file's store_lock before any id is minted, at /establish (and so the one-call path, which calls it) and at /establish/stream at request time, outside its generator, so a repeat is a real 409 before the stream starts; a journey already established answers 409 whose detail names the entity, its message first (already_established); the mark (established_vsb) is written as soon as the entity is saved, so a stream cut after the save leaves it; a claim whose establishment raised before the save is released, and one whose entity is not saved within JOURNEY_CLAIM_BOUND_S is released by the next establish. GenesisJourney.tsx says \"This journey already established <id>; nothing new was made\" with Open it, never \"Establishment failed\", and every other 409 as before (the pinned setError and refusalOf lines kept). An establish that names no journey is unchanged; nothing is deleted or merged. Held by test_w1736_one_journey_establishes_one_entity_and_a_repeat_is_answered_with_it and GenesisJourney.establish.test.tsx.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1870",
@@ -28226,10 +28234,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1736",
       "note": "",
-      "slot_source": "P5.10's BOUNDARY, which these texts breach"
+      "slot_source": "P5.10's BOUNDARY, which these texts breach",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Three served texts call a management system ISO 9001- or ISO 14001-aligned and the systems registry maps clauses of ISO 9001, against P5.10's BOUNDARY that nothing is called certified, compliant or aligned and no clause of any standard is mapped\". Built in M19 (W1757's brief, P5.10's BOUNDARY): the systems registry's served catalogue names no standard's clause and calls nothing aligned; management_systems.py's route descriptions say a framework outline whose headings are modelled on those of ISO 9001 (or ISO 14001), said with its disclaimer (STANDARD_NOTE) and a new MODELLED_ON sentence on /mgmt/standards and the QMS answer, the standards' names kept as what an outline is modelled on; the QMS prompt's \"Certification Readiness Checklist\" heading is \"Gaps to Close Before Any External Assessment\"; the synthesis studio's prompt heads its QMS section \"a framework outline, its headings modelled on ISO 9001's\" and its EMS section \"environmental considerations\"; vbs_systems.py's and qms.py's comments and docstrings say what the code does, without the clause. A census over agentic_core's route modules, the VBS modules and the native engine's prompts finds no string calling anything aligned, compliant or certified next to a standard's name, and no clause of a standard. Held by test_w1757_no_served_text_says_a_company_is_formed_or_a_system_is_aligned_to_a_standard.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1885",
@@ -29751,11 +29763,15 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P3.32",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1736",
       "note": "",
       "slot_source": "P3.32: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1512 (W1500)",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Serving by the configured OLLAMA_MODEL name is not said as configured and unpromoted, and the licence family shown is a metadata tag\". Built in M19 (W1766's brief, P3.32; decision 10 of 2026-11-27): when the local model served is the one OLLAMA_MODEL names and no promotion holds, every answer's provenance (served_identity) and GET /api/v1/native-ai/lifecycle carry served_by_configuration with the basis \"served by configuration (OLLAMA_MODEL), not promoted: no evaluation of this build\", that a name set by configuration stands in for promotion only, and licence_read (from the runtime's described licence text); a licence family is read from the licence text's first line by a small map whose entries each cite what they matched, else \"licence text not read\" and no family; the runtime's family tag is said as the model family (its architecture), never as a licence, on the installed list and the Native AI page. Held by test_w1766_a_configured_model_is_said_unpromoted_and_unevaluated_and_stated_reasoning_is_said_as_stated and NativeAI.configured.test.tsx.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1955",
@@ -29769,8 +29785,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P3.32",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1736",
       "note": "",
       "slot_source": "P3.32: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1513 (W1500)",
       "tier": 3,
@@ -29779,7 +29795,11 @@
         "file": "agentic_core/ai/ceo/autonomy_pipelines.py",
         "by": "W1819",
         "on": "2026-11-29"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The AI CEO's caller-supplied reasoning is stored as internal reasoning\". Built in M19 (W1766's brief, P3.32; batched into M19 by W1819): autonomy_pipelines.log_introspection stores the caller's text as stated_reasoning with \"stated by the caller; not a trace of the model's internals\"; read_introspection reads records written before (reasoning_steps) as stated, renaming the key on read and never on disk; and the records already on disk are kept as written when a new one is logged (the save replaced the file with the process's own entries before), a file that cannot be read never overwritten. No route or page reads the record today, so no page draws it. Held by test_w1766_a_configured_model_is_said_unpromoted_and_unevaluated_and_stated_reasoning_is_said_as_stated.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1956",
@@ -32728,6 +32748,30 @@
       "note": "",
       "slot_source": "P5.1 (isolation between people): found by M17's reading of the marketplace against W1075's rule (W1751's brief, FU-1982's ACCEPT: each gap found registered or closed); not closed here because what a buyer is shown of a seller is a product decision, and the listing page and its tests read these fields",
       "tier": 2
+    },
+    {
+      "id": "FU-2089",
+      "title": "A Genesis establishment that raises after its entity is put on the living roster and before the entity is saved leaves a roster entry with no entity, and the retry registers another",
+      "why": "Found by W1736 (merged round M19, 29 Nov 2026). Both establish paths register the newborn on the living roster (living_vsbs.register, inside enrich_vsb_entity on the stream and directly on the blocking path) before the plan seeding, the delivery swarm and the status derivation, and save the entity after them. A raise between the two leaves a roster entry naming an id with no entity record. W1736's claim is released when an establishment raises before its entity is saved, so a retry establishes the journey, under a new id, and the roster then holds both. Before W1736 every establish minted a new id anyway. ACCEPT: an establishment that does not save its entity leaves nothing on the living roster (the registration is undone, or made after the save), or the retry reuses the claimed id; a guard raises between the two and reads the roster.",
+      "source": "W1736 (merged round M19), the round's build",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/genesis.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1 (one tenant's journey, driven and read back from its stores), the item this row is under",
+      "tier": 3,
+      "batched_into": {
+        "round": "M31",
+        "file": "agentic_core/api/genesis.py",
+        "by": "W1736",
+        "on": "2026-11-29"
+      }
     }
   ],
   "routes": [
