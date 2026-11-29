@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "about": "The AI tester passes' ledger (W1676): the calibration runs (pass 0 and each recalibration), the sandbox passes, and a place for the live pass (W1676b). Written by scripts/tester_passes.py record only.",
+ "calibrations": [],
+ "passes": [],
+ "live": null
+}

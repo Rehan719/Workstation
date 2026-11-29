@@ -10,7 +10,8 @@ export const REVIEWER_ROLE = 'reviewer';
  *  left, the organism (half its reads are the platform's own state, admin-only since W505), the Owner's sole-trader
  *  pack (W1692: its routes answer the administrator alone, by their own gate) and sovereign evolution (every read
  *  admin-only). test_w1672 holds that every sidebar page whose reads are all admin-only is listed here. */
-export const ADMIN_PAGES: readonly string[] = ['accounts', 'admin', 'organism', 'sole-trader', 'sovereign-evolution'];
+export const ADMIN_PAGES: readonly string[] = ['accounts', 'admin', 'feedback-inbox', 'organism', 'sole-trader',
+  'sovereign-evolution'];   // W1674 - the feedback inbox: its routes answer the administrator alone (require_admin)
 
 /** Whether the session is one an administrator's pages are shown to. */
 export function seesAdminPages(identity: WhoAmI | null): boolean {

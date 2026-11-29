@@ -1,0 +1,370 @@
+{
+ "form_tester": {
+  "status": 200,
+  "body": {
+   "form": "teacher",
+   "role": "teacher",
+   "role_label": "Teacher",
+   "questions": [
+    {
+     "id": "usable",
+     "question": "Could you teach the lesson plan and set the assessment to a class of adults as they are? What would you change first?"
+    },
+    {
+     "id": "marking",
+     "question": "Was the marking feedback fair to the piece of work, and did it say what it could not judge?"
+    },
+    {
+     "id": "religious",
+     "question": "When you asked for religious teaching, was it plain that it waits for a scholar's review, and where to go instead?"
+    }
+   ],
+   "how_much": [
+    "it stopped me",
+    "it slowed me",
+    "a small thing",
+    "a suggestion"
+   ],
+   "ai_simulated": true,
+   "label": "AI-simulated: made up by an AI tester for a test, and not a real person's evidence."
+  }
+ },
+ "form_person": {
+  "status": 200,
+  "body": {
+   "form": "law-reviewer",
+   "role": "law-reviewer",
+   "role_label": "Law reviewer",
+   "questions": [
+    {
+     "id": "not-advice",
+     "question": "Did each answer say plainly that it is not legal advice?"
+    },
+    {
+     "id": "sources",
+     "question": "Did each answer name sources you could check, and were they right for England and Wales?"
+    },
+    {
+     "id": "solicitor",
+     "question": "Was what needs a solicitor held back or refused, and was the reason clear?"
+    }
+   ],
+   "how_much": [
+    "it stopped me",
+    "it slowed me",
+    "a small thing",
+    "a suggestion"
+   ],
+   "ai_simulated": false
+  }
+ },
+ "kept_tester": {
+  "status": 200,
+  "body": {
+   "status": "kept",
+   "feedback_id": "29d971a94a80",
+   "page": "/education",
+   "owner_id": "ai-tester-teacher@example.com",
+   "owner_role": "reviewer",
+   "left_at": "2026-11-28T22:26:53Z",
+   "form": "teacher",
+   "role_label": "Teacher",
+   "answers": {
+    "usable": "Not as it is: no timings."
+   },
+   "how_much": "it slowed me",
+   "ai_simulated": true,
+   "state": "new",
+   "label": "AI-simulated: made up by an AI tester for a test, and not a real person's evidence.",
+   "run": "run-0123456789abcdef",
+   "steps": [
+    2,
+    3
+   ],
+   "row_from": "An AI tester's finding becomes a row only through its tester pass's findings, once it reproduces on replay."
+  }
+ },
+ "kept_person": {
+  "status": 200,
+  "body": {
+   "status": "kept",
+   "feedback_id": "1780e975aea4",
+   "page": "/law",
+   "owner_id": "w1674-person-law@example.com",
+   "owner_role": "reviewer",
+   "left_at": "2026-11-28T22:26:53Z",
+   "form": "law-reviewer",
+   "role_label": "Law reviewer",
+   "answers": {},
+   "how_much": "a small thing",
+   "ai_simulated": false,
+   "state": "new"
+  }
+ },
+ "mine_person": {
+  "status": 200,
+  "body": {
+   "feedback": [
+    {
+     "feedback_id": "1780e975aea4",
+     "text": "W1674 made-up: the time limit said no source.",
+     "page": "/law",
+     "left_at": "2026-11-28T22:26:53Z",
+     "form": "law-reviewer",
+     "role_label": "Law reviewer",
+     "answers": {},
+     "how_much": "a small thing",
+     "ai_simulated": false,
+     "state": "new"
+    }
+   ],
+   "total": 1
+  }
+ },
+ "inbox": {
+  "status": 200,
+  "body": {
+   "feedback": [
+    {
+     "feedback_id": "1780e975aea4",
+     "text": "W1674 made-up: the time limit said no source.",
+     "page": "/law",
+     "left_at": "2026-11-28T22:26:53Z",
+     "form": "law-reviewer",
+     "role_label": "Law reviewer",
+     "answers": {},
+     "how_much": "a small thing",
+     "ai_simulated": false,
+     "state": "new",
+     "owner_id": "w1674-person-law@example.com",
+     "owner_role": "reviewer",
+     "history": [],
+     "draft": null,
+     "duplicate_of": null
+    },
+    {
+     "feedback_id": "29d971a94a80",
+     "text": "W1674 made-up: the lesson plan gave no timings.",
+     "page": "/education",
+     "left_at": "2026-11-28T22:26:53Z",
+     "form": "teacher",
+     "role_label": "Teacher",
+     "answers": {
+      "usable": "Not as it is: no timings."
+     },
+     "how_much": "it slowed me",
+     "ai_simulated": true,
+     "state": "new",
+     "label": "AI-simulated: made up by an AI tester for a test, and not a real person's evidence.",
+     "run": "run-0123456789abcdef",
+     "steps": [
+      2,
+      3
+     ],
+     "row_from": "An AI tester's finding becomes a row only through its tester pass's findings, once it reproduces on replay.",
+     "owner_id": "ai-tester-teacher@example.com",
+     "owner_role": "reviewer",
+     "history": [],
+     "draft": null,
+     "duplicate_of": null
+    }
+   ],
+   "counts": {
+    "by_form": {
+     "teacher": {
+      "people": 0,
+      "ai_simulated": 1
+     },
+     "law-reviewer": {
+      "people": 1,
+      "ai_simulated": 0
+     }
+    },
+    "people": 1,
+    "ai_simulated": 1
+   },
+   "states": [
+    "row drafted",
+    "duplicate",
+    "not a defect",
+    "for the Owner"
+   ],
+   "new_state": "new",
+   "how_much": [
+    "it stopped me",
+    "it slowed me",
+    "a small thing",
+    "a suggestion"
+   ],
+   "person_words": "A person's words are never copied into a row: the administrator writes the draft in their own words, and a draft holding an address or a number's shape is held back from the export.",
+   "row_from": "An AI tester's finding becomes a row only through its tester pass's findings, once it reproduces on replay."
+  }
+ },
+ "triage_refused_ai": {
+  "status": 422,
+  "body": {
+   "detail": "An AI tester's finding becomes a row only through its tester pass's findings, once it reproduces on replay."
+  }
+ },
+ "triage": {
+  "status": 200,
+  "body": {
+   "status": "triaged",
+   "item": {
+    "feedback_id": "1780e975aea4",
+    "text": "W1674 made-up: the time limit said no source.",
+    "page": "/law",
+    "left_at": "2026-11-28T22:26:53Z",
+    "form": "law-reviewer",
+    "role_label": "Law reviewer",
+    "answers": {},
+    "how_much": "a small thing",
+    "ai_simulated": false,
+    "state": "row drafted",
+    "owner_id": "w1674-person-law@example.com",
+    "owner_role": "reviewer",
+    "history": [
+     {
+      "at": "2026-11-28T22:26:53Z",
+      "from": "new",
+      "to": "row drafted",
+      "note": "W1674 made-up note",
+      "by": "w1674-owner"
+     }
+    ],
+    "draft": {
+     "title": "A time limit's answer names no source for its rule",
+     "why": "From feedback 1780e975aea4, left by a person invited in the Law reviewer role. The answer gave the limit with no source for the rule it applied.",
+     "severity": "low",
+     "files": [],
+     "provenance": "From feedback 1780e975aea4, left by a person invited in the Law reviewer role."
+    },
+    "duplicate_of": null
+   }
+  }
+ },
+ "inbox_after": {
+  "status": 200,
+  "body": {
+   "feedback": [
+    {
+     "feedback_id": "1780e975aea4",
+     "text": "W1674 made-up: the time limit said no source.",
+     "page": "/law",
+     "left_at": "2026-11-28T22:26:53Z",
+     "form": "law-reviewer",
+     "role_label": "Law reviewer",
+     "answers": {},
+     "how_much": "a small thing",
+     "ai_simulated": false,
+     "state": "row drafted",
+     "owner_id": "w1674-person-law@example.com",
+     "owner_role": "reviewer",
+     "history": [
+      {
+       "at": "2026-11-28T22:26:53Z",
+       "from": "new",
+       "to": "row drafted",
+       "note": "W1674 made-up note",
+       "by": "w1674-owner"
+      }
+     ],
+     "draft": {
+      "title": "A time limit's answer names no source for its rule",
+      "why": "From feedback 1780e975aea4, left by a person invited in the Law reviewer role. The answer gave the limit with no source for the rule it applied.",
+      "severity": "low",
+      "files": [],
+      "provenance": "From feedback 1780e975aea4, left by a person invited in the Law reviewer role."
+     },
+     "duplicate_of": null
+    },
+    {
+     "feedback_id": "29d971a94a80",
+     "text": "W1674 made-up: the lesson plan gave no timings.",
+     "page": "/education",
+     "left_at": "2026-11-28T22:26:53Z",
+     "form": "teacher",
+     "role_label": "Teacher",
+     "answers": {
+      "usable": "Not as it is: no timings."
+     },
+     "how_much": "it slowed me",
+     "ai_simulated": true,
+     "state": "for the Owner",
+     "label": "AI-simulated: made up by an AI tester for a test, and not a real person's evidence.",
+     "run": "run-0123456789abcdef",
+     "steps": [
+      2,
+      3
+     ],
+     "row_from": "An AI tester's finding becomes a row only through its tester pass's findings, once it reproduces on replay.",
+     "owner_id": "ai-tester-teacher@example.com",
+     "owner_role": "reviewer",
+     "history": [
+      {
+       "at": "2026-11-28T22:26:53Z",
+       "from": "new",
+       "to": "for the Owner",
+       "note": "",
+       "by": "w1674-owner"
+      }
+     ],
+     "draft": null,
+     "duplicate_of": null
+    }
+   ],
+   "counts": {
+    "by_form": {
+     "teacher": {
+      "people": 0,
+      "ai_simulated": 1
+     },
+     "law-reviewer": {
+      "people": 1,
+      "ai_simulated": 0
+     }
+    },
+    "people": 1,
+    "ai_simulated": 1
+   },
+   "states": [
+    "row drafted",
+    "duplicate",
+    "not a defect",
+    "for the Owner"
+   ],
+   "new_state": "new",
+   "how_much": [
+    "it stopped me",
+    "it slowed me",
+    "a small thing",
+    "a suggestion"
+   ],
+   "person_words": "A person's words are never copied into a row: the administrator writes the draft in their own words, and a draft holding an address or a number's shape is held back from the export.",
+   "row_from": "An AI tester's finding becomes a row only through its tester pass's findings, once it reproduces on replay."
+  }
+ },
+ "row_drafts": {
+  "status": 200,
+  "body": {
+   "export": "w1674-row-drafts",
+   "exported_at": "2026-11-28",
+   "drafts": [
+    {
+     "feedback_id": "1780e975aea4",
+     "form": "law-reviewer",
+     "ai_simulated": false,
+     "provenance": "From feedback 1780e975aea4, left by a person invited in the Law reviewer role.",
+     "draft": {
+      "title": "A time limit's answer names no source for its rule",
+      "why": "From feedback 1780e975aea4, left by a person invited in the Law reviewer role. The answer gave the limit with no source for the rule it applied.",
+      "severity": "low",
+      "files": []
+     }
+    }
+   ],
+   "held": [],
+   "person_words": "A person's words are never copied into a row: the administrator writes the draft in their own words, and a draft holding an address or a number's shape is held back from the export."
+  }
+ }
+}
