@@ -71,6 +71,61 @@ _FRAMEWORKS = [
 for _f in _FRAMEWORKS:
     _f["held"] = "name only"
 _FRAMEWORK_IDS = tuple(f["id"] for f in _FRAMEWORKS)
+#  W1820 (P5.12 clause 4) - EACH FRAMEWORK ROW NAMES ITS ROW OF THE REGISTER OF SOURCES: its publisher's page and the
+#  date it was read, or a row saying it was not read and why; or it is RETIRED, where no publisher's page exists for it
+#  as a framework (a method or a label many bodies use, with no one publisher). A retired row keeps its id, so a saved
+#  record and a request that names it still read; it is listed and said as retired, and nothing more is held of it.
+_FRAMEWORK_ROWS = {"uk_national": "gov-national-curriculum", "cambridge_igcse": "framework-cambridge-igcse",
+                   "ib": "framework-international-baccalaureate", "montessori": "framework-montessori",
+                   "ubd": "framework-understanding-by-design"}
+_FRAMEWORKS_RETIRED = {
+    "bloom": ("retired: Bloom's Taxonomy is a classification of learning objectives first set out in a 1956 handbook, "
+              "and no publisher's page for it as a framework was found to read, so only its name is kept"),
+    "stem": ("retired: 'STEM' names a group of subjects that many bodies use, with no one publisher's page, so only "
+             "its name is kept"),
+    "competency_based": ("retired: competency-based education is an approach many bodies describe, with no one "
+                         "publisher's page, so only its name is kept"),
+}
+FRAMEWORKS_BASIS = ("Each framework is a row with its nation and its row of the register of sources (GET "
+                    "/api/v1/registers/sources): the publisher's page and the date it was read, or a row saying it "
+                    "was not read and why; a retired framework keeps its id so a saved record still reads, and "
+                    "nothing more is held of it. Only a framework's NAME is held: nothing is checked against one, and "
+                    "nothing is called aligned to one.")
+
+
+def _sources_rows():
+    """W1820 - the register of sources, read now, with each row's standing by the one rule (scripts/sources_check.py:
+    a current row read more than review_days ago is not recently checked). Nothing fetches a publisher's page."""
+    from agentic_core.api.registers import _script
+    sc = _script("sources_check")
+    d = sc.load()
+    return {r.get("id"): r for r in d["rows"]}, sc.row_standing(d, _today1820()), int(d.get("review_days") or 90)
+
+
+def _today1820():
+    import datetime as _dt
+    return _dt.date.today()
+
+
+def _row_said1820(rid, rows, standing, review):
+    """One row of the register, said: its page, the date read, by whom, its nation and whether it is recently checked.
+    Never a figure, an eligibility, a deadline or an availability: none of the row's own words are served."""
+    r = rows.get(rid)
+    if r is None:
+        return {"source_row": rid, "read": False, "page": None, "read_on": None, "recently_checked": None,
+                "status_said": "no such row in the register of sources, so no page is named"}
+    s = standing.get(rid) or {}
+    if r.get("status") == "named_not_read":
+        return {"source_row": rid, "read": False, "page": None, "read_on": None, "recently_checked": None,
+                "nation": r.get("nation"), "status_said": "named only: its publisher's page has not been read"}
+    said = f"the page was read on {r.get('read_on')} ({r.get('read_by')})"
+    if s.get("recently_checked") is True:
+        said += f", within the {review}-day review period"
+    elif s.get("recently_checked") is False:
+        said += f", {s.get('age_days')} days ago: more than the {review}-day review period, so not recently checked"
+    return {"source_row": rid, "read": True, "page": r.get("page"), "read_on": r.get("read_on"),
+            "read_by": r.get("read_by"), "nation": r.get("nation"), "status": r.get("status"),
+            "recently_checked": s.get("recently_checked"), "status_said": said}
 #  typed once: what the religion screen's silence means, and who these tools are for
 SCREEN_NOT_CLEARED = ("Not reviewed as religious teaching content: this platform's subject screen did not "
                       "flag it. The screen cannot certify a subject as secular - it can only flag one.")
@@ -88,7 +143,69 @@ _ASSESSMENT_TYPES = {
 
 @router.get("/frameworks")
 async def list_frameworks():
-    return {"frameworks": _FRAMEWORKS, "total": len(_FRAMEWORKS), "held_basis": FRAMEWORK_HELD}
+    """W1820 (P5.12 clause 4) - each framework with its nation, its row of the register of sources read now (page and
+    date read, or not read) and "name only"; a retired one said as retired, its id kept."""
+    try:
+        rows, standing, review = _sources_rows()
+    except Exception as e:                      # noqa: BLE001 - said to the reader, never swallowed
+        from agentic_core.api.registers import NEXT_STEP, unread_said
+        raise HTTPException(status_code=503, detail=(
+            f"The register of sources could not be read: {unread_said(e)}, so no framework's page is shown. "
+            f"{NEXT_STEP}")) from None
+    out = []
+    for f in _FRAMEWORKS:
+        row = {**f, "nation": f.get("region")}
+        row.pop("page", None), row.pop("read_on", None)
+        if f["id"] in _FRAMEWORKS_RETIRED:
+            row.update({"retired": True, "retired_basis": _FRAMEWORKS_RETIRED[f["id"]], "source_row": None,
+                        "page": None, "read_on": None, "recently_checked": None})
+        else:
+            said = _row_said1820(_FRAMEWORK_ROWS[f["id"]], rows, standing, review)
+            row.update({"retired": False, **{k: v for k, v in said.items() if k != "nation"}})
+        out.append(row)
+    return {"frameworks": out, "total": len(out), "held_basis": FRAMEWORK_HELD, "basis": FRAMEWORKS_BASIS,
+            "review_days": review}
+
+
+#  W1820 (P5.12 clause 8; the Owner's ruling of 2026-10-12) - EDUCATION'S ROUTES OUT. Funding and student finance,
+#  whether a qualification is regulated, admissions and providers are each a ROW naming the official page with its
+#  nation and the date it was read (docs/SOURCES.json), served with "not recently checked" once ninety days have passed
+#  since, and NEVER a figure, an eligibility, a deadline or an availability: none of the page's own words are served,
+#  only where it is and when it was read. England first; a nation not read is said as not read.
+ROUTES_OUT = (
+    {"id": "funding", "subject": "Funding and student finance", "source_row": "gov-student-finance",
+     "what_the_page_is": "the official guide to student finance for undergraduates from England, with how to apply",
+     "not_read": "the student finance services of Scotland, Wales and Northern Ireland, which the page names"},
+    {"id": "qualifications", "subject": "Whether a qualification is regulated", "source_row": "gov-regulated-qualifications",
+     "what_the_page_is": "the official start page of the Register of Regulated Qualifications",
+     "not_read": "the registers of Wales and Scotland, which the page names, and the register's own search pages"},
+    {"id": "admissions", "subject": "School admissions", "source_row": "gov-schools-admissions",
+     "what_the_page_is": "the official guide to applying for a school place in England and how admissions are decided",
+     "not_read": ("the processes of Scotland, Wales and Northern Ireland, which the page names, and admissions to a "
+                  "university or college, whose service's page could not be read from here")},
+    {"id": "providers", "subject": "Whether a university or college can award a degree",
+     "source_row": "gov-check-university-award-degree",
+     "what_the_page_is": "the official guide to checking whether a degree is officially recognised, nation by nation",
+     "not_read": "the registers and lists the page names for each nation"},
+)
+ROUTES_OUT_BASIS = ("Each route is a row of the register of sources: the official page, its nation, the date it was "
+                    "read and by whom, and whether that was within the review period. Nothing here fetches a page, "
+                    "and no figure, eligibility, deadline or availability is given: the official page says those, "
+                    "for the reader's own case. " + FOR_WHOM)
+
+
+@router.get("/routes-out")
+async def routes_out():
+    """W1820 (P5.12 clause 8) - the four routes out, each read from its row of the register of sources now."""
+    try:
+        rows, standing, review = _sources_rows()
+    except Exception as e:                      # noqa: BLE001 - said to the reader, never swallowed
+        from agentic_core.api.registers import NEXT_STEP, unread_said
+        raise HTTPException(status_code=503, detail=(
+            f"The register of sources could not be read: {unread_said(e)}, so no route out is shown. Nothing is "
+            f"shown in its place. {NEXT_STEP}")) from None
+    out = [{**r, **_row_said1820(r["source_row"], rows, standing, review)} for r in ROUTES_OUT]
+    return {"routes": out, "total": len(out), "review_days": review, "basis": ROUTES_OUT_BASIS, "composed": False}
 
 
 class CurriculumRequest(BaseModel):
@@ -113,7 +230,9 @@ async def design_curriculum(req: CurriculumRequest):
     mathematics and history too - so it is not gated; what it does is decline the requests that belong
     behind the gate and say where they go. The screen can only FLAG, never clear, and the response says so.
     """
-    _screen = refuse_if_religious_teaching("curriculum", req.subject, req.level, req.framework)   # W659 - one function, four routes
+    #  W659 - one function, four routes; W1720 - and the subject field read for Religious Education named as the subject
+    _screen = refuse_if_religious_teaching("curriculum", req.subject, req.level, req.framework,
+                                           subject_field=req.subject)
     if req.framework not in _FRAMEWORK_IDS:
         raise HTTPException(status_code=422, detail=(
             f"'{req.framework}' is not a framework this platform lists. The listed names are: "
@@ -261,7 +380,10 @@ async def generate_lesson_plan(req: LessonPlanRequest):
     """
     Generate a detailed, structured lesson plan ready for classroom delivery.
     """
-    _screen = refuse_if_religious_teaching("lesson plan", req.subject, req.topic, req.level)      # W659 (ledger v15 FU-689)
+    #  W659 (ledger v15 FU-689); W1720 (FU-2014) - and the teacher's notes, which reach the prompt as material: the
+    #  special educational needs and the prior knowledge; and the subject field read for RE named as the subject
+    _screen = refuse_if_religious_teaching("lesson plan", req.subject, req.topic, req.level, req.special_needs,
+                                           req.prior_knowledge, subject_field=req.subject)
     duration = min(max(req.duration_minutes, 20), 180)
     #  W949 (P5.12 clause 4) - a figure that was clamped is said to have been, in the answer and in its text
     _adjusted = ([f"duration: {req.duration_minutes} minutes was asked for and {duration} was used (the range is "
@@ -341,7 +463,10 @@ async def marking_feedback(req: FeedbackRequest):
     official mark; the teacher remains responsible."""
     #  W659 - marking is teaching content too. The SUBJECT and the TASK are screened; the student's own work is not
     #  (a history essay that mentions a faith is not a religious-teaching request).
-    refuse_if_religious_teaching("marking feedback", req.subject, req.task)
+    #  W1720 (FU-2014) - and the rubric, the level and the tone, which reach the prompt too; the subject field read for
+    #  RE named as the subject. The student's work stays unread (W659's choice; SUBJECT_SCREEN_LIMITS says why).
+    refuse_if_religious_teaching("marking feedback", req.subject, req.task, req.rubric, req.level, req.tone,
+                                 subject_field=req.subject)
     #  OWNER RULING 2026-10-12 - BLANK WORK IS REFUSED, AND WORK NOT READ WHOLE IS NOT GRADED. The work was cut
     #  at a fixed length inside the prompt and a grade returned with nothing said; blank work was graded too.
     _work = req.student_work or ""
@@ -453,7 +578,11 @@ async def create_assessment(req: AssessmentRequest):
     """
     Create a complete assessment instrument (quiz, rubric, exam, etc.)
     """
-    _screen = refuse_if_religious_teaching("assessment", req.subject, req.topic, req.level)       # W659 (ledger v15 FU-689)
+    #  W659 (ledger v15 FU-689); W1720 (FU-2014) - and each learning objective the teacher typed, which reaches the
+    #  prompt as material; the subject field read for RE named as the subject
+    _screen = refuse_if_religious_teaching("assessment", req.subject, req.topic, req.level,
+                                           *[str(o) for o in (req.learning_objectives or [])],
+                                           subject_field=req.subject)
     if req.assessment_type not in _ASSESSMENT_TYPES:
         raise HTTPException(status_code=422, detail=(
             f"'{req.assessment_type}' is not an assessment type this platform drafts. The types are: "

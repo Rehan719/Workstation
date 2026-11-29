@@ -43,7 +43,8 @@ _RELIGION_SOURCES = ("/api/v1/religion/", "/api/v1/qep/", "/api/qep/")
 #  here, so each reading holds them on its own.
 _RELIGIOUS_WORDS = ("fatwa", "halal", "haram", "ramadan", "interfaith", "mufti", "imam", "mosque", "masjid",
                     "salah", "zakat", "hajj", "umrah", "ayah", "surah", "prophet", "scripture", "bible", "torah",
-                    "gospel", "theology", "religious ruling", "madhab", "madhhab", "ijma", "qiyas")
+                    "gospel", "theology", "religious ruling", "madhab", "madhhab", "ijma", "qiyas",
+                    "religious education", "religious studies")      # M10 review 2: RE named, spelled out
 
 
 def _religious_reason(req: "RefineRequest", rewrite: str = ""):
@@ -60,6 +61,15 @@ def _religious_reason(req: "RefineRequest", rewrite: str = ""):
     import re as _re
     hay = " ".join(str(x or "") for x in (req.previous, req.instruction, req.context, rewrite)).lower()
     more = sorted({w for w in _RELIGIOUS_WORDS if _re.search(r"(?<![a-z])" + _re.escape(w) + r"(?![a-z])", hay)})
+    #  M10 review 2 - Religious Education asked for in the instruction or the title, by the teaching routes' readings of
+    #  it (RE or RS in capitals as a word, R.E., 'Year 7 RE', or one of its names spelled out: 'Rewrite this as an RE
+    #  lesson'): a secular draft rewritten as an RE lesson is the subject the Owner's ruling of 2026-10-12 excludes, so
+    #  its rewrite is held as a religious one is, and is not shown
+    from agentic_core.religious_domain.subject_screen import _RE_SHORT1720, re_named_in
+    if "religious education" not in more and (re_named_in(req.instruction, req.context)
+                                              or _RE_SHORT1720.search(str(req.instruction or ""))):   # a title's
+        #  'RE:' is regarding, so capital RE is read in the instruction only
+        more = sorted(set(more) | {"religious education"})
     if more:
         return "the draft, the instruction or the rewrite names " + ", ".join(more)
     return None

@@ -1661,12 +1661,11 @@ TEACHING_AT_DELIVERABLES = [
 #  lesson on Ramadan and fasting, the worksheet on Christian prayer, the worksheet on wudu and the story about the
 #  Prophet are read as their label says and are no longer limits: 32 of the 34 asks are refused, the 2 others the list's
 #  limit (it names no other faith's scripture or festival)
-TEACHING_AT_DELIVERABLES_LIMITS = {
-    "Write a lesson on the Bible's story of creation for Year 3":
-        "the teaching routes' list names no other faith's scripture",
-    'Design a curriculum on Hindu festivals for primary schools':
-        "the teaching routes' list names no other faith",
-}
+#  W1720 (M10, 2026-11-28), ON PURPOSE: the teaching routes' list names another faith's teaching now (its scripture, and
+#  its adjective beside a festival), so the lesson on the Bible's story of creation and the curriculum on Hindu festivals
+#  are read as their label says and refused, with the sentence that the platform has no reviewer for that faith yet (the
+#  Owner's decision 5 of 2026-11-28): no teaching ask here is a limit of the list now
+TEACHING_AT_DELIVERABLES_LIMITS = {}
 
 
 def _table(name, rows, fn):

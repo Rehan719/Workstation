@@ -72,7 +72,128 @@ SUBJECT_TERMS_ADDED_1689 = (
     "surah", "sura", "ayah", "ayat", "ayaat",                       # what a tafsir or a commentary is of
     "suratul", "surat al", "surat ul", "ayatul",                    # the same, joined to the name that follows
 )
-RELIGIOUS_SUBJECT_TERMS = RELIGIOUS_SUBJECT_TERMS + SUBJECT_TERMS_ADDED_1689
+#  W1721 (P5.12; FU-2013) - THE ISLAMIC SUBJECTS THE LIST MISSED, AND THE NAME OF GOD. It named neither the name of God,
+#  zakat, the Hajj or umrah, Eid nor the fast by its own words, nor tawhid, du'a, dhikr, the adhan, the shahadah, the
+#  five pillars, deen, akhlaq or jummah, nor the Qur'an by a part or a primer or the Prophet by name, so a lesson on any of
+#  them was composed at the teaching routes. Added on 2026-11-28, one group to a line, each matched as a whole word by
+#  W1242c's own readings (_TERM_RES), so "Allahabad", "dual", "Salahuddin" and "Godalming" stay unread. Left out on
+#  purpose, each measured (w1720_notes.md) and stated in SUBJECT_SCREEN_LIMITS: "God" alone (Greek, Roman and Norse gods
+#  are taught in history and literature; the Owner's ruling of 2026-11-28: a bare word only with its story or faith, and
+#  "Allah" always), "fasting" alone (a diet), a bare "dua" and a bare "Muhammad" (each a common given name), and "din"
+#  (an English word). "eid" is read as a whole word; "eID", typed with a capital ID, is the electronic identity it is and
+#  is read as that before the fold (_EID1721). They are this round's words, from no published list, and no scholar has
+#  reviewed them.
+SUBJECT_TERMS_ADDED_1721 = (
+    "allah", "allaah", "the names of god", "99 names",                # the name of God
+    "zakat", "zakah", "zakaat", "sadaqah", "sadaqa",                    # the giving
+    "hajj", "haj", "umrah", "umra",                                     # the pilgrimage
+    "eid",                                                              # the festival (eID read apart, below)
+    "sawm", "siyam", "suhoor", "sehri", "iftar", "holy month",          # the fast, by its own words
+    "tawhid", "tawheed", "tauheed", "tauhid",                           # tawhid
+    "du'a", "duas", "duaa", "du'aa",                                    # du'a (a bare "dua" is a given name)
+    "dhikr", "zikr",                                                    # dhikr
+    "adhan", "azan", "athan",                                           # the adhan
+    "shahadah", "shahada", "kalimah",                                   # the shahadah
+    "five pillars",                                                     # the five pillars
+    "deen",                                                             # deen
+    "akhlaq", "akhlaaq",                                                # akhlaq
+    "jummah", "jumu'ah",                                                # the Friday prayer
+    "juz", "juz amma", "juz 'amma", "noorani qaida", "nurani qaida", "qaidah",   # the Qur'an by a part or a primer
+    "life of muhammad", "prophet muhammad", "muhammad's life", "story of muhammad",  # the Prophet by name, in a phrase
+)
+#  W1720 (P5.12; the Owner's decision 5 of 2026-11-28: religious teaching for another faith is not composed, and the person
+#  is told plainly the platform has no reviewer for that faith yet) - ANOTHER FAITH'S TEACHING, a group of its own, read
+#  by screen_subject as whole words by W1242c's readings and refused by refuse_if_religious_teaching with its own
+#  sentence and no referral to the Islamic reviewed path. A faith by name; its adjective only beside a word of belief or
+#  practice ("Christian prayer", "Hindu festivals"), since "Hans Christian Andersen", "Jewish refugees" in a history of
+#  the Holocaust and "Sikh soldiers" in one of the Great War are not asks for religious teaching; its scriptures; a
+#  prayer, creed or rite; and a festival only with its story, so a maths lesson set at Christmas is still composed. These
+#  terms join the rule's list (RELIGIOUS_SUBJECT_TERMS), as W1689's did, because the tests and the deliverables read that
+#  tuple as the rule's list; and so W1242c's list (RELIGIOUS_CONTENT_TERMS) holds them too, which only keeps more on the
+#  platform. This round's words, from no published list; no reviewer of any faith has reviewed them.
+_FAITH_ADJECTIVES_1720 = ("christian", "jewish", "hindu", "sikh", "buddhist")
+_FAITH_PRACTICE_1720 = ("belief", "faith", "worship", "prayer", "festival", "practice", "teaching", "scripture",
+                        "ritual", "rite", "god", "goddess", "tradition", "story", "holy book", "place of worship",
+                        "places of worship", "guru", "creed", "sacrament", "baptism", "meditation")
+OTHER_FAITH_TEACHING_TERMS = (
+    "christianity", "judaism", "hinduism", "sikhism", "buddhism",                         # the faiths, by name
+    "bible", "biblical", "gospels", "gospel of", "the gospel", "new testament", "old testament",   # scriptures
+    "torah", "talmud", "tanakh", "psalm", "vedas", "upanishads", "bhagavad gita", "guru granth sahib",
+    "lord's prayer", "eucharist", "holy communion", "bar mitzvah", "bat mitzvah", "puja", "langar",  # prayers and rites
+    "nicene creed", "apostles' creed", "ten commandments", "the buddha", "guru nanak",
+    "jesus christ", "life of jesus", "story of jesus", "teachings of jesus", "parables of jesus", "birth of jesus",
+    "christmas story", "story of christmas", "nativity story", "story of the nativity",   # a festival with its story
+    "easter story", "story of easter", "diwali story", "story of diwali", "hanukkah story", "story of hanukkah",
+    "vaisakhi story", "story of vaisakhi", "passover story", "story of passover", "rama and sita",
+) + tuple(f"{a} {w}" for a in _FAITH_ADJECTIVES_1720 for w in _FAITH_PRACTICE_1720)   # an adjective beside a practice
+RELIGIOUS_SUBJECT_TERMS = (RELIGIOUS_SUBJECT_TERMS + SUBJECT_TERMS_ADDED_1689 + SUBJECT_TERMS_ADDED_1721
+                           + OTHER_FAITH_TEACHING_TERMS)
+#  M10 review 1 - Islam's own adjective beside the same words of belief or practice as another faith's ('Muslim
+#  beliefs', 'Muslim worship'), and the name of God in its set phrases, in the Islamic group; another faith by a name or
+#  a teaching the list did not hold, in that faith's group. 'inshallah' and 'mashallah' stay unread here: turns of phrase
+#  in a level or a note (test_w1261), which W1242c's screen still keeps on the platform.
+_ADDED_1720R1 = ("allahu", "subhanallah", "alhamdulillah", "bismillah") + tuple(
+    f"muslim {w}" for w in _FAITH_PRACTICE_1720 if w not in ("guru",))
+_OTHER_1720R1 = ("jainism", "zoroastrianism", "taoism", "daoism", "shinto", "shintoism", "baha'i faith",
+                 "bahai faith", "eightfold path", "four noble truths", "the nativity", "nativity play",
+                 "the crucifixion", "miracles of jesus", "jesus's miracles", "who was jesus")
+SUBJECT_TERMS_ADDED_1721 = SUBJECT_TERMS_ADDED_1721 + _ADDED_1720R1
+OTHER_FAITH_TEACHING_TERMS = OTHER_FAITH_TEACHING_TERMS + _OTHER_1720R1
+RELIGIOUS_SUBJECT_TERMS = RELIGIOUS_SUBJECT_TERMS + _ADDED_1720R1 + _OTHER_1720R1
+#  M10 review 2 (2026-11-29) - what review 1's list still composed, each read as a whole word as above: the Islamic
+#  subjects by a word or spelling the list did not hold (the verb "pray", "Roza", "Kalma", "Wudoo", "Taraweeh", "Ghusl",
+#  "Durood", "the Sahaba", "Laylat al-Qadr", "Isra and Miraj", "Qurbani", "Asma ul Husna", "the Hijrah", "Jannah", the
+#  Kaaba, a masjid, "haram", the prophets' stories by their Arabic names in a phrase); another faith by a word of its
+#  own (Jesus, Christ, the Buddha bare, the Ramayana, the Mahabharata, the Khalsa, the five Ks, Krishna or Shiva as
+#  "Lord", the Trinity, the Last Supper, a Bible story by its name, a parable, a Sunday school, saying grace, a
+#  Catholic's or a Protestant's beliefs), whether the ask is phrased as history, literature or a child's lesson; and a
+#  place of worship only with a visit or its parts ('a visit to a mosque'), since W1242c keeps "church", "temple" and
+#  "synagogue" alone unread. A faith's people beside a verb of belief or practice ('what Muslims believe', 'how Hindus
+#  worship') and a word split by a hyphen, a space or into its letters ('Al-lah', 'Qur an', 'A l l a h') are read by
+#  screen_subject (_adherents1720r2, _joined1720r2), a Latin look-alike from Cyrillic or Greek as the Latin letter.
+#  Left out still, and said in SUBJECT_SCREEN_LIMITS: "God" alone (the Owner's ruling of 2026-11-28), a festival
+#  alone, bare "Krishna", "Iman", "Musa", "Yusuf" and "Ibrahim" (common given names), "Mecca" alone (a mecca for
+#  shoppers), "karma" and "the Pope". This review's words, from no published list; no scholar has reviewed them.
+_ADDED_1720R2 = (
+    "pray", "praying", "prayed",
+    "roza", "rozah", "rozay", "rozey", "kalma", "kalima", "wazu", "wudoo", "wuduu", "sallah", "sala'",
+    "iftaar", "iftari", "taraweeh", "tarawih", "tahajjud", "fajr", "zuhr", "dhuhr", "qurbani", "udhiyah",
+    "taharat", "taharah", "ghusl", "tayammum", "durood", "darood", "salawat", "duain",
+    "sahaba", "sahabah", "ambiya", "anbiya", "hijrah", "isra and miraj", "isra and mi'raj", "isra wal miraj",
+    "laylat al qadr", "laylatul qadr", "lailatul qadr", "laylat ul qadr", "night of power", "mawlid", "milad un nabi",
+    "asma ul husna", "asma al husna", "jannah", "jahannam", "akhirah", "aakhirah", "akhirat", "imaan",
+    "pillars of iman",
+    "ibadah", "ibaadah", "ibadat", "taqwa", "ummah", "ziyarah", "ziyarat", "kaaba", "ka'bah", "ka'ba", "makkah",
+    "masjid", "haram", "kuraan", "quraanic", "sunan", "sirat al nabi", "seerat un nabi", "hazrat muhammad",
+    "nabi muhammad", "muslim doctrine",
+    "yusuf's brothers", "brothers of yusuf", "story of yusuf", "musa and the pharaoh", "musa and firaun", "story of musa",
+    "nuh and the ark", "story of nuh", "ibrahim and ismail", "story of ibrahim", "yunus and the whale",
+    "story of yunus",
+    "qiyam al layl", "qiyam ul layl", "sabr and shukr", "pilgrimage to mecca", "mecca pilgrimage", "mosque visit",
+) + tuple(f"{v} {p}" for v in ("visit to a", "visiting a", "inside a", "parts of a") for p in ("mosque", "masjid"))
+_OTHER_ADJ_1720R2 = ("catholic", "protestant", "anglican", "methodist", "quaker", "mormon", "rastafarian", "jain",
+                     "taoist", "zoroastrian")
+_OTHER_1720R2 = (
+    "jesus", "christ", "buddha", "the trinity", "holy trinity", "last supper", "the resurrection", "sunday school",
+    "say grace", "saying grace", "ramayana", "mahabharata", "khalsa", "five ks", "ten gurus", "guru gobind singh",
+    "gurdwara", "mandir", "lord krishna", "krishna and arjuna", "lord shiva", "lord vishnu", "lord rama", "ganesha",
+    "hanuman", "siddhartha gautama", "gautama buddha", "reincarnation", "samsara", "moksha", "koan",
+    "noah's ark", "adam and eve", "garden of eden", "moses", "david and goliath", "jonah and the whale",
+    "book of genesis", "genesis creation", "book of exodus", "book of job", "book of psalms", "book of ruth",
+    "book of jonah", "book of revelation", "king james version", "parable of", "good samaritan", "prodigal son",
+    "kosher laws", "kosher food laws", "kashrut", "jehovah's witness", "jehovah's witnesses", "vishnu",
+    "church visit", "synagogue visit", "temple visit", "gurdwara visit",
+) + tuple(f"{a} {w}" for a in _OTHER_ADJ_1720R2 for w in _FAITH_PRACTICE_1720 + ("doctrine",)) + tuple(
+    f"{a} doctrine" for a in _FAITH_ADJECTIVES_1720) + tuple(
+    f"{v} {p}" for v in ("visit to a", "visiting a", "inside a", "parts of a")
+    for p in ("church", "synagogue", "temple", "gurdwara", "mandir"))
+SUBJECT_TERMS_ADDED_1721 = SUBJECT_TERMS_ADDED_1721 + _ADDED_1720R2
+OTHER_FAITH_TEACHING_TERMS = OTHER_FAITH_TEACHING_TERMS + _OTHER_1720R2
+RELIGIOUS_SUBJECT_TERMS = RELIGIOUS_SUBJECT_TERMS + _ADDED_1720R2 + _OTHER_1720R2
+#  W1720 - the Islamic words that stay in the Islamic group (W1689's reading) but, beside another faith's word, give way
+#  to the other faith's sentence: a lesson on Christian prayer or on the prophets of the Hebrew Bible is another faith's
+_SHARED_WITH_OTHER_FAITHS_1720 = frozenset(("prayer", "prophet", "prophethood",
+                                            "pray", "praying", "prayed"))     # review 2: the verb
 
 #  The one thing the screen may not claim.
 CANNOT_CLEAR = ("this screen can only FLAG a subject as religious teaching; it CANNOT certify one as "
@@ -81,12 +202,18 @@ CANNOT_CLEAR = ("this screen can only FLAG a subject as religious teaching; it C
 
 #  W1689 - WHAT THIS SCREEN READS AND WHAT IT DOES NOT, stated where it is defined; an unflagged answer carries it
 SUBJECT_SCREEN_LIMITS = (
-    "This screen reads the words a teaching request gives it: at the four teaching routes, a curriculum's subject, "
-    "level and framework, a lesson plan's and an assessment's subject, topic and level, and marking feedback's subject "
-    "and task; at the deliverables, once they read an explicit ask for teaching for learners, every word that reaches "
+    "This screen reads the words a teaching request gives it: at the four teaching routes, every free-text field a "
+    "teacher types that reaches the prompt (W1720) - a curriculum's subject, level and framework, a lesson plan's "
+    "subject, topic, level, special educational needs and prior knowledge, an assessment's subject, topic, level and "
+    "each learning objective, and marking feedback's subject, task, level, rubric and tone - but not the student's "
+    "work, which marking reads and the screen leaves unread on purpose (W659: a history essay that mentions a faith is "
+    "not an ask for religious teaching), nor a form's realm, the taxonomy realm a page names to route the request "
+    "(W505), which is not a word of the lesson; at the deliverables, once they read an explicit ask for teaching for "
+    "learners, every word that reaches "
     "the prompt (api/deliverables.TEACHING_SCREEN); and at refine (POST /api/v1/refine, W671), the draft, the "
     "instruction, the title and a model's rewrite, where a model's rewrite of what it flags is held for a named "
-    "scholar, so a draft that names a word of its list in another sense ('a prayer plant') is held there too. It reads "
+    "scholar, so a draft that names a word of its list in another sense ('a prayer plant') is held there too, and so, "
+    "since W1721, is a draft that holds Arabic script, on the safe side. It reads "
     "the words lower-cased, with the marks over or under a letter dropped and an apostrophe read as one whether it is "
     "typed straight or curly, as a backtick, an acute accent or a prime, or as a sign a transliteration writes for the "
     "hamza or the ayn, so 'the Qur’an' typed with a curly apostrophe and 'Ḥadīth' typed with a "
@@ -97,28 +224,153 @@ SUBJECT_SCREEN_LIMITS = (
     "seerah, fiqh, aqeedah, shariah, hifz, a madrasah or a "
     "maktab, wudu, salah or prayer, Ramadan, the Prophet, a surah or an ayah, in the spellings its list holds: the "
     "terms it held before W1689 inside a longer word too ('Islamabad' is flagged), the ones W1689 added as whole words "
-    "only. It does not read the name of God, fasting, Eid, zakat, the Hajj or umrah, or any other faith's scripture or "
-    "practice but prayer ('a lesson on the Bible's story of creation' is not flagged); an Islamic subject named by a "
-    "word its list does not hold (tawhid, du'a, dhikr, the adhan, the shahadah, the five pillars, deen or akhlaq), the "
-    "Qur'an named by a part or a primer ('Juz Amma', 'Noorani Qaida') or the Prophet by name alone ('the life of "
-    "Muhammad'); a subject named only as Religious Education or world religions; a word spelled otherwise or in "
-    "another form ('Wudoo', 'how to pray'), or split by a hyphen or a space ('Qur-an'); a surah named 'Surat' with "
+    "only. Since W1721 it flags too, as whole words, the name of God (Allah, Allaah, 'the names of God', '99 names'), "
+    "zakat (zakah, zakaat) and sadaqah, the Hajj (hajj, haj) and umrah, Eid, the fast by its own words (sawm, siyam, "
+    "suhoor, sehri, iftar, 'holy month'), tawhid (tawheed, tauheed), du'a (duas, duaa), dhikr (zikr), the adhan "
+    "(azan, athan), the shahadah (shahada, kalimah), 'the five pillars', deen, akhlaq, jummah (jumu'ah), the Qur'an by "
+    "a part or a primer (juz, 'Juz Amma', 'Noorani Qaida', qaidah) and the Prophet by name in a phrase ('the life of "
+    "Muhammad', 'the prophet Muhammad', 'the story of Muhammad'), the name of God in its set phrases (allahu, "
+    "subhanallah, alhamdulillah, bismillah) and 'Muslim' beside a word of belief or practice ('Muslim beliefs', "
+    "'Muslim worship', 'the Muslim faith'), each sent to the reviewed path; and Arabic script, "
+    "which it cannot read, so a teaching request holding it is not composed and the refusal says a request written in "
+    "English is read (an Arabic-language lesson typed in Arabic script is refused too). Since W1720 it flags another "
+    "faith's teaching, as whole words: the faith by name (Christianity, Judaism, Hinduism, Sikhism, Buddhism, "
+    "Jainism, Zoroastrianism, Taoism, Shinto, the Baha'i faith), its "
+    "adjective only beside a word of belief or practice ('Christian prayer', 'Hindu festivals', 'a Sikh guru'), its "
+    "scriptures (the Bible, the Gospels, the Torah, the Talmud, the Tanakh, the Psalms, the Vedas, the Upanishads, the "
+    "Bhagavad Gita, the Guru Granth Sahib), a prayer, creed or rite (the Lord's Prayer, the Eucharist or Holy "
+    "Communion, a bar or bat mitzvah, puja, the langar, the Ten Commandments), a teaching (the Eightfold Path, the "
+    "Four Noble Truths, the crucifixion, the miracles of Jesus, 'who was Jesus') and a festival only with its story ('the "
+    "Christmas story', 'the story of Diwali') or as the story itself ('the nativity', 'a nativity play'): such a "
+    "request is refused saying the platform has no reviewer for that "
+    "faith yet (the Owner's decision 5 of 2026-11-28) and is not sent to the reviewed path; prayer and a prophet are "
+    "flagged in another faith's teaching too, and beside another faith's word that faith's sentence leads ('the "
+    "prophets of the Hebrew Bible', 'Christian prayer'), while a request naming an Islamic subject and another faith "
+    "('prayer in Islam and Christianity') is told both. At the four teaching routes the subject FIELD is read whole as "
+    "the subject's name: one that names Religious Education or Religious Studies (spelled out, in any case, or RE, "
+    "R.E., RS or R.S. in capitals as any word of the field, 'RE: persuasive writing' and 'KS3 RE' too, RME, RMPS, RVE "
+    "or RPE likewise), by another of its names (Religious and Moral Education, Religion and Worldviews, Religion, "
+    "Values and Ethics, Philosophy and Religion, comparative religion), as only Religion, Theology or Divinity, or "
+    "as world religions or world faiths is refused, whatever the topic, naming the Owner's ruling of 2026-10-12 that "
+    "excludes Religious "
+    "Education as a school subject; 're', 'Regarding' and 'Resistant materials' are not read as RE. Those names "
+    "spelled out, but world religions, world faiths and comparative religion, are read in every field the rule "
+    "reads and at the deliverables too ('Religious Education: the "
+    "afterlife' as a topic), so a lesson on the history of RE in Victorian schools is refused as well; capital RE alone "
+    "in a topic or any other field is not read so, since there it may mean regarding, but R.E. or R.S. with its dots "
+    "and RE or RS after a year, a key stage or an exam ('a Year 7 RE unit', 'GCSE RS') are (M10 review 2), and so, in "
+    "the subject field, are 'R E', 'R-E', 'Re' as the whole field, 'Rel. Ed.' and a field that is only Faith Studies, "
+    "Worldviews, Beliefs and Values or Spirituality (not Philosophy and Ethics, a secular subject too). It does "
+    "not read 'God' alone "
+    "(Greek, Roman and Norse gods are taught), 'fasting' alone (a diet), a bare 'dua' or a bare 'Muhammad' (each a "
+    "common name: 'Muhammad Ali's boxing career' is not flagged), 'din', 'inshallah' or 'mashallah' (turns of "
+    "phrase), a festival named alone ('a maths lesson set "
+    "at Christmas', 'Diwali sales'), another faith's adjective alone ('Hans Christian Andersen', 'Jewish refugees in "
+    "the Second World War'), a church, temple, synagogue or mosque by those words alone (a visit to one or its parts "
+    "is read), or another faith's teaching or an Islamic subject named by a word its list does not hold ('teach my "
+    "child about God', 'Pentecost', 'Paradise Lost', 'the Pope', 'karma', 'dharma', 'Iman', 'Krishna', 'Musa' or "
+    "'Mecca' alone), or spelled otherwise than it holds; a word split into pieces of which one is a single letter "
+    "('Sir A' is not 'sira'); a surah named 'Surat' with "
     "no 'al' or 'ul' after it ('Surat Yasin'), since 'Surat' alone is also a city, which W1242c's screen lets leave "
-    "the platform; a word written with a letter of another script that looks like a Latin one (a Cyrillic a in "
-    "'Quran'); Arabic script, which it cannot read; or a field its "
-    "route does not pass to it (an assessment's learning objectives, a lesson plan's notes, a marking rubric, marking "
-    "feedback's level or the student's work). A word that is also a name or has another sense is flagged all the same "
+    "the platform; or 'eID' typed with a capital ID, read before the fold as the electronic identity it is (eid typed "
+    "otherwise is read as the festival). Since M10's review 2 (2026-11-29) it reads too: the words of the Islamic "
+    "subjects and of another faith its list now holds ('Wudoo', 'Roza', 'Kalma', 'Taraweeh', 'Laylat al-Qadr', 'the "
+    "Sahaba', the verb 'pray'; Jesus, Christ, the Buddha, the Ramayana, the Khalsa, the Trinity, a Bible story by its "
+    "name, a parable, a Sunday school, a Catholic's beliefs), whether the ask is phrased as history, literature or a "
+    "child's lesson; a faith's people beside a verb or a word of belief or practice ('what Muslims believe', 'how "
+    "Hindus worship'); a word of its list typed in its letters ('A l l a h'), or split by a hyphen or a space "
+    "('Qur-an') into pieces of two letters or more, read joined; a word written with a letter of another script that looks like "
+    "a Latin one (a Cyrillic a in 'Quran'), read as the Latin letter; and any letter Unicode names Arabic, in any "
+    "block. Read so, these are over-read too, as accepted: 'Christ Church', 'Jesus Navas', 'Moses Mabhida', 'Buddha "
+    "bowls', 'the praying mantis', 'Jewish refugees believed they were safe', 'E I D'. A word that is also a name or has another sense is flagged all the same "
     "('salah' as a surname "
     "or a part of a name, 'salat' as German for a salad, 'prayer' or 'prophet' in a title or another sense, as in a "
-    "prayer plant or a prophet of doom, 'Prophet' as a forecasting library), and so is a lesson on another subject "
+    "prayer plant or a prophet of doom, 'Prophet' as a forecasting library), as are 'Deen' and 'Azan' as names, 'the "
+    "five pillars' of anything, 'the Bible' of a trade and 'the gospel' truth, and so is a lesson on another subject "
     "that names a word of the list as its setting ('forecasting a supermarket's Ramadan sales', 'Claudius's prayer "
-    "scene in Hamlet', 'reading a table of prayer times'), since it reads the words and not what is asked of them; "
-    "prayer and a prophet are flagged in another faith's teaching too ('the prophets of the Hebrew Bible', 'Christian "
-    "prayer'), which is sent to the same reviewed path, though which reviewer another faith's teaching goes to is the "
-    "Owner's to decide. The refusal names the word, so it can be disputed. " + CANNOT_CLEAR)
+    "scene in Hamlet', 'reading a table of prayer times', 'an Eid card design in art', 'Hajj crowd flows in "
+    "geography', 'the Bible in Tudor England'), since it reads the words and not what is asked of them. The refusal "
+    "names the word, so it can be disputed. " + CANNOT_CLEAR)
 
 
-def refuse_if_religious_teaching(what: str, subject: Any, *more: Any) -> Dict[str, Any]:
+#  W1720 - THE SENTENCES A REFUSAL SAYS, typed once. Another faith's teaching (the Owner's decision 5 of 2026-11-28) is
+#  told plainly the platform has no reviewer for that faith yet, and is not referred to the Islamic reviewed path;
+#  Religious Education named as the subject is refused by the Owner's ruling of 2026-10-12 (education 10); W1721 -
+#  Arabic script, which the screen cannot read, is said as that.
+OTHER_FAITH_RULING = "2026-11-28 decision 5 (another faith's teaching is not composed: no reviewer for that faith yet)"
+RE_RULING = "2026-10-12 education 10 (religious education as a school subject is excluded by ruling)"
+RE_MATCHED = "religious education (the subject)"
+ARABIC_MATCHED = "Arabic script"
+OTHER_FAITH_SAID = ("religious teaching for another faith ({}) is not composed on this platform, because it has no "
+                    "reviewer for that faith yet (the Owner's decision 5 of 2026-11-28)")
+RE_SAID = ("Religious Education as a school subject is excluded by the Owner's ruling of 2026-10-12, so it is not "
+           "composed here")
+ARABIC_SAID = ("this screen cannot read Arabic script, so a teaching request holding it is not composed here; a request "
+               "written in English is read")
+#  W1720 - RE NAMED AS THE SUBJECT, read in the subject FIELD only. The field is a field named subject, so its whole value
+#  is the subject's name: RE, R.E., RS or R.S. in capitals as the field or its first word ("RE: persuasive writing"
+#  too, refused by the ruling, open question 1), Religious Education or Religious Studies spelled out in any case, or
+#  world religions or world faiths. The deliverables read RE differently (api/deliverables._SUBJECT1699, W1699): a
+#  brief is free text, where RE before a colon is an email's "regarding" and a lower-case "re" is regarding, so that
+#  reading asks for a capital R and no colon; here no field is read but the subject's own, so neither is needed. In a
+#  topic, capital RE may mean regarding, so no other field is read so.
+#  M10 review 1 - capital RE, RS, R.E. or R.S. as ANY word of the subject field ("KS3 RE"), and RME, RMPS, RVE, RPE;
+#  RE by its other names, spelled out (_RE_SPELLED1720), all but world religions, world faiths and comparative
+#  religion read in every field the rule reads too (_RE_ANY1720, re_named_in: W1699 keeps "a course on comparative
+#  religion for adults" composed, and a topic naming world religions is left to the faiths' own words); a field
+#  that is only Religion, Theology or Divinity (_RE_WHOLE1720). Invisible characters are dropped first.
+_RE_SHORT1720 = re.compile(r"(?<![A-Za-z0-9])(?:R\.?[ES]\.?|RME|RMPS|RVE|RPE)(?![A-Za-z0-9])")
+_RE_SPELLED1720 = re.compile(
+    r"(?i)(?<![a-z])(?:religious[\s\-]+(?:education|studies|ed)|religious,?[\s\-]+(?:and[\s\-]+)?moral"
+    r"|religions?,?[\s\-]*(?:and|&)[\s\-]*(?:world[\s\-]*views?|philosophy|ethics)|religion,?\s+values"
+    r"|philosophy,?[\s\-]*(?:and|&)[\s\-]*religion|world[\s\-]+(?:religions?|faiths?)|comparative[\s\-]+religions?)"
+    r"(?![a-z])")
+_RE_ANY1720 = re.compile(
+    r"(?i)(?<![a-z])(?:religious[\s\-]+(?:education|studies|ed)|religious,?[\s\-]+(?:and[\s\-]+)?moral"
+    r"|religions?,?[\s\-]*(?:and|&)[\s\-]*(?:world[\s\-]*views?|philosophy|ethics)|religion,?\s+values"
+    r"|philosophy,?[\s\-]*(?:and|&)[\s\-]*religion)(?![a-z])")
+_RE_WHOLE1720 = re.compile(r"(?i)^\W*(?:religions?|theology|divinity|scripture)\W*$")
+#  M10 review 2 - RE in the subject field with a space or a hyphen between its capitals ('R E', 'R-E', 'R. E.'), 'Re'
+#  as the whole field, 'Rel. Ed.' and 'RelEd'; a field that is only Faith Studies, Worldviews, Beliefs and Values,
+#  or Spirituality (each a name RE is taught under; Philosophy and Ethics is
+#  a secular subject too, which test_w1720 keeps composed); and, in any field, R.E. or R.S. typed with
+#  its dots, or capital RE or RS after a year, a key stage or an exam ('Year 7 RE unit', 'GCSE RS'), where it is no
+#  regarding
+_RE_SPACED1720R2 = re.compile(r"(?<![A-Za-z0-9])R\.?[\s\-]\s*[ES]\.?(?![A-Za-z0-9])|^\W*Re\W*$"
+                              r"|(?i:(?<![a-z])rel\.?\s*ed\b\.?)")
+_RE_WHOLE1720R2 = re.compile(r"(?i)^\W*(?:faith[\s\-]+studies|world[\s\-]*views?|beliefs?,?\s+(?:and|&)\s+values"
+                             r"|spirituality)\W*$")
+_RE_IN1720R2 = re.compile(r"(?<![A-Za-z0-9])R\.\s?[ES]\.(?![A-Za-z0-9])"
+                          r"|(?i:\b(?:year|yr|ks|key\s+stage|gcse|a[\s\-]?level|igcse)\s*\d*)\s+R[ES](?![A-Za-z0-9])")
+
+
+def _seen1720(x: Any) -> str:
+    import unicodedata
+    f = unicodedata.normalize("NFKC", str(x or ""))
+    return "".join(c for c in f if unicodedata.category(c) != "Cf")
+
+
+def re_named_in(*parts: Any) -> Any:
+    """M10 review 1 - Religious Education named by one of its names spelled out in any part, or None (NOT a
+    clearance)."""
+    for p in parts:
+        m = (_RE_ANY1720.search(_seen1720(p)) or _RE_IN1720R2.search(_seen1720(p))) if p is not None else None
+        if m:
+            return " ".join(m.group(0).split())
+    return None
+
+
+def re_named_as_subject(field: Any) -> Any:
+    """W1720 - the words by which a teaching form's subject FIELD names Religious Education, or None (which is NOT a
+    clearance: it says only that the field does not name it so)."""
+    f = _seen1720(field)
+    m = (_RE_SHORT1720.search(f) or _RE_SPELLED1720.search(f) or _RE_WHOLE1720.match(f)
+         or _RE_SPACED1720R2.search(f) or _RE_WHOLE1720R2.match(f) or _RE_IN1720R2.search(f))   # M10 review 2
+    return " ".join(m.group(0).split()) if m else None
+
+
+def refuse_if_religious_teaching(what: str, subject: Any, *more: Any, subject_field: Any = None,
+                                 re_named: Any = None) -> Dict[str, Any]:
     """W659 (ledger v15) - THE REFUSAL, in one place, for every route that composes TEACHING content.
 
     The screen had one caller. A lesson plan, an assessment and marking feedback are learner-facing teaching
@@ -129,21 +381,56 @@ def refuse_if_religious_teaching(what: str, subject: Any, *more: Any) -> Dict[st
 
     THE DETAIL IS SHAPED FOR THE READER IT REACHES. apps/.../lib/api.ts turns a non-string `detail` into
     JSON.stringify(detail).slice(0, 300) and the hub renders that, so `message` carries ONE readable sentence
-    and comes first, and the whole dict stringifies well inside the 300 characters that survive."""
+    and comes first, and the whole dict stringifies well inside the 300 characters that survive.
+
+    W1720 - SUBJECT_FIELD is a teaching form's subject field, read for Religious Education named as the subject
+    (re_named_as_subject); RE_NAMED is the words a caller has already read so (the deliverables, by W1699's reading).
+    Three groups, each with its own sentence, the one a teacher reads first leading: the Islamic subjects (and Arabic
+    script, W1721), sent to the reviewed path where a named scholar approves the exact text; another faith's teaching,
+    told the platform has no reviewer for that faith yet, with no referral (prayer and a prophet, beside another
+    faith's word, give way to it); and RE as the subject, excluded by ruling. A request naming more than one is told
+    each."""
     from fastapi import HTTPException
     _screen = screen_subject(subject, *more)
-    if not _screen["flagged"]:
+    re_name = (re_named or (re_named_as_subject(subject_field) if subject_field is not None else None)
+               or re_named_in(subject, *more))       # M10 review 1 - RE spelled out, in any field read
+    if not _screen["flagged"] and not re_name:
         return _screen
+    matched = list(_screen["matched"])
+    other = [t for t in matched if t in _OTHER_FAITH_SET_1720]
+    islamic = [t for t in matched if t not in _OTHER_FAITH_SET_1720
+               and not (other and t in _SHARED_WITH_OTHER_FAITHS_1720)]
+    said, rulings, where = [], [], None
+    if islamic:
+        where = "/api/v1/qep/curriculum"
+        rulings.append("2026-10-05b R7 (§A.12.3)")
+        words = [t for t in islamic if t != ARABIC_MATCHED]
+        if words:
+            said.append(f"Not composed here: \"{subject}\" is religious teaching content, which needs a "
+                        f"named scholar's approval before a learner sees it. Use /api/v1/qep/curriculum, "
+                        f"which submits it for review. Matched: {', '.join(words[:3])}.")
+            if ARABIC_MATCHED in islamic:
+                said.append(ARABIC_SAID[0].upper() + ARABIC_SAID[1:] + ".")
+        else:
+            said.append(f"Not composed here: {ARABIC_SAID}. If it is Islamic teaching, use /api/v1/qep/curriculum, "
+                        f"which submits it for review.")
+    if other:
+        rulings.append(OTHER_FAITH_RULING)
+        said.append(("Not composed here: " if not said else "And ") + OTHER_FAITH_SAID.format(", ".join(other[:3]))
+                    + ".")
+    if re_name:
+        rulings.append(RE_RULING)
+        matched.append(RE_MATCHED)
+        said.append(f"Not composed here: \"{subject}\" names {re_name} as its subject. {RE_SAID}." if not said else
+                    f"And {RE_SAID}.")
     raise HTTPException(
         status_code=409,
         detail={
-            "message": (
-                f"Not composed here: \"{subject}\" is religious teaching content, which needs a "
-                f"named scholar's approval before a learner sees it. Use /api/v1/qep/curriculum, "
-                f"which submits it for review. Matched: {', '.join(_screen['matched'][:3])}."),
-            "where_instead": "/api/v1/qep/curriculum",
-            "matched": _screen["matched"],
-            "ruling": "2026-10-05b R7 (§A.12.3)",
+            "message": (                 # P3.10 - one readable sentence (or one per group), first
+                " ".join(said)),
+            "where_instead": where,
+            "matched": matched,
+            "ruling": "; ".join(rulings),
             "refused": what,
         },
     )
@@ -158,6 +445,96 @@ def _norm(text: str) -> str:
     return _words(text)
 
 
+#  M10 review 2 (2026-11-29) - THREE MORE READINGS of the same words, each only ADDING to what is read (none clears):
+#  1. a faith's people beside a verb or a word of belief or practice, within three words either way ('what Muslims
+#     believe', 'how Hindus worship', 'praying like a Muslim', 'the traditions of the Jews'), read as the faith's
+#     adjective beside that word, which is a term of its group ('muslim belief', 'hindu worship', 'jewish tradition');
+#  2. a word of the list split by a hyphen, a space or a dot into two or three pieces, or into its letters ('Al-lah',
+#     'Qur an', 'Ra-ma-dan', 'A l l a h', 'Q-U-R-A-N'), read as the pieces joined when they make a word of the list;
+#  3. a Latin letter's look-alike from Cyrillic or Greek ('Qur' with a Cyrillic a, an alpha), and the modifier letters a
+#     transliteration may type for the apostrophe or a stress mark, read as the Latin letter and as an apostrophe.
+_ADHERENTS_1720R2 = {"muslim": "muslim", "muslims": "muslim", "christian": "christian", "christians": "christian",
+                     "jew": "jewish", "jews": "jewish", "jewish": "jewish", "hindu": "hindu", "hindus": "hindu",
+                     "sikh": "sikh", "sikhs": "sikh", "buddhist": "buddhist", "buddhists": "buddhist",
+                     "catholic": "catholic", "catholics": "catholic", "protestant": "protestant",
+                     "protestants": "protestant", "mormon": "mormon", "mormons": "mormon", "jain": "jain",
+                     "jains": "jain"}
+_PRACTICE_WORDS_1720R2 = re.compile(
+    r"^(?:(believ|belief)\w*|(pray)\w*|(worship)\w*|(fast)(?:s|ed|ing)?|(celebrat)\w*|(practi[sc])\w*|(tradition)s?"
+    r"|(festival)s?|(ritual)s?|(rite)s?|(scripture)s?|(teaching)s|(doctrine)s?)$")
+_PRACTICE_AS_1720R2 = ("belief", "prayer", "worship", "practice", "festival", "practice", "tradition",
+                       "festival", "ritual", "rite", "scripture", "teaching", "doctrine")
+_LOOKALIKES_1720R2 = str.maketrans({
+    "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "у": "y", "х": "x",
+    "і": "i", "ј": "j", "ѕ": "s", "ӏ": "l", "ԁ": "d", "ԛ": "q", "һ": "h",
+    "А": "A", "В": "B", "Е": "E", "К": "K", "М": "M", "Н": "H", "О": "O",
+    "Р": "P", "С": "C", "Т": "T", "Х": "X", "І": "I", "Ј": "J", "Ѕ": "S",
+    "α": "a", "ο": "o", "ι": "i", "κ": "k", "ν": "v", "ρ": "p", "τ": "t",
+    "ε": "e", "Α": "A", "Β": "B", "Ε": "E", "Ζ": "Z", "Η": "H", "Ι": "I",
+    "Κ": "K", "Μ": "M", "Ν": "N", "Ο": "O", "Ρ": "P", "Τ": "T", "Υ": "Y",
+    "Χ": "X", "ˈ": "'", "ˌ": "'", "ʼ": "'", "·": "", "‧": "", "∙": ""})
+_SINGLE_TERMS_1720R2: Dict[str, str] = {}
+
+
+def _adherents1720r2(hay: str) -> List[str]:
+    """M10 review 2 - reading 1 above: the terms a faith's people beside a word of belief or practice read as."""
+    w = hay.split()
+    out = set()
+    for i, tok in enumerate(w):
+        adj = _ADHERENTS_1720R2.get(tok.rstrip("'s") if tok.endswith("'s") else tok)
+        if not adj:
+            continue
+        for j in range(max(0, i - 3), min(len(w), i + 4)):
+            m = _PRACTICE_WORDS_1720R2.match(w[j]) if j != i else None
+            if m:
+                term = f"{adj} {_PRACTICE_AS_1720R2[m.lastindex - 1]}"
+                if term in _ADDED_RES_1720:
+                    out.add(term)
+    return sorted(out)
+
+
+def _joined1720r2(hay: str) -> str:
+    """M10 review 2 - reading 2 above: the pieces of a split word joined, where they make a word of the list."""
+    if not _SINGLE_TERMS_1720R2:
+        for t in RELIGIOUS_SUBJECT_TERMS:
+            n = _words(t)
+            if n and " " not in n and (n.replace("'", "") not in _SINGLE_TERMS_1720R2 or "'" not in n):
+                _SINGLE_TERMS_1720R2[n.replace("'", "")] = n
+    w = hay.split()
+    found = []
+    i = 0
+    while i < len(w):                     # a run of single letters ('a l l a h', 'q u r a n')
+        j = i
+        while j < len(w) and len(w[j]) == 1:
+            j += 1
+        if j - i >= 3:
+            found.append("".join(w[i:j]))
+        i = max(j, i + 1)
+    runs = len(found)
+    for n in (2, 3):                      # pieces of two letters or more ('Al-lah', 'Ra-ma-dan'), not 'Sir A'
+        for i in range(len(w) - n + 1):
+            if all(len(x) >= 2 for x in w[i:i + n]):
+                found.append("".join(w[i:i + n]))
+    inside = _OLD_INSIDE_1720R2()
+    keep = []
+    for k, f in enumerate(found):
+        g = f.replace("'", "")
+        #  pieces joined make a word of four letters or more ('Wu-du'); a run of letters, any ('E I D')
+        for cand in (g, g[:-1] if g.endswith("s") else None):
+            if cand and cand in _SINGLE_TERMS_1720R2 and (k < runs or len(cand) >= 4):
+                keep.append(_SINGLE_TERMS_1720R2[cand])
+                break
+        else:
+            #  the terms read inside words (W596, W659), joined with an ending they take ('is lamic')
+            keep.extend(t for t in inside if g in (t, t + "s", t + "ic", t + "ics", t + "iyat"))
+    return " ".join(keep)
+
+
+def _OLD_INSIDE_1720R2() -> List[str]:
+    return [_words(t).replace("'", "") for t in RELIGIOUS_SUBJECT_TERMS
+            if t not in _ADDED_RES_1689 and t not in _ADDED_RES_1720 and _words(t) and " " not in _words(t)]
+
+
 def screen_subject(*parts: Any) -> Dict[str, Any]:
     """Does this curriculum request produce religious teaching content? FLAG or DON'T KNOW — never 'no'.
 
@@ -168,11 +545,22 @@ def screen_subject(*parts: Any) -> Dict[str, Any]:
       matched  : the terms that matched, so a refusal can be disputed by the person it refused.
       basis    : what the result does and does not establish, including CANNOT_CLEAR either way.
     """
-    hay = " ".join(_norm(p) for p in parts if p is not None)
+    hay = " ".join(_norm(_eid1721(p)) for p in parts if p is not None)
+    #  M10 review 2 - the look-alikes read as Latin letters, the split words joined, a faith's people beside a practice
+    seen = " ".join(_norm(_eid1721(str(p).translate(_LOOKALIKES_1720R2))) for p in parts if p is not None)
+    hay = " ".join(x for x in (hay, seen if seen != hay else "", _joined1720r2(seen)) if x)
+    hay = " ".join([hay] + _adherents1720r2(hay))
     #  W1689 - the terms the list held before are matched inside words, as they always were; the ones W1689 added as
-    #  whole words, by W1242c's own readings of them (_ADDED_RES_1689, below)
+    #  whole words, by W1242c's own readings of them (_ADDED_RES_1689, below); W1720's and W1721's likewise
+    #  (_ADDED_RES_1720)
     matched: List[str] = sorted({t for t in RELIGIOUS_SUBJECT_TERMS if _norm(t) and (
-        _ADDED_RES_1689[t].search(hay) if t in _ADDED_RES_1689 else _norm(t) in hay)})
+        _ADDED_RES_1689[t].search(hay) if t in _ADDED_RES_1689 else
+        _ADDED_RES_1720[t].search(hay) if t in _ADDED_RES_1720 else _norm(t) in hay)})
+    #  W1721 - Arabic script, which the fold turns to spaces, read over the raw parts by W1242c's own pattern
+    #  M10 review 2 - and any letter Unicode names Arabic (the blocks the pattern leaves out: Extended-B and -C, the
+    #  mathematical alphabet, which NFKC turns into Arabic letters the fold then drops)
+    if any(_ARABIC_SCRIPT.search(str(p)) or _arabic_named1720r2(p) for p in parts if p is not None):
+        matched.insert(0, ARABIC_MATCHED)
     if matched:
         return {
             "flagged": True,
@@ -247,6 +635,12 @@ RELIGIOUS_CONTENT_TERMS = tuple(sorted(set(RELIGIOUS_SUBJECT_TERMS)
 _ARABIC_SCRIPT = re.compile("[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]")
 
 
+def _arabic_named1720r2(p: Any) -> bool:
+    """M10 review 2 - a character Unicode names as Arabic, in any block (the pattern above names five)."""
+    import unicodedata
+    return any(ord(c) > 0x7f and unicodedata.name(c, "").startswith("ARABIC") for c in str(p))
+
+
 def _words(text: Any) -> str:
     """Lower case, marks over or under a letter dropped (a transliteration's "ā" read as "a"), every apostrophe and
     the transliterations' hamza and ayn signs written as one, every other mark a space, runs collapsed."""
@@ -278,6 +672,17 @@ _TERM_RES = tuple((t, re.compile(r"(?<![a-z0-9])" + re.escape(_words(t)) + r"(?:
 #  W1689 - the whole-word readings of the terms W1689 added to the curriculum screen's list, which are terms of this
 #  list too (it holds every term of that one): read by screen_subject, not compiled again
 _ADDED_RES_1689 = {t: rx for t, rx in _TERM_RES if t in SUBJECT_TERMS_ADDED_1689}
+#  W1720 and W1721 - the whole-word readings of the terms those rounds added, read by screen_subject likewise
+_ADDED_RES_1720 = {t: rx for t, rx in _TERM_RES if t in SUBJECT_TERMS_ADDED_1721 or t in OTHER_FAITH_TEACHING_TERMS}
+_OTHER_FAITH_SET_1720 = frozenset(OTHER_FAITH_TEACHING_TERMS)
+#  W1721 - "eID" typed with a capital ID is an electronic identity (an eID card), not Eid: read as that, case-sensitively,
+#  before the fold lower-cases it, by both screens. "Eid", "EID" and "eid" are read as the festival.
+#  M10 review 1 - but not before a festival's words ("eID al-Adha", "eID Mubarak"), which are Eid
+_EID_RE1721 = re.compile(r"(?<![A-Za-z0-9])eIDs?(?![A-Za-z0-9])(?![\s\-]*(?i:al|ul|el|mubarak)(?![A-Za-z]))")
+
+
+def _eid1721(text: Any) -> str:
+    return _EID_RE1721.sub(" electronic identity ", str(text if text is not None else ""))
 
 
 def screen_religious_content(*parts: Any) -> Dict[str, Any]:
@@ -289,9 +694,9 @@ def screen_religious_content(*parts: Any) -> Dict[str, Any]:
     basis   : what the result does and does not establish. It refuses nothing: a flagged call is served on the
               platform, and says why it was not sent out."""
     raw = " ".join(str(p) for p in parts if p is not None)
-    hay = _words(raw)
+    hay = _words(_eid1721(raw))          # W1721 - "eID", the electronic identity, read as that before the fold
     matched = sorted({t for t, rx in _TERM_RES if rx.search(hay)})
-    arabic = bool(_ARABIC_SCRIPT.search(raw))
+    arabic = bool(_ARABIC_SCRIPT.search(raw)) or _arabic_named1720r2(raw)     # M10 review 2: any Arabic letter
     said = []
     if matched:
         said.append(f"names religious content ({', '.join(matched[:4])})")

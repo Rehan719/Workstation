@@ -30638,10 +30638,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.12",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1720",
       "note": "",
-      "slot_source": "P5.12, as FU-689 and FU-1986: learner-facing religious teaching composed by a route that should withhold it until a named scholar approves it is that item's class"
+      "slot_source": "P5.12, as FU-689 and FU-1986: learner-facing religious teaching composed by a route that should withhold it until a named scholar approves it is that item's class",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The teaching routes' list names no other faith, not the name of God and not fasting, Eid, zakat, the Hajj or umrah, nor tawhid, du'a, dhikr or another Islamic subject by a word it does not hold, and reads no Arabic script, so a lesson on any of them is composed for learners\". Built in W1720 (part 1: another faith and RE named as the subject) and W1721 (part 2: the Islamic subjects, the name of God and Arabic script), both inside merged round M10, landed as W1720 on 2026-11-28, and held by test_w1720 and test_w1721. Another faith's teaching (OTHER_FAITH_TEACHING_TERMS: the faith by name, its adjective beside a word of belief or practice, its scriptures, a prayer, creed or rite, and a festival only with its story) is refused with one plain sentence: it is not composed because the platform has no reviewer for that faith yet (the Owner's decision 5 of 2026-11-28), with no referral to the Islamic reviewed path; a mixed ask is told both; prayer and a prophet beside another faith's word give way to that faith's sentence. A teaching form's subject field naming Religious Education or Religious Studies (spelled out in any case, or RE, R.E., RS or R.S. in capitals as the field or its first word) or world religions or world faiths is refused by the Owner's ruling of 2026-10-12, and a deliverables teaching ask naming RE as the subject's name (W1699's reading) likewise. SUBJECT_TERMS_ADDED_1721 adds, as whole words, the name of God (Allah always, as ruled on 2026-11-28; \"God\" alone stays unread), zakat and sadaqah, the Hajj and umrah, Eid (an \"eID\" typed with a capital ID read as the electronic identity, by both screens), the fast by its own words (\"fasting\" alone unread), tawhid, du'a (a bare \"dua\" unread), dhikr, the adhan, the shahadah, the five pillars, deen, akhlaq, jummah, the Qur'an by a part or a primer and the Prophet by name in a phrase (a bare \"Muhammad\" unread); Arabic script in a field the screen reads is refused, saying the screen cannot read it and that a request in English is read. Every term is in RELIGIOUS_CONTENT_TERMS too. SUBJECT_SCREEN_LIMITS and the deliverables' TEACHING_SCREEN say each reading and the over-reads measured (w1720_notes.md): 20 of 40 secular lessons naming a W1721 word in another sense are refused, accepted under the Owner's decision 4 until the teacher interviews. Pins moved on purpose: test_w1689 (limits, stated-limit list, TEACHING_SCREEN clause, its secular leg's subjects), test_w1685 (another faith's scripture), test_w1242c (the name of God), test_rel_refine_a_rewrite_ and test_rel_refine_the_gate_ (qiyas and ijma for the words only refine's own list holds).",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-2014",
@@ -30655,10 +30659,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.12",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1720",
       "note": "",
-      "slot_source": "P5.12, as FU-689 and FU-1986: learner-facing religious teaching composed by a route that should withhold it until a named scholar approves it is that item's class"
+      "slot_source": "P5.12, as FU-689 and FU-1986: learner-facing religious teaching composed by a route that should withhold it until a named scholar approves it is that item's class",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The assessment route does not read its learning objectives with the teaching screen, nor the lesson plan its notes or marking feedback its rubric, so religious teaching asked there is composed for learners\". Built in W1720 (merged round M10, landed as W1720, 2026-11-28) and held by test_w1720. The four teaching routes (agentic_core/api/education.py) pass every free-text field a teacher types that reaches the prompt to the one rule (religious_domain/subject_screen.refuse_if_religious_teaching, reused): an assessment's learning objectives (each item), a lesson plan's special educational needs and prior knowledge, and marking feedback's rubric, level and tone, beside the fields read before; the student's work stays unread on purpose (W659) and SUBJECT_SCREEN_LIMITS says so with why, and a form's realm (the taxonomy realm a page routes by, W505) is named there as not a word of the lesson. A census in the guard reads the four request models: every str field is passed, or is a validated vocabulary (assessment_type), or is named in the limits. \"Perform wudu in the right order\" as an objective, \"they know the surah al-Mulk\" as prior knowledge, a rubric naming an ayah, a level naming Islamic studies and a tone naming a hadith class are refused 409 with the referral before any composer; the same fields with secular words are composed. Pins moved on purpose: test_w1689's marking-level leg and test_w1261's two legs that relied on an unread prior knowledge and objective.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-2015",
@@ -31605,6 +31613,68 @@
       "because_means": "the work this row asked for was done in this round, not found already done",
       "close_note": "Its title: \"The triage rule is not enforced: an open tier-3 row riding no round in its files and not dropped with its reason passes the register's check (P5.10 clause 8)\" (registered by W1819's part 2). Built in W1819 (merged round M03, with W1795, 2026-11-28) and held by test_w1819: scripts/followups.py check refuses an open tier-3 row (not waiting on the Owner) that rides no round in its files (no open row that is not tier 3 names one of its files) and is not batched (scripts/followups.py batch <id> --round <W###, a merged round M## or a found-row round F##> --file <one of its files> --by W###); drop refuses a tier-3 row whose note does not say it is on no reached surface; bundles and batches print which case holds for each tier-3 row, with the rule's limit (the register cannot see the rounds a plan schedules). Found low rows are built, never carried past the audit (the Owner's ruling of 2026-11-28 ~17:15). Applied to the live register in part 2: FU-991, FU-993 and nine others share a file with open work and ride its round; six that rode none were batched by file (FU-1297 and FU-1966 into M15, FU-1955 into M19, FU-2051 into M14, FU-2052 and FU-2053 into the first found-row round, F01, no planned round being in their files).",
       "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2060",
+      "title": "Education's routes out (funding and student finance, regulated qualifications, admissions, providers) are not rows naming the official page with its nation and the date read (P5.12 clause 8)",
+      "why": "P5.12 clause 8, ruled 2026-10-12: funding, eligibility, admissions and providers are routes to the official page with the date read and the ninety-day rule, never a figure, an eligibility or an availability. The four coverage rows (education-funding, education-qualifications, education-admissions, education-provider) said nothing_built and no route served them. ACCEPT: each is a row of the register of sources naming the official page with its nation, the date read and who read it; GET /api/v1/education/routes-out serves them (503 when the register cannot be read) and the Education page draws them with the date read and 'not recently checked' after ninety days, with no figure, eligibility, deadline or availability; the coverage rows are route_only naming their rows.",
+      "source": "W1820 (M10, P5.12 clauses 8 and 4: Education's routes out and its framework list, read at their pages)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/education.py",
+        "docs/SOURCES.json",
+        "docs/COVERAGE_REGISTER.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.12",
+      "status": "done",
+      "closed_by": "W1720",
+      "note": "",
+      "slot_source": "P5.12 clauses 8 and 4, the Owner's ruling of 2026-10-12 (education: routes with the date read and the ninety-day rule)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Education's routes out (funding and student finance, regulated qualifications, admissions, providers) are not rows naming the official page with its nation and the date read (P5.12 clause 8)\". Built in W1820 (inside merged round M10, landed as W1720, 2026-11-28) and held by test_w1820. GET /api/v1/education/routes-out serves four routes, each a row of the register of sources read now by scripts/sources_check.py's own rule: student finance (gov-student-finance, England, read 2026-11-28), whether a qualification is regulated (gov-regulated-qualifications, England and Northern Ireland, read 2026-10-12), school admissions (gov-schools-admissions, England, read 2026-11-28) and whether a university or college can award a degree (gov-check-university-award-degree, the four nations, read 2026-11-28), the three new pages read whole through GOV.UK's content API. Each names its page, nation, date read and reader, and what was not read; at ninety days after the date read a row is current and at ninety-one it is said as not recently checked; a missing row names no page; an unreadable register answers 503 in words. No figure, currency, eligibility, deadline or availability is served (a bounded screen in the guard). The Education page draws them (components/EducationRoutesOut.tsx, its rendered test against captured answers, now and ninety-one days on). The four coverage rows are route_only naming their rows and guarded by test_w1820. GET /frameworks now carries each framework's nation, its register row (page and date read, or a row saying it was not read and why) or its retirement with its id kept; that row (P5.12 clause 4) and the university admissions page stay open, waiting on an outside reading.",
+      "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2061",
+      "title": "Seven framework rows carry no publisher's page and date read (P5.12 clause 4)",
+      "why": "P5.12 clause 4: the framework list is rows with the nation, the publisher's page and the date read, each saying only its NAME is held. Of the eight rows GET /api/v1/education/frameworks lists, only uk_national named a page. W1820 (M10, 2026-11-28) built what the tree can: every row carries its nation, 'name only' and its row of the register of sources; Bloom's Taxonomy, STEM and competency-based education are retired with their ids kept (no one publisher's page exists for them as a framework); Cambridge IGCSE, the International Baccalaureate, the Montessori Method and Understanding by Design have rows saying their publisher's page was not read, because each publisher's host is refused by this session's network. OPEN, waiting on OUTSIDE READING: a session whose network allows the four publishers' hosts, or the Owner's local session, reads each publisher's page for the framework and enters page, read_on and read_by on its row (framework-cambridge-igcse, framework-international-baccalaureate, framework-montessori, framework-understanding-by-design), or retires the framework; then this row closes.",
+      "source": "W1820 (M10, P5.12 clauses 8 and 4: Education's routes out and its framework list, read at their pages)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/education.py",
+        "docs/SOURCES.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.12",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.12 clauses 8 and 4, the Owner's ruling of 2026-10-12 (education: routes with the date read and the ninety-day rule)",
+      "tier": 3
+    },
+    {
+      "id": "FU-2062",
+      "title": "Education's admissions route names school admissions in England only: no official page for university or college admissions has been read",
+      "why": "Found by W1820 (M10, 2026-11-28): the admissions route out is the official GOV.UK guide to school admissions (England), read whole; the service that handles university and college admissions could not be read, its host refused by this session's network, so the route says so and names no page for it. OPEN, waiting on OUTSIDE READING: a session that can reach that service's own page, or the Owner's local session, reads it and enters it as a row of the register of sources, and the route names it beside the school admissions page.",
+      "source": "W1820 (M10, P5.12 clauses 8 and 4: Education's routes out and its framework list, read at their pages)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/education.py",
+        "docs/SOURCES.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.12",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.12 clauses 8 and 4, the Owner's ruling of 2026-10-12 (education: routes with the date read and the ninety-day rule)",
+      "tier": 3
     }
   ],
   "routes": [

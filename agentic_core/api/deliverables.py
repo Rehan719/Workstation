@@ -601,9 +601,21 @@ TEACHING_SCREEN = (
     "the teaching routes. That rule's list names Islamic subjects by words such as the Qur'an, Islamic "
     "studies, Islam, tajweed, tafsir, hadith, sunnah, seerah, fiqh, aqeedah, shariah, hifz and madrasah, and, since "
     "W1689, wudu, salah or prayer, Ramadan, the Prophet, a surah and an ayah, in their common spellings "
-    "(religious_domain/subject_screen.SUBJECT_SCREEN_LIMITS says what it reads and what it does not); it names no "
-    "other faith's scripture, not the name of God and not fasting, so a lesson on fasting, or on another faith's "
-    "scripture, is composed, as it is at the teaching routes. The screen does not read teaching named as another "
+    "(religious_domain/subject_screen.SUBJECT_SCREEN_LIMITS says what it reads and what it does not); since W1721, "
+    "the name of God (Allah, the names of God), zakat, the Hajj and umrah, Eid, the fast by its own words (sawm, "
+    "iftar, suhoor), tawhid, du'a, dhikr, the adhan, the shahadah, the five pillars, deen, akhlaq, jummah, the Qur'an "
+    "by a part or a primer and the Prophet by name in a phrase, each sent to the reviewed path, and Arabic script, "
+    "which it cannot read, so a teaching ask holding it is refused; it does not read 'God', 'fasting', a bare 'dua' or "
+    "a bare 'Muhammad' alone, so a lesson on fasting as a diet or on the Greek gods is composed. Since W1720 it names "
+    "another faith's teaching too (the faith by name, its adjective beside a word of belief or practice, its "
+    "scripture, a prayer, creed or rite, and a festival only with its story), which is refused saying the platform "
+    "has no reviewer for that faith yet (the Owner's decision 5 of 2026-11-28), with no referral to the reviewed path, "
+    "so a lesson set at Christmas is composed and one on the Bible's story of creation is not; and a teaching ask "
+    "that names RE or RS as the subject's name, as read below, is refused naming the Owner's ruling of 2026-10-12 "
+    "that excludes Religious Education as a school subject, whatever its topic, the name read anywhere in the title, "
+    "the brief, the type or a section heading; and Religious Education by another of its names spelled out "
+    "(Religion and Worldviews, Religious and Moral Education, Philosophy and Religion) likewise, "
+    "read in every field. The screen does not read teaching named as another "
     "document's "
     "subject ('a report on the curriculum', 'a curriculum review', 'a course brochure'), a document whose first 'for' "
     "names parents, trustees or a board, or a text supplied to be kept as it is, which is not composed. It misses most "
@@ -876,11 +888,17 @@ def _refuse_asks1685(subject: str, act: str, title: Any, brief: Any, d_type: Any
             from agentic_core.religious_domain.subject_screen import refuse_if_religious_teaching
             from agentic_core.religious_domain.subject_screen import _words as _marks_dropped   # W1242c's reading
             parts = (title, brief, d_type, domain, *secs, _grounding(vsb_id))
+            #  W1720 - a teaching ask that names RE or RS as the subject's name (W1699's reading, typed: a capital R and
+            #  no colon) is refused by the Owner's ruling of 2026-10-12, whatever its topic
+            import unicodedata as _ud1720
+            _re1720 = next((m.group(0) for x in (title, brief, typed, *secs)
+                            for m in [_SUBJECT1699.search(_ud1720.normalize("NFKC", str(x or "")))] if m), None)
             try:
                 #  the rule's list over the words as typed, and again with a transliteration's marks dropped and every
                 #  apostrophe read as one: "Qur'an" typed with a curly apostrophe is not in the list as typed
                 refuse_if_religious_teaching("deliverable", subject, *parts,
-                                             _marks_dropped(" ".join(str(x or "") for x in (subject, *parts))))
+                                             _marks_dropped(" ".join(str(x or "") for x in (subject, *parts))),
+                                             **({"re_named": _re1720} if _re1720 else {}))
             except HTTPException as e:
                 raise HTTPException(status_code=e.status_code, detail={
                     **e.detail, "read_as_asking_for_teaching": {"words": _as_typed1685(words, said), "in": where},
