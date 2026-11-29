@@ -141778,7 +141778,13 @@ def test_w1772_quran_answers_carry_their_role_the_demo_learner_counts_nowhere_an
     assert type(ReactorFactory().get_reactor("religion", "quranic_studies")).__module__ != (
         "agentic_core.reactor.religion.quranic_studies")
     spine = (root / "integration_tests/test_mvp_spine.py").read_text(encoding="utf-8")
-    assert "W1772 (M14, on purpose, 2026-11-29)" in spine, "test_w1722's pin on the dormant connector was not moved"
+    #  Base fix (2026-11-29, test_w611_p221): the old check read the whole spine, so this line's own literal satisfied
+    #  it. It reads test_w1722's own comment lines instead.
+    _w1722 = spine[spine.index("\ndef test_w1722_"):]
+    _w1722 = _w1722[:_w1722.index("\ndef ", 1)]
+    _marked = [ln for ln in _w1722.splitlines()
+               if ln.lstrip().startswith("#") and "W1772 (M14, on purpose, 2026-11-29)" in ln]
+    assert _marked, "test_w1722's pin on the dormant connector was not moved"
 
     for title in (W1772_ROLES_ROW, W1772_FACTS_ROW, W1772_DORMANT_ROW):
         _w1729_closed_or_open(title)
