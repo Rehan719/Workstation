@@ -47,10 +47,12 @@ FEATURES = (
               "said as not assessed. The recording is never sent to another company."),
      "ai": ("It is AI-generated: a computer program makes each mark, and a teacher or scholar does not check a mark "
             "before your child sees it."),
-     "calibrated": ("A rule is marked only where qualified teachers have marked enough examples of it, the program "
-                    "agrees with them closely enough, and about as closely as the teachers agree with each other; the "
-                    "rounds that build it (W1951-W1953) record those figures for each rule, and every other rule says "
-                    "not assessed."),
+     #  (basefix 2026-11-29) the Owner's ruling of about 21:40 on 28 November: calibration runs autonomously against
+     #  trusted sources, and the agreement measured is shown
+     "calibrated": ("A rule is marked only where the program has been calibrated on its own against trusted sources "
+                    "and agrees with them closely enough; the rounds that build it (W1951-W1953) measure that "
+                    "agreement for each rule, it is shown beside the rule's marks, and every other rule says not "
+                    "assessed."),
      "child_does": "Read out loud and a computer gives you some tips.",
      "child_label": ("A computer made these tips, not a teacher. Computers can get things wrong. Your teacher knows "
                      "best.")},
@@ -61,9 +63,10 @@ FEATURES = (
               "or own case is not answered: your child is told to ask their teacher or their parent or guardian."),
      "ai": ("It is AI-generated: a computer program writes each answer, and a teacher or scholar does not check an "
             "answer before your child sees it."),
-     "calibrated": ("It is measured against a set of questions a named scholar has marked before it is offered, and "
-                    "the rounds that build it (W1954-W1955) record how often it agrees; it answers only on "
-                    "age-appropriate learning topics."),
+     #  (basefix 2026-11-29) the same ruling of about 21:40: calibrated on its own against trusted sources, shown
+     "calibrated": ("It is calibrated on its own against trusted sources before it is offered, and the rounds that "
+                    "build it (W1954-W1955) measure how often it agrees, which is shown beside its answers; it answers "
+                    "only on age-appropriate learning topics."),
      "child_does": "Ask about what you are learning and a computer helps you.",
      "child_label": ("A computer wrote this answer, not a teacher or a scholar. Computers can get things wrong. Check "
                      "with your teacher.")},
