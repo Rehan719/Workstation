@@ -2386,7 +2386,17 @@ async def books_reconciliation(user: dict = Depends(require_admin)):
     owner accounts. For every id any of them holds, which stores hold it and what that shape means, with the ids a
     person must explain. Read only. Admin-only under sign-in, because it lists every entity's id."""
     from agentic_core.economy.populations import reconcile
-    return reconcile()
+    out = reconcile()
+    #  W1804 (P5.9 clause 2; the first of the four rulings) - the invoices against the payers' ledgers, the three ways
+    #  they can disagree, and the capital fund's set-asides, in the same read. Read only
+    from agentic_core.economy import invoices as _inv1804
+    try:
+        out["invoices"] = _inv1804.reconcile()
+    except StoreUnavailable as e:
+        out["invoices"] = {"known": False, "basis": f"{e}; the invoices are not reconciled"}
+    from agentic_core.api.capital_fund import set_aside_reconciliation as _fund1804
+    out["capital_fund"] = _fund1804(user)
+    return out
 
 
 @router.get("/charity/candidates")
@@ -2743,3 +2753,213 @@ async def declare_entity_profile(vsb_id: str, body: Dict[str, Any], user: dict |
         raise HTTPException(status_code=422, detail=({"field": e.field, "message": str(e)} if e.field else str(e))) from None
     except StoreUnavailable as e:
         raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.") from None
+
+
+#  W1804 (P5.9 clause 2, OWNER RULING 2026-10-12) - INVOICES AND BILLS between registered entities: raised as a draft by
+#  the issuer's owner, the payer's bill once a person approves it, never edited once approved, and settled only through
+#  the transfer between the two entities, held at Change Control for a person's decision whatever its size; it reads
+#  settled only when that transfer's debit is in the payer's ledger. agentic_core/economy/invoices.py
+class InvoiceRequest(BaseModel):
+    model_config = STRICT
+    issuer_vsb: str = ""
+    payer_vsb: str = ""
+    number: str = ""
+    lines: list = []
+    total_wst: Any = None
+    contract_id: Optional[str] = None
+
+
+class InvoiceEdit(BaseModel):
+    model_config = STRICT
+    lines: list = []
+    total_wst: Any = None
+
+
+def _invoice_who(user) -> str:
+    from agentic_core.auth.core import auth_enabled, request_owner_id
+    from agentic_core.economy.invoices import APPROVER_UNNAMED
+    u = user if isinstance(user, dict) else None
+    return (request_owner_id(u, None) if auth_enabled() else None) or APPROVER_UNNAMED
+
+
+def _invoice_http(e) -> HTTPException:
+    return HTTPException(status_code=getattr(e, "status", 503), detail=str(e))
+
+
+def _invoice_reached(inv: dict, user, role: Optional[str] = None) -> None:
+    """The invoice is answered only to its issuer's or payer's owner (or `role`'s, when named) or an administrator; any
+    other person is answered as for no invoice (404)."""
+    sides = [inv[role]] if role else [inv["issuer_vsb"], inv["payer_vsb"]]
+    for v in sides:
+        try:
+            _require_economy_access(v, user)
+            return
+        except HTTPException:
+            continue
+    raise HTTPException(status_code=404, detail=f"No invoice '{inv.get('invoice_id')}' is recorded.")
+
+
+def _invoice_answer(inv: dict, **more) -> dict:
+    from agentic_core.auth.core import auth_enabled
+    from agentic_core.economy import invoices as _inv
+    return {**inv, **_inv.reads_as(inv), **more, "virtual_only": True,
+            **({} if auth_enabled() else {"approver_said": ("Sign-in is off: a decision on an invoice is whoever sends "
+                                                            "it, and the record says so. " + _inv.OWN_ONLY)})}
+
+
+@router.post("/invoices")
+async def raise_invoice(req: InvoiceRequest, user: dict | None = Depends(get_current_user)):
+    """W1804 - raise a draft invoice from one registered entity on another (the issuer's owner or an administrator)."""
+    _require_economy_access(req.issuer_vsb, user)
+    from agentic_core.economy import invoices as _inv
+    try:
+        inv = _inv.raise_invoice(req.issuer_vsb, req.payer_vsb, req.number, req.lines, req.total_wst, req.contract_id,
+                                 _invoice_who(user))
+    except _inv.InvoiceRefused as e:
+        raise _invoice_http(e) from None
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.") from None
+    return _invoice_answer(inv, note=("The same invoice sent again is the one invoice: nothing new was raised."
+                                      if inv.get("already_raised") else
+                                      "Raised as a draft: it is the payer's bill only once a person approves it."))
+
+
+@router.get("/invoices")
+async def list_invoices(vsb_id: str = "", user: dict | None = Depends(get_current_user)):
+    """W1804 - the invoices naming an entity as issuer or payer (the entity's owner or an administrator); every
+    invoice to an administrator, or with sign-in off, when no entity is named."""
+    from agentic_core.auth.core import auth_enabled
+    from agentic_core.economy import invoices as _inv
+    if vsb_id:
+        _require_economy_access(vsb_id, user)
+    elif auth_enabled() and not (isinstance(user, dict) and user.get("role") == "admin"):
+        raise HTTPException(status_code=422, detail="Name your entity with vsb_id: its invoices are listed.")
+    try:
+        rows = _inv.listing({vsb_id} if vsb_id else None)
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. No invoice is shown rather than none.") from None
+    return {"invoices": rows, "vsb_id": vsb_id or None, "settled_from": _inv.SETTLED_FROM, "vat": _inv.VAT,
+            "virtual_only": True}
+
+
+@router.get("/invoices/{invoice_id}")
+async def read_invoice(invoice_id: str, user: dict | None = Depends(get_current_user)):
+    from agentic_core.economy import invoices as _inv
+    try:
+        inv = _inv.get(invoice_id)
+    except _inv.InvoiceRefused as e:
+        raise _invoice_http(e) from None
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=str(e)) from None
+    _invoice_reached(inv, user)
+    return _invoice_answer(inv)
+
+
+@router.put("/invoices/{invoice_id}")
+async def edit_invoice(invoice_id: str, req: InvoiceEdit, user: dict | None = Depends(get_current_user)):
+    """W1804 - a draft's lines changed by its issuer's owner; an approved invoice is never edited (409)."""
+    from agentic_core.economy import invoices as _inv
+    try:
+        inv = _inv.get(invoice_id)
+        _invoice_reached(inv, user, "issuer_vsb")
+        inv = _inv.edit(invoice_id, req.lines, req.total_wst, _invoice_who(user))
+    except _inv.InvoiceRefused as e:
+        raise _invoice_http(e) from None
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.") from None
+    return _invoice_answer(inv)
+
+
+@router.post("/invoices/{invoice_id}/approve")
+async def approve_invoice(invoice_id: str, user: dict | None = Depends(get_current_user)):
+    """W1804 - a person's decision (the issuer's owner or an administrator): the draft becomes the payer's bill."""
+    from agentic_core.auth.core import auth_enabled
+    from agentic_core.economy import invoices as _inv
+    try:
+        inv = _inv.get(invoice_id)
+        _invoice_reached(inv, user, "issuer_vsb")
+        who = _invoice_who(user)
+        basis = ("a person's decision, entered by the signed-in account named" if auth_enabled() else
+                 _inv.APPROVER_UNNAMED)
+        inv = _inv.approve(invoice_id, who, basis)
+    except _inv.InvoiceRefused as e:
+        raise _invoice_http(e) from None
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.") from None
+    return _invoice_answer(inv, note="Approved: it is the payer's bill from now, and is never edited.")
+
+
+@router.post("/invoices/{invoice_id}/settle")
+async def settle_invoice(invoice_id: str, user: dict | None = Depends(get_current_user)):
+    """W1804 - the payer settles (the payer's owner or an administrator), only through the transfer between the two
+    entities, whose memo carries the invoice's number; held at Change Control whatever its size, and settled when asked
+    again after approval. The transfer id is kept on the invoice's claim, so a repeat completes the same transfer and
+    never makes a second. It reads settled only when that transfer's debit is in the payer's ledger."""
+    import time
+    import uuid as _uuid
+    from agentic_core.economy import invoices as _inv
+    from agentic_core.economy import transfers as _tr
+    from agentic_core.economy.governance import INVOICE_SOURCE_PREFIX
+    try:
+        inv0 = _inv.get(invoice_id)
+    except _inv.InvoiceRefused as e:
+        raise _invoice_http(e) from None
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. Nothing was paid.") from None
+    _invoice_reached(inv0, user, "payer_vsb")              # only the payer pays
+    token = _uuid.uuid4().hex
+    try:
+        cl = _inv.claim(invoice_id, token)
+    except _inv.InvoiceRefused as e:
+        raise _invoice_http(e) from None
+    inv = cl["invoice"]
+    if cl["state"] == "settled":
+        return _invoice_answer(inv, note="Already settled: nothing more was paid.")
+    xid, payer, issuer = cl["transfer_id"], inv["payer_vsb"], inv["issuer_vsb"]
+    amount, memo = float(inv["total_wst"]), _inv.memo_of(inv)
+    at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    try:
+        try:
+            already = bool(_tr.debit_posted(payer, xid))
+        except Exception as err:
+            raise HTTPException(status_code=503, detail=(
+                f"The payer's ledger could not be read ({type(err).__name__}), so whether an earlier attempt of this "
+                "settlement debited it is unknown: nothing was done. Settle again.")) from None
+        if already:
+            result = {"transfer": _tr.record_transfer(payer, issuer, amount, memo, transfer_id=xid),
+                      "governance": {"status": "replay_of_posted_debit",
+                                     "note": ("an earlier attempt of this settlement had already debited the payer; it "
+                                              "was completed, not paid again")}}
+        else:
+            result = await _transfer_core(TransferRequest(from_vsb=payer, to_vsb=issuer, amount=amount, memo=memo),
+                                          transfer_id=xid, context="settlement",
+                                          gate_source=INVOICE_SOURCE_PREFIX + invoice_id)
+    except BaseException as exc:
+        _detail = getattr(exc, "detail", None)
+        try:
+            _inv.release(invoice_id, token, settlement={
+                "outcome": "unknown", "at": at, "raised": f"{type(exc).__name__}: {str(_detail or exc)[:160]}",
+                "note": ("This settlement attempt ended in an error: settle again. It asks the payer's ledger first "
+                         "and never pays twice.")})
+        except Exception:                               # noqa: BLE001 - the claim goes stale on its own
+            pass
+        raise
+    gov = result.get("governance") or {}
+    try:
+        posted = bool(_tr.debit_posted(payer, xid))
+    except Exception:                                   # noqa: BLE001 - said as not known, never as settled
+        posted = None
+    if posted:
+        out = _inv.release(invoice_id, token, state="settled", settled_at=at,
+                           settlement={"outcome": "settled", "transfer_id": xid, "at": at})
+        note = (f"Settled through transfer {xid}, whose debit is in the payer's ledger. Settling again pays nothing.")
+    else:
+        rejected = gov.get("status") == "rejected_by_change_control"
+        out = _inv.release(invoice_id, token, state="settlement_held",
+                           settlement={"outcome": gov.get("status") or "not settled", "cca_id": gov.get("cca_id"),
+                                       "at": at, "note": gov.get("note")})
+        note = ("Change Control rejected this settlement: nothing was paid." if rejected else
+                f"Held at Change Control ({gov.get('cca_id')}) for a person's explicit decision, whatever its size. "
+                f"Nothing was paid; once approved, settle again." if posted is False else
+                "Whether the transfer's debit is in the payer's ledger could not be read, so it does not read settled.")
+    return _invoice_answer(out, governance=gov, note=note)

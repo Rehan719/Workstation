@@ -117241,8 +117241,12 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
     #  (virtual WST from an entity's reserve) are moving money, refused under the money sentence as the fund's are
     #  CHANGED ON PURPOSE by W1803 (2026-11-29, P5.9 clause 3): 40 -> 41, a posting's reversal (a contra posting in an
     #  entity's books, virtual WST) is moving money too
-    assert len(floor) == 41 and {w for w in floor.values()} == {w for w, _r in core.REVIEWER_REFUSED}
+    #  CHANGED ON PURPOSE by W1804 (2026-11-29, P5.9 clause 2): 41 -> 45, raising, editing, approving and settling an
+    #  invoice (a bill between two entities, settled by a transfer between them, virtual WST) are moving money too
+    assert len(floor) == 45 and {w for w in floor.values()} == {w for w, _r in core.REVIEWER_REFUSED}
     assert ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse") in floor
+    assert {("POST", "/api/v1/economy/invoices"), ("POST", "/api/v1/economy/invoices/{invoice_id}/approve"),
+            ("POST", "/api/v1/economy/invoices/{invoice_id}/settle")} <= set(floor)
     #  review 1 - the cycle (it pays into the shared fund), implementing a change (it applies its configuration), the
     #  model-health baseline (it changes which models serve everyone) and the attestation signer (the platform's key)
     assert {("POST", "/api/v1/economy/cycle"), ("POST", "/api/v1/cca/{cca_id}/implement"),
