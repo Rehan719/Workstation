@@ -126425,3 +126425,619 @@ def test_w1701_the_owners_archive_and_fields_stay_on_the_owners_install_and_each
     finally:
         monkeypatch.setenv("AUTH_ENABLED", "false")
         monkeypatch.delenv("ENVIRONMENT", raising=False)
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1702 - the one rule's children's-stage and care-and-health screens read a child or a care matter named in
+#  ordinary UK English
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1702_a_child_or_a_care_matter_named_in_ordinary_uk_english_is_read_by_the_one_rule_and_stays_on_the_platform(
+        client, monkeypatch):
+    """W1702 (P4.2; after FU-1996, which W1697 closed). The Owner's ruling 4 of 2026-11-27 bars care and health material
+    and children's education from leaving (data_class.BARRED), and the coordinator took the safer reading for FU-1996: a
+    care matter or a child named in an adult or business request stays on the platform. W1697's review 2 found ordinary
+    words on neither of the rule's two screens ("a creche booking app", "a daycare booking app" left with the switch
+    on). Held here:
+    1. read directly: each word W1702 adds (a nursery in the childcare sense, an after-school club, a pupil, students
+       under 18, a teen, a teenage one, an infant, a baby, a newborn, a babysitter, the Year 7s, Year 6 maths, a
+       Reception teacher, starting Reception in September, key stage two, KS5, secondary students, primary teachers; a
+       crèche or creche, daycare, day care, a childminder, wraparound care, a fostering agency, foster parents,
+       adoption and fostering, SEND, SEN, a SENCO, an EHCP, home care, an NHS waiting list, treatment on the NHS) is
+       named by its screen, as written and in its folded forms (a mark over a letter, full-width letters, a soft hyphen
+       inside the word: the rule's own fold, W1697's _folded_named1697), and keeps a science journey, a science
+       establishment's concept and a ticked Education request on the platform, each saying why in its own sentence;
+       the words of the brief already on the lists (safeguarding, a GP appointment, therapy and the like) are read too;
+       the limits hold: the twenty ordinary journeys of W1697's review 2 and 48 ordinary adult and business texts (a
+       plant nursery, a pupil barrister, baby steps, fostering innovation, sending newsletters, a hotel reception, a
+       key stage of a project, the employment tool's own instruction naming the NHS) still declare person_entered, and
+       the limits are stated above each list in data_class.py;
+    2. DRIVEN with the switch on in THIS process only (model_resource.external_allowed replaced, a placeholder key, a
+       stand-in provider that records what would leave, the saved profile read as empty): each added word, as
+       written, sends nothing from a Genesis journey, an establishment or a ticked lesson plan, and each of its folded
+       forms sends nothing from a ticked lesson plan, each answer saying why (the folded forms' journey and
+       establishment readings are held in 1, by the functions those routes declare by: driven one by one through the
+       journey route they would add two minutes); one ordinary journey of each of W1697's five domains, a plain
+       establishment and a plain ticked lesson plan reach the stand-in, and nothing of what was kept is in what it
+       was sent;
+    3. the register: the row on the screens' precision (found by its title) open on P4.2 as low, recording the
+       ordinary words measured as kept, on the platform only, with no fix planned until real use shows the cost; no
+       switch is set.
+    W1702's review 1 adds: every door's own function reads each added word as written and folded (the saved profile's
+    profile_kept_in, the console's and the fabric's class_unless_religious with no domain, the AI CEO's call class, a
+    domain tool's domain_class with its domain, and why_kept); the phrasings a held-out set found unread (an
+    after-school drama club, under the age of 16, an under-16 team, 16-18 year olds, Year-7, yr7, the Y11s, Year Six
+    leavers, Year 11 students, a SENDCo, the NHS's waiting lists, NHS-funded treatment and the like) and the words its
+    brief named (a midwife, antenatal, CAMHS, A&E, physiotherapy, a nanny, an au pair, a playgroup) are read, through
+    those doors and, driven, through a journey, the console and a ticked lesson plan, with a folded word through a
+    journey and the console too; their limits hold and are stated; and the row records what the review measured.
+    W1702's review 2 adds: the forms of claimed words a second held-out set found unread (the 11+, the under-5s,
+    anyone under 12, aged nine, six-year-olds, the 6th form, for Years 5 and 6, care-home, health-care, GPs,
+    hospitalised, a counsellor, diabetics, cancers and the like), the words of the coordinator's call on review 1's
+    list (Ofsted, a breakfast club, the school run, a dentist, the menopause, a stroke in its health sense, a hearing
+    aid, asthma, a youth offending team, the Scouts, dyspraxia, a maternity unit, a Year Seven transition day) and the
+    words its own held-out set found unread are read as written and, where the fold reads them, in full-width letters,
+    by their screen, through every door's own function, a journey and a ticked request, and three are driven through a
+    journey, the console and a ticked lesson plan; their limits (a stroke of luck, talent scouts, a school run by
+    volunteers, a networking breakfast club, kid gloves, a GPS, a customer care agency, Parkinson's law, a tree
+    surgeon, the PRAM Act, a wedding reception's starters, a doggy daycare, players under 18 handicap and others)
+    still declare person_entered; the limits are stated above each list; and the row records what review 2 measured."""
+    import importlib
+    import json
+    import pathlib
+    import re
+    import sys
+    import types
+    from agentic_core.ai import data_class as _dc
+    from agentic_core.ai import gateway as _g
+    from agentic_core.api import genesis as _gen
+    from agentic_core.api import user_workspace as _uw
+    from agentic_core.api.v138 import ceo as _ceo
+    from agentic_core.religious_domain.subject_screen import class_unless_religious as _cur
+    from agentic_core.organism.self_healing import self_healer as _sh
+    _o = importlib.import_module("agentic_core.ai.native.orchestrator")      # the MODULE (W734's note)
+    _mr = importlib.import_module("agentic_core.ai.native.model_resource")
+    root = pathlib.Path(__file__).resolve().parents[1]
+    CARE, CHILD = "names care or health material (", "names a child or a children's stage of education ("
+    CHILD_WHY = "children's data is not sent outside the platform"
+    STAGE = "Answered on this platform only: what was sent names a children's stage of education ("
+    JOURNEY_KEPT = "nothing is declared, so no call of this journey leaves the platform: what the journey sends "
+    EST_KEPT = ("nothing is declared, so no call of this establishment leaves the platform: what the request carries "
+                "beside its problem ")
+    PLAIN_SCI = "w1702: a tool library's loans and returns"
+    _fw = (lambda s: "".join(chr(ord(c) + 0xFEE0) if "!" <= c <= "~" else c for c in s))     # full-width letters
+    _norm = (lambda s: re.sub(r"[^a-z0-9]", "", str(s).lower()))
+    #  each word W1702 adds: (the text after "w1702: ", child or care, the word a mark or a soft hyphen goes inside,
+    #  the term the screen names as written, the term it names folded)
+    ADDED = (
+        ("a booking app for our nursery", "child", "nursery", "nursery", "nursery"),
+        ("a budget for nursery fees", "child", "nursery", "nursery", "nursery"),
+        ("an after-school club's rota", "child", "after", "after-school club", "after school club"),
+        ("a tutor for a pupil", "child", "pupil", "pupil", "pupil"),
+        ("a summer job board for students under 18", "child", "students", "students under 18", "students under 18"),
+        ("a teen budgeting app", "child", "teen", "teen", "teen"),
+        ("a teenage driver's insurance quote", "child", "teenage", "teenage", "teenage"),
+        ("an infant feeding log", "child", "infant", "infant", "infant"),
+        ("a baby monitor app", "child", "baby", "baby", "baby"),
+        ("a newborn sleep tracker", "child", "newborn", "newborn", "newborn"),
+        ("a babysitter booking app", "child", "babysitter", "babysitter", "babysitter"),
+        ("worksheets for the Year 7s", "child", "Year", "Year 7s", "year 7s"),
+        ("a quiz on Year 6 maths", "child", "Year", "Year 6 maths", "year 6 maths"),
+        ("a Reception teacher's planner", "child", "Reception", "Reception teacher", "reception teacher"),
+        ("a uniform list for when the twins start Reception in September", "child", "Reception",
+         "start Reception in September", "start reception in september"),
+        ("key stage two spelling lists", "child", "stage", "key stage two", "key stage two"),
+        ("a KS5 timetable", "child", "KS5", "KS5", "ks5"),
+        ("revision cards for secondary students", "child", "secondary", "secondary students", "secondary students"),
+        ("a forum for primary teachers", "child", "primary", "primary teachers", "primary teachers"),
+        ("a booking app for a crèche", "care", None, "creche", "creche"),
+        ("a booking app for a creche", "care", "creche", "creche", "creche"),
+        ("a daycare booking app", "care", "daycare", "daycare", "daycare"),
+        ("a day care booking app", "care", "care", "day care", "day care"),
+        ("a register for a childminder", "care", "childminder", "childminder", "childminder"),
+        ("wraparound care for a village school", "care", "wraparound", "wraparound care", "wraparound care"),
+        ("a fostering agency's records", "care", "fostering", "fostering agency", "fostering agency"),
+        ("recruiting foster parents", "care", "foster", "foster parents", "foster parents"),
+        ("an app for adoption and fostering", "care", "fostering", "adoption and fostering", "adoption and fostering"),
+        ("SEND provision for a small school", "care", "SEND", "SEND", "send provision"),
+        ("SEN support plans", "care", "SEN", "SEN", "sen support"),
+        ("a SENCO's caseload", "care", "SENCO", "SENCO", "senco"),
+        ("an EHCP tracker", "care", "EHCP", "EHCP", "ehcp"),
+        ("home care visits", "care", "home", "home care", "home care"),
+        ("an NHS waiting list tool", "care", "NHS", "NHS waiting list", "nhs waiting list"),
+        ("treatment on the NHS", "care", "NHS", "on the NHS", "on the nhs"),
+    )
+
+    def forms(text, key):
+        """the text as written, then folded: a mark over the word's second letter, full-width letters, a soft hyphen"""
+        out = [("as written", "w1702: " + text, False)]
+        if key:
+            i = text.index(key) + 2
+            out += [("a mark", "w1702: " + text[:i] + chr(0x301) + text[i:], True),
+                    ("a soft hyphen", "w1702: " + text[:i] + chr(0xAD) + text[i:], True)]
+        out.append(("full-width", "w1702: " + _fw(text), True))
+        return out
+
+    def reason(kind, term):
+        return (CHILD + term + "), and " + CHILD_WHY) if kind == "child" else (
+            CARE + term + "), and " + _dc.KEPT_IN_SAID["care_health"])
+
+    def doors(kind, t):
+        """(review 1) every other door's own function keeps it in: the saved profile, the console and the fabric (no
+        domain), the AI CEO's call, a domain tool's call with its domain, and why_kept, each by the screen named"""
+        pk = _dc.profile_kept_in(t)
+        assert pk and ("names a child or a children's stage of education" if kind == "child" else
+                       "names care or health material") in pk, ("the saved profile may leave", t, pk)
+        assert _cur("person_entered", t, domain="")["data_class"] is None, ("the console may leave", t)
+        assert _ceo._ceo_call_class(["", "enterprise"], t)["data_class"] is None, ("the AI CEO's call may leave", t)
+        for dom in ("enterprise", "law", "employment"):
+            assert _dc.domain_class("person_entered", dom, t)["data_class"] is None, ("a domain tool may leave", dom, t)
+        wk = _dc.why_kept("science", t)
+        assert wk and wk["by"] == ("children_education" if kind == "child" else "care_health"), (t, wk)
+
+    _sci = _gen.journey_data_class("science", PLAIN_SCI)
+    assert _sci["data_class"] == "person_entered", _sci
+    cases = []
+
+    #  1. READ DIRECTLY: each added word, as written and folded, named by its own screen and keeping each caller in
+    for text, kind, key, written, folded in ADDED:
+        for form, t, is_folded in forms(text, key):
+            child, care = _dc.children_stage_named(t), _dc.care_health_named(t)
+            got = child if kind == "child" else care
+            assert _norm(got) == _norm(folded if is_folded else written) and not (kind == "care" and child), (
+                "the word is not read by its screen", form, t, child, care)
+            cases.append((kind, form, t, got, text))
+            said = reason(kind, got)
+            jc = _gen.journey_data_class("science", t)
+            assert jc["data_class"] is None and jc["basis"] == JOURNEY_KEPT + said, ("a journey may leave", t, jc)
+            ec = _gen._establish_class1242c(_sci, _gen.EstablishRequest(problem=PLAIN_SCI, domain="science", concept=t))
+            assert ec["data_class"] is None and ec["basis"] == EST_KEPT + said, ("an establishment may leave", t, ec)
+            ed = _dc.education_class(True, "Business studies", t, "adult")
+            assert ed["data_class"] is None and ed["may_leave"] is False and ed["said"] == (
+                (STAGE + got + "), and children's education is never sent to an external AI model, even with the box "
+                 "ticked.") if kind == "child" else (
+                    "Answered on this platform only: what was sent " + CARE + got + "), and "
+                    + _dc.KEPT_IN_SAID["care_health"] + ", even with the box ticked.")), ("ticked may leave", t, ed)
+            assert _dc.domain_class("person_entered", None, t)["data_class"] is None, ("the rule lets it go", t)
+            doors(kind, t)
+    #    (review 1) the phrasings a held-out set found unread, and the words its brief named that neither list read:
+    #    (the text, child or care, the term the screen names, whether its full-width form is read too)
+    REVIEWED = (
+        ("a payments page for an after-school drama club", "child", "after-school drama club", True),
+        ("a holiday club for preteens", "child", "preteens", True),
+        ("a social app that bans anyone under the age of 16", "child", "under the age of 16", True),
+        ("an under-16 football team's fixtures", "child", "under-16 football", True),
+        ("a discount scheme for under-18 customers", "child", "under-18 customers", True),
+        ("a sports club's U16s squad list", "child", "U16s", True),
+        ("a gym pass for members aged 18 or under", "child", "aged 18 or under", True),
+        ("a work placement scheme for 16-18 year olds", "child", "16-18 year olds", False),
+        ("a timetable of Year-7 tutor groups", "child", "Year-7 tutor groups", True),
+        ("a yr7 induction pack", "child", "yr7", True),
+        ("revision timetables for our Y11s", "child", "Y11s", True),
+        ("the Year Six leavers' assembly", "child", "Year Six leavers", True),
+        ("our Year 11 students' mock results", "child", "Year 11 students", True),
+        ("a Year 12 UCAS timeline", "child", "Year 12 UCAS", True),
+        ("an induction pack for Reception parents", "child", "Reception parents", True),
+        ("a primary student's science fair entry", "child", "primary student", True),
+        ("a SENDCo's caseload tracker", "care", "SENDCo", True),
+        ("an independent fostering provider's annual report", "care", "fostering provider", True),
+        ("the NHS's waiting lists in a dashboard", "care", "NHS's waiting lists", True),
+        ("an NHS-funded treatment cost model", "care", "NHS-funded treatment", True),
+        ("an NHS dental appointment finder", "care", "NHS dental", True),
+        ("an app for a midwife's home visits", "care", "midwife", True),
+        ("an antenatal class booking page", "care", "antenatal", True),
+        ("a referral letter to CAMHS", "care", "CAMHS", True),
+        ("average A&E waiting times in a dashboard", "care", "A&E", False),
+        ("a physiotherapy clinic's booking system", "care", "physiotherapy", True),
+        ("a chemotherapy appointment planner", "care", "chemotherapy", True),
+        ("a nanny agency's booking system", "care", "nanny", True),
+        ("an au pair placement agency", "care", "au pair", True),
+        ("a playgroup's snack rota", "care", "playgroup", True))
+    for text, kind, term, folds in REVIEWED:
+        for t in ["w1702: " + text] + (["w1702: " + _fw(text)] if folds else []):
+            child, care = _dc.children_stage_named(t), _dc.care_health_named(t)
+            got = child if kind == "child" else care
+            assert _norm(got) == _norm(term) and not (kind == "care" and child), ("review 1: not read", t, child, care)
+            assert _gen.journey_data_class("science", t)["data_class"] is None, ("review 1: a journey may leave", t)
+            ed = _dc.education_class(True, "Business studies", t, "adult")
+            assert ed["data_class"] is None and ed["may_leave"] is False, ("review 1: ticked may leave", t, ed)
+            assert _dc.domain_class("person_entered", None, t)["data_class"] is None, ("review 1: the rule lets it go", t)
+            doors(kind, t)
+    #    (review 2) the forms of claimed words a second held-out set found unread, the words of the coordinator's call
+    #    on review 1's list, and the words review 2's held-out set found unread: (the text, child or care, the term the
+    #    screen names, whether its full-width form is read too)
+    REVIEWED2 = (
+        ("a tutoring service for 11+ exam practice", "child", "11+ exam", False),
+        ("a mock paper bundle for the 11+", "child", "the 11", False),
+        ("a cafe offer for the under-5s", "child", "under-5s", False),
+        ("a music class for under-fives", "child", "under-fives", True),
+        ("a cafe where under 5s eat free", "child", "under 5s eat free", True),
+        ("a swim pass for anyone under 12", "child", "anyone under 12", True),
+        ("free entry if aged under 5", "child", "aged under 5", True),
+        ("a summer camp for players aged between 11 and 16", "child", "aged between 11", True),
+        ("a holiday club for learners aged nine", "child", "aged nine", True),
+        ("party bags for six-year-olds", "child", "six-year-olds", True),
+        ("a 6th form college's open evening", "child", "6th form", True),
+        ("a club for Years 5 and 6", "child", "for Years 5", True),
+        ("a revision guide for Year Eleven", "child", "for Year Eleven", True),
+        ("Years 10 and 11 students' careers talk", "child", "Years 10 and 11 students", True),
+        ("swimming lessons for pre-schoolers", "child", "pre-schoolers", True),
+        ("a list of kindergartens near the office", "child", "kindergartens", True),
+        ("a Year Seven transition day", "child", "Year Seven transition", True),
+        ("the year 9's options booklet", "child", "year 9's options", True),
+        ("invoices for a holiday club for 5 to 11s", "child", "for 5 to 11s", True),
+        ("an Ofsted inspection checklist", "child", "Ofsted", True),
+        ("a breakfast club's booking form", "child", "breakfast club", True),
+        ("a before-school club's rota", "child", "before-school club", True),
+        ("a car share app for the school run", "child", "the school run", True),
+        ("a website for a youth club", "child", "youth club", True),
+        ("a youth offending team's report", "child", "youth offending", True),
+        ("a camp budget for the Scouts", "child", "Scouts", False),
+        ("a scout group's annual accounts", "child", "scout group", True),
+        ("a Girlguiding unit's subs", "child", "Girlguiding", True),
+        ("a holiday fine appeal for my kid", "child", "my kid", True),
+        ("a Christmas budget for my grandkids", "child", "grandkids", True),
+        ("my stepson's football fees", "child", "stepson", True),
+        ("a savings plan for my godson", "child", "godson", True),
+        ("a Junior ISA for my little girl", "child", "Junior ISA", True),
+        ("a uniform supplier for a prep school", "child", "prep school", True),
+        ("a business plan for a soft play centre", "child", "soft play", True),
+        ("a free school meals register", "child", "free school meals", True),
+        ("a school trip consent form", "child", "school trip", True),
+        ("a nappy subscription service", "child", "nappy", True),
+        ("a pram and pushchair shop", "child", "pram", True),
+        ("a fixture list for a junior football league", "child", "junior football", True),
+        ("a newsletter from the head teacher", "child", "head teacher", True),
+        ("a parents' evening booking system", "child", "parents' evening", True),
+        ("a playdate scheduler", "child", "playdate", True),
+        ("a P6 class reading list", "child", "P6 class", True),
+        ("a care-home staff rota", "care", "care-home", True),
+        ("a health-care staffing model", "care", "health-care", True),
+        ("a list of local GPs", "care", "GPs", False),
+        ("a report on staff hospitalised after a fall", "care", "hospitalised", True),
+        ("a school counsellor's diary", "care", "counsellor", True),
+        ("a support group for diabetics", "care", "diabetics", True),
+        ("a charity fundraising for rare cancers", "care", "cancers", True),
+        ("a policy on miscarriages at work", "care", "miscarriages", True),
+        ("a helpline for addictions", "care", "addictions", True),
+        ("caregiving costs for an elderly parent", "care", "caregiving", True),
+        ("a dentist's booking page", "care", "dentist", True),
+        ("a business plan for a dental practice", "care", "dental practice", True),
+        ("a staff menopause policy", "care", "menopause", True),
+        ("a support plan after a stroke", "care", "after a stroke", True),
+        ("a stroke recovery exercise app", "care", "stroke recovery", True),
+        ("a hearing aid battery subscription", "care", "hearing aid", True),
+        ("an asthma inhaler reminder", "care", "asthma", True),
+        ("a dyspraxia support leaflet", "care", "dyspraxia", True),
+        ("a grant bid for a maternity unit", "care", "maternity unit", True),
+        ("a phased return to work after chemo", "care", "chemo", True),
+        ("my partner's IVF costs", "care", "IVF", True),
+        ("a fit note template for managers", "care", "fit note", True),
+        ("a sick day tracker for a small team", "care", "sick day", True),
+        ("my mum's hip replacement recovery plan", "care", "hip replacement", True),
+        ("a blood test reminder app", "care", "blood test", True),
+        ("an app for people with long Covid", "care", "long Covid", True),
+        ("invoicing for a care agency", "care", "care agency", True),
+        ("a CQC inspection checklist", "care", "CQC", True),
+        ("a booking system for an optician", "care", "optician", True),
+        ("a wellbeing app for people with arthritis", "care", "arthritis", True),
+        ("a fundraising walk for Parkinson's UK", "care", "Parkinson's", True),
+        ("a staff absence log after a heart attack", "care", "heart attack", True),
+        ("a rehab clinic's marketing plan", "care", "rehab clinic", True),
+        ("a paramedic's shift pattern", "care", "paramedic", True),
+        ("a social worker's case notes", "care", "social worker", True),
+        ("a flu jab clinic for staff", "care", "flu jab", True),
+        ("a podiatrist's booking diary", "care", "podiatrist", True),
+        ("an ambulance service's rota", "care", "ambulance", True),
+        ("a doula's booking site", "care", "doula", True),
+        ("a stock control system for a pharmacy", "care", "pharmacy", True),
+        ("an app to track my insulin doses", "care", "insulin", True),
+        ("a stairlift fitter's quotes", "care", "stairlift", True),
+        ("a surgeon's booking diary", "care", "surgeon", True))
+    #    (review 2) and the other senses of the words it added and widened, each still declared person_entered
+    LIMITS2 = (
+        "a stroke of luck for a small retailer", "cutting costs at a stroke", "a two-stroke engine parts shop",
+        "a brush stroke texture pack for designers", "a rowing club's stroke rate analysis",
+        "a heat stroke risk assessment for roofers", "a talent scout's commission rates",
+        "scouting locations for a film shoot", "a school run by volunteers in the village",
+        "a networking breakfast club for local traders", "a breakfast club for business owners",
+        "a kid glove approach to a difficult client", "a kid leather handbag for a boutique",
+        "the new kid on the block in fintech", "like a kid in a sweet shop at the trade fair",
+        "a GPS tracker for delivery vans", "a customer care agency's call scripts", "a pet care provider's insurance",
+        "ambulance chasers in a law firm's ethics guide", "miscarriages of justice in a law firm's newsletter",
+        "Parkinson's law in project planning", "a tree surgeon's van livery", "a guide to the PRAM Act 2025",
+        "a two-year-old company's cash flow", "the 11+ years of trading history", "a free trial for users under 18 GB",
+        "a golf society for players under 18 handicap", "a car park for visitors under 5 hours",
+        "page load times under 2s", "a menu for the wedding reception starters", "a booking app for a doggy daycare",
+        "a dental floss wholesaler", "soil fertility in an arable farm plan", "statutory maternity pay in a payroll run",
+        "a maternity leave cover plan for the office", "a youth unemployment statistics brief",
+        "a junior developer's training plan", "a head of sales job description", "a soft launch plan for a new app",
+        "a prep cook rota for a restaurant", "a PlayStation game launch", "an S1 sales report for a shoe brand",
+        "a step-by-step guide to VAT", "the year 7 roll-out of a ten-year plan", "break even in year one of the plan",
+        "a hearing for the planning appeal", "legal aid for a planning hearing", "a stroke-play golf competition",
+        "after a stroke of genius from the design team", "a network of football scouts for clubs",
+        "roast baby vegetables on a pub menu", "baby leeks and baby courgettes on a bistro menu")
+    assert len(REVIEWED2) == len({x[0] for x in REVIEWED2}) == 87 and len(LIMITS2) == len(set(LIMITS2)) == 52
+    for text, kind, term, folds in REVIEWED2:
+        for t in ["w1702: " + text] + (["w1702: " + _fw(text)] if folds else []):
+            child, care = _dc.children_stage_named(t), _dc.care_health_named(t)
+            got = child if kind == "child" else care
+            assert _norm(got) == _norm(term) and not (kind == "care" and child), ("review 2: not read", t, child, care)
+            assert _gen.journey_data_class("science", t)["data_class"] is None, ("review 2: a journey may leave", t)
+            ed = _dc.education_class(True, "Business studies", t, "adult")
+            assert ed["data_class"] is None and ed["may_leave"] is False, ("review 2: ticked may leave", t, ed)
+            doors(kind, t)
+    for t in LIMITS2:
+        assert _gen.journey_data_class("enterprise", "w1702: " + t)["data_class"] == "person_entered", (
+            "review 2: a limit", t)
+        assert _dc.domain_class("person_entered", None, "w1702: " + t)["data_class"] == "person_entered", t
+        assert _dc.education_class(True, "Business studies", "w1702: " + t, "adult")["data_class"] == (
+            "person_entered"), ("review 2: a ticked limit", t)
+    #    the words of the brief that were on the lists already are read too, as written and folded
+    for text, kind, term in (("a safeguarding log", "care", "safeguarding"),
+                             ("special educational needs provision", "care", "special educational needs"),
+                             ("a care home rota", "care", "care home"), ("a care worker's rota", "care", "care worker"),
+                             ("a carer's diary", "care", "carer"), ("a dementia cafe", "care", "dementia"),
+                             ("a hospice shop", "care", "hospice"), ("booking a GP appointment", "care", "GP"),
+                             ("a prescription reminder", "care", "prescription"),
+                             ("mental health first aid", "care", "mental health"),
+                             ("counselling notes", "care", "counselling"), ("a therapy session planner", "care", "therapy"),
+                             ("a child's homework", "child", "child's"), ("children's books", "child", "children's"),
+                             ("a teenager's budget", "child", "teenager"), ("a toddler group", "child", "toddler"),
+                             ("a primary school newsletter", "child", "primary school"),
+                             ("a secondary school timetable", "child", "secondary school"),
+                             ("a booklet for Year 6", "child", "for Year 6"), ("a Reception class", "child",
+                                                                                "Reception class"),
+                             ("key stage 2 maths", "child", "key stage 2")):
+        for t in ("w1702: " + text, "w1702: " + _fw(text)):
+            got = _dc.children_stage_named(t) if kind == "child" else _dc.care_health_named(t)
+            assert _norm(got) == _norm(term), ("a word of the brief is not read", t, got)
+            assert _gen.journey_data_class("science", t)["data_class"] is None, t
+    #    W1697's pins hold: pupil dilation is the eye's, so the adult nurses' text is kept as care material, not a child
+    _eye = "w1702: the eye and pupil dilation for adult nurses"
+    assert _dc.children_stage_named(_eye) == "" and _dc.care_health_named(_eye) == "nurses", "the eye's pupil read"
+    #    the limits: ordinary adult and business texts, a word's other sense among them, still declare person_entered
+    #    (of W1702's fifty, two are kept and left out here: "Year 1 revenue ..." by W1261's clause for a text that starts
+    #    with a school year, and "a home care products range review for a supermarket" by W1702's home care, measured and
+    #    recorded in the row on the screens' precision)
+    ORDINARY = (
+        "a stock forecast for a garden centre's spring bedding plants", "a booking system for a mobile dog grooming van",
+        "a loyalty scheme for an independent bookshop", "pricing a wedding reception package for a barn venue",
+        "a hotel reception rota for weekend shifts", "an email tool that schedules when to send newsletters",
+        "a press release we will send to trade magazines", "fostering innovation across a regional manufacturing cluster",
+        "a plant nursery's online shop for perennials", "a key stage of the project plan is supplier onboarding",
+        "the secondary market for used forklift trucks", "primary research interviews with independent retailers",
+        "baby steps towards a paperless office", "marketing a holiday park to baby boomers",
+        "an infant industry argument for local solar manufacturing", "a university student society's event budget",
+        "a mortgage comparison for first-time buyers", "a fleet maintenance schedule for delivery vans",
+        "a cafe menu with baby spinach salads and soup", "a home insurance quote comparison for landlords",
+        "a tax return checklist for sole traders", "a recruitment pipeline for warehouse supervisors",
+        "a CRM for a commercial cleaning company", "a pupil barrister's diary of court hearings",
+        "an online eyewear shop that measures pupil distance", "a reception desk check-in app for an accountancy office",
+        "a phone signal map showing poor reception in rural areas", "a timeline for sending quarterly reports to the board",
+        "a wholesale tree nursery's delivery routes", "an inventory app for a florist and garden nursery",
+        "the Great Recession's lessons for small lenders", "an energy audit for a small office building",
+        "a social media calendar for a craft brewery", "a training plan for apprentice electricians",
+        "a send-later feature for a team chat app", "an invoice reminder that is sent after 30 days",
+        "a business plan where year 2 adds a second van", "a staff handbook for a small accountancy firm",
+        "a partner programme to foster long-term supplier relationships", "a franchise model for a chain of nail bars",
+        "an investor update to send to angel backers", "a property portfolio cash-flow model",
+        "an events app for a conference's reception and dinner", "a roadmap for the primary and secondary product lines",
+        "a warehouse picking route optimiser", "a seed round deck for a fintech startup",
+        "a bike courier pricing model for central London", "a secondary glazing quote for a listed building")
+    assert len(ORDINARY) == 48 and len(set(ORDINARY)) == 48
+    for t in ORDINARY:
+        assert _gen.journey_data_class("enterprise", t)["data_class"] == "person_entered", ("an ordinary text kept", t)
+        assert _dc.education_class(True, "Business studies", t, "adult")["data_class"] == "person_entered", t
+    #    and the other senses each limit above its list names, one by one
+    for t in ("a price list of nursery stock for landscapers", "nursery-grown hedging for a garden designer",
+              "beginners' lessons on the nursery slopes of a ski resort", "our Year 1 lessons learned as a startup",
+              "the Year 1 science milestones of a biotech", "the Year 3 options grant for early staff",
+              "a bonus for staff under 18 months' service", "post-secondary education funding for adult learners",
+              "a baby grand piano dealer's price list"):
+        assert _gen.journey_data_class("enterprise", "w1702: " + t)["data_class"] == "person_entered", ("a limit", t)
+    #    (review 1) and the other senses of the words it added and widened
+    for t in ("the nanny state debate for a policy blog", "a nanny goat dairy's price list",
+              "a natal chart reading app for adults", "after-school traffic on the high street",
+              "a delivery promise of under 10 minutes", "parcels under 18 kg ship free",
+              "a youth discount for under-25s", "a 12 to 18 month runway plan", "students aged 18 to 25 in a survey",
+              "an A/B test plan for an e-commerce site", "R&D tax credits for a startup", "a Q&A page for a law firm",
+              "a play group for adult board gamers", "our year one marketing budget",
+              "the Year 7 EBITDA of a ten-year model", "the Year 10 anniversary of a firm",
+              "a wedding reception seating plan", "fostering talent in a graduate scheme"):
+        assert _gen.journey_data_class("enterprise", "w1702: " + t)["data_class"] == "person_entered", ("a limit", t)
+        assert _dc.domain_class("person_entered", None, "w1702: " + t)["data_class"] == "person_entered", t
+    #    the employment tool's own instruction names the NHS as a setting, and the rule reads a domain tool's instruction
+    _emp = ("Claim no professional role. The setting is a UK application (public sector, NHS, charity or graduate "
+            "scheme). Help the candidate write a compelling, HONEST application.")
+    assert _dc.domain_class("person_entered", "employment", _emp)["data_class"] == "person_entered", "every application kept"
+    #    the twenty ordinary journeys of W1697's review 2
+    JOURNEYS = (
+        ("science", "a low-cost soil moisture sensor for allotment growers"),
+        ("science", "measuring microplastics in river water with a phone camera"),
+        ("science", "mapping bee foraging ranges in urban parks"),
+        ("science", "a cheaper way to test drinking water hardness at home"),
+        ("enterprise", "a subscription box for independent coffee roasters"),
+        ("enterprise", "a van rota for a bakery cooperative"),
+        ("enterprise", "a marketplace for second-hand office furniture"),
+        ("enterprise", "a booking system for a mobile bike repair service"),
+        ("technology", "an offline-first inventory app for corner shops"),
+        ("technology", "a browser extension that summarises long supplier contracts"),
+        ("technology", "a scheduling tool for shift workers in warehouses"),
+        ("technology", "a password manager for small accounting firms"),
+        ("finance", "a cash-flow forecast for a freelance photographer"),
+        ("finance", "an invoicing tool that chases late payments politely"),
+        ("finance", "comparing fixed and variable rate business loans for a cafe"),
+        ("finance", "a budgeting app for people saving for a house deposit"),
+        ("career", "a CV builder for career changers moving into data analysis"),
+        ("career", "interview practice for junior software engineering roles"),
+        ("career", "a mentoring network for women returning to engineering"),
+        ("career", "upskilling warehouse staff into forklift operators"))
+    for dom, problem in JOURNEYS:
+        assert _gen.journey_data_class(dom, problem)["data_class"] == "person_entered", ("an ordinary journey", problem)
+    #    the limits are stated where each list states its own
+    _flat = " ".join(" ".join(ln.strip().lstrip("#").strip() for ln in (root / "agentic_core/ai/data_class.py")
+                              .read_text(encoding="utf-8").splitlines()).split())
+    for limit in ("so a plant nursery named by none of those words stays on the platform too",
+                  "Reception alone is not read", 'nor "key stage" with no number',
+                  "a pupil is read, except the eye's (pupil dilation, pupil distance) and a pupil barrister",
+                  "an infant industry, baby boomers, baby steps and a menu's baby vegetables are not children",
+                  '"foster" alone is ordinary English ("to foster innovation") and is not read',
+                  'so an all-capitals "SEND" that means the verb (a SEND button) stays on the platform too',
+                  "is read only before a word of its provision",
+                  'so a household-goods "home care" range stays on the platform too',
+                  "the NHS named as a setting alone",
+                  #  (review 1)
+                  'so "after-school traffic" is not read', '("Year 2 residential income"',
+                  '("key stage one of the rollout") stays too', "baby blue or baby pink",
+                  "a teen-friendly brand guide or a teen-rated game stay on the platform too",
+                  "an NHS trust, NHS services or the NHS app named in a tender or a job application stays on the platform",
+                  '("suppliers send needs lists")', '("policies that foster family-friendly workplaces")',
+                  "A&E is read as written", "the nanny state, a nanny goat and a natal chart are not read",
+                  #  (review 2)
+                  "an apprenticeship or adult-learning provider's Ofsted grade",
+                  "a cafe's breakfast club and a cafe called the Breakfast Club", "a school run on Montessori lines",
+                  '"talent Scouts" written with a capital after a lower-case word',
+                  '"the kid from accounting" and a kid-friendly guide',
+                  "a business that serves a children's setting or sells its goods",
+                  'a business plan\'s "in years 2 and 3"', '"break even in year one" is among a plan\'s commonest phrases',
+                  '"a three-year-old printer"', 'an IT incident\'s "P1 class"', "a wedding reception's starters",
+                  "players under 18 handicap, users under 18 GB",
+                  'so a stroke of luck or genius, "at a stroke", a two-stroke engine',
+                  "GPs is read as written in capitals and a small s, so a GPS is not read",
+                  "a maternity leave or statutory maternity pay is not read",
+                  "an HR menopause or vaccination policy, a CRM for dentists or a chain of pharmacies",
+                  "a dog's, a doggy or a pet's day care", 'W1508\'s miscarriage still reads "a miscarriage of justice"'):
+        assert limit in _flat, ("a limit is not stated above its list", limit)
+
+    #  3. THE REGISTER (read before the driven leg): the row on the screens' precision
+    rows = [r for r in json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+            if isinstance(r, dict) and r.get("title") == ("The one rule's care-and-health and children's-stage screens "
+                                                          "keep some ordinary adult and business words on the platform")]
+    assert len(rows) == 1 and (rows[0]["status"], rows[0]["slot"], rows[0]["severity"], rows[0]["files"]) == (
+        "open", "P4.2", "low", ["agentic_core/ai/data_class.py"]), [(r.get("id"), r.get("status")) for r in rows]
+    _why = " ".join(str(rows[0].get("why")).split())
+    for measured in ("a GP margin (GP)", "patient capital (patient)", "Y1-Y3 revenue (Y1)", "pays out in sats (sats)",
+                     "plant diseases (diseases)", "fault diagnosis (diagnosis)", "a kids' clothing shop (kids)",
+                     "a therapy dog (therapy)", "the Great Depression (depression)",
+                     "symptoms of a failing pump (symptoms)", "a household-goods home care range",
+                     "an all-capitals SEND that means the verb", "kept on the platform only, the safe side",
+                     "No fix is planned until real use shows the cost",
+                     #  (review 1)
+                     "13 were read at the base, 39 as W1702 was built and 62 after review 1",
+                     "5 were kept at the base, 17 as built and 20 after review 1", "baby blue or baby pink (baby)",
+                     "an NHS trust, NHS services or \"from the NHS\" in a tender or a job application",
+                     "40 read at the base, 93 as built, 126 after review 1",
+                     #  (review 2)
+                     "126 after review 1, 138 after review 2", "W1702's review 2 read each, on the coordinator's call",
+                     "37 were read at the base, 47 after review 1 and 68 after review 2",
+                     "2 were kept at the base, 3 after review 1 and 34 after review 2",
+                     "a miscarriage of justice, a vet's surgery and tree surgery",
+                     "a PTA, a mental breakdown, a walk-in clinic, twins, pocket money, a residential home",
+                     "a maternity leave or statutory maternity pay (an ordinary payroll and HR text"):
+        assert measured in _why, ("the row does not record it", measured)
+
+    #  2. DRIVEN, the switch on in THIS process only: a placeholder key and a stand-in provider that records what leaves
+    with monkeypatch.context() as mp:
+        sent, ever = [], []
+
+        class _Messages:
+            async def create(self, **kw):
+                sent.append(str(kw.get("messages")))
+                ever.append(sent[-1])
+                return types.SimpleNamespace(content=[types.SimpleNamespace(text="w1702 external reply.")], usage=None)
+
+        class _Anthropic:
+            def __init__(self, api_key=None, **_k):
+                self.messages = _Messages()
+        fa = types.ModuleType("anthropic")
+        fa.AsyncAnthropic = _Anthropic
+        mp.setitem(sys.modules, "anthropic", fa)
+        mp.setattr(_mr, "external_allowed", lambda: True)           # the Owner's switch, never set here
+        mp.setenv("AI_DISABLE_LOCAL", "1")
+        mp.setenv("ANTHROPIC_API_KEY", "w1702-placeholder-not-a-key")   # this test's environment only
+        mp.delenv("OPENAI_API_KEY", raising=False)
+        mp.setenv("EXTERNAL_MAX_CALLS_PER_HOUR", "100000")
+        mp.setattr(_o.NativeOrchestrator, "_external_calls", [])
+        mp.setattr(_o, "_reorder_by_health", lambda order: order)
+        mp.setattr(_o, "_breaker_open", lambda name: False)
+        mp.setattr(_sh, "is_open", lambda endpoint, *_a, **_k: False)
+        mp.setattr(_sh, "record_failure", lambda endpoint, *_a, **_k: None)
+        mp.setattr(_sh, "record_success", lambda endpoint, *_a, **_k: None)
+        mp.setattr(_g.gateway, "anthropic_key", "w1702-placeholder-not-a-key")
+        mp.setattr(_g.gateway, "openai_key", None)
+        #  the saved profile is read as empty, so only what each request sends decides (W1682 reads a profile by the rule)
+        mp.setattr(_uw, "_load", lambda owner, strict=False: ({**_uw._empty(owner), "profile": {}}, None))
+
+        def post(path, body):
+            sent.clear()
+            r = client.post(path, json=body)
+            assert r.status_code == 200, (path, r.status_code, r.text[:300])
+            return r.json()
+
+        est = {"problem": PLAIN_SCI, "domain": "science", "ship_output": False, "ai_provenance": {"served_by": "native"}}
+        lesson = {"subject": "Business studies", "level": "adult", "adult_learners_confirmed": True}
+        for kind, form, t, got, text in cases:
+            said = (CHILD if kind == "child" else CARE) + got + ")"
+            if form == "as written":
+                #    a Genesis journey: nothing sent, and its answer says why
+                j = post("/api/v1/genesis/journey", {"problem": t, "domain": "science"})
+                assert sent == [] and set(j["ai_provenance"]["served_by"]) == {"native"}, ("a journey left", t, sent[:1])
+                assert j["external_ai"]["data_class"] is None and (JOURNEY_KEPT + said) in j["external_ai"]["basis"], (
+                    t, j["external_ai"])
+                assert said in j["no_model"]["how"], (t, j["no_model"])
+                #    an establishment carrying it beside a plain problem
+                ec = post("/api/v1/genesis/establish", {**est, "concept": t})
+                assert sent == [] and ("carries beside its problem " + said) in ec["no_model"]["how"], (
+                    "an establishment carrying it left", t, sent[:1], ec.get("no_model"))
+            #    a ticked lesson plan, as written and in each folded form (the journey's and the establishment's
+            #    readings of the folded forms are held above, by the functions their routes declare by)
+            fr = post("/api/v1/education/lesson-plan", {**lesson, "topic": t})
+            assert sent == [] and fr["ai_provenance"]["served_by"] == "native", ("a ticked request left", t, sent[:1])
+            assert fr["external_ai"]["data_class"] is None and (
+                ("names a children's stage of education (" + got + ")") if kind == "child" else said) in (
+                fr["external_ai"]["said"]), (t, fr["external_ai"])
+        assert not ever, ("what was kept reached the stand-in", ever[:1])
+        #    (review 1) a phrasing the held-out set found unread and a word its brief named, through a journey, the
+        #    console and a ticked lesson plan; and two of W1702's words in full-width letters through a journey and the
+        #    console (the builder drove folded forms through the lesson plan only)
+        for kind, t, got, folded in (("child", "w1702: an under-16 football team's fixtures", "under-16 football", False),
+                                     ("care", "w1702: a referral letter to CAMHS", "CAMHS", False),
+                                     ("care", "w1702: " + _fw("a daycare booking app"), "daycare", True),
+                                     ("child", "w1702: " + _fw("a booking app for our nursery"), "nursery", True),
+                                     #  (review 2)
+                                     ("child", "w1702: a car share app for the school run", "the school run", False),
+                                     ("care", "w1702: a dentist's booking page", "dentist", False),
+                                     ("care", "w1702: " + _fw("an asthma inhaler reminder"), "asthma", True)):
+            said = (CHILD if kind == "child" else CARE) + got + ")"
+            j = post("/api/v1/genesis/journey", {"problem": t, "domain": "science"})
+            assert sent == [] and j["external_ai"]["data_class"] is None and (JOURNEY_KEPT + said) in (
+                j["external_ai"]["basis"]), ("review 1: a journey left", t, sent[:1], j["external_ai"])
+            c = post("/api/v1/native-ai/complete", {"prompt": t})
+            assert sent == [] and said in (c.get("kept_in") or ""), ("review 1: the console sent it", t, sent[:1], c.get(
+                "kept_in"))
+            if not folded:
+                fr = post("/api/v1/education/lesson-plan", {**lesson, "topic": t})
+                assert sent == [] and fr["external_ai"]["data_class"] is None, ("review 1: ticked left", t, sent[:1])
+        assert not ever, ("review 1: what was kept reached the stand-in", ever[:1])
+        cp = post("/api/v1/native-ai/complete", {"prompt": "w1702: name one thing a tool library lends"})
+        assert sent and "kept_in" not in cp, ("review 1: a plain console prompt was kept", cp.get("kept_in"))
+        #    the ordinary journeys, a plain establishment and a plain ticked lesson plan still reach the stand-in
+        for dom, problem in JOURNEYS[3::4]:              # one of each domain's four (all twenty are read above)
+            j = post("/api/v1/genesis/journey", {"problem": "w1702: " + problem, "domain": dom})
+            assert sent and j["external_ai"]["data_class"] == "person_entered", (dom, problem, j["external_ai"])
+            assert j["ai_provenance"]["served_by"].get("anthropic", 0) >= 1, (problem, j["ai_provenance"]["served_by"])
+        went = post("/api/v1/genesis/establish", {**est, "concept": "w1702: a tool library's loan desk"})
+        assert sent and "carries beside its problem" not in (went.get("no_model") or {}).get("how", ""), (
+            "a plain establishment did not reach the stand-in", went.get("no_model"))
+        on = post("/api/v1/education/lesson-plan", {**lesson, "topic": "w1702 double-entry bookkeeping"})
+        assert sent and on["ai_provenance"]["served_by"] == "anthropic" and on["external_ai"]["data_class"] == (
+            "person_entered"), ("a plain ticked request was kept", on["external_ai"])
+        for _kind, _form, _t, _got, text in cases:
+            assert not [m for m in ever if text in m or _fw(text) in m], ("what was kept reached the stand-in", text)
+
+    #  NO SWITCH SET
+    _setter = "setenv(" + '"AI_ALLOW_' + 'EXTERNAL"'
+    _t = (root / "agentic_core/ai/data_class.py").read_bytes().decode("utf-8")
+    assert _setter not in _t and 'environ["AI_ALLOW_' + 'EXTERNAL"] =' not in _t, "data_class.py sets the Owner's switch"
+    spine = pathlib.Path(__file__).read_text(encoding="utf-8")
+    assert _setter not in spine[spine.index("\ndef test_w1702_"):], "this guard sets the Owner's switch"

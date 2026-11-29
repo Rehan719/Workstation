@@ -121,6 +121,74 @@ ADULT_LEARNERS_FIELD = "adult_learners_confirmed"
 #  GCSE and A-level are not on it: adults sit them too, as a grade after a preposition is not ("resit to grade 4").
 #  Whole words, any case.
 #  Like the religious-content screen it can flag, never clear: what it misses is the person's confirmation alone.
+#  W1702 (2026-11-28; the Owner's ruling 4 of 2026-11-27, and the safer reading the coordinator took for FU-1996, which
+#  W1697 closed) added the words a child or a children's setting is named by in ordinary UK English (care settings are
+#  added to CARE_HEALTH below): a nursery in the childcare sense, an after-school club, a pupil, a person under 13 to 18
+#  ("students under 18", "aged under 16", the under-eighteens), a teen and a teenage one, an infant, a baby, a newborn
+#  and a babysitter, a school year's group ("the Year 7s") or a school year with a school word after it ("Year 6
+#  maths", "Year 9 options"), a Reception teacher, intake or baseline and a child starting Reception in September, key
+#  stage 5 and a key stage by its word ("key stage two"), and a secondary or primary pupil, student, teacher or
+#  education. Each is read as written and folded, as every word of this list is (children_stage_named). Its limits,
+#  kept on purpose and said here: a nursery is read in the childcare sense unless a word beside it names plants or
+#  another kind of nursery (a plant, garden, tree or wholesale nursery, nursery stock, nursery-grown, the nursery
+#  slopes), so a plant nursery named by none of those words stays on the platform too; Reception alone is not read (a
+#  hotel's, a wedding's or a phone's reception), nor "key stage" with no number ("a key stage of the project"), nor a
+#  school year mid-text with no preposition before it and none of the words only a school uses after it (maths, phonics,
+#  homework, a nativity, a form tutor; Year 9 options; revision or mocks for Year 6 and Years 10 to 13), so "where year 2
+#  adds a van", "our Year 1 lessons learned" and "the Year 1 science milestones" are not read; a pupil is read, except
+#  the eye's (pupil dilation, pupil distance) and a pupil barrister; an infant industry, baby boomers, baby steps and a
+#  menu's baby vegetables are not children; and students named with no age are not read as under 18.
+#  W1702's review 1 (2026-11-28) added the phrasings of those words it found unread: an after-school club with up to
+#  three words before the club ("an after-school drama club"), a preteen, under the age of 16, an under-16 team or
+#  under-18 customers, the U16s, aged 18 or under and an age range that starts under 18 ("16-18 year olds"), a school
+#  year after a hyphen or with no space ("Year-7", "yr7"), by its word ("Year Six leavers") or as a short year's group
+#  ("the Y11s"), Years 7 to 13 before a word only a secondary school uses after them (students, learners, science, a
+#  language, exams, GCSEs, UCAS, work experience, leavers), Year 6 leavers, Reception parents, starters, applications
+#  and phonics, and a primary student. Its limits, said here too: a business plan's Year N before one of the school
+#  words above ("Year 2 residential income", "Year 1 writing-down allowances", "the Year 3 history of a company",
+#  "Year 2 trips sold") and a forecast's "yr1" stay on the platform, as "Y1" already did; a project's key stage named
+#  by its number ("key stage one of the rollout") stays too; an after-school word is read only before a club, care, an
+#  activity, a session, a class or a group within three words, so "after-school traffic" is not read; and baby blue
+#  or baby pink, a business's "baby", a nursery of startups, the infant phase or the infant mortality of new firms, a
+#  pupil of a master painter or a famous chef, and a teen-friendly brand guide or a teen-rated game stay on the
+#  platform too.
+#  W1702's review 2 (2026-11-28) read the forms of this list's own words that it did not read: the 11+ ("11+ exam
+#  practice", "for the 11+"), an age under 10 or in words ("the under-5s", "under-fives", "under 5s eat free", "anyone
+#  under 12", "aged under 5", "aged between 11 and 16", "aged nine", which W1261's comment above names,
+#  "six-year-olds"), the 6th form, a school year after a preposition in the plural ("for Years 5 and 6") or by its word
+#  from seven ("for Year Eleven"), two years before a school word ("Years 10 and 11 students"), an age range as a group
+#  ("for 5 to 11s"), a pre-schooler, kindergartens, a Year 6 or 7 transition, induction, intake or places, and a school
+#  year's own ("the year 9's options"). It added, on the coordinator's call on review 1's list (the Owner's ruling:
+#  keeping too much is the safe side), Ofsted, a breakfast or before-school club, the school run, a youth club, worker
+#  or team, a youth offending team and youth justice, the Scouts and the Guides; and the words for a child its own
+#  held-out set found unread: a kid, grandkids, step- and godchildren, a little girl or boy, a prep school, soft play,
+#  free school meals, a school trip, dinners, lunches or uniform, school-age, nappies, a pram or pushchair, a Junior
+#  ISA, a junior sport or league, a head teacher, a parents' evening, a parent-teacher association, a playdate, a
+#  playscheme, and a Scottish school year (P1 to P7, S1 to S6) before a school word. Its limits, kept on purpose and
+#  said here: an apprenticeship or adult-learning provider's Ofsted grade and an "Ofsted-style" framework stay on the
+#  platform; so do a cafe's breakfast club and a cafe called the Breakfast Club (a networking or business breakfast
+#  club, or one for business owners, is not read); a school run on Montessori lines (a school run by, from, as or under
+#  someone is not read); the youth team of a club and youth services for 18 to 25s; "talent Scouts" written with a
+#  capital after a lower-case word, a scout hut hired as a venue; "the kid from accounting" and a kid-friendly guide
+#  (kid gloves, kid leather, the new kid on the block and "like a kid in a sweet shop" are not read, nor the PRAM Act
+#  2025); a business that serves a children's setting or sells its goods (a school trip operator, a soft play franchise,
+#  a pram-style dog stroller, a pushchair-friendly route map, a junior golf section of an adult club, a head teacher
+#  recruitment advert); "the 11+" before any word but a count's (the 11+ years of trading is not read), and "the 11+"
+#  written last in a text is read as "the 11"; a business plan's "in years 2 and 3", "for years 7 to 10 of a lease" and
+#  "in year seven the loan is repaid" (one to six in words after a preposition are not read: "break even in year one" is
+#  among a plan's commonest phrases, and a school writes those years in figures, which are read); "a three-year-old
+#  printer" (a word age before a company, a business, a van, a car, a laptop, a building, a product and the like is not
+#  read, as "a two-year-old company"; W1261's figures, "a 3-year-old van", "a 12-year-old single malt", read every one);
+#  "a whisky aged twelve years"; "with 1-2s" before a delay; a Playdate console; an IT incident's "P1 class"; a margin
+#  "in the mid-teens" (W1261's teens; W1702's teen, a mid-teen growth rate); and "employees under 18 years' service"
+#  (W1261's under 18 years). Folded, the 11+ (its plus folds to a space), the under-5s (the hyphen folds to a space,
+#  read only before a word of a group or a price) and the Scouts (written in capitals, read folded only before a word of
+#  the movement) are not read. W1702's own lines were narrowed where review 2 found an unstated over-keep: a Reception
+#  starter after a wedding, an evening, a drinks or a buffet reception (a wedding reception's starters) and a person
+#  under 13 to 18 before a handicap or a unit (players under 18 handicap, users under 18 GB) are not read; "a new
+#  receptionist joins reception next September" still is; and a menu's baby vegetables, which W1702's limit names, are
+#  not read by their names (baby leeks, courgettes, tomatoes, onions and the like: only spinach, corn, carrots and
+#  potatoes were).
 import re as _re1261
 CHILDREN_STAGE = _re1261.compile(
     r"\b(?:ks\s?[1-4]|key\s+stage\s+[1-4]|eyfs|kindergarten|pre-?school|school\s?children|schoolkids"
@@ -137,6 +205,147 @@ CHILDREN_STAGE = _re1261.compile(
     r"|(?:infant|junior|middle|elementary|secondary)\s+schools?"
     r"|(?<!university\s)(?<!uni\s)(?<!undergraduate\s)(?:year|yr)\s*(?:[1-9]|1[0-3])\s+(?:class|classes|pupils?|children|form|group)"
     r"|under[\s-]?1[0-8](?:s|\s*years?(?:\s+old)?)|(?:aged?|ages)\s+(?:[0-9]|1[0-7])(?![0-9])"
+    #  W1702 - a nursery in the childcare sense: not one a word beside it names as plants' or another kind (the limits
+    #  are said above)
+    r"|nurser(?<!plant[\s-]nurser)(?<!plants[\s-]nurser)(?<!garden[\s-]nurser)(?<!tree[\s-]nurser)(?<!trees[\s-]nurser)"
+    r"(?<!fruit[\s-]nurser)(?<!shrub[\s-]nurser)(?<!herb[\s-]nurser)(?<!rose[\s-]nurser)(?<!forest[\s-]nurser)"
+    r"(?<!forestry[\s-]nurser)(?<!wholesale[\s-]nurser)(?<!horticultural[\s-]nurser)(?<!seedling[\s-]nurser)"
+    r"(?<!stellar[\s-]nurser)(?<!fish[\s-]nurser)(?<!coral[\s-]nurser)(?:y|ies)"
+    r"(?!(?:['\u2019]s)?[\s-]+(?:stock|plants?|grown|beds?|trays?|pots?|slopes?|grounds?|stakes)\b)"
+    #  W1702 - an after-school club (its review 1: up to three words before the club, "an after-school drama club"), a
+    #  pupil (not the eye's, nor a pupil barrister), a person under 13 to 18
+    r"|after[\s-]?school\s+(?:[a-z'\u2019]+[\s-]+){0,3}?(?:clubs?|care|childcare|provision|activit(?:y|ies)"
+    r"|programmes?|programs?|sessions?|tutoring"
+    r"|tuition|classes|groups?|pick[\s-]?ups?)|pupil(?![\s-]+(?:barristers?|dilation|distance)\b)"
+    r"|(?:students?|pupils?|learners?|apprentices?|trainees?|young\s+people|people|anyone|users?|customers?|players?"
+    r"|participants?|applicants?|members?|workers?|employees?|staff|visitors?|volunteers?|candidates?|girls|boys)\s+"
+    r"(?:(?:who\s+are|aged?)\s+)?(?:under|below|younger\s+than)\s+(?:1[3-8]|thirteen|fourteen|fifteen|sixteen"
+    r"|seventeen|eighteen)(?![0-9])(?!\s*(?:months?|weeks?|days?|hours?|minutes?|%|per\s?cent|handicaps?|kg|km"
+    r"|miles?|metres?|feet|foot|ft|stone|pounds?|gb|mb|tb|items?|orders?|points?|stars?)\b)"
+    r"|(?:aged?|ages)\s+(?:under|below)\s+(?:1[0-8]|eighteen|sixteen)(?![0-9])|under[\s-]?(?:eighteens?|sixteens?)"
+    #  W1702's review 1 - under the age of 18 or younger, an under-16 team or under-18 customers, the U16s, aged 18 or
+    #  under, and an age range that starts under 18 ("16-18 year olds")
+    r"|under\s+the\s+age\s+of\s+(?:1[0-8]|[1-9]|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen"
+    r"|eighteen)(?![0-9])(?!\s*(?:months?|weeks?|days?)\b)"
+    r"|under[\s-]1[0-8][\s-]+(?:teams?|squads?|sides?|leagues?|football|rugby|netball|hockey|cricket|basketball"
+    r"|swimming|players?|customers?|users?|members?|students?|learners?|girls|boys|age\s+groups?|groups?|sections?"
+    r"|tickets?|passes|fares?|discounts?)|u-?1[0-8]s|u-?1[0-8][\s-]+(?:teams?|squads?|sides?|players?|leagues?|girls"
+    r"|boys)|(?:aged?|ages)\s+(?:1[0-8]|[0-9])\s+(?:or|and)\s+(?:under|below|younger)"
+    r"|(?:[0-9]|1[0-7])\s*(?:-|to|\u2013|\u2014)\s*(?:[0-9]|1[0-9]|2[0-5])[\s-]*years?[\s-]*olds?"
+    #  W1702 - a teen (its review 1: a preteen too), an infant (not an infant industry), a newborn, a babysitter, a baby
+    #  (not baby boomers, baby steps or a menu's baby vegetables)
+    r"|teen|teenaged?|pre-?teens?|infant(?![\s-]+industr(?:y|ies)\b)|new[\s-]?borns?|babysit(?:s|ters?|ting)?|babysat"
+    r"|bab(?:y|ies)(?![\s-]+(?:boom(?:ers?|s)?|steps?|grand|spinach|corn|carrots?|potatoes|leaf|leaves|gem|plum"
+    r"|back\s+ribs?|bonds?|vegetables?|veg|new\s+potatoes|potato|leeks?|beets?|beetroots?|courgettes?|tomato(?:es)?"
+    r"|onions?|kale|sweetcorn|aubergines?|peppers?|turnips?|squid|octopus|artichokes?|fennel|asparagus|chard"
+    r"|cucumbers?|marrows?|cabbages?|cauliflowers?|broccoli|sprouts?|shallots?|figs?|pineapples?|bananas?|lettuces?"
+    r"|cos|rocket)\b)"
+    #  W1702 - a school year's group, or a school year with a school word after it; Reception with a school word (its
+    #  review 1: the year after a hyphen or with no space, "Year-7", "yr7"; by its word, "Year Six leavers"; a short
+    #  year's group, "the Y11s"; Years 7 to 13 before a word only a secondary school uses after them, "Year 11
+    #  students", "Year 12 UCAS"; Year 6 leavers; Reception parents, starters, applications and phonics)
+    r"|(?:year(?<!university\syear)(?<!uni\syear)(?<!undergraduate\syear)|yr(?<!university\syr)(?<!uni\syr)"
+    r"(?<!undergraduate\syr))[\s-]*(?:[1-9]|1[0-3])s|y(?:[1-9]|1[0-3])s"
+    r"|yr(?:[1-9]|1[0-3])|year[\s-]+(?:ones|twos|threes|fours|fives|sixes|sevens|eights|nines|tens|elevens|twelves"
+    r"|thirteens)"
+    r"|(?:year(?<!university\syear)(?<!uni\syear)(?<!undergraduate\syear)|yr(?<!university\syr)(?<!uni\syr)"
+    r"(?<!undergraduate\syr))[\s-]*(?:[1-9]|1[0-3]|one|two|three|four|five|six"
+    r"|seven|eight|nine|ten|eleven|twelve|thirteen)\s+(?:maths?|english|history"
+    r"|geography|phonics|spellings?|reading|writing|homework|teachers?|kids|parents|assembl(?:y|ies)|nativity"
+    r"|playground|worksheets?|curriculum|residential|trips?|form\s+tutors?|tutor\s+groups?)"
+    r"|(?:year|yr)[\s-]*(?:9|nine)\s+options|(?:year|yr)[\s-]*(?:6|six|1[0-3]|ten|eleven|twelve|thirteen)\s+"
+    r"(?:revision|mocks?)"
+    r"|(?:year(?<!university\syear)(?<!uni\syear)(?<!undergraduate\syear)|yr(?<!university\syr)(?<!uni\syr)"
+    r"(?<!undergraduate\syr))[\s-]*(?:[7-9]|1[0-3]|seven|eight|nine|ten|eleven"
+    r"|twelve|thirteen)\s+(?:students?|learners?|science|french|spanish|german|languages|exams?|gcses?|ucas"
+    r"|work\s+experience|leavers?)|(?:year|yr)[\s-]*(?:6|six)\s+leavers?"
+    r"|reception(?<!wedding\sreception)(?<!evening\sreception)(?<!drinks\sreception)(?<!buffet\sreception)"
+    r"\s+(?:teachers?|age|aged|intake|baseline"
+    r"|kids|admissions?|classrooms?|parents|starters|applications?"
+    r"|phonics)"
+    r"|(?:start(?:s|ing|ed)?|join(?:s|ing|ed)?)\s+reception\s+(?:in\s+september|this\s+(?:year|september|autumn)"
+    r"|next\s+(?:year|september|autumn))"
+    #  W1702 - key stage 5 and a key stage by its word; a secondary or primary pupil, student, teacher or education
+    r"|ks\s?5|key\s+stages?\s+(?:[1-5]|one|two|three|four|five)"
+    r"|(?<!post[\s-])secondary[\s-]+(?:students?|age|aged|children|kids|teachers?|education|schoolers?|pupils?)"
+    r"|primary[\s-]+(?:teachers?|kids|students?|education|schoolers?)"
+    #  W1702's review 2 - the forms of words this list already claims that it did not read: the 11+ before an exam word
+    #  or after "the", an age under 10 or written in words ("the under-5s", "under-fives", "under 5s go free", "anyone
+    #  under 12", "aged under 5", "aged between 11 and 16", "aged nine", "six-year-olds"), the 6th form, a school year
+    #  after a preposition in the plural ("for Years 5 and 6") or by its word from seven ("for Year Eleven"), two school
+    #  years before a school word ("Years 10 and 11 students"), an age range as a group ("for 5 to 11s"), a
+    #  pre-schooler, kindergartens, a Year 6 or 7 transition, induction, intake, admissions or places, and a school
+    #  year's own before a school word ("the year 9's options")
+    r"|11\s?\+[\s-]*(?:exams?|tests?|tutor(?:s|ing)?|tuition|papers?|results?|prep|preparation|practice|mocks?"
+    r"|revision|entry|places?|classes|courses?|candidates?|success|passes)"
+    r"|the\s+11(?=\s?\+(?![\s-]*(?:years?|yrs?|months?|staff|employees|people|engineers|locations|sites|stores"
+    r"|shops|countries|clients|customers|members|users|products|brands)\b))"
+    r"|under-[1-9]s|under[\s-]?(?:ones|twos|threes|fours|fives|sixes|sevens|eights|nines|tens|elevens|twelves"
+    r"|thirteens|fourteens|fifteens|seventeens)"
+    r"|under\s?[1-9]s\s+(?:go\s+free|free|eat\s+free|groups?|sessions?|classes|clubs?|football|rugby|swimming|teams?"
+    r"|players?|play|sections?|areas?|rooms?|menus?|prices?|tickets?)"
+    r"|(?:students?|pupils?|learners?|people|anyone|users?|customers?|players?|participants?|members?|visitors?"
+    r"|girls|boys|guests?|passengers?|riders?|swimmers?|diners?)\s+(?:(?:who\s+are|aged?)\s+)?(?:under|below"
+    r"|younger\s+than)\s+(?:[1-9]|1[0-2]|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)(?![0-9])"
+    r"(?!\s*(?:months?|weeks?|days?|hours?|hrs?|minutes?|mins?|seconds?|secs?|%|per\s?cent|handicaps?|kg|kilos?"
+    r"|km|miles?|metres?|meters?|feet|foot|ft|stone|pounds?|grams?|gb|mb|tb|items?|orders?|points?|stars?)\b)"
+    r"(?!\s*years?\b(?!\s+old))"
+    r"|a(?<![\u00ad\u200b-\u200d\u2060\ufeff\u0300-\u036f]a)(?:ged?|ges)"
+    r"\s+(?:under|below)\s+(?:[1-9]|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve"
+    r"|thirteen|fourteen|fifteen|seventeen)(?![0-9])(?!\s*(?:months?|weeks?|days?)\b)"
+    r"|a(?<![\u00ad\u200b-\u200d\u2060\ufeff\u0300-\u036f]a)(?:ged?|ges)"
+    r"\s+(?:between|from)\s+(?:[0-9]|1[0-7]|one|two|three|four|five|six|seven|eight|nine|ten|eleven"
+    r"|twelve|thirteen|fourteen|fifteen|sixteen|seventeen)(?![0-9])(?!\s*(?:months?|weeks?|days?)\b)"
+    r"|(?:a(?<![\u00ad\u200b-\u200d\u2060\ufeff\u0300-\u036f]a)(?:ged|ges)"
+    r"|(?:at|from|by|until|till|to|over|around|about)\s+age)\s+(?:one|two|three|four|five|six|seven"
+    r"|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen)(?![\s-]+(?:months?|weeks?|days?)\b)"
+    r"|(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen"
+    r"|seventeen)[\s-]+years?[\s-]+olds?(?![\s-]+(?:compan(?:y|ies)|business(?:es)?|firms?|start-?ups?|brands?"
+    r"|vans?|cars?|laptops?|machines?|boilers?|roofs?|buildings?|propert(?:y|ies)|houses?|vehicles?|fleets?"
+    r"|equipment|software|systems?|websites?|apps?|accounts?|contracts?|polic(?:y|ies)|loans?|bonds?|wines?"
+    r"|whiske?y|whiskies|cheeses?|trees?|vines?|horses?|dogs?|cats?|products?|stock|servers?|phones?|bikes?)\b)"
+    r"|6th[\s-]+form(?:ers?|s)?|(?:for|with|to|in|teaching)\s+years\s*(?:[1-9]|1[0-3])(?![0-9])"
+    r"|(?:for|with|to|in|teaching)\s+(?:year|yr)\s+(?:seven|eight|nine|ten|eleven|twelve|thirteen)"
+    r"(?!\s+(?:of|months?)\b)"
+    r"|years[\s-]*(?:[1-9]|1[0-3])\s*(?:and|to|&|-|\u2013)\s*(?:[1-9]|1[0-3])\s+(?:students?|pupils?|learners?"
+    r"|children|kids|classes|parents|teachers?|maths|english|science|homework)"
+    r"|(?:for|with)\s+(?:[1-9]|1[0-7])\s*(?:-|to|\u2013)\s*(?:[1-9]|1[0-7])s"
+    r"|pre[\s-]?schoolers?|pre[\s-]?schools?|kindergartens|playdates?|play-dates?|play[\s-]?schemes?"
+    r"|(?:year|yr)[\s-]*(?:6|six|7|seven)\s+(?:transition|induction|intake|admissions?|places?|applications?"
+    r"|offers?)"
+    r"|(?:year|yr)[\s-]*(?:[1-9]|1[0-3])['\u2019]s\s+(?:options|homework|teachers?|parents|class|classes"
+    r"|form\s+tutors?|tutor\s+groups?|trips?|assembl(?:y|ies)|nativity|sats|leavers?)"
+    #  W1702's review 2 - the coordinator's call on review 1's list (the Owner's ruling: keeping too much is the safe
+    #  side): Ofsted, a breakfast club or a before-school club, the school run, a youth club, worker or team, a youth
+    #  offending team, youth justice and young offenders, the Scouts and the Guides; and the words for a child review
+    #  2's held-out set found unread: a kid, grandkids, step- and godchildren, a little girl or boy, a prep school, soft
+    #  play, free school meals, a school trip, a school's dinners, lunches or uniform, school-age, nappies, a pram or a
+    #  pushchair, a Junior ISA, a junior sport or league, a head teacher, a parents' evening, a parent-teacher
+    #  association, a playdate, a playscheme, and a Scottish school year (P1 to P7, S1 to S6) before a school word
+    r"|ofsted|breakfast(?<!business\sbreakfast)(?<!networking\sbreakfast)(?<!businesses\sbreakfast)"
+    r"[\s-]+clubs?(?![\s-]+(?:networking|for\s+(?:business(?:es)?|local\s+business(?:es)?|traders|entrepreneurs"
+    r"|professionals|members))\b)"
+    r"|before[\s-]?school\s+(?:clubs?|care|childcare|provision|sessions?)"
+    r"|school-runs?|(?:the|a|on|doing|morning|afternoon|my|our|daily|weekly)\s+school\s+runs?(?![\s-]+(?:by|from"
+    r"|as|under|independently|privately|jointly)\b)"
+    r"|youth\s+(?:clubs?|workers?|work|centres?|centers?|services?|groups?|leagues?|teams?|squads?|football|rugby"
+    r"|offending|offenders?|justice|courts?|panels?)|young\s+offenders?"
+    r"|(?-i:Scouts(?<=[a-z,;:]\sScouts))"
+    r"|scout(?:s|ing)?\s+(?:groups?|troops?|huts?|leaders?|camps?|association|movement"
+    r"|packs?|jamborees?|badges?|units?|sections?|halls?)|(?:cub|beaver|sea|explorer|boy|girl)[\s-]+scouts?"
+    r"|cubs\s+and\s+scouts|beavers,?\s+cubs|girl[\s-]?guid(?:es|ing)|brownies\s+and\s+guides|rainbows,?\s+brownies"
+    r"|(?<!like\s)(?:(?:my|our|your|their|his|her)|a|the|each|every)\s+kid(?:['\u2019]s)?(?![\s-]+(?:gloves?|leather"
+    r"|goats?|skin|suede|mohair)\b)(?!\s+on\s+the\s+block)|kidd(?:ies|ie|os?)"
+    r"|grand[\s-]?kids?|grand(?:sons?|daughters?)|step[\s-]?(?:sons?|daughters?|child(?:ren)?|kids?)"
+    r"|god(?:sons?|daughters?|child(?:ren)?)|(?:my|our|your|their|his|her)\s+little\s+(?:girls?|boys?|ones?)"
+    r"|prep[\s-]+schools?|soft[\s-]+play|free\s+school\s+meals|school\s+(?:trips?|dinners|lunch(?:es)?|uniforms?)"
+    r"|school[\s-]age(?:d)?|napp(?:y|ies)|prams?(?![\s-]+act\b)|pushchairs?|junior\s+isas?|jisas?"
+    r"|junior\s+(?:football|rugby|netball|cricket|hockey|tennis|swimming|golf|chess|gymnastics|athletics|leagues?"
+    r"|sections?)"
+    r"|head[\s-]?teachers?|head(?:masters?|mistress(?:es)?)|parents['\u2019]?\s+evenings?"
+    r"|parent[\s-]+teachers?\s+(?:associations?|meetings?|conferences?|evenings?)"
+    r"|p[1-7]\s+(?:class|classes|teachers?|pupils?|children|kids|parents|homework|transition|intake)"
+    r"|s[1-6]\s+(?:pupils?|children|kids|parents|homework|transition|options|prelims?)"
     r"|(?:[0-9]|1[0-7])[\s-]*years?[\s-]*olds?)\b"
     r"|\A\s*(?:year|yr|grade)\s*(?:[1-9]|1[0-3])\b", _re1261.IGNORECASE)
 
@@ -390,6 +599,61 @@ def kept_here(why: Optional[str]) -> Iterator[None]:
 #  business text about a care home's rota stays on the platform too. "Health and safety", "customer care" and a
 #  system's "health check" are not on it. Like the religious-content screen it can flag, never clear. Its second review
 #  added childcare and special needs.
+#  W1702 (2026-11-28; the Owner's ruling 4 of 2026-11-27, and the safer reading the coordinator took for FU-1996, which
+#  W1697 closed) added the care settings and services ordinary UK English names: a crèche, daycare or day care, a
+#  childminder and childminding, wraparound care, fostering by a word of care or family after it (a foster carer,
+#  foster parents, a fostering agency or panel) or beside adoption, SEND and SEN (special educational needs and
+#  disabilities) written in capitals, or before a word of their provision in any case (SEND provision, the SEND code of
+#  practice, SEN support), learners or students with SEND, a SENCO, an EHCP or EHC plan, home care, and the NHS by a
+#  word of a person's care after it (an NHS appointment, waiting list, number, dentist or trust) or as treatment on, by
+#  or through the NHS. Each is read as written and folded, as every word of this list is (care_health_named). Its
+#  limits, kept on purpose and said here: "foster" alone is ordinary English ("to foster innovation") and is not read;
+#  SEND written in capitals is read wherever it stands, so an all-capitals "SEND" that means the verb (a SEND button)
+#  stays on the platform too, while SEND written in full-width letters or with a hidden character inside it, which the
+#  fold reads as the lower-case verb, is read only before a word of its provision; "home care" is read in every sense,
+#  so a household-goods "home care" range stays on the platform too; and the NHS named as a setting alone ("public
+#  sector, NHS, charity or graduate scheme", the employment tool's own instruction, which the rule reads as a domain
+#  tool's instruction) is not read, or every employment application would stay on the platform.
+#  W1702's review 1 (2026-11-28) added a SENDCo, the NHS's own and NHS-funded care, NHS dental, physio and maternity
+#  care, fostering providers, charities and social workers, and the words its brief named that neither list read: a
+#  midwife and midwifery, care before or after a birth (antenatal, postnatal, prenatal, perinatal, neonatal), CAMHS,
+#  A&E and accident and emergency, therapy written with its kind joined to it (physiotherapy, psychotherapy,
+#  chemotherapy, radiotherapy) and a physio, a playgroup, an au pair and a nanny. Its limits, said here too: a word of a
+#  person's care after the NHS is read wherever it stands, so an NHS trust, NHS services or the NHS app named in a
+#  tender or a job application stays on the platform, as does "moving from the NHS to the private sector"; the verb
+#  send before a word of SEND's provision ("suppliers send needs lists") and a text written in capitals that holds the
+#  verb ("PLEASE SEND THE INVOICE") stay too; the verb foster before a word of family ("policies that foster
+#  family-friendly workplaces") stays too; A&E is read as written (a full-width ampersand folds to a space, so it is
+#  not read folded); and the nanny state, a nanny goat and a natal chart are not read.
+#  W1702's review 2 (2026-11-28) read the forms of this list's own words that it did not read: a care word joined by a
+#  hyphen ("care-home staff"), health-care, social-care, special-needs, sick-pay and off-sick, GPs, hospitalised, a
+#  counsellor, diabetics and epileptics, cancers, miscarriages, addictions, suicides, self-harming and caregiving. It
+#  added, on the coordinator's call on review 1's list, a dentist and dental care, the menopause, a stroke in its health
+#  sense, a hearing aid, hearing loss, a hearing test or loop, asthma and an inhaler, dyspraxia and dyscalculia, and a
+#  maternity unit, ward or service; and the words for care or health its own held-out set found unread: chemo, IVF and
+#  fertility treatment, a fit note and a sick day, a hip or knee replacement, a blood test, long Covid, a care agency,
+#  provider, sector, workforce or staff, the CQC, an optician or an eye test, conditions by their names (arthritis,
+#  multiple sclerosis, Parkinson's, cerebral palsy, Down's syndrome, cystic fibrosis, sickle cell, osteoporosis,
+#  fibromyalgia, OCD, PTSD, bipolar disorder, schizophrenia, psychosis, anorexia, bulimia), a heart attack and cardiac
+#  care, rehab, a paramedic, social work, a vaccination or a flu jab, a podiatrist, chiropodist, chiropractor,
+#  osteopath, audiologist or dietitian, an ambulance, a doula, a pharmacy, insulin, a mobility aid or scooter, a
+#  stairlift and a surgeon. Its limits, kept on purpose and said here: a stroke is read only in its health sense (after
+#  "had", "suffered", "after", "following" or "since" a stroke, or before a word of its care: survivors, recovery, a
+#  unit, a ward, patients, risk), so a stroke of luck or genius, "at a stroke", a two-stroke engine, a brush stroke, a
+#  rowing stroke rate, stroke play and a heat stroke risk assessment are not read; GPs is read as written in capitals
+#  and a small s, so a GPS is not read, and GPs folded from full-width letters is not read either; a maternity leave or
+#  statutory maternity pay is not read (an ordinary payroll and HR text: a person's pregnancy is read by its own words);
+#  a customer, client, pet, skin, hair, nail, car, lawn, garden, beauty or self care agency, provider or staff is not
+#  read; ambulance chasers, miscarriages of justice, Parkinson's law and a tree surgeon are not read (W1508's
+#  miscarriage still reads "a miscarriage of justice", and its surgery a vet's or a tree surgery). Kept on the platform,
+#  the safe side: an HR menopause or vaccination policy, a CRM for dentists or a chain of pharmacies, a pharmacy-grade
+#  packaging supplier, a cardiac monitor distributor, a private ambulance hire firm, an inhaler recycling scheme, an eye
+#  care brand, an eye test in a fleet policy, a care sector market report, a social work degree course and a social
+#  worker's CV, a menopause-friendly uniform range, "a vaccine for inbox overload", "a bit OCD about spreadsheets",
+#  "nearly gave me a heart attack", "a psychotic boss", a counsellor in the legal or financial sense, "a cancerous
+#  culture", and an A & E written for sections A and E of a form (review 1's A&E).
+#  W1702's own daycare was narrowed where review 2 found an unstated over-keep: a dog's, a doggy or a pet's day care,
+#  and a day care for dogs or pets, are not read.
 CARE_HEALTH = _re1261.compile(
     r"\b(?:care\s+(?:plans?|homes?|packages?|needs|workers?|assessments?|settings?|leavers?|recipients?)"
     r"|social\s+care|(?:personal|nursing|residential|domiciliary|respite|palliative|elderly|dementia|foster|kinship)\s+care"
@@ -403,6 +667,84 @@ CARE_HEALTH = _re1261.compile(
     r"|alzheimer(?:'s|’s|s)?|depression|anxiety\s+disorders?|panic\s+attacks?|eating\s+disorders?"
     r"|therap(?:y|ies|ist|ists)|counsell?ing|patients?|hospitals?|clinical|gp|general\s+practitioners?"
     r"|safeguarding|vulnerable\s+adults?|wheelchairs?|pregnan(?:t|cy|cies)|miscarriage|injur(?:y|ies|ed)|cancer"
+    #  W1702 - childcare settings; fostering by a word of care or family after it, or beside adoption (the limits are
+    #  said above)
+    r"|creches?|day(?<!dog\sday)(?<!dogs\sday)(?<!doggy\sday)(?<!doggie\sday)(?<!pet\sday)(?<!pets\sday)"
+    r"(?<!canine\sday)(?<!dog-day)(?<!doggy-day)[\s-]?cares?(?![\s-]+(?:for|centres?\s+for)\s+(?:dogs|pets|puppies)\b)"
+    r"|child[\s-]?mind(?:ers?|ing)|wrap[\s-]?around\s+(?:care|childcare|provision)"
+    r"|foster(?:ing|ed)?[\s-]+(?:carers?|parents?|families|family|homes?|placements?|agenc(?:y|ies)|services?|panels?"
+    r"|allowances?|children|child|kids|siblings?|mums?|mothers?|dads?|fathers?|households?|assessments?|providers?"
+    r"|charit(?:y|ies)|social\s+workers?|support\s+workers?)"
+    r"|(?:fostering|foster\s+care)\s+(?:(?:and|or|&)\s+)?adoption|adoption\s+(?:(?:and|or|&)\s+)?fostering"
+    #  W1702 - special educational needs and disabilities: SEND and SEN in capitals, or before a word of their provision
+    #  (its review 1: a SENDCo too)
+    r"|(?-i:SEND?)|send?cos?|send\s+(?:provision|code\s+of\s+practice|tribunals?|sufficiency|reforms?|co-?ordinators?"
+    r"|needs)|sen\s+(?:support|provision|pupils?|children|learners?|register|code\s+of\s+practice|needs|units?"
+    r"|departments?|co-?ordinators?)|(?:learners?|students?|pupils?|children|young\s+people|kids)\s+with\s+(?:send|sen)"
+    #  W1702 - an EHCP, home care, and the NHS by a word of a person's care after it or as treatment through it (its
+    #  review 1: the NHS's own, NHS-funded care, and NHS dental, physio and maternity care)
+    r"|ehcps?|ehc\s+(?:plans?|needs\s+assessments?)|home[\s-]?care"
+    r"|nhs(?:['\u2019]s)?(?:[\s-]+funded)?[\s-]+(?:appointments?|waiting[\s-]+(?:lists?|times?)|waits?|numbers?"
+    r"|records?|treatments?|referrals?|dentists?|dental|physio(?:therapy)?|maternity"
+    r"|dentistry|patients?|app|111|scans?|operations?|care|prescriptions?|letters?|continuing\s+healthcare|trusts?"
+    r"|hospitals?|clinics?|services?|surgery|surgeries|health\s+checks?|screening|vaccinations?|jabs?)"
+    r"|(?:on|via|through|from|by|under|using)\s+the\s+nhs"
+    #  W1702's review 1 - the words its brief named that neither list read: a midwife and midwifery, care before or
+    #  after a birth, CAMHS, A&E and accident and emergency; therapy written with its kind joined to it
+    #  (physiotherapy, psychotherapy, chemotherapy, radiotherapy) and a physio; a playgroup, an au pair and a nanny (not
+    #  the nanny state or a nanny goat)
+    r"|midwi(?:fe|ves|fery)|(?:ante|post|pre|peri|neo)[\s-]?natal|camhs|a\s?&\s?e|accident\s+(?:and|&)\s+emergency"
+    r"|(?:physio|psycho|chemo|radio)therap(?:y|ies|ists?)|physios?|play-?groups?|au[\s-]pairs?"
+    r"|nann(?:y|ies)(?![\s-]+(?:state|goats?)\b)"
+    #  W1702's review 2 - the forms of words this list already claims that it did not read: a care word joined by a
+    #  hyphen ("care-home staff"), health-care, social-care, special-needs, sick-pay and off-sick, GPs (in capitals as
+    #  written, so a GPS is not read), hospitalised, a counsellor, diabetics and epileptics, cancers, miscarriages (not
+    #  of justice), addictions, suicides, self-harming and caregiving
+    r"|care-(?:plans?|homes?|packages?|needs|workers?|assessments?|settings?|leavers?|recipients?)"
+    r"|health-care|social-care|special-(?:educational-)?needs|sick-(?:leave|pay|notes?)|off-sick|(?-i:GPs)"
+    r"|hospitali[sz](?:ed|ation|ations)|counsell?ors?|diabetics|epileptics|cancers|cancerous"
+    r"|miscarriages(?!\s+of\s+justice)|miscarried|addictions|suicides|self[\s-]+harm(?:ing|ed|s)|care[\s-]?giving"
+    #  W1702's review 2 - the coordinator's call on review 1's list: a dentist and dental care, the menopause, a stroke
+    #  in its health sense, a hearing aid, hearing loss, a hearing test or loop, asthma and an inhaler, dyspraxia and
+    #  dyscalculia, a maternity unit, ward or service; and the words for care or health review 2's held-out set found
+    #  unread: chemo, IVF and fertility treatment, a fit note and a sick day, a hip or knee replacement, a blood test,
+    #  long Covid, a care agency, provider, sector or workforce, the CQC, an optician or an eye test, conditions by
+    #  their names (arthritis, multiple sclerosis, Parkinson's, cerebral palsy, Down's syndrome, cystic fibrosis, sickle
+    #  cell, osteoporosis, fibromyalgia, OCD, PTSD, bipolar disorder, schizophrenia, psychosis, anorexia, bulimia), a
+    #  heart attack and cardiac care, rehab, a paramedic, social work, a vaccination or a flu jab, a podiatrist,
+    #  chiropodist, chiropractor, osteopath, audiologist or dietitian, an ambulance, a doula, a pharmacy, insulin, a
+    #  mobility aid or scooter, a stairlift, a surgeon (not a tree surgeon)
+    r"|dentists?|dentistry|dental\s+(?:practices?|surger(?:y|ies)|care|treatments?|appointments?|check[\s-]?ups?"
+    r"|nurses?|hygienists?|implants?|work|records?|plans?|clinics?|patients?|health|problems?|pain|visits?|braces)"
+    r"|orthodont(?:ists?|ics|ic)|(?:peri|post)[\s-]?menopaus(?:e|al)|menopaus(?:e|al)"
+    r"|(?:had|has|have|having|suffered|suffers|suffering|after|following|since|survived|recovering\s+from"
+    r"|recovery\s+from)\s+(?:a\s+)?(?:mini[\s-]?)?strokes?(?!\s+of\b)"
+    r"|(?:mini[\s-]?)?stroke(?<!heat\sstroke)(?<!sun\sstroke)s?[\s-]+(?:survivors?|recovery|rehab(?:ilitation)?"
+    r"|units?|wards?"
+    r"|patients?|care|services?|nurses?|risk|association|clinics?|symptoms|victims?|sufferers?)|mini[\s-]?strokes?"
+    r"|hearing[\s-]+(?:aids?|loss|impair(?:ed|ments?)|tests?|loops?)|hard\s+of\s+hearing|asthma(?:tics?)?|inhalers?"
+    r"|dysprax(?:ia|ic)|dyscalcul(?:ia|ic)"
+    r"|maternity\s+(?:units?|wards?|services?|care|hospitals?|clinics?|appointments?|nurses?|teams?|scans?)"
+    r"|chemo|ivf|in[\s-]?vitro\s+fertili[sz]ation|infertility|fertility\s+(?:clinics?|treatments?|issues|problems?"
+    r"|tests?|specialists?)|fit[\s-]+notes?|sick[\s-]+days?|(?:hip|knee|joint)\s+replacements?"
+    r"|blood\s+(?:tests?|pressure|sugar|transfusions?|donors?|donations?|samples?)|long[\s-]+covid"
+    r"|care(?<!customer\scare)(?<!client\scare)(?<!pet\scare)(?<!skin\scare)(?<!hair\scare)(?<!nail\scare)"
+    r"(?<!car\scare)(?<!lawn\scare)(?<!garden\scare)(?<!beauty\scare)(?<!self[\s-]care)\s+(?:agenc(?:y|ies)|providers?"
+    r"|sector|workforce|staff|compan(?:y|ies))"
+    r"|cqc|care\s+quality\s+commission|opticians?|optometr(?:y|ists?)|eye\s+(?:tests?|examinations?|clinics?"
+    r"|hospitals?|conditions?|drops|surgery|care)"
+    r"|arthriti(?:s|c)|rheumat(?:ism|oid)|osteoporosis|fibromyalgia|multiple\s+sclerosis"
+    r"|parkinson['\u2019]?s(?!\s+laws?\b)|cerebral\s+palsy|down['\u2019]?s\s+syndrome|cystic\s+fibrosis"
+    r"|sickle[\s-]+cell|motor\s+neurone"
+    r"|ocd|obsessive[\s-]+compulsive|ptsd|post[\s-]?traumatic\s+stress|bipolar\s+disorder|schizophreni(?:a|c)"
+    r"|psychos(?:is|es)|psychotic|anorexi(?:a|c)|bulimi(?:a|c)"
+    r"|heart\s+(?:attacks?|failure|surgery|conditions?)|cardiac|rehab(?:ilitation)?\s+(?:clinics?|centres?|centers?"
+    r"|facilit(?:y|ies)|programmes?|programs?|units?|wards?)|(?:drug|alcohol|addiction|physical|cardiac|injury)\s+"
+    r"rehab(?:ilitation)?|in\s+rehab|paramedics?|social\s+work(?:ers?)?"
+    r"|vaccinat(?:ions?|ed|ing)|vaccines?|immuni[sz]ations?|flu\s+(?:jabs?|shots?)"
+    r"|podiatr(?:y|ists?)|chiropod(?:y|ists?)|chiropract(?:ors?|ic)|osteopath(?:s|y|ic)?|audiologists?"
+    r"|dieti(?:c|t)ians?|ambulances?(?![\s-]+chas(?:ers?|ing)\b)|doulas?|pharmac(?:y|ies|ists?)"
+    r"|insulin|mobility\s+(?:aids?|scooters?)|stair[\s-]?lifts?|surgeon(?<!tree\ssurgeon)(?<!tree-surgeon)s?"
     r"|diabet(?:es|ic)|epilep(?:sy|tic)|surgery|diseases?|self[\s-]+harm|suicid(?:e|al)|addiction|substance\s+misuse)\b",
     _re1261.IGNORECASE)
 
