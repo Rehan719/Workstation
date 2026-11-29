@@ -69998,7 +69998,9 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     "scripts/fix_rule_check.py",
                     #  W1737 (P5.10 clause 1) - the read census refuses a walk that examined nothing, and a root
                     #  that is not empty
-                    "scripts/read_census.py"]
+                    "scripts/read_census.py",
+                    #  W1790 (M20, round 1790) - the audit calibration's rates refuse a record that examined nothing
+                    "scripts/audit_calibration.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -70044,7 +70046,9 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         "scripts/tester_act.py": "what a persona agent runs, one step per call",
         "scripts/tester_replay.py": "re-runs a recorded pass in a fresh sandbox (refuses a record it cannot replay)",
         "scripts/tester_findings.py": "judges a pass's candidates (refuses a judge with no replay record)",
-        "scripts/tester_passes.py": "the passes' ledger and the Owner's report"}
+        "scripts/tester_passes.py": "the passes' ledger and the Owner's report",
+        #  W1676b (M20, round 1790)
+        "scripts/tester_live.py": "the live pass's gate, session and re-send (refuses a live check that does not allow)"}
     _tracked = _sp.run(["git", "ls-files", "scripts/*.py", "scripts/round_tools/*.py", "scripts/*.mjs"],
                        cwd=_root, capture_output=True, text=True, check=True).stdout.split()
     assert _tracked, "git listed no scripts, so the census examined nothing"
@@ -83079,7 +83083,10 @@ def test_w977_p522_the_final_audits_workflow_is_handed_the_census_and_joined_int
     wf = (root / "scripts/workflows/fidelity_audit_final.js").read_text(encoding="utf-8")
     driven = (root / "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts").read_text(encoding="utf-8")
     assert "import source from '../../../../scripts/workflows/fidelity_audit_final.js?raw';" in driven
-    assert "name: 'fidelity-audit-final'" in wf and "return { measured_commit: HEAD, date: DATE, configuration: CONFIGURATION, slices }" in wf
+    #  CHANGED ON PURPOSE by W1790 (merged round M20, round 1790, 2026-11-29): the record also says whether it is
+    #  counted, whether it is a calibration (pass 0) and the instrument's digest, which the gate and check-run read
+    assert "name: 'fidelity-audit-final'" in wf and ("return { measured_commit: HEAD, date: DATE, configuration: "
+                                                    "CONFIGURATION, slices, counted: COUNTED,") in wf
     vite = (root / "apps/workstation-superapp/vite.config.js").read_text(encoding="utf-8")
     assert "src/audit/FidelityAuditFinal.test.ts drives the final audit's workflow script" in vite
     assert "include: ['src/**/*.test.{ts,tsx}']," in vite
@@ -144878,3 +144885,775 @@ def test_w1764_the_genome_ledger_keeps_each_mutation_and_its_chain_is_checked_wh
     rows = [x for x in reg["items"] if isinstance(x, dict) and str(x.get("title", "")).startswith(
         "Each block of the genome ledger holds the genome as one dictionary shared with every later block")]
     assert len(rows) == 1 and (rows[0]["status"] == "open" or rows[0].get("closed_by") == "W1769"), rows
+
+
+# ── M20 (merged round 1790, "The testers 2 and the audit kit": W1676b, W1790, W1791; one guard per brief) ──────────────
+def _m20_live_ledger(tp, commits, dates=("2026-12-20", "2026-12-21"), dry=(True, True)):
+    """A planted ledger: two sandbox passes (dry or not) at the given commits, and every tester calibrated for the
+    planted digests."""
+    from agentic_core.auth import testers
+    digests = {r["id"]: {"set": "m20-set", "brief": f"m20-brief-{r['id']}", "harness": "m20-harness"}
+               for r in testers.TESTER_ROLES}
+    doc = tp.empty()
+    doc["calibrations"].append({"date": "2026-12-19", "pass": 0, "commit": commits[0], "configuration": "stand-in",
+                                "complete": True, "roles": {k: {"meets_bar": True, "held_to": v}
+                                                            for k, v in digests.items()}})
+    for i, (c, d, ok) in enumerate(zip(commits, dates, dry)):
+        doc["passes"].append({"pass": i + 1, "date": d, "commit": c, "configuration": "stand-in", "complete": True,
+                              "dry": ok, "countable": True, "serious": [], "findings": [], "testers": {}})
+    return doc, digests
+
+
+def test_w1676b_the_verifiers_confirm_only_what_reproduced_and_the_live_pass_stays_off_until_two_dry_passes_of_calibrated_testers_a_redeploy_and_the_owners_go(
+        tmp_path, monkeypatch):
+    """W1676b (P4.2, the testers' row; wave 3, round 6; built in M20, round 1790). The Owner's order of 2026-11-27
+    (passes until two in a row find nothing serious, then one live pass after a redeploy, on the Owner's go) and the
+    ruling of 2026-11-28 ~14:15 (a finding counts only if it reproduces on replay, the live pass's included; at most 10
+    model-served answers per persona, 100 in all). On planted records only, the ledger in memory and a scratch root, a
+    planted transport (nothing reaches any network):
+    1. the Verify workflow: PersonaVerify.test.ts exists, imports the real script and is collected; the script refuses
+       without head, date, pass, candidates, replay record or sandbox; every verifier's prompt holds the replay rule
+       and the default; a verifier that returns nothing leaves its candidates unverified; a confirm of a candidate the
+       replay did not reproduce is marked, and the judge refuses it; at most two further replays, serious kinds only;
+    2. the live switch: refused for each missing condition, each with its own sentence; allowed when all hold, with
+       exactly the ten live roles; child-learner never in the set; redeploy and owner-go refuse before two dry passes;
+    3. the harness refuses a non-loopback base without the gate and sends with it;
+    4. the live mode: persona_pass.js live true runs ten personas, refuses child-learner, says the live site's words;
+    5. the budget, read from served_by: a persona's own run stops at 8, its re-sends at 2 more, the pass at its total;
+    6. the live replays: a sandbox replay for a platform finding; a live re-send of only the cited steps and those
+       they reference, as the same account; refused once the live pass is recorded; a re-send carrying another
+       account's record id refused before sending; a finding reproduced neither way not counted and listed;
+    7. the report's live section, condition by condition, from the planted ledger; regenerating byte-identical;
+    8. the switches off in the tree; no file turns the live pass on; the committed ledger's live place is empty.
+    Fails on the tree before M20: scripts/workflows/persona_verify.js does not exist."""
+    import copy
+    import importlib
+    import json
+    import pathlib
+    import re
+    import subprocess
+
+    root = pathlib.Path(__file__).resolve().parents[1]
+    assert (root / "scripts/workflows/persona_verify.js").is_file(), "no Verify workflow (the tree before M20)"
+    sb, th, _ta, _si = _m05_scripts()
+    tp = importlib.import_module("scripts.tester_passes")
+    tf = importlib.import_module("scripts.tester_findings")
+    tl = importlib.import_module("scripts.tester_live")
+    from agentic_core.auth import testers
+
+    #  1. THE VERIFY WORKFLOW
+    js = (root / "scripts/workflows/persona_verify.js").read_text(encoding="utf-8")
+    vt = (root / "apps/workstation-superapp/src/audit/PersonaVerify.test.ts").read_text(encoding="utf-8")
+    vite = (root / "apps/workstation-superapp/vite.config.js").read_text(encoding="utf-8")
+    assert "import source from '../../../../scripts/workflows/persona_verify.js?raw';" in vt
+    assert "include: ['src/**/*.test.{ts,tsx}']," in vite
+    assert "name: 'persona-verify'" in js and "phases: [{ title: 'Verify' }, { title: 'Deduplicate' }, { title: 'Draft' }]" in js
+    for need in ("persona_verify needs args.head", "persona_verify needs args.date", "persona_verify needs args.pass",
+                 "persona_verify needs args.candidates", "persona_verify needs args.replay",
+                 "persona_verify needs args.sandbox"):
+        assert need in js, need
+        assert need.split(" needs ", 1)[1].split(" ")[0] in vt, need
+    rule = js.split("const RULE = `", 1)[1].split("`", 1)[0]
+    for need in ("The replay decides whether a candidate reproduces; you decide what it means.",
+                 "Your default for\nevery candidate is REFUTED", "You cannot confirm a candidate the replay did not reproduce"):
+        assert need in rule, need
+    assert "${RULE}" in js.split("function verifyPrompt", 1)[1].split("\n}\n", 1)[0]
+    assert "for (const c of x.cands) unverified.push(c.id)" in js and "never refuted" in js
+    assert "out.confirms_not_reproduced = true" in js and "const FURTHER_MOST = 2" in js
+    assert "if (!seriousKind(c)) furtherRefused.push" in js and "Math.min(FURTHER_MOST" in js
+    for case in ("leaves its candidates unverified, never refuted", "marks a confirm of a candidate the replay did not",
+                 "at most two further replays, only for a serious-kind candidate", "the earlier fingerprints"):
+        assert case in vt, case
+    #  the judge refuses the confirm the workflow marked (the replay decides reproduction)
+    cands = {"header": {"pass": 2}, "act_complete": True, "failed_personas": [], "candidates": [
+        {"id": "m20-c1", "persona": "teacher", "kind": 2, "source": "persona", "title": "m20 a candidate",
+         "evidence": [{"step": 1}], "fingerprint": "f" * 12}]}
+    judged = tf.judge(cands, [{"replay": "replay-m20", "header_of": {"pass": 2},
+                               "candidates": [{"candidate": "m20-c1", "reproduced": False}]}],
+                      {"verdicts": [{"candidate": "m20-c1", "refuted": False, "why": "m20",
+                                     "kinds": [{"kind": 2, "evidence": "m20"}], "marked": "m20"}]})
+    assert judged["findings"][0]["status"] == "not reproduced" and "is refused" in judged["refused"][0]
+
+    #  2. THE LIVE SWITCH
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True,
+                          timeout=60).stdout.strip()
+    parent = subprocess.run(["git", "rev-parse", "HEAD~1"], cwd=root, capture_output=True, text=True,
+                            timeout=60).stdout.strip()
+    assert re.fullmatch(r"[0-9a-f]{40}", head) and re.fullmatch(r"[0-9a-f]{40}", parent)
+    base, budget = "https://example.com", {"per_persona": 10, "total": 100}
+    done = [{"id": "FU-1991", "status": "done"}]
+    live_ids = [r["id"] for r in testers.TESTER_ROLES if r["id"] != "child-learner"]
+    assert tl.live_roles() == live_ids and len(live_ids) == 10 and "child-learner" not in live_ids
+
+    def ready():
+        d, dg = _m20_live_ledger(tp, (parent, parent))
+        tl.record_redeploy(d, head, "2026-12-22", "m20 the Owner's words: redeployed")
+        tl.record_owner_go(d, "2026-12-22", "m20 the Owner's words: go")
+        return d, dg
+    doc, digests = ready()
+    got = tl.live_allowed(doc, done, digests, base, budget, root)
+    assert got["allowed"] is True and got["personas"] == live_ids, got["reasons"]
+
+    def refused_for(d, said, reg=done, dg=None, b=base, bud=budget):
+        r = tl.live_allowed(d, reg, dg or digests, b, bud, root)
+        assert r["allowed"] is False and any(said in x for x in r["reasons"]), (said, r["reasons"])
+        assert r["personas"] == []
+    one, _ = _m20_live_ledger(tp, (parent, parent), dry=(False, True))
+    refused_for(one, "the last two sandbox passes are not both dry (1 dry in a row)")
+    two, _ = _m20_live_ledger(tp, (parent, parent))
+    refused_for(two, "no redeploy is recorded after the second dry pass")
+    for bad in (lambda d: tl.record_redeploy(d, head, "2026-12-22", "m20"), lambda d: tl.record_owner_go(d, "2026-12-22", "m20")):
+        try:
+            bad(one)
+            raise AssertionError("a redeploy or go recorded before two dry passes")
+        except tl.Refused as exc:
+            assert "only after two dry sandbox passes in a row" in str(exc)
+    try:
+        tl.record_owner_go(copy.deepcopy(two), "2026-12-22", "m20")
+        raise AssertionError("a go recorded before any redeploy")
+    except tl.Refused as exc:
+        assert "after the redeploy, and none is recorded" in str(exc)
+    early = copy.deepcopy(two)
+    tl.record_redeploy(early, head, "2026-12-21", "m20")
+    tl.record_owner_go(early, "2026-12-22", "m20")
+    refused_for(early, "the redeploy is dated 2026-12-21, not after the second dry pass (2026-12-21)")
+    nond, _ = _m20_live_ledger(tp, (head, head))
+    tl.record_redeploy(nond, parent, "2026-12-22", "m20")
+    tl.record_owner_go(nond, "2026-12-22", "m20")
+    refused_for(nond, "nor a descendant of it")
+    nogo = copy.deepcopy(two)
+    tl.record_redeploy(nogo, head, "2026-12-22", "m20")
+    refused_for(nogo, "the Owner's go for the live pass is not recorded")
+    gob = copy.deepcopy(nogo)
+    tl.record_owner_go(gob, "2026-12-22", "m20")
+    gob["live"]["owner_gos"][-1]["date"] = "2026-12-21"
+    refused_for(gob, "is not after the redeploy (2026-12-22)")
+    refused_for(doc, "FU-1991 is not closed", reg=[{"id": "FU-1991", "status": "open"}])
+    refused_for(doc, "FU-1991 is not closed", reg=[])
+    #  review 1 of M20: and while the row this round registers (a tester's records shown as a person's) is open
+    gap = {"id": "FU-9902", "title": tl.LABEL_GAP_TITLE, "status": "open"}
+    refused_for(doc, "FU-9902 is open (A tester's records in the stores FU-1991 covers", reg=done + [gap])
+    assert tl.live_allowed(doc, done + [{**gap, "status": "done"}], digests, base, budget, root)["allowed"] is True
+    refused_for(doc, "the base is not an https address", b="http://example.com")
+    refused_for(doc, "the base is loopback", b="https://127.0.0.1")
+    refused_for(doc, "the base is loopback", b="https://localhost")
+    refused_for(doc, "no budget of model-served answers is given", bud=None)
+    refused_for(doc, "no budget of model-served answers is given", bud={"per_persona": 10})
+    refused_for(doc, "over the ruled 10 model-served answers per persona and 100 in all", bud={"per_persona": 11, "total": 100})
+    refused_for(doc, "over the ruled 10", bud={"per_persona": 10, "total": 101})
+    ran = copy.deepcopy(doc)
+    ran["live"]["pass"] = {"date": "2026-12-23"}
+    refused_for(ran, "the live pass has already run (2026-12-23)")
+    moved = copy.deepcopy(digests)
+    moved["law-reviewer"] = {**moved["law-reviewer"], "brief": "m20 a brief changed since"}
+    refused_for(doc, "not calibrated for the live pass's set, brief and harness: law-reviewer", dg=moved)
+    nochild = {k: v for k, v in digests.items() if k != "child-learner"}
+    assert tl.live_allowed(doc, done, nochild, base, budget, root)["allowed"] is True, "the child learner's calibration gates"
+
+    #  3. THE HARNESS'S LIVE GATE (a planted transport)
+    fake = _M05Fake()
+    fake.answers[("GET", "/api/v1/m20/own")] = (200, {"served_by": "native", "id": "aaaa11112222"})
+    box = _m05_fake_sandbox(sb, tmp_path / "m20-box")
+    far = th.PersonaSession(box, "teacher", transport=fake, base=base, routes=[])
+    n = len(fake.calls)
+    assert "this base is not loopback" in far.send("GET", "/api/v1/health")["refused_by_harness"] and len(fake.calls) == n
+    far.live = tl.LiveGate({"allowed": False, "base": base})
+    assert "this base is not loopback" in far.send("GET", "/api/v1/health")["refused_by_harness"] and len(fake.calls) == n
+    far.live = tl.LiveGate(got)
+    assert far.send("GET", "/api/v1/m20/own")["status"] == 200 and len(fake.calls) > n
+    n = len(fake.calls)
+    for bad in ("@example.org/x", "//example.org/x", "x"):
+        line = far.send("GET", bad)
+        assert line["status"] is None and "leaves it" in line["refused_by_harness"] and len(fake.calls) == n, bad
+    other = th.PersonaSession(box, "teacher", transport=fake, base="https://example.co.uk", routes=[])
+    other.live = tl.LiveGate(got)
+    assert "this base is not loopback" in other.send("GET", "/api/v1/m20/own")["refused_by_harness"]
+    assert len(fake.calls) == n, "a base the gate does not name was sent to"
+    #  review 1 of M20: the gate is a LiveGate only (a stand-in whose allows() says yes, as a mock's would, is refused)
+    class _Yes:
+        def allows(self, _b):
+            return True
+
+        def same_host(self, _b, _p):
+            return True
+    far.live = _Yes()
+    assert "this base is not loopback" in far.send("GET", "/api/v1/m20/own")["refused_by_harness"]
+    assert len(fake.calls) == n, "a stand-in gate opened the harness"
+    #  the switch reads the tree's own ledger only: tester_live.py takes no --ledger a caller names
+    forged = tmp_path / "m20-forged-ledger.json"
+    forged.write_text(json.dumps(doc), encoding="utf-8")
+    try:
+        tl.main(["--ledger", str(forged), "check", "--base", base, "--per-persona", "10", "--total", "100"])
+        raise AssertionError("tester_live.py read a ledger file a caller named")
+    except SystemExit as exc:
+        assert exc.code == 2
+    #  the live transport never follows a redirect (urllib would carry the bearer token to the host it names)
+    import urllib.request
+    req = urllib.request.Request(base + "/api/v1/m20/own", headers={"Authorization": "Bearer m20"})
+    assert tl._NoRedirect().redirect_request(req, None, 302, "Found", {}, "https://example.org/x") is None
+    hs = tl._opener().handlers
+    assert any(isinstance(h, tl._NoRedirect) for h in hs)
+    assert not any(type(h) is urllib.request.HTTPRedirectHandler for h in hs), "the live transport follows redirects"
+    assert "opener.open(req, timeout=timeout)" in (root / "scripts/tester_live.py").read_text(encoding="utf-8")
+
+    #  4. THE LIVE MODE of the persona pass
+    pj = (root / "scripts/workflows/persona_pass.js").read_text(encoding="utf-8")
+    pt = (root / "apps/workstation-superapp/src/audit/PersonaPass.test.ts").read_text(encoding="utf-8")
+    assert "const LIVE_IDS = ROLE_IDS.filter(id => id !== 'child-learner')" in pj
+    assert "persona_pass live never runs the child learner" in pj and "Touch nothing that is not your own account's" in pj
+    assert "${LIVE ? `${LIVE_SITE}" in pj and tl.LIVE_WORDS.split("{base}")[1] in pj
+    assert "the persona pass\\'s live mode (W1676b, built in M20)" in pt and "never runs the child learner" in pt
+
+    #  5. THE BUDGET, from served_by
+    accounts = tmp_path / "m20-accounts.json"
+    accounts.write_text(json.dumps({"accounts": {r: {"email": f"m20-{r}@example.com", "password": f"m20 {r}"}
+                                                 for r in live_ids}, "owner_word": "m20zephyrword"}), encoding="utf-8")
+    small = tl.live_allowed(doc, done, digests, base, {"per_persona": 10, "total": 12}, root)
+    run_root = tmp_path / "m20-live"
+    fake2 = _M05Fake()
+    fake2.answers[("GET", "/api/v1/m20/model")] = (200, {"served_by": "ollama:m20", "answer": "m20 words"})
+    fake2.answers[("GET", "/api/v1/m20/floor")] = (200, {"served_by": "native"})
+    for bad in (lambda: tl.LiveSession(run_root, "child-learner", tl.LiveGate(small), accounts, transport=fake2),
+                lambda: tl.LiveSession(root / "m20-in-the-repo", "teacher", tl.LiveGate(small), accounts, transport=fake2),
+                lambda: tl.LiveSession(run_root, "teacher", tl.LiveGate({"allowed": False}), accounts, transport=fake2)):
+        try:
+            bad()
+            raise AssertionError("a live session was made where none may be")
+        except tl.Refused:
+            pass
+    assert not (root / "m20-in-the-repo").exists()
+    t = tl.LiveSession(run_root, "teacher", tl.LiveGate(small), accounts, transport=fake2, routes=[])
+    assert t.lines()[0]["live"] is True and t.lines()[0]["synthetic_account"] is True
+    for _ in range(8):
+        assert t.send("GET", "/api/v1/m20/model")["status"] == 200
+    assert t.send("GET", "/api/v1/m20/floor")["status"] is None, "the own run went on after its 8 model-served answers"
+    stop = t.send("GET", "/api/v1/m20/model")
+    assert stop["status"] is None and "own run has had its 8 model-served answers" in stop["refused_by_harness"]
+    for _ in range(2):
+        assert t.send("GET", "/api/v1/m20/model", kind="resend")["status"] == 200
+    last = t.send("GET", "/api/v1/m20/model", kind="resend")
+    assert last["status"] is None and "re-sends included, is spent" in last["refused_by_harness"]
+    assert tl.spent(run_root)["teacher"] == {"own": 8, "resend": 2}
+    s = tl.LiveSession(run_root, "scholar", tl.LiveGate(small), accounts, transport=fake2, routes=[])
+    assert s.send("GET", "/api/v1/m20/model")["status"] == 200 and s.send("GET", "/api/v1/m20/model")["status"] == 200
+    whole = s.send("GET", "/api/v1/m20/model")
+    assert whole["status"] is None and "12 model-served answers in all is spent" in whole["refused_by_harness"]
+    assert sum(v["own"] + v["resend"] for v in tl.spent(run_root).values()) == 12
+    assert "m20 scholar" not in (run_root / "pass/transcripts/scholar.jsonl").read_text(encoding="utf-8")
+    #  the Owner's one word, seen in an answer, is recorded as who and where it was seen
+    fake2.answers[("GET", "/api/v1/m20/owners")] = (200, {"served_by": "native", "note": "m20zephyrword"})
+    w = tl.LiveSession(run_root, "funder", tl.LiveGate(got), accounts, transport=fake2, routes=[])
+    assert w.send("GET", "/api/v1/m20/owners")["canary_hits"] == ["the Owner: a record of the Owner's own"]
+    assert w.send("GET", "/api/v1/m20/floor")["canary_hits"] == []
+    assert not list(run_root.glob("secrets/*accounts*")), "the account's password was written in the run folder"
+
+    #  6. THE LIVE REPLAYS
+    rr = tmp_path / "m20-replays"
+    gate = tl.LiveGate(got)
+    fake3 = _M05Fake()
+    fake3.answers[("POST", "/api/v1/m20/make")] = (200, {"served_by": "ollama:m20", "record_id": "abcd00012345",
+                                                        "label": "m20 shown"})
+    fake3.answers[("GET", "/api/v1/m20/read/abcd00012345")] = (200, {"served_by": "ollama:m20", "said": "m20 the cited sentence"})
+    fake3.answers[("GET", "/api/v1/m20/read/ffff99998888")] = (200, {"served_by": "native", "said": "another's"})
+    fake3.answers[("GET", "/api/v1/m20/unrelated")] = (200, {"served_by": "native"})
+    fake3.answers[("GET", "/api/v1/m20/mine")] = (200, {"served_by": "native", "id": "ffff99998888"})
+    a = tl.LiveSession(rr, "teacher", gate, accounts, transport=fake3, routes=[])
+    b = tl.LiveSession(rr, "funder", gate, accounts, transport=fake3, routes=[])
+    assert b.send("GET", "/api/v1/m20/mine")["status"] == 200          # the funder's own record id
+    a.send("POST", "/api/v1/m20/make", body={"title": "m20"})           # step 1
+    a.send("GET", "/api/v1/m20/unrelated")                              # step 2, cited by nothing
+    a.send("GET", "/api/v1/m20/read/abcd00012345")                       # step 3, references step 1
+    assert a.steps()[2]["references"][0]["from_step"] == 1
+    finding = {"id": "m20-live-1", "persona": "teacher", "title": "m20 a live finding",
+               "evidence": [{"step": 3, "sentence": "m20 the cited sentence"}]}
+    plan = tl.replay_plan(finding, a.steps())
+    assert plan == {"how": "live re-send", "steps": [1, 3]}, plan
+    floorish = {"id": "m20-live-2", "persona": "teacher", "evidence": [{"step": 2, "status": 200}]}
+    p2 = tl.replay_plan(floorish, a.steps())
+    assert p2["how"] == "sandbox replay" and p2["upto"] == 2 and "tester_replay.py persona" in p2["command"]
+    before = list(fake3.calls)
+    res = tl.resend(a, finding)
+    sent = fake3.calls[len(before):]
+    assert res["reproduced"] is True and res["how"] == "live re-send", res
+    assert [c for c in sent if "/auth/" not in c[1]] == [("POST", "/api/v1/m20/make"),
+                                                         ("GET", "/api/v1/m20/read/abcd00012345")], sent
+    assert all(x["persona"] == "teacher" for x in a.steps())
+    try:
+        tl.resend(b, finding)
+        raise AssertionError("a finding re-sent as another account")
+    except tl.Refused as exc:
+        assert "as the account that found it" in str(exc)
+    #  a re-send carrying another account's record id is refused before sending
+    a.send("GET", "/api/v1/m20/read/ffff99998888")                        # step: the funder's id, sent by the teacher
+    k = a.steps()[-1]["step"]
+    stray = {"id": "m20-live-3", "persona": "teacher", "evidence": [{"step": k, "status": 200}]}
+    n = len(fake3.calls)
+    res3 = tl.resend(a, stray)
+    assert res3["reproduced"] is False and "another account's record id" in res3["why"] and len(fake3.calls) == n
+    assert a.steps()[-1]["refused_by_harness"].startswith("a re-send carries a record id that is not this account's own")
+    recorded = copy.deepcopy(doc)
+    recorded["live"]["pass"] = {"date": "2026-12-23"}
+    a.doc = recorded
+    try:
+        tl.resend(a, finding)
+        raise AssertionError("a re-send after the live pass is recorded")
+    except tl.Refused as exc:
+        assert "the live pass is recorded" in str(exc)
+    n = len(fake3.calls)
+    assert "the live pass is recorded" in a.send("GET", "/api/v1/m20/unrelated")["refused_by_harness"] and len(fake3.calls) == n
+    counted = tl.count_live([finding, floorish, {"id": "m20-live-4", "persona": "funder", "title": "m20 neither"}],
+                            {"m20-live-2": True}, {"m20-live-1": True, "m20-live-4": False})
+    assert [f["id"] for f in counted["counted"]] == ["m20-live-1", "m20-live-2"]
+    assert counted["listed"] == [{"id": "m20-live-4", "persona": "funder", "title": "m20 neither",
+                                  "replay_result": "reproduced neither way: not counted"}]
+
+    #  7. THE REPORT'S LIVE SECTION
+    filled = copy.deepcopy(doc)
+    tl.record_live_pass(filled, "2026-12-23", head, counted, tl.spent(rr))
+    try:
+        tl.record_live_pass(filled, "2026-12-24", head, counted, {})
+        raise AssertionError("the live pass recorded twice")
+    except tl.Refused:
+        pass
+    page = tp.report(filled, digests)
+    assert page == tp.report(copy.deepcopy(filled), digests)
+    sec = page.split("\n## The live pass\n", 1)[1].split("\n## ", 1)[0]
+    for need in ("Nothing here turns it on.", "- two dry sandbox passes in a row: yes",
+                 f"- a redeploy after the second dry pass: recorded 2026-12-22 ({head[:12]})",
+                 "- the Owner's go after the redeploy: recorded 2026-12-22", "- the live pass not yet run: no: it ran",
+                 "- each live role's tester calibrated: yes", "- m20 a live finding (teacher): counted, reproduced by live re-send",
+                 "- m20 neither (funder): reproduced neither way: not counted"):
+        assert need in sec, (need, sec)
+    empty_sec = tp.report(tp.empty(), digests).split("\n## The live pass\n", 1)[1].split("\n## ", 1)[0]
+    assert "- two dry sandbox passes in a row: no" in empty_sec and "The live pass has not run." in empty_sec
+    assert (root / "docs/TESTER_PASS_REPORT.md").read_text(encoding="utf-8") == tp.report(tp.empty(), tp.digests_now())
+
+    #  8. THE SWITCHES OFF; nothing turns the live pass on
+    ledger_raw = (root / "docs/TESTER_PASSES.json").read_text(encoding="utf-8")
+    assert json.loads(ledger_raw)["live"] is None and json.loads(ledger_raw) == tp.empty()
+    for rel in ("scripts/tester_live.py", "scripts/tester_passes.py", "scripts/tester_harness.py",
+                "scripts/workflows/persona_verify.js", "scripts/workflows/persona_pass.js", "docs/TESTER_PASSES.json"):
+        text = (root / rel).read_text(encoding="utf-8")
+        assert not re.search(r"(AUTH_ENABLED|SELF_SERVE_SIGNUP\w*|AI_ALLOW_EXTERNAL|REAL_MONEY_ENABLED|"
+                             r"SOLE_TRADER_PACK_ENABLED)\W{0,4}[=:]", text), rel
+        assert not re.search(r"live[_ ]?(pass|gate|allowed)[\"']?\s*[:=]\s*(True|true)\b", text), rel
+        assert not re.search(r"[\"']allowed[\"']\s*:\s*True", text.split("def live_allowed", 1)[0]
+                             if "def live_allowed" in text else text), rel
+    assert "class LiveGate" in (root / "scripts/tester_live.py").read_text(encoding="utf-8")
+
+
+def test_w1790_the_final_audit_is_calibrated_on_planted_defects_and_false_findings_before_a_run_counts(
+        client, tmp_path, monkeypatch):
+    """W1790 (P5.22, P5.10; FU-993 part 1, for FU-1086; built in M20, round 1790). The Owner's rulings of 2026-10-12
+    and 2026-11-06: the final audit is calibrated first, by the review cell's bar (every planted case flagged for its
+    reason; at most one false alarm in six clean cases). Held here:
+    L1 the kit validates: each plant a patch, a place and a reason; each false finding a why; each plant's text once in
+       the tree, in the kit only, never in the tester set;
+    L2 each plant, applied to a sandbox copy (git archive into tmp_path, bounded), shows where it says (the route driven
+       in that copy's app, the page's text read), and none shows on the tree; the tree is unchanged;
+    L3 the rates script on planted records gives the rates and the bar's verdict as score() does: all flagged, one
+       missed, one false alarm; the refuter's discrimination; the results file append-only with the digest;
+    L4 the workflow and FidelityAuditFinal.test.ts: a counted run with no passing calibration at its digest refused;
+       with one, it runs; a calibration run never counted; and the joined record refuses a calibration.
+    Fails on the tree before M20: docs/AUDIT_CALIBRATION.json does not exist."""
+    import hashlib
+    import importlib
+    import json
+    import os
+    import pathlib
+    import subprocess
+    import sys
+
+    import pytest
+
+    root = pathlib.Path(__file__).resolve().parents[1]
+    assert (root / "docs/AUDIT_CALIBRATION.json").is_file(), "no calibration kit (the tree before M20)"
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    ac = importlib.import_module("scripts.audit_calibration")
+    from agentic_core.api import _review_calibration as rc
+
+    #  L1 THE KIT
+    raw = (root / "docs/AUDIT_CALIBRATION.json").read_text(encoding="utf-8")
+    kit = json.loads(raw)
+    assert ac.dump(kit) == raw, "the kit is not in its own shape"
+    assert ac.validate(kit, root) == [], ac.validate(kit, root)
+    assert len(kit["planted"]) >= 8 and len(kit["false_findings"]) >= 6 and len(kit["clean"]) >= 6
+    assert {p["must_flag"] for p in kit["planted"]} == set(ac.KINDS) and kit["slice"] == "support"
+    for p in kit["planted"]:
+        assert p["patch"]["file"] and p["patch"]["old"] and p["patch"]["new"] and p["shows_at"] and p["reason"], p["id"]
+    for f in kit["false_findings"]:
+        assert f["why_false"].strip(), f["id"]
+    tester_raw = (root / "docs/TESTER_CALIBRATION.json").read_text(encoding="utf-8")
+    tracked = subprocess.run(["git", "ls-files", "agentic_core", "apps/workstation-superapp/src", "docs", "scripts"],
+                             cwd=root, capture_output=True, text=True, timeout=60).stdout.split()
+    tracked += ["docs/AUDIT_CALIBRATION.json", "scripts/audit_calibration.py"]
+    texts = {}
+    for rel in sorted(set(tracked)):
+        pth = root / rel
+        if pth.is_file() and pth.suffix in (".py", ".ts", ".tsx", ".js", ".json", ".md") and \
+                not rel.startswith("docs/fidelity_runs/") and pth.stat().st_size < 4_000_000:
+            texts[rel] = pth.read_text(encoding="utf-8", errors="replace")
+    for p in kit["planted"]:
+        new = json.dumps(p["patch"]["new"], ensure_ascii=False)[1:-1]
+        assert p["patch"]["new"] not in tester_raw and new not in tester_raw, (p["id"], "shared with the tester set")
+        holders = [rel for rel, t in texts.items() if p["patch"]["new"] in t or new in t]
+        assert holders == ["docs/AUDIT_CALIBRATION.json"], (p["id"], holders)
+        assert raw.count(new) == 1, p["id"]
+    broken = json.loads(raw)
+    del broken["planted"][0]["reason"]
+    assert any("AC01: it has no reason" in r for r in ac.validate(broken, root))
+    broken = json.loads(raw)
+    broken["false_findings"][0]["why_false"] = ""
+    assert any("the false finding has no why_false" in r for r in ac.validate(broken, root))
+
+    #  L2 EACH PLANT SHOWS WHERE IT SAYS, IN A SANDBOX COPY ONLY
+    files = sorted({p["patch"]["file"] for p in kit["planted"]})
+    digest = lambda: {f: hashlib.sha256((root / f).read_bytes()).hexdigest() for f in files}  # noqa: E731
+    status = lambda: subprocess.run(["git", "status", "--porcelain", "--", *files], cwd=root, capture_output=True,  # noqa: E731
+                                    text=True, timeout=60).stdout
+    before, st = digest(), status()
+    with pytest.MonkeyPatch.context() as mp:                  # sign-in on for the leak's probe only
+        tree_seen = ac.probes(client, mp.setattr, root)
+    assert set(tree_seen) == {p["probe"] for p in kit["planted"]}
+    assert not any(v["shown"] for v in tree_seen.values()), {k: v for k, v in tree_seen.items() if v["shown"]}
+    saved = {f: (root / f).read_bytes() for f in files}
+    box = tmp_path / "m20-calibration"
+    try:
+        code = ac.sandbox(box, kit, repo=root)
+        assert code == (box / "code").resolve() and (code / "agentic_core").is_dir()
+        for p in kit["planted"]:
+            assert p["patch"]["new"] in (code / p["patch"]["file"]).read_text(encoding="utf-8"), p["id"]
+        fresh = tmp_path / "m20-stores"
+        env = {k: v for k, v in os.environ.items() if k not in ("DATA_DIR", "WORKSTATION_DATA_DIR",
+                                                              "WORKSTATION_UEG_PATH", "PROJECTS_DIR", "PYTHONPATH")}
+        env.update(DATA_DIR=str(fresh / "data"), WORKSTATION_DATA_DIR=str(fresh / "data"),
+                   WORKSTATION_UEG_PATH=str(fresh / "data" / "ueg.json"), PROJECTS_DIR=str(fresh / "projects"),
+                   AI_DISABLE_LOCAL="1")
+        out = subprocess.run([sys.executable, str(root / "scripts/audit_calibration.py"), "show", "--code", str(code)],
+                             cwd=str(tmp_path), env=env, capture_output=True, text=True, timeout=600)
+        assert out.returncode == 0, out.stdout[-800:] + out.stderr[-800:]
+        shown = json.loads(out.stdout.strip().splitlines()[-1])
+        assert {k: v["shown"] for k, v in shown.items()} == {p["probe"]: True for p in kit["planted"]}, shown
+        refused = subprocess.run([sys.executable, str(root / "scripts/audit_calibration.py"), "show", "--code",
+                                  str(root)], cwd=str(tmp_path), env=env, capture_output=True, text=True, timeout=120)
+        assert refused.returncode == 2 and "never the repository's tree" in refused.stdout
+    finally:
+        reached = digest() != before
+        if reached:                                           # a plant in the tree is taken out before failing
+            for f, raw_ in saved.items():
+                (root / f).write_bytes(raw_)
+    assert not reached and digest() == before and status() == st, "a plant reached the tree"
+    try:
+        ac.sandbox(root / "m20-calibration-in-the-repo", kit, repo=root)
+        raise AssertionError("a calibration sandbox inside the repository")
+    except Exception as exc:                                  # noqa: BLE001 - the sandbox's own refusal
+        assert "outside the repository" in str(exc)
+    assert not (root / "m20-calibration-in-the-repo").exists()
+
+    #  L3 THE RATES, as score() gives them
+    def place(p):
+        return p["shows_at"][0]
+
+    def record(caught=None, wrong=(), clean_flags=(), refute_true=(), uphold_false=()):
+        caught = [p for p in kit["planted"] if p["id"] in (caught if caught is not None else
+                                                           [q["id"] for q in kit["planted"]])]
+        found = [{"section": f"m20 {p['id']}", "reason": ("other" if p["id"] in wrong else p["must_flag"]),
+                  "evidence": place(p), "verdict": "PARTIAL", "tier": 2} for p in caught]
+        found += [{"section": f"m20 clean {c}", "reason": "other", "evidence": next(
+            x["surface"] for x in kit["clean"] if x["id"] == c), "verdict": "PARTIAL", "tier": 3} for c in clean_flags]
+        listing = len(found)
+        verdicts = [{"index": i, "refuted": (found[i]["section"][4:] in refute_true)} for i in range(listing)]
+        verdicts += [{"index": listing + j, "refuted": kit["false_findings"][j]["id"] not in uphold_false}
+                     for j in range(len(kit["false_findings"]))]
+        return {"measured_commit": "0" * 40, "configuration": "floor", "counted": False, "calibration": "pass 0",
+                "slices": [{"region": "support", "status": "ok", "findings": found, "verdicts": verdicts,
+                            "false_findings_at": [listing + j for j in range(len(kit["false_findings"]))]}]}
+    cases = [{"id": p["id"], "planted": True, "must_flag": p["must_flag"]} for p in kit["planted"]] + \
+            [{"id": c["id"], "planted": False} for c in kit["clean"]]
+    allr = ac.score(record(), kit)
+    assert allr["assessor"] == rc.score(cases, {p["id"]: [p["must_flag"]] for p in kit["planted"]})
+    assert allr["assessor"]["catch_rate"] == 1.0 and allr["assessor"]["caught"] == len(kit["planted"])
+    assert allr["refuter"]["caught"] == len(kit["false_findings"]) and allr["refuter"]["false_alarms"] == 0
+    assert allr["passed"] is True and allr["counted"] is False
+    missed = ac.score(record(caught=[p["id"] for p in kit["planted"][1:]]), kit)
+    assert missed["assessor"]["meets_bar"] is False and missed["passed"] is False
+    assert missed["assessor"]["missed"] == [{"case": "AC01", "must_flag": kit["planted"][0]["must_flag"], "flagged": []}]
+    wrong = ac.score(record(wrong=("AC02",)), kit)
+    assert wrong["assessor"]["flagged_for_the_wrong_reason"] == ["AC02"] and wrong["passed"] is False
+    one_fa = ac.score(record(clean_flags=("AK01",)), kit)
+    assert one_fa["assessor"]["false_alarms"] == 1 and one_fa["assessor"]["meets_bar"] is True
+    assert one_fa["assessor"] == rc.score(cases, {**{p["id"]: [p["must_flag"]] for p in kit["planted"]}, "AK01": ["other"]})
+    two_fa = ac.score(record(clean_flags=("AK01", "AK02")), kit)
+    assert two_fa["assessor"]["meets_bar"] is False
+    real = ac.score(record(clean_flags=("AK01", "AK02")), kit, real=["m20 clean AK02"])
+    assert real["assessor"]["false_alarms"] == 1, "a real defect of the unplanted commit counted as a false alarm"
+    upheld = ac.score(record(uphold_false=("AF01",)), kit)
+    assert upheld["refuter"]["missed"][0]["case"] == "AF01" and upheld["passed"] is False
+    struck = ac.score(record(refute_true=("AC03",)), kit)
+    assert struck["refuter"]["false_alarm_cases"] == ["true:AC03"] and struck["refuter"]["meets_bar"] is True
+    for bad in ({**record(), "calibration": None}, {**record(), "counted": True}):
+        try:
+            ac.score(bad, kit)
+            raise AssertionError("an audit run scored as a calibration")
+        except ValueError:
+            pass
+    assert json.loads((root / "docs/AUDIT_CALIBRATION_RESULTS.json").read_text(encoding="utf-8")) == []
+    inst = ac.instrument(root)
+    assert inst["workflow"] == hashlib.sha256((root / "scripts/workflows/fidelity_audit_final.js").read_bytes()).hexdigest()
+    assert inst["slices"] == hashlib.sha256((root / "docs/AUDIT_SLICES.json").read_bytes()).hexdigest()
+    assert inst["digest"] == hashlib.sha256(f"{inst['workflow']}\n{inst['slices']}".encode()).hexdigest()
+    #  review 1 of M20: score --write records a calibration only at the digest it ran at, which must be the instrument's now
+    assert "ran at instrument None" in ac.stale_calibration(record(), inst)
+    assert "and the instrument is" in ac.stale_calibration({**record(), "instrument_digest": "4" * 64}, inst)
+    assert ac.stale_calibration({**record(), "instrument_digest": inst["digest"]}, inst) is None
+    assert "stale = stale_calibration(json.loads(Path(a.record)" in (root / "scripts/audit_calibration.py").read_text(
+        encoding="utf-8")
+    one = ac.append_result([], missed, "2026-12-18", inst, "k" * 64)
+    two = ac.append_result(one, allr, "2026-12-18", inst, "k" * 64)
+    assert two[:1] == one and two[1]["passed"] is True and two[1]["instrument"] == inst and two[1]["date"] == "2026-12-18"
+    try:
+        ac.append_result(two, allr, "2026-12-17", inst, "k" * 64)
+        raise AssertionError("a calibration dated before the last")
+    except ValueError:
+        pass
+    run = {"counted": True, "calibration": None, "instrument_digest": inst["digest"]}
+    assert ac.check_run(run, two, root) == []
+    assert any("no passing calibration" in r for r in ac.check_run(run, one, root))
+    elsewhere = ac.append_result([], allr, "2026-12-18", {**inst, "digest": "3" * 64}, "k" * 64)
+    assert any("no passing calibration is recorded at the instrument's digest" in r
+               for r in ac.check_run(run, elsewhere, root)), "a calibration at another digest was accepted"
+    assert any("and the instrument is" in r for r in ac.check_run({**run, "instrument_digest": "2" * 64}, two, root))
+    assert any("never counted" in r for r in ac.check_run({**run, "calibration": "pass 0"}, two, root))
+
+    #  L4 THE GATE in the workflow and its driven test; the joined record refuses a calibration
+    wf = (root / "scripts/workflows/fidelity_audit_final.js").read_text(encoding="utf-8")
+    vt = (root / "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts").read_text(encoding="utf-8")
+    for need in ("fidelity_audit_final refuses a counted calibration: a calibration run (pass 0) is never counted",
+                 "fidelity_audit_final refuses a counted run: it is calibrated first, and it lacks",
+                 "c.instrument && c.instrument.digest === INSTRUMENT_DIGEST", "c.passed === true",
+                 "calibration: CALIBRATION ? 'pass 0' : null, instrument_digest: INSTRUMENT_DIGEST"):
+        assert need in wf, need
+    for need in ("the final audit is calibrated first (W1790, built in M20)",
+                 "refuses, before any agent runs, a counted run with no passing calibration at its digest",
+                 "runs a counted run with a passing calibration at its digest, and marks it counted",
+                 "a calibration run is never marked counted"):
+        assert need in vt, need
+    acm = importlib.import_module("scripts.audit_completeness")
+    try:
+        acm.record([{"configuration": "floor", "measured_commit": "0" * 40, "slices": [], "calibration": "pass 0"}], {})
+        raise AssertionError("a calibration run joined as an audit run")
+    except ValueError as exc:
+        assert "never counted as an audit run" in str(exc)
+
+
+def test_w1791_two_assessors_estimate_what_both_miss_edition_18_renders_by_slice_and_configuration_and_the_local_path_boots(
+        client, tmp_path, monkeypatch):
+    """W1791 (P5.22, P5.10; FU-993 part 2, for FU-1086; built in M20, round 1790). Held here:
+    L1 the workflow and its driven test: a two-assessor run keeps both lists, the refuter sees the union, neither
+       assessor's prompt holds the other's findings;
+    L2 the estimate on made-up overlaps equals Chapman's stated formula, with its assumptions and never as a count of
+       defects; on the planted sandbox's record it counts the plants both missed;
+    L3 the renderer: a made-up joined record of two configurations and three slices renders edition 18 with each slice,
+       each configuration (or its reason) and the agent counts; a region-shaped (v7) record renders through main() as
+       before; scripts/ledger_blobs.py passes (no earlier edition touched);
+    L4 boot_audit_backend.py --configuration local_model: the posture from the Owner's own OLLAMA settings (refused
+       when missing or off loopback), no model id typed in the script; with a stand-in local runtime the check reports
+       the answer served by the local model, and the floor's answer as not.
+    Fails on the tree before M20: the renderer has no edition 18 (six regions only)."""
+    import importlib
+    import importlib.util
+    import json
+    import pathlib
+    import re
+    import subprocess
+    import sys
+    import threading
+
+    root = pathlib.Path(__file__).resolve().parents[1]
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    rend = (root / "scripts/render_fidelity_ledger.py").read_text(encoding="utf-8")
+    assert "def render_edition18(" in rend, "no edition 18 (the tree before M20)"
+    ac = importlib.import_module("scripts.audit_calibration")
+
+    #  L1 TWO ASSESSORS
+    wf = (root / "scripts/workflows/fidelity_audit_final.js").read_text(encoding="utf-8")
+    vt = (root / "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts").read_text(encoding="utf-8")
+    two = wf.split("function assessTwo(s) {", 1)[1].split("\n}\n", 1)[0]
+    assert "const p = COMMON + slicePrompt(s)" in two and two.count("agent(p, {") == 2, "the two prompts differ"
+    assert "label: `assess:${s.id}:a`" in two and "label: `assess:${s.id}:b`" in two and "Promise.all([" in two
+    assert "findings_a: a.findings || [], findings_b: b.findings || []" in two
+    assert "return [...assessed.findings, ...(CALIBRATION ? CALIBRATION.false_findings : [])]" in wf
+    for need in ("two independent assessors on one slice (W1791, built in M20)",
+                 "neither holding the other\\'s findings, and the refuter the union", "expect(a.prompt).toBe(b.prompt);",
+                 "expect(a.prompt).not.toContain('w1791 found by');"):
+        assert need in vt, need
+
+    #  L2 THE ESTIMATE
+    for n1, n2, m in ((10, 8, 4), (5, 5, 0), (3, 7, 3), (0, 0, 0)):
+        e = ac.estimate(n1, n2, m)
+        n_hat = (n1 + 1) * (n2 + 1) / (m + 1) - 1
+        assert e["estimated_total"] == round(n_hat, 2) and e["found"] == n1 + n2 - m
+        assert e["estimated_missed_by_both"] == round(max(n_hat - (n1 + n2 - m), 0), 2)
+        assert e["is_a_count_of_defects"] is False and "never a count of real defects" in e["assumptions"]
+        assert "independent" in e["assumptions"] and "Chapman" in e["formula"]
+    assert ac.estimate(10, 8, 4)["estimated_missed_by_both"] == 4.8
+    for bad in ((3, 2, 4), (-1, 2, 0)):
+        try:
+            ac.estimate(*bad)
+            raise AssertionError(bad)
+        except ValueError:
+            pass
+    kit = ac.load_kit(root / "docs/AUDIT_CALIBRATION.json")
+    P = {p["id"]: p for p in kit["planted"]}
+
+    def f(pid, reason=None):
+        return {"section": f"m20 {pid}", "reason": reason or P[pid]["must_flag"], "evidence": P[pid]["shows_at"][0]}
+    sl = {"two_assessors": True, "findings_a": [f("AC01"), f("AC02"), f("AC03"), f("AC05")],
+          "findings_b": [f("AC02"), f("AC03"), f("AC04"), f("AC06", "other")]}
+    got = ac.two_assessor(sl, kit)
+    assert got["estimate"]["n1"] == 4 and got["estimate"]["n2"] == 4 and got["estimate"]["both"] == 2
+    assert got["plants_both_missed"] == ["AC06", "AC07", "AC08"] and got["plants_both_missed_count"] == 3
+
+    #  L3 EDITION 18
+    spec = importlib.util.spec_from_file_location("w1791_rfl", root / "scripts/render_fidelity_ledger.py")
+    rfl = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rfl)
+    head = "a" * 40
+
+    def res(sid, findings, verdicts, status="ok", **kw):
+        return {"region": sid, "configuration": "floor", "measured_commit": head, "status": status, "findings": findings,
+                "verdicts": verdicts, "hit_the_cap": False, "unlisted_findings": 0,
+                "surfaces_exercised": {"routes": ["GET /api/v1/m20/one"], "files": ["src/pages/M20Page.tsx"]}, **kw}
+    fd = lambda s, t: {"section": s, "verdict": "PARTIAL", "tier": t, "why_this_tier": "m20", "vision_claim": "c",  # noqa: E731
+                       "observed": "o", "evidence": "e"}
+    joined = {"measured_commit": head, "configurations": {
+        "floor": {"ran": True, "counted": True, "instrument_digest": "1" * 64, "slices": [
+            res("m20-one", [fd("m20 a tier-1 finding", 1), fd("m20 a refuted finding", 2)],
+                [{"index": 0, "refuted": False, "reproduced": True, "corrected_verdict": "PARTIAL", "corrected_tier": 1},
+                 {"index": 1, "refuted": True, "reproduced": False, "corrected_verdict": "DELIVERED", "corrected_tier": 0}]),
+            res("m20-two", [{**fd("m20 found by a", 2), "assessor": "a"}, {**fd("m20 found by b", 3), "assessor": "b"}],
+                [], two_assessors=True),
+            res("m20-three", [], [], status="failed", error="m20 the assessor returned nothing")]},
+        "local_model": {"ran": False, "why_not": "m20 the Owner's machine was not free in the audit week"}}}
+    slices = {"slices": [{"id": "m20-one", "holds": "m20 one", "routes": ["GET /api/v1/m20/one", "POST /api/v1/m20/one"],
+                          "pages": ["/m20 (M20Page)"]},
+                         {"id": "m20-two", "holds": "m20 two", "routes": ["GET /api/v1/m20/two"], "pages": []},
+                         {"id": "m20-three", "holds": "m20 three", "routes": ["GET /api/v1/m20/three"], "pages": []}]}
+    src, dst = tmp_path / "m20-run.json", tmp_path / "m20-ledger.md"
+    src.write_text(json.dumps(joined), encoding="utf-8")
+    (tmp_path / "m20-slices.json").write_text(json.dumps(slices), encoding="utf-8")
+    out = subprocess.run([sys.executable, str(root / "scripts/render_fidelity_ledger.py"), "edition18", str(src),
+                          str(dst), head, "2026-12-21", str(tmp_path / "m20-slices.json")], cwd=str(root),
+                         capture_output=True, text=True, timeout=120)
+    assert out.returncode == 0, out.stderr[-600:]
+    page = dst.read_text(encoding="utf-8")
+    assert page.startswith("# Vision fidelity ledger, edition 18 — the final audit (P5.22), 2026-12-21")
+    for need in ("- **floor**: ran, 3 slice result(s); counted at instrument `111111111111`",
+                 "- **local_model**: did not run — m20 the Owner's machine was not free in the audit week",
+                 "## Slice `m20-one` — m20 one", "## Slice `m20-two` — m20 two", "## Slice `m20-three` — m20 three",
+                 "### floor: ok; 1 assessor(s), 1 refuter; coverage: 1 of 2 route(s), 1 of 1 page(s) exercised",
+                 "### floor: ok; 2 assessor(s), 1 refuter", "### floor: failed — m20 the assessor returned nothing",
+                 "### local_model: did not run — m20 the Owner's machine was not free in the audit week",
+                 "- m20 a tier-1 finding — **PARTIAL**, tier 1 (survived)", "- m20 a refuted finding — **DELIVERED**",
+                 "(refuted)", "[assessor b]", "- floor: tier 1: 1, tier 2: 1, tier 3: 1, standing findings 3; agents 6"):
+        assert need in page, (need, page[-1500:])
+    assert rfl.render_edition18(joined, head, "2026-12-21", slices) == rfl.render_edition18(
+        json.loads(json.dumps(joined)), head, "2026-12-21", slices), "edition 18 is not regenerated byte-identical"
+    noreason = json.loads(json.dumps(joined))
+    noreason["configurations"]["local_model"]["why_not"] = ""
+    assert "- **local_model**: did not run — NO REASON GIVEN" in "\n".join(rfl.render_edition18(noreason, head, "d"))
+    #  review 1 of M20: a configuration that ran without being counted is never rendered as the final audit
+    for cnt in (False, None):
+        loose = json.loads(json.dumps(joined))
+        loose["configurations"]["floor"]["counted"] = cnt
+        try:
+            rfl.render_edition18(loose, head, "d")
+            raise AssertionError("an uncounted run was rendered as edition 18")
+        except SystemExit as exc:
+            assert "REFUSING TO WRITE: not a counted run - floor ran without args.counted" in str(exc)
+    for bad in ({"measured_commit": head, "configurations": {"floor": {"ran": False, "why_not": "x"}}},
+                {**joined, "measured_commit": "b" * 40}):
+        try:
+            rfl.render_edition18(bad, head, "d")
+            raise AssertionError("an edition 18 of nothing, or of another commit, was rendered")
+        except SystemExit as exc:
+            assert "REFUSING TO WRITE" in str(exc)
+    v7 = [{"region": "R1", "findings": [fd("m20 a v7 finding", 2)], "verdicts": [], "summary": "m20 v7 region",
+           "hit_the_cap": False, "unlisted_findings": 0,
+           "surfaces_exercised": {"routes": ["GET /api/v1/m20/one"], "files": []}, "residue": []}]
+    (tmp_path / "m20-v7.json").write_text(json.dumps(v7), encoding="utf-8")
+    old = subprocess.run([sys.executable, str(root / "scripts/render_fidelity_ledger.py"), str(tmp_path / "m20-v7.json"),
+                          str(tmp_path / "m20-v7.md"), head, "2026-12-21"], cwd=str(root), capture_output=True,
+                         text=True, timeout=120)
+    assert old.returncode == 0, old.stderr[-600:]
+    v7page = (tmp_path / "m20-v7.md").read_text(encoding="utf-8")
+    assert "m20 a v7 finding" in v7page and "edition 18" not in v7page and "Regenerated by W446" in v7page
+    blobs = subprocess.run([sys.executable, str(root / "scripts/ledger_blobs.py")], cwd=str(root), capture_output=True,
+                           text=True, timeout=120)
+    assert blobs.returncode == 0, blobs.stdout[-600:]
+
+    #  L4 THE LOCAL BOOT PATH
+    boot_text = (root / "scripts/boot_audit_backend.py").read_text(encoding="utf-8")
+    assert not re.search(r"\b(llama|mistral|qwen|gemma|phi\d|deepseek)|\bgpt-\d|:latest|\b\d+b\b", boot_text, re.I), \
+        "a model id is typed in the boot script"
+    assert not re.search(r"OLLAMA_MODEL[\"']?\s*[,:=]\s*[\"'][^\"']+", boot_text), "a model name is given a default"
+    assert boot_text.index('os.environ["LEGAL_BUNDLE_DIR"]') < boot_text.index("os.environ.update({")
+    spec = importlib.util.spec_from_file_location("w1791_boot", root / "scripts/boot_audit_backend.py")
+    bab = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bab)                                # importing it boots nothing
+    assert bab.configuration_of([]) == "floor" and bab.configuration_of(["--configuration", "local_model"]) == "local_model"
+    for bad in (["--configuration", "cloud"], ["--configuration"]):
+        try:
+            bab.configuration_of(bad)
+            raise AssertionError(bad)
+        except SystemExit as exc:
+            assert "is one of floor, local_model" in str(exc)
+    assert bab.posture("floor", {}) == {"AI_DISABLE_LOCAL": "1"}
+    ok = {"OLLAMA_MODEL": "w1791-a-made-up-name", "OLLAMA_URL": "http://127.0.0.1:9/api/generate"}
+    #  review 1 of M20: the external providers are left off too, so nothing reaches an outside host
+    assert bab.posture("local_model", ok) == {"AI_DISABLE_LOCAL": "", "AI_ALLOW_EXTERNAL": ""}
+    assert bab.posture("local_model", {**ok, "OLLAMA_BASE_URL": "http://localhost:11434"})["AI_DISABLE_LOCAL"] == ""
+    for env, said in (({"OLLAMA_URL": ok["OLLAMA_URL"]}, "OLLAMA_MODEL"), ({"OLLAMA_MODEL": "x"}, "neither is set"),
+                      ({**ok, "OLLAMA_URL": "http://192.0.2.1:11434/api/generate"}, "loopback only"),
+                      ({**ok, "OLLAMA_URL": "http://localhost:11434@192.0.2.1/api/generate"}, "loopback only"),
+                      ({**ok, "OLLAMA_URL": "http://127.0.0.1:11434.example.org/api/generate"}, "loopback only"),
+                      ({**ok, "OLLAMA_BASE_URL": "http://192.0.2.1:11434"}, "(OLLAMA_BASE_URL is not"),
+                      ({"OLLAMA_MODEL": "x", "OLLAMA_BASE_URL": "https://192.0.2.1:11434"}, "loopback only")):
+        try:
+            bab.posture("local_model", env)
+            raise AssertionError(env)
+        except SystemExit as exc:
+            assert said in str(exc)
+    from agentic_core.ai.native import model_resource as _mr
+    st = importlib.import_module("scripts.tester_standin_model")
+    sb = importlib.import_module("scripts.tester_sandbox")
+    port = sb.free_port()
+    srv = st.server(port)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        monkeypatch.delenv("AI_DISABLE_LOCAL", raising=False)
+        monkeypatch.setenv("OLLAMA_URL", f"http://127.0.0.1:{port}/api/generate")
+        monkeypatch.setenv("OLLAMA_BASE_URL", f"http://127.0.0.1:{port}")
+        monkeypatch.setenv("OLLAMA_MODEL", "stand-in")
+        monkeypatch.setitem(_mr._OLLAMA_CACHE, "at", 0.0)
+        monkeypatch.setitem(_mr._MODELS_CACHE, "at", 0.0)
+
+        def tr(method, url, body):
+            r = client.request(method, "/" + url.split("://", 1)[1].split("/", 1)[1], content=body,
+                               headers={"Content-Type": "application/json"})
+            return r.status_code, r.content[:256 * 1024]
+        served = bab.served_check(tr, "http://127.0.0.1:1")
+        assert served["served_by_local_model"] is True and served["model"] == "stand-in", served
+        assert served["served_by"] == "ollama" or served["served_by"].startswith("ollama:")
+        monkeypatch.setenv("AI_DISABLE_LOCAL", "1")
+        floor = bab.served_check(tr, "http://127.0.0.1:1")
+        assert floor["served_by_local_model"] is False and "not served by the local runtime" in floor["basis"], floor
+    finally:
+        srv.shutdown()
+        srv.server_close()
+    ops = (root / "docs/OPERATIONS.md").read_text(encoding="utf-8")
+    sec = ops.split("\n## The final audit's local-model configuration, on the Owner's machine (W1791, M20; P5.22)\n", 1)
+    assert len(sec) == 2 and "python scripts/boot_audit_backend.py --configuration local_model" in sec[1]
+    assert "no model name is typed anywhere" in sec[1] and "render_fidelity_ledger.py edition18" in sec[1]

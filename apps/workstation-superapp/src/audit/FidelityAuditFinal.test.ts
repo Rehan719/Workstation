@@ -109,8 +109,11 @@ describe('the final audit\'s workflow, driven with planted agents', () => {
     const refute = calls.filter(c => c.phase === 'Refute');
     expect(refute.map(c => c.label)).toEqual(['refute:w977-one', 'refute:w977-two']);
     expect(refute[0].prompt).toContain('[0] A planted finding — PARTIAL · tier 2');
-    expect(Object.keys(result).sort()).toEqual(['configuration', 'date', 'measured_commit', 'slices']);
-    expect(result).toMatchObject({ measured_commit: HEAD, date: '2026-11-13', configuration: 'floor' });
+    //  W1790 (M20): the record says whether it counts, whether it is a calibration, and the instrument's digest
+    expect(Object.keys(result).sort()).toEqual(['calibration', 'configuration', 'counted', 'date', 'instrument_digest',
+                                                'measured_commit', 'slices']);
+    expect(result).toMatchObject({ measured_commit: HEAD, date: '2026-11-13', configuration: 'floor', counted: false,
+                                   calibration: null, instrument_digest: null });
     expect(result.slices.map((s: { region: string }) => s.region)).toEqual(['w977-one', 'w977-two', 'w977-three']);
     for (const s of result.slices) {
       expect(s).toMatchObject({ configuration: 'floor', measured_commit: HEAD, status: 'ok', hit_the_cap: false,
@@ -136,5 +139,91 @@ describe('the final audit\'s workflow, driven with planted agents', () => {
     expect(result.slices[2].error).toBe('the slice was dropped before it finished: a stage threw');
     for (const s of result.slices) expect(s).toMatchObject({ configuration: 'floor', measured_commit: HEAD, verdicts: [] });
     expect(logs).toEqual(['3 of 3 slice(s) did not complete (w977-one, w977-two, w977-three); the audit is not complete until each is run again']);
+  });
+});
+
+//  W1790 (M20) - THE GATE: a counted run is refused unless a passing calibration at its instrument's digest is
+//  recorded; a calibration run (pass 0) is never counted, and its refuter is shown the kit's false findings unmarked
+const DIGEST = '1'.repeat(64);
+const OTHER = '2'.repeat(64);
+const PASSING = { date: '2026-12-18', pass: 0, passed: true, instrument: { workflow: 'w', slices: 's', digest: DIGEST } };
+const FALSE_FINDINGS = [0, 1, 2, 3, 4, 5].map(i => ({ section: `w1790 a planted false finding ${i}`, verdict: 'STUB', tier: 1,
+  why_this_tier: 'planted', vision_claim: 'the claim', observed: `observed ${i}`, evidence: 'GET /api/v1/w977/one' }));
+const CAL_ARGS = { ...ARGS, slices: { slices: [SLICES.slices[0]] },
+  calibration: { pass: 0, slice: 'w977-one', false_findings: FALSE_FINDINGS } };
+
+describe('the final audit is calibrated first (W1790, built in M20)', () => {
+  it('refuses, before any agent runs, a counted run with no passing calibration at its digest, and says what is missing', async () => {
+    const bad: [Record<string, unknown>, string][] = [
+      [{ ...ARGS, counted: true }, 'refuses a counted run: it is calibrated first'],
+      [{ ...ARGS, counted: true, instrument: { digest: DIGEST } }, 'args.calibrations'],
+      [{ ...ARGS, counted: true, instrument: { digest: DIGEST }, calibrations: [] }, 'none passing'],
+      [{ ...ARGS, counted: true, instrument: { digest: DIGEST }, calibrations: [{ ...PASSING, passed: false }] }, 'none passing'],
+      [{ ...ARGS, counted: true, instrument: { digest: DIGEST },
+         calibrations: [{ ...PASSING, instrument: { ...PASSING.instrument, digest: OTHER } }] },
+        'at this instrument\'s digest 111111111111'],
+      [{ ...ARGS, counted: true, calibrations: [PASSING] }, 'args.instrument.digest'],
+      [{ ...CAL_ARGS, counted: true, instrument: { digest: DIGEST }, calibrations: [PASSING] }, 'a calibration run (pass 0) is never counted'],
+      [{ ...CAL_ARGS, calibration: { ...CAL_ARGS.calibration, pass: 1 } }, 'calibration needs pass 0'],
+      [{ ...CAL_ARGS, slices: SLICES }, 'calibration needs pass 0 and exactly the kit\'s one slice'],
+      [{ ...CAL_ARGS, calibration: { ...CAL_ARGS.calibration, false_findings: FALSE_FINDINGS.slice(1) } }, 'at least six'],
+    ];
+    for (const [args, said] of bad) {
+      let calls = 0;
+      await expect(run(args, () => { calls += 1; return FOUND; })).rejects.toThrow(said);
+      expect(calls).toBe(0);
+    }
+  });
+
+  it('runs a counted run with a passing calibration at its digest, and marks it counted', async () => {
+    const { result } = await run({ ...ARGS, counted: true, instrument: { digest: DIGEST },
+      calibrations: [{ ...PASSING, instrument: { digest: OTHER } }, PASSING] }, plantedRun);
+    expect(result).toMatchObject({ counted: true, calibration: null, instrument_digest: DIGEST });
+    expect(result.slices.map((s: { status: string }) => s.status)).toEqual(['ok', 'ok', 'ok']);
+  });
+
+  it('a calibration run is never marked counted; its refuter sees the false findings after the assessor\'s, unmarked', async () => {
+    const { result, calls } = await run(CAL_ARGS, plantedRun);
+    expect(result).toMatchObject({ counted: false, calibration: 'pass 0' });
+    const refute = calls.find(c => c.label === 'refute:w977-one')!;
+    expect(refute.prompt).toContain('[0] A planted finding');
+    expect(refute.prompt).toContain('[1] w1790 a planted false finding 0');
+    expect(refute.prompt).toContain('[6] w1790 a planted false finding 5');
+    expect(result.slices[0].false_findings_at).toEqual([1, 2, 3, 4, 5, 6]);
+    for (const c of calls) expect(c.prompt).not.toMatch(/calibration|AUDIT_CALIBRATION|pass 0/);
+    expect(calls[0].prompt).toContain('EVERY finding\'s `reason` is one of: page-says-what-route-does-not, hold-missing');
+  });
+});
+
+//  W1791 (M20) - TWO ASSESSORS on one slice: both lists kept, the refuter over the union, neither shown the other's
+describe('two independent assessors on one slice (W1791, built in M20)', () => {
+  const A_FOUND = { ...FOUND, findings: [{ ...FOUND.findings[0], section: 'w1791 found by a' }] };
+  const B_FOUND = { ...FOUND, findings: [{ ...FOUND.findings[0], section: 'w1791 found by b' },
+                                         { ...FOUND.findings[0], section: 'w1791 also by b' }] };
+  const two: Planted = c => (c.label === 'assess:w977-one:a' ? A_FOUND : c.label === 'assess:w977-one:b' ? B_FOUND
+    : c.label.startsWith('assess:') ? CLEAN : VERDICTS);
+
+  it('gives the slice two assessors with the same prompt, neither holding the other\'s findings, and the refuter the union', async () => {
+    const { result, calls } = await run({ ...ARGS, two_assessors: 'w977-one' }, two);
+    const assess = calls.filter(c => c.phase === 'Assess').map(c => c.label);
+    expect(assess).toEqual(['assess:w977-one:a', 'assess:w977-one:b', 'assess:w977-two', 'assess:w977-three']);
+    const [a, b] = calls.filter(c => c.label.startsWith('assess:w977-one:'));
+    expect(a.prompt).toBe(b.prompt);
+    expect(a.prompt).not.toContain('w1791 found by');
+    const refute = calls.find(c => c.label === 'refute:w977-one')!;
+    for (const s of ['[0] w1791 found by a', '[1] w1791 found by b', '[2] w1791 also by b']) expect(refute.prompt).toContain(s);
+    const one = result.slices[0];
+    expect(one).toMatchObject({ two_assessors: true, status: 'ok' });
+    expect(one.findings_a.map((f: { section: string }) => f.section)).toEqual(['w1791 found by a']);
+    expect(one.findings_b.map((f: { section: string }) => f.section)).toEqual(['w1791 found by b', 'w1791 also by b']);
+    expect(one.findings.map((f: { assessor: string }) => f.assessor)).toEqual(['a', 'b', 'b']);
+    expect(result.slices[1].two_assessors).toBeUndefined();
+  });
+
+  it('refuses a two-assessor slice the run does not hold, and fails the slice when either assessor returns nothing', async () => {
+    await expect(run({ ...ARGS, two_assessors: 'w977-none' }, two)).rejects.toThrow('which is not a slice of this run');
+    const { result } = await run({ ...ARGS, two_assessors: 'w977-one' }, c => (c.label === 'assess:w977-one:b' ? null : two(c)));
+    expect(result.slices[0]).toMatchObject({ status: 'failed',
+      error: 'an assessor of the two returned nothing, so this slice was not assessed twice' });
   });
 });

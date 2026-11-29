@@ -33,7 +33,18 @@ No pass has run. The first pass, pass 0 (the calibration pass), waits on the bui
 
 ## The live pass
 
-(Filled by the live pass's records round, W1676b. Nothing here turns it on.)
+The live pass runs only when the ledger's state allows it, written by records rounds on the Owner's word. Nothing here turns it on.
+
+The switch, condition by condition (the base and the budget are given when it is checked):
+
+- two dry sandbox passes in a row: no
+- a redeploy after the second dry pass: not recorded
+- the Owner's go after the redeploy: not recorded
+- FU-1991 closed: read when the switch is checked (live-check)
+- the live pass not yet run: yes
+- each live role's tester calibrated: no: teacher, adult-learner, scholar, enterprise-participant, science-reviewer, law-reviewer, care-reviewer, employment-reviewer, enterprise-founder, funder
+
+The live pass has not run.
 
 ## The standing safeguards
 

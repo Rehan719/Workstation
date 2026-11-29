@@ -32956,6 +32956,24 @@
       "note": "",
       "slot_source": "P5.1 (the round tools a build is checked with): found by M15's census of the fixtures' capture scripts (W1769's brief, FU-1963's ACCEPT); not closed here because rewriting a capture as a test that sets sign-in only through monkeypatch, or reaches no outside address, is a capture of its own, and the brief forbids changing what a fixture holds",
       "tier": 2
+    },
+    {
+      "id": "FU-2098",
+      "title": "A tester's records in the stores FU-1991 covers are told apart only through the names' history, which nothing reads, so no count or page that reads them says they are AI-simulated",
+      "why": "Found by W1676b (built in merged round M20, round 1790, 29 Nov 2026), as its brief's risk asks. FU-1991 (the reviewer's records outside the entity and feedback stores) was closed by telling a reviewer's records apart through the names' history (W1711): agentic_core/auth/core.py is_reviewer_record reads it. Nothing calls is_reviewer_record, and reviewer_mark (which writes owner_role reviewer and, for a synthetic tester, ai_simulated) is written only where a store calls it; the stores FU-1991 names (projects, plans, deliverables, change requests, listings, uploads and syntheses) do not. The live pass (P4.2, after two dry sandbox passes, a redeploy and the Owner's go) leaves the ten synthetic testers' records in those stores on the live site, kept and marked as ruled; a count or page that reads them would show them as a person's. ACCEPT: every count or page that reads those stores says a tester's record is AI-simulated (or leaves it out, saying so), read through is_reviewer_record or a mark; a guard writes a synthetic tester's record to each store and reads each count and page. Until it is closed the live switch refuses (scripts/tester_live.py LABEL_GAP_TITLE, review 1 of M20): the live pass would otherwise break the Owner's ruling that persona feedback is labelled AI-simulated everywhere, hence high.",
+      "source": "W1676b (merged round M20, round 1790), the brief's risk on FU-1991's fix",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/auth/core.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.2, the testers' row: the live pass leaves the synthetic testers' records in these stores, and the Owner ruled (2026-11-27 ~21:20) that persona feedback is labelled AI-simulated everywhere",
+      "tier": 2
     }
   ],
   "routes": [

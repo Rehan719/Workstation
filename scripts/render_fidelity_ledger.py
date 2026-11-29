@@ -658,7 +658,113 @@ def main(src, dst, head, date, port="8024", version="3", round_name="W446", cens
           f"up={refuted_up} down={refuted_down}; tiers={dict(tiers)}")
 
 
+#  W1791 (M20; P5.22, FU-1086) - EDITION 18, THE FINAL AUDIT'S LEDGER, rendered from audit_completeness.py's joined
+#  record: by slice, in each configuration (floor, local_model) or the reason one did not run; the census coverage by
+#  slice; every finding with the verdict that stands; the agent counts beside the tier counts. Earlier editions are
+#  never touched here (scripts/ledger_blobs.py holds them), and a region-shaped record (v7's) renders through main()
+#  as before.
+#    python scripts/render_fidelity_ledger.py edition18 RUN.json DST.md HEAD DATE [SLICES_WITH_SURFACES.json]
+EDITION18_CONFIGURATIONS = ("floor", "local_model")
+
+
+def render_edition18(run, head, date, slices=None):
+    """The markdown of edition 18 (a list of lines). Refuses a record that is not the joined one, or holds no slice."""
+    confs = run.get("configurations") if isinstance(run, dict) else None
+    if not isinstance(confs, dict) or not any(isinstance(c, dict) and c.get("ran") and c.get("slices")
+                                              for c in confs.values()):
+        raise SystemExit("REFUSING TO WRITE: examined nothing - the joined record holds no configuration that ran a "
+                         "slice, so there is no edition 18 to render.")
+    if run.get("measured_commit") != head:
+        raise SystemExit(f"REFUSING TO WRITE: the record measured {str(run.get('measured_commit'))[:12]}, not {head[:12]}")
+    #  review 1 of M20: a configuration that ran is in edition 18 only as a counted run (the workflow's gate, then
+    #  python scripts/audit_calibration.py check-run): an uncounted or uncalibrated run is never the final audit
+    uncounted = sorted(n for n, c in confs.items()
+                       if isinstance(c, dict) and c.get("ran") and c.get("counted") is not True)
+    if uncounted:
+        raise SystemExit("REFUSING TO WRITE: not a counted run - " + ", ".join(uncounted) + " ran without args.counted "
+                         "true (calibrated first, then checked with scripts/audit_calibration.py check-run)")
+    held = {s["id"]: s for s in ((slices or {}).get("slices") or [])}
+    ids = list(held) or sorted({r.get("region") for c in confs.values() if isinstance(c, dict)
+                                for r in c.get("slices") or []})
+    out = [f"# Vision fidelity ledger, edition 18 — the final audit (P5.22), {date}", "",
+           f"Measured at `{head}`, in two configurations: the native floor and the local model, each one run against a "
+           "backend booted from that commit. Every slice of the census was given to one assessor and one refuter "
+           "(two assessors where the record says so), with no cap.", ""]
+    tiers, agents, ran_conf = Counter(), Counter(), []
+    out += ["## The configurations", ""]
+    for name in EDITION18_CONFIGURATIONS:
+        c = confs.get(name)
+        if not isinstance(c, dict):
+            out.append(f"- **{name}**: NOT IN THE RECORD, and nothing says why")
+        elif c.get("ran"):
+            ran_conf.append(name)
+            out.append(f"- **{name}**: ran, {len(c.get('slices') or [])} slice result(s)"
+                       + (f"; counted at instrument `{str(c.get('instrument_digest'))[:12]}`" if c.get("counted") else ""))
+        else:
+            out.append(f"- **{name}**: did not run — {clip(c.get('why_not')) or 'NO REASON GIVEN'}")
+    out.append("")
+    for sid in ids:
+        h = held.get(sid) or {}
+        out += [f"## Slice `{sid}`" + (f" — {clip(h.get('holds'))}" if h.get("holds") else ""), ""]
+        for name in EDITION18_CONFIGURATIONS:
+            c = confs.get(name) or {}
+            if not c.get("ran"):
+                out += [f"### {name}: did not run — {clip(c.get('why_not')) or 'NO REASON GIVEN'}", ""]
+                continue
+            got = [r for r in c.get("slices") or [] if r.get("region") == sid]
+            if not got:
+                out += [f"### {name}: NO RESULT for this slice (a slice the run did not return is a failed one)", ""]
+                continue
+            r = got[0]
+            n_assess = 2 if r.get("two_assessors") else 1
+            n_refute = 1 if (r.get("verdicts") or r.get("findings")) and r.get("status") == "ok" else 0
+            agents[name] += n_assess + n_refute
+            se = r.get("surfaces_exercised") or {}
+            ex_r, ex_f = set(se.get("routes") or []), {str(x).rsplit("/", 1)[-1] for x in se.get("files") or []}
+            cov = ""
+            if h:
+                hr = h.get("routes") or []
+                hp = h.get("pages") or []
+                cov = (f"; coverage: {sum(1 for x in hr if x in ex_r)} of {len(hr)} route(s), "
+                       f"{sum(1 for x in hp if any(str(x).split(' (')[-1].rstrip(')') in f for f in ex_f))} of "
+                       f"{len(hp)} page(s) exercised")
+            out += [f"### {name}: {r.get('status')}" + (f" — {clip(r.get('error'))}" if r.get("status") != "ok" else "")
+                    + f"; {n_assess} assessor(s), {n_refute} refuter" + cov, ""]
+            verdicts = {v.get("index"): v for v in r.get("verdicts") or []}
+            for i, f in enumerate(r.get("findings") or []):
+                v = verdicts.get(i)
+                cv, how = standing(f, v)
+                t = standing_tier(f, v)
+                if how not in ("refuted",):
+                    tiers[(name, t)] += 1
+                out.append(f"- {clip(f.get('section'))} — **{cv}**, tier {t if t is not None else '?'} ({how})"
+                           + (f" [assessor {f['assessor']}]" if f.get("assessor") else ""))
+            if not (r.get("findings") or []):
+                out.append("- no finding")
+            out.append("")
+    out += ["## The counts", ""]
+    for name in ran_conf:
+        by_t = {t: n for (c, t), n in tiers.items() if c == name}
+        out.append(f"- {name}: " + ", ".join(f"tier {t}: {by_t[t]}" for t in sorted(by_t, key=lambda x: (x is None, x)))
+                   + (", " if by_t else "") + f"standing findings {sum(by_t.values())}; agents {agents[name]} "
+                   "(assessors and refuters)")
+    out += ["", "*Rendered by scripts/render_fidelity_ledger.py edition18 from the joined run record "
+            "(scripts/audit_completeness.py record). Every figure above is read from that record.*"]
+    return out
+
+
+def edition18_main(src, dst, head, date, slices_path=None):
+    run = json.load(open(src, encoding="utf-8"))
+    sl = json.load(open(slices_path, encoding="utf-8")) if slices_path else None
+    lines = render_edition18(run, head, date, sl)
+    open(dst, "wb").write(("\n".join(lines) + "\n").encode("utf-8"))
+    print(f"wrote {dst}: edition 18, {len(lines)} lines")
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["edition18"]:
+        edition18_main(*sys.argv[2:7])
+        raise SystemExit(0)
     # argv: src.json dst.md head date [port] [version 3|4] [round]  — W474 renders v4 (tiers, no v3 status map)
     # W639 — an optional 8th argument: the surface census (scripts/audit_surface_census.py). Required from v14.
     main(*sys.argv[1:9])

@@ -24,7 +24,8 @@ measured_commit.
     python scripts/audit_completeness.py record FLOOR.json [LOCAL_MODEL.json] [--not-run CONFIGURATION WHY]
         W977: the run record above, joined from the records scripts/workflows/fidelity_audit_final.js returns (one
         per configuration, each naming its own) and the reason a configuration did not run; refused (2) when they
-        cannot be one record"""
+        cannot be one record. W1790 (M20): a calibration run's record (pass 0, on a planted sandbox) is refused: it
+        is scored by scripts/audit_calibration.py, and never joined as an audit run"""
 from __future__ import annotations
 
 import json
@@ -146,6 +147,9 @@ def record(runs: List[dict], not_run: Dict[str, str]) -> Dict[str, Any]:
             raise ValueError(f"a record names {name!r}, which is neither the floor nor the local model")
         if name in by:
             raise ValueError(f"two records are of the {name} configuration, and which one counts is not said")
+        if r.get("calibration"):
+            raise ValueError(f"the {name} record is a calibration run ({r.get('calibration')}): a calibration is "
+                             "never counted as an audit run (W1790)")
         by[name] = r
     commits = sorted({str(r.get("measured_commit")) for r in by.values()})
     if len(commits) != 1:
@@ -158,7 +162,13 @@ def record(runs: List[dict], not_run: Dict[str, str]) -> Dict[str, Any]:
         if name in by:
             raise ValueError(f"the {name} configuration is given as run and as not run")
         configurations[name] = {"ran": False, "why_not": why}
-    return {"measured_commit": commits[0], "configurations": configurations}
+    joined: Dict[str, Any] = {"measured_commit": commits[0], "configurations": configurations}
+    #  W1790 (M20) - whether each configuration's run was counted, and at which instrument digest, kept for the check
+    #  python scripts/audit_calibration.py check-run makes; a record from before W1790 carries neither and is joined
+    for n, r in by.items():
+        if "counted" in r or "instrument_digest" in r:
+            configurations[n].update(counted=r.get("counted") is True, instrument_digest=r.get("instrument_digest"))
+    return joined
 
 
 def _record_main(argv: List[str]) -> int:

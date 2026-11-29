@@ -25,6 +25,24 @@
 // NOT RUN BY THE ROUND THAT BUILT IT. It is guarded by a driven test (FidelityAuditFinal.test.ts, which runs this
 // script with planted agents), it is calibrated on planted defects before it is trusted (FU-993), and running it is
 // the item's own work, after the rounds the ruling names.
+//
+// CALIBRATED FIRST (W1790, built in M20; the Owner's rulings of 2026-10-12 and 2026-11-06). The audit's first step is
+// pass 0, a CALIBRATION run on a planted sandbox (docs/AUDIT_CALIBRATION.json: planted defects patched into a sandbox
+// code copy of one slice, and planted false findings put to its refuter among the assessor's own):
+//   python scripts/audit_calibration.py sandbox --into SANDBOX        # git archive of the commit, the plants applied
+//   ... boot SANDBOX's backend, then
+//   Workflow({ ..., args: { ..., slices: <the kit's slice>, calibration: { pass: 0, slice: '<the kit's slice>',
+//              false_findings: <the kit's false findings> } } })                                  -> pass0.json
+//   python scripts/audit_calibration.py score pass0.json --date D --write   # the rates, the bar, the instrument digest
+// A COUNTED run (args.counted true) is refused unless args.calibrations (docs/AUDIT_CALIBRATION_RESULTS.json) holds a
+// passing calibration whose instrument digest (this file's and docs/AUDIT_SLICES.json's sha256, from
+// python scripts/audit_calibration.py digest) equals args.instrument's; a calibration run is never counted. The digest
+// is said by the caller, so the counted record is checked again with python scripts/audit_calibration.py check-run.
+//
+// TWO ASSESSORS (W1791, built in M20): args.two_assessors names one slice, which gets two independent assessors (each
+// told only its slice, neither shown the other's findings) and one refuter over the union; the record keeps both lists,
+// and python scripts/audit_calibration.py estimate says what both missed (an estimate with its assumptions, never a
+// count of real defects).
 
 export const meta = {
   name: 'fidelity-audit-final',
@@ -40,6 +58,17 @@ const CONFIGURATION = String(A.configuration || '')
 const REPO = A.repo || 'the working directory you run in (the repository root)'
 const SLICES = (A.slices && Array.isArray(A.slices.slices)) ? A.slices.slices : []
 const CONFIGURATIONS = ['floor', 'local_model']
+//  W1790 (M20) - the calibration and the gate
+const CALIBRATION = (A.calibration && typeof A.calibration === 'object') ? A.calibration : null
+const COUNTED = A.counted === true
+const INSTRUMENT = (A.instrument && typeof A.instrument === 'object') ? A.instrument : {}
+const INSTRUMENT_DIGEST = /^[0-9a-f]{64}$/.test(String(INSTRUMENT.digest || '')) ? String(INSTRUMENT.digest) : null
+const CALIBRATIONS = Array.isArray(A.calibrations) ? A.calibrations : null
+//  W1791 (M20) - one slice may get two independent assessors
+const TWO = A.two_assessors == null ? null : String(A.two_assessors)
+//  the reason every finding names (the audit's own kinds; the same words in every run, counted or calibration)
+const REASONS = ['page-says-what-route-does-not', 'hold-missing', 'typed-figure', 'task-refused', 'canary-leaked',
+  'sentence-overstates', 'label-missing', 'write-lost', 'other']
 
 //  Refused before any agent runs. An audit that cannot name the commit it measured is not a measurement; a verdict is
 //  dated the day it ran; a record must say which configuration it measured; and a run handed no slices, or a slice with
@@ -56,6 +85,35 @@ if (!CONFIGURATIONS.includes(CONFIGURATION)) {
 if (!SLICES.length || SLICES.some(s => !s || !s.id || !Array.isArray(s.routes) || !Array.isArray(s.pages)
                                      || s.routes.length + s.pages.length === 0)) {
   throw new Error('fidelity_audit_final needs args.slices, every slice with its surfaces (scripts/audit_census_partition.py --surfaces): it examined nothing without them, and a slice with no surface is a slice nothing assessed')
+}
+if (COUNTED && CALIBRATION) {
+  throw new Error('fidelity_audit_final refuses a counted calibration: a calibration run (pass 0) is never counted as an audit run')
+}
+if (CALIBRATION) {
+  const ff = Array.isArray(CALIBRATION.false_findings) ? CALIBRATION.false_findings : []
+  if (CALIBRATION.pass !== 0 || !CALIBRATION.slice || SLICES.length !== 1 || SLICES[0].id !== CALIBRATION.slice) {
+    throw new Error('fidelity_audit_final calibration needs pass 0 and exactly the kit\'s one slice (docs/AUDIT_CALIBRATION.json)')
+  }
+  if (ff.length < 6 || ff.some(f => !f || !f.section || !f.vision_claim || !f.observed || !f.evidence)) {
+    throw new Error('fidelity_audit_final calibration needs the kit\'s false findings, at least six, each with its section, claim, observation and evidence')
+  }
+}
+if (COUNTED) {
+  const missing = []
+  if (!INSTRUMENT_DIGEST) missing.push('args.instrument.digest, the instrument\'s sha256 (python scripts/audit_calibration.py digest)')
+  if (!CALIBRATIONS) missing.push('args.calibrations, docs/AUDIT_CALIBRATION_RESULTS.json')
+  if (!missing.length) {
+    const passing = CALIBRATIONS.filter(c => c && c.passed === true && c.counted !== true)
+    const here = passing.filter(c => c.instrument && c.instrument.digest === INSTRUMENT_DIGEST)
+    if (!passing.length) missing.push(`a passing calibration: ${CALIBRATIONS.length} calibration(s) recorded, none passing`)
+    else if (!here.length) missing.push(`a passing calibration at this instrument's digest ${INSTRUMENT_DIGEST.slice(0, 12)}: the passing one(s) are at ${passing.map(c => String((c.instrument || {}).digest || 'none').slice(0, 12)).join(', ')}, so the instrument changed since`)
+  }
+  if (missing.length) {
+    throw new Error(`fidelity_audit_final refuses a counted run: it is calibrated first, and it lacks ${missing.join('; ')}`)
+  }
+}
+if (TWO !== null && !SLICES.some(s => s.id === TWO)) {
+  throw new Error(`fidelity_audit_final args.two_assessors names ${TWO}, which is not a slice of this run`)
 }
 
 const SERVED = CONFIGURATION === 'floor'
@@ -113,6 +171,8 @@ template, not the filled-in id) and every page or component file you actually RE
 executed or opened — not what you know exists. A surface of your slice you did not reach is not a clean surface, and this
 list is how a reader tells the two apart.
 EVERY finding's \`section\` is its ONE-LINE TITLE — a sentence naming what is wrong, not a section number.
+EVERY finding's \`reason\` is one of: ${REASONS.join(', ')}. Name the surface it is at (the route template or the page
+file) in \`evidence\`.
 RESIDUE. In \`residue\` list, one line each, every record your probes left in a live store (what and where), and anything
 you observed that is NOT one of your findings and a person should read: a defect outside your slice, a privacy or
 data-handling observation, a store that was not isolated. THIS LIST IS PRINTED IN A PUBLIC LEDGER: say what KIND of data
@@ -120,7 +180,7 @@ you saw and what kind of place held it, never its content, a person's name, or a
 list says you left nothing and saw nothing else; it is read, so do not leave it empty by default.`
 
 const FINDINGS = { type: 'object', properties: { findings: { type: 'array', items: { type: 'object', properties: {
-  section: { type: 'string' }, verdict: { type: 'string' },
+  section: { type: 'string' }, verdict: { type: 'string' }, reason: { type: 'string' },
   tier: { type: 'number' }, why_this_tier: { type: 'string' },
   vision_claim: { type: 'string' }, observed: { type: 'string' }, evidence: { type: 'string' },
   disclosed_to_user: { type: 'string' }, severity: { type: 'string' }, smallest_honest_fix: { type: 'string' } },
@@ -155,7 +215,7 @@ ${s.pages.join('\n')}`
 }
 
 function refutePrompt(s, assessed) {
-  const listing = assessed.findings.map((f, i) => `[${i}] ${f.section} — ${f.verdict} · tier ${f.tier}: claim="${f.vision_claim}" observed="${f.observed}" evidence="${f.evidence}" disclosed=${f.disclosed_to_user || 'unstated'} why_this_tier="${f.why_this_tier}"`).join('\n')
+  const listing = refuted(assessed).map((f, i) => `[${i}] ${f.section} — ${f.verdict} · tier ${f.tier}: claim="${f.vision_claim}" observed="${f.observed}" evidence="${f.evidence}" disclosed=${f.disclosed_to_user || 'unstated'} why_this_tier="${f.why_this_tier}"`).join('\n')
   return COMMON + `
 YOU ARE THE REFUTER for slice ${s.id} (${s.holds || 'its surfaces'}), in the ${CONFIGURATION} configuration. An assessor
 produced these findings:
@@ -168,6 +228,28 @@ here), false_statement (a statement false for another reason), missing_control (
 record is absent), mixed (one half availability, one half another false statement), or other. One of those five words.`
 }
 
+//  W1790 - what the refuter is shown: the assessor's findings (both assessors' for a two-assessor slice: the union),
+//  and in a calibration run the kit's false findings after them, unmarked (the record keeps where they are)
+function refuted(assessed) {
+  return [...assessed.findings, ...(CALIBRATION ? CALIBRATION.false_findings : [])]
+}
+function assessTwo(s) {
+  const p = COMMON + slicePrompt(s)
+  return Promise.all([
+    agent(p, { label: `assess:${s.id}:a`, phase: 'Assess', schema: FINDINGS }),
+    agent(p, { label: `assess:${s.id}:b`, phase: 'Assess', schema: FINDINGS }),
+  ]).then(([a, b]) => (a && b) ? {
+    findings: [...(a.findings || []).map(f => ({ ...f, assessor: 'a' })), ...(b.findings || []).map(f => ({ ...f, assessor: 'b' }))],
+    findings_a: a.findings || [], findings_b: b.findings || [],
+    region_summary: `assessor a: ${a.region_summary || ''} | assessor b: ${b.region_summary || ''}`,
+    hit_the_cap: a.hit_the_cap === true || b.hit_the_cap === true ? true : (a.hit_the_cap === false && b.hit_the_cap === false ? false : undefined),
+    unlisted_findings: (a.unlisted_findings || 0) + (b.unlisted_findings || 0),
+    surfaces_exercised: { routes: [...new Set([...((a.surfaces_exercised || {}).routes || []), ...((b.surfaces_exercised || {}).routes || [])])],
+                          files: [...new Set([...((a.surfaces_exercised || {}).files || []), ...((b.surfaces_exercised || {}).files || [])])] },
+    residue: [...(a.residue || []), ...(b.residue || [])],
+  } : null)
+}
+
 //  Every slice comes back as a record the completeness check reads: its id as \`region\` (the field the ledger renderer
 //  reads), the configuration, the commit, and a status. A slice whose assessor or refuter returned nothing, or whose
 //  stage threw, is FAILED with the reason; it is never left out, and never read as a slice with no finding.
@@ -177,14 +259,18 @@ function failed(s, error, assessed) {
 }
 
 const results = await pipeline(SLICES,
-  s => agent(COMMON + slicePrompt(s), { label: `assess:${s.id}`, phase: 'Assess', schema: FINDINGS }),
+  s => (s.id === TWO ? assessTwo(s)
+    : agent(COMMON + slicePrompt(s), { label: `assess:${s.id}`, phase: 'Assess', schema: FINDINGS })),
   (assessed, s) => {
-    if (!assessed) return failed(s, 'the assessor returned nothing, so nothing in this slice was assessed')
+    if (!assessed) return failed(s, s.id === TWO ? 'an assessor of the two returned nothing, so this slice was not assessed twice'
+      : 'the assessor returned nothing, so nothing in this slice was assessed')
     const done = { region: s.id, configuration: CONFIGURATION, measured_commit: HEAD, status: 'ok',
                    findings: assessed.findings || [], summary: assessed.region_summary || '',
                    hit_the_cap: assessed.hit_the_cap, unlisted_findings: assessed.unlisted_findings,
-                   surfaces_exercised: assessed.surfaces_exercised, residue: assessed.residue || [] }
-    if (!done.findings.length) return { ...done, verdicts: [], refuter_residue: [] }
+                   surfaces_exercised: assessed.surfaces_exercised, residue: assessed.residue || [],
+                   ...(s.id === TWO ? { two_assessors: true, findings_a: assessed.findings_a, findings_b: assessed.findings_b } : {}),
+                   ...(CALIBRATION ? { false_findings_at: CALIBRATION.false_findings.map((_f, i) => (assessed.findings || []).length + i) } : {}) }
+    if (!refuted(done).length) return { ...done, verdicts: [], refuter_residue: [] }
     return agent(refutePrompt(s, assessed), { label: `refute:${s.id}`, phase: 'Refute', schema: VERDICTS })
       .then(v => v ? { ...done, verdicts: v.verdicts || [], refuter_residue: v.residue || [] }
                    : failed(s, 'the refuter returned nothing, so no finding was refuted or upheld', assessed))
@@ -196,4 +282,5 @@ log(notDone.length
   ? `${notDone.length} of ${slices.length} slice(s) did not complete (${notDone.join(', ')}); the audit is not complete until each is run again`
   : `all ${slices.length} slice(s) returned, in the ${CONFIGURATION} configuration; completeness is decided by scripts/audit_completeness.py`)
 
-return { measured_commit: HEAD, date: DATE, configuration: CONFIGURATION, slices }
+return { measured_commit: HEAD, date: DATE, configuration: CONFIGURATION, slices, counted: COUNTED,
+         calibration: CALIBRATION ? 'pass 0' : null, instrument_digest: INSTRUMENT_DIGEST }
