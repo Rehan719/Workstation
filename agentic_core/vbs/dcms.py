@@ -15,13 +15,35 @@ from typing import Dict, Any, Iterator, List, Optional, Tuple
 #  registry before W1205 is carried in once, behind a first migration line naming its sha256 and how many versions it
 #  held, and the old file is kept untouched beside the ledger. A marker beside the ledger records that it was
 #  created, so a ledger that goes missing is refused, never started again empty or carried in again.
-#  NOT DETECTED, as before this round: each line's seal is recomputed alone and nothing outside the file anchors it,
-#  so a line rewritten together with its hash, or the newest lines removed, still reads as intact.
+#  W1735 (FU-1964, P3.30) - THE LEDGER IS CHAINED AND ANCHORED OUTSIDE ITS FILE. Each line written since W1735 carries
+#  `prev`, the sha256 of the exact bytes of the line before it (None for a ledger's first line), so a line rewritten
+#  together with its own hash breaks the chain at the next line. Beside the ledger, under the data root, the anchor
+#  file (dcms_ledger.anchor.json) holds the head: the count of the ledger's lines and the sha256 of its newest line,
+#  written under the ledger's lock after the line is durable (flushed and fsynced), whole, by replace. The newest
+#  lines removed disagree with the anchor's count and head. Either reads as BROKEN, naming the line or the anchor,
+#  and refuses every later commit as a torn line does (W1205's rule); nothing is rewritten. Lines written before
+#  W1735 carry no `prev`: they read as "before the chain" and are never rewritten, and the first chained line names
+#  the last of them, so the chain starts on what is there; the migration line and the creation marker keep their
+#  meaning. WHY THE ANCHOR IS HARDER TO REWRITE TOGETHER WITH THE LEDGER: it is a second file, written only by this
+#  module, that must be rewritten consistently with the ledger's bytes; an edit to the ledger alone (a hand edit, a
+#  copy of an older ledger put back, a cut, a tool that rewrites the one file) is seen. WHAT IT DOES NOT DETECT: an
+#  actor who rewrites both files consistently (anyone who can write the data root can), and one line appended at the
+#  end with a correct chain since the anchor was written, which reads as an append whose anchor write was cut short
+#  (the one gap tolerated: the line is durable before its anchor), and, for the same reason, the anchor removed
+#  together with the ledger cut back to at most one chained line, which reads as a first chained append whose anchor
+#  write was lost (no anchor is required until two chained lines are written). The ledger is tamper-evident for these two cases,
+#  not tamper-proof, and complies with no standard by this. The anchor's directory entry is not fsynced on each
+#  commit: a crash may leave the anchor one append behind, which is the gap tolerated.
+#  W1735 (FU-1965) - a seal whose save failed is marked: mark_not_saved appends a `not_saved` line naming the sealed
+#  version (append only; the sealed line is never removed), and not_saved_marks reads them back.
 LEDGER_NAME = "dcms_ledger.jsonl"
+ANCHOR_NAME = "dcms_ledger.anchor.json"
+NOT_SAVED = "not_saved"
 OLD_REGISTRY_NAME = "dcms_registry.json"
 MARKER_NAME = "dcms_ledger.created"
 #  the fields of one version's line, in the order they are written
-RECORD_KEYS = ("artifact_id", "version", "hash", "actor", "timestamp", "content", "content_stored")
+RECORD_KEYS = ("artifact_id", "version", "hash", "actor", "timestamp", "content", "content_stored", "prev")
+_VERSION_KEYS = RECORD_KEYS[:7]      # W1735 - a line written before the chain carries these, and no `prev`
 _OLD_KEYS = {"version", "hash", "actor", "timestamp", "content", "content_stored"}
 #  what the Owner does when the ledger cannot be read whole (P1.15: refuse and say so, never replace the store)
 REPAIR = ("to repair it, the Owner stops the platform, keeps a copy of the file, and cuts it back to the end of its "
@@ -30,6 +52,12 @@ REPAIR = ("to repair it, the Owner stops the platform, keeps a copy of the file,
 OLD_REPAIR = ("to repair it, the Owner restores the old file from a copy, or creates an empty dcms_ledger.jsonl beside "
               "it, which the platform then takes as the store (the old file is kept either way); the platform never "
               "rewrites or replaces the old file")
+#  W1735 (FU-1964) - what the Owner does when the ledger disagrees with its anchor
+ANCHOR_REPAIR = ("to repair it, the Owner restores dcms_ledger.jsonl from a copy (the anchor names the count of lines "
+                 "and the head it should have); if the Owner has checked the ledger as it stands and keeps it, they "
+                 "write dcms_ledger.anchor.json again with its count of lines (lines) and the sha256 of its last line "
+                 "(head), and the platform takes it up without a restart; the platform never rewrites, truncates or "
+                 "replaces a line, and no version is appended until the ledger and its anchor agree")
 MISSING_REPAIR = ("to repair it, the Owner restores dcms_ledger.jsonl from a copy; the platform does not start it "
                   "again empty and does not carry the old registry in again, because that would drop every version "
                   "since")
@@ -46,6 +74,11 @@ class AppendNotUndone(OSError):
 
 class _Unsettled(Exception):
     """A read outside the store's lock met a last line still being written: it is read again under the lock."""
+
+
+def _line_hash(raw: bytes) -> str:
+    """W1735 - the chain's link: the sha256 of a line's exact bytes, its newline included."""
+    return hashlib.sha256(raw).hexdigest()
 
 
 def _no_constant(name):
@@ -128,6 +161,9 @@ class DocumentControlManagementSystem:
         self._store_incomplete: Optional[str] = None
         self._unconfirmed: Optional[str] = None      # an append whose tail could not be taken back
         self._end = 0                  # the ledger's length in bytes as last read or appended
+        self._lines = 0                # W1735 - its count of lines, as last read or appended
+        self._head: Optional[str] = None   # W1735 - the sha256 of its newest line (None: no line)
+        self._walked: Tuple[int, Optional[str]] = (0, None)
         self.migration: Optional[Dict[str, Any]] = None
         self.registry = self._load()   # id -> list of version stubs (no content)
 
@@ -147,6 +183,53 @@ class DocumentControlManagementSystem:
     def _marker_path(self) -> str:
         from agentic_core.config import data_path
         return str(data_path(MARKER_NAME))
+
+    def _anchor_path(self) -> str:
+        from agentic_core.config import data_path
+        return str(data_path(ANCHOR_NAME))
+
+    def _read_anchor(self) -> Tuple[str, Any]:
+        """W1735 - ("absent", None), ("ok", {lines, head}) or ("bad", why)."""
+        p = Path(self._anchor_path())
+        raw = None
+        for attempt in range(5):       # a sharing violation is retried, as the ledger's own reads retry it
+            try:
+                with open(p, "rb") as f:
+                    raw = f.read(65536)
+                break
+            except FileNotFoundError:
+                return "absent", None
+            except PermissionError as e:
+                if attempt == 4:
+                    return "bad", f"it stayed locked by another process ({e.__class__.__name__})"
+                time.sleep(0.05 * (attempt + 1))
+            except OSError as e:
+                return "bad", f"it could not be read ({e.__class__.__name__})"
+        try:
+            a = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            return "bad", "it is not a JSON object"
+        if not isinstance(a, dict) or not isinstance(a.get("lines"), int) or not isinstance(a.get("head"), str):
+            return "bad", "it does not name a count of lines and a head"
+        return "ok", a
+
+    def _write_anchor(self) -> None:
+        """W1735 - the head, written whole by replace (a temporary file in the ledger's folder, flushed and fsynced,
+        then os.replace), under the ledger's lock, after the line is durable. Best effort: a commit whose anchor
+        could not be written is still in the ledger, which reads as one append ahead of its anchor (tolerated) and
+        the next commit writes it again."""
+        p = Path(self._anchor_path())
+        tmp = p.with_name(f".{p.name}.tmp")
+        try:
+            with open(tmp, "wb") as f:
+                f.write((json.dumps({"ledger": LEDGER_NAME, "lines": self._lines, "head": self._head,
+                                     "bytes": self._end,
+                                     "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}) + "\n").encode())
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp, p)
+        except OSError as e:
+            self.logger.error("DCMS: %s could not be written (%s); the ledger is one append ahead of it", ANCHOR_NAME, e)
 
     def _refuse(self, problem: str, repair: str = REPAIR, name: str = LEDGER_NAME) -> None:
         self._store_problem = f"{problem}; {repair}"
@@ -181,7 +264,12 @@ class DocumentControlManagementSystem:
             return None, "not a JSON object"
         if rec.get("kind") == "migration":
             return rec, None
-        if any(k not in rec for k in RECORD_KEYS) or not isinstance(rec.get("artifact_id"), str) \
+        if rec.get("kind") == NOT_SAVED:      # W1735 (FU-1965) - a sealed version marked not saved
+            if not isinstance(rec.get("artifact_id"), str) or not isinstance(rec.get("version"), int) \
+                    or not isinstance(rec.get("hash"), str) or "prev" not in rec:
+                return None, "not a not-saved mark (a field is missing or of the wrong type)"
+            return rec, None
+        if any(k not in rec for k in _VERSION_KEYS) or not isinstance(rec.get("artifact_id"), str) \
                 or not isinstance(rec.get("version"), int) or not isinstance(rec.get("hash"), str):
             return None, "not a version record (a field is missing or of the wrong type)"
         if bool(rec.get("content_stored")) != isinstance(rec.get("content"), str):
@@ -195,13 +283,18 @@ class DocumentControlManagementSystem:
         a version out of order or repeated are each a problem. Outside the store's lock a last line without its
         newline may still be being written, so _Unsettled asks for the read again under the lock."""
         p = Path(self._store_path())
+        self._walked = (0, None)
         if not p.exists():
             return
+        #  W1735 - the anchor is read BEFORE the ledger's length, so an append made between the two reads makes the
+        #  ledger longer than the anchor, never shorter
+        anchor_state, anchor = self._read_anchor()
         with self._open(p) as f:
             size = os.fstat(f.fileno()).st_size
             off = 0
             have: Dict[str, int] = {}
             migration, carried, carrying = None, 0, False
+            count, head, before_head, chained = 0, None, None, 0     # W1735 - the chain as read
             while off < size:
                 raw = f.readline(size - off)
                 if not raw:
@@ -209,7 +302,19 @@ class DocumentControlManagementSystem:
                 rec, problem = self._parse(raw)
                 if problem and not raw.endswith(b"\n") and off + len(raw) >= size and not locked:
                     raise _Unsettled()
-                if problem is None and rec.get("kind") == "migration":
+                if problem is None and "prev" in rec:
+                    if rec["prev"] != head:
+                        problem = (f"not chained to the line before it: it names that line as sha256 "
+                                   f"{str(rec['prev'])[:16]}..., and that line's bytes hash to "
+                                   f"{str(head)[:16]}..., so the line before it was rewritten or removed")
+                    else:
+                        chained += 1
+                elif problem is None and chained:
+                    problem = ("a line without the chain after the chain began, so it was not written by this ledger "
+                               "or was rewritten")
+                if problem is None and rec.get("kind") == NOT_SAVED:
+                    pass                     # W1735 - a mark, not a version: the versions' order is not its
+                elif problem is None and rec.get("kind") == "migration":
                     if off != 0:
                         problem = "a migration line that is not the ledger's first line"
                     else:
@@ -230,9 +335,28 @@ class DocumentControlManagementSystem:
                         carried += 1 if carrying else 0
                 yield off, len(raw), rec, problem
                 off += len(raw)
+                count, before_head, head = count + 1, head, _line_hash(raw)
             if carrying and carried != int(migration.get("versions") or 0):
                 yield off, 0, None, (f"the migration line carried {migration.get('versions')} version(s) and only "
                                      f"{carried} follow it")
+            #  W1735 (FU-1964) - THE ANCHOR. Its count and head are the ledger's, or the ledger is one append ahead
+            #  of it (the line is durable before its anchor is written); anything else is BROKEN
+            why = None
+            if anchor_state == "bad":
+                why = f"its anchor ({ANCHOR_NAME}) cannot be read: {anchor}"
+            elif anchor_state == "absent" and chained > 1:
+                why = (f"its anchor ({ANCHOR_NAME}) is missing, and {chained} chained line(s) were written, so the "
+                       "anchor was removed")
+            elif anchor_state == "ok" and not ((count, head) == (anchor["lines"], anchor["head"]) or
+                                               (count == anchor["lines"] + 1 and before_head == anchor["head"])):
+                if not locked:
+                    raise _Unsettled()
+                why = (f"not what its anchor ({ANCHOR_NAME}) holds: the anchor names {anchor['lines']} line(s) "
+                       f"ending in sha256 {str(anchor['head'])[:16]}..., and the ledger holds {count} ending in "
+                       f"{str(head)[:16]}..., so its newest lines were removed or it was rewritten")
+            if why:
+                yield off, 0, None, why
+            self._walked = (count, head)
 
     def _settled(self, read, locked: bool):
         """Run READ(locked) once; if it met a last line still being written outside the lock, run it again under the
@@ -281,20 +405,25 @@ class DocumentControlManagementSystem:
             def read(locked):
                 stubs: Dict[str, List[Dict[str, Any]]] = {}
                 self.migration, self._end = None, 0
+                self._lines, self._head = 0, None
                 for off, n, rec, problem in self._walk(locked):
                     if problem is not None:
                         self._refuse((f"the line at byte {off} is {problem}" if n else problem)
                                      + f"; the {sum(len(v) for v in stubs.values())} version(s) before it were read "
-                                     "and nothing after it was")
+                                     "and nothing after it was",
+                                     ANCHOR_REPAIR if (not n and ANCHOR_NAME in problem) else REPAIR)
                         return stubs
                     if rec.get("kind") == "migration":
                         self.migration = rec
+                    elif rec.get("kind") == NOT_SAVED:
+                        pass                 # W1735 (FU-1965) - a mark, read by not_saved_marks
                     else:
                         stubs.setdefault(rec["artifact_id"], []).append({
                             "version": rec["version"], "hash": rec["hash"], "actor": rec.get("actor"),
                             "timestamp": rec.get("timestamp"), "content_stored": bool(rec.get("content_stored")),
                             "offset": off})
                     self._end = off + n     # the ledger's length as read, line by line
+                self._lines, self._head = self._walked      # W1735 - the chain's head as read
                 return stubs
             return self._settled(read, _locked)
         except StoreUnavailable as e:
@@ -419,15 +548,9 @@ class DocumentControlManagementSystem:
                    "timestamp": time.time_ns(),
                    # W327 — the sealed content itself (capped): the verify path's raw material
                    "content": payload if stored else None,
-                   "content_stored": stored}
-            line = (json.dumps(rec) + "\n").encode("utf-8")
-            try:
-                offset = _append_bytes(path, line)
-            except AppendNotUndone as e:
-                self._unconfirmed = str(e)
-                self.logger.error("DCMS: %s", e)
-                raise
-            self._end = offset + len(line)
+                   "content_stored": stored,
+                   "prev": self._head}        # W1735 (FU-1964) - the chain: the sha256 of the line before it
+            offset = self._append_line(path, rec)
             if created:
                 _fsync_dir(path)
             self._write_marker("the first commit")
@@ -435,6 +558,59 @@ class DocumentControlManagementSystem:
                 "version": rec["version"], "hash": h, "actor": actor, "timestamp": rec["timestamp"],
                 "content_stored": stored, "offset": offset})
         return h
+
+    def _append_line(self, path: str, rec: Dict[str, Any]) -> int:
+        """W1735 - append REC as one line (the store's lock is held), then write the anchor for the new head."""
+        line = (json.dumps(rec) + "\n").encode("utf-8")
+        try:
+            offset = _append_bytes(path, line)
+        except AppendNotUndone as e:
+            self._unconfirmed = str(e)
+            self.logger.error("DCMS: %s", e)
+            raise
+        self._end = offset + len(line)
+        self._lines, self._head = self._lines + 1, _line_hash(line)
+        self._write_anchor()
+        return offset
+
+    def mark_not_saved(self, artifact_id: str, version: int, h: str, reason: str) -> None:
+        """W1735 (FU-1965) - append a line marking sealed version VERSION of ARTIFACT_ID (hash H) NOT SAVED: the save
+        that was to follow its seal raised. Append only: the sealed line is never removed. Raises StoreUnavailable
+        when the ledger cannot be read whole, and an OSError when the append fails (the caller says so)."""
+        from agentic_core.config import StoreUnavailable, store_lock
+        path = self._store_path()
+        with store_lock(path):
+            if self._unconfirmed:
+                raise StoreUnavailable(path, self._unconfirmed)
+            size = Path(path).stat().st_size if Path(path).exists() else 0
+            if self._store_incomplete or size != self._end:
+                self.registry = self._load(_locked=True)
+            if self._store_incomplete:
+                raise StoreUnavailable(path, self._store_problem or self._store_incomplete)
+            self._append_line(path, {"kind": NOT_SAVED, "artifact_id": artifact_id, "version": int(version),
+                                     "hash": h, "reason": str(reason)[:300], "timestamp": time.time_ns(),
+                                     "prev": self._head})
+
+    def not_saved_marks(self, artifact_ids: List[str], prefixes: Tuple[str, ...] = ()) -> List[Dict[str, Any]]:
+        """W1735 (FU-1965) - the sealed versions marked not saved, of the artifacts named or starting with a prefix:
+        [{artifact_id, version, hash, reason, said}], read from the ledger by the load's rules. A ledger that cannot be
+        read whole raises StoreUnavailable."""
+        from agentic_core.config import StoreUnavailable
+
+        def read(locked):
+            out = []
+            for off, _n, rec, problem in self._walk(locked):
+                if problem is not None:
+                    raise StoreUnavailable(self._store_path(), f"at byte {off}, {problem}")
+                aid = rec.get("artifact_id") if rec.get("kind") == NOT_SAVED else None
+                if aid is not None and (aid in artifact_ids or any(aid.startswith(p) for p in prefixes)):
+                    out.append({"artifact_id": aid, "version": rec["version"], "hash": rec["hash"],
+                                "reason": rec.get("reason"),
+                                "said": (f"version {rec['version']} of {aid} was sealed in the document-control "
+                                         "ledger and NOT saved: the save that was to follow its seal failed, so the "
+                                         "change it seals is not in the record")})
+            return out
+        return self._settled(read, False)
 
     #  ── verifying: recomputed from the file, every time, by the load's rules ──
     def verify_artifact(self, artifact_id: str) -> Dict[str, Any]:
@@ -447,7 +623,7 @@ class DocumentControlManagementSystem:
             for off, _n, rec, problem in self._walk(locked):
                 if problem is not None:
                     return None, f"the ledger cannot be read whole: at byte {off}, {problem}"
-                if rec.get("artifact_id") != artifact_id:
+                if rec.get("artifact_id") != artifact_id or rec.get("kind") == NOT_SAVED:
                     continue
                 if rec.get("content_stored"):
                     ok = hashlib.sha3_512(rec["content"].encode()).hexdigest() == rec.get("hash")
@@ -481,7 +657,7 @@ class DocumentControlManagementSystem:
                 if problem is not None:
                     total += 1
                     continue
-                if rec.get("kind") == "migration":
+                if rec.get("kind") in ("migration", NOT_SAVED):
                     continue
                 if rec.get("content_stored"):
                     total += 1

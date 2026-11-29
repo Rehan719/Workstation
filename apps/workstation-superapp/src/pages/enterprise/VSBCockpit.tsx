@@ -411,6 +411,44 @@ export const VSBCockpit: React.FC = () => {
   const [chiefResult, setChiefResult] = useState<Dict | null>(null);
   //  W1055 - one entity's instruction, answer and failure are never left under another's Chief
   useEffect(() => { setChiefText(''); setChiefResult(null); setChiefBusy(false); }, [selected]);
+  //  W1715 (FU-1860) - THE ENTITY'S OWN BOARD AND WORK-BUDGET FIGURE, from its own routes (a founder's, with sign-in
+  //  on), each read tied to the entity it was asked for (the W503 pattern) and its failure said in its place
+  const [entityBoard, setEntityBoard] = useState<Dict | null>(null);
+  const [entityBudget, setEntityBudget] = useState<Dict | null>(null);
+  const [boardErr, setBoardErr] = useState('');
+  const [budgetErr, setBudgetErr] = useState('');
+  useEffect(() => {
+    setEntityBoard(null); setEntityBudget(null); setBoardErr(''); setBudgetErr('');
+    if (!selected || tab !== 'chief') return;
+    const issuedFor = selected;
+    axios.get(`/api/v1/vsb/${issuedFor}/board`)
+      .then(r => { if (issuedFor === selectedRef.current) setEntityBoard(r.data); })
+      .catch(e => { if (issuedFor === selectedRef.current) setBoardErr(`This entity's Board could not be read: ${axiosDetail(e, errorMessage(e))}`); });
+    axios.get(`/api/v1/vsb/${issuedFor}/work-budget`)
+      .then(r => { if (issuedFor === selectedRef.current) setEntityBudget(r.data); })
+      .catch(e => { if (issuedFor === selectedRef.current) setBudgetErr(`This entity's work-budget figure could not be read: ${axiosDetail(e, errorMessage(e))}`); });
+  }, [selected, tab]);
+  //  W1715 (FU-1971) - the founder turns their entity's tending on or off; the re-screen is not theirs to turn off
+  const [tendingBusy, setTendingBusy] = useState(false);
+  const [tendingMsg, setTendingMsg] = useState('');
+  useEffect(() => { setTendingBusy(false); setTendingMsg(''); }, [selected]);
+  const setTending = async (on: boolean) => {
+    if (!selected) return;
+    const issuedFor = selected;
+    setTendingBusy(true); setTendingMsg('');
+    try {
+      const r = await axios.post(`/api/v1/vsb/${issuedFor}/tending`, { auto_economy: on });
+      if (issuedFor !== selectedRef.current) return;
+      const flags = (r.data as any)?.flags ?? {};
+      setOperating(o => (o ? { ...o, auto_economy: flags.auto_economy, auto_compliance: flags.auto_compliance } : o));
+      setTendingMsg(String((r.data as any)?.basis ?? ''));
+    } catch (e: any) {
+      if (issuedFor !== selectedRef.current) return;
+      setTendingMsg(`Not changed: ${axiosDetail(e, errorMessage(e))}`);
+    } finally {
+      if (issuedFor === selectedRef.current) setTendingBusy(false);
+    }
+  };
 
   // W452 — a Mode 3 gate refusal arrives as a dict {error, gate, status, …}: render the gate, not '[object Object]'
   const detailText = (d: any): string => (d && typeof d === 'object')
@@ -572,9 +610,9 @@ export const VSBCockpit: React.FC = () => {
     const issuedFor = selected;   // W1055 - the answer is said under the entity it was issued for (the W503 pattern)
     setChiefBusy(true); setChiefResult(null);
     try {
-      const r = await axios.post('/api/v1/board/chief/instruct', {
-        instruction: chiefText, owner: detail?.owner_id || 'the founder',
-        scope: selected, cascade_to_ceo: true,
+      //  W1714 (FU-1859) - the entity's own Chief route: it names no owner and no scope (the server stamps both)
+      const r = await axios.post(`/api/v1/vsb/${issuedFor}/chief/instruct`, {
+        instruction: chiefText, cascade_to_ceo: true,
       });
       if (issuedFor !== selectedRef.current) return;
       setChiefResult(r.data);
@@ -1101,6 +1139,41 @@ export const VSBCockpit: React.FC = () => {
                         {String(p.generated_at ?? 'time not recorded')} · v{String(p.version ?? '?')} · {p.dcs_registered ? 'DCS-registered' : 'not DCS-registered'} · {String(p.content_hash ?? '').slice(0, 12) || 'no content hash'}
                       </p>
                     ))}
+                  </div>
+                )}
+              </Card>
+              {/* W1715 (FU-1860) — this entity's own Board and its own work-budget figure, from its own routes */}
+              <Card className="p-6 space-y-3" data-testid="cockpit-entity-board">
+                <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">This entity's Board</h4>
+                {boardErr && <p data-testid="cockpit-entity-board-error" role="alert" className="text-[10px] text-vital">{boardErr}</p>}
+                {entityBoard && (
+                  <>
+                    <p data-testid="cockpit-entity-board-name" className="text-xs font-bold text-white">{String(entityBoard.board ?? '')}</p>
+                    <p className="text-[10px] text-slate-500">Chief: {String((entityBoard.chief as any)?.title ?? 'not recorded')}</p>
+                    <p data-testid="cockpit-entity-board-directors" className="text-[10px] text-slate-500">
+                      Directors: {Array.isArray(entityBoard.directors) && entityBoard.directors.length > 0
+                        ? entityBoard.directors.map((d: any) => String(d?.title ?? d?.id ?? '')).join(' · ') : 'none recorded'}
+                    </p>
+                    <div data-testid="cockpit-entity-board-directives" className="space-y-1">
+                      {Array.isArray(entityBoard.recent_directives) && entityBoard.recent_directives.length > 0
+                        ? entityBoard.recent_directives.map((r: any, i: number) => (
+                          <p key={`${String(r?.directive_id ?? i)}-${i}`} className="text-[10px] text-slate-400">
+                            {String(r?.created_at ?? 'time not recorded')} · {String(r?.instruction ?? r?.topic ?? r?.kind ?? '')}
+                          </p>))
+                        : <p className="text-[10px] text-slate-500">No directive has been issued to this entity's Board.</p>}
+                    </div>
+                    {typeof entityBoard.recent_directives_basis === 'string' && <p className="text-[9px] text-slate-600">{entityBoard.recent_directives_basis}</p>}
+                  </>
+                )}
+                {budgetErr && <p data-testid="cockpit-entity-budget-error" role="alert" className="text-[10px] text-vital">{budgetErr}</p>}
+                {entityBudget && (
+                  <div data-testid="cockpit-entity-budget" className="space-y-1">
+                    <p className="text-[10px] font-bold text-slate-300">Work budget this window ({String(entityBudget.unit ?? '')})</p>
+                    {Array.isArray(entityBudget.levels) && entityBudget.levels.map((l: any) => (
+                      <p key={String(l?.level)} className="text-[10px] font-mono text-slate-400">
+                        {String(l?.level)}{l?.platform_wide ? ' (platform-wide)' : ''}: {String(l?.seconds_spent)} s of {String(l?.capacity_seconds)} s
+                      </p>))}
+                    <p data-testid="cockpit-entity-budget-note" className="text-[9px] text-amber-400">{String(entityBudget.note ?? '')}</p>
                   </div>
                 )}
               </Card>
@@ -1695,6 +1768,15 @@ export const VSBCockpit: React.FC = () => {
                     </p>
                     {/* W799 (FU-1161) - which flag the beat reads. Both were shown as deciding tending, and neither
                         was read; the economy cycle now reads its flag, and the re-screen deliberately reads none. */}
+                    {/* W1715 (FU-1971) - the founder's own choice: tending on or off. The re-screen stays on. */}
+                    <div className="flex items-center gap-2 mt-1">
+                      <Button type="button" data-testid="cockpit-tending-toggle" disabled={tendingBusy}
+                        onClick={() => setTending(operating.auto_economy === false)}
+                        className="text-[9px] bg-slate-800 text-slate-200">
+                        {operating.auto_economy === false ? 'Turn tending on' : 'Turn tending off'}
+                      </Button>
+                      {tendingMsg && <span data-testid="cockpit-tending-message" className="text-[9px] text-slate-400">{tendingMsg}</span>}
+                    </div>
                     <p data-testid="cockpit-tending-basis" className="text-[9px] text-slate-600 mt-1 leading-relaxed">
                       The economy cycle needs BOTH: the organism beating with its own lever on, and this entity's
                       auto_economy flag. The §11 re-screen reads no entity flag: an entity may not opt out of being

@@ -19,7 +19,7 @@
   },
   {
    "file": "agentic_core/api/board.py",
-   "function": "chief_instruct",
+   "function": "instruct_chief",
    "key": "status",
    "literal": "ungated_bypass_logged",
    "occurrences": 1,

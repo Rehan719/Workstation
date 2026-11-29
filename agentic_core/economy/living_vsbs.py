@@ -362,6 +362,44 @@ def tending(rec: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+#  W1715 (FU-1971, P4.2) - THE FOUNDER DECIDES WHETHER THEIR ENTITY IS TENDED. auto_economy was recorded at register()
+#  and nothing changed it after birth. set_tending writes it for one entity, under the roster's own lock, from a strict
+#  read of the roster (an unreadable roster raises StoreUnavailable and nothing is written). auto_compliance cannot be
+#  turned off: an entity may not opt out of being re-screened, so such a request is refused and nothing is written.
+#  No organism lever (the heartbeat's own auto_economy, its re-screen lever) is read for writing or changed here.
+RESCREEN_NOT_OPTIONAL = ("An entity may not opt out of being re-screened (section 11: compliance is continuous, not "
+                         "bolted on), so auto_compliance cannot be turned off. Nothing was changed.")
+
+
+def set_tending(vsb_id: str, auto_economy: bool, by: str = "") -> Dict[str, Any]:
+    """Set this entity's own auto_economy flag, or REFUSE naming why. Recorded with who set it and when.
+    {changed, refused, flags, basis}; refused is "not_on_roster" or "unattributed". Raises StoreUnavailable when the
+    roster cannot be read whole (nothing is written then)."""
+    from agentic_core.config import store_lock
+    who = str(by or "").strip()
+    out = {"vsb_id": vsb_id, "changed": False, "refused": None, "flags": None, "basis": ""}
+    if not who:
+        out.update(refused="unattributed", basis="REFUSED: a tending change records WHO made it, and none was named")
+        return out
+    with store_lock(_STORE):
+        d = _load()
+        rec = d.get(vsb_id)
+        if not isinstance(rec, dict):
+            out.update(refused="not_on_roster",
+                       basis=(f"{vsb_id} is not on the living roster, so the organism is not tending it and there is "
+                              "no tending flag to set. Nothing was changed."))
+            return out
+        was = tending(rec)["flags"]["auto_economy"]
+        rec["auto_economy"] = bool(auto_economy)
+        rec.setdefault("tending_history", []).append({"flag": "auto_economy", "from": was, "to": bool(auto_economy),
+                                                      "by": who, "at": _now()})
+        del rec["tending_history"][:-50]
+        _save(d)
+    out.update(changed=True, flags=tending(rec)["flags"],
+               basis=f"auto_economy {'on' if was else 'off'} -> {'on' if auto_economy else 'off'}, recorded as set by {who}")
+    return out
+
+
 def register(vsb_id: str, name: str = "", entity_type: str = "waqf_ltd_hybrid",
              domain: str = "enterprise", owner: str = "",
              parent_vsb: str = "", auto_economy: bool = True,

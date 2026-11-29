@@ -87203,8 +87203,10 @@ def test_w1055_fu399_the_cockpit_s_chief_tab_keeps_the_chief_s_answer_with_the_e
     src = pathlib.Path(__file__).resolve().parents[1] / "apps/workstation-superapp/src"
     fx = json.loads((src / "pages/enterprise/VSBCockpit.chief.fixture.json").read_text(encoding="utf-8"))
     ask = fx["ask"]
-    assert ask["scope"] == fx["vsb_id"] and ask["cascade_to_ceo"] is True and ask["instruction"].startswith("W1055 made up:")
-    r = client.post("/api/v1/board/chief/instruct", json={k: v for k, v in ask.items() if k != "instruction"})
+    #  CHANGED ON PURPOSE (W1714, merged round M08; FU-1859): the tab instructs the entity's own Chief route, and the
+    #  ask carries no owner and no scope (the server stamps both); the fixture is recaptured from that route
+    assert set(ask) == {"instruction", "cascade_to_ceo"} and ask["cascade_to_ceo"] is True and ask["instruction"].startswith("W1055 made up:")
+    r = client.post(f"/api/v1/vsb/{fx['vsb_id']}/chief/instruct", json={k: v for k, v in ask.items() if k != "instruction"})
     assert (r.status_code, r.json()) == (fx["instruct_refused"]["status"], fx["instruct_refused"]["body"]), r.text[:300]
     assert [d["loc"] for d in r.json()["detail"]] == [["body", "instruction"]], r.json()
     #  the captured answer is the native floor's, and says so
@@ -105533,6 +105535,13 @@ def test_w1205_the_document_control_registry_appends_each_version_and_refuses_a_
         assert q.controlled_documents == 0 and led.read_bytes() == torn
         #  repaired by hand (cut back to the last complete line), it is taken up without a restart
         led.write_bytes(torn[:torn.rindex(b"\n") + 1])
+        #  CHANGED ON PURPOSE (W1735, merged round M08; FU-1964): the cut removed a line the ledger's anchor counts,
+        #  which now reads as BROKEN by the anchor; the Owner's repair writes the anchor again from the ledger as kept
+        #  (dcms.ANCHOR_REPAIR), and it is taken up without a restart
+        _cut1735 = torn[:torn.rindex(b"\n") + 1]
+        assert D.ANCHOR_NAME in (DC("w1205-cut").refusal or ""), "W1735: a cut line is not seen by the anchor"
+        (_d / D.ANCHOR_NAME).write_text(json.dumps({"lines": _cut1735.count(b"\n"), "head": hashlib.sha256(
+            _cut1735.splitlines(keepends=True)[-1]).hexdigest()}), encoding="utf-8")
         run(writer.commit_artifact("w1205-l3-after", {"after": True}, "w1205"))
         assert writer._store_incomplete is None and DC("w1205").registry.keys() >= {"w1205-l3-0", "w1205-l3-after"}
     with monkeypatch.context() as m:
@@ -105724,9 +105733,12 @@ def test_w1205_the_document_control_registry_appends_each_version_and_refuses_a_
         lines[1] = json.dumps({**rec, "content": '{"i": "TAMPERED"}'})
         led.write_text("\n".join(lines) + "\n", encoding="utf-8")
         v = t.verify_artifact("w1205-l8-1")
-        assert v["valid"] is False and [r["verified"] for r in v["versions"]] == [False, True], v
-        assert t.verify_artifact("w1205-l8-0")["valid"] is True
-        assert t.get_audit_integrity() == 0.75, t.get_audit_integrity()
+        #  CHANGED ON PURPOSE (W1735, merged round M08; FU-1964): a line rewritten in the file now also breaks the chain
+        #  at the next line, so the ledger reads as BROKEN there: verify says it cannot be read whole for every
+        #  artifact, and the integrity counts the rewritten line and the next one as seals not shown (2 of 4 hold)
+        assert v["valid"] is False and "not chained to the line before it" in v.get("reason", ""), v
+        assert t.verify_artifact("w1205-l8-0")["valid"] is False
+        assert t.get_audit_integrity() == 0.5, t.get_audit_integrity()
         for shape, lines in (
                 ("the flag flipped to hide a tamper", clean[:1] + [json.dumps({**rec, "content": '{"i": "T"}',
                                                                                "content_stored": False})] + clean[2:]),
@@ -117677,8 +117689,10 @@ def test_w1517_the_nine_stores_w1235_found_written_in_place_are_written_whole_by
     #  file: it is left in place on its own row (W1517 part 2), and its round moves it from LEFT to STORES
     LEFT = {
         "FU-1912": [], "FU-1913": [], "FU-1914": [], "FU-1915": [], "FU-1917": [], "FU-1920": [],
-        "FU-1916": [("_write_changelog", "write_bytes", "p"),      # a store, left in place on its own row
-                    ("generate_vsb_repo", "write_bytes", "fp"),
+        #  CHANGED ON PURPOSE (W1735, merged round M08; FU-1995): _write_changelog writes CHANGELOG.md whole by
+        #  replace (_replace_bytes: a temporary file in its own folder, fsynced, then os.replace), so it is no longer
+        #  among the writes in place
+        "FU-1916": [("generate_vsb_repo", "write_bytes", "fp"),
                     ("generate_vsb_repo", "write_bytes", "root / RUN.md"),
                     ("generate_vsb_repo", "write_bytes", "root / board / BOARD_PACK.json"),
                     ("generate_vsb_repo", "write_bytes", "root / VERSION"),
@@ -139170,3 +139184,646 @@ def test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_un
             assert hit[0]["status"] == "open", (title, hit[0]["status"])
         else:
             assert hit[0]["status"] == "open" or hit[0].get("closed_by") == "W1958", (title, hit[0]["status"])
+
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  M08 (W1713, W1714, W1715, W1735; P4.1, P4.2, P3.30; an isolation round) - a record is its maker's, an entity's own
+#  Board and Chief, and the document ledger
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+def _m08_people(client, monkeypatch, tmp_path, tag, *, reviewer=False):
+    """A made-up user store for one guard (sign-in turned on by the guard, by monkeypatch only): the platform's admin
+    (a store without one is not the platform's), an administrator, two people "<tag>-ann" and "<tag>-bo" (role user),
+    and, when asked, a reviewer. Returns (names, sign_in)."""
+    import json
+    import uuid
+
+    from agentic_core.auth import core
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    store = tmp_path / f"{tag}_users.json"
+    monkeypatch.setattr(core, "_USER_STORE", store)
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    run = uuid.uuid4().hex[:6]
+    pw = f"{tag} a made-up password {run}"
+    names = {"ann": f"{tag}-ann-{run}", "bo": f"{tag}-bo-{run}", "adm": f"{tag}-adm-{run}"}
+    if reviewer:
+        names["rev"] = f"{tag}-rev-{run}"
+    roles = {"ann": "user", "bo": "user", "adm": "admin", "rev": "reviewer"}
+    store.write_text(json.dumps({
+        "admin": {"user_id": f"{tag}-admin-{run}", "username": "admin", "role": "admin", "password_source": "owner-set",
+                  "hashed_password": core._pwd_ctx.hash(f"{tag} the admin's made-up password {run}"),
+                  "created_at": "2026-11-29T00:00:00Z", "api_keys": []},
+        **{n: {"user_id": f"{n}-id", "username": n, "role": roles[k], "hashed_password": core._pwd_ctx.hash(pw),
+               "created_at": "2026-11-29T00:00:00Z", "api_keys": []} for k, n in names.items()}}), encoding="utf-8")
+
+    def sign_in(k):
+        t = client.post("/api/v1/auth/token", data={"username": names[k], "password": pw})
+        assert t.status_code == 200, (k, t.status_code, t.text[:200])
+        return {"Authorization": f"Bearer {t.json()['access_token']}"}
+    return names, run, sign_in
+
+
+def _m08_switches_off(paths):
+    """The release switches are set in none of these files (tests set one only by monkeypatch)."""
+    import pathlib
+    import re
+    root = pathlib.Path(__file__).resolve().parents[1]
+    pat = re.compile(r"(AUTH_ENABLED|SELF_SERVE_SIGNUP(?:_ENABLED)?|AI_ALLOW_EXTERNAL|REAL_MONEY_ENABLED|"
+                     r"SOLE_TRADER_PACK_ENABLED)['\"]?\s*[\]:=,]\s*['\"]?(true|1|yes|on)\b", re.I)
+    hits = [f"{p}: {m.group(0)}" for p in paths for m in pat.finditer((root / p).read_text(encoding="utf-8"))]
+    assert hits == [], ("a release switch is set in the tree", hits)
+
+
+def test_w1713_a_record_is_its_makers_the_debate_a_gmp_record_and_the_platforms_signature(client, tmp_path,
+                                                                                            monkeypatch):
+    """W1713 (merged round M08; FU-1968, FU-1969, FU-1993; P4.1). The C-Suite debate record was one list for the
+    whole platform, read into every entity's CEO prompt and served whole; a GMP record had no owner, so a second
+    person could overwrite or read it by its id, and the lock covered only the write; and the attestation signer, which
+    signs with the platform's key, was open to every signed-in account. Held here with sign-in on in this process only
+    (monkeypatch), on a made-up store: an administrator, "w1713-ann" (owns entity EA) and "w1713-bo" (owns EB), and a
+    reviewer; a stand-in in the model's place (orchestrator.complete) whose position quotes the agenda with a stance,
+    and the chat's prompt captured where the gateway would stream it.
+    L1 THE DEBATE: ann's CEO chat on EA calls a meeting on "w1713-canary-ann", bo's on EB on "w1713-canary-bo". The
+       prompt of bo's next chat holds no canary-ann; GET /api/v138/ceo/meeting/log and /meeting/minutes answer bo
+       bo's only, ann ann's only, the administrator both; an entry planted with no owner is in the administrator's
+       answer and no one else's;
+    L2 GMP: the administrator engages a QA signatory; ann submits "BR-1" and it is signed; bo submits "BR-1": bo's own
+       record, pending; ann's record's state, body and body_hash are unchanged; GET as bo answers bo's (withheld,
+       nothing of ann's), as ann ann's released body; bo's sign signs bo's, never ann's; the administrator reads both,
+       naming the owner. Twenty submits from four threads (two people) all land (the lock). With sign-in off the
+       single user's submit, sign and read answer as before, under the bare id;
+    L3 THE SIGNER: POST /api/v1/attestation/sign as ann is 403 "Admin access required." with nothing signed; as the
+       reviewer, the floor's own sentence; as the administrator 200 with a signature /verify accepts; /verify as ann
+       is 200;
+    L4 the release switches stay off in the round's files, and the GMP store this test wrote names no person but its
+       made-up accounts."""
+    import json
+    import threading
+
+    from agentic_core.api.v138 import ceo as _ceo
+    from agentic_core.science import gmp_signoff as _gmp
+    names, run, sign_in = _m08_people(client, monkeypatch, tmp_path, "w1713", reviewer=True)
+    canary = {k: f"w1713-canary-{k}-{run}" for k in ("ann", "bo", "old")}
+    monkeypatch.setattr(_ceo.meeting_log, "log", [])
+
+    async def _officer(prompt, agent="x", timeout=90, **_kw):       # the model's place: a position quoting the agenda
+        agenda = prompt.split("Agenda: ", 1)[-1]
+        return {"output": f"We hold this view on {agenda[:160]}.\nAPPROVE", "served_by": "w1713-stand-in",
+                "is_external": False}
+    monkeypatch.setattr(_ceo.orchestrator, "complete", _officer)
+    prompts = []
+
+    async def _stream(prompt, **_kw):                               # where the gateway would stream the chat's answer
+        prompts.append(prompt)
+        yield {"token": "w1713 a stand-in answer"}
+        yield {"done": True, "served_by": "w1713-stand-in", "is_external": False}
+    monkeypatch.setattr(_ceo.gateway, "stream_meta", _stream)
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    H = {k: sign_in(k) for k in names}
+
+    #  L1. THE DEBATE
+    vid = {}
+    for k in ("ann", "bo"):
+        r = client.post("/api/v1/genesis/establish", headers=H[k], json={
+            "problem": f"w1713 a made-up {k} venture", "ship_output": False, "name": f"W1713 {k} {run}"})
+        assert r.status_code == 200, (k, r.text[:300])
+        vid[k] = r.json()["vsb_id"]
+
+    def chat(k, message):
+        r = client.post("/api/v138/ceo/chat", headers=H[k], json={"message": message, "scope": vid[k]})
+        assert r.status_code == 200, (k, r.text[:300])
+        return prompts[-1]
+    chat("ann", f"Call a meeting on {canary['ann']}")
+    p_bo = chat("bo", f"Call a meeting on {canary['bo']}")
+    assert canary["bo"] in p_bo and canary["ann"] not in p_bo, "L1: bo's chat was handed ann's debate"
+    p_next = chat("bo", "What should we do next?")
+    assert canary["ann"] not in p_next and canary["bo"] in p_next, "L1: bo's next chat was handed ann's debate"
+    assert [e["owner_id"] for e in _ceo.meeting_log.log] == [names["ann"]] * 6 + [names["bo"]] * 6, (
+        "L1: an entry does not carry the owner who called its meeting")
+    assert {e["scope"] for e in _ceo.meeting_log.log[:6]} == {vid["ann"]}, "L1: an entry does not carry its scope"
+    _ceo.meeting_log.log.append({"agent": "CBO", "argument": f"{canary['old']} an entry from before the round",
+                                 "stance": "", "served_by": "native", "at": "2026-11-28T00:00:00+00:00"})
+    for k, mine, not_mine in (("bo", "bo", ("ann", "old")), ("ann", "ann", ("bo", "old")), ("adm", None, ())):
+        log = client.get("/api/v138/ceo/meeting/log", headers=H[k])
+        minutes = client.get("/api/v138/ceo/meeting/minutes", headers=H[k])
+        assert log.status_code == minutes.status_code == 200, (k, log.text[:200], minutes.text[:200])
+        for text in (json.dumps(log.json()), minutes.text):
+            if mine:
+                assert canary[mine] in text and not [c for c in not_mine if canary[c] in text], (
+                    f"L1: {k}'s meeting record holds another's entries", text[:300])
+            else:
+                assert all(canary[c] in text for c in ("ann", "bo", "old")), ("L1: the administrator's is not whole",
+                                                                              text[:300])
+    p_adm = client.post("/api/v138/ceo/chat", headers=H["adm"], json={"message": "Hello", "scope": vid["ann"]})
+    assert p_adm.status_code == 200 and canary["ann"] not in prompts[-1], (
+        "L1: an administrator's chat was handed ann's entries, which are ann's own")
+
+    #  L2. GMP
+    monkeypatch.setattr(_gmp, "_p", lambda name: tmp_path / f"w1713_gmp_{name}.json")
+    assert client.post("/api/v1/science/gmp/roster", headers=H["adm"], json={
+        "signatory_id": "w1713-qa", "name": "W1713 Madeup QA"}).status_code == 200
+    assert client.post("/api/v1/science/gmp/records", headers=H["ann"], json={
+        "record_id": "BR-1", "body": f"{canary['ann']} batch record"}).status_code == 200
+    s = client.post("/api/v1/science/gmp/records/BR-1/sign", headers=H["ann"], json={"signatory_id": "w1713-qa"})
+    assert s.status_code == 200 and s.json()["record"]["state"] == "signed", s.text[:300]
+    ann_rec = _gmp.lookup("BR-1", names["ann"])
+    pre = client.get("/api/v1/science/gmp/records/BR-1", headers=H["bo"])      # bo has made no BR-1 yet
+    assert pre.json()["body"] is None and canary["ann"] not in pre.text and "never submitted" in pre.json()["basis"], (
+        "L2: bo read ann's record by its id", pre.text[:300])
+    ps = client.post("/api/v1/science/gmp/records/BR-1/sign", headers=H["bo"], json={"signatory_id": "w1713-qa"})
+    assert ps.status_code == 409 and ps.json()["detail"]["reason"] == "not_submitted", ps.text[:300]
+    assert _gmp.lookup("BR-1", names["ann"]) == ann_rec, "L2: bo's sign changed ann's record"
+    b = client.post("/api/v1/science/gmp/records", headers=H["bo"], json={
+        "record_id": "BR-1", "body": f"{canary['bo']} batch record"})
+    assert b.status_code == 200 and b.json()["record"]["state"] == "pending_qa", b.text[:300]
+    assert b.json()["record"]["owner_id"] == names["bo"] and canary["ann"] not in b.text, b.text[:300]
+    assert _gmp.lookup("BR-1", names["ann"]) == ann_rec, "L2: bo's submit changed ann's record"
+    assert ann_rec["state"] == "signed" and ann_rec["body_hash"] == _gmp._hash(f"{canary['ann']} batch record")
+    r_bo = client.get("/api/v1/science/gmp/records/BR-1", headers=H["bo"])
+    assert r_bo.status_code == 200 and r_bo.json()["state"] == "withheld" and r_bo.json()["body"] is None, r_bo.text
+    assert canary["ann"] not in r_bo.text and "Awaiting QA sign-off" in r_bo.json()["basis"], r_bo.text[:300]
+    r_ann = client.get("/api/v1/science/gmp/records/BR-1", headers=H["ann"])
+    assert r_ann.json()["body"] == f"{canary['ann']} batch record", r_ann.text[:300]
+    sb = client.post("/api/v1/science/gmp/records/BR-1/sign", headers=H["bo"], json={"signatory_id": "w1713-qa"})
+    assert sb.status_code == 200 and sb.json()["record"]["owner_id"] == names["bo"], sb.text[:300]
+    assert canary["ann"] not in sb.text and _gmp.lookup("BR-1", names["ann"]) == ann_rec, "L2: bo signed ann's record"
+    for k in ("ann", "bo"):
+        ra = client.get("/api/v1/science/gmp/records/BR-1", headers=H["adm"], params={"owner": names[k]})
+        assert ra.json()["body"] == f"{canary[k]} batch record", (k, ra.text[:300])
+    #  review 1 - an administrator naming an owner reaches that owner's record only, never the unowned one of that id
+    recs0 = _gmp._load("records")
+    _gmp._save("records", {**recs0, "OLD-1": {"record_id": "OLD-1", "kind": "batch_record", "body": f"{canary['old']} b",
+                                              "body_hash": _gmp._hash(f"{canary['old']} b"), "state": "pending_qa"}})
+    ro = client.get("/api/v1/science/gmp/records/OLD-1", headers=H["adm"], params={"owner": names["bo"]})
+    assert ro.json()["body"] is None and canary["old"] not in ro.text, ("L2: the unowned record answered as bo's", ro.text)
+    so = client.post("/api/v1/science/gmp/records/OLD-1/sign", headers=H["adm"], params={"owner": names["bo"]},
+                     json={"signatory_id": "w1713-qa"})
+    assert so.status_code == 409 and _gmp._load("records")["OLD-1"]["state"] == "pending_qa", so.text[:300]
+    assert client.get("/api/v1/science/gmp/records/OLD-1", headers=H["adm"]).json()["state"] == "withheld"
+    _gmp._save("records", recs0)
+    errors = []
+
+    def submits(owner, start):
+        try:
+            for i in range(start, start + 5):
+                assert _gmp.submit(f"T-{i}", "batch_record", f"w1713 thread record {i}", owner_id=owner)["ok"]
+        except Exception as e:      # noqa: BLE001 - said below
+            errors.append(repr(e))
+    threads = [threading.Thread(target=submits, args=(names["ann" if i % 2 else "bo"], i * 5)) for i in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(timeout=60)
+    recs = _gmp._load("records")
+    landed = sorted(int(v["record_id"][2:]) for v in recs.values() if str(v.get("record_id")).startswith("T-"))
+    assert errors == [] and landed == list(range(20)), ("L2: a submit was lost between two writers", errors, landed)
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    assert client.post("/api/v1/science/gmp/records", json={"record_id": "OFF-1", "body": "w1713 off"}).status_code == 200
+    assert client.post("/api/v1/science/gmp/records/OFF-1/sign", json={"signatory_id": "w1713-qa"}).status_code == 200
+    off = client.get("/api/v1/science/gmp/records/OFF-1").json()
+    assert (off["body"], off["state"]) == ("w1713 off", "signed") and "owner_id" not in _gmp._load("records")["OFF-1"]
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+
+    #  L3. THE SIGNER
+    monkeypatch.setenv("WORKSTATION_ATTESTATION_KEY", f"w1713 a made-up attestation key {run}")
+    payload = {"gate": "w1713", "verdict": "passed"}
+    a = client.post("/api/v1/attestation/sign", headers=H["ann"], json={"payload": payload})
+    assert (a.status_code, a.json().get("detail")) == (403, "Admin access required."), a.text[:300]
+    assert "attestation" not in a.json() and "signature" not in a.text, a.text[:300]
+    rv = client.post("/api/v1/attestation/sign", headers=H["rev"], json={"payload": payload})
+    assert rv.status_code == 403 and rv.json()["detail"].startswith("A reviewer's account may not "), rv.text[:300]
+    ad = client.post("/api/v1/attestation/sign", headers=H["adm"], json={"payload": payload})
+    assert ad.status_code == 200 and ad.json()["attestation"].get("signed") is True, ad.text[:300]
+    v = client.post("/api/v1/attestation/verify", headers=H["ann"], json={"payload": payload,
+                                                                        "attestation": ad.json()["attestation"]})
+    assert v.status_code == 200 and v.json()["verified"] is True, v.text[:300]
+
+    #  L4. THE SWITCHES, AND NO PERSON IN WHAT WAS WRITTEN
+    _m08_switches_off(["agentic_core/ai/ceo/memory_v01.py", "agentic_core/api/v138/ceo.py",
+                       "agentic_core/science/gmp_signoff.py", "agentic_core/api/science.py",
+                       "agentic_core/api/attestation.py"])
+    written = (tmp_path / "w1713_gmp_records.json").read_text(encoding="utf-8")
+    assert "@" not in written and set(json.loads(written)) <= {
+        *(f"{names[k]}\x1fBR-1" for k in ("ann", "bo")), *(f"{n}\x1fT-{i}" for n in (names["ann"], names["bo"])
+                                                            for i in range(20)), "OFF-1"}, sorted(json.loads(written))
+
+
+def test_w1714_with_sign_in_on_a_founder_instructs_their_own_entitys_chief_and_no_one_elses(client, tmp_path,
+                                                                                              monkeypatch):
+    """W1714 (merged round M08; FU-1859; P4.2, the Owner's ruling of 2026-11-22 and decision 16). With sign-in on, a
+    founder who was not an administrator was refused their own entity's Chief: the board router is the
+    administrator's, and the Chief's prompt framed every scope as the platform's (the Owner's vision) with the
+    platform's last fifty operations rows. Held here with sign-in on (monkeypatch), on a made-up store:
+    "w1714-ann" (role user, establishes EA), "w1714-bo" (role user), an administrator; canaries in EA's challenge and
+    ann's instruction; operations rows planted for EA and for another entity; the Chief's prompt captured at board._q.
+    L1 ann's POST /api/v1/vsb/EA/chief/instruct answers 200, its objective lands on EA's plan, the record's owner is
+       EA's owner_id and instructed_by ann;
+    L2 the Chief's prompt names EA and its purpose, and holds neither the platform's vision summary nor "the
+       Owner/Founder of the Workstation IDBO";
+    L3 its recent operations count EA's rows only;
+    L4 a body naming owner or scope answers 422 and the directive count is unchanged;
+    L5 bo's POST on EA is answered exactly as an id that names no entity is, and nothing moves;
+    L6 the apex stays the administrator's: ann is 403 on POST /api/v1/board/chief/instruct (scope EA and
+       "workstation") and on GET /api/v1/board/ratifications; POST /api/v1/vsb/workstation/chief/instruct is 404;
+    L7 with sign-in off the single user's call on the entity route lands its objective as the apex route's does;
+    L8 the page posts the entity route with no owner or scope, and its rendered test's fixture is that route's
+       (VSBCockpit.chief.test.tsx, run with vitest)."""
+    import json
+    import pathlib
+
+    from agentic_core.api import board as _board
+    from agentic_core.api import business_plan as _bp
+    from agentic_core.api import operational_excellence as _ops
+    names, run, sign_in = _m08_people(client, monkeypatch, tmp_path, "w1714")
+    canary = {"challenge": f"w1714-canary-challenge-{run}", "ask": f"w1714-canary-ask-{run}"}
+    prompts = []
+
+    async def _stand_in(prompt, agent, provenance=None, user_text=None, **_kw):     # the model's place
+        prompts.append((agent, prompt))
+        if provenance is not None:
+            provenance.setdefault("served_by", {})[agent] = "w1714-stand-in"
+        return "w1714 a stand-in directive" if agent == "board_chief" else ""
+    monkeypatch.setattr(_board, "_q", _stand_in)
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    H = {k: sign_in(k) for k in names}
+    r = client.post("/api/v1/genesis/establish", headers=H["ann"], json={
+        "problem": f"{canary['challenge']} a made-up lending library", "ship_output": False, "name": f"W1714 EA {run}"})
+    assert r.status_code == 200, r.text[:300]
+    ea = r.json()["vsb_id"]
+    planted = ([{"kind": "w1714", "resource": "x", "success": True, "vsb_id": ea} for _ in range(3)]
+               + [{"kind": "w1714", "resource": "x", "success": False, "vsb_id": "vsb-w1714-another"} for _ in range(7)])
+    ops_store = tmp_path / "w1714_operations_outcomes.json"
+    ops_store.write_text(json.dumps(planted), encoding="utf-8")
+    monkeypatch.setattr(_ops, "_STORE", ops_store)     # the operations record this test reads, its own
+
+    def directives():
+        return len(_board._load())
+
+    def objectives(scope):
+        return len((_bp._load(scope) or {}).get("objectives") or [])
+
+    #  L1. THE FOUNDER IS ANSWERED
+    n_dir, n_obj = directives(), objectives(ea)
+    a = client.post(f"/api/v1/vsb/{ea}/chief/instruct", headers=H["ann"], json={"instruction": canary["ask"]})
+    assert a.status_code == 200, a.text[:300]
+    rec = a.json()
+    assert (rec["owner"], rec["instructed_by"], rec["business_plan_scope"]) == (names["ann"], names["ann"], ea), rec
+    assert directives() == n_dir + 1 and objectives(ea) == n_obj + 1 == n_obj + rec["objectives_added"], rec
+    assert [o for o in _bp._load(ea)["objectives"] if o.get("directive_id") == rec["directive_id"]], "L1: not landed"
+    #  L2. GROUNDED IN THE ENTITY; L3. ITS OWN OPERATIONS
+    chief = [p for ag, p in prompts if ag == "board_chief"][-1]
+    assert f"W1714 EA {run}" in chief and canary["challenge"] in chief, chief[:400]
+    assert _board._OWNER["vision_summary"] not in chief and "the Owner/Founder of the Workstation IDBO" not in chief, (
+        "L2: the entity's Chief was framed as the platform's", chief[:400])
+    assert "Recent operations of this entity: 3 runs, success rate 1.0" in chief, chief[-600:]
+    assert "10 runs" not in chief and "7 runs" not in chief, "L3: the platform's operations were read for an entity"
+    #  L4. THE OWNER IS STAMPED, NOT CLAIMED
+    for extra in ({"owner": names["bo"]}, {"scope": "workstation"}):
+        x = client.post(f"/api/v1/vsb/{ea}/chief/instruct", headers=H["ann"],
+                        json={"instruction": canary["ask"], **extra})
+        assert x.status_code == 422, (extra, x.text[:300])
+    assert directives() == n_dir + 1, "L4: a refused body issued a directive"
+    #  L5. NOBODY ELSE'S
+    missing = "vsb-w1714-names-none"
+    b = client.post(f"/api/v1/vsb/{ea}/chief/instruct", headers=H["bo"], json={"instruction": "w1714 bo's ask"})
+    m = client.post(f"/api/v1/vsb/{missing}/chief/instruct", headers=H["bo"], json={"instruction": "w1714 bo's ask"})
+    assert (b.status_code, b.text.replace(ea, "ID")) == (m.status_code, m.text.replace(missing, "ID")) == (
+        404, '{"detail":"VSB ID not found."}'), (b.text, m.text)
+    assert directives() == n_dir + 1 and objectives(ea) == n_obj + 1, "L5: bo's call moved ann's entity"
+    #  L6. THE APEX STAYS THE ADMINISTRATOR'S
+    for scope in (ea, "workstation"):
+        x = client.post("/api/v1/board/chief/instruct", headers=H["ann"], json={"instruction": "x", "scope": scope})
+        assert x.status_code == 403, (scope, x.text[:200])
+    assert client.get("/api/v1/board/ratifications", headers=H["ann"]).status_code == 403
+    w = client.post("/api/v1/vsb/workstation/chief/instruct", headers=H["ann"], json={"instruction": "x"})
+    assert (w.status_code, w.json()) == (404, {"detail": "VSB workstation not found."}), w.text[:200]
+    assert directives() == n_dir + 1, "L6: a refused apex call issued a directive"
+    #  L7. SIGN-IN OFF
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    r = client.post("/api/v1/genesis/establish", json={"problem": "w1714 a made-up single-user venture",
+                                                       "ship_output": False, "name": f"W1714 off {run}"})
+    off = r.json()["vsb_id"]
+    n_off = objectives(off)
+    e_off = client.post(f"/api/v1/vsb/{off}/chief/instruct", json={"instruction": f"w1714 entity route {run}"})
+    apex = client.post("/api/v1/board/chief/instruct", json={"instruction": f"w1714 apex route {run}", "scope": off})
+    assert e_off.status_code == apex.status_code == 200, (e_off.text[:300], apex.text[:300])
+    for k in ("objectives_added", "objectives_fallback", "business_plan_scope", "delegation_chain"):
+        assert e_off.json()[k] == apex.json()[k], (k, e_off.json()[k], apex.json()[k])
+    assert set(apex.json()) <= set(e_off.json()) and objectives(off) == n_off + 2, (sorted(set(apex.json()) ^ set(e_off.json())))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    #  L8. THE PAGE
+    src = pathlib.Path(__file__).resolve().parents[1] / "apps/workstation-superapp/src/pages/enterprise"
+    page = _code_only((src / "VSBCockpit.tsx").read_text(encoding="utf-8").replace("\r\n", "\n"))
+    ic = page[page.index("const instructChief = async"):page.index("const runTransformation = async")]
+    assert "axios.post(`/api/v1/vsb/${issuedFor}/chief/instruct`, {" in ic and "/api/v1/board/chief/instruct" not in ic
+    assert "owner:" not in ic and "scope:" not in ic, ic
+    fx = json.loads((src / "VSBCockpit.chief.fixture.json").read_text(encoding="utf-8"))
+    assert sorted(fx["ask"]) == ["cascade_to_ceo", "instruction"] and fx["instructed"]["status"] == 200
+    assert fx["instructed"]["body"]["owner_source"].startswith("the entity record's owner"), fx["instructed"]["body"]
+    t = (src / "VSBCockpit.chief.test.tsx").read_text(encoding="utf-8")
+    assert "`/api/v1/vsb/${VID}/chief/instruct`" in t and "'/api/v1/board/chief/instruct'" not in t
+    #  L9 (review 1). THE LITERAL-OUTCOME SCREEN READS THE CHIEF'S BODY as the answer of both Chief routes
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("w1714_lo", pathlib.Path(__file__).resolve().parents[1]
+                                                  / "scripts/literal_outcomes.py")
+    lo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(lo)
+    _n, found, unread = lo.census(client.app)
+    hit = [f for f in found if (f["function"], f["literal"]) == ("instruct_chief", "ungated_bypass_logged")]
+    assert len(hit) == 1 and unread == [], (hit, unread)
+    assert {"POST /api/v1/board/chief/instruct", "POST /api/v1/vsb/{vsb_id}/chief/instruct"} <= set(hit[0]["routes"])
+    _m08_switches_off(["agentic_core/api/board.py", "agentic_core/api/vsb.py"])
+
+
+def test_w1715_with_sign_in_on_a_founder_reads_their_entitys_board_and_budget_and_decides_its_tending(client, tmp_path,
+                                                                                                        monkeypatch):
+    """W1715 (merged round M08; FU-1860, FU-1971; P4.2, P4.1). With sign-in on, a founder who was not an
+    administrator could not read their entity's Board (only behind the board router's require_admin), no route served
+    an entity's own work-budget figure, and nothing let the founder change whether their entity is tended after its
+    birth. Held here with sign-in on (monkeypatch): "w1715-ann" owns EA, "w1715-bo" owns EB, an administrator; a
+    directive issued to each scope through the entity's own Chief route (a stand-in at board._q); work-budget spend
+    booked for (ann, EA) and (bo, EB) with distinct seconds.
+    L1 THE BOARD: ann's GET /api/v1/vsb/EA/board answers EA's board with ann's directive and none of bo's canary; bo's
+       GET on EA answers exactly as an id that names no entity; ann's GET /api/v1/board/status?scope=EA is 403;
+    L2 THE BUDGET: ann's GET /api/v1/vsb/EA/work-budget answers EA's own seconds at the vsb level, ann's at the owner
+       level, the platform's declared platform-wide, the note "reported, not enforced"; bo's seconds and ids are
+       nowhere in it; bo's GET on EA is as for no entity;
+    L3 TENDING: ann sets auto_economy off (the roster says off, tending() says off, and operate_one passes EA by), then
+       on; a request turning auto_compliance off is 409 with the section 11 sentence and writes nothing; bo's request
+       on EA is as for no entity and the roster is unchanged; a roster that cannot be read whole is refused, never
+       replaced; the heartbeat's levers are the same after every call; with sign-in off the single user sets it;
+    L4 THE PAGE: the cockpit reads both routes and posts the tending route, and its rendered test
+       (VSBCockpit.board.test.tsx, run with vitest) draws them from a fixture captured from the routes;
+    L5 the release switches stay off in the round's files."""
+    import json
+    import pathlib
+
+    from agentic_core.api import board as _board
+    from agentic_core.economy import living_vsbs as _lv
+    from agentic_core.molecular import work_budget as _wb
+    from agentic_core.organism import heartbeat as _hb
+    names, run, sign_in = _m08_people(client, monkeypatch, tmp_path, "w1715")
+    canary = {k: f"w1715-canary-{k}-{run}" for k in ("ann", "bo")}
+
+    async def _stand_in(prompt, agent, provenance=None, user_text=None, **_kw):
+        if provenance is not None:
+            provenance.setdefault("served_by", {})[agent] = "w1715-stand-in"
+        return "w1715 a stand-in directive" if agent == "board_chief" else ""
+    monkeypatch.setattr(_board, "_q", _stand_in)
+    levers = lambda: {k: v for k, v in vars(_hb.heartbeat).items() if k.startswith("auto_")}     # noqa: E731
+    before = levers()
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    H = {k: sign_in(k) for k in names}
+    vid = {}
+    for k in ("ann", "bo"):
+        r = client.post("/api/v1/genesis/establish", headers=H[k], json={
+            "problem": f"w1715 a made-up {k} venture", "ship_output": False, "name": f"W1715 {k} {run}"})
+        assert r.status_code == 200, (k, r.text[:300])
+        vid[k] = r.json()["vsb_id"]
+        d = client.post(f"/api/v1/vsb/{vid[k]}/chief/instruct", headers=H[k], json={"instruction": canary[k]})
+        assert d.status_code == 200, (k, d.text[:300])
+    ea, missing = vid["ann"], "vsb-w1715-names-none"
+
+    def same_as_missing(method, path, body=None):
+        b = client.request(method, path.format(ea), headers=H["bo"], json=body)
+        m = client.request(method, path.format(missing), headers=H["bo"], json=body)
+        assert (b.status_code, b.text.replace(ea, "ID")) == (m.status_code, m.text.replace(missing, "ID")) == (
+            404, '{"detail":"VSB ID not found."}'), (path, b.text[:200], m.text[:200])
+
+    #  L1. THE BOARD
+    g = client.get(f"/api/v1/vsb/{ea}/board", headers=H["ann"])
+    assert g.status_code == 200, g.text[:300]
+    assert canary["ann"] in g.text and canary["bo"] not in g.text and vid["bo"] not in g.text, g.text[:400]
+    assert g.json()["scope"] == ea and [x["instruction"] for x in g.json()["recent_directives"]] == [canary["ann"]]
+    assert "live" not in g.json() and g.json()["live_left_out"].startswith("the platform's live"), sorted(g.json())
+    same_as_missing("GET", "/api/v1/vsb/{}/board")
+    assert client.get("/api/v1/board/status", headers=H["ann"], params={"scope": ea}).status_code == 403
+    ws = client.get("/api/v1/vsb/workstation/board", headers=H["ann"])
+    assert (ws.status_code, ws.json()) == (404, {"detail": "VSB workstation not found."}), ws.text[:200]
+    #  L2. THE BUDGET
+    monkeypatch.setattr(_wb, "_store", lambda: tmp_path / "w1715_work_budget.json")
+    _wb.spend(seconds=7.25, owner_id=names["ann"], vsb_id=ea)
+    _wb.spend(seconds=2.125, owner_id=names["bo"], vsb_id=vid["bo"])
+    w = client.get(f"/api/v1/vsb/{ea}/work-budget", headers=H["ann"])
+    assert w.status_code == 200, w.text[:300]
+    lv = {x["level"]: x for x in w.json()["levels"]}
+    assert (lv["vsb"]["seconds_spent"], lv["owner"]["seconds_spent"]) == (7.25, 7.25), lv
+    assert lv["platform"]["platform_wide"] is True and lv["platform"]["seconds_spent"] >= 9.375, lv
+    assert not lv["vsb"]["platform_wide"] and w.json()["platform_wide"]["basis"].startswith("declared platform-wide")
+    assert w.json()["note"].startswith("reported, not enforced") and w.json()["enforced"] is False
+    assert not [s for s in (names["bo"], vid["bo"], "2.125") if s in w.text], "L2: bo's figure is in ann's answer"
+    same_as_missing("GET", "/api/v1/vsb/{}/work-budget")
+    #  L3. TENDING
+    roster = lambda: _lv._load()[ea]       # noqa: E731
+    t = client.post(f"/api/v1/vsb/{ea}/tending", headers=H["ann"], json={"auto_economy": False})
+    assert t.status_code == 200 and t.json()["flags"] == {"auto_economy": False, "auto_compliance": True}, t.text
+    assert roster()["auto_economy"] is False and _lv.tending(roster())["flags"]["auto_economy"] is False
+    picked = []
+    monkeypatch.setattr(_lv, "operate_vsb", lambda v, source="roster": picked.append(v) or {"vsb_id": v})
+    _lv.operate_one()
+    assert ea not in picked, ("L3: the beat operated an entity whose founder turned tending off", picked)
+    assert client.post(f"/api/v1/vsb/{ea}/tending", headers=H["ann"], json={"auto_economy": True}).status_code == 200
+    assert roster()["auto_economy"] is True and roster()["tending_history"][-1]["by"] == names["ann"]
+    store = _lv._STORE.read_bytes()
+    c = client.post(f"/api/v1/vsb/{ea}/tending", headers=H["ann"], json={"auto_economy": False, "auto_compliance": False})
+    assert (c.status_code, c.json()["detail"]) == (409, _lv.RESCREEN_NOT_OPTIONAL), c.text[:300]
+    assert "may not opt out of being re-screened" in c.text and _lv._STORE.read_bytes() == store
+    same_as_missing("POST", "/api/v1/vsb/{}/tending", {"auto_economy": False})
+    assert _lv._STORE.read_bytes() == store, "L3: a refused request wrote the roster"
+    _lv._STORE.write_bytes(store[:-40])            # a roster cut short: refused, never replaced
+    try:
+        u = client.post(f"/api/v1/vsb/{ea}/tending", headers=H["ann"], json={"auto_economy": False})
+        assert u.status_code == 503 and "NOT changed" in u.json()["detail"], u.text[:300]
+        assert _lv._STORE.read_bytes() == store[:-40], "L3: an unreadable roster was written over"
+    finally:
+        _lv._STORE.write_bytes(store)
+    with monkeypatch.context() as m:               # review 1 - a roster whose write fails: 503, and it is as it was
+        def _full(_d):
+            raise OSError("w1715 a made-up full disk")
+        m.setattr(_lv, "_save", _full)
+        f = client.post(f"/api/v1/vsb/{ea}/tending", headers=H["ann"], json={"auto_economy": False})
+        assert f.status_code == 503 and "NOT changed" in f.json()["detail"], f.text[:300]
+        assert _lv._STORE.read_bytes() == store, "L3: a failed roster write changed the roster"
+    assert levers() == before, ("L3: a heartbeat lever moved", before, levers())
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    o = client.post(f"/api/v1/vsb/{ea}/tending", json={"auto_economy": False})
+    assert o.status_code == 200 and roster()["auto_economy"] is False, o.text[:300]
+    assert client.post(f"/api/v1/vsb/{ea}/tending", json={"auto_economy": True}).status_code == 200
+    assert levers() == before, ("L3: a heartbeat lever moved", before, levers())
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    #  L4. THE PAGE
+    src = pathlib.Path(__file__).resolve().parents[1] / "apps/workstation-superapp/src/pages/enterprise"
+    page = _code_only((src / "VSBCockpit.tsx").read_text(encoding="utf-8").replace("\r\n", "\n"))
+    for s in ("axios.get(`/api/v1/vsb/${issuedFor}/board`)", "axios.get(`/api/v1/vsb/${issuedFor}/work-budget`)",
+              "axios.post(`/api/v1/vsb/${issuedFor}/tending`, { auto_economy: on })"):
+        assert s in page, s
+    assert "/api/v1/board/status" not in page[page.index("const [entityBoard"):page.index("const instructChief")]
+    t = (src / "VSBCockpit.board.test.tsx").read_text(encoding="utf-8")
+    assert "import captured from './VSBCockpit.board.fixture.json';" in t and "<VSBCockpit />" in t
+    for tid in ("cockpit-entity-board-name", "cockpit-entity-board-directives", "cockpit-entity-budget-note",
+                "cockpit-entity-budget", "cockpit-entity-board-error", "cockpit-tending-toggle",
+                "cockpit-tending-message", "cockpit-tending-flags", "cockpit-tending-basis"):
+        assert f"'{tid}'" in t and f'data-testid="{tid}"' in page, tid
+    fx = json.loads((src / "VSBCockpit.board.fixture.json").read_text(encoding="utf-8"))
+    assert (fx["tending_off"]["status"], fx["rescreen_refused"]["status"]) == (200, 409), fx["rescreen_refused"]
+    assert fx["answers"][f"/api/v1/vsb/{fx['vsb_id']}/work-budget"]["body"]["note"].startswith("reported, not enforced")
+    #  L5. THE SWITCHES
+    _m08_switches_off(["agentic_core/api/vsb.py", "agentic_core/api/board.py", "agentic_core/economy/living_vsbs.py"])
+
+
+def test_w1735_the_document_control_ledger_is_anchored_a_seal_whose_save_failed_says_so_and_the_changelog_is_replaced(
+        client, tmp_path, monkeypatch):
+    """W1735 (merged round M08; FU-1964, FU-1965, FU-1995; P3.30; it carries V45's W1519). The document-control ledger
+    had no tamper anchor outside its own file, so a line rewritten together with its hash, or the newest lines removed,
+    still read as intact; a gate change or a decision whose save failed after its seal left a sealed record of a change
+    never saved, and nothing marked it; and an entity repository's CHANGELOG.md was read back, prepended to and written
+    in place, so a kill mid-write lost its earlier entries. Each leg on an isolated data root:
+    (a) three versions appended; the middle line rewritten together with its own hash (recomputed): a fresh read is
+        BROKEN at the next line, verify says so and a fourth append is refused, the bytes unchanged;
+    (b) the newest line removed (the file cut back to the end of the second line): BROKEN by the anchor's count and head;
+    (c) a ledger written before this round (no chain fields, no anchor) verifies as before, and the next append chains
+        from its last line; no old line changes byte for byte;
+    (d) a gate change whose save is made to raise after the seal: 503, the sealed line is still there and a not-saved
+        line follows it naming its version; GET of the entity's review gates says it was sealed and not saved; a mark
+        that cannot be appended is said in the 503;
+    (e) CHANGELOG.md is written by os.replace, never in place, as LF bytes; one made unreadable is left byte for byte
+        and the generation says so."""
+    import asyncio
+    import hashlib
+    import json
+    import os
+    import pathlib
+
+    from agentic_core import config as _cfg
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.vbs import dcms as D
+    from agentic_core.api import vsb as _vsb
+    DC = D.DocumentControlManagementSystem
+    sha3 = lambda s: hashlib.sha3_512(s.encode()).hexdigest()  # noqa: E731
+
+    def iso(m, name):
+        d = tmp_path / name
+        d.mkdir()
+        m.setattr(_cfg, "data_path", lambda *parts: d.joinpath(*parts))
+        return d, d / "dcms_ledger.jsonl"
+
+    def three(dc):
+        for i in range(1, 4):
+            asyncio.run(dc.commit_artifact("w1735-doc", {"body": f"w1735 version {i}"}, "w1735"))
+
+    #  (a) A LINE REWRITTEN WITH ITS OWN HASH BREAKS THE CHAIN AT THE NEXT LINE
+    with monkeypatch.context() as m:
+        _d, led = iso(m, "a")
+        dc = DC("w1735-a")
+        three(dc)
+        lines = led.read_bytes().splitlines(keepends=True)
+        rec = json.loads(lines[1])
+        rec["content"] = json.dumps({"body": "w1735 version 2, rewritten by hand"}, sort_keys=True)
+        rec["hash"] = sha3(rec["content"])
+        lines[1] = (json.dumps(rec) + "\n").encode("utf-8")
+        led.write_bytes(b"".join(lines))
+        kept = led.read_bytes()
+        fresh = DC("w1735-a2")
+        assert fresh.refusal and f"byte {len(lines[0]) + len(lines[1])}" in fresh.refusal, fresh.refusal
+        assert "not chained to the line before it" in fresh.refusal, fresh.refusal
+        v = fresh.verify_artifact("w1735-doc")
+        assert v["valid"] is False and "cannot be read whole" in v["reason"], v
+        for inst in (fresh, dc):
+            with pytest.raises(StoreUnavailable):
+                asyncio.run(inst.commit_artifact("w1735-doc", {"body": "w1735 version 4"}, "w1735"))
+        assert led.read_bytes() == kept, "(a) a refused ledger was written"
+
+    #  (b) THE NEWEST LINE REMOVED DISAGREES WITH THE ANCHOR
+    with monkeypatch.context() as m:
+        d, led = iso(m, "b")
+        three(DC("w1735-b"))
+        anchor = json.loads((d / D.ANCHOR_NAME).read_text(encoding="utf-8"))
+        lines = led.read_bytes().splitlines(keepends=True)
+        assert (anchor["lines"], anchor["head"]) == (3, hashlib.sha256(lines[2]).hexdigest()), anchor
+        led.write_bytes(lines[0] + lines[1])
+        fresh = DC("w1735-b2")
+        assert fresh.refusal and "anchor" in fresh.refusal and "3 line(s)" in fresh.refusal and "holds 2" in fresh.refusal
+        assert fresh.verify_artifact("w1735-doc")["valid"] is False
+        with pytest.raises(StoreUnavailable):
+            asyncio.run(fresh.commit_artifact("w1735-doc", {"body": "w1735 again"}, "w1735"))
+        assert led.read_bytes() == lines[0] + lines[1]
+
+    #  (c) A LEDGER FROM BEFORE THE CHAIN: READ AS BEFORE, AND THE CHAIN STARTS ON ITS LAST LINE
+    with monkeypatch.context() as m:
+        d, led = iso(m, "c")
+        old = b""
+        for i in range(1, 4):
+            content = json.dumps({"body": f"w1735 old {i}"}, sort_keys=True)
+            old += (json.dumps({"artifact_id": "w1735-old", "version": i, "hash": sha3(content), "actor": "w1735",
+                                "timestamp": i, "content": content, "content_stored": True}) + "\n").encode()
+        led.write_bytes(old)
+        dc = DC("w1735-c")
+        assert dc.refusal is None and dc.verify_artifact("w1735-old")["valid"] is True, dc.refusal
+        asyncio.run(dc.commit_artifact("w1735-old", {"body": "w1735 new 4"}, "w1735"))
+        now = led.read_bytes()
+        assert now.startswith(old), "(c) an old line was rewritten"
+        new = json.loads(now[len(old):])
+        assert new["prev"] == hashlib.sha256(old.splitlines(keepends=True)[-1]).hexdigest(), new.get("prev")
+        assert DC("w1735-c2").refusal is None and DC("w1735-c3").verify_artifact("w1735-old")["valid"] is True
+        assert json.loads((d / D.ANCHOR_NAME).read_text(encoding="utf-8"))["lines"] == 4
+
+    #  (d) A SEAL WHOSE SAVE FAILED IS MARKED, AND SAID
+    from agentic_core.vbs.registry import qms
+    est = client.post("/api/v1/genesis/establish", json={"problem": "w1735 a made-up repair cafe", "ship_output": False,
+                                                         "name": "W1735 Sealed"})
+    assert est.status_code == 200, est.text[:300]
+    vid = est.json()["vsb_id"]
+    try:
+        with monkeypatch.context() as m:
+            _d, led = iso(m, "d")
+
+            def _disk_full(v):
+                raise OSError("w1735 a made-up full disk")
+            m.setattr(_vsb, "_save_vsb", _disk_full)
+            r = client.post(f"/api/v1/vsb/{vid}/review-gates", json={"stages": ["intake"]})
+            assert r.status_code == 503, r.text[:300]
+            assert "Nothing was saved" in r.json()["detail"] and "marked there as not saved" in r.json()["detail"], r.text
+            lines = [json.loads(x) for x in led.read_bytes().splitlines()]
+            sealed, mark = lines[-2], lines[-1]
+            assert sealed["artifact_id"] == f"vsb_review_gates:{vid}" and sealed["version"] == 1, sealed
+            assert (mark["kind"], mark["artifact_id"], mark["version"], mark["hash"]) == (
+                D.NOT_SAVED, sealed["artifact_id"], 1, sealed["hash"]), mark
+            m.undo()
+            m.setattr(_cfg, "data_path", lambda *parts: (tmp_path / "d").joinpath(*parts))
+            g = client.get(f"/api/v1/vsb/{vid}/review-gates")
+            assert g.json()["stages"] == [] and [(x["version"], x["artifact_id"]) for x in g.json()["sealed_not_saved"]] \
+                == [(1, sealed["artifact_id"])], json.dumps(g.json())[:400]
+            assert "sealed in the document-control ledger and NOT saved" in json.dumps(g.json()["sealed_not_saved"])
+            m.setattr(_vsb, "_save_vsb", _disk_full)
+
+            def _no_mark(*a, **k):
+                raise OSError("w1735 a made-up second failure")
+            m.setattr(qms.dcms, "mark_not_saved", _no_mark)
+            r2 = client.post(f"/api/v1/vsb/{vid}/review-gates", json={"stages": ["intake"]})
+            assert r2.status_code == 503 and "could NOT be marked not saved" in r2.json()["detail"], r2.text[:300]
+    finally:
+        qms.dcms.registry = qms.dcms._load()           # the suite's own ledger, read again after the isolated one
+
+    #  (e) THE CHANGELOG IS WRITTEN BY REPLACE, AND AN UNREADABLE ONE IS LEFT AS IT IS
+    replaced, in_place = [], []
+    _replace, _wb = os.replace, pathlib.Path.write_bytes
+    monkeypatch.setattr(os, "replace", lambda a, b: (replaced.append(pathlib.Path(b).name), _replace(a, b))[1])
+    monkeypatch.setattr(pathlib.Path, "write_bytes", lambda self, data: (in_place.append(self.name), _wb(self, data))[1])
+    est = client.post("/api/v1/genesis/establish", json={
+        "problem": "w1735 a made-up tool library", "name": "W1735 Changelog", "concept": "c", "design": "d",
+        "commercialisation": "m", "ship_output": False})
+    vid = est.json()["vsb_id"]
+    m1 = client.post(f"/api/v1/vsb/{vid}/repo")
+    assert m1.status_code == 200, m1.text[:300]
+    cl = pathlib.Path(m1.json()["repo_root"]) / "CHANGELOG.md"
+    assert "CHANGELOG.md" in replaced and "CHANGELOG.md" not in in_place, (replaced[-5:], in_place[-5:])
+    assert b"\r\n" not in cl.read_bytes() and "## Version 1 - " in cl.read_text(encoding="utf-8")
+    bad = b"# Changelog\n\n## Version 1 - \xff\xfe a made-up unreadable entry\n"
+    cl.write_bytes(bad)
+    assert client.post(f"/api/v1/vsb/{vid}/concept", json={"concept": "w1735 a tool library that teaches repair"}
+                       ).status_code == 200
+    m3 = client.post(f"/api/v1/vsb/{vid}/repo")
+    assert m3.status_code == 200 and m3.json()["version"] == 2, m3.text[:300]
+    assert cl.read_bytes() == bad, "(e) an unreadable changelog was written over"
+    assert "could not be read whole" in m3.json()["changelog_not_written"] and "left as it is" in json.dumps(m3.json())

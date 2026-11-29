@@ -362,10 +362,15 @@ def _live_intelligence(scope: str) -> str:
         pass
     try:
         from agentic_core.api.operational_excellence import _load as _ops_load
-        rows = _ops_load()[-50:]
+        #  W1714 (FU-1859) - an entity's scope counts ITS OWN operations rows (those naming its id), never the
+        #  platform's last fifty; the platform's scope, and a scope naming no entity, read as before
+        _ent1714 = _entity_for_scope(scope)
+        rows = ([r for r in _ops_load() if isinstance(r, dict) and r.get("vsb_id") == scope][-50:]
+                if _ent1714 is not None else _ops_load()[-50:])
         if rows:
             ok = sum(1 for r in rows if r.get("success"))
-            lines.append(f"- Recent operations: {len(rows)} runs, success rate {round(ok / len(rows), 2)}")
+            lines.append(f"- Recent operations{' of this entity' if _ent1714 is not None else ''}: {len(rows)} "
+                         f"runs, success rate {round(ok / len(rows), 2)}")
     except Exception:
         pass
     try:
@@ -462,6 +467,80 @@ def board_for_owner(owner_name: str, vision_summary: str = "", domain: str = "")
     }
 
 
+def _entity_for_scope(scope: "str | None") -> "Dict[str, Any] | None":
+    """W1714 (FU-1859) - the entity record a scope names, or None: the platform's scope ("workstation"), and a scope
+    that names no readable entity record, name none."""
+    if not scope or scope == "workstation":
+        return None
+    try:
+        from agentic_core.api.vsb import _load_vsb
+        v = _load_vsb(str(scope))
+    except Exception:          # noqa: BLE001 - an id that is no readable record names no entity
+        return None
+    return v if isinstance(v, dict) else None
+
+
+def _entity_purpose(vsb: Dict[str, Any]) -> tuple:
+    """W1714 - what an entity is for, and where that was read: its board's vision summary when the board carries
+    one of its own (board_for_owner falls back to the platform's, which is never an entity's), else its challenge."""
+    vs = str(((vsb.get("board") or {}).get("vision_summary")) or "").strip()
+    if vs and vs != _OWNER["vision_summary"]:
+        return vs, "its board's vision summary"
+    ch = str(vsb.get("challenge") or "").strip()
+    return (ch, "its challenge, as its founder stated it") if ch else ("", "")
+
+
+def chief_framing(scope: str, owner: str, entity: "Dict[str, Any] | None" = None) -> str:
+    """W1714 (FU-1859) - WHOSE CHIEF THE PROMPT FRAMES, chosen by scope. "workstation" keeps the platform's framing
+    (the Owner's charter and vision); a scope naming an entity record frames that entity's Chief: its name, its
+    founder and its purpose (its board's vision summary or its challenge); any other scope a neutral framing that
+    names no vision. The platform's vision summary is never used outside "workstation"."""
+    if scope == "workstation":
+        return (
+            # W492 (refutation) - no twin model is trained; represent only what the Owner has stated
+            f"You are the Chief of the Board — the standing charter of {owner}, the Owner/Founder of "
+            f"the Workstation IDBO. You hold NO trained model of them: represent only what they have "
+            f"actually stated, and say so when a question goes beyond it. "
+            f"{_OWNER['fidelity_charter']}\n\n"
+            f"The Owner's vision: {_OWNER['vision_summary']}")
+    if entity is not None:
+        purpose, basis = _entity_purpose(entity)
+        return (
+            f"Acting as the Chief of the Board of the entity {entity.get('name') or scope} — the standing charter "
+            f"of its founder, {owner}. No trained model of the founder is held: represent only what they have "
+            "actually stated, and say so when a question goes beyond it. Represent the founder precisely, "
+            "reflecting their stated wishes and instructions and nothing they have not stated.\n\n"
+            + (f"The entity's purpose ({basis}): {purpose}" if purpose else
+               "No purpose is recorded for this entity, so none is assumed."))
+    return (f"Acting as the Chief of a Board for the scope {scope}, on behalf of {owner}. No trained model of "
+            "them is held: represent only what they have actually stated, and say so when a question goes beyond "
+            "it.\n\nNo vision is recorded for this scope, so none is assumed.")
+
+
+def entity_board(vsb: Dict[str, Any], scope: str) -> "Dict[str, Any] | None":
+    """W1715 (FU-1860) - ONE entity's own Board, read the same way by the administrator's apex read (board_status
+    with scope=<vsb_id>) and the founder's entity route (GET /api/v1/vsb/{vsb_id}/board): its board's Chief and
+    directors from the entity record and the directives issued to its scope. None when the record carries no board.
+    The platform's live immune snapshot is NOT part of it: the apex read adds it, the founder's does not."""
+    board = (vsb or {}).get("board")
+    if not vsb or not board:
+        return None
+    return {
+        "board": f"{vsb.get('name', scope)} — Board of Directors",
+        "scope": scope,
+        "represents_owner": vsb.get("owner_id") or board.get("chief", {}).get("represents") or "the founder",
+        #  W812 (FU-1153) - where that came from, as the apex board says it
+        "represents_owner_basis": ("the entity record's owner" if vsb.get("owner_id") else
+                                   "the entity board's Chief record" if board.get("chief", {}).get("represents")
+                                   else "no owner is recorded for this entity, so the founder's role is named"),
+        "hierarchy": ["Founder", "Chief (the founder's charter)", "Board of Directors",
+                      "AI CEO", "C-Suite", "CoE", "BTO", "Operational Delivery"],
+        "chief": board.get("chief"),
+        "directors": board.get("directors", []),
+        **_recent_with_owner([r for r in _load() if r.get("business_plan_scope") == scope]),
+    }
+
+
 def _apex_owner() -> Dict[str, Any]:
     """W812 (FU-1153) - the owner the top-level board represents, and where that came from: the configured
     single-user owner (config.single_user_owner - WORKSTATION_OWNER_ID, else the role word), read when asked."""
@@ -485,24 +564,12 @@ async def board_status(scope: str = "workstation"):
     if scope != "workstation":
         from agentic_core.api.vsb import _load_vsb
         vsb = _load_vsb(scope)
-        board = (vsb or {}).get("board")
-        if not vsb or not board:
+        #  W1715 (FU-1860) - the entity's own Board, read by the one function the founder's route reads too
+        eb = entity_board(vsb, scope)
+        if eb is None:
             raise HTTPException(status_code=404, detail=f"No board found for VSB {scope}.")
-        return {
-            "board": f"{vsb.get('name', scope)} — Board of Directors",
-            "scope": scope,
-            "represents_owner": vsb.get("owner_id") or board.get("chief", {}).get("represents") or "the founder",
-            #  W812 (FU-1153) - where that came from, as the apex board says it
-            "represents_owner_basis": ("the entity record's owner" if vsb.get("owner_id") else
-                                       "the entity board's Chief record" if board.get("chief", {}).get("represents")
-                                       else "no owner is recorded for this entity, so the founder's role is named"),
-            "hierarchy": ["Founder", "Chief (the founder's charter)", "Board of Directors",
-                          "AI CEO", "C-Suite", "CoE", "BTO", "Operational Delivery"],
-            "chief": board.get("chief"),
-            "directors": board.get("directors", []),
-            "live": snapshot,
-            **_recent_with_owner([r for r in _load() if r.get("business_plan_scope") == scope]),
-        }
+        return {**{k: v for k, v in eb.items() if k not in _recent_with_owner([])}, "live": snapshot,
+                **{k: eb[k] for k in _recent_with_owner([])}}
     _apex812 = _apex_owner()
     return {
         "board": "Workstation IDBO Board of Directors",
@@ -841,7 +908,20 @@ async def chief_instruct(req: ChiefInstruction, user: dict | None = Depends(get_
     The Owner instructs their Chief. The Chief interprets the instruction
     faithfully (representing the Owner), issues a board-level directive, and delegates a
     timelined/resourced action plan to the AI CEO.
+
+    W1714 (FU-1859) - the apex route: the board router is the administrator's (require_admin, app_mvp.py). Its body
+    is instruct_chief, which a founder's own entity route (POST /api/v1/vsb/{vsb_id}/chief/instruct) calls too.
     """
+    return await instruct_chief(req, user if isinstance(user, dict) else None)
+
+
+async def instruct_chief(req: ChiefInstruction, user: dict | None, *, entity: "Dict[str, Any] | None" = None,
+                         stamp: "Dict[str, Any] | None" = None) -> Dict[str, Any]:
+    """W1714 (FU-1859) - the Chief's instruction, as both routes give it: the framing is the scope's (chief_framing),
+    the live intelligence the scope's own (_live_intelligence). ENTITY is the record the entity route has already
+    read through its access check; STAMP the record fields that route stamps (the entity's owner and who
+    instructed), in place of the apex route's request_owner_id stamp. Nothing here starts later on its own: the
+    cascade to the AI CEO runs in this call only, because the caller asked for it (decision 16)."""
     #  W812 (FU-1153) - THE OWNER IS THE CONFIGURED ONE when the request names none, never a name in the code. What
     #  was asked is kept apart, so the record can say which it was.
     from agentic_core.config import single_user_owner as _suo812
@@ -854,13 +934,10 @@ async def chief_instruct(req: ChiefInstruction, user: dict | None = Depends(get_
 
     # 1. The Chief (Owner's digital twin) interprets and represents the Owner faithfully — grounded
     #    in LIVE intelligence (plan progress · operations · prior directives), not just the charter.
+    #  W1714 (FU-1859) - the framing is the scope's: the platform's for "workstation", the entity's for an entity
+    _entity1714 = entity if entity is not None else _entity_for_scope(req.scope)
     chief_prompt = (
-        # W492 (refutation) - no twin model is trained; represent only what the Owner has stated
-        f"You are the Chief of the Board — the standing charter of {req.owner}, the Owner/Founder of "
-        f"the Workstation IDBO. You hold NO trained model of them: represent only what they have "
-        f"actually stated, and say so when a question goes beyond it. "
-        f"{_OWNER['fidelity_charter']}\n\n"
-        f"The Owner's vision: {_OWNER['vision_summary']}"
+        f"{chief_framing(req.scope, req.owner, _entity1714)}"
         f"{founder_profile(req.scope)}"
         f"{_live_intelligence(req.scope)}\n\n"
         f"The Owner's instruction:\n\"{req.instruction}\"\n\n"
@@ -1037,6 +1114,8 @@ async def chief_instruct(req: ChiefInstruction, user: dict | None = Depends(get_
                                    "are NOT invoked by a directive; the org cascade runs them."),
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
+    if stamp:                    # W1714 (FU-1859) - the entity route's own stamp: the entity's owner, who instructed
+        record.update(stamp)
     rows = _load_for_write()
     rows.append(record)
     _save(rows)

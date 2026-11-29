@@ -388,6 +388,7 @@ def _gmp(user) -> tuple:
     for rid, r in recs.items():
         if not isinstance(r, dict) or r.get("state") != gs.PENDING:
             continue
+        rid = str(r.get("record_id") or rid)     # W1713 (FU-1969) - a maker's record is kept under its owner too
         since = str(r.get("submitted_at") or "")
         items.append({"source": "gmp", "kind": "qa", "record_id": rid, "what": "a QA signatory's sign-off",
                       "on": f"the GMP {r.get('kind') or 'record'} {rid}", "ref": None, "where": WHERE["gmp"],

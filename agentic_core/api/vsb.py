@@ -592,13 +592,42 @@ def _repo_version(prior: Dict[str, Any] | None, digests: Dict[str, str]) -> Dict
             "removed": removed, "note": note}
 
 
-def _write_changelog(root, name: str, ver: Dict[str, Any]) -> None:
-    """Prepend this version's entry to CHANGELOG.md: every file added, changed or removed, by name."""
+def _replace_bytes(p, data: bytes) -> None:
+    """W1735 (FU-1995) - write DATA as the whole of P by replace: a temporary file in P's own folder, written, flushed
+    and fsynced, then os.replace. A kill mid-write leaves P as it was; the bytes are kept as given (LF on every
+    system). The temporary file is removed when anything fails, and the error propagates."""
+    import os as _os1735
+    import tempfile as _tf1735
+    fd, tmp = _tf1735.mkstemp(dir=str(p.parent), prefix=f".{p.name}.", suffix=".tmp")
+    try:
+        try:
+            view = memoryview(data)
+            while view:
+                view = view[_os1735.write(fd, view):]
+            _os1735.fsync(fd)
+        finally:
+            _os1735.close(fd)
+        _os1735.replace(tmp, str(p))
+    except BaseException:
+        try:
+            _os1735.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def _write_changelog(root, name: str, ver: Dict[str, Any]) -> "str | None":
+    """Prepend this version's entry to CHANGELOG.md: every file added, changed or removed, by name.
+
+    W1735 (FU-1995) - WRITTEN WHOLE BY REPLACE (_replace_bytes), so a kill mid-write never loses the earlier entries,
+    which are only in this file. A changelog that cannot be read whole is LEFT AS IT IS (never written over with this
+    version alone) and the sentence returned says so, as does a write that failed; None when it was written."""
     p = root / "CHANGELOG.md"
     try:
-        old = p.read_text(encoding="utf-8") if p.exists() else ""
-    except OSError:
-        old = ""
+        old = p.read_bytes().decode("utf-8") if p.exists() else ""
+    except (OSError, UnicodeDecodeError) as e:
+        return (f"CHANGELOG.md could not be read whole ({type(e).__name__}), so it was left as it is: version "
+                f"{ver.get('version')}'s entry was not written into it, and nothing in it was written over")
     earlier = old[old.index("## Version "):] if "## Version " in old else ""
     head = (f"# Changelog - {name}\n\n"
             "Each version is a generation of this repository in which a file of the entity's own changed, compared by "
@@ -608,7 +637,12 @@ def _write_changelog(root, name: str, ver: Dict[str, Any]) -> None:
     if ver.get("note"):
         lines.append(ver["note"])
     lines += [f"- {k}: {f}" for k in ("added", "changed", "removed") for f in ver[k]]
-    p.write_bytes((head + "\n".join(lines) + "\n\n" + earlier).encode("utf-8"))
+    try:
+        _replace_bytes(p, (head + "\n".join(lines) + "\n\n" + earlier).encode("utf-8"))
+    except OSError as e:
+        return (f"CHANGELOG.md could not be written ({type(e).__name__}), so it is as it was: version "
+                f"{ver.get('version')}'s entry is not in it")
+    return None
 
 
 #  W937 (P5.4) - WHICH PART OF THE REPOSITORY EACH FILE IS, so a reader is not handed a template as a business
@@ -806,8 +840,9 @@ async def generate_vsb_repo(vsb_id: str, user: dict | None = Depends(get_current
     _digests = _repo_digests(root)
     _ver = _repo_version(_prior936, _digests)
     (root / "VERSION").write_bytes(f"{_ver['version']}\n".encode("utf-8"))
+    _cl1735 = None      # W1735 (FU-1995) - why the changelog was left as it is, when it was
     if _ver["moved"] or not (root / "CHANGELOG.md").exists():
-        _write_changelog(root, vsb.get("name") or vsb_id, _ver if _ver["moved"] else {**_ver, "note": (
+        _cl1735 = _write_changelog(root, vsb.get("name") or vsb_id, _ver if _ver["moved"] else {**_ver, "note": (
             "CHANGELOG.md was not on disk and is written again; the entries before this version are not held.")})
     #  §13 (W574, M1 R2.2) — THE REPOSITORY IS WHAT IS ON DISK, not what this call wrote. The count,
     #  the byte total and the tree were all built from `written` — the files THIS generator produced
@@ -884,6 +919,8 @@ async def generate_vsb_repo(vsb_id: str, user: dict | None = Depends(get_current
     }
     #  W936 (P5.4) - THE COMMIT CARRIES THE MANIFEST THAT DESCRIBES IT: written first, then committed. A commit's id
     #  cannot be written inside the commit it names, so the platform's copy records it and this copy says so.
+    if _cl1735:
+        manifest["changelog_not_written"] = _cl1735      # W1735 (FU-1995) - the generation says so
     manifest["version_control_basis"] = ("the commit that carries this manifest is the repository's HEAD; a commit's "
                                          "id cannot be written inside that commit, so the platform's copy of this "
                                          "manifest records it (version_control)")
@@ -3073,6 +3110,47 @@ def _seal_refused1205(lead: str, exc: Exception) -> HTTPException:
         "can be written." + _kept))
 
 
+def _save_after_seal1735(vsb: dict, artifact_id: str, dcs_hash: str, lead: str) -> None:
+    """W1735 (FU-1965) - SAVE A SEALED CHANGE, OR SAY ITS SEAL IS MARKED NOT SAVED. The routes seal, then save; a save
+    that raised after the seal left a sealed record of a change that was never saved, and nothing marked it. Now the
+    ledger is appended a line marking that sealed version not saved (append only: the sealed line is never removed),
+    and the route answers 503 with W1205's sentence and says the seal is marked not saved, or that the mark itself
+    could not be appended."""
+    try:
+        _rederive(vsb)
+        _save_vsb(vsb)
+        return
+    except Exception as exc:                  # noqa: BLE001 - every failure of the save is said, never a bare 500
+        from agentic_core.vbs.registry import qms
+        _ver = len(qms.dcms.registry.get(artifact_id, []))
+        try:
+            qms.dcms.mark_not_saved(artifact_id, _ver, dcs_hash, f"{type(exc).__name__}: {str(exc)[:200]}")
+            _mark = (f" Its sealed record (version {_ver} of {artifact_id}) is in the document-control ledger and is "
+                     "marked there as not saved.")
+        except Exception as _m:                # noqa: BLE001
+            _mark = (f" Its sealed record (version {_ver} of {artifact_id}) is in the document-control ledger, and it "
+                     f"could NOT be marked not saved ({type(_m).__name__}: {str(_m)[:120]}): the ledger holds a "
+                     "sealed record of a change that was not saved, and says nothing of it.")
+        raise HTTPException(status_code=503, detail=(
+            f"{lead}: it was sealed, and saving it then failed ({type(exc).__name__}: {str(exc)[:160]}). This route "
+            "saves a change only with its sealed record. Nothing was saved; send it again once the entity can be "
+            "written." + _mark)) from exc
+
+
+def _sealed_not_saved1735(vsb_id: str) -> dict:
+    """W1735 (FU-1965) - this entity's sealed versions marked not saved, as the ledger holds them."""
+    from agentic_core.vbs.registry import qms
+    try:
+        marks = qms.dcms.not_saved_marks([f"vsb_review_gates:{vsb_id}"], (f"vsb_review_decision:{vsb_id}:",))
+    except Exception as e:                    # noqa: BLE001 - an unreadable ledger is said, never read as none
+        return {"sealed_not_saved": None, "sealed_not_saved_basis": (
+            f"the document-control ledger could not be read whole ({type(e).__name__}), so whether a sealed change "
+            "of this entity was not saved is not known")}
+    return {"sealed_not_saved": marks, "sealed_not_saved_basis": (
+        "each is a version of this entity's review gates or a review decision that was sealed in the "
+        "document-control ledger and then not saved; the sealed line is kept, and a line after it marks it")}
+
+
 class ReviewGatesRequest(BaseModel):
     stages: list[str] = []
 
@@ -3094,6 +3172,7 @@ async def get_review_gates(vsb_id: str, user: dict | None = Depends(get_current_
             "stages": rg.get("stages", []), "lifecycle": _lifecycle_meta(),
             "statuses": [_gate_status(rg, s[0]) for s in _CONCEPT_TO_COMMERCIALISE_STAGES],
             "gated_count": len(rg.get("stages", [])),
+            **_sealed_not_saved1735(vsb_id),                   # W1735 (FU-1965) - the entity's ledger view
             **_gate_scope(),                                   # P3.30 (ledger v14 R3[7])
             #  W633 (FU-564) - these stages are NOT the Genesis journey's: said, so no reader takes them for one lifecycle
             "lifecycle_basis": (f"these {len(_CONCEPT_TO_COMMERCIALISE_STAGES)} stages are the entity's GOVERNANCE "
@@ -3125,8 +3204,8 @@ async def set_review_gates(vsb_id: str, req: ReviewGatesRequest, user: dict | No
         dcs_hash = await qms.control_document(f"vsb_review_gates:{vsb_id}", {"stages": rg["stages"]}, "Owner")
     except (_SU1205, OSError) as _exc1205:     # W1205 (FU-1845) - refused and said, nothing saved
         raise _seal_refused1205("The review gates were NOT changed", _exc1205) from _exc1205
-    _rederive(vsb)   # W614 — the gates changed, so the status read from them is derived again
-    _save_vsb(vsb)
+    #  W614 — the gates changed, so the status read from them is derived again; W1735 - saved, or the seal marked
+    _save_after_seal1735(vsb, f"vsb_review_gates:{vsb_id}", dcs_hash, "The review gates were NOT changed")
     try:
         biobus.fire_signal("cognitive", "vsb.review_gates", f"{vsb.get('name')}: {len(rg['stages'])} gated", 0.5)
     except Exception:
@@ -3181,8 +3260,8 @@ async def decide_review_gate(vsb_id: str, stage: str, req: GateDecisionRequest, 
                                               "unidentified-caller")
     except (_SU1205, OSError) as _exc1205:     # W1205 (FU-1845) - refused and said, nothing saved
         raise _seal_refused1205("The review decision was NOT recorded", _exc1205) from _exc1205
-    _rederive(vsb)   # W614 — a decision moves the gate, so the status read from it is derived again
-    _save_vsb(vsb)
+    #  W614 — a decision moves the gate, so the status read from it is derived again; W1735 - saved, or the seal marked
+    _save_after_seal1735(vsb, f"vsb_review_decision:{vsb_id}:{stage}", dcs_hash, "The review decision was NOT recorded")
     return {"vsb_id": vsb_id, **_gate_status(rg, stage), "dcs_hash": dcs_hash,
             "entity_status": vsb.get("status"), "entity_status_basis": vsb.get("status_basis")}
 
@@ -3247,6 +3326,129 @@ async def get_vsb_genome(vsb_id: str, user: dict | None = Depends(get_current_us
         "epigenetic_traits": vsb.get("epigenetic_traits", {}),
         "generation": vsb.get("generation", 0),
     }
+
+
+#  W1714 (FU-1859, P4.2; the Owner's ruling of 2026-11-22) - A FOUNDER INSTRUCTS THEIR OWN ENTITY'S CHIEF. The board
+#  router is the administrator's (require_admin); this route is the entity's own: the entity is read through
+#  _require_vsb_access (404, never 403, for an entity the caller may not see), the record's owner is the entity's
+#  owner_id and instructed_by the signed-in person. The request names no owner and no scope (STRICT: either answers
+#  422), and scope "workstation" is not an entity (404). The cascade to the AI CEO runs only because the founder asked
+#  in this call (decision 16): nothing starts later on its own.
+class EntityChiefInstruction(BaseModel):
+    model_config = {"extra": "forbid"}
+    instruction: str
+    cascade_to_ceo: bool = True
+
+
+def _caller_named(user) -> str:
+    """W1714 - who acted: the signed-in person, or the configured single-user owner with sign-in off."""
+    from agentic_core.auth.core import auth_enabled
+    from agentic_core.config import single_user_owner
+    if auth_enabled() and isinstance(user, dict) and user.get("username"):
+        return str(user["username"])
+    return str(single_user_owner()["owner_id"])
+
+
+@router.post("/{vsb_id}/chief/instruct")
+async def instruct_entity_chief(vsb_id: str, req: EntityChiefInstruction,
+                                user: dict | None = Depends(get_current_user)):
+    user = user if isinstance(user, dict) else None          # W1714 - the signed-in person, read as such
+    if vsb_id == "workstation":                              # the platform's scope is the apex route's, not an entity
+        raise HTTPException(status_code=404, detail=f"VSB {vsb_id} not found.")
+    vsb = _require_vsb_access(vsb_id, user)
+    from agentic_core.api import board as _board1714
+    from agentic_core.config import single_user_owner
+    owner = str(vsb.get("owner_id") or single_user_owner()["owner_id"])
+    by = _caller_named(user)
+    ask = _board1714.ChiefInstruction(instruction=req.instruction, owner=owner, cascade_to_ceo=req.cascade_to_ceo,
+                                      scope=vsb_id)
+    return await _board1714.instruct_chief(ask, user, entity=vsb, stamp={
+        "owner": owner,
+        "owner_source": ("the entity record's owner (the entity's own route takes no owner from the request)"
+                         if vsb.get("owner_id") else
+                         "the configured single-user owner (the entity record names no owner)"),
+        "owner_as_requested": None,
+        "instructed_by": by,
+        "instructed_by_source": ("the signed-in person who sent this instruction" if user is not None and
+                                 by == str(user.get("username")) else
+                                 "the configured single-user owner (sign-in is off)"),
+        "instruction_source": "supplied directly by the entity's founder, through the entity's own route"})
+
+
+#  W1715 (FU-1860, P4.2) - A FOUNDER READS THEIR OWN ENTITY'S BOARD AND ITS OWN WORK-BUDGET FIGURE. Both read the
+#  entity through _require_vsb_access (another person's entity answers as an id that names none). The apex reads
+#  (GET /api/v1/board/status) stay the administrator's.
+@router.get("/{vsb_id}/board")
+async def get_entity_board(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    user = user if isinstance(user, dict) else None
+    vsb = _require_vsb_access(vsb_id, user)
+    from agentic_core.api.board import entity_board
+    eb = entity_board(vsb, vsb_id)
+    if eb is None:
+        raise HTTPException(status_code=404, detail=f"No board found for VSB {vsb_id}.")
+    return {**eb, "live_left_out": (
+        "the platform's live immune snapshot is the platform's, not this entity's, so it is left out of the "
+        "founder's read; the administrator's Board read carries it")}
+
+
+@router.get("/{vsb_id}/work-budget")
+async def get_entity_work_budget(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    user = user if isinstance(user, dict) else None
+    vsb = _require_vsb_access(vsb_id, user)
+    from agentic_core.config import single_user_owner
+    from agentic_core.molecular import work_budget as _wb1715
+    st = _wb1715.entity_state(str(vsb.get("owner_id") or single_user_owner()["owner_id"]), vsb_id)
+    return {**st, "vsb_id": vsb_id,
+            "levels": [{**r, "platform_wide": r.get("level") == "platform"} for r in st.get("levels") or []],
+            "enforced": False, "note": _wb1715._ENTITY_GATE_NOTE,
+            "platform_wide": {
+                "figures": ["the platform level: the seconds every person's runs spent this window",
+                            "the count of owners measured this window, which divides the capacity into each "
+                            "owner's share (named in capacity_basis)"],
+                "basis": ("declared platform-wide, as W1694 declares platform totals: each is a sum or a count over "
+                          "every person's runs, which names no one, and the least headroom on this entity's chain "
+                          "is read against it; no other owner's or entity's own figure is in this answer")}}
+
+
+class TendingRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+    auto_economy: bool | None = None
+    auto_compliance: bool | None = None
+
+
+#  W1715 (FU-1971, P4.1) - THE FOUNDER DECIDES WHETHER THEIR ENTITY IS TENDED. Here, beside the Board read (an
+#  entity-scoped route through _require_vsb_access), and not in api/economy.py beside the life-cycle route, because
+#  that file is another round's and this one is entity-scoped like the reads beside it. The owner, or an
+#  administrator, sets auto_economy on the entity's living-roster record (living_vsbs.set_tending: the roster's own
+#  lock, a strict read). Turning auto_compliance off answers 409 with the section 11 sentence and writes nothing. No
+#  organism lever is read for writing or changed.
+@router.post("/{vsb_id}/tending")
+async def set_entity_tending(vsb_id: str, req: TendingRequest, user: dict | None = Depends(get_current_user)):
+    user = user if isinstance(user, dict) else None
+    _require_vsb_access(vsb_id, user)
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.economy import living_vsbs as _lv1715
+    if req.auto_compliance is False:
+        raise HTTPException(status_code=409, detail=_lv1715.RESCREEN_NOT_OPTIONAL)
+    if req.auto_economy is None:
+        raise HTTPException(status_code=422, detail=(
+            "Nothing to set: name auto_economy (true or false). auto_compliance is not a choice: "
+            + _lv1715.RESCREEN_NOT_OPTIONAL))
+    try:
+        res = _lv1715.set_tending(vsb_id, req.auto_economy, by=_caller_named(user))
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=(
+            f"The living roster could not be read whole ({e}), so the tending flag was NOT changed and the roster was "
+            "not written.")) from e
+    except OSError as e:          # review 1 - the roster's write failed: atomic_write_json leaves it as it was
+        raise HTTPException(status_code=503, detail=(
+            f"The living roster could not be written ({type(e).__name__}), so the tending flag was NOT changed: the "
+            "roster is as it was.")) from e
+    if res["refused"]:
+        raise HTTPException(status_code=409, detail=res["basis"])
+    return {"vsb_id": vsb_id, "changed": True, "flags": res["flags"], "basis": res["basis"],
+            "rescreen": "the section 11 re-screen reads no entity flag: " + _lv1715.RESCREEN_NOT_OPTIONAL.split(
+                " Nothing")[0]}
 
 
 def enrich_vsb_entity(entity: dict, *, owner_id: str = "default", problem: str = "",
