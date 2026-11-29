@@ -23463,10 +23463,13 @@
       "severity": "low",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1696",
       "note": "",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Closed on the Owner's local session's reports of 2026-11-28 (about 10:15 and 11:00 UK time), the Owner's ruling of that morning naming it among the small items for when convenient (about 07:30, decision 14): on the Owner's authorisation both of the Owner's own enterprises were established fresh on the local install through the Genesis journey and named through PUT /api/v1/economy/protected-entities with owner_confirms; read back, state named, 2 of 2, the count matching the rule, and the retirement check refuses removal (named_in_a_ruling). The plans are thin: most journey stages were served by the floor (the local model on the Owner's machine; 6 of 8 for the second), and a QMS gate logged coverage 0.5 on the first. The first entity's birth is complete (registered - not operating); the second's did not complete (body pending, at the concept stage, its design, commercialisation and operations body parts pending, those stages floor-served), and, as the Owner ruled at about 10:55 (decision 6), it stays named and protected and its birth is finished on the server after the first deploy, which the row W1696 registers for it carries. Nothing tracked was written and no branch was changed. Recorded by W1696, whose after-close step takes the row off the plan's list, the notes' step 5 and their Still-yours list."
     },
     {
       "id": "FU-1166",
@@ -23955,11 +23958,14 @@
       "severity": "low",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1696",
       "note": "Read by the Owner on 2026-11-22, nothing sent or posted (W1234). The King Fahd Glorious Qur'an Printing Complex: its site now opens; https://qurancomplex.gov.sa/ and its four Mushaf product pages state no terms or permissions for its recitations or fonts; its terms, privacy, licence, copyright, fonts and developers paths answer 404; the footer reserves all rights to the Complex and marks the privacy policy as coming soon; its fonts, its audio recitations and its developer platform are each marked coming soon; the old fonts site redirects to the main site; and the footer gives info@qurancomplex.gov.sa. So no permission can be read from the site, and the letter asks for written permission first. The Quranic Universal Library: its code (https://github.com/TarteelAI/quranic-universal-library) is under the MIT licence, copyright Tarteel, Inc, which covers the software and its documentation, and its README states no licence for the data; its FAQ (https://qul.tarteel.ai/faq) says rights vary by resource; each of the 144 per-resource licence tabs checked (12 Mushaf layouts, 1 mutashabihat, 1 similar-ayah and 130 recitations) says it has no copyright information for the resource; and the terms at https://tarteel.ai/terms (updated 2026-11-03) do not mention it. The MIT licence is not read as covering the data, rights may sit with Mushaf publishers and reciters, and the letter asks where each resource came from and who holds its rights. QUL publishes no e-mail address of its own: the letter goes to info@tarteel.ai, Tarteel's public address, asking for it to reach the QUL maintainers, and Tarteel's community Discord, asking there for a private message, is the alternative. A public GitHub issue, which would make the request public, and the address for security reports are not used. 2026-11-27: sent by the Owner (the letters to the King Fahd Complex and to the Quranic Universal Library, at 11:05:08 and 11:06:06 UK); no answer at the first check; open until a written answer is held.",
       "slot_source": "FU-1066 says the two letters are drafted for the Owner to send",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Closed as sent, on the Owner's ruling of 2026-11-28 (about 07:30 UK time, decision 6: send now) and the Owner's local session's report of that day (about 08:30 UK time): the two letters asking written permission, for the library's data and for the Complex's recitations and fonts, were sent by the Owner on 2026-11-27 by e-mail from the Owner's own address, as the letters' headers record; no answer had come by that report. Sending is not permission: nothing from either source is used until a written answer grants it, the register of sources says each permits nothing (kfgqpc-recitations-fonts, tarteel-qul-data), and the private listening test's row (FU-1067) stays open on P5.17. Recorded by W1696, whose after-close step takes the row off the plan's list and the notes' Still-yours list."
     },
     {
       "id": "FU-1189",
@@ -26113,9 +26119,12 @@
       "severity": "low",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
-      "note": "Read again by the Owner on 2026-11-22 (W1234): the paper (https://arxiv.org/html/2405.02675v1) lists four authors with institutional addresses and marks no corresponding author, so the letter is addressed to all four, its first author first: Raghad Salameh (Innopolis University), Mohamad Al Mdfaa (Skoltech University), Nursultan Askarbekuly (Innopolis University) and Manuel Mazzara (Innopolis University). CC BY 4.0 is the paper's licence; the dataset card (https://huggingface.co/datasets/RetaSy/quranic_audio_dataset) shows none for the recordings. No author's address is written in the tree. 2026-11-27: sent by the Owner (the request to the Quranic Audio Dataset's four authors, at 11:05:27 UK); no answer at the first check; open until a written answer is held."
+      "status": "done",
+      "closed_by": "W1696",
+      "note": "Read again by the Owner on 2026-11-22 (W1234): the paper (https://arxiv.org/html/2405.02675v1) lists four authors with institutional addresses and marks no corresponding author, so the letter is addressed to all four, its first author first: Raghad Salameh (Innopolis University), Mohamad Al Mdfaa (Skoltech University), Nursultan Askarbekuly (Innopolis University) and Manuel Mazzara (Innopolis University). CC BY 4.0 is the paper's licence; the dataset card (https://huggingface.co/datasets/RetaSy/quranic_audio_dataset) shows none for the recordings. No author's address is written in the tree. 2026-11-27: sent by the Owner (the request to the Quranic Audio Dataset's four authors, at 11:05:27 UK); no answer at the first check; open until a written answer is held.",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Closed as sent, on the Owner's ruling of 2026-11-28 (about 07:30 UK time, decision 6: send now) and the Owner's local session's report of that day (about 08:30 UK time): the request to the audio dataset's four authors was sent by the Owner on 2026-11-27 by e-mail from the Owner's own address, as the letter's header records; no answer had come by that report. Sending is not permission: nothing from the dataset is downloaded or used until a written answer grants it, the register of sources says it permits nothing (quranic-audio-dataset), and the private listening test's row (FU-1067) stays open on P5.17. Recorded by W1696, whose after-close step takes the row off the plan's list and the notes' Still-yours list."
     },
     {
       "id": "FU-1284",
@@ -30890,6 +30899,55 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P4.1, as FU-1962 (W1687), W1688, W1690, W1691 and W1700: what the shell does when who is signed in changes is that item's readiness for sign-in on"
+    },
+    {
+      "id": "FU-2032",
+      "title": "Finish the second protected entity's birth on the server after the first deploy, where a larger model can serve its design, commercialisation and operations stages",
+      "why": "REPORTED 2026-11-28 (the Owner's local session, UK time) (W1696), about 10:15 and about 11:00: on the Owner's authorisation both of the Owner's own enterprises were established fresh on the local install through the Genesis journey (establish true, the page's defaults) and named through PUT /api/v1/economy/protected-entities with owner_confirms; read back, both are named, 2 of 2, and the retirement check refuses removal (named_in_a_ruling), so FU-1165, which asked for the naming, closes. The first entity's birth is complete (registered - not operating). The second's did not complete: body pending, at the concept stage, its design, commercialisation and operations body parts pending, those stages served by the floor (most journey stages of both were served by the floor, the local model on the Owner's machine: 6 of 8 for the second), so its plans are thin; nothing tracked was written and no branch was changed. OWNER RULING 2026-11-28 (about 10:55 UK time, in chat: build complete, and the seven decisions of that morning's later update accepted) (W1696), decision 6: the second protected entity stays named and protected; its birth is finished on the server after the first deploy, where a larger model can serve those stages. No session deletes an entity. ACCEPT: met when the Owner, or a session on the Owner's word, reports by kind and date the second protected entity's birth finished on the server after the first deploy, its body no longer pending and its stages served by a model, its name and its protection unchanged and no entity deleted.",
+      "source": "W1696 (the Owner's local session's reports of 2026-11-28, about 10:15 and 11:00 UK time, and the Owner's ruling of about 10:55, decision 6: the second protected entity's birth finished on the server after the first deploy)",
+      "found": "2026-11-29",
+      "files": [],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "OWNER (the Owner's own act, after the first deploy, as FU-1165's naming was): the entity is the Owner's own, named and protected, and its birth is finished on the release machine the Owner deploys, as the Owner ruled on 2026-11-28"
+    },
+    {
+      "id": "FU-2033",
+      "title": "The payments route's checkout sends a payer back to a fixed outside address, not the platform's own, after paying or cancelling",
+      "why": "Found in W1686's build (2026-11-28, its open question 1), from the arising list W1696 records: the checkout session agentic_core/api/v310/payments.py creates for the payment provider names its success_url and cancel_url as one fixed outside address, written before W1686, not the platform's own, so in the provider's test mode a payer would be sent there after paying or cancelling. Real charges are off in code (REAL_MONEY_ENABLED is False in agentic_core/economy/owner_payments.py, and no setting turns them on), so no real payer is reached today. ACCEPT: met when the checkout's success and cancel addresses come from the platform's own configuration or the request's own origin, with no fixed outside address left in agentic_core/api/v310/payments.py, held by a guard driven red; real charges stay off in code.",
+      "source": "W1696 (the arising list of 2026-11-28: W1686's open question 1)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/v310/payments.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P3.30",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P3.30, as FU-1987 (W1686) was: a defect of the payments route's own text found by a tier-3 reading is that item's class"
+    },
+    {
+      "id": "FU-2034",
+      "title": "A deliverable stored before W1685 is not read by the deliverables' screens: its text is still shown and exported as composed, and only a regenerate is read",
+      "why": "Found in W1685's build (2026-11-28, its open question 1), from the arising list W1696 records: W1685's screens (an explicit ask for a reserved instrument, a care plan, or religious teaching for learners) read a deliverable's ask before anything is composed, at produce and at regenerate. A deliverable stored before W1685 with such an ask in its brief is not read again: its text is still shown and exported as it was composed, and only a regenerate of it is read. Nothing in the tree can say whether any such deliverable exists on the Owner's deployment. ACCEPT: met when every deliverable already stored is read once by the same screens, on the Owner's go where the store is the Owner's, and each one an ask would now refuse says so where it is shown and exported, nothing deleted or rewritten, held by a guard driven red on made-up stored deliverables.",
+      "source": "W1696 (the arising list of 2026-11-28: W1685's open question 1)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/deliverables.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.18",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.18, as FU-1906 is: what the deliverables' screen for a reserved instrument reads is clause 4 of that item, and the care and teaching screens ride beside it at the same door"
     }
   ],
   "routes": [

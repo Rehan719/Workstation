@@ -6,11 +6,12 @@ and no attachment (W1259). The e-mail was the text below the line with the Owner
 carry the To, From and Reply to lines, which stay here as the record of whom it went to, with the From and Reply to
 placeholders left as they were. The draft it was sent from was saved through a mail connector that stamps a header
 marking the drafts it creates as AI-generated, so the recipients may see that mark. No answer had arrived at the
-first check after sending, and FU-1188 stays open until a written answer is held. It went in English: this platform
-writes no Arabic, and a translation would be a person's. Until a written answer granting permission is held, or a
-person has read the Complex's own terms and entered them, nothing from the Complex is used. The register of sources
-(docs/SOURCES.json, row kfgqpc-recitations-fonts) says it permits nothing yet, and scripts/sources_check.py fails if
-any code reaches the Complex's address.
+first check after sending, nor by the Owner's local session's report of 2026-11-28; FU-1188, the Owner's act of
+sending, closes as sent in W1696, on the Owner's ruling of that day (decision 6: send now). It went in English: this
+platform writes no Arabic, and a translation would be a person's. Until a written answer granting permission is
+held, or a person has read the Complex's own terms and entered them, nothing from the Complex is used. The register
+of sources (docs/SOURCES.json, row kfgqpc-recitations-fonts) says it permits nothing yet, and
+scripts/sources_check.py fails if any code reaches the Complex's address.
 
 ---
 

@@ -69,6 +69,8 @@ gives are as the Owner's local session reported them, not read again here.
 - As a sole trader, the Owner registers for Self Assessment once trading income passes the threshold Route 1 gives for a tax year. [owner-defined, 2026-11-28]
 - Making Tax Digital for Income Tax is required, as the ruling records it, only above £50,000 of income from April 2026, £30,000 from April 2027 and £20,000 from April 2028; not re-read by this round. [owner-defined, 2026-11-28]
 - The trade mark is filed in the Owner's own name, with no deed and no TM16 until a company exists (`docs/business/NAME_AND_BRAND_SCREEN.md`, section 4). [owner-defined, 2026-11-28]
+- The Owner ruled on 2026-11-28 (decision 11 of that morning's update, accepted about 07:30 UK time; W1696): the sole-trader pack runs on the Owner's local install only, its records on the Owner's machine, and it is off on the public server unless the Owner turns it on (`docs/SOLE_TRADER_PACK.md`). [owner-defined, 2026-11-28]
+- The same ruling (decision 9): no Self Assessment action until trading income nears £1,000 in a tax year. [owner-defined, 2026-11-28]
 
 ### The triggers: a company is formed on the first of these
 

@@ -3,7 +3,7 @@
 When you want to continue locally, open Claude Code (Claude Opus 5.5) **in your local clone** (`~\Workstation`)
 and paste the block below as your first message. Nothing else is needed.
 
-Updated 2026-11-28 (W1131, W1164, W1184, W1187, W1188, W1190, W1191, W1192, W1193, W1193b, W1193c, W1199, W1193d, W1234, W1260, W1262, W1501, W1670, W1683, W1684). The cloud session works in 8-hour cycles into December, until the plan's
+Updated 2026-11-28 (W1131, W1164, W1184, W1187, W1188, W1190, W1191, W1192, W1193, W1193b, W1193c, W1199, W1193d, W1234, W1260, W1262, W1501, W1670, W1683, W1684, W1696). The cloud session works in 8-hour cycles into December, until the plan's
 build items are closed and the final audit has run (2026-12-31 at the latest), and pushes to `main-l1fsqo`. While
 it runs, the local session works on a branch of its own (step 1), so the two never push to the same branch.
 
@@ -39,8 +39,10 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
 5. First, the rows only this machine can do (slotted OWNER and listed in the plan's open decisions; each reads
    or changes what is on this machine, which the cloud session never sees). FU-1046, FU-1038, FU-1040 and
    FU-1005 were done here on 2026-11-20 (W1133l, W1133m), and are closed:
-   - FU-1165: as I answered on 2026-11-20, register my two ventures, Atmospheric Harvest Solutions and Aerius
-     Energy Harvest, fresh in the new books, then name each in Settings, Protected enterprises, once it exists.
+   (FU-1165's step here, to register my two ventures, Atmospheric Harvest Solutions and Aerius Energy Harvest, fresh
+   in the new books and then name each in Settings, Protected enterprises, was done on 2026-11-28 and the row is
+   closed (W1696): both are named, 2 of 2, and removing either is refused. The second's birth did not complete; as I
+   ruled that morning, it is finished on the server after the first deploy, which is no step on this machine.)
    (FU-1840's step here was done on 2026-11-22 and the row is closed (W1234): the local session listed 38
    lessons from these notes, and I ratified 27 and did not ratify 11, each with its reason. The 27 are in the
    method, docs/DELIVERY_METHOD.json; the 11 and their reasons are at P5.14 in the plan.)
@@ -225,6 +227,38 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   row. Your two reports on the credentials row (your local session's of that evening, and the two priority sites
   deleted) settle both its points, and it closes in W1683's close step (FU-1942). W1683 recorded each where the work
   reads it, and nothing is filed or paid.
+- **Ruled on 28 November, about 07:30, and reported that day:** the fourteen decisions and four defaults of the
+  07:15 update, each taken as recommended, in your words "I want to go with your recommendations.": the
+  all-rights-reserved licence in the next daily push, before 1 December; PR #470 merged on 1 December once every
+  check is green; the private-repository switch on 2 to 4 December, once the slim CI is green on main, your payment
+  method, the $20 budget with stop-usage and the visibility changed at a quiet hour, W1679 landing that day; the
+  attorney session booked this week and the mark filed in your own name by about 19 December; one solicitor's
+  engagement scoped to the Law pages, terms and privacy; the letters sent now; the external switch off until the
+  Genesis journey's fix and W1682's fixes are deployed, then the key with the £20 cap, rotated before 27 December;
+  the ICO fee before the outside reviewer, not needed for the AI testers; no Self Assessment action until trading
+  income nears £1,000, with a check of your own first, kept privately; what counts as serious in the AI tester
+  passes (P4.2); the sole-trader pack on your local install only; the outside reviewer about mid-January and the
+  invitations late January to February, both after the dry passes and the shared records' fix; the teacher
+  interviews in December; and the small items when convenient. Your local session reported that day: the four
+  letters sent by you on 27 November by e-mail, no answer yet, so the two permission rows close as sent (FU-1188,
+  FU-1283) and the scholar letter is that row's ask made (FU-1838), its roster empty until a scholar engages; the
+  solicitors' written quotes asked for first and none yet, your second reply going on Monday 1 December (FU-1817); a
+  trade mark booking e-mail sent at 10:28 UK time, its reply awaited (FU-2002); your two protected entities
+  established and named on your local install, 2 of 2, removal refused, so FU-1165 closes, the second's birth not
+  complete (FU-2032); the ICO fee not yet paid; and three facts read on GitHub's own documentation pages, now cited
+  at the merge rule in docs/DEPLOYMENT.md. W1696 recorded each where the work reads it, and nothing is filed or
+  paid.
+- **Ruled on 28 November, about 10:55:** in your words "For build complete my preference is to close all open items
+  and rows as much as possible before audit other than that I want to go with your recommendations.": build complete
+  means closing all open items and rows as much as possible before the final audit, rows that need you, a deploy, an
+  outside party or real use carried into it with a dated note, and you told with the numbers if a week finds more
+  rows than it closes (the estimate: build complete about 15-22 December, the audit to early January, the outside
+  reviewer about late January to early February, real invitations in February); care, health and children's material
+  in an adult or business request kept on the platform, its reason said; your archive and your own fields on your
+  local install only; the teaching screen's over-refusals accepted until the teacher interviews; religious teaching
+  for another faith not composed, said plainly; your second protected entity's birth finished on the server after
+  the first deploy (FU-2032); and the outside reviewer's role kept to its narrow floor. W1696 recorded each where
+  the work reads it.
 - **Still yours:**
   - Merge the open pull request from `main-l1fsqo` when you are ready, or ask the cloud session to merge it
     once green, as you did for PR #463, PR #465 and PR #466.
@@ -232,18 +266,14 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     request it then opens carries the build rounds.
     On 2026-11-27 you ruled that PR #469 be merged now, your act; it was merged into main that day (f5379530), and
     later rounds go in a new pull request.
-  - The row in step 5: FU-1165, a step there.
+    As you ruled on 2026-11-28 (decision 2, W1696): PR #470 is merged on 1 December once every check is green; the
+    hold lifts then.
+  - No row is in step 5 now: FU-1165's step was done on 2026-11-28 and the row is closed (W1696).
   - One line in `.env` on your machine for the legal matter's folder (step 3 of the prompt), if the local
     session has not added it.
-  - Sending the two permission letters in `docs/letters/` (FU-1188), in the week from 21 November.
-    You sent both on 2026-11-27, at 11:05 and 11:06 UK time; no answer had come at the first check, and the row
-    stays open until a written answer is held.
-  - Sending the request to the Quranic Audio Dataset's authors, also in `docs/letters/` (FU-1283), in the week
-    from 21 November.
-    You sent it on 2026-11-27, at 11:05 UK time, to the paper's four authors; no answer had come at the first check,
-    and the row stays open until a written answer is held.
   - At the first deploy, restoring the data disk once from its snapshot, watching (FU-1288).
     As you ruled on 2026-11-27, it is made after W1235 (the graceful shutdown) is deployed, at a quiet hour.
+    As you ruled on 2026-11-28 (decision 14, W1696): a small item, at the first deploy.
   - At the first deploy, setting the admin password on the release machine and switching sign-in on in its own
     settings (P4.1; the setting W1191 adds), so that it answers from its first boot with its domain, HTTPS and
     sign-in on; the password and the signing secret stay on the machine, never in the repository. Since W1191 the
@@ -272,14 +302,25 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     You sent three enquiries for fixed-fee quotes on 2026-11-27, at 11:52 to 11:53, to Lawdit Solicitors Limited
     (SRA 382025), LegalVision Law UK Ltd (SRA 837339) and Harper James Limited (SRA 612099); the row stays open
     until a quote is accepted.
+    As you ruled on 2026-11-28 (decision 5, W1696): one engagement scoped to the Law pages, terms and privacy,
+    before anyone but you is invited; two or three fixed-fee quotes; the AI-code ownership (CDPA s.9(3)) and licence
+    questions only at little or no extra cost. Your local session reported that day: two of the firms asked for a
+    call and you asked for written quotes first; your second reply goes on Monday 1 December; written quotes
+    received: none. The row stays open.
   - Five to eight short interviews with teachers or tutors before the first offer is chosen (FU-1818). Each ends
     by showing both outputs, labelled, as you ruled on 2026-11-22.
     As you accepted on the evening of 2026-11-22, the interview record format W1201 defines is accepted, and it may
     be written into the notes template.
     As you ruled on 2026-11-27, the interviews are customer-facing contact, held until the site passes a retest of
     your live walk-through.
+    As you ruled on 2026-11-28 (decision 13, W1696): the interviews start in December.
+    As you ruled at about 10:55 that day (decision 4, W1696): the teaching screen's over-refusals are accepted for
+    now, and revisited with what these interviews say.
   - Filing the record of the 27 lessons you ratified on 2026-11-22 on the store that holds Change Control, through
     POST /api/v1/method/amendment (FU-1907).
+    As you ruled on 2026-11-28 (decision 14, W1696): when convenient. Your local session reported that day that it
+    waits until PR #470 is merged into main (1 December) and local-owner takes main, since the batch is on
+    main-l1fsqo, and is then filed.
   - Running the credential history scan (W1208) on a full mirror clone on this machine, as you accepted on the
     evening of 2026-11-22, and rotating any value it names that is not yet rotated; your act, later. It stays yours
     after the credentials' row closed on your word, and so does checking the stale branches the cloud session lists
@@ -295,11 +336,14 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     the site passes a retest of your live walk-through.
     You sent it on 2026-11-27 at 11:53:59, your own act ahead of that hold, which no longer covers it; the row stays
     open until the College answers.
+    As you ruled on 2026-11-28 (decision 6, W1696): send now; it was sent on 27 November, and your local session
+    reported no answer yet that day; the roster stays empty until a scholar engages, and the row stays open.
   - After the first deploy, the channel test and the price test the canvas names first, each your act; the same
     row carries three measures the metrics document defers, not yet scheduled (FU-1839).
   - The price test (FU-1839), as you ruled on 2026-11-27: model C is the launch hypothesis, and the test compares
     £8, £12 and £18, in interviews; it is customer-facing contact, held until the site passes a retest of your live
     walk-through.
+    As you ruled on 2026-11-28 (decision 14, W1696): a small item, after the deploy.
   - Creating the external model's key at the provider and setting a monthly spend cap of £20 there, once W1242,
     W1242c and W1258 are deployed (FU-1943), as you ruled on 2026-11-27: a small model from the provider the gateway
     already supports (Anthropic), the platform's hourly cap kept. The key is held only where the release machine
@@ -308,10 +352,13 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     Done ahead of the deploy on 2026-11-27: the monthly limit at $26 (£20), the key in a Secret Manager secret of
     one version, and a service account of the machine's own with step 13's four roles; moving the machine onto it
     and the three metadata keys wait for the deploy.
+    As you ruled on 2026-11-28 (decision 7, W1696): the external switch stays off until FU-1996 is fixed and W1682's
+    safety fixes (FU-1941, FU-1947) are deployed; then the key with the £20 cap.
   - The TEST records on the live store, kept until the retest of your live walk-through, as you ruled on 2026-11-27;
     after it you remove them or keep them as a demo. The cloud session never deletes an entity.
   - Before 2026-12-27, when the external model's key expires: a new key at the provider, added to its Secret Manager
     secret as a new version, never in chat or a file (FU-1946). Tell the cloud session the date, never the value.
+    As you ruled on 2026-11-28 (decision 7, W1696): rotated before 27 December.
   - Re-checking the UK (.co.uk) domain's DNS once 24 to 48 hours have passed since 2026-11-27, and opening a support
     ticket with the registrar if its own nameservers still give mixed answers after 48 hours.
   - In early January 2027, after the final audit: inviting the first outside reviewer (FU-1990). The day's steps are
@@ -322,17 +369,36 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     As you ruled on 2026-11-27 (about 22:00), with the cloud session's recommendation: it also waits for two AI
     tester passes in a row that find nothing serious. From 28 November, it also waits for the ICO data protection
     fee, paid before the first outside user, and the reviewer gets the live site only.
+    As you ruled on 2026-11-28 (decision 12, W1696): it waits for the dry AI tester passes and the fix of the shared
+    records (FU-1994), about mid-January; and, decision 8, for the ICO fee.
+    As you ruled at about 10:55 that day (decisions 7 and 1, W1696): the reviewer's role keeps its narrow floor,
+    with no agent hub or internal ledgers, even for their own records; the estimate puts the invitation about late
+    January to early February.
   - In January 2027, once two AI tester passes in a row have found nothing serious and the live pass has run after
     the redeploy: your go for the first real invitations to the eleven roles (FU-1998). Until you say go, no round
     sends one.
+    As you ruled on 2026-11-28 (decision 12, W1696): the invitations wait for the dry AI passes and the fix of the
+    shared records (FU-1994): late January to February.
+    As you ruled at about 10:55 that day (decision 1, W1696): the estimate puts the real invitations in February.
   - Before the first outside user, the first outside reviewer included: paying the ICO data protection fee
     (FU-1999), yourself, on the ICO's own page. Tell the cloud session the date, never a reference.
+    As you ruled on 2026-11-28 (decision 8, W1696): £47 by direct debit, before the outside reviewer; not needed for
+    the AI testers. Not yet paid, as your local session reported that day.
   - Once trading income passes £1,000 in a tax year: registering for Self Assessment (FU-2000), yourself, with HMRC;
     a company is formed instead on the first trigger (R4). Tell the cloud session the date, never the reference.
+    As you ruled on 2026-11-28 (decision 9, W1696): no action until trading income nears £1,000 in a tax year; a
+    check of your own first, kept privately.
   - Filing the UK word mark IDBO in your own name, in classes 9, 35, 41 and 42, after a free 30-minute attorney
     session (FU-2002), and searching the register again two days before (FU-2003), as you ruled on 2026-11-28. The
     steps are in `docs/business/NAME_AND_BRAND_SCREEN.md`, section 4, and the draft specification is
     `docs/business/TRADE_MARK_SPECIFICATION_DRAFT.md`; the application number stays outside the repository.
+    As you ruled on 2026-11-28 (decision 4, W1696): the free session booked this week (a reminder on 3 December),
+    with the ten questions; the filing by about 19 December (£385), the search two days before. Your local session
+    reported that day a booking e-mail sent at 10:28 UK time to a CITMA-directory firm, its reply awaited, and a
+    second firm's draft kept unsent as a backup.
+  - On the server after the first deploy: finishing the birth of your second protected entity, where a larger model
+    can serve its design, commercialisation and operations stages (FU-2032), as you ruled on 2026-11-28 (W1696); it
+    stays named and protected, and no entity is deleted.
 - **Settled on 2026-11-20:** the five places that named your Windows home folder (FU-1286, closed W1180), each
   as you accepted that day: `venv/` was untracked on your machine (7afa4aa9, merged into `main-l1fsqo` at
   07fb9817), the folder kept on your disk; the three permissions in `.claude/settings.json` were removed in the
@@ -358,3 +424,8 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   the openQuran archive key's provider is almost certainly OpenAI or Google Cloud, at both of which every key of
   that period is dead, so nothing is left to revoke. The credential history scan (W1208) and the stale branches stay
   yours.
+- **Settled on 2026-11-28:** three rows, each closed in W1696 from your local session's reports that day: the two
+  permission letters (FU-1188) and the audio dataset's request (FU-1283), sent by you on 2026-11-27, no answer yet,
+  and nothing used until a written answer grants it; and your two protected entities, established and named on your
+  local install, 2 of 2, removal refused (FU-1165), the second's birth still to be finished on the server after the
+  first deploy (FU-2032, open).
