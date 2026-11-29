@@ -657,6 +657,12 @@ app.include_router(user_workspace_api.router, dependencies=[_Depends(_get_curren
 from agentic_core.api import sole_trader as sole_trader_api
 app.include_router(sole_trader_api.router, dependencies=[_Depends(_get_current_user)])
 
+#  W1800 and W1801 (merged round M11; P5.8 clauses 1 and 2) - an entity's seats and its virtual pay runs. With sign-in
+#  on they answer only the Owner's review accounts (hold H26, agentic_core/holds.py); another person's entity is
+#  answered as an id that names none (agentic_core/api/people.py)
+from agentic_core.api import people as people_api
+app.include_router(people_api.router, dependencies=[_Depends(_get_current_user)])
+
 # ── Health ────────────────────────────────────────────────────────────────────
 
 import datetime

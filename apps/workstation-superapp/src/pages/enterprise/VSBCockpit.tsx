@@ -15,6 +15,8 @@ import { getPrefs } from '../../lib/userPrefs';
 import { domainLabel } from '../../lib/taxonomy';                 // P3.30 (ledger v16 R5.7)
 import { EntitySpecialists } from '../../components/EntitySpecialists';   // W933 (P5.15 clause 6, FU-1178)
 import { EntityWorkReview } from '../../components/EntityWorkReview';     // W935 (P5.15 clauses 5-6, FU-1178)
+import { SeatsPanel } from '../../components/enterprise/SeatsPanel';       // W1800 (P5.8 clause 1)
+import { PayRunsPanel } from '../../components/enterprise/PayRunsPanel';   // W1801 (P5.8 clause 2)
 import { converseDraft, dropDraft, keepDraft, takeDraft } from '../../lib/drafts';   // W1253 - Converse keeps what is written
 import { RichText } from '../../components/RichText';   // W1255 - a composed answer is rendered, never raw markdown
 
@@ -940,6 +942,7 @@ export const VSBCockpit: React.FC = () => {
           {/* Organisation */}
           {tab === 'org' && (
             <div className="space-y-4">
+              {selected && <Card className="p-6"><SeatsPanel vsbId={selected} /></Card>}{/* W1800 (P5.8 clause 1) */}
               <Card className="p-6 space-y-3">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <h3 className="text-lg font-black text-white">{detail.name}{detail.name_pending && <span className="ml-2 align-middle text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400" title="a working slug from the founder's words — name it on the Genesis page">working name — pending the founder's</span>}</h3>
@@ -1476,6 +1479,7 @@ export const VSBCockpit: React.FC = () => {
           {/* Economy — the VSB's economic metabolism (virtual WST only; capital-preserving waterfall) */}
           {tab === 'economy' && (
             <div className="space-y-4">
+              {selected && <Card className="p-6"><PayRunsPanel vsbId={selected} /></Card>}{/* W1801 (P5.8 clause 2) */}
               <Card className="p-6 space-y-3">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2"><Coins size={14} /> Economic model — {economy.entity_name || economy.entity_type || 'entity'}</h4>

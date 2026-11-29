@@ -290,6 +290,14 @@
    "reason": "the state of a lesson this call proposes; not_yet beside it says it is not part of the method until ratified"
   },
   {
+   "file": "agentic_core/api/people.py",
+   "function": "fill_seat",
+   "key": "verified",
+   "literal": false,
+   "occurrences": 1,
+   "reason": "stored on a person's fill as it was entered: the platform checks no one's identity, so a fill is never verified, and every answer says 'entered by a person, not verified'"
+  },
+  {
    "file": "agentic_core/api/products.py",
    "function": "intelligence_insights",
    "key": "score",

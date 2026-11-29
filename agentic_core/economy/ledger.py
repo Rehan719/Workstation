@@ -309,6 +309,7 @@ CHART: Dict[str, str] = {
     "transfer_out":                  "expense",   # inter-VSB transfers (federation seed, W262)
     "operating_costs":               "expense",   # W475 (ledger v4 R6.1) — a cycle's declared costs
     "platform_fee":                  "expense",   # W1124 (FU-1057) - P5.16 clause 3: the platform's 25% of a cycle's profit
+    "pay_run":                       "expense",   # W1801 (P5.8 clause 2) - a virtual pay run's lines, from the reserve
     "retained_earnings":             "equity",
 }
 _DEBIT_NORMAL = ("asset", "expense")
@@ -545,7 +546,8 @@ class VirtualLedger:
     #  W1124 (FU-1057) - cycle_platform_fee: the platform's fee, a quarter of a cycle's profit, taken first (P5.16)
     POSTING_SOURCES = ("cycle_intake", "cycle_costs", "cycle_reserve", "cycle_distribution", "cycle_platform_fee",
                        "inter_vsb_transfer", "self_investment", "period_close",
-                       "qep_zakat", "qep_sponsor_a_student")
+                       "qep_zakat", "qep_sponsor_a_student",
+                       "pay_run")      # W1801 - a released virtual pay run's lines (agentic_core/api/people.py)
 
     def postings_by_source(self) -> Dict[str, Any]:
         """Every posting split by WHAT MOVED THE MONEY. W506 (P2.7(8)).

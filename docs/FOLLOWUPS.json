@@ -32469,6 +32469,55 @@
       "because_means": "the work this row asked for was done in this round, not found already done",
       "close_note": "Its title: \"Two pages load from another party straight into the browser without saying so: the recitation player (the publisher's audio service sees the address when the person presses play) and a stale demonstration page served by the production image that loads a third-party script\" (registered by W1729's part 2). Built in W1729 (merged round M14: W1746, 2026-11-29) and held by test_w1746_the_privacy_facts_are_measured_and_the_cheap_minimisations_hold. GET /api/v1/qep/recitation/audio/{n} carries the sentence (AUDIO_PLAY_SENTENCE: pressing play loads the recitation from the Quran Foundation's audio service, which sees the device's network address; nothing is loaded before play; nothing else is sent), the studio shows it beside the player before play, and the player keeps preload none; the audio is never proxied. apps/workstation-superapp/public/embed-test.html is removed by its literal path; no file under public/ and no index.html loads a script, stylesheet or font from another host, and the facts file's census keeps it so, with the browser-storage keys and their writer files.",
       "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2080",
+      "title": "An entity's seats are not listed: nothing says which of the entity's roles is filled by a platform resource, a named person or nobody (P5.8 clause 1)",
+      "why": "P5.8 clause 1 (OWNER 2026-10-11): an entity lists its seats and what fills each - a platform resource, a named person, or nobody - and a vacant seat is shown vacant. At the base no seat, pay run or wellbeing word was in agentic_core: nothing of P5.8 was built. The boundary (2026-11-22): until authentication is on and the readiness work has landed, no record of a real person other than the Owner is held. ACCEPT: an entity's page shows clause 1 with nothing filled that is not; the seats read from the entity's own rosters, never typed; a person in a seat a display label and an account id only, refused with sign-in off; another person's entity answered as none.",
+      "source": "W1800 (the clause-work design of 28 Nov)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/people.py",
+        "apps/workstation-superapp/src/components/enterprise/SeatsPanel.tsx",
+        "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.8",
+      "status": "done",
+      "closed_by": "W1800",
+      "note": "",
+      "slot_source": "P5.8 clauses 1 and 2 (the Owner's ruling of 2026-10-11), the item these rows build",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in M11 (W1800's brief, P5.8 clause 1): \"An entity's seats are not listed\". GET /api/v1/people/{vsb_id}/seats reads each seat at request time from the entity's own rosters (its Board's chief and directors, A.8's executive board where its record carries one, the delivery cascade's CEO and default C-Suite), each with its source and what fills it: a platform resource named as one (it advises; every act is the founder's), a person (a display label and, where they hold an account, its account id; \"entered by a person, not verified\"), or nobody (\"vacant\"). PUT .../fill takes kind, label and account_id only (any other field 422 by name; a label of letters of any script only, so no contact detail rides in); with sign-in off a person fill is 409 and nothing is written; another person's entity is answered as none (404); with sign-in on the routes are held from the public as H26 of the holds register and open for the Owner's review accounts only. SeatsPanel on the Cockpit's org tab draws the server's sentences. Held by test_w1800_an_entitys_seats_come_from_its_own_rosters_and_a_vacant_seat_is_shown_vacant.",
+      "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2081",
+      "title": "No pay run exists: an entity cannot compose a virtual pay run from its seats, have it held for a person and post it from its reserve (P5.8 clause 2)",
+      "why": "P5.8 clause 2 (OWNER 2026-10-11): a pay run is a set of postings from the entity's reserve to an expense account, one line for each seat held by a person (a platform resource is never paid in one; an unregistered entity may not run one), in virtual WST, held until a person approves it whatever its size, refused when the balance cannot cover it; the page says the amount leaves the simulation and pays nobody, computes no tax, pension or statutory figure, and says a real payroll needs a payroll provider and an accountant. At the base the CHART had no pay-run account and governance no pay-run class. ACCEPT: a run the balance cannot cover is refused and an approved one posts exactly its lines, each labelled virtual.",
+      "source": "W1801 (the clause-work design of 28 Nov)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/people.py",
+        "agentic_core/economy/governance.py",
+        "agentic_core/economy/ledger.py",
+        "apps/workstation-superapp/src/components/enterprise/PayRunsPanel.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.8",
+      "status": "done",
+      "closed_by": "W1800",
+      "note": "",
+      "slot_source": "P5.8 clauses 1 and 2 (the Owner's ruling of 2026-10-11), the item these rows build",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in M11 (W1801's brief, P5.8 clause 2): \"No pay run exists\". POST /api/v1/people/{vsb_id}/pay-runs composes a run of one line per seat a person holds, each amount entered (never computed); a platform resource's or vacant seat's line, an unregistered entity and a total the reserve fund cannot cover are each refused 409 with the books untouched; the run is held at Change Control in a new pay_run class with no threshold (title \"[economy] pay run - <run>\", reserved) and posts nothing. Released after a person's explicit decision, it posts exactly its lines Dr pay_run / Cr reserve_fund (a new expense account; posting source pay_run), each memo naming the run and \"virtual WST: leaves the simulation and pays nobody\", cover checked again under the ledger's lock; the run is claimed first, so a second release posts nothing, and a release that stopped part way is finished once its claim is stale, posting once; a rejected run posts nothing. No payment module is imported; REAL_MONEY_ENABLED stays off. PayRunsPanel on the Cockpit's economy tab draws the three sentences from the answer. Held by test_w1801_a_pay_run_is_held_whatever_its_size_posts_exactly_its_lines_from_the_reserve_and_pays_nobody.",
+      "closed_on": "2026-11-29"
     }
   ],
   "routes": [

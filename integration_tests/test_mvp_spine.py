@@ -135858,7 +135858,8 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  L1 - THE CENSUS
     reg = json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))
     rows = {r["id"]: r for r in reg["holds"]}
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 26)], list(rows)
+    #  M11 (W1800, W1801) - H26, an entity's seats and its virtual pay runs, built and held as a gate
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 27)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -135873,7 +135874,8 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
         t = p.read_text(encoding="utf-8", errors="replace")
         calls |= set(re.findall(r'holds\.is_open\("([^"]+)"', t))
         if re.search(r"status_code=423|HTTP_423", t):
-            assert p.name == "qep_children.py" and "children_tools_open(" in t, p
+            assert (p.name == "qep_children.py" and "children_tools_open(" in t) or (
+                p.name == "people.py" and 'holds.is_open("H26", ' in t), p     # M11 - H26's gate
         if "agentic_core/api/" in p.as_posix() or p.parent.name == "api":
             assert "review_accounts" not in t or p.name == "contribute.py", p
             assert not re.search(r"\.(make|revoke_all)\(", t) or "review_accounts" not in t, p
@@ -141424,3 +141426,470 @@ def test_w1772_quran_answers_carry_their_role_the_demo_learner_counts_nowhere_an
 
     for title in (W1772_ROLES_ROW, W1772_FACTS_ROW, W1772_DORMANT_ROW):
         _w1729_closed_or_open(title)
+
+
+# ── M11 (W1800 and W1801, P5.8 clauses 1 and 2; a money round, two reviews) ──────────────────────────────────────────
+_M11_FORBIDDEN_SEAT = ("score", "rank", "rating", "performance", "pay", "salary", "wage")
+_M11_FORBIDDEN_RUN = ("tax", "pension", "national_insurance", "ni_", "gross", "net", "statutory", "deduction")
+
+
+def _m11_keys(obj):
+    """Every key of an answer, at any depth."""
+    out = set()
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            out.add(str(k))
+            out |= _m11_keys(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            out |= _m11_keys(v)
+    return out
+
+
+def _m11_people(client, monkeypatch, tmp_path, tag):
+    """M11 - W1950's made-up users store (an admin, a user, a viewer, a reviewer; sign-in on by monkeypatch), two of the
+    Owner's review accounts made by the command's own make ("ann" founds the entities, "bo" is a second person), the
+    seats and pay-run stores this test's own; an entity ann establishes through Genesis (EA, registered), one saved
+    for ann and not registered (EB, a Religion-domain board with A.8's executive board), and one for the plain user
+    (EC). Returns (names, headers, ea, eb, ec, paths)."""
+    import uuid
+    from agentic_core.api import board as _board
+    from agentic_core.api import people as _pp
+    from agentic_core.api import vsb as _vsb
+    from agentic_core.auth import core, review_accounts as ra
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    pw, N = _w1950_stores(client, monkeypatch, tmp_path, tag)
+    for k in ("ann", "bo"):
+        acct, why = ra.make(f"m11-{k}-{tag}", mode=ra.ADULT, hashed=core._pwd_ctx.hash(pw))
+        assert why is None and acct, (k, why)
+        N[k] = acct["username"]
+        N[k + "_id"] = acct["user_id"]
+    seats_p, runs_p = tmp_path / "people" / "seats.json", tmp_path / "people" / "pay_runs.json"
+    monkeypatch.setattr(_pp, "_seats_path", lambda: seats_p)
+    monkeypatch.setattr(_pp, "_runs_path", lambda: runs_p)
+
+    def sign_in(name):
+        t = client.post("/api/v1/auth/token", data={"username": name, "password": pw})
+        assert t.status_code == 200, (name, t.status_code, t.text[:200])
+        return {"Authorization": f"Bearer {t.json()['access_token']}"}
+    H = {k: sign_in(N[k]) for k in ("ann", "bo", "user", "adm")}
+    r = client.post("/api/v1/genesis/establish", headers=H["ann"], json={
+        "problem": "a made-up tool library for a made-up street", "ship_output": False, "name": f"M11 EA {tag}"})
+    assert r.status_code == 200, r.text[:300]
+    ea = r.json()["vsb_id"]
+    eb, ec = f"vsb-m11-eb-{uuid.uuid4().hex[:8]}", f"vsb-m11-ec-{uuid.uuid4().hex[:8]}"
+    _vsb._save_vsb({"vsb_id": eb, "name": f"M11 EB {tag}", "owner_id": N["ann"],
+                    "board": _board.board_for_owner(N["ann"], "a made-up study circle", domain="religion")})
+    _vsb._save_vsb({"vsb_id": ec, "name": f"M11 EC {tag}", "owner_id": N["user"],
+                    "board": _board.board_for_owner(N["user"], "a made-up repair shop")})
+    return N, H, ea, eb, ec, (seats_p, runs_p, _vsb._vsb_path(eb), _vsb._vsb_path(ec))
+
+
+def test_w1800_an_entitys_seats_come_from_its_own_rosters_and_a_vacant_seat_is_shown_vacant(client, monkeypatch,
+                                                                                           tmp_path):
+    """W1800 (merged round M11; P5.8 clause 1, the Owner's ruling of 2026-10-11; the boundary of 2026-11-22; H26 of the
+    holds register, the Owner's rulings of 28 Nov ~20:45 and ~22:20 UK). Held with sign-in on in this process only
+    (monkeypatch), on made-up stores and made-up accounts:
+    L1 an entity established through Genesis lists the Board's and the cascade's roles, each with its source, each a
+       platform resource named as one; an entity carrying A.8's executive board shows its divisions vacant; none
+       carries a name; the seat titles are the rosters' own;
+    L2 sign-in off: a person fill is 409 with the ruling's sentence and the store's bytes are unchanged;
+    L3 sign-in on: the founder's (a review account's) person fill is kept with who and when and "not verified"; a
+       second review account's GET and PUT answer 404 exactly as an id that names no entity; the plain user's own
+       entity and the administrator are answered 423 with the hold's sentence (H26);
+    L4 the answer's keys are a closed set; a contact-detail field or shape is 422 by the field; an unreadable store is
+       503 and writes nothing; the page mounts SeatsPanel and draws the server's sentences."""
+    import json
+    import pathlib
+    from agentic_core.api import people as _pp
+    from agentic_core.api import swarm as _sw
+    root = pathlib.Path(__file__).resolve().parents[1]
+    N, H, ea, eb, ec, (seats_p, runs_p, eb_p, ec_p) = _m11_people(client, monkeypatch, tmp_path, "w1800")
+    seats = f"/api/v1/people/{ea}/seats"
+    try:
+        #  L1 - THE SEATS, DERIVED
+        r = client.get(seats, headers=H["ann"])
+        assert r.status_code == 200, r.text[:300]
+        a = r.json()
+        assert tuple(a) == _pp.SEATS_ANSWER_KEYS and a["boundary"] == _pp.BOUNDARY, sorted(a)
+        by = {s["seat_id"]: s for s in a["seats"]}
+        want_cascade = ["cascade_ceo"] + [f"cascade_{k.lower()}" for k in _sw._DEFAULT_CSUITE if k != "CEO"]
+        assert [s for s in by if s.startswith("cascade_")] == want_cascade, list(by)
+        assert {"chief", "dir_strategy", "dir_finance"} <= set(by) and by["chief"]["title"] == "Chief of the Board", by
+        for s in a["seats"]:
+            assert tuple(s) == _pp.SEAT_KEYS and s["source"] in ("board", "cascade"), s
+            assert s["fill"] == {"kind": "platform_resource",
+                                 "said": _pp.PLATFORM_RESOURCE.format(title=s["title"])}, s
+        assert by["cascade_cfo"]["title"] == _sw._AGENTS["CFO"]["role"] and a["vacant"] == 0, by["cascade_cfo"]
+        assert N["ann"] not in json.dumps(a) and "label" not in _m11_keys(a), "L1: a seat carries a name"
+        b = client.get(f"/api/v1/people/{eb}/seats", headers=H["ann"]).json()
+        ex = [s for s in b["seats"] if s["source"] == "executive_board"]
+        assert len(ex) == 8 and all(s["fill"] == {"kind": "none", "said": "vacant"} for s in ex), ex
+        assert b["vacant"] == 8, b["vacant"]
+
+        #  L3 - A PERSON IN A SEAT, WITH SIGN-IN ON
+        put = lambda sid, body, h="ann", v=ea: client.put(f"/api/v1/people/{v}/seats/{sid}/fill",  # noqa: E731
+                                                          headers=H[h], json=body)
+        f = put("dir_finance", {"kind": "person", "label": "Made-up Person One", "account_id": N["bo_id"]})
+        assert f.status_code == 200, f.text[:300]
+        fill = f.json()["fill"]
+        assert tuple(fill) == _pp.FILL_KEYS["person"], fill
+        assert (fill["kind"], fill["label"], fill["account_id"], fill["entered_by"], fill["verified"], fill["said"]) == (
+            "person", "Made-up Person One", N["bo_id"], N["ann"], False, "entered by a person, not verified"), fill
+        assert fill["entered_at"], fill
+        kept = json.loads(seats_p.read_text(encoding="utf-8"))[ea]["dir_finance"]
+        assert set(kept) <= {"kind", "label", "account_id", "entered_by", "entered_at", "owner_id", "verified",
+                             "review_account"}, kept
+        assert kept.get("review_account") == "owner-review", "a review account's record is not marked as one"
+        nobody = client.get("/api/v1/people/vsb-m11-names-none/seats", headers=H["bo"])
+        for resp in (client.get(seats, headers=H["bo"]),
+                     put("dir_finance", {"kind": "none"}, h="bo"),
+                     client.get(f"/api/v1/people/{ea}/pay-runs", headers=H["bo"])):
+            assert resp.status_code == 404 and resp.json()["detail"] == nobody.json()["detail"].replace(
+                "vsb-m11-names-none", ea), (resp.status_code, resp.text[:200])
+        assert json.loads(seats_p.read_text(encoding="utf-8"))[ea]["dir_finance"] == kept, "L3: bo changed a seat"
+        for h, v in (("user", ec), ("adm", ea)):
+            for resp in (client.get(f"/api/v1/people/{v}/seats", headers=H[h]),
+                         put("dir_finance", {"kind": "none"}, h=h, v=v)):
+                assert (resp.status_code, resp.json()) == (423, {"detail": _pp.HELD}), (h, resp.status_code)
+        assert json.loads(seats_p.read_text(encoding="utf-8"))[ea]["dir_finance"] == kept, "L3: the admin changed it"
+
+        #  L4 - THE ALLOW-LIST AND THE STORE
+        for body, field in (({"kind": "person", "label": "Made-up", "email": "x@example.com"}, "'email'"),
+                            ({"kind": "person", "label": "Made-up", "date_of_birth": "2000-01-01"}, "'date_of_birth'"),
+                            ({"kind": "person", "label": "x@example.com"}, "'label'"),
+                            ({"kind": "person", "label": "QQ 12 34 56 C"}, "'label'"),
+                            ({"kind": "person", "label": "Made-up", "account_id": "a b@c"}, "'account_id'"),
+                            #  review 1 - a phone number, an NI number and a date are not account ids; an address
+                            #  without its @ is not a label
+                            ({"kind": "person", "label": "Made-up", "account_id": "07700900123"}, "'account_id'"),
+                            ({"kind": "person", "label": "Made-up", "account_id": "QQ123456C"}, "'account_id'"),
+                            ({"kind": "person", "label": "Made-up", "account_id": "2026-11-29"}, "'account_id'"),
+                            ({"kind": "person", "label": "made.up.example.com"}, "'label'"),
+                            ({"kind": "platform_resource"}, "'kind'"),
+                            ({"kind": "person", "label": "Made-up", "rating": 5}, "'rating'")):
+            raw = seats_p.read_bytes()
+            resp = put("cascade_cto", body)
+            assert resp.status_code == 422 and field in resp.json()["detail"], (body, resp.status_code, resp.text[:200])
+            assert seats_p.read_bytes() == raw
+        #  review 2 - an ordinary name of any script is a label (the ASCII-only pattern refused each of these); digits
+        #  of any script, a full-width @ and an invisible character are still not
+        for name in ("O'Neill", "O\u2019Neill", "Mary-Jane Smith", "J. Smith", "Zo\u00eb Bront\u00eb", "Jose\u0301",
+                     "\u0645\u062d\u0645\u062f \u0639\u0644\u064a", "\u0639\u0628\u062f \u0627\u0644\u0644\u0647",
+                     "\u0428\u0435\u0432\u0447\u0435\u043d\u043a\u043e", "\u674e\u5c0f\u9f99",
+                     "\u0926\u0947\u0935\u0940", "Nguy\u1ec5n V\u0103n An"):
+            resp = put("cascade_cto", {"kind": "person", "label": name})
+            assert resp.status_code == 200, (name, resp.status_code, resp.text[:200])
+        assert put("cascade_cto", {"kind": "none"}).status_code == 200
+        for name in ("\u0645\u062d\u0645\u062f \u0663\u0664", "a\uff20b", "Ann\u200bSmith", "Ann\u00a0Smith"):
+            raw = seats_p.read_bytes()
+            resp = put("cascade_cto", {"kind": "person", "label": name})
+            assert resp.status_code == 422 and "'label'" in resp.json()["detail"], (name, resp.status_code)
+            assert seats_p.read_bytes() == raw
+        got = client.get(seats, headers=H["ann"]).json()
+        assert not {k for k in _m11_keys(got) if any(w in k.lower() for w in _M11_FORBIDDEN_SEAT)}, _m11_keys(got)
+        for s in got["seats"]:
+            assert tuple(s["fill"]) == _pp.FILL_KEYS[s["fill"]["kind"]], s
+        assert put("nope_seat", {"kind": "none"}).status_code == 404
+        good = seats_p.read_bytes()
+        seats_p.write_bytes(good[:-3])
+        torn = seats_p.read_bytes()
+        assert client.get(seats, headers=H["ann"]).status_code == 503
+        assert put("cascade_cto", {"kind": "person", "label": "Made-up Two"}).status_code == 503
+        assert seats_p.read_bytes() == torn, "an unreadable store was written"
+        seats_p.write_bytes(good)
+
+        #  L2 - SIGN-IN OFF: NO RECORD OF A REAL PERSON OTHER THAN THE OWNER
+        monkeypatch.setenv("AUTH_ENABLED", "false")
+        raw = seats_p.read_bytes()
+        off = client.put(f"/api/v1/people/{ea}/seats/cascade_cto/fill", json={"kind": "person", "label": "Made-up"})
+        assert (off.status_code, off.json()) == (409, {"detail": _pp.PERSON_REFUSED_SIGNED_OUT}), off.text[:300]
+        assert seats_p.read_bytes() == raw, "L2: a person was kept with sign-in off"
+        assert client.get(seats).status_code == 200
+        #  a vacant seat is never drawn filled; clearing the fill gives the roster's own answer back (sign-in on)
+        monkeypatch.setenv("AUTH_ENABLED", "true")
+        c = put("dir_finance", {"kind": "none"})
+        assert c.status_code == 200 and c.json()["fill"]["kind"] == "platform_resource", c.text[:300]
+        assert ea not in json.loads(seats_p.read_text(encoding="utf-8")), "a cleared fill left a person's record"
+
+        #  the page: one mount line, the server's sentences drawn (SeatsPanel.test.tsx renders the captured answers)
+        cock = (root / "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx").read_text(encoding="utf-8")
+        assert cock.count("<SeatsPanel vsbId={selected} />") == 1
+        panel = (root / "apps/workstation-superapp/src/components/enterprise/SeatsPanel.tsx").read_text(encoding="utf-8")
+        for said in ("{seats.boundary}", "{s.fill.said}", "{seats.basis}"):
+            assert said in panel, said
+    finally:
+        for p in (eb_p, ec_p):
+            p.unlink(missing_ok=True)
+
+
+def test_w1801_a_pay_run_is_held_whatever_its_size_posts_exactly_its_lines_from_the_reserve_and_pays_nobody(
+        client, monkeypatch, tmp_path):
+    """W1801 (merged round M11; P5.8 clause 2, the Owner's ruling of 2026-10-11; question 20: amounts entered, never
+    computed; REAL_MONEY_ENABLED stays off). Held with sign-in on in this process only (monkeypatch), made-up accounts:
+    L1 an entity with two seats a person holds and the rest platform resources: a run of two lines is held at Change
+       Control with the pay-run title and no threshold figure, and nothing is posted; a line for a platform resource
+       or a vacant seat is refused naming the seat;
+    L2 a total the reserve cannot cover is 409 with the ledger's bytes unchanged; an unregistered entity is 409;
+    L3 approved by a person and released: exactly two postings Dr pay_run / Cr reserve_fund, each labelled virtual,
+       the trial balance holds; a second release posts nothing; a rejected run posts nothing; a reserve drained
+       between compose and release is refused with nothing posted;
+    L4 the keys are a closed set (no tax, pension, national insurance, gross, net or statutory key); people.py imports
+       no payment module; the hold title is reserved; the page mounts PayRunsPanel and draws the three sentences."""
+    import ast
+    import json
+    import pathlib
+    from agentic_core.api import change_control as _cc
+    from agentic_core.api import people as _pp
+    from agentic_core.economy import governance as _gv
+    from agentic_core.economy.ledger import VirtualLedger
+    root = pathlib.Path(__file__).resolve().parents[1]
+    N, H, ea, eb, ec, (seats_p, runs_p, eb_p, ec_p) = _m11_people(client, monkeypatch, tmp_path, "w1801")
+    runs = f"/api/v1/people/{ea}/pay-runs"
+    created = []
+
+    def put(sid, label, v=ea):
+        r = client.put(f"/api/v1/people/{v}/seats/{sid}/fill", headers=H["ann"], json={"kind": "person", "label": label})
+        assert r.status_code == 200, r.text[:300]
+
+    def compose(lines, v=ea, h="ann"):
+        return client.post(f"/api/v1/people/{v}/pay-runs", headers=H[h], json={"lines": lines})
+
+    def decide(cca_id, how):
+        d = client.post(f"/api/v1/cca/{cca_id}/review", headers=H["adm"], json={
+            "override_decision": how, "admin_decision_for_critical": True, "reviewer_notes": "m11"})
+        assert d.status_code == 200, d.text[:300]
+
+    led = lambda: VirtualLedger(ea)                       # noqa: E731
+    lp = led().path
+    try:
+        put("dir_finance", "Made-up Person One")
+        put("cascade_cto", "Made-up Person Two")
+        x = led()
+        x.record("revenue", 1000.0, memo="m11 a made-up intake")
+        x.record("reserves", 400.0, memo="m11 a made-up reserve")
+        reserve = led().chart_balances()["reserve_fund"]
+        assert reserve >= 400.0, reserve
+
+        #  L1 - COMPOSE: TWO LINES, HELD, NOTHING POSTED
+        before = lp.read_bytes()
+        c = compose([{"seat_id": "dir_finance", "amount_wst": 40.0}, {"seat_id": "cascade_cto", "amount_wst": 60.5}])
+        assert c.status_code == 200, c.text[:300]
+        run = c.json()
+        created.append(run["cca_id"])
+        assert tuple(run) == _pp.RUN_KEYS, sorted(run)
+        assert (run["status"], run["total_wst"], run["currency"], run["postings"], run["real_money_moved"]) == (
+            "held", 100.5, "WST", [], False), run
+        assert [(ln["seat_id"], ln["label"], ln["amount_wst"]) for ln in run["lines"]] == [
+            ("dir_finance", "Made-up Person One", 40.0), ("cascade_cto", "Made-up Person Two", 60.5)], run["lines"]
+        assert all(tuple(ln) == _pp.LINE_KEYS for ln in run["lines"])
+        assert lp.read_bytes() == before, "L1: composing posted"
+        hold = _cc._load_change(run["cca_id"])
+        assert hold["title"] == _gv.PAY_RUN_HOLD_TITLE_PREFIX + run["run_id"] and hold["counterparty"] == run["run_id"]
+        assert hold["submitted_by"] == "economy:pay_run:" + run["run_id"] and hold["status"] == "submitted", hold
+        assert "no threshold" in hold["description"] and "pays nobody" in hold["description"], hold["description"]
+        assert hold["pay_run_request"]["total_wst"] == 100.5, hold.get("pay_run_request")
+        shown = _gv._held(hold, 100.5, "Material action - held")
+        assert shown["materiality_threshold_wst"] is None and shown["note"].startswith("Governed action"), shown
+        assert _gv.unreleasable_reason(hold) is None, _gv.unreleasable_reason(hold)
+        for bad, word in (([{"seat_id": "cascade_ceo", "amount_wst": 5.0}], "'cascade_ceo'"),
+                          ([{"seat_id": "dir_finance", "amount_wst": 5.0, "tax_wst": 1.0}], "{seat_id, amount_wst}"),
+                          ([{"seat_id": "dir_finance", "amount_wst": 0}], "positive"),
+                          ([{"seat_id": "dir_finance", "amount_wst": 1.005}], "two decimal"),
+                          #  review 1 - an integer too large for a float is refused, never a 500
+                          ([{"seat_id": "dir_finance", "amount_wst": 10 ** 400}], "positive"),
+                          ([{"seat_id": "dir_finance", "amount_wst": 5.0}, {"seat_id": "dir_finance", "amount_wst": 1.0}],
+                           "more than one line")):
+            r = compose(bad)
+            assert r.status_code in (409, 422) and word in r.json()["detail"], (bad, r.status_code, r.text[:200])
+        assert lp.read_bytes() == before
+        #  a vacant seat (A.8's division on EB) is refused by name before anything else is asked of the entity
+        put("dir_finance", "Made-up Person One", v=eb)
+        r = compose([{"seat_id": "exec_justice", "amount_wst": 5.0}], v=eb)
+        assert r.status_code == 409 and "'exec_justice'" in r.json()["detail"] and "vacant" in r.json()["detail"], r.text
+
+        #  L2 - COVER AND REGISTRATION
+        r = compose([{"seat_id": "dir_finance", "amount_wst": round(reserve + 1.0, 2)}])
+        assert r.status_code == 409 and "cannot cover" in r.json()["detail"], r.text[:300]
+        assert lp.read_bytes() == before, "L2: a refused run touched the books"
+        r = compose([{"seat_id": "dir_finance", "amount_wst": 5.0}], v=eb)
+        assert r.status_code == 409 and "not a registered living entity" in r.json()["detail"], r.text[:300]
+        n_runs = len(json.loads(runs_p.read_text(encoding="utf-8"))[ea])
+        assert n_runs == 1 and eb not in json.loads(runs_p.read_text(encoding="utf-8")), "a refused run was kept"
+
+        #  L3 - RELEASE: held until decided, then exactly its lines, once
+        rel = lambda rid, h="ann": client.post(f"{runs}/{rid}/release", headers=H[h])  # noqa: E731
+        early = rel(run["run_id"])
+        assert early.status_code == 200 and early.json()["status"] == "held", early.text[:300]
+        assert lp.read_bytes() == before, "a release asked before the decision posted"
+        decide(run["cca_id"], "approved")
+        assert lp.read_bytes() == before, "approving posted by itself"
+        n0 = len(led()._data["postings"])
+        done = rel(run["run_id"])
+        assert done.status_code == 200, done.text[:300]
+        dj = done.json()
+        assert tuple(dj) == _pp.RUN_KEYS and dj["status"] == "released" and len(dj["postings"]) == 2, dj
+        books = led()
+        new = books._data["postings"][n0:]
+        assert [p["posting_id"] for p in new] == dj["postings"], new
+        assert [(p["debit"], p["credit"], p["amount"], p["source"]) for p in new] == [
+            ("pay_run", "reserve_fund", 40.0, "pay_run"), ("pay_run", "reserve_fund", 60.5, "pay_run")], new
+        assert all(run["run_id"] in p["memo"] and "virtual WST: leaves the simulation and pays nobody" in p["memo"]
+                   for p in new), new
+        assert books.trial_balance()["balanced"] is True
+        assert books.chart_balances()["reserve_fund"] == round(reserve - 100.5, 2)
+        assert _cc._load_change(run["cca_id"])["status"] == "implemented"
+        again = lp.read_bytes()
+        twice = rel(run["run_id"])
+        assert twice.status_code == 409 and lp.read_bytes() == again, "a second release posted"
+        assert books.postings_by_source()["unknown_sources"] == [], books.postings_by_source()["unknown_sources"]
+        #  rejected: nothing posts, then or later
+        r2 = compose([{"seat_id": "dir_finance", "amount_wst": 7.0}]).json()
+        created.append(r2["cca_id"])
+        decide(r2["cca_id"], "rejected")
+        rj = rel(r2["run_id"])
+        assert rj.status_code == 200 and rj.json()["status"] == "rejected" and rj.json()["postings"] == [], rj.text
+        assert rel(r2["run_id"]).status_code == 409 and lp.read_bytes() == again, "a rejected run posted"
+        #  review 1 - three releases at once: one posts, the others are refused 409 and file no second hold
+        import asyncio
+        import threading
+        import time as _time
+        r4 = compose([{"seat_id": "dir_finance", "amount_wst": 3.0}]).json()
+        created.append(r4["cca_id"])
+        decide(r4["cca_id"], "approved")
+        real_gate, start = _gv._materiality_gate, threading.Barrier(3)
+        real_ran, real_save, real_post = _gv._mark_action_ran, VirtualLedger._save, _pp._post_lines
+
+        def _slow_gate(*a, **k):
+            out = real_gate(*a, **k)
+            _time.sleep(0.3)
+            return out
+        monkeypatch.setattr(_gv, "_materiality_gate", _slow_gate)
+        who = {"username": N["ann"], "user_id": N["ann_id"], "role": "user"}
+        n4, raced = len(led()._data["postings"]), []
+
+        def _go():
+            start.wait()
+            try:
+                raced.append(asyncio.run(_pp.release_pay_run(ea, r4["run_id"], user=who))["status"])
+            except Exception as e:                        # noqa: BLE001 - the refusal is the answer
+                raced.append(getattr(e, "status_code", type(e).__name__))
+        ts = [threading.Thread(target=_go) for _ in range(3)]
+        for t_ in ts:
+            t_.start()
+        for t_ in ts:
+            t_.join()
+        monkeypatch.setattr(_gv, "_materiality_gate", real_gate)
+        assert sorted(map(str, raced)) == ["409", "409", "released"], raced
+        assert len(led()._data["postings"]) == n4 + 1 and led().trial_balance()["balanced"] is True
+        filed = [x for x in (_cc._load_change(z["cca_id"]) or {} for z in _cc._list_changes())
+                 if x.get("counterparty") == r4["run_id"]]
+        created.extend(x["cca_id"] for x in filed if x["cca_id"] not in created)
+        assert [x["status"] for x in filed] == ["implemented"], [(x["cca_id"], x["status"]) for x in filed]
+        #  the reserve drained between compose and release: refused, nothing posted, the run still held
+        r3 = compose([{"seat_id": "cascade_cto", "amount_wst": 9.0}]).json()
+        created.append(r3["cca_id"])
+        decide(r3["cca_id"], "approved")
+        left = led().chart_balances()["reserve_fund"]
+        led().post("cash", "reserve_fund", round(left - 1.0, 2), memo="m11 the reserve drawn down", source="period_close")
+        drained = lp.read_bytes()
+        d3 = rel(r3["run_id"])
+        assert d3.status_code == 409 and "no longer covers" in d3.json()["detail"], d3.text[:300]
+        assert lp.read_bytes() == drained, "a run the reserve no longer covers posted"
+        assert [r["status"] for r in client.get(runs, headers=H["ann"]).json()["runs"]
+                if r["run_id"] == r3["run_id"]] == ["held"]
+        #  review 2 - a release that stops between its claim and its record is finished by a release asked again once
+        #  its claim is stale, posting once; a ledger that refuses the save gives the approval back and leaves it held
+        from agentic_core.economy import ledger as _lg
+
+        def _stored(rid):
+            return json.loads(runs_p.read_text(encoding="utf-8"))[ea][rid]
+
+        def _age(rid):
+            d_ = json.loads(runs_p.read_text(encoding="utf-8"))
+            d_[ea][rid]["claim"]["at"] -= _pp._CLAIM_STALE_S + 60
+            runs_p.write_text(json.dumps(d_), encoding="utf-8")
+
+        def _crash(*a, **k):
+            raise KeyboardInterrupt("a worker killed part way")
+
+        def _ran(rid):
+            return [p["posting_id"] for p in led()._data["postings"] if rid in str(p.get("memo"))]
+        r6 = compose([{"seat_id": "dir_finance", "amount_wst": 0.25}, {"seat_id": "cascade_cto", "amount_wst": 0.5}]).json()
+        created.append(r6["cca_id"])
+        decide(r6["cca_id"], "approved")
+        monkeypatch.setattr(_pp, "_post_lines", _crash)
+        with pytest.raises(KeyboardInterrupt):
+            asyncio.run(_pp.release_pay_run(ea, r6["run_id"], user=who))
+        monkeypatch.setattr(_pp, "_post_lines", real_post)
+        assert _stored(r6["run_id"])["status"] == "releasing" and _ran(r6["run_id"]) == []
+        r = rel(r6["run_id"])
+        assert r.status_code == 409 and "two minutes" in r.json()["detail"] and _ran(r6["run_id"]) == [], r.text[:200]
+        _age(r6["run_id"])
+        r = rel(r6["run_id"])
+        assert r.status_code == 200 and r.json()["status"] == "released" and len(r.json()["postings"]) == 2, r.text[:300]
+        assert r.json()["postings"] == _ran(r6["run_id"]) and _cc._load_change(r6["cca_id"])["status"] == "implemented"
+        assert rel(r6["run_id"]).status_code == 409 and len(_ran(r6["run_id"])) == 2
+        #  posted, then stopped before the record: finished with the same postings, none posted again
+        r8 = compose([{"seat_id": "dir_finance", "amount_wst": 0.05}]).json()
+        created.append(r8["cca_id"])
+        decide(r8["cca_id"], "approved")
+        monkeypatch.setattr(_gv, "_mark_action_ran", _crash)
+        with pytest.raises(KeyboardInterrupt):
+            asyncio.run(_pp.release_pay_run(ea, r8["run_id"], user=who))
+        monkeypatch.setattr(_gv, "_mark_action_ran", real_ran)
+        first = _ran(r8["run_id"])
+        assert len(first) == 1 and _stored(r8["run_id"])["status"] == "releasing", first
+        _age(r8["run_id"])
+        r = rel(r8["run_id"])
+        assert r.status_code == 200 and r.json()["postings"] == first == _ran(r8["run_id"]), r.text[:300]
+        #  a ledger that refuses the save: 503, nothing posted, the run held again and its approval given back
+        r7 = compose([{"seat_id": "dir_finance", "amount_wst": 0.1}]).json()
+        created.append(r7["cca_id"])
+        decide(r7["cca_id"], "approved")
+        books_before = lp.read_bytes()
+
+        def _refuse(self):
+            raise _lg.LedgerWriteRefused("a made-up refusal")
+        monkeypatch.setattr(_lg.VirtualLedger, "_save", _refuse)
+        r = rel(r7["run_id"])
+        monkeypatch.setattr(_lg.VirtualLedger, "_save", real_save)
+        assert r.status_code == 503 and "was given back" in r.json()["detail"], (r.status_code, r.text[:300])
+        assert lp.read_bytes() == books_before and _stored(r7["run_id"])["status"] == "held"
+        r = rel(r7["run_id"])
+        assert r.status_code == 200 and r.json()["status"] == "released" and len(_ran(r7["run_id"])) == 1, r.text[:300]
+        assert led().trial_balance()["balanced"] is True
+
+        #  L4 - THE KEYS, THE IMPORTS, THE TITLE, THE PAGE
+        listing = client.get(runs, headers=H["ann"])
+        lj = listing.json()
+        assert tuple(lj) == _pp.RUNS_ANSWER_KEYS and lj["said"] == [_pp.PAYS_NOBODY, _pp.NOTHING_COMPUTED,
+                                                                     _pp.REAL_PAYROLL], lj["said"]
+        assert {s["seat_id"] for s in lj["payable_seats"]} == {"dir_finance", "cascade_cto"}, lj["payable_seats"]
+        bad = {k for k in _m11_keys(lj) if any(w in k.lower() for w in _M11_FORBIDDEN_RUN)}
+        assert not bad, bad
+        assert all(tuple(r) == _pp.RUN_KEYS for r in lj["runs"])
+        tree = ast.parse((root / "agentic_core/api/people.py").read_text(encoding="utf-8"))
+        mods = {f"{n.module}.{a.name}" for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module
+                for a in n.names} | {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
+        assert not [m for m in mods if any(w in m for w in ("payments", "stripe", "owner_payments"))], mods
+        sp = client.post("/api/v1/cca/submit", headers=H["adm"], json={
+            "title": "[economy] pay run - spoof", "change_type": "config_minor", "description": "m11",
+            "submitted_by": "guard"})
+        assert sp.status_code == 422 and "'[economy] pay run'" in sp.text, sp.text[:300]
+        assert (client.get(runs, headers=H["user"]).status_code, client.get(f"/api/v1/people/{ec}/pay-runs",
+                headers=H["user"]).status_code) == (404, 423)
+        cock = (root / "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx").read_text(encoding="utf-8")
+        assert cock.count("<PayRunsPanel vsbId={selected} />") == 1
+        panel = (root / "apps/workstation-superapp/src/components/enterprise/PayRunsPanel.tsx").read_text(
+            encoding="utf-8")
+        code = "\n".join(ln for ln in panel.splitlines() if not ln.lstrip().startswith("//"))
+        assert "runs.said.map(" in code and "pays nobody" not in code, "the page types the sentences itself"
+        src = (root / "agentic_core/economy/owner_payments.py").read_text(encoding="utf-8")
+        assert "REAL_MONEY_ENABLED = False" in src
+    finally:
+        for cid in created:
+            _cc._cca_path(cid).unlink(missing_ok=True)
+        for p in (eb_p, ec_p):
+            p.unlink(missing_ok=True)

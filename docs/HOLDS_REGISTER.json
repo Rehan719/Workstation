@@ -343,6 +343,22 @@
    "opens_for_review_accounts": false,
    "review_note": "never opened here: a tree switch, off; money is reviewed in virtual WST",
    "held_text": "built or to be built, held from the public and from review accounts"
+  },
+  {
+   "id": "H26",
+   "what": "an entity's seats with a person in them, and its virtual pay runs",
+   "built_by": "P5.8 clauses 1 and 2; W1800, W1801 (merged round M11)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/people.py",
+    "check": "holds.is_open(\"H26\", u)"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "sign-in on for the public, the readiness work for keeping a real person's record, and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "virtual WST only; a seat holds a display label and an account id only; every pay run still held for a person's explicit decision at Change Control",
+   "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]
 }

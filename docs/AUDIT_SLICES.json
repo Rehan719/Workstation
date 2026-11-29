@@ -23,11 +23,12 @@
   },
   {
    "id": "economy",
-   "holds": "the economy's cycles, ledgers, transfers and contracts",
+   "holds": "the economy's cycles, ledgers, transfers and contracts, and an entity's seats and its virtual pay runs",
    "modules": [
     "agentic_core.api.economy",
     "agentic_core.api.v310.fund",
-    "agentic_core.api.v310.business"
+    "agentic_core.api.v310.business",
+    "agentic_core.api.people"
    ],
    "pages": []
   },
