@@ -283,6 +283,17 @@ async def run_cycle(req: CycleRequest, user: dict | None = Depends(get_current_u
         raise
     except Exception:
         pass
+    #  M17 review 2 - THE MANUAL CYCLE HOLDS A TEST ACCOUNT'S ENTITY, as the heartbeat and the establishment do: a
+    #  cycle pays the entity's share into the shared Capital Fund, and a reviewer is refused this route (W1672) while
+    #  an administrator, a review account or a tester-role account could still run it for such an entity. Held
+    #  before anything is written; nothing of the entity is changed.
+    from agentic_core.economy.living_vsbs import TEST_MAKER_HELD as _held1751, test_account_maker as _maker1751
+    _why1751 = _maker1751({"vsb_id": req.vsb_id, "owner": owner if attribution.startswith("living_registration")
+                         else None})
+    if _why1751:
+        raise HTTPException(status_code=409, detail=(
+            f"{_why1751}, so no economy cycle ran for it and nothing entered the Capital Fund (held: {_held1751}); "
+            "its record and flags are unchanged. Virtual/simulated WST - no real funds moved."))
     from agentic_core.economy.governance import governed_cycle
     try:
         result = await governed_cycle(req.vsb_id, entity_type, owner,
@@ -1876,11 +1887,12 @@ async def deliver_contract(cid: str, user: dict | None = Depends(get_current_use
         except Exception:
             pass                       # the claim goes stale on its own
 
-    from agentic_core.api.swarm import CascadeRequest, cascade_orchestration
+    from agentic_core.api.swarm import CascadeRequest, cascade_orchestration, cascade_for as _for1752
     try:
-        run = await cascade_orchestration(CascadeRequest(
-            mission=f"Deliver the commissioned work: {c['brief'][:400]}",
-            domain="enterprise", scope=c["provider_vsb"]))
+        with _for1752(user):      # W1752 (FU-2044) - the ledger's event is the signed-in person's
+            run = await cascade_orchestration(CascadeRequest(
+                mission=f"Deliver the commissioned work: {c['brief'][:400]}",
+                domain="enterprise", scope=c["provider_vsb"]))
     except BaseException:
         _release_delivery()            # a cascade that raised must not hold the contract
         raise
@@ -2544,7 +2556,25 @@ async def venture_candidates(top: int = 8, vsb_id: str = "workstation-idbo",
     from agentic_core.auth.core import auth_enabled as _signin1704
     if _signin1704():                         # W1704 - with sign-in off the answer is as it was
         out["candidates_cut"] = candidates_cut(_cut1704)
+        #  W1751 (FU-2040) - WHEN THE DEMO SET STANDS IN, SAID AS IT IS. With sign-in on the harvest is read as the
+        #  entity's owner may read it, so the curated demo set stands in whenever none of the records that owner may
+        #  read is a candidate, while other people's records stand on the platform: "only when the platform is empty"
+        #  was untrue. With sign-in off the answer says what it said.
+        out["disclaimer"] = ("Virtual/simulated WST. Candidates are the REAL projects and entities this entity's owner "
+                             "may read, with deterministically-derived metrics — the demo set only when none of those "
+                             "is a candidate.")
+        if vi.using_demo:
+            out["demo_set_basis"] = DEMO_SET_STANDS_IN
+    if _cut1704.get("living_entities_unread"):   # W1751 (FU-2041) - in either view, when any could not be read
+        out["living_entities_unread"] = _cut1704["living_entities_unread"]
+        out["living_entities_unread_basis"] = ("entries of the living roster, or their entity records, that could not "
+                                               "be read: passed over, neither scored nor credited; the rest were read")
     return out
+
+
+#  W1751 (FU-2040) - the sentence the panel shows in place of "platform has no real candidates yet", with sign-in on
+DEMO_SET_STANDS_IN = ("none of the projects and living entities this entity's owner may read is a candidate, so the "
+                      "curated demo set stands in; other people's records are not read for this owner")
 
 
 class VentureReturnRequest(BaseModel):

@@ -30158,11 +30158,15 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.18",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1751",
       "note": "",
       "slot_source": "P5.18: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1593 (W1500)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"An agreement or asset cannot say which of the person's entities it concerns\". Built in W1751 (merged round M17, with W1752; 2026-11-29; the brief W1751): POST /api/v1/agreements and POST /api/v1/assets take an optional concerns_entity, read through W1075's entity_for_caller for the caller (agreements.concerns_entity), kept on the record and given back with its basis (CONCERNS_BASIS: not a party, binds no one); another person's entity and an id that names none are refused 404 with one sentence (CONCERNS_NOT_FOUND); an entity as a party, owner or possessor is still refused with NOT_AN_ENTITY; both list routes filter by it; AgreementsPanel.tsx and AssetsPanel.tsx draw it in one line where the record is drawn. Held by test_w1751_between_entities_one_persons_records_reach_no_one_else_and_an_agreement_may_name_its_own_entity (L4).",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1974",
@@ -30330,11 +30334,15 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1751",
       "note": "",
       "slot_source": "P5.1: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1650 (W1500)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Nothing between entities has been checked for isolation: the marketplace, internal contracts and the capital fund\". Built in W1751 (merged round M17, with W1752; 2026-11-29; the brief W1751): every route of the three surfaces (the eight of agentic_core/api/marketplace.py, the six transfer routes of agentic_core/api/economy.py and the six of agentic_core/api/capital_fund.py) was read against W1075's rule as two people and an administrator, and the record of who may call each and what of another's it names, reads or moves is the guard's docstring table, file by file; two gaps were closed here (GET /api/v1/marketplace/listings/{listing_id} answered anyone a draft or held listing by its id, now its maker's and an administrator's, anyone else answered as an unknown id; the fabric's fund reading, FU-2035), one is registered by title (a published listing names its maker's account to every reader), and the rest were found as W1075 asks, each said in the table. Held by test_w1751_between_entities_one_persons_records_reach_no_one_else_and_an_agreement_may_name_its_own_entity (L1, L2, L6), with sign-in on as two people and an administrator.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1983",
@@ -31149,8 +31157,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1751",
       "note": "",
       "slot_source": "P5.1: the cost of W1694's narrowing (FU-1994 part 1) of the listings to a person's own records, which is that item's work",
       "tier": 3,
@@ -31159,7 +31167,11 @@
         "file": "agentic_core/api/agent_hub.py",
         "by": "W1730",
         "on": "2026-11-29"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"With sign-in on, a person's listings of the hub and the two ledgers read the whole store on every call, in the server's event loop\". Built in W1751 (merged round M17, with W1752; 2026-11-29; the brief W1752), on W1703's hub index and provenance-chain index: a person's GET /api/v1/gaas/ueg/events and GET /api/v1/evidence/graph judge at most the newest PERSON_WALK (2,000) events of the constitutional ledger and say where they stopped (read_basis, read); GET /api/v1/ueg/recent and GET /api/v1/hub/handoffs say how much they read for a person; every one runs off the event loop. Held by test_w1752_a_persons_listings_are_bounded_and_say_what_is_withheld_and_one_accounts_breaker_halts_only_that_account (L1, L2), timing and counting a person's listings over a ledger of 6,000 events.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-2022",
@@ -31447,8 +31459,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.18",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1751",
       "note": "",
       "slot_source": "P5.18, as FU-1906 is: what the deliverables' screen for a reserved instrument reads is clause 4 of that item, and the care and teaching screens ride beside it at the same door",
       "tier": 3,
@@ -31457,7 +31469,11 @@
         "file": "agentic_core/api/deliverables.py",
         "by": "W1730",
         "on": "2026-11-29"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A deliverable stored before W1685 is not read by the deliverables' screens: its text is still shown and exported as composed, and only a regenerate is read\". Built in W1751 (merged round M17, with W1752; 2026-11-29; batched to M17 from M01's W1799 check): each time a stored deliverable is read by id or exported, its stored ask is read by the same screens produce and regenerate call (deliverables.ask_now_refused over _refuse_asks1685), so every stored deliverable is read with no pass for the Owner to run; one an ask would now refuse carries ask_now_refused in the screen's words where it is shown and a note at the head of what is exported (and X-Ask-Now-Refused), nothing deleted or rewritten. Held by test_w1752_a_persons_listings_are_bounded_and_say_what_is_withheld_and_one_accounts_breaker_halts_only_that_account (L6), on a made-up stored deliverable, the store's bytes unchanged.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-2035",
@@ -31471,11 +31487,15 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1751",
       "note": "",
       "slot_source": "P5.1, as FU-1994 and W1698's high row (W1698, W1701): a store a signed-in person's words reach is the isolation rows' kind",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The fabric's capital-fund reading hands whoever composes every allocation's domain word, whoever asked for the allocation\". Built in W1751 (merged round M17, with W1752; 2026-11-29; the brief W1751): the capital_fund resource (agentic_core/api/resource_fabric.py) reads the fund's totals, and the portfolio only as the person composing (W1701's own scope, with the account the request layer resolved from the sign-in: _composer1752), and not at all for a run that holds no person, saying which (portfolio_basis); with sign-in off as before. Held by test_w1751_between_entities_one_persons_records_reach_no_one_else_and_an_agreement_may_name_its_own_entity (L3): the first person's allocation under a made-up domain word, composed as the second person, as the first and as no one.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-2036",
@@ -31536,11 +31556,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1751",
       "note": "",
       "slot_source": "P5.1, as the row W1706 closes (\"With sign-in on, the scholar review tab, the children's approval pack and the Horizon page say what is withheld from a person as nothing being there\"): what a page says over an answer the isolation rows narrow to a person is that item's readiness for sign-in on",
-      "tier": 1
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"With sign-in on, the agent hub panel and the Horizon page's list of requests say what is withheld from a person as nothing being there\". Built in W1751 (merged round M17, with W1752; 2026-11-29; the brief W1752): with sign-in on the hub's three listings say whose they are (registrations_basis on GET /hub/agents; work_orders_basis and messages_basis on GET /hub/handoffs, since GET /hub/messages answers a bare list); AgentHubPanel.tsx says each empty list in those words, and HorizonCompanion.tsx an empty list of requests in records_basis's, never as none recorded; W1706 built the Horizon run card's part. Held by test_w1752_a_persons_listings_are_bounded_and_say_what_is_withheld_and_one_accounts_breaker_halts_only_that_account (L1, L7) and by AgentHubPanel.withheld.test.tsx and HorizonCompanion.requests.test.tsx against the routes' captured answers.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-2039",
@@ -31579,11 +31603,15 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1751",
       "note": "",
       "slot_source": "P5.1, as the venture cut's row (\"A cycle's venture candidates are cut to the first 40 projects and living entities before the owner's view is read, so other people's records crowd out the owner's own\", W1695, W1704): what the harvest of a cycle's venture candidates reads and says, under sign-in and without it",
-      "tier": 1
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"With sign-in on, the venture candidates panel says the demo set is shown only when the platform is empty, while it stands in whenever none of the records the entity's owner may read is a candidate\". Built in W1751 (merged round M17, with W1752; 2026-11-29; the brief W1751): with sign-in on GET /api/v1/economy/ventures/candidates says the demo set stands in when none of the records the owner may read is a candidate (demo_set_basis, economy.DEMO_SET_STANDS_IN) and its disclaimer says so; EconomyOperations.tsx shows that reason in place of \"platform has no real candidates yet\"; with sign-in off both say what they said. Held by test_w1751_between_entities_one_persons_records_reach_no_one_else_and_an_agreement_may_name_its_own_entity (L5) and by EconomyOperations.demo.test.tsx against the route's captured answer.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-2041",
@@ -31597,11 +31625,15 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1751",
       "note": "",
       "slot_source": "P5.1, as the venture cut's row (\"A cycle's venture candidates are cut to the first 40 projects and living entities before the owner's view is read, so other people's records crowd out the owner's own\", W1695, W1704): what the harvest of a cycle's venture candidates reads and says, under sign-in and without it",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"One entity record that cannot be read among the living roster's first 40 ends the federation view's harvest of venture candidates there, so the entities after it are not scored\". Built in W1751 (merged round M17, with W1752; 2026-11-29; the brief W1751): in the federation view (agentic_core/economy/ventures.py real_candidates) an entry or entity record that cannot be read is passed over and counted (living_entities_unread), the roster's first 40 otherwise cut as before; candidates_cut and GET /api/v1/economy/ventures/candidates say how many could not be read. Held by test_w1751_between_entities_one_persons_records_reach_no_one_else_and_an_agreement_may_name_its_own_entity (L5): a torn record before two readable entities, with sign-in off.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-2042",
@@ -31615,11 +31647,15 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1751",
       "note": "",
       "slot_source": "P5.1, as FU-2018 (W1694 review 2, W1703): what a person is told of another account's presence on the hub is the isolation rows' kind",
-      "tier": 1
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"With sign-in on, the agent hub page tells a person that no live subscriber received their post when another account's stream may have: since W1703 the count it shows is the person's own streams\". Built in W1751 (merged round M17, with W1752; 2026-11-29; the brief W1752): AgentHubPanel.tsx says a post's count with the answer's delivered_basis when it carries one (\"counted as the streams your own account opened ...\"), never \"no live subscribers received it\". Held by test_w1752_a_persons_listings_are_bounded_and_say_what_is_withheld_and_one_accounts_breaker_halts_only_that_account (L7) and by AgentHubPanel.withheld.test.tsx (a case for an answer that carries the basis; AgentHubPanel.test.tsx's pinned six cases are unchanged).",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-2043",
@@ -31655,11 +31691,15 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1751",
       "note": "",
       "slot_source": "P5.1, as FU-1994 and the rows W1705 builds (W1694, W1698, W1705): a store a signed-in person's words reach is the isolation rows' kind",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A cascade another route runs in code, and the resource fabric's gate requisition, write a signed-in person's mission or action into the ledgers stamped on no account\". Built in W1751 (merged round M17, with W1752; 2026-11-29; the brief W1752): the three doors that run the org cascade in code (vsb.run_repo_cascade, economy.deliver_contract, resource_fabric.run_composition) name the person they hold through swarm.cascade_for (a context variable no HTTP request can set; the test doubles of cascade_orchestration(req) are unchanged), and the event is stamped as theirs; one with no person says actor_process \"in-process, no account\"; the fabric's gate requisition passes the composing person to POST /gaas/intercept's function. Held by test_w1752_a_persons_listings_are_bounded_and_say_what_is_withheld_and_one_accounts_breaker_halts_only_that_account (L4).",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-2045",
@@ -31674,11 +31714,15 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1751",
       "note": "",
       "slot_source": "P5.1, as FU-1994 and the rows W1705 builds (W1694, W1698, W1705): a store a signed-in person's words reach is the isolation rows' kind",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"With sign-in on, one account's prohibited intent trips the constitutional gate's shared breaker, which then halts every account's POST /api/v1/gaas/intercept until an administrator resets it\". Built in W1751 (merged round M17, with W1752; 2026-11-29; the brief W1752): each signed-in account intercepts through its own breaker on the same node, ledger and policy gate (constitutional_gaas._interceptor_for); the platform's own calls keep the node's breaker; the fabric's requisition is the composer's; GET /gaas/status says how many accounts' breakers are open, whose only to an administrator, and the caller's own; POST /gaas/breaker/reset takes the account to reset; no breaker is reset on a timer. Held by test_w1752_a_persons_listings_are_bounded_and_say_what_is_withheld_and_one_accounts_breaker_halts_only_that_account (L3), tripping it as one person by a severe intent and intercepting as a second.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-2046",
@@ -31692,8 +31736,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1751",
       "note": "",
       "slot_source": "P4.1 (as the arising list says): a request any signed-in person can send holds a server worker, which is the sign-in readiness work's to bound before the switch",
       "tier": 3,
@@ -31702,7 +31746,11 @@
         "file": "agentic_core/api/deliverables.py",
         "by": "W1730",
         "on": "2026-11-29"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The deliverables' free-text fields have no length cap, so the teaching screen reads a field of any size before it answers\". Built in W1751 (merged round M17, with W1752; 2026-11-29; the brief W1752 and its added section): every free-text field of ProduceRequest and RegenerateRequest has a stated cap (deliverables.DELIVERABLE_CAPS: brief 20,000, title 300, a heading 300 and at most 48, content 200,000), refused 422 with the field named before any screen runs; and every text the one rule screens is bounded at SCREEN_READ_CAP (100,000 characters, religious_domain/subject_screen.py, measured about 1 s of CPU): a longer one is flagged as not read and kept on the platform, never cleared, and the teaching routes' rule refuses it 422 with its sentence. Held by test_w1752_a_persons_listings_are_bounded_and_say_what_is_withheld_and_one_accounts_breaker_halts_only_that_account (L5): a 600 KB brief refused with no screen called, a brief at the cap read as before.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-2047",
@@ -32662,6 +32710,24 @@
       "because_means": "the work this row asked for was done in this round, not found already done",
       "close_note": "Built in W1743 (M13, the Owner's local lane, branch lane-l; P5.18), landed as W1741: \"A request whose words ask for a deed, or for a document for court proceedings, is composed at every door but the Law draft form's template ids\". Inside reserved_match, so at every screened door, a deed asked for in words is held with HELD_REASON (a will and a power of attorney are not, as the row's para.5(3),(4) exclude them), a document for court proceedings is held with a sentence built from reserved_source_said(), and a tribunal's with TRIBUNAL_NOT_SAID; every hold says it says nothing about whether this particular document is reserved. Held by test_w1743_a_reserved_document_asked_for_in_other_words_is_read_and_a_deed_or_court_document_is_held.",
       "closed_on": "2026-11-29"
+    },
+    {
+      "id": "FU-2088",
+      "title": "A published listing names its maker's account to every reader: the marketplace's listings carry the seller's creator_id and, for a listing made from an entity, the author as the entity owner's account name",
+      "why": "Found in M17 (W1751, 2026-11-29) by its reading of the marketplace against W1075's rule. GET /api/v1/marketplace/listings, GET /api/v1/marketplace/listings/{listing_id} for an advertised listing and GET /api/v230/marketplace/products (agentic_core/api/marketplace.py) answer every caller each advertised listing whole, with creator_id (the maker's account name, request_owner_id) and, for a listing made by POST /api/v1/marketplace/listings/from-entity/{vsb_id}, author set to the entity's owner_id, also an account name; so with sign-in on any signed-in person reads which account sells what. The entity a listing is made from (vsb_id) is shown too, which the page draws (LivingMarketplace.tsx) and the sale's receipt names. Nothing is moved by it, and an account name opens nothing of that account's (every route W1075 lists answers another person's ids as unknown). ACCEPT: with sign-in on a reader who is not the listing's maker or an administrator is given the listing without its creator_id, and an author that is an account name is said as the seller's entity's name (or 'the seller'), the listing page reading what it draws from the route; a guard reads the listing as a second person and an administrator.",
+      "source": "M17 (W1751) reading",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/marketplace.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1 (isolation between people): found by M17's reading of the marketplace against W1075's rule (W1751's brief, FU-1982's ACCEPT: each gap found registered or closed); not closed here because what a buyer is shown of a seller is a product decision, and the listing page and its tests read these fields",
+      "tier": 2
     }
   ],
   "routes": [

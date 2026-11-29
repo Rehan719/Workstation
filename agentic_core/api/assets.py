@@ -31,7 +31,8 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException
 
 from agentic_core.api.agreements import (AGREEMENTS, NOT_AN_ENTITY, PARTIES, _Asked, _entity_named, _mutate, _now,
-                                         _only, _reaches, _read, _today, arrangements_naming)
+                                         _only, _reaches, _read, _today, arrangements_naming,
+                                         concerns_entity, concerns_entity_of, concerns_said)   # W1751 (FU-1973)
 from agentic_core.auth.core import auth_enabled, get_current_user
 
 router = APIRouter(prefix="/api/v1/assets", tags=["assets"])
@@ -166,6 +167,7 @@ class AssetRequest(_Asked):
     possessed_by: str = ""
     agreement_id: str = ""
     use: str = ""   # W1084 - where it would be used
+    concerns_entity: Optional[str] = None   # W1751 (FU-1973) - one of the maker's own entities, never owner or possessor
 
 
 class EvidenceRequest(_Asked):
@@ -217,7 +219,8 @@ def _public(a: dict, parties: list, agreements: list) -> dict:
         return {"party_id": pid, "name": x.get("name") if x else None, "kind": x.get("kind") if x else None,
                 **({} if x else {"said": "This party's record is not in the party store."})}
     held = ag.get(a.get("agreement_id"))
-    return {"id": a["id"], "what": a["what"], "kind": a["kind"], "owned_by": party(a.get("owned_by")),
+    return {"id": a["id"], "what": a["what"], "kind": a["kind"], **concerns_said(a),   # W1751 (FU-1973)
+            "owned_by": party(a.get("owned_by")),
             "possessed_by": party(a.get("possessed_by")),
             "held_under": {"agreement_id": a.get("agreement_id"), "title": held.get("title") if held else None,
                            **({} if held else {"said": "This agreement record is not in the agreement store."}),
@@ -245,6 +248,7 @@ async def enter_asset(req: AssetRequest, user: dict | None = Depends(get_current
     who = _person(user)
     _only(req, "An asset is entered by what it is, its kind, who owns it, who possesses it, the agreement it is held "
                "under and where it would be used;")
+    concerns = concerns_entity(req.concerns_entity, user)       # W1751 (FU-1973) - before anything is kept
     what = _short(req.what, "What the asset is", "what")
     kind = str(req.kind or "").strip()
     if kind not in KINDS:
@@ -278,18 +282,22 @@ async def enter_asset(req: AssetRequest, user: dict | None = Depends(get_current
     a = {"id": f"ast-{uuid.uuid4().hex[:10]}", "owner": who, "what": what, "kind": kind,
          "owned_by": str(req.owned_by).strip(), "possessed_by": str(req.possessed_by).strip(), "agreement_id": aid,
          "entered_by": who, "entered_at": _now(), "evidence": [],
-         **({"use": use, "use_entered_by": who, "use_entered_at": _now()} if use else {})}
+         **({"use": use, "use_entered_by": who, "use_entered_at": _now()} if use else {}),
+         **({"concerns_entity": concerns} if concerns else {})}
     _mutate(ASSETS, lambda rows: rows.append(a))
     return _public(a, list(mine.values()), _read(AGREEMENTS))
 
 
 @router.get("")
-async def list_assets(user: dict | None = Depends(get_current_user)):
-    """This person's asset records (an administrator: every one), each with its six facts apart."""
+async def list_assets(concerns_entity: Optional[str] = None, user: dict | None = Depends(get_current_user)):
+    """This person's asset records (an administrator: every one), each with its six facts apart. W1751 -
+    `concerns_entity` lists only the records that concern that entity of the caller's."""
     if not auth_enabled():
         return {"assets": [], "kept": False, "not_kept_because": NOT_KEPT, "controlled_basis": NOT_CONTROLLED}
     parties, agreements = _read(PARTIES), _read(AGREEMENTS)
-    rows = [_public(a, parties, agreements) for a in _read(ASSETS) if _reaches(user, a)]
+    _about = concerns_entity_of(concerns_entity, user) if concerns_entity else None
+    rows = [_public(a, parties, agreements) for a in _read(ASSETS) if _reaches(user, a)
+            and (_about is None or a.get("concerns_entity") == _about)]
     return {"assets": rows[::-1], "kept": True, "total": len(rows), "controlled_basis": NOT_CONTROLLED,
             "judged_basis": NOT_JUDGED}
 

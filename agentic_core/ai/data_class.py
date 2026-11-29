@@ -375,9 +375,21 @@ def _folded_named1697(rx: Any, texts: Any) -> str:
     return ""
 
 
+def _too_long1752(texts: Any) -> str:
+    """W1752 - the one rule's screens read at most SCREEN_READ_CAP characters in all (religious_domain/subject_screen);
+    a longer text is named as one not read, so it is kept on the platform and never cleared, or "" when it is not."""
+    from agentic_core.religious_domain.subject_screen import too_long_said, too_long_to_read
+    n = too_long_to_read(*texts)
+    return f"a text that {too_long_said(n)}" if n else ""
+
+
 def children_stage_named(*texts: Any) -> str:
     """W1261 - the first children's stage of education any of `texts` names, as written, or "" for none.
-    W1697's review 2 - and, when none is named as written, as the religious-content screen folds a text."""
+    W1697's review 2 - and, when none is named as written, as the religious-content screen folds a text.
+    W1752 - a text longer than the screens read is named as that (kept on the platform, never cleared)."""
+    _long = _too_long1752(texts)
+    if _long:
+        return _long
     for t in texts:
         for part in (t if isinstance(t, (list, tuple)) else [t]):
             m = CHILDREN_STAGE.search(str(part if part is not None else ""))
@@ -752,7 +764,11 @@ CARE_HEALTH = _re1261.compile(
 def care_health_named(*texts: Any) -> str:
     """W1508 (its review) - the first care or health term any of `texts` names, as written, or "" for none.
     W1697's review 2 - and, when none is named as written, as the religious-content screen folds a text
-    (_folded_named1697, above children_stage_named)."""
+    (_folded_named1697, above children_stage_named).
+    W1752 - a text longer than the screens read is named as that (kept on the platform, never cleared)."""
+    _long = _too_long1752(texts)
+    if _long:
+        return _long
     for t in texts:
         for part in (t if isinstance(t, (list, tuple)) else [t]):
             m = CARE_HEALTH.search(str(part if part is not None else ""))

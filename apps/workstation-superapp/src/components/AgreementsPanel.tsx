@@ -29,7 +29,8 @@ type Agreement = { id: string; title: string; parties: any[]; versions: any[]; c
   facts: Fact[]; not_legal_advice?: string;
   obligations?: any[]; notice?: any; text_kept?: any; date_basis?: string;   // W1086 (P5.18 clauses 3 and 7)
   premises?: Premises;   // W1810 (P5.18 clause 5)
-  equipment?: Equipment };   // W1811 (P5.18 clause 6)
+  equipment?: Equipment;   // W1811 (P5.18 clause 6)
+  concerns_entity?: string | null; concerns_basis?: string };   // W1751 (FU-1973)
 
 //  one fact, said as the route recorded it: who and when, and what it holds; a fact not recorded says so
 function FactLine({ f }: { f: Fact }) {
@@ -292,6 +293,10 @@ export default function AgreementsPanel() {
           {open && cur && (
             <section className="space-y-3 p-4 rounded-xl border border-slate-800" data-testid="agreement-open">
               <h4 className="text-[12px] font-black text-white">{open.title}</h4>
+              {/* W1751 (FU-1973) - the entity of the person's own it concerns, never a party */}
+              {open.concerns_entity && (
+                <p data-testid="agreement-concerns" className="text-[10px] text-slate-400">{`It concerns your entity ${open.concerns_entity}. ${open.concerns_basis ?? ''}`}</p>
+              )}
               <p data-testid="agreement-current" className="text-[10px] text-slate-400">{`The text as it stands is version ${cur.version} (${cur.hash}).`}</p>
               <ul className="space-y-1">
                 {open.parties.map((x: any) => (

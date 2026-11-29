@@ -1,0 +1,177 @@
+{
+ "agents": {
+  "status": 200,
+  "body": {
+   "registered": [],
+   "platform_roster": [
+    {
+     "id": "CEO",
+     "role": "Chief Executive Officer",
+     "expertise": "Strategic vision, decision-making, stakeholder alignment, final synthesis",
+     "source": "swarm roster (role definitions a cascade can prompt as - not running agents)"
+    },
+    {
+     "id": "CFO",
+     "role": "Chief Financial Officer",
+     "expertise": "Financial modelling, budgeting, funding strategy, unit economics, risk",
+     "source": "swarm roster (role definitions a cascade can prompt as - not running agents)"
+    },
+    {
+     "id": "CTO",
+     "role": "Chief Technology Officer",
+     "expertise": "Architecture, technology selection, build vs buy, technical roadmap, AI/ML",
+     "source": "swarm roster (role definitions a cascade can prompt as - not running agents)"
+    },
+    {
+     "id": "CMO",
+     "role": "Chief Marketing Officer",
+     "expertise": "Brand, messaging, GTM strategy, demand generation, customer acquisition",
+     "source": "swarm roster (role definitions a cascade can prompt as - not running agents)"
+    },
+    {
+     "id": "COO",
+     "role": "Chief Operating Officer",
+     "expertise": "Process design, operational efficiency, scaling, supply chain, KPIs",
+     "source": "swarm roster (role definitions a cascade can prompt as - not running agents)"
+    },
+    {
+     "id": "CLO",
+     "role": "Chief Legal Officer",
+     "expertise": "Contracts, compliance, IP, regulatory, employment law, risk mitigation",
+     "source": "swarm roster (role definitions a cascade can prompt as - not running agents)"
+    },
+    {
+     "id": "CSO",
+     "role": "Chief Strategy Officer",
+     "expertise": "Strategy, competitive positioning, growth options, partnerships, market entry",
+     "source": "swarm roster (role definitions a cascade can prompt as - not running agents)"
+    },
+    {
+     "id": "CPO",
+     "role": "Chief Product Officer",
+     "expertise": "Product vision, roadmap, UX, discovery, prioritisation, lifecycle",
+     "source": "swarm roster (role definitions a cascade can prompt as - not running agents)"
+    },
+    {
+     "id": "CIO",
+     "role": "Chief Information Officer",
+     "expertise": "Information systems, data governance, security posture, knowledge management",
+     "source": "swarm roster (role definitions a cascade can prompt as - not running agents)"
+    },
+    {
+     "id": "Forecasting",
+     "role": "Chief Forecasting Officer",
+     "expertise": "Demand/financial forecasting, scenario modelling, sensitivity analysis, planning assumptions",
+     "source": "swarm roster (role definitions a cascade can prompt as - not running agents)"
+    },
+    {
+     "id": "Policy",
+     "role": "Chief Policy Officer",
+     "expertise": "Policy, ethics, regulatory strategy, standards, public affairs, governance alignment",
+     "source": "swarm roster (role definitions a cascade can prompt as - not running agents)"
+    },
+    {
+     "id": "science",
+     "role": "Chief Science Officer",
+     "expertise": "Research methodology, evidence synthesis, R&D strategy, academic partnerships",
+     "source": "swarm roster (role definitions a cascade can prompt as - not running agents)"
+    },
+    {
+     "id": "care",
+     "role": "Chief Care Officer",
+     "expertise": "Healthcare pathways, patient safety, clinical governance, NICE compliance",
+     "source": "swarm roster (role definitions a cascade can prompt as - not running agents)"
+    },
+    {
+     "id": "education",
+     "role": "Chief Learning Officer",
+     "expertise": "Curriculum design, pedagogy, learning outcomes, EdTech, accreditation",
+     "source": "swarm roster (role definitions a cascade can prompt as - not running agents)"
+    },
+    {
+     "id": "law",
+     "role": "Legal Domain Expert",
+     "expertise": "Contract law, dispute resolution, legal document generation, jurisdiction advice",
+     "source": "swarm roster (role definitions a cascade can prompt as - not running agents)"
+    },
+    {
+     "id": "religion",
+     "role": "Faith-Community Affairs Advisor",
+     "expertise": "Faith-community needs, interfaith relations, pointing to qualified scholars and certified bodies; gives NO religious ruling",
+     "source": "swarm roster (role definitions a cascade can prompt as - not running agents)"
+    }
+   ],
+   "note": "`registered` lists external agent sessions that called /hub/agents/register; `platform_roster` is the swarm's list of role definitions, not running agents. Registration gates nothing by itself — it is a presence record.",
+   "registrations_basis": "your own registrations only: other accounts' registrations are not shown to you, so an empty list says that you have none, not that the hub holds none"
+  }
+ },
+ "messages": {
+  "status": 200,
+  "body": []
+ },
+ "handoffs": {
+  "status": 200,
+  "body": {
+   "handoffs": [],
+   "total_on_disk": 0,
+   "note": "records only — no executor is subscribed; statuses move via POST /hub/handoffs/{id}/status",
+   "work_orders_basis": "your own work-orders only: other accounts' work-orders are not shown to you, so an empty list says that you have none, not that the hub holds none",
+   "messages_basis": "your own messages only: other accounts' messages are not shown to you, so an empty list says that you have none, not that the hub holds none",
+   "read_basis": "your own work-orders only, found through the store's owner index (0 held), the newest up to the limit read; no other account's file was read",
+   "retention": {
+    "rule": "each owner keeps their newest 5000 messages and newest 2000 work-orders: the oldest past that are removed, and another account's writes never remove yours",
+    "removed": {
+     "messages": 0,
+     "work_orders": 0,
+     "last_removed_at": null
+    },
+    "removed_basis": "of your own records, as each sweep recorded it"
+   }
+  }
+ },
+ "post_ask": {
+  "sender_id": "owner-console",
+  "sender_role": "USER",
+  "content": "M17 a made-up post of the second person"
+ },
+ "posted": {
+  "status": 201,
+  "body": {
+   "id": "d38deab1-da2b-40d7-b19f-0e290bf3bda3",
+   "timestamp": "2026-11-29T06:55:47.741208Z",
+   "sender_id": "owner-console",
+   "sender_role": "USER",
+   "posted_by": "m17cap-two-2ce761",
+   "channel": "general",
+   "content": "M17 a made-up post of the second person",
+   "reply_to": null,
+   "metadata": {
+    "project_id": null,
+    "task": null,
+    "action": null
+   },
+   "delivered_to_live_subscribers": 0,
+   "delivered_basis": "the streams your own account opened that received it; another account's stream is never counted to you, so this says nothing about who else is subscribed"
+  }
+ },
+ "messages_after": {
+  "status": 200,
+  "body": [
+   {
+    "id": "d38deab1-da2b-40d7-b19f-0e290bf3bda3",
+    "timestamp": "2026-11-29T06:55:47.741208Z",
+    "sender_id": "owner-console",
+    "sender_role": "USER",
+    "posted_by": "m17cap-two-2ce761",
+    "channel": "general",
+    "content": "M17 a made-up post of the second person",
+    "reply_to": null,
+    "metadata": {
+     "project_id": null,
+     "task": null,
+     "action": null
+    }
+   }
+  ]
+ }
+}

@@ -771,6 +771,45 @@ def list_living() -> Dict[str, Any]:
                     "cycles on the circadian heartbeat). Virtual/simulated — no real funds."}
 
 
+#  M17 (M08 review 2's item, W1751) - NO MONEY CYCLE FOR AN ENTITY A TEST ACCOUNT MADE. An entity a reviewer's, an AI
+#  tester's or a review account's sign-in made starts with tending on, so the heartbeat ran its virtual economy cycles,
+#  whose platform fee enters the shared Capital Fund, although W1672's reviewer block refuses that act through POST
+#  /api/v1/economy/cycle. The heartbeat now passes such an entity over (its flags and its record are left as they are:
+#  nothing is changed, moved or deleted), and says so when it is the only one left to tend. Its maker is read from the
+#  entity record (its owner, and the marks W1672 and W1673 write on it) and from the accounts store as it is now.
+TEST_MAKER_HELD = "made_by_a_test_account"
+
+
+def test_account_maker(entry: Dict[str, Any]) -> Optional[str]:
+    """M17 - why an entity on the roster is a test account's, in words naming the kind of account, or None. Read from
+    its entity record (owner_role reviewer, ai_simulated) and its owner's account (a reviewer's role, a synthetic AI
+    tester's or a tester role, or an account the review_accounts command made). An entity record that cannot be read
+    is left to operate_vsb, which refuses or records it in its own words (W503's four outcomes), as before."""
+    try:
+        from agentic_core.api.vsb import _load_vsb
+        from agentic_core.auth import core as _core
+        from agentic_core.auth import testers as _testers
+        from agentic_core.auth.review_accounts import is_review_account
+        vsb = _load_vsb(str(entry.get("vsb_id"))) or {}
+        if vsb.get(_core.REVIEWER_MARK) == _core.REVIEWER_ROLE:
+            return "a reviewer's account made it"
+        if vsb.get(_testers.AI_SIMULATED) is True:
+            return "an AI tester's account made it"
+        owner = vsb.get("owner_id") or entry.get("owner")
+        acct = _core._get_user(owner) if isinstance(owner, str) and owner else None
+        if not isinstance(acct, dict):
+            return None
+        if acct.get("role") == _core.REVIEWER_ROLE:
+            return "a reviewer's account made it"
+        if _testers.is_synthetic(acct) or _testers.tester_role_of(acct):
+            return "an AI tester's account made it"
+        if is_review_account(acct):
+            return "a review account made it"
+        return None
+    except Exception:                     # noqa: BLE001 - operate_vsb reads it again and says what it found
+        return None
+
+
 def operate_one() -> Optional[Dict[str, Any]]:
     """Autonomously operate the least-recently-operated living VSB: one virtual economy cycle. Round-robin,
     paced by the heartbeat. Returns a compact record, or None when there are no living VSBs. Best-effort."""
@@ -793,10 +832,21 @@ def operate_one() -> Optional[Dict[str, Any]]:
     # second-resolution timestamps tie when beats fire sub-second (the audit observed 23×/8×/7×
     # starvation), so ties break by FEWEST operating cycles, then registration order — every
     # entity gets tended even under a burst of manual beats.
-    target = sorted(entries, key=lambda v: (str(v.get("last_operated") or ""),
-                                            _int0(v.get("operating_cycles")),        # W472 — one bad entry never stops all
-                                            str(v.get("registered_at") or "")))[0]
-    return operate_vsb(target["vsb_id"])
+    ordered = sorted(entries, key=lambda v: (str(v.get("last_operated") or ""),
+                                             _int0(v.get("operating_cycles")),        # W472 — one bad entry never stops all
+                                             str(v.get("registered_at") or "")))
+    #  M17 - the first in that order that no test account made; one a test account made is passed over, never operated
+    passed = []
+    for target in ordered:
+        why = test_account_maker(target)
+        if why is None:
+            return operate_vsb(target["vsb_id"])
+        passed.append((target["vsb_id"], why))
+    return {"cycle_ran": False, "held": TEST_MAKER_HELD, "outcome": "held", "vsb_id": passed[0][0],
+            "passed_over": len(passed),
+            "note": (f"every entity left to tend was made by a test account ({passed[0][1]}), so no economy cycle ran "
+                     f"for it and nothing entered the Capital Fund; its record and flags are unchanged. "
+                     f"Virtual/simulated WST — no real funds moved.")}
 
 
 # W468 (refutations 2–4) — holds that record an Owner's decision (or a hold awaiting one): a heartbeat visit that raises
@@ -962,6 +1012,15 @@ def operate_vsb(vsb_id: str, source: str = "roster") -> Optional[Dict[str, Any]]
     target = d.get(vsb_id)
     if not target:
         return None
+    #  M17 review 1 - the establishment's first cycle is a money cycle too (its fee enters the shared Capital Fund):
+    #  for an entity a test account made it is held, as the heartbeat passes it over; nothing of it is changed
+    if source == "establishment":
+        _why1751 = test_account_maker({"vsb_id": vsb_id, "owner": target.get("owner")})
+        if _why1751:
+            return {"vsb_id": vsb_id, "name": target.get("name"), "cycle_ran": False, "held": TEST_MAKER_HELD,
+                    "outcome": "held",
+                    "note": (f"{_why1751}, so no economy cycle ran for it and nothing entered the Capital Fund; its "
+                             f"record and flags are unchanged. Virtual/simulated WST - no real funds moved.")}
     #  P3.26 clause (2) — REFUSED BEFORE ANYTHING IS CLAIMED OR POSTED, so a dormant entity costs nothing
     _lc = lifecycle(target)
     if not _lc["operable"]:

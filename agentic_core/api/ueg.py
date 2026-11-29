@@ -152,6 +152,7 @@ def recent_events(limit: int = 10, user: dict | None = Depends(get_current_user)
     #  W1694 - a caller who may read a record naming no one (sign-in off, or an administrator) reads every event
     everyone = user_can_access(user, None)
     events: List[Dict[str, Any]] = []
+    lines: List[str] = []
     if os.path.exists(path):
         try:
             if everyone:
@@ -187,6 +188,9 @@ def recent_events(limit: int = 10, user: dict | None = Depends(get_current_user)
                                "the events you wrote, and the runs you asked for (a tree run, an org cascade, a "
                                "statistical check, a support request), as the server stamped them; the head is the "
                                "whole chain's")
+        if not everyone:                     # W1752 (FU-2021) - how much a person's listing read
+            out["read_basis"] = (f"{len(lines)} line(s) of the chain were read for you: your own newest, found through "
+                                 f"the index of the lines stamped on each account; no other account's line was read")
     return out
 
 

@@ -195,6 +195,39 @@ RELIGIOUS_SUBJECT_TERMS = RELIGIOUS_SUBJECT_TERMS + _ADDED_1720R2 + _OTHER_1720R
 _SHARED_WITH_OTHER_FAITHS_1720 = frozenset(("prayer", "prophet", "prophethood",
                                             "pray", "praying", "prayed"))     # review 2: the verb
 
+#  W1752 (P4.1; W1702's review 2 measured the one rule's screens taking about 5.4 s of CPU on a 600 KB worst-case text) -
+#  WHAT A SCREEN READS IS BOUNDED. Each door that hands the one rule or the teaching routes' rule a person's text passes
+#  it to these screens; a text whose parts hold more than SCREEN_READ_CAP characters in all is not read. It is never
+#  cleared for being too long: the religious-content screen FLAGS it (so no call carrying it leaves the platform, and
+#  it is served on the platform, refusing nothing), the teaching screen holds it and the teaching routes' rule refuses
+#  it, each in its own sentence. The figure, measured on this tree (S/w1751_notes.md): this module's screens read
+#  100,000 characters of ordinary text in about 1 s of CPU and 600,000 in about 6 s, linearly; 100,000 characters is
+#  about 15,000 words, longer than any ask a page composes, and the law route's guard already reads an ask of exactly
+#  100,000 characters within 2 s (test_w1195).
+SCREEN_READ_CAP = 100_000
+TOO_LONG_MATCHED = "a text too long to read"
+
+
+def too_long_to_read(*parts: Any) -> int:
+    """W1752 - the number of characters `parts` hold in all when that is more than SCREEN_READ_CAP, else 0 (a list or
+    tuple part is counted item by item, as the screens join it)."""
+    n = 0
+    for p in parts:
+        for x in (p if isinstance(p, (list, tuple)) else (p,)):
+            if x is not None:
+                n += len(str(x))
+                if n > SCREEN_READ_CAP:
+                    return sum(len(str(y)) for q in parts for y in (q if isinstance(q, (list, tuple)) else (q,))
+                               if y is not None)
+    return 0
+
+
+def too_long_said(n: int) -> str:
+    """W1752 - the clause a screen says of a text it did not read for its length."""
+    return (f"holds {n} characters, more than the {SCREEN_READ_CAP} this screen reads, so it was not read and is not "
+            f"cleared")
+
+
 #  The one thing the screen may not claim.
 CANNOT_CLEAR = ("this screen can only FLAG a subject as religious teaching; it CANNOT certify one as "
                 "secular. An unflagged subject was NOT reviewed and NOT cleared - the words simply did not "
@@ -391,6 +424,12 @@ def refuse_if_religious_teaching(what: str, subject: Any, *more: Any, subject_fi
     faith's word, give way to it); and RE as the subject, excluded by ruling. A request naming more than one is told
     each."""
     from fastapi import HTTPException
+    _long1752 = too_long_to_read(subject, *more)
+    if _long1752:                         # W1752 - a text too long to read is refused, not read and not composed
+        raise HTTPException(status_code=422, detail={
+            "message": (f"Not composed here: what was sent {too_long_said(_long1752)}. Send a shorter request; "
+                        f"nothing was composed or kept."),
+            "where_instead": None, "matched": [TOO_LONG_MATCHED], "ruling": None, "refused": what})
     _screen = screen_subject(subject, *more)
     re_name = (re_named or (re_named_as_subject(subject_field) if subject_field is not None else None)
                or re_named_in(subject, *more))       # M10 review 1 - RE spelled out, in any field read
@@ -545,6 +584,10 @@ def screen_subject(*parts: Any) -> Dict[str, Any]:
       matched  : the terms that matched, so a refusal can be disputed by the person it refused.
       basis    : what the result does and does not establish, including CANNOT_CLEAR either way.
     """
+    _long1752 = too_long_to_read(*parts)
+    if _long1752:                         # W1752 - held, never cleared: not read for its length
+        return {"flagged": True, "matched": [TOO_LONG_MATCHED],
+                "basis": f"the text {too_long_said(_long1752)}. " + CANNOT_CLEAR}
     hay = " ".join(_norm(_eid1721(p)) for p in parts if p is not None)
     #  M10 review 2 - the look-alikes read as Latin letters, the split words joined, a faith's people beside a practice
     seen = " ".join(_norm(_eid1721(str(p).translate(_LOOKALIKES_1720R2))) for p in parts if p is not None)
@@ -694,6 +737,12 @@ def screen_religious_content(*parts: Any) -> Dict[str, Any]:
     basis   : what the result does and does not establish. It refuses nothing: a flagged call is served on the
               platform, and says why it was not sent out."""
     raw = " ".join(str(p) for p in parts if p is not None)
+    if len(raw) > SCREEN_READ_CAP:       # W1752 - flagged, never cleared: not read for its length
+        _said1752 = too_long_said(len(raw))
+        return {"flagged": True, "matched": [TOO_LONG_MATCHED], "arabic_script": False, "names": _said1752,
+                "too_long": True,
+                "basis": ("the text " + _said1752 + ", so no call carrying it is sent outside the platform; it is "
+                          "served on the platform instead, and nothing is refused. " + CANNOT_CLEAR)}
     hay = _words(_eid1721(raw))          # W1721 - "eID", the electronic identity, read as that before the fold
     matched = sorted({t for t, rx in _TERM_RES if rx.search(hay)})
     arabic = bool(_ARABIC_SCRIPT.search(raw)) or _arabic_named1720r2(raw)     # M10 review 2: any Arabic letter

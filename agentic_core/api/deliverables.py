@@ -32,7 +32,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from agentic_core.api._ai_provenance import reply_evidence as _reply_evidence   # W709
 from agentic_core.api._ai_provenance import no_reply_evidence as _no_reply_evidence   # W709: supplied, not served
 from fastapi.responses import Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+from typing import Annotated
 
 from agentic_core.auth.core import get_current_user, request_owner_id, user_can_access
 
@@ -1072,17 +1073,32 @@ def _gate_served_by(gen: Dict[str, Any]) -> Any:
     return src if src not in (None, "", {}, []) else prov.get("served_by")
 
 
+#  W1752 (FU-2046; P4.1) - EVERY FREE-TEXT FIELD OF A DELIVERABLE'S REQUEST HAS A CAP, refused 422 by the request model
+#  with the field named (its loc), before any screen reads it: W1699's review 2 measured the teaching screen reading a
+#  600 KB brief in 4 to 13 seconds before anything answered. The figures, measured on this tree (S/w1751_notes.md):
+#  the screens a brief, a title, a type, a domain and the section headings pass through (the reserved-instrument, care
+#  plan and teaching screens, then the teaching routes' rule) read 20,000 characters in under 0.1 s of CPU, and the
+#  one rule's religious-content screen reads 100,000 in about 1 s and 600,000 in about 6 s. A brief is an ask, not a
+#  document: 20,000 characters (about 3,000 words) is the largest ask field the tree already takes (the hub's
+#  work-order description). A supplied text kept verbatim (content) is a document and is read by no screen of the one
+#  rule (the quality gate reads it, 0.12 s per 200,000): 200,000 characters, the agreement records' own text cap, the
+#  largest document field in the tree. A heading is a line: 300 characters, at most 48 of them.
+DELIVERABLE_CAPS = {"title": 300, "brief": 20_000, "type": 200, "domain": 200, "realm": 200, "vsb_id": 120,
+                    "section": 300, "sections": 48, "content": 200_000}
+_Heading1752 = Annotated[str, Field(max_length=DELIVERABLE_CAPS["section"])]
+
+
 class ProduceRequest(BaseModel):
-    type: str = "report"
-    title: str = ""
-    brief: str
-    domain: str = "enterprise"
+    type: str = Field("report", max_length=DELIVERABLE_CAPS["type"])
+    title: str = Field("", max_length=DELIVERABLE_CAPS["title"])
+    brief: str = Field(..., max_length=DELIVERABLE_CAPS["brief"])
+    domain: str = Field("enterprise", max_length=DELIVERABLE_CAPS["domain"])
     # §17.1 (W427) — realm reaches GENERATION, not just storage. Deliverables took no
     # realm at all, so output was identical for a scholar and a commercial operator.
-    realm: str = "enterprise"
-    vsb_id: Optional[str] = None
-    sections: List[str] = []          # optional override (reconfigure the structure)
-    content: str = ""                 # §4.9 (W306): verbatim ingest — already-produced work
+    realm: str = Field("enterprise", max_length=DELIVERABLE_CAPS["realm"])
+    vsb_id: Optional[str] = Field(None, max_length=DELIVERABLE_CAPS["vsb_id"])
+    sections: List[_Heading1752] = Field(default_factory=list, max_length=DELIVERABLE_CAPS["sections"])   # optional override (reconfigure the structure)
+    content: str = Field("", max_length=DELIVERABLE_CAPS["content"])   # §4.9 (W306): verbatim ingest — already-produced work
                                       # becomes a living deliverable WITHOUT regeneration
     # W449 (refuter F1) — WHO produced the verbatim content (a journey's served_by map, a tool's
     # server string). The gate judges by it; without it the content counts as the caller's own.
@@ -1090,10 +1106,10 @@ class ProduceRequest(BaseModel):
 
 
 class RegenerateRequest(BaseModel):
-    brief: Optional[str] = None       # reconfigure the brief …
-    sections: Optional[List[str]] = None  # … and/or the section structure
+    brief: Optional[str] = Field(None, max_length=DELIVERABLE_CAPS["brief"])       # reconfigure the brief … (W1752: capped)
+    sections: Optional[List[_Heading1752]] = Field(None, max_length=DELIVERABLE_CAPS["sections"])  # … and/or the section structure
     source_served_by: Any = None      # W449 — origin of a verbatim `content` (see ProduceRequest)
-    content: str = ""                 # §3A (W308): DEVELOP — refined text persists as the next
+    content: str = Field("", max_length=DELIVERABLE_CAPS["content"])   # §3A (W308): DEVELOP — refined text persists as the next
                                       # version VERBATIM (no regeneration), same QMS gate
     #  W1708 (FU-2006) - what the refine whose rewrite `content` is said it was: its tier of review and its checks (any
     #  shape is taken, so one that is not a refine's record is refused by _refine_kept1708's own sentence)
@@ -1386,12 +1402,42 @@ async def list_deliverables(vsb_id: Optional[str] = None,
                 f"been dropped")}
 
 
+#  W1752 (FU-2034, P5.18) - A STORED DELIVERABLE'S ASK IS READ BY TODAY'S SCREENS WHERE IT IS SHOWN AND EXPORTED. W1685's
+#  screens (an explicit ask for a reserved instrument, a care plan, or teaching on a subject the teaching routes' rule
+#  flags) read an ask before anything is composed, at produce and at regenerate; a deliverable composed before them,
+#  with such an ask, was shown and exported as composed. Each time one is read by id or exported, its stored ask
+#  (title, brief, type, domain, section headings and the entity it is grounded in) is read by the same function
+#  (_refuse_asks1685) the two routes call, and one that an ask would now refuse says so beside its text, in the
+#  screen's own words; its text is shown and exported as it was, and nothing is deleted or rewritten. A supplied text
+#  kept verbatim composed nothing and is not read, as at produce. Read on every show, so a screen widened later reads
+#  every stored deliverable too, with no pass to run.
+ASK_NOW_BASIS = ("this deliverable was composed before its ask met the screens it would meet now; its text is shown as "
+                 "it was composed, and nothing was deleted or rewritten")
+
+
+def ask_now_refused(d: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """W1752 (FU-2034) - what today's screens say of a stored deliverable's ask: {"would_refuse": True, "status",
+    "said", "basis"} when one refuses it, else None (which is NOT a clearance, as W1685's screens never clear)."""
+    if str((d.get("ai_provenance") or {}).get("served_by") or "") == "verbatim-ingest":
+        return None
+    brief = d.get("brief") or ""
+    try:
+        _refuse_asks1685(d.get("title") or _title_of(brief), "composed", d.get("title"), brief, d.get("type"),
+                         d.get("domain"), d.get("sections") or [], d.get("vsb_id"))
+    except HTTPException as e:
+        det = e.detail
+        said = (det.get("message") or json.dumps(det, default=str)[:600]) if isinstance(det, dict) else str(det)
+        return {"would_refuse": True, "status": e.status_code, "said": said, "basis": ASK_NOW_BASIS}
+    return None
+
+
 @router.get("/{deliverable_id}")
 async def get_deliverable(deliverable_id: str, user: dict | None = Depends(get_current_user)):
     for d in _load():
         if d["id"] == deliverable_id:
             _require_deliverable_access(d, user)
-            return d
+            _now1752 = ask_now_refused(d)          # W1752 (FU-2034) - said beside the text, never written back
+            return {**d, "ask_now_refused": _now1752} if _now1752 else d
     raise HTTPException(status_code=404, detail=f"Deliverable {deliverable_id} not found.")
 
 
@@ -2082,6 +2128,12 @@ async def export_deliverable(deliverable_id: str, format: str = "md",
     for d in _load():
         if d["id"] == deliverable_id:
             _require_deliverable_access(d, user)
+            #  W1752 (FU-2034) - an ask today's screens refuse is said at the head of what is exported (the stored
+            #  record is not changed)
+            _now1752 = ask_now_refused(d)
+            if _now1752:
+                d = {**d, "content": (f"> NOTE: {_now1752['said']} ({_now1752['basis']}.)\n\n"
+                                      + str(d.get("content") or ""))}
             slug = "".join(c if c.isalnum() else "-" for c in d.get("title", "deliverable")).strip("-")[:60] or "deliverable"
             media_type, ext = _LIVE_FORMATS[fmt]
             if fmt == "pdf":
@@ -2099,7 +2151,8 @@ async def export_deliverable(deliverable_id: str, format: str = "md",
             return Response(
                 content=content,
                 media_type=media_type,
-                headers={"Content-Disposition": f'attachment; filename="{slug}.{ext}"'},
+                headers={"Content-Disposition": f'attachment; filename="{slug}.{ext}"',
+                         **({"X-Ask-Now-Refused": "true"} if _now1752 else {})},
             )
     raise HTTPException(status_code=404, detail=f"Deliverable {deliverable_id} not found.")
 

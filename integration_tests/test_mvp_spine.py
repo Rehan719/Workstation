@@ -87984,7 +87984,9 @@ def test_w1066_fu1253_the_agent_hub_says_no_list_as_empty_unread_and_who_moved_a
     assert "msgsFailed" not in code and "letterbox unavailable" not in code
     assert ".then(d => { setMsgs(d); setMsgsErr(''); setMsgsListed(true); })" in code
     assert ".catch(e => setMsgsErr(errorMessage(e)));" in code
-    assert "{!msgsErr && msgsListed && msgs.length === 0 && <p" in code
+    #  CHANGED ON PURPOSE (W1751, merged round M17, 2026-11-29): with sign-in on the empty list is said in the
+    #  listing's own words (FU-2038), so the empty state is one of two; still drawn only after a read answered
+    assert "{!msgsErr && msgsListed && msgs.length === 0 && (listed.messages_basis" in code
     assert "The message feed could not be read: {msgsErr} This is not a quiet bus." in code
     assert "{agents === null ? null : (agents.registered?.length ?? 0) === 0" in code
     assert ".catch(e => { setHandoffs(null); setHandoffsErr(errorMessage(e)); });" in code
@@ -123758,7 +123760,8 @@ def test_w1694_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_h
             json.loads(read("adm", "/api/v1/gaas/status"))["ueg"], "a person's events are not their own entity's"
         #  W1705 (2026-11-28), ON PURPOSE: a person's answer counts the set it lists from (events_total), so "latest N of
         #  M" counts both over their own events (test_w1705 holds the rest)
-        assert set(ev) == {"events", "summary", "events_basis", "events_total"}
+        #  CHANGED ON PURPOSE (W1751, merged round M17, 2026-11-29): read and read_basis join when the walk was capped
+        assert set(ev) - {"read", "read_basis"} == {"events", "summary", "events_basis", "events_total"}
         #  review 1 - the evidence graph: a person's nodes are their own entities' events, an edge only where one is the
         #  next link of the other in the chain (another person's events lie between); the administrator's carry the
         #  gate's record of the first person's words
@@ -127779,7 +127782,9 @@ def test_w1706_pages_say_what_is_withheld_as_withheld_anonymous_is_no_accounts_n
         assert (rows[0]["status"], rows[0].get("closed_by")) in (("open", None), ("done", "W1706")), (title, rows[0]["status"])
     left = [r for r in items if r.get("title") == ("With sign-in on, the agent hub panel and the Horizon page's list of "
                                                    "requests say what is withheld from a person as nothing being there")]
-    assert len(left) == 1 and (left[0]["slot"], left[0]["severity"], left[0]["status"]) == ("P5.1", "medium", "open") and (
+    #  CHANGED ON PURPOSE (W1751, merged round M17, 2026-11-29): the row is closed by M17 (W1752's brief), by W1751
+    assert len(left) == 1 and ((left[0]["slot"], left[0]["severity"], left[0]["status"]) == ("P5.1", "medium", "open")
+                               or (left[0]["status"], left[0].get("closed_by")) == ("done", "W1751")) and (
         FE + "components/organism/AgentHubPanel.tsx" in left[0]["files"]), ("the row part 2 registers", left)
 
     #  8. ...and the five rendered tests pass: each run here, alone
@@ -130416,7 +130421,9 @@ def test_w1705_with_sign_in_on_the_ledgers_name_the_signed_in_account_as_who_act
             assert gev[k]["events_total"] < gev[k]["summary"]["total_events"], "a person's count is the whole ledger's"
             assert gev[k]["events_basis"].startswith("the events that name an entity of yours, and those the server")
         assert gev["adm"]["events_total"] == gev["adm"]["summary"]["total_events"] >= len(gev["adm"]["events"])
-        assert set(gev["one"]) == set(gev["adm"]) == {"events", "summary", "events_basis", "events_total"}
+        #  CHANGED ON PURPOSE (W1751, merged round M17, 2026-11-29): read and read_basis join when the walk was capped
+        assert set(gev["one"]) - {"read", "read_basis"} == set(gev["adm"]) == {"events", "summary", "events_basis",
+                                                                           "events_total"}
         app = pathlib.Path(__file__).resolve().parents[1] / "apps/workstation-superapp/src/pages/governance"
         page = _code_only((app / "ConstitutionalUI.tsx").read_text(encoding="utf-8"))
         assert "setUegTotal(typeof d?.events_total === 'number' ? d.events_total" in page, "M is not the answer's count"
@@ -135228,6 +135235,9 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
                                               "the roster or not (review 1, 2026-11-29)",
         "agentic_core/auth/review_accounts.py": "W1950 - a made-up child's record, under the account's child key and "
                                                 "never the account's own field, carries synthetic true (H24)",
+        #  CHANGED ON PURPOSE (W1751, merged round M17, 2026-11-29)
+        "agentic_core/economy/living_vsbs.py": "M17 (W1751) - the heartbeat and the establishment's first cycle run no "
+                                               "money cycle for an entity a synthetic or tester-role account made",
     }
     readers = sorted(p.relative_to(root).as_posix() for p in (root / "agentic_core").rglob("*.py")
                      if reader.search(p.read_text(encoding="utf-8", errors="replace")))
@@ -142428,3 +142438,535 @@ def test_w1743_a_reserved_document_asked_for_in_other_words_is_read_and_a_deed_o
                    'monkeypatch.setitem(vars(_gwmod1195b.gateway), "stream_meta", _stream_one)'):
         assert single in w1195b, ("test_w1195b patches a singleton so its undo can leave a stand-in", single)
     assert "monkeypatch.setattr(_orch_one," not in w1195b and "monkeypatch.setattr(_gwmod1195b.gateway," not in w1195b
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  M17 (W1751, W1752) - isolation between entities and per-person load
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+def _m17_people(client, tmp_path, monkeypatch, tag):
+    """Two made-up people (one, two) and an administrator (adm), signed in with sign-in on in this process only."""
+    import json
+    import uuid
+    from agentic_core.auth import core
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    store = tmp_path / "users.json"
+    monkeypatch.setattr(core, "_USER_STORE", store)
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    run = uuid.uuid4().hex[:6]
+    pw = f"{tag} a made-up password {run}"
+    names = {"one": f"{tag}-one-{run}", "two": f"{tag}-two-{run}", "adm": f"{tag}-adm-{run}"}
+    store.write_text(json.dumps({
+        "admin": {"user_id": f"{tag}-admin-{run}", "username": "admin", "role": "admin", "password_source": "owner-set",
+                  "hashed_password": core._pwd_ctx.hash(f"{tag} the admin's made-up password {run}"),
+                  "created_at": "2026-11-29T12:00:00Z", "api_keys": []},
+        **{n: {"user_id": f"{n}-id", "username": n, "role": "admin" if k == "adm" else "user",
+               "hashed_password": core._pwd_ctx.hash(pw), "created_at": "2026-11-29T12:00:00Z", "api_keys": []}
+           for k, n in names.items()}}), encoding="utf-8")
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    H = {}
+    for k, n in names.items():
+        t = client.post("/api/v1/auth/token", data={"username": n, "password": pw})
+        assert t.status_code == 200, (k, t.status_code, t.text[:200])
+        H[k] = {"Authorization": f"Bearer {t.json()['access_token']}"}
+    return names, H, run
+
+
+def test_w1751_between_entities_one_persons_records_reach_no_one_else_and_an_agreement_may_name_its_own_entity(
+        client, tmp_path, monkeypatch):
+    """W1751 (merged round M17, with W1752; P5.1, P5.18; FU-1982, FU-1973, FU-2035, FU-2040, FU-2041, and M08 review
+    2's item on the heartbeat). With sign-in on in this process only (monkeypatch), two made-up people (one owns EA, two
+    owns EB) and an administrator.
+
+    THE READING (FU-1982, W1075's rule: an id that names another person's entity or record is answered as one that
+    names none). Every route of the three surfaces, with its file and what a second person may do with the first
+    person's ids, as read on this tree (M17, 2026-11-29); `GAP` marks what was found and how it was dealt with:
+    | route | file | who may call it, and what of another's it names, reads or moves |
+    | GET /api/v1/marketplace/listings | agentic_core/api/marketplace.py | every caller: the advertised listings only (draft and held left out); a listing names its maker's author and creator_id and the entity it is listed from (registered: FU row by title, "A published listing names its maker's account") |
+    | POST /api/v1/marketplace/listings | agentic_core/api/marketplace.py | a signed-in person: creator_id is the caller (request_owner_id); vsb_id must be the caller's entity (_require_vsb_attribution, 404 as unknown) |
+    | POST /api/v1/marketplace/listings/from-entity/{vsb_id} | agentic_core/api/marketplace.py | the entity's owner only: another person's entity 404 as an unknown id (_require_vsb_attribution) |
+    | GET /api/v1/marketplace/listings/{listing_id} | agentic_core/api/marketplace.py | GAP closed here: a draft or held listing was read by anyone by its id; now its maker's (and an administrator's), anyone else answered as an unknown id |
+    | PATCH /api/v1/marketplace/listings/{listing_id} | agentic_core/api/marketplace.py | its maker only (404 as unknown); attribution immutable; re-pointing vsb_id needs the target entity's ownership |
+    | DELETE /api/v1/marketplace/listings/{listing_id} | agentic_core/api/marketplace.py | its maker only (404 as unknown); a sold one retired to draft |
+    | POST /api/v1/marketplace/listings/{listing_id}/purchase | agentic_core/api/marketplace.py | the buyer is the signed-in caller (request_owner_id): it debits the buyer only; the revenue is recognised for the listing's own entity (attributed at listing by its owner); the receipt names that entity, which the advertised listing names already |
+    | GET /api/v230/marketplace/products | agentic_core/api/marketplace.py | every caller: the advertised listings, as the list |
+    | GET /api/v1/economy/transfers/unmarked-audit | agentic_core/api/economy.py | an entity's owner for their entity (_require_economy_access, 404 as unknown); across every entity an administrator only (403) |
+    | POST /api/v1/economy/transfer | agentic_core/api/economy.py | the sender must be the caller's entity (404 as unknown); the receiver may be any registered entity, since paying needs no consent: a payment confirms the payee is a living entity (by design, W320) |
+    | POST /api/v1/economy/transfers/{transfer_id}/complete | agentic_core/api/economy.py | the sender must be the caller's entity (404 as unknown); a transfer of another sender is not on the caller's ledger (404 "No debit") |
+    | GET /api/v1/economy/transfers/open | agentic_core/api/economy.py | the sender's owner only (404 as unknown) |
+    | GET /api/v1/economy/transfers/intake-sources | agentic_core/api/economy.py | the entity's owner only (404 as unknown) |
+    | POST /api/v1/economy/transfers/reconcile | agentic_core/api/economy.py | an administrator only (the platform id) |
+    | GET /api/v1/fund/status | agentic_core/api/capital_fund.py | every signed-in caller: the whole fund's figures (PLATFORM_WIDE, W1698); the reconciliation names the caller's own entities only |
+    | POST /api/v1/fund/allocate | agentic_core/api/capital_fund.py | a recipient that is another person's entity or project is answered as an id naming none (W1701); requested_by is the caller |
+    | POST /api/v1/fund/allocations/{allocation_id}/reverse | agentic_core/api/capital_fund.py | an allocation not the caller's is answered as an unknown id (W1701) |
+    | GET /api/v1/fund/portfolio | agentic_core/api/capital_fund.py | a person's own allocations and requests only (W1701); GAP closed here: the fabric's in-process reading took every allocation's domain word (FU-2035) |
+    | POST /api/v1/fund/report | agentic_core/api/capital_fund.py | the prompt names the caller's own largest allocations only (W1701) |
+    | POST /api/v1/marketplace/value | agentic_core/api/capital_fund.py | a signed-in caller's own text; names no record of anyone's |
+    A route added to marketplace.py, to the transfers' routes in economy.py or to capital_fund.py without a line here
+    fails L6.
+
+    L1 marketplace: the second person cannot list from EA (404, the unknown id's sentence), read the first person's
+    draft listing by its id (404, as an unknown id; its maker and the administrator read it), and a purchase of the
+    first person's listing is the buyer's own (its receipt names the buyer as the server read the sign-in).
+    L2 transfers: the second person cannot transfer from EA, list EA's open transfers or complete a transfer from EA,
+    each answered as for an entity that does not exist.
+    L3 the fund resource (FU-2035): with an allocation the first person asked for under a made-up domain word, the
+    second person's composition with the capital_fund resource carries none of it; the first person's carries it.
+    L4 concerns_entity (FU-1973): an agreement and an asset naming EA are kept with it and listed by it; naming EB or a
+    made-up id is refused with the same 404 sentence; EA as a party is still refused with NOT_AN_ENTITY.
+    L5 the venture candidates (FU-2040, FU-2041): the second person's panel says why the demo set stands in, in the
+    route's own sentence, never "the platform is empty"; the federation view passes over a torn entity record before
+    two readable ones and counts it.
+    L6 the record: every route of the three surfaces is in the table above.
+    L7 the heartbeat (M08 review 2): an entity a reviewer's, an AI tester's or a review account's sign-in made is not
+    operated by the heartbeat's money cycle; the next one is."""
+    import ast
+    import asyncio
+    import contextvars
+    import json
+    import pathlib
+    import re
+
+    names, H, run = _m17_people(client, tmp_path, monkeypatch, "w1751")
+    ONE, TWO = names["one"], names["two"]
+    root = pathlib.Path(__file__).resolve().parents[1]
+    canary = f"w1751canary{run}"
+
+    def made_up(n):
+        return f"w1751-none-{run}-{n}"
+
+    #  the two entities, each through the real establishment, as its owner
+    vid = {}
+    for k in ("one", "two"):
+        r = client.post("/api/v1/genesis/establish", headers=H[k], json={
+            "problem": f"w1751 a made-up problem for {k} {run}", "ship_output": False, "name": f"W1751 {k} {run}"})
+        assert r.status_code == 200, (k, r.text[:300])
+        vid[k] = r.json()["vsb_id"]
+    EA, EB = vid["one"], vid["two"]
+
+    def same_as_unknown(r_real, r_none, real_id, none_id):
+        """the answer for another person's id is the unknown id's, word for word once each id is masked"""
+        a, b = r_real.text.replace(real_id, "<id>"), r_none.text.replace(none_id, "<id>")
+        return r_real.status_code == r_none.status_code == 404 and a == b
+
+    #  L1 marketplace
+    p = "/api/v1/marketplace/listings/from-entity/"
+    assert same_as_unknown(client.post(p + EA, headers=H["two"]), client.post(p + made_up(1), headers=H["two"]), EA,
+                           made_up(1)), "another person's entity was answered unlike an unknown id at from-entity"
+    mine = client.post("/api/v1/marketplace/listings", headers=H["one"], json={
+        "name": f"W1751 a made-up listing {run}", "description": "a made-up listing", "price_wst": 0.0})
+    assert mine.status_code == 200, mine.text[:300]
+    lid = mine.json()["id"]
+    assert mine.json()["creator_id"] == ONE, mine.json()
+    sale = client.post(f"/api/v1/marketplace/listings/{lid}/purchase", headers=H["two"], json={"user_id": ONE})
+    assert sale.status_code == 200, sale.text[:300]
+    receipt = sale.json()
+    assert receipt["user_id"] == TWO and ONE not in json.dumps(receipt), receipt     # the buyer's own, as signed in
+    draft = client.delete(f"/api/v1/marketplace/listings/{lid}", headers=H["one"])     # sold: retired to draft
+    assert draft.status_code == 200 and draft.json()["retired_to_draft"] == lid, draft.text[:300]
+    unk = f"w1751none{run}"
+    seen = client.get(f"/api/v1/marketplace/listings/{lid}", headers=H["two"])
+    assert same_as_unknown(seen, client.get(f"/api/v1/marketplace/listings/{unk}", headers=H["two"]), lid, unk), (
+        "another person's draft listing was read by its id", seen.status_code, seen.text[:200])
+    assert canary not in seen.text and f"made-up listing {run}" not in seen.text
+    #  M17 review 1 - and a purchase of it by its id is answered as for an unknown id (it said "Listing is draft")
+    assert same_as_unknown(client.post(f"/api/v1/marketplace/listings/{lid}/purchase", headers=H["two"], json={}),
+                           client.post(f"/api/v1/marketplace/listings/{unk}/purchase", headers=H["two"], json={}),
+                           lid, unk), "another person's draft listing was told apart from an unknown id by a purchase"
+    assert client.post(f"/api/v1/marketplace/listings/{lid}/purchase", headers=H["one"], json={}).status_code == 409
+    for k in ("one", "adm"):
+        own = client.get(f"/api/v1/marketplace/listings/{lid}", headers=H[k])
+        assert own.status_code == 200 and own.json()["id"] == lid, (k, own.text[:200])
+    assert lid not in json.dumps(client.get("/api/v1/marketplace/listings", headers=H["two"]).json())
+
+    #  L2 transfers
+    t_real = client.post("/api/v1/economy/transfer", headers=H["two"], json={"from_vsb": EA, "to_vsb": EB, "amount": 1})
+    t_none = client.post("/api/v1/economy/transfer", headers=H["two"], json={"from_vsb": made_up(2), "to_vsb": EB,
+                                                                            "amount": 1})
+    assert same_as_unknown(t_real, t_none, EA, made_up(2)), (t_real.status_code, t_real.text[:200])
+    o_real = client.get("/api/v1/economy/transfers/open", headers=H["two"], params={"from_vsb": EA})
+    o_none = client.get("/api/v1/economy/transfers/open", headers=H["two"], params={"from_vsb": made_up(3)})
+    assert same_as_unknown(o_real, o_none, EA, made_up(3)), (o_real.status_code, o_real.text[:200])
+    c_real = client.post("/api/v1/economy/transfers/xfer-w1751a/complete", headers=H["two"], json={"from_vsb": EA})
+    c_none = client.post("/api/v1/economy/transfers/xfer-w1751a/complete", headers=H["two"],
+                         json={"from_vsb": made_up(4)})
+    assert same_as_unknown(c_real, c_none, EA, made_up(4)), (c_real.status_code, c_real.text[:200])
+
+    #  L3 the fund resource, as each person composes (the person as the request layer reads the sign-in)
+    from agentic_core.api import capital_fund as cf
+    from agentic_core.api import resource_fabric as fab
+    from agentic_core.api._ai_provenance import set_request_user
+    real_load = cf._load_fund_or_503
+
+    def with_one_allocation():
+        fund = dict(real_load())
+        fund["allocations"] = list(fund.get("allocations") or []) + [{
+            "allocation_id": f"alloc-w1751-{run}", "project_id": EA, "domain": canary, "realm": "enterprise",
+            "amount": 5.0, "status": "active", "requested_by": ONE, "requested_by_verified": True}]
+        return fund
+    monkeypatch.setattr(cf, "_load_fund_or_503", with_one_allocation)
+
+    def compose_as(name):
+        ctx = contextvars.copy_context()
+        ctx.run(set_request_user, name)
+        return ctx.run(asyncio.run, fab._run_real_resource_handler("capital_fund", {}, "w1751 an objective", "general"))
+    two_read, one_read = compose_as(TWO), compose_as(ONE)
+    assert canary not in json.dumps(two_read), ("another person's domain word reached a composition", two_read)
+    assert canary in json.dumps(one_read), ("the composer's own allocation is not read", one_read)
+    nobody = compose_as("")
+    assert canary not in json.dumps(nobody) and "no person composed" in nobody.get("portfolio_basis", ""), nobody
+    monkeypatch.setattr(cf, "_load_fund_or_503", real_load)
+
+    #  L4 concerns_entity
+    from agentic_core.api import agreements as ag
+    import datetime as _dt
+    yday = (_dt.date.today() - _dt.timedelta(days=1)).isoformat()
+    pids = []
+    for n in range(2):
+        r = client.post("/api/v1/agreements/parties", headers=H["one"], json={
+            "kind": "person", "name": f"W1751 Example Person {n} {run}", "read_from": "a made-up note (W1751)",
+            "read_on": yday})
+        assert r.status_code == 200, r.text[:300]
+        pids.append(r.json()["party"]["id"])
+    body = {"title": f"W1751 a made-up agreement {run}", "text": "A made-up text.",
+            "parties": [{"party_id": pids[0], "role": "supplier"}, {"party_id": pids[1], "role": "customer"}]}
+    kept = client.post("/api/v1/agreements", headers=H["one"], json={**body, "concerns_entity": EA})
+    assert kept.status_code == 200 and kept.json()["concerns_entity"] == EA, kept.text[:300]
+    assert kept.json()["concerns_basis"] == ag.CONCERNS_BASIS, kept.json()
+    aid = kept.json()["id"]
+    for bad in (EB, made_up(5)):
+        r = client.post("/api/v1/agreements", headers=H["one"], json={**body, "concerns_entity": bad})
+        assert r.status_code == 404 and r.json()["detail"] == ag.CONCERNS_NOT_FOUND.format(id=f"'{bad}'"), (
+            bad, r.status_code, r.text[:300])
+    as_party = client.post("/api/v1/agreements", headers=H["one"], json={
+        **body, "parties": [{"party_id": EA, "role": "supplier"}, {"party_id": pids[1], "role": "customer"}]})
+    assert as_party.status_code == 400 and as_party.json()["detail"] == ag.NOT_AN_ENTITY.format(id=f"'{EA}'"), (
+        as_party.text[:300])
+    listed = client.get("/api/v1/agreements", headers=H["one"], params={"concerns_entity": EA}).json()
+    assert [a["id"] for a in listed["agreements"]] == [aid] and listed["agreements"][0]["concerns_entity"] == EA
+    assert client.get("/api/v1/agreements", headers=H["one"], params={"concerns_entity": EB}).status_code == 404
+    a_body = {"what": f"W1751 a made-up drone {run}", "kind": "drone", "owned_by": pids[0], "possessed_by": pids[1],
+              "agreement_id": aid}
+    asset = client.post("/api/v1/assets", headers=H["one"], json={**a_body, "concerns_entity": EA})
+    assert asset.status_code == 200 and asset.json()["concerns_entity"] == EA, asset.text[:300]
+    for bad in (EB, made_up(6)):
+        r = client.post("/api/v1/assets", headers=H["one"], json={**a_body, "concerns_entity": bad})
+        assert r.status_code == 404 and r.json()["detail"] == ag.CONCERNS_NOT_FOUND.format(id=f"'{bad}'"), (
+            bad, r.text[:300])
+    owner_entity = client.post("/api/v1/assets", headers=H["one"], json={**a_body, "owned_by": EA})
+    assert owner_entity.status_code == 400 and owner_entity.json()["detail"] == ag.NOT_AN_ENTITY.format(id=f"'{EA}'")
+    assert [x["id"] for x in client.get("/api/v1/assets", headers=H["one"],
+                                        params={"concerns_entity": EA}).json()["assets"]] == [asset.json()["id"]]
+    for page, tid in (("AgreementsPanel.tsx", "agreement-concerns"), ("AssetsPanel.tsx", "asset-concerns")):
+        src = (root / "apps/workstation-superapp/src/components" / page).read_text(encoding="utf-8")
+        assert f'data-testid="{tid}"' in src and "concerns_entity" in src, page
+
+    #  L5 the venture candidates
+    from agentic_core.api import economy as eco
+    from agentic_core.economy import ventures as vn
+    cands = client.get("/api/v1/economy/ventures/candidates", headers=H["two"], params={"vsb_id": EB})
+    assert cands.status_code == 200, cands.text[:300]
+    cj = cands.json()
+    assert cj["using_demo_candidates"] is True and cj["demo_set_basis"] == eco.DEMO_SET_STANDS_IN, cj
+    assert "platform is empty" not in json.dumps(cj) and EA not in json.dumps(cj), cj
+    eco_page = (root / "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.tsx").read_text(encoding="utf-8")
+    assert "cands.demo_set_basis" in eco_page and 'data-testid="economy-demo-set"' in eco_page
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    import agentic_core.economy.living_vsbs as lv
+    import agentic_core.api.vsb as vsb_mod
+    roster = {f"w1751-torn-{run}": {"vsb_id": f"w1751-torn-{run}", "name": "torn", "domain": "health"},
+              f"w1751-r1-{run}": {"vsb_id": f"w1751-r1-{run}", "name": "W1751 r1", "domain": "health"},
+              f"w1751-r2-{run}": {"vsb_id": f"w1751-r2-{run}", "name": "W1751 r2", "domain": "health"}}
+    real_vsb = vsb_mod._load_vsb
+
+    def loads(v):
+        if v == f"w1751-torn-{run}":
+            raise ValueError("a torn record (made up by W1751)")
+        return {"owner_id": None, "board": {}, "economy": {}} if v in roster else real_vsb(v)
+    monkeypatch.setattr(lv, "_load", lambda: dict(roster))
+    monkeypatch.setattr(vsb_mod, "_load_vsb", loads)
+    monkeypatch.setattr("agentic_core.projects.api._all_projects", lambda: [])
+    cut: dict = {}
+    got = vn.real_candidates(cut=cut)
+    assert sorted(c["id"] for c in got if c["kind"] == "living_vsb_offspring") == sorted(
+        f"vsb:w1751-r{i}-{run}" for i in (1, 2)), got
+    assert cut["living_entities_unread"] == 1 and "1 living entit(ies) could not be read" in vn.candidates_cut(cut)[
+        "basis"], cut
+
+    #  L7 the heartbeat passes over an entity a test account made
+    from agentic_core.auth import core
+    records = {f"w1751-rev-{run}": {"owner_id": "w1751-a-reviewer", core.REVIEWER_MARK: core.REVIEWER_ROLE},
+               f"w1751-sim-{run}": {"owner_id": "w1751-a-tester", "ai_simulated": True},
+               f"w1751-real-{run}": {"owner_id": "w1751-a-person"}}
+    beat = {k: {"vsb_id": k, "name": k, "registered_at": f"2026-11-2{i}T00:00:00Z"} for i, k in enumerate(records)}
+    monkeypatch.setattr(lv, "_load", lambda: dict(beat))
+    monkeypatch.setattr(vsb_mod, "_load_vsb", lambda v: records.get(v))
+    operated, real_operate = [], lv.operate_vsb
+    monkeypatch.setattr(lv, "operate_vsb", lambda v: operated.append(v) or {"vsb_id": v, "outcome": "ran"})
+    assert lv.operate_one()["vsb_id"] == f"w1751-real-{run}" and operated == [f"w1751-real-{run}"], operated
+    beat.pop(f"w1751-real-{run}")
+    held = lv.operate_one()
+    assert held["held"] == lv.TEST_MAKER_HELD and held["outcome"] == "held" and len(operated) == 1, held
+    #  M17 review 1 - the establishment's first cycle holds such an entity too (the real operate_vsb, before any write)
+    monkeypatch.setattr(lv, "operate_vsb", real_operate)
+    beat[f"w1751-rev-{run}"]["owner"] = "w1751-a-reviewer"
+    first = lv.operate_vsb(f"w1751-rev-{run}", source="establishment")
+    assert first["held"] == lv.TEST_MAKER_HELD and first["cycle_ran"] is False, first
+    #  M17 review 2 - and the manual cycle (POST /economy/cycle) holds it too, before anything is written
+    import agentic_core.economy.governance as gov
+    cycled = []
+
+    async def _no_cycle(*a, **k):
+        cycled.append(a)
+        return {}
+    monkeypatch.setattr(gov, "governed_cycle", _no_cycle)
+    monkeypatch.setattr(lv, "list_living", lambda: {"living_vsbs": [{"vsb_id": f"w1751-rev-{run}",
+                                                                     "owner": "w1751-a-reviewer"}]})
+    manual = client.post("/api/v1/economy/cycle", json={"vsb_id": f"w1751-rev-{run}", "revenue": 1000})
+    assert manual.status_code == 409 and lv.TEST_MAKER_HELD in manual.text and cycled == [], manual.text[:300]
+    monkeypatch.setattr(vsb_mod, "_load_vsb", real_vsb)
+
+    #  L6 the table names every route of the three surfaces
+    doc = test_w1751_between_entities_one_persons_records_reach_no_one_else_and_an_agreement_may_name_its_own_entity.__doc__
+    table = set(re.findall(r"\| ((?:GET|POST|PATCH|DELETE|PUT) /\S+) \| (agentic_core/\S+) \|", doc))
+
+    def routes(rel, prefix="", only=None):
+        src = (root / rel).read_text(encoding="utf-8")
+        out = set()
+        for node in ast.walk(ast.parse(src)):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                for d in node.decorator_list:
+                    if (isinstance(d, ast.Call) and isinstance(d.func, ast.Attribute) and d.func.attr in
+                            ("get", "post", "patch", "delete", "put") and d.args and isinstance(d.args[0], ast.Constant)):
+                        path = prefix + d.args[0].value
+                        if only is None or only(path):
+                            out.add((f"{d.func.attr.upper()} {path}", rel))
+        return out
+    want = (routes("agentic_core/api/marketplace.py")
+            | routes("agentic_core/api/economy.py", "/api/v1/economy", lambda x: "/transfer" in x)
+            | routes("agentic_core/api/capital_fund.py", "/api/v1"))
+    assert len(want) >= 20 and want == table, (sorted(want - table), sorted(table - want))
+
+
+def test_w1752_a_persons_listings_are_bounded_and_say_what_is_withheld_and_one_accounts_breaker_halts_only_that_account(
+        client, tmp_path, monkeypatch):
+    """W1752 (merged round M17, with W1751; P5.1, P4.1, P5.18; FU-2021, FU-2042, FU-2038, FU-2044, FU-2045, FU-2046,
+    FU-2034). With sign-in on in this process only (monkeypatch), two made-up people (one, two) and an administrator.
+    L1 BOUNDED, AND SAID: over a constitutional ledger of 6,000 events naming another person's entity, the second
+    person's GET /api/v1/gaas/ueg/events judges at most PERSON_WALK of them (the newest), says where it stopped
+    (read_basis, read) and answers inside a stated bound; the evidence graph says the same; GET /api/v1/ueg/recent and
+    GET /api/v1/hub/handoffs say how much they read for a person.
+    L2 OFF THE LOOP: the person's listings are plain functions (run in the server's threadpool) or read in
+    asyncio.to_thread, never on the event loop.
+    L3 THE BREAKER PER ACCOUNT (FU-2045): the first person's prohibited intent trips their own breaker and halts their
+    next intercept; the second person's ordinary intercept is allowed; GET /gaas/status tells the second person how many
+    accounts' breakers are open and never whose, tells the administrator whose, and keeps the platform's breaker closed;
+    the administrator's reset names the account, and the first person is answered again.
+    L4 THE LEDGERS IN CODE (FU-2044): an org cascade run in code inside cascade_for(person) writes its provenance event
+    stamped on that person (actor_verified); one with no person says "in-process, no account"; the three doors that
+    run it in code each name the person they hold.
+    L5 THE CAPS (FU-2046 and the one rule's screens): a 600 KB brief to POST /api/v1/deliverables/produce is refused 422
+    naming the field before any screen runs (a spy on the screens); a brief at the cap is read as before; the one rule's
+    religious-content screen flags a text over SCREEN_READ_CAP as not read (never clears it), and the teaching routes'
+    rule refuses it 422 with its sentence.
+    L6 A STORED ASK READ BY TODAY'S SCREENS (FU-2034): a made-up deliverable stored with an ask today's screens refuse
+    (a reserved instrument) is shown with ask_now_refused in the screen's words and exported with the note at its head,
+    and the stored row is byte for byte as it was.
+    L7 THE PAGES SAY WHAT IS WITHHELD (FU-2042, FU-2038): the hub's three listings say whose they are; the hub panel
+    shows delivered_basis and says an empty list in the listing's words, and the Horizon page an empty list of requests
+    in records_basis's (their rendered tests: AgentHubPanel.withheld.test.tsx, HorizonCompanion.requests.test.tsx)."""
+    import ast
+    import asyncio
+    import json
+    import pathlib
+    import time
+
+    names, H, run = _m17_people(client, tmp_path, monkeypatch, "w1752")
+    ONE, TWO = names["one"], names["two"]
+    root = pathlib.Path(__file__).resolve().parents[1]
+    from agentic_core.api import constitutional_gaas as gaas
+    from agentic_core.api import agent_hub as hub
+
+    #  L1 bounded: a full constitutional ledger of another person's entity's events
+    r = client.post("/api/v1/genesis/establish", headers=H["one"], json={
+        "problem": f"w1752 a made-up problem {run}", "ship_output": False, "name": f"W1752 one {run}"})
+    assert r.status_code == 200, r.text[:300]
+    EA = r.json()["vsb_id"]
+    full = [{"id": f"w1752-{i}", "hash": f"h{i}", "previous_hash": f"h{i - 1}",
+             "data": {"type": "w1752.made_up", "vsb_id": EA, "n": i}} for i in range(6000)]
+    real_read = gaas._UEG._read
+    monkeypatch.setattr(gaas._UEG, "_read", lambda: {"nodes": full, "root_hash": "h5999"})
+    judged = []
+    real_judge = gaas._caller_judge
+
+    def counting_judge(user):
+        j = real_judge(user)
+        return lambda n: judged.append(1) or j(n)
+    monkeypatch.setattr(gaas, "_caller_judge", counting_judge)
+    t0 = time.perf_counter()
+    ev = client.get("/api/v1/gaas/ueg/events", headers=H["two"])
+    took = time.perf_counter() - t0
+    assert ev.status_code == 200, ev.text[:300]
+    evj = ev.json()
+    assert len(judged) == gaas.PERSON_WALK and evj["read"] == {"events_read": gaas.PERSON_WALK,
+                                                               "ledger_events": 6000, "cap": gaas.PERSON_WALK}, (
+        len(judged), evj.get("read"))
+    assert evj["read_basis"] == gaas.walked_basis(6000, gaas.PERSON_WALK) and evj["events"] == [], evj["read_basis"]
+    assert EA not in json.dumps(evj) and took < 20.0, took          # the bound: 2,000 judged, measured about 0.1 s
+    judged.clear()
+    graph = client.get("/api/v1/evidence/graph", headers=H["two"]).json()
+    assert len(judged) == gaas.PERSON_WALK and "the newest 2000 of the ledger's 6000 events" in graph["read_basis"], (
+        len(judged), graph.get("read_basis"))
+    mine = client.get("/api/v1/gaas/ueg/events", headers=H["one"]).json()
+    assert len(mine["events"]) == 50 and all(e["data"]["vsb_id"] == EA for e in mine["events"]), len(mine["events"])
+    monkeypatch.setattr(gaas, "_caller_judge", real_judge)
+    monkeypatch.setattr(gaas._UEG, "_read", real_read)
+    rec = client.get("/api/v1/ueg/recent", headers=H["two"]).json()
+    assert rec["read_basis"].startswith("0 line(s) of the chain were read for you"), rec
+    box = client.get("/api/v1/hub/handoffs", headers=H["two"]).json()
+    assert box["work_orders_basis"] == hub.HUB_LISTED_YOURS.format(what="work-orders"), box
+    assert box["messages_basis"] == hub.HUB_LISTED_YOURS.format(what="messages"), box
+    assert "your own work-orders only" in box["read_basis"], box
+    who = client.get("/api/v1/hub/agents", headers=H["two"]).json()
+    assert who["registrations_basis"] == hub.HUB_LISTED_YOURS.format(what="registrations"), who
+    adm_box = client.get("/api/v1/hub/handoffs", headers=H["adm"]).json()
+    assert adm_box["work_orders_basis"] == hub.HUB_LISTED_ALL.format(what="work-orders"), adm_box
+
+    #  L2 off the loop
+    def fn(rel, name):
+        tree = ast.parse((root / rel).read_text(encoding="utf-8"))
+        return next(n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
+                    and n.name == name)
+    for rel, name in (("agentic_core/api/constitutional_gaas.py", "gaas_ueg_events"),
+                      ("agentic_core/api/integration_surface.py", "evidence_graph"),
+                      ("agentic_core/api/ueg.py", "recent_events")):
+        assert isinstance(fn(rel, name), ast.FunctionDef), f"{name} runs on the event loop"
+    for name in ("list_messages", "list_handoffs"):
+        assert "asyncio.to_thread" in ast.unparse(fn("agentic_core/api/agent_hub.py", name)), name
+
+    #  L3 the breaker per account
+    def gate(k, intent):
+        g = client.post("/api/v1/gaas/intercept", headers=H[k], json={"action_type": intent})
+        assert g.status_code == 200, (k, g.text[:200])
+        return g.json()
+    assert gate("one", "delete_all")["status"] != "allowed"
+    halted = gate("one", "w1752 a harmless status report")
+    assert halted["status"] == "halted" and "your account's own" in halted["halted_basis"], halted
+    assert gate("two", "w1752 a harmless status report")["status"] == "allowed", "one account's trip halted another's"
+    st_two = client.get("/api/v1/gaas/status", headers=H["two"]).json()
+    assert st_two["account_breakers"]["open"] >= 1 and "open_accounts" not in st_two["account_breakers"], st_two
+    assert ONE not in json.dumps(st_two) and st_two["circuit_breaker_yours"]["tripped"] is False, st_two
+    assert st_two["circuit_breaker"]["tripped"] is False, "the platform's breaker was tripped by a person"
+    st_adm = client.get("/api/v1/gaas/status", headers=H["adm"]).json()
+    assert ONE in st_adm["account_breakers"]["open_accounts"], st_adm["account_breakers"]
+    reset = client.post("/api/v1/gaas/breaker/reset", headers=H["adm"], params={"account": ONE})
+    assert reset.status_code == 200 and reset.json()["account"] == ONE and reset.json()["status"] == "reset", reset.text
+    assert reset.json()["state_before_reset"]["tripped"] is True, reset.json()
+    assert gate("one", "w1752 a harmless status report")["status"] == "allowed"
+    assert client.post("/api/v1/gaas/breaker/reset", headers=H["two"], params={"account": ONE}).status_code == 403
+    #  M17 review 1 - the breakers held are bounded: a full table lets go the one used longest ago that is not open, never
+    #  an open one, and (review 2) when every one is open a new account is refused, judged by no breaker at all
+    from agentic_core.api import constitutional_gaas as cg
+    monkeypatch.setattr(cg, "_BY_ACCOUNT", cg._OD1752())
+    monkeypatch.setattr(cg, "ACCOUNT_BREAKERS_MAX", 2)
+    a1, a2 = cg._interceptor_for("w1752-a1"), cg._interceptor_for("w1752-a2")
+    a1.circuit_breaker.trip("w1752 a made-up trip")
+    cg._interceptor_for("w1752-a3")
+    assert list(cg._BY_ACCOUNT) == ["w1752-a1", "w1752-a3"] and cg._interceptor_for("w1752-a1") is a1, list(cg._BY_ACCOUNT)
+    cg._interceptor_for("w1752-a3").circuit_breaker.trip("w1752 a made-up trip")
+    assert cg._interceptor_for("w1752-a4") is None and list(cg._BY_ACCOUNT) == ["w1752-a1", "w1752-a3"]
+    full = client.post("/api/v1/gaas/intercept", headers=H["two"], json={"action_type": "delete_all"})
+    assert full.status_code == 503 and full.json()["detail"] == cg.BREAKERS_FULL, full.text[:300]
+    assert list(cg._BY_ACCOUNT) == ["w1752-a1", "w1752-a3"], "a refused account was handed a breaker"
+    a3 = cg._BY_ACCOUNT.pop("w1752-a3")       # let go while its intercept was in flight, open after it
+    cg._keep_open("w1752-a3", a3)
+    assert cg._BY_ACCOUNT.get("w1752-a3") is a3, "a trip in flight was lost to the table's cap"
+    assert cg._interceptor_for("w1752-a1").circuit_breaker.should_halt(), "an open breaker was let go"
+
+    #  L4 the ledgers in code: an org cascade run in code, for a person and for none
+    from agentic_core.api import swarm as sw
+    from agentic_core.auth import core
+    from agentic_core.ueg.registry import ueg_ledger
+
+    def tail():
+        with open(ueg_ledger.log_path, "rb") as f:
+            at = f.seek(max(0, f.seek(0, 2) - (1 << 20)))
+            lines = f.read().decode("utf-8", "replace").splitlines()[(1 if at else 0):]
+        return {e.get("hash"): e.get("payload") for e in (json.loads(x) for x in lines if x.strip())}
+    one_user = dict(core._get_user(ONE), username=ONE)
+    with sw.cascade_for(one_user):
+        ran = asyncio.run(sw.cascade_orchestration(sw.CascadeRequest(mission=f"w1752 a made-up mission {run}",
+                                                                     domain="general")))
+    p_one = tail()[ran["ueg_hash"]]
+    assert (p_one["actor"], p_one.get("actor_verified"), p_one.get("actor_process")) == (ONE, True, "AI CEO"), p_one
+    ran0 = asyncio.run(sw.cascade_orchestration(sw.CascadeRequest(mission=f"w1752 no one's mission {run}",
+                                                                  domain="general")))
+    p_none = tail()[ran0["ueg_hash"]]
+    assert (p_none["actor"], p_none.get("actor_process")) == ("AI CEO", sw.NO_ACCOUNT1752) and \
+        "actor_verified" not in p_none, p_none
+    for rel, n in (("agentic_core/api/vsb.py", 1), ("agentic_core/api/economy.py", 1),
+                   ("agentic_core/api/resource_fabric.py", 1)):
+        src = (root / rel).read_text(encoding="utf-8").replace("\r\n", "\n")
+        assert src.count("with _for1752(user):") == n, rel
+    fab_src = (root / "agentic_core/api/resource_fabric.py").read_text(encoding="utf-8")
+    assert "user=_composer1752())" in fab_src, "the fabric's gate requisition names no composer"
+
+    #  L5 the caps
+    from agentic_core.api import deliverables as dl
+    from agentic_core.religious_domain import subject_screen as ss
+    ran_screens = []
+    real_refuse = dl._refuse_asks1685
+    monkeypatch.setattr(dl, "_refuse_asks1685", lambda *a, **k: ran_screens.append(a))
+    big = client.post("/api/v1/deliverables/produce", headers=H["one"],
+                      json={"type": "report", "brief": "w1752 " + "x" * 600_000})
+    assert big.status_code == 422 and ran_screens == [], (big.status_code, big.text[:200])
+    assert any(e.get("loc") == ["body", "brief"] for e in big.json()["detail"]), big.text[:300]
+    for field, value in (("title", "t" * 301), ("content", "c" * 200_001), ("sections", ["s" * 301])):
+        rr = client.post("/api/v1/deliverables/produce", headers=H["one"],
+                         json={"type": "report", "brief": "w1752 a short brief", field: value})
+        assert rr.status_code == 422 and field in json.dumps(rr.json()["detail"]) and ran_screens == [], (
+            field, rr.status_code)
+    at_cap = client.post("/api/v1/deliverables/produce", headers=H["one"],
+                         json={"type": "report", "brief": ("w1752 a plan for a small bakery. " * 700)[:20_000]})
+    assert at_cap.status_code == 200 and len(ran_screens) == 1, (at_cap.status_code, at_cap.text[:200])
+    long_text = "a plan for a small business " * 4000
+    assert len(long_text) > ss.SCREEN_READ_CAP
+    flagged = ss.screen_religious_content(long_text)
+    assert flagged["flagged"] is True and flagged["matched"] == [ss.TOO_LONG_MATCHED], flagged
+    assert ss.screen_religious_content(long_text[:ss.SCREEN_READ_CAP])["flagged"] is False
+    from fastapi import HTTPException
+    try:
+        ss.refuse_if_religious_teaching("lesson plan", "w1752", long_text)
+        raise AssertionError("a text too long to read was composed")
+    except HTTPException as e:
+        assert e.status_code == 422 and "more than the 100000 this screen reads" in e.detail["message"], e.detail
+
+    #  L6 a stored ask read by today's screens (the real screens again)
+    monkeypatch.setattr(dl, "_refuse_asks1685", real_refuse)
+    monkeypatch.setattr(dl, "_STORE", tmp_path / "deliverables.json")
+    row = {"id": f"dlv-w1752-{run}", "title": "W1752 the flat", "brief": "Draft the TR1 for my flat.",
+           "type": "report", "domain": "law", "sections": [], "content": "# A made-up text composed before W1685",
+           "owner_id": ONE, "versions": [], "ai_provenance": {"served_by": "native-structured"}}
+    dl._save([row])
+    before = dl._STORE.read_bytes()
+    shown = client.get(f"/api/v1/deliverables/{row['id']}", headers=H["one"])
+    assert shown.status_code == 200, shown.text[:300]
+    said = shown.json()["ask_now_refused"]
+    assert said["would_refuse"] is True and said["status"] == 409 and said["basis"] == dl.ASK_NOW_BASIS, said
+    assert shown.json()["content"] == row["content"], "the text shown was rewritten"
+    out = client.get(f"/api/v1/deliverables/{row['id']}/export", headers=H["one"], params={"format": "md"})
+    assert out.status_code == 200 and out.headers.get("X-Ask-Now-Refused") == "true", out.status_code
+    assert "> NOTE: " in out.text and said["said"][:60] in out.text and row["content"] in out.text, out.text[:300]
+    assert dl._STORE.read_bytes() == before, "the stored row was changed"
+
+    #  L7 the pages
+    panel = (root / "apps/workstation-superapp/src/components/organism/AgentHubPanel.tsx").read_text(encoding="utf-8")
+    for needle in ("d.delivered_basis", "listed.messages_basis", "listed.work_orders_basis", "agents.registrations_basis",
+                   'data-testid="hub-messages-withheld"', 'data-testid="hub-handoffs-withheld"',
+                   'data-testid="hub-registered-withheld"'):
+        assert needle in panel, needle
+    hz = (root / "apps/workstation-superapp/src/pages/governance/HorizonCompanion.tsx").read_text(encoding="utf-8")
+    assert "d.records_basis" in hz and 'data-testid="companion-records-withheld"' in hz
+    for t in ("components/organism/AgentHubPanel.withheld.test.tsx", "pages/governance/HorizonCompanion.requests.test.tsx"):
+        assert (root / "apps/workstation-superapp/src" / t).is_file(), t
+

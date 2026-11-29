@@ -339,6 +339,7 @@ def evidence_graph(user: dict | None = Depends(get_current_user)):
     own intents, which the gate records naming them)."""
     from agentic_core.auth.core import auth_enabled
     everyone = user_can_access(user, None)
+    _walked1752: dict = {}           # W1752 (FU-2021) - a person's walk is capped; the answer says where it stopped
     try:
         from agentic_core.gaas.v5 import UEGLogger
         ueg = UEGLogger()
@@ -346,7 +347,7 @@ def evidence_graph(user: dict | None = Depends(get_current_user)):
             nodes = ueg.recent(40)
         else:
             from agentic_core.api.constitutional_gaas import _callers_events
-            nodes = _callers_events(ueg._read().get("nodes") or [], user, 40)
+            nodes = _callers_events(ueg._read().get("nodes") or [], user, 40, _walked1752)
     except Exception:
         nodes = []
     graph_nodes = [{"id": n["id"], "type": n.get("data", {}).get("type", "event"),
@@ -359,6 +360,9 @@ def evidence_graph(user: dict | None = Depends(get_current_user)):
         out["nodes_basis"] = ("every event: an administrator reads the whole ledger" if everyone else
                               "the events that name an entity of yours, and those the server stamped as asked for by "
                               "you, an edge only where one is the next link of the other in the chain")
+        if _walked1752.get("stopped"):      # W1752 - said when the cap stopped the walk
+            from agentic_core.api.constitutional_gaas import walked_basis
+            out["read_basis"] = walked_basis(_walked1752["total"], _walked1752["walked"])
     return out
 
 

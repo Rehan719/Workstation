@@ -56,6 +56,7 @@ interface IntentRecord {
 
 interface Records {
   records: IntentRecord[];
+  records_basis?: string;   // W1752 (FU-2038) - with sign-in on, whose requests are listed
   total: number;
   not_compressed: number;
   observed_not_enforced: number;
@@ -213,11 +214,17 @@ export const HorizonCompanion: React.FC = () => {
       )}
       {!err && !d && <p className="text-slate-500 font-bold animate-pulse">Reading the records…</p>}
 
-      {d && d.records.length === 0 && (
+      {/* W1752 (FU-2038) - with sign-in on, an empty list is the reader's own: other accounts' requests are not shown
+          to them, said in the route's words, never as none recorded */}
+      {d && d.records.length === 0 && (typeof d.records_basis === 'string' && d.records_basis.trim() ? (
+        <p data-testid="companion-records-withheld" className="text-slate-400 font-bold">
+          {`None of the requests listed for you: ${d.records_basis}. Other accounts' requests are not shown to you, so this does not say that none were recorded.`}
+        </p>
+      ) : (
         <p className="text-slate-400 font-bold">
           No request has been recorded yet. That is not the same as none having been made.
         </p>
-      )}
+      ))}
 
       {d && d.records.map(r => (
         <article

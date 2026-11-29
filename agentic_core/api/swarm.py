@@ -605,6 +605,34 @@ async def accept_delivery(run_id: str, req: AcceptDeliveryRequest,
 #  fabric's preview projects the cascade's grant from it, so the preview cannot project a formula the run does not use.
 _DEFAULT_CSUITE = ["CSO", "CFO", "CTO", "COO", "CLO"]
 
+#  W1752 (FU-2044) - WHOSE CASCADE A ROUTE RUNS IN CODE. An entity's repository cascade (vsb.run_repo_cascade), a
+#  contract delivery (economy.deliver_contract) and a composition's org cascade (resource_fabric.run_composition) call
+#  cascade_orchestration holding the signed-in person, and pass no user (W829: a call from code is read as nobody, so
+#  no access check is skipped or widened). Each now names that person for the ledger write only, through this context
+#  variable, set around the call by cascade_for(user): a value no HTTP request can set, and a call the test doubles
+#  that stand in for cascade_orchestration(req) take unchanged. The event is stamped as that person's (actor_verified),
+#  read back to them and to an administrator; a cascade that holds no person says "in-process, no account".
+import contextlib as _ctx1752
+import contextvars as _cv1752
+_CASCADE_FOR1752: "_cv1752.ContextVar[Optional[dict]]" = _cv1752.ContextVar("w1752_cascade_for", default=None)
+
+
+def _auth1752() -> bool:
+    from agentic_core.auth.core import auth_enabled
+    return auth_enabled()
+NO_ACCOUNT1752 = "in-process, no account"
+
+
+@_ctx1752.contextmanager
+def cascade_for(user):
+    """W1752 - name `user` (a signed-in person's record, or anything else for none) as whose cascade the calls inside
+    this block write to the provenance ledger."""
+    tok = _CASCADE_FOR1752.set(user if isinstance(user, dict) else None)
+    try:
+        yield
+    finally:
+        _CASCADE_FOR1752.reset(tok)
+
 
 def cascade_demand(csuite_roles, coe_specialisms) -> tuple:
     """(roles, demand_nodes, requested_parallel) for a cascade asked for these C-Suite roles and CoE specialisms."""
@@ -1358,7 +1386,8 @@ async def cascade_orchestration(req: CascadeRequest,
     try:
         from agentic_core.ueg.registry import ueg_ledger
         from agentic_core.api.ueg import account_to_stamp
-        _for1705 = account_to_stamp(user if isinstance(user, dict) else None)
+        #  W1752 (FU-2044) - a cascade a route runs in code is stamped on the person that route holds (cascade_for)
+        _for1705 = account_to_stamp(user if isinstance(user, dict) else _CASCADE_FOR1752.get())
         ueg_hash = await ueg_ledger.log_event("org_cascade", {**_reply_evidence(provenance['served_by']), 
             "run_id": run_id, "mission": req.mission[:200], "domain": req.domain,
             "tiers": ["chief", "board", "ceo", "csuite", "coe", "bto", "build_to_order"],
@@ -1371,7 +1400,7 @@ async def cascade_orchestration(req: CascadeRequest,
             "compliance_overall": (quality.get("compliance") or {}).get("overall"),   # §11 (W287)
             "fabric_requisitioned": [f["resource"] for f in fabric_requisitions],
         }, **({"actor": _for1705, "actor_verified": True, "actor_process": "AI CEO"} if _for1705
-              else {"actor": "AI CEO"}))
+              else {"actor": "AI CEO", **({"actor_process": NO_ACCOUNT1752} if _auth1752() else {})}))
     except Exception:
         pass
 

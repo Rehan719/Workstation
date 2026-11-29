@@ -608,6 +608,14 @@
    "literal": "applied",
    "occurrences": 1,
    "reason": "said after the setting is written to the store; a failed write is a 503 that leaves the store as it was"
+  },
+  {
+   "file": "agentic_core/api/constitutional_gaas.py",
+   "function": "gaas_breaker_reset",
+   "key": "status",
+   "literal": "not_reset",
+   "occurrences": 1,
+   "reason": "said only when the account the administrator names holds no breaker in this server (it has not intercepted since the server started), before anything is touched; nothing was reset, and the answer says so (W1752, FU-2045)"
   }
  ]
 }

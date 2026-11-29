@@ -4132,7 +4132,7 @@ async def run_repo_cascade(vsb_id: str, req: RepoCascadeRequest, user: dict | No
         stored = json.loads(casc_path.read_text(encoding="utf-8"))
     except Exception:
         stored = {}
-    from agentic_core.api.swarm import CascadeRequest, cascade_orchestration, _AGENTS
+    from agentic_core.api.swarm import CascadeRequest, cascade_orchestration, _AGENTS, cascade_for as _for1752
     # §13 (W319) — the STORED cascade configuration is genuinely EXECUTED, not discarded: the
     # entity's own swarm design (its specialist C-Suite + CoE specialisms from cascades.json)
     # shapes the org cascade that re-runs — 'reconfigurable, re-runnable' is true on the re-run leg.
@@ -4142,12 +4142,13 @@ async def run_repo_cascade(vsb_id: str, req: RepoCascadeRequest, user: dict | No
     #  W628 (FU-520) - the founder's problem travels with the run (the W434 lesson): the default mission named
     #  only the enterprise, so 23 floor calls reasoned about a sentence and not about bees
     _problem = str(vsb.get("challenge") or vsb.get("problem") or "").strip()
-    run = await cascade_orchestration(CascadeRequest(
-        mission=req.mission or (f"Operate and advance {vsb.get('name')} per its living plan"
-                                + (f" — for the problem it was founded on: {_problem[:400]}" if _problem else "")),
-        domain=vsb.get("domain", "enterprise"),
-        csuite_roles=_csuite, coe_specialisms=_coe,
-        scope=vsb_id, objective_id=req.objective_id))
+    with _for1752(user):          # W1752 (FU-2044) - the ledger's event is the signed-in person's
+        run = await cascade_orchestration(CascadeRequest(
+            mission=req.mission or (f"Operate and advance {vsb.get('name')} per its living plan"
+                                    + (f" — for the problem it was founded on: {_problem[:400]}" if _problem else "")),
+            domain=vsb.get("domain", "enterprise"),
+            csuite_roles=_csuite, coe_specialisms=_coe,
+            scope=vsb_id, objective_id=req.objective_id))
     summary = {**_reply_evidence((run.get('ai_provenance') or {}).get('served_by')), 
         "run_id": run.get("run_id"), "mission": run.get("mission"),
         "stored_config_applied": {"csuite_roles": _csuite, "coe_specialisms": _coe,

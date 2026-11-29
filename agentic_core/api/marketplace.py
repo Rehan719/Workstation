@@ -570,8 +570,21 @@ async def list_entity_products(vsb_id: str,
 
 
 @router.get("/api/v1/marketplace/listings/{listing_id}")
-async def get_listing(listing_id: str) -> dict:
-    return _load(listing_id).model_dump()
+async def get_listing(listing_id: str, user: dict | None = Depends(get_current_user)) -> dict:
+    """W1751 (FU-1982) - a listing the marketplace does not advertise (a draft, one retired to draft so its receipts
+    keep resolving, or one held by the section 11 screen) is its maker's: with sign-in on, anyone else asking for it by
+    its id is answered as for an id that names no listing (the one answer of W1075's rule); an administrator reaches
+    every one. An advertised listing is read by everyone, as the list gives it."""
+    if user is not None and not isinstance(user, dict):
+        user = None
+    listing = _load(listing_id)
+    if listing.status in _NOT_ADVERTISED and not user_can_access(user, listing.creator_id):
+        raise HTTPException(status_code=404, detail=f"Listing {listing_id} not found")
+    return listing.model_dump()
+
+
+#  W1751 - the statuses the public list leaves out (draft, held), so a read by id answers them to their maker only
+_NOT_ADVERTISED = ("draft", "held")
 
 
 @router.patch("/api/v1/marketplace/listings/{listing_id}")
@@ -683,6 +696,11 @@ async def purchase_listing(listing_id: str, req: PurchaseRequest,
     from agentic_core.auth.core import request_owner_id
     req.user_id = request_owner_id(user if isinstance(user, dict) else None, req.user_id)
     listing = _load(listing_id)
+    #  M17 review 1 (W1751, FU-1982) - a draft or held listing is its maker's: anyone else buying it by its id was told
+    #  it exists and what it is (409 "Listing is draft" or "held"); now answered as for an id that names no listing
+    _buyer1751 = user if isinstance(user, dict) else None
+    if listing.status in _NOT_ADVERTISED and not user_can_access(_buyer1751, listing.creator_id):
+        raise HTTPException(status_code=404, detail=f"Listing {listing_id} not found")
     if listing.status == "sold_out":
         raise HTTPException(status_code=409, detail="Listing is sold out")
     if listing.status == "held":   # §11 (W322) — a FAIL-screened listing is not purchasable
@@ -707,6 +725,8 @@ async def purchase_listing(listing_id: str, req: PurchaseRequest,
         # W348 — the listing is RELOADED inside the lock: each racer otherwise increments its own
         # stale pre-lock copy's sales_count and the last writer wins (audit: 4 recorded of 11).
         listing = _load(listing_id)
+        if listing.status in _NOT_ADVERTISED and not user_can_access(_buyer1751, listing.creator_id):
+            raise HTTPException(status_code=404, detail=f"Listing {listing_id} not found")   # M17 review 1
         if listing.status == "sold_out":
             raise HTTPException(status_code=409, detail="Listing is sold out")
         if listing.status == "held":

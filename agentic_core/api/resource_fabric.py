@@ -1734,6 +1734,25 @@ for _rid815, _ri815 in RUNS_INSTEAD.items():
         _BY_ID[_rid815]["runs_instead_basis"] = _ri815["basis"]
 
 
+def _composer1752() -> Optional[Dict[str, Any]]:
+    """W1751, W1752 (FU-2035, FU-2044, FU-2045) - THE PERSON COMPOSING, as the server read their sign-in. The handlers
+    below run in process and are handed no caller; with sign-in on, the account the request layer resolved from the
+    bearer token (_ai_provenance.request_user, set once per request by app_mvp's middleware, never from a field a
+    request carries) is read from the accounts store here, so the fund resource reads that person's own portfolio and
+    the gate requisition is recorded as theirs and trips their breaker only. None with sign-in off, or for a run that
+    holds no request (the heartbeat's), or when the account cannot be read: then nothing of anyone's is read for it."""
+    try:
+        from agentic_core.auth.core import auth_enabled, _get_user
+        from agentic_core.api._ai_provenance import request_user
+        if not auth_enabled():
+            return None
+        name = request_user()
+        u = _get_user(name) if name else None
+        return dict(u, username=name) if isinstance(u, dict) else None
+    except Exception:                    # noqa: BLE001 - an unread account is no account: nothing is read for it
+        return None
+
+
 async def _run_real_resource_handler(rid: str, config: dict, objective: str, domain: str) -> Optional[Dict[str, Any]]:
     """§7 deep integration — invoke a composed resource's REAL endpoint logic (not a prompt approximation),
     built from the user's reconfigured params, so a committed composition runs the ACTUAL engines/resources.
@@ -1886,9 +1905,12 @@ async def _run_real_resource_handler(rid: str, config: dict, objective: str, dom
         #   which is the genuine, appropriate behaviour of a governance gate).
         if rid == "gaas_v5":
             from agentic_core.api.constitutional_gaas import gaas_intercept, InterceptRequest
+            #  W1752 (FU-2044, FU-2045) - the requisition is the composing person's: recorded as theirs, and a trip
+            #  halts only their own breaker; none composing (sign-in off, the heartbeat) is the platform's, as before
             res = await gaas_intercept(InterceptRequest(
                 action_type=str(cfg.get("action_type") or "fabric.composition"),
-                payload={"objective": objective, "domain": domain}, proposed_output=objective[:500]))
+                payload={"objective": objective, "domain": domain}, proposed_output=objective[:500]),
+                user=_composer1752())
             keep = {k: res.get(k) for k in ("status", "allowed", "decision", "verdict", "ueg_hash", "escalated")
                     if isinstance(res, dict) and k in res}
             return {"resource": "gaas_v5", "ran": "/api/v1/gaas/intercept", **keep,
@@ -1942,15 +1964,30 @@ async def _run_real_resource_handler(rid: str, config: dict, objective: str, dom
         #   proliferation): live treasury · the genuine tiered-governance verdict for the objective · the
         #   real Products Catalogue (matched to the objective) · a real Build-to-Order blueprint.
         if rid == "capital_fund":
+            #  W1751 (FU-2035) - THE FUND'S TOTALS, AND THE PORTFOLIO ONLY AS THE PERSON COMPOSING. The portfolio was read
+            #  as no account, so by_domain summed every allocation's domain word, whoever asked for it, into what a
+            #  composition returned. With sign-in on it is read as the composer (W1701's own scope: their allocations
+            #  only), and not at all for a run that holds no person; with sign-in off, as before (one person's fund).
             from agentic_core.api.capital_fund import fund_status, fund_portfolio
-            s = await fund_status(); p = await fund_portfolio()
+            from agentic_core.auth.core import auth_enabled as _signed1751
+            _by1751 = _composer1752()
+            s = await fund_status(user=_by1751)
+            p = (await fund_portfolio(user=_by1751)) if (_by1751 is not None or not _signed1751()) else None
+            _fig1751 = {"available": s.get("available"), "allocated": s.get("allocated"),
+                        "utilisation_pct": s.get("utilisation_pct")}
+            if p is not None:
+                _fig1751["by_domain"] = p.get("by_domain")
             return {"resource": "capital_fund", "ran": "/api/v1/fund/status",
                     "total_capital": s.get("total_capital"), "available": s.get("available"),
                     "allocated": s.get("allocated"), "utilisation_pct": s.get("utilisation_pct"),
-                    "fund_health": s.get("fund_health"), "allocation_count": p.get("allocation_count"),
-                    "output": json.dumps({"available": s.get("available"), "allocated": s.get("allocated"),
-                                          "utilisation_pct": s.get("utilisation_pct"), "by_domain": p.get("by_domain")},
-                                         default=str)[:400]}
+                    "fund_health": s.get("fund_health"),
+                    "allocation_count": p.get("allocation_count") if p is not None else None,
+                    **({"portfolio_basis": ("the fund's figures are the whole fund's; the allocations counted and "
+                                            "summed by domain are yours only, as the server read your sign-in"
+                                            if _by1751 is not None else
+                                            "the fund's figures are the whole fund's; no person composed this run, so "
+                                            "no allocation is counted or summed for it")} if _signed1751() else {}),
+                    "output": json.dumps(_fig1751, default=str)[:400]}
         if rid == "change_control":
             # the REAL tiered-governance verdict for the objective (classification + the live organism gate),
             #   WITHOUT persisting a change record (no proliferation on every composition run).
@@ -3098,7 +3135,7 @@ async def run_composition(cid: str, req: RunCompositionRequest,
     org_r = next((r for r in comp.get("resources", []) if r["id"] == "vsb_org_swarm"), None)
     if org_r:
         try:
-            from agentic_core.api.swarm import cascade_orchestration, CascadeRequest
+            from agentic_core.api.swarm import cascade_orchestration, CascadeRequest, cascade_for as _for1752
             # §5/§7 (W495, FU-123, S4.8) — this used the RAW effective config, so the registry's own
             # example placeholder ("e.g. CSO,CFO,CTO,COO,CLO,Forecasting,Policy") was parsed as the
             # user's design: the "e.g. CSO" fragment was silently discarded and the remaining six were
@@ -3109,11 +3146,12 @@ async def run_composition(cid: str, req: RunCompositionRequest,
             _declared_org = (_BY_ID.get(org_r["id"]) or {}).get("reconfigurable_params") or {}
             cfg = {k: v for k, v in _eff_cfg(org_r).items() if v != _declared_org.get(k)}
             def _csv(v): return [s.strip() for s in str(v).replace(";", ",").split(",") if s.strip()]
-            casc = await cascade_orchestration(CascadeRequest(
-                mission=objective, domain=(comp.get("usage_area") or "general"),
-                csuite_roles=_csv(cfg.get("csuite_roles", "")),
-                coe_specialisms=_csv(cfg.get("coe_specialisms", "")),
-            ))
+            with _for1752(user):  # W1752 (FU-2044) - the ledger's event is the signed-in person's
+                casc = await cascade_orchestration(CascadeRequest(
+                    mission=objective, domain=(comp.get("usage_area") or "general"),
+                    csuite_roles=_csv(cfg.get("csuite_roles", "")),
+                    coe_specialisms=_csv(cfg.get("coe_specialisms", "")),
+                ))
             org_cascade = {
                 "ran": "real §5 Chief→Build-to-Order cascade",
                 "run_id": casc.get("run_id"),
