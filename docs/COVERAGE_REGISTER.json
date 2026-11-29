@@ -427,7 +427,7 @@
    "subject": "An early warning score from recorded observations",
    "nation": "England",
    "state": "arithmetic",
-   "today": "the score, its band and its components are computed from the published table; missing and implausible readings are said",
+   "today": "the score, its band and its components are computed from the published table; missing and implausible readings are said; nothing is composed: the text is typed lines only, the emergency line first, the chart's response wording and the acknowledgement, and an entry that is not a score is refused with its own form's route (W1733, merged round M16)",
    "driven_by": "test_w457_care_scoring_computes_both_ways"
   },
   {

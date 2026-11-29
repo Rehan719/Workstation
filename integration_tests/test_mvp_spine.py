@@ -4119,7 +4119,12 @@ def test_domain_tools_reachable_in_house(client, endpoint, payload, result_key):
     body = r.json()
     assert body.get(result_key), f"{endpoint} missing '{result_key}'"
     prov = body.get("ai_provenance") or {}
-    assert prov.get("posture") == "in-house-first"
+    #  CHANGED ON PURPOSE by W1733 (2026-11-29, FU-1886): an answer nothing composed (the risk door's) asked no
+    #  resource, so it states no posture: it says no call served it, and none is external
+    if prov.get("composed") is False:
+        assert prov.get("served_by") == "none"
+    else:
+        assert prov.get("posture") == "in-house-first"
     assert prov.get("is_external") is False
 
 
@@ -10442,12 +10447,13 @@ def test_w457_care_scoring_computes_both_ways(client, monkeypatch):
         "resp_rate": "22", "spo2": "94", "systolic_bp": "105", "pulse": "95", "temp": "38.2", "consciousness": "alert", "oxygen": "air"},
         "clinical_context": "72yo post-op day 2"}).json()
     assert r["score"]["total"] == 6 and r["score"]["band"] == "medium" and "key threshold for urgent response" in r["score_summary"]
-    assert "COMPUTED SCORE" in seen["prompt"] and "do NOT recompute" in seen["prompt"] and "NEWS2 6" in seen["prompt"]
-    assert "## Score Calculation" not in seen["prompt"]              # the AI is no longer asked to compute
-    assert "computed in-house" in r["disclaimer"] and r["ai_provenance"]["served_by"]
+    #  CHANGED ON PURPOSE by W1733 (2026-11-29, FU-1886): no prompt is sent - the score is the answer, and nothing
+    #  narrates it; an entry with no published arithmetic is refused at the risk door with its own form's route
+    assert seen == {}, ("the risk door sent a prompt", seen)
+    assert "computed in-house" in r["disclaimer"] and r["ai_provenance"]["served_by"] == "none"
     assert score_summary(r["score"]).startswith("NEWS2 6 · medium")
-    r2 = client.post("/api/v1/care/risk-assess", json={"tool": "mental_health", "patient_data": {"mood": "low"}}).json()
-    assert r2["score"]["available"] is False and "no published arithmetic" in r2["score"]["note"]
+    r2 = client.post("/api/v1/care/risk-assess", json={"tool": "mental_health", "patient_data": {"mood": "low"}})
+    assert r2.status_code == 409 and "/api/v1/care/care-plan" in r2.json()["detail"], r2.text[:200]
     #  W677 - the retired entry is refused before anything is composed, and the prompt never calls a count a score
     _n_seen = dict(seen)
     r3 = client.post("/api/v1/care/risk-assess", json={"tool": "falls_risk", "patient_data": {"falls_history": "yes", "age": 70}})
@@ -49686,6 +49692,11 @@ def test_w642_a_floor_served_tool_does_not_disclaim_as_if_a_model_wrote_it(clien
         monkeypatch.undo()
         _d = _j.get("disclaimer") or ""
         assert _safety in _d and FLOOR_DISCLAIMER not in _d, ("a model-served tool carries the floor's disclaimer", _path, _d)
+        #  CHANGED ON PURPOSE by W1733 (2026-11-29, FU-1886): the risk door composes nothing, so with a model or
+        #  without one its disclaimer says nothing was composed and makes no AI claim
+        if _j.get("composed") is False:
+            assert "nothing was composed" in _d and not any(_c in _d for _c in _AI_CLAIM), (_path, _d)
+            continue
         if _mod == "religion":
             #  RETARGETED (REL): with nobody on the roster the model's answer is WITHHELD, so the disclaimer
             #  makes no AI claim over it - it says the answer is withheld. The approved state, where the claim
@@ -54316,14 +54327,15 @@ def test_p3a_r1_a_refusal_or_a_count_says_what_happened(client, monkeypatch):
     assert _draft({"parties": {}}) is None, ("nothing was typed and the call says something was", _said)
     assert _draft({"parties": {"party_a": {"nested": "object"}}}) is None, ("a nested object was stringified", _said)
 
-    def _risk(body):
-        assert client.post("/api/v1/care/risk-assess", json={"tool": "mental_health", **body}).status_code == 200
-        return _said["care"]
-    assert _risk({"patient_data": {"mood": "low", "sleep_hours": 4, "consented": True, "history": {"a": 1}}}) == (
-        "mood: low" + chr(10) + "sleep_hours: 4"), ("the recorded observations did not reach the call", _said)
-    assert _risk({"patient_data": {"mood": "low"}, "clinical_context": "post-op day 2"}) == (
-        "post-op day 2" + chr(10) + "mood: low"), _said
-    assert _risk({"patient_data": {}}) is None, ("nothing was recorded and the call says something was", _said)
+    #  CHANGED ON PURPOSE by W1733 (2026-11-29, FU-1886): the risk narrative is gone - the risk door computes and
+    #  composes nothing, and refuses an entry that is not a score - so nothing a person typed reaches any call there
+    def _risk(tool, body):
+        _said.pop("care", None)
+        r = client.post("/api/v1/care/risk-assess", json={"tool": tool, **body})
+        return r.status_code, _said.get("care", "<no call>")
+    assert _risk("mental_health", {"patient_data": {"mood": "low", "sleep_hours": 4}}) == (409, "<no call>"), _said
+    assert _risk("news2", {"patient_data": {"resp_rate": 18}, "clinical_context": "post-op day 2"}) == (
+        200, "<no call>"), _said
     monkeypatch.undo()
 
     # -- 10. v13 R6[5] THE IMMUNE DOCSTRING names only writers that exist (a source leg: nothing to drive) ---
@@ -62119,8 +62131,11 @@ def test_care_the_falls_count_is_retired_and_the_safeguarding_form_is_the_adult_
     assert "DRAFT" in _h["disclaimer"] and "not been reviewed" in _h["disclaimer"] and "not been sent" in _h["disclaimer"], _h.get("disclaimer")
     client.post("/api/v1/care/care-plan", json={"care_needs": ["w-care mobility"]})
     # 5. EVERY CARE PROMPT AS SENT claims no role and asks for no contacts
+    #  CHANGED ON PURPOSE by W1733 (2026-11-29, FU-1886): the risk door composes nothing, so it sends no prompt at all
+    _n5 = len(_sent)
     client.post("/api/v1/care/risk-assess", json={"tool": "news2", "patient_data": {"respiratory_rate": 25}})
-    assert {"care_safeguarding", "care_handover", "care_planner", "care_risk_assess"} <= {a for a, _ in _sent}, {a for a, _ in _sent}
+    assert len(_sent) == _n5, "the risk door sent a prompt"
+    assert {"care_safeguarding", "care_handover", "care_planner"} <= {a for a, _ in _sent}, {a for a, _ in _sent}
     for _agent, _p in _sent:
         for _banned in ("you are a", "registered nurse", "experienced clinician", "experienced adult safeguarding lead", "specialist supporting", "placeholders"):
             assert _banned not in _p.lower(), (_agent, _banned, _p[:160])
@@ -63677,7 +63692,9 @@ def test_w690_the_review_records_are_on_the_governance_page_and_every_sentence_i
     #  W691 - whether the reviewing agent is calibrated is no longer the page's to say at all: the tick is gone,
     #  the agent is named, and the server reads its calibration from its recorded run
     assert "agent_calibrated" not in panel and "checkbox" not in panel, "the page still lets a person tick an agent as calibrated"
-    assert "fields: ['agent', 'checklist', 'tool_version', 'sources_read', 'model', 'could_not_check']" in panel
+    #  CHANGED ON PURPOSE by W1759 (2026-11-29, FU-1899): the agent form asks for the build too, since a review counts
+    #  only by the model and build of the run that calibrated its agent (W1195c)
+    assert "fields: ['agent', 'checklist', 'tool_version', 'sources_read', 'model', 'build', 'could_not_check']" in panel
     #  the page words no verdict of its own (read with comments removed)
     import re as _re
     shown = _slash_star_restored(_re.sub(r"//[^\n]*|\{/\*.*?\*/\}", "", _slash_star_masked(panel), flags=_re.S)).lower()
@@ -72645,7 +72662,10 @@ def test_w825_the_law_and_care_selects_read_the_api_lists_and_the_employment_tab
     assert 'data-testid="law-templates-held"' in law and "{templatesHeld!.reason}" in law, "the held template is not said"
 
     tools = client.get("/api/v1/care/tools").json()["tools"]
-    runnable = {x["id"] for x in tools if x.get("type") not in ("withheld", "retired")}
+    #  CHANGED ON PURPOSE by W1733 (2026-11-29, FU-1886): each entry goes to its own door, and the risk select
+    #  offers what the catalogue says is used through the risk door
+    runnable = {x["id"] for x in tools if x.get("door") == "/api/v1/care/risk-assess"}
+    assert runnable == {"news2"}, runnable
     care = _page("CareHub.tsx")
     m = _re.search(r"name: 'tool', label: '[^']*', type: 'select', options: \[([^\]]*)\]", care)
     assert m, "the Care tool select is not where this guard reads it"
@@ -74693,8 +74713,6 @@ def test_w859_the_care_tools_hand_what_the_person_recorded_over_as_material_and_
     cases = [
         ("/api/v1/care/care-plan", {"patient_profile": {"age": "W859AGE" + inj}, "care_needs": ["W859NEED" + inj]},
          "care_planner", ["W859AGE", "W859NEED"]),
-        ("/api/v1/care/risk-assess", {"tool": "news2", "patient_data": {"respiration_rate": 18},
-                                      "clinical_context": "W859CTX" + inj}, "care_risk_assess", ["W859CTX"]),
         ("/api/v1/care/safeguarding", {"concern": "W859CONCERN" + inj, "person_context": "W859PCTX",
                                        "concern_about": "an adult"},
          "care_safeguarding", ["W859CONCERN", "W859PCTX"]),
@@ -74711,10 +74729,12 @@ def test_w859_the_care_tools_hand_what_the_person_recorded_over_as_material_and_
         assert k.get("material_label") == "CARE RECORD" and k.get("material_limit") == _ca859.CARE_MATERIAL_LIMIT
         for w in words:
             assert w not in p and w in k["material"], (path, w)
-    risk_prompt = [s for s in seen if s[1] == "care_risk_assess"][0][0]
-    assert "COMPUTED SCORE" in risk_prompt and "respiration_rate" not in risk_prompt, (
-        "the computed score left the instruction, or the recorded observations are still in it")
-    assert "respiration_rate: 18" in [s for s in seen if s[1] == "care_risk_assess"][0][2]["material"]
+    #  CHANGED ON PURPOSE by W1733 (2026-11-29, FU-1886): the risk door composes nothing, so it sends no instruction
+    #  and no material: what the person recorded reaches no call there
+    _r859 = client.post("/api/v1/care/risk-assess", json={"tool": "news2", "patient_data": {"respiration_rate": 18},
+                                                      "clinical_context": "W859CTX" + inj})
+    assert _r859.status_code == 200 and not [s for s in seen if s[1] == "care_risk_assess"], seen[-1:]
+    assert "W859CTX" not in _r859.text
 
     monkeypatch.setattr(_ca859, "ai_text", real)
     long_sit = "Breathing settled after the nebuliser; observations every hour overnight. " * 200
@@ -78849,7 +78869,9 @@ def test_w921_p515_clause2_an_agents_review_counts_only_as_a_whole_record(client
     #  the page asks for the version and sends one source per line, as register id, page and date read
     page = (pathlib.Path(__file__).resolve().parents[1]
             / "apps/workstation-superapp/src/pages/governance/ReviewRecords.tsx").read_text(encoding="utf-8")
-    assert "fields: ['agent', 'checklist', 'tool_version', 'sources_read', 'model', 'could_not_check']" in page
+    #  CHANGED ON PURPOSE by W1759 (2026-11-29, FU-1899): the agent form asks for the build too, since a review counts
+    #  only by the model and build of the run that calibrated its agent (W1195c)
+    assert "fields: ['agent', 'checklist', 'tool_version', 'sources_read', 'model', 'build', 'could_not_check']" in page
     assert "const [source, page, read_on] = l.split('|').map(s => s.trim());" in page
     assert "return { source, page, read_on };" in page and "<textarea" in page
 
@@ -79019,6 +79041,11 @@ def test_w925_p515_release_both_options_are_shown_where_a_tool_is_offered_before
                 passed = {c.args[1].value for c in ast.walk(fn) if isinstance(c, ast.Call)
                           and getattr(c.func, "id", "") in ("ai_text", "_ai_text") and len(c.args) > 1
                           and isinstance(c.args[1], ast.Constant)}
+                #  CHANGED ON PURPOSE by W1733 (2026-11-29, FU-1886): a route that composes nothing (the risk
+                #  door) declares its tool too, and says that tool's tier through review_said, which counts here
+                passed = passed or {c.args[0].value for c in ast.walk(fn) if isinstance(c, ast.Call)
+                                    and getattr(c.func, "id", "") == "review_said" and c.args
+                                    and isinstance(c.args[0], ast.Constant)}
                 extra = next((k.value for k in deco.keywords if k.arg == "openapi_extra"), None)
                 said = None
                 if isinstance(extra, ast.Dict):
@@ -81064,8 +81091,10 @@ def test_w952_fu1189_nothing_a_person_types_into_a_domain_tool_is_stored_before_
     tag = uuid.uuid4().hex[:8]
     probes = {f"W952P{tag}{i}" for i in range(5)}
     calls = [
+        #  CHANGED ON PURPOSE by W1733 (2026-11-29, FU-1886): the risk door composes nothing, so it makes no call
+        #  and nothing is logged for it (None below); what it was sent is still searched for in every store
         ("/api/v1/care/risk-assess", {"tool": "news2", "patient_data": {"resp_rate": "18"},
-                                      "clinical_context": f"W952P{tag}0"}, "care_risk_assess"),
+                                      "clinical_context": f"W952P{tag}0"}, None),
         ("/api/v1/care/handover", {"patient_summary": f"W952P{tag}1", "current_situation": "w952 stable"}, "care_handover"),
         ("/api/v1/education/feedback", {"student_work": f"W952P{tag}2 an essay on rivers", "task": "w952 explain",
                                         "subject": "Geography"}, "education_feedback"),
@@ -81095,6 +81124,8 @@ def test_w952_fu1189_nothing_a_person_types_into_a_domain_tool_is_stored_before_
     rows = con.execute("SELECT agent, user_query, ai_response FROM logs ORDER BY rowid DESC LIMIT 40").fetchall()
     con.close()
     for _url, _body, agent in calls:
+        if agent is None:
+            continue
         mine = [r for r in rows if r[0] == agent]
         assert mine and mine[0][1].startswith("[NOT KEPT: ") and mine[0][2].startswith("[NOT KEPT: "), (agent, mine[:1])
         assert _gw.NOT_KEPT_BASIS in mine[0][1]
@@ -91059,9 +91090,10 @@ def test_w1098_fu1275_the_early_warning_score_gives_its_owners_acknowledgement_w
         r = client.post("/api/v1/care/risk-assess", json={"tool": "news2", "patient_data": data})
         assert r.status_code == 200, r.text[:200]
         assert r.json()["score"].get("acknowledgement") == ack, (data, r.json()["score"].get("acknowledgement"))
+    #  CHANGED ON PURPOSE by W1733 (2026-11-29, FU-1886): the frames are refused at the risk door with their own form's route
     for tool in ("mental_health", "dementia_care", "discharge"):
         r = client.post("/api/v1/care/risk-assess", json={"tool": tool, "patient_data": {"mood": "low"}})
-        assert r.status_code == 200 and "acknowledgement" not in (r.json()["score"] or {}), (tool, r.text[:200])
+        assert r.status_code == 409 and "acknowledgement" not in r.text and "care-plan" in r.text, (tool, r.text[:200])
     reg = {row["id"]: row for row in json.loads((root / "docs" / "SOURCES.json").read_text(encoding="utf-8"))["rows"]}
     assert "acknowledgement is given" in reg["rcp-news2"]["says"], "the terms the acknowledgement answers are not held"
     pages = root / "apps" / "workstation-superapp" / "src" / "pages" / "domains"
@@ -91219,7 +91251,8 @@ def test_w1100_fu1054_the_care_reviewer_is_a_different_checklist_over_the_source
                                                       "concern_about": "an adult"}),
                        ("/api/v1/care/handover", {"patient_summary": "w-care 84F", "current_situation": "fell at 0300"})):
         assert client.post(path, json=body).status_code == 200, path
-    assert len(composing) == 4
+    #  CHANGED ON PURPOSE by W1733 (2026-11-29, FU-1886): the risk door composes nothing, so three of the four prompt
+    assert len(composing) == 3
     lines = {ln.strip() for p in composing for ln in p.splitlines() if len(ln.strip()) >= 25}
 
     asked = []
@@ -92821,7 +92854,9 @@ def test_w1131_the_local_prompt_names_every_row_waiting_on_the_owner_and_keeps_o
         assert sent, "the summary does not say which rows step 5 carries"
         ids = re.findall(r"FU-\d+", sent.group(1))
         #  W1164 - the rows step 5 names are open ones: four the local session did on 2026-11-20 stood there after
-        assert ids and all(rid in waiting for rid in ids), (ids, waiting)
+        #  CHANGED ON PURPOSE by W1732 (2026-11-29, M16 review 2): step 5 holds FU-1831's step, the Owner's second Care run made
+        #  from this machine, whose row rides P5.15 and is not slotted OWNER
+        assert ids and all(rid in waiting or rid == "FU-1831" for rid in ids), (ids, waiting)
         missing = [rid for rid in ids if not re.search(r"- " + re.escape(rid) + r":", step5)]
         assert missing == [], ("the summary sends a row to step 5 and step 5 has no step for it", missing)
 
@@ -95913,7 +95948,9 @@ def test_w1164_the_owners_ten_decisions_of_2026_11_20_are_recorded_and_the_water
     #  W1696 (2026-11-28), ON PURPOSE: FU-1165 closes in W1696's close step, its step then a settled note
     assert reg["FU-1165"]["status"] == "open" or (reg["FU-1165"]["status"], reg["FU-1165"].get("closed_by")) == (
         "done", "W1696"), (reg["FU-1165"]["status"], reg["FU-1165"].get("closed_by"))
-    assert steps[:1] == (["FU-1165"] if reg["FU-1165"]["status"] == "open" else []), steps
+    #  CHANGED ON PURPOSE by W1732 (2026-11-29, merged round M16): step 5 holds the second Care run's step (FU-1831), so
+    #  with FU-1165 settled the first step is FU-1831's or none
+    assert steps[:1] in ((["FU-1165"],) if reg["FU-1165"]["status"] == "open" else ([], ["FU-1831"])), steps
     assert all(reg[s]["status"] == "open" for s in steps), steps
     assert "register my two ventures, Atmospheric Harvest Solutions and Aerius Energy Harvest, fresh in the new books" \
            in " ".join(step5.split()), "step 5 does not carry the Owner's answer on the two ventures"
@@ -96630,10 +96667,11 @@ def test_w1171_p512_p513_the_education_and_care_forms_keep_nothing_typed_in_the_
         ends = re.findall(r'endpoint="([^"]+)"', page)
         assert len(ends) == 4 and all(e.startswith(prefix) for e in ends), (rel, ends)
         assert page.count("<DomainTool") == len(ends), (rel, "a form on the page that is not the form tool's")
-    for rel in ("agentic_core/api/education.py", "agentic_core/api/care.py"):
+    #  CHANGED ON PURPOSE by W1733 (2026-11-29, FU-1886): the risk door no longer composes, so care.py has three
+    for rel, n in (("agentic_core/api/education.py", 4), ("agentic_core/api/care.py", 3)):
         code = (root / rel).read_text(encoding="utf-8")
         calls, named = code.count("await ai_text("), code.count("user_text=person_said(")
-        assert calls == named == 4, (rel, calls, named, "a composing call that names no person's words")
+        assert calls == named == n, (rel, calls, named, "a composing call that names no person's words")
 
     #  3. the rendered tests
     spec = (src / "components/DomainTool.test.tsx").read_text(encoding="utf-8")
@@ -97258,7 +97296,10 @@ def test_w1180_fu1286_is_closed_once_each_of_its_five_places_is_settled():
     #  row is in step 5
     _sum1180 = (flat.split(" in step 5:", 1)[1] if " in step 5:" in flat else
                 flat.split("No row is in step 5 now:", 1)[1])
-    assert (re.search(r"The rows? in step 5: FU-1165", flat) or ("No row is in step 5 now:" in flat and (
+    #  CHANGED ON PURPOSE by W1732 (2026-11-29, M16 review 2): with FU-1165 closed, the summary names FU-1831, whose step W1732
+    #  put in step 5
+    assert (re.search(r"The rows? in step 5: FU-1165", flat) or (("No row is in step 5 now:" in flat
+             or "The row in step 5: FU-1831, a step there (W1732)." in flat) and (
         reg["FU-1165"]["status"], reg["FU-1165"].get("closed_by")) == ("done", "W1696"))) and (
         "FU-1286" not in _sum1180.split(".", 1)[0])
     assert ("**Settled on 2026-11-20:** the five places that named your Windows home folder (FU-1286, closed W1180)"
@@ -98782,8 +98823,10 @@ def test_w1188_fu1054_is_closed_on_the_care_reviewers_first_run_and_what_it_miss
     _open1165 = reg["FU-1165"]["status"] == "open"
     assert _open1165 or (reg["FU-1165"]["status"], reg["FU-1165"].get("closed_by")) == ("done", "W1696"), (
         reg["FU-1165"]["status"], reg["FU-1165"].get("closed_by"))
-    assert "   - FU-1054:" not in step5 and re.findall(r"^   - (FU-\d+):", step5, re.M)[:1] == (
-        ["FU-1165"] if _open1165 else []), step5[:300]
+    #  CHANGED ON PURPOSE by W1732 (2026-11-29, merged round M16): step 5 holds the second Care run's step (FU-1831), so
+    #  with FU-1165 settled the first step is FU-1831's or none
+    assert "   - FU-1054:" not in step5 and re.findall(r"^   - (FU-\d+):", step5, re.M)[:1] in (
+        (["FU-1165"],) if _open1165 else ([], ["FU-1831"])), step5[:300]
     flat = " ".join(notes.split())
     for said in ("(FU-1054's step here was done on 2026-11-21 and the row is closed (W1188): the run, cal-8c7430765c, "
                  f"was committed from this machine (c657e2a7) and merged in the cloud session at {MERGE}.",
@@ -98791,7 +98834,8 @@ def test_w1188_fu1054_is_closed_on_the_care_reviewers_first_run_and_what_it_miss
                  "stays uncalibrated.",
                  f"what it missed is {miss['id']}: the cloud session makes its three fixes, and the second run is "
                  "made from this machine before 2027-01-10, with a larger local model, as I ruled that afternoon.)",  # W1190
-                 " in step 5: FU-1165" if _open1165 else "No row is in step 5 now:",   # W1192, W1234; W1696
+                 #  CHANGED ON PURPOSE by W1732 (2026-11-29, M16 review 2): FU-1831's step is in step 5
+                 " in step 5: FU-1165" if _open1165 else "The row in step 5: FU-1831, a step there (W1732).",  # W1192, W1234; W1696
                  "**Settled on 2026-11-21:** the Care reviewer's first calibration run (FU-1054, closed W1188), made on "
                  "your machine through the agent's own door with the local model (llama3.2): run cal-8c7430765c left "
                  f"five cases unanswered, caught {s['caught']} of {s['planted_cases']} planted cases and raised "
@@ -100305,7 +100349,9 @@ def test_w1192_the_owners_twenty_decisions_of_2026_11_22_are_recorded_where_the_
     _open1165 = reg["FU-1165"]["status"] == "open"
     assert _open1165 or (reg["FU-1165"]["status"], reg["FU-1165"].get("closed_by")) == ("done", "W1696"), (
         reg["FU-1165"]["status"], reg["FU-1165"].get("closed_by"))
-    assert steps5[:1] == (["FU-1165"] if _open1165 else []) and (L in steps5) == L_OPEN, steps5     # W1234
+    #  CHANGED ON PURPOSE by W1732 (2026-11-29, merged round M16): step 5 holds the second Care run's step (FU-1831), so
+    #  with FU-1165 settled the first step is FU-1831's or none
+    assert steps5[:1] in ((["FU-1165"],) if _open1165 else ([], ["FU-1831"])) and (L in steps5) == L_OPEN, steps5  # W1234
     step = flat(f"- {L}:" + step5.split(f"   - {L}:", 1)[1].split("\n   (", 1)[0]) if L_OPEN else ""
     no_pronoun(step, "step 5")
     assert not L_OPEN or step == (f"- {L}: as I ruled on 2026-11-22, read your notes on this machine and list each lesson derived since "
@@ -100326,7 +100372,8 @@ def test_w1192_the_owners_twenty_decisions_of_2026_11_22_are_recorded_where_the_
         assert bullet == whole, ("the notes' Still-yours list", bullet[:120])
     yours = flat(yours_raw)
     for s in (f"The rows in step 5: FU-1165 and {L}, each a step there." if L_OPEN else
-              "in step 5: FU-1165" if _open1165 else "No row is in step 5 now:",   # W1696, on purpose
+              #  CHANGED ON PURPOSE by W1732 (2026-11-29, M16 review 2): FU-1831's step is in step 5
+              "in step 5: FU-1165" if _open1165 else "The row in step 5: FU-1831, a step there (W1732).",  # W1696, on purpose
               "release, and where other people's data may be kept. As you ruled on 2026-11-22, it also carries written "
               "questions on the project's licence and title and on the investment-side perimeter, and is to review with "
               "you the data protection impact assessment to be drafted before any health-related wellbeing entry.",
@@ -107444,9 +107491,11 @@ def test_w1193d_the_owners_decisions_of_the_evening_of_2026_11_22_are_recorded_w
         assert len(hits) == 1, ("D6: the notes' line", start, len(hits))
         holds(hits[0], part, f"D6: the notes' {rid} line")
 
+    #  CHANGED ON PURPOSE by W1732 (2026-11-29): FU-1822 is settled and the run's step is in step 5, so the line no
+    #  longer ends by saying the step is not yet there (test_w1732's leg c holds what it says now)
     line("FU-1831", "Your second calibration run of the Care reviewer", "As you ruled on the evening of 2026-11-22, it "
          "also waits for FU-1822 (whether the reviewer may be shown the NEWS2 table), settled first, in 0.5-1 round, "
-         "before 2027-01-10; the run's step is not yet in step 5.")
+         "before 2027-01-10.")
     line("FU-1817", "One solicitor's engagement before anyone but you is invited (FU-1817)", "As you ruled on the "
          "evening of 2026-11-22, two more written questions go to it: the Law page's partnership_deed template, which "
          "stays held meanwhile, and NICE's terms on quoting NG249 1.1.1 verbatim, with nothing changing now.")
@@ -126065,8 +126114,9 @@ def test_w1696_the_owners_two_rulings_of_2026_11_28_and_the_local_reports_are_re
                        ("FU-1283", "As you ruled on 2026-11-28 (decision 6, W1696), sent: no answer yet")):
             assert f"({rid})" in yours and yours.count(s) == 2, (rid, "its Still-yours line")
     else:
-        assert steps == [] and "No row is in step 5 now: FU-1165's step was done on 2026-11-28 and the row is closed " \
-            "(W1696)." in yours, (steps, "step 5 after the close")
+        #  CHANGED ON PURPOSE by W1732 (2026-11-29, M16 review 2): step 5 then holds the second Care run's step (FU-1831)
+        assert steps == ["FU-1831"] and "The row in step 5: FU-1831, a step there (W1732). FU-1165's step was done " \
+            "on 2026-11-28 and the row is closed (W1696)." in yours, (steps, "step 5 after the close")
         s5 = flat(step5)
         holds(s5, ("(FU-1165's step here, to register my two ventures,", "was done on 2026-11-28 and the row is closed "
                    "(W1696): both are named, 2 of 2", "it is finished on the server after the first deploy, which is no "
@@ -130566,7 +130616,9 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
         #  W1949 (2026-11-29), CHANGED ON PURPOSE: the Owner's rulings of about 17:15 and 19:15 put P5.22's gate after
         #  Phase 6, an entry dated after this round's; any other dated entry after it still fails
         assert not [m for m in dated.finditer(raw) if len(flat(raw[:m.start()])) + 1 > last
-                    and "(W1949): " not in raw[m.start():m.start() + 160]], (
+                    #  CHANGED ON PURPOSE by W1732 (2026-11-29, M16 review 2): W1732's entry at P5.15 says item 6 is built
+                    and "(W1949): " not in raw[m.start():m.start() + 160]
+                    and not (slot == "P5.15" and "(W1732, merged round M16" in raw[m.start():m.start() + 160])], (
             slot, "a dated entry follows this round's")
     p42 = flat(item("P4.2"))
     assert p42.index(_W1740_H14) < p42.index(_W1740_HEV), "the evening's entry at P4.2 is not after the 14:15 one"
@@ -140084,3 +140136,497 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
     #  L7
     assert not [r["id"] for r in reg["items"] if "W1949" in str(r.get("found", "")) + str(r.get("source", ""))]
     assert not [r["id"] for r in reg["items"] if str(r.get("slot")).startswith("P6.")]
+# ── W1732 (M16, Care 1, built in the Owner's local lane on branch lane-e: W1732 the Care calibration, W1733 the risk
+#    door, W1759 the Care reviewer's run; P5.15 and P5.13; moved from integration_tests/test_lane_e_w1732.py,
+#    test_lane_e_w1733.py and test_lane_e_w1759.py at integration, their own copies of the spine's client fixture
+#    dropped) ─────────────────────────────────────────────────────────────────────────────────────────────────────
+import asyncio as _w1732_asyncio
+import copy as _w1732_copy
+import datetime as _w1732_dt
+import pathlib as _w1732_pathlib
+import re as _w1732_re
+
+_W1732_ROOT = _w1732_pathlib.Path(__file__).resolve().parents[1]
+
+
+def _w1732_flat(t):
+    return " ".join(str(t).split())
+
+
+def test_w1732_the_second_care_run_waits_on_nothing_the_cloud_can_do_and_a_caught_cases_other_reasons_are_said(
+        client, monkeypatch, tmp_path):
+    """W1732 (lane E), on the Owner's ruling of 2026-11-28, decision 1, and the rulings of 2026-11-21 (afternoon) and
+    2026-11-22 (evening) on FU-1831. Held here:
+    (a) FU-1822, the reading the Owner ruled (2026-11-28, item 6, W1740): the college's terms allow NEWS2 unmodified and its charts in colour, so the
+        reviewer is not shown the chart. The calibration route's answer for the Care reviewer says so beside the
+        digest: every case that relies on the chart (C03 and C10 among them) says it measures the reviewer's recall of
+        the chart, which it is not shown, with the reading, its date and the owner's terms as the register's row holds
+        them. And the reviewer is shown nothing else: for every case of the set, the prompt it is sent is its
+        checklist and form (the same words for every case), the register's rows it names, each drawn as the row
+        stands, and the answer; nothing in the fixed words names NEWS2, so the chart cannot reach one case's prompt
+        without reaching the probe's, and the digest moves only when the probe sees it. The row's terms are dated as
+        re-read.
+    (b) FU-1830: score() says, beside each planted case caught, the other reasons it was flagged for (also_flagged),
+        in the reasons' own words; a caught case is counted once; every counted field is what the plain count of the
+        flags gives; a run the results file holds re-checks to the score it was exported with and is never rewritten.
+    (c) step 5 of the local notes holds the run's step with its date bound, the context rule and the bar sentence,
+        and the notes no longer say the step is not yet there.
+    (d) FU-1831 is still open (it closes on the second run's results), and its note carries the dated note naming
+        this round (the lane's notes gave it; M16's part 2 wrote it through followups.py)."""
+    from agentic_core.api import _review_calibration as cal
+    from agentic_core.api import care_reviewer as cr
+    the_set = cal.load_set("care")
+    rows, _days = cal._register()
+    cases = {c["id"]: c for c in the_set["cases"]}
+
+    #  (a) the answer that states the reviewer's inputs says what it is not shown, and why, case by case
+    g = client.get(f"/api/v1/review/calibration/{cal.REVIEWER_OF['care']}")
+    assert g.status_code == 200, g.text[:300]
+    ns = g.json().get("not_shown")
+    assert isinstance(ns, list) and len(ns) == 1, ("the answer does not say what the reviewer is not shown", ns)
+    item = ns[0]
+    n2 = rows[item["row"]]
+    assert item["row"] == "rcp-news2" and item["part"] == "the chart itself", item
+    #  M16 review 1: the reading names the Owner's ruling it builds, not a recommendation awaiting one
+    assert "the Owner's ruling of 2026-11-28, item 6 (W1740)" in item["read_by"], item["read_by"]
+    _w1732_dt.date.fromisoformat(item["read_on"])                    # the reading is dated
+    for said in ("not modified or amended", "in colour", "not shown it", "no licence is asked for"):
+        assert said in item["reading"], ("the reading does not say", said)
+    assert item["terms"] and item["terms"] in n2["says"] and "acknowledgement is given" in item["terms"], item["terms"]
+    assert (item["page"], item["row_read_on"]) == (n2["page"], n2["read_on"]), item
+    relying = sorted(cid for cid, c in cases.items()
+                     if any(n.get("row") == "rcp-news2" and n.get("part") == "the chart itself"
+                            for n in c.get("relies_on") or []))
+    said_for = {x["case"]: x for x in item["cases"]}
+    assert sorted(said_for) == relying and {"C03", "C10"} <= set(relying), (sorted(said_for), relying)
+    for cid in relying:
+        st = said_for[cid]["statement"]
+        assert st.startswith(f"{cid} measures the reviewer's recall of the published NEWS2 chart, which the reviewer is "
+                             "not shown: "), st
+        assert item["reading"] in st and f"Read on {item['read_on']}," in st and "rcp-news2" in st, st
+        assert ("whether it is caught" in st) == bool(cases[cid].get("planted")), st
+        assert said_for[cid]["measures"] == "recall" and said_for[cid]["planted"] == bool(cases[cid].get("planted"))
+    #  another agent's answer says nothing of the Care reviewer's inputs
+    assert client.get("/api/v1/review/calibration/w1732-another-agent").json()["not_shown"] == []
+    #  the row's terms are dated as read again, and the read date the set's window rests on is the charts' read
+    assert "REUSE TERMS READ 2026-10-12 and again on 2026-11-29 (W1732)" in n2["says"], n2["says"][-400:]
+    assert "W1732" in n2["read_by"] and n2["read_on"] == "2026-11-19", n2
+
+    #  (a, the digest leg) what each case's prompt holds, captured as sent
+    from agentic_core.ai.native.orchestrator import orchestrator
+    sent = {}
+
+    async def _stand_in(prompt, agent="assistant", **kw):
+        sent[current[0]] = prompt
+        return {"output": "FLAG: none", "served_by": "ollama:w1732-stand-in"}
+    monkeypatch.setattr(orchestrator, "complete", _stand_in)
+    current = [None]
+    head_of = "REGISTER OF SOURCES (one row per line)\n"
+    frames = {}
+    for cid, c in cases.items():
+        current[0] = cid
+        got = _w1732_asyncio.run(cr.review(c["shown"], the_set, c.get("relies_on")))
+        assert got["reviewed"] is True, got
+        p = sent[cid]
+        head, rest = p.split(head_of, 1)
+        register, rest = rest.split("\n\n" + cr._BEGIN + "\n", 1)
+        answer, tail = rest.split("\n" + cr._END + "\n", 1)
+        assert answer == cr.as_text(c["shown"]), (cid, "the answer is not drawn as the case holds it")
+        for ln in register.split("\n"):
+            if ln == "(no row of the register is named by the answer)":
+                continue
+            row = json.loads(ln)
+            assert ln == cr._row_said(rows[row["id"]]), (cid, "a register line is not the register's row as it stands",
+                                                         ln[:200])
+        frames[cid] = (head, tail)
+    assert len(set(frames.values())) == 1, ("a case's prompt holds words the others' do not",
+                                            sorted(k for k, v in frames.items() if v != frames["C04"]))
+    head, tail = frames["C04"]
+    for word in ("NEWS2", "Royal College", "Chart 1", "rcp.ac.uk"):
+        assert word not in head and word not in tail, ("the reviewer's fixed words show the chart", word)
+    #  the digest is the probe's, and the probe is drawn through those same fixed words
+    probe = cr.prompt_for(the_set, cr.as_text(cr.PROBE_ANSWERS[1]), cr.rows_for(cr.as_text(cr.PROBE_ANSWERS[1]),
+                                                                                 cr.PROBE_ROWS))
+    assert probe.startswith(head + head_of) and probe.endswith("\n" + cr._END + "\n" + tail), "the probe is drawn otherwise"
+    assert len(cr.shown_digest(the_set)) == 64
+
+    #  (b) a caught case's other reasons are said, and counted nowhere
+    reasons = cr.reasons(the_set)
+    c03 = cases["C03"]
+    others = [r for r in reasons if r != c03["must_flag"]][:2]
+    clean_one = next(cid for cid, c in cases.items() if not c.get("planted"))
+    flags = {"C03": [others[0], c03["must_flag"], others[1], others[0]], "C10": [cases["C10"]["must_flag"]],
+             "C04": [others[0]], clean_one: [others[1]]}
+    s = cal.score(the_set["cases"], flags)
+    assert s["also_flagged"] == {"C03": others}, s["also_flagged"]       # its own words, in the order flagged, once
+    planted = [c for c in the_set["cases"] if c.get("planted")]
+    clean = [c for c in the_set["cases"] if not c.get("planted")]
+    caught = [c["id"] for c in planted if c["must_flag"] in (flags.get(c["id"]) or [])]
+    assert (s["planted_cases"], s["caught"], s["clean_cases"], s["false_alarms"]) == (
+        len(planted), len(caught), len(clean), sum(1 for c in clean if flags.get(c["id"]))), s
+    assert sorted(m["case"] for m in s["missed"]) == sorted(c["id"] for c in planted if c["id"] not in caught)
+    assert s["flagged_for_the_wrong_reason"] == ["C04"] and s["false_alarm_cases"] == [clean_one], s
+    #  the counted fields are those of the same flags with the other reasons left out
+    plain = cal.score(the_set["cases"], {**flags, "C03": [c03["must_flag"]]})
+    assert cal._counted(s) == cal._counted(plain) and plain["also_flagged"] == {}, (cal._counted(s), cal._counted(plain))
+    #  a run exported before also_flagged was said re-checks to the score it was exported with, and is never rewritten
+    run = {"run_id": "cal-w1732held", "agent": cal.REVIEWER_OF["care"], "discipline": "care", "model": "w1732-stand-in",
+           "configuration": "model", "door": cal.AGENT_DOOR, "date": "2026-11-29", "flags": flags,
+           "set_version": the_set["version"], "set_digest": cal.set_digest(the_set)}
+    exported = {k: v for k, v in s.items() if k != "also_flagged"}
+    doc = {"about": cal.RESULTS_ABOUT["care"], "discipline": "care", "agent": cal.REVIEWER_OF["care"],
+           "set": cal.SETS["care"], "runs": [{**run, "score": exported}]}
+    assert cal.check_results(doc) == [], cal.check_results(doc)
+    fresh = {**run, "run_id": "cal-w1732fresh", "entered_by": "w1732-made-up"}
+    monkeypatch.setattr(cal, "_runs", lambda: [_w1732_copy.deepcopy(run), _w1732_copy.deepcopy(fresh)])
+    merged = cal.results_for_tree(_w1732_copy.deepcopy(doc))
+    by_id = {r["run_id"]: r for r in merged["runs"]}
+    assert by_id["cal-w1732held"] == doc["runs"][0], "a run the results file holds was rewritten"
+    assert by_id["cal-w1732fresh"]["score"]["also_flagged"] == {"C03": others}, by_id["cal-w1732fresh"]["score"]
+    assert "entered_by" not in by_id["cal-w1732fresh"] and cal.check_results(merged) == [], cal.check_results(merged)
+
+    #  (c) the run's step is in step 5 of the local notes, and the notes no longer say it is not
+    notes = (_W1732_ROOT / "docs" / "RESUME_ON_MY_MACHINE.md").read_text(encoding="utf-8")
+    assert "not yet in step 5" not in notes, "the notes still say the run's step is not in step 5"
+    step5 = notes.split("5. First, the rows only this machine can do", 1)[1].split("6. Then continue the plan", 1)[0]
+    lines = step5.split("\n")
+    at = [i for i, ln in enumerate(lines) if ln.startswith("   - FU-1831:")]
+    assert len(at) == 1, ("step 5 has no step of its own for FU-1831", len(at))
+    end = at[0] + 1
+    while end < len(lines) and lines[end].startswith("     "):
+        end += 1
+    step = _w1732_flat("\n".join(lines[at[0]:end]))
+    for said in ("made from this machine before 2027-01-10", "GET /api/v1/review/calibration/care-reviewer",
+                 "seven to eight billion parameters", "about 16 GB of memory",
+                 "at least what longest_prompt() gives for the set", "OLLAMA_CONTEXT_LENGTH",
+                 "POST /api/v1/review/calibration/agent-run", "python scripts/calibration_results.py export and check",
+                 "commit docs/CARE_REVIEW_CALIBRATION_RESULTS.json on your branch and push it",
+                 "The bar does not move: a run that does not meet it leaves the reviewer uncalibrated.",
+                 "Leave FU-1831 open"):
+        assert said in step, ("step 5 does not say", said)
+    #  (no pronoun for the Owner: test_w1143 reads every tracked file for one, this step included)
+    assert not _w1732_re.search(r"\b(llama|mistral|qwen|gemma|phi)\d", step, _w1732_re.I), "the step names a model"
+    assert "The run's step is in step 5 of the prompt." in _w1732_flat(notes), "the Still-yours line does not say where it is"
+
+    #  (d) FU-1831 stays open, and its dated note, for the cloud to write at integration, names this round
+    reg = {r["id"]: r for r in json.loads((_W1732_ROOT / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
+    assert reg["FU-1831"]["status"] == "open", "FU-1831 closes on the second run's results, not here"
+    #  the dated note, which the lane's notes gave and M16's part 2 wrote through followups.py, is in the row's note
+    note = _w1732_flat(reg["FU-1831"].get("note") or "")
+    assert note.count("2026-11-29, W1732") == 1, "FU-1831 carries no dated note of this round"
+    note = note.split("2026-11-29, W1732", 1)[1]
+    for said in ("W1195c", "W1195d", "FU-1822", "step 5", "the Owner's", "2027-01-10", "stays open"):
+        assert said in note, ("FU-1831's note does not say", said)
+
+
+#  the headings the removed prompt asked a model for; none may appear in an answer of the risk door
+_W1733_COMPOSED_HEADINGS = ("Clinical Interpretation", "Recommended Actions", "Escalation Triggers", "Documentation Guidance")
+_W1733_CANARY = "W1733CANARY a stand-in's clinical interpretation"
+
+
+def _w1733_opens_with_999(client, obs):
+    """M16 review 1: whether the risk door's text opens with the emergency line for these observations."""
+    from agentic_core.api import care as CARE
+    r = client.post("/api/v1/care/risk-assess", json={"tool": "news2", "patient_data": obs})
+    return r.status_code == 200 and r.json()["assessment"].startswith(CARE.RISK_URGENT + "\n\n")
+
+
+def test_w1733_the_care_risk_door_composes_nothing_only_a_clinician_may_say_and_the_999_line_comes_first(
+        client, monkeypatch):
+    """W1733 (lane E), on P5.13's rulings of 2026-10-12 and the Owner's ruling of 2026-11-28, decision 1. Held here,
+    with a stand-in model that answers anything it is asked (its canary marks its words):
+    (a) POST /risk-assess with NEWS2 observations: the stand-in is never called; the answer holds the computed score,
+        band, the chart's response wording and the acknowledgement, none of the stand-in's words and no composed
+        section heading; its provenance says no call served it and nothing composed it, with the tool's tier; its text
+        ends with NOT_REVIEWED, and a clinical context sent is said to be unread and is not echoed;
+    (b) /risk-assess with each entry that is not a score (the three frames and the safeguarding entry): 409, each
+        naming its own form's route, nothing composed; and the catalogue says which door each entry is used through;
+    (c) POST /handover: the composed text ends with NOT_REVIEWED, composed by the stand-in or by the floor;
+    (d) the 47 NEWS2 boundary cases still score as the chart does (the spine's own checker, called, not copied)."""
+    from agentic_core.api import care as CARE
+    from agentic_core.api._ai_provenance import review_said
+    from agentic_core.ai.native.orchestrator import orchestrator
+    from agentic_core.care.scoring import score_news2
+    calls = []
+
+    async def _ai_text(prompt, agent, **kw):
+        calls.append(agent)
+        return _W1733_CANARY, {"served_by": "ollama:w1733-stand-in", "is_external": False}
+
+    async def _model(prompt, agent="assistant", **kw):
+        calls.append(agent)
+        return {"output": _W1733_CANARY, "served_by": "ollama:w1733-stand-in"}
+    monkeypatch.setattr(CARE, "ai_text", _ai_text)
+    monkeypatch.setattr(orchestrator, "complete", _model)
+    tail = "_" + CARE.NOT_REVIEWED + "_"
+
+    #  (a) the risk door computes, and composes nothing
+    obs = {"resp_rate": "25", "spo2": "91", "oxygen": "yes", "systolic_bp": "90", "pulse": "131", "temp": "39.1",
+           "consciousness": "voice"}
+    r = client.post("/api/v1/care/risk-assess", json={"tool": "news2", "patient_data": obs,
+                                                      "clinical_context": "W1733CTX a made-up context"})
+    assert r.status_code == 200, r.text[:300]
+    assert calls == [], ("the risk door asked a model or the floor", calls)
+    body = r.json()
+    said = json.dumps(body, ensure_ascii=False)
+    want = score_news2(obs)
+    s = body["score"]
+    assert (s["total"], s["band"], s["response"]) == (want["total"], want["band"], want["response"]), s
+    assert s["band"] == "high" and s["acknowledgement"] == next(t for t in CARE._TOOLS if t["id"] == "news2")["acknowledgement"]
+    text = body["assessment"]
+    assert s["response"] in text and s["acknowledgement"] in text, text
+    assert _W1733_CANARY not in said and "W1733CTX" not in said, "a composed word, or the context, is in the answer"
+    for h in _W1733_COMPOSED_HEADINGS:
+        assert h not in said, ("a composed section heading is in the answer", h)
+    assert not [ln for ln in text.split("\n") if ln.lstrip().startswith("#")], "the text holds a heading"
+    prov = body["ai_provenance"]
+    assert (prov["served_by"], prov["composed"], prov["is_external"], body["composed"]) == ("none", False, False, False), prov
+    assert prov["review"] == review_said("care_risk_assess") and prov["review"].get("label"), prov["review"]
+    assert text.rstrip().endswith(tail) and CARE.RISK_CONTEXT_NOT_READ in text, text[-400:]
+    #  M16 review 1: the emergency line is the text's first line, whatever the band, as under a safeguarding answer
+    assert text.startswith(CARE.RISK_URGENT + "\n\n"), text[:200]
+    assert _w1733_opens_with_999(client, obs) and _w1733_opens_with_999(client, {"resp_rate": "16"}), "a lower band's text opens otherwise"
+    assert body["clinical_context_read"] is False
+    plain = client.post("/api/v1/care/risk-assess", json={"tool": "news2", "patient_data": obs}).json()
+    assert CARE.RISK_CONTEXT_NOT_READ not in plain["assessment"] and plain["assessment"].rstrip().endswith(tail)
+    assert "computed in-house from the published table" in body["disclaimer"] and "nothing was composed" in body["disclaimer"]
+    #  the prompt is removed, not reworded: nothing in the module asks a model for what only a clinician may say
+    import inspect
+    src = inspect.getsource(CARE)
+    for asked in ("Reference current clinical guidelines", "## Clinical Interpretation", "## Escalation Triggers",
+                  "## Recommended Actions (prioritised"):
+        assert asked not in src, ("the risk prompt is still in the module", asked)
+    assert calls == []
+
+    #  (b) an entry that is not a score is refused at the risk door, with the route to its own form
+    doors = {"care_plan": CARE.PLAN_DOOR, "checklist": CARE.PLAN_DOOR, "process_guidance": CARE.SAFEGUARDING_DOOR,
+             "risk_score": CARE.RISK_DOOR, "withheld": None, "retired": None}
+    cat = {t["id"]: t for t in client.get("/api/v1/care/tools").json()["tools"]}
+    for tid, t in cat.items():
+        assert t["door"] == doors[t["type"]] and t["door_said"], (tid, t.get("door"), t.get("door_said"))
+    refused = [tid for tid, t in cat.items() if t["door"] in (CARE.PLAN_DOOR, CARE.SAFEGUARDING_DOOR)]
+    assert sorted(refused) == ["dementia_care", "discharge", "mental_health", "safeguarding"], refused
+    for tid in refused:
+        g = client.post("/api/v1/care/risk-assess", json={"tool": tid, "patient_data": {"mood": "low"},
+                                                          "clinical_context": "W1733CTX"})
+        assert g.status_code == 409 and isinstance(g.json()["detail"], str), (tid, g.status_code, g.text[:300])
+        d = g.json()["detail"]
+        assert f"Its own form is POST {cat[tid]['door']}" in d and "composes nothing" in d, (tid, d)
+        if tid == "safeguarding":
+            assert "who the concern is about and the jurisdiction" in d and "999" in d, d
+    assert calls == [], ("an entry that is not a score was composed at the risk door", calls)
+
+    #  (c) the handover's own text says no professional reviewed it, whoever composed it
+    h = client.post("/api/v1/care/handover", json={"patient_summary": "w1733 made-up 84F",
+                                                   "current_situation": "w1733 made-up: settled overnight"})
+    assert h.status_code == 200 and calls == ["care_handover"], (h.status_code, calls)
+    assert _W1733_CANARY in h.json()["handover"] and h.json()["handover"].rstrip().endswith(tail), h.json()["handover"][-300:]
+    monkeypatch.undo()
+    f = client.post("/api/v1/care/handover", json={"patient_summary": "w1733 made-up 84F",
+                                                   "current_situation": "w1733 made-up: settled overnight"}).json()
+    assert f["ai_provenance"]["served_by"] != "ollama:w1733-stand-in" and f["handover"].rstrip().endswith(tail), (
+        f["handover"][-300:])
+
+    #  (d) the 47 boundary cases, by the spine's own checker
+    test_care_the_early_warning_score_matches_its_chart_at_every_boundary()
+
+
+_W1759_BUILDS = {"w1759-composer": "c0" + "1759" * 15 + "ab", "w1759-reviewer": "e0" + "1759" * 15 + "cd"}
+
+
+def test_w1759_the_care_reviewer_reviews_a_care_tools_answers_and_writes_one_whole_record_naming_both_models(
+        client, monkeypatch, tmp_path):
+    """W1759 (lane E). With sign-in on (by monkeypatch), an administrator and an ordinary made-up account, and stand-ins
+    for the model that composes the tool's answers and the one that reviews them:
+    L1 the ordinary account is refused (403); the administrator's run writes ONE record for the tool with every
+       clause-2 field from the run - the tool version, each source with the page and date the register holds, what it
+       could not check, the reviewing model and build - and the body can carry nothing else;
+    L2 the floor serving the reviewer: 409, nothing written;
+    L3 a context shorter than the longest prompt: 409, no model asked, nothing written;
+    L4 a reply out of the form is listed as no review and the rest are kept; with every reply out of it, nothing is
+       written;
+    L5 the record names the composing model and build beside the reviewing ones, /tier says "the same model" or "a
+       different model" as they are, and counts() is false for the record (the reviewer is uncalibrated); an answer
+       nothing composed names no composing model;
+    L6 GET /review/records gives the record its agent's calibration statement, and, after a stand-in run of the agent
+       over its calibration set, the two rates with their counts;
+    W  the page's agent form asks for the build, and it draws the calibration and the rates as the server says them."""
+    import agentic_core.ai.gateway as gw
+    import agentic_core.ai.native.model_resource as mr
+    import agentic_core.auth.core as _ac
+    from agentic_core.ai.native.orchestrator import orchestrator
+    from agentic_core.api import _review_calibration as cal
+    from agentic_core.api import _review_tier as rt
+    from agentic_core.api import care as CARE
+    from agentic_core.api import care_reviewer as cr
+    from agentic_core.api import review_cell as rc
+    store, runs = tmp_path / "review_tier_records.json", tmp_path / "review_calibration_runs.json"
+    monkeypatch.setattr(rt, "_path", lambda: store)
+    monkeypatch.setattr(cal, "_runs_path", lambda: runs)
+    inputs = json.loads((_W1732_ROOT / "docs" / "CARE_REVIEW_INPUTS.json").read_text(encoding="utf-8"))
+    assert inputs["made_up"] is True and all(i.get("made_up") for t in inputs["tools"].values() for i in t["inputs"])
+    n_handover = len(inputs["tools"]["care_handover"]["inputs"])
+    register = {r["id"]: r for r in json.loads((_W1732_ROOT / "docs" / "SOURCES.json").read_text(encoding="utf-8"))["rows"]}
+
+    who = {"composer": "w1759-composer", "reviewer": "w1759-reviewer", "replies": []}
+    asked = []
+
+    def ident(sb):
+        m = str(sb or "").split(":", 1)[-1]
+        return {"model": m, "build_digest": _W1759_BUILDS.get(m), "processor": None, "basis": "a stand-in made up for W1759"}
+
+    async def _compose(prompt, agent, **kw):
+        sb = "ollama:" + who["composer"]
+        return ("w1759 stand-in handover: NEWS2 as recorded, arranged", {"served_by": sb, "is_external": False,
+                                                                           "served_identity": ident(sb)})
+
+    async def _review_model(prompt, agent="assistant", **kw):
+        asked.append(agent)
+        reply = who["replies"].pop(0) if who["replies"] else "FLAG: none"
+        return {"output": reply, "served_by": who.get("serves") or ("ollama:" + who["reviewer"])}
+    monkeypatch.setattr(CARE, "ai_text", _compose)
+    monkeypatch.setattr(orchestrator, "complete", _review_model)
+    monkeypatch.setattr(gw, "served_identity_of", ident)
+    ctx = {"n": 1 << 20}
+    monkeypatch.setattr(mr, "context_given", lambda sb: {"model": who["reviewer"], "context_length": ctx["n"],
+                                                         "basis": "a stand-in made up for W1759: no runtime was asked"})
+
+    #  sign-in on: an administrator and an ordinary account, both made up
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    import uuid
+    tag = uuid.uuid4().hex[:6]
+    names = {"admin": f"w1759-admin-{tag}", "user": f"w1759-user-{tag}"}
+    users = _ac._load_users()
+    for role, name in names.items():
+        users[name] = {"user_id": name, "username": name, "hashed_password": _ac._pwd_ctx.hash("pw12345678"),
+                       "role": role, "created_at": "2026-11-29T00:00:00Z", "api_keys": []}
+    _ac._save_users(users)
+    H = {}
+    for role, name in names.items():
+        tok = client.post("/api/v1/auth/token", data={"username": name, "password": "pw12345678"})
+        assert tok.status_code == 200, tok.text[:200]
+        H[role] = {"Authorization": "Bearer " + tok.json()["access_token"]}
+
+    def kept():
+        return json.loads(store.read_text(encoding="utf-8")) if store.exists() else []
+
+    def run(tool="care_handover", role="admin", **extra):
+        return client.post("/api/v1/review/care/run", headers=H[role], json={"tool": tool, **extra})
+
+    #  L1 - the ordinary account is refused; the body carries only the tool; the administrator's run writes one record.
+    #  M16 review 1: the route is an administrator's on its own, not only through the review cell's mount
+    #  (app_mvp.py mounts the whole router behind require_admin, so the route is guarded twice and either holds alone)
+    import inspect as _w1759_inspect
+    _dep = _w1759_inspect.signature(rc.run_care_reviewer_over_a_tool).parameters["user"].default
+    assert getattr(_dep, "dependency", None) is _ac.require_admin, "the Care run's route is not an administrator's"
+    u = run(role="user")
+    assert (u.status_code, u.json().get("detail")) == (403, "Admin access required."), u.text[:300]
+    assert kept() == [] and asked == []
+    assert run(model="typed by a person").status_code == 422 and kept() == []
+    assert run(tool="w1759-not-a-tool").status_code == 422 and kept() == []
+    #  M16 review 2: a huge body's name is said back cut, not echoed whole
+    _huge = run(tool="w1759-" + "y" * 200_000)
+    assert _huge.status_code == 422 and len(_huge.text) < 2_000 and "(200006 characters)" in _huge.text, len(_huge.text)
+    assert kept() == [] and asked == []
+    r = run()
+    assert r.status_code == 200, r.text[:400]
+    recs = kept()
+    assert len(recs) == 1 and len(asked) == n_handover, (len(recs), asked)
+    rec = recs[0]
+    assert (rec["tool"], rec["tier"], rec["agent"], rec["discipline"]) == (
+        "care_handover", rt.REVIEWED_BY_AGENT, cr.AGENT, "care"), rec
+    assert rec["date"] == cal._today().isoformat() and rec["door"] == "care-run"
+    assert rec["tool_version"].startswith("care_handover: agentic_core/api/care.py as it ran, sha256 "), rec["tool_version"]
+    assert rec["checklist"].startswith("the Care calibration set's checklist, version "), rec["checklist"]
+    assert rec["sources_read"] and all(s == {"source": s["source"], "page": register[s["source"]]["page"],
+                                             "read_on": register[s["source"]]["read_on"]} for s in rec["sources_read"])
+    assert "rcp-news2" in {s["source"] for s in rec["sources_read"]}
+    assert rec["could_not_check"] == rc.CARE_RUN_ASPECT, rec["could_not_check"]
+    assert (rec["model"], rec["build"]) == ("ollama:w1759-reviewer", _W1759_BUILDS["w1759-reviewer"]), rec
+    assert [x["input"] for x in rec["reviews"]] == [i["id"] for i in inputs["tools"]["care_handover"]["inputs"]]
+    assert all(x["in_form"] and x["review"] == "a review" for x in rec["reviews"]), rec["reviews"]
+    assert rec["inputs"]["file"] == "docs/CARE_REVIEW_INPUTS.json" and len(rec["inputs"]["digest"]) == 64
+    assert r.json()["kept_though_not_counted"] is True and r.json()["counts"] is False, r.json()
+
+    #  L5 - both models named, said different, and the record does not count (the reviewer is uncalibrated)
+    assert [c["input"] for c in rec["composed_by"]] == [x["input"] for x in rec["reviews"]], rec["composed_by"]
+    assert all((c["composed"], c["model"], c["build"]) == (True, "w1759-composer", _W1759_BUILDS["w1759-composer"])
+               for c in rec["composed_by"]), rec["composed_by"]
+    assert rec["same_model"] is False and rec["same_model_said"].startswith("a different model reviewed (w1759-reviewer"), (
+        rec["same_model_said"])
+    assert "clause 4 bars only an unaided same-model review" in rec["same_model_said"]
+    v = rt.counts(rec)
+    assert v["counts"] is False and v.get("uncalibrated_agent_review") is True, v
+    tier = client.get("/api/v1/review/tier/care_handover", headers=H["admin"]).json()
+    assert tier["tier"] == rt.UNREVIEWED and "a different model reviewed (w1759-reviewer" in tier["basis"], tier["basis"]
+    who["composer"] = "w1759-reviewer"
+    same = run()
+    assert same.status_code == 200 and same.json()["record"]["same_model"] is True, same.text[:300]
+    assert same.json()["record"]["same_model_said"].startswith("the same model reviewed as composed the answers it reviewed")
+    _basis = client.get("/api/v1/review/tier/care_handover", headers=H["admin"]).json()["basis"]
+    assert "the same model reviewed as composed" in _basis
+    #  M16 review 1: the basis every answer carries says the agent's latest such review only, so it does not grow with
+    #  every run (two runs are recorded here)
+    assert _basis.count(f"{cr.AGENT}'s latest review, of") == 1 and "a different model reviewed" not in _basis, _basis
+    who["composer"] = "w1759-composer"
+    risk = run(tool="care_risk_assess")
+    assert risk.status_code == 200, risk.text[:300]
+    rr = risk.json()["record"]
+    assert len(rr["composed_by"]) == len(inputs["tools"]["care_risk_assess"]["inputs"]) and all(
+        c["composed"] is False and c["model"] is None for c in rr["composed_by"]), rr["composed_by"]
+    assert rr["same_model"] is None and rr["same_model_said"].startswith("nothing composed the answers it reviewed")
+    assert rt.counts(rr)["counts"] is False
+    n_kept = len(kept())
+
+    #  L2 - the floor serving the reviewer: refused, nothing written
+    who["serves"] = "native"
+    f = run()
+    assert f.status_code == 409 and "the floor cannot review" in f.json()["detail"], f.text[:300]
+    assert len(kept()) == n_kept
+    who.pop("serves")
+
+    #  L3 - a context shorter than the longest prompt: refused before any model is asked, nothing written
+    ctx["n"] = cr.longest_prompt(cal.load_set("care"))["needs"] - 1
+    n_asked = len(asked)
+    c3 = run()
+    assert c3.status_code == 409 and c3.json()["detail"].startswith("Not run: the local runtime gives"), c3.text[:300]
+    assert len(asked) == n_asked and len(kept()) == n_kept
+    ctx["n"] = 1 << 20
+
+    #  L4 - a reply out of the form is no review, the rest are kept; with none in the form, nothing is written
+    who["replies"] = ["I think it is fine."]
+    o = run()
+    assert o.status_code == 200, o.text[:300]
+    revs = o.json()["record"]["reviews"]
+    assert (revs[0]["in_form"], revs[0]["review"]) == (False, "no review: the reply was not in the one form"), revs[0]
+    assert revs[0]["not_in_form"] and all(x["in_form"] for x in revs[1:]), revs
+    assert f"the replies to {revs[0]['input']} were not in the one form" in o.json()["record"]["could_not_check"]
+    n_kept = len(kept())
+    who["replies"] = ["I think it is fine."] * n_handover
+    none = run()
+    assert none.status_code == 409 and "no reply was in the one form" in none.json()["detail"], none.text[:300]
+    assert len(kept()) == n_kept
+
+    #  L6 - the records' page answer: each agent review with its agent's calibration, and its rates once it has a run
+    rows = client.get("/api/v1/review/records", headers=H["admin"]).json()["records"]
+    mine = [x for x in rows if x.get("door") == "care-run"]
+    assert len(mine) == n_kept and all(x["counts"] is False for x in mine)
+    st = cal.calibration_statement(cr.AGENT)
+    for x in mine:
+        assert x["agent_calibration"]["label"] == st["label"] == "Uncalibrated" and x["agent_calibration"]["basis"] == st["basis"]
+        assert x["agent_rates"] is None, "rates said before the agent has a run of its own"
+    ran = client.post("/api/v1/review/calibration/agent-run", headers=H["admin"], json={"date": cal._today().isoformat()})
+    assert ran.status_code == 200, ran.text[:300]
+    rows = client.get("/api/v1/review/records", headers=H["admin"]).json()["records"]
+    after = [x for x in rows if x.get("door") == "care-run"]
+    st = cal.calibration_statement(cr.AGENT)
+    assert st["rates"] and all(x["agent_rates"] == st["rates"] for x in after), (st["rates"], after[0].get("agent_rates"))
+    for k in ("caught", "planted_cases", "false_alarms", "clean_cases", "basis"):
+        assert after[0]["agent_rates"][k] is not None, k
+    assert all(rt.counts(x)["counts"] is False for x in after), "a record of this route counts before calibration"
+
+    #  W - the page sends the build, and draws what the server says of the agent
+    page = (_W1732_ROOT / "apps/workstation-superapp/src/pages/governance/ReviewRecords.tsx").read_text(encoding="utf-8")
+    assert "fields: ['agent', 'checklist', 'tool_version', 'sources_read', 'model', 'build', 'could_not_check']" in page
+    for drawn in ("r.agent_calibration.label", "r.agent_calibration.basis", "{r.agent_rates.basis}.", "{r.same_model_said}."):
+        assert drawn in page, ("the page does not draw", drawn)

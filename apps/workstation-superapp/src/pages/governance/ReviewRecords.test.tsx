@@ -64,6 +64,8 @@ describe('ReviewRecords, the records and the form, rendered', () => {
       'Sources read, one per line: register id | page or section | date read (YYYY-MM-DD)':
         'nice-ng249 | recommendations 1.1 | 2026-11-13\nrcp-news2 |  | 2026-11-12',
       'The model that reviewed': 'local-model',
+      //  W1759 (FU-1899) - the build that reviewed is asked for and sent, as the runtime reports it
+      'The build of that model, as its runtime reports it': 'w1759made0up0build',
       'What it could not check ("nothing" if so)': 'nothing',
     };
     for (const [label, value] of Object.entries(fill)) fireEvent.change(screen.getByLabelText(label), { target: { value } });
@@ -74,6 +76,7 @@ describe('ReviewRecords, the records and the form, rendered', () => {
     const body = JSON.parse(String(post?.init?.body));
     expect(post?.url).toBe('/api/v1/review/record');
     expect(body.tool_version).toBe('care_risk_assess as built today');
+    expect(body.build).toBe('w1759made0up0build');
     expect(body.sources_read).toEqual([
       { source: 'nice-ng249', page: 'recommendations 1.1', read_on: '2026-11-13' },
       { source: 'rcp-news2', page: '', read_on: '2026-11-12' },
@@ -95,5 +98,50 @@ describe('ReviewRecords, the records and the form, rendered', () => {
     await waitFor(() => expect(screen.getByTestId('review-records-unread').textContent).toBe(`Failed (HTTP 503): ${detail}`));
     expect(screen.queryByTestId('review-records-none')).toBeNull();
     expect(screen.queryByTestId('review-records-count')).toBeNull();
+  });
+
+  // W1759 (FU-1899, FU-1898) - beside each agent's review, its agent's calibration in the server's statement, its two
+  // rates with their counts once it has a run of its own (none before), and whether the model that reviewed composed;
+  // captured from the records route after the administrator's Care run, before and after a stand-in run of the agent
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const agentRows = (listing: any) => listing.records.filter((r: any) => r.agent_calibration);
+
+  it('each agent\'s review carries its agent\'s calibration, and no rates before it has a run of its own', async () => {
+    const listing = captured.records;
+    serve(listing);
+    render(<ReviewRecords />);
+    await screen.findByTestId('review-records-count');
+    const rows = agentRows(listing);
+    expect(rows.length).toBeGreaterThan(0);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    for (const r of rows as any[]) {
+      const a = r.agent_calibration;
+      expect(screen.getByTestId(`review-record-calibration-${r.record_id}`).textContent).toBe(
+        `Reviewer agent (${a.agent}): ${a.label} — ${a.basis}.`);
+      expect(screen.queryByTestId(`review-record-rates-${r.record_id}`)).toBeNull();
+    }
+  });
+
+  it('once the agent has a run of its own, its two rates are drawn beside its reviews, in the server\'s words', async () => {
+    const listing = captured.records_after_run;
+    serve(listing);
+    render(<ReviewRecords />);
+    await screen.findByTestId('review-records-count');
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const rated = (agentRows(listing) as any[]).filter(r => r.agent_rates);
+    expect(rated.length).toBeGreaterThan(0);
+    for (const r of rated) {
+      expect(r.agent_rates.basis).toMatch(/^catch rate: \d+ of \d+ planted case\(s\)/);
+      expect(screen.getByTestId(`review-record-rates-${r.record_id}`).textContent).toBe(`${r.agent_rates.basis}.`);
+    }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    for (const r of (agentRows(listing) as any[]).filter(x => !x.agent_rates)) {
+      expect(screen.queryByTestId(`review-record-rates-${r.record_id}`)).toBeNull();
+    }
+    //  the administrator's Care run's record says whether the model that reviewed composed (FU-1898)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const run = (listing.records as any[]).find(r => r.door === 'care-run');
+    expect(run.same_model_said).toMatch(/^a different model reviewed/);
+    expect(screen.getByTestId(`review-record-same-model-${run.record_id}`).textContent).toBe(`${run.same_model_said}.`);
   });
 });

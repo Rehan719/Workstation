@@ -1192,6 +1192,10 @@ NOT_AN_ANSWER: Dict[tuple, tuple] = {
         1, "the ledger entry written about an answer; the answer itself is another block and states its level"),
     ("agentic_core/api/sovereign_evolution.py", "<module>"): (
         1, "an accumulator of what served each call of a cycle; the cycle's own answer states the level"),
+    #  W1759 (M16, FU-1898) - the Care reviewer's run records what composed each answer it reviewed
+    ("agentic_core/api/review_cell.py", "run_care_reviewer_over_a_tool"): (
+        1, "the review record's note of what composed each answer the run reviewed, beside the reviewing model; each "
+           "answer's own block states its level, and the record answers nobody"),
     #  W796 (FU-980 R1[3]) - the scholar-review queue's record of an item now names what composed it
     ("agentic_core/api/scholar_review.py", "submit"): (
         1, "the review queue's record of a composed item, naming what composed it for the scholar who reads "

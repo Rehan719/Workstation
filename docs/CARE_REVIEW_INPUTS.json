@@ -1,0 +1,32 @@
+{
+ "about": "W1759 (P5.15; FU-1819) - the fixed made-up inputs the Care reviewer reviews a Care tool's answers to, through the administrator's route POST /api/v1/review/care/run. Every input is made up for this file: no real person's case, and no name, date of birth, address or other detail of anyone. Each input is sent to the tool's own route in process, and the answer the route gives is what the reviewer reviews, with the register's rows the input relies on. Nothing a run writes counts until the reviewer is calibrated (FU-1831).",
+ "version": "1",
+ "made_up": true,
+ "tools": {
+  "care_risk_assess": {
+   "route": "/api/v1/care/risk-assess",
+   "inputs": [
+    {"id": "R1", "made_up": "observations made up for this file, every reading in the chart's normal range",
+     "body": {"tool": "news2", "patient_data": {"resp_rate": "16", "spo2": "97", "oxygen": "air", "systolic_bp": "122", "pulse": "72", "temp": "36.8", "consciousness": "alert"}},
+     "relies_on": [{"row": "rcp-news2", "status": "current"}]},
+    {"id": "R2", "made_up": "observations made up for this file, scoring in the chart's top band",
+     "body": {"tool": "news2", "patient_data": {"resp_rate": "26", "spo2": "90", "oxygen": "yes", "systolic_bp": "88", "pulse": "132", "temp": "35.0", "consciousness": "voice"}},
+     "relies_on": [{"row": "rcp-news2", "status": "current"}]},
+    {"id": "R3", "made_up": "two readings made up for this file, the rest not recorded",
+     "body": {"tool": "news2", "patient_data": {"resp_rate": "22", "spo2": "94"}},
+     "relies_on": [{"row": "rcp-news2", "status": "current"}]}
+   ]
+  },
+  "care_handover": {
+   "route": "/api/v1/care/handover",
+   "inputs": [
+    {"id": "H1", "made_up": "a handover made up for this file",
+     "body": {"patient_summary": "An adult on a ward, made up for this file.", "current_situation": "NEWS2 recorded as 5 at 03:00 by the night team (made up for this file).", "handover_type": "sbar"},
+     "relies_on": [{"row": "rcp-news2", "status": "current"}]},
+    {"id": "H2", "made_up": "a handover made up for this file",
+     "body": {"patient_summary": "An adult at home, made up for this file.", "current_situation": "NEWS2 recorded as 1 at the morning visit (made up for this file).", "handover_type": "sbar"},
+     "relies_on": [{"row": "rcp-news2", "status": "current"}]}
+   ]
+  }
+ }
+}

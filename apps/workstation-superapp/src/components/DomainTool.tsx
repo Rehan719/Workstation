@@ -126,6 +126,9 @@ interface DomainToolProps {
   // W1261 (the Owner's ruling 4 of 2026-11-27) - an Education form: the person's confirmation that the learners are
   // adults and no child's details were entered, unticked by default, sent with one request and unticked as it goes
   adultLearners?: boolean;
+  // W1733 (FU-1824, P5.13) - an answer whose text opens with the emergency line: the text is drawn first, and the
+  // provenance badge, the tier box and the other notes after it. Every other form keeps its order.
+  emergencyFirst?: boolean;
   // W1708 review 1 (FU-2006) - "Refine this output" is offered, or a sentence in its place says it is not: off where the
   // route refuses every refine of the form's answer, as for the Care page's four tools (POST /api/v1/refine sends a Care
   // tool's draft back to its form), so the card never offers an act that always refuses
@@ -203,7 +206,7 @@ export const REFINE_NOT_OFFERED = ('Refine is not offered for this tool\'s answe
   + 'the checks this form applies, and with the refiner\'s tier of review, not this tool\'s. To change it, change what '
   + 'you supply on the form above and run it again.');
 
-const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoint, fields, resultKey, submitLabel = 'Generate', renderExtra, claimable = true, adultLearners = false, refinable = true }) => {
+const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoint, fields, resultKey, submitLabel = 'Generate', renderExtra, claimable = true, emergencyFirst = false, adultLearners = false, refinable = true }) => {
   //  P3.6 clause (1) — this surface READS the translation; the fallback is the English it hardcoded
   const { t } = useT();
   const navigate = useNavigate();
@@ -400,6 +403,13 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
   // only the latter meant an external accelerant could go unnamed in the exported header.
   const provExternal = (effectiveProv as any)?.is_external ?? (effectiveProv as any)?.any_external;
   const provHeader = () => provenanceLine((effectiveProv as any)?.served_by, provExternal);
+  /* W439 audit catch: floor-served output wore the same GREEN badge as a real model, so a deterministic scaffold
+     read as scholarship. provenanceBadge is the class-kill — every badge in the app routes through it. W1733
+     (FU-1824) - built once: drawn in the result's header, or after the text where the emergency line comes first. */
+  const provBadge = effectiveProv ? (() => {
+    const b = provenanceBadge(effectiveProv.served_by, provExternal);
+    return <span className={`text-[8px] font-black uppercase px-2 py-1 rounded ${b.cls}`} title={b.title}>{b.label}</span>;
+  })() : null;
 
   const copyResult = async () => {
     try { await navigator.clipboard.writeText(provHeader() + exportText); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { silenceIsRight('the button shows Copied only when the copy succeeded, so a failed copy is seen as no confirmation')(); }
@@ -515,13 +525,7 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
               {refineCount > 0 && (
                 <span className="text-[8px] font-black uppercase px-2 py-1 rounded bg-aura/15 text-aura">refined ×{refineCount}</span>
               )}
-              {effectiveProv && (() => {
-                /* W439 audit catch: floor-served output wore the same GREEN badge as a real model,
-                   so a deterministic scaffold read as scholarship. provenanceBadge is the
-                   class-kill — every badge in the app routes through it. */
-                const b = provenanceBadge(effectiveProv.served_by, provExternal);
-                return <span className={`text-[8px] font-black uppercase px-2 py-1 rounded ${b.cls}`} title={b.title}>{b.label}</span>;
-              })()}
+              {!emergencyFirst && provBadge}
               {/* §10×§11 (W308) — every Offering-1 response carries its real QMS + compliance posture */}
               {(() => {
                 /* W449 (P1.1) — three states through one helper: a floor-served response is 'QMS —'
@@ -559,6 +563,12 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
               </span>
             </div>
           </div>
+          {(() => {
+            /* W1733 (FU-1824, P5.13) - what is drawn around the answer's text, and the text. Under a safeguarding
+               answer the emergency line opens the text and is the first thing a person reporting a concern is to
+               read, so there the text comes first and the badge, the tier box and the notes after it; every other
+               form keeps this order. */
+            const around = (<>
           {renderExtra && renderExtra(result)}
           {(complianceOf(result) === 'fail' || complianceOf(result) === 'review') && (
             <p data-testid="domain-compliance-chip" className={`text-[10px] font-black uppercase tracking-widest rounded-lg p-2 border ${complianceOf(result) === 'fail' ? 'text-vital border-vital/40 bg-vital/10' : 'text-amber-400 border-amber-500/30'}`}>
@@ -603,6 +613,8 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
               profile: {(effectiveProv as any).profile_basis || 'the structured floor served this and does not read a saved profile'}
             </p>
           )}
+            </>);
+            const body = (<>
           {/* W1255 - the answer is rendered by the shared renderer (components/RichText.tsx): set in a <pre> as it came,
               the floor's frame reached the reader as raw markdown on every form of /science, /education, /employment,
               /care and the Law page. An answer that held no text field is the server's whole answer in JSON, which is
@@ -616,6 +628,11 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
               <RichText text={displayText} />
             </div>
           )}
+            </>);
+            return emergencyFirst
+              ? <>{body}<div data-testid="domain-after-text" className="space-y-3">{provBadge}{around}</div></>
+              : <>{around}{body}</>;
+          })()}
           {result.disclaimer && <p className="text-[10px] text-slate-600 italic leading-relaxed">{result.disclaimer}</p>}
 
           {/* Iterative refinement — advance/develop/refine this output in-house, each step builds on the last.

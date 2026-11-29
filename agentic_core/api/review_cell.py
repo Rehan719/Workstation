@@ -38,7 +38,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from agentic_core.api import _review_tier as _rt
-from agentic_core.auth.core import get_current_user
+from agentic_core.auth.core import get_current_user, require_admin
 
 router = APIRouter(prefix="/api/v1/review", tags=["review-cell"])
 
@@ -78,11 +78,9 @@ def _entered_by(user: Any) -> str:
     return (user.get("username") if isinstance(user, dict) else None) or "single-user-mode"
 
 
-@router.post("/record")
-async def record_review(req: ReviewRecord, user: dict | None = Depends(get_current_user)):
-    if not str(req.tool or "").strip():
-        raise HTTPException(status_code=422, detail="a record names the tool it is for")
-    rec = {k: v for k, v in req.model_dump().items() if v is not None}
+def _write_record(rec: Dict[str, Any], user: Any) -> Dict[str, Any]:
+    """W1759 - THE ONE WRITER OF A REVIEW RECORD: what the record door stores, and what the administrator's Care run
+    writes, judged and kept the same way. Moved here from record_review unchanged."""
     verdict = _rt.counts(rec)
     #  W1195c (FU-1821) - and a calibrated agent's review that its calibrated run does not hold is kept the same way
     kept_though_not_counted = bool(verdict.get("uncalibrated_agent_review") or verdict.get("not_held_to_run"))
@@ -112,6 +110,15 @@ async def record_review(req: ReviewRecord, user: dict | None = Depends(get_curre
                             f"({verdict.get('not_held_because')}) is kept and shown, labelled, and does not raise the "
                             f"tool's tier") if kept_though_not_counted else None),
             "tool_now_says": _rt.review_statement(rec["tool"])}
+
+
+@router.post("/record")
+async def record_review(req: ReviewRecord, user: dict | None = Depends(get_current_user)):
+    if not str(req.tool or "").strip():
+        raise HTTPException(status_code=422, detail="a record names the tool it is for")
+    rec = {k: v for k, v in req.model_dump().items() if v is not None}
+    #  W1759 - through the one writer, which the administrator's Care run writes its record through too
+    return _write_record(rec, user)
 
 
 class CalibrationRun(BaseModel):
@@ -265,8 +272,11 @@ async def calibration_of_agent(agent: str, discipline: str = "care"):
     said = _cal.calibration_statement(agent, discipline)
     #  W1183 - the statement every page reads, the days the set can be run, and the server's own date, so a run can
     #  be asked for on the day the server will date it
+    #  W1732 (FU-1822) - and, beside the digest of what the discipline's reviewer is shown, what it is not shown though
+    #  cases rely on it, why, and each such case saying it measures the reviewer's recall
     return {"agent": agent, "discipline": discipline, **_cal.calibration_of(agent, discipline), "statement": said,
-            "window": said["set"]["window"], "today": _cal._today().isoformat()}
+            "window": said["set"]["window"], "today": _cal._today().isoformat(),
+            "not_shown": _cal.not_shown(discipline) if agent == _cal.REVIEWER_OF.get(discipline) else []}
 
 
 @router.get("/tier/{tool}")
@@ -282,12 +292,195 @@ async def all_records():
             "The record of reviews exists and could not be read whole. Nothing is shown from it, and no tool is "
             "treated as reviewed."))
     rows: List[Dict[str, Any]] = []
+    #  W1759 (FU-1899) - EACH AGENT'S REVIEW WITH ITS AGENT'S CALIBRATION, in the one statement every page reads, and its
+    #  two rates with their counts once the agent has a run of its own (none is said as nought before)
+    from agentic_core.api import _review_calibration as _cal
+    stated: Dict[Any, Dict[str, Any]] = {}
     for r in recs:
         v = _rt.counts(r)
-        rows.append({**r, "counts": v["counts"], "why_not": v.get("why_not")})
+        row = {**r, "counts": v["counts"], "why_not": v.get("why_not")}
+        if r.get("tier") == _rt.REVIEWED_BY_AGENT and str(r.get("agent") or "").strip():
+            key = (str(r["agent"]), str(r.get("discipline") or "care"))
+            if key not in stated:
+                stated[key] = _cal.calibration_statement(*key)
+            st = stated[key]
+            row["agent_calibration"] = {k: st.get(k) for k in ("agent", "discipline", "label", "basis", "calibrated",
+                                                              "reason")}
+            row["agent_rates"] = st.get("rates")
+        rows.append(row)
     tools = sorted({str(r.get("tool")) for r in recs if r.get("tool")})
     return {"records": rows, "total": len(rows), "counted": sum(1 for r in rows if r["counts"]),
             "tools": {t: _rt.review_statement(t)["label"] for t in tools},
             "credential_basis": _rt.NOT_VERIFIED,
             "basis": ("every stored record, each judged now by the rule of the tier it claims; a signature that "
                       "has lapsed since it was entered no longer counts")}
+
+
+#  W1759 (P5.15; FU-1819, FU-1898) - WORKSTATION'S CARE REVIEWER REVIEWS A CARE TOOL'S ANSWERS, through an
+#  administrator's route. The reviewer had been run only over its calibration set, so the reviews its rates stand beside
+#  existed only if an administrator typed one. This route sends each of a fixed set of made-up inputs (docs/, never a
+#  real person's case) to the tool's own route in process, reviews each answer with the register's rows the input relies
+#  on, and writes ONE clause-2 record from what the run itself holds, through the one writer (_write_record). The body
+#  names only the tool: nothing an administrator types becomes part of the record. Nothing it writes counts unless
+#  counts() says so, and it will not while the reviewer is uncalibrated (FU-1831).
+CARE_INPUTS = "docs/CARE_REVIEW_INPUTS.json"
+CARE_RUN_DOOR = "care-run"
+CARE_RUN_ASPECT = ("whether any answer is clinically right: the reviewer checks each answer against the calibration "
+                   "set's checklist and the register's rows it was shown, and claims no professional role")
+
+
+def _care_inputs() -> Dict[str, Any]:
+    import json
+    import pathlib
+    return json.loads((pathlib.Path(__file__).resolve().parents[2] / CARE_INPUTS).read_text(encoding="utf-8"))
+
+
+def _inputs_digest(entry: Dict[str, Any]) -> str:
+    import hashlib
+    import json
+    return hashlib.sha256(json.dumps(entry, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+def _tool_routes() -> Dict[str, Any]:
+    """Each Care tool the input set may name, by its review-tool id: its route function and request model, called in
+    process as the route itself is, and the module the tool's version is read from."""
+    from agentic_core.api import care as _care
+    return {"care_risk_assess": (_care.risk_assessment, _care.RiskAssessRequest, _care),
+            "care_handover": (_care.generate_handover, _care.HandoverRequest, _care)}
+
+
+def _tool_version(tool: str, module: Any) -> str:
+    """The version of the tool reviewed: its route's module, hashed as it ran."""
+    import hashlib
+    import inspect
+    digest = hashlib.sha256(inspect.getsource(module).encode("utf-8")).hexdigest()[:16]
+    return f"{tool}: {module.__name__.replace('.', '/')}.py as it ran, sha256 {digest}"
+
+
+def _identity(ident: Any, model: Any = None) -> Dict[str, Any]:
+    ident = ident if isinstance(ident, dict) else {}
+    return {"model": ident.get("model") or model, "build": ident.get("build_digest")}
+
+
+def _same_model_said(reviewing: Dict[str, Any], composing: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """W1759 (FU-1898) - whether the model and build that reviewed are those that composed each answer it reviewed, in
+    one sentence. Clause 4 bars only an unaided same-model review; this reviewer is aided by construction (a different
+    checklist over the sources, test_w1100), so whether the review counts does not change with this."""
+    from agentic_core.api._review_calibration import _build_name, _model_name
+    rm, rb = _model_name(reviewing.get("model")), _build_name(reviewing.get("build"))
+    composed = [c for c in composing if c.get("composed")]
+    aided = ("; clause 4 bars only an unaided same-model review, and the reviewer is aided by construction (a different "
+             "checklist over the sources), so whether the review counts does not change with this")
+    if not composed:
+        return {"same": None, "said": ("nothing composed the answers it reviewed: each was typed by its route, so no "
+                                       "composing model is named")}
+    same = [c for c in composed if rm and _model_name(c.get("model")) == rm and _build_name(c.get("build")) == rb]
+    if len(same) == len(composed):
+        return {"same": True, "said": (f"the same model reviewed as composed the answers it reviewed ({rm}, build "
+                                       f"{rb[:12] or 'not known'})" + aided)}
+    names = sorted({f"{_model_name(c.get('model')) or 'not known'} (build "
+                    f"{(_build_name(c.get('build')) or 'not known')[:12]})" for c in composed if c not in same})
+    if not same:
+        return {"same": False, "said": (f"a different model reviewed ({rm or 'not known'}, build "
+                                        f"{rb[:12] or 'not known'}) from the one that composed the answers it reviewed "
+                                        f"({', '.join(names)})" + aided)}
+    return {"same": False, "said": (f"the model that reviewed ({rm}) composed {len(same)} of the {len(composed)} "
+                                    f"answers it reviewed, and a different model composed the rest ({', '.join(names)})"
+                                    + aided)}
+
+
+class CareRun(BaseModel):
+    model_config = {"extra": "forbid"}
+    tool: str                              # a Care tool the made-up input set holds inputs for; nothing else is sent
+
+
+@router.post("/care/run")
+async def run_care_reviewer_over_a_tool(req: CareRun, user: dict = Depends(require_admin)):
+    """W1759 (FU-1819) - the Care reviewer over a Care tool's answers to the made-up input set, written as one whole
+    clause-2 record from what the run held. An administrator's route; refused when the floor serves the reviewer, when
+    the context the runtime gives its model is shorter than the longest prompt, or when no reply is in the one form."""
+    import asyncio
+    from agentic_core.api import _review_calibration as _cal
+    from agentic_core.api import care_reviewer as _cr
+    from agentic_core.ai.native import model_resource as _mr
+    inputs = _care_inputs()
+    entry = (inputs.get("tools") or {}).get(req.tool)
+    routes = _tool_routes()
+    if not entry or req.tool not in routes:
+        #  M16 review 2 - the name is said back cut to 80 characters: a body of megabytes was echoed whole
+        _named = req.tool if len(req.tool) <= 80 else req.tool[:80] + f"... ({len(req.tool)} characters)"
+        raise HTTPException(status_code=422, detail=(
+            f"Not run: the made-up input set ({CARE_INPUTS}) holds no inputs for {_named!r}; it holds "
+            f"{', '.join(sorted(t for t in (inputs.get('tools') or {}) if t in routes))}."))
+    the_set = _cal.load_set("care")
+    if not the_set:
+        raise HTTPException(status_code=422, detail="Not run: no calibration set exists, so there is no checklist.")
+    #  THE CONTEXT, checked as the agent's door checks it, before any model is asked (W1195c)
+    longest = _cr.longest_prompt(the_set)
+    ctx = await asyncio.to_thread(_mr.context_given, "ollama")
+    n_ctx = ctx.get("context_length")
+    if not isinstance(n_ctx, int) or isinstance(n_ctx, bool) or n_ctx < longest["needs"]:
+        raise HTTPException(status_code=409, detail=_context_refusal(ctx, longest))
+    fn, request_model, module = routes[req.tool]
+    rows, _review_days = _cal._register()
+    composing: List[Dict[str, Any]] = []
+    reviews: List[Dict[str, Any]] = []
+    shown_rows, models = set(), set()
+    for item in entry.get("inputs") or []:
+        try:
+            answer = await fn(request_model(**item["body"]))
+        except HTTPException as e:
+            raise HTTPException(status_code=409, detail=(
+                f"Not run: the tool refused the made-up input {item.get('id')} ({e.status_code}: {e.detail}); nothing "
+                "was written.")) from None
+        prov = answer.get("ai_provenance") or {}
+        composed = prov.get("composed") is not False and str(prov.get("served_by") or "none") != "none"
+        composing.append({"input": item.get("id"), "composed": composed, "served_by": prov.get("served_by"),
+                          **(_identity(prov.get("served_identity"), prov.get("served_by")) if composed else
+                             {"model": None, "build": None})})
+        got = await _cr.review(answer, the_set, item.get("relies_on"))
+        if not got["reviewed"]:
+            #  the floor served the reviewer: no review, and nothing is written
+            raise HTTPException(status_code=409, detail=(
+                f"Not recorded: {got['why_not']} (the made-up input {item.get('id')}); nothing was written."))
+        models.add(got["model"])
+        shown_rows.update(got["rows_shown"])
+        in_form = bool(got.get("in_form", True))
+        reviews.append({"input": item.get("id"), "in_form": in_form,
+                        "review": "a review" if in_form else "no review: the reply was not in the one form",
+                        "flags": got["flags"], "said_none": got["said_none"], "not_in_form": got.get("not_in_form") or [],
+                        "lines_not_read_as_flags": got["lines_not_read_as_flags"], "rows_shown": got["rows_shown"]})
+    if len(models) != 1:
+        raise HTTPException(status_code=409, detail=(
+            f"Not recorded: the answers were reviewed by {len(models)} models ({', '.join(sorted(models)) or 'none'}); "
+            "a review is one model's. Nothing was written."))
+    if not any(r["in_form"] for r in reviews):
+        raise HTTPException(status_code=409, detail=(
+            "Not recorded: no reply was in the one form the reviewer is asked for, so no answer was reviewed. Nothing "
+            "was written."))
+    sources = [{"source": rid, "page": rows[rid].get("page"), "read_on": rows[rid].get("read_on")}
+               for rid in sorted(shown_rows) if rid in rows]
+    if not sources:
+        raise HTTPException(status_code=409, detail=(
+            "Not recorded: no row of the register was shown with the answers, so no source was read and the record "
+            "would not be whole. Nothing was written."))
+    reviewing_model = models.pop()
+    from agentic_core.ai.gateway import served_identity_of
+    ident = served_identity_of(reviewing_model)
+    reviewing = _identity(ident, reviewing_model)
+    same = _same_model_said(reviewing, composing)
+    out_of_form = [r["input"] for r in reviews if not r["in_form"]]
+    rec = {"tool": req.tool, "tier": _rt.REVIEWED_BY_AGENT, "date": _cal._today().isoformat(),
+           "checklist": (f"the Care calibration set's checklist, version {the_set.get('version')} "
+                         f"({len(the_set.get('checklist') or [])} items)"),
+           "sources_read": sources, "tool_version": _tool_version(req.tool, module),
+           "could_not_check": CARE_RUN_ASPECT + (
+               f"; the replies to {', '.join(out_of_form)} were not in the one form, so those answers were not reviewed"
+               if out_of_form else ""),
+           "agent": _cr.AGENT, "discipline": "care", "model": reviewing_model, "build": reviewing.get("build"),
+           "reviewing_identity": ident, "composed_by": composing, "same_model": same["same"],
+           "same_model_said": same["said"], "reviews": reviews, "door": CARE_RUN_DOOR,
+           "inputs": {"file": CARE_INPUTS, "version": inputs.get("version"), "digest": _inputs_digest(entry)},
+           "runtime_context": {"model": ctx.get("model"), "context_length": n_ctx, "needs": longest["needs"]}}
+    stored = _write_record({k: v for k, v in rec.items() if v is not None}, user)
+    return {**stored, "record": {**rec, "record_id": stored["record_id"]}, "same_model": same, "reviews": reviews}

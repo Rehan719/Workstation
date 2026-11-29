@@ -26836,10 +26836,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1732",
       "note": "",
-      "slot_source": "P5.15: what the cloud can still do for it once FU-1054 waits on the Owner's machine (FU-1054's plan, W1184)"
+      "slot_source": "P5.15: what the cloud can still do for it once FU-1054 waits on the Owner's machine (FU-1054's plan, W1184)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1759 (M16, the Owner's local lane; P5.15), landed as W1732: POST /api/v1/review/care/run, an administrator's route (require_admin on the route and on the review cell's mount), whose body names only the tool. It sends each made-up input of docs/CARE_REVIEW_INPUTS.json to the tool's own route in process, reviews each answer with care_reviewer.review (no prompt change), and writes one whole clause-2 record from what the run holds through _write_record, record_review's own writer. It is refused, with nothing written, when the floor serves the reviewer, when the runtime's context is shorter than the longest prompt, when two models reviewed, when no reply is in the one form or when no register row was shown. Its records do not count while the reviewer is uncalibrated (FU-1831). Held by test_w1759_the_care_reviewer_reviews_a_care_tools_answers_and_writes_one_whole_record_naming_both_models.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1820",
@@ -26897,8 +26901,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1732",
       "note": "",
       "slot_source": "P5.15: what the cloud can still do for it once FU-1054 waits on the Owner's machine (FU-1054's plan, W1184)",
       "tier": 3,
@@ -26907,7 +26911,11 @@
         "file": "agentic_core/api/care_reviewer.py",
         "by": "W1730",
         "on": "2026-11-29"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1732 (M16, the Owner's local lane, branch lane-e; P5.15), on the Owner's ruling of 2026-11-28, item 6 (W1740): the reviewer is not shown the NEWS2 chart and no licence is asked. The college's terms allow NEWS2 unmodified and its charts in colour, with the acknowledgement; a chart written out as text for a model is neither, so nothing the reviewer is shown changed and the digest did not move. GET /api/v1/review/calibration/care-reviewer says so beside the digest (not_shown, from _review_calibration.not_shown), the owner's terms read from the rcp-news2 row each time, and every case that relies on the chart (C03, C10 and K02, found by relies_on) says it measures the reviewer's recall of it. The row's terms were read again at the college's page on 2026-11-29. Held by test_w1732_the_second_care_run_waits_on_nothing_the_cloud_can_do_and_a_caught_cases_other_reasons_are_said (a).",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1823",
@@ -26944,8 +26952,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.13",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1732",
       "note": "",
       "slot_source": "P5.13: in Care the first line is the route to a person (W676, which typed the emergency line as the first thing a person reporting a safeguarding concern reads)",
       "tier": 3,
@@ -26954,7 +26962,11 @@
         "file": "apps/workstation-superapp/src/components/DomainTool.tsx",
         "by": "W1730",
         "on": "2026-11-29"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1733 (M16, the Owner's local lane; P5.13), landed as W1732, ahead of M13 which the row was batched into: DomainTool's emergencyFirst, set on the Care page's safeguarding form, draws the answer's text, which opens with the 999 line, before the provenance badge, the tier box and the notes; every other form keeps its order. Pinned by document order in CareHub.test.tsx from a captured adult safeguarding answer.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1825",
@@ -27083,8 +27095,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1732",
       "note": "",
       "slot_source": "P5.15: clause 3, the reviewer's rates; the Owner's ruling of 2026-11-21 on a case flagged for more than its own reason (W1187)",
       "tier": 3,
@@ -27093,7 +27105,11 @@
         "file": "agentic_core/api/_review_calibration.py",
         "by": "W1730",
         "on": "2026-11-29"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1732 (M16, the Owner's local lane; P5.15): score() says also_flagged, beside each planted case caught, the other reasons the run flagged it for, in the run's own words, in the order flagged, once each. It is said and never counted: every counted field is unchanged, an exported run checks as it did, and a run the results file holds is never rewritten. Held by test_w1732_the_second_care_run_waits_on_nothing_the_cloud_can_do_and_a_caught_cases_other_reasons_are_said (b).",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1831",
@@ -27110,7 +27126,7 @@
       "slot": "P5.15",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "2026-11-29, W1732 (merged round M16, built in the Owner's local lane): the three things the Owner's ruling of 2026-11-21 (afternoon) named are done (the reply form and the agent's digest in W1195c, the re-read of FU-1820's rows in W1195d), and FU-1822, which the ruling of 2026-11-22 (evening) put before the run, is settled in W1732 on the Owner's ruling of 2026-11-28, item 6 (W1740): the reviewer is not shown the NEWS2 chart, and the cases that rely on it say they measure recall. The run's step is in step 5 of the local notes (docs/RESUME_ON_MY_MACHINE.md). The run is the Owner's, on the Owner's own machine, before 2027-01-10. W1759 added the administrator's route POST /api/v1/review/care/run, whose records do not count while the reviewer is uncalibrated. The row stays open: it closes on the second run's results, pass or fail.",
       "slot_source": "P5.15: clause 3, the reviewer's calibration; the first run's misses, as the Owner ruled on 2026-11-21 (W1188)"
     },
     {
@@ -28247,10 +28263,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.13",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1732",
       "note": "",
-      "slot_source": "P5.13, its rulings that nothing only a clinician may say is composed"
+      "slot_source": "P5.13, its rulings that nothing only a clinician may say is composed",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1733 (M16, the Owner's local lane; P5.13), landed as W1732: POST /api/v1/care/risk-assess no longer calls a model or the floor. The prompt that asked for a clinical interpretation, prioritised actions with urgency, escalation triggers and current clinical guidelines is removed, not reworded. The answer is the computed NEWS2 score, its band, the chart's response wording and the acknowledgement, with a text of typed lines only: the emergency line first (review 1), the response, the acknowledgement, that nothing interprets the score, and NOT_REVIEWED last; served_by none, composed false, the tool's tier through review_said; a clinical context sent is not read and not echoed. The three frames and the safeguarding entry are refused there with 409 and their own form's route, and the catalogue says each entry's door. Fourteen spine pins moved on purpose, each dated. Held by test_w1733_the_care_risk_door_composes_nothing_only_a_clinician_may_say_and_the_999_line_comes_first.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1887",
@@ -28496,8 +28516,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1732",
       "note": "",
       "slot_source": "P5.15: clause 4, a review is a different checklist over the sources; FU-1821's last sentence (W1195c)",
       "tier": 3,
@@ -28506,7 +28526,11 @@
         "file": "agentic_core/api/review_cell.py",
         "by": "W1730",
         "on": "2026-11-29"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1759 (M16, the Owner's local lane; P5.15), landed as W1732: the run's record carries composed_by, from each answer's served identity, beside the reviewing model and build, and its sentence says whether they are the same, a different one, some of each, or that nothing composed the answers; /tier says each agent's latest such sentence in its basis (review 1: the latest, so the basis does not grow with every run). Counting is unchanged: clause 4 bars only an unaided same-model review, and the reviewer is aided by construction.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1899",
@@ -28523,8 +28547,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1732",
       "note": "",
       "slot_source": "P5.15: clause 3, an agent's rates are shown beside its reviews, and clause 2's record; the governance Review tab is where its reviews are listed and recorded (W1195c)",
       "tier": 3,
@@ -28533,7 +28557,11 @@
         "file": "apps/workstation-superapp/src/pages/governance/ReviewRecords.tsx",
         "by": "W1730",
         "on": "2026-11-29"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1759 (M16, the Owner's local lane; P5.15), landed as W1732: the review records page's agent form sends build; GET /api/v1/review/records gives each agent review its agent's calibration statement and, once the agent has a run of its own, its two rates with their counts; the Review tab draws them in the server's words. test_w690's and test_w921's field lists moved on purpose, dated 2026-11-29.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1900",
@@ -28550,7 +28578,7 @@
       "slot": "P5.13",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "2026-11-29, W1733 (merged round M16, built in the Owner's local lane): not built; the brief placed it last and let it stay open. What is left: the five texts are care.py's MUST standard (2026-10-12), the dementia entry's standard (2026-11-19) and CHILDRENS_ROUTE (2026-10-12), and scoring.py's FALLS_RETIRED and WITHHELD_ON_TERMS['must'] (2026-10-12); each is to read its page, date and words from its row when the answer is made, as _sources_now does. CHILDRENS_ROUTE, ADULT_ROUTE_ONLY and CHILD_CONCERN are module constants that several spine tests read by name, so they become functions with their callers moved on purpose; the safeguarding text keeps its words and its 999 line first; test_w1122's comparison of K06 with the live entry is changed on purpose to leave out the read date, and the frozen set's cases stay as they are.",
       "slot_source": "P5.13 clause 1: every catalogue entry, rule and prompt that names an authority points at a row of the register (W1195d)",
       "tier": 3,
       "batched_into": {
@@ -32347,6 +32375,31 @@
       "note": "",
       "slot_source": "P6.19 (child accounts), designed 2026-11-28 and changed by the Owner the same evening; no P6 item is in this tree's plan, so it rides P4.1, the invited stage's sign-in and review accounts (W1672, W1711, W1950), on whose made-up child account it builds",
       "tier": 2
+    },
+    {
+      "id": "FU-2077",
+      "title": "The Care risk door names no health service page: none is a row of the register of sources, so its answer gives only the 999 line",
+      "why": "W1733 (M16) removed the composition from the risk door. The brief's scope 1 asks for the route to the health service's own pages, which the one list of urgent routes (agentic_core/legal/urgent.py) does not carry: it holds three legal situations. A page is named only once it is read at its publisher's page and is a row of the register. ACCEPT: the risk answer names the health service's urgent pages (for example its 111 and 999 guidance), each a current row of the register read at its publisher's page, said with its read date as the rows are; a guard drives the answer and fails with a row removed.",
+      "source": "W1733 (M16, built in the Owner's local lane on branch lane-e), landed as W1732",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/care.py",
+        "docs/SOURCES.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.13",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.13 (the Care tools; the rulings of 2026-10-12: nothing composed only a clinician may say), found by W1733's notes",
+      "tier": 3,
+      "batched_into": {
+        "round": "M22",
+        "file": "agentic_core/api/care.py",
+        "by": "W1732",
+        "on": "2026-11-29"
+      }
     }
   ],
   "routes": [

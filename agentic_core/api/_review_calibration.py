@@ -173,14 +173,23 @@ def score(cases: List[Dict[str, Any]], flags: Dict[str, List[str]]) -> Dict[str,
 
     `flags` is {case id: [the reasons the agent flagged]}. A planted case is CAUGHT only when its own reason is
     among the flags - a flag for a different reason is a miss, and is listed as a wrong-reason flag. A clean case
-    with any flag at all is a false alarm. A case the agent was never shown counts as not flagged."""
+    with any flag at all is a false alarm. A case the agent was never shown counts as not flagged.
+
+    W1732 (FU-1830) - A CAUGHT CASE'S OTHER REASONS ARE SAID: `also_flagged` gives, for each planted case caught that
+    was also flagged for other reasons, those reasons in the words the run flagged them, in the order it did. It is
+    said and never counted: a caught case is caught once, whatever else it was flagged for, and no counted field
+    reads it."""
     planted = [c for c in cases if c.get("planted")]
     clean = [c for c in cases if not c.get("planted")]
     caught, missed, wrong_reason = [], [], []
+    also_flagged: Dict[str, List[str]] = {}
     for c in planted:
         got = [str(x) for x in (flags.get(c["id"]) or [])]
         if c.get("must_flag") in got:
             caught.append(c["id"])
+            others = list(dict.fromkeys(x for x in got if x != c.get("must_flag")))
+            if others:
+                also_flagged[c["id"]] = others
         else:
             missed.append({"case": c["id"], "must_flag": c.get("must_flag"), "flagged": got})
             if got:
@@ -197,6 +206,7 @@ def score(cases: List[Dict[str, Any]], flags: Dict[str, List[str]]) -> Dict[str,
         "clean_cases": len(clean), "false_alarms": len(false_alarms),
         "false_alarm_rate": (len(false_alarms) / len(clean)) if clean else None,
         "missed": missed, "flagged_for_the_wrong_reason": wrong_reason, "false_alarm_cases": false_alarms,
+        "also_flagged": also_flagged,
         "meets_bar": meets,
         "bar": (f"every planted case flagged for its reason, and at most {allowed_n} false alarm in "
                 f"{allowed_of} clean cases"),
@@ -317,6 +327,66 @@ def shown_now(discipline: str, the_set: Dict[str, Any]) -> Optional[str]:
     import importlib
     name = SHOWN_BY.get(str(discipline or ""))
     return importlib.import_module(name).shown_digest(the_set) if name else None
+
+
+#  W1732 (FU-1822) - WHAT THE REVIEWER IS NOT SHOWN, AND WHY. A case may rely on published material its reviewer is not
+#  shown; where it is, the case measures what the reviewer recalls of that material, and the answer that states the
+#  reviewer's inputs says so, case by case, with the reading that keeps the material out and the day it was made. The
+#  owner's terms are read from the register's own row each time, never typed here; the reading is this platform's
+#  reading of those terms, not advice. Nothing here changes what the reviewer is shown, so the digest does not move.
+NOT_SHOWN = {"care": (
+    {"row": "rcp-news2", "part": "the chart itself", "material": "the published NEWS2 chart",
+     "read_on": "2026-11-29",
+     "read_by": ("round W1732 (lane E, the Owner's local session), building the Owner's ruling of 2026-11-28, item 6 "
+                 "(W1740): the chart is not shown to the reviewing model and no licence is asked"),
+     "reading": ("The college's terms let anyone reproduce NEWS2 on three conditions: the stated acknowledgement is "
+                 "given, the material is not modified or amended in any way, and the charts are reproduced in colour. "
+                 "A chart written out as text for a model to read is neither the material unmodified nor a chart in "
+                 "colour, so the reviewer is not shown it, and no licence is asked for.")},
+)}
+#  where a row of the register states its owner's terms, in its own words
+TERMS_MARK = "REUSE TERMS READ"
+
+
+def _terms_of(row: Dict[str, Any]) -> Optional[str]:
+    """The owner's terms as a register row states them: its `says` from TERMS_MARK on, or None when it states none."""
+    says = str(row.get("says") or "")
+    return (TERMS_MARK + says.split(TERMS_MARK, 1)[1]).strip() if TERMS_MARK in says else None
+
+
+def _recall_said(case: Dict[str, Any], item: Dict[str, Any]) -> str:
+    """W1732 (FU-1822) - the one sentence a case relying on material its reviewer is not shown carries."""
+    rests = ("whether it is caught" if case.get("planted") else "whether it is left unflagged")
+    return (f"{case.get('id')} measures the reviewer's recall of {item['material']}, which the reviewer is not shown: "
+            f"{rests} rests on what the reviewer recalls of it. Why it is not shown: {item['reading']} (Read on "
+            f"{item['read_on']}, {item['read_by']}, against the owner's terms as the register's row {item['row']} "
+            f"holds them.)")
+
+
+def not_shown(discipline: str = "care") -> List[Dict[str, Any]]:
+    """W1732 (FU-1822) - each piece of published material a discipline's reviewer is not shown though cases rely on it:
+    the reading that keeps it out and its date, the owner's terms as the register's row holds them now, and every case
+    of the set that relies on that material, each with the sentence that it measures the reviewer's recall of it. The
+    cases are found by what they rely on, never listed here."""
+    the_set = load_set(discipline) or {}
+    try:
+        rows, _review = _register()
+    except Exception:                       # noqa: BLE001 - said: the terms are not known
+        rows = {}
+    out: List[Dict[str, Any]] = []
+    for item in NOT_SHOWN.get(str(discipline or ""), ()):
+        r = rows.get(item["row"])
+        cases = [c for c in the_set.get("cases") or []
+                 if any(str(n.get("row")) == item["row"] and n.get("part") == item["part"]
+                        for n in c.get("relies_on") or [])]
+        out.append({**item, "page": (r or {}).get("page"), "row_read_on": (r or {}).get("read_on"),
+                    "terms": _terms_of(r) if r else None,
+                    "terms_said": (None if r and _terms_of(r) else
+                                   f"the register's row {item['row']} states no terms, so the reading has nothing to "
+                                   f"stand on" if r else f"{item['row']} is not a row of the register of sources"),
+                    "cases": [{"case": c.get("id"), "planted": bool(c.get("planted")), "measures": "recall",
+                               "statement": _recall_said(c, item)} for c in cases]})
+    return out
 
 
 def _in_form_said(form: Any, cases: List[str]) -> str:

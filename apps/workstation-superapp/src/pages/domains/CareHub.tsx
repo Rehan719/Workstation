@@ -140,14 +140,14 @@ export const CareHub: React.FC = () => {
             ) : activeTab === 'risk' ? (
               <DomainTool
                 title={T['risk'].title}
-                description={<>Pick a tool and enter the observations — the score is <span className="text-vital">computed in-house from the published chart</span> for NEWS2 and shown first (MUST and Waterlow are withheld on their owners' terms, and say so if picked); Workstation's own AI interprets it. A decision aid — clinical judgement by a qualified professional is required.</>}
+                description={<>Enter the observations — the NEWS2 score is <span className="text-vital">computed in-house from the published chart</span> and shown first, with its band and the chart's clinical response; nothing is composed and nothing interprets it. MUST and Waterlow are withheld on their owners' terms. The care frames are used through the care plan tab, and safeguarding through its own tab. A decision aid — clinical judgement by a qualified professional is required.</>}
                 endpoint="/api/v1/care/risk-assess"
                 resultKey="assessment"
                 submitLabel="Assess risk"
                 refinable={false}
                 renderExtra={(r: any) => r.score && (
                   <div className="p-4 rounded-xl bg-slate-950 border border-slate-900 space-y-2" data-testid="care-score">
-                    {/* W457 (P1.9) — the computed score renders FIRST; the narrative below is interpretation only */}
+                    {/* W457 (P1.9) — the computed score renders FIRST; W1733 - the text below it holds typed lines only, and nothing interprets the score */}
                     {r.score.available === false ? (
                       <p className="text-[10px] text-amber-400 font-bold">{r.score.note}</p>
                     ) : (
@@ -185,9 +185,10 @@ export const CareHub: React.FC = () => {
                   </div>
                 )}
                 fields={[
-                  { name: 'tool', label: 'Tool (news2 computes a score; the other four are narrative only; must and waterlow are withheld on their owners terms and the falls count is retired)', type: 'select', options: ['news2', 'dementia_care', 'mental_health', 'discharge', 'safeguarding'], optionLabels: toolNames, default: 'news2' },
+                  // W1733 (FU-1886) - each entry goes to its own door: only a score comes here; the frames go to the care plan tab and
+                  // the safeguarding entry to its tab. Nothing here is composed, so no clinical context is asked for.
+                  { name: 'tool', label: 'Tool (news2 computes a score and nothing is composed; the care frames are used through the care plan tab and safeguarding through its own tab; must and waterlow are withheld on their owners terms and the falls count is retired)', type: 'select', options: ['news2'], optionLabels: toolNames, default: 'news2' },
                   { name: 'patient_data', label: 'Observations / data (key: value per line)', type: 'keyvalue', default: 'resp_rate: \nspo2: \noxygen: air\nsystolic_bp: \npulse: \ntemp: \nconsciousness: alert' },
-                  { name: 'clinical_context', label: 'Clinical context (optional)', type: 'textarea', placeholder: 'e.g. 72yo post-op day 2, query chest infection' },
                 ]}
               />
             ) : activeTab === 'safeguarding' ? (
@@ -196,6 +197,7 @@ export const CareHub: React.FC = () => {
                 description={<>Describe a safeguarding concern — Workstation's <span className="text-vital">own</span> AI structures the right response under the Care Act 2014 (immediate-safety check, category, who to notify, what to record, consent &amp; Making Safeguarding Personal), in-house. Process guidance only — if anyone is in immediate danger, call 999.</>}
                 endpoint="/api/v1/care/safeguarding"
                 resultKey="guidance"
+                emergencyFirst
                 submitLabel="Set out the process"
                 refinable={false}
                 fields={[

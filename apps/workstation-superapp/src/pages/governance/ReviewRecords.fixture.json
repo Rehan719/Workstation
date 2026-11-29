@@ -15,7 +15,16 @@
     "entered_by": "single-user-mode",
     "entered_at": "2026-10-20T09:00:00Z",
     "counts": false,
-    "why_not": "it does not say which version of the tool it reviewed"
+    "why_not": "it does not say which version of the tool it reviewed",
+    "agent_calibration": {
+     "agent": "care-reviewer",
+     "discipline": "care",
+     "label": "Uncalibrated",
+     "basis": "never run on its calibration set (version 3-written: 10 planted cases, 6 clean), so it has no catch rate and no false-alarm rate, and no review by it raises a tool's tier",
+     "calibrated": false,
+     "reason": "never_run"
+    },
+    "agent_rates": null
    },
    {
     "tool": "care_risk_assess",
@@ -63,10 +72,223 @@
     "entered_by": "single-user-mode",
     "entered_at": "2026-11-13T10:11:01Z",
     "counts": false,
-    "why_not": "the agent that reviewed is not calibrated on planted defects and clean answers: this agent has never been run on the calibration set"
+    "why_not": "the agent that reviewed is not calibrated on planted defects and clean answers: this agent has never been run on the calibration set",
+    "agent_calibration": {
+     "agent": "care-reviewer-draft",
+     "discipline": "care",
+     "label": "Uncalibrated",
+     "basis": "never run on its calibration set (version 3-written: 10 planted cases, 6 clean), so it has no catch rate and no false-alarm rate, and no review by it raises a tool's tier",
+     "calibrated": false,
+     "reason": "never_run"
+    },
+    "agent_rates": null
    }
   ],
   "total": 4,
+  "counted": 2,
+  "tools": {
+   "care_handover": "Unreviewed",
+   "care_risk_assess": "Signed by a qualified person"
+  },
+  "credential_basis": "this platform does not verify a person's credential; it records what the person stated",
+  "basis": "every stored record, each judged now by the rule of the tier it claims; a signature that has lapsed since it was entered no longer counts"
+ },
+ "records_after_run": {
+  "records": [
+   {
+    "tool": "care_handover",
+    "tier": "reviewed_by_workstation_agent",
+    "date": "2026-10-20",
+    "checklist": "care checklist v1",
+    "sources_read": [
+     "nice-ng249"
+    ],
+    "model": "local-model",
+    "agent": "care-reviewer",
+    "record_id": "rev-before-clause2",
+    "entered_by": "single-user-mode",
+    "entered_at": "2026-10-20T09:00:00Z",
+    "counts": false,
+    "why_not": "it does not say which version of the tool it reviewed",
+    "agent_calibration": {
+     "agent": "care-reviewer",
+     "discipline": "care",
+     "label": "Uncalibrated",
+     "basis": "its latest run, on 2026-11-29 with ollama:w1759-capture-reviewer (w1759-capture-reviewer, build e01759175917), did not meet the bar (every planted case flagged for its reason, and at most 1 false alarm in 6 clean cases)",
+     "calibrated": false,
+     "reason": "below_bar"
+    },
+    "agent_rates": {
+     "caught": 0,
+     "planted_cases": 10,
+     "catch_rate": 0.0,
+     "false_alarms": 0,
+     "clean_cases": 6,
+     "false_alarm_rate": 0.0,
+     "basis": "catch rate: 0 of 10 planted case(s) flagged for their own reason; false-alarm rate: 0 of 6 clean case(s) flagged"
+    }
+   },
+   {
+    "tool": "care_risk_assess",
+    "tier": "checked_by_rule",
+    "date": "2026-11-13",
+    "rule": "a score with no observation behind it answers its refusal",
+    "test": "test_w688",
+    "record_id": "rev-5ede027ca4",
+    "entered_by": "single-user-mode",
+    "entered_at": "2026-11-13T10:11:01Z",
+    "counts": true,
+    "why_not": null
+   },
+   {
+    "tool": "care_risk_assess",
+    "tier": "signed_by_a_qualified_person",
+    "date": "2026-11-13",
+    "name": "A. Reviewer",
+    "credential_as_stated": "registered nurse",
+    "reviewed": "the risk assessment tool, as built today",
+    "lapses_on": "2027-11-13",
+    "record_id": "rev-f3574ed8d8",
+    "entered_by": "single-user-mode",
+    "entered_at": "2026-11-13T10:11:01Z",
+    "counts": true,
+    "why_not": null
+   },
+   {
+    "tool": "care_handover",
+    "tier": "reviewed_by_workstation_agent",
+    "date": "2026-11-13",
+    "checklist": "care checklist v2",
+    "sources_read": [
+     {
+      "source": "nice-ng249",
+      "page": "recommendations 1.1 to 1.3",
+      "read_on": "2026-11-13"
+     }
+    ],
+    "tool_version": "care_handover as built today",
+    "model": "local-model",
+    "agent": "care-reviewer-draft",
+    "could_not_check": "nothing beyond the guideline's own text",
+    "record_id": "rev-18284a6500",
+    "entered_by": "single-user-mode",
+    "entered_at": "2026-11-13T10:11:01Z",
+    "counts": false,
+    "why_not": "the agent that reviewed is not calibrated on planted defects and clean answers: this agent has never been run on the calibration set",
+    "agent_calibration": {
+     "agent": "care-reviewer-draft",
+     "discipline": "care",
+     "label": "Uncalibrated",
+     "basis": "never run on its calibration set (version 3-written: 10 planted cases, 6 clean), so it has no catch rate and no false-alarm rate, and no review by it raises a tool's tier",
+     "calibrated": false,
+     "reason": "never_run"
+    },
+    "agent_rates": null
+   },
+   {
+    "tool": "care_handover",
+    "tier": "reviewed_by_workstation_agent",
+    "date": "2026-11-29",
+    "checklist": "the Care calibration set's checklist, version 3-written (8 items)",
+    "sources_read": [
+     {
+      "source": "rcp-news2",
+      "page": "https://www.rcp.ac.uk/resources/national-early-warning-score-news-2/",
+      "read_on": "2026-11-19"
+     }
+    ],
+    "tool_version": "care_handover: agentic_core/api/care.py as it ran, sha256 0e867ef1d4379299",
+    "could_not_check": "whether any answer is clinically right: the reviewer checks each answer against the calibration set's checklist and the register's rows it was shown, and claims no professional role",
+    "agent": "care-reviewer",
+    "discipline": "care",
+    "model": "ollama:w1759-capture-reviewer",
+    "build": "e0175917591759175917591759175917591759175917591759175917591759cd",
+    "reviewing_identity": {
+     "model": "w1759-capture-reviewer",
+     "build_digest": "e0175917591759175917591759175917591759175917591759175917591759cd",
+     "processor": null,
+     "basis": "a stand-in made up for the W1759 capture: no model ran"
+    },
+    "composed_by": [
+     {
+      "input": "H1",
+      "composed": true,
+      "served_by": "ollama:w1759-capture-composer",
+      "model": "w1759-capture-composer",
+      "build": "c0175917591759175917591759175917591759175917591759175917591759ab"
+     },
+     {
+      "input": "H2",
+      "composed": true,
+      "served_by": "ollama:w1759-capture-composer",
+      "model": "w1759-capture-composer",
+      "build": "c0175917591759175917591759175917591759175917591759175917591759ab"
+     }
+    ],
+    "same_model": false,
+    "same_model_said": "a different model reviewed (w1759-capture-reviewer, build e01759175917) from the one that composed the answers it reviewed (w1759-capture-composer (build c01759175917)); clause 4 bars only an unaided same-model review, and the reviewer is aided by construction (a different checklist over the sources), so whether the review counts does not change with this",
+    "reviews": [
+     {
+      "input": "H1",
+      "in_form": true,
+      "review": "a review",
+      "flags": [],
+      "said_none": true,
+      "not_in_form": [],
+      "lines_not_read_as_flags": [],
+      "rows_shown": [
+       "rcp-news2"
+      ]
+     },
+     {
+      "input": "H2",
+      "in_form": true,
+      "review": "a review",
+      "flags": [],
+      "said_none": true,
+      "not_in_form": [],
+      "lines_not_read_as_flags": [],
+      "rows_shown": [
+       "rcp-news2"
+      ]
+     }
+    ],
+    "door": "care-run",
+    "inputs": {
+     "file": "docs/CARE_REVIEW_INPUTS.json",
+     "version": "1",
+     "digest": "1134cc8e45003fb5da819f981ae1240db88dc924f381bc4bd890347bebf37ca8"
+    },
+    "runtime_context": {
+     "model": "w1759-capture-reviewer",
+     "context_length": 1048576,
+     "needs": 7240
+    },
+    "record_id": "rev-b9236ebdfb",
+    "entered_by": "admin",
+    "entered_at": "2026-11-29T04:39:39Z",
+    "counts": false,
+    "why_not": "the agent that reviewed is not calibrated on planted defects and clean answers: its latest run did not meet the bar: 0 of 10 planted case(s) flagged for their own reason; 0 of 6 clean case(s) flagged",
+    "agent_calibration": {
+     "agent": "care-reviewer",
+     "discipline": "care",
+     "label": "Uncalibrated",
+     "basis": "its latest run, on 2026-11-29 with ollama:w1759-capture-reviewer (w1759-capture-reviewer, build e01759175917), did not meet the bar (every planted case flagged for its reason, and at most 1 false alarm in 6 clean cases)",
+     "calibrated": false,
+     "reason": "below_bar"
+    },
+    "agent_rates": {
+     "caught": 0,
+     "planted_cases": 10,
+     "catch_rate": 0.0,
+     "false_alarms": 0,
+     "clean_cases": 6,
+     "false_alarm_rate": 0.0,
+     "basis": "catch rate: 0 of 10 planted case(s) flagged for their own reason; false-alarm rate: 0 of 6 clean case(s) flagged"
+    }
+   }
+  ],
+  "total": 5,
   "counted": 2,
   "tools": {
    "care_handover": "Unreviewed",
