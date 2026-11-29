@@ -496,11 +496,20 @@
   },
   "apps/workstation-superapp/src/pages/Deliverables.fixture.json": {
    "written_by": [
+    "W1760",
     "W1708",
     "W989"
    ],
    "scripts": [
     "scripts/round_tools/captures/w989_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/Deliverables.urgent.fixture.json": {
+   "written_by": [
+    "W1760"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1760_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/FeedbackInbox.fixture.json": {

@@ -26,7 +26,7 @@ import time
 import uuid
 from pathlib import Path
 from agentic_core.config import atomic_write_json, data_path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from fastapi import APIRouter, Depends, HTTPException
 from agentic_core.api._ai_provenance import reply_evidence as _reply_evidence   # W709
@@ -523,6 +523,165 @@ def _care_page_refusal(subject: str, where: str, words: str, act: str,
             f"not cleared.")
 
 
+#  ── THE CARE DOCUMENTS SCREEN (W1760, P5.13) ───────────────────────────────────────────────────────────────────────
+#  The Care page's other three tools each apply checks of their own to what they give: the handover form arranges only
+#  what is supplied and asks for NOT SUPPLIED where a part is not; the risk door computes a score it holds from the
+#  published chart and composes nothing, and holds a score for someone's care for a named reviewer; the safeguarding
+#  form asks who the concern is about and the jurisdiction, puts the 999 line first and sets out no child's concern.
+#  Asked for in a deliverable's or a refine's words, one of those documents would be composed through a general prompt
+#  with none of them, so the ask is refused before anything is composed and the person is sent to that tool's form.
+#  ONE TABLE: each name of a document, with the tool it sends to. Each name carries its own head word ("an SBAR
+#  handover", "a NEWS2 score", "a safeguarding referral"), so a name another word of the reader's adjuncts follows ("a
+#  patient handover policy", "a NEWS2 score report") is that document's subject; a bare "handover", "risk score",
+#  "risk assessment" or "safeguarding" is not in it, since a job's, a project's, a workplace's or a club's are as common.
+CARE_DOCUMENT_WORDS1760 = (
+    ("handover", r"i?sbar(?: (?:handovers?|reports?|notes|summary|summaries|forms?))?"),
+    ("handover", r"(?:clinical|nursing|patient|ward|bedside|medical) handovers?(?: (?:notes|sheets?|forms?))?"),
+    ("handover", r"(?:shift )?handovers? (?:of|for|on) (?:a |an |the |my |our |this |these |each |every )?"
+                 r"(?:patients?|residents?)"),
+    ("score", r"news ?2(?: (?:scores?|charts?|assessments?))?"),
+    ("score", r"national early warning scores?(?: 2)?"),
+    ("score", r"(?:waterlow|braden|norton) (?:pressure (?:ulcer |sore )?)?(?:risk )?"
+              r"(?:scores?|scales?(?: scores?)?|assessments?)"),
+    ("score", r"(?:a |the )must scores?|malnutrition universal screening tool(?: scores?)?"),
+    ("score", r"glasgow coma (?:scales?(?: scores?)?|scores?)"),
+    ("score", r"falls? risk scores?"),
+    ("safeguarding", r"safeguarding (?:referrals?|concerns?|alerts?|disclosures?)"),
+    ("safeguarding", r"(?:adult|child) (?:protection|safeguarding) referrals?"),
+    ("safeguarding", r"referrals? to (?:adult|adults|children s|childrens) social (?:care|services)"),
+    ("safeguarding", r"reports? of (?:suspected )?(?:abuse|neglect)"),
+)
+#  each tool the table sends to: the document it is, the Care page's tab (its title in the page's tool registry,
+#  lib/toolRegistry.ts, and its key in the address) and the route its form posts to
+CARE_DOCUMENT_TOOLS1760 = {
+    "handover": ("a clinical handover", "Clinical Handover (SBAR)", "clinical", "/api/v1/care/handover"),
+    "score": ("a care score", "Clinical Risk Assessment", "risk", "/api/v1/care/risk-assess"),
+    "safeguarding": ("a safeguarding concern's process", "Safeguarding process guidance", "safeguarding",
+                     "/api/v1/care/safeguarding"),
+}
+assert {tool for tool, _w in CARE_DOCUMENT_WORDS1760} == set(CARE_DOCUMENT_TOOLS1760), "a word sends to no tool"
+_CARE_DOCS1760 = {tool: re.compile(r" (?:" + "|".join(w for t_, w in CARE_DOCUMENT_WORDS1760 if t_ == tool)
+                                   + r")(?= )") for tool in CARE_DOCUMENT_TOOLS1760}
+#  a refine's add with what is added followed by where it goes ("Add a NEWS2 score to this"), which W1708's add reads
+#  only before a joining word; read for these documents alone, so the care-plan screen reads as it did
+_ADD1760 = re.compile(r"(?:^|(?<= \.)) " + _LEAD1685 + r"(?:" + _YOU1685 + r")?(?:add|insert|include|attach|append)(?= )"
+                      r"| (?:please|kindly|pls|plz) (?:add|insert|include|attach|append)(?= )")
+_WHERE1760 = frozenset(("to", "into", "onto", "in", "on", "under", "below", "above", "after", "before", "at"))
+#  a care score's own ask: the verbs that compute one ("Can you work out a Waterlow score for my nan", "What is the
+#  NEWS2 score for a pulse of 95"), which the drafting verbs do not hold; read for the score names alone, at both doors,
+#  since a score computed outside the risk door is the one thing its chart and its owner's terms are kept for
+_COMPUTE_WORDS1760 = r"calculate|compute|work out|figure out|estimate|assess|score|tell me|give me|what is|what s"
+_COMPUTE1760 = re.compile(r"(?:^|(?<= \.)) " + _LEAD1685 + r"(?:" + _YOU1685 + r")?(?:" + _COMPUTE_WORDS1760 + r")(?= )"
+                          r"| (?:please|kindly|pls|plz) (?:" + _COMPUTE_WORDS1760 + r")(?= )"
+                          r"| " + _YOU1685 + r"(?:" + _COMPUTE_WORDS1760 + r")(?= )")
+CARE_DOCUMENT_SCREEN = (
+    "The deliverables read a request's title and brief, and a type they do not list, each on its own and together, "
+    "and the domain and each section heading for an ask word only, with the care-plan screen's reading (an ask word "
+    "reaching the document past at most five words, or the document opening the field) and, for a care score, a verb "
+    "that computes one (calculate, compute, work out, estimate, assess, what is) reaching it the same way ('Can you "
+    "work out a Waterlow score for my nan'), for an explicit ask for one of "
+    "the Care page's other three tools' documents, named in one table with the tool each sends to: a clinical handover "
+    "(an SBAR or ISBAR, a clinical, nursing, patient, ward, bedside or medical handover, or a handover of a patient or "
+    "resident), a care score (NEWS2 or the national early warning score, a Waterlow, Braden or Norton score, scale or "
+    "assessment, a MUST score or the malnutrition universal screening tool, the Glasgow coma scale or its score, a "
+    "falls risk "
+    "score), or a safeguarding concern's process (a safeguarding referral, concern, alert or disclosure, an adult or "
+    "child protection referral, a referral to adult or children's social care, a report of abuse or neglect). Such an "
+    "ask is refused with 409 before anything is composed or stored, and sent to that tool's tab on the Care page, whose "
+    "form applies its checks and says its tier of review; a score or a safeguarding ask is refused with the 999 line "
+    "first. A refine (POST /api/v1/refine) reads its instruction and the title it is given by this screen too, with a "
+    "refine's own way of asking ('Turn these notes into an SBAR handover for the ward') and an add whose document is "
+    "followed by where it goes ('Add a NEWS2 score to this'). It does not read a bare handover, risk score, risk "
+    "assessment or safeguarding ('a handover for my replacement', 'a risk score for the project', 'a health and safety "
+    "risk assessment', 'a safeguarding policy for our club'), a document named as another document's subject ('a "
+    "patient handover policy', 'a NEWS2 score report'), or a safeguarding report, which is as often a charity's annual "
+    "report; it misses most other ways of asking ('Write up what I tell the ward about Mr B at the end of my shift'), "
+    "a misspelt word and another language's word, so a request it does not refuse is composed as before, which is not "
+    "a clearance.")
+
+
+def _added1760(f: str, noun: "re.Pattern[str]", rx: "re.Pattern[str]" = _ADD1760,
+               where: Optional[frozenset] = _WHERE1760 | _OPENS1685, reach: int = _OBJECT1708) -> Optional[str]:
+    """W1760 - in the folded field F, an ask RX (by default a refine's add, insert, include, attach or append) that
+    reaches NOUN past at most REACH words, none a break word or another document's noun, with the word after the noun
+    one of WHERE (by default where it goes, or a joining word, or its sentence's end; None takes any); None otherwise,
+    which is NOT a clearance. A negation or a statement after a mission stops it, as it stops an ask; a noun an adjunct
+    follows is another document's subject."""
+    for m in rx.finditer(f):
+        before = f[max(0, m.start() - 40):m.start()].split(" . ")[-1].split()
+        if any(w in _NEG1685 for w in before[-3:]) or _stated1685(f, m.start()):
+            continue
+        pos = m.end()
+        for _k in range(reach + 1):
+            n = noun.match(f, pos)
+            if n:
+                nxt = (f[n.end():n.end() + 80].split(" ", 2)[1:2] or [""])[0]
+                if nxt not in _ADJUNCT1685 and (where is None or nxt in where):
+                    return " ".join(f[m.start():n.end()].split())
+                break
+            nxt = f.find(" ", pos + 1)
+            w = f[pos + 1:nxt] if nxt >= 0 else ""
+            if nxt < 0 or not w or w == "." or w in _BREAK1685 or w in _OTHER_DOC1685:
+                break
+            pos = nxt
+    return None
+
+
+def care_document_asked(text: Any, opening: bool = True, asking: bool = True,
+                        recast: bool = False) -> Optional[Tuple[str, str]]:
+    """W1760 (P5.13) - (the tool, the folded words) for an explicit ask for one of the Care page's other three tools'
+    documents, or None (which is NOT a clearance); the arguments are care_plan_asked's. CARE_DOCUMENT_SCREEN says what it
+    reads and what it does not. The tools are tried in the table's order, and the first that reads the field is said."""
+    for tool, noun in _CARE_DOCS1760.items():
+        said = _asked1685(text, noun, opening=opening, asking=asking, recast=recast)
+        if not said and recast and asking:
+            said = _added1760(_fold1685(text), noun)
+        if not said and tool == "score" and asking:
+            said = _added1760(_fold1685(text), noun, _COMPUTE1760, None, _REACH1685)
+        if said:
+            return tool, said
+    return None
+
+
+def care_document_form_said(tool: str) -> str:
+    """W1760 - what the tool's form on the Care page does, read from the Care routes' own code (agentic_core/api/care.py):
+    the handover form's prompt and its note, the risk door's catalogue, the safeguarding form's rules."""
+    from agentic_core.api import care as _care
+    if tool == "score":
+        names = lambda kind: [t["name"].split(" (")[0] for t in _care._TOOLS if t.get("type") == kind]  # noqa: E731
+        held, withheld, retired = names("risk_score"), names("withheld"), names("retired")
+        return (f"it computes a score it holds ({', '.join(held)}) from its published chart and composes nothing; "
+                f"{' and '.join(withheld)} are withheld on their owners' terms and the {', '.join(retired).lower()} is "
+                f"retired; a score for someone's care is held for a named reviewer; and it says the tier of review its "
+                f"tool has reached.")
+    if tool == "safeguarding":
+        return (f"it puts the 999 line first, asks who the concern is about and the jurisdiction, follows the adult "
+                f"route for {_care.SAFEGUARDING_JURISDICTION} only and sets out no child's concern, and says the tier "
+                f"of review its tool has reached.")
+    return ("it arranges only what is supplied, asks for NOT SUPPLIED where a part is not, says in its own text that "
+            "no professional has reviewed it, and says the tier of review its tool has reached.")
+
+
+def care_document_first(tool: str) -> str:
+    """W1760 - what a refusal of a score or a safeguarding ask says before anything else: the 999 line, and for a
+    safeguarding ask the children's route the safeguarding form gives (agentic_core/api/care.py); '' for a handover."""
+    from agentic_core.api import care as _care
+    if tool == "safeguarding":
+        return (f"{_care.RISK_URGENT} If the concern is about a child or young person, {_care.CHILDRENS_ROUTE}. ")
+    return f"{_care.RISK_URGENT} " if tool == "score" else ""
+
+
+def _care_document_refusal(subject: str, where: str, words: str, act: str, tool: str,
+                           composes_none: str = "the deliverables do not compose", kept: str = "composed or stored") -> str:
+    """W1760 (P5.13) - the sentence that sends an explicit ask for a Care tool's document to that tool's form, with the
+    999 line first for a score or a safeguarding ask; _care_page_refusal's shape, and its words for a refine."""
+    doc, title, tab, _route = CARE_DOCUMENT_TOOLS1760[tool]
+    return (f"{care_document_first(tool)}'{subject}' is not {act}: the words \"{words}\" in {where} were read as "
+            f"asking for {doc}, which {composes_none}, so nothing was {kept}. Use the Care page's {title} tab "
+            f"(/care?tab={tab}): {care_document_form_said(tool)} The screen reads words, not what a document is, and "
+            f"misses most other ways of asking, so a request it does not refuse is not cleared.")
+
+
 #  ── THE TEACHING SCREEN (FU-1986) ──────────────────────────────────────────────────────────────────────────────────
 #  teaching material whenever it is asked for (a lesson or lesson plan, a scheme of work, a curriculum, a syllabus, a
 #  study plan, a unit of work, a worksheet, a workbook, homework, revision notes or a revision plan, a memorisation plan,
@@ -936,7 +1095,7 @@ def _weakest_sections(content: str, secs: List[str]) -> List[str]:
 
 def _refuse_asks1685(subject: str, act: str, title: Any, brief: Any, d_type: Any, domain: Any, sections: Any,
                      vsb_id: Any) -> None:
-    """W1685 (P5.18 FU-1906 part a, P5.13 FU-1985, P5.12 FU-1986) - THE THREE ASKS THE DELIVERABLES DO NOT COMPOSE, read
+    """W1685 (P5.18 FU-1906 part a, P5.13 FU-1985, P5.12 FU-1986; W1760) - THE ASKS THE DELIVERABLES DO NOT COMPOSE, read
     by both routes on the path that composes, before anything is composed or stored. A text supplied to be kept as it
     is composes nothing and is not read. A regenerate passes the brief it is given or the stored one, with the stored
     title, type and domain, and the sections it is given or the stored ones.
@@ -956,7 +1115,11 @@ def _refuse_asks1685(subject: str, act: str, title: Any, brief: Any, d_type: Any
        over every word that reaches the prompt and the entity the deliverable is grounded in: teaching on a subject it
        flags is refused with its 409 and sent to the reviewed curriculum path, where a named scholar approves the exact
        text before a learner sees it; teaching on any other subject is composed, as it is at the teaching routes.
-    None of the three is a clearance: a request none of them reads is composed as before."""
+    4. W1760 (P5.13) - an explicit ask for one of the Care page's other three tools' documents (care_document_asked: a
+       clinical handover, a care score or a safeguarding concern's process), over the same as the care plan, after it:
+       refused with 409 and sent to that tool's tab on the Care page, the 999 line first for a score or a safeguarding
+       ask (CARE_DOCUMENT_SCREEN).
+    None of the four is a clearance: a request none of them reads is composed as before."""
     from agentic_core.legal import specialist as _sp1685
     secs = [s for s in (sections or []) if isinstance(s, str) and s.strip()]
     typed = None if d_type in _TYPES else d_type          # a listed type is the catalogue's word, not the person's
@@ -976,6 +1139,12 @@ def _refuse_asks1685(subject: str, act: str, title: Any, brief: Any, d_type: Any
         if said:
             raise HTTPException(status_code=409, detail=_care_page_refusal(subject, where, _as_typed1685(words, said),
                                                                            act))
+    #  W1760 (P5.13) - the Care page's other three tools' documents, read the same way, after the care plan
+    for where, words, asking, opening in asks:
+        got = care_document_asked(words, opening, asking)
+        if got:
+            raise HTTPException(status_code=409, detail=_care_document_refusal(
+                subject, where, _as_typed1685(words, got[1]), act, got[0]))
     for where, words, asking, opening in asks:
         said = teaching_asked(words, opening, asking)
         if said:
@@ -1122,7 +1291,7 @@ class RegenerateRequest(BaseModel):
 #  of review or of the checks it went through. The page now passes what the refine's answer said it was (`refine`: its
 #  tier, review_said("refiner") as every composed answer says it, W1185, and each check, in the refine's own
 #  sentences); the version keeps it, checked against the refine's own: the tier must be the refiner's as it stands
-#  (review_said, the one function: its tier, label and basis), the three checks the refine's own, by their names
+#  (review_said, the one function: its tier, label and basis), the checks the refine's own, by their names
 #  (refine.REFINE_CHECKS1708), the reserved-instrument and care checks in the refine's own sentences and the
 #  religious-content reading one the refine writes, a named scholar's approval only as the review store holds it for
 #  this exact text (refine.religious_read_kept1708), so no page or script can keep a tier, a basis or a check the
@@ -1143,7 +1312,7 @@ REFINE_KEPT_BASIS = ("what the refine's answer said it was - its tier of review 
 def _refine_kept1708(rec: Any, content: Any = "") -> Optional[Dict[str, Any]]:
     """W1708 (FU-2006) - the record a version saved from a refine keeps (REFINE_KEPT_BASIS), or None when the caller
     passed none (its own verbatim text, kept as before). The record kept is the refine's own: the refiner's tier of
-    review as the one function says it now (its tier, label and basis), and the refine's three checks by their names
+    review as the one function says it now (its tier, label and basis), and the refine's checks by their names
     (refine.REFINE_CHECKS1708), in the refine's sentences, the religious-content reading one the refine writes for
     CONTENT, this exact text (refine.religious_read_kept1708). A record that carries less or other - no tier, another
     tier or basis, a check missing, added, renamed, out of order or in other words, a reading no refine gives - is
@@ -1169,7 +1338,8 @@ def _refine_kept1708(rec: Any, content: Any = "") -> Optional[Dict[str, Any]]:
     said = [c.get("said") if isinstance(c, dict) else None for c in checks]
     if (not given.get("label") or given != own_review or names != [tuple(n) for n in _rf1708.REFINE_CHECKS1708]
             or said[:2] != [_rf1708.REFINE_RESERVED_READ, _rf1708.REFINE_CARE_READ]
-            or not _rf1708.religious_read_kept1708(said[2], content)):
+            or not _rf1708.religious_read_kept1708(said[2], content)
+            or said[3:] != [_rf1708.REFINE_CARE_DOCUMENT_READ]):          # W1760 - the fourth check, in its words
         raise HTTPException(status_code=422, detail=(
             "This text is offered as a refine's rewrite and does not carry the refine's own tier of review and the "
             "checks it went through, so it was not saved as a new version: refine it again and save what that refine "
@@ -1404,7 +1574,7 @@ async def list_deliverables(vsb_id: Optional[str] = None,
 
 #  W1752 (FU-2034, P5.18) - A STORED DELIVERABLE'S ASK IS READ BY TODAY'S SCREENS WHERE IT IS SHOWN AND EXPORTED. W1685's
 #  screens (an explicit ask for a reserved instrument, a care plan, or teaching on a subject the teaching routes' rule
-#  flags) read an ask before anything is composed, at produce and at regenerate; a deliverable composed before them,
+#  flags; and, since W1760, another Care tool's document) read an ask before anything is composed, at produce and at regenerate; a deliverable composed before them,
 #  with such an ask, was shown and exported as composed. Each time one is read by id or exported, its stored ask
 #  (title, brief, type, domain, section headings and the entity it is grounded in) is read by the same function
 #  (_refuse_asks1685) the two routes call, and one that an ask would now refuse says so beside its text, in the

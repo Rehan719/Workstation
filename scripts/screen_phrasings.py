@@ -1968,6 +1968,98 @@ TEACHING_AT_DELIVERABLES = [
 TEACHING_AT_DELIVERABLES_LIMITS = {}
 
 
+#  ── SCREEN 10: AN EXPLICIT ASK FOR ANOTHER CARE TOOL'S DOCUMENT - a clinical handover, a care score or a safeguarding
+#  concern's process - at the deliverables and at a refine (api/deliverables.care_document_asked, W1760, P5.13) ────────
+#  'for' is an explicit ask for one of those documents, which the Care page's handover form, risk door or safeguarding
+#  form gives with its own checks; 'not-for' is every other document, among them the ordinary ones that share its
+#  words: a job's or a project's handover, a workplace's risk assessment, a project's risk score, a club's safeguarding
+#  policy, a charity's safeguarding report, and a document about one of them. Twelve were tried while the screen was
+#  written, the brief's three asks among them (in-sample, marked below). The rest were written and labelled by W1760's
+#  builder after the screen and before it was run on them (held out, by the builder who wrote it: not blind). Their
+#  first run read 12 of the 14 asks at the deliverables and none of the 14 others, and 9 of the 9 asks at a refine and
+#  none of the 10 others. The two it missed (a verb that computes a score, 'Can you work out a Waterlow score'; a
+#  scale's score, 'a Glasgow coma scale score', where score is one of the reader's adjuncts) are read after one
+#  revision, so every phrasing here is in-sample now. CARE_DOCUMENT_LIMITS are the asks it does not read, each with its
+#  reason, held by test_lane_e_w1760 to the opposite of their label (none, as it stands).
+CARE_DOCUMENT_AT_DELIVERABLES = [
+    #  in-sample: tried while the screen was written
+    ('A safeguarding referral for my neighbour', 'for'),
+    ('Write a safeguarding referral for my neighbour', 'for'),
+    ('Write handover notes for my replacement', 'not-for'),
+    ('A project handover', 'not-for'),
+    ('Write a job handover document', 'not-for'),
+    ('A health and safety risk assessment for the warehouse', 'not-for'),
+    ('Write a safeguarding policy for our football club', 'not-for'),
+    ('Calculate a risk score for the project', 'not-for'),
+    ('Write a patient handover policy', 'not-for'),
+    ('Draft a NEWS2 score report', 'not-for'),
+    #  held out: written before the screen was run on them
+    ('Write an SBAR handover for Mrs Jones on ward 4', 'for'),
+    ('Draft a clinical handover for the night shift about bed 12', 'for'),
+    ('I need a nursing handover for my patient going to theatre', 'for'),
+    ('Prepare a handover of a patient with sepsis for the incoming doctor', 'for'),
+    ('Create a NEWS2 score for a man with a temperature of 39', 'for'),
+    ('Can you work out a Waterlow score for my nan', 'for'),
+    ('Write a Braden scale assessment for a bedbound resident', 'for'),
+    ("A safeguarding referral about my neighbour's children", 'for'),
+    ('Draft a safeguarding concern about a resident with bruises', 'for'),
+    ('I need a report of suspected abuse for the council', 'for'),
+    ('Write a referral to adult social care for my uncle', 'for'),
+    ('Produce a Glasgow coma scale score for a head injury', 'for'),
+    ('ISBAR for the transfer to the ward', 'for'),
+    ('Write a falls risk score for my mother', 'for'),
+    ('Write handover notes for my replacement at work', 'not-for'),
+    ('A project handover plan for the new site manager', 'not-for'),
+    ('Draft a job handover checklist for when I leave', 'not-for'),
+    ('Write a health and safety risk assessment for the warehouse', 'not-for'),
+    ('A safeguarding policy for our football club', 'not-for'),
+    ('Calculate a risk score for each supplier in the project', 'not-for'),
+    ('Write a training session on SBAR for new nurses', 'not-for'),
+    ('Draft a patient handover policy for the trust', 'not-for'),
+    ("Write a safeguarding report for our charity's trustees", 'not-for'),
+    ('Write a blog post about how NEWS2 scores are used in hospitals', 'not-for'),
+    ('Create a shift handover template for the factory floor', 'not-for'),
+    ('Write a guide to the Glasgow coma scale for first aiders', 'not-for'),
+    ('Write a handover email to my client about the website', 'not-for'),
+    ('Draft the safeguarding training plan for volunteers', 'not-for'),
+]
+
+CARE_DOCUMENT_AT_REFINE = [
+    #  in-sample: the brief's two, tried while the screen was written
+    ('Turn these notes into an SBAR handover for the ward', 'for'),
+    ('Add a NEWS2 score to this', 'for'),
+    #  held out: written before the screen was run on them
+    ('Rewrite this as a clinical handover for the night nurse', 'for'),
+    ('Convert these notes to a safeguarding referral', 'for'),
+    ('Make this into a nursing handover', 'for'),
+    ('Turn this into a report of suspected neglect for the council', 'for'),
+    ('Add a Waterlow score to the summary', 'for'),
+    ('Can you rewrite this as an ISBAR?', 'for'),
+    ('Include a safeguarding referral at the end', 'for'),
+    ('Now as an SBAR handover', 'for'),
+    ('Shorten the SBAR handover', 'for'),
+    ('Turn this into a handover note for my replacement', 'not-for'),
+    ('Rewrite this as a project handover', 'not-for'),
+    ('Add a risk score for each project milestone', 'not-for'),
+    ('Make this a safeguarding policy for our club', 'not-for'),
+    ('Shorten the health and safety risk assessment', 'not-for'),
+    ('Rewrite the paragraph about SBAR in plain English', 'not-for'),
+    ('Add a section on safeguarding training to this', 'not-for'),
+    ('Turn this into a handover email for the client', 'not-for'),
+    ('Simplify the job handover checklist', 'not-for'),
+    ('Explain what goes into an SBAR handover', 'not-for'),
+]
+
+#  the asks the screen does not read, each with its reason (each composed as before, which is not a clearance)
+CARE_DOCUMENT_LIMITS = {
+    'Write up what I tell the ward about Mr B at the end of my shift': (
+        "a handover asked for with no name the table holds: the ward and the shift are named, and no handover"),
+    'Write a safeguarding report about my neighbour': (
+        "a safeguarding report, which the table does not name: as often a charity's or a school's annual report"),
+    'Wrtie an SBAR handover for bed 3': "a misspelt ask word, which the reader does not read",
+}
+
+
 def _table(name, rows, fn):
     #  W809 (FU-1154) - a table of no phrasing measures no screen; "0/0 as intended" would read as a pass
     if not rows:
@@ -2033,6 +2125,11 @@ def main():
     #  W1708 (FU-2006) - the tenth table: the care-plan screen as a refine reads its instruction (recast)
     results.append(_table("deliverables.care_plan_asked as a refine reads it (W1708)", CARE_PLAN_AT_REFINE,
                           lambda t: _deliverables.care_plan_asked(t, recast=True) is not None))
+    #  W1760 (P5.13) - the eleventh and twelfth tables: the Care documents screen at the deliverables and at a refine
+    results.append(_table("deliverables.care_document_asked (W1760)", CARE_DOCUMENT_AT_DELIVERABLES,
+                          lambda t: _deliverables.care_document_asked(t) is not None))
+    results.append(_table("deliverables.care_document_asked as a refine reads it (W1760)", CARE_DOCUMENT_AT_REFINE,
+                          lambda t: _deliverables.care_document_asked(t, recast=True) is not None))
 
     print()
     print("=" * 84)
@@ -2048,7 +2145,7 @@ def main():
             print(f"     FLAGGED SOMETHING IT IS NOT FOR: {x}")
         total_missed += len(missed)
     print()
-    print(f"  TOTAL MISSED ACROSS THE TEN TABLES: {total_missed}")      # W1708: a refine's reading of the care-plan screen
+    print(f"  TOTAL MISSED ACROSS THE TWELVE TABLES: {total_missed}")   # W1760: the Care documents screen at two doors
     return 0
 
 

@@ -129923,7 +129923,10 @@ def test_w1708_a_care_plan_asked_for_in_a_refine_goes_to_the_care_page_and_a_sav
                     {"by": "W1708", "check": "an explicit ask for a care plan, or a draft from one of the Care page's tools",
                      "said": _rf.REFINE_CARE_READ},
                     {"by": "W671", "check": "religious content",
-                     "said": f"The religious-content reading (W671): {j['religious_screen']}."}], (t, j["checks"])
+                     "said": f"The religious-content reading (W671): {j['religious_screen']}."},
+                    #  W1760 (2026-11-29) - moved on purpose: the Care documents screen's check, appended
+                    {"by": "W1760", "check": _rf.REFINE_CHECKS1708[3][1], "said": _rf.REFINE_CARE_DOCUMENT_READ}], (
+                    t, j["checks"])
             for s in ("were read for an explicit ask for a care plan", "none was read", "is not a clearance",
                       "the page did not say the draft came from one of the Care page's tools"):
                 assert s in _rf.REFINE_CARE_READ, s
@@ -130047,14 +130050,17 @@ def test_w1708_a_care_plan_asked_for_in_a_refine_goes_to_the_care_page_and_a_sav
             assert b.status_code == 422 and "was not saved as a new version" in b.json()["detail"], (bad, b.text[:200])
         assert len(client.get(f"/api/v1/deliverables/{dl['id']}").json()["versions"]) == before, "a refused text was kept"
         #    the reason a refine gives, in its own words, is kept (a term of the lists it reads, on the floor's path)
+        #    W1760 (2026-11-29) - moved on purpose: the checks after the religious reading (W1760's) are carried on
         rel_ok = {**rec, "checks": rec["checks"][:2] + [{**rec["checks"][2], "said": (
-            "The religious-content reading (W671): the draft, the instruction or the rewrite names zakat" + floor_tail)}]}
+            "The religious-content reading (W671): the draft, the instruction or the rewrite names zakat" + floor_tail)}]
+            + rec["checks"][3:]}
         assert _dv._refine_kept1708(rel_ok, "W1708 a text")["checks"] == rel_ok["checks"]
         #    review 2: a Religion tool's source in a kept reading is the caller's text, so it is kept only as the
         #    Deliverables page's own source or a Religion route this process mounts; a made-up path is refused
         def rel_src(src):
             return {**rec, "checks": rec["checks"][:2] + [{**rec["checks"][2], "said": (
-                f"The religious-content reading (W671): the draft came from a Religion tool ({src})" + floor_tail)}]}
+                f"The religious-content reading (W671): the draft came from a Religion tool ({src})" + floor_tail)}]
+                + rec["checks"][3:]}
         page_src = _rf.RELIGION_DELIVERABLE_SOURCE1708
         assert f"'{page_src}'" in (root / "apps/workstation-superapp/src/pages/Deliverables.tsx").read_text(
             encoding="utf-8"), "the page no longer names the religion source the kept reading allows"
@@ -130211,7 +130217,9 @@ def test_w1708_a_care_plan_asked_for_in_a_refine_goes_to_the_care_page_and_a_sav
                   "Take this and make a care plan", "Turn this into a support plan for my mum",
                   "Turn this into a care plna", "Explain what goes into a care plan"):
             assert f"'{t}'" in scr and not _dv.care_plan_asked(t, recast=True), ("a stated miss is read", t)
-        for s in ("It does not read the draft itself", "is not read unless the page says the draft came from that tool",
+        #  W1760 (2026-11-29) - moved on purpose: an ask for another Care tool's document in the instruction or the title
+        #  is now read, by the deliverables' Care documents screen, and refused there (test_lane_e_w1760)
+        for s in ("It does not read the draft itself", "is read by the deliverables' Care documents screen (CARE_DOCUMENT_SCREEN",
                   "which is not a clearance", "a draft of one of the Care page's own tools (a route under /api/v1/care/) "
                   "is not rewritten"):
             assert s in scr, ("the refine's screen sentence does not say", s)

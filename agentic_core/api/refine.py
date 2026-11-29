@@ -11,6 +11,10 @@ never fabricates facts not present or implied in the draft + instruction.
 W1708 (P5.13 FU-2006) - a care plan asked for in a refine, and the draft of one of the Care page's tools, are not
 rewritten here: each is refused before anything is composed and sent to the Care page's form (REFINE_CARE_SCREEN); and
 an answer says the checks it went through (`checks`), beside its tier, for the page that keeps it.
+
+W1760 (P5.13) - nor is a clinical handover, a care score or a safeguarding concern's process asked for in a refine's
+instruction or title: the deliverables' Care documents screen reads them, and each is refused before anything is
+composed and sent to its tool's form on the Care page, the 999 line first for a score or a safeguarding ask.
 """
 from __future__ import annotations
 
@@ -113,9 +117,11 @@ REFINE_CARE_SCREEN = (
     "says the draft is one. Such a refine is refused with 409 before anything is composed, and sent to the Care page: "
     "an ask for a care plan, and a Care Plan draft, to its Care Plan tab, and another Care tool's draft to that tool's "
     "form. It does not read the draft itself: a care plan typed or pasted as the draft, with an instruction "
-    "and a title that do not say so and no source, is refined as before ('Make it shorter'); and an ask for another "
-    "Care tool's document in the instruction (a handover, a risk score, a safeguarding referral) is not read unless "
-    "the page says the draft came from that tool. It misses most other ways of asking ('Plan my mother's care from "
+    "and a title that do not say so and no source, is refined as before ('Make it shorter'). An ask for another Care "
+    "tool's document in the instruction or the title (a clinical handover, a care score, a safeguarding concern's "
+    "process) is read by the deliverables' Care documents screen (CARE_DOCUMENT_SCREEN, W1760), refused there with "
+    "409 before anything is composed and sent to that tool's form, the 999 line first for a score or a safeguarding "
+    "ask. It misses most other ways of asking ('Plan my mother's care from "
     "these notes', 'Take this and make a care plan'), a support plan or a care package, which it does not name ('Turn "
     "this into a support plan for my mum'), and a misspelt word or another language's word for the document ('Turn "
     "this into a care plna', 'a Pflegeplan'), so a refine it does not refuse is refined as before, which is not a "
@@ -123,6 +129,13 @@ REFINE_CARE_SCREEN = (
     "section of our inspection response'), as the deliverables do, a care plan's details put into another document "
     "('Put the care plan dates in my calendar'), and a health or dental care plan, an insurance product ('Rewrite our "
     "health care plan comparison for the newsletter').")
+#  W1760 (P5.13) - the fourth check's sentence: the Care documents screen read the instruction and the title, and refused
+#  nothing here
+REFINE_CARE_DOCUMENT_READ = ("The instruction and the title it was given were read for an explicit ask for another "
+                             "Care tool's document, a clinical handover, a care score or a safeguarding concern's "
+                             "process (the deliverables' Care documents screen, with a refine's own way of asking), "
+                             "and none was read. The screen reads words and not the draft, and misses most other ways "
+                             "of asking, so this is not a clearance.")
 REFINE_RESERVED_READ = ("The instruction and the title it was given were read for an explicit ask to prepare a reserved "
                         "instrument (W1195b's screen), and none was read. The screen reads words and not the draft, and "
                         "misses most other ways of asking, so this is not a clearance.")
@@ -168,6 +181,14 @@ def _refuse_care1708(req: "RefineRequest") -> None:
             raise HTTPException(status_code=409, detail=_dv._care_page_refusal(
                 subject, where, _dv._as_typed1685(words, said), "refined", composes_none="a refine does not compose",
                 kept="composed"))
+    #  W1760 (P5.13) - another Care tool's document asked for (a clinical handover, a care score or a safeguarding
+    #  concern's process): the deliverables' screen, with a refine's own way of asking, after the care plan
+    for where, words in (("the instruction", req.instruction), ("the title it was given", req.context)):
+        got = _dv.care_document_asked(words, recast=True) if str(words or "").strip() else None
+        if got:
+            raise HTTPException(status_code=409, detail=_dv._care_document_refusal(
+                subject, where, _dv._as_typed1685(words, got[1]), "refined", got[0],
+                composes_none="a refine does not compose", kept="composed"))
 
 
 #  W1708 review 1 - THE CHECKS A REFINE SAYS, named once: what _checks1708 writes, and what the deliverables hold a kept
@@ -175,7 +196,10 @@ def _refuse_care1708(req: "RefineRequest") -> None:
 #  or in other words; and the religious-content reading's own words, which religious_read_kept1708 reads back
 REFINE_CHECKS1708 = (("W1195b", "an explicit ask to prepare a reserved instrument"),
                      ("W1708", "an explicit ask for a care plan, or a draft from one of the Care page's tools"),
-                     ("W671", "religious content"))
+                     ("W671", "religious content"),
+                     #  W1760 - appended, so the three before it keep their places
+                     ("W1760", "an explicit ask for another Care tool's document: a clinical handover, a care score or "
+                               "a safeguarding concern's process"))
 RELIGIOUS_NONE1708 = ("no religious term matched the draft, the instruction or the rewrite - a word list, which can flag "
                       "and never clear")
 _W671_HEAD1708 = "The religious-content reading (W671): "
@@ -204,7 +228,8 @@ def _checks1708(answer: dict, religious, served_by) -> list:
         rel = (f"{_W671_HEAD1708}{religious}{_W671_APPROVED1708}"
                f"{(answer.get('scholar_review') or {}).get('basis') or 'the approval is recorded'}.")
     return [{"by": by, "check": check, "said": said}
-            for (by, check), said in zip(REFINE_CHECKS1708, (REFINE_RESERVED_READ, REFINE_CARE_READ, rel))]
+            for (by, check), said in zip(REFINE_CHECKS1708, (REFINE_RESERVED_READ, REFINE_CARE_READ, rel,
+                                                             REFINE_CARE_DOCUMENT_READ))]
 
 
 def religious_read_kept1708(said, content) -> bool:
