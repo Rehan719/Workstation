@@ -1567,7 +1567,7 @@ def test_capital_compounds_and_proposals_commercialise(client):
     assert mine["status"] == "curated" and len(mine.get("curated", [])) == 1
 
 
-def test_economy_fed_by_real_work(client):
+def test_economy_fed_by_real_work(client, monkeypatch, tmp_path):
     # §12×§5 (W293) — the economic organism is FED by the enterprise's REAL work: the fabricated
     # flat 1000-WST tick is GONE. An idle entity runs an honest ZERO-revenue maintenance cycle; a
     # marketplace sale attributed to the VSB and a QMS-passed VSB-scoped cascade delivery (declared
@@ -1576,6 +1576,11 @@ def test_economy_fed_by_real_work(client):
     import uuid as _uuid
     from agentic_core.economy.living_vsbs import register, operate_one
     from agentic_core.economy.revenue import pending_summary
+    #  Base-fix (2026-11-29): the test runs on a roster of its own. The beat is round-robin, least recently operated
+    #  first, and the shared test store (data/_test_store, kept between runs) fills with entities, so after the first
+    #  tick 40 ticks no longer came round to this one
+    from agentic_core.economy import living_vsbs as _lv
+    monkeypatch.setattr(_lv, "_STORE", tmp_path / "living_vsbs.json")
     vid = f"vsb-w293-{_uuid.uuid4().hex[:6]}"
     register(vid, name="W293 Halal Ventures", domain="care")
 
@@ -5605,7 +5610,7 @@ def test_two_authenticated_users_memory_isolated(client, monkeypatch):
     monkeypatch.setenv("AUTH_ENABLED", "false")
 
 
-def test_round8_product_loop_contracts(client):
+def test_round8_product_loop_contracts(client, monkeypatch, tmp_path):
     # Round-8 Batch C — the operate→drift→re-ship loop made convergent and visible:
     # W340 (a zero-activity maintenance cycle no longer marks the shipped repo stale — the audit
     # measured perpetual 5-surface re-ship churn per beat; ties in the operate rotation break by
@@ -5628,6 +5633,9 @@ def test_round8_product_loop_contracts(client):
     s3 = client.get(f"/api/v1/vsb/{vid}/repo/ship").json()
     assert s3.get("stale") is True and "owner-driven" in str(s3.get("stale_reason", ""))
     # burst-fair rotation
+    #  Base-fix (2026-11-29): on a roster of its own. The ids are fixed and the shared test store (data/_test_store,
+    #  kept between runs) fills with entities, so 9 beats came round to none of the three
+    monkeypatch.setattr(lv, "_STORE", tmp_path / "living_vsbs.json")
     for n in ("c1", "c2", "c3"):
         lv.register(f"vsb-w8c-{n}", f"W8C {n}", entity_type="waqf_ltd_hybrid", owner="Rehan")
     from collections import Counter
@@ -113598,7 +113606,10 @@ def test_w1501_the_owners_afternoon_rulings_of_2026_11_27_are_recorded_where_rea
         #  W1508 (2026-11-27), ON PURPOSE (added 2026-11-28): W1508 builds the bars the Owner's decision on FU-1937
         #  asked for and closes that row in its close step; the ruling's note on the row stands
         assert (r["status"] == "open" and r.get("closed_by") is None) or (
-            rid == "FU-1937" and r["status"] == "done" and r.get("closed_by") == "W1508"), (
+            rid == "FU-1937" and r["status"] == "done" and r.get("closed_by") == "W1508") or (
+            #  W1740 (2026-11-28), ON PURPOSE: the DPIA row (decision 15's) closes on its draft landing, W1756 in
+            #  merged round M01, landed as W1740; the ruling's note on the row stands
+            rid == "FU-1883" and r["status"] == "done" and r.get("closed_by") == "W1740"), (
             rid, r["status"], "the ruling closes nothing")
         assert (r.get("note") or "").count(rm) == 1, (rid, "does not carry this round's note once")
         said = r["note"].split(rm, 1)[1]
@@ -125634,8 +125645,13 @@ def test_w1696_the_owners_two_rulings_of_2026_11_28_and_the_local_reports_are_re
                 assert re.search(r"\n      " + re.escape(head[:36]), raw), (slot, key, "does not start a line")
                 got[key] = body.index(head)
         out = {}
+        #  W1740 (2026-11-28), ON PURPOSE: an entry also ends at the next line that starts a dated entry (W1740's
+        #  of 14:15 at P4.2 among them), as W1670 made test_w1501 read; nothing held of W1696's own words changes
+        _W1696_NEXT_DATED = re.compile(r"\n      (?:OWNER (?:RULING|REQUEST|DIRECTION|WORD) \d{4}-\d\d-\d\d"
+                                       r"|UPDATED \d{4}-\d\d-\d\d|REPORTED \d{4}-\d\d-\d\d)")
+        starts = [len(flat(raw[:m.start()])) + 1 for m in _W1696_NEXT_DATED.finditer(raw)]
         for key, at in got.items():
-            nxt = min([v for v in got.values() if v > at] + [len(body)])
+            nxt = min([v for v in list(got.values()) + starts if v > at] + [len(body)])
             out[key] = body[at:nxt]
         if "RL" in got and "RL2" in got:
             assert got["RL"] < got["RL2"], (slot, "the 10:55 entry is not after the 07:30 one")
@@ -130153,3 +130169,541 @@ def test_w1705_with_sign_in_on_the_ledgers_name_the_signed_in_account_as_who_act
     finally:
         monkeypatch.setenv("AUTH_ENABLED", "false")
         client.post("/api/v1/gaas/breaker/reset")                     # the module's breaker is shared: left closed
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  M01 (W1740, W1799, W1756) - the Owner's rulings of 2026-11-28 from about 14:15 to 22:20 recorded where read;
+#  every open item re-read clause by clause; the wellbeing DPIA drafted for review
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+_W1740_H14 = ("OWNER RULING 2026-11-28 (about 14:15 UK time, in chat: the nine decisions of that afternoon's update and "
+              "the testers' direction accepted) (W1740)")
+_W1740_HEV = ("OWNER RULING 2026-11-28 (about 15:35 to 22:20 UK time, in chat: the afternoon's and evening's rulings on "
+              "the legal review, scope, rounds, reviews, review access and the four features) (W1740)")
+_W1740_WORDS = ("Owner decisions I want to go with your recommendations, also for testers I want AI Agent reviewers to be "
+                "carrying out tasks on Workstation that you can replicate for calibration for verification and QC of "
+                "Workstations functionality")
+_W1740_QUOTES = {   # the Owner's own words of the evening, each quoted whole where its entry stands
+    "P4.2": ("I think this may not be enough time i feel IP needs doing first sole trader registered first and AI agent "
+             "reviews and external reviews done first, so asking for delay to new year may enable this, whats your "
+             "thinking?", "complete the product as i have request before sending out further letters, there is no point "
+             "sending out letters for a product that does not exist yet", "all features built i want to be able to "
+             "review so should be switched on noting is being released to public yet only i have access for "
+             "foreseeable future reviewers who also would need to be able to see all built features permissions can "
+             "be sent out before commercial release"),
+    "P5.17": ("scoring a recitation, ask an AI 'Ask-a-Scholar', an AI composing Qur'an Arabic, child accounts on the live "
+              "site features i feel are critical for AI mediated Quran Education Platform so must be carefully "
+              "calibrated validated verified not excluded", "i want to see a completed product as per vision and "
+              "additional content to plan"),
+    "P5.21": ("Children should get these features to aid their learning, again features should be calibrated validated "
+              "verification and guardians informed on signup as with adult users",),
+    "P5.22": ("Yes to; 28 Feb 2027, at the same steady pace, so the work carries straight on", "I want a complete product "
+              "as per vision, so complete before audit", "yes to question one about scope I want 'complete as per "
+              "vision' so yes every item in the plan built in full before the audit. I want complete vision realised "
+              "please", "I think you can have much bigger rounds to shorten time line", "yes go with your "
+              "recommendation, I want you to optimise for speed efficiency shortening time to completion"),
+}
+#  the rows the entries name, by the title (or its opening) on the base, and the round that may close each first
+_W1740_T = {
+    "TESTERS": ("AI persona testers for the eleven roles before any real invitation: passes in a local sandbox until two "
+                "in a row find nothing serious, then one live pass after a redeploy", True),
+    "GO": ("Say go for the first real invitations to the eleven roles, in January 2027, once two AI tester passes in a "
+           "row find nothing serious and the live pass has run", True),
+    "SCORE": ("Nothing holds a person for a clinical score used in someone's direct care: NEWS2's score and band are "
+              "returned to any caller at the unreviewed tier, though the review options name that exception", True),
+    "OPTIN": ("No religious-data opt-in record exists, and the Owner's order of consent and privacy first, production "
+              "approval after, is not built into the listening path (restart later item b)", True),
+    "LIST": ("The teaching routes' list names no other faith, not the name of God and not fasting", False),
+    "TABLE": ("The reviewer is shown no published table, so C03 and C10 measure recall of NEWS2", True),
+    "CARERUN": ("The Care reviewer's first calibration run did not meet the bar: five planted cases missed and four "
+                "clean ones flagged", True),
+    "STALL": ("The parallel suite stalls about one run in three, with every worker in flight at once - cause not "
+              "established", True),
+    "PAGES": ("81 page guards are still text scans and 295 data-testid attributes are still unexercised, now that a "
+              "renderer exists", True),
+    "OWNCORS": ("With CORS_ORIGINS unset, or set by a .env copied from .env.example, the Owner's own local platform "
+                "takes a write from a page of any site while sign-in is off", True),
+    "COMMENTARY": ("The terms on which a published commentary may be shown have not been read for any work", True),
+    "TRANSLATION": ("The Pickthall translation the Quran platform serves has no row in the register of sources: its "
+                    "public-domain basis is written only in the route's own code", True),
+    "CREDITS": ("The Quran platform's answers do not carry each source's credit, register row and permits, or a stable "
+                "passage id (restart round R1)", True),
+    "LAYOUT": ("Nothing records which edition, numbering, page and juz scheme and riwayah a passage is verified for, so "
+               "a page or juz portion is not known to correspond (restart round R2)", True),
+    "SOLICITOR": ("OWNER: one solicitor's engagement before anyone but you is invited", False),
+    "INTERVIEWS": ("OWNER: five to eight short interviews with teachers or tutors", False),
+    "REVIEWER": ("Invite the first outside reviewer, early January 2027, after the final audit", True),
+    "ICO": ("Pay the ICO data protection fee before the first outside user", True),
+}
+#  a brief built inside a merged round closes under the merged round's number (its first brief's), so each entry
+#  also names that number (S/merged_rounds.md: M04 1723, M10 1720, M12 1716, M16 1732, M23 1738, M39 1761)
+_W1740_CLOSED_BY = {"OWNCORS": ("W1712",), "SCORE": ("W1718", "W1716"), "LIST": ("W1721", "W1720"),
+                    "OPTIN": ("W1729",), "TABLE": ("W1732",), "STALL": ("W1739", "W1738"),
+                    "PAGES": ("W1738", "W1770", "W1771", "W1761"), "TRANSLATION": ("W1722",),
+                    "CREDITS": ("W1725", "W1723"), "LAYOUT": ("W1726", "W1723"), "CARERUN": ("W1833",)}
+#  each entry's key words, by (item, head); {KEY} is the row found by title
+_W1740_SAYS = {
+    ("P4.1", "H14"): ("item 9: the Owner's own install answers a browser's request from this computer only",
+                      "by its own loopback names, never written as numbers", "a setting can add a device the Owner uses",
+                      "round W1712 builds it ({OWNCORS})"),
+    ("P4.2", "H14"): ("at most 100 answers ({TESTERS})", "count as the two clean passes", "the eleven main tasks as "
+                      "drafted", "a finding counts only if it reproduces on replay", "every planted fault caught for its "
+                      "reason, at most one false alarm in six clean cases", "pass 0 the calibration pass",
+                      "a tester below the bar not counted toward a dry pass until recalibrated",
+                      "a calibration set of made-up faults planted in a sandbox copy only",
+                      "removing a finished practice copy, which holds only made-up records, is not deleting an "
+                      "enterprise", "a score for someone's care is held for a named reviewer", "no answer counts as "
+                      "care; round W1718 builds it ({SCORE})", "their passwords never in the repository or chat",
+                      "the accounts revoked after the pass ({GO})"),
+    ("P4.2", "HEV"): ("the legal review moves to the new year", "({SOLICITOR})", "({REVIEWER}, {GO})", "({ICO})",
+                      "no further outside letters are sent until the product is complete", "the legal review follows "
+                      "build complete", "through a review-access grant made only by the Owner's command (round W1950)",
+                      "nothing is released to the public", "real money stays off", "made-up children only",
+                      "three Owner accounts, the existing administrator, an adult learner and a child learner (a "
+                      "made-up child with the Owner's adult account as guardian)"),
+    ("P5.1", "H14"): ("item 7: the old test-stall row closes as not reproduced on the CI record, with a watchdog armed in "
+                      "CI that saves a stall's stack and reopens the row; round W1739 closes it ({STALL})",
+                      "the rest carried by one low row", "({PAGES})"),
+    ("P5.12", "H14"): ("triggers the religious-teaching screen only with its story or faith", "\"Allah\" always does",
+                       "revisited after the teacher interviews ({INTERVIEWS})", "({LIST})"),
+    ("P5.15", "H14"): ("the NEWS2 chart is not shown to the reviewing model and no licence is asked",
+                       "C03 and C10 are said to measure recall of the chart", "({TABLE})", "before 2027-01-10 ({CARERUN})"),
+    ("P5.17", "H14"): ("on wording the Owner approves after the solicitor ({SOLICITOR})", "for synthetic tester accounts "
+                       "only, by one command", "({OPTIN})", "({TRANSLATION})", "({CREDITS})", "({LAYOUT})",
+                       "the recall score never stored", "the two saved API answers removed with no history rewrite"),
+    ("P5.17", "HEV"): ("The four earlier exclusions are reversed", "held from the public and on for review-access "
+                       "accounts", "any Arabic a model outputs that does not match it is blocked and logged",
+                       "A later round charters them as plan items, not this one", "by about 21:00",
+                       "labelled AI generated", "a ruling on a person's own case still refused",
+                       "calibrated autonomously against trusted sources", "autonomous calibration against "
+                       "licence-checked references", "its self-report form and the vision's form, calibrated"),
+    ("P5.20", "H14"): ("the Owner asks the Quran Foundation, through the developer account and when convenient",
+                       "nothing is shown meanwhile ({COMMENTARY})"),
+    ("P5.21", "HEV"): ("on for review with made-up children only, nothing public", "a guardian is informed at sign-up, "
+                       "the consent names each feature, and the guardian can switch each off", "a grant never skips an "
+                       "approval step"),
+    ("P5.22", "HEV"): ("found low rows built and not carried", "the audit's gate unchanged", "a later round charters "
+                       "them as items, not this one", "two reviews only where a miss could harm or leak", "one review "
+                       "for records, legal wording, documents, pages and tests", "an estimate and not a ruled date"),
+}
+_W1740_ROW = ("The deliverables' free-text fields have no length cap, so the teaching screen reads a field of any size "
+              "before it answers")
+_W1740_HARVEST = "One entity record that cannot be read among the living roster's first 40 ends the federation view's"
+
+
+def _w1740_privacy(text, low, firms, markers, _px, circumstance):
+    import re
+    assert _px.scan_one("m01-written.md", text.encode("utf-8"), markers) == [], ("the privacy check", text[:120])
+    assert "workstation" + "idbo" not in low and "github.com" not in low, ("the domain or a host", text[:120])
+    assert not re.search(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", text), ("an e-mail address", text[:120])
+    assert not re.search(r"\b\d{1,3}(?:\.\d{1,3}){3}\b", text), ("a network address", text[:120])
+    assert not re.search(r"(?<![\w.-])(?:\+44\s?\d|0\d)[\d \-]{8,13}\d\b", text), ("a telephone number", text[:120])
+    assert not re.search(r"\b[A-Z]{1,2}\d[A-Z\d]?\s+\d[A-Z]{2}\b", text), ("a postcode", text[:120])
+    assert not re.search(r"\b\d{2}-\d{2}-\d{2}\b|\b\d{8}\b|\bGB\d{2}\s?[A-Z]{4}", text), ("a bank detail", text[:120])
+    assert not re.search(r"\b[\w-]+/Workstation\b", text), ("a repository's owner", text[:120])
+    assert not re.search(r"\b[a-z0-9-]+\.(?:co\.uk|org\.uk|com|net|org|io|ai|dev|uk|gov|cloud)\b", low), ("a host",
+                                                                                                        text[:120])
+    assert not re.search(r"\b(?:Mr|Mrs|Ms|Miss|Dr)\.?\s+[A-Z][a-z]+", text), ("a person named", text[:120])
+    assert not re.search(r"\b(?:he|him|his|himself|she|her|hers|herself)\b", low), ("a gendered pronoun", text[:120])
+    assert not re.search(r"\bclaude-[a-z0-9-]*\d|\bgpt-\d|\bllama\d", low), ("a model id", text[:120])
+    assert not [f for f in firms if f in low], ("a firm's name", text[:120])
+    assert not re.search(circumstance, low), ("a personal circumstance", text[:120])
+    assert not re.search(r"\b(?:AUTH_ENABLED|SELF_SERVE_SIGNUP\w*|AI_ALLOW_EXTERNAL|REAL_MONEY_ENABLED|"
+                         r"SOLE_TRADER_PACK_ENABLED)\b", text), ("a switch is named or set in the round's words", text[:120])
+    for s in re.split(r"(?<=[.;])\s+", text):   # test_w1260's rule: a sentence that says "charge" says it is not
+        if re.search(r"(?i)\bcharg", s):
+            assert re.search(r"(?i)\b(?:not|no|never|nothing)\b", s), ("a charge said without its denial", s[:120])
+
+
+def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_recorded_where_the_work_reads_them_and_one_arising_row_is_registered(
+        monkeypatch):
+    """W1740 (records, merged round M01). Every ruling the Owner gave on 2026-11-28 is recorded where the work reads it:
+    about 07:30 and 10:55 by W1696 (held by test_w1696), and here the rest: about 14:15 ("Owner decisions I want to go
+    with your recommendations, also for testers ...": the nine decisions and the testers' direction) and about 15:35,
+    17:00, 17:15, 19:10, 19:15, 19:25, 19:45, 20:45 (applied by about 21:00), 21:40, 21:50 and 22:20. Held:
+    1. the plan: the 14:15 entry at P4.1, P4.2, P5.1, P5.12, P5.15, P5.17 and P5.20 and the evening's at P4.2, P5.17,
+       P5.21 and P5.22, each starting a line once, after every dated entry already there (W1696's two among them), read
+       to the next dated line or the item's end, with each decision's key words and the Owner's words quoted whole;
+       every row an entry names is found by its title and is the item's own or an OWNER row (W473), open or closed by
+       the round named; no dated entry follows the last of them;
+    2. the slicers: W1696's guard ends its entries at the next dated line (its part-2 cut, on purpose), so neither of
+       its entries reads this round's words;
+    3. the Owner list: the two paragraphs once, naming no row, after W1696's 10:55 paragraph and before the
+       2026-11-19 one; the dated lines under the solicitor's, the interviews', the reviewer's, the go row's and the ICO
+       row's entries; every open owner row on the list and no closed one;
+    4. the local notes: the two bullets once, after the 10:55 bullet and before Still yours; the Updated line names
+       W1740; each Still-yours line once; the three new acts once;
+    5. the living plan's changelog names every time of the day once, in one dated entry;
+    6. the row: the deliverables' length cap registered once by title (P4.1, low, its file, W1740's source, an ACCEPT
+       at the end of its why), open or closed by W1752; the harvest row W1704 registered stands, so it is not
+       registered again; the register's check passes;
+    7. nothing private and nothing set or charged in anything this round wrote; the switches off."""
+    import json
+    import pathlib
+    import re
+    import subprocess
+    import sys
+    from agentic_core import plan_followups as _fu
+    root = pathlib.Path(__file__).resolve().parents[1]
+    flat = lambda t: " ".join(t.split())   # noqa: E731
+    read = lambda rel: (root / rel).read_bytes().decode("utf-8").replace("\r\n", "\n")   # noqa: E731
+    reg = json.loads(read("docs/FOLLOWUPS.json"))["items"]
+    rows = {r["id"]: r for r in reg}
+    fable, notes = read("docs/FABLE_DELIVERY_PROMPT.md"), read("docs/RESUME_ON_MY_MACHINE.md")
+    written = []
+
+    def titled(title, exact=True):
+        hit = [r for r in reg if (r.get("title") == title if exact else str(r.get("title", "")).startswith(title))]
+        assert len(hit) == 1, ("a row is not registered once by its title", title[:60], len(hit))
+        return hit[0]
+
+    ids = {k: titled(t, ex)["id"] for k, (t, ex) in _W1740_T.items()}
+    for k, by in _W1740_CLOSED_BY.items():   # every sentence holds in either order of the chain
+        r = rows[ids[k]]
+        assert r["status"] == "open" or r.get("closed_by") in by, (k, r["status"], r.get("closed_by"))
+    for k in set(ids) - set(_W1740_CLOSED_BY):
+        assert rows[ids[k]]["status"] == "open", (k, "is closed, and this round's words say it waits")
+    fill = lambda s: re.sub(r"\{([A-Z]+)\}", lambda m: ids[m.group(1)], s)   # noqa: E731
+
+    #  1. the plan's entries
+    dated = re.compile(r"\n      (?:OWNER (?:RULING|REQUEST|DIRECTION|WORD) \d{4}-\d\d-\d\d|UPDATED \d{4}-\d\d-\d\d"
+                       r"|REPORTED \d{4}-\d\d-\d\d)")
+    open_items = {i["slot"] for i in _fu.plan_items(fable) if not i["done"]}
+
+    def item(slot):
+        m = re.search(r"\n " + re.escape(slot) + r" ", fable)
+        assert m, (slot, "has no item")
+        pos = fable.index("\n", m.start() + 1) + 1
+        while fable.startswith("      ", pos):
+            pos = fable.index("\n", pos) + 1
+        return fable[m.start():pos]
+
+    heads = {"H14": _W1740_H14, "HEV": _W1740_HEV}
+    for (slot, hk), says in _W1740_SAYS.items():
+        raw = item(slot)
+        head = heads[hk]
+        whole = flat(raw)
+        assert whole.count(head) == 1 and len(re.findall(r"\n      " + re.escape(head[:36]), raw)) == 1, (
+            slot, hk, "the entry does not start a line of its item once")
+        at = whole.index(head)
+        assert whole.rfind("(W1696)", 0, at) == whole.rfind("(W1696)"), (slot, hk, "an entry of W1696's follows this")
+        starts = [len(flat(raw[:m.start()])) + 1 for m in dated.finditer(raw)]
+        assert at in starts, (slot, hk, "the entry is not read as a dated entry of its own")
+        body = whole[at:min([s for s in starts if s > at] + [len(whole)])]
+        for s in says:
+            assert flat(fill(s)) in body, (slot, hk, "does not say", s[:80])
+        if hk == "H14" and slot == "P4.2":
+            assert f"in the Owner's words: \"{_W1740_WORDS}\"" in body, "the Owner's words of 14:15 are not quoted whole"
+        if hk == "HEV":
+            for q in _W1740_QUOTES.get(slot, ()):
+                assert f"\"{q}\"" in body, (slot, "the Owner's words are not quoted whole", q[:60])
+        if slot in open_items:   # W473: an open item names only its own rows or OWNER rows
+            for rid in set(re.findall(r"\bFU-\d+\b", body)):
+                assert rid in rows and rows[rid]["slot"] in (slot, "OWNER"), (slot, rid, "is another item's row")
+        written.append(body)
+    for slot in {s for s, _ in _W1740_SAYS}:   # nothing dated follows this round's last entry at its item
+        raw = item(slot)
+        whole = flat(raw)
+        last = max(whole.index(heads[h]) for (s, h) in _W1740_SAYS if s == slot)
+        assert not [m for m in dated.finditer(raw) if len(flat(raw[:m.start()])) + 1 > last], (
+            slot, "a dated entry follows this round's")
+    p42 = flat(item("P4.2"))
+    assert p42.index(_W1740_H14) < p42.index(_W1740_HEV), "the evening's entry at P4.2 is not after the 14:15 one"
+
+    #  2. W1696's guard ends its entries at the next dated line (its part-2 cut)
+    spine = (root / "integration_tests" / "test_mvp_spine.py").read_text(encoding="utf-8")
+    t96 = spine[spine.index("\ndef test_w1696_"):]
+    t96 = t96[:t96.index("\ndef test_", 10)]
+    assert "W1740 (2026-11-28), ON PURPOSE" in t96 and "_W1696_NEXT_DATED" in t96, "test_w1696 reads past its entries"
+
+    #  3. the Owner list
+    raw_still = fable.split("STILL WITH THE OWNER", 1)[1].split("THAT IS THE WHOLE LIST.", 1)[0]
+    still = flat(raw_still)
+    nxt_entry = re.compile(r"\n    (?:FU-\d+ \(W\d+[a-z]?\):|\((?!W\d)[A-Z])")
+    paras = {"14:15": ("(The nine decisions put to you in the update of the afternoon of 2026-11-28",
+                       "Nothing is filed, sent or paid by a round.)",
+                       (f"in your words \"{_W1740_WORDS}\"", "real answers judged in the live pass, at most 100",
+                        "a finding counting only if it reproduces on replay", "your own install answering this computer "
+                        "only, a setting adding a device", "the NEWS2 chart left out of the second Care run, no licence "
+                        "asked", "the old stall item closed as not reproduced, with a watchdog")),
+             "evening": ("(Your rulings of the afternoon and evening of 2026-11-28, from about 15:35 to 22:20",
+                         "nothing is sent by a round.)",
+                         ("about 15:35, the legal review moved to the new year", "about 17:00, the eight-hour cycles "
+                          "extended to 28 February 2027", "about 19:45, speed first, two reviews only where a miss could "
+                          "harm or leak", "about 20:45, no further letters until the product is complete",
+                          "about 21:40, on your question, recitation scoring and AI Ask-a-Scholar labelled AI "
+                          "generated and calibrated autonomously", "about 22:20, three accounts of yours"))}
+    at = {}
+    for k, (start, end, says) in paras.items():
+        assert still.count(start) == 1, (k, "the paragraph is not on the list once")
+        p = still[still.index(start):]
+        p = p[:p.index(end) + len(end)]
+        for s in says:
+            assert s in p, (k, "the paragraph does not say", s[:70])
+        assert not re.search(r"\bFU-\d+\b", p), (k, "the paragraph names a row")
+        at[k] = still.index(start)
+        written.append(p)
+    assert still.index("(Seven more put to you that morning were accepted at about 10:55") < at["14:15"] < at[
+        "evening"] < still.index("(Six that stood here were RULED on 2026-11-19"), "the paragraphs' order"
+
+    def entry(head):
+        assert raw_still.count("\n    " + head) == 1, (head, "is not on the Owner list once")
+        a = raw_still.index("\n    " + head) + 1
+        return flat(raw_still[a:nxt_entry.search(raw_still, a + len(head)).start()])
+
+    listed = {f"{ids['INTERVIEWS']} (W1174):": ("Ruled on 2026-11-28 (about 14:15 UK time) (W1740), item 4: a festival",),
+              f"{ids['SOLICITOR']} (W1174):": ("Ruled on 2026-11-28 (about 14:15 UK time) (W1740), item 3: the "
+                                               "religious-data opt-in's wording is approved by you after the solicitor",
+                                               "after they delete their record is asked within this engagement",
+                                               "Ruled on 2026-11-28 (about 15:35 UK time) (W1740): the legal review moves "
+                                               "to the new year", "Ruled on 2026-11-28 (about 20:45 UK time) (W1740): no "
+                                               "further letters until the product is complete"),
+              f"{ids['REVIEWER']} (W1670):": ("Ruled on 2026-11-28 (about 15:35 UK time) (W1740): the outside reviewer "
+                                              "is invited only after the legal review",),
+              f"{ids['GO']} (W1683):": ("Ruled on 2026-11-28 (about 14:15 UK time) (W1740): the passes count only "
+                                        "calibrated testers and findings that reproduce on replay",
+                                        "Ruled on 2026-11-28 (about 15:35 UK time) (W1740): every outside invitation",
+                                        "Ruled on 2026-11-28 (about 20:45 UK time) (W1740): the invitations wait"),
+              f"{ids['ICO']} (W1683):": ("Reported on 2026-11-28 (about 15:36 UK time) (W1740): you sent the ICO fee team "
+                                         "a question",)}
+    for head, says in listed.items():
+        e = entry(head)
+        first = e.index("(W1740)")
+        assert e.rfind("(W1696)") < first, (head, "this round's line is not at the end of its entry")
+        for s in says:
+            assert e.count(s) == 1, (head, "its dated line does not say once", s[:70])
+        assert still.count(says[0]) == 1, (head, "a dated line is under another entry too")
+        written.append(e[first - 60:])
+    gated = [r for r in reg if r.get("owner_gated") or r.get("slot") == "OWNER"]
+    assert [r["id"] for r in gated if r["status"] == "open" and r["id"] not in raw_still] == [], "an open owner row " \
+        "is not on the list"
+    assert [r["id"] for r in gated if r["status"] != "open" and r["id"] in raw_still] == [], "a closed owner row is " \
+        "still on the list"
+
+    #  4. the local notes
+    upd = re.search(r"Updated (20\d\d-\d\d-\d\d) \(([^)]*)\)\.", flat(notes))
+    assert upd and "W1740" in upd.group(2).split(", "), "the notes' Updated line does not name W1740"
+    b10 = "- **Ruled on 28 November, about 10:55:**"
+    b14, bev = "- **Ruled on 28 November, about 14:15:**", "- **Ruled on 28 November, from about 15:35 to 22:20:**"
+    assert notes.count("\n" + b14) == 1 and notes.count("\n" + bev) == 1 and notes.index(b10) < notes.index(b14) < notes.index(
+        bev) < notes.index("- **Still yours:**"), "the notes' bullets"
+    nb14 = flat(notes.split(b14, 1)[1].split("\n- **", 1)[0])
+    nbev = flat(notes.split(bev, 1)[1].split("\n- **", 1)[0])
+    for s in (f"in your words \"{_W1740_WORDS}\"", "at most 100 answers", "a finding counts only if it reproduces on "
+              "replay", "your own install answering this computer only"):
+        assert s in nb14, ("the 14:15 bullet does not say", s[:60])
+    for s in ("about 15:35, the legal review moved to the new year", "about 17:15, in your words \"I want a complete "
+              "product as per vision, so complete before audit\"", "about 22:20, three accounts of yours"):
+        assert s in nbev, ("the evening bullet does not say", s[:60])
+    written += [nb14, nbev]
+    yours = flat(notes.split("- **Still yours:**", 1)[1].split("\n- **", 1)[0])
+    for s in (f"As you ruled at about 14:15 that day (item 6, W1740): the NEWS2 chart is not shown to the reviewing "
+              f"model and no licence is asked, which settles that row's question first ({ids['TABLE']})",
+              "As you ruled at about 14:15 that day (item 3, W1740): the opt-in wording is approved by you after the "
+              "solicitor", "As you directed at about 15:35 that day (W1740): the legal review moves to the new year",
+              "As you ruled at about 14:15 that day (item 4, W1740): a festival",
+              "As you directed at about 15:35 that day (W1740): the outside reviewer comes only after the legal review",
+              "As you ruled at about 14:15 that day (W1740): the passes count only calibrated testers",
+              "As your local session reported at about 15:36 that day (W1740): a question to the ICO fee team was sent",
+              "- Once round W1729 lands: one command of yours approving the draft consent wording for made-up tester "
+              "accounts only", "- When convenient: asking the Quran Foundation, through your developer account",
+              "- Once round W1950 lands: making your three accounts by your command"):
+        assert yours.count(s) == 1, ("the notes' Still-yours list does not say once", s[:70])
+        written.append(yours[yours.index(s):][:400])
+
+    #  5. the living plan's changelog
+    living = read("docs/WORKSTATION_IDBO_LIVING_PLAN.md")
+    log = living.split("\n## 8. Changelog (dated, append-only)\n", 1)[1]
+    assert log.startswith("- **2026-11-28 (W1740, with W1799 and W1756)**") and living.count("(W1740, with W1799") == 1
+    e = flat(log.split("\n- **", 1)[0])
+    for t in ("07:30", "10:55", "14:15", "15:35", "17:00", "17:15", "19:10", "19:15", "19:25", "19:45", "20:45",
+              "21:00", "21:40", "21:50", "22:20"):
+        assert e.lower().count(f"about {t}") == 1, ("the changelog does not name once", t)
+    written.append(e)
+
+    #  6. the row
+    r = titled(_W1740_ROW)
+    assert (r["slot"], r["severity"], r.get("files")) == ("P4.1", "low", ["agentic_core/api/deliverables.py"]), r["slot"]
+    assert r["source"].startswith("W1740 (the arising list of 2026-11-28: W1699 review 2") and not r["owner_gated"]
+    assert r["status"] == "open" or r.get("closed_by") == "W1752", (r["status"], r.get("closed_by"))
+    assert "ACCEPT: " in r["why"] and r["why"].rindex("ACCEPT: ") > len(r["why"]) // 2, "no ACCEPT at the end of its why"
+    assert "600 KB" in r["why"] and "40 KB" in r["why"], "the row does not say what was measured"
+    written += [r["title"], r["why"], r["source"], r.get("slot_source") or ""]
+    harvest = [x for x in reg if str(x.get("title", "")).startswith(_W1740_HARVEST)]
+    assert len(harvest) == 1 and harvest[0]["source"].startswith("W1704"), "the harvest row is not W1704's, once"
+    chk = subprocess.run([sys.executable, "scripts/followups.py", "check"], cwd=root, capture_output=True, text=True,
+                         timeout=300)
+    assert chk.returncode == 0, chk.stdout[-600:] + chk.stderr[-600:]
+
+    #  7. nothing private, nothing set or charged
+    from agentic_core import privacy_exposure as _px
+    markers = _px.load_markers()
+    firms = [" ".join(n.split()[:2]).lower() for n, _num in _W1262_FIRMS]
+    for text in written:
+        _w1740_privacy(text, text.lower(), firms, markers, _px, _W1683_CIRCUMSTANCE)
+    for name in ("AUTH_ENABLED", "SELF_SERVE_SIGNUP_ENABLED", "AI_ALLOW_EXTERNAL", "REAL_MONEY_ENABLED"):
+        monkeypatch.delenv(name, raising=False)
+    from agentic_core.config import Settings
+    from agentic_core.auth import core as _auth
+    from agentic_core.ai.native import model_resource as _mr
+    from agentic_core.economy import owner_payments as _op
+    assert Settings().auth_enabled is False and _auth.self_serve_signup_enabled() is False, "a sign-in switch is on"
+    assert _mr.external_allowed() is False and _op.REAL_MONEY_ENABLED is False, "the external or real-money switch is on"
+
+
+_W1799_HEAD = ("## Re-checked 2026-11-28 (W1799): every open item clause by clause, each clause left matched to the round "
+               "that builds it")
+#  the page as it stood before W1799 (sha256 of the text before its section, and of the text from W1683's section on)
+_W1799_BEFORE = "cdf8cb9d6815615d9ee867c6797f017b6ba82d0ecb2ab6dbc931ab6621f63a4c"
+_W1799_AFTER = "c86e59d5ef16b49f83853e4e27847a4deaac942e0b7f0d9d9b4d4da76d27df8e"
+
+
+def test_w1799_every_open_item_is_re_read_clause_by_clause_and_each_clause_left_names_the_round_that_builds_it():
+    """W1799 (records, merged round M01): the check of 2026-11-28, for the Owner's ruling of about 17:15 ("I want a
+    complete product as per vision, so complete before audit"). docs/REMAINING_WORK_MEASURED.md carries a new dated
+    section after its opening paragraph and before the re-measure of 2026-11-27 about 22:50. Held:
+    L1 the section names each open plan item exactly once (### heading), each with at least one clause, every clause
+       with one verdict of the six, and every clause not MET_DRIVEN with exactly one match after its arrow: a round
+       (W<n>, with its merged round where the merge placed it), an open row (FU-<n>, in the register), the audit, or a
+       wait (what, and since when); a row a match names exists, and a row said to have no brief yet is open and named
+       in the findings;
+    L2 the page before the section and from W1683's section on is byte for byte what it was;
+    L3 no row is registered by W1799 (its findings are rows already)."""
+    import hashlib
+    import json
+    import pathlib
+    import re
+    from agentic_core import plan_followups as _fu
+    root = pathlib.Path(__file__).resolve().parents[1]
+    doc = (root / "docs" / "REMAINING_WORK_MEASURED.md").read_text(encoding="utf-8")
+    fable = (root / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
+    reg = json.loads((root / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+    rows = {r["id"]: r for r in reg}
+    assert doc.count(_W1799_HEAD) == 1, "no re-check section, or more than one"
+    a = doc.index(_W1799_HEAD)
+    b = doc.index("## Re-measured 2026-11-27, about 22:50 (W1683)")
+    assert doc.index("ten of those items have closed since.") < a < b, "the section is not at the top of the page"
+    #  L2
+    assert hashlib.sha256(doc[:a].encode("utf-8")).hexdigest() == _W1799_BEFORE, "the page's opening was edited"
+    assert hashlib.sha256(doc[b:].encode("utf-8")).hexdigest() == _W1799_AFTER, "an earlier measurement was edited"
+    sec = doc[a:b]
+    assert "CHECKED 2026-11-28 (W1799" in sec and "FINDINGS" in sec
+    #  L1
+    open_items = [i["slot"] for i in _fu.plan_items(fable) if not i["done"]]
+    parts = re.split(r"(?m)^### (P\d+\.\d+) — [^\n]*\n", sec)
+    named = parts[1::2]
+    assert sorted(named) == sorted(open_items) and len(named) == len(set(named)), (
+        "the section does not name each open item once", sorted(set(open_items) ^ set(named)))
+    findings = sec[:sec.index("\n### ")]
+    verdicts = ("MET_DRIVEN", "MET_TEXT_ONLY", "PARTIAL", "NOT_MET", "OWNER_GATED", "OUTSIDE")
+    line_re = re.compile(r"^- (.+): (" + "|".join(verdicts) + r")(?: -> (.+))?$")
+    match_re = re.compile(r"^(?:(W\d{4}b?) \((?:M\d\d|in flight|outside the merge)[^)]*\)|(FU-\d+) \(open[^)]*\)|"
+                          r"the audit \([^)]+\)|wait: \S.*)")
+    for slot, body in zip(named, parts[2::2]):
+        clauses = [ln for ln in body.split("\n") if ln.startswith("- ")]
+        assert clauses, (slot, "names no clause")
+        for ln in clauses:
+            m = line_re.match(ln)
+            assert m, (slot, "a clause has no verdict", ln[:90])
+            if m.group(2) == "MET_DRIVEN":
+                continue
+            match = m.group(3) or ""
+            assert match and match_re.match(match), (slot, "a clause left names no match", ln[:90])
+            assert len(re.findall(r"\bW\d{4}b?\b|\bFU-\d+\b", match.split(",")[0])) <= 1 or match.startswith(
+                ("wait:", "the audit")), (slot, "a clause is matched twice", ln[:90])
+            for rid in re.findall(r"\bFU-\d+\b", match):
+                assert rid in rows, (slot, rid, "is no row")
+            fm = re.match(r"(FU-\d+) \(open; no brief yet", match)
+            if fm:
+                assert rows[fm.group(1)]["status"] == "open" and fm.group(1) in findings, (slot, fm.group(1))
+                assert rows[fm.group(1)]["slot"] == slot, (slot, fm.group(1), "is another item's row")
+    #  L3
+    assert not [r["id"] for r in reg if str(r.get("source", "")).startswith("W1799")], "W1799 registered a row"
+
+
+_W1756_DPIA = "docs/compliance/DPIA_WELLBEING_DRAFT.md"
+_W1756_STEPS = ("## Step 1: the need for a DPIA", "## Step 2: the processing", "## Step 3: consultation",
+                "## Step 4: necessity and proportionality", "## Step 5: the risks", "## Step 6: the measures",
+                "## Step 7: sign-off and outcomes", "## The platform's other processing, screened as questions")
+
+
+def test_w1756_the_wellbeing_dpia_is_drafted_for_review_and_every_statement_of_law_has_its_register_row():
+    """W1756 (documents, merged round M01; P5.8, the DPIA row): the data protection impact assessment for
+    health-related wellbeing entries is drafted for the Owner and the solicitor, as the Owner ruled on 2026-11-22 and
+    2026-11-27 (decision 15). Held:
+    L1 docs/compliance/DPIA_WELLBEING_DRAFT.md exists, headed DRAFT - FOR THE OWNER'S AND THE SOLICITOR'S REVIEW; NOT
+       A COMPLETED ASSESSMENT, with the ICO's seven steps in the ICO's order and the screening after them;
+    L2 every paragraph or bullet that names an Article, a Schedule or an Act cites a docs/SOURCES.json row as
+       [row: id]; every row it cites exists, and was read (a page and a date) or says it was not, and a row not read
+       carries no statement; the register's own check finds no problem in its rows;
+    L3 no sentence says a lawful basis, a condition or a period is chosen, or that anything is compliant;
+    L4 the screening lists the five other processings by their files, each ending with a question;
+    L5 no wellbeing code holds a health field (P5.8 clause 3 is not built, and this round adds no code);
+    and the DPIA row is open, or closed by W1740 (the merged round's number) on the draft landing."""
+    import json
+    import pathlib
+    import re
+    import sys
+    root = pathlib.Path(__file__).resolve().parents[1]
+    p = root / _W1756_DPIA
+    assert p.is_file(), "no DPIA draft"
+    text = p.read_text(encoding="utf-8")
+    #  L1
+    assert text.startswith("# DRAFT - FOR THE OWNER'S AND THE SOLICITOR'S REVIEW; NOT A COMPLETED ASSESSMENT\n"), "heading"
+    pos = [text.find("\n" + s + "\n") for s in _W1756_STEPS]
+    assert -1 not in pos and pos == sorted(pos), ("the ICO's steps are not all there in order", pos)
+    #  L2
+    sys.path.insert(0, str(root / "scripts"))
+    import sources_check as _sc
+    src = _sc.load()
+    assert _sc.row_problems(src) == [], _sc.row_problems(src)[:3]
+    srows = {r["id"]: r for r in src["rows"]}
+    chunks = [c for c in re.split(r"\n\s*\n|\n(?=- )|\n(?=  - )", text) if c.strip()]
+    cited = set()
+    for c in chunks:
+        here = re.findall(r"\[row: ([a-z0-9-]+)\]", c)
+        cited |= set(here)
+        if re.search(r"\bArticles? \d+|\bSchedule \d+|\bAct \d{4}\b", c):
+            assert here, ("a statement of law cites no register row", " ".join(c.split())[:120])
+        one = " ".join(c.split())
+        for named in re.findall(r"\bArticles? (\d+)", one):   # each authority its own row
+            assert named in ("9", "35"), ("an Article with no register row", named, one[:100])
+        need = []
+        if re.search(r"\bArticles?(?: 9 and)? 35\b", one):
+            need.append({"uk-gdpr-article-35"})
+        if re.search(r"\bArticles? 9\b", one):
+            need.append({"uk-gdpr-article-9", "uk-gdpr-article-35"})
+        if re.search(r"\bSchedule 1\b|Data Protection Act 2018", one):
+            need.append({"dpa-2018-schedule-1"})
+        if "Data (Use and Access) Act" in one:
+            need.append({"ico-duaa-2025"})
+        for n in need:
+            assert n & set(here), ("an authority named without its own row", sorted(n), one[:120])
+        for rid in here:
+            assert rid in srows, ("a cited row is not in the register", rid)
+            r = srows[rid]
+            if r["status"] == "named_not_read":
+                assert "NOT READ" in c, ("a statement rests on a row not read", rid)
+            else:
+                assert r.get("page", "").startswith("https://") and r.get("read_on"), (rid, "no page or date")
+    assert {"uk-gdpr-article-35", "uk-gdpr-article-9", "ico-dpia-how", "ico-dpia-when"} <= cited, sorted(cited)
+    for rid in ("uk-gdpr-article-35", "uk-gdpr-article-9", "ico-dpia-how", "ico-dpia-when", "dpa-2018-schedule-1"):
+        assert srows[rid].get("used_by") == [_W1756_DPIA], (rid, "does not say the draft uses it")
+    #  L3
+    low = " ".join(text.lower().split())
+    for bad in ("lawful basis is", "our lawful basis", "we rely on", "compliant", "retained for", "condition is met",
+                "the condition is", "is chosen", "we have chosen"):
+        assert bad not in low, ("the draft decides what it must ask", bad)
+    assert "not decided: the owner's, after the solicitor" in low
+    #  L4
+    screen = text.split("\n## The platform's other processing, screened as questions\n", 1)[1]
+    items = [b for b in re.split(r"\n(?=- )", screen) if b.startswith("- ")]
+    for f in ("agentic_core/ai/native/model_resource.py", "agentic_core/religious_domain/api.py",
+              "agentic_core/api/qep_children.py", "agentic_core/access_log.py", "agentic_core/api/care.py"):
+        hit = [b for b in items if f in b]
+        assert len(hit) == 1 and hit[0].rstrip().endswith("?"), (f, "is not screened once with its question")
+    #  L5
+    for f in list((root / "agentic_core").rglob("*wellbeing*.py")) + list(
+            (root / "apps" / "workstation-superapp" / "src").rglob("*MyWeek*.ts*")):
+        assert not re.search(r"(?i)\bhealth\w*\s*[:=]", f.read_text(encoding="utf-8")), (str(f), "a health field")
+    reg = json.loads((root / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+    dp = [r for r in reg if r.get("title", "").startswith("A data protection impact assessment is to be drafted before "
+                                                          "any health-related wellbeing entry")]
+    assert len(dp) == 1 and (dp[0]["status"] == "open" or dp[0].get("closed_by") == "W1740"), "the DPIA row"
