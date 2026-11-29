@@ -2541,7 +2541,11 @@ async def compose_impact_assessment(cca_id: str, user: dict | None = Depends(get
                                    user_text=_change_said(c),
                                    owner_id=(user.get("username") if isinstance(user, dict) else None))   # W1077
     assessment = _ia.get("output", "")
+    #  W727 (2026-11-29): the stored record names what composed it, so it states its level; an empty reply is asked
+    #  and not answered
+    from agentic_core.api import _ai_provenance as _prov1712
     stored = {"assessment": assessment, "organism_mode": ctx["mode"], "served_by": _ia.get("served_by"),
+              **_prov1712.call_evidence(_ia.get("served_by"), failed=not assessment),
               "composed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
               "composed_by": request_owner_id(user, "single-user-mode")}
     _update_change(cca_id, lambda fresh: fresh.__setitem__(IMPACT_KEY, stored))   # W1712 - under the change's lock
