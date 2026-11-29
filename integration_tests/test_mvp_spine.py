@@ -61874,9 +61874,13 @@ def test_t2_the_memorization_card_names_what_is_not_built(client):
     #  W717 - this guard failed, as designed, when a reference recitation was added, and the card was re-read:
     #  one verse can be listened to and the card says so; LOOPING is still not built, and neither are the others.
     assert "A reference recitation of one verse can be listened to." in _entry[0], _entry[0]
-    assert "<audio " in _studio and "listen-reference" in _studio, "the card says a recitation can be listened to and the studio holds none"
-    assert not re.search(r"(?i)flashcard|heatmap|\bloop", _studio), (
-        "the studio now mentions a flashcard, a heatmap or a loop: re-read the card's sentence")
+    #  CHANGED ON PURPOSE (W1774, merged round M24, round 1773, 2026-11-29): the player moved to
+    #  components/qep/ReferencePlayer.tsx, which the studio draws; the card's sentences are read against both
+    _player = (_src / "qep" / "ReferencePlayer.tsx").read_text(encoding="utf-8")
+    assert "from './qep/ReferencePlayer'" in _studio and "<ReferencePlayer " in _studio, "the studio no longer draws the player"
+    assert "<audio " in _player and "listen-reference" in _player, "the card says a recitation can be listened to and the studio holds none"
+    assert not re.search(r"(?i)flashcard|heatmap|\bloop", _studio + _player), (
+        "the studio or its player now mentions a flashcard, a heatmap or a loop: re-read the card's sentence")
     assert re.search(r"(?i)hifz/review|hifz/schedule", _studio), "precondition: the studio holds the SM-2 review the card calls live"
 
 
