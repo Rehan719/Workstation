@@ -25,15 +25,18 @@ export function modeOf(d: any): Mode {
   return d && d.review_account && d.review_account.mode === 'child' ? 'child' : 'adult';
 }
 
-const Holding: React.FC<{ failed: boolean; again: () => void }> = ({ failed, again }) => (
-  <div data-testid={failed ? 'child-mode-held' : 'child-mode-checking'} role="status" className="p-10 max-w-xl">
-    <p className="text-base text-slate-200">{failed ? HELD_SAID : CHECKING_SAID}</p>
-    {failed && (
-      <button type="button" data-testid="child-mode-held-again" onClick={again}
-        className="mt-4 px-4 py-2 rounded bg-slate-800 text-sky-300 text-sm font-bold">Try again</button>
-    )}
+//  each state's data-testid is a literal string, so the census of declared testids (test_w909) reads both
+const Holding: React.FC<{ failed: boolean; again: () => void }> = ({ failed, again }) => (failed ? (
+  <div data-testid="child-mode-held" role="status" className="p-10 max-w-xl">
+    <p className="text-base text-slate-200">{HELD_SAID}</p>
+    <button type="button" data-testid="child-mode-held-again" onClick={again}
+      className="mt-4 px-4 py-2 rounded bg-slate-800 text-sky-300 text-sm font-bold">Try again</button>
   </div>
-);
+) : (
+  <div data-testid="child-mode-checking" role="status" className="p-10 max-w-xl">
+    <p className="text-base text-slate-200">{CHECKING_SAID}</p>
+  </div>
+));
 
 export const ChildModeGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [mode, setMode] = useState<Mode>(() => (getToken() ? 'checking' : 'adult'));
