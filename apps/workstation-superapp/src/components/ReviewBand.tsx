@@ -19,6 +19,9 @@ function reviewOf(d: any): Review | null {
   return r && typeof r.band === 'string' && typeof r.said === 'string' ? r : null;
 }
 
+//  W959's rule: the silence is named. An account that could not be read draws no band, as with sign-in off.
+const noReviewRead = (): undefined => undefined;
+
 export function ReviewBand() {
   const [review, setReview] = useState<Review | null>(null);
   useEffect(() => {
@@ -26,7 +29,7 @@ export function ReviewBand() {
     fetch('/api/v1/auth/me')
       .then(r => (r.ok ? r.json() : null))
       .then(d => { if (live) setReview(reviewOf(d)); })
-      .catch(() => undefined);
+      .catch(noReviewRead);
     return () => { live = false; };
   }, []);
   if (!review) return null;

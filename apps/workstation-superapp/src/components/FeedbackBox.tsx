@@ -17,6 +17,9 @@ type Form = {
   questions: { id: string; question: string }[]; how_much: string[];
 };
 
+//  W959's rule: the silence is named. No form read: the few words alone are asked, as before W1674.
+const formNotRead = (): undefined => undefined;
+
 export const FeedbackBox: React.FC = () => {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
@@ -32,7 +35,7 @@ export const FeedbackBox: React.FC = () => {
     let live = true;
     apiJson<Form>('/api/v200/contribute/feedback/form')
       .then(f => { if (live && f && Array.isArray(f.questions)) setForm(f); })
-      .catch(() => undefined);                 // no form read: the few words alone, as before
+      .catch(formNotRead);
     return () => { live = false; };
   }, [open]);
 
