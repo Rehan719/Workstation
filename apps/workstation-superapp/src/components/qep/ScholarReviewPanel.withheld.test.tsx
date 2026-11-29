@@ -76,7 +76,8 @@ describe('ScholarReviewPanel with sign-in on, rendered against the answers each 
       expect(screen.getAllByTestId('scholar-item')).toHaveLength(queue.body.items.length);
       expect(queue.body.items.map(i => i.body)).toEqual(
         ['W1706 made up: a queued item\'s text 1', 'W1706 made up: a queued item\'s text 2']);
-      for (const i of queue.body.items) expect(screen.getByText(i.body)).toBeTruthy();
+      //  W1813 - the card above the queue draws the pack's learner texts too: each is found among the queue's items
+      for (const i of queue.body.items) expect(screen.getAllByTestId('scholar-item').some(el => el.textContent?.includes(i.body))).toBe(true);
       expect(screen.queryByTestId('scholar-queue-empty')).toBeNull();
       view.unmount();
       vi.unstubAllGlobals();

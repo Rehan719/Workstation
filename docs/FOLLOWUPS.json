@@ -28932,10 +28932,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.21",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1728",
       "note": "",
-      "slot_source": "OWNER RULING 2026-11-22 (W1236, the QEP restart): both sets of gate conditions stand and a dated Owner release record is added as a condition of the gate, which is P5.21 clause 3"
+      "slot_source": "OWNER RULING 2026-11-22 (W1236, the QEP restart): both sets of gate conditions stand and a dated Owner release record is added as a condition of the gate, which is P5.21 clause 3",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The children's gate opens on sign-in and the pack's approval alone, with no dated Owner release record, and no tool's entry says what it receives and retains (restart later item a)\". Built in M07 (W1728, 2026-11-28) and held by test_w1728. agentic_core/religious_domain/approval_pack.py: children_tools_open() opens only when sign-in is on AND the current pack is approved AND the Owner's dated release record (released()) names the current pack's fingerprint and the approval it holds now, is dated on or after that approval and no later than now, and attests yes, each dated on or before the record, to the four other conditions of 2026-10-13 and 2026-11-20 (a safeguarding lead named; the regulator's children's-data code read and entered as a register row; P5.12's four learner-facing headings built; an independent safeguarding review done: RELEASE_ATTESTATIONS), with no field the gate does not read (no name or other detail can be carried); the latest record for a pack decides, so a withdrawal is a later record; a store that cannot be read releases nothing (held, said, the routes 423 and the scholar's pack still answering); the held basis names every condition missing. The record is written only by agentic_core/owner_records.py, the Owner's command on the machine (python -m agentic_core.owner_records children-release show"
     },
     {
       "id": "FU-1930",
@@ -31384,6 +31387,52 @@
       "note": "",
       "slot_source": "P5.20 clause 3: a quoted passage that differs from its publisher's text by one character is refused",
       "tier": 3
+    },
+    {
+      "id": "FU-2054",
+      "title": "The approval pack's return with notes, a one-word change re-opening review, the pack document's learner texts and a decision by an account that is not the scholar's are not driven (P5.21 clauses 1 and 2)",
+      "why": "Found in the clause work (W1813's brief, 2026-11-28): P5.21 clauses 1 and 2 hold one decision bound to the whole pack's fingerprint, by a scholar on the roster, a change to any part re-opening review and a decision on a pack that changed after it was read refused. The tree's tests drove an approval and a change of tool, not a return with notes and section notes, a one-word change of a rule, of a tool's wording or of a learner text's body under the same key, the document carrying a learner text, or a decision with sign-in on by an account that is not the scholar's; and the pack's card counted its learner texts without drawing them. ACCEPT: each driven both ways through the real routes; the card draws its own learner texts, held by a rendered test against the route's answer.",
+      "source": "W1813 (the clause work of 2026-11-28; built in M07 with W1728)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/religious_domain/approval_pack.py",
+        "agentic_core/api/scholar_review.py",
+        "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.21",
+      "status": "done",
+      "closed_by": "W1728",
+      "note": "",
+      "slot_source": "P5.21 clauses 1, 2 and 4, as W1813's brief (the clause work of 2026-11-28, W1596 and W1600 merged): the pack driven whole, and the 2026-11-21 critic's piece, screens held behind the gate for the five built tools",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The approval pack's return with notes, a one-word change re-opening review, the pack document's learner texts and a decision by an account that is not the scholar's are not driven (P5.21 clauses 1 and 2)\" (registered by W1728's part 2). Built in W1813 (inside merged round M07, landed as W1728, 2026-11-28) and held by test_w1813: the scholar's return with notes and section notes reads returned, names the scholar and keeps the notes, every tool held; one word of a rule, one word of a tool's wording and a learner text's body under the same key each move the fingerprint, read changed since approval, hold every route, and the old fingerprint's decision is refused (409); pack.md carries the learner text and no religion-research text; with sign-in on a decision by an administrator, a reviewer, a parent or a viewer is 403 (deciding as themselves, 409 or the viewer's 403) and records nothing. The card (ChildrenApprovalPack.tsx) draws its own learner texts, each with its key and state, and says a section with none as none and a withheld one as withheld (ChildrenApprovalPack.sections.test.tsx, against the recaptured pack_1813). ScholarReviewPanel.withheld.test.tsx finds a queued item's words among the queue's items now, since the card above draws them too (one line, on purpose)."
+    },
+    {
+      "id": "FU-2055",
+      "title": "No children's tool has a screen: the five built tools are routes only, and nothing a child would see is drawn for the scholar to read (P5.21 clause 4)",
+      "why": "Found in the clause work (W1813's brief, 2026-11-28; the 2026-11-21 critic's piece): the five built children's tools (memorisation practice, the challenge against the child's own past, teaching aids, private reflection, the check-in) answered only as routes under /api/v1/qep/children, so nothing a child would meet was drawn for the scholar to read, and nothing showed what a held tool says. ACCEPT: one screen per built tool, routed in App.tsx under /children/, held behind the one gate: closed, it draws only the gate's sentence from the route's 423, never typed; opened in a test process, the tool in the route's own words (who runs it, its steps, its wording, where any Arabic comes from); each tool's pack entry names its screen and the card links it; a rendered test per screen.",
+      "source": "W1813 (the clause work of 2026-11-28; built in M07 with W1728)",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/religious_domain/approval_pack.py",
+        "agentic_core/api/qep_children.py",
+        "apps/workstation-superapp/src/App.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.21",
+      "status": "done",
+      "closed_by": "W1728",
+      "note": "",
+      "slot_source": "P5.21 clauses 1, 2 and 4, as W1813's brief (the clause work of 2026-11-28, W1596 and W1600 merged): the pack driven whole, and the 2026-11-21 critic's piece, screens held behind the gate for the five built tools",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No children's tool has a screen: the five built tools are routes only, and nothing a child would see is drawn for the scholar to read (P5.21 clause 4)\" (registered by W1728's part 2). Built in W1813 (inside merged round M07, landed as W1728, 2026-11-28) and held by test_w1813: apps/workstation-superapp/src/pages/children/ holds one screen per built tool (MemorisationPractice, OwnPastChallenge, TeachingAids, PrivateReflection, SelfCheckIn) over one frame (ChildrenToolScreen), routed in App.tsx at /children/<tool id>; closed, each draws only the gate's sentence from the route's 423, never typed; open (in a test process only), the tool in the route's own words: who runs it, its steps and where any Arabic comes from (qep_children.py's _said, from the pack entry), its wording, the verse as fetched with the edition named. Each tool's pack entry names its screen; pack.md says it and the card offers it. One rendered test per screen against ChildrenScreens.fixture.json (the five routes' answers, held and open, captured by w1728_capture.py, the verse made-up tokens). The tester sandbox's child learner (W1673) is not in this tree, so its task spec was not touched (W1813's scope 3, said to the coordinator). docs/AUDIT_SLICES.json holds ./pages/children in quran-children-and-scholar; README.md's route count is 84."
     }
   ],
   "routes": [

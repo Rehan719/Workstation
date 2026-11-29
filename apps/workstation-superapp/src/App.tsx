@@ -106,6 +106,12 @@ import { Introspection as CognitiveIntrospection } from './pages/cognitive/Intro
 import { Support } from './pages/support/Support';
 import { HorizonGuardrails } from './pages/governance/HorizonGuardrails';
 import { HorizonCompanion } from './pages/governance/HorizonCompanion';
+//  W1813 (P5.21 clause 4) - each children's tool's screen, held behind the gate: closed, it draws only the gate's sentence
+import { MemorisationPractice } from './pages/children/MemorisationPractice';
+import { OwnPastChallenge } from './pages/children/OwnPastChallenge';
+import { TeachingAids } from './pages/children/TeachingAids';
+import { PrivateReflection } from './pages/children/PrivateReflection';
+import { SelfCheckIn } from './pages/children/SelfCheckIn';
 import { Login } from './pages/Login';
 import { SetPassword } from './pages/SetPassword';   // W1671 - the page an invitation's link opens
 import { installAuth, sendSignedOutToLogin } from './lib/auth';
@@ -260,6 +266,13 @@ function App() {
           <Route path="/support" element={<Support />} />
           <Route path="/horizon-guardrails" element={<HorizonGuardrails />} />
           <Route path="/horizon-companion" element={<HorizonCompanion />} />
+
+          {/* ── W1813 - the children's tools' screens, each held behind the one gate (approval_pack) ── */}
+          <Route path="/children/memorisation-practice" element={<MemorisationPractice />} />
+          <Route path="/children/own-past-challenge"    element={<OwnPastChallenge />} />
+          <Route path="/children/teaching-aids"         element={<TeachingAids />} />
+          <Route path="/children/private-reflection"    element={<PrivateReflection />} />
+          <Route path="/children/self-check-in"         element={<SelfCheckIn />} />
           {/* Off-vision experimental pages (Cosmic/Reality/AR-VR/Wearables/Embodiment/Civilization)
               archived to _archive/frontend-pages — not part of the Workstation IDBO vision. */}
 

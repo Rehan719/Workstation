@@ -11,10 +11,14 @@ import { downloadExport } from '../../lib/download';   // W1706 - fetched with t
 
 interface Rule { id: string; rule: string }
 interface Tool { id: string; name: string; run_by: string; what_a_child_sees: string; steps?: string[]; wording?: string[]; arabic_from?: string;
-  questions?: { id: string; question: string; answers: string[] }[] }   // W947 - a tool's questions, word for word
+  questions?: { id: string; question: string; answers: string[] }[];   // W947 - a tool's questions, word for word
+  receives?: string; retains?: string;     // W1728 - what the tool is given and what it keeps
+  screen?: string }                        // W1813 - its screen, held behind the gate
+//  W1813 - a learner text in the pack, drawn whole on the card (not only counted)
+interface LearnerText { content_key: string; surface?: string | null; state?: string | null; body?: string | null }
 interface Pack {
   pack_hash: string; state: string; basis: string; whole: string;
-  sections: { rules: Rule[]; tools: Tool[]; learner_content: unknown[] };
+  sections: { rules: Rule[]; tools: Tool[]; learner_content: LearnerText[] };
   counts: { rules: number; tools: number; learner_content: number };
   children_tools: { open: boolean; basis: string };
   //  W1706 - with sign-in on, whose learner texts the pack lists (W1698): to a reader who is neither a scholar on the
@@ -100,10 +104,27 @@ export const ChildrenApprovalPack: React.FC<{ roster: [string, { name: string }]
               {t.wording && <div className="mt-1">{t.wording.map((w, i) => <p key={i} className="text-[11px] text-slate-300 italic">“{w}”</p>)}</div>}
               {t.questions && <ul className="mt-1 space-y-0.5" data-testid="pack-tool-questions">{t.questions.map(q => <li key={q.id} className="text-[11px] text-slate-300">{q.question} <span className="text-slate-500">({q.answers.join(' / ')})</span></li>)}</ul>}
               {t.arabic_from && <p className="text-[10px] text-slate-500 mt-1">Arabic from: {t.arabic_from}</p>}
+              {t.receives && <p className="text-[10px] text-slate-400 mt-1" data-testid="pack-tool-receives">What it receives: {t.receives}</p>}
+              {t.retains && <p className="text-[10px] text-slate-400 mt-1" data-testid="pack-tool-retains">What it retains: {t.retains}</p>}
+              {/* W1813 - to the tool's screen, which draws only the gate's sentence while the gate is closed (W1706: no
+                  plain link on this card, so this is a button) */}
+              {t.screen && <button type="button" onClick={() => window.location.assign(t.screen!)} className="block text-[10px] text-aura underline mt-1 text-left" data-testid="pack-tool-screen">Its screen, held until the gate opens: {t.screen}</button>}
             </div>
           ))}
 
-        <h5 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mt-4 mb-2">3. The decision on the whole pack</h5>
+        {/* W1813 - the pack's own learner texts, each drawn whole: the scholar decides on what they read here */}
+        <h5 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mt-4 mb-2">3. Learner-facing text awaiting or holding a decision</h5>
+        {pack.sections.learner_content.length === 0
+          ? <p className="text-[11px] text-slate-500" data-testid="pack-learner-none">{typeof pack.learner_content_withheld === 'number' && pack.learner_content_withheld > 0
+            ? `${pack.learner_content_withheld} learner texts, withheld from you.` : 'None is in the review store yet.'}</p>
+          : pack.sections.learner_content.map(i => (
+            <div key={i.content_key} className="p-3 rounded-xl bg-slate-950 border border-slate-900 mb-2" data-testid="pack-learner-text">
+              <p className="text-[10px] text-slate-500 font-mono">{i.content_key} ({i.surface}) — {String(i.state ?? '').replace(/_/g, ' ')}</p>
+              <p className="text-[11px] text-slate-300 whitespace-pre-wrap mt-1">{i.body}</p>
+            </div>
+          ))}
+
+        <h5 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mt-4 mb-2">4. The decision on the whole pack</h5>
         {roster === null
           ? <p className="text-[11px] text-slate-500" data-testid="pack-roster-unread">The roster has not been read, so whether a decision on the pack can be recorded is not known here.</p>
           : roster.length === 0
