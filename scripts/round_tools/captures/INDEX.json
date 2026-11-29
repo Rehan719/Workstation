@@ -1,0 +1,1270 @@
+{
+ "_about": "W1769 (FU-1963): for each fixture a test in the tree reads, the capture scripts kept from the rounds that wrote it (newest first; each takes the tree and the output path as its arguments, or, where it is a test, is appended to a copy's integration_tests/test_mvp_spine.py and run there with -k), or, where none is kept, how it was captured; that sentence is also the header of the test that reads it. A script was copied from the build folder with any path, host or switch removed; one that gives a switch a value in its own process, names the tester sandbox's variable or builds an address on an outside host is not kept (not_kept says why). test_w1769 holds that every fixture is here, each script it names is in this folder and names nothing private, and each how is the header of the fixture's test. A round that adds a fixture adds its script here.",
+ "fixtures": {
+  "apps/workstation-superapp/src/components/AgreementsPanel.fixture.json": {
+   "written_by": [
+    "W1103",
+    "W1086",
+    "W1081"
+   ],
+   "how": "Capture AgreementsPanel.fixture.json from the app's own routes, on a fresh isolated store (usage: w1103_capture.py TREE OUT). W1103 (FU-399 part 92): W1086's capture of the agreements, and with it each action's own refusal, taken where the record stands so that nothing changes (a review of the old text, a change giving the text as it stands, a signatory for no party, a second execution, a second entry that it is in force, a notice period with no clause), and a second made-up person's two agreements, so that one record can be opened after another. The one list of what waits on a person is captured by W1087's capture, not here. Its script (w1103_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
+   "not_kept": [
+    "w1103_capture.py",
+    "w1086_capture.py",
+    "w1081_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/ArchiveSearchPanel.fixture.json": {
+   "written_by": [
+    "W1207",
+    "W1118"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1118_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/AssetsPanel.fixture.json": {
+   "written_by": [
+    "W1084",
+    "W1083"
+   ],
+   "how": "Capture AssetsPanel.fixture.json from the app's own routes, on a fresh isolated store (usage: w1084_capture.py TREE OUT). W1084: W1083's capture, and where an asset would be used (P5.19 clause 3). Its script (w1084_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
+   "not_kept": [
+    "w1084_capture.py",
+    "w1083_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/BiometricStatus.fixture.json": {
+   "written_by": [
+    "W1078"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1078_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/ChecklistsPanel.fixture.json": {
+   "written_by": [
+    "W1168"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1168_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/DomainTool.fixture.json": {
+   "written_by": [
+    "W1716",
+    "W1730",
+    "W1195d",
+    "W1183",
+    "W1104",
+    "W925"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1104_capture.py",
+    "scripts/round_tools/captures/w925_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/EducationRoutesOut.fixture.json": {
+   "written_by": [
+    "W1720"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1720_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/EntitySpecialists.fixture.json": {
+   "written_by": [
+    "W934",
+    "W933"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w933_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/EntityWorkReview.fixture.json": {
+   "written_by": [
+    "W935"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w935_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/GenerationPrice.fixture.json": {
+   "written_by": [
+    "W1204",
+    "W1117"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1117_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/HifzPractice.fixture.json": {
+   "written_by": [
+    "W1723",
+    "W1071"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1723_capture_hifz.py",
+    "scripts/round_tools/captures/w1071_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/InstrumentCellPanel.fixture.json": {
+   "written_by": [
+    "W1061"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1061_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/InvitePanel.fixture.json": {
+   "written_by": [
+    "W1673"
+   ],
+   "how": "W1673 - capture the rendered tests' fixtures from the routes' own answers, on a fresh store, in this process only. Its script (w1673_capture.py) is not kept in the tree: it names the tester sandbox's variable, which only the sandbox's own two files may name.",
+   "not_kept": [
+    "w1673_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/LearnTeachModule.fixture.json": {
+   "written_by": [
+    "W1068"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1068_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/MatterAssemblyPanel.fixture.json": {
+   "written_by": [
+    "W1142"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1142_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/NativeAgentPanel.fixture.json": {
+   "written_by": [
+    "W1064"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1064_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/PlanOpening.fixture.json": {
+   "written_by": [
+    "W1144"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1144_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/QEPStudio.consent.fixture.json": {
+   "written_by": [
+    "W1729"
+   ],
+   "how": "W1729 (merged round M14): QEPStudio.consent.fixture.json captured from the app's own routes on the built tree, as W1073 and W1723 captured the studio's (usage: w1729_capture_consent.py TREE OUT). Its script (w1729_capture_consent.py) is not kept in the tree: it imports the Quran content provider's module, which only the religious-domain API may import (test_w1724's census of its uses).",
+   "not_kept": [
+    "w1729_capture_consent.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/QEPStudio.fixture.json": {
+   "written_by": [
+    "W1723",
+    "W1073"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1723_capture_studio.py",
+    "scripts/round_tools/captures/w1073_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/QepDonorStatement.fixture.json": {
+   "written_by": [
+    "W1070"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1070_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/RatifiedPlanEntry.fixture.json": {
+   "written_by": [
+    "W1501",
+    "W1260",
+    "W1193c",
+    "W1105"
+   ],
+   "how": "W1105 - capture what the ratified plan entry reads and is answered (usage: w1105_capture.py TREE OUT). A fresh isolated store with no model, the heartbeat stopped as the suite does. Two made-up people are written into this store's own user list, an administrator and a person with no role; sign-in is turned on for this process only while they ask, and off again after. Each answer is kept as {status, body}: preview_off GET /api/v1/business-plan/ratified/preview with sign-in off: cannot be entered, and why preview_user GET .../ratified/preview the person with no role: the plan is not theirs to read preview_admin GET .../ratified/preview the administrator: what would be entered enter_stale POST .../ratified/enter a fingerprint that is not the document's entered POST .../ratified/enter the fingerprint of the document shown preview_entered GET .../ratified/preview after entering: who entered it, when, on what basis entered_again POST .../ratified/enter entering twice adds nothing twice edited POST /api/v1/business-plan/set one field edited by hand, made-up text preview_edited GET .../ratified/preview the field edited since is named The document is the repository's own (docs/business/BUSINESS_PLAN.md); no person's text is typed but the edit's. Its script (w1105_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
+   "not_kept": [
+    "w1105_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/StatutePanel.fixture.json": {
+   "written_by": [
+    "W1741",
+    "W1172",
+    "W1165",
+    "W1163",
+    "W1106"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1165_capture.py",
+    "scripts/round_tools/captures/w1163_capture.py",
+    "scripts/round_tools/captures/w1106_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/SupportClaims.fixture.json": {
+   "written_by": [
+    "W964",
+    "W942"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w964_capture.py",
+    "scripts/round_tools/captures/w942_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/TimeLimitPanel.fixture.json": {
+   "written_by": [
+    "W1162",
+    "W1161",
+    "W1160",
+    "W1157",
+    "W1119"
+   ],
+   "how": "W1162 - capture again what the Law page's time-limit panel reads, now each answer says its sources (usage: w1162_capture.py TREE OUT). As w1157_capture.py: a fresh isolated store with no model, the heartbeat stopped as the suite does. Each answer is kept as {status, body}, with what was asked: rules GET /api/v1/law/time-limit the rules, the four nations, and the claim not listed here computed POST /api/v1/law/time-limit an unfair dismissal claim in England from 2026-10-03, the provision holding the words of the period that date falls in: worked out words_gone POST /api/v1/law/time-limit the same, the provision holding none of them: not worked out refused POST /api/v1/law/time-limit the same, the publisher not reached: refused with who to ask not_listed POST /api/v1/law/time-limit a claim not listed here, in Scotland: a time limit may still apply, the rules there are and where to ask today not_this_nation POST /api/v1/law/time-limit an unfair dismissal claim in Northern Ireland, which no rule here is for: a route and not a rule unsettled POST /api/v1/law/time-limit an unfair dismissal claim in England from 2026-08-31, whose same date three months on does not exist: the earlier of the two days, unsettled stale POST /api/v1/law/time-limit the computed ask, made ninety-one days after its sources were read: each source said as not recently checked The provision is read from its publisher (the legislation publisher's site) when a person asks. A test reaches no outside host, so it is stood in, as test_w875 stands it in: by the provision's address and a part holding the period's words (or, for words_gone, a part that does not), and for refused by the refusal the publisher's reader raises when it cannot connect. For the two answers with no rule, the reader is one that fails the capture if anything asks it for a provision. Its script (w1162_capture.py) is not kept in the tree: its code builds an address on an outside host.",
+   "not_kept": [
+    "w1162_capture.py",
+    "w1161_capture.py",
+    "w1157_capture.py",
+    "w1119_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/VBSSystemsPanel.fixture.json": {
+   "written_by": [
+    "W1736",
+    "W1133m",
+    "W983"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1736_capture.py",
+    "scripts/round_tools/captures/w983_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/WaitingPanel.fixture.json": {
+   "written_by": [
+    "W1096",
+    "W1095",
+    "W1092",
+    "W1091",
+    "W1090",
+    "W1089",
+    "W1088",
+    "W1087",
+    "W1086"
+   ],
+   "how": "Capture WaitingPanel.fixture.json from the app's own routes, on a fresh isolated store (usage: w1087_capture.py TREE OUT_WAITING). W1087 (P5.14 clause 4): the one list of what waits on a person, read from the stores that exist. Its script (w1087_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
+   "not_kept": [
+    "w1087_capture.py",
+    "w1086_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/WhereHelpIs.fixture.json": {
+   "written_by": [
+    "W1172",
+    "W1165",
+    "W1163",
+    "W965",
+    "W953"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1165_capture.py",
+    "scripts/round_tools/captures/w1163_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/avatar/ConversationPanel.fixture.json": {
+   "written_by": [
+    "W1146"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1146_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/employment/ApplicationStudio.fixture.json": {
+   "written_by": [
+    "W1026"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1026_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/enterprise/PayRunsPanel.fixture.json": {
+   "written_by": [
+    "W1800"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1800_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/enterprise/SeatsPanel.fixture.json": {
+   "written_by": [
+    "W1800"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1800_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/law/EquipmentPanel.fixture.json": {
+   "written_by": [
+    "W1810"
+   ],
+   "how": "W1811: the agreement and asset routes' own answers (GET and POST /api/v1/economy/contracts and the asset routes) on made-up parties, on a scratch store, as the fixture's own 'about' says; the lane's capture script was not kept in the build folder."
+  },
+  "apps/workstation-superapp/src/components/law/LawSources.fixture.json": {
+   "written_by": [
+    "W1730",
+    "W1722"
+   ],
+   "how": "W1807 - capture the Law panels' answers through a replaced network (the hand-made samples in the publishers' shapes), for components/law/LawSources.fixture.json. Run inside the tree with a fresh data root. Its script (w1722_capture.py) is not kept in the tree: its code builds an address on an outside host.",
+   "not_kept": [
+    "w1722_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/law/PremisesPanel.fixture.json": {
+   "written_by": [
+    "W1810"
+   ],
+   "how": "W1810: the agreement routes' own answers (GET and POST /api/v1/economy/contracts) on made-up parties, on a scratch store, as the fixture's own 'about' says; the lane's capture script was not kept in the build folder."
+  },
+  "apps/workstation-superapp/src/components/layout/FourthColumn.fixture.json": {
+   "written_by": [
+    "W1067"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1067_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/layout/Sidebar.fixture.json": {
+   "written_by": [
+    "W1237"
+   ],
+   "how": "Capture Sidebar.fixture.json from the app's own routes, on a fresh isolated store with sign-in ON and self-serve signup on (usage: w1237_capture.py TREE OUT). Its script (w1237_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
+   "not_kept": [
+    "w1237_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/layout/Sidebar.reviewer.fixture.json": {
+   "written_by": [
+    "W1674",
+    "W1673",
+    "W1672"
+   ],
+   "how": "W1673 - capture the rendered tests' fixtures from the routes' own answers, on a fresh store, in this process only. Its script (w1673_capture.py) is not kept in the tree: it names the tester sandbox's variable, which only the sandbox's own two files may name.",
+   "not_kept": [
+    "w1673_capture.py",
+    "w1672_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/layout/WorkspaceSync.fixture.json": {
+   "written_by": [
+    "W1687"
+   ],
+   "how": "Capture WorkspaceSync.fixture.json from the app's own routes, on a fresh isolated store with sign-in ON and self-serve signup on, in this process only (usage: w1687_capture.py TREE OUT). Its script (w1687_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
+   "not_kept": [
+    "w1687_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/organism/AgentHubPanel.fixture.json": {
+   "written_by": [
+    "W1066"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1066_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/organism/AgentHubPanel.withheld.fixture.json": {
+   "written_by": [
+    "W1751"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1751_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/organism/SwarmIntelligence.fixture.json": {
+   "written_by": [
+    "W1063"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1063_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.fixture.json": {
+   "written_by": [
+    "W1728",
+    "W1074"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1074_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/qep/QEPIntelligence.fixture.json": {
+   "written_by": [
+    "W1072"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1072_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.fixture.json": {
+   "written_by": [
+    "W1069"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1069_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/hooks/useAvatarSession.fixture.json": {
+   "written_by": [
+    "W1076"
+   ],
+   "how": "Capture useAvatarSession.fixture.json from the app's own routes, on a fresh isolated store (usage: w1076_capture.py TREE OUT). Its script (w1076_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
+   "not_kept": [
+    "w1076_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/AIToolsCatalogue.fixture.json": {
+   "written_by": [
+    "W1018"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1018_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/Accounts.fixture.json": {
+   "written_by": [
+    "W1673",
+    "W1672"
+   ],
+   "how": "W1673 - capture the rendered tests' fixtures from the routes' own answers, on a fresh store, in this process only. Its script (w1673_capture.py) is not kept in the tree: it names the tester sandbox's variable, which only the sandbox's own two files may name.",
+   "not_kept": [
+    "w1673_capture.py",
+    "w1672_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/BTOCatalog.fixture.json": {
+   "written_by": [
+    "W1032"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1032_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/CEOChat.fixture.json": {
+   "written_by": [
+    "W1241",
+    "W1240",
+    "W1239",
+    "W1024"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1241_capture.py",
+    "scripts/round_tools/captures/w1240_capture.py",
+    "scripts/round_tools/captures/w1239_capture.py",
+    "scripts/round_tools/captures/w1024_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/CognitionIntegration.fixture.json": {
+   "written_by": [
+    "W1007"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1007_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/DashboardNew.fixture.json": {
+   "written_by": [
+    "W984"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w984_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/Deliverables.fixture.json": {
+   "written_by": [
+    "W1708",
+    "W989"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w989_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/FeedbackInbox.fixture.json": {
+   "written_by": [
+    "W1674"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1674_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/IntelligenceLab.fixture.json": {
+   "written_by": [
+    "W1008"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1008_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/Login.fixture.json": {
+   "written_by": [
+    "W1005"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1005_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/OperationalExcellence.fixture.json": {
+   "written_by": [
+    "W1681",
+    "W986"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w986_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/Settings.fixture.json": {
+   "written_by": [
+    "W980"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w980_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/SoleTrader.fixture.json": {
+   "written_by": [
+    "W1693",
+    "W1692"
+   ],
+   "how": "W1693 - capture SoleTraderDue.fixture.json from the sole-trader routes' own answers, on made-up figures, in a fresh data root, on the machine's date fixed at 2026-11-28 (the calendar says each date as passed or to come on it). Its script (w1693_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
+   "not_kept": [
+    "w1693_capture.py",
+    "w1692_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/SoleTraderDue.fixture.json": {
+   "written_by": [
+    "W1693"
+   ],
+   "how": "W1693 - capture SoleTraderDue.fixture.json from the sole-trader routes' own answers, on made-up figures, in a fresh data root, on the machine's date fixed at 2026-11-28 (the calendar says each date as passed or to come on it). Its script (w1693_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
+   "not_kept": [
+    "w1693_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/SolutionsPlatform.fixture.json": {
+   "written_by": [
+    "W1045"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1045_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/StaleTab.fixture.json": {
+   "written_by": [
+    "W1700"
+   ],
+   "how": "Capture StaleTab.fixture.json from the app's own routes, on a fresh isolated store with sign-in ON and self-serve signup on, in this process only (usage: w1700_capture.py TREE OUT). Nothing is written into the tree but OUT. Its script (w1700_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
+   "not_kept": [
+    "w1700_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/TransformationDashboard.fixture.json": {
+   "written_by": [
+    "W987"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w987_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/Withheld.fixture.json": {
+   "written_by": [
+    "W1705",
+    "W1706"
+   ],
+   "how": "Capture Withheld.fixture.json from the app's own routes, on a fresh isolated store with sign-in ON and self-serve signup on, in this process only (usage: w1706_capture.py TREE OUT). Nothing is written into the tree but OUT. Its script (w1706_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
+   "not_kept": [
+    "w1706_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/children/ChildrenScreens.fixture.json": {
+   "written_by": [
+    "W1728"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1728_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/cognitive/Introspection.fixture.json": {
+   "written_by": [
+    "W994"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w994_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/create/CreatorStudio.fixture.json": {
+   "written_by": [
+    "W1038"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1038_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/developers/DesignDevEngine.fixture.json": {
+   "written_by": [
+    "W1037"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1037_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/developers/DigitalReactor.fixture.json": {
+   "written_by": [
+    "W1009"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1009_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/developers/DigitalTwins.fixture.json": {
+   "written_by": [
+    "W993"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w993_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/developers/Factory.fixture.json": {
+   "written_by": [
+    "W1009"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1009_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/developers/ForgePipeline.fixture.json": {
+   "written_by": [
+    "W979"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w979_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/developers/Generator.fixture.json": {
+   "written_by": [
+    "W1195b",
+    "W1006"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1006_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/developers/Incubator.fixture.json": {
+   "written_by": [
+    "W1010"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1010_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/developers/NativeAI.configured.fixture.json": {
+   "written_by": [
+    "W1736"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1736_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/developers/NativeAI.fixture.json": {
+   "written_by": [
+    "W1242c",
+    "W1203",
+    "W1048"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1242c_capture.py",
+    "scripts/round_tools/captures/w1048_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/domains/CareHub.fixture.json": {
+   "written_by": [
+    "W1716",
+    "W1732",
+    "W1195d",
+    "W1186",
+    "W1185",
+    "W1183",
+    "W1102",
+    "W1098",
+    "W976"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1186_capture.py",
+    "scripts/round_tools/captures/w1185_capture.py",
+    "scripts/round_tools/captures/w1102_capture.py",
+    "scripts/round_tools/captures/w1098_capture.py",
+    "scripts/round_tools/captures/w976_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/domains/DomainsHub.fixture.json": {
+   "written_by": [
+    "W1018"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1018_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/domains/EducationHub.fieldcheck.fixture.json": {
+   "written_by": [
+    "W1256"
+   ],
+   "how": "W1256: the education router's answer to POST /api/v1/education/lesson-plan with a duration that is not a whole number, and with none, on a fresh temporary data root (the fixture's _captured_by); the script was not kept."
+  },
+  "apps/workstation-superapp/src/pages/domains/EducationHub.fixture.json": {
+   "written_by": [
+    "W1004"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1004_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/domains/LawHub.fixture.json": {
+   "written_by": [
+    "W1741",
+    "W1730",
+    "W1685",
+    "W1195b",
+    "W1195",
+    "W1181",
+    "W1172",
+    "W1168",
+    "W1167",
+    "W1166",
+    "W1165",
+    "W1163",
+    "W996"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1195_capture.py",
+    "scripts/round_tools/captures/w1181_capture.py",
+    "scripts/round_tools/captures/w1168_capture.py",
+    "scripts/round_tools/captures/w1167_capture.py",
+    "scripts/round_tools/captures/w1166_capture.py",
+    "scripts/round_tools/captures/w1165_capture.py",
+    "scripts/round_tools/captures/w1163_capture.py",
+    "scripts/round_tools/captures/w996_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/domains/QEPReligionHub.fixture.json": {
+   "written_by": [
+    "W1079"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1079_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/domains/ReligionHub.fixture.json": {
+   "written_by": [
+    "W1027"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1027_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/domains/ScienceHub.fixture.json": {
+   "written_by": [
+    "W1004"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1004_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.fixture.json": {
+   "written_by": [
+    "W926"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w926_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/enterprise/BusinessPlan.fixture.json": {
+   "written_by": [
+    "W988"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w988_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/enterprise/CapitalDashboard.fixture.json": {
+   "written_by": [
+    "W910"
+   ],
+   "how": "W910: GET /api/v1/fund/status, GET /api/v1/heartbeat/status, GET /api/v1/cca and GET /api/v1/projects/stats/summary on an empty store (the fixture's _about); the script was not kept."
+  },
+  "apps/workstation-superapp/src/pages/enterprise/ChangeControlAgency.fixture.json": {
+   "written_by": [
+    "W1043"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1043_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/enterprise/CharityDirectives.fixture.json": {
+   "written_by": [
+    "W1002"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1002_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/enterprise/Downloads.fixture.json": {
+   "written_by": [
+    "W1054"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1054_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.demo.fixture.json": {
+   "written_by": [
+    "W1751"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1751_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.fixture.json": {
+   "written_by": [
+    "W1000"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1000_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.fixture.json": {
+   "written_by": [
+    "W1736",
+    "W1031"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1736_capture.py",
+    "scripts/round_tools/captures/w1031_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.fixture.json": {
+   "written_by": [
+    "W997"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w997_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.board.fixture.json": {
+   "written_by": [
+    "W1713"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1713_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.chat.fixture.json": {
+   "written_by": [
+    "W1052"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1052_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.chief.fixture.json": {
+   "written_by": [
+    "W1713",
+    "W1055"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1713_capture.py",
+    "scripts/round_tools/captures/w1055_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.deliverables.fixture.json": {
+   "written_by": [
+    "W1050"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1050_capture.py",
+    "scripts/round_tools/captures/w1054_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.fixture.json": {
+   "written_by": [
+    "W1204",
+    "W1139"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1139_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fixture.json": {
+   "written_by": [
+    "W1049"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1049_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.fixture.json": {
+   "written_by": [
+    "W1053"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1053_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.fixture.json": {
+   "written_by": [
+    "W1056"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1056_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.fixture.json": {
+   "written_by": [
+    "W1057"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1057_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.fixture.json": {
+   "written_by": [
+    "W1736",
+    "W1204",
+    "W1125"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1736_capture.py",
+    "scripts/round_tools/captures/w1125_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fixture.json": {
+   "written_by": [
+    "W1736",
+    "W1047"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1736_capture.py",
+    "scripts/round_tools/captures/w1047_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/enterprise/VSBSpawnStudio.fixture.json": {
+   "written_by": [
+    "W1039"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1039_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.fixture.json": {
+   "written_by": [
+    "W992"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w992_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/governance/ComplianceChecker.fixture.json": {
+   "written_by": [
+    "W991"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w991_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/governance/ConstitutionalUI.fixture.json": {
+   "written_by": [
+    "W985"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w985_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/governance/DeliveryMethod.fixture.json": {
+   "written_by": [
+    "W974"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w974_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/governance/GovernanceHub.fixture.json": {
+   "written_by": [
+    "W990"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w990_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/governance/HorizonCompanion.fixture.json": {
+   "written_by": [
+    "W1207",
+    "W978"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w978_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/governance/HorizonCompanion.requests.fixture.json": {
+   "written_by": [
+    "W1751"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1751_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/governance/HorizonGuardrails.fixture.json": {
+   "written_by": [
+    "W975"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w975_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/governance/MethodAppraisal.fixture.json": {
+   "written_by": [
+    "W1003"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1003_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/governance/ReviewRecords.fixture.json": {
+   "written_by": [
+    "W1732",
+    "W1183",
+    "W922"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1183_capture.py",
+    "scripts/round_tools/captures/w922_capture.py",
+    "scripts/round_tools/captures/w1195d_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.fixture.json": {
+   "written_by": [
+    "W1040"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1040_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/organism/HeartbeatMonitor.fixture.json": {
+   "written_by": [
+    "W911"
+   ],
+   "how": "W911: GET /api/v1/heartbeat/status on an empty store, before any beat and after one real beat (POST /api/v1/heartbeat/beat), as the fixture's _about says; the script was not kept."
+  },
+  "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.fixture.json": {
+   "written_by": [
+    "W998"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w998_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.nested.fixture.json": {
+   "written_by": [
+    "W1256"
+   ],
+   "how": "W1256: the reconfiguration router's answers to a nested update and the history after it, on a fresh temporary data root (the fixture's _captured_by); the script was not kept."
+  },
+  "apps/workstation-superapp/src/pages/organism/OrganismDashboard.fixture.json": {
+   "written_by": [
+    "W909"
+   ],
+   "how": "W909: GET /api/v1/organism/status, GET /api/v1/organism/signals?n=30 and GET /api/v1/native-ai/homeostasis on an empty store with the work budget switched off (the fixture's _about); the script was not kept."
+  },
+  "apps/workstation-superapp/src/pages/profile/Wallet.allocate.fixture.json": {
+   "written_by": [
+    "W1033"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1033_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/profile/Wallet.fixture.json": {
+   "written_by": [
+    "W981"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w981_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/projects/ProjectsHub.fixture.json": {
+   "written_by": [
+    "W1044"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1044_capture.py",
+    "scripts/round_tools/captures/w1054_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/support/Support.fixture.json": {
+   "written_by": [
+    "W1172",
+    "W1167b",
+    "W995"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w995_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/synthesis/AuthorshipEngine.fixture.json": {
+   "written_by": [
+    "W1036"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1036_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.fixture.json": {
+   "written_by": [
+    "W1019"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1019_capture.py",
+    "scripts/round_tools/captures/w1019_capture_stream.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.fixture.json": {
+   "written_by": [
+    "W1736",
+    "W1242c",
+    "W1242b",
+    "W1204",
+    "W924"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1736_capture.py",
+    "scripts/round_tools/captures/w1242c_capture.py",
+    "scripts/round_tools/captures/w924_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/synthesis/PresentationPlayer.fixture.json": {
+   "written_by": [
+    "W1023"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1023_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/synthesis/ReactorStudio.fixture.json": {
+   "written_by": [
+    "W1006"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1006_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.fixture.json": {
+   "written_by": [
+    "W1209",
+    "W917"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w917_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.forms.fixture.json": {
+   "written_by": [
+    "W1730"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1730_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.refusals.fixture.json": {
+   "written_by": [
+    "W1029"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1029_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.fixture.json": {
+   "written_by": [
+    "W1041"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1041_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.fixture.json": {
+   "written_by": [
+    "W1195b",
+    "W1021"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1021_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.paste.fixture.json": {
+   "written_by": [
+    "W1256"
+   ],
+   "how": "W1256: the ingestion router's answer to a pasted text sent as a plain-text file, and the listing after it, on a fresh temporary data root (the fixture's _captured_by); the script was not kept."
+  },
+  "integration_tests/fixtures/guidance_sample_w1807.json": {
+   "written_by": [
+    "W1722"
+   ],
+   "how": "Not captured: a made-up page in the shape of the guidance publisher's content API, written by hand for test_w1807 (its own _comment says so); nothing to capture again."
+  },
+  "integration_tests/fixtures/judgment_sample_w1807.xml": {
+   "written_by": [
+    "W1722"
+   ],
+   "how": "Not captured: a made-up judgment in the shape of the judgments service's mark-up, written by hand for test_w1807 (its own first comment says so); nothing to capture again."
+  },
+  "integration_tests/fixtures/statute_order_article_unapplied.xml": {
+   "written_by": [
+    "W1160"
+   ],
+   "how": "W1160: the legislation publisher's XML of article 7 of the 1994 Scottish extension of jurisdiction order, saved as published and kept word for word, with the one change W1160's message names; fetched once by hand, no script was kept (a test never reaches the publisher)."
+  },
+  "integration_tests/fixtures/statute_sample_a.xml": {
+   "written_by": [
+    "W724"
+   ],
+   "how": "Not captured: a made-up provision in the legislation publisher's shape, written by hand for the statute reader's guard (W724; its own first comment says so); nothing to capture again."
+  }
+ },
+ "not_kept": {
+  "w1076_capture.py": "it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch",
+  "w1081_capture.py": "it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch",
+  "w1083_capture.py": "it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch",
+  "w1084_capture.py": "it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch",
+  "w1086_capture.py": "it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch",
+  "w1087_capture.py": "it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch",
+  "w1103_capture.py": "it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch",
+  "w1105_capture.py": "it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch",
+  "w1119_capture.py": "its code builds an address on an outside host",
+  "w1157_capture.py": "its code builds an address on an outside host",
+  "w1161_capture.py": "its code builds an address on an outside host",
+  "w1162_capture.py": "its code builds an address on an outside host",
+  "w1237_capture.py": "it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch",
+  "w1672_capture.py": "it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch",
+  "w1673_capture.py": "it names the tester sandbox's variable, which only the sandbox's own two files may name",
+  "w1687_capture.py": "it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch",
+  "w1692_capture.py": "it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch",
+  "w1693_capture.py": "it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch",
+  "w1700_capture.py": "it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch",
+  "w1706_capture.py": "it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch",
+  "w1729_capture_consent.py": "it imports the Quran content provider's module, which only the religious-domain API may import (test_w1724's census of its uses)",
+  "w1722_capture.py": "its code builds an address on an outside host",
+  "w1681_capture.py": "it takes a switch off in its own process (os.environ.pop of the sign-in switch), which no tracked file may do; the tree's tests set one only through monkeypatch (review 1 of M15)"
+ }
+}

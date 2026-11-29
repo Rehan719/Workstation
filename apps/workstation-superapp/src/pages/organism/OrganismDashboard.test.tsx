@@ -6,6 +6,9 @@
 // page's source, so none can say what a person looking at the card sees: a figure with its basis is a claim about
 // what is RENDERED, the kind FU-399 converts. This mounts the real page against the API's own answers, captured
 // from the app's routes (OrganismDashboard.fixture.json), and reads the card in the DOM.
+// Capture (W1769): OrganismDashboard.fixture.json - its capture script is not kept; how it was captured: W909: GET
+// /api/v1/organism/status, GET /api/v1/organism/signals?n=30 and GET /api/v1/native-ai/homeostasis on an empty store
+// with the work budget switched off (the fixture's _about); the script was not kept.
 import { render, screen, waitFor, within } from '@testing-library/react';
 import axios from 'axios';
 import React from 'react';

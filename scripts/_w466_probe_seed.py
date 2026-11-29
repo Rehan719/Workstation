@@ -16,8 +16,8 @@ from agentic_core.economy.living_vsbs import register
 
 tag = sys.argv[1]
 sender, receiver = f"w466p-sender-{tag}", f"w466p-receiver-{tag}"
-register(sender, "Probe sender", "waqf_ltd_hybrid", "enterprise", "Rehan")
-register(receiver, "Probe receiver", "waqf_ltd_hybrid", "enterprise", "Rehan")
+register(sender, "Probe sender", "waqf_ltd_hybrid", "enterprise", "made-up-owner")
+register(receiver, "Probe receiver", "waqf_ltd_hybrid", "enterprise", "made-up-owner")
 gv.MATERIALITY_WST = 1e15
 r = TestClient(app).post("/api/v1/economy/cycle", json={"vsb_id": sender, "revenue": 50000})
 assert r.status_code == 200 and r.json().get("cycle"), r.text

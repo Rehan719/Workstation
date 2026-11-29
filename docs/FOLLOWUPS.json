@@ -26421,8 +26421,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P3.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1769",
       "note": "",
       "slot_source": "the Owner's ruling of 2026-10-09 puts a tier-3 finding on P3.30, one row per region; this one's region is the genome registry",
       "tier": 3,
@@ -26431,7 +26431,11 @@
         "file": "agentic_core/genetic_immune/genomic_registry.py",
         "by": "W1819",
         "on": "2026-11-29"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Each block of the genome ledger holds the genome as one dictionary shared with every later block, so the blocks do not say the genome as it stood and the ledger grows with the square of the commits\". Built in W1769 (merged round M15, with W1769's brief; 2026-11-29; the brief W1764): agentic_core/genetic_immune/genomic_registry.py writes schema-2 blocks that hold what their mutation changed (a copy), the genome is the blocks replayed, and the ledger is still written whole by replace (W1158's idiom), so it grows with the commits; reading it checks each block's hash against the next block's previous_hash, and each block (the newest among them) against its own hash, and refuses a break, naming where; each commit reads the ledger afresh under its store lock and appends to it, so two registries over one ledger (vsb.py's and the grand synthesis engine's) keep every mutation; writing nothing after; an old-shape ledger is read as legacy (its last block's genome as a migrated genesis block, said, its own blocks said as not checked) and the new ledger is written beside it, the old file never rewritten. Held by test_w1764.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1801",
@@ -29979,11 +29983,15 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1769",
       "note": "",
       "slot_source": "P5.1: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1640 (W1500)",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"About 92 fixture-capture scripts live only in the cloud session's scratchpad\". Built in W1769 (merged round M15, with W1764; 2026-11-29; the brief W1769, which absorbs V45's W1640): scripts/round_tools/captures/ holds the 123 capture scripts kept from the rounds that wrote the fixtures the tree's tests read, each copied with any path, host or switch removed, and INDEX.json maps every fixture (each *.fixture.json under the app and each file of integration_tests/fixtures/, 139) to its kept scripts or, where none is kept, to how it was captured; that sentence is also a header in each rendered test that reads such a fixture (34 tests). A script that gives a switch a value in its own process (or takes one off), builds an outside address or names the tester sandbox's variable or imports the Quran content provider's module is not kept, and INDEX says why (23; registered as a row of its own). Held by test_w1769 (L1, L4).",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1964",
@@ -30041,8 +30049,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1769",
       "note": "",
       "slot_source": "P5.1: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1641 (W1500)",
       "tier": 3,
@@ -30051,7 +30059,11 @@
         "file": "scripts/round_tools/blinds.py",
         "by": "W1819",
         "on": "2026-11-29"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The blinds tool does not restore its edit on SIGTERM or exit\". Built in W1769 (merged round M15, with W1764; 2026-11-29; the brief W1769, which absorbs V45's W1641): scripts/round_tools/blinds.py keeps the bytes it read for the file a blind has edited, and a SIGTERM, a SIGINT or any exit of the process (an atexit hook) puts them back before it ends, stopping the guard's run; once that has run a second signal is ignored, so it cannot cut the shutdown's own rewrite short; a second restore does nothing, the handlers are installed only while main runs, and its help says so (a SIGKILL cannot be caught: restore from git). Held by test_w1769 (L2: SIGTERM and SIGINT sent mid-blind to a run on a scratch root, the file's bytes the original after each, the guard's process gone).",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1967",
@@ -30065,11 +30077,15 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1769",
       "note": "",
       "slot_source": "P5.1: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1641 (W1500)",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"test_w708 and the spine's gateway.query_meta = _real restores leave the method on the shared instance\". Built in W1769 (merged round M15, with W1764; 2026-11-29; the brief W1769, which absorbs V45's W1641): the spine's three restores by assignment (test_w488, test_w490 and test_w505_p25) now take the stand-in off the instance (del), so the class's method is what later tests see; test_w708's and every other patch of the gateway go through monkeypatch, whose undo (pytest 9.2) restores the instance's own __dict__ and leaves nothing there. Held by test_w1769 (L3: each restore run as the spine writes it with a stand-in, and monkeypatch's undo, leave no query_meta on the instance).",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1968",
@@ -32921,6 +32937,24 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P4.1: FU-1972's census (W1719) leaves these kinds named, as its brief allows",
+      "tier": 2
+    },
+    {
+      "id": "FU-2097",
+      "title": "Seventeen fixtures have no capture script in the tree, because the scripts that captured them set sign-in in their own process, build an outside address or name the tester sandbox's variable",
+      "why": "Found in M15 (W1769, 2026-11-29) by its census of the fixtures' capture scripts. Of the rounds' capture scripts that wrote a fixture the tree's tests read, 23 were not copied into scripts/round_tools/captures/ (scripts/round_tools/captures/INDEX.json, not_kept, says why for each): 16 give a sign-in or sign-up switch a value in their own process (os.environ, a keyword of os.environ.update, patch.dict, or os.environ.pop), which no tracked file may do; 5 build an address on an outside publisher's host in their code; 1 names the tester sandbox's variable, which only the sandbox's own two files may name; 1 imports the Quran content provider's module, which only the religious-domain API may import (test_w1724). The 17 fixtures only those scripts wrote have a 'how it was captured' header in their tests instead (12 more were never captured by a script a round kept: 8 app fixtures, and 4 samples made or saved by hand, which need none). Such a fixture can be captured again only by hand. ACCEPT: each of those fixtures has a capture script in the tree that sets a switch only through a test's monkeypatch (run as a temporary test appended to a copy's spine) and reaches no outside host (the publisher answered by a stand-in), its INDEX entry naming it; test_w1769's census then finds no 'how' entry for a fixture a capture could make.",
+      "source": "M15 (W1769) census",
+      "found": "2026-11-29",
+      "files": [
+        "scripts/round_tools/captures/INDEX.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1 (the round tools a build is checked with): found by M15's census of the fixtures' capture scripts (W1769's brief, FU-1963's ACCEPT); not closed here because rewriting a capture as a test that sets sign-in only through monkeypatch, or reaches no outside address, is a capture of its own, and the brief forbids changing what a fixture holds",
       "tier": 2
     }
   ],

@@ -6,6 +6,11 @@
 // tie-out, and the pages not read as NOT READ; amounts are said by integer arithmetic. review 2: each line says its
 // direction, the import's answer says the date order and which sign was read as paid in, and every confirm and
 // reverse step shows, sends and says the date and amount it acts on.
+// Capture (W1769): SoleTrader.fixture.json - its capture script is not kept; how it was captured: W1693 - capture
+// SoleTraderDue.fixture.json from the sole-trader routes' own answers, on made-up figures, in a fresh data root, on
+// the machine's date fixed at 2026-11-28 (the calendar says each date as passed or to come on it). Its script
+// (w1693_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned
+// on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';

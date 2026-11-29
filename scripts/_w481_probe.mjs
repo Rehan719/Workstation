@@ -19,7 +19,7 @@ const dismissTour = async (p) => {
 };
 
 // ── API ──
-const r = await post('/api/v1/transformation/orchestrate', { objective: 'w481 probe', scope: 'workstation', owner_id: 'Rehan' });
+const r = await post('/api/v1/transformation/orchestrate', { objective: 'w481 probe', scope: 'workstation', owner_id: 'made-up-owner' });
 const st = Object.fromEntries(r.cascade.map(s => [s.step, s]));
 check('S1.0 the checks that cannot fail are presence, never verified',
   [1, 2, 3, 4].every(i => st[i].checks === 'presence' && st[i].verified === null));

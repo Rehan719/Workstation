@@ -9,6 +9,9 @@
 // the URL route answers that this deployment fetches none. This mounts the real studio against an empty knowledge
 // base, the knowledge base as W1021 captured it (SynthesisStudio.fixture.json), and the upload route's own answer
 // for a pasted text (SynthesisStudio.paste.fixture.json, captured by w1256's capture_paste.py).
+// Capture (W1769): SynthesisStudio.paste.fixture.json - its capture script is not kept; how it was captured: W1256:
+// the ingestion router's answer to a pasted text sent as a plain-text file, and the listing after it, on a fresh
+// temporary data root (the fixture's _captured_by); the script was not kept.
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import axios from 'axios';
 import React from 'react';

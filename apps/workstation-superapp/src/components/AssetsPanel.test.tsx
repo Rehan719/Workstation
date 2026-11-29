@@ -11,6 +11,11 @@
 // W1084 (P5.19 clause 3): a second asset entered as used in a workplace, and the first given a public footway
 // afterwards - the register of sources' rows for that use, said as the route gave them, or its own words that no
 // source permitting the use was found.
+// Capture (W1769): AssetsPanel.fixture.json - its capture script is not kept; how it was captured: Capture
+// AssetsPanel.fixture.json from the app's own routes, on a fresh isolated store (usage: w1084_capture.py TREE OUT).
+// W1084: W1083's capture, and where an asset would be used (P5.19 clause 3). Its script (w1084_capture.py) is not
+// kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no
+// tracked file may do; the tree's tests set one only through monkeypatch.
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';

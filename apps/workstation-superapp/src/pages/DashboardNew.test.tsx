@@ -4,6 +4,11 @@
 // runs itself, and its health. This mounts the real page against the answers its four routes gave on a fresh store
 // (DashboardNew.fixture.json, captured by w984_capture.py: no project, then one made-up project), and has the server
 // refuse each read, or not answer at all.
+// Capture (W1769): WaitingPanel.fixture.json - its capture script is not kept; how it was captured: Capture
+// WaitingPanel.fixture.json from the app's own routes, on a fresh isolated store (usage: w1087_capture.py TREE
+// OUT_WAITING). W1087 (P5.14 clause 4): the one list of what waits on a person, read from the stores that exist. Its
+// script (w1087_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up
+// turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.
 import { render, screen, waitFor, within } from '@testing-library/react';
 import axios from 'axios';
 import React from 'react';

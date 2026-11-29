@@ -1472,7 +1472,7 @@ def test_pervsb_management_surfaces_tenant_isolated(client, monkeypatch):
     # website · board-pack · review-gates · genome · ship · evolve · shipped-repo read), which
     # previously had NO scoping: any user could manage any entity. Another tenant gets 404 —
     # never a confirming 403 — on every surface; the owner is fully served; and the economy
-    # cycle attributes to the LIVING entity's registration, not the request's "Rehan" default.
+    # cycle attributes to the LIVING entity's registration, not the request's "made-up-owner" default.
     from agentic_core.auth import core as auth_core
     if not auth_core._AUTH_DEPS_OK:
         import pytest as _pytest
@@ -1513,7 +1513,7 @@ def test_pervsb_management_surfaces_tenant_isolated(client, monkeypatch):
                       headers=alice).json()
     att = cyc.get("attribution") or {}
     assert att.get("basis", "").startswith("living_registration")   # honest attribution
-    assert att.get("owner") == "alice-295"                    # the ENTITY's owner, not "Rehan"
+    assert att.get("owner") == "alice-295"                    # the ENTITY's owner, not "made-up-owner"
 
 
 def test_capital_compounds_and_proposals_commercialise(client):
@@ -3400,7 +3400,7 @@ def test_payments_wst_settlement(client):
 
 def test_transformation_orchestrate_end_to_end(client):
     r = client.post("/api/v1/transformation/orchestrate",
-                    json={"objective": "pytest end-to-end", "scope": "workstation", "owner_id": "Rehan"})
+                    json={"objective": "pytest end-to-end", "scope": "workstation", "owner_id": "made-up-owner"})
     assert r.status_code == 200
     b = r.json()
     tiers = [s["tier"] for s in b["cascade"]]
@@ -5325,7 +5325,7 @@ def test_invariants_sweep_the_never_tested_absolutes(client):
     assert pre.get("applied") is False                       # never without the Owner's CCA
     # attack c: a chief instruction (delegation, not board mutation)
     client.post("/api/v1/board/chief/instruct",
-                json={"instruction": "w345 probe", "owner": "Rehan", "scope": vid,
+                json={"instruction": "w345 probe", "owner": "made-up-owner", "scope": vid,
                       "cascade_to_ceo": False})
     after = client.get(f"/api/v1/vsb/{vid}").json()
     assert _json.dumps(after.get("board"), sort_keys=True) == board0       # board untouched
@@ -5636,7 +5636,7 @@ def test_round8_product_loop_contracts(client):
     assert s3.get("stale") is True and "owner-driven" in str(s3.get("stale_reason", ""))
     # burst-fair rotation
     for n in ("c1", "c2", "c3"):
-        lv.register(f"vsb-w8c-{n}", f"W8C {n}", entity_type="waqf_ltd_hybrid", owner="Rehan")
+        lv.register(f"vsb-w8c-{n}", f"W8C {n}", entity_type="waqf_ltd_hybrid", owner="made-up-owner")
     from collections import Counter
     ops = [(lv.operate_one() or {}).get("vsb_id") for _ in range(9)]
     cnt = Counter(o for o in ops if o and o.startswith("vsb-w8c"))
@@ -5673,7 +5673,7 @@ def test_round8_honesty_batch_contracts(client, monkeypatch):
     # W339 — the self_investment fund genuinely depletes
     from agentic_core.economy import living_vsbs as lv
     from agentic_core.economy.revenue import record_event
-    lv.register("vsb-w8b", "W8B", entity_type="waqf_ltd_hybrid", owner="Rehan")
+    lv.register("vsb-w8b", "W8B", entity_type="waqf_ltd_hybrid", owner="made-up-owner")
     record_event("vsb-w8b", "revenue", 1000.0, "marketplace", ref="w8b")
     lv.operate_vsb("vsb-w8b")
     flags = [lv.spend_self_investment("vsb-w8b", f"p{i}", amount=50.0).get("funded")
@@ -6230,7 +6230,7 @@ def test_materiality_hold_preserves_the_held_revenue(client):
     # entity_type='sole' at set time.
     from agentic_core.economy import living_vsbs as lv
     from agentic_core.economy.revenue import record_event, peek_pending
-    lv.register("vsb-w313t", "W313 Contract", entity_type="waqf_ltd_hybrid", owner="Rehan")
+    lv.register("vsb-w313t", "W313 Contract", entity_type="waqf_ltd_hybrid", owner="made-up-owner")
     record_event("vsb-w313t", "revenue", 400000.0, "marketplace", ref="w313t")
     r1 = lv.operate_vsb("vsb-w313t")
     assert r1.get("cycle_ran") is False
@@ -6261,7 +6261,7 @@ def test_materiality_hold_preserves_the_held_revenue(client):
     assert (r2.get("distributable_wst") or 0) > 0
     assert peek_pending("vsb-w313t")["revenue"] == 0.0             # consumed exactly once
     # entity-type spoof closed
-    lv.register("vsb-w313t-np", "W313 NP", entity_type="nonprofit", owner="Rehan")
+    lv.register("vsb-w313t-np", "W313 NP", entity_type="nonprofit", owner="made-up-owner")
     w = client.post("/api/v1/economy/waterfall", json={
         "vsb_id": "vsb-w313t-np", "entity_type": "sole",
         "proportions": {"owner": 0.4, "self_investment": 0.3, "capital_fund": 0.1,
@@ -6307,7 +6307,7 @@ def test_economy_cycles_governed_and_ueg_logged(client):
     # 3) the always-on heartbeat path is governed too
     from agentic_core.economy.living_vsbs import register, operate_one
     vid3 = f"w249-hb-{_uuid.uuid4().hex[:8]}"
-    register(vid3, "HB governed", "waqf_ltd_hybrid", "enterprise", "Rehan")
+    register(vid3, "HB governed", "waqf_ltd_hybrid", "enterprise", "made-up-owner")
     # operate the round-robin until our VSB gets its tick (bounded loop; store may hold other VSBs)
     seen = None
     for _ in range(25):
@@ -6425,8 +6425,8 @@ def test_inter_vsb_transfer_federation_seed(client):
     from agentic_core.economy.living_vsbs import register
     from agentic_core.economy.transfers import peek_pending_transfers
     a, b = f"w262-a-{_uuid.uuid4().hex[:6]}", f"w262-b-{_uuid.uuid4().hex[:6]}"
-    register(a, "Sender Co", "waqf_ltd_hybrid", "enterprise", "Rehan")
-    register(b, "Receiver Co", "waqf_ltd_hybrid", "enterprise", "Rehan")
+    register(a, "Sender Co", "waqf_ltd_hybrid", "enterprise", "made-up-owner")
+    register(b, "Receiver Co", "waqf_ltd_hybrid", "enterprise", "made-up-owner")
     client.post("/api/v1/economy/cycle", json={"vsb_id": a, "entity_type": "waqf_ltd_hybrid",
                                                "revenue": 10000, "costs": 0})     # funds the reserve (2000)
     # W540 (FU-349) — MEASURE WHAT IS ALREADY QUEUED, because this test's own sender can credit this
@@ -7921,7 +7921,7 @@ def test_w428_profile_is_never_applied_across_tenants():
     try:
         os.environ["AUTH_ENABLED"] = "false"
         assert profile_owner(None) == "default", "single-user mode has exactly one profile"
-        assert profile_owner("rehan") == "rehan"
+        assert profile_owner("made-up-owner") == "made-up-owner"
 
         os.environ["AUTH_ENABLED"] = "true"
         assert profile_owner(None) is None, (
@@ -9269,7 +9269,7 @@ def test_w442_economy_cluster_integrity_holds(client, monkeypatch):
         async def intercept(self, ctx, action): return _BlockedRes()
 
     monkeypatch.setattr(_g5, "UnifiedConstitutionalInterceptorV16Omega", _FakeGov)
-    out = asyncio.run(gv.governed_cycle(f"{uid}-b", "waqf_ltd_hybrid", "Rehan", 100.0))
+    out = asyncio.run(gv.governed_cycle(f"{uid}-b", "waqf_ltd_hybrid", "made-up-owner", 100.0))
     assert out["cycle"] is None and out["governance"]["status"] == "blocked"
 
     # 6. /status resolves attribution from the stores instead of echoing the caller's claim
@@ -11808,7 +11808,7 @@ def test_w463_economy_approvals_release_only_what_they_were_filed_for(client, mo
 
     def living(tag):
         v = uid(tag)
-        register(v, f"W463 {tag}", "waqf_ltd_hybrid", "enterprise", "Rehan")
+        register(v, f"W463 {tag}", "waqf_ltd_hybrid", "enterprise", "made-up-owner")
         return v
 
     def fund(v, revenue):                                   # a cycle run above the threshold funds the reserve
@@ -12025,19 +12025,19 @@ def test_w463_economy_approvals_release_only_what_they_were_filed_for(client, mo
     EconomicMetabolism.run_cycle = _run_raises
     try:
         with _pytest.raises(RuntimeError):
-            asyncio.run(gv.governed_cycle(x, "waqf_ltd_hybrid", "Rehan", 6000.0))
+            asyncio.run(gv.governed_cycle(x, "waqf_ltd_hybrid", "made-up-owner", 6000.0))
     finally:
         EconomicMetabolism.run_cycle = real_run
     assert runs["n"] == 1, "the raised cycle action was re-run by the fallback"
     assert rec(idc4)["status"] == "implemented" and not trail(idc4, "approval_restored_action_never_ran")
     assert any(e.get("type") == "economy.materiality_approval_spent_cycle_failed" and e.get("cca_id") == idc4 for e in events)
     hr = living("hraise")
-    idh = gv.governed_cycle_sync(hr, "waqf_ltd_hybrid", "Rehan", 5000.0)["governance"]["cca_id"]
+    idh = gv.governed_cycle_sync(hr, "waqf_ltd_hybrid", "made-up-owner", 5000.0)["governance"]["cca_id"]
     decide(idh)
     EconomicMetabolism.run_cycle = _run_raises
     try:
         with _pytest.raises(RuntimeError):
-            gv.governed_cycle_sync(hr, "waqf_ltd_hybrid", "Rehan", 5000.0)
+            gv.governed_cycle_sync(hr, "waqf_ltd_hybrid", "made-up-owner", 5000.0)
     finally:
         EconomicMetabolism.run_cycle = real_run
     assert rec(idh)["status"] == "implemented"
@@ -12161,12 +12161,12 @@ def test_w463_economy_approvals_release_only_what_they_were_filed_for(client, mo
         async def intercept(self, ctx, action): return _NoOutput()
 
     for label, runner in [
-        ("sync", lambda p: gv.governed_cycle_sync(p, "waqf_ltd_hybrid", "Rehan", 0.0)),
-        ("async action", lambda p: asyncio.run(gv.governed_cycle(p, "waqf_ltd_hybrid", "Rehan", 0.0))),
+        ("sync", lambda p: gv.governed_cycle_sync(p, "waqf_ltd_hybrid", "made-up-owner", 0.0)),
+        ("async action", lambda p: asyncio.run(gv.governed_cycle(p, "waqf_ltd_hybrid", "made-up-owner", 0.0))),
         ("async gate-raised fallback", lambda p: with_gov(_RaisingGov, lambda: asyncio.run(
-            gv.governed_cycle(p, "waqf_ltd_hybrid", "Rehan", 0.0)))),
+            gv.governed_cycle(p, "waqf_ltd_hybrid", "made-up-owner", 0.0)))),
         ("async missing-output fallback", lambda p: with_gov(_NoOutputGov, lambda: asyncio.run(
-            gv.governed_cycle(p, "waqf_ltd_hybrid", "Rehan", 0.0)))),
+            gv.governed_cycle(p, "waqf_ltd_hybrid", "made-up-owner", 0.0)))),
     ]:
         p = living("recv")
         assert transfer(q, p, 200).json()["transfer"] is not None             # 200 pending, below threshold
@@ -12183,8 +12183,8 @@ def test_w463_economy_approvals_release_only_what_they_were_filed_for(client, mo
 
     # …and the venture-returns queue is capped the same way, on both paths
     from agentic_core.economy.ventures import peek_pending_returns, record_positions, record_return
-    for label, runner in [("sync", lambda v: gv.governed_cycle_sync(v, "waqf_ltd_hybrid", "Rehan", 0.0)),
-                          ("async", lambda v: asyncio.run(gv.governed_cycle(v, "waqf_ltd_hybrid", "Rehan", 0.0)))]:
+    for label, runner in [("sync", lambda v: gv.governed_cycle_sync(v, "waqf_ltd_hybrid", "made-up-owner", 0.0)),
+                          ("async", lambda v: asyncio.run(gv.governed_cycle(v, "waqf_ltd_hybrid", "made-up-owner", 0.0)))]:
         r_v2 = uid("returns")
         record_positions(r_v2, {"positions": [{"id": "h463", "name": "W463", "domain": "care",
                                                "score": 0.5, "amount_wst": 100000.0}]})
@@ -12255,7 +12255,7 @@ def test_w463_hold_lifecycle_reviews_races_and_replays_both_ways(client, monkeyp
 
     def living(tag):
         v = uid(tag)
-        register(v, f"W463L {tag}", "waqf_ltd_hybrid", "enterprise", "Rehan")
+        register(v, f"W463L {tag}", "waqf_ltd_hybrid", "enterprise", "made-up-owner")
         return v
 
     def fund(v, revenue):
@@ -13070,7 +13070,7 @@ def test_w463_hold_lifecycle_reviews_races_and_replays_both_ways(client, monkeyp
     real_sync = gv.governed_cycle_sync
 
     def sync_registers(*a, **k):
-        register(joined, "joined", "waqf_ltd_hybrid", "enterprise", "Rehan")
+        register(joined, "joined", "waqf_ltd_hybrid", "enterprise", "made-up-owner")
         return real_sync(*a, **k)
     monkeypatch.setattr(gv, "governed_cycle_sync", sync_registers)
     assert "error" not in operate_vsb(beat_v)
@@ -13140,7 +13140,7 @@ def test_w463_hold_lifecycle_reviews_races_and_replays_both_ways(client, monkeyp
     record_event(held_v, "revenue", 5000.0, "marketplace", ref="w463l-held-beat")
 
     def sync_registers_held(*a, **k):
-        register(joined2, "joined", "waqf_ltd_hybrid", "enterprise", "Rehan")
+        register(joined2, "joined", "waqf_ltd_hybrid", "enterprise", "made-up-owner")
         return real_sync(*a, **k)
     monkeypatch.setattr(gv, "governed_cycle_sync", sync_registers_held)
     held_out = operate_vsb(held_v)
@@ -13173,7 +13173,7 @@ def test_w463_hold_lifecycle_reviews_races_and_replays_both_ways(client, monkeyp
     def registrar(chunk):
         start_line.wait()
         for n in chunk:
-            register(n, "joins", "waqf_ltd_hybrid", "enterprise", "Rehan")
+            register(n, "joins", "waqf_ltd_hybrid", "enterprise", "made-up-owner")
     workers = [threading.Thread(target=pruner)] + [threading.Thread(target=registrar, args=(new_ids[i::4],)) for i in range(4)]
     for w in workers:
         w.start()
@@ -14032,7 +14032,7 @@ def test_w465_a_service_contract_is_paid_once_and_its_store_keeps_every_change(c
 
     def living(tag):
         v = uid(tag)
-        register(v, f"W465 {tag}", "waqf_ltd_hybrid", "enterprise", "Rehan")
+        register(v, f"W465 {tag}", "waqf_ltd_hybrid", "enterprise", "made-up-owner")
         return v
 
     def fund(v, revenue):
@@ -14505,7 +14505,7 @@ def test_w465_a_service_contract_is_paid_once_and_its_store_keeps_every_change(c
     # a debit whose replay (same transfer id) would debit again
     pstore.write_bytes(saved)
     for hidden in ("w465 — hidden", f"w465-edge-{_uuid.uuid4().hex[:4]} —", f"— w465-edge-{_uuid.uuid4().hex[:4]}", "—"):
-        register(hidden, "W465 memo-separator receiver", "waqf_ltd_hybrid", "enterprise", "Rehan")
+        register(hidden, "W465 memo-separator receiver", "waqf_ltd_hybrid", "enterprise", "made-up-owner")
         xh = f"xfer-w465{_uuid.uuid4().hex[:6]}"
         for fn in (lambda: tr.record_transfer(a, hidden, 1.0, "w465", transfer_id=xh),
                    lambda: tr.record_transfer(a, hidden, 1.0, "w465", transfer_id=xh),
@@ -14677,7 +14677,7 @@ def test_w466_a_stranded_transfer_is_found_and_completed_once(client, monkeypatc
 
     def living(tag):
         v = uid(tag)
-        register(v, f"W466 {tag}", "waqf_ltd_hybrid", "enterprise", "Rehan")
+        register(v, f"W466 {tag}", "waqf_ltd_hybrid", "enterprise", "made-up-owner")
         return v
 
     a, b = living("sender"), living("receiver")
@@ -15030,7 +15030,7 @@ def test_w467_a_heartbeat_cycle_distributes_its_recognised_events_once(client, m
 
     def living(tag):
         v = f"w467-{tag}-{_uuid.uuid4().hex[:6]}"
-        lv.register(v, f"W467 {tag}", "waqf_ltd_hybrid", "enterprise", "Rehan")
+        lv.register(v, f"W467 {tag}", "waqf_ltd_hybrid", "enterprise", "made-up-owner")
         return v
 
     def intake_postings(v):
@@ -15459,7 +15459,7 @@ def test_w468_an_unreadable_vsb_ledger_is_refused_never_replaced(client, monkeyp
 
     def living(tag):
         v = f"w468-{tag}-{_uuid.uuid4().hex[:6]}"
-        lv.register(v, f"W468 {tag}", "waqf_ltd_hybrid", "enterprise", "Rehan")
+        lv.register(v, f"W468 {tag}", "waqf_ltd_hybrid", "enterprise", "made-up-owner")
         made.append(v)
         return v
 
@@ -15844,7 +15844,7 @@ def test_w468_an_unreadable_vsb_ledger_is_refused_never_replaced(client, monkeyp
         mp.setattr(_EM, "run_cycle", _cycle_raises)
         for ev in (rev.peek_pending(g2), None):
             with _pytest.raises(TimeoutError) as tag:
-                real_sync(g2, "waqf_ltd_hybrid", "Rehan", 0.0, 0.0, source="heartbeat", events=ev)
+                real_sync(g2, "waqf_ltd_hybrid", "made-up-owner", 0.0, 0.0, source="heartbeat", events=ev)
             assert getattr(tag.value, "past_change_control", False) is True
         mp.setattr(_EM, "run_cycle", real_run)
         # …but a hold the raising visit got past is dropped: a compliance hold (the screen passed to reach the cycle),
@@ -18534,7 +18534,7 @@ def test_w481_the_transformation_cascade_verifies_delivery_or_says_it_did_not(cl
     import agentic_core.api.transformation_orchestration as tx
 
     b = client.post("/api/v1/transformation/orchestrate",
-                    json={"objective": "w481 guard", "scope": "workstation", "owner_id": "Rehan"}).json()
+                    json={"objective": "w481 guard", "scope": "workstation", "owner_id": "made-up-owner"}).json()
     stages = {s["step"]: s for s in b["cascade"]}
     v = b["validation"]
 
@@ -19592,7 +19592,7 @@ def test_w488_the_page_and_the_api_say_the_same_thing(client):
     _gwmod.gateway.query_meta = _augment_spy
     try:
         bi = client.post("/api/v1/board/chief/instruct", json={
-            "owner": "Rehan", "instruction": "w488 apex leg", "scope": "w488apex", "cascade_to_ceo": True})
+            "owner": "made-up-owner", "instruction": "w488 apex leg", "scope": "w488apex", "cascade_to_ceo": True})
         assert bi.status_code == 200, bi.text[:200]
         assert _seen, "the apex tier made no model call at all — the spy proves nothing"
         assert all(c["augment"] is False for c in _seen), \
@@ -19605,7 +19605,7 @@ def test_w488_the_page_and_the_api_say_the_same_thing(client):
             assert _seen and all(c["augment"] is False for c in _seen), \
                 f"the plan's Chief twin carried recall into text it PERSISTS: {_seen}"
     finally:
-        _gwmod.gateway.query_meta = _real_meta
+        del _gwmod.gateway.query_meta      # W1769 (FU-1967): the class's method again, not a copy on the instance
 
     # every generation-class caller in the repo, not just the two this round touched (W332's own rule).
     # The avatar conversation is the single deliberate exception and says so in place.
@@ -19655,7 +19655,7 @@ def test_w488_the_page_and_the_api_say_the_same_thing(client):
 
     # ── FU-142 (S1.8): a form the caller claimed but the registry overrode is SAID, not swallowed ──
     from agentic_core.economy import living_vsbs as lv
-    lv.register("vsb-w488guard", "W488 Guard", entity_type="waqf_ltd_hybrid", owner="Rehan")
+    lv.register("vsb-w488guard", "W488 Guard", entity_type="waqf_ltd_hybrid", owner="made-up-owner")
     wf = client.get("/api/v1/economy/waterfall?vsb_id=vsb-w488guard&entity_type=charity").json()
     assert wf["entity_type"] == "waqf_ltd_hybrid", wf            # the W313 binding still holds
     assert wf["claim_ignored"] is True and wf["claimed_entity_type"] == "charity", wf
@@ -19736,7 +19736,7 @@ def test_w488_the_page_and_the_api_say_the_same_thing(client):
     pv.write_text('{"scope": "w488veto", "objectives": [', encoding="utf-8")
     try:
         bi2 = client.post("/api/v1/board/chief/instruct", json={
-            "owner": "Rehan", "instruction": "w488 unreadable-plan directive", "scope": "w488veto",
+            "owner": "made-up-owner", "instruction": "w488 unreadable-plan directive", "scope": "w488veto",
             "cascade_to_ceo": True})
         assert bi2.status_code == 200, bi2.text[:200]
         rec = bi2.json()
@@ -19753,7 +19753,7 @@ def test_w488_the_page_and_the_api_say_the_same_thing(client):
     # produce identical output. A non-default registration separates them.
     from agentic_core.economy.entities import DEFAULT_ENTITY as _DEF
     assert _DEF != "charity", "this leg needs a registered form the platform default is not"
-    lv.register("vsb-w488nodefault", "W488 Non-default", entity_type="charity", owner="Rehan")
+    lv.register("vsb-w488nodefault", "W488 Non-default", entity_type="charity", owner="made-up-owner")
     nd = client.get("/api/v1/economy/waterfall?vsb_id=vsb-w488nodefault").json()
     assert nd["entity_type"] == "charity" and nd["claim_ignored"] is False, nd
     assert nd["claimed_entity_type"] is None and "no form was requested" in nd["form_note"], nd
@@ -20473,7 +20473,7 @@ def test_w490_floor_served_output_says_so_wherever_it_goes(client):
         _f = client.post("/api/v1/intelligence/solve",
                          json={"problem": "w490 failure leg", "domain": "general"}).json()
     finally:
-        _gwm.gateway.query_meta = _real_qm
+        del _gwm.gateway.query_meta        # W1769 (FU-1967): the class's method again, not a copy on the instance
     assert _f["provenance"]["failed_calls"] >= 1, _f["provenance"]
     assert _f["calls_attempted"] == 3, _f
     assert _f["calls_made"] == 3 - _f["provenance"]["failed_calls"], _f
@@ -25032,7 +25032,7 @@ def test_w505_p25_realm_drift_retired(client):
         assert _router_prompt.startswith(_rdir("scholarship")), \
             f"the science router did not thread its realm: {_router_prompt[:120]!r}"
     finally:
-        _gwmod.gateway.query_meta = _real_qm
+        del _gwmod.gateway.query_meta      # W1769 (FU-1967): the class's method again, not a copy on the instance
 
     # ── and the realm axis finally DOES something: taxonomy.py says it changes depth and register ──
     import inspect
@@ -25613,11 +25613,11 @@ def test_w505_fu032_an_owners_rejection_is_a_decision_not_a_fault():
     distinction, and every return must have one or a reader gets an undefined tone."""
     from agentic_core.gaas.v5.ueg import classify_event, event_nature
 
-    dec = classify_event({"type": "cca.change_rejected", "by": "Rehan"})
+    dec = classify_event({"type": "cca.change_rejected", "by": "made-up-owner"})
     assert dec["nature"] == "decision", dec
     assert dec["level"] == "flagged", f"a decision must still SURFACE, not go grey: {dec}"
     assert "decision, not a fault" in dec["why"], dec["why"]
-    assert dec["decided_by"] == "Rehan", dec
+    assert dec["decided_by"] == "made-up-owner", dec
 
     ref = classify_event({"type": "board.change_ratification_refused"})
     assert ref["nature"] == "decision", ref
@@ -25826,7 +25826,7 @@ def test_w505_fu036_a_failed_owner_accrual_is_reapplied_exactly_once():
     import uuid as _u
     _tag = _u.uuid4().hex[:8]
     vid = f"w505guard-owner-{_tag}"
-    row = op.record_missed(vid, 125.0, "Rehan", "cycle owner share", "OwnerPaymentsUnavailable: forced")
+    row = op.record_missed(vid, 125.0, "made-up-owner", "cycle owner share", "OwnerPaymentsUnavailable: forced")
     assert row and row.get("id"), row
     assert op.pending_missed(vid)["total_wst"] == 125.0, op.pending_missed(vid)
     assert op.status(vid)["balance_wst"] == 0.0, "the Owner was credited before any reconciliation"
@@ -25841,8 +25841,8 @@ def test_w505_fu036_a_failed_owner_accrual_is_reapplied_exactly_once():
     assert op.status(vid)["balance_wst"] == 125.0
 
     # an attempt that applied the credit and died before clearing: dropped, not paid again
-    row2 = op.record_missed(vid, 40.0, "Rehan", "cycle owner share", "forced")
-    op.accrue(vid, 40.0, "Rehan", memo="applied by an attempt that then died", ref=row2["id"])
+    row2 = op.record_missed(vid, 40.0, "made-up-owner", "cycle owner share", "forced")
+    op.accrue(vid, 40.0, "made-up-owner", memo="applied by an attempt that then died", ref=row2["id"])
     before = op.status(vid)["balance_wst"]
     rec3 = op.reconcile_missed(vid)
     assert [x["id"] for x in rec3["already_applied"]] == [row2["id"]], rec3
@@ -25851,7 +25851,7 @@ def test_w505_fu036_a_failed_owner_accrual_is_reapplied_exactly_once():
 
     # the scoping is not vacuous
     other = f"w505guard-other-{_tag}"
-    op.record_missed(other, 9.0, "Rehan", "cycle owner share", "forced")
+    op.record_missed(other, 9.0, "made-up-owner", "cycle owner share", "forced")
     op.reconcile_missed(vid)
     assert op.pending_missed(other)["total_wst"] == 9.0, \
         "reconciling one entity applied another entity's claim"
@@ -25920,7 +25920,7 @@ def test_w505_fu287_two_visits_of_one_entity_do_not_interleave():
     from agentic_core.economy import living_vsbs as lv
 
     vid = "w505guard-visit"
-    lv.register(vid, name="w505 guard", owner="Rehan")
+    lv.register(vid, name="w505 guard", owner="made-up-owner")
 
     # a claim held by another visit refuses this one, honestly, without running a cycle
     lv._claim_visit(vid, "visit-GUARD-A")
@@ -25964,7 +25964,7 @@ def test_w505_fu040_a_failed_venture_returns_intake_is_not_silence():
     from agentic_core.economy import metabolism as mb
     from agentic_core.economy import ventures as vt
 
-    m = mb.EconomicMetabolism("w505guard-returns", "waqf_ltd_hybrid", "Rehan")
+    m = mb.EconomicMetabolism("w505guard-returns", "waqf_ltd_hybrid", "made-up-owner")
     real = vt.consume_pending_returns
     try:
         def _boom(vsb_id, max_amount=None):
@@ -26060,7 +26060,7 @@ def test_w505_fu158_the_plan_opening_says_what_wrote_each_field():
     from agentic_core.api import business_plan as _bp
 
     def _seed(concept, scope):
-        req = SimpleNamespace(owner_id="Rehan", problem="a measured problem statement",
+        req = SimpleNamespace(owner_id="made-up-owner", problem="a measured problem statement",
                               commercialisation="", concept=concept, entity_type="waqf_ltd_hybrid",
                               # every field the seeding reads: it swallows AttributeError, so a missing one
                               # silently loses the provenance write this guard is about
@@ -35082,7 +35082,7 @@ def test_w558_every_consumed_figure_names_what_measured_it_and_the_owner_fields_
 
     # ── L2. EVERY COMPUTED FIELD NAMES ITS SOURCE, and the set is CLOSED ─────────────────────────
     _rec = _c.build(wall_ms=12.5, provenance={"a": {"served_by": "native"}},
-                    stores_read=["projects.json"], whose_data="user:rehan")
+                    stores_read=["projects.json"], whose_data="user:made-up-owner")
     for _f, _src in _c.FIELDS.items():
         assert isinstance(_rec[_f], dict), (_f, "a computed field is a bare value with no source")
         assert _rec[_f]["basis"], (_f, "a field names no source")
@@ -35109,11 +35109,11 @@ def test_w558_every_consumed_figure_names_what_measured_it_and_the_owner_fields_
     assert _ref["ok"] is False and "does not name a user" in _ref["reason"], _ref
     assert "A.9.5" in _ref["reason"], ("the refusal does not cite the ruling it rests on", _ref["reason"])
     #  A USER MAY — otherwise the field is unwritable and the refusal above is the only reachable state
-    _ok = _c.set_owner_field(_cid, "used_well", "the draft saved me an afternoon", "user:rehan")
+    _ok = _c.set_owner_field(_cid, "used_well", "the draft saved me an afternoon", "user:made-up-owner")
     assert _ok["ok"] is True and _ok["record"]["used_well"] == "the draft saved me an afternoon", _ok
-    assert _ok["record"]["used_well_by"] == "user:rehan", _ok["record"]
+    assert _ok["record"]["used_well_by"] == "user:made-up-owner", _ok["record"]
     #  AND CLEARING RETURNS IT TO UNFILLED, with the basis back — not to an empty string
-    _cl = _c.set_owner_field(_cid, "used_well", "", "user:rehan")
+    _cl = _c.set_owner_field(_cid, "used_well", "", "user:made-up-owner")
     assert _cl["record"]["used_well"] is None and _cl["record"]["used_well_by"] is None, _cl["record"]
     assert "NOT FILLED" in _cl["record"]["used_well_basis"], _cl["record"]["used_well_basis"]
 
@@ -48645,7 +48645,7 @@ def test_w638_test_entities_are_quarantined_by_the_owners_rule_and_nothing_is_de
                          ("vsb-aaaa0003", "pytest"),     # named by a contract -> skipped
                          ("vsb-aaaa0004", "pytest"),     # named only by history -> eligible
                          ("vsb-bbbb0001", "default"),    # not test-owned, named by nothing -> untouched
-                         ("vsb-bbbb0002", "Rehan")):     # the Owner's own -> untouched
+                         ("vsb-bbbb0002", "made-up-owner")):     # the Owner's own -> untouched
         _w(f"vsb_entities/{_vid}.json", {"vsb_id": _vid, "owner_id": _owner, "name": _vid})
         _w(f"business_plans/{_vid}.json", {"scope": _vid})
         _w(f"economy/{_vid}_ledger.json", {"entries": []})
@@ -51502,7 +51502,7 @@ def test_w658_a_simulations_funds_enter_nothing_real(client):
         pass
     assert _pending(_reg_b) == _b0, "the floor's refusal still changed the receiver's books"
     #  (f) a PARKED accrual, re-applied later by a function that knows nothing of registration, lands marked
-    _row = _op.record_missed(_sim, 3.0, "Rehan", "w658 parked", "driven by the guard")
+    _row = _op.record_missed(_sim, 3.0, "made-up-owner", "w658 parked", "driven by the guard")
     assert _row and _row.get("id"), _row
     _rec = _op.reconcile_missed(_sim)
     assert any(x.get("id") == _row["id"] for x in _rec["applied"]), _rec
@@ -58942,7 +58942,9 @@ def test_pay_an_owner_payout_is_held_for_a_person_and_pays_the_accounts_recorded
         assert _decide(_hb["cca_id"], "approved").status_code == 200
         _pb = _ask(_bare, 5).json()
         assert _pb["status"] == "paid" and _pb["payee"] is None and _pb["payee_recorded"] is False, ("a payee was invented", _pb)
-        assert "has no owner record" in _pb["governance"]["basis"] and "Rehan" not in json.dumps(_pb), _pb
+        assert "has no owner record" in _pb["governance"]["basis"] and not any(  # review 1 of M15: no first name of
+            __import__("hashlib").sha256(w.lower().encode()).hexdigest() == "c4cfd351a5c5ee058022e74356fc5483782a4a396d80b058b3358027a88821bb"  # the Owner's
+            for w in __import__("re").findall(r"[A-Za-z]+", json.dumps(_pb))), _pb
         assert _acct(_bare)["entries"][-1]["payee"] is None, _acct(_bare)["entries"][-1]
 
         # -- 9. THE STATUS OF A NEVER-ACCRUED ACCOUNT echoes no caller's name ----------------------------
@@ -64268,7 +64270,7 @@ def test_w695_a_seeded_objective_is_a_draft_that_neither_blocks_a_release_nor_co
 
     #  6. BOTH WRITERS MARK WHAT THEY SEED - driven, then read back from the stored plan
     s1 = f"vsb-w695g{_uuid.uuid4().hex[:8]}"
-    req = SimpleNamespace(owner_id="Rehan", problem="a measured problem statement", commercialisation="",
+    req = SimpleNamespace(owner_id="made-up-owner", problem="a measured problem statement", commercialisation="",
                           concept="the Owner's concept", entity_type="waqf_ltd_hybrid", operations="")
     _gn._seed_plan_from_journey(s1, f"W695 {s1}", req, {"ai_provenance": {}, "body_pending": {}, "name_source": "test"})
     seeded = _bp._load(s1)["objectives"]
@@ -64278,7 +64280,7 @@ def test_w695_a_seeded_objective_is_a_draft_that_neither_blocks_a_release_nor_co
 
     from agentic_core.api import vsb as _vsb
     s2 = f"vsb-w695v{_uuid.uuid4().hex[:8]}"
-    _vsb.enrich_vsb_entity({"id": s2, "vsb_id": s2, "name": f"W695 {s2}"}, owner_id="Rehan",
+    _vsb.enrich_vsb_entity({"id": s2, "vsb_id": s2, "name": f"W695 {s2}"}, owner_id="made-up-owner",
                            problem="a measured problem statement", first_screen=False)
     seeded2 = [o for o in _bp._load(s2).get("objectives") or [] if o.get("title") in _bp.SEEDED_DRAFT_TITLES]
     assert len(seeded2) == 3 and all(o.get("draft") is True and o.get("source") == _bp.SEEDED_DRAFT_SOURCE
@@ -70039,7 +70041,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                        cwd=_root, capture_output=True, text=True, check=True).stdout.split()
     assert _tracked, "git listed no scripts, so the census examined nothing"
     #  a leading underscore marks a one-round probe or its seed (FU-924 registers marking them as history)
+    #  CHANGED ON PURPOSE (W1769, merged round M15, 2026-11-29): the kept capture scripts (scripts/round_tools/captures/) are one-round
+    #  tools that capture a fixture, not instruments: test_w1769 holds them (each named by INDEX.json, nothing private)
     _unplaced = [t for t in _tracked if not _pl.PurePosixPath(t).name.startswith("_")
+                 and not t.startswith("scripts/round_tools/captures/")
                  and t not in set(_instruments) | _pending_refusal | set(_not_instruments)]
     assert not _unplaced, ("a script is in no census bucket: add it to the instruments (with a refusal), to the "
                            "pending set (and register it), or to the not-instruments with what it is", _unplaced)
@@ -70505,8 +70510,8 @@ def test_w759_fu874_a_resent_transfer_with_its_key_is_the_same_transfer(client):
     import uuid as _uuid
     from agentic_core.economy.living_vsbs import register
     a, b = f"w759-a-{_uuid.uuid4().hex[:6]}", f"w759-b-{_uuid.uuid4().hex[:6]}"
-    register(a, "W759 Sender", "waqf_ltd_hybrid", "enterprise", "Rehan")
-    register(b, "W759 Receiver", "waqf_ltd_hybrid", "enterprise", "Rehan")
+    register(a, "W759 Sender", "waqf_ltd_hybrid", "enterprise", "made-up-owner")
+    register(b, "W759 Receiver", "waqf_ltd_hybrid", "enterprise", "made-up-owner")
     client.post("/api/v1/economy/cycle", json={"vsb_id": a, "entity_type": "waqf_ltd_hybrid", "revenue": 10000, "costs": 0})
     _body = {"from_vsb": a, "to_vsb": b, "amount": 100, "memo": "w759", "idempotency_key": "w759-order-0001"}
     _t1 = client.post("/api/v1/economy/transfer", json=_body).json()["transfer"]
@@ -95119,7 +95124,8 @@ def test_w1158_fu1294_the_genome_ledger_and_the_evidence_graph_live_under_the_da
     assert pathlib.Path(graph) == tmp_path / "root" / "meta" / "ueg_graph.json", graph
     assert wrote == "True", wrote
     blocks = json.loads((tmp_path / "root" / "meta" / "genome_ledger.json").read_text(encoding="utf-8"))
-    assert [b["zkp_proof"] for b in blocks] == ["w1158-fresh"] and blocks[0]["genotype"]["traits"] == {"w1158": 1}, blocks
+    #  CHANGED ON PURPOSE (W1769, merged round M15, 2026-11-29): a schema-2 block keeps its mutation (W1764)
+    assert [b["zkp_proof"] for b in blocks] == ["w1158-fresh"] and blocks[0]["changed"] == {"w1158": 1}, blocks
     assert sorted(os.listdir(tmp_path / "root" / "meta")) == ["genome_ledger.json"], "the write left a file beside it"
     assert list(work.iterdir()) == [], ("written into the working directory", list(work.iterdir()))
     bare = tmp_path / "bare"
@@ -95152,7 +95158,8 @@ def test_w1158_fu1294_the_genome_ledger_and_the_evidence_graph_live_under_the_da
     vid, genome = spawn("w1158 a made-up check of where the genome ledger is written")
     assert genome["data"]["encoded"] is True and genome["label"] == "Genome Encoded", genome
     assert genome["content"] == "VSB genome encoded in epigenetic registry.", genome
-    written = json.loads(pathlib.Path(reg.persistence_path).read_text(encoding="utf-8"))
+    #  CHANGED ON PURPOSE (W1769, merged round M15, 2026-11-29): where the registry writes (beside an old-shape ledger, W1764)
+    written = json.loads(pathlib.Path(reg.ledger_path()).read_text(encoding="utf-8"))
     assert written[-1]["zkp_proof"] == f"spawn_{vid}", written[-1]["zkp_proof"]
     assert state(legacy) == before, "the spawn wrote the checkout's meta/genome_ledger.json"
 
@@ -99055,7 +99062,10 @@ def test_w1189_the_calibration_export_the_import_baseline_and_the_soak_report_wr
     }
     tracked = subprocess.run(["git", "ls-files", "scripts"], cwd=root, capture_output=True, text=True, check=True)
     seen = {}
-    for rel in sorted(p for p in tracked.stdout.split() if p.endswith(".py")):
+    #  CHANGED ON PURPOSE (W1769, merged round M15, 2026-11-29): the kept capture scripts are kept as the rounds ran them; each
+    #  writes only the fixture at the path it is given, and test_w1769 holds them
+    for rel in sorted(p for p in tracked.stdout.split() if p.endswith(".py")
+                      and not p.startswith("scripts/round_tools/captures/")):
         writes = text_writes((root / rel).read_text(encoding="utf-8"))
         if writes:
             seen[rel] = writes
@@ -144356,3 +144366,505 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
     c = j(client.post("/api/v1/cca/submit", json={"title": f"w1719 single {can}", "description": "x"})).get("cca_id")
     assert client.get(f"/api/v1/cca/{c}").status_code == 200
     print("W1719 census:", ri.id_census_said(census), "; findings:", len(set(KNOWN.values())))
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  M15 (W1769, W1764) - any-copy tools: the test tools whole, the genome ledger
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+_M15_HOST = r"\b(?:[a-z0-9-]+\.)+(?:com|org|net|io|ai|dev|app|cloud|info|edu|gov|uk)\b"
+_M15_LOCAL = ("example.com", "example.co.uk", "example.invalid", "example.org")
+#  review 1 of M15 (b) - the Owner's first name, never typed: the sha256 of its lowercased form
+_M15_OWNER_NAME = "c4cfd351a5c5ee058022e74356fc5483782a4a396d80b058b3358027a88821bb"
+#  the files that may still hold it, and how many times at most each (a file not here may not hold it at all)
+_M15_OWNER_NAME_KEPT = {
+    #  the repository's account handle (its address, its owner, its package scope): it must stay
+    "CODEOWNERS": 1,  # the account handle
+    "README.md": 1,
+    "apps/workstation-superapp/src/pages/Contribute.tsx": 1,
+    "apps/workstation-superapp/src/pages/Contribute.test.tsx": 1,
+    "configs/security/image_policies.yaml": 1,
+    "products/mjm-intelligence-engine/adapters/workstation/github_workflow_adapter.py": 1,
+    "products/mjm-intelligence-engine/ui/src/App.tsx": 1,
+    "products/signature-product-suite/.github/workflows/publish-packages.yml": 1,
+    "pyproject.toml": 1,
+    #  the Owner's own attestation as reviewer of the distress routes, the captured answer that serves it, and the blind that anchors on it
+    "agentic_core/gaas/v5/distress_routes.json": 1,
+    "apps/workstation-superapp/src/pages/Withheld.fixture.json": 1,
+    "scripts/blinds_p212_supplied.json": 1,
+    #  records, bylines and quotes: pinned ledgers, the knowledge folders' source texts, handovers, measured evidence
+    "docs/AUTONOMOUS_PROGRESS.md": 7,
+    "docs/FABLE_DELIVERY_PROMPT.md": 2,
+    "docs/FABRICATION_LEDGER.md": 1,
+    "docs/FOLLOWUPS.json": 1,
+    "docs/HANDOVER_RETURN.md": 1,
+    "docs/HANDOVER_W470.md": 1,
+    "docs/HANDOVER_W475.md": 2,
+    "docs/HANDOVER_W626.md": 1,
+    "docs/TRUTH_SWEEP_W477.md": 5,
+    "docs/VISION_FIDELITY_LEDGER.md": 1,
+    "docs/VISION_FIDELITY_LEDGER_v10.md": 1,
+    "docs/VISION_FIDELITY_LEDGER_v13.md": 1,
+    "docs/VISION_FIDELITY_LEDGER_v14.md": 8,
+    "docs/VISION_FIDELITY_LEDGER_v15.md": 5,
+    "docs/VISION_FIDELITY_LEDGER_v16.md": 1,
+    "docs/VISION_FIDELITY_LEDGER_v3.md": 144,
+    "docs/VISION_FIDELITY_LEDGER_v4.md": 2,
+    "docs/VISION_FIDELITY_LEDGER_v6.md": 50,
+    "docs/VISION_FIDELITY_LEDGER_v7.md": 78,
+    "docs/WORKSTATION_IDBO_FRONTEND_REVIEW.md": 1,
+    "docs/WORKSTATION_IDBO_GAP_PLAN.md": 2,
+    "docs/WORKSTATION_IDBO_LIVING_PLAN.md": 1,
+    "docs/WORKSTATION_IDBO_UNDERSTANDING.md": 3,
+    "docs/WORKSTATION_IDBO_WHOLE_VISION.md": 2,
+    "docs/knowledge/background_text_extracts.json": 30,
+    "docs/knowledge/commit_analysis_exhaustive.json": 12,
+    "docs/knowledge/commit_analysis_raw.json": 56,
+    "docs/knowledge/git_forensic_analysis.json": 2,
+    "docs/knowledge/git_forensic_deep_analysis.json": 12,
+}
+
+
+def _m15_capture_problems(name, text):
+    """What test_w1769's L4 refuses in a kept capture script: the privacy check's own findings (credential shapes and
+    the rest, scanned as the screen scans a tracked file), a host that is not a made-up one, an address, an e-mail that
+    is not a made-up one, a path of a machine, a switch given a value outside a test's monkeypatch, the tester
+    sandbox's variable, and Arabic-script letters."""
+    import re
+    from agentic_core import privacy_exposure as pe
+    out = [f"privacy check: {f['what']} (line {f['line']})" for f in pe.scan_one(
+        "scripts/round_tools/captures/" + name, text.encode("utf-8"), markers=pe.load_markers())]
+    for m in re.finditer(_M15_HOST, text):
+        h = m.group(0)
+        if not any(h == d or h.endswith("." + d) for d in _M15_LOCAL):
+            out.append(f"a host ({h[:3]}...)")
+    for m in re.finditer(r"\b(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\b", text):
+        if m.group(0) not in ("127.0.0.1", "0.0.0.0"):
+            out.append("an address")
+    for m in re.finditer(r"[\w.+-]+@([\w-]+(?:\.[\w-]+)+)", text):
+        if not any(m.group(1) == d or m.group(1).endswith("." + d) for d in _M15_LOCAL):
+            out.append("an e-mail address")
+    if re.search(r"/tmp/claude|/home/[a-z]|/Users/|/root/|[A-Za-z]:\\\\Users|scratchpad", text):
+        out.append("a path of a machine")
+    names = r"(AUTH_ENABLED|SELF_SERVE_SIGNUP(?:_ENABLED)?|AI_ALLOW_EXTERNAL|REAL_MONEY_ENABLED|SOLE_TRADER_PACK_ENABLED)"
+    for rx in (r"^\s*(?:export\s+|ENV\s+)?" + names + r"\s*[=\s]\s*['\"]?(?:true|false|1|0|yes|on)\b",
+               r"os\.environ\[\s*['\"]" + names + r"['\"]\s*\]\s*=(?!=)",
+               r"(?:os\.environ\.setdefault|putenv)\(\s*['\"]" + names,
+               #  review 1 of M15: a switch taken off (pop, del, unsetenv) is a value given to it too
+               r"(?:os\.environ\.pop|unsetenv)\(\s*['\"]" + names, r"\bdel\s+os\.environ\[\s*['\"]" + names,
+               r"\b" + names + r"\s*=\s*['\"]", r"['\"]" + names + r"['\"]\s*:\s*['\"]"):
+        if re.search(rx, text, re.M | re.I):
+            out.append("a switch given a value outside a test's monkeypatch")
+    if "WORKSTATION_TESTER_SANDBOX" in text:
+        out.append("the tester sandbox's variable")
+    if re.search(r"[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]", text):
+        out.append("Arabic-script letters")
+    return out
+
+
+def _m15_blinds_run(tmp_path, sig):
+    """blinds.py run on a scratch root of its own: one small file, one blind, a guard that sleeps. `sig` is sent once
+    the edit is in place and the guard is running. Answers (the file's bytes before, after, the run's exit code, the
+    guard's pid)."""
+    import os
+    import pathlib
+    import shutil
+    import subprocess
+    import sys
+    import time
+    root = pathlib.Path(__file__).resolve().parents[1]
+    box = tmp_path / f"box_{sig}"
+    (box / "scripts/round_tools").mkdir(parents=True)
+    (box / "integration_tests").mkdir()
+    shutil.copy(root / "scripts/round_tools/blinds.py", box / "scripts/round_tools/blinds.py")
+    target = box / "small.txt"
+    before = b"w1769 a small file\r\nwith a CRLF line, kept as it is\r\n"
+    target.write_bytes(before)
+    pidfile = box / "guard.pid"
+    (box / "integration_tests/test_mvp_spine.py").write_text(
+        "import os, pathlib, time\n\n\n"
+        "def test_w1769_sleeps():\n"
+        f"    pathlib.Path({str(pidfile)!r}).write_text(str(os.getpid()))\n"
+        "    time.sleep(120)\n", encoding="utf-8")
+    (box / "blinds_box.py").write_text(
+        "BLINDS = [('the small file changed', 'small.txt', 'a small file', 'a changed file')]\n", encoding="utf-8")
+    env = {k: v for k, v in os.environ.items() if k != "PYTEST_ADDOPTS"}
+    proc = subprocess.Popen([sys.executable, str(box / "scripts/round_tools/blinds.py"), str(box / "blinds_box.py"),
+                             "-k", "test_w1769_sleeps"], cwd=box, env=env, stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE)
+    try:
+        t0 = time.time()
+        while time.time() - t0 < 90 and not (pidfile.exists() and pidfile.read_text().strip()):
+            assert proc.poll() is None, ("blinds.py ended before its guard ran", proc.communicate(timeout=10))
+            time.sleep(0.2)
+        assert pidfile.exists(), "the guard never started"
+        assert target.read_bytes() != before, "the blind's edit was not in place when the signal was sent"
+        proc.send_signal(sig)
+        out, err = proc.communicate(timeout=60)
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+            proc.communicate(timeout=30)
+    return before, target.read_bytes(), proc.returncode, int(pidfile.read_text().strip()), err.decode()[-300:]
+
+
+def test_w1769_every_fixture_names_its_capture_the_blinds_tool_restores_on_a_signal_and_no_test_leaves_query_meta(
+        tmp_path):
+    """M15 (W1769; FU-1963, FU-1966, FU-1967), P5.1. The test tools are whole:
+    L1 every fixture a test in the tree reads (each *.fixture.json under the app, and integration_tests/fixtures/) is
+       an entry of scripts/round_tools/captures/INDEX.json; an entry names the kept capture scripts (each in that
+       folder, each naming that fixture or taking its output path as an argument), or says how it was captured, and
+       then every rendered test that reads the fixture carries that sentence as a header; every kept script is named
+       by an entry; the scripts INDEX says are not kept are not in the folder;
+    L2 blinds.py, run on a scratch copy of a small CRLF file with a guard that sleeps, is sent SIGTERM and then (a new
+       run) SIGINT mid-blind: each time the file's bytes are the original afterwards, the run ends with 128 + the
+       signal, and the guard's process is gone; restore() a second time puts nothing back; once the handler has run
+       a second signal is ignored; importing the module changes no signal handler; its help says so;
+    L3 no test leaves query_meta on the shared gateway instance: each stand-in the spine assigns to it is taken off
+       by del, none is restored by assigning the method back (which left a copy in the instance's __dict__ that hid
+       any later patch of the class); each of the three restores is run as the spine writes it, with a stand-in, and
+       the class's method is what the instance answers after it; and monkeypatch, which every other patch of the
+       gateway uses, leaves nothing on the instance after its undo;
+    L5 (review 1 of M15) no tracked file holds the Owner's first name (matched by the sha256 of its lowercased
+       form, never typed) but the files kept for it - the account handle, the Owner's own attestation, records,
+       bylines and quotes - each no more often than listed;
+    L4 no kept capture script holds a host, an address, an e-mail, a machine's path, a token or other credential
+       shape (the privacy check's own screen), a switch given a value outside a test's monkeypatch, the tester
+       sandbox's variable or Arabic-script letters."""
+    import ast
+    import importlib.util
+    import json
+    import os
+    import pathlib
+    import re
+    import signal
+    import subprocess
+    import sys
+    root = pathlib.Path(__file__).resolve().parents[1]
+    cap = root / "scripts/round_tools/captures"
+    index = json.loads((cap / "INDEX.json").read_text(encoding="utf-8"))
+    src = root / "apps/workstation-superapp/src"
+
+    # -- L1 every fixture maps to a kept script or a "how captured" header ------------------------------------------
+    fixtures = sorted({p.relative_to(root).as_posix() for p in src.rglob("*.fixture.json")
+                       if "node_modules" not in p.parts}
+                      | {p.relative_to(root).as_posix() for p in (root / "integration_tests/fixtures").iterdir()
+                         if p.is_file()})
+    assert len(fixtures) > 100, ("the census found too few fixtures to be reading the tree", len(fixtures))
+    entries = index["fixtures"]
+    assert sorted(entries) == fixtures, ("a fixture has no entry, or an entry names no fixture",
+                                         sorted(set(fixtures) ^ set(entries))[:8])
+    tests = {p.relative_to(root).as_posix(): p.read_text(encoding="utf-8") for p in src.rglob("*.test.ts*")
+             if "node_modules" not in p.parts}
+    named = lambda name, text: re.search(r"(?<![\w.])" + re.escape(name), text) is not None
+    kept = sorted(p.name for p in cap.glob("*.py"))
+    said, how_n = set(), 0
+    for f, e in entries.items():
+        name = pathlib.PurePosixPath(f).name
+        if e.get("scripts"):
+            for s in e["scripts"]:
+                assert s.startswith("scripts/round_tools/captures/") and (root / s).is_file(), (f, s)
+                text = (root / s).read_text(encoding="utf-8")
+                assert named(name, text) or not re.search(r"[\w.]+\.fixture\.json", text), (
+                    "a script named for a fixture names other fixtures only", f, s)
+                said.add(pathlib.PurePosixPath(s).name)
+            continue
+        how = e.get("how", "")
+        assert len(how) > 40, ("an entry with no kept script says how it was captured", f, how)
+        how_n += 1
+        if f.startswith("apps/"):
+            readers = [t for t, text in tests.items()
+                       if re.search(r"['\"][^'\"\n]*(?<![\w.])" + re.escape(name) + r"['\"]", text)]
+            assert readers, ("no rendered test reads the fixture", f)
+            head = f"Capture (W1769): {name} - its capture script is not kept; how it was captured:"
+            for t in readers:
+                flat = " ".join(ln[2:].strip() for ln in tests[t].splitlines() if ln.startswith("//"))
+                assert head in flat and " ".join(how.split()) in flat, ("the test does not say how its fixture was "
+                                                                        "captured", t, name)
+    assert said == set(kept), ("a kept script is named by no entry, or an entry names a script not kept",
+                               sorted(set(kept) ^ said)[:6])
+    assert len(kept) > 50 and how_n > 0, (len(kept), how_n)
+    assert not set(index["not_kept"]) & set(kept), "a script INDEX says is not kept is in the folder"
+    assert all(index["not_kept"].values()), "a script not kept says no reason"
+
+    # -- L4 no kept script names a host, an address, a credential, a switch or a machine's path ---------------------
+    found = {n: _m15_capture_problems(n, (cap / n).read_text(encoding="utf-8")) for n in kept}
+    found["INDEX.json"] = _m15_capture_problems("INDEX.json", (cap / "INDEX.json").read_text(encoding="utf-8"))
+    assert not {n: v for n, v in found.items() if v}, {n: v for n, v in found.items() if v}
+    for n in kept:
+        ast.parse((cap / n).read_text(encoding="utf-8"), filename=n)
+
+    # -- L5 (review 1 of M15) the Owner's first name is in no tracked file but those kept, and no more often -------
+    import hashlib
+    tracked = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, check=True).stdout.decode()
+    word, holds = re.compile(r"[A-Za-z]+"), {}
+    for rel in [f for f in tracked.split("\0") if f]:
+        if rel.startswith(("docs/fidelity_runs/", "data/", "_archive/")):
+            continue
+        try:
+            text = (root / rel).read_bytes().decode("utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        n = sum(1 for w in word.findall(text) if hashlib.sha256(w.lower().encode("utf-8")).hexdigest() == _M15_OWNER_NAME)
+        if n:
+            holds[rel] = n
+    over = {f: n for f, n in holds.items() if n > _M15_OWNER_NAME_KEPT.get(f, 0)}
+    assert not over, ("the Owner's first name is in a file that may not hold it, or more often than kept", over)
+    gone = sorted(f for f in _M15_OWNER_NAME_KEPT if not (root / f).is_file())
+    assert not gone, ("a kept file named here is gone: take its entry off", gone)
+    assert holds.get("CODEOWNERS") == 1, ("the scan no longer finds the account handle, so it may be reading nothing",
+                                          holds.get("CODEOWNERS"))
+
+    # -- L2 a SIGTERM or SIGINT mid-blind leaves the file restored -------------------------------------------------
+    for sig in (signal.SIGTERM, signal.SIGINT):
+        before, after, code, guard_pid, err = _m15_blinds_run(tmp_path, sig)
+        assert after == before, ("the file was not restored after the signal", sig, after[:80], err)
+        assert code == 128 + sig, ("the run did not end on the signal", sig, code, err)
+        try:
+            os.kill(guard_pid, 0)
+            alive = not pathlib.Path(f"/proc/{guard_pid}/stat").read_text().split(") ")[-1].startswith("Z")
+        except (ProcessLookupError, FileNotFoundError):
+            alive = False
+        assert not alive, ("the guard's run was left running after the signal", sig)
+    held = {s: signal.getsignal(s) for s in (signal.SIGTERM, signal.SIGINT)}
+    spec = importlib.util.spec_from_file_location("_w1769_rb", root / "scripts/round_tools/blinds.py")
+    rb = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rb)
+    assert {s: signal.getsignal(s) for s in held} == held, "importing blinds.py changed a signal handler"
+    f2 = tmp_path / "twice.txt"
+    f2.write_bytes(b"as it was\n")
+    rb._EDITED[f2] = b"as it was\n"
+    f2.write_bytes(b"edited\n")
+    assert rb.restore() == 1 and f2.read_bytes() == b"as it was\n"
+    assert rb.restore() == 0 and f2.read_bytes() == b"as it was\n" and rb._EDITED == {}
+    doc = " ".join((rb.__doc__ or "").split())
+    assert "a SIGTERM, a SIGINT (Ctrl-C) or any exit of this process" in doc and "a second restore" in doc, doc[-600:]
+    assert "A SIGKILL cannot be caught" in doc
+    #  review 1 of M15: once the handler has run, a second signal is ignored, so it cannot stop the shutdown's own
+    #  rewrite of the file part-way (the handler has already taken the file off the record)
+    held2 = {s: signal.getsignal(s) for s in (signal.SIGTERM, signal.SIGINT)}
+    try:
+        try:
+            rb._on_signal(signal.SIGTERM, None)
+            raise AssertionError("the handler did not end the run")
+        except SystemExit as e:
+            assert e.code == 128 + signal.SIGTERM, e.code
+        assert all(signal.getsignal(s) == signal.SIG_IGN for s in held2), (
+            "after the handler ran, a second signal would interrupt the shutdown", held2)
+    finally:
+        for s, h in held2.items():
+            signal.signal(s, h)
+
+    # -- L3 no test leaves query_meta on the shared gateway instance -----------------------------------------------
+    spine = (root / "integration_tests/test_mvp_spine.py").read_text(encoding="utf-8")
+    sets = re.findall(r"^\s+(\w+)\.gateway\.query_meta = (\w+)\s*$", spine, re.M)
+    dels = re.findall(r"^\s+del (\w+)\.gateway\.query_meta\b", spine, re.M)
+    assert len(sets) >= 3 and sorted(m for m, _v in sets) == sorted(dels), (
+        "a stand-in assigned to the shared gateway's query_meta is not taken off the instance", sets, dels)
+    assert not [v for _m, v in sets if v.startswith("_real")], ("a restore assigns the method back onto the instance",
+                                                               sets)
+    #  each of the spine's restores run as it is written, with a stand-in: the method is the class's again after it
+    import agentic_core.ai.gateway as gwmod
+    lines = spine.splitlines()
+    ran = 0
+    for i, ln in enumerate(lines):
+        m = re.match(r"^\s+(\w+)\.gateway\.query_meta = (\w+)\s*$", ln)
+        if not m or m.group(2).startswith("_real"):
+            continue
+        mod_name, stand_name = m.groups()
+        undo = next(x.strip() for x in lines[i + 1:] if re.match(
+            r"^\s+(?:del " + mod_name + r"\.gateway\.query_meta\b|" + mod_name + r"\.gateway\.query_meta = _real)", x))
+        before = re.findall(r"^\s+(_real\w*) = " + mod_name + r"\.gateway\.query_meta\s*$", "\n".join(lines[:i]), re.M)
+        assert "query_meta" not in vars(gwmod.gateway), "the shared gateway held query_meta before the restore ran"
+
+        async def stand_in(*_a, **_k):
+            return {"output": "w1769 a stand-in", "served_by": "native", "is_external": False}
+        ns = {mod_name: gwmod, stand_name: stand_in}
+        if before:
+            ns[before[-1]] = gwmod.gateway.query_meta
+        exec(ln.strip(), ns)
+        assert gwmod.gateway.query_meta is stand_in
+        exec(undo, ns)
+        left = "query_meta" in vars(gwmod.gateway)
+        vars(gwmod.gateway).pop("query_meta", None)
+        assert not left, ("a restore left query_meta on the shared instance", undo)
+        assert gwmod.gateway.query_meta.__func__ is type(gwmod.gateway).query_meta
+        ran += 1
+    assert ran >= 3, ("the restores were not found in the spine", ran)
+    #  and monkeypatch, which every other patch of the gateway uses, leaves nothing on the instance after its undo
+    mp = pytest.MonkeyPatch()
+    mp.setattr(gwmod.gateway, "query_meta", lambda *a, **k: None)
+    mp.setattr(gwmod.gateway, "stream_meta", lambda *a, **k: None)
+    mp.undo()
+    assert not {"query_meta", "stream_meta"} & set(vars(gwmod.gateway)), "monkeypatch left a seam on the instance"
+
+    # -- the rows, by title ----------------------------------------------------------------------------------------
+    reg = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
+    for title in ("About 92 fixture-capture scripts live only in the cloud session's scratchpad",
+                  "The blinds tool does not restore its edit on SIGTERM or exit",
+                  "test_w708 and the spine's gateway.query_meta = _real restores leave the method on the shared instance"):
+        rows = [r for r in reg["items"] if isinstance(r, dict) and r.get("title") == title]
+        assert len(rows) == 1 and rows[0]["status"] in ("open", "done"), (title, rows)
+        if rows[0]["status"] == "done":
+            assert rows[0].get("closed_by") == "W1769", (title, rows[0].get("closed_by"))
+
+
+def test_w1764_the_genome_ledger_keeps_each_mutation_and_its_chain_is_checked_when_read(tmp_path):
+    """M15 (W1764; FU-1297), P3.30. Each block of the genome ledger keeps what its mutation changed (schema 2), the
+    genome is the blocks replayed, and the chain is checked when the ledger is read. On a fresh data root:
+    L1 three commits in one process: each block holds only its own changed traits, as they were when committed (a
+       later change to the dict handed in, or to the genome, changes no block); replaying the blocks gives the genome
+       after each commit, so block 1 still says the genome as it stood after commit 1; a new registry reads it back;
+       commit_mutations commits only what was transcribed since the last commit;
+    L2 the file grows linearly: 50 commits of one trait each write a file under twice the size of 25 (written whole
+       with the genome in every block, it grew with the square);
+    L3 a block's bytes altered on disk, or a previous_hash: the next load refuses, naming the blocks where the chain
+       breaks, reads no genome and commits nothing (False), and the file is as the tamper left it; the newest block
+       altered (no later block holds its hash) is refused by its own hash (block_hash), named as the newest;
+    L4 a ledger of the old shape loads as legacy: its last block's genome is the genesis block, said as "migrated from
+       the old ledger; earlier blocks did not record the genome as it stood", with the old blocks said as not
+       checked; a commit writes the schema-2 ledger beside it, and the old file is byte-identical afterwards and after
+       a second load, which reads the new ledger with its chain checked;
+    L5 (review 1 of M15) two registries over one ledger path (as vsb.py's and the grand synthesis engine's are), and
+       a third in another process, commit alternately and at once: each commit reads the ledger under its store
+       lock and appends to it, so every mutation is kept and the chain holds."""
+    import json
+    import os
+    from agentic_core.genetic_immune import genomic_registry as gr
+    G = gr.GenomicRegistry
+
+    # -- L1 each block keeps its own mutation, replayed to the genome after each commit -----------------------------
+    led = tmp_path / "root" / "meta" / "genome_ledger.json"
+    g = G(str(led))
+    assert g.reading()["blocks"] == 0 and g.refused is None and g.legacy is None
+    handed = {"w1764_a": {"n": 1}}
+    assert g.commit_mutation(handed, "w1764-one") is True
+    handed["w1764_a"]["n"] = 99                      # the caller's dict, changed after the commit
+    #  review 1 of M15 (b): the registry's own block, in memory until the next commit reads the file, is a copy too
+    assert g.blocks[0]["changed"] == {"w1764_a": {"n": 1}} and G.replay(g.blocks) == {"w1764_a": {"n": 1}}, g.blocks
+    assert g.commit_mutation({"w1764_b": 2}, "w1764-two") is True
+    assert g.commit_mutation({"w1764_a": {"n": 3}}, "w1764-three") is True
+    blocks = json.loads(led.read_text(encoding="utf-8"))
+    assert [b["changed"] for b in blocks] == [{"w1764_a": {"n": 1}}, {"w1764_b": 2}, {"w1764_a": {"n": 3}}], blocks
+    assert all(b["schema"] == 2 and "genotype" not in b for b in blocks), blocks
+    assert [b["index"] for b in blocks] == [1, 2, 3] and blocks[0]["previous_hash"] == "0"
+    assert [G.replay(blocks[:i]) for i in (1, 2, 3)] == [
+        {"w1764_a": {"n": 1}}, {"w1764_a": {"n": 1}, "w1764_b": 2}, {"w1764_a": {"n": 3}, "w1764_b": 2}]
+    assert g.current_genome == {"traits": {"w1764_a": {"n": 3}, "w1764_b": 2}}, g.current_genome
+    assert G.check_chain(blocks) == 3
+    again = G(str(led))
+    assert again.current_genome == g.current_genome and again.reading()["chain_checked"] is True, again.reading()
+    again.reverse_transcribe_trait("w1764_c", {"held": True})
+    assert again.commit_mutations("w1764-four") is True
+    assert json.loads(led.read_text(encoding="utf-8"))[-1]["changed"] == {"w1764_c": {"held": True}}
+    assert again.commit_mutations("w1764-five") is True
+    assert json.loads(led.read_text(encoding="utf-8"))[-1]["changed"] == {}, "a commit recorded the genome again"
+
+    # -- L2 linear growth -------------------------------------------------------------------------------------------
+    lin = tmp_path / "linear" / "genome_ledger.json"
+    gl = G(str(lin))
+    sizes = {}
+    for i in range(1, 51):
+        assert gl.commit_mutation({f"w1764_trait_{i:02d}": i}, f"w1764-l{i}") is True
+        if i in (25, 50):
+            sizes[i] = lin.stat().st_size
+    assert sizes[50] < 2.2 * sizes[25], ("the ledger grows faster than its commits", sizes)
+    assert len(G(str(lin)).current_genome["traits"]) == 50
+
+    # -- L3 a tampered block refuses the load, naming where -------------------------------------------------------
+    for what, change in (("a block's changes", lambda bs: bs[0]["changed"].update(w1764_a={"n": 7})),
+                         ("a previous_hash", lambda bs: bs[2].update(previous_hash="0" * 64))):
+        bs = json.loads(led.read_text(encoding="utf-8"))
+        good = led.read_bytes()
+        change(bs)
+        led.write_text(json.dumps(bs, indent=2), encoding="utf-8")
+        tampered = led.read_bytes()
+        t = G(str(led))
+        assert t.refused and t.current_genome == {"traits": {}} and t.blocks == [], (what, t.refused)
+        where = "between block 1 and block 2" if what == "a block's changes" else "between block 2 and block 3"
+        assert where in t.refused, (what, t.refused)
+        r = t.reading()
+        assert r["chain_checked"] is False and r["chain_basis"] == t.refused, r
+        assert t.commit_mutation({"w1764_after": 1}, "w1764-after") is False
+        assert led.read_bytes() == tampered, "a refused ledger was written, or repaired"
+        led.write_bytes(good)
+    #  review 1 of M15: the newest block, which no later block's previous_hash covers, is checked by its own hash
+    bs = json.loads(led.read_text(encoding="utf-8"))
+    good = led.read_bytes()
+    n = len(bs)
+    bs[-1]["changed"] = {"w1764_newest": "tampered"}
+    led.write_text(json.dumps(bs, indent=2), encoding="utf-8")
+    t = G(str(led))
+    assert t.refused and f"block {n} of the genome ledger is not as it was written" in t.refused and (
+        "the newest block" in t.refused) and t.blocks == [], t.refused
+    assert t.commit_mutation({"w1764_after": 1}, "w1764-after") is False
+    led.write_bytes(good)
+    assert G(str(led)).refused is None
+
+    # -- L4 the old shape is read as legacy; the old file is never rewritten ---------------------------------------
+    oldp = tmp_path / "old" / "meta" / "genome_ledger.json"
+    oldp.parent.mkdir(parents=True)
+    shared = {"traits": {"w1764_old_a": 1, "w1764_old_b": "two"}}
+    old_blocks = [{"index": i, "timestamp": 1700000000.0 + i, "genotype": shared,
+                   "previous_hash": "0" if i == 1 else "e" * 64, "zkp_proof": f"w1764-old-{i}"} for i in (1, 2, 3)]
+    oldp.write_text(json.dumps(old_blocks, indent=2), encoding="utf-8")
+    old_bytes = oldp.read_bytes()
+    lg = G(str(oldp))
+    r = lg.reading()
+    assert lg.refused is None and r["legacy"] is True and r["old_blocks"] == 3, r
+    assert r["legacy_basis"] == "migrated from the old ledger; earlier blocks did not record the genome as it stood"
+    assert "not chain-checked" in r["legacy_unchecked"] and "never rewritten" in r["legacy_unchecked"], r
+    assert lg.current_genome == {"traits": {"w1764_old_a": 1, "w1764_old_b": "two"}}, lg.current_genome
+    assert lg.blocks[0]["migrated"]["basis"] == r["legacy_basis"] and lg.blocks[0]["schema"] == 2
+    assert lg.commit_mutation({"w1764_new": 1}, "w1764-new") is True
+    assert oldp.read_bytes() == old_bytes, "the old ledger was rewritten"
+    beside = oldp.with_name("genome_ledger.schema2.json")
+    assert lg.ledger_path() == str(beside) and beside.is_file(), sorted(os.listdir(oldp.parent))
+    nb = json.loads(beside.read_text(encoding="utf-8"))
+    assert [b["changed"] for b in nb] == [{"w1764_old_a": 1, "w1764_old_b": "two"}, {"w1764_new": 1}], nb
+    assert nb[0]["migrated"]["old_blocks"] == 3 and G.check_chain(nb) == 2
+    lg2 = G(str(oldp))
+    assert lg2.refused is None and lg2.reading()["legacy"] is True and lg2.reading()["chain_checked"] is True
+    assert lg2.current_genome["traits"] == {"w1764_old_a": 1, "w1764_old_b": "two", "w1764_new": 1}
+    assert oldp.read_bytes() == old_bytes, "a second load rewrote the old ledger"
+
+    # -- L5 (review 1 of M15) two registries over one ledger, alternately and at once: every mutation is kept ------
+    import pathlib
+    import subprocess
+    import sys
+    import threading
+    one = tmp_path / "one" / "meta" / "genome_ledger.json"
+    ra, rb = G(str(one)), G(str(one))
+    for i in range(5):
+        assert ra.commit_mutation({f"w1764_alt_a{i}": i}, f"w1764-alt-a{i}") is True
+        assert rb.commit_mutation({f"w1764_alt_b{i}": i}, f"w1764-alt-b{i}") is True
+    root5 = pathlib.Path(__file__).resolve().parents[1]
+    other = subprocess.Popen([sys.executable, "-c", (
+        "import sys; from agentic_core.genetic_immune.genomic_registry import GenomicRegistry as G; r = G(sys.argv[1]); "
+        "sys.exit(sum(r.commit_mutation({f'w1764_proc{i}': i}, f'w1764-proc{i}') is not True for i in range(15)))"),
+        str(one)], cwd=root5, env={**os.environ, "PYTHONPATH": str(root5)})
+    failed = []
+
+    def run(reg, tag):
+        for i in range(15):
+            if reg.commit_mutation({f"w1764_{tag}{i}": i}, f"w1764-{tag}{i}") is not True:
+                failed.append((tag, i))
+    threads = [threading.Thread(target=run, args=(reg, tag)) for reg, tag in ((ra, "thr_a"), (rb, "thr_b"))]
+    for th in threads:
+        th.start()
+    for th in threads:
+        th.join(timeout=180)
+    assert other.wait(timeout=180) == 0 and not failed and not any(th.is_alive() for th in threads), (failed,
+                                                                                                     other.returncode)
+    on = json.loads(one.read_text(encoding="utf-8"))
+    assert G.check_chain(on) == 10 + 15 + 15 + 15, len(on)
+    want = ({f"w1764_alt_{s}{i}" for s in "ab" for i in range(5)} | {f"w1764_thr_{s}{i}" for s in "ab" for i in range(15)}
+            | {f"w1764_proc{i}" for i in range(15)})
+    assert set(G.replay(on)) == want, sorted(want ^ set(G.replay(on)))[:6]
+    assert G(str(one)).current_genome["traits"] == G.replay(on) and not list(one.parent.glob("*.lock"))
+
+    # -- the row, by title -------------------------------------------------------------------------------------------
+    import pathlib
+    reg = json.loads((pathlib.Path(__file__).resolve().parents[1] / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
+    rows = [x for x in reg["items"] if isinstance(x, dict) and str(x.get("title", "")).startswith(
+        "Each block of the genome ledger holds the genome as one dictionary shared with every later block")]
+    assert len(rows) == 1 and (rows[0]["status"] == "open" or rows[0].get("closed_by") == "W1769"), rows

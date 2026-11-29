@@ -6,6 +6,10 @@
 // holds, and the list's refusal to the reviewer). Every account is listed with its role and whether it can sign in;
 // "Revoke access" is offered for each that is not an administrator's, asks once, posts to the account's own revoke
 // route and says what it answered; the reviewer is refused the list, in the route's words.
+// Capture (W1769): Accounts.fixture.json - its capture script is not kept; how it was captured: W1673 - capture the
+// rendered tests' fixtures from the routes' own answers, on a fresh store, in this process only. Its script
+// (w1673_capture.py) is not kept in the tree: it names the tester sandbox's variable, which only the sandbox's own
+// two files may name.
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';

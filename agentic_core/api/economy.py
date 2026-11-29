@@ -157,7 +157,7 @@ async def entity_types():
 async def economy_status(vsb_id: str = "workstation-idbo", entity_type: str | None = None,
                          user: dict | None = Depends(get_current_user)):
     """W442 — this surface re-committed the defects /cycle already fixed: it reported owner
-    "Rehan" for EVERY tenant's VSB (the constructor default) and took entity_type from the
+    "a first name" for EVERY tenant's VSB (the constructor default) and took entity_type from the
     caller's claim, so a stored nonprofit could be reported with a profit-distributing template's
     waterfall and capital rules. Now resolved from the stores, with the basis disclosed."""
     _require_economy_access(vsb_id, user)
@@ -253,7 +253,7 @@ async def run_cycle(req: CycleRequest, user: dict | None = Depends(get_current_u
     event logging every cycle's per-stage split amounts. Virtual WST only."""
     _require_economy_access(req.vsb_id, user)
     # §14 (W295) — HONEST attribution: when vsb_id names a LIVING entity, its REGISTERED identity
-    # (owner + entity type) is authoritative — the request's defaults ("Rehan" + the default
+    # (owner + entity type) is authoritative — the request's defaults ("a first name" + the default
     # template) previously mis-attributed every user's VSB cycles. Request values remain the
     # fallback for ad-hoc/simulation ids; an override mismatch is reported, never silent.
     # W488 (refutation) — a caller who states no form gets the PLATFORM default, said to be the
@@ -2230,7 +2230,7 @@ async def board_pack(vsb_id: str = "workstation-idbo", entity_type: str | None =
     from agentic_core.economy.ventures import portfolio as _venture_portfolio
 
     # W442 refuter catch: the owner-facing financial pack still took entity_type from the caller's
-    # query and owner from the constructor default ("Rehan") — the claim-echo class W442 fixed on
+    # query and owner from the constructor default ("a first name") — the claim-echo class W442 fixed on
     # /status and /close-period, left live on the surface the UI actually renders.
     _claimed_type = entity_type
     entity_type, _et_source = _resolve_entity_type(vsb_id, entity_type)

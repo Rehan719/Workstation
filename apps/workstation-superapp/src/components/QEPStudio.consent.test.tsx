@@ -3,6 +3,11 @@
 // w1729_capture_consent.py with sign-in on for one made-up account; the Quran cache planted with made-up placeholders
 // and the recitation publisher stood in, so no Quran text, surah name or real address is kept). Every line is the
 // answer's own words. Kept in its own file so W1073's nine cases stay as test_w1073 counts them.
+// Capture (W1769): QEPStudio.consent.fixture.json - its capture script is not kept; how it was captured: W1729
+// (merged round M14): QEPStudio.consent.fixture.json captured from the app's own routes on the built tree, as W1073
+// and W1723 captured the studio's (usage: w1729_capture_consent.py TREE OUT). Its script (w1729_capture_consent.py)
+// is not kept in the tree: it imports the Quran content provider's module, which only the religious-domain API may
+// import (test_w1724's census of its uses).
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';

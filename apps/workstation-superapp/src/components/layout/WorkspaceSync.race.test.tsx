@@ -20,6 +20,11 @@
 // a later task; a workspace read can be held and let go; every PUT is recorded with the token stored when it was sent
 // and its body. Past CAP reads the workspace route holds its answer for ever, so a sync that reads without end ends a
 // case red instead of never ending it.
+// Capture (W1769): WorkspaceSync.fixture.json - its capture script is not kept; how it was captured: Capture
+// WorkspaceSync.fixture.json from the app's own routes, on a fresh isolated store with sign-in ON and self-serve
+// signup on, in this process only (usage: w1687_capture.py TREE OUT). Its script (w1687_capture.py) is not kept in
+// the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file
+// may do; the tree's tests set one only through monkeypatch.
 import { act, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';

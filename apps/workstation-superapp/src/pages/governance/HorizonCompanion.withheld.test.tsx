@@ -9,6 +9,11 @@
 // person made, with a run attributed to them; made-up accounts, no token kept). A run not listed for the reader is
 // said as not listed for them, in the route's words; their own run's Owner fields as not shown, with the route's
 // reason; an administrator's run with no record is still said as one nothing recorded.
+// Capture (W1769): Withheld.fixture.json - its capture script is not kept; how it was captured: Capture
+// Withheld.fixture.json from the app's own routes, on a fresh isolated store with sign-in ON and self-serve signup
+// on, in this process only (usage: w1706_capture.py TREE OUT). Nothing is written into the tree but OUT. Its script
+// (w1706_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned
+// on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.
 import { render, screen, waitFor, within } from '@testing-library/react';
 import axios from 'axios';
 import React from 'react';

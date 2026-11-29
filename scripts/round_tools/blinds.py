@@ -10,16 +10,59 @@ selection runs on an isolated data root, and the file is restored and its SHA-25
 Verdicts: BLIND(red) — the guard caught the mutation (good); VACUOUS — the guard passed with the fix
 broken, so it does not test the fix (strengthen the guard); BAD BLIND — the anchor did not match once.
 Exit code is the count of VACUOUS + BAD. Read the exit code from this script, never through a pipe.
+
+RESTORED ON A SIGNAL OR AN EXIT (W1769, FU-1966): while a blind's edit is in place, a SIGTERM, a SIGINT (Ctrl-C) or
+any exit of this process (an exception, sys.exit, the end of the interpreter) puts the file back from the bytes read
+before the edit, and stops the guard's run, before the process ends; a second restore finds nothing left to put back
+and does nothing. A SIGTERM ends the run with exit code 143 and a SIGINT with 130, each after the restore. A SIGKILL
+cannot be caught by any process: after one, restore the file from git.
 """
+import atexit
 import hashlib
 import os
 import pathlib
 import runpy
+import signal
 import subprocess
 import sys
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+#  W1769 (FU-1966) - the file a blind has edited and the bytes it held before, while the edit is in place
+_EDITED = {}
+_HOOKED = {"atexit": False}
+
+
+def restore():
+    """Put every edited file back from the bytes read before its edit; answer how many were put back. A second call
+    finds nothing left and does nothing (0)."""
+    n = 0
+    for p, raw in list(_EDITED.items()):
+        if p.read_bytes() != raw:
+            p.write_bytes(raw)
+            n += 1
+        _EDITED.pop(p, None)
+    return n
+
+
+def _on_signal(signum, _frame):
+    """A SIGTERM or SIGINT mid-blind: the file is restored first; then SystemExit ends the run, and the guard's
+    process is stopped by subprocess.run on its way out. Review 1 of M15: a second signal (a second Ctrl-C) is
+    ignored from here on, since this restore has already taken the file off the record and a second handler would
+    stop the finally that rewrites it part-way (an empty file); main puts the previous handlers back."""
+    for s in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(s, signal.SIG_IGN)
+    restore()
+    sys.exit(128 + signum)
+
+
+def _hook():
+    """Install the handlers for this run (main only: importing the module changes no handler)."""
+    previous = {s: signal.signal(s, _on_signal) for s in (signal.SIGTERM, signal.SIGINT)}
+    if not _HOOKED["atexit"]:
+        atexit.register(restore)
+        _HOOKED["atexit"] = True
+    return previous
 
 
 def main(argv):
@@ -31,6 +74,16 @@ def main(argv):
         sys.exit(f"REFUSING: examined nothing - {argv[1]} defines no blind, so no guard was driven. "
                  f"That is not a pass.")
     sel = argv[3]
+    previous = _hook()
+    try:
+        return _drive(blinds, sel)
+    finally:
+        restore()
+        for s, h in previous.items():
+            signal.signal(s, h)
+
+
+def _drive(blinds, sel):
     bad = 0
     for name, rel, old, new in blinds:
         p = ROOT / rel
@@ -46,11 +99,13 @@ def main(argv):
         env = dict(os.environ, DATA_DIR=data, WORKSTATION_DATA_DIR=data, WORKSTATION_UEG_PATH=os.path.join(data, "ueg.json"),
                    PROJECTS_DIR=os.path.join(data, "projects"), AI_DISABLE_LOCAL="1")
         try:
+            _EDITED[p] = raw
             p.write_bytes(text.replace(old, new).encode("utf-8"))
             r = subprocess.run([sys.executable, "-m", "pytest", "integration_tests/test_mvp_spine.py", "-q", "--no-header",
                                 "-p", "no:warnings", "-k", sel], cwd=ROOT, env=env, capture_output=True, text=True)
         finally:
             p.write_bytes(raw)
+            _EDITED.pop(p, None)
             assert hashlib.sha256(p.read_bytes()).hexdigest() == sha, f"RESTORE FAILED for {rel}"
         if r.returncode == 5:
             sys.exit(f"ABORT: no tests collected for -k {sel!r} (blind {name})")
