@@ -259,7 +259,7 @@ describe('ResourceFabric, a run\'s domain-form rows (W1730), rendered', () => {
     const heading = screen.getByTestId('real-runs-heading').textContent ?? '';
     expect(heading).toContain('2 answered by a form\'s own route (nothing composed)');
     expect(heading).toContain('1 ran an engine');
-    expect(screen.getByTestId('run-kind-form_sci_hypothesis').textContent).toBe('ran');
+    expect(screen.getByTestId(`run-kind-${row('form_sci_hypothesis').resource}`).textContent).toBe('ran');
   });
 
   it('under each form row the answer\'s tier and the floor\'s note are drawn in the server\'s words', async () => {
@@ -272,8 +272,8 @@ describe('ResourceFabric, a run\'s domain-form rows (W1730), rendered', () => {
     }
     const sci = row('form_sci_hypothesis');
     expect(sci.floor_note).toBeTruthy();
-    expect(screen.getByTestId('run-floor-note-form_sci_hypothesis').textContent).toBe(sci.floor_note);
-    expect(screen.queryByTestId('run-floor-note-form_law_research')).toBeNull();
+    expect(screen.getByTestId(`run-floor-note-${sci.resource}`).textContent).toBe(sci.floor_note);
+    expect(screen.queryByTestId(`run-floor-note-${row('form_law_research').resource}`)).toBeNull();
   });
 
   it('a refusal by the constitutional gate wears the gate\'s badge, never "in-house"', async () => {
