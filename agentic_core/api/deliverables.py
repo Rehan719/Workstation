@@ -786,25 +786,118 @@ def _subject_named1699(text: Any, opening: bool = True, asking: bool = True) -> 
     return " ".join(shown[j] for j in _span(said)) if said else None
 
 
+#  W1734 (FU-1970, P5.10) - THE STORE IS READ WHOLE OR REFUSED. _load() returned [] for a store that exists and could
+#  not be read whole (a truncated file, bytes that are not JSON), so every list read it as empty and the next produce
+#  wrote back a store holding its own row alone. A store that does not exist is still an empty one.
+UNREADABLE_SAID = ("The deliverables store exists and could not be read whole ({why}), so nothing is shown from it "
+                   "and nothing is written to it: a store that cannot be read is never read as an empty one.")
+
+
 def _load() -> List[Dict[str, Any]]:
-    if _STORE.exists():
-        try:
-            return json.loads(_STORE.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, OSError):
-            return []
-    return []
+    """The one strict reader (W1734): every route and every importer reads the store through it. A missing store is
+    []; one that exists and cannot be read whole answers 503 with UNREADABLE_SAID, and nothing is written."""
+    from agentic_core.config import StoreUnavailable, read_json_strict
+    try:
+        rows = read_json_strict(_STORE, list, expect=list)
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=UNREADABLE_SAID.format(why=str(e)[:160]))
+    return [r for r in rows if isinstance(r, dict)]
 
 
 #  W576 (FU-316) — THE CAP IS NAMED, because the writer and the reader must agree on it. It was the
 #  literal 300 here and nowhere else, so the list route counted what remained and reported it as the
 #  total with nothing saying the oldest rows had been discarded. A store sitting exactly on its cap
 #  has been dropping rows, and a count over it reads as complete.
+#  W1734 (FU-1970) - THE CAP IS PER OWNER: each owner keeps their newest 300 (W576's named figure, read as each
+#  person's own: one busy owner's 300 no longer dropped another's rows). A version a specialist on the roster signed
+#  (W934) is never dropped: signed deliverables are exempt from the cap (see _trim1734). With sign-in off every row
+#  is the single user's.
 _ROW_CAP = 300
 
 
-def _save(rows: List[Dict[str, Any]]) -> None:
+def _signed_ids1734() -> set:
+    """The deliverables a specialist on an entity's roster has signed (W934's store). Read only when a trim would
+    drop a row; a signatures store that cannot be read refuses the write (its 503), so no signed row is dropped
+    unseen."""
+    from agentic_core.api import entity_specialists as _es
+    return {str(s.get("deliverable_id")) for sigs in _es._read_signed().values() for s in sigs
+            if isinstance(s, dict) and s.get("deliverable_id")}
+
+
+def _trim1734(rows: List[Dict[str, Any]], only: Optional[str] = None) -> tuple:
+    """Each owner's newest _ROW_CAP unsigned rows kept, signed ones exempt (never dropped, never counted): (kept,
+    dropped). With `only`, only that owner's rows are trimmed (review 1: a write trims and names its own owner's rows,
+    never another person's, whose titles would reach the writer's answer). Nothing stored before W1734 is
+    rewritten by being read; a store over the cap is trimmed only on the next write, and that write says so."""
+    count: Dict[str, int] = {}
+    for d in rows:
+        count[str(d.get("owner_id"))] = count.get(str(d.get("owner_id")), 0) + 1
+    if not any(n > _ROW_CAP for n in count.values()):
+        return rows, []
+    signed = _signed_ids1734()
+    #  review 1 (29 Nov): a signed row is exempt from the cap, so it does not count towards it either - counted, an
+    #  owner whose older rows are all signed had the row just produced dropped to make room
+    for d in rows:
+        if str(d.get("id")) in signed and str(d.get("owner_id")) in count:
+            count[str(d.get("owner_id"))] -= 1
+    over = {o: n - _ROW_CAP for o, n in count.items() if n > _ROW_CAP and (only is None or o == str(only))}
+    kept, dropped = [], []
+    for d in rows:                                  # oldest first: the store is appended in order
+        o = str(d.get("owner_id"))
+        if over.get(o, 0) > 0 and str(d.get("id")) not in signed:
+            over[o] -= 1
+            dropped.append({"id": d.get("id"), "title": d.get("title"), "owner_id": d.get("owner_id")})
+            continue
+        kept.append(d)
+    return kept, dropped
+
+
+def _dropped_said1734(dropped: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """W1734 (W576's absence rule) - a write that drops rows says how many and which."""
+    if not dropped:
+        return None
+    return {"count": len(dropped), "rows": [{"id": x["id"], "title": x["title"]} for x in dropped],
+            "basis": (f"this write kept each owner's newest {_ROW_CAP} deliverables and dropped "
+                      f"{len(dropped)} older unsigned one(s), named here; a signed version is never dropped")}
+
+
+def _save(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """The whole store replaced under its lock (W1734), each owner's cap applied; returns the rows dropped."""
+    from agentic_core.config import store_lock
     _STORE.parent.mkdir(parents=True, exist_ok=True)
-    atomic_write_json(_STORE, rows[-_ROW_CAP:])
+    with store_lock(_STORE):
+        kept, dropped = _trim1734(rows)
+        atomic_write_json(_STORE, kept)
+    return dropped
+
+
+def _change1734(change, owner: Optional[str] = None, trim: bool = True) -> List[Dict[str, Any]]:
+    """W1734 (FU-1970) - ONE READ-MODIFY-WRITE: the store's lock held across the strict read, the change and the
+    whole-by-replace write, as the fabric's refused-run path does. `change(rows)` edits the list in place. Returns the
+    rows the cap dropped. Review 1: a produce or a regenerate passes its owner, so only that owner's rows are trimmed
+    and named; the heartbeat's re-screen trims nothing (trim=False), so it never drops a row no answer names."""
+    from agentic_core.config import store_lock
+    _STORE.parent.mkdir(parents=True, exist_ok=True)
+    with store_lock(_STORE):
+        rows = _load()
+        change(rows)
+        kept, dropped = _trim1734(rows, owner) if trim else (rows, [])
+        atomic_write_json(_STORE, kept)
+    return dropped
+
+
+def update_screening(row: Dict[str, Any], keys) -> None:
+    """W1734 - the heartbeat's re-screen writes only its own keys onto the stored row, under the lock: it read the
+    store, screened, and wrote back the whole list it had read, over any produce or regenerate in between."""
+    def _apply(rows):
+        for d in rows:
+            if d.get("id") == row.get("id"):
+                for k in keys:
+                    if k in row:
+                        d[k] = row[k]
+                    else:
+                        d.pop(k, None)
+    _change1734(_apply, trim=False)
 
 
 def _title_of(brief: str, limit: int = 60) -> str:
@@ -1133,6 +1226,7 @@ from agentic_core.api.operational_excellence import spans_run    # W847 (FU-1121
 @spans_run("deliverable")          # W847 (FU-1121) - the AI call and model attempts inside are held
 async def produce(req: ProduceRequest, user: dict | None = Depends(get_current_user)):
     """Produce a new LIVING deliverable on the native fabric (in-house provenance)."""
+    _load()            # W1734 (FU-1970) - a store that cannot be read whole is refused before anything is composed
     if req.type not in _TYPES and not req.sections:
         raise HTTPException(status_code=400,
                             detail=f"Unknown type '{req.type}'. Known: {list(_TYPES)} (or pass sections).")
@@ -1219,9 +1313,10 @@ async def produce(req: ProduceRequest, user: dict | None = Depends(get_current_u
                          "re-screen lever is on and at least one living entity is on the roster"),
         "created_at": now, "updated_at": now,
     }
-    rows = _load()
-    rows.append(deliverable)
-    _save(rows)
+    #  W1734 (FU-1970) - appended under the store's lock, the cap per owner, a drop said
+    _dropped1734 = _change1734(lambda rows: rows.append(deliverable), owner=_owner)
+    if _dropped1734:
+        deliverable = {**deliverable, "dropped_by_cap": _dropped_said1734(_dropped1734)}
     try:
         from agentic_core.organism.biobus import biobus
         biobus.fire_signal("motor", "deliverables.produce", f"{req.type}: {deliverable['title']}", 0.6)
@@ -1276,15 +1371,19 @@ async def list_deliverables(vsb_id: Optional[str] = None,
     # the signal that older deliverables have already been discarded, so the count is of what
     # remains and not of everything produced — which is a different statement, and the one a reader
     # would otherwise take it for.
-    _at_cap = len(rows) >= _ROW_CAP
+    #  W1734 - per owner: at the cap when any owner whose rows are listed holds _ROW_CAP or more
+    _per_owner1734: Dict[str, int] = {}
+    for _d in rows:
+        _per_owner1734[str(_d.get("owner_id"))] = _per_owner1734.get(str(_d.get("owner_id")), 0) + 1
+    _at_cap = any(n >= _ROW_CAP for n in _per_owner1734.values())
     return {"deliverables": summaries[::-1], "total": len(summaries),
             "truncated": _at_cap,
             "total_basis": (
-                f"the {len(summaries)} deliverable(s) still held. This store keeps only the newest "
-                f"{_ROW_CAP}, and it is AT that cap, so older ones have been dropped and this is not "
-                f"a count of everything ever produced" if _at_cap else
-                f"every deliverable held: {len(summaries)} of a {_ROW_CAP}-row cap, so none has been "
-                f"dropped")}
+                f"the {len(summaries)} deliverable(s) still held. This store keeps only each owner's newest "
+                f"{_ROW_CAP} (a signed version is never dropped), and an owner here is AT that cap, so older ones "
+                f"have been dropped and this is not a count of everything ever produced" if _at_cap else
+                f"every deliverable held: {len(summaries)}, each owner under the {_ROW_CAP}-row cap, so none has "
+                f"been dropped")}
 
 
 @router.get("/{deliverable_id}")
@@ -2095,6 +2194,16 @@ async def regenerate(deliverable_id: str, req: RegenerateRequest,
                                                  "ai_provenance": gen["ai_provenance"],
                                                  "quality_assurance": qa, "improvement": improvement,
                                                  "created_at": now})
-            _save(rows)
+            #  W1734 (FU-1970) - the new version written under the store's lock: the row is read again inside it
+            #  and replaced by id, so a produce or another regenerate in between is kept
+            def _put1734(fresh, _d=d):
+                for i, x in enumerate(fresh):
+                    if x.get("id") == _d["id"]:
+                        fresh[i] = _d
+                        return
+                fresh.append(_d)
+            _dropped1734 = _change1734(_put1734, owner=str(d.get("owner_id")))
+            if _dropped1734:
+                return {**d, "dropped_by_cap": _dropped_said1734(_dropped1734)}
             return d
     raise HTTPException(status_code=404, detail=f"Deliverable {deliverable_id} not found.")

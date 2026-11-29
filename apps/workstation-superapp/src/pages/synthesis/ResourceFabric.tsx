@@ -158,8 +158,11 @@ interface CompositionRun {
     alternative?: { tried: string | null; attempts: number; outcome?: string; basis: string };
     endpoint?: string; invocation?: string; side_effect?: string;
     // W491 (refutation) — `kind` is what the resource IS; `outcome` is what happened on THIS run
-    outcome?: 'produced' | 'read' | 'assessed' | 'specified' | 'narrated' | 'raised' | 'no_calls_ran' | 'refused' | 'withheld';   // W656: + narrated
+    outcome?: 'produced' | 'read' | 'assessed' | 'specified' | 'narrated' | 'raised' | 'no_calls_ran' | 'refused' | 'withheld' | 'not_composed';   // W656: + narrated; W1730: + not_composed
     outcome_phrase?: string;
+    // W1730 (FU-1826) - a form row's tier of review, the floor's note and the sentence naming what the row leaves out
+    review?: { tier?: string; label?: string; basis?: string; known?: boolean } | null;
+    floor_note?: string | null; provenance_left_out?: string;
     // W672 (ledger v16 R4.3) - the genome engine's own statement of whether it encoded anything
     encoded?: boolean | null; fitness_provenance?: string; encoding_note?: string;
     // W494 (FU-109) — three-state: the floor does not judge viability, so `null` means NOT ASSESSED.
@@ -773,6 +776,7 @@ export const ResourceFabric: React.FC = () => {
                         : rr.outcome === 'read' || rr.outcome === 'assessed' ? ' (read)'
                         : rr.outcome === 'specified' ? ' (blueprint)'
                         : rr.outcome === 'narrated' ? ' (narrative, no engine)'
+                        : rr.outcome === 'not_composed' ? ' (not composed, no call served it)'
                         : rr.outcome === 'produced' && rr.encoded === false ? ' (ran · defaults, not encoded)'
                         : rr.outcome ? '' : ' (?)'}
                       {rr.alternative ? (rr.alternative.tried ? ` · ${rr.alternative.tried} tried once in its place` : ' · nothing tried in its place') : ''}
@@ -988,6 +992,8 @@ export const ResourceFabric: React.FC = () => {
                                 {n('produced')} ran an engine · {n('read', 'assessed')} read existing state ·{' '}
                                 {n('specified')} drafted a blueprint · {n('narrated')} wrote a narrative (no engine) ·{' '}
                                 {n('raised', 'no_calls_ran')} failed · {n('refused')} refused · {n('withheld')} withheld
+                                {/* W1730 (FU-1829) - a form's answer no call served is counted apart, never as an engine run */}
+                                {' · '}{n('not_composed')} answered by a form's own route (nothing composed)
                                 {unknown > 0 ? ` · ${unknown} not recorded` : ''}
                                 {rs.filter(r => r.encoded === false).length > 0
                                   ? ` · ${rs.filter(r => r.encoded === false).length} of those that ran returned defaults (not encoded)` : ''}
@@ -1042,6 +1048,10 @@ export const ResourceFabric: React.FC = () => {
                                   : rr.outcome === 'raised' || rr.outcome === 'no_calls_ran'
                                   ? <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-vital/15 text-vital"
                                           title={rr.outcome_phrase} data-testid={`run-kind-${rr.resource}`}>did not run</span>
+                                  : rr.outcome === 'not_composed'
+                                  /* W1730 (FU-1829) - a form's answer no call served: its own chip, before the emerald "ran" */
+                                  ? <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-300"
+                                          title={rr.outcome_phrase} data-testid={`run-kind-${rr.resource}`}>not composed · no call served it</span>
                                   : !rr.outcome
                                   ? <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-400"
                                           title="what this resource did was not recorded on this run">not recorded</span>
@@ -1092,6 +1102,19 @@ export const ResourceFabric: React.FC = () => {
                               </div>
                               {(rr.output || rr.error) && (
                                 <p className="text-[10px] text-slate-400 whitespace-pre-wrap leading-relaxed max-h-24 overflow-y-auto mt-1">{rr.error || rr.output}</p>
+                              )}
+                              {/* W1730 (FU-1826) - under a form row's output: the answer's tier of review (its label and
+                                  basis), the floor's note and what the row leaves out, each in the server's words */}
+                              {rr.review && (
+                                <p className="text-[9px] text-slate-400 mt-1" data-testid={`run-review-${rr.resource}`}>
+                                  Tier of review: {rr.review.label ?? rr.review.tier ?? 'not stated'}{rr.review.basis ? ` — ${rr.review.basis}` : ''}
+                                </p>
+                              )}
+                              {rr.floor_note && (
+                                <p className="text-[9px] text-amber-300/80 mt-1" data-testid={`run-floor-note-${rr.resource}`}>{rr.floor_note}</p>
+                              )}
+                              {rr.provenance_left_out && (
+                                <p className="text-[9px] text-slate-500 mt-1" data-testid={`run-left-out-${rr.resource}`}>{rr.provenance_left_out}</p>
                               )}
                             </div>
                           ))}

@@ -553,8 +553,8 @@
    "page": "https://tanzil.net/docs/text_license",
    "read_on": "2026-10-12",
    "read_by": "round W683, by the delivery assistant through a fetch that summarises the page",
-   "says": "Creative Commons Attribution 3.0 with added conditions: verbatim copies only - changing the text is not allowed; credit the Tanzil Project and link to tanzil.net; keep the copyright notice in copies and derived files. Bundling in an application is allowed on those conditions. The page does not mention commercial use.",
-   "not_read": "the page's exact wording character for character; the Tanzil translations page's separate terms",
+   "says": "Creative Commons Attribution 3.0 with added conditions: verbatim copies only - changing the text is not allowed; credit the Tanzil Project and link to tanzil.net; keep the copyright notice in copies and derived files. Bundling in an application is allowed on those conditions. The page does not mention commercial use. READ AGAIN 2026-11-28 (the Owner's local session, word for word): the notice reads, line by line, 'Tanzil Quran Text', 'Copyright (C) 2007-2021 Tanzil Project', 'License: Creative Commons Attribution 3.0'; its TERMS OF USE: verbatim copies only ('CHANGING IT IS NOT ALLOWED'); the source (Tanzil Project) clearly indicated, with a link to tanzil.net; the notice included in all verbatim copies, and reproduced appropriately in files derived from or containing a substantial portion of the text.",
+   "not_read": "the Tanzil translations page's separate terms",
    "used_by": [
     "agentic_core/religious_domain/api.py"
    ],
@@ -562,7 +562,10 @@
    "permits": [
     "show the text verbatim, unchanged, crediting the Tanzil Project with a link to tanzil.net and keeping its copyright notice",
     "bundle verbatim copies in an application on those conditions"
-   ]
+   ],
+   "notice": "Tanzil Quran Text\nCopyright (C) 2007-2021 Tanzil Project\nLicense: Creative Commons Attribution 3.0",
+   "notice_read_on": "2026-11-28",
+   "notice_read_by": "the Owner's local session, in a browser, 28 Nov 2026 23:34-23:41 UTC, word for word (entered by W1730, merged round M06)"
   },
   {
    "id": "quran-foundation-developer-terms",
@@ -625,14 +628,17 @@
    "nation": [
     "any"
    ],
-   "status": "named_not_read",
-   "says": "NOT READ. No page about the work has been read for this row: neither a library catalogue's record of its first publication nor a record of the translator's death. What the route serves rests on the platform's own reading (licence_basis), stated as the platform's and not as a page's. The text served is fetched for each request from the alquran.cloud edition named en.pickthall (row alquran-cloud-terms), never composed.",
-   "not_read": "a library catalogue's record of the work's first publication (the platform's reading gives 1930) and a record of the translator's death (the platform's reading gives 1936). W1722 (2026-11-28) could not read either: the session's network reaches no library catalogue (each refused at the network's proxy). What would change that: a session whose network allows a library catalogue, or the Owner's local session, reads both, enters page, read_on and read_by here and sets the status to current; FU-1889 closes then",
+   "status": "current",
+   "says": "Jisc Library Hub Discover holds 'The meaning of the glorious Koran : an explanatory translation', London : A.A. Knopf, 1930 (also Allen & Unwin, 1930), its translator's author heading giving 1875-1936; it holds nothing earlier than 1930. The text served is fetched for each request from the alquran.cloud edition named en.pickthall (row alquran-cloud-terms), never composed.",
+   "not_read": "any later edition's notes or introduction, which the route does not serve",
    "first_published": 1930,
-   "licence_basis": "public domain, as the platform reads it and not as any page read for this row says: the translator died in 1936, so the work left copyright in life-plus-70 countries at the end of 2006, and a work first published in the United States in 1930 entered the public domain there on 1 January 2026. Neither date has been read at a page (this row is named_not_read). This is not legal advice, and it covers the verse text only - not any later edition's notes.",
+   "licence_basis": "public domain in the UK and in the US, stated as these facts and their source: the work was first published in 1930, and its translator lived 1875-1936 (Jisc Library Hub Discover, read 2026-11-28). In the UK the term runs for the author's life and 70 years, which ended on 31 December 2006; in the US a work published in 1930 has a term of 95 years, which ended on 31 December 2025. No legal claim is made beyond these facts; this is not legal advice, and it covers the verse text only - not any later edition's notes.",
    "used_by": [
     "agentic_core/religious_domain/api.py"
-   ]
+   ],
+   "page": "https://discover.libraryhub.jisc.ac.uk/",
+   "read_on": "2026-11-28",
+   "read_by": "the Owner's local session, at Jisc Library Hub Discover, 28 Nov 2026 (entered by W1730, merged round M06; W1722 built the row and the route's reading of it)"
   },
   {
    "id": "alquran-cloud-terms",
@@ -647,8 +653,8 @@
    "page": "https://alquran.cloud/terms-and-conditions",
    "read_on": "2026-10-12",
    "read_by": "one research reader through a fetch that summarises the page; NOT re-read",
-   "says": "Shown as last updated 14 June 2026. No key; a soft limit per address; caching encouraged. Credit Tanzil and Quran Academy, and name translators. Recitations are described as free for non-commercial redistribution. The reader's summary was inconsistent on commercial use.",
-   "not_read": "the page itself by a second reader - re-read before any audio from this source is used; and which mushaf layout its page and juz metadata follow (W1236: the Owner ruled on 2026-11-22 that alquran.cloud is accepted as the layout source only if its terms and metadata, re-read, state the 604-page Madinah layout)",
+   "says": "Shown as last updated 14 June 2026. No key; a soft limit per address; caching encouraged. Credit Tanzil and Quran Academy, and name translators. Recitations are described as free for non-commercial redistribution. The reader's summary was inconsistent on commercial use. READ AGAIN 2026-11-28 (the Owner's local session): the terms, shown as last updated 13 November 2026, say the text may be used, stored and shown freely, kept exactly as it is, not mixed so as to be mistaken for the Quran, and credited to its source; translations remain their translators' copyright, each credited by name. Its metadata counts 604 pages, 30 juz, 240 hizb quarters, 7 manzils, 556 rukus, 15 sajdas, 114 surahs and 6236 ayahs; the layout the pages follow is NOT STATED in its spec, mushaf, juz, credits or terms pages. The measured page starts (1:1, 2:1, 2:6, 2:142, 2:253, 3:1, 78:1 and 112:1, and every juz starting a page) match the 604-page Madinah layout: an inference by measurement, not the source's statement.",
+   "not_read": "the page itself by a second reader - re-read before any audio from this source is used; and a statement of which mushaf layout its page and juz metadata follow: read for on 2026-11-28 and NOT STATED anywhere the source publishes (W1236: the Owner ruled on 2026-11-22 that alquran.cloud is accepted as the layout source only if its terms and metadata state the 604-page Madinah layout; they do not, so it is not accepted, and its pages match that layout by measurement only)",
    "used_by": [
     "agentic_core/religious_domain/api.py"
    ],
@@ -659,7 +665,10 @@
     "fetch the text and its editions without a key, within a soft limit per address",
     "keep a copy of what was fetched (caching is encouraged)",
     "on condition of crediting Tanzil and Quran Academy and naming the translators"
-   ]
+   ],
+   "layout": "layout not stated by the source; matches the 604-page Madinah layout by measurement",
+   "layout_read_on": "2026-11-28",
+   "layout_read_by": "the Owner's local session, in a browser, 28 Nov 2026 23:34-23:41 UTC, word for word (entered by W1730, merged round M06)"
   },
   {
    "id": "tarteel-recordings-help",
@@ -1216,7 +1225,10 @@
    "not_read": "the licence text itself; the application form; the nine principles an application is assessed against",
    "used_by": [
     "agentic_core/legal/judgment.py"
-   ]
+   ],
+   "address_shape": "https://caselaw.nationalarchives.gov.uk/{court}/{year}/{number} (for example /uksc/2023/1), with data.xml, data.pdf and press-summary beside it",
+   "address_shape_read_on": "2026-11-28",
+   "address_shape_read_by": "the Owner's local session, in a browser, 28 Nov 2026 23:34-23:41 UTC, word for word (entered by W1730, merged round M06)"
   },
   {
    "id": "legislation-gov-uk-reuse",
@@ -2235,11 +2247,14 @@
    "read_on": "2026-11-28",
    "read_by": "round W1807 (merged round M09), the page's GOV.UK content record read whole (www.gov.uk/api/content/help/terms-conditions), not through a summary",
    "says": "GOV.UK's content record gives it as last publicly updated 3 September 2024. Under 'Using GOV.UK content': 'Most content on GOV.UK is subject to Crown copyright protection and is published under the Open Government Licence ( OGL ), which also sets out which content is exempt.' 'If any content is not subject to Crown copyright protection or published under the OGL , we’ll usually credit the author or copyright holder.' 'You can reproduce content published on GOV.UK under the OGL as long as you follow the licence’s conditions.'",
-   "licence_says": "GOV.UK's terms say most content on GOV.UK is subject to Crown copyright protection and is published under the Open Government Licence, which also sets out which content is exempt, and that content not under Crown copyright or the OGL is usually credited to its author or copyright holder; the licence's own conditions were not read by this platform",
-   "not_read": "the Open Government Licence's own text and its conditions, at The National Archives' site, whose host the session's network refused on 2026-11-28; what would change that: a session whose network allows it, or the Owner's local session, reads it and records it here",
+   "licence_says": "GOV.UK's terms say most content on GOV.UK is subject to Crown copyright protection and is published under the Open Government Licence, which also sets out which content is exempt. The Open Government Licence v3.0, READ on 2026-11-28: worldwide, royalty-free, perpetual and non-exclusive; the information may be copied, published, adapted and exploited commercially; the source is acknowledged with the provider's attribution statement or, where none is given, 'Contains public sector information licensed under the Open Government Licence v3.0.', with a link to the licence where possible; it does not cover personal data, logos and the like, and nothing may suggest official status",
+   "not_read": "the licence's list of exemptions beyond those named here, and any provider's own attribution statement for a page this platform shows",
    "used_by": [
     "agentic_core/legal/guidance.py"
-   ]
+   ],
+   "licence_page": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+   "licence_read_on": "2026-11-28",
+   "licence_read_by": "the Owner's local session, in a browser, 28 Nov 2026 23:34-23:41 UTC, word for word (entered by W1730, merged round M06)"
   },
   {
    "id": "open-justice-licence",
@@ -2251,12 +2266,15 @@
     "England",
     "Wales"
    ],
-   "status": "named_not_read",
-   "says": "NOT READ. The licence's own text has not been read. What a quoted judgment says of its licence is the service's permission page as row tna-find-case-law-permission records it (read 2026-10-13 through a fetch that summarises the page).",
-   "not_read": "the licence's text, its conditions and its attribution statement. W1807 (2026-11-28) could not read it: the service's host is refused by the session's network. What would change that: a session whose network allows the host, or the Owner's local session, reads it and enters page, read_on and read_by here",
+   "status": "current",
+   "says": "The Open Justice Licence v2.0, READ: worldwide, royalty-free and non-exclusive (not perpetual); the information may be copied, published, distributed and exploited commercially (adapting is not named); the current version is used, and a document no longer published, or replaced, is removed; hearings data is kept for at most two years; judicial restrictions on personal data are complied with; the attribution is 'Contains information licensed under the Open Justice - Licence v2.0.'; nothing suggests official status, misleads or misrepresents, and the dignity of the courts is regarded. EXCLUDED: 'computational analysis of the Information (including indexing by search engines)' needs a separate licence. Governed by the laws of England and Wales.",
+   "not_read": "whether the judgment route's strict check (one requested judgment's text compared with itself as fetched, with no index, search or bulk processing) is computational analysis under the exclusion: a question for the solicitor (docs/business/FORMATION_WORKPACK.md, question 11); the route stays as built meanwhile",
    "used_by": [
     "agentic_core/legal/judgment.py"
-   ]
+   ],
+   "page": "https://www.nationalarchives.gov.uk/doc/open-justice-licence/version/2/",
+   "read_on": "2026-11-28",
+   "read_by": "the Owner's local session, in a browser, 28 Nov 2026 23:34-23:41 UTC, word for word (entered by W1730, merged round M06); the licence's own address redirects to version 2"
   },
   {
    "id": "gov-student-finance",

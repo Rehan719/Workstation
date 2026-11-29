@@ -39876,7 +39876,9 @@ def test_w576_p218a_an_absence_reaches_the_reader(client):
     assert isinstance(_D576._ROW_CAP, int) and isinstance(_R576._SWARM_CAP, int)
     _dsrc = (_root / "agentic_core/api/deliverables.py").read_text(encoding="utf-8")
     _rsrc = (_root / "agentic_core/api/resource_fabric.py").read_text(encoding="utf-8")
-    assert "rows[-_ROW_CAP:]" in _dsrc and "rows[-_SWARM_CAP:]" in _rsrc, (
+    #  W1734 (FU-1970) moved this pin on purpose: the deliverables cap is per owner, applied by _trim1734 against the
+    #  same named constant (each owner's newest _ROW_CAP, signed versions exempt)
+    assert "n > _ROW_CAP for n in count.values()" in _dsrc and "rows[-_SWARM_CAP:]" in _rsrc, (
         "a cap is a bare literal again, so the writer and the reader can disagree about it")
     #  AT THE SITE, because both files now carry `truncated` on TWO branches — the normal one and
     #  the unreadable one, which reports None (not known) for key-set parity. A file-wide check
@@ -69929,7 +69931,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     #  W1184 (FU-1054) - the calibration results' export and check refuse when there is no run
                     "scripts/calibration_results.py",
                     #  W1819 (P5.10 clause 2) - the fix rule's check refuses when no row it holds names a guard
-                    "scripts/fix_rule_check.py"]
+                    "scripts/fix_rule_check.py",
+                    #  W1737 (P5.10 clause 1) - the read census refuses a walk that examined nothing, and a root
+                    #  that is not empty
+                    "scripts/read_census.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -98315,8 +98320,9 @@ def test_w1186_a_composition_says_what_served_each_domain_form_from_the_forms_ow
     assert own["outcome"] == "refused" and all("refused by the form's own rules" in x for x in phrases(own)), phrases(own)
 
     #  ...an answer nothing composed, routed or routed to people: the provenance's own word for none, phrased as an
-    #  answer no call served. Its outcome word is the row W1186 registers on P3.32
-    gap = "the row W1186 registers on P3.32: a form answer no call composed keeps the outcome word 'produced'"
+    #  answer no call served. Its outcome word is its own since W1730 (FU-1829, the row W1186 registered on P3.32),
+    #  and the Law route's routed answers carry their tier since W1730 (FU-1827, the row W1186 registered on P5.15)
+    gap = "W1730 (FU-1829): a form answer no call composed has the outcome word 'not_composed'"
     care = fab._FORM_BY_ID["form_care_safeguarding"]
     law = fab._FORM_BY_ID["form_law_research"]
     for f, cfg, method in ((care, {"concern": "w1186 bruising", "concern_about": "a child or young person"}, None),
@@ -98332,11 +98338,8 @@ def test_w1186_a_composition_says_what_served_each_domain_form_from_the_forms_ow
         assert row["floor_note"] == own_note(out), (f["id"], "the row's floor note is not the one the answer carries")
         assert phrases(row) == (fab._FORM_NOT_COMPOSED_PHRASE,) * 2, (f["id"], phrases(row))
         assert not [x for x in phrases(row) if "ran its engine" in x or "produced" in x], (f["id"], phrases(row))
-        assert row["outcome"] == "produced", (gap, f["id"], row["outcome"])
-        if f is care:
-            assert row["review"] == prov["review"] and row["review"]["label"], row.get("review")
-        else:
-            assert not row.get("review"), ("the row W1186 registers on P5.15 says this answer carries no tier", row)
+        assert row["outcome"] == "not_composed", (gap, f["id"], row["outcome"])
+        assert row["review"] == prov["review"] and row["review"]["label"], (f["id"], row.get("review"))
     #  ...the refusal gate's answer, the word for none with no level stated beside it, a server stating no level, an
     #  external server and an engines' count map, each the answer of a stand-in for one form's handler
     sci = fab._FORM_BY_ID["form_sci_hypothesis"]
@@ -131217,8 +131220,8 @@ def test_w1725_every_quran_answer_carries_its_sources_credit_register_row_permit
     S = client.get("/api/v1/qep/surah/1").json()
     c = credited(S, ("tanzil-text-licence", "alquran-cloud-terms"))
     for need in ("the Tanzil Project", rows["tanzil-text-licence"]["page"], "Quran Academy", "alquran.cloud",
-                 rows["alquran-cloud-terms"]["page"], "its copyright notice is read at that page"):
-        assert need in c, (need, c)
+                 rows["alquran-cloud-terms"]["page"], "its copyright notice: " + rows["tanzil-text-licence"]["notice"]):
+        assert need in c, (need, c)       # W1730 (FU-2047), ON PURPOSE: the notice as read, in its exact words
     assert [a["text_arabic"].encode("utf-8") for a in S["ayaat"]] == [verses[(1, a)].encode("utf-8") for a in range(1, 8)]
     assert S["ayaat"][1]["passage_id"] == PID
     A = client.get("/api/v1/qep/ayah/1/2").json()
@@ -131703,7 +131706,9 @@ def test_w1722_a_quoted_provision_that_differs_by_one_character_is_refused_and_e
         assert "page" not in row and "read_on" not in row, "a page is claimed for a row that says it was not read"
         assert "as the platform reads it and not as any page read for this row says" in row["licence_basis"]
     else:
-        assert row["status"] == "current" and row["page"].startswith("https://") and "W1722" in row["read_by"], row
+        #  W1730 (M06, FU-1889), ON PURPOSE: read by the Owner's local session, entered by W1730
+        assert row["status"] == "current" and row["page"].startswith("https://") and (
+            "W1722" in row["read_by"] or "W1730" in row["read_by"]), row
     eds = client.get("/api/v1/qep/translation/editions").json()
     pick = next(e for e in eds["editions"] if e["edition"] == "en.pickthall")
     assert (pick["source_row"], pick["source_row_status"]) == ("pickthall-translation", row["status"]), pick
@@ -131775,7 +131780,7 @@ def test_w1722_a_quoted_provision_that_differs_by_one_character_is_refused_and_e
     fu1889 = by("The Pickthall translation the Quran platform serves has no row in the register of sources")
     assert len(fu1889) == 1, fu1889
     if row["status"] == "current":
-        assert fu1889[0]["status"] == "open" or fu1889[0].get("closed_by") == "W1722", fu1889
+        assert fu1889[0]["status"] == "open" or fu1889[0].get("closed_by") in ("W1722", "W1730"), fu1889
     else:
         assert fu1889[0]["status"] == "open" and "W1722 (2026-11-28)" in (fu1889[0].get("note") or ""), fu1889
     fu1081 = by("The terms on which a published commentary may be shown have not been read for any work")
@@ -138201,3 +138206,671 @@ def test_w1811_an_equipment_arrangement_is_recorded_as_stated_and_its_accounting
         for x in bd["equipment"]["arrangements"]:
             assert x["hand_off"]["accounting_treatment"] == _ag.HAND_OFF, bd["id"]
         assert all("W1811" in p["party"]["name"] for p in bd["parties"]), "a party in the fixture is not made up"
+
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  M06 (W1730, W1731, W1734, W1737, then two records extras; P3.32, P5.15, P3.30, P5.10, P5.17, P5.20, a records
+#  round) - the fabric tier, the floor's words, the deliverables store, the read census
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1730_a_form_answer_says_its_tier_on_the_fabric_page_and_one_no_call_composed_is_not_an_engine_run(client):
+    """W1730 (FU-1826, FU-1827, FU-1829, FU-1828; V45's W1511). The Law research route's two answers routed before
+    anything composes carried no tier of review; a form answer no call served kept the outcome word "produced", so the
+    fabric page counted it under "ran an engine" with the green chip; the form row dropped the rest of the answer's
+    provenance without saying so; and a refusal by the constitutional gate wore the emerald "in-house" badge.
+    (a) the own-case and the regulated-advice answers each carry review == review_said("law_researcher"), served_by
+        "none" and composed False kept, the urgent routes first;
+    (b) a composition holding the Law research form, run on the floor with an own-case question: the row's outcome is
+        "not_composed", its phrases name no engine and no run, no "produced" count holds it, and the run history keeps
+        the word;
+    (c) the row carries the answer's review and floor note, and every other provenance field is named in its
+        left-out sentence;
+    (d) a gate-refused form's row says refused, served by the gate;
+    (e) provenanceBadge's gate arm precedes its emerald arm (the rendered claims are the vitest cases)."""
+    import json
+    import pathlib
+    import re
+    from agentic_core.api import _ai_provenance as ap
+    from agentic_core.api import resource_fabric as fab
+    root = pathlib.Path(__file__).resolve().parents[1]
+    tier = ap.review_said("law_researcher")
+    assert tier.get("label"), tier
+
+    # (a) the two routed answers carry the tool's tier, nothing else changed
+    for q, routed in (("my employer sacked me yesterday, can I sue them?", "own_case_screen"),
+                      ("how do I apply for British citizenship?", "boundary_screen")):
+        r = client.post("/api/v1/law/research", json={"question": q})
+        assert r.status_code == 200, r.text[:300]
+        j = r.json()
+        prov = j["ai_provenance"]
+        assert prov == {**prov, "served_by": "none", "composed": False, "routed_by": routed, "review": tier}, (q, prov)
+        assert list(j)[0] == "urgent" and j["urgent"], ("the urgent routes are not first", list(j)[:3])
+        assert "routed" in j["method"] and "not answered" in j["method"], j["method"]
+
+    # (b) a composition holding the Law research form, run with an own-case question
+    comp = client.post("/api/v1/resources/compose", json={"name": "w1730 the law form",
+                                                         "resource_ids": ["form_law_research"]})
+    assert comp.status_code == 200, comp.text[:300]
+    cid = comp.json()["id"]
+    run = client.post(f"/api/v1/resources/compositions/{cid}/run", json={
+        "objective": "w1730 read a question",
+        "params": {"form_law_research": {"question": "my employer sacked me yesterday, can I sue them?"}}})
+    assert run.status_code == 200, run.text[:300]
+    rows = [x for x in run.json()["real_resource_runs"] if x["resource"] == "form_law_research"]
+    assert len(rows) == 1, run.json().get("real_resource_runs")
+    row = rows[0]
+    assert row["outcome"] == "not_composed" and row["served_by"] == "none", (row["outcome"], row["served_by"])
+    for phrase in (row["outcome_phrase"], row["kind_phrase"]):
+        assert phrase == fab._OUTCOME_PHRASE["not_composed"] and not re.search(r"\bengine\b|\bran\b", phrase), phrase
+    assert not [x for x in run.json()["real_resource_runs"] if x["outcome"] == "produced"], "a produced count holds it"
+    #  review 1: nor does the per-resource outcome row the learning loop reads (produced_rate) book it as produced
+    from agentic_core.api import operational_excellence as _oe1730
+    booked = [x for x in _oe1730._load() if x.get("resource") == "fabric:form_law_research" and x.get("ref") == cid]
+    assert booked and not any(x.get("produced") for x in booked), ("booked as produced output", booked)
+    hist = client.get("/api/v1/resources/compositions/runs", params={"limit": 50}).json()
+    kept = [x for r in hist["runs"] if r.get("composition_id") == cid for x in r.get("real_resources") or []]
+    assert [x["outcome"] for x in kept] == ["not_composed"], kept
+    assert kept[0]["outcome_phrase"] == fab._OUTCOME_PHRASE["not_composed"], kept[0]
+
+    # (c) the row carries the tier and the floor's note, and names every field it leaves out
+    assert row["review"] == tier and "floor_note" in row, row.get("review")
+    said = row["provenance_left_out"]
+    for field in ("quality_assurance", "served_identity", "language_requested", "language_delivered", "language_basis",
+                  "profile_applied", "profile_state", "profile_basis", "model_tokens", "context_material"):
+        assert field in row or f"({field}" in said or f" {field}," in said or f"{field})" in said, (field, said)
+    assert "The form's own page shows them." in said, said
+    assert tuple(fab._FORM_LEFT_OUT_FIELDS) == ("quality_assurance", "served_identity", "language_requested",
+                                               "language_delivered", "language_basis", "profile_applied",
+                                               "profile_state", "profile_basis", "model_tokens", "context_material")
+
+    # (d) a refusal by the platform's constitutional gate is still a refusal, served by the gate
+    import asyncio
+    gate = asyncio.new_event_loop().run_until_complete(fab._run_real_resource(
+        "form_rel_fiqh_research", {"question": "Is it halal for me to take a mortgage in Islam?"}, "w1730", "general"))
+    assert (gate["outcome"], gate["refused"], gate["served_by"]) == ("refused", True, ap.REFUSAL_GATE), gate
+    assert gate["review"] and gate["provenance_left_out"] == said, gate.get("review")
+
+    # (e) the badge's gate arm, before the emerald arm
+    api = _code_only((root / "apps/workstation-superapp/src/lib/api.ts").read_text(encoding="utf-8"))
+    body = api.split("export const provenanceBadge", 1)[1].split("\n};", 1)[0]
+    gate_arm = body.find("if (sb === 'constitutional_policy_gate')")
+    emerald = body.find("return { label: `in-house · ${sb}`")
+    assert 0 <= gate_arm < emerald, ("the gate arm is missing or after the emerald arm", gate_arm, emerald)
+    assert "in-house" not in body[gate_arm:emerald], "the gate's badge claims in-house"
+    page = (root / "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.tsx").read_text(encoding="utf-8")
+    chips = page.split("rr.outcome === 'not_composed'", 1)
+    assert len(chips) == 2 and "data-testid={`run-kind-${rr.resource}`}>ran</span>" in chips[1], (
+        "the page's chip for the new word is missing or after the emerald one")
+    fixture = json.loads((root / "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.forms.fixture.json")
+                         .read_text(encoding="utf-8"))
+    assert {r["resource"]: r["outcome"] for r in fixture["run"]["real_resource_runs"]} == {
+        "form_law_research": "not_composed", "form_care_safeguarding": "not_composed",
+        "form_rel_fiqh_research": "refused", "form_sci_hypothesis": "produced"}
+
+
+def test_w1734_the_deliverables_store_is_read_whole_or_refused_locked_capped_per_owner_and_no_signed_version_is_dropped(
+        client, tmp_path, monkeypatch):
+    """W1734 (FU-1970, FU-1850; V45's W1528 and V44's W1213). The deliverables store was read tolerantly (an
+    unreadable store read as empty, and the next produce overwrote it with one row), written with no lock, capped at
+    300 rows for the whole platform, signed versions included; the composition run route's history append was a
+    read-modify-write of composition_runs.json without the store's lock.
+    (a) an unreadable store (truncated JSON) on a fresh data root: the list, one row, a produce and a regenerate each
+        answer 503 with the sentence, and the store's bytes are unchanged;
+    (b) two produces at once, the first's read held open: both rows land;
+    (c) the cap is per owner: owner A at the cap and owner B with one row - B's produce drops nothing; A's next produce
+        drops A's oldest unsigned row and the answer names it;
+    (d) a signed version at the edge of the cap is never dropped (signed versions are exempt);
+    (e) two run-route history appends at once, the first's read held open: both land in composition_runs.json."""
+    import asyncio
+    import json
+    import threading
+    from agentic_core import config as cfg
+    from agentic_core.api import deliverables as dv
+    from agentic_core.api import entity_specialists as es
+
+    store = tmp_path / "deliverables.json"
+    monkeypatch.setattr(dv, "_STORE", store)
+    monkeypatch.setattr(es, "_signed_path", lambda: tmp_path / "entity_signatures.json")
+
+    # (a) an unreadable store is refused, never read as empty, and nothing is written
+    good = [{"id": "deliv-w1734a", "type": "report", "title": "w1734 a kept row", "brief": "w1734 a brief",
+             "owner_id": "default", "content": "w1734", "sections": [], "versions": []}]
+    store.write_text(json.dumps(good)[:-7], encoding="utf-8")
+    before = store.read_bytes()
+    said = dv.UNREADABLE_SAID.split("({why})")[0]
+    for method, path, body in (("GET", "/api/v1/deliverables", None), ("GET", "/api/v1/deliverables/deliv-w1734a", None),
+                               ("POST", "/api/v1/deliverables/produce", {"type": "report", "title": "w1734 new",
+                                                                         "brief": "w1734 a made-up brief"}),
+                               ("POST", "/api/v1/deliverables/deliv-w1734a/regenerate", {"brief": "w1734 again"})):
+        r = client.request(method, path, json=body)
+        assert r.status_code == 503 and said in r.text and "could not be read whole" in r.json()["detail"], (
+            method, path, r.status_code, r.text[:300])
+        assert store.read_bytes() == before, (method, path, "the unreadable store was written")
+    store.unlink()
+    assert dv._load() == [], "a missing store is not an empty one"
+
+    # (b) two produces at once: the first's read is held open while the second writes; both land
+    real_strict = cfg.read_json_strict
+    hold, entered = threading.Event(), threading.Event()
+    waits = {"n": 0}
+
+    def held(path, missing, expect=None):
+        out = real_strict(path, missing, expect=expect)
+        if str(path) == str(store) and waits["n"] == 0 and threading.current_thread().name == "w1734-first":
+            waits["n"] += 1
+            entered.set()
+            hold.wait(10)
+        return out
+    monkeypatch.setattr(cfg, "read_json_strict", held)
+    row = lambda i, owner="default": {"id": f"deliv-w1734-{i}", "title": f"w1734 row {i}", "owner_id": owner}  # noqa: E731
+    first = threading.Thread(target=lambda: dv._change1734(lambda rows: rows.append(row("one"))), name="w1734-first")
+    first.start()
+    assert entered.wait(10), "the first write never read the store"
+    second = threading.Thread(target=lambda: dv._change1734(lambda rows: rows.append(row("two"))))
+    second.start()
+    second.join(0.5)
+    hold.set()
+    first.join(10)
+    second.join(10)
+    monkeypatch.setattr(cfg, "read_json_strict", real_strict)
+    assert sorted(x["id"] for x in json.loads(store.read_text(encoding="utf-8"))) == ["deliv-w1734-one", "deliv-w1734-two"]
+
+    # (c) the cap is per owner, and a drop is said
+    monkeypatch.setattr(dv, "_ROW_CAP", 3)
+    dv._save([row(f"a{i}", "owner-a") for i in range(3)] + [row("b0", "owner-b")])
+    assert dv._change1734(lambda rows: rows.append(row("b1", "owner-b"))) == [], "B's produce dropped a row"
+    kept = [x["id"] for x in json.loads(store.read_text(encoding="utf-8"))]
+    assert kept == [f"deliv-w1734-{x}" for x in ("a0", "a1", "a2", "b0", "b1")], kept
+    dropped = dv._change1734(lambda rows: rows.append(row("a3", "owner-a")))
+    assert dropped == [{"id": "deliv-w1734-a0", "title": "w1734 row a0", "owner_id": "owner-a"}], dropped
+    said_drop = dv._dropped_said1734(dropped)
+    assert said_drop["count"] == 1 and said_drop["rows"] == [{"id": "deliv-w1734-a0", "title": "w1734 row a0"}], said_drop
+    #  review 1: a write trims and names only its own owner's rows, never another person's; a re-screen trims nothing
+    store.write_text(json.dumps([row(f"x{i}", "owner-x") for i in range(4)] + [row("y0", "owner-y")]), encoding="utf-8")
+    assert dv._change1734(lambda rows: rows.append(row("y1", "owner-y")), owner="owner-y") == [], "another's row named"
+    dv.update_screening({"id": "deliv-w1734-y0", "w1734_screen": "again"}, ["w1734_screen"])
+    held_x = [x["id"] for x in json.loads(store.read_text(encoding="utf-8")) if x["owner_id"] == "owner-x"]
+    assert len(held_x) == 4, ("another owner's rows were trimmed by this write or the re-screen", held_x)
+    #  over HTTP: the answer of a produce that drops names what it dropped (sign-in off: the single user's rows)
+    dv._save([{**row(f"u{i}"), "type": "report", "brief": "w1734", "content": "w1734", "versions": []} for i in range(3)])
+    r = client.post("/api/v1/deliverables/produce", json={"type": "report", "title": "w1734 over the cap",
+                                                          "brief": "w1734 a made-up brief over the cap"})
+    assert r.status_code == 200, r.text[:300]
+    assert r.json()["dropped_by_cap"]["rows"] == [{"id": "deliv-w1734-u0", "title": "w1734 row u0"}], r.text[:600]
+
+    # (d) a signed version at the edge of the cap is never dropped
+    (tmp_path / "entity_signatures.json").write_text(json.dumps({"vsb-w1734": [
+        {"deliverable_id": "deliv-w1734-s0", "version": 1}]}), encoding="utf-8")
+    dv._save([row("s0", "owner-s"), row("s1", "owner-s"), row("s2", "owner-s")])
+    #  review 1: a signed row does not count towards the cap either, so three unsigned rows sit at it and drop nothing
+    assert dv._change1734(lambda rows: rows.append(row("s3", "owner-s"))) == [], "a signed row was counted"
+    dropped = dv._change1734(lambda rows: rows.append(row("s4", "owner-s")))
+    kept = [x["id"] for x in json.loads(store.read_text(encoding="utf-8"))]
+    assert "deliv-w1734-s0" in kept and [d["id"] for d in dropped] == ["deliv-w1734-s1"], (kept, dropped)
+    #  review 1: an owner whose older rows are all signed keeps the row just produced
+    (tmp_path / "entity_signatures.json").write_text(json.dumps({"vsb-w1734": [
+        {"deliverable_id": f"deliv-w1734-g{i}", "version": 1} for i in range(3)]}), encoding="utf-8")
+    dv._save([row(f"g{i}", "owner-g") for i in range(3)])
+    assert dv._change1734(lambda rows: rows.append(row("g3", "owner-g"))) == [], "the new row was dropped"
+    assert "deliv-w1734-g3" in [x["id"] for x in json.loads(store.read_text(encoding="utf-8"))]
+    #  a signatures store that cannot be read refuses the trimming write, so no signed row is dropped unseen
+    (tmp_path / "entity_signatures.json").write_text("{not json", encoding="utf-8")
+    snap = store.read_bytes()
+    try:
+        dv._change1734(lambda rows: rows.append(row("g4", "owner-g")))
+        raise AssertionError("a trim ran without the signatures")
+    except dv.HTTPException as e:
+        assert e.status_code == 503, e
+    assert store.read_bytes() == snap
+
+    # (e) the run route's history append: two at once, the first's read held open, both land
+    runs = cfg.data_path("composition_runs.json")
+    comp = client.post("/api/v1/resources/compose", json={"name": "w1734 history", "resource_ids": ["compliance"]})
+    assert comp.status_code == 200, comp.text[:300]
+    cid = comp.json()["id"]
+    hold2, entered2 = threading.Event(), threading.Event()
+    seen = {"n": 0}
+
+    def held2(path, missing, expect=None):
+        out = real_strict(path, missing, expect=expect)
+        if str(path) == str(runs) and seen["n"] == 0 and threading.current_thread().name == "w1734-run-one":
+            seen["n"] += 1
+            entered2.set()
+            hold2.wait(20)
+        return out
+    monkeypatch.setattr(cfg, "read_json_strict", held2)
+    from agentic_core.api import resource_fabric as fab
+    got = {}
+
+    def go(tag):
+        loop = asyncio.new_event_loop()
+        try:
+            got[tag] = loop.run_until_complete(fab.run_composition(cid, fab.RunCompositionRequest(objective=f"w1734 {tag}"),
+                                                                   user=None))["run_id"]
+        finally:
+            loop.close()
+    one = threading.Thread(target=go, args=("one",), name="w1734-run-one")
+    one.start()
+    assert entered2.wait(60), "the first run never read its history"
+    two = threading.Thread(target=go, args=("two",))
+    two.start()
+    two.join(2)
+    hold2.set()
+    one.join(60)
+    two.join(60)
+    monkeypatch.setattr(cfg, "read_json_strict", real_strict)
+    ids = {r.get("run_id") for r in json.loads(runs.read_text(encoding="utf-8"))}
+    assert {got.get("one"), got.get("two")} <= ids and None not in (got.get("one"), got.get("two")), (got, len(ids))
+
+
+#  W1731 - the floor's own notes, moved out of the text (the census's MOVED list), and the lens names
+_W1731_MOVED = (
+    "This engine RECORDS the realm and does not act on it",
+    "This engine lists them; it does not analyse the material",
+    "Attached material considered",
+    "## Native approach",
+    "Workstation composes a structured response from its own process-intelligence",
+    "Route richer generation to a model resource",
+    "record outcomes to memory/UEG",
+    "The native engine flags areas needing attention; a model resource details them",
+    "to be enriched by a model resource",
+    "the native engine sets the rigour, not the claims",
+)
+_W1731_LENS = r"\b(?:inkashaf|samajh|soch|aqal|hoshiyari|iman)\b"
+#  fields that carry technical detail, not what a person reads: what served each call, the engines' list, the trace
+_W1731_TECHNICAL = {"ai_provenance", "provenance", "engines_used", "served_by", "served_by_map", "trace",
+                    "stage_provenance", "governance_checkpoint", "quality_assurance", "lenses"}
+
+
+def _w1731_faults(answer, where):
+    """Each note constant of the census's MOVED list and each lens name found in a person-facing text field."""
+    import re
+
+    def person(o, path=""):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k not in _W1731_TECHNICAL:
+                    yield from person(v, f"{path}.{k}")
+        elif isinstance(o, list):
+            for i, v in enumerate(o):
+                yield from person(v, f"{path}[{i}]")
+        elif isinstance(o, str):
+            yield path, o
+    out = []
+    for path, s in person(answer):
+        out += [f"{where}{path}: the floor's note {n!r}" for n in _W1731_MOVED if n.lower() in s.lower()]
+        #  review 1 (29 Nov): a lens name is a fault as a lens - in capitals (a heading) or beside another lens name.
+        #  "Iman" alone is a common word and given name: M10's religious-subject screen names it as one it does not flag
+        names = sorted({m.lower() for m in re.findall(_W1731_LENS, s, re.I)})
+        if re.search(r"\b(?:INKASHAF|SAMAJH|SOCH|AQAL|HOSHIYARI|IMAN)\b", s) or len(names) >= 2:
+            out += [f"{where}{path}: the lens name {m!r}" for m in names]
+    return out
+
+
+def test_w1731_no_note_of_the_floors_own_and_no_lens_name_reaches_a_field_a_person_reads(client, monkeypatch):
+    """W1731 (FU-1950; V45's W1510; the Owner's live test of 2026-11-27, finding 1). The floor's lead and body wrote its
+    own notes into the text a person reads ("This engine RECORDS the realm and does not act on it ...", "This engine
+    lists them; it does not analyse the material.", a "Native approach" paragraph naming the internal agent id, next
+    steps naming the orchestrator and the event chain), and the cascade's prompt headed each lens by its name, so the
+    floor composed "## INKASHAF ..." into the answer itself.
+    (a) each surface the finding names, its route driven on the floor in-process: no note of the census's MOVED list
+        and no lens name in any person-facing field; the floor's note is still carried in provenance (the 25 domain
+        forms, by the registry the fabric runs them from);
+    (b) the census: every string the floor composer writes that is about the engine is on the KEPT list with its
+        reason, or it is gone; FLOOR_NOTE says, for a person, what the moved notes said; a planted note is caught;
+    (c) the model path: a served model's words pass through unchanged (no gloss rewrites them)."""
+    import ast
+    import asyncio
+    import json
+    import pathlib
+    import re
+    import agentic_core.ai.native.engine as E
+    from agentic_core.api import _ai_provenance as ap
+    from agentic_core.api import intelligence as intel
+    from agentic_core.api import resource_fabric as fab
+    root = pathlib.Path(__file__).resolve().parents[1]
+
+    # (a) the surfaces of finding 1, on the floor
+    faults = []
+    for path, body in (
+            ("/api/v1/genesis/journey", {"problem": "w1731 rainwater storage for a made-up school", "realm": "scholarship"}),
+            ("/api/v1/support/ask", {"query": "w1731 how do I export a deliverable?"}),
+            ("/api/v1/forge/run", {"objective": "w1731 a made-up rainwater tank monitor", "realm": "scholarship"}),
+            ("/api/v1/ai/query", {"prompt": "w1731 summarise rainwater storage options"}),
+            ("/api/v1/transformation/assess", {}),
+            ("/api/v1/generator/produce", {"spec": "w1731 a made-up spec for a rainwater tank monitor"}),
+            ("/api/v1/deliverables/produce", {"type": "report", "title": "w1731 report", "realm": "scholarship",
+                                              "brief": "w1731 rainwater storage at a made-up school"}),
+            ("/api/v1/twin/model", {"system_name": "w1731 tank", "system_description": "w1731 a made-up tank"}),
+            ("/api/v1/reactor/studio", {"title": "w1731 rainwater", "series": [{"label": "a", "value": 1.0},
+                                                                              {"label": "b", "value": 2.0}]})):
+        r = client.post(path, json=body)
+        assert r.status_code == 200, (path, r.status_code, r.text[:300])
+        faults += _w1731_faults(r.json(), path)
+    #  the cockpit's Converse: the avatar grounded in an entity of the person's own
+    est = client.post("/api/v1/genesis/establish", json={"problem": "w1731 a made-up mission", "ship_output": False,
+                                                         "name": "W1731 Converse"})
+    assert est.status_code == 200, est.text[:300]
+    r = client.post("/api/v1/avatar/chat", json={"message": "w1731 what should we do first?",
+                                                "vsb_id": est.json()["vsb_id"]})
+    assert r.status_code == 200, r.text[:300]
+    faults += _w1731_faults(r.json(), "/api/v1/avatar/chat")
+    V = {"document_text": "w1731 a made-up contract: the supplier delivers the goods within 30 days.",
+         "question": "w1731 what does a limitation of liability clause usually cover?", "template_id": "nda",
+         "subject": "biology", "level": "GCSE", "topic": "photosynthesis",
+         "student_work": "w1731 made-up work: plants make their food from light.", "concern": "w1731 a worry",
+         "concern_about": "an adult", "patient_summary": "w1731 84F", "current_situation": "fell at 0300",
+         "research_question": "does blue light change plant growth?", "hypothesis": "blue light increases growth",
+         "target_role": "ward nurse", "experience": "w1731 five years on a ward", "current_role": "care assistant",
+         "hadith": "w1731 a made-up text given for study", "product_name": "w1731 biscuit",
+         "product_description": "a made-up biscuit of wheat flour, sugar and oil", "surah": 1, "ayah_start": 1}
+    EXTRA = {"form_care_plan": {"patient_profile": {"age": "80"}, "care_needs": ["falls prevention"]},
+             "form_care_risk_assess": {"tool": "news2", "patient_data": {"resp_rate": "18"}}}
+    floor_noted = 0
+    for f in fab._FORMS:
+        body = {k: V.get(k, "w1731 made-up value") for k in f["required"]}
+        body.update(EXTRA.get(f["id"], {}))
+        r = client.post(f["endpoint"], json=body)
+        assert r.status_code == 200, (f["endpoint"], r.status_code, r.text[:300])
+        faults += _w1731_faults(r.json(), f["endpoint"])
+        prov = r.json().get("ai_provenance") or {}
+        if prov.get("served_by") in ("native", "template"):
+            assert prov.get("floor_note") and E.FLOOR_NOTES_SAID in prov["floor_note"], (f["endpoint"], prov.get("floor_note"))
+            floor_noted += 1
+    assert faults == [], faults[:12]
+    assert floor_noted >= 10, ("too few floor-served forms carried the floor's note", floor_noted)
+    #  the cascade's headings are the plain gloss; the lens's own name is kept in the catalogue (technical details)
+    cat = client.get("/api/v1/intelligence/cognitive-engines")
+    cat = cat if cat.status_code == 200 else client.get("/api/v1/cognitive-engines")
+    names = {e["id"]: (e["name"], e["plain"]) for e in cat.json()["engines"]}
+    assert names["inkashaf"][0].startswith("INKASHAF") and names["inkashaf"][1] == "Discovery: patterns and connections", names
+
+    # (b) the census of what the floor composer writes about itself: each kept with its reason, or gone
+    KEPT = {
+        "This engine was not told which part of its input you wrote": "what is withheld, said where the subject "
+                                                                       "would be (W640): the person reads why none is stated",
+        "the subject (not identified to this engine by the tool that called it)": "the same, inside a section frame",
+        ". The native floor takes no role - what follows is a frame": "test_w650 (FU-626): the floor names the role the "
+                                                                     "prompt asked for and says it takes none, beside it",
+        "_WITHHELD: the text identified as yours holds no word this engine can count": "why the term list is withheld, "
+                                                                                       "where the list would be (W615)",
+        "Structured risk frame for this dimension": "says the listed items are the request's terms to check, not risks "
+                                                    "identified (W633), beside them",
+    }
+    tree = ast.parse((root / "agentic_core/ai/native/engine.py").read_text(encoding="utf-8"))
+    docs = {id(n.body[0].value) for n in ast.walk(tree)
+            if isinstance(n, (ast.Module, ast.FunctionDef, ast.ClassDef, ast.AsyncFunctionDef)) and n.body
+            and isinstance(n.body[0], ast.Expr) and isinstance(getattr(n.body[0], "value", None), ast.Constant)}
+    about = re.compile(r"(?i)this engine|native engine|native floor|workstation composes|model resource|orchestrator|"
+                       r"\bUEG\b|memory/")
+    census = [n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str)
+              and id(n) not in docs and about.search(n.value)]
+    unlisted = [c[:90] for c in census if not any(k in c for k in KEPT)]
+    assert unlisted == [], ("a note of the floor's own is written into the text and is on no list", unlisted)
+    assert all(any(k in c for c in census) for k in KEPT), "a kept note is gone: take it off the list"
+    out = E.native_engine.generate("You are the Chief Legal Officer.\nRealm: Scholarship\nDOCUMENT:\nrainwater tanks "
+                                   "rainwater tanks greywater households\n## Risks\n## Variants\n## Method\n",
+                                   "w1731", user_text="w1731 rainwater")
+    out2 = E.native_engine.generate("Realm: Scholarship\nDomain: care\nTask: w1731", "w1731", user_text="w1731 rainwater")
+    for text in (out, out2):
+        assert [n for n in _W1731_MOVED if n.lower() in text.lower()] == [], text[:600]
+    assert "_Realm chosen: Scholarship._" in out2 and "_Attached material — its most frequent terms:" in out, out[:400]
+    assert E.FLOOR_NOTES_SAID in ap.FLOOR_NOTE and ap.FLOOR_NOTE.startswith("Composed by the native floor, not by a model")
+    #  a note planted into the composed text is caught by the same reading leg (a) makes
+    assert _w1731_faults({"text": "w1731 " + _W1731_MOVED[0] + "."}, "planted"), "a planted note is not caught"
+    assert _w1731_faults({"text": "## INKASHAF (Pattern Discovery & Revelation)"}, "planted"), "a lens name is not caught"
+    assert _w1731_faults({"text": "Read through samajh and then aqal"}, "planted"), "two lens names are not caught"
+    assert not _w1731_faults({"text": "'Iman', 'Krishna' or 'Musa' alone is a given name"}, "planted"), "a name is a lens"
+
+    # (c) the model path: a served model's text passes through unchanged
+    said = "## INKASHAF (the model's own heading)\nw1731 a stub model's words, kept as written."
+
+    async def _served(prompt, agent="assistant", **_k):
+        assert "## INKASHAF" not in prompt and "## Discovery: patterns and connections" in prompt, prompt[:400]
+        return {"output": said, "served_by": "w1731-stub-model", "is_external": False}
+    monkeypatch.setattr(intel.gateway, "query_meta", _served)
+    text, prov = asyncio.new_event_loop().run_until_complete(intel._ai_cognitive_prime_meta("w1731", "care"))
+    assert text == said and prov["served_by"] == "w1731-stub-model", (text, prov)
+    assert json.dumps(prov).count("INKASHAF") == 0
+
+
+def _w1737_census(root, tmp_path, name, *args, env_extra=None):
+    """scripts/read_census.py in a child on a fresh, empty data root of its own; its one-line JSON answer and code."""
+    import json
+    import os
+    import subprocess
+    import sys
+    d = tmp_path / name
+    d.mkdir()
+    env = {k: v for k, v in os.environ.items() if k not in ("AUTH_ENABLED",)}
+    env.update(DATA_DIR=str(d), WORKSTATION_DATA_DIR=str(d), WORKSTATION_UEG_PATH=str(d / "ueg" / "ueg.json"),
+               PROJECTS_DIR=str(d / "projects"), SYNTHESIS_OUTPUT_DIR=str(d / "synthesis"),
+               PROPOSALS_DIR=str(d / "proposals"), LISTINGS_DIR=str(d / "listings"), AI_DISABLE_LOCAL="1",
+               PYTHONIOENCODING="utf-8", **(env_extra or {}))
+    p = subprocess.run([sys.executable, str(root / "scripts/read_census.py"), "--json", *args], cwd=str(root), env=env,
+                       capture_output=True, text=True, errors="replace", timeout=900)
+    lines = [ln for ln in (p.stdout or "").splitlines() if ln.startswith("{")]
+    return (json.loads(lines[-1]) if lines else None), p
+
+
+def test_w1737_no_reading_route_writes_and_no_declared_preview_saves_as_nobody_or_as_a_reader(client, tmp_path, monkeypatch):
+    """W1737 (FU-1870, P5.10 clause 1; V44's W1220 and W1221, built with C8's refutation). Nothing held a read to
+    writing nothing: a reader is refused by method alone, and six reads advanced the energy simulator. The census
+    (scripts/read_census.py, its declarations in docs/READ_CENSUS.json) calls every mounted GET and every declared
+    preview on a fresh data root, as nobody and then as a reader, and snapshots the root, the event chain and six
+    in-memory meters around each call; a change is confirmed by one re-call, and one the re-call does not repeat is a
+    first-touch creation. Legs:
+    1. as nobody: no finding, no undeclared first-touch creation, no stale entry, no entry fault, no undeclared
+       "nothing is saved" POST, and the checkout unchanged;
+    2. at least 250 GETs examined and 150 answered 2xx, each one not reached listed with its status;
+    3. a router mounted only in the child, of seven GETs each writing through one meter (a file, the chain, the
+       simulator, a completion, an immune event, a document-control commit) or creating a store once, gives exactly
+       those seven, each by its own meter;
+    4. entry hygiene: a reason under 30 characters, or a defect naming a closed row, is a fault;
+    5. every POST that says nothing is saved is declared (previews or not_previews), read over the mounted app;
+    6. as a reader (sign-in on in the child's own environment only): at least 100 routes that ask who is calling
+       answered 2xx, and nothing was found;
+    7. in this process, a simulator spy sees no advance across the six reads, and a planted legacy registry is
+       byte-identical after its GET and answered migrated;
+    8. git status is unchanged by the walks;
+    9. a root that is not empty is refused, and nothing is walked."""
+    import json
+    import pathlib
+    import re
+    import subprocess
+    import sys
+    from fastapi.routing import APIRoute
+    root = pathlib.Path(__file__).resolve().parents[1]
+    git = lambda: subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"], cwd=root,  # noqa: E731
+                                 capture_output=True, text=True, timeout=120).stdout
+    git_before = git()
+
+    # 9. a root that is not empty is refused
+    full = tmp_path / "w1737-full"
+    full.mkdir()
+    (full / "a-real-store.json").write_text("[]", encoding="utf-8")
+    p = subprocess.run([sys.executable, str(root / "scripts/read_census.py"), "--json"], cwd=str(root), timeout=300,
+                       env={"PATH": "/usr/bin:/bin", "DATA_DIR": str(full), "AI_DISABLE_LOCAL": "1"},
+                       capture_output=True, text=True, errors="replace")
+    assert p.returncode != 0 and "is not empty" in (p.stdout + p.stderr), (p.returncode, (p.stdout + p.stderr)[-400:])
+
+    # 1, 2, 3 and 8. as nobody, with the plant mounted in the child
+    out, p = _w1737_census(root, tmp_path, "w1737-nobody", "--plant")
+    assert out is not None, (p.returncode, p.stderr[-1500:])
+    planted = set(out["planted"])
+    found = {}
+    for f in out["findings"] + out["first_touch"]:
+        found.setdefault(f["path"], set()).add(f["effect"])
+    real = {k: v for k, v in found.items() if k not in planted}
+    assert real == {}, ("a read writes what no entry declares", [f for f in out["findings"] + out["first_touch"]
+                                                                if f["path"] not in planted][:8])
+    assert out["stale"] == [] and out["entry_faults"] == [] and out["undeclared_nothing_saved"] == [], (
+        out["stale"][:5], out["entry_faults"][:5], out["undeclared_nothing_saved"][:5])
+    assert out["repository_changed"] is False
+    P = "/api/v1/w1737-plant/"
+    want = {P + "file": "file", P + "chain": "file", P + "simulator": "atp", P + "completion": "completion",
+            P + "immune": "immune", P + "document-control": "document_control", P + "first-touch": "first_touch"}
+    assert set(found) == set(want) == planted and all(want[k] in found[k] for k in want), found
+    chain = [f for f in out["findings"] if f["path"] == P + "chain"]
+    assert chain and all(any(w.startswith("chain:") for w in f["what"]) for f in chain), ("the chain is not read", chain)
+    assert out["examined"] - len(planted) >= 250 and out["answered_2xx"] - len(planted) >= 150, (
+        out["examined"], out["answered_2xx"])
+    assert len(out["not_reached"]) == out["examined"] - out["answered_2xx"] and all(
+        set(x) == {"path", "status"} for x in out["not_reached"]), out["not_reached"][:3]
+    assert all(s["status"] == 200 for s in out["previews_called"]) and len(out["previews_called"]) >= 2, out["previews_called"]
+    assert out["seeds"] == {"vsb_id": True, "cca_id": True, "deliverable_id": True}, out["seeds"]
+
+    # 6. as a reader: sign-in on in the child's own environment only
+    rd, p = _w1737_census(root, tmp_path, "w1737-reader", "--pass", "reader", env_extra={"AUTH_ENABLED": "true"})
+    assert rd is not None, (p.returncode, p.stderr[-1500:])
+    assert (rd["pass"], rd["findings"], rd["first_touch"], rd["stale"], rd["repository_changed"]) == (
+        "reader", [], [], [], False), (rd["findings"][:5], rd["first_touch"][:5], rd["stale"][:5])
+    assert rd["asking_2xx"] >= 100 and rd["examined"] >= 250, (rd["asking_2xx"], rd["examined"])
+    assert git() == git_before, "a walk wrote into the checkout"
+
+    # 4. entry hygiene, and 5. every "nothing is saved" POST is declared, over the app this process mounts
+    sys.path.insert(0, str(root / "scripts"))
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("_w1737_census", root / "scripts/read_census.py")
+    rc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rc)
+    doc = rc.load_doc(root / "docs/READ_CENSUS.json")
+    assert rc.entry_faults(doc) == []
+    closed = next(r["id"] for r in json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+                  if r.get("status") == "done")
+    bad = {**doc, "entries": [{"method": "GET", "path": "/x", "effect": "file", "pass": "nobody", "reason": "short"},
+                              {"method": "GET", "path": "/y", "effect": "file", "pass": "both", "defect": closed}]}
+    assert len(rc.entry_faults(bad)) == 2, rc.entry_faults(bad)
+    declared = {(e["method"], e["path"]) for e in doc["previews"] + doc["not_previews"]}
+    saying = {("POST", r.path) for r in client.app.routes if isinstance(r, APIRoute) and "POST" in (r.methods or ())
+              and rc.NOTHING_SAVED.search(r.endpoint.__doc__ or "")}
+    assert saying and saying <= declared, sorted(saying - declared)
+    assert ("POST", "/api/v1/resources/compose/simulate") in {(e["method"], e["path"]) for e in doc["previews"]}
+
+    # 7. the six reads advance no simulator; the registry read saves nothing
+    from agentic_core.organism.biobus import biobus
+    cca = client.post("/api/v1/cca/submit", json={"title": "w1737 a made-up change", "description": "w1737"}).json()
+    cid = cca.get("cca_id") or cca.get("id")
+    calls = []
+    real_update = biobus._update_atp
+    monkeypatch.setattr(biobus, "_update_atp", lambda *a, **k: calls.append(now[0]) or real_update(*a, **k))
+    now = [None]
+    for path in ("/api/v1/organism/status", "/api/v1/organism/health-summary", "/api/v1/organism/lifecycle",
+                 "/api/v1/economy/board-pack", f"/api/v1/cca/impact/{cid}", "/api/v1/fund/status"):
+        now[0] = path
+        r = client.get(path)
+        assert r.status_code == 200, (path, r.status_code, r.text[:200])
+        assert json.dumps(r.json()), path
+    assert calls == [], ("a read advanced the energy simulator", calls)
+    from agentic_core.api.qep_intelligence import _REGISTRY
+    _REGISTRY.parent.mkdir(parents=True, exist_ok=True)
+    legacy = json.dumps([{"id": "ADP-w1737-legacy", "pattern": "x", "from": "religion", "to": "science",
+                          "status": "active", "fidelity": 0.94}]).encode("utf-8")
+    _REGISTRY.write_bytes(legacy)
+    reg = client.get("/api/v1/qep/adaptation/registry").json()
+    e = next(x for x in reg["adaptations"] if x["id"] == "ADP-w1737-legacy")
+    assert e["fidelity"] is None and e["status"] == "pattern_seed" and _REGISTRY.read_bytes() == legacy, e
+    _REGISTRY.unlink()
+    src = (root / "agentic_core/api/organism_status.py").read_text(encoding="utf-8")
+    assert len(re.findall(r"organism_context\(advance_atp=False\)", src)) == 3, "a status read advances again"
+
+
+def test_w1730_the_readings_of_28_nov_are_entered_and_every_found_low_row_rides_a_round(client, monkeypatch):
+    """M06's part 2 (W1730; FU-2047, FU-2048, FU-1889 closed; the Owner's rulings of 2026-11-28). The Owner's local
+    session read, on 28 Nov 23:34-23:41 UTC, the Tanzil text licence word for word, alquran.cloud's terms and metadata,
+    the Open Government Licence v3.0, the Open Justice Licence v2.0 and a library catalogue's record of the Pickthall
+    translation. Held, over the answers a person reads:
+    1. the Tanzil row holds the notice in its exact words, with its date and reader, and every Quran answer's credit
+       shows them (the surah and the ayah answers, read whole);
+    2. the layout is not stated by the source and matches the 604-page Madinah layout by measurement: the row says so,
+       each passage's page and juz label says so and is still NOT VERIFIED, and a portion stays labelled not mapped;
+    3. the Pickthall row is current, read at its catalogue: first published 1930, its translator's dates 1875-1936,
+       public domain in the UK and the US stated as those facts, and the translation editions answer gives that basis;
+    4. the OGL v3.0 and OJL v2.0 rows are READ with the words read; the judgment address shape is recorded as read;
+       the solicitor's questions carry the OJL's computational-analysis exclusion (question 11);
+    5. the 17:15 ruling: no open low row not waiting on the Owner is left without a tier, and every open tier-3 row
+       rides or is batched into a round that is in its files (the register's own triage); W1731's three page notices
+       are open, tier 3, batched and carry their dated note."""
+    import importlib.util
+    import json
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parents[1]
+    rows = {r["id"]: r for r in json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))["rows"]}
+    notice = "Tanzil Quran Text\nCopyright (C) 2007-2021 Tanzil Project\nLicense: Creative Commons Attribution 3.0"
+    layout = "layout not stated by the source; matches the 604-page Madinah layout by measurement"
+
+    # 1. the notice, in its exact words, on the row and under every Quran answer
+    t = rows["tanzil-text-licence"]
+    assert (t["notice"], t["notice_read_on"]) == (notice, "2026-11-28") and "local session" in t["notice_read_by"], t
+    assert "CHANGING IT IS NOT ALLOWED" in t["says"] and "character for character" not in t["not_read"], t["not_read"]
+    _w1723_plant(monkeypatch)
+    S = client.get("/api/v1/qep/surah/1")
+    A = client.get("/api/v1/qep/ayah/1/2")
+    assert S.status_code == A.status_code == 200, (S.text[:200], A.text[:200])
+    for ans in (S.json(), A.json()):
+        assert ("its copyright notice: " + notice) in ans["credit"], ans["credit"]
+        assert "its copyright notice is read at that page" not in json.dumps(ans), "the notice is still said as not held"
+
+    # 2. the layout as read: not stated, matched by measurement, still not verified
+    a = rows["alquran-cloud-terms"]
+    assert (a["layout"], a["layout_read_on"]) == (layout, "2026-11-28") and "NOT STATED" in a["says"], a["layout"]
+    assert "an inference by measurement, not the source's statement" in a["says"]
+    import agentic_core.religious_domain.api as _q
+    pj = _q._page_juz()
+    assert pj["layout_verified"] is False and "NOT VERIFIED" in pj["said"] and layout in pj["said"], pj
+    said = json.dumps(A.json())
+    assert layout in said or layout in json.dumps(_q._correspondence("quran-uthmani")), "no passage carries the label"
+    assert _q._portion_mapping({"unit": "juz", "start": 1, "end": 1})["label"] == _q.PORTION_NOT_MAPPED
+
+    # 3. the Pickthall row, read at its catalogue
+    p = rows["pickthall-translation"]
+    assert (p["status"], p["read_on"], p["first_published"]) == ("current", "2026-11-28", 1930), p
+    assert p["page"].startswith("https://") and "1875-1936" in p["says"] and "W1730" in p["read_by"], p
+    for fact in ("public domain in the UK and in the US", "first published in 1930", "31 December 2006",
+                 "31 December 2025", "No legal claim is made beyond these facts"):
+        assert fact in p["licence_basis"], fact
+    eds = client.get("/api/v1/qep/translation/editions")
+    assert eds.status_code == 200 and p["licence_basis"] in json.dumps(eds.json()), eds.text[:300]
+
+    # 4. the two licences, the address shape, the solicitor's question
+    g, o, k = rows["gov-uk-content-reuse"], rows["open-justice-licence"], rows["tna-find-case-law-permission"]
+    assert g["licence_read_on"] == "2026-11-28" and "Open Government Licence v3.0" in g["licence_says"] and (
+        "Contains public sector information licensed under the Open Government Licence v3.0." in g["licence_says"])
+    assert "the licence's own conditions were not read" not in g["licence_says"]
+    assert (o["status"], o["read_on"]) == ("current", "2026-11-28") and o["page"].startswith("https://"), o
+    for words in ("Contains information licensed under the Open Justice - Licence v2.0.",
+                  "computational analysis of the Information (including indexing by search engines)", "not perpetual"):
+        assert words in o["says"], words
+    assert "{court}/{year}/{number}" in k["address_shape"] and k["address_shape_read_on"] == "2026-11-28"
+    jsrc = (root / "agentic_core/legal/judgment.py").read_text(encoding="utf-8")
+    assert "THE ADDRESS SHAPE IS READ" in jsrc and "NOT YET ESTABLISHED: the address shape" not in jsrc
+    work = (root / "docs/business/FORMATION_WORKPACK.md").read_text(encoding="utf-8")
+    sol = work.split("## Questions for a solicitor", 1)[1].split("\n## ", 1)[0]
+    assert sol.count("11. The Open Justice Licence v2.0 excludes") == 1 and "needs the separate licence? [owner decision]" in sol
+    assert sol.index("10. Is the change") < sol.index("11. The Open Justice Licence")
+
+    # 5. the 17:15 ruling over the register
+    spec = importlib.util.spec_from_file_location("_w1730_followups", root / "scripts/followups.py")
+    fmod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fmod)
+    reg = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
+    items = [r for r in reg["items"] if isinstance(r, dict)]
+    left = [r["id"] for r in items if r.get("status") == "open" and r.get("severity") == "low"
+            and r.get("tier") is None and not r.get("owner_gated")]
+    assert left == [], ("an open low row is left with no tier", left)
+    assert fmod.triage_problems(reg) == [], fmod.triage_problems(reg)[:5]
+    for start in ("The synthesis studio says no plain no-model notice", "The forge pipeline says no plain no-model notice",
+                  "The domain tool form says no plain no-model notice"):
+        r = [x for x in items if x.get("title", "").startswith(start)]
+        assert len(r) == 1 and r[0]["status"] == "open" and r[0]["tier"] == 3 and r[0].get("batched_into"), (start, r)
+        assert "W1731 (merged round M06, 2026-11-29): left open" in r[0]["note"], r[0]["note"][-300:]
+    #  review 1: no row W1730 batches rides a merged round that has landed (M10 landed at W1720 after the build), and
+    #  the two reads review 1 found still writing are registered, tier 3 and batched
+    landed = {"M01", "M02", "M03", "M04", "M07", "M09", "M10"}
+    late = [(r["id"], r["batched_into"]["round"]) for r in items if r.get("status") == "open"
+            and (r.get("batched_into") or {}).get("by") == "W1730" and r["batched_into"]["round"] in landed]
+    assert late == [], ("batched into a round that has landed", late)
+    for start, rnd in (("GET /api/v1/evolution/proposals saves the store", "F01"),
+                       ("The Quran reads write their fetch cache on first touch", "M14")):
+        r = [x for x in items if x.get("title", "").startswith(start)]
+        assert len(r) == 1 and r[0]["tier"] == 3 and r[0]["batched_into"]["round"] == rnd, (start, r)

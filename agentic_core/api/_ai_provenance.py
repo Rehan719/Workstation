@@ -29,7 +29,11 @@ _REQUEST_LANGUAGE: "contextvars.ContextVar[str]" = contextvars.ContextVar("ws_re
 #  already sees into this; a token that does not resolve leaves it empty, which is the old behaviour.
 FLOOR_NOTE = ("Composed by the native floor, not by a model: the headings are a structure filled with terms "
               "taken from your input. NO research, legal or clinical analysis, guidance, marking, market data or "
-              "safeguarding assessment was performed - read it as an outline to work from, not as an answer.")
+              "safeguarding assessment was performed - read it as an outline to work from, not as an answer. "
+              #  W1731 (FU-1950) - the floor's own notes, moved out of the text and said here, for a person
+              "It lists the most frequent terms of any attached material rather than analysing the material, "
+              "and it records a chosen realm without writing in its style: a house style is a directive only "
+              "a served model can follow. It frames the request rather than analysing it.")
 
 
 #  W698 (OWNER RULING 2026-10-13) - EVERY ROUTER THAT NAMES A MODEL STATES ITS EVIDENCE LEVEL. Two levels exist

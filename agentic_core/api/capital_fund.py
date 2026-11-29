@@ -298,11 +298,13 @@ def set_aside_reconciliation(user: dict | None = None) -> dict:
 
 # ── Capital Fund ──────────────────────────────────────────────────────────────
 
-def _organism_posture() -> dict:
+def _organism_posture(advance_atp: bool = True) -> dict:
     """Read the living organism's current energy/economic posture (§8) — best-effort, read-only, so the
-    Capital Fund reflects (and is governed by) the living system's state, not a detached ledger."""
+    Capital Fund reflects (and is governed by) the living system's state, not a detached ledger.
+    W1737 (FU-1870) - GET /fund/status passes advance_atp=False: a read advances no simulator; the allocation
+    (a POST that acts) keeps advancing it."""
     try:
-        ctx = biobus.organism_context()
+        ctx = biobus.organism_context(advance_atp=advance_atp)
         # W492 (refutation) - composite_health is a BLEND with a simulated ATP term and, while no circuits
         # are tracked, a defaulted self-healing term. biobus already reports the measured-only figure and
         # per-term basis; dropping them here meant the fund page printed the blend as a measurement.
@@ -403,7 +405,7 @@ async def fund_status(user: dict | None = Depends(get_current_user)):
             "are missing: `allocated` and `utilisation_pct` are both UNDERSTATED and this health "
             "reading is therefore OPTIMISTIC - it may say HEALTHY of a fund that is constrained"
             if fund.get("balances_are_incomplete") else None),
-        "organism": _organism_posture(),
+        "organism": _organism_posture(advance_atp=False),        # W1737 (FU-1870) - a read advances nothing
     }
 
 

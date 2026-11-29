@@ -1108,6 +1108,20 @@ def _form_evidence(prov: Dict[str, Any], served: Optional[str]) -> Dict[str, Any
     return dict(_FORM_NO_LEVEL_STATED)
 
 
+#  W1730 (FU-1826, P3.32) - WHAT A FORM ROW LEAVES OUT OF THE ANSWER'S PROVENANCE, said on the row. The row carries
+#  what served the answer (served_by, is_external, the evidence), its tier (review), the floor's note and how much
+#  material was read; each field below is left out, by name, and the form's own page shows it (reasons per field in
+#  W1730's notes: a run row is a summary kept in a capped history, and these are the form's own detail)
+_FORM_LEFT_OUT_FIELDS = ("quality_assurance", "served_identity", "language_requested", "language_delivered",
+                         "language_basis", "profile_applied", "profile_state", "profile_basis", "model_tokens",
+                         "context_material")
+_FORM_LEFT_OUT = ("This row leaves out the rest of the answer's provenance: the form's own quality assurance "
+                  "(quality_assurance), the model and build that served it (served_identity), the language verdict "
+                  "(language_requested, language_delivered, language_basis), the profile verdict (profile_applied, "
+                  "profile_state, profile_basis), the model's token count (model_tokens) and the context material's "
+                  "figure (context_material). The form's own page shows them.")
+
+
 def _form_served(prov: Any, out: Any = None) -> Dict[str, Any]:
     """W1186 - the row's statement of what served a form. served_by is the provenance's own string ("none" when
     it says no call served it), or None when it names nothing; is_external is the provenance's; the evidence is
@@ -1117,7 +1131,8 @@ def _form_served(prov: Any, out: Any = None) -> Dict[str, Any]:
     provenance's, as DomainTool reads them."""
     prov = prov if isinstance(prov, dict) else {}
     out = out if isinstance(out, dict) else {}
-    carried = {"review": prov.get("review"), "floor_note": out.get("floor_note") or prov.get("floor_note")}
+    carried = {"review": prov.get("review"), "floor_note": out.get("floor_note") or prov.get("floor_note"),
+               "provenance_left_out": _FORM_LEFT_OUT}                          # W1730 (FU-1826)
     sb = prov.get("served_by")
     if isinstance(sb, dict):
         return {**_intel_served(prov), **carried}
@@ -2480,13 +2495,16 @@ _OUTCOME_PHRASE = {
     "withheld": "ran, and everything it composed was withheld — nothing is offered as its output",
     "specified": "composed a design blueprint from the catalogue — nothing was provisioned or activated",
     "narrated": "wrote a scenario narrative from a persona prompt — no simulator or engine ran, nothing was computed",
+    #  W1730 (FU-1829, P3.32) - a form's answer no call served has a word of its own: it is not an engine run, so
+    #  no counter of "produced" counts it, and the phrase is the one W1186's review wrote (it never says one ran)
+    "not_composed": "answered by the form's own route: nothing was composed and no call served it",
 }
 #  W1186 (its review) - two form rows whose shared phrases would be false, stamped in _run_real_resource: a form
 #  the platform's constitutional gate refused was not refused by the form's own rules, and a form's answer that no
 #  call served (its provenance's word "none") ran no engine
 _GATE_REFUSED_PHRASE = ("refused by the platform's constitutional gate before any resource was asked — nothing was "
                         "composed; the gate's reason is in `detail`")
-_FORM_NOT_COMPOSED_PHRASE = "answered by the form's own route: nothing was composed and no call served it"
+_FORM_NOT_COMPOSED_PHRASE = _OUTCOME_PHRASE["not_composed"]       # W1730 - one wording, the outcome's own
 #  W1195b - a resource that is not a form, refused by its own route's rules (the Generator's reading of a reserved
 #  document asked for): it was not refused by "the form's own rules"
 _ROUTE_REFUSED_PHRASE = ("refused by its own route's rules before anything was composed — nothing was produced; "
@@ -2518,6 +2536,13 @@ def _resource_outcome(rid: str, r: Dict[str, Any]) -> str:
         from agentic_core.ai.native.engine import _MARKER as _floor_marker1186
         if str(r.get("output") or "").strip() == _floor_marker1186.strip():
             return "withheld"
+    #  W1730 (FU-1829) - A FORM'S ANSWER NO CALL SERVED is "not_composed", never "produced". Keyed on the row's
+    #  served_by "none" (_FORM_NO_SERVER): it is the provenance's own word, _form_served copies it onto every form
+    #  row and every stored run row keeps served_by (_RUN_ROW_PROVENANCE), while `composed` is not carried onto the
+    #  row; the routes that say "none" (the Law research route's routed answers, the child concern) say composed
+    #  False beside it. Decided per run: a stored row keeps the word it was written with (nothing is rewritten).
+    if rid in _FORM_BY_ID and r.get("served_by") == _FORM_NO_SERVER:
+        return "not_composed"
     calls, failed = r.get("calls") or 0, r.get("failed_calls") or 0
     if calls and failed >= calls:
         return "no_calls_ran"
@@ -2545,18 +2570,17 @@ async def _run_real_resource(rid: str, config: dict, objective: str, domain: str
         r["outcome_phrase"] = ("ran its engine, which encoded nothing: every value it returned is a default, "
                                "not an analysis of this objective")
     # kind_phrase describes the resource; on a failed attempt it must not describe an output
-    r["kind_phrase"] = (_OUTCOME_PHRASE[outcome] if outcome in ("raised", "no_calls_ran", "refused", "withheld")
+    r["kind_phrase"] = (_OUTCOME_PHRASE[outcome] if outcome in ("raised", "no_calls_ran", "refused", "withheld",
+                                                                "not_composed")      # W1730 - no engine is named
                         else _KIND_PHRASE[kind])
     #  W1186 (its review) - as an engine that encoded nothing is not said to have produced its output, a form the
     #  constitutional gate refused is not said to be refused by its own rules, and a form's answer no call served
-    #  is not said to have run an engine. That answer keeps the outcome word "produced" until the row W1186
-    #  registers gives it a word of its own, with the page's count and chip
+    #  is not said to have run an engine. W1730 (FU-1829) gave that answer its own word, "not_composed" (above),
+    #  with the page's count and chip
     if outcome == "refused" and r.get("served_by") == _REFUSAL_GATE:
         r["outcome_phrase"] = r["kind_phrase"] = _GATE_REFUSED_PHRASE
     elif outcome == "refused" and rid not in _FORM_BY_ID:        # W1195b - a route's own refusal, never a form's
         r["outcome_phrase"] = r["kind_phrase"] = _ROUTE_REFUSED_PHRASE
-    elif rid in _FORM_BY_ID and outcome == "produced" and r.get("served_by") == _FORM_NO_SERVER:
-        r["outcome_phrase"] = r["kind_phrase"] = _FORM_NOT_COMPOSED_PHRASE
     r["invocation"] = "in_process"
     if rid in _READ_SIDE_EFFECTS:
         r["side_effect"] = _READ_SIDE_EFFECTS[rid]
@@ -3196,6 +3220,9 @@ async def run_composition(cid: str, req: RunCompositionRequest,
             # come from the run, never 'real-engine' / False by default.
             _calls, _failed = rr.get("calls") or 0, rr.get("failed_calls") or 0
             _ok = not rr.get("error") and not (_calls and _failed >= _calls)
+            #  W1730 review 1 (FU-1829) - a form's answer no call served produced nothing: its fabric row is never
+            #  booked as produced output (operational excellence's produced_rate and the horizon membrane read it)
+            _ok = _ok and rr.get("outcome") != "not_composed"
             #  W829 (FU-1119) - no owner here: the composition_run row books this nest to its entity
             _ro("fabric_resource", f"fabric:{rr['resource']}",
                 served_by=str(rr.get("served_by") or ("real-engine" if _ok and not _calls else "none")),
@@ -3257,13 +3284,13 @@ async def run_composition(cid: str, req: RunCompositionRequest,
     # §7 (W274) — the run itself PERSISTS (compact + capped + atomic): design id/version, what ran,
     # provenance, the QMS verdict, and any plan binding — queryable at GET /compositions/runs.
     try:
-        from agentic_core.config import StoreUnavailable, atomic_write_json, read_json_strict
+        from agentic_core import config as _cfg1734
+        from agentic_core.config import StoreUnavailable, atomic_write_json, store_lock
         _served: Dict[str, int] = {}
         for t in (res.get("trace") or []):
             _served[t.get("served_by", "native")] = _served.get(t.get("served_by", "native"), 0) + 1
         _cr_store = data_path("composition_runs.json")
-        _cr = read_json_strict(_cr_store, list, expect=list)        # W472 (FU-053) — refused, never replaced
-        _cr.append({**_reply_evidence(_served), 
+        _cr_row1734 = {**_reply_evidence(_served), 
             "run_id": run_id, "composition_id": cid, "name": comp["name"],
             "owner_id": comp.get("owner_id"),   # §14 (W324) — runs inherit the design's tenant
             "version": comp.get("version", 1), "objective": objective[:200],
@@ -3308,8 +3335,14 @@ async def run_composition(cid: str, req: RunCompositionRequest,
             "plan_binding": plan_binding,
             "duration_ms": int((time.perf_counter() - _t0) * 1000),
             "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        })
-        atomic_write_json(_cr_store, _cr[-100:])
+        }
+        #  W1734 (FU-1850, P3.30) - THE HISTORY APPEND HOLDS THE STORE'S LOCK across its read and its write, as the
+        #  refused-run path above does: two runs finishing together, in two threads or two processes, each read the
+        #  history and wrote it back, and one row was dropped. The read stays strict (W472: refused, never replaced)
+        with store_lock(_cr_store):
+            _cr = _cfg1734.read_json_strict(_cr_store, list, expect=list)
+            _cr.append(_cr_row1734)
+            atomic_write_json(_cr_store, _cr[-100:])
         run_record = {"persisted": True}
     except Exception as _exc:
         # W472 — the run happened; whether its record was filed is said, never assumed

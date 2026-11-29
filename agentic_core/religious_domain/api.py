@@ -270,6 +270,13 @@ def _numbering() -> dict:
 
 def _page_juz() -> dict:
     row = (_passages.register_rows() or {}).get(_LAYOUT_ROW) or {}
+    #  W1730 (FU-2048; the Owner's local session's reading of 2026-11-28) - the row says what was read of the layout:
+    #  the source states none, and its pages match the 604-page Madinah layout by measurement. Still NOT VERIFIED as a
+    #  statement, so the portions stay labelled not mapped (the Owner's ruling of 2026-11-22)
+    if row.get("layout"):
+        return {"scheme": _PAGE_JUZ, "layout_verified": False, "register_row": _LAYOUT_ROW, "layout": row["layout"],
+                "said": (f"page and juz are numbered {_PAGE_JUZ}; the layout those numbers follow is NOT VERIFIED: "
+                         f"{row['layout']} (register row {_LAYOUT_ROW}, read on {row.get('layout_read_on')})")}
     return {"scheme": _PAGE_JUZ, "layout_verified": False, "register_row": _LAYOUT_ROW,
             "said": (f"page and juz are numbered {_PAGE_JUZ}; the layout those numbers follow is NOT VERIFIED: "
                      f"alquran.cloud's terms and its page and juz metadata have not been re-read for the layout they "

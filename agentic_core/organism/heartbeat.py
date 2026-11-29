@@ -42,7 +42,8 @@ def screen_one_deliverable() -> Dict[str, Any]:
     The rotation mirrors the VSB one deliberately — one per beat by least-recently-screened — so the cost
     per beat is bounded and a fleet is covered over time rather than all at once.
     """
-    from agentic_core.api.deliverables import _load as _dlv_load, _save as _dlv_save
+    #  W1734 (FU-1970) - the re-screen writes only its own keys onto the stored row, under the store's lock
+    from agentic_core.api.deliverables import _load as _dlv_load, update_screening as _dlv_screened
     from agentic_core.api.compliance import screen_compliance
 
     try:
@@ -65,7 +66,7 @@ def screen_one_deliverable() -> Dict[str, Any]:
     if not _text.strip():
         target["last_screened_error"] = ("this deliverable carries no screenable text, so no verdict was "
                                          "produced - which is NOT a clean screen")
-        _dlv_save(rows)
+        _dlv_screened(target, ("last_screened_error",))
         return {"screened": None, "id": target.get("id"), "verdict": None, "deliverables": len(rows),
                 "could_not_run": "the deliverable carries no screenable text",
                 "basis": ("recorded on the deliverable so a reader is not shown a blank where a verdict "
@@ -81,7 +82,7 @@ def screen_one_deliverable() -> Dict[str, Any]:
         f"screened per beat, least-recently-screened first, so a fleet is covered over time - a deliverable "
         f"with no `last_screened` has NOT been reached yet and is not thereby clean.")
     target.pop("last_screened_error", None)
-    _dlv_save(rows)
+    _dlv_screened(target, ("last_screened", "last_screened_verdict", "last_screened_basis", "last_screened_error"))
     return {"screened": target.get("id"), "id": target.get("id"), "verdict": verdict.get("overall"),
             "deliverables": len(rows), "could_not_run": None,
             "basis": target["last_screened_basis"]}

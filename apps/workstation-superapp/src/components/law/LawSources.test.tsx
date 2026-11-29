@@ -92,8 +92,10 @@ describe('the Law page\'s guidance and judgment panels, rendered', () => {
       j.quoted.map(q => `${q.paragraph}. ${q.blocks.join('')}`));
     expect(screen.getByTestId('law-judgment-publisher').textContent).toBe(
       `Publisher: ${j.publisher} · ${j.address} · fetched ${j.fetched_at}`);
+    //  W1730 (M06's part 2), ON PURPOSE: the Open Justice Licence v2.0 was read on 2026-11-28, so its row is current
+    expect(j.licence.licence_text.status).toBe('current');
     expect(screen.getByTestId('law-judgment-licence').textContent).toBe(
-      `${licenceSaid(j.licence)} The licence's own text: not read by this platform (row ${j.licence.licence_text.row}).`);
+      `${licenceSaid(j.licence)} The licence's own text: read (row ${j.licence.licence_text.row}).`);
     expect(screen.getByTestId('law-judgment-fidelity').textContent).toBe(j.fidelity.basis);
     expect(screen.getByTestId('law-judgment-source').textContent).toContain(j.no_index);
   });

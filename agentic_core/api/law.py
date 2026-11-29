@@ -284,6 +284,7 @@ async def legal_research(req: ResearchRequest):
     from agentic_core.api._ai_provenance import no_reply_evidence as _no_reply_evidence874
     from agentic_core.legal import urgent as _urg1165      # W1165 (P5.11 clause 4) - before anything else
     from agentic_core.legal import boundaries as _bnd1167  # W1167 (P5.11 clause 7) - regulated advice is a route
+    from agentic_core.api._ai_provenance import review_said as _review_said1730   # W1730 (FU-1827) - the tier
     _routed874 = _own874(req.question, req.context)
     _bound1167 = _bnd1167.route(req.question, f"{req.context} {req.area_of_law}")
     if _routed874:
@@ -301,9 +302,14 @@ async def legal_research(req: ResearchRequest):
             "own_case_screen": {"recognised": True, "coverage": _cov874},
             #  W1167 (P5.11 clause 7) - a regulated subject's row too, when the question names one
             **({"boundary": _bound1167["boundary"]} if _bound1167 else {}),
+            #  W1730 (FU-1827, P5.15) - the tool's tier of review is said under this answer too, by the one function
+            #  the composed answer takes it by (review_said, through ai_text), with the same tool id ("law_researcher":
+            #  the route's x-review-tool and ai_text's agent agree), as care's child-concern answer does. Nothing
+            #  composed it, so no call served it; nothing else it says or routes to changes.
             "ai_provenance": {"served_by": "none", "is_external": False, "routed_by": "own_case_screen",
                               "composed": False, **_no_reply_evidence874(),
-                              "basis": "no model and no floor composed this: the question was routed before anything ran"},
+                              "basis": "no model and no floor composed this: the question was routed before anything ran",
+                              "review": _review_said1730("law_researcher")},
             "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "disclaimer": ("Not answered: a question about a person's own case is routed to people. Nothing here is "
                            "legal advice."),
@@ -328,7 +334,8 @@ async def legal_research(req: ResearchRequest):
             "ai_provenance": {"served_by": "none", "is_external": False, "routed_by": "boundary_screen",
                               "composed": False, **_no_reply_evidence874(),
                               "basis": ("no model and no floor composed this: the question names a subject that is "
-                                        "regulated advice, and was routed before anything ran")},
+                                        "regulated advice, and was routed before anything ran"),
+                              "review": _review_said1730("law_researcher")},      # W1730 (FU-1827) - the tier
             "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "disclaimer": ("Not answered: a question on a subject that is regulated advice is routed to an "
                            "authorised person. Nothing here is legal advice."),

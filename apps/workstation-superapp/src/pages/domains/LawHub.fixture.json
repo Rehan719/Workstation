@@ -937,7 +937,7 @@
     ]
    }
   ],
-  "research_id": "e3371e823d",
+  "research_id": "6be6e62dc0",
   "question": "How do I apply for indefinite leave to remain?",
   "jurisdiction": "England & Wales",
   "area_of_law": "general",
@@ -1152,9 +1152,22 @@
    "evidence_level": null,
    "evidence_level_number": null,
    "evidence_basis": "NOT SERVED: no resource gave a reply for this - nothing was asked, or what was asked did not answer - so there is no behaviour to state and it carries no level",
-   "basis": "no model and no floor composed this: the question names a subject that is regulated advice, and was routed before anything ran"
+   "basis": "no model and no floor composed this: the question names a subject that is regulated advice, and was routed before anything ran",
+   "review": {
+    "tier": "unreviewed",
+    "label": "Unreviewed",
+    "known": true,
+    "records_counted": 0,
+    "records_not_counted": 0,
+    "of_tiers": [
+     "Checked by rule",
+     "Reviewed by Workstation's specialist agent",
+     "Signed by a qualified person"
+    ],
+    "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+   }
   },
-  "generated_at": "2026-11-20T22:56:02Z",
+  "generated_at": "2026-11-29T02:38:41Z",
   "disclaimer": "Not answered: a question on a subject that is regulated advice is routed to an authorised person. Nothing here is legal advice."
  },
  "checklists": {

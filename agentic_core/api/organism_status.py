@@ -383,7 +383,7 @@ async def organism_status():
     Full unified IDBO organism status — all systems, all metrics.
     The definitive health surface for the living digital organisation.
     """
-    ctx = biobus.organism_context()
+    ctx = biobus.organism_context(advance_atp=False)  # W1737 (FU-1870) - a read advances no simulator
     ns = nervous.status()
     imm = immune.status()
     sh = self_healer.status()
@@ -510,7 +510,7 @@ async def health_summary():
     so this route pitched the undisclosed blend "for operational decision-making". It also 500'd
     (KeyError) on biobus's degraded fallback — at exactly the moment the organism was least
     healthy."""
-    ctx = biobus.organism_context()
+    ctx = biobus.organism_context(advance_atp=False)  # W1737 (FU-1870) - a read advances no simulator
     rec = ctx.get("recommended") or {}
     circ = ctx.get("circadian") or {}
     return {
@@ -561,7 +561,7 @@ async def lifecycle_status():
     """Concept→commercialise pipeline state across all projects and VSBs."""
     lifecycle = _lifecycle_state()
     vsb = _vsb_state()
-    ctx = biobus.organism_context()
+    ctx = biobus.organism_context(advance_atp=False)  # W1737 (FU-1870) - a read advances no simulator
 
     # W438 — the old "farthest_stage" was a fixed append order presented as a pipeline position:
     # it minted a 9th lifecycle vocabulary (folding VSB existence into the project pipeline), so an

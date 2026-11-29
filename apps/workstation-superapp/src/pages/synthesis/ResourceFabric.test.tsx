@@ -16,13 +16,21 @@
 // composition of five resources, which runs one stage at a time. Two simulate answers are served here, captured from
 // the live route on a fresh store: five sequential resources, and a composition holding the org cascade with
 // csuite_roles CSO,CFO,CTO. The cascade's grant is read from the capture, since it is the organism's at capture time.
-import { fireEvent, render, screen, within } from '@testing-library/react';
+//
+// W1730 (FU-1826, FU-1828, FU-1829) - and a run's form rows, from ResourceFabric.forms.fixture.json (captured by the
+// scratchpad's w1730_capture.py from the run route on a fresh store, on the floor): a composition of the Law research
+// form asked an own-case question, the child-concern form, the fiqh research form the constitutional gate refuses and
+// the science hypothesis form the floor composes. Under each form row the page draws the answer's tier and the floor's
+// note in the server's words; an answer no call composed has its own count and chip, never the green "ran"; the gate's
+// refusal wears the gate's badge, never "in-house".
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import captured from './ResourceFabric.fixture.json';
 import refused from './ResourceFabric.refusals.fixture.json';
+import forms from './ResourceFabric.forms.fixture.json';
 import { ResourceFabric } from './ResourceFabric';
 
 type Comp = (typeof captured.compositions.compositions)[number];
@@ -213,5 +221,65 @@ describe('ResourceFabric, each saved composition\'s lifecycle, rendered', () => 
     expect(await screen.findByText(refused.retire_refused.body.detail)).toBeTruthy();
     expect(screen.getByText('Run on the native swarm (§6)')).toBeTruthy();
     expect(screen.getByTestId(`comp-run-${live.id}`)).toBeTruthy();
+  });
+});
+
+describe('ResourceFabric, a run\'s domain-form rows (W1730), rendered', () => {
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  type Row = (typeof forms.run.real_resource_runs)[number];
+  const rows = forms.run.real_resource_runs as Row[];
+  const row = (id: string) => rows.find(r => r.resource === id)!;
+
+  async function ran() {
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      const reply = (status: number, body: unknown) => ({ ok: status < 400, status, json: async () => body });
+      if (init?.method === 'POST' && url.endsWith('/run')) return reply(200, forms.run);
+      if (url === '/api/v1/resources/compositions') return reply(200, forms.compositions);
+      if (url.startsWith('/api/v1/resources/compositions/runs')) return reply(200, { runs: [], listing_is_incomplete: false });
+      if (url.startsWith('/api/v1/resources?')) return reply(200, forms.resources);
+      if (url === '/api/v1/resources/cell/availability') return reply(200, forms.cell_availability);
+      if (url === '/api/v1/resources/specifications') return reply(200, forms.specifications);
+      return reply(200, {});
+    }));
+    mount();
+    const comp = forms.compositions.compositions[0];
+    fireEvent.click(await screen.findByTestId(`comp-run-${comp.id}`));
+    fireEvent.click(screen.getByRole('button', { name: /Run pipeline/ }));
+    await waitFor(() => expect(screen.getByTestId('real-runs-heading').textContent).toContain('composed resource'));
+  }
+
+  it('an answer no call composed has its own chip and count, never the green "ran"', async () => {
+    await ran();
+    for (const id of ['form_law_research', 'form_care_safeguarding']) {
+      expect(row(id).outcome).toBe('not_composed');
+      await waitFor(() => expect(screen.getByTestId(`run-kind-${id}`).textContent).toBe('not composed · no call served it'));
+      expect(screen.getByTestId(`run-kind-${id}`).className).not.toContain('emerald');
+    }
+    const heading = screen.getByTestId('real-runs-heading').textContent ?? '';
+    expect(heading).toContain('2 answered by a form\'s own route (nothing composed)');
+    expect(heading).toContain('1 ran an engine');
+    expect(screen.getByTestId('run-kind-form_sci_hypothesis').textContent).toBe('ran');
+  });
+
+  it('under each form row the answer\'s tier and the floor\'s note are drawn in the server\'s words', async () => {
+    await ran();
+    for (const r of rows) {
+      const review = r.review as { label: string; basis?: string };
+      await waitFor(() => expect(screen.getByTestId(`run-review-${r.resource}`).textContent).toContain(review.label));
+      if (review.basis) expect(screen.getByTestId(`run-review-${r.resource}`).textContent).toContain(review.basis);
+      expect(screen.getByTestId(`run-left-out-${r.resource}`).textContent).toBe(r.provenance_left_out);
+    }
+    const sci = row('form_sci_hypothesis');
+    expect(sci.floor_note).toBeTruthy();
+    expect(screen.getByTestId('run-floor-note-form_sci_hypothesis').textContent).toBe(sci.floor_note);
+    expect(screen.queryByTestId('run-floor-note-form_law_research')).toBeNull();
+  });
+
+  it('a refusal by the constitutional gate wears the gate\'s badge, never "in-house"', async () => {
+    await ran();
+    expect(row('form_rel_fiqh_research').served_by).toBe('constitutional_policy_gate');
+    await waitFor(() => expect(screen.getAllByText("refused by the platform's constitutional gate").length).toBeGreaterThan(0));
+    expect(screen.queryByText(/in-house · constitutional_policy_gate/)).toBeNull();
   });
 });

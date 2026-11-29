@@ -263,7 +263,7 @@
   "language": "cy",
   "status": 200,
   "body": {
-   "plan_id": "31c359faa6",
+   "plan_id": "187ffdd702",
    "setting": "community",
    "duration_weeks": 4,
    "care_plan": "_[Workstation native structured engine — owned, no external dependency]_\n\n## My Goals\nNative structured frame for 'My Goals' over: w1104 help with meals (domain: care). The list below is the request's most frequent terms, not findings about them.\n- help\n- meals\n\n## My Strengths and Support Network\nNative structured frame for 'My Strengths and Support Network' over: w1104 help with meals (domain: care). The list below is the request's most frequent terms, not findings about them.\n- help\n- meals\n\n## What I Need Help With\nNative structured frame for 'What I Need Help With' over: w1104 help with meals (domain: care). The list below is the request's most frequent terms, not findings about them.\n- help\n- meals\n\n## Questions for a Professional\nNative structured frame for 'Questions for a Professional' over: w1104 help with meals (domain: care). The list below is the request's most frequent terms, not findings about them.\n- help\n- meals\n\n## Review Schedule\nNative structured frame for 'Review Schedule' over: w1104 help with meals (domain: care). The list below is the request's most frequent terms, not findings about them.\n- help\n- meals\n\n_A DRAFT ORGANISER of what was supplied - not a care plan, and reviewed by nobody. It says nothing about medicines and doses, risk management, consent and capacity or what to do in a crisis: those are for a qualified professional who knows the person._",
@@ -318,7 +318,7 @@
      ],
      "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
     },
-    "floor_note": "Composed by the native floor, not by a model: the headings are a structure filled with terms taken from your input. NO research, legal or clinical analysis, guidance, marking, market data or safeguarding assessment was performed - read it as an outline to work from, not as an answer.",
+    "floor_note": "Composed by the native floor, not by a model: the headings are a structure filled with terms taken from your input. NO research, legal or clinical analysis, guidance, marking, market data or safeguarding assessment was performed - read it as an outline to work from, not as an answer. It lists the most frequent terms of any attached material rather than analysing the material, and it records a chosen realm without writing in its style: a house style is a directive only a served model can follow. It frames the request rather than analysing it.",
     "quality_assurance": {
      "qms_gate_passed": null,
      "qms_basis": "not assessable — floor-served: the deterministic floor emits the requested headings, so coverage cannot fail by construction and the stub regex never matches its vocabulary; no instrument here can say whether this content is good",
@@ -328,9 +328,10 @@
      "compliance_basis": "keyword and vocabulary screens plus the ethical dimensions. A screen can refuse and can escalate; it cannot clear — so only a row with coverage 'engine' can carry a pass, and `coverage_gaps` names every area nothing here assessed — NOTHING here assessed this subject, so the overall is 'review' and no part of it may be reported as compliant",
      "compliance_echo_only": false,
      "quality_record_hash": "88522dc594f5f6f35388b54d9e0df96b45f5247721de7386340e90bd20bd7371fe4127f572818f5365f00b8f44cf68a4e4a24e84aa2d9e6c49ab3add0a5bae5b"
-    }
+    },
+    "kept_in": "nothing was declared, so no call of this request was sent outside the platform: its domain is care, and care and health material is not sent outside the platform. It was served on the platform; nothing was refused"
    },
-   "generated_at": "2026-11-15T23:47:37Z",
+   "generated_at": "2026-11-29T02:38:35Z",
    "disclaimer": "Composed by the native floor, not by a model: a structured frame, with nothing generated, reasoned or interpreted by AI. It must be reviewed and validated by a qualified healthcare professional before use."
   }
  },
@@ -350,7 +351,7 @@
   "language": "en-GB",
   "status": 200,
   "body": {
-   "plan_id": "803d6a7475",
+   "plan_id": "e5478f1e8b",
    "setting": "community",
    "duration_weeks": 4,
    "care_plan": "_[Workstation native structured engine — owned, no external dependency]_\n\n## My Goals\nNative structured frame for 'My Goals' over: w1104 attends a gambling support group on Tuesdays (domain: care). The list below is the request's most frequent terms, not findings about them.\n- attends gambling\n- gambling support\n- group tuesdays\n- support group\n\n## My Strengths and Support Network\nNative structured frame for 'My Strengths and Support Network' over: w1104 attends a gambling support group on Tuesdays (domain: care). The list below is the request's most frequent terms, not findings about them.\n- attends gambling\n- gambling support\n- group tuesdays\n- support group\n\n## What I Need Help With\nNative structured frame for 'What I Need Help With' over: w1104 attends a gambling support group on Tuesdays (domain: care). The list below is the request's most frequent terms, not findings about them.\n- attends gambling\n- gambling support\n- group tuesdays\n- support group\n\n## Questions for a Professional\nNative structured frame for 'Questions for a Professional' over: w1104 attends a gambling support group on Tuesdays (domain: care). The list below is the request's most frequent terms, not findings about them.\n- attends gambling\n- gambling support\n- group tuesdays\n- support group\n\n## Review Schedule\nNative structured frame for 'Review Schedule' over: w1104 attends a gambling support group on Tuesdays (domain: care). The list below is the request's most frequent terms, not findings about them.\n- attends gambling\n- gambling support\n- group tuesdays\n- support group\n\n_A DRAFT ORGANISER of what was supplied - not a care plan, and reviewed by nobody. It says nothing about medicines and doses, risk management, consent and capacity or what to do in a crisis: those are for a qualified professional who knows the person._",
@@ -405,7 +406,7 @@
      ],
      "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
     },
-    "floor_note": "Composed by the native floor, not by a model: the headings are a structure filled with terms taken from your input. NO research, legal or clinical analysis, guidance, marking, market data or safeguarding assessment was performed - read it as an outline to work from, not as an answer.",
+    "floor_note": "Composed by the native floor, not by a model: the headings are a structure filled with terms taken from your input. NO research, legal or clinical analysis, guidance, marking, market data or safeguarding assessment was performed - read it as an outline to work from, not as an answer. It lists the most frequent terms of any attached material rather than analysing the material, and it records a chosen realm without writing in its style: a house style is a directive only a served model can follow. It frames the request rather than analysing it.",
     "quality_assurance": {
      "qms_gate_passed": null,
      "qms_basis": "not assessable — floor-served: the deterministic floor emits the requested headings, so coverage cannot fail by construction and the stub regex never matches its vocabulary; no instrument here can say whether this content is good",
@@ -415,9 +416,10 @@
      "compliance_basis": "REVIEW, not a finding about generated content: the terms the screen matched are in the text you wrote, which the native floor repeated; with your words taken out, what the platform itself composed does not match. Nothing here was cleared - a word list can flag, never clear.",
      "compliance_echo_only": true,
      "quality_record_hash": "4e46615a6ca277991d145e42f7c7474bc25dfb710b6dc38006d343456824cfc16337206524e4354dd6b08dbc36e06c6b806c6e69304ca0e17704928c0ab228ac"
-    }
+    },
+    "kept_in": "nothing was declared, so no call of this request was sent outside the platform: its domain is care, and care and health material is not sent outside the platform. It was served on the platform; nothing was refused"
    },
-   "generated_at": "2026-11-15T23:47:37Z",
+   "generated_at": "2026-11-29T02:38:35Z",
    "disclaimer": "Composed by the native floor, not by a model: a structured frame, with nothing generated, reasoned or interpreted by AI. It must be reviewed and validated by a qualified healthcare professional before use."
   }
  }

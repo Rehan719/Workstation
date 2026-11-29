@@ -21443,7 +21443,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "it is a fault of the build job, and the stall of the parallel suite already sits on this item"
+      "slot_source": "it is a fault of the build job, and the stall of the parallel suite already sits on this item",
+      "tier": 3,
+      "batched_into": {
+        "round": "M21",
+        "file": ".github/workflows/spine.yml",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-1072",
@@ -21461,7 +21468,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "it is a stall of the suite, and the parallel suite's stall already sits on this item"
+      "slot_source": "it is a stall of the suite, and the parallel suite's stall already sits on this item",
+      "tier": 3,
+      "batched_into": {
+        "round": "M33",
+        "file": "agentic_core/organism/heartbeat.py",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-1073",
@@ -21604,7 +21618,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "chartered with the item in this round; it is the item's third clause"
+      "slot_source": "chartered with the item in this round; it is the item's third clause",
+      "tier": 3,
+      "batched_into": {
+        "round": "M14",
+        "file": "docs/SOURCES.json",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-1080",
@@ -26879,7 +26900,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P5.15: what the cloud can still do for it once FU-1054 waits on the Owner's machine (FU-1054's plan, W1184)"
+      "slot_source": "P5.15: what the cloud can still do for it once FU-1054 waits on the Owner's machine (FU-1054's plan, W1184)",
+      "tier": 3,
+      "batched_into": {
+        "round": "M16",
+        "file": "agentic_core/api/care_reviewer.py",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-1823",
@@ -26919,7 +26947,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P5.13: in Care the first line is the route to a person (W676, which typed the emergency line as the first thing a person reporting a safeguarding concern reads)"
+      "slot_source": "P5.13: in Care the first line is the route to a person (W676, which typed the emergency line as the first thing a person reporting a safeguarding concern reads)",
+      "tier": 3,
+      "batched_into": {
+        "round": "M13",
+        "file": "apps/workstation-superapp/src/components/DomainTool.tsx",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-1825",
@@ -26954,10 +26989,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P3.32",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1730",
       "note": "",
-      "slot_source": "P3.32: the same item as FU-1825, which this row follows on from"
+      "slot_source": "P3.32: the same item as FU-1825, which this row follows on from",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The fabric page draws a form's answer without its tier or the floor's note, and the form row drops the rest of what the answer's provenance says\". Built in W1730 (merged round M06, with W1731, W1734 and W1737; 2026-11-29; it carries V45's W1511): under each form row's output the fabric page draws the answer's tier of review (its label and basis) and the floor's note, in the server's words, and every form row carries one sentence naming each provenance field it leaves out (quality_assurance, served_identity, the language and profile verdicts, model_tokens, context_material) and that the form's own page shows them. Held by test_w1730_a_form_answer_says_its_tier_on_the_fabric_page_and_one_no_call_composed_is_not_an_engine_run and ResourceFabric.test.tsx, from answers captured at the run route (ResourceFabric.forms.fixture.json).",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1827",
@@ -26971,10 +27010,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.15",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1730",
       "note": "",
-      "slot_source": "P5.15: the tier said under every domain answer (W688, the review cell's first clause), as FU-1823 was for the Care child-concern answer"
+      "slot_source": "P5.15: the tier said under every domain answer (W688, the review cell's first clause), as FU-1823 was for the Care child-concern answer",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The Law research route's answers routed before anything composes carry no tier of review\". Built in W1730 (merged round M06, 2026-11-29): the own-case and the regulated-advice answers of POST /api/v1/law/research carry review_said(\"law_researcher\"), the tool id the composed answer's tier is said by; nothing else in either answer changed, nothing composes and the urgent routes are still first. Held by test_w1730_a_form_answer_says_its_tier_on_the_fabric_page_and_one_no_call_composed_is_not_an_engine_run, and test_w1186's pin moved on purpose.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1828",
@@ -26990,10 +27033,21 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P3.32",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1730",
       "note": "",
-      "slot_source": "P3.32: beside FU-1826, the fabric page's other open row"
+      "slot_source": "P3.32: beside FU-1826, the fabric page's other open row",
+      "tier": 3,
+      "batched_into": {
+        "round": "W1730",
+        "file": "apps/workstation-superapp/src/lib/api.ts",
+        "by": "W1730",
+        "on": "2026-11-29"
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The fabric page and the domain pages draw a refusal by the constitutional gate with the in-house badge: provenanceBadge has no arm for the gate\". Built in W1730 (merged round M06, 2026-11-29): provenanceBadge names the platform's constitutional gate and claims no model, in an arm before the emerald one; every page that shares the helper changes with it. Held by test_w1730_a_form_answer_says_its_tier_on_the_fabric_page_and_one_no_call_composed_is_not_an_engine_run, ResourceFabric.test.tsx and DomainTool.test.tsx (the fiqh route's own refusal, captured).",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1829",
@@ -27008,10 +27062,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P3.32",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1730",
       "note": "",
-      "slot_source": "P3.32: beside FU-1826, the fabric page's other open row"
+      "slot_source": "P3.32: beside FU-1826, the fabric page's other open row",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A form answer no call composed is counted as an engine run: its outcome word is produced, and the fabric page counts it under 'ran an engine' with the 'ran' chip\". Built in W1730 (merged round M06, 2026-11-29): a form row whose served_by is \"none\" has the outcome word not_composed (its phrase W1186's wording, which never says an engine ran), kept on the stored run row and the plan binding's review; no \"produced\" counter counts it; the fabric page gives it its own count and chip before the emerald one. A row stored earlier keeps its word. Held by test_w1730_a_form_answer_says_its_tier_on_the_fabric_page_and_one_no_call_composed_is_not_an_engine_run and ResourceFabric.test.tsx.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1830",
@@ -27028,7 +27086,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P5.15: clause 3, the reviewer's rates; the Owner's ruling of 2026-11-21 on a case flagged for more than its own reason (W1187)"
+      "slot_source": "P5.15: clause 3, the reviewer's rates; the Owner's ruling of 2026-11-21 on a case flagged for more than its own reason (W1187)",
+      "tier": 3,
+      "batched_into": {
+        "round": "M16",
+        "file": "agentic_core/api/_review_calibration.py",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-1831",
@@ -27388,7 +27453,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P3.30, as FU-1103 (W772) and FU-1121 (W847) were"
+      "slot_source": "P3.30, as FU-1103 (W772) and FU-1121 (W847) were",
+      "tier": 3,
+      "batched_into": {
+        "round": "M18",
+        "file": "agentic_core/ai/gateway.py",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-1849",
@@ -27407,7 +27479,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P3.30: the run history's, the Learning Loop's and the work budget's own sentences, restated"
+      "slot_source": "P3.30: the run history's, the Learning Loop's and the work budget's own sentences, restated",
+      "tier": 3,
+      "batched_into": {
+        "round": "M17",
+        "file": "agentic_core/api/resource_fabric.py",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-1850",
@@ -27421,10 +27500,21 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P3.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1730",
       "note": "",
-      "slot_source": "P3.30 for this site; the same class in other files is a P5.10 row"
+      "slot_source": "P3.30 for this site; the same class in other files is a P5.10 row",
+      "tier": 3,
+      "batched_into": {
+        "round": "W1730",
+        "file": "agentic_core/api/resource_fabric.py",
+        "by": "W1730",
+        "on": "2026-11-29"
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The completed composition run's history row is written by a read-modify-write of composition_runs.json without the store's lock, so two runs finishing together in two processes or threads can drop one\". Built in W1734 (merged round M06, 2026-11-29): the run route's history append holds the composition-runs store's lock across its strict read and its write, as the refused path does. Held by test_w1734_the_deliverables_store_is_read_whole_or_refused_locked_capped_per_owner_and_no_signed_version_is_dropped (two runs at once, the first's read held open).",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1851",
@@ -27503,7 +27593,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P3.30, tier 3, as FU-1125 (W779) and FU-1158 (W792) were"
+      "slot_source": "P3.30, tier 3, as FU-1125 (W779) and FU-1158 (W792) were",
+      "tier": 3,
+      "batched_into": {
+        "round": "M23",
+        "file": "docs/NATIVE_PRIMITIVE_DEFECT_LEDGER.md",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-1855",
@@ -27564,7 +27661,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P2.41 and P4.5 share one guard; this half is the work budget's readers"
+      "slot_source": "P2.41 and P4.5 share one guard; this half is the work budget's readers",
+      "tier": 3,
+      "batched_into": {
+        "round": "M08",
+        "file": "agentic_core/molecular/work_budget.py",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-1858",
@@ -27809,10 +27913,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1730",
       "note": "2026-11-28, W1712 (merged round M02): three of the reads named here write nothing now and compose nothing: GET /api/v1/qep/adaptation/registry answers the migrated registry from memory and saves nothing; GET /api/v1/cca/impact/{cca_id} answers the change's stored assessment (a POST to /api/v1/cca/{cca_id}/impact composes it; the GET no longer reads organism_context, so it no longer advances the simulator); and GET /api/v1/intelligence/forecasts (not named here) answers the stored forecast, which a POST composes. The other reads this row names, and the census at the mechanism, are not built: the row stays open.",
-      "slot_source": "P5.10 clause 1"
+      "slot_source": "P5.10 clause 1",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No census holds a read to writing nothing: a reader is refused by method alone, six reads advance the energy simulator, one rewrites its store and two run a model\". Built in W1737 (merged round M06, 2026-11-29; it carries V44's W1220 and W1221): scripts/read_census.py calls every mounted GET and every declared preview on a fresh root, as nobody and as a reader, against docs/READ_CENSUS.json; the five reads that advanced the simulator read it without advancing; the status read of the federation mesh, found by the first walk, writes nothing to the event chain. The two model reads and the registry save were W1712's and are found clean. Held by test_w1737_no_reading_route_writes_and_no_declared_preview_saves_as_nobody_or_as_a_reader.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1871",
@@ -28169,7 +28277,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P5.19 clause 4"
+      "slot_source": "P5.19 clause 4",
+      "tier": 3,
+      "batched_into": {
+        "round": "M17",
+        "file": "agentic_core/api/integration_surface.py",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-1889",
@@ -28184,10 +28299,21 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1730",
       "note": "W1722 (2026-11-28): the tree half is built - docs/SOURCES.json row pickthall-translation (named_not_read, the platform's own reading stated as the platform's), the route's licence basis read from the row with no copy in code, and both translation answers name the row and its status (test_w1722). OPEN, waiting on OUTSIDE READING: a library catalogue's record of the 1930 first publication and a record of the translator's death in 1936. This session's network reached no catalogue (each refused at the network's proxy); a session that can reach one, or the Owner's local session, reads both, enters page, read_on and read_by on the row, sets it current, and closes this row.",
-      "slot_source": "P5.17 clause 6 (every source a row with its terms); it bears on P5.20's translations too"
+      "slot_source": "P5.17 clause 6 (every source a row with its terms); it bears on P5.20's translations too",
+      "tier": 3,
+      "batched_into": {
+        "round": "W1730",
+        "file": "docs/SOURCES.json",
+        "by": "W1730",
+        "on": "2026-11-29"
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The Pickthall translation the Quran platform serves has no row in the register of sources: its public-domain basis is written only in the route's own code\". Closed in M06's part 2 (W1730, 2026-11-29) on the Owner's local session's reading of a library catalogue (Jisc Library Hub Discover) on 28 Nov: row pickthall-translation is current, the work first published in 1930 and its translator's dates 1875-1936; public domain in the UK (life plus 70 ended 31 December 2006) and in the US (95 years from a 1930 publication ended 31 December 2025), stated as these facts with their source and no legal claim beyond them. W1722 built the tree half. Held by test_w1730_the_readings_of_28_nov_are_entered_and_every_found_low_row_rides_a_round.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1890",
@@ -28365,7 +28491,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P5.15: clause 4, a review is a different checklist over the sources; FU-1821's last sentence (W1195c)"
+      "slot_source": "P5.15: clause 4, a review is a different checklist over the sources; FU-1821's last sentence (W1195c)",
+      "tier": 3,
+      "batched_into": {
+        "round": "M16",
+        "file": "agentic_core/api/review_cell.py",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-1899",
@@ -28385,7 +28518,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P5.15: clause 3, an agent's rates are shown beside its reviews, and clause 2's record; the governance Review tab is where its reviews are listed and recorded (W1195c)"
+      "slot_source": "P5.15: clause 3, an agent's rates are shown beside its reviews, and clause 2's record; the governance Review tab is where its reviews are listed and recorded (W1195c)",
+      "tier": 3,
+      "batched_into": {
+        "round": "M16",
+        "file": "apps/workstation-superapp/src/pages/governance/ReviewRecords.tsx",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-1900",
@@ -28403,7 +28543,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P5.13 clause 1: every catalogue entry, rule and prompt that names an authority points at a row of the register (W1195d)"
+      "slot_source": "P5.13 clause 1: every catalogue entry, rule and prompt that names an authority points at a row of the register (W1195d)",
+      "tier": 3,
+      "batched_into": {
+        "round": "M12",
+        "file": "agentic_core/api/care.py",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-1901",
@@ -28420,7 +28567,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P5.22's hold, which PLAN NOW says since W1200; the page's file is routed to no item"
+      "slot_source": "P5.22's hold, which PLAN NOW says since W1200; the page's file is routed to no item",
+      "tier": 3,
+      "batched_into": {
+        "round": "M39",
+        "file": "apps/workstation-superapp/src/pages/TransformationDashboard.tsx",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-1902",
@@ -28901,7 +29055,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a first-release round of P5.17, the Quran platform's item; no route claims the Quran platform's files"
+      "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a first-release round of P5.17, the Quran platform's item; no route claims the Quran platform's files",
+      "tier": 3,
+      "batched_into": {
+        "round": "M14",
+        "file": "apps/workstation-superapp/src/components/QEPStudio.tsx",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-1926",
@@ -28919,7 +29080,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a first-release round of P5.17, the Quran platform's item; no route claims the Quran platform's files"
+      "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a first-release round of P5.17, the Quran platform's item; no route claims the Quran platform's files",
+      "tier": 3,
+      "batched_into": {
+        "round": "M14",
+        "file": "apps/workstation-superapp/src/components/QEPStudio.tsx",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-1927",
@@ -28936,7 +29104,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a first-release round of P5.17, the Quran platform's item; no route claims the Quran platform's files"
+      "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a first-release round of P5.17, the Quran platform's item; no route claims the Quran platform's files",
+      "tier": 3,
+      "batched_into": {
+        "round": "M14",
+        "file": "agentic_core/religious_domain/api.py",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-1928",
@@ -28953,7 +29128,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a first-release round of P5.17, the Quran platform's item; no route claims the Quran platform's files"
+      "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a first-release round of P5.17, the Quran platform's item; no route claims the Quran platform's files",
+      "tier": 3,
+      "batched_into": {
+        "round": "M14",
+        "file": "agentic_core/religious_domain/api.py",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-1929",
@@ -29030,7 +29212,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a later item of the restart, not first release; no route claims the Quran platform's files"
+      "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a later item of the restart, not first release; no route claims the Quran platform's files",
+      "tier": 3,
+      "batched_into": {
+        "round": "M14",
+        "file": "agentic_core/api/scholar_review.py",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-1933",
@@ -29047,7 +29236,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a later item of the restart, not first release; no route claims the Quran platform's files"
+      "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a later item of the restart, not first release; no route claims the Quran platform's files",
+      "tier": 3,
+      "batched_into": {
+        "round": "M29",
+        "file": "apps/workstation-superapp/src/pages/Settings.tsx",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-1934",
@@ -29064,7 +29260,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a later item of the restart, not first release; no route claims the Quran platform's files"
+      "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a later item of the restart, not first release; no route claims the Quran platform's files",
+      "tier": 3,
+      "batched_into": {
+        "round": "M14",
+        "file": "agentic_core/religious_domain/api.py",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-1935",
@@ -29081,7 +29284,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "OWNER RULING 2026-11-22 (W1236, the QEP restart): adult private reflection is admitted as a plan item after FU-1838; until it is chartered this row on P5.17, the Quran platform's item, holds it"
+      "slot_source": "OWNER RULING 2026-11-22 (W1236, the QEP restart): adult private reflection is admitted as a plan item after FU-1838; until it is chartered this row on P5.17, the Quran platform's item, holds it",
+      "tier": 3,
+      "batched_into": {
+        "round": "M14",
+        "file": "agentic_core/religious_domain/api.py",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-1936",
@@ -29098,7 +29308,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a later item of the restart, not first release; no route claims the Quran platform's files"
+      "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a later item of the restart, not first release; no route claims the Quran platform's files",
+      "tier": 3,
+      "batched_into": {
+        "round": "M14",
+        "file": "agentic_core/religious_domain/api.py",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-1937",
@@ -29136,8 +29353,15 @@
       "slot": "P4.2",
       "status": "open",
       "closed_by": null,
-      "note": "",
-      "slot_source": "P4.2, the Owner's ruling of 2026-11-22 (W1242): what an invited person meets on a server with no model, and what a journey's calls may carry out, are settled before the invited stage opens"
+      "note": "W1731 (merged round M06, 2026-11-29): left open, as W1731's brief allows for these three when the day runs out. The floor's notes and the lens names (FU-1950) are built; this page's plain no-model notice, said first and folding what the fallback produced as Genesis does since W1242b, is not. Given tier 3 under the Owner's 17:15 ruling and batched into the round that builds its file.",
+      "slot_source": "P4.2, the Owner's ruling of 2026-11-22 (W1242): what an invited person meets on a server with no model, and what a journey's calls may carry out, are settled before the invited stage opens",
+      "tier": 3,
+      "batched_into": {
+        "round": "F01",
+        "file": "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-1939",
@@ -29153,8 +29377,15 @@
       "slot": "P4.2",
       "status": "open",
       "closed_by": null,
-      "note": "",
-      "slot_source": "P4.2, the Owner's ruling of 2026-11-22 (W1242): what an invited person meets on a server with no model, and what a journey's calls may carry out, are settled before the invited stage opens"
+      "note": "W1731 (merged round M06, 2026-11-29): left open, as W1731's brief allows for these three when the day runs out. The floor's notes and the lens names (FU-1950) are built; this page's plain no-model notice, said first and folding what the fallback produced as Genesis does since W1242b, is not. Given tier 3 under the Owner's 17:15 ruling and batched into the round that builds its file.",
+      "slot_source": "P4.2, the Owner's ruling of 2026-11-22 (W1242): what an invited person meets on a server with no model, and what a journey's calls may carry out, are settled before the invited stage opens",
+      "tier": 3,
+      "batched_into": {
+        "round": "F01",
+        "file": "apps/workstation-superapp/src/pages/developers/ForgePipeline.tsx",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-1940",
@@ -29170,8 +29401,15 @@
       "slot": "P4.2",
       "status": "open",
       "closed_by": null,
-      "note": "",
-      "slot_source": "P4.2, the Owner's ruling of 2026-11-22 (W1242): what an invited person meets on a server with no model, and what a journey's calls may carry out, are settled before the invited stage opens"
+      "note": "W1731 (merged round M06, 2026-11-29): left open, as W1731's brief allows for these three when the day runs out. The floor's notes and the lens names (FU-1950) are built; this page's plain no-model notice, said first and folding what the fallback produced as Genesis does since W1242b, is not. Given tier 3 under the Owner's 17:15 ruling and batched into the round that builds its file.",
+      "slot_source": "P4.2, the Owner's ruling of 2026-11-22 (W1242): what an invited person meets on a server with no model, and what a journey's calls may carry out, are settled before the invited stage opens",
+      "tier": 3,
+      "batched_into": {
+        "round": "M13",
+        "file": "apps/workstation-superapp/src/components/DomainTool.tsx",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-1941",
@@ -29364,11 +29602,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P3.32",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1730",
       "note": "",
       "slot_source": "P3.32: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1510 (W1500)",
-      "tier": 1
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The floor's internal notes and lens names reach person-facing answers\". Built in W1731 (merged round M06, 2026-11-29; it carries V45's W1510): the floor composer's notes about itself (the realm note, the attached-material note, the Native approach paragraph, next steps naming the orchestrator and the event chain, three section notes) left the composed text and are said for a person in the floor's note every floor-served answer carries; the cascade's headings are the plain gloss, the lens names kept in the catalogue; a served model's words are unchanged. Held by test_w1731_no_note_of_the_floors_own_and_no_lens_name_reaches_a_field_a_person_reads, which drives each surface of the live test's finding 1 on the floor and reads each answer whole.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1951",
@@ -29521,7 +29763,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P3.30: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1521 (W1500)",
-      "tier": 3
+      "tier": 3,
+      "batched_into": {
+        "round": "M23",
+        "file": "docs/NATIVE_PRIMITIVE_DEFECT_LEDGER.md",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-1958",
@@ -29773,11 +30021,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1730",
       "note": "",
       "slot_source": "P5.10: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1528 (W1500)",
-      "tier": 1
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The deliverables store is read tolerantly, written unlocked and capped at 300 rows for the whole platform, signed versions included\". Built in W1734 (merged round M06, 2026-11-29; it carries V45's W1528 and V44's W1213): one strict reader (a store that cannot be read whole answers 503 with its sentence and nothing is written; a missing store is empty), every read-modify-write under the store's lock, the cap per owner (each owner's newest 300) with a signed version exempt and every drop named in the answer. Held by test_w1734_the_deliverables_store_is_read_whole_or_refused_locked_capped_per_owner_and_no_signed_version_is_dropped.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-1971",
@@ -30304,7 +30556,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P3.30, as FU-1912 to FU-1920 (W1235): a store written in place, which a kill can truncate, is that item's class"
+      "slot_source": "P3.30, as FU-1912 to FU-1920 (W1235): a store written in place, which a kill can truncate, is that item's class",
+      "tier": 3,
+      "batched_into": {
+        "round": "M08",
+        "file": "agentic_core/api/vsb.py",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-1996",
@@ -30809,7 +31068,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P5.1: the cost of W1694's narrowing (FU-1994 part 1) of the listings to a person's own records, which is that item's work"
+      "slot_source": "P5.1: the cost of W1694's narrowing (FU-1994 part 1) of the listings to a person's own records, which is that item's work",
+      "tier": 3,
+      "batched_into": {
+        "round": "M17",
+        "file": "agentic_core/api/agent_hub.py",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-2022",
@@ -31076,7 +31342,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P3.30, as FU-1987 (W1686) was: a defect of the payments route's own text found by a tier-3 reading is that item's class"
+      "slot_source": "P3.30, as FU-1987 (W1686) was: a defect of the payments route's own text found by a tier-3 reading is that item's class",
+      "tier": 3,
+      "batched_into": {
+        "round": "F01",
+        "file": "agentic_core/api/v310/payments.py",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-2034",
@@ -31093,7 +31366,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P5.18, as FU-1906 is: what the deliverables' screen for a reserved instrument reads is clause 4 of that item, and the care and teaching screens ride beside it at the same door"
+      "slot_source": "P5.18, as FU-1906 is: what the deliverables' screen for a reserved instrument reads is clause 4 of that item, and the care and teaching screens ride beside it at the same door",
+      "tier": 3,
+      "batched_into": {
+        "round": "M17",
+        "file": "agentic_core/api/deliverables.py",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-2035",
@@ -31148,7 +31428,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P4.2, beside FU-1996's fix (W1697, which closed it): the precision of the one rule's screens that the fix reads, under the Owner's ruling 4 of 2026-11-27 (W1261)"
+      "slot_source": "P4.2, beside FU-1996's fix (W1697, which closed it): the precision of the one rule's screens that the fix reads, under the Owner's ruling 4 of 2026-11-27 (W1261)",
+      "tier": 3,
+      "batched_into": {
+        "round": "M27",
+        "file": "agentic_core/ai/data_class.py",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-2038",
@@ -31186,7 +31473,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P5.9, as the pack's row (W1683): the pack's records of what the pages give, for a calendar of what is owed and when that computes no tax and files nothing, are that item's clause 4"
+      "slot_source": "P5.9, as the pack's row (W1683): the pack's records of what the pages give, for a calendar of what is owed and when that computes no tax and files nothing, are that item's clause 4",
+      "tier": 3,
+      "batched_into": {
+        "round": "F01",
+        "file": "agentic_core/api/sole_trader_pages.py",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-2040",
@@ -31317,7 +31611,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P4.1 (as the arising list says): a request any signed-in person can send holds a server worker, which is the sign-in readiness work's to bound before the switch"
+      "slot_source": "P4.1 (as the arising list says): a request any signed-in person can send holds a server worker, which is the sign-in readiness work's to bound before the switch",
+      "tier": 3,
+      "batched_into": {
+        "round": "M17",
+        "file": "agentic_core/api/deliverables.py",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
     },
     {
       "id": "FU-2047",
@@ -31332,11 +31633,15 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1730",
       "note": "",
       "slot_source": "P5.17 clause 6 (every source a row in the register with its terms and the date read) and the restart's rounds R1 and R2 (the Owner's QEP Restart Vision and rulings of 2026-11-22)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The Tanzil Project's copyright notice is not held in the register of sources in its exact words, so the Quran answers say where it is read instead of showing it\". Closed in M06's part 2 (W1730, 2026-11-29) on the Owner's local session's reading of 28 Nov 23:34-23:41 UTC: docs/SOURCES.json row tanzil-text-licence holds the notice in its exact words, with the date and reader, and the terms of use as read; the credit every Quran answer carries shows those words. Held by test_w1730_the_readings_of_28_nov_are_entered_and_every_found_low_row_rides_a_round, which reads the surah answer whole.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-2048",
@@ -31352,11 +31657,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1730",
       "note": "",
       "slot_source": "P5.17 clause 6 (every source a row in the register with its terms and the date read) and the restart's rounds R1 and R2 (the Owner's QEP Restart Vision and rulings of 2026-11-22)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"alquran.cloud's terms and its page and juz metadata have not been re-read for the layout they follow, so page and juz portions stay labelled not mapped\". Closed in M06's part 2 (W1730, 2026-11-29) on the Owner's local session's reading of 28 Nov: the source states no layout anywhere (its spec, mushaf, juz, credits and terms pages); its measured page starts match the 604-page Madinah layout, an inference and not its statement. Row alquran-cloud-terms records that, and every passage's page and juz label says \"layout not stated by the source; matches the 604-page Madinah layout by measurement\", still NOT VERIFIED as a statement, and the portions stay labelled not mapped, as the row's ACCEPT asks when no layout is stated. Held by test_w1730_the_readings_of_28_nov_are_entered_and_every_found_low_row_rides_a_round.",
+      "closed_on": "2026-11-29"
     },
     {
       "id": "FU-2049",
@@ -31820,6 +32129,54 @@
         "round": "M35",
         "file": "agentic_core/api/agreements.py",
         "by": "W1810",
+        "on": "2026-11-29"
+      }
+    },
+    {
+      "id": "FU-2069",
+      "title": "GET /api/v1/evolution/proposals saves the store when a proposal under Change Control has a decided change",
+      "why": "_mirror_cca_outcomes rewrites the proposals store on a read (P5.10 clause 1: a read writes nothing); the read census's seed holds no such proposal, so its walk does not see it. Found by M06's review 1",
+      "source": "W1730 (merged round M06) review 1",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/api/v191/evolution.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.10 clause 1 (a read writes nothing), as FU-1870's read census",
+      "tier": 3,
+      "batched_into": {
+        "round": "F01",
+        "file": "agentic_core/api/v191/evolution.py",
+        "by": "W1730",
+        "on": "2026-11-29"
+      }
+    },
+    {
+      "id": "FU-2070",
+      "title": "The Quran reads write their fetch cache on first touch, and the read census declares no first touch",
+      "why": "list_suwar, get_surah, get_ayah and get_ayah_translation write quran_cache on a cache miss; the census refuses every outbound socket, so the fetch fails and the write is never seen, and docs/READ_CENSUS.json's first_touch is empty. Declare it (or keep the cache off the read path). Found by M06's review 1",
+      "source": "W1730 (merged round M06) review 1",
+      "found": "2026-11-29",
+      "files": [
+        "agentic_core/religious_domain/api.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.10 clause 1 (a read writes nothing), as FU-1870's read census",
+      "tier": 3,
+      "batched_into": {
+        "round": "M14",
+        "file": "agentic_core/religious_domain/api.py",
+        "by": "W1730",
         "on": "2026-11-29"
       }
     }

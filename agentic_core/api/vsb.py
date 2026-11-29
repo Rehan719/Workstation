@@ -1188,6 +1188,8 @@ _FLOOR_NARRATION = (
     "route richer generation", "iterate via the orchestrator", "validate the structured outputs",
     "native approach", "process-intelligence and knowledge for the agent", "record outcomes to",
     "plain-prose paragraphs", "the stated domain", "no headings", "no markdown",
+    #  W1731 (FU-1950) - the floor's next steps, reworded for a person, are still the floor's narration
+    "check the outline above against", "ask again when a model is serving", "record what you decide for",
 )
 
 

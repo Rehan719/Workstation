@@ -14,6 +14,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import captured from './DomainTool.fixture.json';
 import claimed from './SupportClaims.fixture.json';   // W965 - the claim route's own answers
+import forms from '../pages/synthesis/ResourceFabric.forms.fixture.json';   // W1730 - the fiqh route's own gate refusal
 import { DomainTool, KEEPS_NOTHING, OWN_MATTER_SURFACES } from './DomainTool';
 
 type Reply = { status: number; body: unknown };
@@ -428,5 +429,31 @@ describe('DomainTool on the Education and Care forms keeps nothing typed until a
       endpoint: '/api/v1/care/care-plan', served_by: 'native', what_is_wrong: 'w1171 it leaves out the evening dose' } }]);
     expect(kept()).not.toContain(ANSWER.plan);
     expect(JSON.stringify(sent)).not.toContain(ANSWER.plan);
+  });
+});
+
+//  W1730 (FU-1828) - a refusal by the platform's constitutional gate wore the emerald "in-house" badge: provenanceBadge
+//  had no arm for the gate. The answer here is the fiqh route's own, captured with ResourceFabric.forms.fixture.json.
+describe('DomainTool, a refusal by the constitutional gate, rendered', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('names the gate and claims no model', async () => {
+    const answer = forms.gate_answer.body;
+    expect(answer.ai_provenance.served_by).toBe('constitutional_policy_gate');
+    vi.spyOn(axios, 'post').mockResolvedValue({ data: answer } as any);
+    serve({ [forms.gate_answer.endpoint]: captured.religion });
+    render(
+      <MemoryRouter>
+        <DomainTool title="A tool" description="what it does" endpoint={forms.gate_answer.endpoint} resultKey="research"
+          fields={[{ name: 'question', label: 'Question', type: 'textarea' }]} />
+      </MemoryRouter>,
+    );
+    fireEvent.change(screen.getByLabelText('Question'), { target: { value: 'w1730 a made-up question' } });
+    fireEvent.click(screen.getByRole('button', { name: /Generate/ }));
+    await waitFor(() => expect(screen.getAllByText("refused by the platform's constitutional gate").length).toBeGreaterThan(0));
+    expect(screen.queryByText(/in-house/)).toBeNull();
   });
 });

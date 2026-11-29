@@ -2254,7 +2254,7 @@ async def board_pack(vsb_id: str = "workstation-idbo", entity_type: str | None =
 
     try:
         from agentic_core.organism.biobus import biobus
-        ctx = biobus.organism_context()
+        ctx = biobus.organism_context(advance_atp=False)  # W1737 (FU-1870) - a read advances no simulator
         # W494 (refutation) — clause (3): this forwarded the blend alone and VSBEconomy printed it as
         # plain "health NN%". The measured figure and its basis travel with it now.
         organism = {"mode": ctx.get("mode"), "composite_health": ctx.get("composite_health"),
