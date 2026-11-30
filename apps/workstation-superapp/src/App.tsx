@@ -114,6 +114,9 @@ import { OwnPastChallenge } from './pages/children/OwnPastChallenge';
 import { TeachingAids } from './pages/children/TeachingAids';
 import { PrivateReflection } from './pages/children/PrivateReflection';
 import { SelfCheckIn } from './pages/children/SelfCheckIn';
+//  M36 (W1814, W1815) - the tajwid companion's and the circle total's screens, held like the others
+import { TajwidCompanion } from './pages/children/TajwidCompanion';
+import { CircleTotal } from './pages/children/CircleTotal';
 import { Login } from './pages/Login';
 import { SetPassword } from './pages/SetPassword';   // W1671 - the page an invitation's link opens
 import { installAuth, sendSignedOutToLogin } from './lib/auth';
@@ -284,6 +287,8 @@ function App() {
           <Route path="/children/teaching-aids"         element={<TeachingAids />} />
           <Route path="/children/private-reflection"    element={<PrivateReflection />} />
           <Route path="/children/self-check-in"         element={<SelfCheckIn />} />
+          <Route path="/children/tajwid-companion"      element={<TajwidCompanion />} />
+          <Route path="/children/circle-total"          element={<CircleTotal />} />
           {/* Off-vision experimental pages (Cosmic/Reality/AR-VR/Wearables/Embodiment/Civilization)
               archived to _archive/frontend-pages — not part of the Workstation IDBO vision. */}
 

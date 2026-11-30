@@ -235,7 +235,8 @@ OWN_ACCOUNT = "entered by the scholar's own account"
 
 
 def decide(content_key: str, reviewer_id: str, approve: bool, note: str = "",
-           entered_by: Optional[str] = None, attestation: Optional[str] = None) -> Dict[str, Any]:
+           entered_by: Optional[str] = None, attestation: Optional[str] = None,
+           seen_hash: Optional[str] = None) -> Dict[str, Any]:
     """Approve or reject. THE REVIEWER MUST BE ON THE ROSTER — there is no trust score to assert.
 
     The refusals are distinguished on purpose: an empty roster and an unknown reviewer are different
@@ -257,6 +258,12 @@ def decide(content_key: str, reviewer_id: str, approve: bool, note: str = "",
     if not rec:
         return {"ok": False, "record": None, "reason": "not_submitted",
                 "detail": f"No item {content_key!r} has been submitted for review."}
+    #  review 2 of M36 - a decision carrying the fingerprint of the text the scholar was shown is refused when the
+    #  text is not that text now (edited between the reading and the decision): nothing is written
+    if seen_hash is not None and rec.get("body_hash") != seen_hash:
+        return {"ok": False, "record": None, "reason": "text_changed",
+                "detail": ("The text was changed after it was shown: the fingerprint sent is not the text's now, so "
+                           "nothing was recorded. Read the text again and decide on it.")}
     rec["state"] = APPROVED if approve else REJECTED
     rec["reviewer_id"] = reviewer_id
     rec["reviewed_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
@@ -266,6 +273,8 @@ def decide(content_key: str, reviewer_id: str, approve: bool, note: str = "",
     #  record says the Owner entered it and that it is attested, not verified.
     rec["entered_by"] = entered_by
     rec["attestation"] = attestation
+    if seen_hash is not None:
+        rec["seen_hash"] = seen_hash          # review 2 of M36 - the text the decision saw
     recs[content_key] = rec
     _save(_review_path(), recs)
     #  SHAPE-COMPLETE: the refusals above all carry `reason` and `detail`, so this carries them too and
@@ -462,6 +471,8 @@ class DecisionRequest(BaseModel):
     scholar_id: str
     approve: bool
     note: str = ""
+    #  review 2 of M36 - the fingerprint (body_hash) of the text the scholar was shown: required of a tajwid rule
+    seen_hash: str = ""
 
 
 def _footing() -> Dict[str, Any]:
@@ -537,7 +548,7 @@ async def scholar_review_retire(scholar_id: str, req: RetireRequest, user: dict 
 
 
 def _decide_any(content_key: str, scholar_id: str, approve: bool, note: str, entered_by: str, attestation: str,
-                user=None):
+                user=None, seen_hash=None):
     """W1773 (FU-1932) - a key that begins "qep-lesson:" names a lesson record, decided by lessons.decide: accepted
     only from a scholar rostered for that lesson's track, entered under the roster's id. Every other key as before.
     Review 1 (2026-11-29) - probed: once rostered, the administrator's account, a W1672 reviewer's and the Owner's adult
@@ -554,7 +565,8 @@ def _decide_any(content_key: str, scholar_id: str, approve: bool, note: str, ent
                                    entered_by=entered_by, attestation=attestation)
         except StoreUnavailable as e:
             raise HTTPException(status_code=503, detail=f"{e}. Nothing was recorded.")
-    return decide(content_key, scholar_id, approve, note, entered_by=entered_by, attestation=attestation)
+    return decide(content_key, scholar_id, approve, note, entered_by=entered_by, attestation=attestation,
+                  seen_hash=seen_hash)
 
 
 NOT_A_SCHOLARS_DECISION = ("Religious content is not decided by the administrator's account or a child's, even with "
@@ -592,11 +604,14 @@ async def scholar_review_decide(req: DecisionRequest, user: dict | None = Depend
                 "With authentication on, a decision is entered only by the scholar's own account "
                 f"({req.scholar_id!r}); nobody decides on a scholar's behalf."))
         _refuse_not_a_scholars_account(user, req.content_key)     # review 2 of M21 - every key, not only a lesson's
+        refuse_not_a_tajwid_scholar(user, req.content_key)        # review 1 of M36 - a tajwid rule fails closed
+        seen = tajwid_seen(req.content_key, req.seen_hash)       # review 2 of M36 - the text shown
         out = _decide_any(req.content_key, req.scholar_id, req.approve, req.note,
-                          entered_by=str(me), attestation=OWN_ACCOUNT, user=user)
+                          entered_by=str(me), seen_hash=seen, attestation=OWN_ACCOUNT, user=user)
     else:
+        seen = tajwid_seen(req.content_key, req.seen_hash)       # review 2 of M36 - the text shown
         out = _decide_any(req.content_key, req.scholar_id, req.approve, req.note,
-                          entered_by="the Owner (single-user mode)", attestation=ATTESTED)
+                          entered_by="the Owner (single-user mode)", seen_hash=seen, attestation=ATTESTED)
     if not out["ok"]:
         raise HTTPException(status_code=409, detail=out["detail"])
     return out
@@ -689,3 +704,146 @@ def scholar_review_reflection_prompt(req: ReflectionPromptRequest, user: dict | 
         raise HTTPException(status_code=409, detail=rec["why"])
     return {**rec, "basis": ("proposed for the children's reflection tool; it is shown to no one until a scholar "
                              "on the roster approves this exact text")}
+
+
+
+# -- W1814 (merged round M36; P5.21 tool 7) - A TAJWID RULE IS A PERSON'S TEXT, SHOWN ONLY ONCE A SCHOLAR APPROVES IT --
+#  The children's tajwid companion (agentic_core/api/qep_children.py) shows only rules a scholar on the roster has
+#  approved in their exact text. A person proposes each rule here, as W946's prompts are proposed; this platform
+#  composes none. The approved text is the rule's whole record: its name, its words, the transmission it is taught in
+#  (Hafs from Asim, the item's one reading) and, if the person names one, its example's address in the register of
+#  sources. So an edit to any of them under the same name is a new text: the record goes back to in review, and the old
+#  approval no longer covers it. Arabic script is refused (a verse is fetched, never typed); proposing never approves.
+TAJWID_PREFIX = "children-tajwid:"
+TAJWID_SURFACE = "children-tajwid-rule"
+TAJWID_TRANSMISSION = "Hafs from Asim"
+_TAJWID_NAME_MOST = 80
+_TAJWID_TEXT_MOST = 600
+_TAJWID_ADDRESS_MOST = 300
+_TAJWID_ROW = _re946.compile(r"[a-z0-9][a-z0-9-]{0,79}")
+TAJWID_NO_ARABIC = ("A tajwid rule holds no Arabic script: a verse is fetched from a named edition and named by its "
+                    "address, never typed into a rule.")
+
+
+class TajwidExample(BaseModel):
+    model_config = {"extra": "forbid"}
+    register_row: str
+    address: str
+
+
+class TajwidRuleRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+    name: str
+    text: str
+    example: Optional[TajwidExample] = None
+
+
+def tajwid_rule_body(name: str, text: str, example: Optional[Dict[str, str]] = None) -> str:
+    """The rule's whole text, as the scholar reads and approves it."""
+    said = (f"Example: {example['address']} (the register of sources, row {example['register_row']})" if example
+            else "Example: none named")
+    return "\n".join([f"Rule: {name}", text, f"Transmission: {TAJWID_TRANSMISSION}", said])
+
+
+def tajwid_fields(rec: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """The rule's fields from its record (kept in its reference), or None when they cannot be read."""
+    import json as _json1814
+    try:
+        f = _json1814.loads(str(rec.get("reference") or ""))
+    except ValueError:
+        return None
+    if not (isinstance(f, dict) and isinstance(f.get("name"), str) and isinstance(f.get("text"), str)):
+        return None
+    ex = f.get("example")
+    if ex is not None and not (isinstance(ex, dict) and set(ex) == {"register_row", "address"}):
+        return None
+    return {"name": f["name"], "text": f["text"], "example": ex}
+
+
+def _tajwid_arabic(text: str) -> bool:
+    import unicodedata as _ud1814
+    from agentic_core.religious_domain.circle import _ARABIC as _A1814
+    return bool(text) and bool(_A1814.search(text) or _A1814.search(_ud1814.normalize("NFKC", text)))
+
+
+@router.post("/tajwid-rules")
+def scholar_review_tajwid_rule(req: TajwidRuleRequest, user: dict | None = Depends(get_current_user)):
+    import json as _json1814
+    name = " ".join(str(req.name).split())
+    text = " ".join(str(req.text).split())
+    if not name or not text:
+        raise HTTPException(status_code=422, detail="A tajwid rule is written by a person: its name and its words, "
+                                                    "neither blank.")
+    if len(name) > _TAJWID_NAME_MOST or len(text) > _TAJWID_TEXT_MOST:
+        raise HTTPException(status_code=422, detail=(f"A tajwid rule's name is at most {_TAJWID_NAME_MOST} characters "
+                                                     f"and its words at most {_TAJWID_TEXT_MOST}."))
+    example = None
+    if req.example is not None:
+        example = {"register_row": str(req.example.register_row).strip(),
+                   "address": " ".join(str(req.example.address).split())}
+        if not _TAJWID_ROW.fullmatch(example["register_row"]) or not example["address"] or len(
+                example["address"]) > _TAJWID_ADDRESS_MOST:
+            raise HTTPException(status_code=422, detail=(
+                "An example names a row of the register of sources by its id and the example's address there "
+                f"(at most {_TAJWID_ADDRESS_MOST} characters); it is never the recording itself."))
+    if any(_tajwid_arabic(s) for s in (name, text, *(example or {}).values())):
+        raise HTTPException(status_code=422, detail=TAJWID_NO_ARABIC)
+    if auth_enabled():
+        _refuse_a_tester(user)                   # W1673 - a tester's account proposes no religious content either
+        if not (isinstance(user, dict) and user.get("role") == "admin"):
+            raise HTTPException(status_code=403, detail="Only an administrator proposes a tajwid rule.")
+    body = tajwid_rule_body(name, text, example)
+    ref = _json1814.dumps({"name": name, "text": text, "example": example}, sort_keys=True, ensure_ascii=False)
+    key = TAJWID_PREFIX + body_hash(name.lower())[:16]
+    recs = _load(_review_path())
+    was = recs.get(key)
+    rec = submit_if_new(key, TAJWID_SURFACE, body, ref, served_by="person")
+    if rec.get("state") == NOT_QUEUED:
+        raise HTTPException(status_code=409, detail=rec["why"])
+    return {**rec, "transmission": TAJWID_TRANSMISSION,
+            "replaced": bool(was and was.get("body_hash") != rec.get("body_hash")),
+            "basis": ("proposed for the children's tajwid companion; it is shown to no one until a scholar on the "
+                      "roster approves this exact text, and an edited text waits for a new approval")}
+
+
+TAJWID_NOT_A_SCHOLAR = ("A tajwid rule is approved only by a scholar on the roster from their own plain account: never an "
+                        "administrator's, a reviewer's, one of the Owner's review accounts, a child's or a tester's, even "
+                        "with its name on the roster. Nothing was recorded.")
+
+
+def refuse_not_a_tajwid_scholar(user, content_key) -> None:
+    """Review 1 of M36 (2026-11-30) - probed with sign-in on: a W1672 reviewer's account and one of the Owner's adult
+    review accounts, each with its own name put on the roster, approved a tajwid rule at /decide, and the rule was shown
+    on the children's companion. With sign-in on, a tajwid rule's decision now FAILS CLOSED as a lesson's does
+    (lessons.not_a_scholars_account: a plain account, role "user", no other kind's mark, rostered): 403, nothing
+    written. With sign-in off the Owner enters the named scholar's decision, attested, as every decision is entered."""
+    if not str(content_key or "").startswith(TAJWID_PREFIX):
+        return
+    from agentic_core.religious_domain import lessons as _lessons1814
+    if _lessons1814.not_a_scholars_account(user):
+        raise HTTPException(status_code=403, detail=TAJWID_NOT_A_SCHOLAR)
+
+
+#  the footings a tajwid rule's approval is shown on: entered at /decide by the scholar's own account (sign-in on) or by
+#  the Owner for the named scholar (sign-in off, attested). A decision recorded by any other path (decide() called from
+#  code, e.g. the authoring reactor, which names a rostered id and records no footing) is not shown
+TAJWID_FOOTINGS = (OWN_ACCOUNT, ATTESTED)
+
+
+#  Review 2 of M36 (2026-11-30) - probed with sign-in on: the scholar read a rule's text in the queue, the administrator
+#  then proposed an edited text under the same name, and the scholar's approval at /decide covered the edited text,
+#  which the companion showed. A tajwid rule's decision now carries the fingerprint of the text the scholar was shown
+#  (seen_hash: the body_hash the queue lists beside the body) and is refused (409, nothing written) when it is missing
+#  or is not the text's now; the record keeps the fingerprint seen, and the companion shows a rule only when the
+#  fingerprint its approval carries is its text's. Any other key's decision is checked too when it carries one.
+TAJWID_NOT_SEEN = ("A tajwid rule is decided on the text the scholar was shown: send that text's fingerprint (seen_hash, "
+                   "the body_hash the queue lists beside it). Nothing was recorded.")
+
+
+def tajwid_seen(content_key, seen_hash) -> Optional[str]:
+    """The fingerprint a decision carries: required of a tajwid rule's decision (409 without it), checked by decide()
+    against the text's now for any key that carries one."""
+    seen = str(seen_hash or "").strip() or None
+    if seen is None and str(content_key or "").startswith(TAJWID_PREFIX):
+        raise HTTPException(status_code=409, detail=TAJWID_NOT_SEEN)
+    return seen

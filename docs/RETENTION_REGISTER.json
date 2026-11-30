@@ -412,6 +412,10 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "erasure": {
+    "method": "agentic_core.retention.erase, through children_practice's eraser: the adult's children's record whole (their numbered children's practice, their written feedback, their children's circle; M36 review 1)",
+    "key": "the account's name (the file is named by its digest)"
+   },
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",

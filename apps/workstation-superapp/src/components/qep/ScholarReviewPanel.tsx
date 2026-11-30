@@ -14,6 +14,7 @@ interface Item {
   content_key: string; surface: string; reference: string; body: string; state: string;
   submitted_at?: string; reviewer_id?: string | null; reviewed_at?: string | null; served_by?: string | null; served_by_basis?: string;
   decision_note?: string | null; entered_by?: string | null; attestation?: string | null;
+  body_hash?: string;                       // review 2 of M36 - the fingerprint of the text shown
 }
 interface Footing { authentication: string; who_adds_a_scholar: string; who_decides: string }
 //  W1809 (merged round M40, P5.20 clause 8) - THE AUTOMATED SCREEN, BESIDE AN ITEM AND NEVER INTO IT. The queue's answer
@@ -37,6 +38,8 @@ interface Status { scholars_on_roster: number; roster_is_empty: boolean; items: 
 //  over a store that holds items is said as items withheld from this reader, with the route's reason; with sign-in off
 //  (no basis), or over a store that holds none, it is nothing submitted, as before.
 const NOTHING_SUBMITTED = 'Nothing has been composed and submitted for review.';
+//  review 2 of M36 - a tajwid rule (W1814) is decided on the text shown: the decision carries its fingerprint
+const TAJWID_KEY = 'children-tajwid:';
 const queueEmptySaid = (basis: string, status: Status | null): string => {
   if (!basis) return NOTHING_SUBMITTED;
   if (!status) return `No item is listed for you. Listed for you: ${asClause(basis)}.`;
@@ -86,10 +89,11 @@ const ScholarReviewPanel: React.FC = () => {
     setBusy(false);
   };
 
-  const decide = async (content_key: string, approve: boolean) => {
+  const decide = async (content_key: string, approve: boolean, seen_hash?: string) => {
     setBusy(true); setMsg('');
     try {
-      await apiJson('/api/v1/scholar-review/decide', { method: 'POST', body: { content_key, scholar_id: chosen, approve } });
+      const seen = content_key.startsWith(TAJWID_KEY) && seen_hash ? { seen_hash } : {};
+      await apiJson('/api/v1/scholar-review/decide', { method: 'POST', body: { content_key, scholar_id: chosen, approve, ...seen } });
       setMsg(approve ? 'Approval recorded.' : 'Rejection recorded.');
       await load();
     } catch (e) { setMsg(`Not decided. ${errorMessage(e)}`); }
@@ -192,8 +196,8 @@ const ScholarReviewPanel: React.FC = () => {
               </p>
             )}
             <div className="flex gap-2 mt-2">
-              <Button type="button" disabled={busy || !chosen} onClick={() => decide(it.content_key, true)} className="text-xs">Approve</Button>
-              <Button type="button" disabled={busy || !chosen} onClick={() => decide(it.content_key, false)} className="text-xs">Reject</Button>
+              <Button type="button" disabled={busy || !chosen} onClick={() => decide(it.content_key, true, it.body_hash)} className="text-xs">Approve</Button>
+              <Button type="button" disabled={busy || !chosen} onClick={() => decide(it.content_key, false, it.body_hash)} className="text-xs">Reject</Button>
             </div>
           </div>
         ))}

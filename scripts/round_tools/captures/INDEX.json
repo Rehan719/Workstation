@@ -680,6 +680,22 @@
     "scripts/round_tools/captures/w1728_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/children/CircleTotal.fixture.json": {
+   "written_by": [
+    "W1814"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1814_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/children/TajwidCompanion.fixture.json": {
+   "written_by": [
+    "W1814"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1814_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/pages/cognitive/Introspection.fixture.json": {
    "written_by": [
     "W994"

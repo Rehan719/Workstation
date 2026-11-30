@@ -37,6 +37,10 @@ ROLES: Dict[str, str] = {
     "educator_words": ("the words of the circle's educator, whom the Owner named, shown as theirs: not scripture, a "
                        "translation, a commentary or approved teaching, never composed and never reviewed by a "
                        "scholar"),
+    #  M36 (W1814) - a teacher's written feedback in the tajwid companion is the signed-in adult's own words
+    "adult_words": ("the words of the signed-in parent or teacher who runs a children's tool, shown as theirs and "
+                    "read by them only: not scripture, a translation, a commentary or approved teaching, never "
+                    "composed, never a score and never reviewed by a scholar"),
     "platform": ("this platform's own statement or computation (a status, a count, a comparison, a reason): not "
                  "scripture, a translation, a commentary or teaching"),
 }
@@ -121,6 +125,15 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"GET {_C}/teaching/sheet/{{surah_number}}": "scripture",
     f"GET {_C}/reflection/prompts": "scholar_approved",
     f"GET {_C}/check-in/questions": "platform",
+    #  M36 (W1814, W1815; held: hold H01 with H02 and H03) - the rules a scholar approved, the adult's feedback, and
+    #  the circle's own counts
+    f"GET {_C}/companion/{{child}}": ("scholar_approved", {"feedback": "adult_words"}),
+    f"POST {_C}/companion/{{child}}/feedback": ("scholar_approved", {"feedback": "adult_words"}),
+    f"DELETE {_C}/companion/{{child}}/feedback": "platform",
+    f"POST {_C}/circle": "platform",
+    f"POST {_C}/circle/portions": "platform",
+    f"GET {_C}/circle/total": "platform",
+    f"DELETE {_C}/circle": "platform",
     # api/qep_analytics.py (mounted under /api)
     "GET /api/qep/analytics/overview": "platform",
 }

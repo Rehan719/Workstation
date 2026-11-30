@@ -202,6 +202,81 @@ CHILDREN_TOOLS: List[Dict[str, Any]] = [
      "retains": "nothing: the child's answers stay on the screen and are gone when it is closed.",
      "screen": f"{CHILDREN_SCREENS}/self-check-in",
      "routes": [f"GET {CHILDREN_PREFIX}/check-in/questions"]},
+    #  W1814 (merged round M36) - P5.21 clause 4, the tajwid companion (tool 7; ruled in reformed on 2026-10-14). Held
+    #  behind this gate and hold H02 (docs/HOLDS_REGISTER.json)
+    {"id": "tajwid-companion",
+     "name": "The tajwid companion, run by a parent or teacher",
+     "run_by": ("a parent or teacher, signed in on their own account, sitting with the child. The child is one of the "
+                "adult's numbered children, 1 to 9, and is never named"),
+     "what_a_child_sees": ("The tajwid rules a scholar on the roster has approved, each in its exact approved words, "
+                           "naming its transmission (Hafs from Asim). Beside each rule, its example is said as not "
+                           "available until a recitation source's terms permit it, with nothing in its place. The child "
+                           "may record themselves and listen back on the device. Their teacher's written words, if "
+                           "any. No mark, score, count of mistakes or correction of the recitation."),
+     "steps": ["A person proposes each rule, which goes to the scholar's review. This platform composes none and types "
+               "no Arabic.",
+               "Only a rule a scholar on the roster has approved, in its exact words, is shown, with its transmission; "
+               "an edited rule waits for a new approval.",
+               "Each rule's example is said as not available until a recitation source's terms permit it, and nothing "
+               "is put in its place: no other recording and no synthesised voice.",
+               "The child may record themselves and listen back. The recording stays on the device: it is never sent "
+               "or kept, and it is gone when it is discarded or the page is closed.",
+               "Nothing listens to, scores, marks or corrects the recitation.",
+               "The teacher may write words of feedback for the child. They are kept for the teacher and this "
+               "numbered child only, never as a score, until the teacher removes them."],
+     "wording": ["Read the rule with the grown-up with you, then try it yourself.",
+                 ("Record yourself and listen back on this device. Nothing is sent, kept or marked, and your recording "
+                  "is gone when you discard it or close this page."),
+                 "Your teacher's words for you:",
+                 "A scholar approved this rule in these exact words:"],
+     "arabic_from": ("none typed: a rule holds no Arabic script (one that does is refused when it is proposed); a "
+                     "verse a rule names is named by its address, and an example is named by its address in a "
+                     "recitation source whose terms permit the use, and none does yet."),
+     "receives": ("from the signed-in adult only: which of their numbered children (1 to 9) it is for and, when the "
+                  "adult writes it, their feedback in words (and the approved rule it is about). Nothing from the "
+                  "child: no route takes a recording, a voice, a name or an answer."),
+     "retains": ("the teacher's written feedback for each numbered child, in one file for this adult "
+                 "(children_practice/ in the data folder, named by a digest of the adult's account, never by a name), "
+                 "until the teacher removes it; the person who runs the machine can remove the file. Nothing of the "
+                 "child's recording: it stays on the device. The rules are the review store's, which a person "
+                 "proposed and a scholar approved."),
+     "screen": f"{CHILDREN_SCREENS}/tajwid-companion",
+     "routes": [f"GET {CHILDREN_PREFIX}/companion/{{child}}",
+                f"POST {CHILDREN_PREFIX}/companion/{{child}}/feedback",
+                f"DELETE {CHILDREN_PREFIX}/companion/{{child}}/feedback"]},
+    #  W1815 (merged round M36) - P5.21 clause 4, a circle's shared total (tool 6). Held behind this gate and hold H03
+    {"id": "circle-total",
+     "name": "A circle's shared total, run by a teacher",
+     "run_by": ("a teacher, signed in on their own account, for a circle of at least three of their numbered children "
+                "(1 to 9). No child is named, signed in or given an account"),
+     "what_a_child_sees": ("How many portions their circle practised this week, beside the circle's own earlier weeks. "
+                           "Never one child's count, a rank, a name or a comparison of one child with another."),
+     "steps": ["The teacher keeps one children's circle of at least three of their numbered children.",
+               "After a practice, the teacher notes the portion a child of the circle practised: a surah, and its "
+               "first and last verse. Which child it was is checked against the circle and is not kept.",
+               "The platform keeps which portions were noted for the circle and on which day, for this teacher only.",
+               "The total shows this week's portions for the circle beside its own earlier weeks.",
+               "Nothing counts one child, ranks children or compares one with another, and nothing counts days in a "
+               "row.",
+               "The teacher can remove the circle at any time, and nothing of it is kept afterwards."],
+     "wording": ["Our circle practised {this_week} portions this week.",
+                 "Last week our circle practised {last_week}.",
+                 "This is the whole circle's total. Nobody is counted alone, and nobody is compared with anyone."],
+     "arabic_from": "none: this tool shows no Arabic, only counts of the portions the teacher noted.",
+     "receives": ("from the signed-in teacher only: the numbered children (1 to 9) in their circle and, when the "
+                  "teacher notes one, the portion practised (a surah, its first verse and its last) and which of the "
+                  "circle's numbered children practised it, which is checked and not kept. Nothing from the child, "
+                  "and no child's name, age or school."),
+     "retains": ("the circle (its numbered children and the day each was added) and which portions were noted for "
+                 "the circle on which day, without which child, in one file for this teacher (children_practice/ in "
+                 "the data folder, named by a digest of the teacher's account, never by a name). It stays until the "
+                 "teacher removes the circle, which takes all of it; the person who runs the machine can remove the "
+                 "file. The weekly totals are worked out when read and are not kept."),
+     "screen": f"{CHILDREN_SCREENS}/circle-total",
+     "routes": [f"POST {CHILDREN_PREFIX}/circle",
+                f"POST {CHILDREN_PREFIX}/circle/portions",
+                f"GET {CHILDREN_PREFIX}/circle/total",
+                f"DELETE {CHILDREN_PREFIX}/circle"]},
 ]
 
 PACK_STORE = "scholar_pack_decisions.json"

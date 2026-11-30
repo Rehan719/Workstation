@@ -67496,8 +67496,10 @@ def test_w739_the_scholar_sees_and_decides_the_childrens_tools_as_one_pack(clien
     #  5. THE PLAN carries the item, with its bar
     _plan = (_root / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
     _items = {i["slot"]: i for i in _fu.plan_items(_plan)}
-    assert "P5.21" in _items and not _items["P5.21"]["done"]
-    _body = " ".join(_plan.split("\n P5.21 [chartered W739", 1)[1].split("\n COMPLETE when P5.1", 1)[0].split())
+    #  CHANGED ON PURPOSE (W1814, merged round M36, round 1814, 2026-11-30): P5.21's tools are all built (the
+    #  companion and the shared total, W1814 and W1815) and held: the item is done, with its completion record
+    assert "P5.21" in _items and _items["P5.21"]["done"] and _items["P5.21"]["done_by"] == "W1814"
+    _body = " ".join(_plan.split("\n P5.21 \u2705 DONE W1814 [chartered W739", 1)[1].split("\n COMPLETE when P5.1", 1)[0].split())
     for _part in ("MEASURED FIRST:", "CLAUSES:", "BOUNDARY:", "ACCEPT:", "nothing reaches a child before (3)"):
         assert _part in _body, _part
 
@@ -108928,7 +108930,9 @@ def test_w1236_the_owners_qep_restart_vision_and_its_24_rulings_are_recorded_whe
     f15 = flat(vis.split("**15 · Admin, Analytics & Platform Governance.**", 1)[1].split("**The shared area.**", 1)[0])
     assert ("Learner export and deletion are built (W852, FU-1167): `GET /api/v1/qep/learner/{uid}/export` and "
             "`DELETE /api/v1/qep/learner/{uid}`, each refused 409 while sign-in is off." in f15), "export and deletion"
-    assert "Five children's tools are built and held behind the approval pack's gate (P5.21;" in f15, "the five tools"
+    #  CHANGED ON PURPOSE (W1814, merged round M36, round 1814, 2026-11-30): seven tools (the companion and the
+    #  shared total), the whole vision's feature 15 corrected in part 1
+    assert "Seven children's tools are built and held behind the approval pack's gate (P5.21;" in f15, "the seven tools"
     note = "*CORRECTED W1236 (2026-11-22), the earlier words kept:"
     assert f15.count(note) == 1
     before, kept = f15.split(note, 1)
@@ -108940,7 +108944,7 @@ def test_w1236_the_owners_qep_restart_vision_and_its_24_rulings_are_recorded_whe
         "the CORRECTED note does not keep the earlier words whole"
     #  ...and the corrected sentences hold at the code
     from agentic_core.religious_domain import approval_pack as _ap
-    assert len(_ap.CHILDREN_TOOLS) == 5, [t["id"] for t in _ap.CHILDREN_TOOLS]
+    assert len(_ap.CHILDREN_TOOLS) == 7, [t["id"] for t in _ap.CHILDREN_TOOLS]      # M36 (W1814, W1815), on purpose
     from agentic_core.app_mvp import app as _app
     _routes = {(m, getattr(r, "path", "")) for r in _app.routes for m in (getattr(r, "methods", None) or ())}
     assert ("GET", "/api/v1/qep/learner/{uid}/export") in _routes and ("DELETE", "/api/v1/qep/learner/{uid}") in _routes
@@ -108969,7 +108973,8 @@ def test_w1236_the_owners_qep_restart_vision_and_its_24_rulings_are_recorded_whe
                  "\"Teachers are people the Owner names\"", "\"kept on the Owner's own machine during the invited "
                  "stage\""):
         assert said in rul, ("P5.17's rulings", said[:60])
-    p521 = flat(plan.split(" P5.21 [chartered W739", 1)[1].split("\n P5.22 [chartered W754", 1)[0])
+    #  CHANGED ON PURPOSE (W1814, merged round M36, round 1814, 2026-11-30): P5.21 is done
+    p521 = flat(plan.split(" P5.21 \u2705 DONE W1814 [chartered W739", 1)[1].split("\n P5.22 [chartered W754", 1)[0])
     assert ("Clause (3)'s words above, \"a children's tool opens only when sign-in is on AND the current pack is "
             "approved\", are kept: the gate is to gain a third condition, a dated Owner release record" in p521)
     assert "a guardian is a separately governed link, not an RBAC role" in p521, "decision 11 is not in its words at P5.21"
@@ -131552,7 +131557,9 @@ def test_w1723_no_model_written_arabic_is_queued_for_a_scholar_and_the_recall_fi
         if n:
             callers[f.relative_to(root).as_posix()] = n
     assert callers == {"agentic_core/api/qep_intelligence.py": 1, "agentic_core/api/religion.py": 1,
-                       "agentic_core/api/scholar_review.py": 1, "agentic_core/religious_domain/api.py": 2,
+                       #  CHANGED ON PURPOSE (W1814, merged round M36, round 1814, 2026-11-30): the tajwid-rule proposal (a person's words, Arabic refused) is a
+                       #  second door in scholar_review.py
+                       "agentic_core/api/scholar_review.py": 2, "agentic_core/religious_domain/api.py": 2,
                        "agentic_core/reactor/religion/qep_authoring/qep_authoring.py": 1}, (
         "a door that queues for a scholar was added or removed: census it in the notes", callers)
     for fn in (_q.tajweed_lesson, _q.qep_curriculum):
@@ -133132,11 +133139,21 @@ def test_w1728_the_childrens_gate_opens_only_on_a_dated_owner_release_record_and
                           ("GET", f"{prefix}/teaching/sheet/1?from_ayah=6&to_ayah=6&first_words=true")],
         "private-reflection": [("GET", f"{prefix}/reflection/prompts")],
         "self-check-in": [("GET", f"{prefix}/check-in/questions")],
+        #  CHANGED ON PURPOSE (W1814, merged round M36, round 1814, 2026-11-30): the companion and the shared total,
+        #  each writing its children_practice file only
+        "tajwid-companion": [("POST", f"{prefix}/companion/3/feedback"), ("GET", f"{prefix}/companion/3")],
+        "circle-total": [("POST", f"{prefix}/circle"), ("POST", f"{prefix}/circle/portions"),
+                         ("GET", f"{prefix}/circle/total")],
     }
+    _m36_bodies = {f"{prefix}/companion/3/feedback": {"text": "w1728 made up: words for the child"},
+                   f"{prefix}/circle": {"children": [1, 2, 3]},
+                   f"{prefix}/circle/portions": {"child": 2, "surah_number": 1, "from_ayah": 2, "to_ayah": 3}}
     kept_in = {"memorisation-practice": f"quran_cache/w1728-{tag}/", "teaching-aids": f"quran_cache/w1728-{tag}/",
-               "own-past-challenge": "children_practice/"}
+               "own-past-challenge": "children_practice/", "tajwid-companion": "children_practice/",
+               "circle-total": "children_practice/"}
     said_in = {"memorisation-practice": "quran_cache/", "teaching-aids": "quran_cache/",
-               "own-past-challenge": "children_practice/"}
+               "own-past-challenge": "children_practice/", "tajwid-companion": "children_practice/",
+               "circle-total": "children_practice/"}
     #  CHANGED ON PURPOSE (W1729, merged round M14, review 1, 2026-11-29; FU-1930) - the challenge keeps a child's
     #  practice only after the adult's opt-in to the approved wording (stood in as the Owner's record would make it)
     from agentic_core.religious_domain import consent as _c1728
@@ -133149,7 +133166,8 @@ def test_w1728_the_childrens_gate_opens_only_on_a_dated_owner_release_record_and
         b = files()
         for m, url in calls[t["id"]]:
             rr = client.request(m, url, headers=H["adult"],
-                                json={"surah_number": 1, "from_ayah": 2, "to_ayah": 3} if m == "POST" else None)
+                                json=_m36_bodies.get(url, {"surah_number": 1, "from_ayah": 2, "to_ayah": 3})
+                                if m == "POST" else None)
             assert rr.status_code == 200, (t["id"], url, rr.status_code, rr.text[:200])
         a = files()
         wrote = sorted(k for k in a if b.get(k) != a[k])
@@ -133226,7 +133244,11 @@ def test_w1813_the_childrens_pack_is_decided_whole_and_every_tool_is_held_on_a_s
     fx = json.loads((FE / "pages/children/ChildrenScreens.fixture.json").read_text(encoding="utf-8"))
     main_urls = {"memorisation-practice": "memorisation", "own-past-challenge": "challenge", "teaching-aids": "sheet",
                  "private-reflection": "reflection", "self-check-in": "check_in"}
-    assert set(main_urls) == {t["id"] for t in ap.CHILDREN_TOOLS}, "a built tool has no screen in the census"
+    #  CHANGED ON PURPOSE (W1814, merged round M36, round 1814, 2026-11-30): the companion's and the shared
+    #  total's screens are held by their own guards against their own fixtures (test_w1814_, test_w1815_); the page
+    #  checks below read them too
+    assert set(main_urls) | {"tajwid-companion", "circle-total"} == {t["id"] for t in ap.CHILDREN_TOOLS}, (
+        "a built tool has no screen in the census")
 
     class _Resp:
         def __init__(self, url):
@@ -133356,7 +133378,9 @@ def test_w1813_the_childrens_pack_is_decided_whole_and_every_tool_is_held_on_a_s
     #  2. THE HELD SCREENS: ONE PER BUILT TOOL, ROUTED, LINKED, HELD IN THE GATE'S OWN SENTENCE
     app_tsx = (FE / "App.tsx").read_text(encoding="utf-8")
     pages = {"memorisation-practice": "MemorisationPractice", "own-past-challenge": "OwnPastChallenge",
-             "teaching-aids": "TeachingAids", "private-reflection": "PrivateReflection", "self-check-in": "SelfCheckIn"}
+             "teaching-aids": "TeachingAids", "private-reflection": "PrivateReflection", "self-check-in": "SelfCheckIn",
+             #  CHANGED ON PURPOSE (W1814, merged round M36, round 1814, 2026-11-30): the two new screens
+             "tajwid-companion": "TajwidCompanion", "circle-total": "CircleTotal"}
     frame = _code_only((FE / "pages/children/ChildrenToolScreen.tsx").read_text(encoding="utf-8"))
     assert "if (e instanceof ApiError && e.status === 423) return { state: 'held', said: e.detail };" in frame
     held_arm = frame[frame.index("if (read.state === 'held') {"):frame.index("if (read.state === 'refused')")]
@@ -149481,7 +149505,9 @@ def test_w1775_a_learner_hears_themselves_on_the_device_only_and_nothing_listens
     assert "void readDeviceHold().then(setDevice);" in studio
     users = sorted(k for k, p in _m29_page_files().items() if "HearYourself" in _code_only(p.read_text(encoding="utf-8"))
                    and k != "components/HearYourself.tsx")
-    assert users == ["components/QEPStudio.tsx"], users
+    #  CHANGED ON PURPOSE (W1814, merged round M36, round 1814, 2026-11-30): the tajwid companion's page draws
+    #  the same recorder beside a rule, held by the children's gate and hold H02 (test_w1814_ holds it: on the device)
+    assert users == ["components/QEPStudio.tsx", "pages/children/TajwidCompanion.tsx"], users
     hold_lib = _m29_flat("lib/deviceHold.ts")
     assert "d.open === true ? d :" in hold_lib and "return HELD;" in hold_lib and "open: false" in hold_lib
 
@@ -153872,3 +153898,589 @@ def test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_nod
         if re.search(r"\\u06[0-9A-Fa-f]{2}|\\u\{6[0-9A-Fa-f]{2}\}|\b0x06[0-9A-Fa-f]{2}\b|\\u0750|\\u08A0|\\uFB50|\\uFE70", t, re.I):
             second.append(p.relative_to(app).as_posix())
     assert not second, ("a second Arabic pattern in the frontend", second)
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1814 and W1815 (merged round M36, "Children 2: the companion and the circle total, held"; round 1814; P5.21 clause
+#  4, tools 7 and 6). W1814: the tajwid companion, its rules persons' texts a roster scholar approved, each example said
+#  as not available, record and listen on the device, a teacher's written feedback. W1815: a circle's shared total for
+#  numbered children, never one child's count, rank or name; and P5.21's completion record. Both built, held from the
+#  public, ON for the Owner's review accounts (holds H02 and H03 beside the children's gate).
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+M36_ROW_1814 = ("The tajwid companion is not built: no rule is a person's text approved by a roster scholar, no example "
+                "is said as not available, and no learner records and listens back beside it on the device (P5.21 tool 7)")
+M36_ROW_1815 = ("A circle's shared total is not built: no tool shows the portions noted for a circle of numbered children "
+                "this week beside its earlier weeks (P5.21 tool 6)")
+#  a key of an answer or of a store that would carry a measure of a recitation or of a child
+_M36_MEASURE = r"score|mark|rank|mistake|grade|accura|correct|streak|percent|award|points|leader"
+_M36_OPEN = {"open": True, "pack_hash": "w1814-in-process", "pack_state": "approved",
+             "basis": "open: opened in this test process only"}
+
+
+def _m36_keys(doc, at="$"):
+    out = []
+    if isinstance(doc, dict):
+        for k, v in doc.items():
+            out.append((str(k), at))
+            out += _m36_keys(v, f"{at}.{k}")
+    elif isinstance(doc, list):
+        for i, v in enumerate(doc):
+            out += _m36_keys(v, f"{at}[{i}]")
+    return out
+
+
+def _m36_no_measure(doc, what):
+    import re
+    bad = [(k, at) for k, at in _m36_keys(doc) if re.search(_M36_MEASURE, k, re.I)]
+    assert bad == [], (f"{what}: a measure is answered or kept", bad)
+
+
+def _m36_row(title):
+    import json
+    import pathlib
+    reg = json.loads((pathlib.Path(__file__).resolve().parents[1] / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
+    rows = [r for r in reg["items"] if isinstance(r, dict) and str(r.get("title", "")).strip() == title]
+    assert len(rows) == 1, (title[:60], len(rows))
+    r = rows[0]
+    assert (r["slot"], r["severity"]) == ("P5.21", "medium"), (r["id"], r["slot"], r["severity"])
+    assert r["status"] == "open" or (r["status"], r.get("closed_by")) == ("done", "W1814"), (r["id"], r["status"])
+    return r
+
+
+def _m36_setup(client, monkeypatch, tmp_path, tag):
+    """Sign-in on in this process only, every store this test's own (W1728's: users, review store, roster, pack
+    decisions, release records), the opt-in wording approved by a stand-in for the Owner's record and the parent opted
+    in. Returns (headers, names, qep_children, approval_pack)."""
+    from agentic_core.api import qep_children as qc
+    from agentic_core.religious_domain import approval_pack as ap
+    from agentic_core.religious_domain import consent as c
+    from agentic_core.auth import core
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    H, N = _w1728_stores(client, monkeypatch, tmp_path, tag)
+    monkeypatch.setattr(c, "_path", lambda name: tmp_path / name)
+    monkeypatch.setattr(c, "wording_state", lambda: {"state": c.APPROVED, "wording_hash": c.wording_hash(),
+                                                     "basis": "approved: a stand-in for the Owner's record (W1729)"})
+    r = client.post("/api/v1/qep/consent/opt-in", json={"wording_hash": c.wording_hash()}, headers=H["adult"])
+    assert r.status_code == 200 and r.json()["opted_in"] is True, r.text[:200]
+    return H, N, qc, ap
+
+
+def _m36_census_routes(prefix_part):
+    """The children's routes of one tool, from the app as mounted: (method, path, route)."""
+    from fastapi.routing import APIRoute
+    from agentic_core.app_mvp import app
+    from agentic_core.religious_domain import approval_pack as ap
+    return sorted(((m, r.path, r) for r in app.routes if isinstance(r, APIRoute)
+                   and r.path.startswith(f"{ap.CHILDREN_PREFIX}/{prefix_part}") for m in r.methods),
+                  key=lambda x: (x[1], x[0]))
+
+
+def _m36_held_everywhere(client, H, routes, gate, touched, what):
+    """Every route answers 423 with the gate's own sentence, before anything is read (`touched` stays empty)."""
+    import re
+    for m, path, _r in routes:
+        for who in ("adult", "adm", "rev"):
+            rr = client.request(m, re.sub(r"\{[^}]+\}", "2", path), headers=H[who],
+                                json={} if m in ("POST", "PUT") else None)
+            assert rr.status_code == 423 and rr.json()["detail"] == gate["basis"], (what, who, m, path, rr.status_code,
+                                                                                   rr.text[:200])
+    assert touched == [], (what, "a held route read before the gate answered", touched[:3])
+
+
+def test_w1814_the_tajwid_companion_is_held_its_rules_are_approved_texts_and_nothing_is_scored_or_uploaded(
+        client, monkeypatch, tmp_path):
+    """W1814 (merged round M36; P5.21 clause 4, tool 7, ruled in reformed 2026-10-14; built and held 2026-11-22).
+    Held here, sign-in on in this process only, every store this test's own and every account made up:
+    L1 a rule is a person's text (an administrator's proposal; no Arabic script, typed or folded; a tester's account
+       and any other account refused): it is not shown until a roster scholar approves its exact text, and an account
+       that is not the scholar's own (the administrator, a reviewer, a parent) cannot approve it; once approved it is
+       shown in that text with its transmission (Hafs from Asim) and who approved it; an edited text under the same
+       name is in review again and not shown; a record whose fields no longer make its approved text is not shown;
+    L2 every example reads "not available" with the reason and nothing else (no row of the register of sources names
+       the use today); on a test register a current row naming the use makes it the example's address only, and a row
+       not current does not;
+    L3 no route under the children's prefix takes audio (no file, form or bytes parameter, every body a JSON model
+       that forbids other fields); no answer carries a score, mark, rank or mistakes; the teacher's feedback is words
+       (a score's shape, Arabic, a child's account and an AI tester's are refused), kept under the numbered child for
+       that teacher only and removed whole; the page records and plays back with the hear-yourself recorder only and
+       sends no recording (its rendered test drives it with a stand-in recorder);
+    L4 closed (no Owner release): every companion route 423 with the gate's sentence before any read; a review account
+       opens it only where hold H02 opens; the pack's entry is there whole and moved the fingerprint; the row."""
+    import json
+    import pathlib
+    import re
+    import typing
+    import uuid
+    from agentic_core.api import scholar_review as sr
+    from agentic_core.religious_domain import passages as pa
+    root = pathlib.Path(__file__).resolve().parents[1]
+    FE = root / "apps/workstation-superapp/src"
+    tag = uuid.uuid4().hex[:6]
+    H, N, qc, ap = _m36_setup(client, monkeypatch, tmp_path, tag)
+    prefix = ap.CHILDREN_PREFIX
+    review = tmp_path / "scholar_review.json"
+    answers = []
+
+    def companion(who="adult", child=1):
+        rr = client.get(f"{prefix}/companion/{child}", headers=H[who])
+        assert rr.status_code == 200, (who, rr.status_code, rr.text[:300])
+        _m36_no_measure(rr.json(), "the companion's answer")             # read whole
+        answers.append(rr.json())
+        return rr.json()
+
+    def propose(name, text, who="adm", example=None):
+        return client.post("/api/v1/scholar-review/tajwid-rules", headers=H[who],
+                           json={"name": name, "text": text, **({"example": example} if example else {})})
+
+    def shown_hash(key):
+        """Review 2 of M36: the fingerprint of the text the scholar is shown (the queue lists it beside the body)."""
+        items = client.get("/api/v1/scholar-review/queue", headers=H["sch"]).json()["items"]
+        return next((i["body_hash"] for i in items if i["content_key"] == key), "")
+
+    def decide(key, who="sch", seen=None):
+        return client.post("/api/v1/scholar-review/decide", headers=H[who], json={
+            "content_key": key, "scholar_id": N["sch"], "approve": True, "note": "w1814",
+            "seen_hash": shown_hash(key) if seen is None else seen})
+
+    #  L4 FIRST - CLOSED: sign-in on, the pack approved by the scholar, no Owner release: 423 before any read
+    seen = client.get("/api/v1/scholar-review/pack", headers=H["sch"]).json()["pack_hash"]
+    assert client.post("/api/v1/scholar-review/pack/decide", headers=H["sch"], json={
+        "scholar_id": N["sch"], "decision": "approve", "seen_hash": seen}).status_code == 200
+    gate = ap.children_tools_open()
+    assert gate["open"] is False and gate["pack_state"] == "approved", gate
+    touched = []
+    real_rules, real_load = qc.approved_rules, qc._load
+    monkeypatch.setattr(qc, "approved_rules", lambda: touched.append("rules") or real_rules())
+    monkeypatch.setattr(qc, "_load", lambda p: touched.append(str(p)) or real_load(p))
+    routes = _m36_census_routes("companion")
+    assert {f"{m} {p}" for m, p, _r in routes} == set(next(t for t in ap.CHILDREN_TOOLS
+                                                           if t["id"] == "tajwid-companion")["routes"]), routes
+    _m36_held_everywhere(client, H, routes, gate, touched, "L4")
+    assert not qc._record_path(N["adult"]).exists(), "L4: a held route kept something"
+    #     a review account: the gate open for it alone, and hold H02 asked beside it
+    from agentic_core import holds as _holds
+    asked = []
+    monkeypatch.setattr(ap, "children_tools_open", lambda user=None: {**_M36_OPEN, "review_account": True})
+    monkeypatch.setattr(_holds, "is_open", lambda hid, user: asked.append(hid) or False)
+    rr = client.get(f"{prefix}/companion/1", headers=H["adult"])
+    assert rr.status_code == 423 and "the tajwid companion is built and held from the public" in rr.json()["detail"]
+    assert asked == ["H02"] and touched == [], (asked, touched)
+    monkeypatch.setattr(_holds, "is_open", lambda hid, user: asked.append(hid) or hid == "H02")
+    assert client.get(f"{prefix}/companion/1", headers=H["adult"]).status_code == 200
+    #     the rest of the test: the gate opened in this process only (not for a review account)
+    monkeypatch.setattr(ap, "children_tools_open", lambda user=None: dict(_M36_OPEN))
+    monkeypatch.setattr(qc, "approved_rules", real_rules)
+    monkeypatch.setattr(qc, "_load", real_load)
+
+    #  L1 - A RULE IS A PERSON'S TEXT, SHOWN ONLY ONCE A ROSTER SCHOLAR APPROVES IT
+    before = review.read_bytes() if review.exists() else b""
+    letters = "".join(chr(c) for c in (0x0628, 0x0627, 0x0628))           # abjad letters, built, never typed
+    for name, text, why in (("w1814 rule", f"w1814 hold the {letters}", "Arabic typed"),
+                            ("w1814 rule", "w1814 hold the " + chr(0x1EE01) * 3, "Arabic folded"),
+                            (f"w1814 {letters}", "w1814 words", "Arabic in a name"), ("", "w1814 words", "blank")):
+        rr = propose(name, text)
+        assert rr.status_code == 422, (why, rr.status_code, rr.text[:200])
+    for who in ("adult", "rev", "sch"):
+        rr = propose("w1814 made up: a rule", "w1814 made up: words", who=who)
+        assert rr.status_code == 403, (who, rr.status_code)
+    assert (review.read_bytes() if review.exists() else b"") == before, "L1: a refused proposal was kept"
+    a = propose("W1814 made up: rule A", "W1814 made up: rule A's first words")
+    assert a.status_code == 200 and a.json()["state"] == sr.IN_REVIEW and a.json()["transmission"] == "Hafs from Asim", a.text
+    key = a.json()["content_key"]
+    assert key.startswith(sr.TAJWID_PREFIX) and a.json()["body"] == sr.tajwid_rule_body(
+        "W1814 made up: rule A", "W1814 made up: rule A's first words")
+    c0 = companion()
+    assert (c0["rules"], c0["not_shown"]) == ([], 1), "L1: a rule was shown before a scholar approved it"
+    held = review.read_bytes()
+    for who in ("adm", "rev", "adult"):
+        rr = decide(key, who=who)
+        assert rr.status_code == 403, ("L1: approved by an account not the scholar's own", who, rr.status_code)
+    assert review.read_bytes() == held and companion()["rules"] == []
+    #     review 1 of M36: with its own name on the roster, a W1672 reviewer's account and one of the Owner's adult
+    #     review accounts are refused too (a tajwid rule's decision fails closed: 403, nothing written); and an
+    #     approval recorded by decide() called from code (no footing of /decide) is not shown
+    from agentic_core.auth import core as _c1814
+    users_p = tmp_path / "users.json"
+    us = json.loads(users_p.read_text(encoding="utf-8"))
+    ra = f"w1814-radult-{tag}"
+    us[ra] = {**us[N["adult"]], "user_id": f"{ra}-id", "username": ra, "account_kind": "owner-review",
+              "review_made_by": _c1814.REVIEW_MADE_BY, "review_mode": "adult"}
+    users_p.write_text(json.dumps(us), encoding="utf-8")
+    tok = client.post("/api/v1/auth/token", data={"username": ra, "password": f"w1728 a made-up password {tag}"})
+    assert tok.status_code == 200 and _c1814.review_account_kind(us[ra]) == "owner-review", tok.text[:200]
+    for hdr, name in ((H["rev"], N["rev"]), ({"Authorization": f"Bearer {tok.json()['access_token']}"}, ra)):
+        sr.add_scholar(name, "W1814 made-up rostered name", "stated for the guard", added_by="test_w1814")
+        rr = client.post("/api/v1/scholar-review/decide", headers=hdr, json={
+            "content_key": key, "scholar_id": name, "approve": True, "note": "w1814"})
+        assert (rr.status_code, rr.json().get("detail")) == (403, sr.TAJWID_NOT_A_SCHOLAR), (name, rr.text[:200])
+    assert review.read_bytes() == held and companion()["rules"] == [], "L1: a rostered non-scholar's approval"
+    assert sr.decide(key, N["sch"], True, "w1814 from code")["ok"] is True
+    assert companion()["rules"] == [], "L1: an approval recorded from code, not at /decide, was shown"
+    assert decide(key).status_code == 200
+    c1 = companion()
+    assert [(r["content_key"], r["name"], r["text"], r["transmission"], r["approved_by"]) for r in c1["rules"]] == [
+        (key, "W1814 made up: rule A", "W1814 made up: rule A's first words", "Hafs from Asim", N["sch"])], c1["rules"]
+    assert c1["not_shown"] == 0
+    #     the same text again keeps its approval; an edited text is in review again and not shown
+    assert propose("W1814 made up: rule A", "W1814 made up: rule A's first words").json()["state"] == sr.APPROVED
+    e = propose("W1814 made up: rule A", "W1814 made up: rule A's second words")
+    assert e.status_code == 200 and e.json()["content_key"] == key and e.json()["state"] == sr.IN_REVIEW, e.text
+    assert e.json()["replaced"] is True
+    c2 = companion()
+    assert (c2["rules"], c2["not_shown"]) == ([], 1), "L1: an edited rule was shown on its old approval"
+    assert decide(key).status_code == 200 and [r["text"] for r in companion()["rules"]] == [
+        "W1814 made up: rule A's second words"]
+    #     a record whose fields no longer make its approved text is not shown (what is shown is what was approved)
+    recs = json.loads(review.read_text(encoding="utf-8"))
+    kept = review.read_bytes()
+    recs[key]["reference"] = recs[key]["reference"].replace("second words", "third words")
+    review.write_text(json.dumps(recs), encoding="utf-8")
+    assert companion()["rules"] == [], "L1: a rule was shown in words the scholar did not approve"
+    review.write_bytes(kept)
+    assert len(companion()["rules"]) == 1
+    #     review 2 of M36: a decision carries the fingerprint of the text the scholar was shown. A text edited after
+    #     the scholar read it is not approved by that reading, and a decision with no fingerprint is refused (409 each,
+    #     nothing written); an approval whose fingerprint is not the text's is not shown
+    read = shown_hash(key)
+    assert propose("W1814 made up: rule A", "W1814 made up: rule A's third words").status_code == 200
+    held2 = review.read_bytes()
+    for seen, why in ((read, "the fingerprint of the text read before the edit"), ("", "no fingerprint")):
+        rr = decide(key, seen=seen)
+        assert rr.status_code == 409, ("L1: " + why, rr.status_code, rr.text[:200])
+    assert review.read_bytes() == held2 and companion()["rules"] == [], "L1: an edited text was approved unseen"
+    assert decide(key).status_code == 200 and [r["text"] for r in companion()["rules"]] == [
+        "W1814 made up: rule A's third words"]
+    recs = json.loads(review.read_text(encoding="utf-8"))
+    assert recs[key]["seen_hash"] == recs[key]["body_hash"], recs[key]
+    kept = review.read_bytes()
+    recs[key]["seen_hash"] = "w1814-another-text's-fingerprint"
+    review.write_text(json.dumps(recs), encoding="utf-8")
+    assert companion()["rules"] == [], "L1: an approval that saw another text was shown"
+    review.write_bytes(kept)
+
+    #  L2 - EVERY EXAMPLE READS NOT AVAILABLE, WITH NOTHING IN ITS PLACE; A PERMITTING ROW NAMES ITS ADDRESS ONLY
+    sources = json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))["rows"]
+    assert sources and not [s["id"] for s in sources if qc.EXAMPLE_USE in (s.get("permits_uses") or [])], (
+        "L2: a row of the register of sources names the use; the brief says none does")
+    b = propose("W1814 made up: rule B", "W1814 made up: rule B's words",
+                example={"register_row": "w1814-test-source", "address": "w1814 made up: reciter one, recording 7"})
+    assert b.status_code == 200 and decide(b.json()["content_key"]).status_code == 200
+    c3 = companion()
+    assert len(c3["rules"]) == 2 and all(r["example"] == {"available": False, "said": qc.EXAMPLE_NOT_AVAILABLE}
+                                         for r in c3["rules"]), [r["example"] for r in c3["rules"]]
+    assert qc.EXAMPLE_NOT_AVAILABLE == "not available: no recitation source's terms permit this use yet"
+    for planted, opens in (({"status": "current", "permits_uses": [qc.EXAMPLE_USE]}, True),
+                           ({"status": "replaced", "permits_uses": [qc.EXAMPLE_USE]}, False),
+                           ({"status": "current", "permits_uses": ["something else"]}, False)):
+        with monkeypatch.context() as m:
+            m.setattr(pa, "register_rows", lambda p=planted: {"w1814-test-source": {"id": "w1814-test-source", **p}})
+            exs = {r["name"]: r["example"] for r in companion()["rules"]}
+        assert exs["W1814 made up: rule A"] == {"available": False, "said": qc.EXAMPLE_NOT_AVAILABLE}
+        want = ({"available": True, "register_row": "w1814-test-source",
+                 "address": "w1814 made up: reciter one, recording 7"} if opens
+                else {"available": False, "said": qc.EXAMPLE_NOT_AVAILABLE})
+        assert exs["W1814 made up: rule B"] == want, (planted, exs)
+
+    #  L3 - NO ROUTE TAKES AUDIO; NOTHING IS SCORED; THE TEACHER'S FEEDBACK IS WORDS, KEPT FOR THAT TEACHER
+    from fastapi.routing import APIRoute
+    from agentic_core.app_mvp import app
+    import pydantic
+    takes = []
+    for r_ in app.routes:
+        if not (isinstance(r_, APIRoute) and r_.path.startswith(prefix + "/")):
+            continue
+        for p in r_.dependant.body_params + r_.dependant.query_params:
+            ann = getattr(getattr(p, "field_info", None), "annotation", None)
+            kind = type(getattr(p, "field_info", None)).__name__
+            if kind in ("File", "Form") or ann in (bytes, bytearray) or "UploadFile" in str(ann) or "bytes" in str(ann):
+                takes.append((r_.path, p.name, str(ann), kind))
+            if isinstance(ann, type) and issubclass(ann, pydantic.BaseModel):
+                assert ann.model_config.get("extra") == "forbid", (r_.path, ann.__name__, "takes fields it does not name")
+                for fname, f in ann.model_fields.items():
+                    assert "bytes" not in str(f.annotation) and "Upload" not in str(f.annotation), (r_.path, fname)
+        src = __import__("inspect").getsource(r_.endpoint)
+        assert "await request.body()" not in src and "request.stream()" not in src and "UploadFile" not in src, r_.path
+    assert takes == [], ("L3: a children's route takes a file, a form or bytes", takes)
+    fb_url = f"{prefix}/companion/1/feedback"
+    store = lambda: [f for f in [qc._record_path(N["adult"])] if f.exists()]          # noqa: E731 - this adult's own
+    for text, why in (("w1814 seven/ten: 7/10", "a mark out of ten"), ("w1814 80% right", "a percentage"),
+                      ("w1814 seven out of ten", "a mark in words"), ("w1814 70\uff05 right", "a full-width percent"),
+                      ("w1814 8\u204410", "a fraction slash"), ("w1814 80 per cent", "per cent"),
+                      ("w1814 rated 4 stars", "a rating"),
+                      #  review 2 of M36: a count of mistakes, a rank, an award, a streak, a comparison, a grade
+                      ("w1814 you made 3 mistakes", "a count of mistakes"), ("w1814 two errors", "errors in words"),
+                      ("w1814 ranked first", "a rank"), ("w1814 1st place", "a placing"),
+                      ("w1814 top of the class", "a rank in words"), ("w1814 full marks", "a mark as a score"),
+                      ("w1814 A+", "a letter grade"), ("w1814 " + chr(0x2605) * 3, "stars as glyphs"),
+                      ("w1814 a gold star", "an award"), ("w1814 a trophy", "an award"),
+                      ("w1814 five days in a row", "a streak"), ("w1814 better than child 2", "a comparison"),
+                      ("w1814 the best in the circle", "a comparison in words"),
+                      #  review 2 of M36 (R6): an age, a school, a school year
+                      ("w1814 aged 7", "an age"), ("w1814 a 6 year old", "an age in words"),
+                      ("w1814 Made-up Primary School", "a school"), ("w1814 in Year 3", "a school year"),
+                      ("w1814 your score is good", "a score"), (f"w1814 well done {letters}", "Arabic"),
+                      ("w1814 well done " + chr(0x1EE01), "Arabic folded"), (" ", "blank")):
+        rr = client.post(fb_url, headers=H["adult"], json={"text": text})
+        assert rr.status_code == 422, (why, rr.status_code, rr.text[:200])
+    assert client.post(fb_url, headers=H["adult"], json={"text": "w1814 words", "rule": "children-tajwid:nope"}
+                       ).status_code == 422
+    assert client.post(fb_url, headers=H["adult"], json={"text": "w1814 words", "mark": 3}).status_code == 422
+    assert store() == [], "L3: refused feedback was kept"
+    #     the gate's floor: a child's account never keeps here, and an AI tester's words are never a teacher's
+    with pytest.raises(qc.HTTPException) as ex:
+        qc._may_keep({"username": f"w1814k{tag}", "review_mode": "child"}, f"w1814k{tag}", "w1814")
+    assert (ex.value.status_code, ex.value.detail) == (409, qc.CHILD_NOT_KEPT), ex.value.detail
+    from agentic_core.auth import testers as _t
+    with pytest.raises(qc.HTTPException) as ex:
+        qc._may_keep({"username": f"w1814ai{tag}", _t.SYNTHETIC: True}, f"w1814ai{tag}", "w1814")
+    assert ex.value.status_code == 403
+    #     child mode's floor (W1958): a child account reads the companion with its grown-up, and never writes or
+    #     removes a teacher's feedback (refused 403 before the route, as everywhere outside child mode)
+    from agentic_core.auth import core as _core
+    for m, path, _r in routes:
+        assert _core.child_may_call(m, path) is (m == "GET"), ("L3: child mode's floor", m, path)
+        assert _core.child_may_call(m, path.replace("{child}", "4")) is (m == "GET"), ("L3: the floor, as called", m)
+    rr = client.post(fb_url, headers=H["adult"], json={"text": "W1814 made up: hold the sound longer", "rule": key})
+    assert rr.status_code == 200, rr.text[:300]
+    answers.append(rr.json())
+    mine = companion()["feedback"]
+    assert [(f["text"], f["rule"]) for f in mine] == [("W1814 made up: hold the sound longer", key)]
+    assert companion(child=2)["feedback"] == [] and companion(who="sch")["feedback"] == [], "L3: read by another"
+    files = store()
+    assert len(files) == 1 and N["adult"] not in files[0].name
+    kept = json.loads(files[0].read_text(encoding="utf-8"))
+    assert set(kept) == {"children", "feedback"} and list(kept["feedback"]) == ["1"] and \
+        [sorted(f) for f in kept["feedback"]["1"]] == [["on", "rule", "text"]], kept
+    assert N["adult"] not in json.dumps(kept)
+    #     review 1 of M36: the adult's export carries the children's record whole, another's carries none of it, and
+    #     the erasure's eraser (retention.ERASERS) removes it, named in the retention register
+    ex = client.get(f"/api/v1/qep/learner/{N['adult']}/export", headers=H["adult"])
+    assert ex.status_code == 200 and ex.json()["children"]["record"] == kept, ("L3: the export", ex.text[:300])
+    ex2 = client.get(f"/api/v1/qep/learner/{N['sch']}/export", headers=H["sch"])
+    assert ex2.status_code == 200 and ex2.json()["children"]["record"] is None, ex2.text[:300]
+    from agentic_core import retention as _rt1814
+    _w, _b, erase_children = _rt1814.ERASERS["children_practice"]
+    snap = files[0].read_bytes()
+    assert erase_children(N["sch"], {}) == 0 and files[0].read_bytes() == snap, "L3: another's erasure touched it"
+    assert erase_children(N["adult"], {}) == 1 and not files[0].exists(), "L3: the erasure left the children's record"
+    files[0].write_bytes(snap)
+    ent = {e["store"]: e for e in _rt1814.load_register()["stores"]}["computed:agentic_core/api/qep_children.py:_record_path"]
+    assert ent["erasure"]["method"].startswith("agentic_core.retention.erase") and "children_practice" not in \
+        _rt1814.NOT_REACHED_SAID, ent
+    #     review 2 of M36: the learner's own delete removes it too (another's delete leaves it)
+    assert client.delete(f"/api/v1/qep/learner/{N['sch']}", headers=H["sch"]).status_code == 200
+    assert files[0].read_bytes() == snap, "L3: another's delete touched the children's record"
+    dl = client.delete(f"/api/v1/qep/learner/{N['adult']}", headers=H["adult"])
+    assert dl.status_code == 200 and not files[0].exists() and [x for x in dl.json()["removed"]
+                                                                if x.startswith("children's record")], dl.text[:300]
+    files[0].write_bytes(snap)
+    assert companion()["feedback_basis"] == qc.FEEDBACK_KEPT and "R7" in qc.FEEDBACK_KEPT and "R6" in qc.FEEDBACK_KEPT
+    gone = client.delete(fb_url, headers=H["adult"])
+    assert gone.status_code == 200 and gone.json()["removed"] == 1 and companion()["feedback"] == []
+    answers.append(gone.json())
+    for doc in answers:
+        _m36_no_measure(doc, "L3")
+        assert doc.get("received", False) is False and doc.get("judged", False) is False
+    whole = json.dumps(answers)
+    assert "audio" not in whole.lower() and "http" not in whole, "L3: an answer names audio or an address to fetch"
+    #     the page: the hear-yourself recorder on the device, and nothing that sends a recording
+    page = _code_only((FE / "pages/children/TajwidCompanion.tsx").read_text(encoding="utf-8"))
+    assert page.count("<HearYourself ") == 1 and "said={c.recorder_said}" in page and "words=" not in page
+    for sent in ("FormData", "Blob", "sendBeacon", "XMLHttpRequest", "WebSocket", "localStorage", "indexedDB",
+                 "fetch(", "upload", "audio/", "score", "rank"):
+        assert sent not in page, ("L3: the page", sent)
+    assert re.findall(r"apiJson\(([^,)]*)", page) == ["`${url}/feedback`"], "L3: the page sends something else"
+    vt = (FE / "pages/children/TajwidCompanion.test.tsx").read_text(encoding="utf-8")
+    assert "class StandInRecorder" in vt and "s.body instanceof Blob || s.body instanceof FormData" in vt
+    assert "expect(sent.map(s => `${s.method} ${s.url}`)).toEqual([`GET ${OPEN.url}`]);" in vt
+
+    #  L4 - THE PACK'S ENTRY, WHOLE, AND THE FINGERPRINT IT MOVED; THE ROW
+    tool = next(t for t in ap.CHILDREN_TOOLS if t["id"] == "tajwid-companion")
+    for k in ("name", "run_by", "what_a_child_sees", "steps", "wording", "arabic_from", "receives", "retains", "screen",
+              "routes"):
+        assert tool.get(k), ("L4: the entry does not say", k)
+    assert tool["screen"] == "/children/tajwid-companion" and "children_practice/" in tool["retains"]
+    assert "never sent or kept" in " ".join(tool["steps"]) and "Hafs from Asim" in tool["what_a_child_sees"]
+    monkeypatch.undo()
+    H, N, qc, ap = _m36_setup(client, monkeypatch, tmp_path, tag + "b")
+    now = client.get("/api/v1/scholar-review/pack", headers=H["sch"]).json()
+    with monkeypatch.context() as m:
+        m.setattr(ap, "CHILDREN_TOOLS", [t for t in ap.CHILDREN_TOOLS if t["id"] != "tajwid-companion"])
+        without = client.get("/api/v1/scholar-review/pack", headers=H["sch"]).json()
+    assert without["pack_hash"] != now["pack_hash"] and tool in now["sections"]["tools"], "L4: the fingerprint"
+    #     a proposed rule is in the pack too: proposing one moves the fingerprint, so review re-opens
+    assert propose("W1814 made up: rule C", "W1814 made up: words").status_code == 200
+    assert client.get("/api/v1/scholar-review/pack", headers=H["sch"]).json()["pack_hash"] != now["pack_hash"]
+    raw = b"".join((FE / f"pages/children/{n}").read_bytes() for n in (
+        "TajwidCompanion.tsx", "TajwidCompanion.test.tsx", "TajwidCompanion.fixture.json"))
+    assert not re.search("[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]", raw.decode("utf-8"))
+    _m36_row(M36_ROW_1814)
+
+
+def test_w1815_a_circles_shared_total_names_no_child_and_p521_is_built_and_held(client, monkeypatch, tmp_path):
+    """W1815 (merged round M36; P5.21 clause 4, tool 6; the restart's R4: a shared total is the portions noted for the
+    circle, never one child's count). Held here, sign-in on in this process only, every store this test's own:
+    L1 with the gate opened in this process: a teacher's circle of three numbered children (fewer, a repeat, a number
+       out of range, a name or a second circle refused); three numbered children's portions noted (a child not in the
+       circle refused, nothing kept); the total for this week beside the earlier weeks (one planted last week); no
+       answer anywhere carries a child's own count, a rank or a name (every answer walked), and the store keeps no
+       child's number with a portion; another teacher sees none of it; a child's account and an AI tester's keep
+       nothing; the circle is removed whole;
+    L2 closed (no Owner release): every circle route 423 with the gate's sentence before any read; a review account
+       opens it only where hold H03 opens; the entry is in the pack and moved the fingerprint; the page draws the
+       route's sentences only;
+    L3 P5.21's completion record: the item is done by W1814, the record names a driving guard (a test in this spine)
+       for each clause and each of the seven tools (each built: its routes mounted, its entry in the pack), and the
+       gate's conditions still to be met; the row."""
+    import datetime as _dt
+    import json
+    import pathlib
+    import re
+    import uuid
+    from fastapi.routing import APIRoute
+    from agentic_core.app_mvp import app
+    from agentic_core import plan_followups as _fu
+    root = pathlib.Path(__file__).resolve().parents[1]
+    FE = root / "apps/workstation-superapp/src"
+    tag = uuid.uuid4().hex[:6]
+    H, N, qc, ap = _m36_setup(client, monkeypatch, tmp_path, tag)
+    prefix = ap.CHILDREN_PREFIX
+    answers = []
+
+    def call(m, path, body=None, who="adult", want=200):
+        rr = client.request(m, f"{prefix}{path}", headers=H[who], json=body)
+        assert rr.status_code == want, (m, path, who, rr.status_code, rr.text[:300])
+        if want == 200:
+            _m36_no_measure(rr.json(), f"{m} {path}")                    # read whole
+            answers.append(rr.json())
+        return rr.json()
+
+    #  L2 FIRST - CLOSED: the pack approved, sign-in on, no Owner release
+    seen = client.get("/api/v1/scholar-review/pack", headers=H["sch"]).json()["pack_hash"]
+    assert client.post("/api/v1/scholar-review/pack/decide", headers=H["sch"], json={
+        "scholar_id": N["sch"], "decision": "approve", "seen_hash": seen}).status_code == 200
+    gate = ap.children_tools_open()
+    assert gate["open"] is False, gate
+    touched = []
+    real_load = qc._load
+    monkeypatch.setattr(qc, "_load", lambda p: touched.append(str(p)) or real_load(p))
+    routes = _m36_census_routes("circle")
+    tool = next(t for t in ap.CHILDREN_TOOLS if t["id"] == "circle-total")
+    assert {f"{m} {p}" for m, p, _r in routes} == set(tool["routes"]), routes
+    _m36_held_everywhere(client, H, routes, gate, touched, "L2")
+    from agentic_core import holds as _holds
+    asked = []
+    monkeypatch.setattr(ap, "children_tools_open", lambda user=None: {**_M36_OPEN, "review_account": True})
+    monkeypatch.setattr(_holds, "is_open", lambda hid, user: asked.append(hid) or False)
+    rr = client.get(f"{prefix}/circle/total", headers=H["adult"])
+    assert rr.status_code == 423 and "the circle's shared total is built and held from the public" in rr.json()["detail"]
+    assert asked == ["H03"] and touched == [], (asked, touched)
+    monkeypatch.setattr(_holds, "is_open", lambda hid, user: asked.append(hid) or hid == "H03")
+    assert client.get(f"{prefix}/circle/total", headers=H["adult"]).status_code == 404     # open: no circle yet
+    monkeypatch.setattr(ap, "children_tools_open", lambda user=None: dict(_M36_OPEN))
+    monkeypatch.setattr(qc, "_load", real_load)
+
+    #  L1 - THE CIRCLE OF NUMBERED CHILDREN, ITS SHARED TOTAL, AND NOTHING OF ONE CHILD
+    store = lambda: [f for f in [qc._record_path(N["adult"])] if f.exists()]          # noqa: E731 - this adult's own
+    for body, why in (({"children": [1, 2]}, "two children"), ({"children": [1, 1, 2]}, "a repeat"),
+                      ({"children": [1, 2, 10]}, "out of range"), ({"children": [0, 1, 2]}, "zero"),
+                      ({"children": [1, 2, 3], "names": ["w1814 made-up name"]}, "a name"),
+                      ({"children": [{"number": 1, "name": "w1814 made-up"}, 2, 3]}, "a named child")):
+        call("POST", "/circle", body, want=422)
+    assert store() == [], "L1: a refused circle was kept"
+    made = call("POST", "/circle", {"children": [1, 2, 3]})
+    assert made["circle"]["size"] == 3 and made["this_week"] == 0
+    call("POST", "/circle", {"children": [4, 5, 6]}, want=409)
+    portion = {"surah_number": 1, "from_ayah": 2, "to_ayah": 3}
+    for n in (1, 2, 3):
+        call("POST", "/circle/portions", {"child": n, **portion})
+    call("POST", "/circle/portions", {"child": 5, **portion}, want=422)
+    call("POST", "/circle/portions", {"child": 1, "name": "w1814 made-up", **portion}, want=422)
+    files = store()
+    assert len(files) == 1 and N["adult"] not in files[0].name
+    kept = json.loads(files[0].read_text(encoding="utf-8"))
+    assert set(kept) == {"children", "circle"} and kept["children"] == {}, kept
+    c = kept["circle"]
+    assert set(c) == {"id", "made_on", "members", "portions"} and [sorted(m) for m in c["members"]] == [
+        ["added_on", "number"]] * 3, c
+    assert [sorted(p) for p in c["portions"]] == [["from_ayah", "on", "surah", "to_ayah"]] * 3, (
+        "L1: a portion is kept with which child practised it", c["portions"])
+    last = (_dt.date.fromisoformat(c["portions"][0]["on"]) - _dt.timedelta(days=7)).isoformat()
+    c["portions"].append({"surah": 1, "from_ayah": 4, "to_ayah": 5, "on": last})
+    files[0].write_text(json.dumps(kept), encoding="utf-8")
+    t = call("GET", "/circle/total")
+    assert (t["this_week"], t["earlier_weeks"][0]["portions"], len(t["earlier_weeks"])) == (3, 1, 8), t
+    assert t["screen"]["sentences"] == [w.format(this_week=3, last_week=1, size=3) for w in tool["wording"]]
+    assert {x: t["screen"][x] for x in ("name", "run_by", "steps", "arabic_from", "wording")} == {
+        x: tool[x] for x in ("name", "run_by", "steps", "arabic_from", "wording")}
+    #     no answer anywhere carries one child's count, a rank, a name or a comparison of children
+    for doc in answers:
+        _m36_no_measure(doc, "L1")
+        for k, at in _m36_keys(doc):
+            if at == "$.screen" and k == "name":            # the tool's own name, from the pack
+                continue
+            assert not re.fullmatch(r"child(ren)?|members?|numbers?|name|names|per_child|by_child|ranking|position",
+                                    k, re.I), ("L1: an answer carries a child", k, at)
+        assert "\"number\"" not in json.dumps(doc), ("L1: an answer names a numbered child", doc)
+    assert call("GET", "/circle/total", who="sch", want=404)["detail"] == qc.NO_CHILDREN_CIRCLE, "L1: another teacher"
+    with pytest.raises(qc.HTTPException) as ex:
+        qc._may_keep({"username": f"w1815k{tag}", "review_mode": "child"}, f"w1815k{tag}", "w1815")
+    assert (ex.value.status_code, ex.value.detail) == (409, qc.CHILD_NOT_KEPT), ex.value.detail
+    from agentic_core.auth import testers as _t
+    with pytest.raises(qc.HTTPException) as ex:
+        qc._may_keep({"username": f"w1815ai{tag}", _t.SYNTHETIC: True}, f"w1815ai{tag}", "w1815")
+    assert ex.value.status_code == 403
+    #     child mode's floor (W1958): no circle route is a child account's (a circle is a contact surface)
+    from agentic_core.auth import core as _core
+    assert routes and not [(m, p) for m, p, _r in routes if _core.child_may_call(m, p)], "L1: a child reaches the circle"
+    assert _core.child_may_call("GET", f"{prefix}/challenge/1"), "L1: the floor shut more than the circle"
+    gone = call("DELETE", "/circle")
+    assert gone["removed"] == 4 and "circle" not in json.loads(files[0].read_text(encoding="utf-8"))
+    call("GET", "/circle/total", want=404)
+    call("DELETE", "/circle", want=404)
+
+    #  L2 (cont.) - THE ENTRY, THE FINGERPRINT, THE PAGE
+    for k in ("name", "run_by", "what_a_child_sees", "steps", "wording", "arabic_from", "receives", "retains", "screen",
+              "routes"):
+        assert tool.get(k), ("L2: the entry does not say", k)
+    assert "without which child" in tool["retains"] and "children_practice/" in tool["retains"]
+    monkeypatch.undo()
+    H, N, qc, ap = _m36_setup(client, monkeypatch, tmp_path, tag + "b")
+    now = client.get("/api/v1/scholar-review/pack", headers=H["sch"]).json()
+    with monkeypatch.context() as m:
+        m.setattr(ap, "CHILDREN_TOOLS", [x for x in ap.CHILDREN_TOOLS if x["id"] != "circle-total"])
+        without = client.get("/api/v1/scholar-review/pack", headers=H["sch"]).json()
+    assert without["pack_hash"] != now["pack_hash"] and tool in now["sections"]["tools"], "L2: the fingerprint"
+    page = _code_only((FE / "pages/children/CircleTotal.tsx").read_text(encoding="utf-8"))
+    assert "useTool<Total>('/api/v1/qep/children/circle/total')" in page and "t.screen.sentences" in page
+    bare = page.replace("/api/v1/qep/children/", "").replace("ChildrenToolScreen", "").lower()
+    for word in ("child", "rank", "score", "name"):
+        assert not re.search(rf"\b{word}", bare), ("L2: the page", word)
+
+    #  L3 - P5.21'S COMPLETION RECORD
+    plan = (root / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
+    items = {i["slot"]: i for i in _fu.plan_items(plan)}
+    assert items["P5.21"]["done"] and items["P5.21"]["done_by"] == "W1814", items["P5.21"]
+    block = " ".join(plan.split("\n P5.21 ", 1)[1].split("\n P5.22 [chartered W754", 1)[0].split())
+    rec = block.split("COMPLETION RECORD (P5.21; W1814, merged round M36):", 1)
+    assert len(rec) == 2, "L3: P5.21 has no completion record"
+    rec = rec[1]
+    spine = pathlib.Path(__file__).read_text(encoding="utf-8")
+    named = re.findall(r"\b(test_w\d+[a-z]?_\w+)", rec)
+    assert len(named) >= 10, named
+    for g in named:
+        assert f"def {g}(" in spine, ("L3: the record names a guard that is not in the spine", g)
+    for clause in ("Clause 1", "Clause 2", "Clause 3", "Clause 4"):
+        assert clause in rec, ("L3: the record does not name", clause)
+    tools = dict(re.findall(r"\(tool ([a-z-]+)\): (test_w\d+[a-z]?_\w+)", rec))
+    assert set(tools) == {t["id"] for t in ap.CHILDREN_TOOLS} and len(tools) == 7, (sorted(tools), "L3: tools")
+    mounted = {f"{m} {r.path}" for r in app.routes if isinstance(r, APIRoute) for m in r.methods}
+    for t_ in ap.CHILDREN_TOOLS:
+        assert t_["routes"] and set(t_["routes"]) <= mounted, ("L3: done with a tool unbuilt", t_["id"])
+        assert (FE / "App.tsx").read_text(encoding="utf-8").count(f'path="{t_["screen"]}"') == 1, t_["id"]
+    for cond in ("sign-in on", "a roster scholar's approval of the current pack", "P5.12's four learner-facing headings",
+                 "an independent safeguarding review", "the Owner's dated release"):
+        assert cond in rec, ("L3: the gate's open conditions", cond)
+    assert "H01" in rec and "H02" in rec and "H03" in rec
+    _m36_row(M36_ROW_1815)

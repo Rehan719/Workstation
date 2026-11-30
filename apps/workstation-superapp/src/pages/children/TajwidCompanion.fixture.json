@@ -1,0 +1,69 @@
+{
+ "held": {
+  "url": "/api/v1/qep/children/companion/1",
+  "status": 423,
+  "body": {
+   "detail": "HELD: no dated release record of the Owner's names this pack (only the Owner's command on the machine writes one)"
+  }
+ },
+ "open": {
+  "url": "/api/v1/qep/children/companion/1",
+  "status": 200,
+  "body": {
+   "child": 1,
+   "rules": [
+    {
+     "content_key": "children-tajwid:5992d0653846df5b",
+     "name": "W1814 made up: a rule's name",
+     "text": "W1814 made up: a rule's words, approved by the scholar",
+     "transmission": "Hafs from Asim",
+     "approved_by": "w1814-scholar",
+     "approved_at": "2026-11-30T09:00:00Z",
+     "example": {
+      "available": false,
+      "said": "not available: no recitation source's terms permit this use yet"
+     }
+    }
+   ],
+   "not_shown": 1,
+   "not_shown_basis": "a rule no scholar on the roster has approved in its exact text is not shown, and nothing is put in its place",
+   "feedback": [
+    {
+     "text": "W1814 made up: hold the sound a little longer next time",
+     "rule": "children-tajwid:5992d0653846df5b",
+     "on": "2026-11-30"
+    }
+   ],
+   "feedback_basis": "Your written feedback is kept for you and this numbered child only, in your own children's record (children_practice/ in the data folder, named by a digest of your account), until you remove it. Nobody else reads it. It is never a score, and nothing about how the child recited is kept (R7: nothing is kept as a measure of the child). Write no name, age or school: the child is your numbered child only (R6).",
+   "recorder_said": "Record yourself and listen back on this device. Nothing is sent, kept or marked, and your recording is gone when you discard it or close this page.",
+   "screen": {
+    "tool": "tajwid-companion",
+    "name": "The tajwid companion, run by a parent or teacher",
+    "wording": [
+     "Read the rule with the grown-up with you, then try it yourself.",
+     "Record yourself and listen back on this device. Nothing is sent, kept or marked, and your recording is gone when you discard it or close this page.",
+     "Your teacher's words for you:",
+     "A scholar approved this rule in these exact words:"
+    ],
+    "run_by": "a parent or teacher, signed in on their own account, sitting with the child. The child is one of the adult's numbered children, 1 to 9, and is never named",
+    "steps": [
+     "A person proposes each rule, which goes to the scholar's review. This platform composes none and types no Arabic.",
+     "Only a rule a scholar on the roster has approved, in its exact words, is shown, with its transmission; an edited rule waits for a new approval.",
+     "Each rule's example is said as not available until a recitation source's terms permit it, and nothing is put in its place: no other recording and no synthesised voice.",
+     "The child may record themselves and listen back. The recording stays on the device: it is never sent or kept, and it is gone when it is discarded or the page is closed.",
+     "Nothing listens to, scores, marks or corrects the recitation.",
+     "The teacher may write words of feedback for the child. They are kept for the teacher and this numbered child only, never as a score, until the teacher removes them."
+    ],
+    "arabic_from": "none typed: a rule holds no Arabic script (one that does is refused when it is proposed); a verse a rule names is named by its address, and an example is named by its address in a recitation source whose terms permit the use, and none does yet."
+   },
+   "received": false,
+   "received_basis": "no route here takes a recording: what is recorded stays on this device and is gone when it is discarded or the page is closed",
+   "judged": false,
+   "judged_basis": "nothing here listens to, assesses or corrects a recitation",
+   "content_role": "scholar_approved",
+   "content_roles": {
+    "feedback": "adult_words"
+   }
+  }
+ }
+}

@@ -1712,10 +1712,11 @@ as stated), show the review queue, record decisions — entered by the Owner and
 sign-in is off — and present the children's tools as one approval pack. No admin console, moderation, teacher or institutional analytics, or embedding into another learning platform
 exists, and there is no Parental Insights dashboard: no parent role exists, and the hub says its tools are for
 adults. Learner export and deletion are built (W852, FU-1167): `GET /api/v1/qep/learner/{uid}/export` and
-`DELETE /api/v1/qep/learner/{uid}`, each refused 409 while sign-in is off. Five children's tools are built and
+`DELETE /api/v1/qep/learner/{uid}`, each refused 409 while sign-in is off. Seven children's tools are built and
 held behind the approval pack's gate (P5.21; `CHILDREN_TOOLS` in
 `agentic_core/religious_domain/approval_pack.py`): memorisation practice, a challenge against the child's own
-past, teaching aids, private written reflection and self-reported check-ins, each run by an adult; none opens
+past, teaching aids, private written reflection, self-reported check-ins, the tajwid companion and a circle's
+shared total (the last two W1814 and W1815, merged round M36), each run by an adult; none opens
 until sign-in is on and the current pack is approved.* *CORRECTED W1236 (2026-11-22), the earlier words kept:
 "No admin console, moderation, teacher or institutional analytics, embedding into another learning platform,
 or learner export and deletion exists, and there is no Parental Insights dashboard: no parent role exists, no

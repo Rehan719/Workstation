@@ -1,19 +1,19 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 529,
+  "tests_naming_a_page": 531,
   "of_them_driving_no_route": 109,
   "seen": 339,
-  "source": 62,
-  "unclassified": 128,
+  "source": 63,
+  "unclassified": 129,
   "overridden": 1,
   "scan_only_seen_claims": 337,
   "held_by_render": 4,
-  "pages": 183,
-  "rendered_test_files": 213,
-  "testids_declared": 1768,
-  "testids_exercised": 1116,
-  "testids_not_exercised": 652,
+  "pages": 185,
+  "rendered_test_files": 215,
+  "testids_declared": 1781,
+  "testids_exercised": 1125,
+  "testids_not_exercised": 656,
   "testid_templates": 92,
   "testid_templates_exercised": 46
  },
@@ -62,11 +62,11 @@
  ],
  "by_page": {
   "apps/workstation-superapp/src/App.tsx": {
-   "tests": 32,
+   "tests": 33,
    "seen": 17,
    "source": 5,
-   "unclassified": 10,
-   "driving_a_route": 22,
+   "unclassified": 11,
+   "driving_a_route": 23,
    "rendered_tests": 0,
    "testids": 0,
    "testids_exercised": 0
@@ -1191,6 +1191,16 @@
    "testids": 9,
    "testids_exercised": 7
   },
+  "apps/workstation-superapp/src/pages/children/CircleTotal.tsx": {
+   "tests": 1,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 1,
+   "driving_a_route": 1,
+   "rendered_tests": 1,
+   "testids": 2,
+   "testids_exercised": 2
+  },
   "apps/workstation-superapp/src/pages/children/MemorisationPractice.tsx": {
    "tests": 0,
    "seen": 0,
@@ -1230,6 +1240,16 @@
    "rendered_tests": 1,
    "testids": 2,
    "testids_exercised": 2
+  },
+  "apps/workstation-superapp/src/pages/children/TajwidCompanion.tsx": {
+   "tests": 2,
+   "seen": 1,
+   "source": 1,
+   "unclassified": 0,
+   "driving_a_route": 2,
+   "rendered_tests": 1,
+   "testids": 11,
+   "testids_exercised": 7
   },
   "apps/workstation-superapp/src/pages/children/TeachingAids.tsx": {
    "tests": 0,
@@ -5377,6 +5397,7 @@
    "pages": [
     "apps/workstation-superapp/src/components/HearYourself.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.tsx",
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx"
    ],
    "drives_route": true,
@@ -5390,6 +5411,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.arabic.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.test.tsx"
    ]
@@ -5636,6 +5658,27 @@
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.sections.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.withheld.test.tsx"
+   ]
+  },
+  "test_w1814_the_tajwid_companion_is_held_its_rules_are_approved_texts_and_nothing_is_scored_or_uploaded": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.tsx"
+   ],
+   "drives_route": true,
+   "kind": "source",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.test.tsx"
+   ]
+  },
+  "test_w1815_a_circles_shared_total_names_no_child_and_p521_is_built_and_held": {
+   "pages": [
+    "apps/workstation-superapp/src/App.tsx",
+    "apps/workstation-superapp/src/pages/children/CircleTotal.tsx"
+   ],
+   "drives_route": true,
+   "kind": "unclassified",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/pages/children/CircleTotal.test.tsx"
    ]
   },
   "test_w1816_care_answers_carry_the_urgent_routes_first_from_the_one_list_and_compose_none": {
@@ -13657,10 +13700,12 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/pages/children/CircleTotal.test.tsx",
     "apps/workstation-superapp/src/pages/children/MemorisationPractice.test.tsx",
     "apps/workstation-superapp/src/pages/children/OwnPastChallenge.test.tsx",
     "apps/workstation-superapp/src/pages/children/PrivateReflection.test.tsx",
     "apps/workstation-superapp/src/pages/children/SelfCheckIn.test.tsx",
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.test.tsx",
     "apps/workstation-superapp/src/pages/children/TeachingAids.test.tsx"
    ]
   },
@@ -13674,6 +13719,7 @@
     "apps/workstation-superapp/src/pages/children/OwnPastChallenge.test.tsx",
     "apps/workstation-superapp/src/pages/children/PrivateReflection.test.tsx",
     "apps/workstation-superapp/src/pages/children/SelfCheckIn.test.tsx",
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.test.tsx",
     "apps/workstation-superapp/src/pages/children/TeachingAids.test.tsx"
    ]
   },
@@ -13683,10 +13729,12 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/pages/children/CircleTotal.test.tsx",
     "apps/workstation-superapp/src/pages/children/MemorisationPractice.test.tsx",
     "apps/workstation-superapp/src/pages/children/OwnPastChallenge.test.tsx",
     "apps/workstation-superapp/src/pages/children/PrivateReflection.test.tsx",
     "apps/workstation-superapp/src/pages/children/SelfCheckIn.test.tsx",
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.test.tsx",
     "apps/workstation-superapp/src/pages/children/TeachingAids.test.tsx"
    ]
   },
@@ -13710,6 +13758,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/pages/children/CircleTotal.test.tsx",
     "apps/workstation-superapp/src/pages/children/MemorisationPractice.test.tsx",
     "apps/workstation-superapp/src/pages/children/OwnPastChallenge.test.tsx",
     "apps/workstation-superapp/src/pages/children/PrivateReflection.test.tsx",
@@ -13737,6 +13786,24 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx"
+   ]
+  },
+  "circle-total-earlier-weeks": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/CircleTotal.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/CircleTotal.test.tsx"
+   ]
+  },
+  "circle-total-sentence": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/CircleTotal.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/CircleTotal.test.tsx"
    ]
   },
   "claims-basis": {
@@ -14707,6 +14774,56 @@
     "apps/workstation-superapp/src/pages/governance/HorizonCompanion.test.tsx"
    ]
   },
+  "companion-feedback": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.test.tsx"
+   ]
+  },
+  "companion-feedback-basis": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.test.tsx"
+   ]
+  },
+  "companion-feedback-draft": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.test.tsx"
+   ]
+  },
+  "companion-feedback-keep": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.test.tsx"
+   ]
+  },
+  "companion-feedback-refusal": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "companion-no-rule": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "companion-record": {
    "pages": [
     "apps/workstation-superapp/src/pages/governance/HorizonCompanion.tsx"
@@ -14732,6 +14849,47 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "companion-rule": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "companion-rule-example": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.test.tsx"
+   ]
+  },
+  "companion-rule-name": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "companion-rule-text": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.test.tsx"
+   ]
+  },
+  "companion-rule-transmission": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.test.tsx"
+   ]
   },
   "compliance-coverage-line": {
    "pages": [
@@ -17389,7 +17547,8 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx"
+    "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.test.tsx"
    ]
   },
   "hear-yourself-cue": {
@@ -17407,7 +17566,8 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/components/HearYourself.test.tsx"
+    "apps/workstation-superapp/src/components/HearYourself.test.tsx",
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.test.tsx"
    ]
   },
   "hear-yourself-level": {
@@ -17441,7 +17601,8 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/components/HearYourself.test.tsx"
+    "apps/workstation-superapp/src/components/HearYourself.test.tsx",
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.test.tsx"
    ]
   },
   "hear-yourself-said": {
@@ -17451,7 +17612,8 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/HearYourself.test.tsx",
-    "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx"
+    "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.test.tsx"
    ]
   },
   "hear-yourself-start": {
@@ -17460,7 +17622,8 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/components/HearYourself.test.tsx"
+    "apps/workstation-superapp/src/components/HearYourself.test.tsx",
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.test.tsx"
    ]
   },
   "hear-yourself-stop": {
@@ -17469,7 +17632,8 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/components/HearYourself.test.tsx"
+    "apps/workstation-superapp/src/components/HearYourself.test.tsx",
+    "apps/workstation-superapp/src/pages/children/TajwidCompanion.test.tsx"
    ]
   },
   "heartbeat-immune-quarantine": {

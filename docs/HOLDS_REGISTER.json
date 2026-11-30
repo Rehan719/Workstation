@@ -25,27 +25,35 @@
   {
    "id": "H02",
    "what": "the tajwid companion",
-   "built_by": "W1814",
-   "built": false,
-   "site": null,
+   "built_by": "P5.21; W1814 (merged round M36)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/qep_children.py",
+    "check": "_holds.is_open(\"H02\", user)",
+    "asked_by": "agentic_core/api/qep_children.py (_companion_held, on every route of /api/v1/qep/children/companion), read by pages/children/TajwidCompanion.tsx"
+   },
    "how": "gate",
    "opens_to_the_public_when": "a roster scholar's approval of each rule text and the Owner's release",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "unapproved rules shown as 'no approved text yet'",
+   "review_note": "unapproved rules are not shown, only counted as not shown; made-up children only; a review account approves and releases nothing (the scholar's own account approves a rule, the Owner's command releases the pack)",
    "held_text": "built, held from the public, ON for review-access accounts"
   },
   {
    "id": "H03",
    "what": "the circle total for numbered children",
-   "built_by": "W1815",
-   "built": false,
-   "site": null,
+   "built_by": "P5.21; W1815 (merged round M36)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/qep_children.py",
+    "check": "_holds.is_open(\"H03\", user)",
+    "asked_by": "agentic_core/api/qep_children.py (_circle_held, on every route of /api/v1/qep/children/circle), read by pages/children/CircleTotal.tsx"
+   },
    "how": "gate",
    "opens_to_the_public_when": "as H01",
    "released_on": null,
    "opens_for_review_accounts": true,
-   "review_note": "made-up children only",
+   "review_note": "made-up children only; numbered children, never named; never one child's count",
    "held_text": "built, held from the public, ON for review-access accounts"
   },
   {

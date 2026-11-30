@@ -617,9 +617,19 @@ def is_child_account(user) -> bool:
     return isinstance(user, dict) and (user.get("review_mode") == "child" or "child" in user)
 
 
+#  M36 (W1814, W1815) - under the children's prefix, the routes a teacher runs for a circle or writes for a child are
+#  never a child account's: the children's circle (a circle is a contact surface; test_w1958's census) and the
+#  teacher's written feedback (the companion's rules, read with the grown-up, stay the child's)
+import re as _re1814                                              # noqa: E402
+
+CHILD_MODE_NEVER = _re1814.compile(r"^/api/v1/qep/children/(?:circle(?:/|$)|companion/[^/]+/feedback/?$)")
+
+
 def child_may_call(method: str, path: str) -> bool:
     """W1958 - whether a child account may call this route: its own screens, /me and ending its own sign-ins."""
     p = str(path or "")
+    if CHILD_MODE_NEVER.match(p):
+        return False
     return p.startswith(CHILD_MODE_PREFIXES) or (str(method or "").upper(), p) in CHILD_MODE_CALLS
 
 

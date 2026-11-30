@@ -62,11 +62,10 @@ ENTITY_KEPT = "kept: not decided: the Owner's (decision 19; to the solicitor, FU
 EXTERNAL_BEYOND_REACH = ("A prompt this platform sent to an external provider is beyond its reach: nothing here can "
                          "remove it, and nothing is claimed about how long the provider keeps it.")
 #  M12 review 2 - what the erasure does not reach, said in its report: the register's entries that name neither an
-#  erasure nor a reason they are kept (FU-2091; among them a person's Quran progress, points and children's practice)
+#  erasure nor a reason they are kept (FU-2091; among them a person's Quran progress, points; the children's record is erased since M36's review 1)
 NOT_REACHED_SAID = ("{n} stores the retention register names have neither an erasure nor a reason they are kept, so this "
                     "erasure did not reach them; among them a person's Quran progress and points (hifz_progress, "
-                    "qep_gamification) and the practice records of the children on an adult's account "
-                    "(children_practice): registered, FU-2091, high")
+                    "qep_gamification): registered, FU-2091, high")
 #  FU-1974 - an entity record's fields that carry its founder's words, each kept whole by the erasure
 ENTITY_FIELDS = ("challenge", "genesis_journey", "genesis_blueprint", "ceo_specification", "body_sources", "owner_id",
                  "owner_edits", "deliverables", "specialists", "the debate record", "GMP bodies", "agreements",
@@ -549,6 +548,22 @@ def _erase_plan_imports(name, acct):
     return plans.erase_person(name)
 
 
+def _erase_children_practice(name, acct):
+    """Review 1 of M36 - the adult's children's record (children_practice/, one file named by a digest of their
+    account): their numbered children's practice, their written feedback and their children's circle, removed
+    whole under the store's own lock. Returns 1 when a file was removed, else 0; says nothing of the name."""
+    from agentic_core.api import qep_children as qc
+    from agentic_core.config import store_lock
+    p = pathlib.Path(qc._record_path(name))
+    if not p.exists():
+        return 0
+    with store_lock(p):
+        if not p.exists():
+            return 0
+        p.unlink()
+    return 1
+
+
 def _erase_seats(name, acct):
     """M11's seats (people/seats.json, built in M11, in review): a fill that names the erased account's id is taken
     out, by that exact id; the seat then shows what its roster says fills it. A tree without the store erases none."""
@@ -605,6 +620,9 @@ ERASERS = {
                         "the account's name (learner; account; educator)", _erase_circle),
     "qep_plan_imports": ("the learner's imported portion plan (W1908, held: the memorisation extras' hold)",
                          "the account's name (the learner key derived from it; owner_id)", _erase_plan_imports),
+    "children_practice": ("the children's record an adult keeps: their numbered children's practice, their written "
+                          "feedback and their children's circle (W943-W947, W1814, W1815; held: holds H01-H03)",
+                          "the account's name (the file is named by its digest)", _erase_children_practice),
 }
 ERASE_ORDER = tuple(ERASERS)
 #  what the erasure keeps, with its reason (the register's entries say the same)

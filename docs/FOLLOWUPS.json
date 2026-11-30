@@ -34268,6 +34268,71 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P5.20 clause 8: found while building it in merged round M40"
+    },
+    {
+      "id": "FU-2152",
+      "title": "The tajwid companion is not built: no rule is a person's text approved by a roster scholar, no example is said as not available, and no learner records and listens back beside it on the device (P5.21 tool 7)",
+      "why": "Registered by W1814's brief (merged round M36, 2026-11-30). P5.21 clause 4, ruled in reformed by the Owner on 2026-10-14, names a tajwid companion (scholar-approved rules, a named reciter's example for each, the learner records and listens back beside it, the teacher's written feedback, no machine score); OWNER RULING 2026-11-22: built and held with each rule's example shown as not available until a recitation source's terms permit it; the item closes when its tools are built. At the base agentic_core/api/qep_children.py served five tools and no companion, and the pack had no entry for one. ACCEPT: a rule is a person's text a roster scholar approved, naming its transmission; each example said as not available with nothing in its place; recording and playback on the device only; a signed-in teacher's written feedback, never a score; held behind the children's gate.",
+      "source": "W1814 (merged round M36, with W1815; 2026-11-30), the briefs' own rows",
+      "found": "2026-11-30",
+      "files": [
+        "agentic_core/api/qep_children.py",
+        "agentic_core/api/scholar_review.py",
+        "agentic_core/religious_domain/approval_pack.py",
+        "apps/workstation-superapp/src/pages/children/TajwidCompanion.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.21",
+      "status": "done",
+      "closed_by": "W1814",
+      "note": "",
+      "slot_source": "P5.21 clause 4 names the tool; the brief's row (merged round M36)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The tajwid companion is not built: no rule is a person's text approved by a roster scholar, no example is said as not available, and no learner records and listens back beside it on the device (P5.21 tool 7)\". Built in W1814 (merged round M36, with W1815; 2026-11-30; the brief W1814). THE RULES: a person (an administrator, with sign-in on) proposes a tajwid rule at POST /api/v1/scholar-review/tajwid-rules; its name, its words, its transmission (Hafs from Asim, the item's one reading) and any example's address are one text in the review store, so an edit is a new text in review; Arabic script, typed or folded, is refused; a tester's account and any account but the administrator's are refused; the companion (GET /api/v1/qep/children/companion/{child}) shows a rule only while a roster scholar's approval covers that exact text, and a proposal moves the pack's fingerprint. THE EXAMPLE: each is said \"not available: no recitation source's terms permit this use yet\", with nothing in its place, until a current row of the register of sources names the use; then its address only (proved on a test register); no audio is served. RECORD AND LISTEN: pages/children/TajwidCompanion.tsx draws W1775's hear-yourself recorder beside the chosen rule: on the device only, no route under the children's prefix takes audio (a method and body census), and no answer carries a score, mark, rank or mistakes. THE TEACHER'S FEEDBACK: words a signed-in teacher types (a score's shape, Arabic, a child's account and an AI tester's refused, after the religious-data opt-in), kept under the numbered child in the teacher's own children's record and read by that teacher only, said on the screen against R7. HELD: the children's gate (423 before any read) and, for the Owner's review accounts, hold H02; the pack's entry landed in the same change. Held by test_w1814_the_tajwid_companion_is_held_its_rules_are_approved_texts_and_nothing_is_scored_or_uploaded and the rendered test pages/children/TajwidCompanion.test.tsx.",
+      "closed_on": "2026-11-30"
+    },
+    {
+      "id": "FU-2153",
+      "title": "A circle's shared total is not built: no tool shows the portions noted for a circle of numbered children this week beside its earlier weeks (P5.21 tool 6)",
+      "why": "Registered by W1815's brief (merged round M36, 2026-11-30). P5.21 clause 4 names a circle's shared total among the tools, and the restart's R4 says a shared total is the portions noted for the circle, never one child's count. At the base no tool kept or showed one (the challenge counts a child's own practice against their own past only). ACCEPT: a signed-in teacher keeps a children's circle of numbered children only; the total is this week's portions for the circle beside its earlier weeks; no answer carries one child's count, rank or name; held behind the children's gate.",
+      "source": "W1814 (merged round M36, with W1815; 2026-11-30), the briefs' own rows",
+      "found": "2026-11-30",
+      "files": [
+        "agentic_core/api/qep_children.py",
+        "agentic_core/religious_domain/approval_pack.py",
+        "apps/workstation-superapp/src/pages/children/CircleTotal.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.21",
+      "status": "done",
+      "closed_by": "W1814",
+      "note": "",
+      "slot_source": "P5.21 clause 4 names the tool; the brief's row (merged round M36)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A circle's shared total is not built: no tool shows the portions noted for a circle of numbered children this week beside its earlier weeks (P5.21 tool 6)\". Built in W1815 (merged round M36, with W1814; 2026-11-30; the brief W1815). A signed-in teacher keeps one children's circle (POST /api/v1/qep/children/circle) in W1777's circle record's shape: an id, the day made, its members at least three numbered children (1 to 9, each once; no name, account or age; a smaller circle's total would be one child's count). A portion is noted for the circle (POST .../circle/portions): the child's number is checked against the circle and NOT kept, so no store and no answer can carry one child's count, a rank, a name or a comparison of children. The total (GET .../circle/total) is this week's portions beside the circle's own earlier eight weeks, worked out when read; DELETE removes the circle whole; a child's account and an AI tester's keep nothing; the teacher's religious-data opt-in first. HELD: the children's gate and, for the Owner's review accounts, hold H03; the pack's entry landed in the same change; pages/children/CircleTotal.tsx draws the route's sentences only. P5.21 is marked done with its completion record. Held by test_w1815_a_circles_shared_total_names_no_child_and_p521_is_built_and_held and the rendered test pages/children/CircleTotal.test.tsx.",
+      "closed_on": "2026-11-30"
+    },
+    {
+      "id": "FU-2154",
+      "title": "A decision on the review store carries no fingerprint of the text the scholar read, so a text edited between the reading and the decision is approved unseen (every key but a tajwid rule's)",
+      "why": "Found in review 2 of merged round M36 (W1814, W1815; 2026-11-30), driven with sign-in on: the scholar read a tajwid rule's text in the queue, the administrator then proposed an edited text under the same name, and the scholar's approval at POST /api/v1/scholar-review/decide covered the edited text, which the children's companion showed. Review 2 made a tajwid rule's decision carry the fingerprint of the text shown (seen_hash, the body_hash the queue lists) and refuse a missing or changed one; decide() checks a fingerprint for any key that sends one, but no other key requires one, and the scholar's panel sends it for a tajwid rule only. So a reflection prompt (W946, shown to children), a lesson, and every composed religious text under the scholar gate can still be approved in a text the scholar never saw. ACCEPT: every decision at /decide (and the lesson's) carries the fingerprint of the text shown and is refused when it is missing or is not the text's now; the panel sends it for every item; what is shown to a learner is shown only where the approval's fingerprint is its text's; a guard drives an edit between the reading and the decision for each kind of key.",
+      "source": "M36's review 2 (W1814, W1815; 2026-11-30), found",
+      "found": "2026-11-30",
+      "files": [
+        "agentic_core/api/scholar_review.py",
+        "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.17's canon: no religious text reaches a learner unless a scholar approved that exact text"
     }
   ],
   "routes": [

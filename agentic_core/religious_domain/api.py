@@ -1334,6 +1334,18 @@ def _signed_in_learner(user) -> None:
         raise HTTPException(status_code=409, detail=_EXPORT_DELETE_NEEDS_SIGN_IN)
 
 
+def _children_export(user) -> dict:
+    """Review 1 of M36 - the adult's own children's record for their export (agentic_core/api/qep_children.py)."""
+    from agentic_core.api import qep_children as _qc1814
+    return _qc1814.export_of(user)
+
+
+def _children_delete(user) -> list:
+    """Review 2 of M36 - the adult's own children's record, removed by their own delete (their export carries it)."""
+    from agentic_core.api import qep_children as _qc1814
+    return _qc1814.delete_own(user)
+
+
 @router.get("/learner/{uid}/export", dependencies=_ASKS)
 async def learner_export(uid: str, user: dict | None = Depends(get_current_user)):
     """W852 (FU-1167) - the signed-in learner's whole record, theirs to keep."""
@@ -1349,6 +1361,8 @@ async def learner_export(uid: str, user: dict | None = Depends(get_current_user)
             "imported_plan": _extras.plans.load(key),           # W1908 - the plan the learner imported, theirs
             #  W1778 (merged round M33) - their circle's assignments and shares, and their private pinned notes
             "circle": _circle.export_of(user if isinstance(user, dict) else None),
+            #  review 1 of M36 - the children's record this adult keeps: practice, written feedback, the circle
+            "children": _children_export(user if isinstance(user, dict) else None),
             "basis": ("the whole of the record this platform keeps for this learner: memorisation cards, review "
                       "sessions, set portions and recorded awards"
                       + ("" if (has_hifz and has_gami) else
@@ -1374,6 +1388,8 @@ async def learner_delete(uid: str, user: dict | None = Depends(get_current_user)
                     removed.append(part if p == path else f"{part} (a copy set aside after a corrupt read)")
     #  W1778's review 2 (M33) - their own circle records (pinned notes, assignments, shares and recordings' bytes)
     removed += _circle_do(_circle.delete_own, user if isinstance(user, dict) else None)
+    #  review 2 of M36 - and the children's record this adult keeps (their export carries it)
+    removed += _children_delete(user if isinstance(user, dict) else None)
     return {"uid": uid, "deleted": bool(removed), "removed": removed,
             "basis": ("removed at the learner's own request; nothing of it is kept on this platform's stores"
                       if removed else "there was no record for this learner to remove"),
