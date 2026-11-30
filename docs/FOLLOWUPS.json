@@ -33748,7 +33748,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "the Quran platform's item (P5.17): found while building its restart round R6 and later item e in merged round M29"
+      "slot_source": "the Quran platform's item (P5.17): found while building its restart round R6 and later item e in merged round M29",
+      "tier": 3,
+      "batched_into": {
+        "round": "W1903",
+        "file": "apps/workstation-superapp/src/lib/offlinePack.ts",
+        "by": "W1775",
+        "on": "2026-11-30"
+      }
     },
     {
       "id": "FU-2127",
@@ -33766,7 +33773,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "the Quran platform's item (P5.17): found while building its restart round R6 and later item e in merged round M29"
+      "slot_source": "the Quran platform's item (P5.17): found while building its restart round R6 and later item e in merged round M29",
+      "tier": 3,
+      "batched_into": {
+        "round": "F02",
+        "file": "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx",
+        "by": "W1775",
+        "on": "2026-11-30"
+      }
     },
     {
       "id": "FU-2128",
@@ -34047,7 +34061,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "the Quran platform's item (P5.17): found while building its restart later item f in merged round M33"
+      "slot_source": "the Quran platform's item (P5.17): found while building its restart later item f in merged round M33",
+      "tier": 3,
+      "batched_into": {
+        "round": "M44",
+        "file": "apps/workstation-superapp/src/components/qep/CirclePanel.tsx",
+        "by": "W1777",
+        "on": "2026-11-30"
+      }
     },
     {
       "id": "FU-2141",
@@ -34064,7 +34085,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "the Quran platform's item (P5.17): found while building its restart later item f in merged round M33"
+      "slot_source": "the Quran platform's item (P5.17): found while building its restart later item f in merged round M33",
+      "tier": 3,
+      "batched_into": {
+        "round": "M44",
+        "file": "agentic_core/religious_domain/circle.py",
+        "by": "W1777",
+        "on": "2026-11-30"
+      }
     },
     {
       "id": "FU-2142",
@@ -34249,7 +34277,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "the Quran platform's item (P5.17 clause 6): found while building it in merged round M40"
+      "slot_source": "the Quran platform's item (P5.17 clause 6): found while building it in merged round M40",
+      "tier": 3,
+      "batched_into": {
+        "round": "F02",
+        "file": "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx",
+        "by": "W1809",
+        "on": "2026-11-30"
+      }
     },
     {
       "id": "FU-2151",
@@ -34267,7 +34302,14 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P5.20 clause 8: found while building it in merged round M40"
+      "slot_source": "P5.20 clause 8: found while building it in merged round M40",
+      "tier": 3,
+      "batched_into": {
+        "round": "F02",
+        "file": "agentic_core/religious_domain/screening.py",
+        "by": "W1809",
+        "on": "2026-11-30"
+      }
     },
     {
       "id": "FU-2152",
