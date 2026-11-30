@@ -503,6 +503,14 @@
     "scripts/round_tools/captures/w989_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/EnergyScope.fixture.json": {
+   "written_by": [
+    "W1765"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1765_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/pages/FeedbackInbox.fixture.json": {
    "written_by": [
     "W1674"

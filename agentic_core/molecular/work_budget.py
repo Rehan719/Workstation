@@ -40,8 +40,18 @@ or to another owner's, and one VSB id run by two owners is two entities. The run
 call, a cascade tier, a deliverable and a fabric swarm run. An entity's capacity is an equal share of its
 parent's among the parent's entities measured this window - derived, never set - and the least headroom on its
 chain (the platform, its owner, its VSB) is reported. The carrying capacity is the stated capacity divided by
-the mean measured spend per entity, computed on every read and stored nowhere. These figures are REPORTED, NOT
-ENFORCED: gate() reads the platform total, not an entity's own figure.
+the mean measured spend per entity, computed on every read and stored nowhere. With the switch off these figures are
+REPORTED, NOT ENFORCED: nothing is admitted or refused on any figure.
+
+WHOSE FIGURE IT IS (W1765; OWNER RULING 2026-11-22, S18.1). Every reading of the energy figure and of the gate says
+whose figure it read (`scope`): SCOPE_PLATFORM, the platform's total, or SCOPE_CHAIN, this run's chain (the platform,
+its owner, its entity). With the switch off it is always the platform's total, and only that sentence is added. With
+it on, admission and the energy figure read the platform's total while one person at most has run work this window
+(the people counted from this budget's own records: the owners its spends were booked to), and once a second person
+has, each run's own chain: the most-spent level of the platform, the run's owner and its entity, each against the
+capacity _entity_view derives for it. A run's owner is the one its reader names, else the signed-in person whose
+request it runs in; a run that names none has the platform level alone. Births and divisions read none of this: what
+a birth reads is birth_reading(), which refuses nothing.
 """
 from __future__ import annotations
 
@@ -186,6 +196,88 @@ def _secs(figure: Dict[str, Any]) -> float:
 _ENTITY_GATE_NOTE = ("reported, not enforced: the S18.1 gate (gate()) reads the platform total, not an "
                      "entity's own figure")
 
+#  W1765 (OWNER RULING 2026-11-22, S18.1) - WHOSE FIGURE IT IS, said by every reading of the energy figure and the gate
+SCOPE_PLATFORM = "the platform's total"
+SCOPE_CHAIN = "this run's chain: platform, owner, entity"
+
+
+def _persons(rec: Dict[str, Any]) -> int:
+    """How many people have run work this window, counted from this budget's own records: the owners its spends were
+    booked to (W743). A run that named no owner is no one's, so it counts no person."""
+    return len(_owners(rec))
+
+
+def _reads_chain(rec: Dict[str, Any]) -> bool:
+    """True when admission and the energy figure read each run's own chain: the switch on and a second person counted."""
+    return enabled() and _persons(rec) >= 2
+
+
+def _entity_gate_note(rec: Dict[str, Any]) -> str:
+    """What reads an entity's own figure, computed on this read. Off, the note W743 wrote (nothing is enforced). On, the
+    S18.1 gate reads the platform total until a second person has run work this window, then each run's own chain."""
+    if not enabled():
+        return _ENTITY_GATE_NOTE
+    if not _reads_chain(rec):
+        return ("reported, not enforced: the work budget is switched on and one person at most has run work this "
+                "window, so the S18.1 gate (gate()) reads the platform total; once a second person has, it reads each "
+                "run's own chain (the platform, its owner, its entity), as the Owner ruled on 2026-11-22")
+    return ("enforced at admission: the work budget is switched on and two or more people have run work this window, "
+            "so the S18.1 gate (gate()) reads each run's own chain (the platform, its owner, its entity), as the Owner "
+            "ruled on 2026-11-22, and holds a run on its chain's most-spent level")
+
+
+def entity_gate(owner_id: Optional[str] = None) -> Dict[str, Any]:
+    """For a route that serves an entity's own figure: whether it is enforced now, and the note that says so."""
+    rec, _why = _load()
+    return {"enforced": _reads_chain(rec), "note": _entity_gate_note(rec)}
+
+
+def _request_owner() -> Optional[str]:
+    """The signed-in person whose request this runs in (the identity W619 stamps on a run that names no owner)."""
+    try:
+        from agentic_core.api._ai_provenance import request_user
+        return request_user() or None
+    except Exception:                                  # noqa: BLE001 - no request, no person
+        return None
+
+
+def _reading(rec: Dict[str, Any], why: Optional[str], owner_id: Optional[str],
+             vsb_id: Optional[str]) -> Dict[str, Any]:
+    """W1765 - the share of capacity spent that admission and the energy figure read, and whose it is.
+
+    Off, or with one person at most counted this window: the platform's total. On with a second person counted: the
+    most-spent level of this run's own chain (the platform, its owner, its entity), each level's share being its own
+    spend over the capacity _entity_view derives for it, so a run reads no more room than any level above it has."""
+    spent = float(rec.get("seconds_spent") or 0.0)
+    persons = _persons(rec)
+    if not _reads_chain(rec):
+        who = "no person has" if persons == 0 else "one person has"
+        return {"scope": SCOPE_PLATFORM, "persons_measured": persons, "bound_by": ["platform"], "levels": None,
+                "owner_id": None, "vsb_id": None,
+                "fraction": min(1.0, spent / CAPACITY_SECONDS) if CAPACITY_SECONDS else 0.0,
+                "scope_said": (SCOPE_PLATFORM + ": the seconds every person's runs spent this window, against the "
+                               "platform's stated capacity; "
+                               + ("the work budget is switched off, so nothing is admitted or refused on it"
+                                  if not enabled() else
+                                  f"the work budget is switched on and {who} run work this window (the people are "
+                                  "the owners this budget booked), so admission and this figure read the platform's "
+                                  "total until a second person does, as the Owner ruled on 2026-11-22"))}
+    owner = owner_id or _request_owner()
+    view = _entity_view(rec, why, owner, vsb_id if owner else None)
+    shares = [(r["level"], min(1.0, r["seconds_spent"] / r["capacity_seconds"]) if r["capacity_seconds"] else 1.0)
+              for r in view["levels"]]
+    most = max(f for _l, f in shares)
+    bound = [lv for lv, f in shares if f == most]
+    chain = ("the platform level alone, since the run named no owner and no person is signed in to its request"
+             if not owner else "the platform, its owner" + (" and its entity" if vsb_id else
+                                                              " (it named no entity)"))
+    return {"scope": SCOPE_CHAIN, "persons_measured": persons, "bound_by": bound, "levels": view["levels"],
+            "owner_id": owner, "vsb_id": vsb_id if owner else None, "fraction": most,
+            "scope_said": (SCOPE_CHAIN + f": {persons} people have run work this window (the people are the owners "
+                           "this budget booked), so as the Owner ruled on 2026-11-22 admission and this figure read "
+                           f"the most-spent level of this run's own chain, {chain}; the level that binds is "
+                           + " and ".join(bound))}
+
 
 def _per_entity(rec: Dict[str, Any]) -> Dict[tuple, float]:
     """Each entity's seconds this window, keyed (owner, VSB). An entity is a VSB under the owner whose runs named
@@ -208,7 +300,7 @@ def _entities_summary(rec: Dict[str, Any], spent: float) -> Dict[str, Any]:
             "unattributed_seconds": round(max(0.0, spent - attributed), 3),
             "basis": (f"{attributed:.1f}s of the {spent:.1f}s recorded this window came from runs that named the "
                       "owner they ran for; the rest named none, so it counts in the platform total and is "
-                      "apportioned to no one. These figures are " + _ENTITY_GATE_NOTE)}
+                      "apportioned to no one. These figures are " + _entity_gate_note(rec))}
 
 
 def _carrying_capacity(rec: Dict[str, Any]) -> Dict[str, Any]:
@@ -232,7 +324,7 @@ def _carrying_capacity(rec: Dict[str, Any]) -> Dict[str, Any]:
                       f"the mean recorded spend of the {n} entit{'y' if n == 1 else 'ies'} whose runs were "
                       f"attributed this window, carries {k}. It moves whenever the budget or the measured demand "
                       "moves; spend that named no entity is not in the mean, and the capacity it divides is a "
-                      "STATED ASSUMPTION (capacity_basis). It is " + _ENTITY_GATE_NOTE)}
+                      "STATED ASSUMPTION (capacity_basis). It is " + _entity_gate_note(rec))}
 
 
 def birth_reading() -> Dict[str, Any]:
@@ -282,14 +374,14 @@ def _entity_view(rec: Dict[str, Any], why: Optional[str], owner_id: Optional[str
                 + (f", then among this owner's {n_vsbs} entit{'y' if n_vsbs == 1 else 'ies'} measured this "
                    "window (this one counted)" if n_vsbs else "")
                 + ". The least headroom on the chain is reported, every level at that least is named, and a "
-                  "sibling's spend never enters an entity's own level. It is " + _ENTITY_GATE_NOTE),
+                  "sibling's spend never enters an entity's own level. It is " + _entity_gate_note(rec)),
             "store_incomplete": why}
 
 
 def entity_state(owner_id: Optional[str] = None, vsb_id: Optional[str] = None) -> Dict[str, Any]:
     """ONE entity's own figures beside the platform's: what it spent, its derived capacity, and the LEAST headroom
     on its chain (the platform, its owner, its VSB), so no entity shows more room than a level above it, while a
-    sibling's spend never reduces its own level. Reported, not enforced (_ENTITY_GATE_NOTE)."""
+    sibling's spend never reduces its own level. What reads it is said in capacity_basis (_entity_gate_note)."""
     rec, why = _load()
     return _entity_view(rec, why, owner_id, vsb_id)
 
@@ -343,7 +435,16 @@ def state() -> Dict[str, Any]:
         "gates_anything": enabled() and bool(_CONSUMERS),
         "consumers": dict(_CONSUMERS),
         "holding_reason": _hold_reason(fraction, why),
-        "gate_basis": _gate_basis(fraction, why),
+        "gate_basis": _gate_basis(fraction, why, rec),
+        #  W1765 (OWNER RULING 2026-11-22) - whose figures these are, and whose admission reads now
+        "scope": SCOPE_PLATFORM,
+        "scope_said": (SCOPE_PLATFORM + ": this report is platform-wide and names no one; "
+                       + _reading(rec, why, None, None)["scope_said"].split(": ", 1)[1]
+                       if not _reads_chain(rec) else
+                       SCOPE_PLATFORM + ": this report is platform-wide and names no one; admission and the energy "
+                       "figure read " + SCOPE_CHAIN + ", since a second person has run work this window"),
+        "admission_reads": SCOPE_CHAIN if _reads_chain(rec) else SCOPE_PLATFORM,
+        "persons_measured": _persons(rec),
         #  W742 - what the figure is a sum OF, said where the gate reads it
         "spend_basis": ("the sum of the run durations the platform recorded, each nest counted once (W847): a run "
                         "recorded inside a marked run (a model attempt inside the AI call that made it; an AI call "
@@ -358,7 +459,7 @@ def state() -> Dict[str, Any]:
                         "finish"),
         "basis": (f"{spent:.1f}s of a stated {CAPACITY_SECONDS:.0f}s capacity is recorded spent this window, "
                   f"from {int(rec.get('calls') or 0)} run(s) whose duration was measured — and "
-                  + _gate_basis(fraction, why)),
+                  + _gate_basis(fraction, why, rec)),
         #  S18.6 (W743) - derived on this read from the per-entity figures, as COUNTS: this record is platform-wide,
         #  so it names no owner and no entity (entity_state reports one entity's own)
         "entities": _entities_summary(rec, spent),
@@ -367,19 +468,29 @@ def state() -> Dict[str, Any]:
     }
 
 
-def energy() -> Dict[str, Any]:
+def energy(owner_id: Optional[str] = None, vsb_id: Optional[str] = None) -> Dict[str, Any]:
     """W900 (FU-1112, S18.1) - THE ENERGY RATIO, DERIVED FROM WHAT IS SPENT: the share of this window's stated
     capacity that is left, 1.0 when the window opens and 0.0 when the capacity is spent. `acts` says whether the
     Owner's setting is on: only then do the energy thresholds read this figure (energy_term), which is the ruling's
-    inert setting - switching the budget on is what makes those thresholds reachable."""
+    inert setting - switching the budget on is what makes those thresholds reachable.
+    W1765 (OWNER RULING 2026-11-22) - `scope` says whose figure it is: the platform's total, or, with the switch on and
+    a second person counted this window, the run's own chain (owner_id and vsb_id, else the signed-in person)."""
     rec, why = _load()
     spent = float(rec.get("seconds_spent") or 0.0)
-    fraction = min(1.0, spent / CAPACITY_SECONDS) if CAPACITY_SECONDS else 0.0
+    r = _reading(rec, why, owner_id, vsb_id)
+    fraction = r["fraction"]
     acts = enabled()
+    if r["scope"] == SCOPE_CHAIN:
+        _of = (f"1 - the share spent of the most-spent level of this run's chain ({' and '.join(r['bound_by'])}), "
+               "each level's capacity derived from the stated capacity this window (a stated assumption)")
+    else:
+        _of = (f"1 - {spent:.1f}s spent / {CAPACITY_SECONDS:.0f}s stated capacity this window (the capacity "
+               "is a stated assumption)")
     return {"ratio": round(max(0.0, 1.0 - fraction), 4), "acts": acts,
             "unit": "the share of this window's stated capacity left, in wall-clock seconds",
-            "basis": (f"1 - {spent:.1f}s spent / {CAPACITY_SECONDS:.0f}s stated capacity this window (the capacity "
-                      "is a stated assumption)"
+            "scope": r["scope"], "scope_said": r["scope_said"], "bound_by": r["bound_by"],
+            "persons_measured": r["persons_measured"],
+            "basis": (_of
                       + (f"; the record could not be read whole ({why})" if why else "")
                       + ("; the work budget is switched on, so the energy thresholds and the composite's metabolic "
                          "term read this figure" if acts else
@@ -411,7 +522,7 @@ def _hold_reason(fraction: float, why: Optional[str]) -> Optional[str]:
     return None
 
 
-def _gate_basis(fraction: float, why: Optional[str]) -> str:
+def _gate_basis(fraction: float, why: Optional[str], rec: Optional[Dict[str, Any]] = None) -> str:
     """What the gate does in THIS process, computed from the switch, the registered readers and the figure."""
     if not enabled():
         return f"it GATES NOTHING: the budget ships inert until {_ENV}=true, per the Owner's ruling"
@@ -419,16 +530,27 @@ def _gate_basis(fraction: float, why: Optional[str]) -> str:
         return f"{_ENV} is on, but no reader of the gate is loaded in this process, so it gates nothing here"
     readers = "; ".join(f"{k} ({v})" for k, v in sorted(_CONSUMERS.items()))
     held = _hold_reason(fraction, why)
+    _chain = rec is not None and _reads_chain(rec)
     return (f"it GATES: {readers}. "
-            + (f"It is HOLDING now: {held}" if held else "It is not holding: the capacity is not yet spent"))
+            + (f"It is HOLDING now: {held}" if held else
+               "It is not holding the platform: its capacity is not yet spent" if _chain else
+               "It is not holding: the capacity is not yet spent")
+            + (". A second person has run work this window, so admission reads each run's own chain (the platform, "
+               "its owner, its entity), as the Owner ruled on 2026-11-22: a run whose chain has a level spent is "
+               "held while the platform has room" if _chain else ""))
 
 
-def gate() -> Dict[str, Any]:
+def gate(owner_id: Optional[str] = None, vsb_id: Optional[str] = None) -> Dict[str, Any]:
     """THE S18.1 THROTTLE (W742), read where cognition is admitted. `holds` is True only with the switch on and
     the window's capacity spent, or the store unreadable. Never raises into a caller: if the budget cannot be
-    read at all while the switch is on, it holds and says why."""
+    read at all while the switch is on, it holds and says why.
+    W1765 (OWNER RULING 2026-11-22) - with the switch on and a second person counted this window, the capacity read is
+    the run's own chain's (owner_id and vsb_id, else the signed-in person): it holds when any level of it is spent.
+    `scope` says which was read."""
     try:
         st = state()
+        rec, why = _load()
+        r = _reading(rec, why, owner_id, vsb_id)
     except Exception as exc:                           # noqa: BLE001 - said, never substituted
         on = enabled()
         why = f"the work budget could not be read ({exc.__class__.__name__}: {exc})"
@@ -436,6 +558,14 @@ def gate() -> Dict[str, Any]:
                 "reason": (why + "; an unreadable budget is not an available one, so the throttle holds")
                 if on else None,
                 "basis": why}
-    return {"enabled": st["enabled"], "holds": st["holding_reason"] is not None,
-            "reason": st["holding_reason"], "fraction_spent": st["fraction_spent"],
+    reason = st["holding_reason"]
+    if reason is None and r["scope"] == SCOPE_CHAIN and r["fraction"] >= 1.0:
+        reason = (f"the {' and '.join(r['bound_by'])} level of this run's chain is recorded spent this window, and a "
+                  "second person has run work, so admission reads the run's own chain (the Owner's ruling of "
+                  "2026-11-22)")
+    return {"enabled": st["enabled"], "holds": reason is not None,
+            "reason": reason, "fraction_spent": st["fraction_spent"],
+            "scope": r["scope"], "scope_said": r["scope_said"], "bound_by": r["bound_by"],
+            "persons_measured": r["persons_measured"],
+            "chain_fraction_spent": round(r["fraction"], 4) if r["scope"] == SCOPE_CHAIN else None,
             "basis": st["basis"], "spend_basis": st["spend_basis"]}

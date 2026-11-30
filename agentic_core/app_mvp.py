@@ -845,6 +845,9 @@ async def biometrics_status():
                            "energy_ratio": _energy901.get("ratio"),
                            "energy_acts": bool(_energy901.get("acts")),
                            "energy_basis": _energy901.get("basis"),
+                           #  W1765 (OWNER RULING 2026-11-22) - whose figure it is, as the work budget says it
+                           "energy_scope": _energy901.get("scope"),
+                           "energy_scope_said": _energy901.get("scope_said"),
                            "concept_projects": concept_count, "total_projects": total_projects},
         "nervous":        {"arousal_state": nervous_status["arousal_state"], "signal_rate": nervous_status["signal_rate_per_second"]},
     }

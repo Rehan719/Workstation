@@ -1630,6 +1630,8 @@ export const VSBCockpit: React.FC = () => {
                   {lastCycle.platform_fee?.basis && (
                     <p className="text-[10px] text-slate-400 mt-3" data-testid="cockpit-platform-fee">Platform fee: {String(lastCycle.platform_fee.basis)}.</p>
                   )}
+                  {/* W1765 (S18.1, ruled 2026-11-22) - whose figure it is, in the server's words */}
+                  {lastCycle.metabolic_energy_scope_said && <p className="text-[10px] text-slate-400 mt-3" data-testid="cockpit-energy-scope">Metabolic energy: {String(lastCycle.metabolic_energy_scope_said)}</p>}
                   {lastCycle.disclaimer && <p className="text-[9px] text-slate-600 italic mt-3">{lastCycle.disclaimer}</p>}
                 </Card>
               )}

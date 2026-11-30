@@ -3410,7 +3410,7 @@ async def get_entity_work_budget(vsb_id: str, user: dict | None = Depends(get_cu
     st = _wb1715.entity_state(str(vsb.get("owner_id") or single_user_owner()["owner_id"]), vsb_id)
     return {**st, "vsb_id": vsb_id,
             "levels": [{**r, "platform_wide": r.get("level") == "platform"} for r in st.get("levels") or []],
-            "enforced": False, "note": _wb1715._ENTITY_GATE_NOTE,
+            **_wb1715.entity_gate(),          # W1765 - enforced, and its note, computed on this read
             "platform_wide": {
                 "figures": ["the platform level: the seconds every person's runs spent this window",
                             "the count of owners measured this window, which divides the capacity into each "

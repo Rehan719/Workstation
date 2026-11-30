@@ -9,7 +9,7 @@ interface Biometrics {
   cardiovascular: { resource_flow: number; peristaltic_delay: number };
   cognition:      { state: string; primary_drive: string; basis?: string };
   immune:         { health: number; observations_in_window?: number | null; observed_basis?: string | null; threat_level: string; error_rate: number };
-  metabolic:      { efficiency: number; energy_ratio?: number | null; energy_basis?: string; total_projects: number };
+  metabolic:      { efficiency: number; energy_ratio?: number | null; energy_basis?: string; energy_scope_said?: string | null; total_projects: number };
   nervous:        { arousal_state: string; signal_rate: number };
   communication:  { neurotransmitter: string; is_active: boolean; basis?: string };
 }
@@ -130,6 +130,8 @@ export const Introspection: React.FC = () => {
                  budget and the stages' efficiency (95% where the budget was 90%). It draws the budget, and no
                  figure when the budget is not known. */}
              <LoadVisual label="Work budget left" value={bio.metabolic.energy_ratio != null ? Math.round(bio.metabolic.energy_ratio * 100) : null} color="bg-aura" />
+             {/* W1765 (S18.1, ruled 2026-11-22) - whose figure it is, in the server's words */}
+             {bio.metabolic.energy_scope_said && <p className="text-[9px] text-slate-500" data-testid="introspection-energy-scope">{bio.metabolic.energy_scope_said}</p>}
              {/* W489 (sweep S11.14, C3) — this bar is 100 − host CPU%: a full bar means the HOST IS
                  IDLE, which read as a healthy platform. Labelled for what it measures. */}
              <LoadVisual label={`Host CPU headroom${(bio.cardiovascular as any).host_cpu_window_seconds != null ? ` (over ${(bio.cardiovascular as any).host_cpu_window_seconds} s)` : ''}`} value={Math.round(bio.cardiovascular.resource_flow)} color="bg-highlight" />

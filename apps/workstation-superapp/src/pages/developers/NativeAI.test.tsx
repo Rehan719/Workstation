@@ -11,6 +11,7 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import captured from './NativeAI.fixture.json';
+import scope from '../EnergyScope.fixture.json';   // W1765
 import { NativeAI } from './NativeAI';
 import { setTechnicalDetails } from '../../components/TechnicalDetails';   // W1257
 
@@ -131,5 +132,30 @@ describe('NativeAI, rendered against its routes\' own answers', () => {
     await waitFor(() => expect(screen.getByTestId('native-tree-error').textContent).toBe('Workflow-tree run failed (HTTP 500).'));
     expect(screen.getByTestId('native-swarm-error').textContent).toBe('Failed — backend unreachable.');
     expect(screen.queryByTestId('native-status-error')).toBeNull();
+  });
+});
+
+// W1765 (S18.1, the Owner's ruling of 2026-11-22) - whose figure the energy is, in the server's words: the scope
+// sentence as the route answered it on a fresh store with the work budget off (EnergyScope.fixture.json, captured by
+// scripts/round_tools/captures/w1765_capture.py)
+describe('NativeAI says whose figure the work budget left is (W1765)', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    act(() => { setTechnicalDetails(false); });
+  });
+
+  it('the homeostasis answer\'s scope sentence is drawn beside the figure, as the route said it', async () => {
+    const key = '/api/v1/native-ai/homeostasis';
+    const kept = answers[key];
+    answers[key] = { status: 200, body: scope.homeostasis } as Answer;
+    try {
+      act(() => { setTechnicalDetails(true); });
+      serve();
+      render(<NativeAI />);
+      expect((await screen.findByTestId('native-energy-scope')).textContent).toBe(scope.homeostasis.organism.energy_scope_said);
+    } finally {
+      answers[key] = kept;
+    }
   });
 });

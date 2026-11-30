@@ -12,6 +12,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import captured from './VSBEconomy.fixture.json';
+import scope from '../EnergyScope.fixture.json';   // W1765
 import { VSBEconomy } from './VSBEconomy';
 
 type Answer = { status: number; body: unknown };
@@ -103,5 +104,29 @@ describe('VSBEconomy, rendered against its routes\' own answers', () => {
       'Could not load the board pack, so nothing is shown rather than stale figures: Failed — backend unreachable.'));
     await waitFor(() => expect(screen.getByTestId('waterfall-error').textContent).toBe(
       "Could not load the waterfall, so nothing is shown rather than another entity's split: Failed — backend unreachable."));
+  });
+});
+
+// W1765 (S18.1, the Owner's ruling of 2026-11-22) - whose figure the energy is, in the server's words: the scope
+// sentence as the route answered it on a fresh store with the work budget off (EnergyScope.fixture.json, captured by
+// scripts/round_tools/captures/w1765_capture.py)
+describe('the VSB Economy page says whose figure the work budget left is (W1765)', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('the board pack\'s scope sentence is drawn under the organism posture, as the route said it', async () => {
+    const key = Object.keys(answers).find(k => k.startsWith('/api/v1/economy/board-pack'))!;
+    const kept = answers[key];
+    answers[key] = { ...kept, body: { ...(kept.body as object), organism_posture: scope.board_pack_organism_posture } } as Answer;
+    try {
+      serve();
+      mount();
+      expect((await screen.findByTestId('vsb-organism-energy-scope')).textContent).toBe(
+        scope.board_pack_organism_posture.energy_scope_said);
+    } finally {
+      answers[key] = kept;
+    }
   });
 });

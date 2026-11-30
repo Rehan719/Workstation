@@ -332,7 +332,10 @@ def _organism_posture(advance_atp: bool = True) -> dict:
                 #  W901 (FU-1112, S18.1) - the figure derived from the work budget, and whether a threshold reads it
                 "energy_ratio": (ctx.get("metabolic") or {}).get("energy_ratio"),
                 "energy_acts": bool((ctx.get("metabolic") or {}).get("energy_acts")),
-                "energy_basis": (ctx.get("metabolic") or {}).get("energy_basis")}
+                "energy_basis": (ctx.get("metabolic") or {}).get("energy_basis"),
+                #  W1765 (OWNER RULING 2026-11-22) - whose figure it is, as the work budget says it
+                "energy_scope": (ctx.get("metabolic") or {}).get("energy_scope"),
+                "energy_scope_said": (ctx.get("metabolic") or {}).get("energy_scope_said")}
     except Exception:
         return {}
 
@@ -619,8 +622,10 @@ def _energy_caution(posture: dict, amount: float, available: float) -> "str | No
     frac = amount / available if available else 1.0
     if isinstance(energy, (int, float)) and energy < 0.3 and frac > 0.25:
         what = "work budget left" if acts else "simulated ATP"
-        return (f"§8 survival instinct: the organism is energy-depleted ({what} {energy:.0%}); this tranche is "
-                f"{frac:.0%} of available capital. Consider a smaller tranche or deferring until recovery.")
+        return (f"§8 survival instinct: the organism is energy-depleted ({what} {energy:.0%}"
+                + (f", {posture['energy_scope']}" if acts and posture.get("energy_scope") else "")  # W1765
+                + f"); this tranche is {frac:.0%} of available capital. Consider a smaller tranche or deferring "
+                  "until recovery.")
     return None
 
 
