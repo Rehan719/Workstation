@@ -2987,6 +2987,52 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    }
+  },
+  {
+   "store": "qep_circle.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/religious_domain/circle.py:_path"
+   ],
+   "lives": [
+    "qep_circle.json"
+   ],
+   "reached": false,
+   "why_not_reached": "held (hold H28, W1777 and W1778, merged round M33): every route answers 423 before any read or write until sign-in is on and the Owner's dated release or a review account opens it, so the retention drive's made-up person writes nothing here; W1778's guard opens it in its own process and drives the eraser below",
+   "holds": "the named educator (account, id, the day named); the one circle (its educator, each learner's account and the day added); each assignment (passage id, the educator's own instruction, the days assigned, opened and marked done; no score, duration or rank field); each share (what, the days shared and until, with whom; a note's text); each private pinned note (passage id, text, the day pinned)",
+   "erasure": {
+    "method": "agentic_core.retention.erase: a person's notes, assignments, shares and recordings, their place in a circle, and a named educator's record and circle (W1777, W1778, held: hold H28)",
+    "key": "the account's name (learner; account; educator)"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "qep_circle_recordings",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/religious_domain/circle.py:_recordings_dir"
+   ],
+   "lives": [
+    "qep_circle_recordings/*"
+   ],
+   "reached": false,
+   "why_not_reached": "held (hold H28, W1777 and W1778, merged round M33): every route answers 423 before any read or write until sign-in is on and the Owner's dated release or a review account opens it, so the retention drive's made-up person writes nothing here; W1778's guard opens it in its own process and drives the eraser below",
+   "holds": "each recording a learner chose to share with their circle's educator, as its bytes only (WebM, Ogg or MP4 audio made in the browser), named by its share's id; deleted by the heartbeat's sweep when its sharing period (OWNER RULING 2026-11-22) ends, by Stop sharing, by leaving and by the erasure",
+   "erasure": {
+    "method": "agentic_core.retention.erase, through qep_circle.json's eraser: each shared recording's bytes with its share",
+    "key": "the account's name (learner), through the share that names the recording"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
   }
  ],
  "pending": [

@@ -135628,6 +135628,11 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
         #  CHANGED ON PURPOSE (W1751, merged round M17, 2026-11-29)
         "agentic_core/economy/living_vsbs.py": "M17 (W1751) - the heartbeat and the establishment's first cycle run no "
                                                "money cycle for an entity a synthetic or tester-role account made",
+        #  CHANGED ON PURPOSE (W1777's reviews 1 and 2, merged round M33, 2026-11-30)
+        "agentic_core/religious_domain/circle.py": "M33 (W1777's reviews 1 and 2) - an AI tester's account or one in a "
+                                                   "tester role is never named the teaching circle's educator and "
+                                                   "never assigns: an AI tester's words would be composed, and a "
+                                                   "tester's account never decides on religious content",
     }
     readers = sorted(p.relative_to(root).as_posix() for p in (root / "agentic_core").rglob("*.py")
                      if reader.search(p.read_text(encoding="utf-8", errors="replace")))
@@ -136323,7 +136328,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  M11 (W1800, W1801) - H26, an entity's seats and its virtual pay runs, built and held as a gate
     #  CHANGED ON PURPOSE (W1775, merged round M29, round 1775, 2026-11-29): H27, the Quran platform's device
     #  features (hearing yourself, the offline copy, high contrast, the reminder), built and held as a gate
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 28)], list(rows)
+    #  CHANGED ON PURPOSE (W1777, merged round M33, round 1777, 2026-11-30): H28, the Quran platform's teaching
+    #  circle (the educator, the circle, assignments as facts, shares, pinned notes, shared recordings), held as a gate
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 29)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -151820,3 +151827,480 @@ def test_w1765_the_energy_figure_says_whose_it_is_and_admission_reads_each_runs_
     from agentic_core.economy import turnover as tv
     res = _w1762_asyncio.run(tv.propose_mitosis("vsb-w1765-not-on-roster", "W1765 child", 1.0, "w1765 probe", "w1765"))
     assert res["refused"] == "not_on_roster" and res["capacity_at_birth"]["enforced"] is False, res
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1777 and W1778 (merged round M33, "Religious 5: the teaching circle, both slices"; round 1777; P5.17 clause 4).
+#  W1777: one educator the Owner names by a command runs one circle, whose learners' completions are kept only as
+#  dated facts. W1778: a learner shares only what they choose, their pinned note is theirs, and a shared recording
+#  lives thirty days. Both held by hold H28 (built, held from the public, ON for the Owner's review accounts).
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+M33_ROW = "No teaching circle, assignment, share record or private pinned note exists (restart later item f, P5.17 clause 4)"
+#  a key of an answer or of the store that would carry a measure of a recitation or a person
+_M33_MEASURE = r"score|time|similar|rank|duration|second|minute|grade|accurac|percent|mistake|streak"
+
+
+def _m33_root():
+    import pathlib
+    return pathlib.Path(__file__).resolve().parents[1]
+
+
+def _m33_keys(doc, at="$"):
+    """Every key of a JSON document, with where it is."""
+    out = []
+    if isinstance(doc, dict):
+        for k, v in doc.items():
+            out.append((str(k), at))
+            out += _m33_keys(v, f"{at}.{k}")
+    elif isinstance(doc, list):
+        for i, v in enumerate(doc):
+            out += _m33_keys(v, f"{at}[{i}]")
+    return out
+
+
+def _m33_no_measure(doc, what):
+    import re
+    bad = [(k, at) for k, at in _m33_keys(doc) if re.search(_M33_MEASURE, k, re.I)]
+    assert bad == [], (f"{what}: a measure is kept or answered", bad)
+
+
+def _m33_setup(monkeypatch, tmp_path, review, tag):
+    """Sign-in on (this process only), the circle's store and the opt-in records in this test's folder, the wording
+    approved by the Owner's own record, and hold H28 opened for the named made-up review accounts only (as
+    holds.is_open opens it for the Owner's review accounts). Returns the circle module."""
+    from agentic_core import holds as _holds
+    from agentic_core.religious_domain import circle as _ci
+    from agentic_core.religious_domain import consent as _c
+    monkeypatch.setattr(_ci, "_path", lambda: tmp_path / "qep_circle.json")
+    monkeypatch.setattr(_ci, "_recordings_dir", lambda: tmp_path / "qep_circle_recordings")
+    monkeypatch.setattr(_c, "_path", lambda name: tmp_path / name)
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    monkeypatch.delenv(_ci.RECORDINGS_SWITCH, raising=False)
+    real = _holds.is_open
+
+    def _open(hid, user):
+        if hid == "H28":
+            return isinstance(user, dict) and user.get("username") in review
+        return real(hid, user)
+    monkeypatch.setattr(_holds, "is_open", _open)
+    _w1729_owner_record("qep-optin-wording")
+    return _ci
+
+
+def _m33_opt_in(client, H):
+    h = client.get("/api/v1/qep/consent", headers=H).json()["wording_hash"]
+    r = client.post("/api/v1/qep/consent/opt-in", json={"wording_hash": h}, headers=H)
+    assert r.status_code == 200 and r.json()["opted_in"] is True, r.text[:300]
+
+
+def _m33_circle(client, monkeypatch, tmp_path, tag):
+    """The educator, two adult learners (opted in), a third review account and a public account, a circle with both
+    learners in it. Returns (circle module, names, headers)."""
+    E, A, B, T, P = (f"w1777{x}{tag}" for x in ("e", "a", "b", "t", "p"))
+    ci = _m33_setup(monkeypatch, tmp_path, {E, A, B, T}, tag)
+    H = _w1729_accounts(client, E, A, B, T, P)
+    for x in (A, B):
+        _m33_opt_in(client, H[x])
+    assert ci.main(["name-educator", E, "--confirm", E]) == 0
+    assert client.post("/api/v1/qep/circle", headers=H[E]).status_code == 200
+    for x in (A, B):
+        r = client.post("/api/v1/qep/circle/learners", json={"account": x}, headers=H[E])
+        assert r.status_code == 200, r.text[:300]
+    return ci, (E, A, B, T, P), H
+
+
+def test_w1777_one_named_educator_runs_one_circle_whose_learners_completions_are_kept_only_as_facts(
+        client, monkeypatch, tmp_path):
+    """W1777 (merged round M33; P5.17 clause 4, the restart's later item f; the circle's row, part 1). Held here, sign-in on in
+    this process only, made-up accounts (the educator, two adult learners who opted in, a third review account, a
+    public account) and hold H28 opened for the review accounts only:
+    L1 no route names an educator: the Owner's command does (circle.main, the only caller of name_educator); a second
+       educator is refused by the cap, as is a child's account or a reviewer's, and a name not typed again;
+    L2 the educator makes one circle; a second is refused by the cap; no one else makes one; a learner without the
+       opt-in, a child's account and an unknown name cannot be added; a public account is held (423) and nothing is
+       written;
+    L3 an assignment by passage id with the educator's own words (Arabic script refused: the verse is shown from its
+       source); the learner sees it, opens it and marks it done: three dated facts kept, nothing else; practise
+       again is the passage's practice door; the answer's roles say the instruction is the educator's words;
+    L4 the educator's view: their circle's facts only (a second circle planted in the store is not shown); the third
+       account sees nothing (404 as for no circle) and cannot touch an assignment; the other learner sees only their
+       own;
+    L5 no score, time, similarity or rank field in any answer or the store's bytes;
+    and the page: components/qep/CirclePanel.tsx draws the server's answer, mounted once on the studio; the row."""
+    import json
+    import re
+    import uuid
+    from fastapi.routing import APIRoute
+    from agentic_core.app_mvp import app as _app
+    root = _m33_root()
+    tag = uuid.uuid4().hex[:8]
+    answers = []
+
+    #  L1. NO ROUTE NAMES AN EDUCATOR
+    src = (root / "agentic_core/religious_domain/circle.py").read_text(encoding="utf-8")
+    assert re.findall(r"\bname_educator\(", src) == ["name_educator(", "name_educator("], "L1: name_educator has a caller "
+    assert "rec, why = name_educator(a.account)" in src, "L1: the command is not the caller"
+    for p in (root / "agentic_core").rglob("*.py"):
+        if p.name != "circle.py":
+            assert "name_educator" not in p.read_text(encoding="utf-8", errors="replace"), ("L1: named elsewhere", p)
+    for r_ in _app.routes:
+        if isinstance(r_, APIRoute):
+            assert "educator" not in r_.path, ("L1: a route names an educator", r_.path)
+    assert src.count("EDUCATOR_CAP = 1 ") == 1 and src.count("CIRCLE_CAP = 1 ") == 1, "L1: the cap moved"
+    E, A, B, T, P = (f"w1777{x}{tag}" for x in ("e", "a", "b", "t", "p"))
+    ci = _m33_setup(monkeypatch, tmp_path, {E, A, B, T}, tag)
+    H = _w1729_accounts(client, E, A, B, T, P)
+    assert client.get("/api/v1/qep/circle", headers=H[E]).status_code == 404, "L1: an educator before any is named"
+    assert ci.main(["name-educator", E, "--confirm", E + "x"]) == 1 and not ci._path().exists(), "L1: not typed again"
+    assert ci.main(["name-educator", E, "--confirm", E]) == 0
+    named = json.loads(ci._path().read_text(encoding="utf-8"))["educators"]
+    assert [(x["account"], x["named_by"]) for x in named] == [(E, ci.COMMAND)] and re.fullmatch(
+        r"\d{4}-\d{2}-\d{2}", named[0]["named_on"]), named
+    before = ci._path().read_bytes()
+    assert ci.main(["name-educator", T, "--confirm", T]) == 1, "L1: a second educator was named"
+    rec, why = ci.name_educator(T)
+    assert rec is None and why == ci.CAPPED_EDUCATOR and ci._path().read_bytes() == before, why
+    import agentic_core.auth.core as _ac
+    users = _ac._load_users()
+    users[f"w1777k{tag}"] = {**users[T], "username": f"w1777k{tag}", "user_id": f"id-k{tag}", "review_mode": "child"}
+    users[f"w1777r{tag}"] = {**users[T], "username": f"w1777r{tag}", "user_id": f"id-r{tag}", "role": _ac.REVIEWER_ROLE}
+    _ac._save_users(users)
+    assert ci.name_educator(f"w1777k{tag}") == (None, ci.CHILD_NEVER)
+    assert ci.name_educator(f"w1777r{tag}") == (None, ci.REVIEWER_NEVER)
+    #  review 1 (M33): an AI tester's account is never the educator (its words would be composed), checked on a store
+    #  with no educator yet, so the cap does not answer first
+    users[f"w1777s{tag}"] = {**users[T], "username": f"w1777s{tag}", "user_id": f"id-s{tag}", "synthetic": True}
+    _ac._save_users(users)
+    held_store = ci._path().read_bytes()
+    ci._path().unlink()
+    assert ci.name_educator(f"w1777s{tag}") == (None, ci.AI_TESTER_NEVER) and not ci._path().exists(), "L1: an AI tester"
+    ci._path().write_bytes(held_store)
+    r = client.get("/api/v1/qep/circle", headers=H[E])
+    assert r.status_code == 200 and r.json()["as"] == "educator" and r.json()["circle"] is None, r.text[:300]
+    answers.append(r.json())
+
+    #  L2. ONE CIRCLE; THE OPT-IN FIRST; THE PUBLIC HELD
+    pub = client.get("/api/v1/qep/circle", headers=H[P])
+    assert pub.status_code == 423 and pub.json()["detail"] == ci.HELD, pub.text[:300]
+    assert client.post("/api/v1/qep/circle", headers=H[P]).status_code == 423
+    assert client.post("/api/v1/qep/circle", headers=H[T]).status_code == 403, "L2: a circle made by someone else"
+    assert ci._path().read_bytes() == before, "L2: a held or refused call wrote"
+    made = client.post("/api/v1/qep/circle", headers=H[E])
+    assert made.status_code == 200 and made.json()["circle"]["learners"] == [], made.text[:300]
+    answers.append(made.json())
+    again = client.post("/api/v1/qep/circle", headers=H[E])
+    assert again.status_code == 409 and again.json()["detail"] == ci.CAPPED_CIRCLE, again.text[:300]
+    no = client.post("/api/v1/qep/circle/learners", json={"account": A}, headers=H[E])
+    assert no.status_code == 409 and no.json()["detail"] == ci.NOT_OPTED_IN, no.text[:300]
+    for x in (A, B):
+        _m33_opt_in(client, H[x])
+    for bad in (f"w1777k{tag}", f"w1777r{tag}", f"w1777-nobody-{tag}", E):
+        r = client.post("/api/v1/qep/circle/learners", json={"account": bad}, headers=H[E])
+        assert r.status_code == 404 and r.json()["detail"] == ci.NO_SUCH_ACCOUNT, (bad, r.text[:200])
+    assert client.post("/api/v1/qep/circle/learners", json={"account": B}, headers=H[T]).status_code == 403
+    for x in (A, B):
+        r = client.post("/api/v1/qep/circle/learners", json={"account": x}, headers=H[E])
+        assert r.status_code == 200 and r.json()["added"]["account"] == x, r.text[:300]
+        answers.append(r.json())
+    assert client.post("/api/v1/qep/circle/learners", json={"account": A}, headers=H[E]).status_code == 409
+    #  review 2 (M33): no one but the educator learns from adding whether an account exists or has opted in (any
+    #  review account read 404, 409 or 403 apart); an account the held circle does not open for (a public account,
+    #  opted in) is not added, since it could neither see the circle nor leave it
+    for x in (P, f"w1777-nobody-{tag}", B):
+        r = client.post("/api/v1/qep/circle/learners", json={"account": x}, headers=H[T])
+        assert (r.status_code, r.json()["detail"]) == (403, ci.NOT_THE_EDUCATOR), ("L2: told another account", x, r.text)
+    _m33_opt_in(client, H[P])
+    held = ci._path().read_bytes()
+    r = client.post("/api/v1/qep/circle/learners", json={"account": P}, headers=H[E])
+    assert (r.status_code, r.json()["detail"]) == (409, ci.LEARNER_HELD) and ci._path().read_bytes() == held, r.text
+    #  review 2 (M33): a tester role of any value is never the educator (W1673's rule), on a store with no educator
+    users = _ac._load_users()
+    users[f"w1777q{tag}"] = {**users[T], "username": f"w1777q{tag}", "user_id": f"id-q{tag}", "tester_role": "teacher"}
+    _ac._save_users(users)
+    ci._path().unlink()
+    assert ci.name_educator(f"w1777q{tag}") == (None, ci.TESTER_NEVER) and not ci._path().exists(), "L1: a tester"
+    ci._path().write_bytes(held)
+
+    #  L3. AN ASSIGNMENT BY PASSAGE ID, AND THREE DATED FACTS
+    pid = "quran-uthmani/hafs/1:2"
+    assert client.post("/api/v1/qep/circle/assignments", json={"learner": A, "passage": "1:2"},
+                       headers=H[E]).status_code == 422, "L3: a passage that is not an id"
+    arabic = " ".join(chr(c) for c in (0x627, 0x628, 0x62A))
+    r = client.post("/api/v1/qep/circle/assignments", json={"learner": A, "passage": pid, "instruction": arabic},
+                    headers=H[E])
+    assert r.status_code == 422 and r.json()["detail"] == ci.NO_ARABIC, r.text[:300]
+    #  review 2 (M33): Arabic letters written as mathematical alphabetic symbols fold (NFKC) to Arabic: refused too
+    folded = "".join(chr(c) for c in (0x1EE01, 0x1EE0E, 0x1EE0D))
+    r = client.post("/api/v1/qep/circle/assignments", json={"learner": A, "passage": pid, "instruction": folded},
+                    headers=H[E])
+    assert r.status_code == 422 and r.json()["detail"] == ci.NO_ARABIC, ("L3: folded Arabic kept", r.text[:300])
+    assert client.post("/api/v1/qep/circle/assignments", json={"learner": A, "passage": pid, "score": 1},
+                       headers=H[E]).status_code == 422, "L3: a field the assignment does not have"
+    assert client.post("/api/v1/qep/circle/assignments", json={"learner": A, "passage": pid},
+                       headers=H[A]).status_code == 403, "L3: a learner assigned"
+    a1 = client.post("/api/v1/qep/circle/assignments", json={"learner": A, "passage": pid,
+                                                             "instruction": "w1777 made-up words: read it twice"},
+                     headers=H[E])
+    assert a1.status_code == 200, a1.text[:300]
+    assert a1.json()["content_role"] == "platform" and a1.json()["content_roles"]["instruction"] == "educator_words"
+    answers.append(a1.json())
+    aid = a1.json()["assignment"]["id"]
+    b1 = client.post("/api/v1/qep/circle/assignments", json={"learner": B, "passage": "quran-uthmani/hafs/1:3"},
+                     headers=H[E]).json()["assignment"]["id"]
+    seen = client.get("/api/v1/qep/circle", headers=H[A])
+    assert seen.status_code == 200 and seen.json()["as"] == "learner", seen.text[:300]
+    assert [x["id"] for x in seen.json()["assignments"]] == [aid], "L3: the learner sees another's assignment"
+    assert seen.json()["content_roles"]["instruction"] == "educator_words"
+    answers.append(seen.json())
+    op = client.post(f"/api/v1/qep/circle/assignments/{aid}/opened", headers=H[A])
+    dn = client.post(f"/api/v1/qep/circle/assignments/{aid}/done", headers=H[A])
+    assert op.status_code == dn.status_code == 200, (op.text[:200], dn.text[:200])
+    answers += [op.json(), dn.json()]
+    assert op.json()["content_roles"]["instruction"] == dn.json()["content_roles"]["instruction"] == "educator_words", (
+        "L3: an answer carrying the instruction does not say whose words they are (review 1)")
+    fact = dn.json()["assignment"]
+    day = r"\d{4}-\d{2}-\d{2}"
+    assert all(re.fullmatch(day, fact[k]) for k in ("assigned_on", "opened_on", "done_on")), fact
+    assert fact["practise_again"] == {"ref": "1:2", "door": "/api/v1/qep/hifz/practice/1/2"}, fact
+    store = json.loads(ci._path().read_text(encoding="utf-8"))
+    kept = next(x for x in store["assignments"] if x["id"] == aid)
+    assert sorted(kept) == ["assigned_on", "circle", "done_on", "id", "instruction", "learner", "learner_id",
+                            "opened_on", "passage"], sorted(kept)
+
+    #  L4. THE EDUCATOR'S OWN CIRCLE ONLY
+    planted = json.loads(ci._path().read_text(encoding="utf-8"))
+    planted["circles"].append({"id": "c-planted", "educator": "w1777-other", "educator_id": "id-other",
+                               "made_on": "2026-12-01", "learners": [{"account": T, "account_id": "id-" + T,
+                                                                      "added_on": "2026-12-01"}]})
+    planted["assignments"].append({"id": "a-planted", "circle": "c-planted", "learner": T, "learner_id": "id-" + T,
+                                   "passage": pid, "instruction": None, "assigned_on": "2026-12-01",
+                                   "opened_on": None, "done_on": None})
+    ci._path().write_text(json.dumps(planted), encoding="utf-8")
+    ev = client.get("/api/v1/qep/circle", headers=H[E])
+    assert ev.status_code == 200 and sorted(x["id"] for x in ev.json()["facts"]) == sorted([aid, b1]), ev.text[:400]
+    assert "a-planted" not in ev.text and "c-planted" not in ev.text and T not in ev.text, "L4: another circle shown"
+    assert [x["account"] for x in ev.json()["circle"]["learners"]] == [A, B]
+    answers.append(ev.json())
+    planted["circles"] = [c for c in planted["circles"] if c["id"] != "c-planted"]
+    planted["assignments"] = [x for x in planted["assignments"] if x["id"] != "a-planted"]
+    ci._path().write_text(json.dumps(planted), encoding="utf-8")
+    third = client.get("/api/v1/qep/circle", headers=H[T])
+    assert third.status_code == 404 and third.json()["detail"] == ci.NO_CIRCLE, third.text[:300]
+    for path in (f"/api/v1/qep/circle/assignments/{aid}/opened", f"/api/v1/qep/circle/assignments/{aid}/done"):
+        assert client.post(path, headers=H[T]).status_code == 404 and client.post(path, headers=H[B]).status_code == 404
+        assert client.post(path, headers=H[E]).status_code == 404, "L4: the educator marked a learner's fact"
+    other = client.get("/api/v1/qep/circle", headers=H[B]).json()
+    assert [x["id"] for x in other["assignments"]] == [b1] and aid not in json.dumps(other), "L4: another's assignment"
+
+    #  L5. NO MEASURE ANYWHERE
+    for doc in answers + [other]:
+        _m33_no_measure(doc, "an answer")
+    _m33_no_measure(json.loads(ci._path().read_text(encoding="utf-8")), "the store")
+    raw = ci._path().read_text(encoding="utf-8")
+    assert not re.search(r'"[^"]*(' + _M33_MEASURE + r')[^"]*"\s*:', raw, re.I), "L5: the store's bytes keep a measure"
+    for word in ("approve", "scholar_review", "query_meta", "gateway"):
+        assert word not in src, ("L5: the circle approves or composes", word)
+
+    #  THE PAGE: the server's answer, mounted once on the studio
+    app = root / "apps/workstation-superapp/src"
+    panel = _code_only((app / "components/qep/CirclePanel.tsx").read_text(encoding="utf-8"))
+    for banned in ("getUserMedia", "MediaRecorder", "SpeechRecognition", "localStorage", "indexedDB", "score", "rank"):
+        assert banned not in panel, ("the circle panel", banned)
+    assert set(re.findall(r"'(/api/v1/[^'`]+)'|`(/api/v1/[^`$]+)", panel)) and all(
+        u.startswith(("/api/v1/qep/circle", "/api/v1/qep/notes")) for m in re.findall(
+            r"'(/api/v1/[^'`]+)'|`(/api/v1/[^`$]+)", panel) for u in m if u), "the panel calls another route"
+    studio = _code_only((app / "components/QEPStudio.tsx").read_text(encoding="utf-8"))
+    assert studio.count("<CirclePanel ") == 1 and "<CirclePanel signedIn={signedIn} onPractise={ref => void openReview(ref)} />" in studio
+    row = _w1729_row(M33_ROW)
+    assert row["status"] == "open" or (row["status"] == "done" and row.get("closed_by") == "W1777"), row["status"]
+
+
+def test_w1778_a_learner_shares_only_what_they_choose_their_pinned_note_is_theirs_and_a_shared_recording_lives_thirty_days(
+        client, monkeypatch, tmp_path):
+    """W1778 (merged round M33; P5.17 clause 4; the circle's row, closed). Held here, sign-in on in this process only, the
+    educator, two learners in the circle, a third review account; the recording switch set for its legs only:
+    L1 a share of an assignment's facts and of a note reaches the educator only (not the other learner, not the third
+       account); "Stop sharing" removes it from the educator's view at once;
+    L2 the pinned note: only its learner reads it; the educator, the other learner and the third account get 404 as
+       for none, and its list is theirs alone; the learner's export holds it;
+    L3 the recording, switch off, the hold released to the public in this test only and the learner no review account:
+       refused with the sentence and nothing stored; a review account has it on (hold H28) with the switch off;
+    L4 the switch on: a shared recording is readable by the educator and its learner only; at day 31 (a stand-in
+       clock) a read is refused and the heartbeat's sweep deletes it and its share, and nothing else; the learner's
+       delete removes one at once; a publisher file's bytes (MP3, ID3) and a mislabelled one are refused;
+    L5 the erasure's eraser for the circle (retention.ERASERS) removes the learner's notes, shares and recordings;
+    and the registers: hold H28's row, the two retention entries, the heartbeat's step."""
+    import json
+    import pathlib
+    import uuid
+    root = _m33_root()
+    tag = uuid.uuid4().hex[:8]
+    ci, (E, A, B, T, P), H = _m33_circle(client, monkeypatch, tmp_path, tag)
+    aid = client.post("/api/v1/qep/circle/assignments", json={"learner": A, "passage": "quran-uthmani/hafs/1:4"},
+                      headers=H[E]).json()["assignment"]["id"]
+
+    #  L1. A SHARE REACHES THE EDUCATOR ONLY; STOP SHARING
+    sf = client.post("/api/v1/qep/circle/shares", json={"what": "facts", "assignment": aid}, headers=H[A])
+    sn = client.post("/api/v1/qep/circle/shares", json={"what": "note", "note": f"w1778 made-up note {tag}"},
+                     headers=H[A])
+    assert sf.status_code == sn.status_code == 200, (sf.text[:200], sn.text[:200])
+    assert sn.json()["share"]["with"] == E and sn.json()["share"]["until_said"] == "until you stop sharing"
+    assert client.post("/api/v1/qep/circle/shares", json={"what": "facts", "assignment": aid},
+                       headers=H[B]).status_code == 404, "L1: a share of another's facts"
+    ev = client.get("/api/v1/qep/circle", headers=H[E]).json()
+    assert sorted(s["what"] for s in ev["shared_with_you"]) == ["facts", "note"] and f"made-up note {tag}" in json.dumps(ev)
+    for x in (B, T):
+        r = client.get("/api/v1/qep/circle", headers=H[x])
+        assert f"made-up note {tag}" not in r.text, ("L1: the note reached", x)
+    stop = client.delete(f"/api/v1/qep/circle/shares/{sn.json()['share']['id']}", headers=H[A])
+    assert stop.status_code == 200, stop.text[:300]
+    assert client.delete(f"/api/v1/qep/circle/shares/{sf.json()['share']['id']}", headers=H[E]).status_code == 404
+    ev = client.get("/api/v1/qep/circle", headers=H[E]).json()
+    assert [s["what"] for s in ev["shared_with_you"]] == ["facts"] and f"made-up note {tag}" not in json.dumps(ev)
+
+    #  L2. THE PINNED NOTE IS THE LEARNER'S
+    pn = client.post("/api/v1/qep/notes", json={"passage": "quran-uthmani/hafs/1:4", "note": f"w1778 private {tag}"},
+                     headers=H[A])
+    assert pn.status_code == 200, pn.text[:300]
+    nid = pn.json()["note"]["id"]
+    assert client.get(f"/api/v1/qep/notes/{nid}", headers=H[A]).json()["note"]["note"] == f"w1778 private {tag}"
+    for x in (E, B, T):
+        assert client.get(f"/api/v1/qep/notes/{nid}", headers=H[x]).status_code == 404, ("L2: the note read by", x)
+        assert client.delete(f"/api/v1/qep/notes/{nid}", headers=H[x]).status_code == 404, ("L2: deleted by", x)
+        assert f"w1778 private {tag}" not in client.get("/api/v1/qep/notes", headers=H[x]).text, ("L2: listed for", x)
+        assert f"w1778 private {tag}" not in client.get("/api/v1/qep/circle", headers=H[x]).text
+    assert f"w1778 private {tag}" not in client.get("/api/v1/qep/circle", headers=H[A]).text, "L2: in the circle's view"
+    ex = client.get(f"/api/v1/qep/learner/{A}/export", headers=H[A])
+    assert ex.status_code == 200 and [n["id"] for n in ex.json()["circle"]["notes"]] == [nid], ex.text[:300]
+    assert f"w1778 private {tag}" not in client.get(f"/api/v1/qep/learner/{B}/export", headers=H[B]).text
+
+    #  L3. THE SWITCH OFF: REFUSED, NOTHING STORED; A REVIEW ACCOUNT HAS IT ON
+    webm = (b"\x1a\x45\xdf\xa3\x9f\x42\x82\x84webm\x86\x86A_OPUS" + b"w1778 made-up recording bytes "
+            + tag.encode())
+    id3 = b"ID3\x04\x00\x00\x00\x00\x00\x10" + b"\xff\xfb\x90\x64" + b"w1778 made-up frames"
+    rdir = ci._recordings_dir()
+    from agentic_core import holds as _holds
+    review_open = _holds.is_open
+    monkeypatch.setattr(_holds, "is_open", lambda hid, user: False if hid == "H28" else review_open(hid, user))
+    monkeypatch.setattr(ci, "_released", lambda: True)          # the Owner's dated release, in this test only
+    off = client.post("/api/v1/qep/circle/recordings", content=webm, headers={**H[A], "Content-Type": "audio/webm"})
+    assert off.status_code == 409 and off.json()["detail"] == ci.RECORDINGS_HELD, off.text[:300]
+    assert not rdir.exists() or not any(rdir.iterdir()), "L3: a recording was stored with the switch off"
+    assert client.get("/api/v1/qep/circle", headers=H[A]).json()["recording_said"] == ci.RECORDINGS_HELD
+    monkeypatch.setattr(_holds, "is_open", review_open)
+    monkeypatch.setattr(ci, "_released", lambda: False)
+    on = client.post("/api/v1/qep/circle/recordings", content=webm, headers={**H[A], "Content-Type": "audio/webm"})
+    assert on.status_code == 200, ("L3: a review account has recordings on", on.text[:300])
+    assert client.delete(f"/api/v1/qep/circle/shares/{on.json()['share']['id']}", headers=H[A]).status_code == 200
+    assert not any(rdir.iterdir()), "L4: the learner's delete left the bytes"
+
+    #  L4. THE SWITCH ON: THE EDUCATOR READS; DAY 31 ENDS IT; PUBLISHER BYTES REFUSED
+    monkeypatch.setattr(_holds, "is_open", lambda hid, user: False if hid == "H28" else review_open(hid, user))
+    monkeypatch.setattr(ci, "_released", lambda: True)
+    monkeypatch.setenv(ci.RECORDINGS_SWITCH, "true")
+    for body, kind in ((b"ID3\x04\x00" + b"w1778 made-up publisher file", "audio/mpeg"),
+                       (b"\xff\xfb\x90\x00" + b"w1778 made-up frames", "audio/webm"), (webm, "audio/ogg"),
+                       (b"w1778 not audio", "audio/webm"),
+                       (b"\x1a\x45\xdf\xa3\x9f\x42\x82\x84webm" + b"w1778 no browser codec", "audio/webm")):
+        r = client.post("/api/v1/qep/circle/recordings", content=body, headers={**H[A], "Content-Type": kind})
+        assert r.status_code == 415 and r.json()["detail"] in (ci.PUBLISHER_REFUSED, ci.NOT_A_RECORDING), (kind, r.text[:200])
+    #  review 1 (M33): an MP3 behind a browser container's magic, or carried as its track, is the publisher's format
+    for body, kind in ((b"OggS" + id3, "audio/ogg"), (b"\x1a\x45\xdf\xa3" + id3, "audio/webm"),
+                       (b"\x1a\x45\xdf\xa3\x9f\x42\x82\x84webm\x86\x89A_MPEG/L3" + id3[10:], "audio/webm"),
+                       (b"\x00\x00\x00\x18ftypisom" + b"\x00" * 8 + b".mp3" + id3[10:], "audio/mp4"),
+                       (webm[:20] + id3, "audio/webm")):
+        r = client.post("/api/v1/qep/circle/recordings", content=body, headers={**H[A], "Content-Type": kind})
+        assert r.status_code == 415 and r.json()["detail"] == ci.PUBLISHER_REFUSED, ("review 1", kind, r.text[:200])
+    assert not any(rdir.iterdir()), "L4: a refused file was stored"
+    shared_day = ci._today()
+    sr = client.post("/api/v1/qep/circle/recordings", content=webm, headers={**H[A], "Content-Type": "audio/webm"})
+    assert sr.status_code == 200, sr.text[:300]
+    share = sr.json()["share"]
+    assert share["until"] == ci._until(shared_day) and share["recording"]["kind"] == "audio/webm", share
+    rid = share["id"]
+    for x, want in ((E, 200), (A, 200), (B, 404), (T, 404)):
+        r = client.get(f"/api/v1/qep/circle/recordings/{rid}", headers=H[x])
+        assert r.status_code == want, (x, r.status_code)
+        if want == 200:
+            assert r.content == webm and r.headers["cache-control"] == "no-store"
+    assert (rdir / f"{rid}.bin").read_bytes() == webm
+    assert not str(rdir.resolve()).startswith(str((root / "apps").resolve())), "L4: stored under the web root"
+    #  review 1 (M33): a learner who withdraws their opt-in is no longer shown to the educator: no fact, share or
+    #  recording of theirs (the educator went on reading all three); opting in again shows them once more
+    assert client.post("/api/v1/qep/consent/withdraw", headers=H[A]).status_code == 200
+    ev = client.get("/api/v1/qep/circle", headers=H[E])
+    assert ev.status_code == 200 and A not in json.dumps(ev.json()["facts"]) and A not in json.dumps(
+        ev.json()["shared_with_you"]), ("L4: the educator sees a learner who withdrew", ev.text[:300])
+    gone = client.get(f"/api/v1/qep/circle/recordings/{rid}", headers=H[E])
+    unknown = client.get(f"/api/v1/qep/circle/recordings/s-{'0' * 16}", headers=H[E])
+    assert (gone.status_code, gone.text) == (unknown.status_code, unknown.text) and gone.status_code == 404, gone.text
+    assert client.get(f"/api/v1/qep/circle/recordings/{rid}", headers=H[A]).status_code == 200, "L4: the learner's own"
+    #  review 2 (M33): nothing more is kept of a learner who withdrew: the educator's assignment is refused, unwritten
+    held = ci._path().read_bytes()
+    r = client.post("/api/v1/qep/circle/assignments", json={"learner": A, "passage": "quran-uthmani/hafs/1:4"},
+                    headers=H[E])
+    assert (r.status_code, r.json()["detail"]) == (409, ci.NOT_OPTED_IN) and ci._path().read_bytes() == held, (
+        "L4: assigned to a learner who withdrew", r.text[:300])
+    _m33_opt_in(client, H[A])
+    assert client.get(f"/api/v1/qep/circle/recordings/{rid}", headers=H[E]).status_code == 200, "L4: opted in again"
+    import datetime as _dt
+    day31 = (_dt.date.fromisoformat(shared_day) + _dt.timedelta(days=31)).isoformat()
+    day30 = (_dt.date.fromisoformat(shared_day) + _dt.timedelta(days=30)).isoformat()
+    monkeypatch.setattr(ci, "_today", lambda: day30)
+    assert client.get(f"/api/v1/qep/circle/recordings/{rid}", headers=H[E]).status_code == 200, "L4: ended at day 30"
+    #  review 2 (M33): bytes no share names (a store write that failed after them) go on the sweep; a live one stays
+    orphan = rdir / f"s-{'f' * 16}.bin"
+    orphan.write_bytes(webm)
+    assert ci.expire_recordings() == 0
+    assert not orphan.exists() and (rdir / f"{rid}.bin").is_file(), "L4: bytes no share names were kept"
+    monkeypatch.setattr(ci, "_today", lambda: day31)
+    late = client.get(f"/api/v1/qep/circle/recordings/{rid}", headers=H[E])
+    assert late.status_code == 410 and late.json()["detail"] == ci.EXPIRED, late.text[:300]
+    before = json.loads(ci._path().read_text(encoding="utf-8"))
+    assert ci.expire_recordings() == 1
+    after = json.loads(ci._path().read_text(encoding="utf-8"))
+    assert not (rdir / f"{rid}.bin").exists() and rid not in json.dumps(after), "L4: the sweep kept it"
+    for part in ("educators", "circles", "assignments", "notes"):
+        assert after[part] == before[part], ("L4: the sweep touched", part)
+    assert [n["id"] for n in after["notes"]] == [nid] and aid in [x["id"] for x in after["assignments"]], (
+        "L4: a sweep deleted a note or an assignment")
+    assert [s["id"] for s in after["shares"]] == [s["id"] for s in before["shares"] if s["id"] != rid]
+    hb = (root / "agentic_core/organism/heartbeat.py").read_text(encoding="utf-8")
+    step = hb.split("# 2i. W1778", 1)[1].split("# 3. Transformation tick", 1)[0]
+    assert "_expire1778()" in step and 'self._step_failed("circle_recording_expiry", _swallowed)' in step, step[:300]
+    assert "unlink" not in step and "rmtree" not in step and "delete" not in step.split("try:", 1)[1], "L4: the beat deletes"
+
+    #  L5. THE ERASURE TAKES THE LEARNER'S NOTES, SHARES AND RECORDINGS
+    monkeypatch.setattr(ci, "_today", lambda: shared_day)
+    keep = client.post("/api/v1/qep/circle/recordings", content=webm, headers={**H[A], "Content-Type": "audio/webm"})
+    assert keep.status_code == 200
+    from agentic_core import retention as _rt
+    what, by, run = _rt.ERASERS["qep_circle.json"]
+    assert run(A, None) >= 4
+    left = ci._path().read_text(encoding="utf-8")
+    assert A not in left and nid not in left and not (rdir / f"{keep.json()['share']['id']}.bin").exists(), "L5"
+    assert B in left and E in left, "L5: the erasure took another person's records"
+    #  review 2 (M33): the learner's own delete takes their circle records too (it took none and said there was no
+    #  record): their note, their share and its recording's bytes; the educator's record and circle stay
+    assert client.post("/api/v1/qep/notes", json={"passage": "quran-uthmani/hafs/1:5", "note": f"w1778 b {tag}"},
+                       headers=H[B]).status_code == 200
+    kb = client.post("/api/v1/qep/circle/recordings", content=webm, headers={**H[B], "Content-Type": "audio/webm"})
+    assert kb.status_code == 200, kb.text[:300]
+    rm = client.delete(f"/api/v1/qep/learner/{B}", headers=H[B])
+    assert rm.status_code == 200 and any("pinned note" in x for x in rm.json()["removed"]) and any(
+        "circle share" in x for x in rm.json()["removed"]), rm.text[:300]
+    left = json.loads(ci._path().read_text(encoding="utf-8"))
+    assert not [x for k in ("notes", "assignments", "shares") for x in left[k] if x.get("learner") == B], left
+    assert not (rdir / f"{kb.json()['share']['id']}.bin").exists() and E in json.dumps(left["educators"]), "L5: own delete"
+    assert client.get(f"/api/v1/qep/learner/{B}/export", headers=H[B]).json()["circle"] == {
+        "notes": [], "assignments": [], "shares": []}, "L5: the export after the learner's own delete"
+
+    #  THE REGISTERS
+    reg = {r["id"]: r for r in json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))["holds"]}
+    h = reg["H28"]
+    assert h["built"] is True and h["how"] == "gate" and h["opens_for_review_accounts"] is True and h["released_on"] is None
+    assert h["site"]["file"] == "agentic_core/religious_domain/circle.py" and h["site"]["check"] in (
+        root / h["site"]["file"]).read_text(encoding="utf-8")
+    ent = {e["store"]: e for e in _rt.load_register()["stores"]}
+    for k in ("qep_circle.json", "qep_circle_recordings"):
+        assert ent[k]["reached"] is False and "H28" in ent[k]["why_not_reached"] and ent[k]["erasure"]["method"], k
+        assert ent[k]["period"]["says"] == "not decided: the Owner's", k
+    assert pathlib.Path(root / "agentic_core/religious_domain/circle.py").is_file()

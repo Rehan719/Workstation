@@ -688,6 +688,19 @@ class OrganismHeartbeat:
         except Exception as _swallowed:   # FU-461 (W611) — recorded, never swallowed
             self._step_failed("composition_expiry", _swallowed)
 
+        # 2i. W1778 (merged round M33; OWNER RULING 2026-11-22) - A SHARED RECORDING'S PERIOD ENDS ON THE BEAT. A
+        #     recording a learner shared with their circle's educator is kept 30 days from sharing; the beat deletes
+        #     each one whose period has ended, its bytes and its share record, and nothing else: never a note, an
+        #     assignment, a circle or an entity (religious_domain/circle.py expire_recordings). Nothing is added to
+        #     `actions` when nothing expired.
+        try:
+            from agentic_core.religious_domain.circle import expire_recordings as _expire1778
+            _n1778 = _expire1778()
+            if _n1778:
+                actions.append(f"circle_recordings_expired:{_n1778}")
+        except Exception as _swallowed:   # FU-461 (W611) — recorded, never swallowed
+            self._step_failed("circle_recording_expiry", _swallowed)
+
         # 3. Transformation tick — vision-realisation introspection (no AI)
         try:
             from agentic_core.api.transformation import _realise

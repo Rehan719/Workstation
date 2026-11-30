@@ -536,6 +536,12 @@ def _erase_wellbeing(name, acct):
     return wellbeing.erase_person(name)
 
 
+def _erase_circle(name, acct):
+    """W1778 (merged round M33) - the teaching circle's records of the person, and their shared recordings' bytes."""
+    from agentic_core.religious_domain import circle
+    return circle.erase_person(name)
+
+
 def _erase_seats(name, acct):
     """M11's seats (people/seats.json, built in M11, in review): a fill that names the erased account's id is taken
     out, by that exact id; the seat then shows what its roster says fills it. A tree without the store erases none."""
@@ -587,6 +593,9 @@ ERASERS = {
                           _erase_seats),
     "wellbeing/entries.json": ("a person's record of their week and every share to them (W1802, held: hold H07)",
                                "the account's name (owner; shared_with)", _erase_wellbeing),
+    "qep_circle.json": ("the teaching circle: a person's notes, assignments, shares and shared recordings, their place "
+                        "in a circle, and a named educator's record and circle (W1777, W1778, held: hold H28)",
+                        "the account's name (learner; account; educator)", _erase_circle),
 }
 ERASE_ORDER = tuple(ERASERS)
 #  what the erasure keeps, with its reason (the register's entries say the same)

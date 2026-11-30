@@ -1346,6 +1346,8 @@ async def learner_export(uid: str, user: dict | None = Depends(get_current_user)
             "provenance": _export_provenance(_load_hifz(key) if has_hifz else None),     # W1725 (FU-1921)
             #  W1729 (FU-1930) - the dated opt-ins and withdrawals, theirs to keep with the record
             "consent": _consent_record(_consent.entries, key),
+            #  W1778 (merged round M33) - their circle's assignments and shares, and their private pinned notes
+            "circle": _circle.export_of(user if isinstance(user, dict) else None),
             "basis": ("the whole of the record this platform keeps for this learner: memorisation cards, review "
                       "sessions, set portions and recorded awards"
                       + ("" if (has_hifz and has_gami) else
@@ -1368,6 +1370,8 @@ async def learner_delete(uid: str, user: dict | None = Depends(get_current_user)
                 if p.exists():
                     p.unlink()
                     removed.append(part if p == path else f"{part} (a copy set aside after a corrupt read)")
+    #  W1778's review 2 (M33) - their own circle records (pinned notes, assignments, shares and recordings' bytes)
+    removed += _circle_do(_circle.delete_own, user if isinstance(user, dict) else None)
     return {"uid": uid, "deleted": bool(removed), "removed": removed,
             "basis": ("removed at the learner's own request; nothing of it is kept on this platform's stores"
                       if removed else "there was no record for this learner to remove"),
@@ -1692,6 +1696,192 @@ async def qep_device_features(user: dict | None = Depends(get_current_user)):
     if opened:
         said.update(hear_yourself_said=HEAR_YOURSELF_SAID, offline_said=OFFLINE_SAID, reminder_said=REMINDER_SAID)
     return said
+
+
+
+#  W1777 and W1778 (merged round M33; P5.17 clause 4, the restart's later item f) - THE TEACHING CIRCLE, HOLD H28.
+#  Every rule is in agentic_core/religious_domain/circle.py; these routes only hand it the account signed in and say
+#  its refusal. No route names an educator (the Owner's command does: circle.main), and none lifts the cap. Each answer
+#  is the caller's own: an educator's own circle, a learner's own records; anyone else is answered as for no circle.
+from agentic_core.religious_domain import circle as _circle                                       # W1777, W1778 (M33)
+from fastapi import Request as _Request1777
+from fastapi.responses import Response as _Response1777
+
+
+def _circle_do(fn, *args):
+    try:
+        return fn(*args)
+    except _circle.Refusal as r:
+        raise HTTPException(status_code=r.status, detail=r.detail)
+
+
+def _circle_who(user) -> dict:
+    return _circle_do(_circle.caller, user if isinstance(user, dict) else None)
+
+
+def _circle_passage(passage) -> str:
+    """A passage id (edition/riwayah/surah:ayah) that names a verse, as every practice answer names its verse."""
+    from agentic_core.religious_domain import lessons as _lessons
+    p = str(passage or "").strip()
+    m = _lessons.PASSAGE_ID.match(p)
+    if not m or not 1 <= int(m.group(1)) <= 114 or not 1 <= int(m.group(2)) <= _AYAH_COUNTS[int(m.group(1))]:
+        raise HTTPException(status_code=422, detail=(
+            "passage is a passage id (edition/riwayah/surah:ayah) that names a verse: surah 1-114, and its ayaat"))
+    return p
+
+
+class CircleLearnerIn(BaseModel):
+    model_config = {"extra": "forbid"}
+    account: str = Field(..., min_length=1, max_length=120)
+
+
+class CircleAssignmentIn(BaseModel):
+    model_config = {"extra": "forbid"}            # a score, a duration or any other key is refused (422)
+    learner: str = Field(..., min_length=1, max_length=120)
+    passage: str = Field(..., min_length=5, max_length=120)
+    instruction: Optional[str] = Field(None, max_length=_circle.INSTRUCTION_CAP)
+
+
+class CircleShareIn(BaseModel):
+    model_config = {"extra": "forbid"}
+    what: str = Field(..., min_length=4, max_length=12)
+    assignment: Optional[str] = Field(None, max_length=40)
+    note: Optional[str] = Field(None, max_length=_circle.NOTE_CAP)
+
+
+class CircleNoteIn(BaseModel):
+    model_config = {"extra": "forbid"}
+    passage: str = Field(..., min_length=5, max_length=120)
+    note: str = Field(..., min_length=1, max_length=_circle.NOTE_CAP)
+
+
+@router.get("/circle", dependencies=_ASKS)
+async def qep_circle(user: dict | None = Depends(get_current_user)):
+    """W1777 - the educator's own circle (its learners, the facts, what was shared with them) or a learner's own."""
+    who = _circle_who(user if isinstance(user, dict) else None)
+    return _circle_do(_circle.view, who)
+
+
+@router.post("/circle", dependencies=_ASKS)
+async def qep_circle_make(user: dict | None = Depends(get_current_user)):
+    """W1777 - the educator makes the one circle; a second is refused by the cap."""
+    who = _circle_who(user if isinstance(user, dict) else None)
+    c = _circle_do(_circle.make_circle, who)
+    return {"circle": {"id": c["id"], "made_on": c["made_on"], "learners": []},
+            "basis": "the one circle of the first stage, capped at one until the first stage is reviewed"}
+
+
+@router.post("/circle/learners", dependencies=_ASKS)
+async def qep_circle_add(body: CircleLearnerIn, user: dict | None = Depends(get_current_user)):
+    """W1777 - the educator adds an adult learner whose religious-data opt-in stands."""
+    who = _circle_who(user if isinstance(user, dict) else None)
+    x = _circle_do(_circle.add_learner, who, body.account)
+    return {"added": {"account": x["account"], "added_on": x["added_on"]},
+            "basis": "an adult account whose religious-data opt-in stands, added by the circle's educator"}
+
+
+@router.post("/circle/leave", dependencies=_ASKS)
+async def qep_circle_leave(user: dict | None = Depends(get_current_user)):
+    """W1777 - a learner leaves; what was kept of them in the circle goes with them."""
+    who = _circle_who(user if isinstance(user, dict) else None)
+    out = _circle_do(_circle.leave, who)
+    return {**out, "basis": "you left the circle: your assignments and shares in it were removed with you"}
+
+
+@router.post("/circle/assignments", dependencies=_ASKS)
+async def qep_circle_assign(body: CircleAssignmentIn, user: dict | None = Depends(get_current_user)):
+    """W1777 - the educator assigns a passage by its id, with an optional instruction in their own words."""
+    who = _circle_who(user if isinstance(user, dict) else None)
+    a = _circle_do(_circle.assign, who, body.learner, _circle_passage(body.passage), body.instruction)
+    return {"assignment": _circle._facts(a), "basis": _circle.FACTS_BASIS}
+
+
+@router.post("/circle/assignments/{assignment_id}/opened", dependencies=_ASKS)
+async def qep_circle_opened(assignment_id: str, user: dict | None = Depends(get_current_user)):
+    """W1777 - the learner opened their assignment: the first day is kept, once."""
+    who = _circle_who(user if isinstance(user, dict) else None)
+    return {"assignment": _circle._for_learner(_circle_do(_circle.mark, who, assignment_id, "opened")),
+            "basis": _circle.FACTS_BASIS}
+
+
+@router.post("/circle/assignments/{assignment_id}/done", dependencies=_ASKS)
+async def qep_circle_done(assignment_id: str, user: dict | None = Depends(get_current_user)):
+    """W1777 - the learner marks their assignment done; practise again opens the passage's practice door."""
+    who = _circle_who(user if isinstance(user, dict) else None)
+    return {"assignment": _circle._for_learner(_circle_do(_circle.mark, who, assignment_id, "done")),
+            "basis": _circle.FACTS_BASIS}
+
+
+@router.post("/circle/shares", dependencies=_ASKS)
+async def qep_circle_share(body: CircleShareIn, user: dict | None = Depends(get_current_user)):
+    """W1778 - the learner shares an assignment's facts or a note with their circle's educator only."""
+    who = _circle_who(user if isinstance(user, dict) else None)
+    return {"share": _circle_do(_circle.share, who, body.what, body.assignment, body.note),
+            "basis": "shared with your circle's educator only, until you stop sharing it"}
+
+
+@router.delete("/circle/shares/{share_id}", dependencies=_ASKS)
+async def qep_circle_stop(share_id: str, user: dict | None = Depends(get_current_user)):
+    """W1778 - Stop sharing: out of the educator's view at once (a recording's bytes deleted with it)."""
+    who = _circle_who(user if isinstance(user, dict) else None)
+    return {**_circle_do(_circle.stop_sharing, who, share_id),
+            "basis": "no longer shared: your educator no longer sees it, and a recording's bytes were deleted"}
+
+
+@router.post("/circle/recordings", dependencies=_ASKS)
+async def qep_circle_recording(request: _Request1777, user: dict | None = Depends(get_current_user)):
+    """W1778 - the learner shares one recording made in their browser with their circle's educator (held: see circle.py).
+    Refused before a byte is read unless it opens for this account; read bounded."""
+    who = _circle_who(user if isinstance(user, dict) else None)
+    if not _circle.recordings_open(who):
+        raise HTTPException(status_code=409, detail=_circle.RECORDINGS_HELD)
+    said_len = request.headers.get("content-length")
+    if said_len and said_len.isdigit() and int(said_len) > _circle.RECORDING_CAP:
+        raise HTTPException(status_code=413, detail="the recording is larger than the cap; nothing was kept")
+    raw = bytearray()
+    async for chunk in request.stream():
+        raw.extend(chunk)
+        if len(raw) > _circle.RECORDING_CAP:
+            raise HTTPException(status_code=413, detail="the recording is larger than the cap; nothing was kept")
+    return {"share": _circle_do(_circle.share_recording, who, bytes(raw), request.headers.get("content-type", "")),
+            "basis": _circle.RECORDINGS_SAID}
+
+
+@router.get("/circle/recordings/{share_id}", dependencies=_ASKS)
+async def qep_circle_recording_read(share_id: str, user: dict | None = Depends(get_current_user)):
+    """W1778 - a shared recording, for its learner and their circle's educator only, while its period stands."""
+    who = _circle_who(user if isinstance(user, dict) else None)
+    raw, kind = _circle_do(_circle.read_recording, who, share_id)
+    return _Response1777(content=raw, media_type=kind, headers={"Cache-Control": "no-store"})
+
+
+@router.get("/notes", dependencies=_ASKS)
+async def qep_notes(user: dict | None = Depends(get_current_user)):
+    """W1778 - the learner's own private pinned notes."""
+    who = _circle_who(user if isinstance(user, dict) else None)
+    return {"notes": _circle_do(_circle.notes_of, who), "basis": "your own pinned notes: only you read them"}
+
+
+@router.post("/notes", dependencies=_ASKS)
+async def qep_notes_pin(body: CircleNoteIn, user: dict | None = Depends(get_current_user)):
+    """W1778 - pin a private note to a passage."""
+    who = _circle_who(user if isinstance(user, dict) else None)
+    return {"note": _circle_do(_circle.pin_note, who, _circle_passage(body.passage), body.note),
+            "basis": "pinned for you alone: no educator, other learner or administrator's page reads it"}
+
+
+@router.get("/notes/{note_id}", dependencies=_ASKS)
+async def qep_note(note_id: str, user: dict | None = Depends(get_current_user)):
+    """W1778 - one of the learner's own notes; any other account is answered as for no note."""
+    who = _circle_who(user if isinstance(user, dict) else None)
+    return {"note": _circle_do(_circle.note_of, who, note_id), "basis": "your own pinned note"}
+
+
+@router.delete("/notes/{note_id}", dependencies=_ASKS)
+async def qep_note_delete(note_id: str, user: dict | None = Depends(get_current_user)):
+    """W1778 - delete one of the learner's own notes."""
+    who = _circle_who(user if isinstance(user, dict) else None)
+    return {**_circle_do(_circle.delete_note, who, note_id), "basis": "deleted at your request"}
 
 
 _SIMILAR_MAX_SURAHS = 3

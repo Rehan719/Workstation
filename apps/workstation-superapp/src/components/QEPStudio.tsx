@@ -11,6 +11,7 @@ import { HearYourself } from './HearYourself';   // W1775 (M29) - hear yourself,
 import { OfflinePackOffer } from './qep/OfflinePackOffer';   // W1776 (M29) - the offline copy (hold H27)
 import { readDeviceHold, HELD, type DeviceHold } from '../lib/deviceHold';   // W1775, W1776 (M29) - the server's answer
 import { forgetOwnRecord } from '../lib/offlinePack';   // W1776 (M29) - a deleted record leaves no offline copy
+import { CirclePanel } from './qep/CirclePanel';   // W1777, W1778 (M33) - the teaching circle (hold H28)
 
 // W439 — the REAL Quran Education Platform surface (Owner directive: QEP lives in the Religion
 // domain). Every capability here is a wired backend route that was AUDITED before wiring:
@@ -277,6 +278,8 @@ export const QEPStudio: React.FC = () => {
       {loadErrs.length > 0 && (
         <p role="alert" data-testid="qep-sections-unread" className="text-amber-400 text-[10px] font-bold">{loadErrs.length} section(s) failed to load — {loadErrs.slice(0, 2).join(' · ')}</p>
       )}
+      {/* W1777, W1778 (M33) - the teaching circle and the private notes: the server's answer for this account */}
+      <CirclePanel signedIn={signedIn} onPractise={ref => void openReview(ref)} />
       {/* W1776 (M29) - the offline copy, offered here only; the learner's own record only under their opt-in */}
       {device.open && (
         <OfflinePackOffer uid={uid} said={device.offline_said ?? ''} optedIn={consent ? consent.opted_in : (signedIn ? null : false)}

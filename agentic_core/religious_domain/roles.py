@@ -33,6 +33,10 @@ ROLES: Dict[str, str] = {
     "recitation_reference": ("a licensed reciter's reference recitation: the publisher's audio address and timings; "
                              "nothing here listens to anyone"),
     "learner_record": "the learner's own record: what they set, scheduled, reviewed, practised or opted in to",
+    #  W1777 (merged round M33) - an instruction is the educator's own words, never approved teaching
+    "educator_words": ("the words of the circle's educator, whom the Owner named, shown as theirs: not scripture, a "
+                       "translation, a commentary or approved teaching, never composed and never reviewed by a "
+                       "scholar"),
     "platform": ("this platform's own statement or computation (a status, a count, a comparison, a reason): not "
                  "scripture, a translation, a commentary or teaching"),
 }
@@ -50,7 +54,7 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"GET {_Q}/translation/{{surah_number}}/{{ayah_number}}": "translation",
     f"POST {_Q}/hifz/schedule": "learner_record",
     f"POST {_Q}/hifz/review": "learner_record",
-    f"GET {_Q}/learner/{{uid}}/export": "learner_record",
+    f"GET {_Q}/learner/{{uid}}/export": ("learner_record", {"instruction": "educator_words"}),   # W1777 (M33)
     f"DELETE {_Q}/learner/{{uid}}": "learner_record",
     f"GET {_Q}/consent": "learner_record",
     f"POST {_Q}/consent/opt-in": "learner_record",
@@ -61,6 +65,24 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"GET {_Q}/hifz/practice/{{surah_number}}/{{ayah_number}}/next": "scripture",
     f"GET {_Q}/lessons": ("platform", {"lessons": "scholar_approved"}),               # W1773 (M24)
     f"GET {_Q}/device-features": "platform",                                          # W1775, W1776 (M29): hold H27
+    #  W1777, W1778 (merged round M33): the teaching circle, hold H28
+    f"GET {_Q}/circle": ("learner_record", {"facts": "learner_record", "assignments": "learner_record",
+                                            "instruction": "educator_words", "shared_with_you": "learner_record"}),
+    f"POST {_Q}/circle": "platform",
+    f"POST {_Q}/circle/learners": "platform",
+    f"POST {_Q}/circle/leave": "learner_record",
+    f"POST {_Q}/circle/assignments": ("platform", {"instruction": "educator_words"}),
+    #  review 1 (M33): the answers of opened and done carry the instruction, so they say whose words it is
+    f"POST {_Q}/circle/assignments/{{assignment_id}}/opened": ("learner_record", {"instruction": "educator_words"}),
+    f"POST {_Q}/circle/assignments/{{assignment_id}}/done": ("learner_record", {"instruction": "educator_words"}),
+    f"POST {_Q}/circle/shares": "learner_record",
+    f"DELETE {_Q}/circle/shares/{{share_id}}": "learner_record",
+    f"POST {_Q}/circle/recordings": "learner_record",
+    f"GET {_Q}/circle/recordings/{{share_id}}": "learner_record",
+    f"GET {_Q}/notes": "learner_record",
+    f"POST {_Q}/notes": "learner_record",
+    f"GET {_Q}/notes/{{note_id}}": "learner_record",
+    f"DELETE {_Q}/notes/{{note_id}}": "learner_record",
     f"GET {_Q}/hifz/similar": ("platform", {"pairs": "platform", "shared_words": "scripture"}),
     f"POST {_Q}/hifz/portion": "learner_record",
     f"GET {_Q}/hifz/portions/{{uid}}": "learner_record",

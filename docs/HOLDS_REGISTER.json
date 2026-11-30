@@ -384,6 +384,23 @@
    "opens_for_review_accounts": true,
    "review_note": "never for a child's account; a review account's recording stays in its tab and is never sent, kept or scored; its offline record is its own, encrypted on the device",
    "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H28",
+   "what": "the Quran platform's teaching circle: one educator the Owner names, one circle, assignments kept as dated facts, the share record, the private pinned note and the shared recording with its 30 days",
+   "built_by": "P5.17; W1777, W1778 (merged round M33)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/circle.py",
+    "check": "holds.is_open(\"H28\", user)",
+    "asked_by": "agentic_core/religious_domain/api.py (every route of /api/v1/qep/circle and /api/v1/qep/notes, through circle.caller), read by components/qep/CirclePanel.tsx"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the Owner's dated release, once the first stage has been reviewed and the privacy notice says what a circle keeps; a shared recording also waits for QEP_SHARED_RECORDINGS_ENABLED, which the Owner turns on after the solicitor has read the notice's section for it",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "never for a child's or a reviewer's account; a review account names no educator (the Owner's command does), approves and releases nothing, and its own recordings are shared only after its own opt-in",
+   "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]
 }

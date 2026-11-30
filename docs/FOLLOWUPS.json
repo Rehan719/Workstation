@@ -29413,8 +29413,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1777",
       "note": "",
       "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a later item of the restart, not first release; no route claims the Quran platform's files",
       "tier": 3,
@@ -29423,7 +29423,11 @@
         "file": "agentic_core/religious_domain/api.py",
         "by": "W1730",
         "on": "2026-11-29"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No teaching circle, assignment, share record or private pinned note exists (restart later item f, P5.17 clause 4)\". Built in W1777 and W1778 (merged round M33; 2026-11-30; the briefs W1777, part 1, and W1778, which closes it): agentic_core/religious_domain/circle.py holds the one store (qep_circle.json under the data root, read whole and written whole by replace under its lock) and every rule. THE EDUCATOR is named only by the Owner's command on the machine (python -m agentic_core.religious_domain.circle name-educator ACCOUNT --confirm ACCOUNT); no route names one, and the first stage is capped at one educator and one circle (OWNER RULING 2026-11-22); a child's or a reviewer's account is refused. THE CIRCLE: the educator makes one and adds adult learners whose religious-data opt-in stands (W1729); a learner can leave. ASSIGNMENTS by passage id, with an instruction in the educator's own words (Arabic script refused: the verse is shown from its source; its role is the new word educator_words, never approved teaching); completion kept as three dated facts only (assigned, opened, marked done), never a score, a duration, a similarity or a ranking; practise again opens the studio's own practice door. THE SHARE RECORD: an assignment's facts, a note for the educator or a recording, each with what, when, with whom and until when; Stop sharing removes it from the educator's view at once. THE PRIVATE PINNED NOTE: read by its learner only (any other account 404), in the learner's export, taken by the erasure (agentic_core/retention.py's eraser for the store). THE SHARED RECORDING: kept outside the web root, read by the learner and their educator only, refused on read once its 30 days have ended and deleted with its share by the heartbeat's new step (nothing else: no note, assignment, circle or entity), deletable at any time; an MP3 or ID3-tagged file (the publisher's format) is refused, so no publisher audio is re-hosted; the public opener QEP_SHARED_RECORDINGS_ENABLED is never set in the tree. Everything is built, held from the public and ON for the Owner's review accounts (hold H28); the studio draws components/qep/CirclePanel.tsx from the server's answer. Held by test_w1777_one_named_educator_runs_one_circle_whose_learners_completions_are_kept_only_as_facts, test_w1778_a_learner_shares_only_what_they_choose_their_pinned_note_is_theirs_and_a_shared_recording_lives_thirty_days and the rendered test components/qep/CirclePanel.test.tsx.",
+      "closed_on": "2026-11-30"
     },
     {
       "id": "FU-1935",
@@ -34008,6 +34012,41 @@
       "note": "",
       "slot_source": "P5.1 (one tenant, concept to commercial output, measured): each run read against its own entity's chain",
       "tier": 2
+    },
+    {
+      "id": "FU-2140",
+      "title": "A recording made with hear yourself cannot be shared from the page: the studio offers no share of it, so only the circle's route takes a shared recording",
+      "why": "Found in W1778 (merged round M33, 2026-11-30). The share of a recording is built on the server (POST /api/v1/qep/circle/recordings, religious_domain/circle.py: kept outside the web root, read by the learner and their circle's educator only, 30 days, deleted by the heartbeat's sweep, the publisher's format refused) and held by hold H28. The recording a learner makes with hear yourself (components/HearYourself.tsx, W1775) stays in the component's memory, and test_w1775 holds that the component sends nothing; handing its one Blob to the circle panel at the learner's click needs a callback the component does not have and test_w1775's census of the recorder moved on purpose. Not built in this round, so a review account reaches the recording share only by the route. ACCEPT: beside a take, for a learner in a circle where the recording share opens, a \"Share this recording with my educator\" button that hands the take to the circle panel (the recorder itself still sends nothing), one recording at a time, the server's sentence shown; held by a rendered test with a stand-in network and test_w1775's census changed on purpose.",
+      "source": "W1777 (merged round M33, with W1778; 2026-11-30), found while building",
+      "found": "2026-11-30",
+      "files": [
+        "apps/workstation-superapp/src/components/HearYourself.tsx",
+        "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Quran platform's item (P5.17): found while building its restart later item f in merged round M33"
+    },
+    {
+      "id": "FU-2141",
+      "title": "The Owner's command names the teaching circle's educator, but no command removes or replaces the one named",
+      "why": "Found in W1777 (merged round M33, 2026-11-30). python -m agentic_core.religious_domain.circle name-educator records the one educator the first stage allows (OWNER RULING 2026-11-22: capped at one educator and one circle until the first stage is reviewed); a second is refused while the cap holds. Nothing ends the naming: an educator who stops teaching, or one named by mistake, stays the educator, and the Owner's only way to end it is an administrator's erasure of that person. ACCEPT: a dated \"end-educator ACCOUNT\" of the same command, the circle closed with it (its learners told, their own records kept for them and their shares to it ended), and the cap counting only an educator whose naming stands; held by a guard of the command.",
+      "source": "W1777 (merged round M33, with W1778; 2026-11-30), found while building",
+      "found": "2026-11-30",
+      "files": [
+        "agentic_core/religious_domain/circle.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Quran platform's item (P5.17): found while building its restart later item f in merged round M33"
     }
   ],
   "routes": [

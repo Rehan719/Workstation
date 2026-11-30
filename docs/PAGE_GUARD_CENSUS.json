@@ -1,19 +1,19 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 524,
+  "tests_naming_a_page": 525,
   "of_them_driving_no_route": 109,
   "seen": 336,
-  "source": 61,
+  "source": 62,
   "unclassified": 127,
   "overridden": 1,
   "scan_only_seen_claims": 334,
   "held_by_render": 4,
-  "pages": 178,
-  "rendered_test_files": 204,
-  "testids_declared": 1699,
-  "testids_exercised": 1062,
-  "testids_not_exercised": 637,
+  "pages": 179,
+  "rendered_test_files": 205,
+  "testids_declared": 1733,
+  "testids_exercised": 1088,
+  "testids_not_exercised": 645,
   "testid_templates": 92,
   "testid_templates_exercised": 46
  },
@@ -402,11 +402,11 @@
    "testids_exercised": 0
   },
   "apps/workstation-superapp/src/components/QEPStudio.tsx": {
-   "tests": 30,
+   "tests": 31,
    "seen": 18,
-   "source": 5,
+   "source": 6,
    "unclassified": 7,
-   "driving_a_route": 22,
+   "driving_a_route": 23,
    "rendered_tests": 5,
    "testids": 39,
    "testids_exercised": 21
@@ -840,6 +840,16 @@
    "rendered_tests": 3,
    "testids": 14,
    "testids_exercised": 12
+  },
+  "apps/workstation-superapp/src/components/qep/CirclePanel.tsx": {
+   "tests": 1,
+   "seen": 0,
+   "source": 1,
+   "unclassified": 0,
+   "driving_a_route": 1,
+   "rendered_tests": 1,
+   "testids": 34,
+   "testids_exercised": 26
   },
   "apps/workstation-superapp/src/components/qep/LearnerDeviceSettings.tsx": {
    "tests": 1,
@@ -5342,6 +5352,22 @@
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx"
+   ]
+  },
+  "test_w1777_one_named_educator_runs_one_circle_whose_learners_completions_are_kept_only_as_facts": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QEPStudio.tsx",
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "drives_route": true,
+   "kind": "source",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
+    "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx",
+    "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx"
    ]
   },
   "test_w1795_the_method_learns_only_from_closed_rows_and_says_which_rounds_recorded_nothing_learned": {
@@ -21553,6 +21579,242 @@
    "exercised": false,
    "queried_by": []
   },
+  "qep-circle": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx"
+   ]
+  },
+  "qep-circle-add": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx"
+   ]
+  },
+  "qep-circle-add-account": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx"
+   ]
+  },
+  "qep-circle-assign": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx"
+   ]
+  },
+  "qep-circle-assign-instruction": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-circle-assign-learner": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx"
+   ]
+  },
+  "qep-circle-assign-passage": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx"
+   ]
+  },
+  "qep-circle-assignment": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx"
+   ]
+  },
+  "qep-circle-assignments": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-circle-done": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx"
+   ]
+  },
+  "qep-circle-educator": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx"
+   ]
+  },
+  "qep-circle-fact": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx"
+   ]
+  },
+  "qep-circle-facts": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-circle-held": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx"
+   ]
+  },
+  "qep-circle-learner": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx"
+   ]
+  },
+  "qep-circle-learners": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-circle-leave": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-circle-make": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-circle-msg": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx"
+   ]
+  },
+  "qep-circle-open": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx"
+   ]
+  },
+  "qep-circle-practise-again": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx"
+   ]
+  },
+  "qep-circle-recording-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx"
+   ]
+  },
+  "qep-circle-share-facts": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-circle-share-note": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx"
+   ]
+  },
+  "qep-circle-share-note-send": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx"
+   ]
+  },
+  "qep-circle-shared": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx"
+   ]
+  },
+  "qep-circle-shares": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-circle-stop": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx"
+   ]
+  },
   "qep-consent": {
    "pages": [
     "apps/workstation-superapp/src/components/QEPStudio.tsx"
@@ -21689,6 +21951,60 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx"
+   ]
+  },
+  "qep-note": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx"
+   ]
+  },
+  "qep-note-delete": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx"
+   ]
+  },
+  "qep-note-passage": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx"
+   ]
+  },
+  "qep-note-pin": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx"
+   ]
+  },
+  "qep-note-text": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx"
+   ]
+  },
+  "qep-notes": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx"
    ]
   },
   "qep-offline": {
