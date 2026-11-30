@@ -350,32 +350,40 @@
    "domain": "Education",
    "subject": "Education-provider and employer services",
    "nation": "England",
-   "state": "nothing_built",
-   "today": "nothing here serves this subject"
+   "state": "route_only",
+   "today": "a route to the official page on whether a university or college can award a degree, nation by nation, with the date it was read and 'not recently checked' after ninety days; nothing else is served to a provider or employer (W1820)",
+   "route": "gov-check-university-award-degree",
+   "guarded_by": "test_w1820_educations_routes_out_and_frameworks_name_their_pages_and_the_date_read"
   },
   {
    "id": "education-funding",
    "domain": "Education",
    "subject": "Funding, student finance and eligibility",
    "nation": "England",
-   "state": "nothing_built",
-   "today": "no route is held yet; ruled to be a route to the official page with the date read, never a figure"
+   "state": "route_only",
+   "today": "a route to the official page on student finance (England), with the date it was read and 'not recently checked' after ninety days; never a figure, an eligibility, a deadline or an availability (W1820)",
+   "route": "gov-student-finance",
+   "guarded_by": "test_w1820_educations_routes_out_and_frameworks_name_their_pages_and_the_date_read"
   },
   {
    "id": "education-qualifications",
    "domain": "Education",
    "subject": "Whether a qualification is regulated",
    "nation": "England",
-   "state": "nothing_built",
-   "today": "no route is held yet; ruled to be a route to the official page with the date read, never a figure"
+   "state": "route_only",
+   "today": "a route to the official start page of the Register of Regulated Qualifications (England and Northern Ireland), with the date it was read and 'not recently checked' after ninety days; never a figure, an eligibility or an availability (W1820)",
+   "route": "gov-regulated-qualifications",
+   "guarded_by": "test_w1820_educations_routes_out_and_frameworks_name_their_pages_and_the_date_read"
   },
   {
    "id": "education-admissions",
    "domain": "Education",
    "subject": "Admissions, courses and providers",
    "nation": "England",
-   "state": "nothing_built",
-   "today": "no route is held yet; ruled to be a route to the official page with the date read, never a figure"
+   "state": "route_only",
+   "today": "a route to the official page on school admissions (England), with the date it was read and 'not recently checked' after ninety days; university and college admissions are not read; never a deadline, an eligibility or an availability (W1820)",
+   "route": "gov-schools-admissions",
+   "guarded_by": "test_w1820_educations_routes_out_and_frameworks_name_their_pages_and_the_date_read"
   },
   {
    "id": "education-learner-record",

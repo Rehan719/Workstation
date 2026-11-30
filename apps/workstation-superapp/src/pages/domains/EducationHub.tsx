@@ -9,6 +9,7 @@ import { toolsFor } from '../../lib/toolRegistry';
 import { useTab } from '../../lib/useTab';   // W1027 - the tab is in the address
 import { useServingStatus, servingIsFloor } from '../../components/ServingNow';   // W956 (P5.12 clause 5)
 import { apiJson, errorMessage } from '../../lib/api';
+import { EducationRoutesOut } from '../../components/EducationRoutesOut';   // W1820 (P5.12 clause 8)
 
 const EDUCATION_TABS = ['lessons', 'curriculum', 'assessment', 'feedback'] as const;
 
@@ -194,6 +195,10 @@ export const EducationHub: React.FC = () => {
               />
             )}
          </div>
+      </Card>
+      {/* W1820 (P5.12 clause 8) - the routes out: the official pages, each with its nation and the day it was read */}
+      <Card className="p-10">
+         <EducationRoutesOut />
       </Card>
     </div>
   );

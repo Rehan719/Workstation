@@ -2236,6 +2236,121 @@
    "used_by": [
     "agentic_core/legal/judgment.py"
    ]
+  },
+  {
+   "id": "gov-student-finance",
+   "names": [],
+   "used_by": [
+    "agentic_core/api/education.py"
+   ],
+   "kind": "public guidance",
+   "nation": [
+    "England"
+   ],
+   "status": "current",
+   "page": "https://www.gov.uk/student-finance",
+   "read_on": "2026-11-28",
+   "read_by": "round W1720 (M10, the W1820 brief), the page read whole through GOV.UK's content API",
+   "says": "The official guide to student finance for undergraduates, in parts: an overview, who can get it, new and continuing full-time students, part-time students, extra help and how to apply. It is for students from England and names a different process for students from Scotland, Wales, Northern Ireland, Jersey, Guernsey and the Isle of Man. Education's routes out name the page and serve none of its figures or conditions."
+  },
+  {
+   "id": "gov-schools-admissions",
+   "names": [],
+   "used_by": [
+    "agentic_core/api/education.py"
+   ],
+   "kind": "public guidance",
+   "nation": [
+    "England"
+   ],
+   "status": "current",
+   "page": "https://www.gov.uk/schools-admissions",
+   "read_on": "2026-11-28",
+   "read_by": "round W1720 (M10, the W1820 brief), the page read whole through GOV.UK's content API",
+   "says": "The official guide to school admissions in England, in parts: choosing schools, admission criteria, school starting age, how to apply, waiting lists, appeals and complaints about appeals. It says the process is different in Scotland, Wales and Northern Ireland and that a local council is the first contact. Education's routes out name the page and serve none of its dates or conditions."
+  },
+  {
+   "id": "gov-check-university-award-degree",
+   "names": [],
+   "used_by": [
+    "agentic_core/api/education.py"
+   ],
+   "kind": "public guidance",
+   "nation": [
+    "England",
+    "Wales",
+    "Scotland",
+    "Northern Ireland"
+   ],
+   "status": "current",
+   "page": "https://www.gov.uk/check-university-award-degree",
+   "read_on": "2026-11-28",
+   "read_by": "round W1720 (M10, the W1820 brief), the page read whole through GOV.UK's content API",
+   "says": "The official guide to checking whether a degree is officially recognised, nation by nation: for England through the Office for Students' register and the list of recognised awards, and for Northern Ireland, Scotland and Wales through each one's lists of recognised and listed bodies. Education's routes out name the page; the registers it names were not read."
+  },
+  {
+   "id": "framework-cambridge-igcse",
+   "names": [
+    "Cambridge IGCSE"
+   ],
+   "used_by": [
+    "agentic_core/api/education.py"
+   ],
+   "kind": "framework publisher",
+   "nation": [
+    "International"
+   ],
+   "status": "named_not_read",
+   "says": "NOT READ. Education lists the framework 'Cambridge IGCSE' by name only (P5.12 clause 4); its publisher's page has not been read, so no page or date is given for it.",
+   "not_read": "its publisher's pages could not be read from this session: the host is refused by the session's network (W1720, 2026-11-28). What would change that: a session whose network allows the host, or the Owner's local session, reads the publisher's page for the framework and enters page, read_on and read_by here, and sets the row current"
+  },
+  {
+   "id": "framework-international-baccalaureate",
+   "names": [
+    "International Baccalaureate (IB)"
+   ],
+   "used_by": [
+    "agentic_core/api/education.py"
+   ],
+   "kind": "framework publisher",
+   "nation": [
+    "International"
+   ],
+   "status": "named_not_read",
+   "says": "NOT READ. Education lists the framework 'International Baccalaureate (IB)' by name only (P5.12 clause 4); its publisher's page has not been read, so no page or date is given for it.",
+   "not_read": "its publisher's pages could not be read from this session: the host is refused by the session's network (W1720, 2026-11-28). What would change that: a session whose network allows the host, or the Owner's local session, reads the publisher's page for the framework and enters page, read_on and read_by here, and sets the row current"
+  },
+  {
+   "id": "framework-montessori",
+   "names": [
+    "Montessori Method"
+   ],
+   "used_by": [
+    "agentic_core/api/education.py"
+   ],
+   "kind": "framework publisher",
+   "nation": [
+    "International"
+   ],
+   "status": "named_not_read",
+   "says": "NOT READ. Education lists the framework 'Montessori Method' by name only (P5.12 clause 4); its publisher's page has not been read, so no page or date is given for it.",
+   "not_read": "its publisher's pages could not be read from this session: the host is refused by the session's network (W1720, 2026-11-28). What would change that: a session whose network allows the host, or the Owner's local session, reads the publisher's page for the framework and enters page, read_on and read_by here, and sets the row current"
+  },
+  {
+   "id": "framework-understanding-by-design",
+   "names": [
+    "Understanding by Design (UbD)"
+   ],
+   "used_by": [
+    "agentic_core/api/education.py"
+   ],
+   "kind": "framework publisher",
+   "nation": [
+    "International"
+   ],
+   "status": "named_not_read",
+   "says": "NOT READ. Education lists the framework 'Understanding by Design (UbD)' by name only (P5.12 clause 4); its publisher's page has not been read, so no page or date is given for it.",
+   "not_read": "its publisher's pages could not be read from this session: the host is refused by the session's network (W1720, 2026-11-28). What would change that: a session whose network allows the host, or the Owner's local session, reads the publisher's page for the framework and enters page, read_on and read_by here, and sets the row current"
   }
  ]
 }

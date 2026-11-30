@@ -1,0 +1,170 @@
+{
+ "url": "/api/v1/education/routes-out",
+ "now": {
+  "status": 200,
+  "body": {
+   "routes": [
+    {
+     "id": "funding",
+     "subject": "Funding and student finance",
+     "source_row": "gov-student-finance",
+     "what_the_page_is": "the official guide to student finance for undergraduates from England, with how to apply",
+     "not_read": "the student finance services of Scotland, Wales and Northern Ireland, which the page names",
+     "read": true,
+     "page": "https://www.gov.uk/student-finance",
+     "read_on": "2026-11-28",
+     "read_by": "round W1720 (M10, the W1820 brief), the page read whole through GOV.UK's content API",
+     "nation": [
+      "England"
+     ],
+     "status": "current",
+     "recently_checked": true,
+     "status_said": "the page was read on 2026-11-28 (round W1720 (M10, the W1820 brief), the page read whole through GOV.UK's content API), within the 90-day review period"
+    },
+    {
+     "id": "qualifications",
+     "subject": "Whether a qualification is regulated",
+     "source_row": "gov-regulated-qualifications",
+     "what_the_page_is": "the official start page of the Register of Regulated Qualifications",
+     "not_read": "the registers of Wales and Scotland, which the page names, and the register's own search pages",
+     "read": true,
+     "page": "https://www.gov.uk/find-a-regulated-qualification",
+     "read_on": "2026-10-12",
+     "read_by": "round W676, in a browser",
+     "nation": [
+      "England",
+      "Northern Ireland"
+     ],
+     "status": "current",
+     "recently_checked": true,
+     "status_said": "the page was read on 2026-10-12 (round W676, in a browser), within the 90-day review period"
+    },
+    {
+     "id": "admissions",
+     "subject": "School admissions",
+     "source_row": "gov-schools-admissions",
+     "what_the_page_is": "the official guide to applying for a school place in England and how admissions are decided",
+     "not_read": "the processes of Scotland, Wales and Northern Ireland, which the page names, and admissions to a university or college, whose service's page could not be read from here",
+     "read": true,
+     "page": "https://www.gov.uk/schools-admissions",
+     "read_on": "2026-11-28",
+     "read_by": "round W1720 (M10, the W1820 brief), the page read whole through GOV.UK's content API",
+     "nation": [
+      "England"
+     ],
+     "status": "current",
+     "recently_checked": true,
+     "status_said": "the page was read on 2026-11-28 (round W1720 (M10, the W1820 brief), the page read whole through GOV.UK's content API), within the 90-day review period"
+    },
+    {
+     "id": "providers",
+     "subject": "Whether a university or college can award a degree",
+     "source_row": "gov-check-university-award-degree",
+     "what_the_page_is": "the official guide to checking whether a degree is officially recognised, nation by nation",
+     "not_read": "the registers and lists the page names for each nation",
+     "read": true,
+     "page": "https://www.gov.uk/check-university-award-degree",
+     "read_on": "2026-11-28",
+     "read_by": "round W1720 (M10, the W1820 brief), the page read whole through GOV.UK's content API",
+     "nation": [
+      "England",
+      "Wales",
+      "Scotland",
+      "Northern Ireland"
+     ],
+     "status": "current",
+     "recently_checked": true,
+     "status_said": "the page was read on 2026-11-28 (round W1720 (M10, the W1820 brief), the page read whole through GOV.UK's content API), within the 90-day review period"
+    }
+   ],
+   "total": 4,
+   "review_days": 90,
+   "basis": "Each route is a row of the register of sources: the official page, its nation, the date it was read and by whom, and whether that was within the review period. Nothing here fetches a page, and no figure, eligibility, deadline or availability is given: the official page says those, for the reader's own case. For a teacher or an adult learner.",
+   "composed": false
+  }
+ },
+ "ninety_one_days_on": {
+  "status": 200,
+  "body": {
+   "routes": [
+    {
+     "id": "funding",
+     "subject": "Funding and student finance",
+     "source_row": "gov-student-finance",
+     "what_the_page_is": "the official guide to student finance for undergraduates from England, with how to apply",
+     "not_read": "the student finance services of Scotland, Wales and Northern Ireland, which the page names",
+     "read": true,
+     "page": "https://www.gov.uk/student-finance",
+     "read_on": "2026-11-28",
+     "read_by": "round W1720 (M10, the W1820 brief), the page read whole through GOV.UK's content API",
+     "nation": [
+      "England"
+     ],
+     "status": "current",
+     "recently_checked": false,
+     "status_said": "the page was read on 2026-11-28 (round W1720 (M10, the W1820 brief), the page read whole through GOV.UK's content API), 91 days ago: more than the 90-day review period, so not recently checked"
+    },
+    {
+     "id": "qualifications",
+     "subject": "Whether a qualification is regulated",
+     "source_row": "gov-regulated-qualifications",
+     "what_the_page_is": "the official start page of the Register of Regulated Qualifications",
+     "not_read": "the registers of Wales and Scotland, which the page names, and the register's own search pages",
+     "read": true,
+     "page": "https://www.gov.uk/find-a-regulated-qualification",
+     "read_on": "2026-10-12",
+     "read_by": "round W676, in a browser",
+     "nation": [
+      "England",
+      "Northern Ireland"
+     ],
+     "status": "current",
+     "recently_checked": false,
+     "status_said": "the page was read on 2026-10-12 (round W676, in a browser), 138 days ago: more than the 90-day review period, so not recently checked"
+    },
+    {
+     "id": "admissions",
+     "subject": "School admissions",
+     "source_row": "gov-schools-admissions",
+     "what_the_page_is": "the official guide to applying for a school place in England and how admissions are decided",
+     "not_read": "the processes of Scotland, Wales and Northern Ireland, which the page names, and admissions to a university or college, whose service's page could not be read from here",
+     "read": true,
+     "page": "https://www.gov.uk/schools-admissions",
+     "read_on": "2026-11-28",
+     "read_by": "round W1720 (M10, the W1820 brief), the page read whole through GOV.UK's content API",
+     "nation": [
+      "England"
+     ],
+     "status": "current",
+     "recently_checked": false,
+     "status_said": "the page was read on 2026-11-28 (round W1720 (M10, the W1820 brief), the page read whole through GOV.UK's content API), 91 days ago: more than the 90-day review period, so not recently checked"
+    },
+    {
+     "id": "providers",
+     "subject": "Whether a university or college can award a degree",
+     "source_row": "gov-check-university-award-degree",
+     "what_the_page_is": "the official guide to checking whether a degree is officially recognised, nation by nation",
+     "not_read": "the registers and lists the page names for each nation",
+     "read": true,
+     "page": "https://www.gov.uk/check-university-award-degree",
+     "read_on": "2026-11-28",
+     "read_by": "round W1720 (M10, the W1820 brief), the page read whole through GOV.UK's content API",
+     "nation": [
+      "England",
+      "Wales",
+      "Scotland",
+      "Northern Ireland"
+     ],
+     "status": "current",
+     "recently_checked": false,
+     "status_said": "the page was read on 2026-11-28 (round W1720 (M10, the W1820 brief), the page read whole through GOV.UK's content API), 91 days ago: more than the 90-day review period, so not recently checked"
+    }
+   ],
+   "total": 4,
+   "review_days": 90,
+   "basis": "Each route is a row of the register of sources: the official page, its nation, the date it was read and by whom, and whether that was within the review period. Nothing here fetches a page, and no figure, eligibility, deadline or availability is given: the official page says those, for the reader's own case. For a teacher or an adult learner.",
+   "composed": false
+  }
+ },
+ "captured_by": "w1720_work/capture.py (M10, W1820): the route's own answers on a fresh store, and the same answer asked 91 days after the new rows were read"
+}

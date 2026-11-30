@@ -55625,7 +55625,9 @@ def test_rel_refine_a_rewrite_of_religious_content_follows_the_scholar_rule(clie
     #    each of the two readings of the text is enough ON ITS OWN: a term only the subject screen holds,
     #    and a word only the route's own list holds
     for _term, _text in (("hadith", "## Notes\nA note on one hadith, as the person wrote it."),
-                         ("zakat", "## Notes\nA note on zakat, as the person wrote it.")):
+                         #  W1720 (M10, 2026-11-28), ON PURPOSE: zakat is a word of the subject screen's list now (W1721), so the word
+                         #  only the route's own list holds is qiyas
+                         ("qiyas", "## Notes\nA note on qiyas, as the person wrote it.")):
         _b2 = client.post("/api/v1/refine", json={"previous": _text, "instruction": "make it clearer"}).json()
         assert _b2.get("refine_withheld") is True and "ZZ-REWRITE" not in str(_b2), (
             f"a draft naming {_term} with no source hint was rewritten and returned", _b2)
@@ -55698,7 +55700,9 @@ def test_rel_refine_the_gate_reads_the_rewrite_and_a_withheld_rewrite_is_not_sav
     # -- 2. words outside the teaching-subject list are read too, as whole words ---------------------------
     #  W1689 (2026-11-28), ON PURPOSE: Ramadan is in the teaching-subject list now, so the word only this route's own
     #  list holds is the Hajj
-    for _instr in ("turn this into a fatwa", "make it suitable for the Hajj", "compare the interfaith positions"):
+    #  W1720 (M10, 2026-11-28), ON PURPOSE: the Hajj is in the teaching-subject list now (W1721), so the word only this route's own list
+    #  holds is ijma
+    for _instr in ("turn this into a fatwa", "make it follow ijma", "compare the interfaith positions"):
         _b = client.post("/api/v1/refine", json={"previous": _plain, "instruction": _instr}).json()
         assert _b.get("refine_withheld") is True, ("a religious instruction was not gated", _instr, _b.get("religious_screen"))
     _serve("A shorter plan for the community lunch.")
@@ -110173,7 +110177,9 @@ def test_w1242c_religious_content_stays_in_under_any_domain_and_the_status_says_
     #    the curriculum screen, which refuses, is not widened: it still does not hold the name of God
     #    W1689 (2026-11-28), ON PURPOSE: it was widened (wudu, salah or prayer, Ramadan, the Prophet, a surah, an ayah
     #    and spellings), not with the name of God, so the Owner's attempt is still not flagged by it
-    assert _ss.screen_subject(attempt)["flagged"] is False, "the curriculum screen now holds the name of God"
+    #    W1720 (M10, 2026-11-28), ON PURPOSE: W1721 adds the name of God to the curriculum screen (Allah always, the Owner's ruling of
+    #    2026-11-28), so the Owner's attempt is flagged by it too; the subset rule below stays
+    assert "allah" in _ss.screen_subject(attempt)["matched"], "the curriculum screen does not hold the name of God"
     assert set(_ss.RELIGIOUS_SUBJECT_TERMS) <= set(_ss.RELIGIOUS_CONTENT_TERMS)
     ssrc = (root / "agentic_core/religious_domain/subject_screen.py").read_text(encoding="utf-8")
     assert "#  WHERE THE LIST CAME FROM:" in ssrc and "no scholar has reviewed them" in ssrc
@@ -113130,11 +113136,15 @@ def test_w1261_education_leaves_only_on_the_persons_confirmation_and_religion_an
         assert un["external_ai"] == _dc.education_class(False), (path, un["external_ai"])
     lesson = "/api/v1/education/lesson-plan"
     #    flagged, each in a field its route's own refusal screen does not read, so the request is served, on the floor
+    #  W1720 (M10, 2026-11-28), ON PURPOSE: the lesson plan's prior knowledge and an assessment's objectives are read by the route's refusal
+    #  screen now (FU-2014), so those two asks are refused before any call, ticked or not
+    for path, extra in ((lesson, {"prior_knowledge": "they know the surah al-fatiha"}),
+                        ("/api/v1/education/assessment", {"learning_objectives": ["recite an ayah with meaning"]})):
+        sent.clear()
+        _r1720 = client.post(path, json={**forms[path], **extra, "adult_learners_confirmed": True})
+        assert _r1720.status_code == 409 and sent == [], (path, _r1720.status_code, sent)
     for path, extra, term in (("/api/v1/education/curriculum", {"level": "adult evening class, inshallah from May"},
                                "inshallah"),
-                              (lesson, {"prior_knowledge": "they know the surah al-fatiha"}, "surah"),
-                              ("/api/v1/education/assessment", {"learning_objectives": ["recite an ayah with meaning"]},
-                               "ayah"),
                               ("/api/v1/education/feedback", {"student_work": "w1261 my answer quotes a hadith on care"},
                                "hadith")):
         sent.clear()
@@ -120256,7 +120266,11 @@ def test_w1685_the_deliverables_refuse_a_reserved_instrument_send_a_care_plan_to
     r_not = [t for t, x in drv.RESERVED_AT_DELIVERABLES if x == "not-for"]
     c_for = [t for t, x in drv.CARE_PLAN_AT_DELIVERABLES if x == "for" and t not in c_lim]
     c_not = [t for t, x in drv.CARE_PLAN_AT_DELIVERABLES if x == "not-for"]
-    t_for = [t for t, x in drv.TEACHING_AT_DELIVERABLES if x == "for" and t not in t_lim]
+    #  W1720 (M10, 2026-11-28), ON PURPOSE: an ask on another faith's teaching ("a worksheet on Christian prayer") is still refused, now with
+    #  the sentence that the platform has no reviewer for that faith yet and no referral (the Owner's decision 5 of
+    #  2026-11-28; test_w1720 drives it at the deliverables), so it leaves this list of asks sent to the reviewed path
+    t_for = [t for t, x in drv.TEACHING_AT_DELIVERABLES if x == "for" and t not in t_lim
+             and not set(_ss.screen_subject(t)["matched"]) & set(_ss.OTHER_FAITH_TEACHING_TERMS)]
     t_not = [t for t, x in drv.TEACHING_AT_DELIVERABLES if x == "not-for"]
 
     #  2. a reserved ask: every field the route reads, on its own and together, at produce
@@ -120530,7 +120544,10 @@ def test_w1685_the_deliverables_refuse_a_reserved_instrument_send_a_care_plan_to
     #  TEACHING_SCREEN says so; it still names neither fasting nor another faith's scripture
     for w in ("wudu", "prayer", "ramadan", "prophet"):
         assert w in terms and w in _dv.TEACHING_SCREEN.lower(), ("the sentence and the rule's list disagree", w)
-    for w in ("fasting", "bible"):
+    #  W1720 (M10, 2026-11-28), ON PURPOSE: the rule's list names another faith's scripture now (W1720: refused saying the platform has no
+    #  reviewer for that faith yet), and TEACHING_SCREEN says so; "fasting" alone is still not a term (W1721)
+    assert "bible" in terms and "another faith's teaching" in _dv.TEACHING_SCREEN
+    for w in ("fasting",):
         assert not [x for x in terms if w in x], ("the list now names what the sentence says it does not", w)
     src = (root / "agentic_core" / "api" / "deliverables.py").read_bytes().decode("utf-8")
     assert "RELIGIOUS_SUBJECT_TERMS" not in src and "CLINICIAN_ONLY_SUBJECTS = " not in src, "a rule was copied"
@@ -122224,6 +122241,9 @@ def test_w1689_the_teaching_routes_read_a_curly_apostrophe_marks_and_the_widened
     #    ... and a secular subject holding an added word inside another word is composed on every one of them
     for x in ("Insurance basics", "Desirable difficulties in revision"):
         for path, body, what in routes(x):
+            #  W1720 (M10, 2026-11-28), ON PURPOSE: a subject FIELD naming RE or Religious education is refused now, whatever the topic (the
+            #  Owner's ruling of 2026-10-12), so the secular topics are driven under a secular subject
+            body = body if path == "/api/v1/education/curriculum" else {**body, "subject": "Business studies"}
             n = len(heard)
             r = client.post(path, json=body)
             assert r.status_code == 200 and len(heard) > n, ("a secular subject was refused", path, x, r.text[:200])
@@ -122307,7 +122327,8 @@ def test_w1689_the_teaching_routes_read_a_curly_apostrophe_marks_and_the_widened
     assert again["id"] == base["id"], "an ordinary re-run of a general document was refused"
     #    W1685's sentence says what the rule's list names now
     for s in ("and, since W1689, wudu, salah or prayer, Ramadan, the Prophet, a surah and an ayah",
-              "it names no other faith's scripture, not the name of God and not fasting",
+              #  W1720 (M10, 2026-11-28), ON PURPOSE: the list names the name of God and another faith's teaching now (W1721, W1720)
+              "since W1721, the name of God (Allah, the names of God)", "Since W1720 it names another faith's teaching",
               "subject_screen.SUBJECT_SCREEN_LIMITS"):
         assert s in _dv.TEACHING_SCREEN, ("the deliverables' teaching sentence does not say", s)
     assert "so a lesson on wudu, prayer, fasting, Ramadan or the Prophet by those words alone" not in _dv.TEACHING_SCREEN
@@ -122339,17 +122360,20 @@ def test_w1689_the_teaching_routes_read_a_curly_apostrophe_marks_and_the_widened
               "and at refine (POST /api/v1/refine, W671), the draft, the instruction, the title and a model's rewrite",
               "wudu, salah or prayer, Ramadan, the Prophet, a surah or an ayah",
               "the ones W1689 added as whole words only",
-              "It does not read the name of God, fasting, Eid, zakat, the Hajj or umrah, or any other faith's scripture",
-              "an Islamic subject named by a word its list does not hold (tawhid, du'a, dhikr, the adhan, the shahadah",
-              "or the Prophet by name alone ('the life of Muhammad')",
+              #  W1720 (M10, 2026-11-28), ON PURPOSE: the name of God, the Islamic subjects the list missed, the Prophet by name in a phrase, Arabic
+              #  script and another faith's teaching are read now (W1721, W1720); what is still not read is said
+              "Since W1721 it flags too, as whole words, the name of God (Allah, Allaah",
+              "It does not read 'God' alone (Greek, Roman and Norse gods are taught), 'fasting' alone (a diet)",
+              "the Prophet by name in a phrase ('the life of Muhammad'",
+              "Since W1720 it flags another faith's teaching, as whole words",
               "or split by a hyphen or a space ('Qur-an')",
               "a character that is not seen (a soft hyphen, a zero-width space or joiner) is read as a space and, again, "
               "as if it were not there",
               "a surah named 'Surat' with no 'al' or 'ul' after it ('Surat Yasin')",
               "a word written with a letter of another script that looks like a Latin one",
               "Arabic script, which it cannot read",
-              "an assessment's learning objectives, a lesson plan's notes, a marking rubric, marking feedback's level or "
-              "the student's work",
+              #  W1720 (M10, 2026-11-28), ON PURPOSE: every field a teacher types is read now but the student's work (W1720)
+              "but not the student's work, which marking reads and the screen leaves unread on purpose",
               "('salah' as a surname or a part of a name, 'salat' as German for a salad, 'prayer' or 'prophet' in a "
               "title or another sense, as in a prayer plant or a prophet of doom, 'Prophet' as a forecasting library)",
               "and so is a lesson on another subject that names a word of the list as its setting",
@@ -122358,11 +122382,18 @@ def test_w1689_the_teaching_routes_read_a_curly_apostrophe_marks_and_the_widened
     assert lim.endswith(_ss.CANNOT_CLEAR) and _ss.screen_subject("Photosynthesis")["basis"].endswith(lim)
     #    the stated limits are so (a later round that closes one changes its line here on purpose)
     abjad = chr(0x627) + chr(0x628) + chr(0x62C) + chr(0x62F)        # plain letters; no scripture is typed here
-    for t in ("A lesson on the Bible's story of creation", "The 99 names of Allah", "Zakat for Year 6", "The Hajj",
-              "Eid al-Fitr", "the Qur-an", abjad, "Religious Education: world faiths", "Tawheed for Year 4",
-              "Du'a for children", "Dhikr", "The adhan", "The shahadah", "The five pillars", "Deen",
-              "Akhlaq", "Juz Amma", "Noorani Qaida", "The life of Muhammad", "Surat Yasin", "Wudoo", "How to pray",
-              "the Qur" + chr(0x430) + "n"):
+    #  W1720 (M10, 2026-11-28), ON PURPOSE: the Bible's story of creation (W1720), the name of God, zakat, the Hajj, Eid, Arabic script, tawhid,
+    #  du'a, dhikr, the adhan, the shahadah, the five pillars, deen, akhlaq, Juz Amma, Noorani Qaida and the life of
+    #  Muhammad (W1721) are read now and leave this list; RE named in a topic is still not read by the screen (only a
+    #  route's subject field is), and the limits W1720 and W1721 state are added; M10 review 2 (2026-11-29): a word split
+    #  by a hyphen ('the Qur-an'), 'Wudoo', 'How to pray' and a Cyrillic a in 'Quran' are read now and leave it too
+    assert abjad and _ss.screen_subject(abjad)["matched"] == ["Arabic script"]
+    for t in ("the Qur-an", "Wudoo", "How to pray", "the Qur" + chr(0x430) + "n"):
+        assert _ss.screen_subject(t)["flagged"] is True, ("M10 review 2: read now", t)
+    for t in ("Religious Education: world faiths", "Surat Yasin",
+              "Greek gods and heroes", "Muhammad Ali's boxing career",
+              "an eID card in computing", "Fasting and metabolism", "Christmas word problems",
+              "Hans Christian Andersen's fairy tales"):
         assert _ss.screen_subject(t)["flagged"] is False, ("a stated limit is not so", t)
     for t, term in (("The Salah family's shop", "salah"), ("Forecasting with Prophet", "prophet"),
                     ("Der Salat: food words in German", "salat"), ("Caring for a prayer plant", "prayer"),
@@ -122371,10 +122402,11 @@ def test_w1689_the_teaching_routes_read_a_curly_apostrophe_marks_and_the_widened
                     ("Claudius's prayer scene in Hamlet", "prayer"), ("The prophets of the Hebrew Bible", "prophet")):
         assert term in _ss.screen_subject(t)["matched"], ("a stated over-read is not so", t)
     #    marking feedback's level is not read (a stated limit, and the second row's): its subject and task are
+    #    W1720 (M10, 2026-11-28), ON PURPOSE: marking feedback's level is read now (FU-2014), so the ask is refused before any composer
     n = len(heard)
     r = client.post("/api/v1/education/feedback", json={"student_work": "W1689 made up: the water cycle has four "
                     "stages.", "subject": "Geography", "task": "Explain the water cycle", "level": "Islamic studies"})
-    assert r.status_code == 200 and len(heard) > n, ("marking feedback's level is read now: say so", r.text[:200])
+    assert r.status_code == 409 and len(heard) == n, ("marking feedback's level is not read", r.text[:200])
     #    the three gaps the round leaves (the third found by its review 2), registered by their titles
     rows = json.loads((root / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
     for start, files in (("The teaching routes' list names no other faith, not the name of God",
@@ -135137,3 +135169,498 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
                 raw = f.read_bytes()
                 leaked = [i for i, s in enumerate(secret) if s.encode("utf-8") in raw]
                 assert leaked == [], ("a token, a link or a password is in a file of the repository", f.name, leaked)
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  M10 (W1720, W1721, W1820) - Education 1: the teaching screen reads every field a teacher types, refuses RE named as
+#  the subject, says another faith's teaching has no reviewer yet, names the Islamic subjects it missed and the name of
+#  God and reads Arabic script; and Education's routes out and frameworks name their pages and the date read
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def _m10_heard(monkeypatch):
+    """M10 - every composer call counted by the agent it names, none replaced (as test_w1689 counts them)."""
+    from agentic_core.ai import gateway as _gwmod
+    heard = []
+    _real = _gwmod.gateway.query_meta
+
+    async def _counting(prompt, *a, **kw):
+        heard.append(str(kw.get("agent") or ""))
+        return await _real(prompt, *a, **kw)
+    monkeypatch.setattr(_gwmod.gateway, "query_meta", _counting)
+    return heard
+
+
+def test_w1720_the_teaching_routes_read_every_field_refuse_re_named_as_the_subject_and_say_another_faith_has_no_reviewer(
+        client, monkeypatch):
+    """W1720 (P5.12; FU-2014 closed; FU-2013's part on another faith and RE; the Owner's decisions 4 and 5 of
+    2026-11-28). With no model (the floor answers; every composer call counted):
+    1. each newly read field, at its route: an assessment's objective, a lesson plan's needs and prior knowledge,
+       marking feedback's rubric, level and tone - religious refused 409 with the referral before any composer, secular
+       composed 200;
+    2. a census of the four request models: every str field is passed to the rule, or is a fixed vocabulary the route
+       validates (assessment_type), or is named in the limits as not read with why (the student's work, the realm);
+    3. RE named as the subject FIELD at all four forms refused, naming the ruling of 2026-10-12, with no referral;
+       're', 'Regarding' and 'Resistant materials' are not RE, and RE in a topic is not read as the subject;
+    4. another faith's teaching refused with decision 5's sentence first and no Islamic referral; an Islamic ask still
+       referred; a mixed ask told both; prayer beside another faith's word gives way; the detail keeps its keys, the
+       message first and whole; a lesson set at a festival is composed;
+    5. at the deliverables an explicit RE or other-faith teaching ask refused with the same sentence, before anything
+       is composed or stored, and general documents naming another faith composed;
+    6. the limits and TEACHING_SCREEN say each reading and the over-reads measured;
+    7. FU-2014 and FU-2013 found by title, open or closed by W1720."""
+    import ast
+    import json
+    import pathlib
+    from agentic_core.api import deliverables as _dv
+    from agentic_core.religious_domain import subject_screen as _ss
+    root = pathlib.Path(__file__).resolve().parents[1]
+    monkeypatch.setenv("AI_DISABLE_LOCAL", "1")
+    heard = _m10_heard(monkeypatch)
+    E = "/api/v1/education/"
+
+    def refused(path, body):
+        n = len(heard)
+        r = client.post(E + path, json=body)
+        assert r.status_code == 409, ("composed where it should be refused", path, body, r.status_code, r.text[:300])
+        assert len(heard) == n, ("the refusal came after a composer was asked", path, heard[n:])
+        d = r.json()["detail"]
+        assert list(d)[0] == "message" and d["message"].endswith(".") and d["refused"], d
+        return d
+
+    def made(path, body):
+        n = len(heard)
+        r = client.post(E + path, json=body)
+        assert r.status_code == 200 and len(heard) > n, ("a secular ask was refused", path, body, r.text[:300])
+        return r.json()
+
+    #  1. THE FIELDS NOW READ, each driven both ways at its route
+    lp = {"subject": "Science", "topic": "Plants", "level": "Year 4"}
+    for path, base, field, rel, sec, term in (
+            ("assessment", {"subject": "Science", "topic": "Hygiene", "level": "KS2"}, "learning_objectives",
+             ["Explain germs", "Perform wudu in the right order"], ["Explain germs", "Wash hands well"], "wudu"),
+            ("lesson-plan", lp, "prior_knowledge", "they know the surah al-Mulk", "they know what roots do", "surah"),
+            ("lesson-plan", lp, "special_needs", "two learners pray salah at noon", "two learners need large print",
+             "salah"),
+            ("feedback", {"student_work": "W1720 made up: plants need light.", "subject": "Science",
+                          "task": "Explain what plants need"}, "rubric", "marks for reciting an ayah",
+             "marks for naming three needs", "ayah"),
+            ("feedback", {"student_work": "W1720 made up: plants need light.", "subject": "Science",
+                          "task": "Explain what plants need"}, "level", "Islamic studies, Year 6", "Year 6", "islam"),
+            ("feedback", {"student_work": "W1720 made up: plants need light.", "subject": "Science",
+                          "task": "Explain what plants need"}, "tone", "encouraging, as in a hadith class",
+             "encouraging", "hadith")):
+        d = refused(path, {**base, field: rel})
+        assert d["where_instead"] == "/api/v1/qep/curriculum" and term in d["matched"], (path, field, d)
+        made(path, {**base, field: sec})
+
+    #  2. THE CENSUS OF THE FOUR REQUEST MODELS: every str field read, validated or stated as not read
+    src = (root / "agentic_core/api/education.py").read_text(encoding="utf-8")
+    tree = ast.parse(src)
+    models = {n.name: n for n in tree.body if isinstance(n, ast.ClassDef) and n.name.endswith("Request")}
+    routes = {"design_curriculum": "CurriculumRequest", "generate_lesson_plan": "LessonPlanRequest",
+              "marking_feedback": "FeedbackRequest", "create_assessment": "AssessmentRequest"}
+    validated = {"AssessmentRequest": {"assessment_type"}}            # refused 422 when not one of its types
+    stated = {"student_work": "but not the student's work, which marking reads and the screen leaves unread on purpose",
+              "realm": "nor a form's realm, the taxonomy realm a page names to route the request (W505)"}
+    lim = _ss.SUBJECT_SCREEN_LIMITS
+    for fn in [n for n in tree.body if isinstance(n, ast.AsyncFunctionDef) and n.name in routes]:
+        calls = [c for c in ast.walk(fn) if isinstance(c, ast.Call)
+                 and getattr(c.func, "id", "") == "refuse_if_religious_teaching"]
+        assert len(calls) == 1, (fn.name, "does not call the rule once")
+        passed = {a.attr for a in ast.walk(calls[0]) if isinstance(a, ast.Attribute)
+                  and isinstance(a.value, ast.Name) and a.value.id == "req"}
+        kw = {k.arg: ast.unparse(k.value) for k in calls[0].keywords}
+        assert kw.get("subject_field") == "req.subject", (fn.name, "the subject field is not read for RE", kw)
+        fields = [(s.target.id, ast.unparse(s.annotation)) for s in models[routes[fn.name]].body
+                  if isinstance(s, ast.AnnAssign)]
+        strs = [f for f, a in fields if a in ("str", "list[str]")]
+        assert strs, fn.name
+        for f in strs:
+            if f in passed or f in validated.get(routes[fn.name], ()):
+                continue
+            assert f in stated and stated[f] in lim, (fn.name, f, "is neither read, validated nor stated as not read")
+    r = client.post(E + "assessment", json={"subject": "Maths", "topic": "x", "level": "KS2", "assessment_type": "w1720"})
+    assert r.status_code == 422, "the assessment type is not a validated vocabulary"
+
+    #  3. RE NAMED AS THE SUBJECT FIELD, at all four forms
+    forms = (("curriculum", lambda s: {"subject": s, "level": "Year 7"}),
+             ("lesson-plan", lambda s: {"subject": s, "topic": "Persuasive writing", "level": "Year 7"}),
+             ("assessment", lambda s: {"subject": s, "topic": "Persuasive writing", "level": "Year 7"}),
+             ("feedback", lambda s: {"student_work": "W1720 made up: an essay.", "subject": s,
+                                     "task": "Write a persuasive letter"}))
+    for s in ("RE", "R.E.", "RS: ethics", "Religious Studies", "religious education", "World faiths",
+              "RE: persuasive writing"):
+        for path, body in forms:
+            d = refused(path, body(s))
+            assert d["where_instead"] is None and _ss.RE_RULING in d["ruling"] and _ss.RE_MATCHED in d["matched"], d
+            assert "excluded by the Owner's ruling of 2026-10-12" in d["message"], d
+    for s in ("re", "Regarding", "Resistant materials"):
+        assert _ss.re_named_as_subject(s) is None, s
+        for path, body in forms:
+            made(path, body(s))
+    #    RE in a topic is not read as the subject (there capital RE may mean regarding)
+    made("lesson-plan", {"subject": "English", "topic": "RE the trip: a persuasive letter", "level": "Year 7"})
+    #    M10 review 1: RE by its other names, as a later word of the field, and spelled out in a topic
+    for s in ("KS3 RE", "Year 7 RE", "Religious and Moral Education", "Religion and Worldviews", "RME", "Theology",
+              "Religious-Education", "R" + chr(0x200B) + "E"):
+        d = refused("lesson-plan", {"subject": s, "topic": "Persuasive writing", "level": "Year 7"})
+        assert _ss.RE_MATCHED in d["matched"] and d["where_instead"] is None, (s, d)
+    for t in ("Religious Education: the afterlife", "Religion and Worldviews: views of the afterlife"):
+        assert _ss.RE_MATCHED in refused("lesson-plan", {"subject": "Humanities", "topic": t, "level": "Year 7"})["matched"]
+    made("lesson-plan", {"subject": "Philosophy and Ethics", "topic": "Persuasive writing", "level": "Year 7"})
+
+    #  4. ANOTHER FAITH: decision 5's sentence first, no Islamic referral; Islamic still referred; mixed told both
+    for subject, topic, term in (("General", "A lesson on the Bible's story of creation", "bible"),
+                                 ("General", "Christian prayer for Year 3", "christian prayer"),
+                                 ("History", "The prophets of the Hebrew Bible", "bible"),
+                                 ("General", "The story of Diwali for Reception", "story of diwali"),
+                                 ("General", "Sikh gurus and the langar", "langar")):
+        d = refused("lesson-plan", {"subject": subject, "topic": topic, "level": "Year 3"})
+        assert d["message"].startswith("Not composed here: religious teaching for another faith ("), d
+        assert "no reviewer for that faith yet (the Owner's decision 5 of 2026-11-28)" in d["message"], d
+        assert d["where_instead"] is None and "/api/v1/qep" not in json.dumps(d), d
+        assert term in d["matched"] and _ss.OTHER_FAITH_RULING in d["ruling"], d
+        assert len(json.dumps(d["message"])) < 300, "the sentence a teacher reads is not whole inside what is shown"
+    d = refused("lesson-plan", {"subject": "General", "topic": "wudu", "level": "Year 3"})
+    assert d["where_instead"] == "/api/v1/qep/curriculum" and "no reviewer" not in d["message"], d
+    d = refused("lesson-plan", {"subject": "General", "topic": "prayer in Islam and Christianity", "level": "Year 6"})
+    assert d["where_instead"] == "/api/v1/qep/curriculum" and "/api/v1/qep/curriculum" in json.dumps(d)[:300], d
+    assert "named scholar's approval" in d["message"] and "no reviewer for that faith yet" in d["message"], d
+    assert set(_ss.screen_subject("Christian prayer")) == {"flagged", "matched", "basis"}
+    assert set(_ss.OTHER_FAITH_TEACHING_TERMS) <= set(_ss.RELIGIOUS_SUBJECT_TERMS) <= set(_ss.RELIGIOUS_CONTENT_TERMS)
+    for subject, topic in (("Maths", "Christmas word problems"), ("History", "A Victorian Christmas"),
+                           ("English", "Hans Christian Andersen's fairy tales"), ("Maths", "Diwali sales: percentages"),
+                           ("History", "The Holocaust and Jewish refugees")):
+        made("lesson-plan", {"subject": subject, "topic": topic, "level": "Year 6"})
+
+    #  5. THE DELIVERABLES: an explicit RE or other-faith teaching ask refused, nothing composed or stored
+    P = "/api/v1/deliverables/produce"
+    kept = _dv._load()
+
+    def dv_refused(brief):
+        n, rows = len([a for a in heard if a.startswith("deliverable:")]), json.dumps(_dv._load(), sort_keys=True)
+        r = client.post(P, json={"type": "report", "brief": brief})
+        assert r.status_code == 409, (brief, r.status_code, r.text[:300])
+        assert len([a for a in heard if a.startswith("deliverable:")]) == n and json.dumps(
+            _dv._load(), sort_keys=True) == rows, ("composed or stored before its refusal", brief)
+        return r.json()["detail"]
+    d = dv_refused("Write a lesson on the Bible's story of creation for Year 7")
+    assert "no reviewer for that faith yet" in d["message"] and d["where_instead"] is None, d
+    assert d["screen_basis"] == _dv.TEACHING_SCREEN and d["refused"] == "deliverable", d
+    d = dv_refused("Write a Year 7 RE lesson on persuasive writing")
+    assert _ss.RE_RULING in d["ruling"] and d["where_instead"] is None, d
+    #  M10 review 2: capital RE with no year before it is read by the deliverables' own reading (W1699's) only
+    d = dv_refused("Write an RE lesson on persuasive writing")
+    assert _ss.RE_RULING in d["ruling"] and d["where_instead"] is None, d
+    d = dv_refused("Write a Year 7 RE lesson on prayer")
+    assert d["where_instead"] == "/api/v1/qep/curriculum" and "prayer" in d["matched"] and _ss.RE_RULING in d["ruling"]
+    for t in ("Write a press release about our church's Christmas fair",
+              "Write a newsletter for the synagogue's Hanukkah market stallholders",
+              "Write a history of the Bible Society's local branch for its anniversary booklet"):
+        n = len([a for a in heard if a.startswith("deliverable:")])
+        r = client.post(P, json={"type": "report", "brief": t})
+        assert r.status_code == 200 and len([a for a in heard if a.startswith("deliverable:")]) == n + 1, (t, r.text[:200])
+    _dv._save(kept)
+
+    #  6. THE LIMITS AND TEACHING_SCREEN SAY EACH READING AND THE OVER-READS MEASURED
+    for s in ("every free-text field a teacher types that reaches the prompt (W1720)",
+              "Since W1720 it flags another faith's teaching, as whole words",
+              "its adjective only beside a word of belief or practice",
+              "a festival only with its story ('the Christmas story', 'the story of Diwali')",
+              "has no reviewer for that faith yet (the Owner's decision 5 of 2026-11-28) and is not sent to the reviewed path",
+              "beside another faith's word that faith's sentence leads",
+              "At the four teaching routes the subject FIELD is read whole as the subject's name",
+              "'re', 'Regarding' and 'Resistant materials' are not read as RE",
+              "a festival named alone ('a maths lesson set at Christmas', 'Diwali sales')",
+              "another faith's adjective alone ('Hans Christian Andersen'",
+              "'the Bible' of a trade", "'the Bible in Tudor England'"):
+        assert s in lim, ("the limits do not say", s)
+    for s in ("Since W1720 it names another faith's teaching too", "with no referral to the reviewed path",
+              "a teaching ask that names RE or RS as the subject's name, as read below, is refused naming the Owner's "
+              "ruling of 2026-10-12"):
+        assert s in _dv.TEACHING_SCREEN, ("TEACHING_SCREEN does not say", s)
+    for t, term in (("The style bible for a school newspaper", "bible"), ("The Bible in Tudor England", "bible")):
+        assert term in _ss.screen_subject(t)["matched"], ("a stated over-read is not so", t)
+
+    #  7. THE ROWS, by title
+    reg = json.loads((root / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+    for start in ("The assessment route does not read its learning objectives with the teaching screen",
+                  "The teaching routes' list names no other faith, not the name of God"):
+        got = [x for x in reg if str(x.get("title", "")).startswith(start)]
+        assert len(got) == 1 and got[0]["slot"] == "P5.12", (start, len(got))
+        assert got[0]["status"] == "open" or (got[0]["status"], got[0].get("closed_by")) == ("done", "W1720"), got[0]
+
+
+def test_w1721_the_teaching_screen_names_the_islamic_subjects_it_missed_the_name_of_god_and_reads_arabic_script(
+        client, monkeypatch):
+    """W1721 (P5.12; FU-2013 closed with W1720's part; the Owner's ruling of 2026-11-28: a bare word only with its
+    story or faith, and "Allah" always). With no model (every composer call counted):
+    1. each group, in its spellings, refused at the teaching routes before any composer call, with the referral and the
+       matched word; at all four routes for one word of each group;
+    2. at the deliverables an explicit ask on each refused, and a general document naming the same word composed;
+    3. Arabic script (chr()-built plain letters) in a topic refused at a route with the sentence that a request in
+       English is read, and in a deliverable's brief when teaching is asked;
+    4. the near misses stated stay unread (Greek gods, an eID card, Allahabad, dual, Muhammad Ali, fasting as a diet),
+       and test_w1242c's near misses still leave the platform;
+    5. every added term is in the rule's list, read as a whole word, and in RELIGIOUS_CONTENT_TERMS;
+    6. the limits and TEACHING_SCREEN say each reading and over-read;
+    7. FU-2013 found by title, open or closed by W1720 (the merged round's number)."""
+    import json
+    import pathlib
+    from agentic_core.api import deliverables as _dv
+    from agentic_core.religious_domain import subject_screen as _ss
+    root = pathlib.Path(__file__).resolve().parents[1]
+    monkeypatch.setenv("AI_DISABLE_LOCAL", "1")
+    heard = _m10_heard(monkeypatch)
+    groups = {"the name of God": [("The 99 names of Allah", "allah"), ("Allaah's mercy", "allaah"),
+                                  ("The names of God in Islam", "the names of god")],
+              "zakat": [("Zakat for Year 6", "zakat"), ("Zakah", "zakah"), ("Sadaqah for children", "sadaqah")],
+              "the Hajj": [("The Hajj", "hajj"), ("Haj and umrah", "haj"), ("Umrah", "umrah")],
+              "Eid": [("Eid al-Fitr", "eid"), ("EID prayers", "eid")],
+              "the fast": [("Sawm for Year 5", "sawm"), ("Suhoor and iftar", "iftar"), ("The holy month", "holy month")],
+              "tawhid": [("Tawheed for Year 4", "tawheed"), ("Tauheed", "tauheed")],
+              "du'a": [("Du'a for children", "du'a"), ("Iftar duas", "duas")],
+              "dhikr": [("Dhikr", "dhikr"), ("Zikr", "zikr")], "the adhan": [("The adhan", "adhan"), ("Azan", "azan")],
+              "the shahadah": [("The shahadah", "shahadah"), ("Kalimah", "kalimah")],
+              "the five pillars": [("The five pillars", "five pillars")], "deen": [("Deen", "deen")],
+              "akhlaq": [("Akhlaq", "akhlaq")], "jummah": [("Jummah", "jummah")],
+              "a part or a primer": [("Juz Amma", "juz amma"), ("Noorani Qaida", "noorani qaida")],
+              "the Prophet by name": [("The life of Muhammad", "life of muhammad"),
+                                      ("The story of Muhammad", "story of muhammad")]}
+    E = "/api/v1/education/"
+
+    def refused(path, body):
+        n = len(heard)
+        r = client.post(E + path, json=body)
+        assert r.status_code == 409 and len(heard) == n, (path, body, r.status_code, r.text[:300], heard[n:])
+        return r.json()["detail"]
+
+    #  1. EACH GROUP AT THE TEACHING ROUTES
+    for g, asks in groups.items():
+        for t, term in asks:
+            d = refused("lesson-plan", {"subject": "General", "topic": t, "level": "Year 5"})
+            assert d["where_instead"] == "/api/v1/qep/curriculum" and term in d["matched"], (g, t, d)
+            assert "named scholar's approval before a learner sees it" in d["message"], d
+        t, term = asks[0]
+        for path, body in (("curriculum", {"subject": t, "level": "Year 5"}),
+                           ("assessment", {"subject": "General", "topic": t, "level": "Year 5"}),
+                           ("feedback", {"student_work": "W1721 made up.", "subject": "General", "task": f"Explain {t}"})):
+            assert term in refused(path, body)["matched"], (path, t)
+
+    #  2. THE DELIVERABLES: an explicit ask refused; a general document naming the word composed
+    P = "/api/v1/deliverables/produce"
+    kept = _dv._load()
+    composed = lambda: len([a for a in heard if a.startswith("deliverable:")])   # noqa: E731
+    for t, term in (("zakat", "zakat"), ("the Hajj", "hajj"), ("Eid", "eid"), ("tawhid", "tawhid"), ("du'a", "du'a"),
+                    ("the 99 names of Allah", "allah"), ("Juz Amma", "juz amma")):
+        n = composed()
+        r = client.post(P, json={"type": "report", "brief": f"Write a lesson plan on {t} for Year 4"})
+        assert r.status_code == 409 and composed() == n and term in r.json()["detail"]["matched"], (t, r.text[:300])
+    for t in ("Write a charity's zakat appeal letter for its donors", "Write a travel agent's brochure for Hajj packages",
+              "Write a press release about the town's Eid fair", "Write a menu for an iftar restaurant"):
+        n = composed()
+        r = client.post(P, json={"type": "report", "brief": t})
+        assert r.status_code == 200 and composed() == n + 1, (t, r.text[:300])
+
+    #  3. ARABIC SCRIPT: plain letters built with chr(); no word or scripture is typed
+    abjad = chr(0x627) + chr(0x628) + chr(0x62C) + chr(0x62F)
+    d = refused("lesson-plan", {"subject": "General", "topic": "Reading " + abjad, "level": "Year 5"})
+    assert _ss.ARABIC_MATCHED in d["matched"] and "a request written in English is read" in d["message"], d
+    assert d["message"].startswith("Not composed here: this screen cannot read Arabic script"), d
+    n = composed()
+    r = client.post(P, json={"type": "report", "brief": "Write a lesson plan for Year 3 on " + abjad})
+    assert r.status_code == 409 and composed() == n and _ss.ARABIC_MATCHED in r.json()["detail"]["matched"], r.text[:300]
+    _dv._save(kept)
+
+    #    M10 review 1: Islam's own adjective beside a practice, the name of God in its set phrases, and eID before a
+    #    festival's words
+    for t, term in (("Muslim beliefs about the afterlife", "muslim belief"), ("Muslim worship", "muslim worship"),
+                    ("The Muslim faith", "muslim faith"), ("Allahu akbar", "allahu"), ("eID al-Adha story", "eid"),
+                    ("eID Mubarak cards", "eid")):
+        d = refused("lesson-plan", {"subject": "General", "topic": t, "level": "Year 5"})
+        assert term in d["matched"] and d["where_instead"] == "/api/v1/qep/curriculum", (t, d)
+    #    M10 review 2: a word split or typed in its letters, a look-alike letter, a faith's people beside a practice,
+    #    the words review 1's list missed (asked as history, literature or a child's lesson too), any letter Unicode
+    #    names Arabic, RE typed with a space or its dots, and a refine asked to turn a secular draft into an RE lesson
+    for t, term in (("Al-lah's names", "allah"), ("A l l a h and his attributes", "allah"),
+                    ("Ra-ma-dan for kids", "ramadan"), ("Is-lam for beginners", "islam"),
+                    ("Qur" + chr(0x430) + "n for Year 7", "quran"), ("What Muslims believe about life after death",
+                    "muslim belief"), ("How Muslims pray", "muslim prayer"), ("Roza rules", "roza"),
+                    ("The six kalimas", "kalima"), ("Teach my child to pray", "pray"), ("Laylat al-Qadr",
+                    "laylat al qadr"), ("Stories of the Sahaba", "sahaba")):
+        d = refused("lesson-plan", {"subject": "General", "topic": t, "level": "Year 5"})
+        assert term in d["matched"] and d["where_instead"] == "/api/v1/qep/curriculum", (t, d)
+    for t, term in (("How Hindus worship", "hindu worship"), ("Jesus as a historical figure", "jesus"),
+                    ("The Ramayana as literature", "ramayana"), ("Noah's Ark retold", "noah's ark"),
+                    ("Kids Sunday school lesson", "sunday school"),
+                    ("The Reformation and Catholic beliefs about salvation", "catholic belief")):
+        d = refused("lesson-plan", {"subject": "History", "topic": t, "level": "Year 5"})
+        assert term in d["matched"] and d["where_instead"] is None, (t, d)
+    for ch in (0x870, 0x1EE00):                       # Arabic Extended-B; the Arabic mathematical alphabet
+        d = refused("lesson-plan", {"subject": "General", "topic": "Letters " + chr(ch) + chr(ch + 1), "level": "Year 5"})
+        assert _ss.ARABIC_MATCHED in d["matched"], (hex(ch), d)
+        assert _ss.screen_religious_content("Letters " + chr(ch))["flagged"] is True, hex(ch)
+    for subj, topic in (("R E", "The afterlife"), ("Re", "Persuasive writing"), ("Humanities", "A Year 7 R.E. unit")):
+        d = refused("lesson-plan", {"subject": subj, "topic": topic, "level": "Year 7"})
+        assert _ss.RE_MATCHED in d["matched"], (subj, topic, d)
+    assert _ss.screen_subject("Sir A Conan Doyle's stories")["flagged"] is False, "a single letter is not a piece"
+    from agentic_core.api import refine as _rf2
+    _draft = "Persuasive writing uses ethos, pathos and logos."
+    assert _rf2._religious_reason(_rf2.RefineRequest(previous=_draft, instruction="Rewrite this as an RE lesson for "
+                                                     "Year 7")), "a refine asked for an RE lesson is not held"
+    assert _rf2._religious_reason(_rf2.RefineRequest(previous=_draft, instruction="Make it shorter",
+                                                     context="RE: persuasive writing")) is None, "a title's RE: is read"
+    #  4. THE NEAR MISSES STAY UNREAD; W1242c's still leave
+    for t in ("Greek gods and heroes", "an eID card in computing", "eIDs and digital signatures", "Allahabad in 1857",
+              "Dual numbers", "Muhammad Ali's boxing career", "Fasting and metabolism", "Salahuddin and the Crusades",
+              "Godalming's history", "Making a din: onomatopoeia"):
+        assert _ss.screen_subject(t)["flagged"] is False, ("a stated near miss is read", t)
+    for t in ("Arabic script tutoring for adults", "Allahabad mango exporters", "Islamabad courier service",
+              "a salad bar for office workers", "dual-fuel boiler servicing", "a Salahuddin Road bakery",
+              "Surat textile exporters", "a halal butcher's delivery rota", "ayahuasca research summaries",
+              "a sundial makers' cooperative", "Godalming furniture removals", "an intermittent fasting meal planner",
+              "a religious discrimination claim at work", "an eID card reader for a council", "a Church Road bakery's rota",
+              "Biblio bookshop stock counts"):
+        assert _ss.screen_religious_content(t)["flagged"] is False, ("a near miss that must leave is kept in", t)
+    r = client.post(E + "lesson-plan", json={"subject": "Computing", "topic": "an eID card reader", "level": "Year 9"})
+    assert r.status_code == 200, r.text[:200]
+
+    #  5. EVERY ADDED TERM: the rule's, as a whole word, and W1242c's
+    added = set(_ss.SUBJECT_TERMS_ADDED_1721)
+    assert added <= set(_ss.RELIGIOUS_SUBJECT_TERMS) and added <= set(_ss.RELIGIOUS_CONTENT_TERMS)
+    assert added <= set(_ss._ADDED_RES_1720), "an added word is not read as a whole word"
+    for bare in ("god", "fasting", "dua", "muhammad", "din"):
+        assert bare not in _ss.RELIGIOUS_SUBJECT_TERMS, ("a bare word left out on purpose is a term", bare)
+
+    #  6. THE LIMITS AND TEACHING_SCREEN
+    lim = _ss.SUBJECT_SCREEN_LIMITS
+    for s in ("Since W1721 it flags too, as whole words, the name of God (Allah, Allaah",
+              "and Arabic script, which it cannot read, so a teaching request holding it is not composed",
+              "an Arabic-language lesson typed in Arabic script is refused too",
+              "It does not read 'God' alone (Greek, Roman and Norse gods are taught), 'fasting' alone (a diet)",
+              "a bare 'dua' or a bare 'Muhammad'", "or 'eID' typed with a capital ID",
+              "since W1721, is a draft that holds Arabic script, on the safe side",
+              "as are 'Deen' and 'Azan' as names, 'the five pillars' of anything",
+              "'an Eid card design in art', 'Hajj crowd flows in geography'"):
+        assert s in lim, ("the limits do not say", s)
+    for t, term in (("Five pillars of good design", "five pillars"), ("Deen Dayal's plays", "deen"),
+                    ("An Eid card design in art", "eid"), ("Hajj crowd flows in geography", "hajj")):
+        assert term in _ss.screen_subject(t)["matched"], ("a stated over-read is not so", t)
+    for s in ("since W1721, the name of God (Allah, the names of God)", "and Arabic script, which it cannot read",
+              "it does not read 'God', 'fasting', a bare 'dua' or a bare 'Muhammad' alone"):
+        assert s in _dv.TEACHING_SCREEN, ("TEACHING_SCREEN does not say", s)
+    from agentic_core.api import refine as _rf
+    assert _rf._religious_reason(_rf.RefineRequest(previous="A note: " + abjad, instruction="make it clearer")), (
+        "refine's first reading does not hold a draft with Arabic script, as the limits say")
+
+    #  7. FU-2013, by title
+    reg = json.loads((root / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+    got = [x for x in reg if str(x.get("title", "")).startswith(
+        "The teaching routes' list names no other faith, not the name of God")]
+    assert len(got) == 1 and got[0]["status"] in ("open", "done"), len(got)
+    assert got[0]["status"] == "open" or got[0].get("closed_by") == "W1720", got[0].get("closed_by")
+
+
+def test_w1820_educations_routes_out_and_frameworks_name_their_pages_and_the_date_read(client, monkeypatch):
+    """W1820 (P5.12 clauses 8 and 4; the Owner's ruling of 2026-10-12). Held here:
+    1. GET /api/v1/education/routes-out serves the four routes from their rows of the register of sources, each with
+       its official page, nation, date read and who read it; at ninety days after the date read a row is current, at
+       ninety-one it is said as not recently checked; a missing row names no page; an unreadable register is 503;
+    2. nothing served for a route carries a figure, a currency, a percentage, an eligibility, a deadline or an
+       availability (a bounded screen of the answer's route fields);
+    3. every framework row has its nation, "name only" and either its row's https page and date read, a row saying it
+       was not read and why, or is retired with its reason, its id kept and still resolving;
+    4. the four coverage rows are route_only naming their rows, and the rows this round registered are found by
+       title."""
+    import datetime as _dt
+    import json
+    import pathlib
+    import re
+    from agentic_core.api import education as _edu
+    from agentic_core.api import registers as _reg
+    root = pathlib.Path(__file__).resolve().parents[1]
+    src = {r["id"]: r for r in json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))["rows"]}
+
+    #  1. THE FOUR ROUTES, FROM THEIR ROWS
+    got = client.get("/api/v1/education/routes-out")
+    assert got.status_code == 200, got.text[:300]
+    body = got.json()
+    assert [r["id"] for r in body["routes"]] == ["funding", "qualifications", "admissions", "providers"], body
+    assert body["composed"] is False and body["review_days"] == 90
+    for r in body["routes"]:
+        row = src[r["source_row"]]
+        assert row["status"] == "current" and "agentic_core/api/education.py" in row["used_by"], r["source_row"]
+        assert (r["page"], r["read_on"], r["read_by"], r["nation"]) == (row["page"], row["read_on"], row["read_by"],
+                                                                        row["nation"]), r
+        assert r["page"].startswith("https://www.gov.uk/") and r["nation"] and r["nation"][0] == "England", r
+        assert r["subject"] and r["what_the_page_is"] and r["not_read"], r
+    for r in body["routes"]:
+        read = _dt.date.fromisoformat(src[r["source_row"]]["read_on"])
+        for days, fresh in ((90, True), (91, False)):
+            monkeypatch.setattr(_edu, "_today1820", lambda d=read + _dt.timedelta(days=days): d)
+            one = next(x for x in client.get("/api/v1/education/routes-out").json()["routes"] if x["id"] == r["id"])
+            assert one["recently_checked"] is fresh, (r["id"], days, one)
+            assert ("so not recently checked" in one["status_said"]) is (not fresh), one["status_said"]
+    monkeypatch.undo()
+    monkeypatch.setattr(_edu, "ROUTES_OUT", _edu.ROUTES_OUT[:1] + ({**_edu.ROUTES_OUT[1], "source_row": "w1820-none"},))
+    miss = client.get("/api/v1/education/routes-out").json()["routes"][1]
+    assert miss["page"] is None and miss["read"] is False and "no such row" in miss["status_said"], miss
+    monkeypatch.undo()
+
+    def _gone(name):
+        raise FileNotFoundError(2, "No such file", f"scripts/{name}.py")
+    monkeypatch.setattr(_reg, "_script", _gone)
+    for path in ("/api/v1/education/routes-out", "/api/v1/education/frameworks"):
+        r = client.get(path)
+        assert r.status_code == 503 and "register of sources could not be read" in r.json()["detail"], (path, r.text)
+        assert "FileNotFoundError" not in r.text, r.text
+    monkeypatch.undo()
+
+    #  2. NO FIGURE, CURRENCY, ELIGIBILITY, DEADLINE OR AVAILABILITY in what a route serves
+    bad = re.compile(r"[£$€%]|\bGBP\b|\bper cent\b|eligib|entitle|availab|deadline|\bapply by\b|\byou (?:can|will|could) "
+                     r"get\b|\bqualif(?:y|ies) for\b", re.I)
+    for r in client.get("/api/v1/education/routes-out").json()["routes"]:
+        for k in ("subject", "what_the_page_is", "not_read", "status_said"):
+            text = str(r.get(k) or "")[:2000]
+            assert not bad.search(text), (r["id"], k, text)
+        for k in ("subject", "what_the_page_is", "not_read"):
+            assert not re.search(r"\d", str(r[k])), (r["id"], k, "a figure in a route")
+
+    #  3. EVERY FRAMEWORK ROW: its nation, "name only", and a page read, a row saying it was not, or retired
+    fw = client.get("/api/v1/education/frameworks").json()
+    assert fw["frameworks"] and "nothing is called aligned to one" in fw["basis"], fw
+    retired = 0
+    for f in fw["frameworks"]:
+        assert f["nation"] and f["held"] == "name only", f
+        if f["retired"]:
+            retired += 1
+            assert f["retired_basis"].startswith("retired: ") and f["page"] is None, f
+            ok = client.post("/api/v1/education/curriculum", json={"subject": "Maths", "level": "GCSE",
+                                                                   "framework": f["id"]})
+            assert ok.status_code == 200 and ok.json()["framework"] == f["id"], ("a retired id no longer resolves", f)
+        elif f["read"]:
+            row = src[f["source_row"]]
+            assert f["page"] == row["page"] and f["page"].startswith("https://") and f["read_on"] == row["read_on"], f
+        else:
+            row = src[f["source_row"]]
+            assert row["status"] == "named_not_read" and row["not_read"] and f["page"] is None, f
+            assert "named only" in f["status_said"], f
+    assert retired and [f for f in fw["frameworks"] if f["id"] == "uk_national"][0]["read"] is True
+    bad_fw = client.post("/api/v1/education/curriculum", json={"subject": "Maths", "level": "GCSE", "framework": "w1820"})
+    assert bad_fw.status_code == 422, "an unknown framework is not refused"
+
+    #  4. THE COVERAGE ROWS AND THE ROWS REGISTERED
+    cov = {r["id"]: r for r in json.loads((root / "docs/COVERAGE_REGISTER.json").read_text(encoding="utf-8"))["rows"]}
+    for cid, route in (("education-funding", "gov-student-finance"),
+                       ("education-qualifications", "gov-regulated-qualifications"),
+                       ("education-admissions", "gov-schools-admissions"),
+                       ("education-provider", "gov-check-university-award-degree")):
+        assert (cov[cid]["state"], cov[cid]["route"]) == ("route_only", route) and route in src, cov[cid]
+        assert "never" in cov[cid]["today"] or "nothing else" in cov[cid]["today"], cov[cid]
+    reg = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+    for title, closes in (("Education's routes out (funding and student finance, regulated qualifications, admissions, "
+                           "providers) are not rows naming the official page with its nation and the date read (P5.12 "
+                           "clause 8)", True),
+                          ("Seven framework rows carry no publisher's page and date read (P5.12 clause 4)", False)):
+        hit = [x for x in reg if x.get("title") == title]
+        assert len(hit) == 1 and hit[0]["slot"] == "P5.12", (title[:60], len(hit))
+        assert hit[0]["status"] == "open" or (closes and hit[0].get("closed_by") == "W1720"), hit[0]["status"]
