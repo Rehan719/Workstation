@@ -47,6 +47,11 @@ from agentic_core.avatars.core.avatar_engine import AvatarState
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/avatar", tags=["Avatar Interaction"])
 
+#  W1753 (M27) - the domain an avatar's context is, for the one rule: the domain suite's avatar answers for the five
+#  domain tools, so its message is read as of all five (religion first: the rule keeps it in); any other context is
+#  read by its own words
+_AVATAR_DOMAIN1753: Dict[str, str] = {"domains": "religion, science, law, care and education"}
+
 DOMAIN_PROMPTS: Dict[str, str] = {
     "ceo": "You are the Workstation AI CEO's executive assistant avatar. Be decisive, strategic, and concise.",
     "c-suite": "You are a C-Suite advisory avatar (CFO/CTO/COO perspective). Focus on operational and financial clarity.",
@@ -656,9 +661,17 @@ async def chat(request: ChatRequest, user: dict | None = Depends(get_current_use
     # since W489; this caller and the AI-CEO chat are the two that opt back in, by name
     # (W332, extended to all of them in W488); an unauthenticated caller here has no namespace, so it
     # reaches platform memory only.
-    meta = await gateway.query_meta(prompt, agent=f"avatar:{request.context}", timeout=20.0,
-                                    owner_id=_owner, augment=True,
-                                    user_text=(request.message or None))   # W641 - the message typed
+    #  W1753 (M27; W1508's row, part 1) - THE MESSAGE DECLARES BY THE ONE RULE (data_class.by_rule): over the domain of the
+    #  entity it is grounded in (a record that cannot be read keeps it on the platform) and the avatar's own (the
+    #  domain suite's avatar answers for religion, science, law, care and education, so it is kept with them), and over
+    #  what it sends: the composed prompt and the lines recall will put before it, read as the gateway reads them.
+    from agentic_core.ai import data_class as _dc1753
+    _recall1753 = gateway._augment(prompt, owner_id=_owner)
+    with _dc1753.by_rule([_dc1753.entity_domain(request.vsb_id) if grounding else "",
+                          _AVATAR_DOMAIN1753.get(request.context, request.context)], prompt, _recall1753):
+        meta = await gateway.query_meta(prompt, agent=f"avatar:{request.context}", timeout=20.0,
+                                        owner_id=_owner, augment=True,
+                                        user_text=(request.message or None))   # W641 - the message typed
     response_text = meta.get("output", "")
     #  P3.28 clause (5) — THE HOLD IS RELEASED BY THE CHAIN, NOT AROUND IT. An approved learner's reply is
     #  delivered only if the clearance chain clears it; otherwise the gate's reason is what they see.

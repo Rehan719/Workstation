@@ -915,6 +915,27 @@ async def chief_instruct(req: ChiefInstruction, user: dict | None = Depends(get_
     return await instruct_chief(req, user if isinstance(user, dict) else None)
 
 
+#  W1753 (M27; W1508's row, part 1) - THE CHIEF AND THE BOARD'S DIRECTIVE DECLARE BY THE ONE RULE (data_class.declares_by_domain
+#  given the domains of the entity records they carry): an entity's Chief over its recorded domain (the record the entity
+#  route read, else the scope's; one that cannot be read keeps the call on the platform), the directive over its scope's
+#  entity and the domain it names, with the person's own words read by the rule's screens. The platform's own scope names
+#  no entity and declares nothing of its own, so the apex Chief stays on the platform and its answer says why.
+from agentic_core.ai import data_class as _dc1753
+
+
+def _chief_carries1753(a: Dict[str, Any]) -> tuple:
+    req, ent = a.get("req"), a.get("entity")
+    dom = (str(ent.get("domain") or "") if isinstance(ent, dict) else _dc1753.entity_domain(getattr(req, "scope", "")))
+    return [dom], (getattr(req, "instruction", ""), getattr(req, "restates", ""))
+
+
+def _directive_carries1753(a: Dict[str, Any]) -> tuple:
+    req = a.get("req")
+    return ([_dc1753.entity_domain(getattr(req, "scope", "")), getattr(req, "domain", "")],
+            (getattr(req, "topic", ""),))
+
+
+@_dc1753.declares_by_domain(_chief_carries1753)
 async def instruct_chief(req: ChiefInstruction, user: dict | None, *, entity: "Dict[str, Any] | None" = None,
                          stamp: "Dict[str, Any] | None" = None) -> Dict[str, Any]:
     """W1714 (FU-1859) - the Chief's instruction, as both routes give it: the framing is the scope's (chief_framing),
@@ -1260,6 +1281,7 @@ def _relevant_directors(topic: str, domain: str, k: int = 3) -> List[Dict[str, s
 
 
 @router.post("/directive")
+@_dc1753.declares_by_domain(_directive_carries1753)          # W1753 (M27) - the one rule, above
 async def board_directive(req: BoardDirective, user: dict | None = Depends(get_current_user)):
     """§5 (W279) — the board deliberates as SPECIALISTS: the relevant directors are selected
     deterministically, EACH contributes through its own AI call GROUNDED in live readings of the

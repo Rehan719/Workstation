@@ -23,7 +23,10 @@ class CrewManager:
         # P2.2 (W511) — the recall decision STATED. An agent-role prompt carries its own role and task;
         # there is no user context to recall, and a call that does not say leaves the next reader to look
         # up a default that has already changed once (W489).
-        response = await gateway.query(prompt, augment=False, user_text=(task or None))   # W651 (FU-675)
+        #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): a C-Suite agent's task as its caller typed it
+        from agentic_core.ai import data_class as _dc1754
+        with _dc1754.by_rule(["general"], prompt):
+            response = await gateway.query(prompt, augment=False, user_text=(task or None))   # W651 (FU-675)
 
         return {
             "agent": agent_role,

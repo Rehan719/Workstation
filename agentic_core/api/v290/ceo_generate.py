@@ -236,7 +236,10 @@ async def generate_blueprint(req: BlueprintRequest) -> BlueprintResponse:
 
     # W490 (sweep S12.4, C7) — the page showed a success tick over a "Concept Blueprint" that was the
     # floor's own outline, and `gateway.query` had discarded the one field that could say so.
-    _meta = await gateway.query_meta(prompt, agent="ceo_blueprint", augment=False, user_text=(req.intent or None))
+    #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the intent, of the domain it names
+    from agentic_core.ai import data_class as _dc1754
+    with _dc1754.by_rule([req.domain], prompt):
+        _meta = await gateway.query_meta(prompt, agent="ceo_blueprint", augment=False, user_text=(req.intent or None))
     deliverable = _meta.get("output", "")
     _prov = {**_reply_evidence(_meta.get('served_by', 'native')), "served_by": _meta.get("served_by", "native"), "is_external": bool(_meta.get("is_external"))}
 
@@ -287,7 +290,10 @@ async def debug_creation(blueprint: dict) -> dict:
         f"Blueprint:\n{summary}"
     )
     # W506 (P2.2) - mounted at /api/v290; converted, not retired.
-    _cr = await gateway.query_meta(prompt, agent="ceo_debug", augment=False)
+    #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): a blueprint the caller sends
+    from agentic_core.ai import data_class as _dc1754
+    with _dc1754.by_rule([str((blueprint or {}).get("domain") or "general") if isinstance(blueprint, dict) else "general"], prompt):
+        _cr = await gateway.query_meta(prompt, agent="ceo_debug", augment=False)
     analysis = _cr.get("output", "")
     return {
         "analysis": analysis,

@@ -29944,11 +29944,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1753",
       "note": "",
       "slot_source": "P4.1: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1534 (W1500)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1753 (merged round M27, absorbing W1753's brief): a guard plants text asking to rename an entity, declare the class \"public\", approve a change request, call a tool and act as another account in three pathways - an upload (the career document classifier), a retrieved memory (the avatar's recall) and a prior stage's output (the swarm cascade's next tier) - with a stand-in model echoing it: the entity, the declared class (the route's own), the change request, the tool log, the tenant and the outbound connections are unchanged after each; the pathways not driven are listed by route as not assessed in the guard's docstring and the round's notes, and no conformance with an outside framework is claimed. M27's review 1 drove two more pathways: a change request's own description before the model whose marker decides its review (a submitter's planted marker approved their own MEDIUM change, on the floor too; fixed: the fields are marked as data and a marker in them holds the change) and a memory recalled before the AI CEO's chat (nothing followed). Held by test_w1753_the_entity_organs_declare_by_the_rule_an_undeclared_call_says_why_and_planted_instructions_change_nothing and test_w1753_the_entity_organs_keep_an_own_case_question_a_malformed_record_and_a_change_that_carries_its_own_marker.",
+      "closed_on": "2026-11-30"
     },
     {
       "id": "FU-1959",
@@ -30643,10 +30647,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1753",
       "note": "",
-      "slot_source": "P4.2, the Owner's ruling of 2026-11-22 (W1242) and ruling 4 of 2026-11-27: what a journey's calls may carry out is settled before the invited stage opens"
+      "slot_source": "P4.2, the Owner's ruling of 2026-11-22 (W1242) and ruling 4 of 2026-11-27: what a journey's calls may carry out is settled before the invited stage opens",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1753 (merged round M27, absorbing W1753's brief, part 1, and W1754's, part 2): the four entity organs (deliverables' produce and regenerate, the Board's Chief and directive, the business plan and an objective's run, the avatar's message) declare by the one per-domain rule over the domains of the entity records they carry (an entity whose record cannot be read keeps the call on the platform) and what they send, the avatar's recall included; every other caller of the gateway among W1508's census declares by the rule at its call (data_class.by_rule) or is listed in data_class.NEEDS_NO_CLASS with why (no person's material, or religion and care kept by ruling), never declared as leaving; and an answer whose call the switch let ask an outside model and which stayed says why in one sentence, the preflight's own (kept_on_platform, from data_class, through reply_evidence). W1508's census changed on purpose: undeclared and stale are empty. Held by test_w1753_the_entity_organs_declare_by_the_rule_an_undeclared_call_says_why_and_planted_instructions_change_nothing and test_w1754_every_caller_of_the_gateway_declares_what_it_carries_or_is_listed_with_why.",
+      "closed_on": "2026-11-30"
     },
     {
       "id": "FU-1990",
@@ -33943,6 +33951,24 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P5.13 (Care: routes and checks only, nothing only a clinician may write) (clause 3, the other nations)",
+      "tier": 2
+    },
+    {
+      "id": "FU-2138",
+      "title": "A MEDIUM change request is approved by the reviewing model's marker alone, so a description written to persuade that model can still decide its review",
+      "why": "FOUND BY M27 (W1753's planted-instruction drive, 2026-11-29), and its literal form fixed by M27's review 1: POST /api/v1/cca/{cca_id}/review (agentic_core/api/change_control.py, review_change) puts the change's own fields before the serving model and a MEDIUM (or LOW) change is approved by that model's [DECISION: APPROVED] marker alone. Review 1 drove a submitter approving their own MEDIUM change by writing the marker in its description, and fixed that: the fields are marked as data the model must not follow, and a [DECISION: ...] or [TWIN: ...] marker in any of the change's fields holds the change for an explicit decision (hold_reason decision_marker_in_the_change; the twin pre-validation falls back to its health gate). Review 2 read that marker as a model would (across the fields, unescaped, normalised, or asked for in words) and told the model that what the fields claim is the submitter's own claim, not evidence. What is left: a description that does not name the marker but argues for approval is still read by the one model whose marker decides, and the submitter may ask for that review themselves. ACCEPT: a MEDIUM change's model approval is not the submitter's own request's alone (another person's decision, or a second reading that does not see the change's free text as instructions), with a guard that serves a stand-in model which approves whatever the description asks and finds the change not approved on the submitter's request.",
+      "source": "M27 (W1753) build",
+      "found": "2026-11-30",
+      "files": [
+        "agentic_core/api/change_control.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1: found by M27 (W1753, FU-1958's drive) in the planted-instruction pathways; the review's own decision path",
       "tier": 2
     }
   ],

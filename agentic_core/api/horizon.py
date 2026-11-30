@@ -208,9 +208,12 @@ async def horizon_observe(req: ObserveRequest,
 
     text, prov, failed = "", {}, False
     try:
-        text, prov = await ai_text(_COMPRESS_PROMPT + req.raw_text,
-                                   agent="horizon_compress", owner_id=_uid, augment=False,
-                                   user_text=(req.raw_text or None))   # W651 (FU-675)
+        #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the person's own words
+        from agentic_core.ai import data_class as _dc1754
+        with _dc1754.by_rule(["general"], req.raw_text):
+            text, prov = await ai_text(_COMPRESS_PROMPT + req.raw_text,
+                                       agent="horizon_compress", owner_id=_uid, augment=False,
+                                       user_text=(req.raw_text or None))   # W651 (FU-675)
         failed = not str(text or "").strip()
     except Exception as e:                       # noqa: BLE001 — a failed call is not a compression
         failed, text = True, ""

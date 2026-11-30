@@ -146,7 +146,10 @@ async def generate_proposals(req: GenerateRequest):
     # W506 (P2.2) - a LEGACY namespace, but a MOUNTED one (/api/v191), so it is converted rather than
     # retired: removing a mounted route is an API-surface change and P2.4's bar requires that to be
     # stated explicitly by the round that does it.
-    _er = await gateway.query_meta(prompt, agent="evolution_engine", augment=False, user_text=(req.context or None))
+    #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the platform's state and the person's context
+    from agentic_core.ai import data_class as _dc1754
+    with _dc1754.by_rule(["platform operations"], prompt):
+        _er = await gateway.query_meta(prompt, agent="evolution_engine", augment=False, user_text=(req.context or None))
     raw = _er.get("output", "")
 
     proposals = _load()

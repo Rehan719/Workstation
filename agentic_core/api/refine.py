@@ -291,7 +291,11 @@ def _approved1708(content) -> set:
     return out
 
 
+from agentic_core.ai import data_class as _dc1754   # W1754 (M27) - NEEDS_NO_CLASS
+
+
 @router.post("/refine")
+@_dc1754.needs_no_class          # W1754 (M27, its review 1) - listed, with why: kept, as test_w1708 holds
 async def refine(req: RefineRequest):
     """Iteratively advance a previous output. Returns the FULL improved version (not just a diff) so
     the user can refine again on top of it."""

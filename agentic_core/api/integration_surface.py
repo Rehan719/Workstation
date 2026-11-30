@@ -104,7 +104,10 @@ async def ai_completion(req: AIQuery):
     _served, _ext = None, False
     _failed = False
     try:
-        _ir = await gateway.query_meta(prompt, agent=req.agent, timeout=30, augment=False, user_text=(prompt or None))
+        #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the caller's prompt
+        from agentic_core.ai import data_class as _dc1754
+        with _dc1754.by_rule(["general"], prompt):
+            _ir = await gateway.query_meta(prompt, agent=req.agent, timeout=30, augment=False, user_text=(prompt or None))
         out = _ir.get("output", "")
         _served, _ext = _ir.get("served_by"), bool(_ir.get("is_external"))
     except Exception as e:
@@ -137,8 +140,11 @@ async def ai_query(req: AIQuery, user: dict | None = Depends(get_current_user)):
     try:
         # §17.5 invariant 1 (W343) — identity reaches the memory layer
         _owner = user.get("username") if isinstance(user, dict) else None
-        _meta = await gateway.query_meta(prompt, agent="solutions", timeout=30, owner_id=_owner,
-                                         augment=False, user_text=(prompt or None))   # W651 (FU-675)
+        #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the caller's query
+        from agentic_core.ai import data_class as _dc1754
+        with _dc1754.by_rule(["general"], prompt):
+            _meta = await gateway.query_meta(prompt, agent="solutions", timeout=30, owner_id=_owner,
+                                             augment=False, user_text=(prompt or None))   # W651 (FU-675)
         out = _meta.get("output") or None
         _served, _external = _meta.get("served_by"), bool(_meta.get("is_external"))
         if out is None:

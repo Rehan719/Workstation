@@ -1274,9 +1274,14 @@ async def _generate(d_type: str, title: str, brief: str, domain: str,
             + "\n".join(f"## {s}" for s in secs)
             + "\n\n--- CURRENT DRAFT ---\n" + prior[:6000]
         )
-    meta = await gateway.query_meta(prompt, agent=f"deliverable:{d_type}", timeout=30.0,
-                                    user_text=(chr(10).join(x for x in (title, brief) if isinstance(x, str) and x.strip()) or None),   # W641
-                                    augment=False)   # W332 — deliverables are saved+exported: no cross-request recall
+    #  W1753 (M27; W1508's row, part 1) - THE ORGAN DECLARES BY THE ONE RULE: the entity's recorded domain (a record that
+    #  cannot be read keeps the call on the platform) and the domain the request names, with what the call sends read by
+    #  the rule's screens (data_class.by_rule); a care, religion or education deliverable stays on the platform
+    from agentic_core.ai import data_class as _dc1753
+    with _dc1753.by_rule([_dc1753.entity_domain(vsb_id), domain], prompt):
+        meta = await gateway.query_meta(prompt, agent=f"deliverable:{d_type}", timeout=30.0,
+                                        user_text=(chr(10).join(x for x in (title, brief) if isinstance(x, str) and x.strip()) or None),   # W641
+                                        augment=False)   # W332 — deliverables are saved+exported: no cross-request recall
     _content659, _faith659 = withhold_arabic(meta.get("output", ""))
     return {
         "content": _content659,

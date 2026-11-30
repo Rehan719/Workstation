@@ -101,8 +101,11 @@ async def synthesise_research(req: SynthesiseRequest):
         "Where evidence is absent, state this explicitly rather than speculating."
     )
 
-    report, provenance = await ai_text(prompt, "science_synthesiser", realm=req.realm,
-        user_text=person_said(req.research_question), **_mat858)
+    #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the research question and material
+    from agentic_core.ai import data_class as _dc1754
+    with _dc1754.by_rule(["science"], prompt, _mat858.get("material")):
+        report, provenance = await ai_text(prompt, "science_synthesiser", realm=req.realm,
+            user_text=person_said(req.research_question), **_mat858)
     report = _with_cut(report, provenance)
 
     return {
@@ -150,8 +153,11 @@ async def generate_hypotheses(req: HypothesisRequest):
         f"Then add a RECOMMENDATION line: which hypothesis to pursue first and why."
     )
 
-    raw, provenance = await ai_text(prompt, "science_hypothesis", realm=req.realm,
-        user_text=person_said(req.research_question), **_mat858)
+    #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the research question and material
+    from agentic_core.ai import data_class as _dc1754
+    with _dc1754.by_rule(["science"], prompt, _mat858.get("material")):
+        raw, provenance = await ai_text(prompt, "science_hypothesis", realm=req.realm,
+            user_text=person_said(req.research_question), **_mat858)
 
     hypotheses = []
     recommendation = ""
@@ -216,8 +222,11 @@ async def experiment_design(req: ExperimentDesignRequest):
         "state assumptions explicitly and acknowledge uncertainty."
     )
 
-    design, provenance = await ai_text(prompt, "science_experiment", realm=req.realm,
-        user_text=person_said(req.hypothesis), **_mat858)
+    #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the hypothesis and material
+    from agentic_core.ai import data_class as _dc1754
+    with _dc1754.by_rule(["science"], prompt, _mat858.get("material")):
+        design, provenance = await ai_text(prompt, "science_experiment", realm=req.realm,
+            user_text=person_said(req.hypothesis), **_mat858)
     design = _with_cut(design, provenance)
 
     return {
@@ -266,8 +275,11 @@ async def literature_review_outline(req: LiteratureRequest):
         "Be specific and actionable. Tailor to the domain."
     )
 
-    outline, provenance = await ai_text(prompt, "science_literature", realm=req.realm,
-        user_text=person_said(req.research_question), **_mat858)
+    #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the research question and material
+    from agentic_core.ai import data_class as _dc1754
+    with _dc1754.by_rule(["science"], prompt, _mat858.get("material")):
+        outline, provenance = await ai_text(prompt, "science_literature", realm=req.realm,
+            user_text=person_said(req.research_question), **_mat858)
     outline = _with_cut(outline, provenance)
 
     return {

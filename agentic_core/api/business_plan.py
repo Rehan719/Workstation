@@ -658,8 +658,12 @@ async def orchestrate_objective(oid: str, req: OrchestrateRequest, user: dict | 
     from agentic_core.ai.native import orchestrator
     from agentic_core.api.ueg import account_to_stamp
     #  W1705 - the run's ledger event carries the goal (the objective's title): written under the signed-in account
-    tree = await orchestrator.orchestrate_tree(goal, context=context,
-                                               account=account_to_stamp(user if isinstance(user, dict) else None))
+    #  W1753 (M27; W1508's row, part 1) - the run declares by the one rule over its scope's entity (a record that cannot be
+    #  read keeps it on the platform) and what it sends (data_class.by_rule); the platform's own plan names no entity
+    from agentic_core.ai import data_class as _dc1753
+    with _dc1753.by_rule([_dc1753.entity_domain(req.scope)], goal, context):
+        tree = await orchestrator.orchestrate_tree(goal, context=context,
+                                                   account=account_to_stamp(user if isinstance(user, dict) else None))
 
     decision = (tree.get("decision") or {}).get("recommendation")
     consensus = (tree.get("consensus") or {}).get("choice")
@@ -806,8 +810,11 @@ async def generate_plan(req: GenerateRequest, user: dict | None = Depends(_get_c
         #  W687 (found by the build server) - this route now has a caller in scope, so the call says whose request
         #  it is; a call from code, with no person, is stamped as before
         _owner_id = _request_owner_id(user if isinstance(user, dict) else None)
-        meta = await gateway.query_meta(prompt, agent="business_plan_chief", augment=False, owner_id=_owner_id,
-                                        user_text=(req.context or None))
+        #  W1753 (M27; W1508's row, part 1) - THE PLAN DECLARES BY THE ONE RULE over its scope's entity and what it sends
+        from agentic_core.ai import data_class as _dc1753
+        with _dc1753.by_rule([_dc1753.entity_domain(req.scope)], prompt):
+            meta = await gateway.query_meta(prompt, agent="business_plan_chief", augment=False, owner_id=_owner_id,
+                                            user_text=(req.context or None))
     except Exception as e:
         meta = {**_reply_evidence(), "output": f"[business_plan_chief unavailable: {e}]", "served_by": "unavailable", "is_external": False}
     draft = str(meta.get("output") or "")

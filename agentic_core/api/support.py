@@ -174,11 +174,14 @@ async def support_ask(req: AskRequest, user: dict | None = Depends(get_current_u
     started = time.monotonic()
     text, prov, failed = "", {}, False
     try:
-        text, prov = await ai_text(
-            f"A user of this platform asks for technical support:\n\n{req.query}\n\n"
-            f"Answer plainly. If you do not know, say so and say what would establish it.",
-            agent="support_answer", owner_id=_uid, augment=False,
-            user_text=person_said(req.query))
+        #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the person's support question
+        from agentic_core.ai import data_class as _dc1754
+        with _dc1754.by_rule(["platform support"], req.query):
+            text, prov = await ai_text(
+                f"A user of this platform asks for technical support:\n\n{req.query}\n\n"
+                f"Answer plainly. If you do not know, say so and say what would establish it.",
+                agent="support_answer", owner_id=_uid, augment=False,
+                user_text=person_said(req.query))
         #  An empty completion is NOT an answer. The archived agent returned a formatted string whatever
         #  happened, which is why its success field could be a literal.
         failed = not str(text or "").strip()

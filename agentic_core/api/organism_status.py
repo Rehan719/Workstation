@@ -603,7 +603,10 @@ class HomeostasisRequest(BaseModel):
     reason: str = "scheduled"
 
 
+from agentic_core.ai import data_class as _dc1754   # W1754 (M27) - NEEDS_NO_CLASS
+
 @router.post("/homeostasis")
+@_dc1754.needs_no_class          # W1754 (M27; W1508's row) - listed, with why
 async def trigger_homeostasis(req: HomeostasisRequest):
     """
     Trigger a homeostatic regulation cycle.

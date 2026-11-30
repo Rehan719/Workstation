@@ -149,8 +149,11 @@ async def delegate_task(req: DelegateRequest, user: dict | None = Depends(get_cu
     @spans_run("ai_call")          # W847 (FU-1121) - the model attempt inside is held
     async def _dq(prompt: str, agent: str) -> str:
         _t0 = time.perf_counter()
-        res = await gateway.query_meta(prompt, agent=agent, augment=False, owner_id=_owner1094,   # W1094
-                                       user_text=(req.task or None))   # W640 - the person's own words
+        #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the delegated task, of the domain it names
+        from agentic_core.ai import data_class as _dc1754
+        with _dc1754.by_rule([req.domain], prompt):
+            res = await gateway.query_meta(prompt, agent=agent, augment=False, owner_id=_owner1094,   # W1094
+                                           user_text=(req.task or None))   # W640 - the person's own words
         sb = res.get("served_by", "native")
         provenance["served_by"][sb] = provenance["served_by"].get(sb, 0) + 1
         provenance["any_external"] = provenance["any_external"] or bool(res.get("is_external"))
@@ -782,8 +785,11 @@ async def cascade_orchestration(req: CascadeRequest,
         # closure from cascade_orchestration; the identical call in _dq() threads the person delegate_task()
         # reads (W1094), so a delegation's exchange is kept where its person can recall it too.
         _owner_id = user.get("username") if isinstance(user, dict) else None
-        res = await gateway.query_meta(prompt, agent=agent, augment=False, owner_id=_owner_id,
-                                       user_text=(req.mission or None))   # W640 - the person's own words
+        #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the cascade's mission and tiers, of its scope's entity and domain
+        from agentic_core.ai import data_class as _dc1754
+        with _dc1754.by_rule([_dc1754.entity_domain(req.scope), req.domain], prompt):
+            res = await gateway.query_meta(prompt, agent=agent, augment=False, owner_id=_owner_id,
+                                           user_text=(req.mission or None))   # W640 - the person's own words
         sb = res.get("served_by", "native")
         provenance["served_by"][sb] = provenance["served_by"].get(sb, 0) + 1
         provenance["any_external"] = provenance["any_external"] or bool(res.get("is_external"))

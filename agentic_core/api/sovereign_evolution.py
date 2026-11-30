@@ -188,7 +188,10 @@ async def _q_meta(prompt: str, agent: str, user_text: str | None = None) -> tupl
     request's content as analysis of their own subject.
     """
     try:
-        r = await gateway.query_meta(prompt, agent=agent, augment=False, user_text=user_text)   # W651 (FU-675)
+        #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the platform's state and what the person typed
+        from agentic_core.ai import data_class as _dc1754
+        with _dc1754.by_rule(["platform operations"], prompt, user_text):
+            r = await gateway.query_meta(prompt, agent=agent, augment=False, user_text=user_text)   # W651 (FU-675)
         _served = r.get("served_by") or "unknown"
         _PROV["served_by"][_served] = _PROV["served_by"].get(_served, 0) + 1
         if r.get("is_external"):

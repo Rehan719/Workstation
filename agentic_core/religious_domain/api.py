@@ -1925,7 +1925,10 @@ class TajweedLessonRequest(BaseModel):
     level: str = "beginner"  # beginner | intermediate | advanced
 
 
+from agentic_core.ai import data_class as _dc1754   # W1754 (M27) - NEEDS_NO_CLASS
+
 @router.post("/tajweed/lesson", dependencies=_ASKS)
+@_dc1754.needs_no_class          # W1754 (M27; W1508's row) - listed, with why
 async def tajweed_lesson(req: TajweedLessonRequest):
     """
     Generate a tajweed lesson plan. Clearly labelled as AI-assisted educational content.
@@ -2185,7 +2188,10 @@ class QepCurriculumRequest(BaseModel):
     duration_weeks: int = 12
 
 
+from agentic_core.ai import data_class as _dc1754   # W1754 (M27) - NEEDS_NO_CLASS
+
 @router.post("/curriculum", dependencies=_ASKS)
+@_dc1754.needs_no_class          # W1754 (M27; W1508's row) - listed, with why
 async def qep_curriculum(req: QepCurriculumRequest):
     """P3.10 — religious curriculum BEHIND the R7 gate: composed, submitted, and served only if approved.
 

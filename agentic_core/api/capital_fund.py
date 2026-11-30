@@ -1120,8 +1120,11 @@ async def generate_fund_report(req: FundReportRequest, user: dict | None = Depen
     #  W1701 review 1 - with sign-in on the caller is in scope, so the call threads them (FU-276's rule, test_w575): the
     #  prompt, which names their own allocations (an administrator's, every one), is kept in their own namespace, as the
     #  valuation's is; with sign-in off no account is named, and it is kept unattributed, as before
-    meta = await gateway.query_meta(prompt, agent="fund_manager", augment=False,
-                                    owner_id=(_caller or {}).get("username"), user_text=(req.focus or None))
+    #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the fund's allocations, named with their entities' domains
+    from agentic_core.ai import data_class as _dc1754
+    with _dc1754.by_rule([str(a.get("domain") or "") for a in (_named or []) if isinstance(a, dict)] + ["finance"], prompt):
+        meta = await gateway.query_meta(prompt, agent="fund_manager", augment=False,
+                                        owner_id=(_caller or {}).get("username"), user_text=(req.focus or None))
     biobus.record_operation("fund_report", "fund.report", success=True)
 
     return {**_reply_evidence(meta.get('served_by')), 
@@ -1183,7 +1186,10 @@ async def ai_valuation(req: ValuationRequest, user: dict | None = Depends(get_cu
 
     # §17.5 invariant 1 (W343, FU-276) — the caller's identity reaches the memory layer, or what they asked for is stored where even they cannot recall it.
     _owner_id = user.get("username") if isinstance(user, dict) else None
-    meta = await gateway.query_meta(prompt, agent="marketplace_valuation", augment=False, owner_id=_owner_id, user_text=(chr(10).join(x for x in (req.title, req.description) if isinstance(x, str) and x.strip()) or None))
+    #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the product the person describes, of the domain they name
+    from agentic_core.ai import data_class as _dc1754
+    with _dc1754.by_rule([req.domain], prompt):
+        meta = await gateway.query_meta(prompt, agent="marketplace_valuation", augment=False, owner_id=_owner_id, user_text=(chr(10).join(x for x in (req.title, req.description) if isinstance(x, str) and x.strip()) or None))
     if meta.get("served_by") == "native":
         raise HTTPException(status_code=503, detail=(
             "No model is available to produce a valuation — the deterministic floor can only "

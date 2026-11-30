@@ -328,7 +328,10 @@ async def _staged_query(prompt: str, agent: str, label: str, said: str | None = 
     failures too — never a stage that 'ran', and never fed forward."""
     try:
         #  W640 - `said` is the person's own words for this engine run; every caller names them
-        meta = await gateway.query_meta(prompt, agent=agent, augment=False, user_text=(said or None))
+        #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): an engine stage's prompt, with the domain it names and the stages before it
+        from agentic_core.ai import data_class as _dc1754
+        with _dc1754.by_rule(["general"], prompt, said):
+            meta = await gateway.query_meta(prompt, agent=agent, augment=False, user_text=(said or None))
     except Exception as e:
         return f"[{label} did not run — {e}]", {**_no_reply_evidence(), "served_by": None, "is_external": False, "failed": True}
     out = meta.get("output") or ""

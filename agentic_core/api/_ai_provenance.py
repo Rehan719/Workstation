@@ -98,8 +98,19 @@ def call_evidence(served_by: Any = None, failed: bool = False, asked: bool = Tru
 
 
 def reply_evidence(served_by: Any = None) -> Dict[str, Any]:
-    """The evidence level of an answer a resource gave - or, for a refusal, the statement that there is none."""
-    return dict(_REFUSAL_EVIDENCE if served_by == REFUSAL_GATE else _REPLY_EVIDENCE)
+    """The evidence level of an answer a resource gave - or, for a refusal, the statement that there is none.
+    W1753 (M27; W1508's row, part 1) - an answer a resource gave says, beside it, why its call stayed on the platform when
+    the external switch let it ask an outside model (kept_on_platform: the preflight's own why, from data_class, the one
+    place it is said); with the switch off, or a call that left, nothing is added."""
+    if served_by == REFUSAL_GATE:
+        return dict(_REFUSAL_EVIDENCE)
+    out = dict(_REPLY_EVIDENCE)
+    if served_by is not None:
+        from agentic_core.ai.data_class import kept_said as _kept_said1753
+        _said1753 = _kept_said1753()
+        if _said1753:
+            out["kept_on_platform"] = _said1753
+    return out
 
 
 def is_floor_served(served_by: Any) -> bool:

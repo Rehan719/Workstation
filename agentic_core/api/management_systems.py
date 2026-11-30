@@ -32,7 +32,10 @@ async def _compose(prompt: str, agent: str, said: str | None = None):
     carried another's recalled interaction as its 'salient terms') and carries its provenance; on the native floor
     the response says the frame is not model analysis."""
     #  W640 - `said` is what the person typed for this document; each generator names its fields
-    text, prov = await ai_text(prompt, agent, augment=False, user_text=(said or None))
+    #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): an organisation's management-system inputs
+    from agentic_core.ai import data_class as _dc1754
+    with _dc1754.by_rule(["enterprise"], prompt, said):
+        text, prov = await ai_text(prompt, agent, augment=False, user_text=(said or None))
     prov = dict(prov or {})
     if (prov.get("served_by") or "native") == "native":
         #  W640 - "from your inputs" is said only when the generator told the floor what they were

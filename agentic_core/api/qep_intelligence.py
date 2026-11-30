@@ -365,7 +365,10 @@ async def translation_status():
     }
 
 
+from agentic_core.ai import data_class as _dc1754   # W1754 (M27) - NEEDS_NO_CLASS
+
 @router.post("/translation/translate")
+@_dc1754.needs_no_class          # W1754 (M27; W1508's row) - listed, with why
 async def translation_translate(req: TranslateRequest,
                                 user: dict | None = Depends(get_current_user)):
     #  W631 (FU-546) - A.9.3 / A.12.1 / A.12.3: translating SACRED TEXT is not a feature waiting on a model. Arabic
@@ -485,7 +488,10 @@ def _parse_fidelity(blueprint: str):
         return None
     return val if 0.0 <= val <= 1.0 else None
 
+from agentic_core.ai import data_class as _dc1754   # W1754 (M27) - NEEDS_NO_CLASS
+
 @router.post("/adaptation/execute")
+@_dc1754.needs_no_class          # W1754 (M27; W1508's row) - listed, with why
 async def adaptation_execute(req: AdaptationRequest,
                              user: dict | None = Depends(get_current_user)):
     """Adapt a learning pattern from one domain into another via the AI gateway."""

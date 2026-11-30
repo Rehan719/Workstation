@@ -192,6 +192,9 @@ def parse(reply: str, allowed: List[str]) -> Dict[str, Any]:
             "lines_not_read_as_flags": [], "in_form": True, "not_in_form": []}
 
 
+from agentic_core.ai import data_class as _dc1754   # W1754 (M27) - NEEDS_NO_CLASS
+
+@_dc1754.needs_no_class          # W1754 (M27; W1508's row) - listed, with why
 async def review(shown: Any, the_set: Dict[str, Any], relies_on: Optional[List[Dict[str, Any]]] = None,
                  timeout: float = 90.0, agent: str = AGENT) -> Dict[str, Any]:
     """Review one answer against the set's checklist and the register. The floor cannot review: an answer the floor

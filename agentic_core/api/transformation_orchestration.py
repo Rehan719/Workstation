@@ -477,16 +477,19 @@ async def orchestrate(req: OrchestrateRequest, user: dict | None = Depends(get_c
                    #  W672 (ledger v16 R6.6) - the swarm was told these were the open gaps of the vision
                    f"Pillars with an unmet presence check (API coverage, not delivery): "
                    f"{[p.get('name') or p.get('id') for p in open_pillars][:6]}")
-            swarm_res = await _native.swarm(
-                agent="transformation",
-                context=ctx,
-                stages=[
-                    {"role": "chief-analyst", "instruction": "Analyse the objective against mission/vision and the open gaps."},
-                    {"role": "strategist", "instruction": "Design the strategy and the highest-leverage next moves."},
-                    {"role": "synthesiser", "instruction": "Synthesise a concise executive recommendation for the AI CEO."},
-                ],
-                timeout=10.0,
-            )
+            #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the objective and the plan, of its scope's entity and domain
+            from agentic_core.ai import data_class as _dc1754
+            with _dc1754.by_rule([_dc1754.entity_domain(req.scope), req.domain], ctx):
+                swarm_res = await _native.swarm(
+                    agent="transformation",
+                    context=ctx,
+                    stages=[
+                        {"role": "chief-analyst", "instruction": "Analyse the objective against mission/vision and the open gaps."},
+                        {"role": "strategist", "instruction": "Design the strategy and the highest-leverage next moves."},
+                        {"role": "synthesiser", "instruction": "Synthesise a concise executive recommendation for the AI CEO."},
+                    ],
+                    timeout=10.0,
+                )
             native_cognition = {**_reply_evidence(), 
                 "posture": "in-house-first",
                 "stages": swarm_res["stages"],

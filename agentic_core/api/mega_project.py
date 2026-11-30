@@ -50,8 +50,11 @@ async def synthesise(req: SynthesiseRequest):
         f"Concept: {req.concept}\nDomain: {req.domain}\n\n"
         + "\n".join(f"## {s}" for s in _SECTIONS)
     )
-    text, provenance = await ai_text(prompt, "mega_project", timeout=40.0,
-        user_text=person_said(req.concept))
+    #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the concept, of the domain it names
+    from agentic_core.ai import data_class as _dc1754
+    with _dc1754.by_rule([req.domain], prompt, req.concept):
+        text, provenance = await ai_text(prompt, "mega_project", timeout=40.0,
+            user_text=person_said(req.concept))
     return {
         "synthesis_id": f"mega-{uuid.uuid4().hex[:8]}",
         "concept": req.concept,
