@@ -94,6 +94,7 @@ export function clearOutputs() {
 import { silenceIsRight } from '../components/ReadFailures';   // W961 (FU-1181)
 import { getToken } from './auth';
 import { sameSignIn } from './sameSignIn';   // W1691 - the same-sign-in rule, which lib/auth.ts's renewal asks too
+import { pageSignInChanged } from './pageSignIn';   // W1750 - the page's sign-in changed in another tab
 import { refusalOf } from './stream';   // W1025 - a refused sync by its reason, not its status alone
 import { getPrefs, setPrefs } from './userPrefs';
 
@@ -149,6 +150,9 @@ export const ANSWER_SET_ASIDE = 'Who is signed in changed while this answer was 
 /** Push the local workspace to the server (debounced). No-op when signed out. */
 export function scheduleWorkspacePush(): void {
   if (!signedIn()) return;
+  //  W1750 (FU-2031) - nothing is pushed once another tab signed in as someone else, or out: this browser's history
+  //  is the last person's, and the token held is the next person's (the fetch wrapper would refuse it too)
+  if (pageSignInChanged()) return;
   const askedWith = getToken();   // W1688 - the sign-in this push is for
   if (_pushTimer) clearTimeout(_pushTimer);
   _pushTimer = setTimeout(async () => {
@@ -157,6 +161,8 @@ export function scheduleWorkspacePush(): void {
     //  under their token, over what the server holds for them, before their own read of it was answered.
     if (!stillSignedInAs(askedWith)) return;
     try {
+      //  W1750 - and asked again when its time comes (review 1: below W1688's own gate, which stays as it was)
+      if (pageSignInChanged()) return;
       const res = await fetch(WORKSPACE_URL, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },

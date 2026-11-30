@@ -35,9 +35,10 @@ class Settings:
     # admin password and self-heals from this env var once set (agentic_core/auth/core.py).
     admin_password: str = field(default_factory=lambda: os.getenv("ADMIN_PASSWORD", ""), repr=False)
 
-    # CORS — comma-separated allowed origins; "*" allows all (dev only)
+    # CORS — comma-separated allowed origins; "*" set on purpose allows all (dev only). W1712 (FU-1855): unset or
+    # empty is the local default (localhost, 127.0.0.1 and [::1] on any port: request_guard.cors_arguments), not "*"
     cors_origins: list[str] = field(default_factory=lambda: [
-        o.strip() for o in os.getenv("CORS_ORIGINS", "*").split(",") if o.strip()
+        o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()
     ])
 
     # Storage
@@ -334,7 +335,14 @@ class store_lock:
     def __enter__(self):
         import os as _os, time as _time
         self._tlock.acquire()
-        self._store.parent.mkdir(parents=True, exist_ok=True)
+        #  W1710 - found by its guard: a store whose folder cannot be made (a file in its way, a read-only disk) raised
+        #  here with the in-process lock still held, so every later caller in another thread waited on it for ever (a
+        #  sign-in whose day could not be written hung the next one). The lock is let go before the error is raised.
+        try:
+            self._store.parent.mkdir(parents=True, exist_ok=True)
+        except BaseException:
+            self._tlock.release()
+            raise
         deadline = _time.monotonic() + self._timeout
         while True:
             try:
@@ -377,6 +385,9 @@ class store_lock:
                         self._lockpath, self._timeout)
                     raise TimeoutError(f"store_lock timeout on {self._lockpath.name}")
                 _time.sleep(0.02)
+            except OSError:                       # W1710 - any other failure to take the file lock: let go, then raise
+                self._tlock.release()
+                raise
 
     def __exit__(self, *exc):
         import os as _os

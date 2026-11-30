@@ -471,16 +471,19 @@ any other origin, and any request whose host name is not localhost, 127.0.0.1 or
 the browser cannot act through the tunnel either, by a host name rebound to 127.0.0.1 on the Owner's computer
 included. The script turns that check on with a setting the release machine alone is given: the tunnel's two origins
 in WORKSTATION_PAGE_ORIGINS, http://localhost:8800 and http://127.0.0.1:8800, so the page works opened either way,
-and behind the front the domain's, with the domain in WORKSTATION_SERVED_HOSTS. So the Owner's own local platform is
-not changed by it (FU-1855). A page of another site cannot have the browser read the platform's API by an image or a
-fetch either. A link followed from another site still opens, and its read still runs, though the page cannot read
-the answer, and three reads act when they run: GET /api/v1/qep/adaptation/registry saves its store, until W1220; GET
-/api/v1/intelligence/forecasts makes a gateway call and rewrites its cache, at most once an hour; and GET
-/api/v1/cca/impact/CCA_ID makes a gateway call for a change whose id is known (FU-1905). A program on the computer
+and behind the front the domain's, with the domain in WORKSTATION_SERVED_HOSTS. On every other machine, the Owner's
+own local platform included, the same check runs as its local default since W1712 (FU-1855): a page of localhost,
+127.0.0.1 or [::1], on any port, acts there, and a page of any other site does not; a program is served as before. A
+page of another site cannot have the browser read the platform's API by an image or a fetch either. A link followed
+from another site still opens, and its read still runs, though the page cannot read the answer; since W1712 no read
+composes or writes (FU-1905): GET /api/v1/qep/adaptation/registry answers the registry and saves nothing, GET
+/api/v1/intelligence/forecasts answers the stored forecast, which a POST composes, and GET /api/v1/cca/impact/CCA_ID
+answers the change's stored assessment, which a POST to /api/v1/cca/CCA_ID/impact composes. A program on the computer
 still acts, since it sends no Origin, which is why sign-in is turned on right after the password. With sign-in on,
 every route except those docs/PUBLIC_ROUTES.json makes public on purpose acts only on a request that carries a
 token, which a page from another site does not hold. A program can still send failed sign-ins, and five for one name
-block that name's sign-in for up to 15 minutes, and the stream socket answers a program that asks (FU-1835).
+block that name's sign-in for up to 15 minutes (FU-1835). With sign-in on, the stream socket answers only a page
+that offers a live sign-in's access token (W1712, FU-1896).
 
 **Step 8. A release, and a rollback, are the same two commands** [startup] [vm]
 
@@ -628,11 +631,26 @@ its API keys out of the users store, and nothing else: the person's records in t
 touched.
 
 The account's sign-in tokens are refused from their next request. A sign-in token carries the account's id (W1198b),
-so a token issued before the removal is refused by any account given the name later. A removed name is given to no
-other person: the person's records in the platform's other stores stay under that name, so an account given it would
-be shown them (FU-1891). Then the accounts are checked again, as above. A users store the command refuses as not
-read whole, unreadable or another user's is not edited. The platform is not restarted on it before the data disk is
-restored (step 9): its boot replaces a store it cannot read with one holding only the admin account (FU-1834).
+so a token issued before the removal is refused by any account given the name later. Since W1711 a removed name is
+refused to anyone else, in any case or spacing (the command records it beside the users store): the person's records
+in the platform's other stores stay under that name. Only an administrator gives it back, to the same person, by
+registering the account again with returning_person set, and the person's earlier records come back with it. Then the
+accounts are checked again, as above. A users store the command refuses as not
+read whole, unreadable or another user's is not edited. Since W1710 the platform's boot never writes over a users store
+it cannot read: it leaves it as it is and says so (in its log and at GET /api/v1/auth/status), and with sign-in on
+every sign-in is refused until the data disk is restored (step 9).
+
+A person who has lost their password is recovered with a command on the machine (W1711), never by email:
+
+```bash
+sudo docker exec -it workstation python -m agentic_core.auth.recover_account NAME
+```
+
+It shows the account and asks for its name again; it refuses a name no account holds, the admin account (whose way is
+set_password, as above), an invited account (invite it again), an account whose access was revoked and a users store
+it cannot read whole. It ends every sign-in the account holds at once and prints, once, a single-use link: the
+platform sends no email, and the Owner passes it on. The link works once, for 72 hours, and sets the password the
+person chooses on the set-password page; the account's API keys are not touched.
 
 An invited account whose access is to end, a reviewer's (W1672), is revoked in one step and kept: on the Accounts page,
 with "Revoke access", or with a command on the machine:

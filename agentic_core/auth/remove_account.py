@@ -30,8 +30,12 @@ import pathlib
 import sys
 
 ADMIN = "admin"
-RULE = ("Give this name to no other person: the person's records in the platform's other stores are still kept under "
-        "that name, so an account given it would be shown them.")
+#  W1711 (FU-1891) - the removed name is recorded in the names' history (agentic_core/auth/names.py) in the same run,
+#  under the users store's lock and before the account is deleted (review 1: a history that cannot be written removes
+#  nothing, so no removed name is ever left unrecorded): it is refused to anyone else from then on
+RULE = ("The name is now refused to anyone else: the person's records in the platform's other stores are still kept "
+        "under it, and only an administrator can give it back, to the same person (the register route's "
+        "returning_person).")
 
 
 class _Said(str):
@@ -129,6 +133,7 @@ def remove(username: str, shown=None):
         except HTTPException as exc:
             return None, _busy(exc)
     from agentic_core.auth import core
+    from agentic_core.auth import names
     try:
         with core._users_mutation():
             users, acct, why = _removable(core._USER_STORE, username)    # again, whole, under the store's lock
@@ -138,6 +143,16 @@ def remove(username: str, shown=None):
                 why = _another(shown, acct)
                 if why:
                     return None, why
+            #  W1711 - the history read whole (made now, with every reviewer) and the removed name recorded in it
+            #  BEFORE the account is deleted (review 1): a history that cannot be read or written removes nothing, so
+            #  a removed name is never left free for someone else; a users store write that fails after it leaves the
+            #  name listed while its account still holds it, which refuses no one the account does not already
+            try:
+                names.ensure(users)
+                names.record_removed(username, acct.get("user_id"))
+            except (HTTPException, OSError, TimeoutError) as exc:
+                return None, (f"the names' history beside the users store could not be read whole or written "
+                              f"({exc.__class__.__name__}), so the removed name could not be recorded")
             del users[username]
             core._save_users(users)
     except HTTPException as exc:
@@ -179,7 +194,7 @@ def main(argv=None) -> int:
     if typed != username:
         return _refuse("the name typed again is not the account's")
     removed, why = remove(username, shown=acct)
-    if why:
+    if removed is None:                              # W1711 - every refusal, the names' history's included
         return _refuse(why)
     print(f"Removed {username} (role {removed.get('role', '-')}) from the users store on the data disk, with "
           f"{_keys(removed)}. Its sign-in tokens and API keys are refused from their next request. The person's "

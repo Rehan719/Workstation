@@ -116,6 +116,7 @@ import { Login } from './pages/Login';
 import { SetPassword } from './pages/SetPassword';   // W1671 - the page an invitation's link opens
 import { installAuth, sendSignedOutToLogin } from './lib/auth';
 import { WorkspaceSync } from './components/layout/WorkspaceSync';   // W1687 - the server workspace, once per sign-in
+import { PageSignInShell } from './components/PageSignInShell';   // W1750 - a page left open across another tab's sign-in
 import { applyDocumentDirection } from './lib/i18n';
 
 // W296 - the bearer token rides on every /api call app-wide (honest no-op when auth is off)
@@ -169,6 +170,9 @@ function App() {
     <WorkspaceSync />
     <Shell>
       {() => (
+        //  W1750 (FU-2031) - around the routed pages, not a route: after another tab's sign-in as someone else, or out,
+        //  the page is replaced by one notice, so nothing it read for the last person is shown
+        <PageSignInShell>
         <ErrorBoundary>
         <Routes>
           {/* ── 1. Home / organism overview ─────────────────────────── */}
@@ -287,6 +291,7 @@ function App() {
           } />
         </Routes>
         </ErrorBoundary>
+        </PageSignInShell>
       )}
     </Shell>
     </ErrorBoundary>

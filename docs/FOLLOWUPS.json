@@ -27098,10 +27098,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1712",
       "note": "",
-      "slot_source": "P4.1: sign-in on, whose users store the platform's boot replaces when it cannot read it (W1191's review, finding 2)"
+      "slot_source": "P4.1: sign-in on, whose users store the platform's boot replaces when it cannot read it (W1191's review, finding 2)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1710 (merged round M02, landed as W1712): \"A users store that cannot be read is replaced at boot by a new one that holds only the admin\". Reproduced first on the base: a torn users.json was replaced by the bootstrap with one holding only admin, and register wrote a one-account store over it. Built: agentic_core/auth/core.py reads the users store strictly (_load_users_strict: read_json_strict, expect=dict) in every function that writes it - the bootstrap, register, signup, the sign-in and its self-heal, the renewal, the API-key routes and the revoke route - and in get_current_user and the API-key lookup, so a store that exists and cannot be read whole is never written: each route answers 503 with one sentence (no path, no contents) and with sign-in on no one is taken for signed out. _create_default_admin creates the admin only when the file does not exist; a store it cannot read is left byte for byte, said once in the log with the reason and by GET /api/v1/auth/status (users_store_readable); a store that reads whole and holds no admin is not written either; the import never raises. core._load_users() stays as the tolerant read for readers that write nothing, each caller listed with its reason in test_w1710's census. docs/DEPLOYMENT.md step 12 says it. Held by test_w1710."
     },
     {
       "id": "FU-1835",
@@ -27508,10 +27511,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1712",
       "note": "",
-      "slot_source": "P4.1: the local platform's CORS default is part of sign-in's perimeter, and a round must keep every localhost origin working"
+      "slot_source": "P4.1: the local platform's CORS default is part of sign-in's perimeter, and a round must keep every localhost origin working",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1712 (merged round M02): \"With CORS_ORIGINS unset, or set by a .env copied from .env.example, the Owner's own local platform takes a write from a page of any site while sign-in is off\". Reproduced first on the base: with neither guard setting a POST to /api/v1/heartbeat/stop with Origin http://evil.example ran the stop, and a registration sent with no Content-Type made an account. Built: agentic_core/request_guard.py runs a LOCAL DEFAULT where WORKSTATION_PAGE_ORIGINS is unset or empty (every machine but the release machine): the page origins are every http or https origin on localhost, 127.0.0.1 or ::1, any port; a write whose Origin is another site's (null included), or which carries none but Sec-Fetch-Site: cross-site, is refused 403 with a sentence naming the local default and how the release setting differs; a cross-site non-navigating read under /api/ is refused unless its Origin is local; a stream socket of another origin is closed 1008 before it is accepted; a browser's request (Sec-Fetch-Site) under a Host that is not local answers 400. A program (no Origin, no Sec-Fetch headers) is served as before, and the release machine's guard is unchanged (guard_state().on keeps its meaning; GuardState.local is the local default) but for a setting it cannot read, which fails closed since review 1: the local default runs in its place, said in the log naming the entry. .env.example's sentence on the settings says the local default. CORS: with CORS_ORIGINS unset or empty the middleware allows the local origins only (allow_origin_regex), never '*'; an explicit list is read as before. Review 2: a page of a name rebound to 127.0.0.1 and served over plain http sends no Sec-Fetch header, so under /api/ and at the stream socket a dotted Host that is not local is refused 400 whatever the headers (an IP address, a one-label name and /health are not). docs/DEPLOYMENT.md step 7 says it. Held by test_w1712."
     },
     {
       "id": "FU-1856",
@@ -27799,7 +27805,7 @@
       "slot": "P5.10",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "2026-11-28, W1712 (merged round M02): three of the reads named here write nothing now and compose nothing: GET /api/v1/qep/adaptation/registry answers the migrated registry from memory and saves nothing; GET /api/v1/cca/impact/{cca_id} answers the change's stored assessment (a POST to /api/v1/cca/{cca_id}/impact composes it; the GET no longer reads organism_context, so it no longer advances the simulator); and GET /api/v1/intelligence/forecasts (not named here) answers the stored forecast, which a POST composes. The other reads this row names, and the census at the mechanism, are not built: the row stays open.",
       "slot_source": "P5.10 clause 1"
     },
     {
@@ -27815,10 +27821,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1712",
       "note": "",
-      "slot_source": "P4.1: the read-only role is refused every write; P5.10's census holds it"
+      "slot_source": "P4.1: the read-only role is refused every write; P5.10's census holds it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1712 (merged round M02): \"Two reading routes run a model, so a reader's call records a checkpoint, an outcome and a work-budget spend\". GET /api/v1/cca/impact/{cca_id} answers the change's stored assessment, or says none has been composed; a new POST /api/v1/cca/{cca_id}/impact composes it once, stores it on the change under the change's lock and fires the signal (W1077's check on both: another person's change is 404 and nothing is composed; a reader is refused the POST by its method). GET /api/v1/intelligence/forecasts answers the stored forecast, or says none has been composed; a new POST of the same path composes it and writes it with atomic_write_json under store_lock (POST chosen over retirement: nothing in the pages calls the route, so nothing breaks, and the feature is kept). Held by test_w1712 (zero gateway calls and unchanged data-root bytes over the reads)."
     },
     {
       "id": "FU-1872",
@@ -27959,10 +27968,13 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1712",
       "note": "",
-      "slot_source": "P4.2, the Owner's ruling of 2026-11-22: the return measurement, a pre-flight of the invited stage"
+      "slot_source": "P4.2, the Owner's ruling of 2026-11-22: the return measurement, a pre-flight of the invited stage",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1710 (merged round M02, landed as W1712): \"The return measurement the Owner scheduled on 2026-11-22 as a pre-flight of the invited stage is not built: nothing counts how many people come back\". agentic_core/auth/sign_in_days.py keeps, per account id (never the name), the distinct UTC dates on which the account signed in or renewed (no time, address, device or page; one entry a day), written at login and refresh only, only with sign-in on, read strictly under its own store_lock; a day not recorded never refuses a sign-in. GET /api/v1/auth/returns (require_admin) answers counts across people only, each with its denominator and window: people with a sign-in day, people with two or more distinct days, people who came back within 7 and within 30 days of their first, with a basis that says only sign-in days are counted; with sign-in off it answers NOT MEASURED. docs/business/METRICS_MEASURED.md's \"A person returning\" is PARTLY with that source and its limit. How long the dates are kept is the Owner's (W1716's register). Found by its guard and fixed with it: agentic_core/config.py's store_lock kept its in-process lock when it could not take the file lock (a folder it could not make, or another OSError), so a day that could not be written made the next sign-in in another thread wait for ever; it lets the lock go before the error is raised now. Held by test_w1710."
     },
     {
       "id": "FU-1879",
@@ -28203,10 +28215,13 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1712",
       "note": "",
-      "slot_source": "P4.1: sign-in on, whose records are owned by the account's name, found when the command that removes an account was reviewed (W1198); an erasure (FU-1863) ends it for an erased person; fixed before self-serve sign-up (P4.2) is switched on"
+      "slot_source": "P4.1: sign-in on, whose records are owned by the account's name, found when the command that removes an account was reviewed (W1198); an erasure (FU-1863) ends it for an erased person; fixed before self-serve sign-up (P4.2) is switched on",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1711 (merged round M02, landed as W1712): \"A person's records are owned by their account's name, so after a removal without an erasure, an account given that name is shown them\". Reproduced first on the base: after remove_account, the administrator's register of the same name was 200 and that account read the removed person's workspace. Built: agentic_core/auth/names.py keeps the names' history beside users.json (never inside it), read whole and written whole under its own lock; remove_account records the removed name (its key: blanks collapsed, case folded, with the account id and when) in the same run, under the users store's lock and before the account is deleted, so a history it cannot read or write removes nothing (review 1); core._reserved_name_refusal refuses a removed name at signup and at the invitation always and at the administrator's register unless returning_person is set (409, one sentence, nothing created); a register with returning_person takes the name off the list in the same write and says the person's earlier records come back with it. A history that cannot be read whole refuses (503), never read as empty. A removed-name refusal at signup counts toward the address limit, as W1710's 'already exists' does. Review 2: signup asks the removed names again under the users store's lock, so a removal that runs while a signup waits for the lock leaves it nothing to take. docs/DEPLOYMENT.md step 12 says it. Held by test_w1711."
     },
     {
       "id": "FU-1892",
@@ -28260,10 +28275,13 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1712",
       "note": "",
-      "slot_source": "P4.1: sign-in on, whose sign-in refusal times differ by whether the name is held (W1198b's review)"
+      "slot_source": "P4.1: sign-in on, whose sign-in refusal times differ by whether the name is held (W1198b's review)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1710 (merged round M02, landed as W1712): \"A sign-in for a name no account holds answers sooner than one with a wrong password, so its timing says which names are held\". login() runs one hash verification for every refused sign-in: a name no account holds and an invited account (no password yet) verify against None, which passlib's CryptContext.verify answers by running its dummy verification. test_w1710 counts the verifications per refused sign-in (never wall time): one each for an unknown name, a wrong password and an invited account."
     },
     {
       "id": "FU-1895",
@@ -28277,10 +28295,13 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1712",
       "note": "",
-      "slot_source": "P4.1: sign-in on, whose signup answers which names are held without a limit (W1198b's review)"
+      "slot_source": "P4.1: sign-in on, whose signup answers which names are held without a limit (W1198b's review)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1710 (merged round M02, landed as W1712): \"With self-serve sign-up on, a signup refused as already existing is not counted toward the address limit, so names can be probed\". The 409 \"already exists\" answer counts toward SIGNUPS_PER_ADDRESS as an account made does; no other refusal does (a 422, the reserved names' 409, 403 off, 409 sign-in off). _too_many's sentence and its 429 are unchanged. Held by test_w1710."
     },
     {
       "id": "FU-1896",
@@ -28294,10 +28315,13 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1712",
       "note": "",
-      "slot_source": "P4.1: sign-in on, whose stream socket asks for no token (W1198b's review)"
+      "slot_source": "P4.1: sign-in on, whose stream socket asks for no token (W1198b's review)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1712 (merged round M02): \"The stream socket takes no sign-in token even with sign-in on, so once the domain answers anyone can read its broadcasts\". With sign-in on, /api/v154/ws/streams takes the page's access token as the second offered Sec-WebSocket-Protocol beside the fixed one (workstation.streams.v1), which the server selects on accept and never echoes the token; it is checked as get_current_user checks a bearer (an access token of its own account, its sign-in not ended, access not revoked; an API key or a refresh token is not taken), and otherwise the socket is closed 1008 before it is accepted. A socket keeps its token's claims only (W1703's held_sign_in.held, never the token) and is judged at every broadcast by held_sign_in.ended against the accounts store read once for it (expiry, account, generation and chain, access revoked), so a socket whose sign-in ends or runs out while open is closed then. With sign-in off nothing is asked. The page (hooks/useResilientWebSocket.ts, components/layout/Shell.tsx) offers the protocols, the token read again at every connect, and never puts a token in a URL. Held by test_w1712 and hooks/useResilientWebSocket.test.ts."
     },
     {
       "id": "FU-1897",
@@ -28311,10 +28335,13 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1712",
       "note": "W1503 (2026-11-27): two of the fix's three legs are built, and the token version. A refresh token is retired on use: each refresh hands out the next token of its sign-in, and a retired one sent again ends that sign-in, its access tokens included. A password change (set_password, or the login's adoption of ADMIN_PASSWORD) raises the account's token_gen and ends every sign-in, so every token issued before it is refused. Both are read and written under the users store's lock (agentic_core/auth/core.py). Open on one leg: no route ends a person's sign-ins on request (sign out everywhere); it would call end_every_sign_in for the caller.",
-      "slot_source": "P4.1: sign-in on, whose sessions cannot be ended (W1198b's review)"
+      "slot_source": "P4.1: sign-in on, whose sessions cannot be ended (W1198b's review)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1710 (merged round M02, landed as W1712), its last leg (W1503 built the rotation, the replay and the password-change legs and the token generation): \"A refresh token is never retired and no session can be ended, so a copied refresh token keeps working and a password change leaves every token valid\". POST /api/v1/auth/sign-out-everywhere asks who is calling and, under the users store's lock with the strict read, ends every sign-in the caller's account holds (end_every_sign_in) in one write: every access and refresh token the account held, the caller's own included, is refused from its next request, with its own sentence; it answers how many sign-ins were ended and that the account's API keys are not sign-ins and stay (how many, and the revoke route). Another account's sign-ins are never touched; every role may (the read-only role too); with sign-in off it answers 409 and writes nothing. The page action is registered by title (\"No page offers a person the sign-out-everywhere route\"). Held by test_w1710."
     },
     {
       "id": "FU-1898",
@@ -28463,10 +28490,13 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1712",
       "note": "",
-      "slot_source": "P4.1: sign-in off, through whose tunnel a link from another site still runs a read that acts (W1202's security review)"
+      "slot_source": "P4.1: sign-in off, through whose tunnel a link from another site still runs a read that acts (W1202's security review)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1712 (merged round M02): \"Three GET routes act when a link from another site is followed through the tunnel while sign-in is off: the forecasts make a gateway call and rewrite their cache, a change's impact makes a gateway call, and the adaptation registry saves its store\". The forecasts' and the impact assessment's GETs compose nothing (FU-1871's close); GET /api/v1/qep/adaptation/registry answers the seeded and migrated registry from memory and writes nothing (the registry's own write saves the migrated form). request_guard.py's docstring and docs/DEPLOYMENT.md step 7 say no read acts. The read census at the mechanism stays P5.10's row, which carries a dated note. Held by test_w1712."
     },
     {
       "id": "FU-1906",
@@ -28970,10 +29000,13 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1712",
       "note": "OWNER RULING 2026-11-27 (afternoon; the recommendations accepted) (W1501), decision 13: account recovery is an administrator's command over SSH only, as an account's removal is (W1198); there is no recovery by e-mail, which would need a mail provider. Round W1535 builds it.",
-      "slot_source": "OWNER RULING 2026-11-22 (W1236, the QEP restart): account recovery belongs in the sign-in readiness round, which is P4.1's"
+      "slot_source": "OWNER RULING 2026-11-22 (W1236, the QEP restart): account recovery belongs in the sign-in readiness round, which is P4.1's",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1711 (merged round M02, landed as W1712), as the Owner ruled on 2026-11-27 (W1501, decision 13: recovery is an administrator's command over SSH only, no email): \"Account recovery is not in the sign-in readiness work (restart later item c)\". python -m agentic_core.auth.recover_account NAME (a command of its own, beside set_password, which has the administrator choose the password) reads the store strictly before core is imported, shows the account and asks for its name again; it refuses the admin (set_password is its way), an invited account, a revoked one, an unknown name and a store it cannot read whole or another user owns. Under the users store's lock it ends every sign-in and puts a single-use link on the record with invite.py's machinery (TOKEN_BYTES in the fragment, only its SHA-256 stored, LINK_TTL_HOURS, constant-time compare), printing the link's path once on the terminal, with the sentence that no email was sent. POST /api/v1/auth/set-password takes such a link on an active account (the same checks and refusal; the password set, the link retired, every sign-in ended; password_source set-by-recovery-link). API keys are untouched. docs/DEPLOYMENT.md step 12 has the paragraph. Held by test_w1711."
     },
     {
       "id": "FU-1932",
@@ -30162,11 +30195,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1712",
       "note": "",
       "slot_source": "P4.1: the Owner's request of 2026-11-27 (about 20:05) asks that everything a reviewer creates is marked as a reviewer's, and the reviewer role it is part of is P4.1's (W1672)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1711 (merged round M02, landed as W1712): \"A reviewer's records outside the entity and feedback stores carry no reviewer mark: projects, plans, deliverables, change requests, listings, uploads and syntheses\". The names' history keeps a reviewer's name for good: written at the administrator's register and at the invitation, and every reviewer the users store held taken in when the history is first made; core.is_reviewer_record(record) tells a reviewer's record by its own mark or by a name it is stamped with held in the history (or a reviewer's account now), so it outlives remove_account. The row's ACCEPT allows a store \"listed with why it needs none\": test_w1711's census lists every caller of request_owner_id and entity_owner_stamp as marked at save, told by the history (with the field it stamps) or refused to a reviewer (the REVIEWER_REFUSED entry), and a new caller with no entry fails it. No per-record mark is added in another round's files, and REVIEWER_MARK is never written onto a plan's objective (business_plan.py's owner_role is a delegated tier). Held by test_w1711."
     },
     {
       "id": "FU-1992",
@@ -30940,10 +30976,13 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1712",
       "note": "",
-      "slot_source": "P4.1, as FU-1962 (W1687), W1688, W1690, W1691 and W1700: what the shell does when who is signed in changes is that item's readiness for sign-in on"
+      "slot_source": "P4.1, as FU-1962 (W1687), W1688, W1690, W1691 and W1700: what the shell does when who is signed in changes is that item's readiness for sign-in on",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1750 (merged round M02, landed as W1712): \"A page left open while another tab of the browser signs in as someone else still shows the last person's work until it is reloaded\". App.tsx wraps the routed pages (around the route table, adding no route) in <PageSignInShell> (components/PageSignInShell.tsx, beside W1700's components/SignInChanged.tsx): once the page's sign-in changes in another tab the routed page is unmounted, so nothing it read for the last person is drawn, and one notice stands in its place - who is signed in changed in another tab, nothing on the page was sent since, reload to see and act on what the account signed in now holds, what was typed and not saved is lost on a reload - with a button that reloads (the person chooses; nothing reloads by itself, no token is cleared, no one is signed out). The sidebar's own session read stays. Held by test_w1750 and lib/pageSignIn.test.tsx (L6)."
     },
     {
       "id": "FU-2031",
@@ -30973,10 +31012,13 @@
       "severity": "high",
       "owner_gated": false,
       "slot": "P4.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1712",
       "note": "",
-      "slot_source": "P4.1, as FU-1962 (W1687), W1688, W1690, W1691 and W1700: what the shell does when who is signed in changes is that item's readiness for sign-in on"
+      "slot_source": "P4.1, as FU-1962 (W1687), W1688, W1690, W1691 and W1700: what the shell does when who is signed in changes is that item's readiness for sign-in on",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1750 (merged round M02, landed as W1712): \"A page left open while another tab of the browser signs in as someone else still sends its acts under the next person's sign-in, an administrator's included, on every page but My Work and Settings\". Reproduced first on the base with installAuth() driven against a stand-in network: after another tab's sign-in as a second made-up account, a POST by axios, a PUT by fetch and an apiJson DELETE were all sent under that account's token. Built: apps/workstation-superapp/src/lib/pageSignIn.ts holds the sign-in this page load acts for (the token at boot, replaced only by a sign-in or sign-out in this tab, 'ws:identity'); it hears 'storage' for the token and a whole-store clear and asks lib/sameSignIn.ts whether the token held now is the same person's (another tab's renewal of the same account is; a sign-in as anyone else, a sign-out or a clear is not), and once not the page is changed until it is reloaded. lib/auth.ts's axios interceptor and fetch wrapper refuse every non-GET /api call but the three routes that hand out tokens (token, refresh, signup; review 1: an invitation, a register, an API key, a revoke and sign-out-everywhere are refused too) in the browser, before the network: axios with an error whose response is 409 and the sentence, fetch with a Response(409) carrying it. Reads are let through; the renewal's own send is unchanged. The workspace push sends nothing; the agent hub's EventSource and the stream socket close on the event. The fix is central: one place each for every write (no sendBeacon, XMLHttpRequest or service-worker message in the pages), no page edited. W1700's act-level checks stay as a second line. Review 2: the token held is asked again at every call the two wrappers see, so an act sent after another tab's sign-in and before its 'storage' event arrives is refused too. Held by test_w1750 and lib/pageSignIn.test.tsx (L1-L7, L1b, L5b)."
     },
     {
       "id": "FU-2032",
@@ -31433,6 +31475,25 @@
       "because": "built",
       "because_means": "the work this row asked for was done in this round, not found already done",
       "close_note": "Its title: \"No children's tool has a screen: the five built tools are routes only, and nothing a child would see is drawn for the scholar to read (P5.21 clause 4)\" (registered by W1728's part 2). Built in W1813 (inside merged round M07, landed as W1728, 2026-11-28) and held by test_w1813: apps/workstation-superapp/src/pages/children/ holds one screen per built tool (MemorisationPractice, OwnPastChallenge, TeachingAids, PrivateReflection, SelfCheckIn) over one frame (ChildrenToolScreen), routed in App.tsx at /children/<tool id>; closed, each draws only the gate's sentence from the route's 423, never typed; open (in a test process only), the tool in the route's own words: who runs it, its steps and where any Arabic comes from (qep_children.py's _said, from the pack entry), its wording, the verse as fetched with the edition named. Each tool's pack entry names its screen; pack.md says it and the card offers it. One rendered test per screen against ChildrenScreens.fixture.json (the five routes' answers, held and open, captured by w1728_capture.py, the verse made-up tokens). The tester sandbox's child learner (W1673) is not in this tree, so its task spec was not touched (W1813's scope 3, said to the coordinator). docs/AUDIT_SLICES.json holds ./pages/children in quran-children-and-scholar; README.md's route count is 84."
+    },
+    {
+      "id": "FU-2056",
+      "title": "No page offers a person the sign-out-everywhere route",
+      "why": "Left by W1710 (merged round M02, 2026-11-28), which built POST /api/v1/auth/sign-out-everywhere: a person ends every sign-in their account holds (every access and refresh token, the caller's own included, refused from its next request), their API keys kept and counted in the answer. No page calls it: the person's Settings page (apps/workstation-superapp/src/pages/Settings.tsx, W1700's file, which W1795-W1798 edit next) has no button for it, so a person who suspects a copied token has no way to end their sign-ins but asking an administrator. With sign-in off nothing changes. ACCEPT: Settings offers 'Sign out everywhere' with sign-in on, says what it ends and what it keeps (the route's own sentence), asks once before it acts, then sends the person to sign in; a rendered test against the route's own answer.",
+      "source": "W1710 (the sign-out-everywhere route, merged round M02)",
+      "found": "2026-11-29",
+      "files": [
+        "apps/workstation-superapp/src/pages/Settings.tsx",
+        "agentic_core/auth/core.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1, as the row W1710 closes ('A refresh token is never retired and no session can be ended'): the person's own way to end a copied sign-in",
+      "tier": 1
     }
   ],
   "routes": [

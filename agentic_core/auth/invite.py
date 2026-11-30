@@ -61,6 +61,8 @@ LINK_TTL_HOURS = 72
 LINK_TTL_S = LINK_TTL_HOURS * 3600
 LINK_PATH = "/set-password#token="    # the page's own address goes before it; the token rides in the fragment
 SET_BY_LINK = "set-by-invite-link"
+SET_BY_RECOVERY_LINK = "set-by-recovery-link"     # W1711 - recover_account's link, on an active account
+RECOVERY = "recovery"                             # W1711 - the purpose recover_account writes on such a link
 _TOKEN_CHARS = (32, 256)              # what is hashed at all: shorter or longer is not a token this route issued
 #  review 2 - secrets.token_urlsafe gives only these characters: anything else (a lone surrogate, which cannot be encoded
 #  to be hashed, was a 500) is not a token this route issued, and gets the one refusal
@@ -148,9 +150,18 @@ def _held_link(users: dict, token):
     exp = rec.get("exp")
     if not isinstance(exp, (int, float)) or isinstance(exp, bool) or exp <= time.time():
         return None
-    if rec.get("account_id") != acct.get("user_id") or not _is_invited(acct):
+    if rec.get("account_id") != acct.get("user_id") or not (_is_invited(acct) or _is_recovering(acct, rec)):
         return None
     return name, acct
+
+
+def _is_recovering(acct, rec) -> bool:
+    """W1711 (FU-1931) - an active account given a recovery link over SSH (agentic_core/auth/recover_account.py): it
+    holds a password, its access is not revoked, it is not the admin (set_password is the admin's way), and the link
+    says it is recovery's."""
+    return (isinstance(acct, dict) and isinstance(rec, dict) and rec.get("purpose") == RECOVERY
+            and isinstance(acct.get("hashed_password"), str) and not acct.get(REVOKED_MARK)
+            and acct.get("role") != "admin" and acct.get("username") != "admin")
 
 
 def _refused(status: int, detail: str) -> HTTPException:
@@ -200,6 +211,9 @@ async def invite(req: InviteRequest, admin: dict = Depends(core.require_admin)):
         acct[LINK_FIELD] = {"token_sha256": _digest(token), "account_id": acct["user_id"], "exp": exp,
                             "issued_at": _now_stamp(now), "expires_at": _now_stamp(exp)}
         core._save_users(users)
+    if role == core.REVIEWER_ROLE:                         # W1711 - a reviewer's name kept in the names' history
+        from agentic_core.auth import names
+        names.record_reviewer(email, acct["user_id"], users)
     return JSONResponse(headers=_NO_STORE, content={
         "status": INVITED, "username": email, "name": name, "role": role, "replaced_an_unused_link": replaced,
         "link": LINK_PATH + token, "expires_at": _now_stamp(exp), "expires_in_hours": LINK_TTL_HOURS,
@@ -245,8 +259,9 @@ async def set_password_from_link(request: Request):
         if held is None or held[0] != found[0]:
             raise _refused(400, LINK_REFUSED)
         username, acct = held
+        _recovery = (acct.get(LINK_FIELD) or {}).get("purpose") == RECOVERY     # W1711
         acct["hashed_password"] = hashed
-        acct["password_source"] = SET_BY_LINK
+        acct["password_source"] = SET_BY_RECOVERY_LINK if _recovery else SET_BY_LINK
         acct["password_set_at"] = _now_stamp(time.time())
         acct["status"] = ACTIVE
         acct.pop(LINK_FIELD, None)                       # the link is retired in the same write

@@ -450,12 +450,14 @@ class AdaptationRequest(BaseModel):
 
 @router.get("/adaptation/registry")
 async def adaptation_registry():
-    with store_lock(_REGISTRY):
-        registry = _load(_REGISTRY, None)
-        if registry is None:
-            registry = list(_DEFAULT_ADAPTATIONS)
-        registry = _migrate_registry(registry)
-        _save(_REGISTRY, registry)
+    #  W1712 (FU-1905) - a read writes nothing: the seeded and migrated registry is answered from memory (the store is
+    #  written whole by atomic_write_json, so it is read without the lock, which would leave its lock file); the
+    #  registry's own write (POST /adaptation/execute) saves the migrated form
+    import copy
+    registry = _load(_REGISTRY, None)
+    if not isinstance(registry, list):
+        registry = copy.deepcopy(_DEFAULT_ADAPTATIONS)
+    registry = _migrate_registry(registry)
     return {"adaptations": registry, "count": len(registry)}
 
 
