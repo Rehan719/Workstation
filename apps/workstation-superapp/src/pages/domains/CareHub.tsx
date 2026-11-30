@@ -9,8 +9,18 @@ import { DomainTool } from '../../components/DomainTool';
 import { toolsFor } from '../../lib/toolRegistry';
 import { useTab } from '../../lib/useTab';   // W1027 - the tab is in the address
 import { apiJson, errorMessage } from '../../lib/api';     // W955 (P5.13 clause 1)
+import UrgentRoutes from '../../components/UrgentRoutes';   // W1816 (P5.13 clause 3)
 
 const CARE_TABS = ['clinical', 'care-plan', 'risk', 'safeguarding'] as const;
+//  W1760 review 1 (the 999 line first: W1733, M12, M16) - what every Care answer draws before anything else: the
+//  server's 999 line (danger_first, the risk door's "If anyone is in immediate danger, call 999 now."), then Care's
+//  urgent routes from the one list, whose first step says what 999 is for but tells no one to call
+const careFirst = (r: any) => (
+  <div data-testid="care-urgent">
+    {r?.danger_first && <p data-testid="care-danger-first" className="text-sm font-black text-rose-200">{r.danger_first}</p>}
+    <UrgentRoutes routes={r?.urgent} />
+  </div>
+);
 //  W1185 (FU-1823) - the four tools whose tiers the page states together, in the order of their tabs, each with the
 //  route its form sends to
 const REVIEWED: ReadonlyArray<readonly [(typeof CARE_TABS)[number], string]> = [
@@ -130,6 +140,8 @@ export const CareHub: React.FC = () => {
                 resultKey="care_plan"
                 submitLabel="Build care plan"
                 refinable={false}
+                // W1816 (P5.13 clause 3) - Care's urgent routes from the one list, before anything else of the answer
+                renderFirst={careFirst}
                 fields={[
                   { name: 'patient_profile', label: 'Patient profile (key: value per line)', type: 'keyvalue', default: 'age: \ncondition: \nmobility: ' },
                   { name: 'care_needs', label: 'Care needs (one per line)', type: 'list', placeholder: 'breathlessness management\nfalls prevention' },
@@ -141,11 +153,15 @@ export const CareHub: React.FC = () => {
             ) : activeTab === 'risk' ? (
               <DomainTool
                 title={T['risk'].title}
-                description={<>Enter the observations — the NEWS2 score is <span className="text-vital">computed in-house from the published chart</span> and shown first, with its band and the chart's clinical response; nothing is composed and nothing interprets it. MUST and Waterlow are withheld on their owners' terms. The care frames are used through the care plan tab, and safeguarding through its own tab. A decision aid — clinical judgement by a qualified professional is required.</>}
+                description={<>Enter the observations — the NEWS2 score is <span className="text-vital">computed in-house from the published chart</span> and shown after the urgent routes and the 999 line, with its band and the chart's clinical response; nothing is composed and nothing interprets it. MUST and Waterlow are withheld on their owners' terms. The care frames are used through the care plan tab, and safeguarding through its own tab. A decision aid — clinical judgement by a qualified professional is required.</>}
                 endpoint="/api/v1/care/risk-assess"
                 resultKey="assessment"
+                // W1816 (M16 review 2) - the 999 line opens the text, drawn before the badge and the score
+                emergencyFirst
                 submitLabel="Assess risk"
                 refinable={false}
+                // W1816 (P5.13 clause 3) - Care's urgent routes from the one list, before anything else of the answer
+                renderFirst={careFirst}
                 renderExtra={(r: any) => r.held ? (
                   // W1718 (FU-1887) - a score for someone's care is held: the server's 999 line first, then that it
                   // is held for a named reviewer; nothing of the score is in the answer, so nothing of it is drawn
@@ -213,6 +229,8 @@ export const CareHub: React.FC = () => {
                 emergencyFirst
                 submitLabel="Set out the process"
                 refinable={false}
+                // W1816 (P5.13 clause 3) - Care's urgent routes from the one list, before anything else of the answer
+                renderFirst={careFirst}
                 fields={[
                   // W950 (P5.13 clause 4) - who the concern is about is asked, never assumed: a child's concern gets
                   // the children's route and nothing is composed
@@ -232,6 +250,8 @@ export const CareHub: React.FC = () => {
                 resultKey="handover"
                 submitLabel="Compose handover"
                 refinable={false}
+                // W1816 (P5.13 clause 3) - Care's urgent routes from the one list, before anything else of the answer
+                renderFirst={careFirst}
                 fields={[
                   { name: 'patient_summary', label: 'Patient summary', type: 'textarea', placeholder: 'e.g. 72yo M, admitted with community-acquired pneumonia, day 2 post-op' },
                   { name: 'current_situation', label: 'Current situation', type: 'textarea', placeholder: 'e.g. rising NEWS2, new confusion, sats 92% on 2L' },

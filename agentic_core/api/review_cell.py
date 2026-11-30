@@ -91,6 +91,13 @@ def _write_record(rec: Dict[str, Any], user: Any) -> Dict[str, Any]:
             f"it claims."))
     if rec.get("tier") == _rt.REVIEWED_BY_AGENT and not str(rec.get("model") or "").strip():
         raise HTTPException(status_code=422, detail="Not recorded: an agent's review names the model that reviewed.")
+    #  W1817 (P5.15 clause 8) - an agent's review of a tool on which a miss has been repeated says that a person's check
+    #  is asked for, each in its own sentence
+    if rec.get("tier") == _rt.REVIEWED_BY_AGENT:
+        from agentic_core.api import _review_misses as _rm
+        _checks = _rm.checks_asked(rec.get("tool"))
+        if _checks:
+            rec["persons_check_asked"] = [c["said"] for c in _checks]
     rec["record_id"] = f"rev-{uuid.uuid4().hex[:10]}"
     rec["entered_by"] = _entered_by(user)
     rec["entered_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
@@ -278,9 +285,52 @@ async def calibration_of_agent(agent: str, discipline: str = "care"):
     #  be asked for on the day the server will date it
     #  W1732 (FU-1822) - and, beside the digest of what the discipline's reviewer is shown, what it is not shown though
     #  cases rely on it, why, and each such case saying it measures the reviewer's recall
+    #  W1817 (P5.15 clause 8) - and its misses, beside its rates, which they never change
+    from agentic_core.api import _review_misses as _rm
     return {"agent": agent, "discipline": discipline, **_cal.calibration_of(agent, discipline), "statement": said,
             "window": said["set"]["window"], "today": _cal._today().isoformat(),
-            "not_shown": _cal.not_shown(discipline) if agent == _cal.REVIEWER_OF.get(discipline) else []}
+            "not_shown": _cal.not_shown(discipline) if agent == _cal.REVIEWER_OF.get(discipline) else [],
+            "misses": _rm.of_agent(agent)}
+
+
+class MissRecord(BaseModel):
+    """W1817 (P5.15 clause 8) - a miss, recorded by an administrator against the review it was missed in."""
+    model_config = {"extra": "forbid"}
+    record_id: str                         # the review record the miss is against: an agent's review
+    item: str                              # the checklist item it falls under, in the discipline's own words
+    what: str                              # what was missed
+    found_in: str                          # a register row, an audit finding, or a person's report
+    found_ref: str = ""                    # which one: the row's title, the finding, the report
+    found_on: str                          # when it was found (YYYY-MM-DD)
+    row_id: Optional[str] = None           # the closed register row it rests on, where there is one
+
+
+@router.post("/misses")
+async def record_a_miss(req: MissRecord, user: dict | None = Depends(require_admin)):
+    """W1817 - a miss against an agent's review: kept with the agent, its model and build, and never written into the
+    review; the second of its kind asks a person's check (the one list of what waits on a person).
+    W1760 review 1 - an administrator's door, in the route itself: a miss puts a check on /waiting and changes what
+    the tool's review statement says, so with sign-in on a user, a review account, a tester or a child is refused 403
+    and nothing is written, whatever the router is mounted with (app_mvp.py mounts it behind require_admin too)."""
+    from agentic_core.api import _review_misses as _rm
+    from agentic_core.config import StoreUnavailable
+    try:
+        return _rm.record(req.record_id, req.item, req.what, req.found_in, req.found_ref, req.found_on, req.row_id,
+                          _entered_by(user))
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}; nothing was written.") from None
+
+
+@router.get("/misses")
+async def the_misses():
+    """W1817 - every recorded miss, and each check a repeated miss asks of a person."""
+    from agentic_core.api import _review_misses as _rm
+    from agentic_core.config import StoreUnavailable
+    try:
+        rows = _rm._read()
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}; no miss is shown, and none is read as none.") from None
+    return {"misses": rows, "checks_asked": _rm.checks_asked(rows=rows), "basis": _rm.OF_AGENT_BASIS}
 
 
 @router.get("/tier/{tool}")
@@ -299,7 +349,9 @@ async def all_records():
     #  W1759 (FU-1899) - EACH AGENT'S REVIEW WITH ITS AGENT'S CALIBRATION, in the one statement every page reads, and its
     #  two rates with their counts once the agent has a run of its own (none is said as nought before)
     from agentic_core.api import _review_calibration as _cal
+    from agentic_core.api import _review_misses as _rm
     stated: Dict[Any, Dict[str, Any]] = {}
+    missed: Dict[str, Dict[str, Any]] = {}            # W1817 - each agent's misses, read once
     for r in recs:
         v = _rt.counts(r)
         row = {**r, "counts": v["counts"], "why_not": v.get("why_not")}
@@ -311,13 +363,24 @@ async def all_records():
             row["agent_calibration"] = {k: st.get(k) for k in ("agent", "discipline", "label", "basis", "calibrated",
                                                               "reason")}
             row["agent_rates"] = st.get("rates")
+            #  W1817 (P5.15 clause 8) - its agent's misses, beside its rates, in their own sentence
+            if key[0] not in missed:
+                missed[key[0]] = _rm.of_agent(key[0])
+            row["agent_misses"] = {k: missed[key[0]].get(k) for k in ("said", "count", "basis")}
         rows.append(row)
     tools = sorted({str(r.get("tool")) for r in recs if r.get("tool")})
     return {"records": rows, "total": len(rows), "counted": sum(1 for r in rows if r["counts"]),
             "tools": {t: _rt.review_statement(t)["label"] for t in tools},
             "credential_basis": _rt.NOT_VERIFIED,
+            #  W1817 (P5.15 clause 7) - the money discipline's ceiling, said with the review cell's records
+            "money_readiness": _money_rungs(),
             "basis": ("every stored record, each judged now by the rule of the tier it claims; a signature that "
                       "has lapsed since it was entered no longer counts")}
+
+
+def _money_rungs() -> str:
+    from agentic_core.api.review_options import MONEY_RUNGS
+    return MONEY_RUNGS
 
 
 #  W1759 (P5.15; FU-1819, FU-1898) - WORKSTATION'S CARE REVIEWER REVIEWS A CARE TOOL'S ANSWERS, through an

@@ -91,7 +91,8 @@
    "care_risk_assess": "Signed by a qualified person"
   },
   "credential_basis": "this platform does not verify a person's credential; it records what the person stated",
-  "basis": "every stored record, each judged now by the rule of the tier it claims; a signature that has lapsed since it was entered no longer counts"
+  "basis": "every stored record, each judged now by the rule of the tier it claims; a signature that has lapsed since it was entered no longer counts",
+  "money_readiness": "Money readiness has three rungs: virtual (simulated WST only), on paper (an entity's records, invoices and books, P5.9), and a payment provider's test mode. Its reviews stop at the second rung, on paper. The third, a payment provider's test mode, waits behind the real-money boundary (P4.6) and the compliance review before it, and no review here reaches a payment path."
  },
  "records_after_run": {
   "records": [
@@ -295,6 +296,7 @@
    "care_risk_assess": "Signed by a qualified person"
   },
   "credential_basis": "this platform does not verify a person's credential; it records what the person stated",
-  "basis": "every stored record, each judged now by the rule of the tier it claims; a signature that has lapsed since it was entered no longer counts"
+  "basis": "every stored record, each judged now by the rule of the tier it claims; a signature that has lapsed since it was entered no longer counts",
+  "money_readiness": "Money readiness has three rungs: virtual (simulated WST only), on paper (an entity's records, invoices and books, P5.9), and a payment provider's test mode. Its reviews stop at the second rung, on paper. The third, a payment provider's test mode, waits behind the real-money boundary (P4.6) and the compliance review before it, and no review here reaches a payment path."
  }
 }

@@ -568,8 +568,10 @@
    "domain": "Care",
    "subject": "An emergency, a mental-health crisis, a serious deterioration",
    "nation": "England",
-   "state": "nothing_built",
-   "today": "nothing here serves this subject"
+   "state": "route_only",
+   "today": "Care's three urgent situations (someone seriously ill or injured, a mental health crisis, someone getting worse) are the first key of every Care answer and drawn first on the Care page, each step quoted from its NHS website page for England, typed and never composed; the pages for Wales, Scotland and Northern Ireland are not read, and each answer says so (W1816)",
+   "route": "nhs-when-to-call-999",
+   "guarded_by": "test_w1816_care_answers_carry_the_urgent_routes_first_from_the_one_list_and_compose_none"
   },
   {
    "id": "care-health-information",
@@ -586,7 +588,7 @@
    "subject": "Medication, capacity, consent, crisis and risk management in a plan",
    "nation": "England",
    "state": "excluded",
-   "today": "still asked for by the care-plan prompt until its round",
+   "today": "not composed: the care-plan prompt lists medicines, risks, consent and capacity and what to do in a crisis only as questions for a professional (care.py CLINICIAN_ONLY_SUBJECTS)",
    "excluded_by": "Owner ruling 2026-10-12 (care, 5 and 7): nothing only a clinician may write; no instrument added by a round"
   },
   {

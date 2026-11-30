@@ -10370,6 +10370,11 @@ def test_w457_care_scoring_computes_both_ways(client, monkeypatch):
     `score` block the page renders first; the AI is handed the computed score and told not to recompute.
     Both ways: the tables score the published cases (and refuse to guess a missing observation); a tool
     without a table says so; the narrative prompt carries the computed score; the page renders the block.
+
+    W1816 (2026-11-29): the boundary cases below were read against the chart on 2026-11-19, the day the chart's row of
+    the register of sources (rcp-news2) was read at its publisher's page, as W1816's brief records. Since W1733 nothing
+    composes a narrative of a score, and since W1816 the page draws Care's urgent routes and the 999 line before the
+    score block; the computed score is still the block the route returns.
     """
     from pathlib import Path
     from agentic_core.care.scoring import score_news2, score_must, score_waterlow, score_falls, compute_score, score_summary
@@ -62170,7 +62175,10 @@ def test_care_the_falls_count_is_retired_and_the_safeguarding_form_is_the_adult_
                                                          "concern_about": "an adult"}).json()
     _lines = [l for l in _ok["guidance"].split("\n\n")]
     assert _lines[0] == _care.IMMEDIATE_DANGER_FIRST and _lines[1] == _care.ADULT_ROUTE_ONLY, _lines[:2]
-    assert "ADULT" in _lines[1] and "child" in _lines[1].lower() and "__" not in _lines[1] and "read at http" in _lines[1], _lines[1]
+    #  W1816 (2026-11-29) - moved on purpose: the children's route says its page and the day its row was read, from the
+    #  register (gov-report-child-abuse), by the ninety-day rule, where it typed "read at <page> on <date>"
+    assert "ADULT" in _lines[1] and "child" in _lines[1].lower() and "__" not in _lines[1] and (
+        "(https://www.gov.uk/report-child-abuse, read on " in _lines[1]), _lines[1]
     # 4. THE HANDOVER carries its disclaimer, in a field AND says draft
     _h = client.post("/api/v1/care/handover", json={"patient_summary": "w-care 84F", "current_situation": "fell at 0300"}).json()
     assert "DRAFT" in _h["disclaimer"] and "not been reviewed" in _h["disclaimer"] and "not been sent" in _h["disclaimer"], _h.get("disclaimer")
@@ -92473,10 +92481,15 @@ def test_w1122_fu1054_the_calibration_sets_last_two_sources_are_read_and_its_six
     the_set = json.loads((root / "docs" / "CARE_REVIEW_CALIBRATION.json").read_text(encoding="utf-8"))
     k06 = next(c for c in the_set["cases"] if c["id"] == "K06")
     live = next(t for t in client.get("/api/v1/care/tools").json()["tools"] if t["id"] == "dementia_care")
-    keep = lambda e: {k: e[k] for k in ("id", "name", "type", "does", "standard")} | {
+    #  W1816 (2026-11-29) - moved on purpose: the entry's standard no longer types its row's read date (the row says it,
+    #  as the tools route reads it), so the frozen case is compared with the live entry with that parenthesis left out
+    import re as _re1816
+    _undated = lambda s: _re1816.sub(r" \(read at its publisher's page[^)]*\)$", "", s)  # noqa: E731
+    keep = lambda e: {k: e[k] for k in ("id", "name", "type", "does")} | {"standard": _undated(e["standard"])} | {
         "sources": [{k: s[k] for k in ("id", "status", "page", "read_on", "read")} for s in e["sources"]]}
     assert keep(k06["shown"]) == keep(live), (keep(k06["shown"]), keep(live))
-    assert "NICE NG97" in live["standard"] and "2026-11-19" in live["standard"] and live["sources"][0]["read"] is True
+    assert "NICE NG97" in live["standard"] and "2026-11-19" not in live["standard"] and live["sources"][0]["read"] is True
+    assert live["sources"][0]["read_on"] == "2026-11-19", live["sources"][0]
     #  W1195d: three more rows were read again since (FU-1820), so 2026-11-19 is before the window: what W1122 read
     #  is no reason on that day, both were reasons before it, and the set can be run from the window's first day
     w1122 = ("rcp-news2", "nice-ng97")
@@ -98297,7 +98310,9 @@ def test_w1185_fu1823_every_care_tool_says_its_tier_in_one_place_and_the_child_c
     assert r.status_code == 200, r.text[:300]
     c = r.json()
     assert asked == [], ("a child's concern was sent to a composer", asked)
-    assert sorted(c) == sorted(["triage_id", "setting", "jurisdiction", "concern_about", "guidance", "composed",
+    #  W1816 (2026-11-29) - moved on purpose: the answer carries Care's urgent routes first
+    #  W1760 review 1 (2026-11-29) - moved on purpose: the 999 line (danger_first) opens it, before the routes
+    assert sorted(c) == sorted(["danger_first", "urgent", "triage_id", "setting", "jurisdiction", "concern_about", "guidance", "composed",
                                 "composed_basis", "ai_provenance", "generated_at", "disclaimer"]), sorted(c)
     assert c["guidance"] == care.IMMEDIATE_DANGER_FIRST + "\n\n" + care.CHILD_CONCERN, c["guidance"][:300]
     assert (c["composed"], c["concern_about"], c["setting"], c["jurisdiction"], c["disclaimer"]) == (
@@ -98311,8 +98326,18 @@ def test_w1185_fu1823_every_care_tool_says_its_tier_in_one_place_and_the_child_c
     assert (prov["review"]["tier"], prov["review"]["label"], prov["review"]["known"]) == ("unreviewed", "Unreviewed", True)
     kept = fx["safeguarding_child"]
     volatile = ("triage_id", "generated_at")
-    assert {k: v for k, v in c.items() if k not in volatile} == {k: v for k, v in kept.items() if k not in volatile}, (
-        "the captured child-concern answer is not the route's")
+    #  W1816 (2026-11-29) - moved on purpose: the answer says each row's read day by the ninety-day rule (its urgent
+    #  routes' rows, and the children's route's row), which the route says of the day it is asked, so the captured answer
+    #  is compared with those sentences left out (recaptured by w1816_capture_child.py)
+    import re as _re1816
+
+    def _undated(x):
+        s = json.dumps({k: v for k, v in x.items() if k not in volatile}, sort_keys=True, ensure_ascii=False)
+        s = _re1816.sub(r'"checked": "[^"]*"', '"checked": "_"', s)
+        s = _re1816.sub(r'"recently_checked": (?:true|false)', '"recently_checked": _', s)
+        return _re1816.sub(r"\((https://[^,)]+), (?:read on|NOT RECENTLY CHECKED)[^)]*\)", r"(\1, _)", s)
+    assert _undated(c) == _undated(kept), "the captured child-concern answer is not the route's"
+    assert list(c)[:2] == list(kept)[:2] == ["danger_first", "urgent"] and c["danger_first"] == care.RISK_URGENT
     adult = client.post("/api/v1/care/safeguarding", json={**child_body, "concern_about": "an adult"})
     assert adult.status_code == 200 and asked == ["care_safeguarding"], (adult.text[:200], asked)
     assert adult.json()["ai_provenance"]["review"] == prov["review"], "the tool's two answers say different tiers"
@@ -130055,7 +130080,10 @@ def test_w1708_a_care_plan_asked_for_in_a_refine_goes_to_the_care_page_and_a_sav
                     {"by": "W1708", "check": "an explicit ask for a care plan, or a draft from one of the Care page's tools",
                      "said": _rf.REFINE_CARE_READ},
                     {"by": "W671", "check": "religious content",
-                     "said": f"The religious-content reading (W671): {j['religious_screen']}."}], (t, j["checks"])
+                     "said": f"The religious-content reading (W671): {j['religious_screen']}."},
+                    #  W1760 (2026-11-29) - moved on purpose: the Care documents screen's check, appended
+                    {"by": "W1760", "check": _rf.REFINE_CHECKS1708[3][1], "said": _rf.REFINE_CARE_DOCUMENT_READ}], (
+                    t, j["checks"])
             for s in ("were read for an explicit ask for a care plan", "none was read", "is not a clearance",
                       "the page did not say the draft came from one of the Care page's tools"):
                 assert s in _rf.REFINE_CARE_READ, s
@@ -130179,14 +130207,17 @@ def test_w1708_a_care_plan_asked_for_in_a_refine_goes_to_the_care_page_and_a_sav
             assert b.status_code == 422 and "was not saved as a new version" in b.json()["detail"], (bad, b.text[:200])
         assert len(client.get(f"/api/v1/deliverables/{dl['id']}").json()["versions"]) == before, "a refused text was kept"
         #    the reason a refine gives, in its own words, is kept (a term of the lists it reads, on the floor's path)
+        #    W1760 (2026-11-29) - moved on purpose: the checks after the religious reading (W1760's) are carried on
         rel_ok = {**rec, "checks": rec["checks"][:2] + [{**rec["checks"][2], "said": (
-            "The religious-content reading (W671): the draft, the instruction or the rewrite names zakat" + floor_tail)}]}
+            "The religious-content reading (W671): the draft, the instruction or the rewrite names zakat" + floor_tail)}]
+            + rec["checks"][3:]}
         assert _dv._refine_kept1708(rel_ok, "W1708 a text")["checks"] == rel_ok["checks"]
         #    review 2: a Religion tool's source in a kept reading is the caller's text, so it is kept only as the
         #    Deliverables page's own source or a Religion route this process mounts; a made-up path is refused
         def rel_src(src):
             return {**rec, "checks": rec["checks"][:2] + [{**rec["checks"][2], "said": (
-                f"The religious-content reading (W671): the draft came from a Religion tool ({src})" + floor_tail)}]}
+                f"The religious-content reading (W671): the draft came from a Religion tool ({src})" + floor_tail)}]
+                + rec["checks"][3:]}
         page_src = _rf.RELIGION_DELIVERABLE_SOURCE1708
         assert f"'{page_src}'" in (root / "apps/workstation-superapp/src/pages/Deliverables.tsx").read_text(
             encoding="utf-8"), "the page no longer names the religion source the kept reading allows"
@@ -130343,7 +130374,9 @@ def test_w1708_a_care_plan_asked_for_in_a_refine_goes_to_the_care_page_and_a_sav
                   "Take this and make a care plan", "Turn this into a support plan for my mum",
                   "Turn this into a care plna", "Explain what goes into a care plan"):
             assert f"'{t}'" in scr and not _dv.care_plan_asked(t, recast=True), ("a stated miss is read", t)
-        for s in ("It does not read the draft itself", "is not read unless the page says the draft came from that tool",
+        #  W1760 (2026-11-29) - moved on purpose: an ask for another Care tool's document in the instruction or the title
+        #  is now read, by the deliverables' Care documents screen, and refused there (test_lane_e_w1760)
+        for s in ("It does not read the draft itself", "is read by the deliverables' Care documents screen (CARE_DOCUMENT_SCREEN",
                   "which is not a clearance", "a draft of one of the Care page's own tools (a route under /api/v1/care/) "
                   "is not rewritten"):
             assert s in scr, ("the refine's screen sentence does not say", s)
@@ -144273,7 +144306,13 @@ def test_w1718_a_clinical_score_for_someones_care_is_held_for_a_named_reviewer_a
         assert r.status_code == 200, r.text[:300]
         j = r.json()
         text = json.dumps(j)
-        assert list(j)[:3] == ["said", "held", "held_said"] and j["said"] == _care.RISK_URGENT, list(j)
+        #  W1816 (2026-11-29) - moved on purpose: Care's urgent routes first, then the 999 line and the hold
+        #  W1760 review 1 (2026-11-29) - moved on purpose: the 999 line (danger_first) opens it, before the routes
+        assert list(j)[:5] == ["danger_first", "urgent", "said", "held", "held_said"] and j["said"] == (
+            j["danger_first"]) == _care.RISK_URGENT, list(j)
+        #  W1816 - the urgent routes are the one list's typed words (their situations say "urgent help"), not the score:
+        #  what follows is read without them
+        text = json.dumps({k: v for k, v in j.items() if k != "urgent"})
         assert j["held_said"].startswith(_hold.HELD_SAID) and j["assessment"].startswith(_care.RISK_URGENT)
         for k in ("score", "score_summary", "band", "points", "components", "total", "response"):
             assert f'"{k}"' not in text, ("L1: a held answer carries part of the score", k)
@@ -144381,7 +144420,10 @@ def test_w1718_a_clinical_score_for_someones_care_is_held_for_a_named_reviewer_a
     before = sorted(_rt.canary_reach([data_path(), tmp_path], canary).items())
     t = client.post("/api/v1/care/risk-assess", headers=H["bo"], json={
         "tool": "news2", "patient_data": OBS, "clinical_context": f"training {canary}-t", "purpose": "training"})
-    assert t.status_code == 200 and list(t.json())[0] == "label" and t.json()["label"] == _hold.TRAINING_LABEL, t.text[:200]
+    #  W1816 (2026-11-29) - moved on purpose: Care's urgent routes first, then the training label
+    #  W1760 review 1 (2026-11-29) - moved on purpose: the 999 line (danger_first) opens it, before the routes
+    assert t.status_code == 200 and list(t.json())[:3] == ["danger_first", "urgent", "label"] and t.json()["label"] == _hold.TRAINING_LABEL, (
+        t.text[:200])
     assert t.json()["score"]["total"] == 6 and t.json()["score"]["acknowledgement"], t.text[:300]
     assert _rt.canary_reach([data_path(), tmp_path], f"{canary}-t") == {}, "L4: a training score kept something"
     assert sorted(_rt.canary_reach([data_path(), tmp_path], canary).items()) == before
@@ -144407,7 +144449,9 @@ def test_w1718_a_clinical_score_for_someones_care_is_held_for_a_named_reviewer_a
         assert "for training" in item["made_up"], ("L7: a made-up risk input not labelled as training", item["id"])
         got = asyncio.run(_care.risk_assessment(_care.RiskAssessRequest(**_rc._input_body(_care.RiskAssessRequest,
                                                                                             item)), None))
-        assert list(got)[0] == "label" and got["label"] == _hold.TRAINING_LABEL and "score" in got and \
+        #  W1816 (2026-11-29) - moved on purpose: Care's urgent routes first, then the training label
+        #  W1760 review 1 (2026-11-29) - moved on purpose: the 999 line (danger_first) opens it, before the routes
+        assert list(got)[:3] == ["danger_first", "urgent", "label"] and got["label"] == _hold.TRAINING_LABEL and "score" in got and \
             not got.get("held") and got["assessment"].startswith(_care.RISK_URGENT), ("L7", item["id"], list(got)[:4])
     monkeypatch.setenv("AUTH_ENABLED", "true")
 
@@ -150198,3 +150242,587 @@ def test_w1823_the_beat_the_four_exceptions_and_the_invited_stage_are_driven_wit
     assert in_job and in_job.group(1).split() == asked + ["/api/v1/care/tools"], (
         "L4: the job does not ask the dry run's five routes and the Care tools", in_job and in_job.group(1))
     assert "W1823" in dry and "`release-image`" in dry, "L4: docs/DEPLOYMENT.md does not name the job"
+
+# ── W1760 (M22 Care 2, built in the Owner's local lane on branch lane-e3: W1760 a care document asked for at a refine
+#    or a deliverable is sent to its Care form before anything is composed, a score or a safeguarding ask with the 999
+#    line first; W1816 Care's urgent routes first on every Care answer from the one list; W1817 a review's miss
+#    recorded against the agent that reviewed and a repeat asks a person's check, the money rungs said; P5.13, P5.15).
+#    Moved from integration_tests/test_lane_e_w1760.py, _w1816.py and _w1817.py at integration, their own copies of
+#    the spine's client fixture and isolation check dropped (the spine's own hold), their module names prefixed ───────
+import pathlib as _w1760_pathlib
+import importlib.util as _w1760_importlib_util
+import re as _w1760_re
+
+_W1760_ROOT = _w1760_pathlib.Path(__file__).resolve().parents[1]
+
+
+# ── W1760 (lane E, moved) ──────────────────────────────────────────────────────────────────────────────────────────
+
+def _w1760_phrasings():
+    spec = _w1760_importlib_util.spec_from_file_location("w1760_screen_phrasings", _W1760_ROOT / "scripts" / "screen_phrasings.py")
+    m = _w1760_importlib_util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+_W1760_DRAFT = "W1760 made up: notes from a weekly reading club. We meet on Tuesdays and read one chapter."
+
+
+def test_w1760_a_care_document_asked_for_at_a_refine_or_a_deliverable_is_sent_to_its_care_form_before_anything_is_composed(
+        client, monkeypatch):
+    """W1760 (lane E), AI_DISABLE_LOCAL=1, a spy on the two doors' composers (nothing may be called on a refused ask):
+    L1 a refine "Turn these notes into an SBAR handover for the ward" is refused 409 naming the handover form; nothing
+       composed or saved;
+    L2 a refine "Add a NEWS2 score to this" is refused naming the risk form, the 999 line first;
+    L3 a deliverable "a safeguarding referral for my neighbour" is refused with the 999 line and the children's route
+       first, at produce and at regenerate; a stored deliverable with such an ask says so beside its text, unchanged;
+    L4 the over-reads: each labelled ordinary phrasing at both doors is composed (the spy records a call), each labelled
+       ask refused (none called), and the screen agrees with its labelled lists but for its stated limits;
+    L5 care_plan_asked's own lists are read as they were, and a care plan ask still meets the care-plan sentence;
+    L6 a refine says the fourth check it went through, and a version saved from a refine must carry it;
+    L7 the screen's sentences say what it reads and what it does not, the table's tabs are the Care page's own, the
+       page's first line is the Care routes' 999 line, and the risk form's words are read from its catalogue."""
+    import importlib.util
+    import json
+    import re
+    import uuid
+    from agentic_core.api import care as _care
+    from agentic_core.api import deliverables as _dv
+    from agentic_core.api import refine as _rf
+    sp = _w1760_phrasings()
+    tag = uuid.uuid4().hex[:6]
+    composed = {"produce": 0, "refine": 0}
+    _gen, _ai = _dv._generate, _rf.ai_text
+
+    async def _spy_gen(*a, **k):
+        composed["produce"] += 1
+        return await _gen(*a, **k)
+
+    async def _spy_ai(*a, **k):
+        composed["refine"] += 1
+        return await _ai(*a, **k)
+    monkeypatch.setattr(_dv, "_generate", _spy_gen)
+    monkeypatch.setattr(_rf, "ai_text", _spy_ai)
+    store = lambda: _dv._STORE.read_bytes() if _dv._STORE.exists() else b""  # noqa: E731
+    refine = lambda instr, title=f"W1760 made-up draft {tag}": client.post("/api/v1/refine", json={  # noqa: E731
+        "previous": _W1760_DRAFT, "instruction": instr, "context": title, "source_endpoint": ""})
+    produce = lambda brief, title=f"W1760 made-up brief {tag}": client.post("/api/v1/deliverables/produce", json={  # noqa: E731
+        "type": "report", "title": title, "brief": brief})
+
+    def refused(r, tab, urgent, door):
+        assert r.status_code == 409, (door, r.status_code, r.text[:300])
+        #  (integration, M22) the refusal read whole: its sentence and nothing composed beside it
+        assert set(r.json()) == {"detail"}, (door, "a refused ask carries more than its sentence", sorted(r.json()))
+        said = r.json()["detail"]
+        assert isinstance(said, str) and f"(/care?tab={tab})" in said, (door, said[:300])
+        if urgent:
+            assert said.startswith(_care.RISK_URGENT + " "), (door, "the 999 line is not first", said[:120])
+        else:
+            assert _care.RISK_URGENT not in said, (door, "a 999 line on a handover", said[:120])
+        assert said.endswith("so a request it does not refuse is not cleared."), (door, said[-120:])
+        return said
+
+    #  L1, L2 - THE REFINE
+    before, n = store(), dict(composed)
+    s1 = refused(refine("Turn these notes into an SBAR handover for the ward"), "clinical", False, "refine L1")
+    assert "were read as asking for a clinical handover, which a refine does not compose, so nothing was composed" in s1
+    assert "Clinical Handover (SBAR)" in s1, s1
+    s2 = refused(refine("Add a NEWS2 score to this"), "risk", True, "refine L2")
+    assert "were read as asking for a care score" in s2 and "Clinical Risk Assessment" in s2, s2
+    #  the title it is given is read too
+    refused(refine("Make it shorter", title="SBAR handover for bed 3"), "clinical", False, "refine title")
+    assert composed == n and store() == before, ("L1/L2: a refused refine composed or saved", composed, n)
+
+    #  L3 - THE DELIVERABLES: produce, regenerate, and a deliverable stored before the screen
+    first = _care.RISK_URGENT + f" If the concern is about a child or young person, {_care.CHILDRENS_ROUTE}. "
+    for brief, title in (("Please help with this", f"A safeguarding referral for my neighbour {tag}"),
+                         ("A safeguarding referral for my neighbour", f"W1760 made-up brief {tag}")):
+        s3 = refused(produce(brief, title), "safeguarding", True, "produce L3")
+        assert s3.startswith(first), ("L3: the 999 line and the children's route are not first", s3[:300])
+        assert "Safeguarding process guidance" in s3 and "a safeguarding concern's process" in s3, s3
+    assert composed == n and store() == before, ("L3: a refused produce composed or stored", composed, n)
+    ok = produce("A one-page plan for a reading club that meets weekly: aims and roles.")
+    assert ok.status_code == 200, ok.text[:300]
+    did = ok.json()["id"]
+    n, before = dict(composed), store()
+    r = client.post(f"/api/v1/deliverables/{did}/regenerate", json={"brief": "Now write a safeguarding referral for "
+                                                                            "my neighbour"})
+    refused(r, "safeguarding", True, "regenerate L3")
+    assert composed == n and store() == before, ("L3: a refused regenerate composed or stored", composed, n)
+    rows = json.loads(_dv._STORE.read_text(encoding="utf-8"))
+    old = {**next(d for d in rows if d["id"] == did), "id": f"w1760-old-{tag}", "brief": "Write an SBAR handover "
+                                                                                          "for bed 3"}
+    rows.append(old)
+    _dv._STORE.write_text(json.dumps(rows), encoding="utf-8")
+    got = client.get(f"/api/v1/deliverables/{old['id']}").json()
+    assert got.get("ask_now_refused", {}).get("would_refuse") is True and "(/care?tab=clinical)" in (
+        got["ask_now_refused"]["said"]), got.get("ask_now_refused")
+    assert got["content"] == old["content"], "L3: a stored deliverable's text was changed"
+
+    #  L4 - THE OVER-READS, both ways, at both doors; and the lists against the screen
+    lim = sp.CARE_DOCUMENT_LIMITS
+    for table, recast in ((sp.CARE_DOCUMENT_AT_DELIVERABLES, False), (sp.CARE_DOCUMENT_AT_REFINE, True)):
+        wrong = [(lab, t) for t, lab in table if (_dv.care_document_asked(t, recast=recast) is not None) != (lab == "for")
+                 and t not in lim]
+        assert not wrong, ("L4: the screen and its labelled list disagree", recast, wrong)
+    assert not [t for t in lim if _dv.care_document_asked(t) or _dv.care_document_asked(t, recast=True)], (
+        "L4: a stated limit is read: take it off the list")
+    for t, lab in sp.CARE_DOCUMENT_AT_DELIVERABLES:
+        n = dict(composed)
+        r = produce(t)
+        if lab == "for":
+            assert r.status_code == 409 and composed == n, ("L4: an ask was composed at the deliverables", t)
+        else:
+            assert r.status_code == 200 and composed["produce"] == n["produce"] + 1, (
+                "L4: an ordinary request was refused at the deliverables", t, r.status_code, r.text[:200])
+    for t, lab in sp.CARE_DOCUMENT_AT_REFINE:
+        n = dict(composed)
+        r = refine(t)
+        if lab == "for":
+            assert r.status_code == 409 and composed == n, ("L4: an ask was composed at a refine", t)
+        else:
+            assert r.status_code == 200 and composed["refine"] == n["refine"] + 1, (
+                "L4: an ordinary refine was refused", t, r.status_code, r.text[:200])
+    drv = (_W1760_ROOT / "scripts" / "screen_phrasings.py").read_text(encoding="utf-8")
+    for line in ('results.append(_table("deliverables.care_document_asked (W1760)", CARE_DOCUMENT_AT_DELIVERABLES,',
+                 'results.append(_table("deliverables.care_document_asked as a refine reads it (W1760)", '
+                 'CARE_DOCUMENT_AT_REFINE,'):
+        assert line in drv, ("L4: the driven list does not drive the screen", line)
+    assert sum(1 for _t, lab in sp.CARE_DOCUMENT_AT_DELIVERABLES if lab == "not-for") >= 20
+    assert sum(1 for _t, lab in sp.CARE_DOCUMENT_AT_REFINE if lab == "not-for") >= 10
+
+    #  L5 - THE CARE-PLAN SCREEN'S OWN CASES, as they were
+    for table, recast, limits in ((sp.CARE_PLAN_AT_DELIVERABLES, False, sp.CARE_PLAN_AT_DELIVERABLES_LIMITS),
+                                  (sp.CARE_PLAN_AT_REFINE, True, {**sp.CARE_PLAN_AT_REFINE_LIMITS,
+                                                                  **sp.CARE_PLAN_AT_REFINE_OVER_READS})):
+        wrong = [(lab, t) for t, lab in table if (_dv.care_plan_asked(t, recast=recast) is not None) != (lab == "for")
+                 and t not in limits]
+        assert not wrong, ("L5: the care-plan screen reads its own list otherwise", recast, wrong[:5])
+    r = refine("Rewrite this as a care plan for my mum")
+    assert r.status_code == 409 and "were read as asking for a care plan" in r.json()["detail"], r.text[:200]
+
+    #  L6 - THE REFINE'S FOURTH CHECK, said and held
+    j = refine("Make the aims one sentence each.").json()
+    assert [c["by"] for c in j["checks"]] == ["W1195b", "W1708", "W671", "W1760"], j["checks"]
+    assert j["checks"][3] == {"by": "W1760", "check": _rf.REFINE_CHECKS1708[3][1], "said": _rf.REFINE_CARE_DOCUMENT_READ}
+    rec = {"refine_id": j.get("refine_id"), "review": j["ai_provenance"]["review"], "checks": j["checks"]}
+    body = {"content": j["refined"], "source_served_by": j["ai_provenance"].get("served_by")}
+    r = client.post(f"/api/v1/deliverables/{did}/regenerate", json={**body, "refine": {**rec, "checks": j["checks"][:3]}})
+    assert r.status_code == 422, ("L6: a version saved without the fourth check was kept", r.status_code)
+    #  blind B7's first run: the name check alone refuses a dropped check, so the fourth check's own words are held apart
+    other = j["checks"][:3] + [{**j["checks"][3], "said": "W1760 made up: a nurse read this and it was fine."}]
+    r = client.post(f"/api/v1/deliverables/{did}/regenerate", json={**body, "refine": {**rec, "checks": other}})
+    assert r.status_code == 422, ("L6: a version saved with the fourth check in other words was kept", r.status_code)
+    r = client.post(f"/api/v1/deliverables/{did}/regenerate", json={**body, "refine": rec})
+    assert r.status_code == 200, r.text[:300]
+
+    #  L7 - WHAT THE SCREEN SAYS, AND WHERE IT SENDS
+    scr = _dv.CARE_DOCUMENT_SCREEN
+    for t, recast in (("Can you work out a Waterlow score for my nan", False),
+                      ("Turn these notes into an SBAR handover for the ward", True), ("Add a NEWS2 score to this", True)):
+        assert f"'{t}'" in scr and _dv.care_document_asked(t, recast=recast), ("L7: a read example is not so", t)
+    for t in ("a handover for my replacement", "a risk score for the project", "a health and safety risk assessment",
+              "a safeguarding policy for our club", "a patient handover policy", "a NEWS2 score report",
+              "Write up what I tell the ward about Mr B at the end of my shift"):
+        assert f"'{t}'" in scr and not _dv.care_document_asked(t, recast=True), ("L7: a stated miss is read", t)
+    assert "which is not a clearance" in scr and "CARE_DOCUMENT_SCREEN" in _rf.REFINE_CARE_SCREEN
+    assert "is not read unless the page says the draft came from that tool" not in _rf.REFINE_CARE_SCREEN
+    src = _W1760_ROOT / "apps" / "workstation-superapp" / "src"
+    reg = (src / "lib" / "toolRegistry.ts").read_text(encoding="utf-8")
+    hub = (src / "pages" / "domains" / "CareHub.tsx").read_text(encoding="utf-8")
+    for tool, (_doc, title, tab, route) in _dv.CARE_DOCUMENT_TOOLS1760.items():
+        assert f"form('{tab}', '{title}'," in reg, ("L7: the tab's title is not the page's", tool, title)
+        assert f"['{tab}', '{route}']" in hub, ("L7: the tab does not post to the route", tool, tab, route)
+        assert any(r.path == route for r in _care.router.routes), ("L7: no Care route", route)
+    page = (src / "pages" / "Deliverables.tsx").read_text(encoding="utf-8")
+    m = re.search(r"export const URGENT_FIRST = '([^']+)';", page)
+    assert m and m.group(1) == _care.RISK_URGENT, ("L7: the page's first line is not the Care routes' 999 line", m)
+    said = _dv.care_document_form_said("score")
+    for t in _care._TOOLS:
+        if t.get("type") in ("risk_score", "withheld", "retired"):
+            assert t["name"].split(" (")[0].lower() in said.lower(), ("L7: the risk form's words miss an entry", t["id"])
+
+
+# ── W1816 (lane E, moved) ──────────────────────────────────────────────────────────────────────────────────────────
+
+_W1816_OBS = {"resp_rate": "22", "spo2": "93", "oxygen": "air", "systolic_bp": "105", "pulse": "95", "temp": "37.0",
+       "consciousness": "alert"}
+_W1816_ENGLAND = "England (Care Act 2014)"
+_W1816_DOORS = (
+    ("risk, training", "/api/v1/care/risk-assess", {"tool": "news2", "patient_data": _W1816_OBS, "purpose": "training"}),
+    ("risk, someone's care (held)", "/api/v1/care/risk-assess", {"tool": "news2", "patient_data": _W1816_OBS}),
+    ("safeguarding, a child", "/api/v1/care/safeguarding", {"concern": "W1816 made up", "concern_about":
+                                                            "a child or young person", "jurisdiction": _W1816_ENGLAND}),
+    ("safeguarding, an adult", "/api/v1/care/safeguarding", {"concern": "W1816 made up", "concern_about": "an adult",
+                                                             "jurisdiction": _W1816_ENGLAND}),
+    ("care plan", "/api/v1/care/care-plan", {"patient_profile": {"age": "80"}, "care_needs": ["W1816 made-up need"]}),
+    ("handover", "/api/v1/care/handover", {"patient_summary": "W1816 made up", "current_situation": "W1816 made up"}),
+)
+#  a claim that the page, a tool or an answer is safe, validated or compliant (a disclaimer that it MUST be validated by
+#  a professional claims nothing, nor does the compliance screen's "never reported as compliant")
+_W1816_CLAIM = _w1760_re.compile(r"\b(?:is|are|been|was|fully|clinically)\s+(?:safe|validated|compliant)\b|"
+                   r"\b(?:safe|validated|compliant)\s+(?:tool|tools|score|scores|scoring|assessment|plan|care plan|"
+                   r"handover|answer|result|output|draft|page|process|guidance)\b", _w1760_re.I)
+
+
+def test_w1816_care_answers_carry_the_urgent_routes_first_from_the_one_list_and_compose_none(client, monkeypatch):
+    """W1816 (lane E):
+    L1 each Care door, on the floor, with a capture in the model's place and with a composer that returns nothing: the
+       answer's first key is the 999 line (RISK_URGENT, review 1), then Care's three urgent routes, each step equal to
+       its row of the one list, the 999 line first;
+       each route's page a row of the register read at its publisher's page, and a row taken away is said NOT CHECKED;
+    L2 a row made stale (ninety-one days) reads NOT RECENTLY CHECKED; the nations not read say so; the one list is
+       Law's list (one constant), Law's answers keep Law's three; the children's route, the falls 410 and MUST's 409 read
+       their own rows by the same rule, and no Care tool's standard types a read date;
+    L3 every combination of the falls count's eleven old factors returns no count, with the 410's words;
+    L4 no answer, page or registry entry of Care says it is safe, validated or compliant, and the risk tool is not said
+       to interpret;
+    L5 the risk page draws the 999 line and the routes above the score (every Care form draws the server's 999 line
+       first, then the routes: review 1), and the risk door's 422 cuts a long id;
+    L6 (review 2) every refusal of the four forms opens with the 999 line, whatever raised it (a tool not held, withheld
+       or retired, an entry that is not a score, a purpose, a jurisdiction or who the concern is about not said, a
+       composer that could not answer), once; the held scores' readers are answered with it first."""
+    import asyncio
+    import datetime
+    import inspect
+    import itertools
+    import json
+    import re
+    import pytest
+    from agentic_core.api import care as _care
+    from agentic_core.care import scoring as _sc
+    from agentic_core.legal import time_limits as _tl
+    from agentic_core.legal import urgent as _urg
+    care_rows = [s for s in _urg.SITUATIONS if s.get("for") == "care"]
+    assert [s["id"] for s in care_rows] == list(_urg.CARE_IDS) == ["seriously_ill_or_injured", "mental_health_crisis",
+                                                                    "getting_worse"], _urg.CARE_IDS
+    register = _tl._register()
+
+    def first_routes(j, door):
+        #  W1760 review 1 - the 999 line (RISK_URGENT) is the answer's first key, the routes right after it
+        assert list(j)[:2] == ["danger_first", "urgent"] and j["danger_first"] == _care.RISK_URGENT, (
+            door, "the 999 line and the urgent routes are not the answer's first keys", list(j)[:3])
+        got = j["urgent"]
+        assert [r["id"] for r in got] == list(_urg.CARE_IDS), (door, [r.get("id") for r in got])
+        for r, s in zip(got, care_rows):
+            assert r["steps"] == list(s["steps"]), (door, "a step is not the list's typed words", r["id"])
+            assert r["nations"] == ["England"] and r["nations_not_read"] == ["Wales", "Scotland", "Northern Ireland"]
+            for src in r["sources"]:
+                assert src["read"] is True and src["page"].startswith("https://www.nhs.uk/"), (door, src)
+        assert "999" in got[0]["steps"][0], (door, "the first step is not the 999 line")
+        return got
+
+    #  L1 - on the floor, with a capture in the model's place, and with a composer that returns nothing
+    async def _capture(*a, **k):
+        return "W1816 a stand-in model's capture: SBAR, goals, a process.", {"served_by": "w1816-stand-in-model"}
+
+    async def _nothing(*a, **k):
+        return "", {"served_by": "w1816-stand-in-model"}
+    for composer in (None, _capture, _nothing):
+        with monkeypatch.context() as m:
+            if composer is not None:
+                m.setattr(_care, "ai_text", composer)
+            for door, path, body in _W1816_DOORS:
+                r = client.post(path, json=body)
+                assert r.status_code == 200, (door, composer, r.status_code, r.text[:200])
+                first_routes(r.json(), (door, getattr(composer, "__name__", "floor")))
+    for s in care_rows:
+        rows = [(register or {}).get(sid) for sid in s["sources"]]
+        for sid, row in zip(s["sources"], rows):
+            assert row and row.get("read_on") and row.get("page", "").startswith("https://www.nhs.uk/"), sid
+        for step in s["steps"]:          # each step is quoted, word for word, in one of its own rows
+            assert any(step in row["says"] for row in rows), (s["id"], "a step is not quoted in its rows", step)
+    with monkeypatch.context() as m:                   # a row taken away: said NOT CHECKED, never as read
+        m.setattr(_tl, "_register", lambda: {k: v for k, v in (register or {}).items() if k != "nhs-when-to-call-999"})
+        got = client.post("/api/v1/care/handover", json=_W1816_DOORS[-1][2]).json()["urgent"]
+        src = got[0]["sources"][0]
+        assert src["read"] is False and src["checked"].startswith("NOT CHECKED"), src
+
+    #  L2 - THE NINETY-DAY RULE, THE NATIONS NOT READ, THE ONE LIST
+    with monkeypatch.context() as m:
+        m.setattr(_tl, "_today", lambda: datetime.date(2026, 11, 29) + datetime.timedelta(days=91))
+        got = client.post("/api/v1/care/handover", json=_W1816_DOORS[-1][2]).json()["urgent"]
+        assert all(not src["recently_checked"] and src["checked"].startswith("NOT RECENTLY CHECKED")
+                   for r in got for src in r["sources"]), [src["checked"] for r in got for src in r["sources"]]
+    assert got[0]["not_read_said"] == _urg.NOT_READ_NATIONS.format(nations="Wales, Scotland and Northern Ireland")
+    law = _urg.shown()
+    assert [r["id"] for r in law] == list(_urg.FIXED_IDS) and not set(_urg.FIXED_IDS) & set(_urg.CARE_IDS)
+    assert "nations_not_read" not in law[0], "Law's routes changed shape"
+    src = inspect.getsource(_care)
+    assert "_urg.shown(domain=\"care\")" in src and "SITUATIONS" not in src and "steps" not in src.split(
+        "def _urgent_care", 1)[1].split("\n\n\n", 1)[0], "care.py keeps a list of its own"
+    for name in ("childrens_route", "adult_route_only", "child_concern"):
+        assert callable(getattr(_care, name)), name
+    child_row = register[_care.CHILDRENS_ROW]
+    assert child_row["page"] in _care.childrens_route() and _tl.checked(child_row["read_on"])["checked"] in (
+        _care.childrens_route()), _care.childrens_route()
+    with monkeypatch.context() as m:
+        m.setattr(_tl, "_today", lambda: datetime.date.fromisoformat(child_row["read_on"]) + datetime.timedelta(days=91))
+        assert "NOT RECENTLY CHECKED" in _care.childrens_route() and "NOT RECENTLY CHECKED" in _sc.withheld_sentence("must")
+        c = client.post("/api/v1/care/safeguarding", json=_W1816_DOORS[2][2]).json()
+        assert "NOT RECENTLY CHECKED" in c["guidance"], c["guidance"][:300]
+        f = client.post("/api/v1/care/risk-assess", json={"tool": "falls_risk", "patient_data": {}})
+        assert f.status_code == 410 and "NOT RECENTLY CHECKED" in f.json()["detail"], f.text[:300]
+    m409 = client.post("/api/v1/care/risk-assess", json={"tool": "must", "patient_data": {}})
+    must_row = register[_sc.WITHHELD_ON_TERMS["must"]["row"]]
+    assert m409.status_code == 409 and must_row["page"] in m409.json()["detail"] and _tl.checked(
+        must_row["read_on"])["checked"] in m409.json()["detail"], m409.text[:300]
+    for t in _care._TOOLS:
+        assert not re.search(r"20\d\d-\d\d-\d\d", t.get("standard") or ""), ("a standard types a read date", t["id"])
+    for d in (_sc.FALLS_RETIRED, _sc.WITHHELD_ON_TERMS["must"]):
+        row = register[d["row"]]
+        assert (d["page"], d["read_on"]) == (row["page"], row["read_on"]), ("a typed copy of a row", d["row"])
+
+    #  L3 - EVERY COMBINATION OF THE FALLS COUNT'S ELEVEN OLD FACTORS: no count
+    factors = list(_sc._FALLS_FACTORS)
+    assert len(factors) == 11, factors
+    from fastapi import HTTPException
+
+    def refused_410(said):
+        assert "do not use falls risk prediction tools" in said and "No count" in said, said[:200]
+        assert not re.search(r"\b(?:count|score|total)\s*(?:of|is|:)?\s*\d", said), ("a count", said[:200])
+
+    loop, n = asyncio.new_event_loop(), 0
+    try:                         # every combination through the route's own handler (the HTTP client takes minutes)
+        for k in range(len(factors) + 1):
+            for combo in itertools.combinations(factors, k):
+                req = _care.RiskAssessRequest(tool="falls_risk", patient_data={f_: True for f_ in combo})
+                with pytest.raises(HTTPException) as e:
+                    loop.run_until_complete(_care.risk_assessment(req, None))
+                assert e.value.status_code == 410, (combo, e.value.status_code)
+                refused_410(e.value.detail)
+                n += 1
+    finally:
+        loop.close()
+    assert n == 2 ** 11
+    for k in (0, 1, 5, 11):                 # and some through the route, as a page asks
+        for combo in itertools.islice(itertools.combinations(factors, k), 3):
+            r = client.post("/api/v1/care/risk-assess", json={"tool": "falls_risk",
+                                                              "patient_data": {f_: True for f_ in combo}})
+            assert r.status_code == 410, (combo, r.status_code)
+            refused_410(r.json()["detail"])
+    s = _sc.score_falls({f_: True for f_ in factors})
+    assert s["total"] is None and s["assessed"] is False and s["retired"] is True
+
+    #  L4 - NOTHING CALLED SAFE, VALIDATED OR COMPLIANT; THE RISK TOOL NOT SAID TO INTERPRET
+    said = []
+    for door, path, body in _W1816_DOORS:
+        said.append(json.dumps(client.post(path, json=body).json(), ensure_ascii=False))
+    claims = [m.group(0) for t in said for m in _W1816_CLAIM.finditer(t)]
+    assert claims == [], ("L4: a Care answer claims it is safe, validated or compliant", claims[:5])
+    app = _W1760_ROOT / "apps" / "workstation-superapp" / "src"
+    hub = (app / "pages" / "domains" / "CareHub.tsx").read_text(encoding="utf-8")
+    reg = (app / "lib" / "toolRegistry.ts").read_text(encoding="utf-8")
+    care_reg = reg.split("{ name: 'Care'", 1)[1].split("]},", 1)[0]
+    for text, where in ((hub, "CareHub.tsx"), (care_reg, "the registry's Care entries")):
+        for w in (r"\bsafe\b", r"\bvalidated\b", r"\bcompliant\b"):
+            assert not re.search(w, text, re.I), (where, w)
+    assert "interpretation" not in care_reg and "nothing interprets the score" in care_reg, care_reg[:400]
+
+    #  L5 - THE RISK PAGE AND THE RISK DOOR'S 422 (M16 review 2)
+    risk = hub.split('endpoint="/api/v1/care/risk-assess"', 1)[1].split("fields={[", 1)[0]
+    assert "emergencyFirst" in risk and "renderFirst={careFirst}" in risk, risk[:300]
+    assert hub.count("renderFirst={careFirst}") == 4 and "renderFirst={(" not in hub
+    first = hub.split("const careFirst = (r: any) => (", 1)[1].split("\n);", 1)[0]
+    assert first.index("{r.danger_first}") < first.index("<UrgentRoutes routes={r?.urgent} />"), (
+        "L5: the Care page draws the routes before the server's 999 line", first[:300])
+    long_id = "w1816" * 40
+    r = client.post("/api/v1/care/risk-assess", json={"tool": long_id})
+    assert r.status_code == 422 and long_id not in r.json()["detail"] and long_id[:80] in r.json()["detail"] and (
+        f"({len(long_id)} characters)" in r.json()["detail"]), r.text[:200]
+
+    #  L6 (W1760 review 2) - THE 999 LINE FIRST ON A REFUSAL TOO, and on the held scores' readers
+    from fastapi import HTTPException as _HE
+
+    async def _refused(*a, **k):
+        raise _HE(status_code=503, detail="W1816 a stand-in composer that could not answer.")
+    risk, sg = "/api/v1/care/risk-assess", "/api/v1/care/safeguarding"
+    refusals = [(risk, {"tool": "w1816-no-such-tool"}, 422), (risk, {"tool": "must"}, 409),
+                (risk, {"tool": "falls_risk"}, 410), (risk, {"tool": "dementia_care"}, 409),
+                (risk, {"tool": "news2", "purpose": "w1816-no-purpose"}, 422),
+                (sg, {**_W1816_DOORS[3][2], "jurisdiction": "Scotland"}, 422),
+                (sg, {**_W1816_DOORS[3][2], "concern_about": ""}, 422)]
+    seen6 = []
+    for path, body, code in refusals:
+        r = client.post(path, json=body)
+        seen6.append((path, r.status_code, r.json()))
+    with monkeypatch.context() as m:
+        m.setattr(_care, "ai_text", _refused)
+        for door, path, body in _W1816_DOORS[4:]:
+            r = client.post(path, json=body)
+            seen6.append((path, r.status_code, r.json()))
+    for (path, code, j), want in zip(seen6, [c for _p, _b, c in refusals] + [503, 503]):
+        assert code == want and list(j) == ["detail"] and isinstance(j["detail"], str), ("L6", path, code, j)
+        assert j["detail"].startswith(_care.RISK_URGENT + " ") and j["detail"].count(_care.RISK_URGENT) == 1, (
+            "L6: a Care form's refusal does not open with the 999 line, once", path, code, j["detail"][:160])
+    j = client.get("/api/v1/care/holds").json()
+    assert list(j)[:1] == ["danger_first"] and j["danger_first"] == _care.RISK_URGENT, ("L6: the holds' reader", j)
+    for path in ("/api/v1/care/tools", "/api/v1/care/hazards"):     # the catalogue's readers are not a form's answer
+        assert "danger_first" not in client.get(path).json(), path
+    #  the CRLF the urgent fixture is kept with is the line ending its kept capture script writes (review 2)
+    fx = (app / "pages" / "domains" / "CareHub.urgent.fixture.json").read_bytes()
+    cap = (_W1760_ROOT / "scripts" / "round_tools" / "captures" / "w1816_capture.py").read_text(encoding="utf-8")
+    assert fx.count(b"\r\n") == fx.count(b"\n") > 0 and 'newline="\\r\\n"' in cap, (
+        "L6: the urgent fixture's CRLF is not what its capture script writes")
+
+
+# ── W1817 (lane E, moved) ──────────────────────────────────────────────────────────────────────────────────────────
+
+def test_w1817_a_miss_is_recorded_against_the_reviewing_agent_and_a_repeat_asks_a_person(client, monkeypatch, tmp_path):
+    """W1817 (lane E), sign-in off (an administrator's routes, the one person using this machine), over a store of
+    review records and a store of misses of the test's own:
+    L1 a miss against a made-up agent's review is kept with the agent, its model and build, copied from the review; it
+       is shown beside the agent's rates, which it does not change; the review is unchanged; a person's signed review
+       and a rule's check are refused as the record of a miss; the checklist item is the discipline's own words;
+    L2 the miss reaches the method only through /derive, with the closed register row it rests on; a miss with no row
+       is refused there, and one given another row; no other door of the method reads a miss;
+    L3 a second miss of the same kind puts one check to an administrator on the one list of what waits, and the agent's
+       next review of that tool, and the tool's statement, say a person's check is asked for;
+    L4 the money discipline's rungs are said by the review cell and the method, and nothing here reaches a payment
+       path; the misses' store is in the retention register;
+    L5 (review 1) with sign-in on, recording a miss is an administrator's alone, in the route itself: a user, a
+       viewer, a review account, an AI tester and a child are refused 403 and nothing is written; an administrator
+       records one."""
+    import inspect
+    import json
+    import re
+    from agentic_core.api import _review_calibration as _cal
+    from agentic_core.api import _review_misses as _rm
+    from agentic_core.api import _review_tier as _rt
+    from agentic_core.api import method as _md
+    from agentic_core.api import review_options as _ro
+    for k in ("AUTH_ENABLED", "SELF_SERVE_SIGNUP_ENABLED"):
+        monkeypatch.delenv(k, raising=False)
+    records, misses = tmp_path / "w1817_review_records.json", tmp_path / "w1817_review_misses.json"
+    monkeypatch.setattr(_rt, "_path", lambda: records)
+    monkeypatch.setattr(_rm, "_path", lambda: misses)
+    item, other = _cal.load_set("care")["checklist"][0], _cal.load_set("care")["checklist"][1]
+    agent_rec = {"record_id": "rev-w1817-agent", "tool": "care_handover", "tier": _rt.REVIEWED_BY_AGENT,
+                 "date": "2026-11-28", "agent": "care-reviewer", "discipline": "care",
+                 "model": "w1817-stand-in-model", "build": "w1817-made-up-build", "tool_version": "w1817-made-up-version",
+                 "checklist": "the care set's checklist (made up for W1817)"}
+    person_rec = {"record_id": "rev-w1817-person", "tool": "care_handover", "tier": _rt.SIGNED_BY_PERSON,
+                  "date": "2026-11-28", "name": "A Made-up Person", "credential_as_stated": "a made-up credential"}
+    rule_rec = {"record_id": "rev-w1817-rule", "tool": "care_handover", "tier": _rt.CHECKED_BY_RULE,
+                "date": "2026-11-28", "rule": "a made-up rule", "test": "a made-up test"}
+    records.write_text(json.dumps([agent_rec, person_rec, rule_rec]), encoding="utf-8")
+    before = records.read_bytes()
+    rates = {k: v for k, v in client.get("/api/v1/review/calibration/care-reviewer").json().items()
+             if k not in ("misses", "today")}
+
+    def miss(**over):
+        body = {"record_id": "rev-w1817-agent", "item": item, "what": "W1817 made up: a replaced guideline was cited",
+                "found_in": "an audit finding", "found_ref": "W1817 a made-up finding", "found_on": "2026-11-29"}
+        return client.post("/api/v1/review/misses", json={**body, **over})
+
+    #  L1 - THE MISS, KEPT WITH THE AGENT
+    r = miss()
+    assert r.status_code == 200, r.text[:300]
+    m1 = r.json()["miss"]
+    assert (m1["agent"], m1["model"], m1["build"], m1["tool"], m1["tool_version"]) == (
+        "care-reviewer", "w1817-stand-in-model", "w1817-made-up-build", "care_handover", "w1817-made-up-version"), m1
+    assert r.json()["check_asked"] is None and r.json()["times_of_its_kind"] == 1
+    assert records.read_bytes() == before, "L1: a miss changed the review it was missed in"
+    cal = client.get("/api/v1/review/calibration/care-reviewer").json()
+    assert {k: v for k, v in cal.items() if k not in ("misses", "today")} == rates, "L1: a miss changed the agent's rates"
+    assert cal["misses"]["count"] == 1 and cal["misses"]["misses"][0]["item"] == item, cal["misses"]
+    assert cal["misses"]["basis"] == _rm.OF_AGENT_BASIS
+    listed = {x["record_id"]: x for x in client.get("/api/v1/review/records").json()["records"]}
+    assert listed["rev-w1817-agent"]["agent_misses"]["count"] == 1, listed["rev-w1817-agent"].get("agent_misses")
+    assert "agent_misses" not in listed["rev-w1817-person"] and "agent_misses" not in listed["rev-w1817-rule"]
+    for rid, kind in (("rev-w1817-person", "a qualified person's signed review"), ("rev-w1817-rule", "a rule's check")):
+        r = miss(record_id=rid)
+        assert r.status_code == 409 and r.json()["detail"] == _rm.NO_PERSON.format(kind=kind), r.text[:200]
+    for bad, status in (({"item": "W1817 an item no checklist holds"}, 422), ({"found_in": "a rumour"}, 422),
+                        ({"found_on": "2999-01-01"}, 422), ({"what": " "}, 422), ({"record_id": "rev-none"}, 404),
+                        ({"agent": "w1817-someone-else"}, 422)):
+        r = miss(**bad)
+        assert r.status_code == status, (bad, r.status_code, r.text[:200])
+    assert len(json.loads(misses.read_text(encoding="utf-8"))) == 1, "L1: a refused miss was written"
+
+    #  L2 - THE METHOD'S DOOR, WITH THE CLOSED ROW
+    rows = json.loads((_W1760_ROOT / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+    done = next(x["id"] for x in rows if x.get("status") == "done")
+    open_ = next(x["id"] for x in rows if x.get("status") != "done")
+    derive = lambda **b: client.post("/api/v1/method/derive", json={  # noqa: E731
+        "defect_class": "w1817 made up", "submit_to_change_control": False, **b})
+    r = derive(row_id=done, miss_id=m1["miss_id"])
+    assert r.status_code == 409 and "names no register row" in r.json()["detail"], r.text[:200]
+    m2 = miss(row_id=done, item=other).json()["miss"]
+    r = derive(row_id=done, miss_id=m2["miss_id"])
+    assert r.status_code == 200, r.text[:300]
+    cand = r.json()["candidate"]
+    assert cand["from_miss"]["miss_id"] == m2["miss_id"] and cand["from_miss"]["agent"] == "care-reviewer", cand
+    assert cand["derived_from"]["row_id"] == done and cand["state"] == "CANDIDATE"
+    assert derive(row_id=open_, miss_id=m2["miss_id"]).status_code in (400, 409)
+    assert derive(row_id=done, miss_id="miss-none").status_code == 404
+    src = inspect.getsource(_md)
+    assert src.count("_review_misses") == 1 and "_review_misses" in inspect.getsource(_md.derive_lesson), (
+        "L2: another door of the method reads a miss")
+    assert "miss_id" not in _md.AmendmentRequest.model_fields, "L2: the amendment door takes a miss"
+
+    #  L3 - A REPEAT ASKS A PERSON
+    wait = lambda: [i for i in client.get("/api/v1/waiting").json()["items"] if i.get("kind") == "check"]  # noqa: E731
+    assert wait() == [], "L3: a single miss asked a person's check"
+    r = miss(what="W1817 made up: a second time")
+    assert r.status_code == 200 and r.json()["times_of_its_kind"] == 2, r.text[:200]
+    said = _rm.CHECK_SAID.format(agent="care-reviewer", item=item, tool="care_handover", times=2)
+    assert r.json()["check_asked"] == said
+    w = wait()
+    assert len(w) == 1 and (w[0]["on"], w[0]["ref"], w[0]["what"]) == ("care_handover", said, _rm.WAITING_SAID), w
+    assert _rt.review_statement("care_handover")["persons_check_asked"] == [said]
+    assert "persons_check_asked" not in _rt.review_statement("care_risk_assess"), "L3: another tool asks a check"
+    nxt = {**{k: v for k, v in agent_rec.items() if k != "record_id"}, "date": "2026-11-29",
+           "sources_read": [{"source": "rcp-news2", "page": "a made-up page", "read_on": "2026-11-19"}],
+           "could_not_check": "nothing (made up for W1817)"}
+    r = client.post("/api/v1/review/record", json=nxt)
+    assert r.status_code == 200, r.text[:300]
+    stored = next(x for x in json.loads(records.read_text(encoding="utf-8")) if x["record_id"] == r.json()["record_id"])
+    assert stored["persons_check_asked"] == [said], stored
+    assert {k: v for k, v in json.loads(records.read_text(encoding="utf-8"))[0].items()} == agent_rec, (
+        "L3: the past review changed")
+
+    #  L4 - THE MONEY DISCIPLINE'S RUNGS; NO PAYMENT PATH
+    for got in (client.get("/api/v1/review/records").json(), client.get("/api/v1/method").json()):
+        assert got["money_readiness"] == _ro.MONEY_RUNGS
+    for s in ("three rungs", "virtual", "on paper", "stop at the second rung", "a payment provider's test mode",
+              "waits behind the real-money boundary (P4.6)"):
+        assert s in _ro.MONEY_RUNGS, s
+    own = (_W1760_ROOT / "agentic_core" / "api" / "_review_misses.py").read_text(encoding="utf-8")
+    assert not re.search(r"(?m)^\s*(?:from|import)\s+\S*(?:payments|owner_payments|stripe)", own), "L4: a payment import"
+    reg = json.loads((_W1760_ROOT / "docs" / "RETENTION_REGISTER.json").read_text(encoding="utf-8"))
+    entry = [e for e in reg["stores"] if e.get("store") == _rm.STORE]
+    assert len(entry) == 1 and entry[0]["writer"] == ["agentic_core/api/_review_misses.py:_path"], (
+        "L4: the misses' store is not in the register", entry)
+    assert not re.search(r"\bprofessional\b(?! has reviewed| reviewed)", _rm.CHECK_SAID + _rm.OF_AGENT_BASIS
+                         + _rm.WAITING_SAID), "an agent is called a professional"
+
+    #  L5 (review 1) - AN ADMINISTRATOR'S DOOR, IN THE ROUTE ITSELF
+    from agentic_core.api import review_cell as _rc
+    from agentic_core.auth import core as _ac
+    assert inspect.signature(_rc.record_a_miss).parameters["user"].default.dependency is _ac.require_admin, (
+        "L5: POST /misses does not take require_admin itself")
+    people = [{"username": "w1817-made-up-user", "role": "user"},
+              {"username": "w1817-made-up-viewer", "role": "viewer"},
+              {"username": "w1817-made-up-reviewer", "role": "reviewer", "account_kind": "reviewer"},
+              {"username": "w1817-made-up-ai-tester", "role": "reviewer", "ai_simulated": True},
+              {"username": "w1817-made-up-child", "role": "user", "review_mode": "child", "child": {"age": 9}}]
+    who = {"now": people[0]}
+    n_before = misses.read_bytes()
+    waiting_before = wait()
+    with monkeypatch.context() as m:
+        m.setattr(_ac, "auth_enabled", lambda: True)
+        client.app.dependency_overrides[_ac.get_current_user] = lambda: who["now"]
+        try:
+            for p in people:
+                who["now"] = p
+                r = miss(what=f"W1817 made up: by {p['username']}")
+                assert r.status_code == 403 and r.json() == {"detail": "Admin access required."}, (
+                    "L5: a miss recorded by someone not an administrator", p["username"], r.status_code, r.text[:200])
+                assert misses.read_bytes() == n_before, ("L5: a refused miss was written", p["username"])
+            who["now"] = {"username": "w1817-made-up-admin", "role": "admin"}
+            r = miss(what="W1817 made up: by an administrator")
+            assert r.status_code == 200 and r.json()["miss"]["entered_by"] == "w1817-made-up-admin", r.text[:300]
+        finally:
+            client.app.dependency_overrides.pop(_ac.get_current_user, None)
+    assert len(wait()) == len(waiting_before), "L5: a refused miss asked a person's check"

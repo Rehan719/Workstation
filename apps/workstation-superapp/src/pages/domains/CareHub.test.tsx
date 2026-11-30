@@ -390,7 +390,9 @@ describe('CareHub, rendered against the Care routes\' own answers', () => {
 
   // W1733 (FU-1886) - the risk door composes nothing: the score block is drawn first, and the text under it is the
   // route's typed lines only, with no composed section and no call served
-  it('a NEWS2 answer draws the score block first, and its text is the typed lines, composed by nothing', async () => {
+  //  W1816 (M16 review 2) - moved on purpose: the 999 line and the urgent routes come first on the risk page too, so the
+  //  text, which opens with the 999 line, is drawn before the score block (W457's score-first pin), and the badge after it
+  it('a NEWS2 answer draws its text, which opens with the 999 line, before the score block, and the text is the typed lines', async () => {
     serve();
     const got = captured.news2;
     vi.spyOn(axios, 'post').mockResolvedValue({ data: got } as never);
@@ -398,7 +400,7 @@ describe('CareHub, rendered against the Care routes\' own answers', () => {
     await assess(FULL);
     const score = await screen.findByTestId('care-score');
     const text = screen.getByTestId('tool-result-text');
-    expect(before(score, text)).toBe(true);
+    expect(before(text, score)).toBe(true);
     expect(got.composed).toBe(false);
     expect(got.assessment).not.toContain('##');
     //  M16 review 1: the emergency line is the text's first line, as under a safeguarding answer; then the chart's response
@@ -406,7 +408,7 @@ describe('CareHub, rendered against the Care routes\' own answers', () => {
     expect(text.textContent).toBe(got.assessment.split('\n').join('').replace(/_/g, ''));
     expect(screen.getByText('no call served this')).toBeTruthy();
     expect(screen.queryByTestId('domain-floor-note')).toBeNull();
-    expect(screen.queryByTestId('domain-after-text')).toBeNull();
+    expect(screen.queryByTestId('domain-after-text')).not.toBeNull();
   });
 
   // W1733 - every other answer keeps its order: under the handover the tier box is drawn before the text, and the

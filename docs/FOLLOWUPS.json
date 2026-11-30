@@ -28636,8 +28636,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.13",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1760",
       "note": "2026-11-29, W1733 (merged round M16, built in the Owner's local lane): not built; the brief placed it last and let it stay open. What is left: the five texts are care.py's MUST standard (2026-10-12), the dementia entry's standard (2026-11-19) and CHILDRENS_ROUTE (2026-10-12), and scoring.py's FALLS_RETIRED and WITHHELD_ON_TERMS['must'] (2026-10-12); each is to read its page, date and words from its row when the answer is made, as _sources_now does. CHILDRENS_ROUTE, ADULT_ROUTE_ONLY and CHILD_CONCERN are module constants that several spine tests read by name, so they become functions with their callers moved on purpose; the safeguarding text keeps its words and its 999 line first; test_w1122's comparison of K06 with the live entry is changed on purpose to leave out the read date, and the frozen set's cases stay as they are.",
       "slot_source": "P5.13 clause 1: every catalogue entry, rule and prompt that names an authority points at a row of the register (W1195d)",
       "tier": 3,
@@ -28646,7 +28646,11 @@
         "file": "agentic_core/api/care.py",
         "by": "W1730",
         "on": "2026-11-29"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1816 (M22, the Owner's local lane, branch lane-e3; P5.13 clause 1), landed as W1760: \"Five Care texts type a source row's read date instead of reading it from the register\". The children's route (care.childrens_route, adult_route_only, child_concern), the falls 410 (nice-ng249) and MUST's 409 (scoring.withheld_sentence, bapen-must-toolkit) read their page and date from their rows when the answer is made, by the ninety-day rule (scoring._read_now); FALLS_RETIRED and WITHHELD_ON_TERMS['must'] take their page and date from their rows; the MUST and dementia entries' standards no longer type a read date. The words stay typed, and the safeguarding text keeps its 999 line first. Held by test_w1816_care_answers_carry_the_urgent_routes_first_from_the_one_list_and_compose_none (L2: a row ninety-one days on reads NOT RECENTLY CHECKED in each text).",
+      "closed_on": "2026-11-30"
     },
     {
       "id": "FU-1901",
@@ -31798,11 +31802,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.13",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1760",
       "note": "",
       "slot_source": "P5.13, as FU-2006 and FU-1985 (decision 17 of the assessment, accepted 2026-11-27): an explicit ask for Care-tool output through a general route meets the Care form's checks or is sent to the Care page",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1760 (M22, the Owner's local lane, branch lane-e3; P5.13): \"Another of the Care tools' documents (a clinical handover, a NEWS2 score, a safeguarding referral) asked for in the words of a refine or a deliverable is composed with none of that tool's checks\". deliverables.care_document_asked, one screen with one table (CARE_DOCUMENT_WORDS1760: each named handover, care score and safeguarding concern's process, with the tool it sends to), is called at produce, regenerate and a stored deliverable's read (after care_plan_asked) and at a refine over its instruction and title (refine.py, after the care plan); each ask is refused 409 before anything is composed or stored, naming the document, where the words were read and the Care page's tab, with what that tab's form does read from care.py; a score or a safeguarding ask opens with the 999 line (and the children's route for safeguarding), and the Deliverables page keeps that line first. A refine says the fourth check it went through and a version saved from a refine must carry it in its words. scripts/screen_phrasings.py SCREEN 10 labels 59 phrasings at the deliverables and 25 at a refine (review 1's among them), driven both ways; CARE_DOCUMENT_LIMITS names six stated misses. Held by test_w1760_a_care_document_asked_for_at_a_refine_or_a_deliverable_is_sent_to_its_care_form_before_anything_is_composed (L1 to L7; the refusal read whole) and Deliverables.urgent.test.tsx.",
+      "closed_on": "2026-11-30"
     },
     {
       "id": "FU-2044",
@@ -32589,8 +32597,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.13",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1760",
       "note": "",
       "slot_source": "P5.13 (the Care tools; the rulings of 2026-10-12: nothing composed only a clinician may say), found by W1733's notes",
       "tier": 3,
@@ -32599,7 +32607,11 @@
         "file": "agentic_core/api/care.py",
         "by": "W1732",
         "on": "2026-11-29"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1816 (M22, the Owner's local lane, branch lane-e3; P5.13 clause 3), landed as W1760: \"The Care risk door names no health service page\". The risk door's answers (the training score and the held answer) open with the 999 line (danger_first, review 1) and then Care's three urgent routes, each step quoted from its NHS website page for England (When to call 999; Where to get urgent help for mental health; When to use NHS 111 online or call 111), each page a current row of docs/SOURCES.json said with its read date by the ninety-day rule. Held by test_w1816_care_answers_carry_the_urgent_routes_first_from_the_one_list_and_compose_none (L1: the answer driven, a row removed read NOT CHECKED).",
+      "closed_on": "2026-11-30"
     },
     {
       "id": "FU-2078",
@@ -33812,6 +33824,125 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P4.5 (the release machine's caps): the pacing read apart",
+      "tier": 2
+    },
+    {
+      "id": "FU-2133",
+      "title": "Care's urgent routes are not served from the one list: immediate danger, a mental-health crisis and a serious deterioration are not each quoted from its source for the nation named and drawn first on every Care answer where danger may be present (P5.13 clause 3)",
+      "why": "The Care answers gave the 999 line alone, typed in care.py, and named no urgent route from a read page. ACCEPT: test_w1816_care_answers_carry_the_urgent_routes_first_from_the_one_list_and_compose_none L1 and L2 pass and fail with their blinds planted, and CareHub.urgent.test.tsx passes; Care's three situations join Law's one list (legal/urgent.py, \"for\": \"care\"), each step a sentence of its NHS website page for England, typed and never composed, each page a current row of the register of sources; `urgent` is the first key of every Care answer, on the floor and with any composer; the page draws it first; Law's answers keep Law's three.",
+      "source": "W1760 (M22 Care 2, built in the Owner's local lane on branch lane-e3: W1760 a care document asked for at a refine or a deliverable sent to its Care form, W1816 Care's urgent routes first from the one list, W1817 a review's miss recorded against the agent and the money rungs)",
+      "found": "2026-11-30",
+      "files": [
+        "agentic_core/legal/urgent.py",
+        "agentic_core/api/care.py",
+        "docs/SOURCES.json",
+        "apps/workstation-superapp/src/pages/domains/CareHub.tsx",
+        "apps/workstation-superapp/src/components/UrgentRoutes.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.13",
+      "status": "done",
+      "closed_by": "W1760",
+      "note": "",
+      "slot_source": "P5.13 (Care: routes and checks only, nothing only a clinician may write) (clause 3)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1816 (M22, the Owner's local lane, branch lane-e3; P5.13 clause 3), landed as W1760: \"Care's urgent routes are not served from the one list\". legal/urgent.py's SITUATIONS gains Care's three (someone seriously ill or injured, a mental health crisis, someone getting worse), each \"for\" the Care page's answers, each step a sentence of its NHS website page for England (When to call 999; Where to get urgent help for mental health; When to use NHS 111 online or call 111), quoted as read whole and typed, never composed; each page a row of docs/SOURCES.json, said NOT CHECKED when its row is gone and NOT RECENTLY CHECKED after ninety days; the nations not read are said. shown(domain=\"care\") serves them; Law's answers keep Law's three. care.py's _urgent_care puts them first in every Care answer (the risk door's training score and held answer, safeguarding for a child and an adult, the care plan, the handover), on the floor and with any composer; CareHub.tsx draws them first (DomainTool's renderFirst), the risk form emergencyFirst. Held by test_w1816_care_answers_carry_the_urgent_routes_first_from_the_one_list_and_compose_none (L1, L2, L5) and CareHub.urgent.test.tsx.",
+      "closed_on": "2026-11-30"
+    },
+    {
+      "id": "FU-2134",
+      "title": "Clause 2 is not driven over every combination of the old factors, the coverage row care-clinical-sections still says the care-plan prompt asks, and 'safe' and 'compliant' are not held beside 'validated' on the Care page (P5.13, closing)",
+      "why": "The falls count's retirement was driven over some of its old factors only, the coverage register said a prompt asked for what it no longer asks, and only 'validated' was held off the Care page. ACCEPT: test_w1816_care_answers_carry_the_urgent_routes_first_from_the_one_list_and_compose_none L3 and L4 pass and fail with their blinds planted; every one of the 2,048 combinations of the eleven old factors is refused with the 410 and no count; no Care answer, the Care page or the registry's Care entries call anything safe, validated or compliant; the coverage rows say what is true today.",
+      "source": "W1760 (M22 Care 2, built in the Owner's local lane on branch lane-e3: W1760 a care document asked for at a refine or a deliverable sent to its Care form, W1816 Care's urgent routes first from the one list, W1817 a review's miss recorded against the agent and the money rungs)",
+      "found": "2026-11-30",
+      "files": [
+        "agentic_core/care/scoring.py",
+        "apps/workstation-superapp/src/pages/domains/CareHub.tsx",
+        "docs/COVERAGE_REGISTER.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.13",
+      "status": "done",
+      "closed_by": "W1760",
+      "note": "",
+      "slot_source": "P5.13 (Care: routes and checks only, nothing only a clinician may write) (closing)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1816 (M22, the Owner's local lane, branch lane-e3; P5.13, closing), landed as W1760: \"Clause 2 is not driven over every combination of the old factors\". Every one of the 2,048 combinations of the falls count's eleven old factors is driven through the route's handler (a sample through the HTTP client) and refused with the 410, giving no count and saying the replacement says not to use a falls risk prediction tool; CareHub.tsx and the registry's Care entries hold no 'safe', 'validated' or 'compliant', and no Care answer claims one; the risk entry no longer says it interprets. The coverage rows were corrected at integration (W1760's part 2): care-urgent-routes is route_only, naming its source row and the guard; care-clinical-sections says the care-plan prompt lists those subjects only as questions for a professional. Held by test_w1816_care_answers_carry_the_urgent_routes_first_from_the_one_list_and_compose_none (L3, L4).",
+      "closed_on": "2026-11-30"
+    },
+    {
+      "id": "FU-2135",
+      "title": "A miss found later is not recorded against the agent that reviewed, does not enter the method through its own door, and a repeated miss does not become a check put to a person (P5.15 clause 8)",
+      "why": "A review a reviewer agent made could be found wrong later and nothing kept it. ACCEPT: test_w1817_a_miss_is_recorded_against_the_reviewing_agent_and_a_repeat_asks_a_person L1 to L3 pass and fail with their blinds planted, and ReviewRecords.misses.test.tsx passes; a miss is recorded against an agent's review only (a person's signed review and a rule's check refused), its agent, model and build copied from the review, which is never written; it is said beside the agent's rates, which it does not change; it reaches the method only through /derive with the closed row it rests on; the second miss of a kind puts one check to an administrator on the one list, and every later review and answer of that tool says so.",
+      "source": "W1760 (M22 Care 2, built in the Owner's local lane on branch lane-e3: W1760 a care document asked for at a refine or a deliverable sent to its Care form, W1816 Care's urgent routes first from the one list, W1817 a review's miss recorded against the agent and the money rungs)",
+      "found": "2026-11-30",
+      "files": [
+        "agentic_core/api/_review_misses.py",
+        "agentic_core/api/review_cell.py",
+        "agentic_core/api/method.py",
+        "agentic_core/api/waiting.py",
+        "apps/workstation-superapp/src/pages/governance/ReviewRecords.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.15",
+      "status": "done",
+      "closed_by": "W1760",
+      "note": "",
+      "slot_source": "P5.15 (the review cell: a reviewer agent's records, its rates and its misses) (clause 8)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1817 (M22, the Owner's local lane, branch lane-e3; P5.15 clause 8), landed as W1760: \"A miss found later is not recorded against the agent that reviewed\". api/_review_misses.py keeps misses in a store of its own (review_misses.json, on the retention register): POST /api/v1/review/misses (an administrator's) records one against a reviewer agent's review, its tool, version, agent, model and build copied from the record, naming the checklist item in the discipline's words, what was missed, where and when it was found and the closed row it rests on; a person's signed review and a rule's check are refused, nothing written; the review is never written. The calibration read and the records listing say the misses beside the rates, which are unchanged; /api/v1/method/derive takes miss_id with the closed row and no other door of the method reads a miss; the second miss of a kind asks a person's check, one item on the one list (GET /api/v1/waiting), and every later review and answer of the tool says so. Held by test_w1817_a_miss_is_recorded_against_the_reviewing_agent_and_a_repeat_asks_a_person (L1, L2, L3) and ReviewRecords.misses.test.tsx.",
+      "closed_on": "2026-11-30"
+    },
+    {
+      "id": "FU-2136",
+      "title": "The money discipline's three rungs are not stated: nothing says its reviews stop at 'on paper' while a payment provider's test mode stays behind the real-money boundary (P5.15 clause 7)",
+      "why": "Nothing said how far the money discipline's reviews reach. ACCEPT: test_w1817_a_miss_is_recorded_against_the_reviewing_agent_and_a_repeat_asks_a_person L4 passes and fails with its blind planted; review_options.MONEY_RUNGS says the three rungs (virtual; on paper, P5.9; a payment provider's test mode, which waits behind the real-money boundary, P4.6) and that the reviews stop at the second; the review cell's records listing and the method's read say it; nothing here imports a payment module.",
+      "source": "W1760 (M22 Care 2, built in the Owner's local lane on branch lane-e3: W1760 a care document asked for at a refine or a deliverable sent to its Care form, W1816 Care's urgent routes first from the one list, W1817 a review's miss recorded against the agent and the money rungs)",
+      "found": "2026-11-30",
+      "files": [
+        "agentic_core/api/review_options.py",
+        "agentic_core/api/review_cell.py",
+        "agentic_core/api/method.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.15",
+      "status": "done",
+      "closed_by": "W1760",
+      "note": "",
+      "slot_source": "P5.15 (the review cell: a reviewer agent's records, its rates and its misses) (clause 7)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1817 (M22, the Owner's local lane, branch lane-e3; P5.15 clause 7), landed as W1760: \"The money discipline's three rungs are not stated\". review_options.MONEY_RUNGS says the three rungs (virtual; on paper, P5.9; a payment provider's test mode, which waits behind the real-money boundary, P4.6) and that the money discipline's reviews stop at the second; the review cell's records listing (the governance Review page) and GET /api/v1/method say it; nothing here imports a payment module or touches a payment path. Held by test_w1817_a_miss_is_recorded_against_the_reviewing_agent_and_a_repeat_asks_a_person (L4).",
+      "closed_on": "2026-11-30"
+    },
+    {
+      "id": "FU-2137",
+      "title": "Care's urgent routes name the NHS website's pages for England only: the health service's pages for Wales, Scotland and Northern Ireland are not read",
+      "why": "Found by W1816 (the Owner's local lane) and said on every Care answer and on the page (NOT_READ_NATIONS): each of Care's three urgent situations quotes the NHS website's page for England. ACCEPT: each nation's health service page read at its publisher's site, a row each in docs/SOURCES.json, and its steps quoted from it, typed and never composed, for the nation named, with the 999 line first.",
+      "source": "W1760 (M22 Care 2, built in the Owner's local lane on branch lane-e3: W1760 a care document asked for at a refine or a deliverable sent to its Care form, W1816 Care's urgent routes first from the one list, W1817 a review's miss recorded against the agent and the money rungs)",
+      "found": "2026-11-30",
+      "files": [
+        "agentic_core/legal/urgent.py",
+        "docs/SOURCES.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.13",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.13 (Care: routes and checks only, nothing only a clinician may write) (clause 3, the other nations)",
       "tier": 2
     }
   ],

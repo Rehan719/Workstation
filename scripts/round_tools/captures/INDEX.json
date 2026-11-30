@@ -275,6 +275,7 @@
   },
   "apps/workstation-superapp/src/components/WaitingPanel.fixture.json": {
    "written_by": [
+    "W1817",
     "W1096",
     "W1095",
     "W1092",
@@ -289,6 +290,9 @@
    "not_kept": [
     "w1087_capture.py",
     "w1086_capture.py"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1817_capture_reads.py"
    ]
   },
   "apps/workstation-superapp/src/components/WhereHelpIs.fixture.json": {
@@ -531,11 +535,20 @@
   },
   "apps/workstation-superapp/src/pages/Deliverables.fixture.json": {
    "written_by": [
+    "W1760",
     "W1708",
     "W989"
    ],
    "scripts": [
     "scripts/round_tools/captures/w989_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/Deliverables.urgent.fixture.json": {
+   "written_by": [
+    "W1760"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1760_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/FeedbackInbox.fixture.json": {
@@ -745,6 +758,7 @@
   },
   "apps/workstation-superapp/src/pages/domains/CareHub.fixture.json": {
    "written_by": [
+    "W1816",
     "W1716",
     "W1732",
     "W1195d",
@@ -756,11 +770,20 @@
     "W976"
    ],
    "scripts": [
+    "scripts/round_tools/captures/w1816_capture_child.py",
     "scripts/round_tools/captures/w1186_capture.py",
     "scripts/round_tools/captures/w1185_capture.py",
     "scripts/round_tools/captures/w1102_capture.py",
     "scripts/round_tools/captures/w1098_capture.py",
     "scripts/round_tools/captures/w976_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/domains/CareHub.urgent.fixture.json": {
+   "written_by": [
+    "W1816"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1816_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/domains/DomainsHub.fixture.json": {
@@ -1106,14 +1129,24 @@
   },
   "apps/workstation-superapp/src/pages/governance/ReviewRecords.fixture.json": {
    "written_by": [
+    "W1817",
     "W1732",
     "W1183",
     "W922"
    ],
    "scripts": [
+    "scripts/round_tools/captures/w1817_capture_money.py",
     "scripts/round_tools/captures/w1183_capture.py",
     "scripts/round_tools/captures/w922_capture.py",
     "scripts/round_tools/captures/w1195d_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/governance/ReviewRecords.misses.fixture.json": {
+   "written_by": [
+    "W1817"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1817_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.fixture.json": {

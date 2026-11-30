@@ -19,8 +19,11 @@ interface Rec {
   agent_calibration?: { agent: string; label: string; basis: string } | null;
   agent_rates?: { basis: string } | null;
   same_model_said?: string;
+  //  W1817 (P5.15 clause 8) - the reviewing agent's misses, beside its rates, in the server's sentence
+  agent_misses?: { said: string; count?: number; basis?: string } | null;
 }
-interface Listing { records: Rec[]; total: number; counted: number; tools: Record<string, string>; credential_basis: string; basis: string }
+//  W1817 (P5.15 clause 7) - money_readiness: the money discipline's three rungs and where its reviews stop
+interface Listing { records: Rec[]; total: number; counted: number; tools: Record<string, string>; credential_basis: string; basis: string; money_readiness?: string }
 
 const TIERS: { id: string; fields: string[] }[] = [
   { id: 'checked_by_rule', fields: ['rule', 'test'] },
@@ -89,6 +92,9 @@ export const ReviewRecords: React.FC = () => {
           <>
             <p data-testid="review-records-basis" className="text-[9px] text-slate-500 leading-relaxed">{listing.basis}.</p>
             <p data-testid="review-records-credential" className="text-[9px] text-amber-300/90 leading-relaxed mb-2">{listing.credential_basis}.</p>
+            {listing.money_readiness && (
+              <p data-testid="review-records-money" className="text-[9px] text-slate-400 leading-relaxed mb-2">{listing.money_readiness}</p>
+            )}
             <p data-testid="review-records-count" className="text-[9px] text-slate-500 mb-2">{listing.counted} of {listing.total} record(s) count.</p>
             <div className="flex flex-wrap gap-1.5 mb-3">
               {Object.entries(listing.tools).map(([t, label]) => (
@@ -113,6 +119,10 @@ export const ReviewRecords: React.FC = () => {
                   )}
                   {r.agent_rates && (
                     <p data-testid={`review-record-rates-${r.record_id}`} className="text-[9px] text-slate-400">{r.agent_rates.basis}.</p>
+                  )}
+                  {r.agent_misses?.said && (
+                    <p data-testid={`review-record-misses-${r.record_id}`} className="text-[9px] text-slate-400"
+                       title={r.agent_misses.basis}>Misses: {r.agent_misses.said}.</p>
                   )}
                   {r.same_model_said && (
                     <p data-testid={`review-record-same-model-${r.record_id}`} className="text-[9px] text-slate-400">{r.same_model_said}.</p>

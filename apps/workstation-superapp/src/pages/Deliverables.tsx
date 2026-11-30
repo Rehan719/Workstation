@@ -59,6 +59,16 @@ interface Deliverable {
   };
 }
 
+//  W1760 (P5.13) - A REFUSAL THAT OPENS WITH THE 999 LINE KEEPS IT FIRST. A care score or a safeguarding concern asked for
+//  here is refused and sent to the Care page with the 999 line first (agentic_core/api/care.py RISK_URGENT, which
+//  test_lane_e_w1760 holds this to); the page's own words (what failed, the status) come after that line, never before it.
+export const URGENT_FIRST = 'If anyone is in immediate danger, call 999 now.';
+export function urgentFirst(said: string, e: unknown): string {
+  const detail = e instanceof ApiError ? String(e.detail ?? '') : '';
+  return detail.startsWith(URGENT_FIRST) && said.includes(detail)
+    ? `${URGENT_FIRST} ${said.replace(detail, detail.slice(URGENT_FIRST.length).trim())}` : said;
+}
+
 export const Deliverables: React.FC = () => {
   const { failures: readFailures, note: noteRead, clear: clearRead } = useReadFailures();   // W928 - a read that fails is said
   const [types, setTypes] = useState<DType[]>([]);
@@ -114,7 +124,7 @@ export const Deliverables: React.FC = () => {
     try {
       setSelected(await apiJson('/api/v1/deliverables/produce', { method: 'POST', body: { type, title, brief } }));
       await loadList();
-    } catch (e) { setError(errorMessage(e)); }
+    } catch (e) { setError(urgentFirst(errorMessage(e), e)); }
     setProducing(false);
   };
 
@@ -133,7 +143,7 @@ export const Deliverables: React.FC = () => {
         method: 'POST', body: { brief: regenBrief || undefined } }));
       setRegenBrief('');
       await loadList();
-    } catch (e) { setError(errorMessage(e)); }
+    } catch (e) { setError(urgentFirst(errorMessage(e), e)); }
     setBusy(false);
   };
 
@@ -175,7 +185,7 @@ export const Deliverables: React.FC = () => {
       await loadList();
     } catch (e) {
       setError(e instanceof ApiError || e instanceof TypeError
-        ? `${step === 'refine' ? 'The refine was not done' : 'The refined text was not saved as a new version'}: ${errorMessage(e)}`
+        ? urgentFirst(`${step === 'refine' ? 'The refine was not done' : 'The refined text was not saved as a new version'}: ${errorMessage(e)}`, e)
         : (e instanceof Error ? e.message : String(e)));
     }
     setRefining(false);
