@@ -54,6 +54,9 @@ class VoiceEngine:
         """Synthesize instruction locally with real-time interrupt check."""
         self.is_speaking = True
         self.interrupt_flag = False
+        #  W1826 (merged round M40, P5.17 clause 6) - the local engine never reads Arabic script aloud either
+        from agentic_core.religious_domain.composed_text import withhold_from_voice
+        text = withhold_from_voice(text)[0]
 
         logger.info(f"Speaking: '{text[:60]}...'")
 

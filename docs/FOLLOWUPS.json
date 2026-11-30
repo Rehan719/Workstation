@@ -21382,7 +21382,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "the plan item's third clause",
-      "tier": 3
+      "tier": 3,
+      "batched_into": {
+        "round": "W1834",
+        "file": "docs/INSTRUMENT_CELL_BRIEF_ASSESSMENT.md",
+        "by": "W1809",
+        "on": "2026-11-30"
+      }
     },
     {
       "id": "FU-1068",
@@ -34179,6 +34185,89 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P5.2: the price catalogue's first round (W1781, merged round M26) found it"
+    },
+    {
+      "id": "FU-2148",
+      "title": "Nothing screens a withheld religious item before a scholar reads it: no sources attached, no automated flags and no ordered queue (P5.20 clause 8)",
+      "why": "Registered by W1809's brief (P5.20 clause 8) and closed by the same round, merged round M40. agentic_core/api/scholar_review.py's queue (GET /api/v1/scholar-review/queue) listed the withheld items newest first, with no source attached and no flag, so a scholar met each item with nothing beside it. ACCEPT: each withheld item carries the sources it names and the flags of stated rules, each saying it is automated and what it could not check; the queue is ordered by a stated rule; nothing approves, releases or changes an item; no answer presents an automated check as a person's review.",
+      "source": "W1809 (merged round M40, with W1826; 2026-11-30), registered by its brief and closed by it",
+      "found": "2026-11-30",
+      "files": [
+        "agentic_core/religious_domain/screening.py",
+        "agentic_core/api/scholar_review.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.20",
+      "status": "done",
+      "closed_by": "W1809",
+      "note": "",
+      "slot_source": "P5.20 clause 8, registered and built by W1809 in merged round M40",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Nothing screens a withheld religious item before a scholar reads it: no sources attached, no automated flags and no ordered queue (P5.20 clause 8)\". Built in W1809 (merged round M40; 2026-11-30; the brief W1809): agentic_core/religious_domain/screening.py screens each item withheld for a scholar by stated rules - the sources it names (passage ids and editions, each with its register rows and what their terms permit) and the flags of six rules (Arabic not traced to a fetched source, a passage that does not resolve, a work that is no register row, a ruling-shaped request, a translation or commentary with no terms row, a text changed since it was queued), each saying \"automated by Workstation's rules; it does not approve, release or change anything\" and what it could not check (meaning, correctness, tradition, suitability); no model is called and nothing is written. The queue is ordered by a stated rule (flagged first, then the oldest) and says so; the screen is beside the item, never in it. The scholar's page (components/qep/ScholarReviewPanel.tsx) draws it under \"Automated screen, not a review\". A review account the Owner's command made never decides (403), beside W1673's tester refusal. Built, held from the public, ON for review-access accounts (hold H30). P5.20's dated record is in the delivery prompt. Held by test_w1809_a_withheld_item_is_screened_by_rule_and_nothing_reads_as_a_scholars_review and the rendered test components/qep/ScholarReviewPanel.screen.test.tsx.",
+      "closed_on": "2026-11-30"
+    },
+    {
+      "id": "FU-2149",
+      "title": "The Arabic can be voiced by a synthesised voice: the avatar's browser speech takes any text, Arabic script included, and the sourced Arabic is read to assistive technology with no pointer to the human recitation (P5.17 clause 6)",
+      "why": "Registered by W1826's brief (P5.17 clause 6) and closed by the same round, merged round M40. hooks/useAvatarSession.ts handed window.speechSynthesis any text and posted any text to /api/v1/avatar/speak, and the Quran pages' Arabic nodes carried no aria-hidden and no label, so a screen reader's synthesised voice read the sourced Arabic. ACCEPT: no answer or page hands Arabic script to a synthesised voice, and every node of sourced Arabic points to the human recitation.",
+      "source": "W1809 (merged round M40, with W1826; 2026-11-30), registered by its brief and closed by it",
+      "found": "2026-11-30",
+      "files": [
+        "apps/workstation-superapp/src/hooks/useAvatarSession.ts",
+        "apps/workstation-superapp/src/lib/arabicVoice.ts",
+        "agentic_core/avatars/api.py",
+        "apps/workstation-superapp/src/components/qep/ArabicLabel.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.17",
+      "status": "done",
+      "closed_by": "W1809",
+      "note": "",
+      "slot_source": "P5.17 clause 6, registered and built by W1826 in merged round M40",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The Arabic can be voiced by a synthesised voice: the avatar's browser speech takes any text, Arabic script included, and the sourced Arabic is read to assistive technology with no pointer to the human recitation (P5.17 clause 6)\". Built in W1826 (merged round M40; 2026-11-30; the brief W1826): no synthesised voice reads Arabic script. The avatar's hook and the cockpit's read-aloud hand the browser's voice only lib/arabicVoice.ts's voiceable() text (the backend's VOICE_ARABIC_RANGES, every block of Arabic script with Arabic Extended-B among them, mirrored and held equal; read after NFKC folding): a text holding Arabic script speaks its other words, then \"The Arabic is not read aloud by a synthesised voice\" and where the human recitation is; the avatar's voice route POST /api/v1/avatar/speak refuses Arabic script (422, the same sentence, before anything is sent) and the local voice engine strips it. Every node of sourced Arabic on the three Quran pages (QEPStudio.tsx, HifzPractice.tsx, QEPReligionHub.tsx) and the hear-yourself cue is aria-hidden, labelled just before it with the passage by surah and ayah and \"Listen to a reference recitation\" with where it is shown (components/qep/ArabicLabel.tsx); the word the recitation lights is named by its place in the verse. Held by test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_node_points_to_the_human_recitation and the rendered tests hooks/useAvatarSession.voice.test.tsx, components/QEPStudio.arabic.test.tsx, components/HifzPractice.arabic.test.tsx and pages/domains/QEPReligionHub.arabic.test.tsx.",
+      "closed_on": "2026-11-30"
+    },
+    {
+      "id": "FU-2150",
+      "title": "The children's memorisation practice and teaching aids, and the Religion hub's research results, show sourced Arabic that a screen reader's synthesised voice reads, with no pointer to the human recitation",
+      "why": "Found in W1826 (merged round M40, 2026-11-30). W1826 hid every node of sourced Arabic on the three Quran pages the brief names (the studio, the memorisation practice and the Quran platform's hub) and labelled it with its passage and the human recitation (components/qep/ArabicLabel.tsx). Three more pages draw sourced Arabic with lang=\"ar\" and no aria-hidden: pages/children/MemorisationPractice.tsx and pages/children/TeachingAids.tsx (held behind the children's gate) and pages/domains/ReligionHub.tsx (a research tool's sourced text). A children's page has no reference recitation control of its own, so its label needs words of its own, which a scholar's pack and the safeguarding review read. ACCEPT: each of those nodes aria-hidden with a label naming the passage and where a human recitation is (or that none is offered there), held by a rendered test of each page and W1826's census widened to them.",
+      "source": "W1809 (merged round M40, with W1826; 2026-11-30), found while building",
+      "found": "2026-11-30",
+      "files": [
+        "apps/workstation-superapp/src/pages/children/MemorisationPractice.tsx",
+        "apps/workstation-superapp/src/pages/children/TeachingAids.tsx",
+        "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Quran platform's item (P5.17 clause 6): found while building it in merged round M40"
+    },
+    {
+      "id": "FU-2151",
+      "title": "A lesson awaiting a scholar is not screened: the automated screen reads the review store's items, and the lesson records wait in their own store",
+      "why": "Found in W1809 (merged round M40, 2026-11-30). religious_domain/screening.py screens the items of the review store (scholar_review.json) that the queue lists. A lesson record (religious_domain/lessons.py, keys beginning qep-lesson:) is decided through the same /decide route but waits in its own store and is not listed in the queue, so no source is attached to it and no rule flags it before a scholar reads it. ACCEPT: the lessons awaiting a scholar carry the same screen beside them where a scholar reads them (same rules, same words, the same hold), held by a guard over a planted lesson.",
+      "source": "W1809 (merged round M40, with W1826; 2026-11-30), found while building",
+      "found": "2026-11-30",
+      "files": [
+        "agentic_core/religious_domain/screening.py",
+        "agentic_core/religious_domain/lessons.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.20",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.20 clause 8: found while building it in merged round M40"
     }
   ],
   "routes": [

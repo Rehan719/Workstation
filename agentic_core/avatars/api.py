@@ -869,6 +869,11 @@ async def speak(request: SpeakRequest):
     """Real TTS — the labelled EXTERNAL accelerant: requires BOTH a working OpenAI key AND the
     explicit AI_ALLOW_EXTERNAL opt-in (§6, W335). The in-house default is browser-native
     speechSynthesis in the client (W325). Returns raw MP3 audio bytes."""
+    #  W1826 (merged round M40, P5.17 clause 6) - no synthesised voice reads Arabic script: refused before anything
+    #  else is read or sent, with the sentence that points to the human recitation
+    from agentic_core.religious_domain.composed_text import NOT_VOICED as _not_voiced, holds_arabic_script as _ar1826
+    if _ar1826(request.text):
+        raise HTTPException(status_code=422, detail=_not_voiced)
     from agentic_core.ai.native.model_resource import external_allowed
     openai_key = os.getenv("OPENAI_API_KEY")
     if not openai_key or not external_allowed():

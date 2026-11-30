@@ -418,6 +418,23 @@
    "opens_for_review_accounts": true,
    "review_note": "never for a child's account (adults only, Q-B1); a review account's map counts only its own reviews, and its imported plan carries the review mark",
    "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H30",
+   "what": "the screening of the scholar review queue: the sources attached to each withheld religious item, the automated flags from stated rules and the queue's stated order, shown to a scholar labelled automated",
+   "built_by": "P5.20 clause 8; W1809 (merged round M40)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/screening.py",
+    "check": "_holds.is_open(\"H30\", user)",
+    "asked_by": "agentic_core/api/scholar_review.py (GET /api/v1/scholar-review/queue, through screening.queue_answer), read by components/qep/ScholarReviewPanel.tsx"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the Owner's dated release, once a scholar is named and has met the screen on engagement (P5.20's sequence: clause 8 when a scholar is named)",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "a review account sees the screen only where it reads the items (on the roster); it never approves, returns or releases anything (refused at /decide and /pack/decide), and the screen decides nothing",
+   "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]
 }

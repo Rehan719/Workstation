@@ -22,6 +22,7 @@ import { EntityProfilePanel } from '../../components/enterprise/EntityProfilePan
 import { InvoicesPanel } from '../../components/enterprise/InvoicesPanel';             // W1804 (P5.9 clause 2)
 import { converseDraft, dropDraft, keepDraft, takeDraft } from '../../lib/drafts';   // W1253 - Converse keeps what is written
 import { RichText } from '../../components/RichText';   // W1255 - a composed answer is rendered, never raw markdown
+import { voiceable } from '../../lib/arabicVoice';   // W1826 (M40) - no synthesised voice reads Arabic script
 
 // The VSB Enterprise Cockpit — interact with a generated living VSB IDBO Enterprise: its
 // organisational structure, the Chief's digital twin + Board, the living business plan
@@ -701,7 +702,7 @@ export const VSBCockpit: React.FC = () => {
 
   const speak = (text: string) => {
     if (!speakReplies || !canSpeak || !text) return;
-    try { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(text.slice(0, 600))); } catch { silenceIsRight('reading a reply aloud is an optional browser feature; the reply is on the page')(); }
+    try { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(voiceable(text.slice(0, 600)).text)); } catch { silenceIsRight('reading a reply aloud is an optional browser feature; the reply is on the page')(); }
   };
 
   //  W1253 - the Converse box holds what was being written to the entity on screen: kept in this tab as it is typed,

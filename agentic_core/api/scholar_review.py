@@ -400,6 +400,17 @@ def _refuse_a_tester(user) -> None:
         raise HTTPException(status_code=403, detail=TESTER_DECIDES_NOT)
 
 
+def _never_decides(user) -> None:
+    """W1809 (merged round M40; the Owner's safeguard of 2026-11-27: no tester or AI account approves or releases
+    religious content) - a review account the Owner's command made sees what is held and never decides: refused before
+    anything is read or written (403), on the roster or not. The rule is screening.never_decides, read from the users
+    store, never from the request."""
+    from agentic_core.religious_domain import screening as _screening
+    why = _screening.never_decides(user)
+    if why:
+        raise HTTPException(status_code=403, detail=why)
+
+
 def _reader(user) -> Optional[str]:
     """W1698 - how this caller reads the review store: "everyone" (sign-in off, or an administrator - user_can_access on
     a record naming no one), "scholar" (an account on the roster, by waiting._reviewer, the platform's rule for whom a
@@ -477,7 +488,11 @@ async def scholar_review_queue(user: dict | None = Depends(get_current_user)):
            "total": len(shown), "footing": _footing()}
     if auth_enabled():
         out["items_basis"] = {"everyone": ADMIN_READS, "scholar": SCHOLAR_READS}.get(reads, NONE_READ)
-    return out
+    #  W1809 (merged round M40, P5.20 clause 8) - the automated screen beside each withheld item and the queue in its
+    #  stated order, for a caller who reads the items and for whom the screen's hold opens; for everyone else this
+    #  answer is as before. The screen reads the records and writes nothing (religious_domain/screening.py)
+    from agentic_core.religious_domain import screening as _screening
+    return _screening.queue_answer(out, shown, user)
 
 
 @router.post("/roster")
@@ -570,6 +585,7 @@ def _refuse_not_a_scholars_account(user, content_key=None) -> None:
 async def scholar_review_decide(req: DecisionRequest, user: dict | None = Depends(get_current_user)):
     if auth_enabled():
         _refuse_a_tester(user)                   # W1673 - before the account's name is compared
+        _never_decides(user)                     # W1809 (M40) - nor a review account the Owner's command made
         me = user.get("username") if isinstance(user, dict) else None
         if me != req.scholar_id:
             raise HTTPException(status_code=403, detail=(
@@ -619,6 +635,7 @@ def scholar_pack_decide(req: PackDecisionRequest, user: dict | None = Depends(ge
     from agentic_core.religious_domain.approval_pack import decide as _decide_pack
     if auth_enabled():
         _refuse_a_tester(user)                   # W1673 - before the account's name is compared
+        _never_decides(user)                     # W1809 (M40) - nor a review account the Owner's command made
         me = user.get("username") if isinstance(user, dict) else None
         if me != req.scholar_id:
             raise HTTPException(status_code=403, detail=(

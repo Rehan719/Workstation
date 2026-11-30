@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Card, Button } from '@workstation/ui';
 import { BookOpen, Eye, GitCompare, ListChecks, Loader2 } from 'lucide-react';
 import { apiJson, errorMessage } from '../lib/api';
+import { ArabicLabel, passageWords } from './qep/ArabicLabel';   // W1826 (M40) - the Arabic kept from a synthesised voice
 import { ReferencePlayer } from './qep/ReferencePlayer';   // W1774 (M24) - the one player, on this card too
 
 // W684 — MEMORISATION PRACTICE (the four areas, first clause; Owner rulings 2026-10-12). Three things a learner
@@ -31,6 +32,11 @@ interface Similar { pairs: Pair[]; pairs_found: number; pairs_returned: number; 
 
 const TRACK_LABEL: Record<string, string> = { new_lesson: 'New lesson', recent_revision: 'Recent revision', old_revision: 'Old revision' };
 const inputCls = 'text-[11px] bg-slate-950 border border-slate-900 rounded-lg p-1.5 text-slate-300';
+//  W1826 (M40, P5.17 clause 6) - where a similar verse continues: the sourced Arabic hidden from assistive technology and
+//  labelled with its passage and the human recitation; "(ends)" where the verse ends there
+const Continues: React.FC<{ text: string | null; at: string }> = ({ text, at }) => (text
+  ? <><ArabicLabel passage={passageWords(at)} what="How it continues in" /><span aria-hidden="true" dir="rtl" lang="ar" className="text-sm text-slate-200">{text}</span></>
+  : <>(ends)</>);
 
 //  W1772 (M14, FU-1928) - keepsFacts: the studio passes true only when the learner is signed in and their opt-in stands;
 //  then opening and revealing a verse are kept as facts (the server says what each covers), and nothing else is
@@ -191,7 +197,9 @@ export const HifzPractice: React.FC<{ uid: string; keepsFacts?: boolean }> = ({ 
         {factMsg && <p data-testid="hifz-fact-message" className="text-[9px] text-amber-300/90 mb-2">{factMsg}</p>}
         {hidden && (
           <div data-testid="hifz-hidden">
-            <p dir="rtl" lang="ar" data-testid="hifz-hidden-text" className="text-xl text-white leading-loose mb-2">
+            {/* W1826 (M40, P5.17 clause 6) - hidden from assistive technology, labelled with its passage and the recitation */}
+            <ArabicLabel passage={passageWords(hidden.ref)} what={hidden.revealed ? 'The Arabic of' : 'The words shown so far of'} />
+            <p aria-hidden="true" dir="rtl" lang="ar" data-testid="hifz-hidden-text" className="text-xl text-white leading-loose mb-2">
               {hidden.revealed && hidden.text ? hidden.text : seen.join(' ')}{!hidden.revealed && !ended ? ' …' : ''}
             </p>
             <p data-testid="hifz-hidden-count" className="text-[9px] text-slate-500 mb-2">
@@ -276,10 +284,11 @@ export const HifzPractice: React.FC<{ uid: string; keepsFacts?: boolean }> = ({ 
               {similar.pairs.map(p => (
                 <div key={`${p.a}-${p.b}`} data-testid={`hifz-pair-${p.a}-${p.b}`} className="p-2 rounded-lg border border-slate-900">
                   <p className="text-[10px] font-mono text-slate-400">{p.a} and {p.b} · {p.shared_words} words shared{p.whole_verse_identical ? ' · the whole verse is the same' : ''}</p>
-                  <p dir="rtl" lang="ar" className="text-base text-white leading-loose">{p.shared}</p>
+                  <ArabicLabel passage={`${passageWords(p.a)} and ${passageWords(p.b)}`} what="The words shared by" />
+                  <p aria-hidden="true" dir="rtl" lang="ar" className="text-base text-white leading-loose">{p.shared}</p>
                   {!p.whole_verse_identical && (continuing[`${p.a}-${p.b}`] ? (
                     <p data-testid="hifz-pair-continues" className="text-[9px] text-slate-500">
-                      then {p.a} continues <span dir="rtl" lang="ar" className="text-sm text-slate-200">{p.a_continues ?? '(ends)'}</span> and {p.b} continues <span dir="rtl" lang="ar" className="text-sm text-slate-200">{p.b_continues ?? '(ends)'}</span>
+                      then {p.a} continues <Continues text={p.a_continues} at={p.a} /> and {p.b} continues <Continues text={p.b_continues} at={p.b} />
                     </p>
                   ) : (
                     <button type="button" aria-label={`Show where ${p.a} and ${p.b} each continue`}

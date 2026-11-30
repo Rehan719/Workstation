@@ -16,6 +16,18 @@ interface Item {
   decision_note?: string | null; entered_by?: string | null; attestation?: string | null;
 }
 interface Footing { authentication: string; who_adds_a_scholar: string; who_decides: string }
+//  W1809 (merged round M40, P5.20 clause 8) - THE AUTOMATED SCREEN, BESIDE AN ITEM AND NEVER INTO IT. The queue's answer
+//  carries it (held: only where its hold opens): the sources attached, the flags its stated rules raised, each saying it
+//  is automated and what it could not check, and the stated order. Drawn under "Automated screen, not a review"; a
+//  decision is still a scholar's on the roster, and no word here is the page's own judgment.
+interface RowSaid { id: string; held: boolean; status?: string; permits?: string[]; status_said?: string; said?: string }
+interface ScreenSource { kind: string; ref?: string; passage_id?: string; edition?: string; basis: string; register_rows: RowSaid[] }
+interface ScreenFlag { rule: string; rule_says: string; found: string; automated: string; could_not_check_said: string }
+interface Screen { sources: ScreenSource[]; flags: ScreenFlag[]; automated: string; not_a_review: string; could_not_check_said: string; sources_not_listed?: number }
+interface Screening { automated: string; not_a_review: string; order_rule: string; held_text: string }
+const rowSaid = (r: RowSaid) => r.held
+  ? `${r.id} (${r.status ?? 'status not stated'}${r.permits && r.permits.length ? `: permits ${r.permits.join(', ')}` : r.status_said ? `: ${r.status_said}` : ''})`
+  : `${r.id} (${r.said ?? 'not held'})`;
 interface Status { scholars_on_roster: number; roster_is_empty: boolean; items: number; basis: string;
                    roster: Record<string, Scholar>; footing: Footing }
 
@@ -42,6 +54,8 @@ const ScholarReviewPanel: React.FC = () => {
   const [items, setItems] = useState<Item[] | null>(null);
   const [queueErr, setQueueErr] = useState('');
   const [itemsBasis, setItemsBasis] = useState('');   // W1706 - whose items the queue lists, when it says (sign-in on)
+  const [screens, setScreens] = useState<Record<string, Screen>>({});   // W1809 - the automated screen, when it opens
+  const [screening, setScreening] = useState<Screening | null>(null);
   const [msg, setMsg] = useState('');
   const [form, setForm] = useState({ scholar_id: '', name: '', credential: '' });
   const [chosen, setChosen] = useState('');
@@ -52,8 +66,9 @@ const ScholarReviewPanel: React.FC = () => {
       apiJson<Status>('/api/v1/scholar-review/status')
         .then(s => { setStatus(s); setStatusErr(''); })
         .catch(e => { setStatus(null); setStatusErr(`The scholar review status could not be read: ${errorMessage(e)}`); }),
-      apiJson<{ items: Item[]; items_basis?: string }>('/api/v1/scholar-review/queue')
+      apiJson<{ items: Item[]; items_basis?: string; screens?: Record<string, Screen>; screening?: Screening }>('/api/v1/scholar-review/queue')
         .then(q => { setItemsBasis(typeof q.items_basis === 'string' ? q.items_basis : ''); return q; })   // W1706
+        .then(q => { setScreens(q.screens ?? {}); setScreening(q.screening ?? null); return q; })   // W1809
         .then(q => { setItems(q.items || []); setQueueErr(''); })
         .catch(e => { setItems(null); setQueueErr(`The review queue could not be read: ${errorMessage(e)}`); }),
     ]);
@@ -137,6 +152,10 @@ const ScholarReviewPanel: React.FC = () => {
         {items && items.length > 0 && itemsBasis && (
           <p className="text-[11px] text-slate-400 mb-2" data-testid="scholar-queue-basis">Listed for you: {asClause(itemsBasis)}.</p>
         )}
+        {/* W1809 - the queue's stated order and what the screen is not, in the server's words */}
+        {items && items.length > 0 && screening && (
+          <p className="text-[10px] text-slate-400 mb-2" data-testid="scholar-queue-order">Order: {screening.order_rule} {screening.not_a_review}</p>
+        )}
         {(items ?? []).map(it => (
           <div key={it.content_key} className="p-3 rounded-xl bg-slate-950 border border-slate-900 mb-2" data-testid="scholar-item">
             <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">{it.surface} · {it.reference || it.content_key} · <span className="text-white">{it.state}</span></p>
@@ -145,6 +164,27 @@ const ScholarReviewPanel: React.FC = () => {
             {/* W796 (FU-980 R1[3]) - what composed the item, so a floor frame is never read as a draft to approve */}
             {it.served_by_basis && <p className="text-[10px] text-amber-400/80 mt-1" data-testid="scholar-item-served-by">{it.served_by_basis}</p>}
             <pre className="text-[11px] text-slate-300 whitespace-pre-wrap mt-2 max-h-48 overflow-auto">{it.body}</pre>
+            {/* W1809 (M40, P5.20 clause 8) - the automated screen, beside the item: labelled automated, never a review */}
+            {screens[it.content_key] && (
+              <div className="mt-2 p-2 rounded-lg border border-slate-800" data-testid="scholar-item-screen">
+                <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">Automated screen, not a review</p>
+                <p className="text-[9px] text-slate-500">{screens[it.content_key].not_a_review}</p>
+                {screens[it.content_key].flags.length === 0
+                  ? <p className="text-[9px] text-slate-500" data-testid="scholar-item-no-flag">No automated flag was raised; {screens[it.content_key].automated}.</p>
+                  : screens[it.content_key].flags.map(f => (
+                    <p key={f.rule} className="text-[10px] text-amber-300/90 mt-1" data-testid="scholar-item-flag">
+                      Automated flag: {f.rule_says} Found: {f.found}. {f.automated}. {f.could_not_check_said}
+                    </p>
+                  ))}
+                {screens[it.content_key].sources.map((s, i) => (
+                  <p key={i} className="text-[9px] text-slate-500 mt-1" data-testid="scholar-item-source">
+                    Source attached: {s.passage_id ?? s.edition ?? s.ref} · {s.basis} · {s.register_rows.length ? s.register_rows.map(rowSaid).join('; ') : 'no register row'}
+                  </p>
+                ))}
+                {screens[it.content_key].sources.length === 0 && <p className="text-[9px] text-slate-600 mt-1">No source is named by this item.</p>}
+                {screens[it.content_key].sources_not_listed ? <p className="text-[9px] text-slate-600">{screens[it.content_key].sources_not_listed} more source(s) named, not listed here.</p> : null}
+              </div>
+            )}
             {it.reviewer_id && (
               <p className="text-[10px] text-amber-400 mt-2" data-testid="scholar-decision">
                 {it.state} for {status?.roster?.[it.reviewer_id]?.name || it.reviewer_id} on {String(it.reviewed_at).slice(0, 10)}

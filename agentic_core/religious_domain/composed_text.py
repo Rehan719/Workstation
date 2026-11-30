@@ -129,6 +129,42 @@ def withhold_arabic(composed: Any) -> Tuple[str, Dict[str, Any]]:
     return _ARABIC_RUN_RE.sub(WITHHELD_MARK + " ", text), withheld_record(len(runs))
 
 
+#  W1826 (merged round M40, P5.17 clause 6) - THE ARABIC IS NEVER VOICED BY A SYNTHESISED VOICE. Audio-first operation
+#  with human recitation only: no synthesised voice reads Arabic script aloud. A text handed to a voice holding Arabic
+#  script (read after NFKC folding, so Arabic letters written as other code points count) is refused by the avatar's
+#  speak route and, on the local engine, spoken without its Arabic and with NOT_VOICED; the frontend's mirror is
+#  apps/workstation-superapp/src/lib/arabicVoice.ts (the same ranges and this sentence, held equal by test_w1826).
+#  Review 2 (M40) - THE VOICE'S RANGES: every block of Arabic script, wider than ARABIC_SCRIPT_RE (W659/W1723), which
+#  every religious gate keeps as it is: that pattern's five blocks and Arabic Extended-B (U+0870-U+089F: letters and
+#  Qur'anic annotation marks), Rumi Numeral Symbols, Arabic Extended-C and the Arabic Mathematical Alphabetic Symbols
+#  (the astral blocks; the frontend reads them with the u flag). Only the voice reads them; written as code points.
+VOICE_ARABIC_RANGES = ((0x0600, 0x06FF), (0x0750, 0x077F), (0x0870, 0x089F), (0x08A0, 0x08FF), (0xFB50, 0xFDFF),
+                       (0xFE70, 0xFEFF), (0x10E60, 0x10E7F), (0x10EC0, 0x10EFF), (0x1EE00, 0x1EEFF))
+_VOICE_CLASS = "".join(f"{chr(a)}-{chr(b)}" for a, b in VOICE_ARABIC_RANGES)
+VOICE_ARABIC_RE = re.compile(f"[{_VOICE_CLASS}]")
+_VOICE_RUN_RE = re.compile(f"[{_VOICE_CLASS}][{_VOICE_CLASS}\\s\u200c\u200d]*")
+NOT_VOICED = ("The Arabic is not read aloud by a synthesised voice. To hear it, listen to a human reciter: \"Listen to "
+              "a reference recitation\" in the Quran studio plays the reference recitation.")
+
+
+def holds_arabic_script(text: Any) -> bool:
+    """W1826 - whether the text holds Arabic script (the voice's ranges), read after NFKC folding."""
+    import unicodedata
+    return bool(VOICE_ARABIC_RE.search(unicodedata.normalize("NFKC", str(text or ""))))
+
+
+def withhold_from_voice(text: Any) -> Tuple[str, bool]:
+    """W1826 - (what a synthesised voice may speak, whether Arabic was withheld): the text as it is when it holds no
+    Arabic script; otherwise its other words and NOT_VOICED. Never transliterates, translates or composes."""
+    import unicodedata
+    raw = str(text or "")
+    folded = unicodedata.normalize("NFKC", raw)
+    if not VOICE_ARABIC_RE.search(folded):
+        return raw, False
+    rest = " ".join(_VOICE_RUN_RE.sub(" ", folded).split())
+    return (f"{rest} {NOT_VOICED}" if rest else NOT_VOICED), True
+
+
 #  W738 (Owner ruling 2026-10-14, item 1) - THE RULE AT THE FLOOR. Arabic script in text a model or the floor
 #  COMPOSED is withheld, as on the four general routes - EXCEPT when the person asked for an Arabic-script language,
 #  where withholding would erase the answer they asked for. That answer keeps its script and carries this label.

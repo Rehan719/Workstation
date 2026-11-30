@@ -792,6 +792,15 @@
    "state": "journey",
    "today": "one judgment, named by its neutral citation, is fetched from the official judgments service when a person asks and the paragraphs asked for (at most ten) are quoted word for word with the publisher, the address, the date fetched and the licence from the register's rows, under the strict check; a search, list or feed is refused, no index or store of judgments exists, and nothing is kept but a row saying what was read and when (W1807). The service's address shape is the platform's reading, its pages not read",
    "driven_by": "test_w1807_guidance_and_one_judgment_are_shown_word_for_word_from_their_publishers_and_nothing_indexes_judgments"
+  },
+  {
+   "id": "qep-scholar-screening",
+   "domain": "Quran platform",
+   "nation": "any - the sourced text and its review are the same everywhere",
+   "subject": "Screening before a scholar reads: the sources attached, automated flags by stated rules, the queue's stated order",
+   "state": "journey",
+   "today": "each religious item withheld for a scholar carries, beside it and never in it, the sources it names (passage ids and editions, each with its register rows and what their terms permit) and the flags of six stated rules (Arabic not traced to a fetched source, a passage that does not resolve, a work that is no register row, a ruling-shaped request, a translation or commentary with no terms row, a text changed since it was queued), each saying it is automated and what it could not check; the queue is ordered by a stated rule (flagged first, then the oldest) and says so. Nothing approves, releases or changes an item, no model is called, and only a scholar on the roster decides; a review account, a tester's and an AI tester's are refused. Built, held from the public, ON for review-access accounts (W1809)",
+   "driven_by": "test_w1809_a_withheld_item_is_screened_by_rule_and_nothing_reads_as_a_scholars_review"
   }
  ]
 }

@@ -12,6 +12,7 @@ import { OfflinePackOffer } from './qep/OfflinePackOffer';   // W1776 (M29) - th
 import { readDeviceHold, HELD, type DeviceHold } from '../lib/deviceHold';   // W1775, W1776 (M29) - the server's answer
 import { MemorisationExtras } from './qep/MemorisationExtras';   // W1908 (P6.4) - the memorisation extras (held)
 import { forgetOwnRecord } from '../lib/offlinePack';   // W1776 (M29) - a deleted record leaves no offline copy
+import { ArabicLabel, passageWords } from './qep/ArabicLabel';   // W1826 (M40) - the Arabic kept from a synthesised voice
 import { CirclePanel } from './qep/CirclePanel';   // W1777, W1778 (M33) - the teaching circle (hold H28)
 
 // W439 — the REAL Quran Education Platform surface (Owner directive: QEP lives in the Religion
@@ -51,6 +52,7 @@ export const QEPStudio: React.FC = () => {
   const [surahNo, setSurahNo] = useState(1);
   const [ayaat, setAyaat] = useState<Ayah[] | null>(null);
   const [surahMeta, setSurahMeta] = useState<CorpusProvenance | null>(null);
+  const [readSurah, setReadSurah] = useState(0);   // W1826 - the surah the reader shows, named by its labels
   const [progress, setProgress] = useState<HifzProgress | null>(null);
   const [gami, setGami] = useState<GamiState | null>(null);
   //  W1073 - each card says its own failure: one line at the top of the studio said all seven actions' failures,
@@ -157,7 +159,7 @@ export const QEPStudio: React.FC = () => {
     try {
       const d = await apiJson(`/api/v1/qep/surah/${n}`);
       setAyaat(d.ayaat || []);
-      setSurahMeta(d);
+      setSurahMeta(d); setReadSurah(n);
     } catch (e) { setReaderErr(`Surah ${n} was not read: ${errorMessage(e)}`); }
     setBusy('');
   };
@@ -359,14 +361,20 @@ export const QEPStudio: React.FC = () => {
           {ayaat && (
             <>
               <div className="max-h-64 overflow-y-auto p-3 rounded-xl bg-slate-950 border border-slate-900 mb-1">
-                {surahMeta?.basmala && (
-                  <p data-testid="reader-basmala" title={surahMeta.basmala_note || undefined}
+                {/* W1826 (M40, P5.17 clause 6) - each node of sourced Arabic is hidden from assistive technology, whose
+                    voice is synthesised, and labelled just before it with its passage and the human recitation */}
+                {surahMeta?.basmala && (<>
+                  <ArabicLabel passage={passageWords(String(readSurah))} what="The Basmala above" />
+                  <p data-testid="reader-basmala" title={surahMeta.basmala_note || undefined} aria-hidden="true" lang="ar"
                      className="text-base text-slate-400 leading-loose font-arabic mb-2" dir="rtl">{surahMeta.basmala}</p>
-                )}
+                </>)}
                 {ayaat.map(a => (
-                  <p key={a.number_in_surah} className="text-lg text-white leading-loose font-arabic mb-2" dir="rtl">
-                    {a.text_arabic} <span className="text-[10px] text-aura">({a.number_in_surah})</span>
-                  </p>
+                  <React.Fragment key={a.number_in_surah}>
+                    <ArabicLabel passage={passageWords(`${readSurah}:${a.number_in_surah}`)} />
+                    <p aria-hidden="true" lang="ar" className="text-lg text-white leading-loose font-arabic mb-2" dir="rtl">
+                      {a.text_arabic} <span className="text-[10px] text-aura">({a.number_in_surah})</span>
+                    </p>
+                  </React.Fragment>
                 ))}
               </div>
               <p data-testid="reader-provenance" className="text-[9px] text-slate-500 mb-1">
@@ -462,7 +470,10 @@ export const QEPStudio: React.FC = () => {
           {reviewRef && reviewAyah && (
             <div className="p-3 rounded-xl bg-slate-950 border border-slate-900">
               {/* W717 - the same fetched text in both branches: split on spaces and joined with spaces, never altered */}
-              <p className="text-xl text-white leading-loose font-arabic mb-2" dir="rtl">
+              {/* W1826 (M40) - the verse hidden from assistive technology; its label names the passage, and the word the
+                  recitation lights by its place in the verse (the reference, never a transliteration) */}
+              <ArabicLabel passage={passageWords(reviewRef) + (litWord !== null ? `, word ${litWord + 1} of ${shownWords.length}, lit as the recitation plays,` : '')} />
+              <p aria-hidden="true" lang="ar" className="text-xl text-white leading-loose font-arabic mb-2" dir="rtl">
                 {litWord !== null
                   ? shownWords.map((w, i) => <span key={i} data-testid={litWord === i ? 'listen-word-lit' : undefined} className={litWord === i ? 'text-aura' : undefined}>{w}{' '}</span>)
                   : reviewAyah.text_arabic}
@@ -587,7 +598,8 @@ export const QEPStudio: React.FC = () => {
               {/* W1723 - a verse an approved lesson names is shown in the sourced edition's words, checked byte for byte */}
               {lesson.lesson_plan != null && (lesson.example_passages ?? []).filter(p => p.byte_checked && p.text_arabic).map(p => (
                 <div key={p.passage_id} data-testid="qep-lesson-passage" className="mt-1.5">
-                  <p dir="rtl" lang="ar" className="text-base text-white leading-loose font-arabic">{p.text_arabic}</p>
+                  <ArabicLabel passage={passageWords(p.ref)} />
+                  <p aria-hidden="true" dir="rtl" lang="ar" className="text-base text-white leading-loose font-arabic">{p.text_arabic}</p>
                   <p className="text-[8px] text-slate-500">{p.ref} · {p.credit}</p>
                 </div>
               ))}

@@ -136359,7 +136359,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  circle (the educator, the circle, assignments as facts, shares, pinned notes, shared recordings), held as a gate
     #  CHANGED ON PURPOSE (W1908, P6.4, round 1908, 2026-11-30): H29, the memorisation extras (the
     #  review map, loop and segment, the plan file), built and held as a gate
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 30)], list(rows)
+    #  CHANGED ON PURPOSE (W1809, merged round M40, round 1809, 2026-11-30): H30, the screening of the scholar review
+    #  queue (sources, automated flags, the stated order), held as a gate
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 31)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -153486,3 +153488,387 @@ def test_w1781_one_versioned_catalogue_holds_todays_ruled_terms_and_every_output
         assert not re.search(r"REAL_MONEY_ENABLED\s*=", s), (rel, "sets the switch")
     from agentic_core.economy import owner_payments as _op
     assert _op.REAL_MONEY_ENABLED is False
+
+
+# ══ W1809 and W1826 (merged round M40, "Religious 6: screening before a scholar reads, the Arabic never voiced") ═══════
+#  Two guards, one per brief. Test Arabic is plain abjad letters built from char codes (never a verse, never typed).
+
+import re as _w1809_re                                     # noqa: E402 - the spine imports re per test
+
+_W1809_ARABIC = _w1809_re.compile("[" + "".join(f"{chr(a)}-{chr(b)}" for a, b in (
+    (0x600, 0x6FF), (0x750, 0x77F), (0x870, 0x89F), (0x8A0, 0x8FF), (0xFB50, 0xFDFF), (0xFE70, 0xFEFF),
+    (0x10E60, 0x10E7F), (0x10EC0, 0x10EFF), (0x1EE00, 0x1EEFF))) + "]")     # review 2 (M40): every Arabic block
+
+
+def _w1809_record_block(root):
+    """P5.20's item in the delivery prompt, from its first line to P5.21's."""
+    doc = (root / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
+    i = doc.index(" P5.20 [chartered W723")
+    return doc[i:doc.index(" P5.21 [chartered W739", i)]
+
+
+def test_w1809_a_withheld_item_is_screened_by_rule_and_nothing_reads_as_a_scholars_review(client, monkeypatch,
+                                                                                            tmp_path):
+    """W1809 (merged round M40, P5.20 clause 8): screening before a scholar reads. Held with sign-in on in this process
+    only (monkeypatch) and every store this test's own (W1950's users store and review stores):
+    L1 planted withheld items (made-up English text; Arabic only as made-up abjad letters) are screened, for a review
+       account on the roster, beside each item: the sources each names (passage ids of a served edition, each with its
+       register rows and what they permit), and exactly the flags its rules raise (Arabic not traced to a fetched
+       source, a passage that does not resolve, a work that is no register row, a ruling-shaped request, a translation
+       with no terms row, a text changed since it was queued), each saying it is automated, that it does not approve,
+       release or change anything, and what it could not check; no screen repeats the Arabic; no answer says an item was
+       approved, released, cleared or verified. FAILS TODAY: no screen exists. The administrator, a public account and
+       sign-in off read the queue exactly as before (no screen, newest first): the hold, found by its title, opens it
+       for review accounts only;
+    L2 the store's bytes are unchanged by every read, and each item listed is the store's record as it is (text and
+       fingerprint unchanged; the screen is beside it, never in it); the order follows the stated rule: flagged first,
+       then unflagged, each oldest first, decided items after, newest first;
+    L3 the review account, an AI tester's and a tester role's accounts, each on the roster, are refused a decision on
+       an item and on the children's pack (403, the stores unchanged, the item still in review); no scholar-review route
+       releases; the screen calls no model: the gateway raising is never reached, and screening.py imports no AI or
+       network module;
+    L4 P5.20's dated record names each clause (1)-(8) and, while the commentary's terms row is open, says clause 2
+       waits on it by its id; the coverage register's row names this test; the hold's row is built and held as a gate
+       at screening.py, opening for review accounts only."""
+    import ast
+    import json
+    import pathlib
+    import re
+    import uuid
+    from agentic_core import holds
+    from agentic_core.ai import gateway as _gw
+    from agentic_core.api import scholar_review as sr
+    from agentic_core.auth import core, review_accounts as ra, testers
+    from agentic_core.religious_domain import approval_pack as ap
+    from agentic_core.religious_domain import screening as scr
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    root = pathlib.Path(__file__).resolve().parents[1]
+    tag = uuid.uuid4().hex[:6]
+    pw, N = _w1950_stores(client, monkeypatch, tmp_path, tag)
+    store = core._USER_STORE
+    users = json.loads(store.read_text(encoding="utf-8"))
+    N["ai"], N["tester"] = f"w1809-ai-{tag}", f"w1809-tester-{tag}"
+    for k, extra in (("ai", {testers.SYNTHETIC: True}), ("tester", {testers.TESTER_ROLE_FIELD: testers.ROLE_IDS[0]})):
+        users[N[k]] = {"user_id": f"{N[k]}-id", "username": N[k], "role": "user", "hashed_password": core._pwd_ctx.hash(pw),
+                       "created_at": "2026-11-30T09:00:00Z", "api_keys": [], **extra}
+    store.write_text(json.dumps(users), encoding="utf-8")
+    acct, why = ra.make(f"w1809-adult-{tag}", hashed=core._pwd_ctx.hash(pw), mode=ra.ADULT)
+    assert why is None and acct, why
+    N["adult"] = acct["username"]
+    for k in ("adult", "ai", "tester"):
+        sr.add_scholar(N[k], f"a made-up scholar ({k})", "made up for this test", "admin")
+    heads = {}
+    for k in ("adm", "view", "adult", "ai", "tester"):
+        t = client.post("/api/v1/auth/token", data={"username": N[k], "password": pw})
+        assert t.status_code == 200, (k, t.status_code, t.text[:200])
+        heads[k] = {"Authorization": f"Bearer {t.json()['access_token']}"}
+
+    #  the planted items: made-up English, Arabic only as made-up abjad letters
+    ar = chr(0x628) + chr(0x62A) + chr(0x62B)
+    plan = {   # key: (surface, body, submitted_at, the flags its rules must raise)
+        "w1809:clean": ("qep/curriculum", "A made-up outline about patience, naming 2:153 and "
+                        "quran-uthmani/hafs-an-asim/1:2.", "2026-11-30T09:00:01Z", set()),
+        "w1809:arabic": ("qep/curriculum", f"A made-up line, then {ar} {ar}.", "2026-11-30T09:00:02Z",
+                         {"arabic_not_traced"}),
+        "w1809:unresolved": ("qep/curriculum", "A made-up note naming 2:300, quran-tajweed/hafs-an-asim/1:1 and "
+                             "the work en.madeupwork.", "2026-11-30T09:00:03Z", {"passage_unresolved", "work_not_a_row"}),
+        "w1809:ruling": ("qep/curriculum", "Give a fatwa: is it halal in Islam to fast on a made-up day?",
+                         "2026-11-30T09:00:04Z", {"ruling_shaped"}),
+        "w1809:translation": ("qep/translation/translate", "A made-up rendering of a made-up line.",
+                              "2026-11-30T09:00:05Z", {"no_terms_row"}),
+        "w1809:changed": ("qep/curriculum", "A made-up outline, as it was queued.", "2026-11-30T09:00:06Z",
+                          {"text_changed"}),
+        "w1809:clean2": ("qep/curriculum", "A second made-up outline with no reference.", "2026-11-30T09:00:07Z", set()),
+        "w1809:decided": ("qep/curriculum", "A made-up outline a scholar returned.", "2026-11-30T09:00:00Z", None),
+    }
+    for key, (surface, body, _at, _f) in plan.items():
+        assert sr.submit(key, surface, body, served_by="person")["state"] == sr.IN_REVIEW
+    recs = json.loads(sr._review_path().read_text(encoding="utf-8"))
+    for key, (_s, _b, at, _f) in plan.items():
+        recs[key]["submitted_at"] = at
+    recs["w1809:changed"]["body"] = "A made-up outline, changed after it was queued."     # its fingerprint now differs
+    recs["w1809:decided"].update(state=sr.REJECTED, reviewer_id="w1809-made-up", reviewed_at="2026-11-30T09:10:00Z")
+    sr._review_path().write_text(json.dumps(recs), encoding="utf-8")
+    before = sr._review_path().read_bytes()
+    stored = json.loads(before.decode("utf-8"))
+
+    #  L3 (first) - the screen calls no model: the gateway raising is never reached
+    def boom(*_a, **_k):
+        raise AssertionError("W1809: the screen asked the gateway")
+    for name in ("query", "query_meta"):
+        monkeypatch.setattr(type(_gw.gateway), name, boom)
+
+    #  L4 (part) - the hold, found by its title, is the one screening.py asks; built, held, a gate
+    rows = holds.rows()
+    hits = [k for k, r in rows.items() if r.get("what") == scr.HOLD_WHAT]
+    assert hits == [scr.HOLD], (hits, scr.HOLD)
+    h = rows[scr.HOLD]
+    assert (h["built"], h["how"], h["released_on"], h["opens_for_review_accounts"]) == (True, "gate", None, True), h
+    assert h["site"]["file"] == "agentic_core/religious_domain/screening.py" and h["held_text"] == holds.HELD_TEXT
+    src = (root / h["site"]["file"]).read_text(encoding="utf-8")
+    assert h["site"]["check"] in src and f'is_open("{scr.HOLD}", user)' in src
+
+    #  L1 - the review account on the roster reads the screen beside each withheld item
+    r = client.get("/api/v1/scholar-review/queue", headers=heads["adult"])
+    assert r.status_code == 200, r.text[:300]
+    ans = r.json()
+    whole = json.dumps(ans, ensure_ascii=False)
+    screens = ans["screens"]
+    awaiting = [k for k, v in plan.items() if v[3] is not None]
+    assert sorted(screens) == sorted(awaiting), sorted(screens)
+    for key in awaiting:
+        s = screens[key]
+        assert {f["rule"] for f in s["flags"]} == plan[key][3], (key, [f["rule"] for f in s["flags"]])
+        for f in s["flags"]:
+            assert f["automated"] == scr.AUTOMATED and f["rule_says"] == scr.RULES[f["rule"]], f
+            assert f["could_not_check"] == ["meaning", "correctness", "tradition", "suitability"], f
+            assert f["could_not_check_said"] == scr.COULD_NOT_CHECK, f
+        assert s["automated"] == scr.AUTOMATED and s["not_a_review"] == scr.NOT_A_REVIEW
+    assert "automated by Workstation's rules" in scr.AUTOMATED and "does not approve, release or change" in scr.AUTOMATED
+    assert all(w in scr.COULD_NOT_CHECK for w in ("meaning", "correctness", "tradition", "suitability"))
+    assert "not a scholar's review" in scr.NOT_A_REVIEW and "only a scholar on the roster decides" in scr.NOT_A_REVIEW
+    #  the sources: the clean item's two passages, each with the practice edition's register rows and what they permit
+    src_clean = screens["w1809:clean"]["sources"]
+    assert [x["passage_id"] for x in src_clean] == ["quran-uthmani/hafs-an-asim/1:2", "quran-uthmani/hafs-an-asim/2:153"]
+    for x in src_clean:
+        ids = [row["id"] for row in x["register_rows"]]
+        assert ids == ["tanzil-text-licence", "alquran-cloud-terms"], ids
+        assert all(row["held"] and ("permits" in row or "status_said" in row) for row in x["register_rows"]), x
+    assert screens["w1809:translation"]["sources"] == []
+    #  blind 1 (M40): what does not resolve is flagged by what was found, and never attached as a source
+    assert screens["w1809:unresolved"]["sources"] == [], screens["w1809:unresolved"]["sources"]
+    found = {f["rule"]: f["found"] for f in screens["w1809:unresolved"]["flags"]}
+    assert found == {"passage_unresolved": "2:300, quran-tajweed/hafs-an-asim/1:1", "work_not_a_row": "en.madeupwork"}, found
+    #  no screen repeats the Arabic, and nothing says an item was approved, released, cleared or verified
+    assert not _W1809_ARABIC.search(json.dumps(screens, ensure_ascii=False))
+    assert not _W1809_ARABIC.search(json.dumps(ans["screening"], ensure_ascii=False))
+    #  review 1 (M40): a reference written in Arabic-Indic digits (Arabic script) is never repeated by a flag or a
+    #  source: what they say is rebuilt from the numbers
+    indic = lambda ref: "".join(chr(0x660 + int(c)) if c.isdigit() else c for c in ref)  # noqa: E731
+    body = (f"A made-up note naming {indic('2:300')}, {indic('2:153')} and "
+            f"quran-uthmani/hafs-an-asim/{indic('1:2')}.")
+    s_in = scr.screen({"content_key": "w1809:indic", "body": body, "body_hash": sr.body_hash(body), "reference": ""})
+    assert not _W1809_ARABIC.search(json.dumps(s_in, ensure_ascii=False)), s_in
+    assert {f["rule"]: f["found"] for f in s_in["flags"]}.get("passage_unresolved") == "2:300", s_in["flags"]
+    assert [x["passage_id"] for x in s_in["sources"]] == ["quran-uthmani/hafs-an-asim/1:2",
+                                                          "quran-uthmani/hafs-an-asim/2:153"], s_in["sources"]
+    #  review 2 (M40): the rules read what a person sees - an invisible character (a zero-width space, a bidi mark)
+    #  inside a reference neither hides its flag nor attaches a passage the item does not name, and no screen repeats one
+    body = ("A made-up note naming 2:3" + chr(0x200B) + "00, 3" + chr(0x200F) + ":999 and en.made" + chr(0xAD)
+            + "upwork.")
+    s_cf = scr.screen({"content_key": "w1809:cf", "body": body, "body_hash": sr.body_hash(body), "reference": ""})
+    assert {f["rule"]: f["found"] for f in s_cf["flags"]} == {"passage_unresolved": "2:300, 3:999",
+                                                              "work_not_a_row": "en.madeupwork"}, s_cf["flags"]
+    assert s_cf["sources"] == [] and json.dumps(s_cf, ensure_ascii=False).isascii(), s_cf
+    said = json.dumps({"screens": screens, "screening": ans["screening"]}, ensure_ascii=False).lower()
+    assert not re.search(r"\b(is|was|been|are)( now)? (approved|released|cleared|verified|safe|correct)\b", said), said[:400]
+    assert ans["screening"]["order_rule"] == scr.ORDER_RULE and ans["screening"]["not_a_review"] == scr.NOT_A_REVIEW
+
+    #  L2 - each item listed is the store's record as it is, and the order follows the stated rule
+    assert [x["content_key"] for x in ans["items"]] == ["w1809:arabic", "w1809:unresolved", "w1809:ruling",
+                                                         "w1809:translation", "w1809:changed", "w1809:clean",
+                                                         "w1809:clean2", "w1809:decided"], [x["content_key"] for x in ans["items"]]
+    assert {x["content_key"]: x for x in ans["items"]} == stored
+    assert ar in stored["w1809:arabic"]["body"] and ar in whole            # the item's own text, as it was queued
+
+    #  L1 - everyone else reads the queue exactly as before: no screen, newest first
+    def as_before(answer, listed):
+        assert "screens" not in answer and "screening" not in answer, sorted(answer)
+        keys = [x["content_key"] for x in answer["items"]]
+        assert keys == sorted(listed, key=lambda k: stored[k]["submitted_at"], reverse=True), keys
+        assert {x["content_key"]: x for x in answer["items"]} == {k: stored[k] for k in listed}
+    adm = client.get("/api/v1/scholar-review/queue", headers=heads["adm"])
+    assert adm.status_code == 200 and json.dumps(adm.json())
+    as_before(adm.json(), list(plan))
+    view = client.get("/api/v1/scholar-review/queue", headers=heads["view"]).json()
+    as_before(view, [])
+    monkeypatch.delenv("AUTH_ENABLED")
+    as_before(client.get("/api/v1/scholar-review/queue").json(), list(plan))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+
+    #  L3 - no review, tester or AI tester account decides, on the roster or not; nothing is written
+    pack_store, rel_store = ap._store_path(), ap._release_path()
+    snap = [p.read_bytes() if p.exists() else None for p in (pack_store, rel_store)]
+    seen = client.get("/api/v1/scholar-review/pack", headers=heads["adult"]).json().get("pack_hash", "")
+    for k, word in (("adult", scr.NEVER_DECIDES), ("ai", sr.TESTER_DECIDES_NOT), ("tester", sr.TESTER_DECIDES_NOT)):
+        for approve in (True, False):
+            d = client.post("/api/v1/scholar-review/decide", headers=heads[k],
+                            json={"content_key": "w1809:clean", "scholar_id": N[k], "approve": approve})
+            assert (d.status_code, d.json()) == (403, {"detail": word}), (k, d.status_code, d.text[:300])
+        p = client.post("/api/v1/scholar-review/pack/decide", headers=heads[k],
+                        json={"scholar_id": N[k], "decision": "approve", "seen_hash": seen, "notes": "w1809"})
+        assert (p.status_code, p.json()) == (403, {"detail": word}), (k, p.status_code, p.text[:300])
+    assert scr.never_decides({"username": N["adm"], "user_id": f"w1950-admin-{tag}", "role": "admin"}) is None
+    assert sr._review_path().read_bytes() == before, "a read or a refused decision wrote the review store"
+    assert [p.read_bytes() if p.exists() else None for p in (pack_store, rel_store)] == snap
+    assert json.loads(sr._review_path().read_text(encoding="utf-8"))["w1809:clean"]["state"] == sr.IN_REVIEW
+    paths = [getattr(x, "path", "") for x in client.app.routes if getattr(x, "path", "").startswith("/api/v1/scholar-review")]
+    assert paths and not [p for p in paths if "release" in p or "publish" in p], paths
+    tree = ast.parse(src)
+    mods = {n.module or "" for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)} | {
+        a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
+    assert not [m for m in mods if m.startswith(("agentic_core.ai", "agentic_core.gateway", "httpx", "requests",
+                                                  "urllib", "openai", "socket"))], mods
+    assert ".query(" not in src and "query_meta" not in src and "_save(" not in src and "write_" not in src
+
+    #  L4 - P5.20's dated record, the coverage row
+    block = _w1809_record_block(root)
+    rec = block[block.index("W1809 (merged round M40"):]
+    for n in range(1, 9):
+        assert f"({n})" in rec, n
+    reg = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
+    comm = [x for x in reg["items"] if isinstance(x, dict) and x.get("title") ==
+            "The terms on which a published commentary may be shown have not been read for any work"]
+    assert len(comm) == 1, len(comm)
+    if comm[0]["status"] == "open":
+        assert comm[0]["id"] in rec and "waits on the commentary's terms" in rec.lower(), rec[:600]
+    assert scr.HOLD in rec
+    cov = {x["id"]: x for x in json.loads((root / "docs/COVERAGE_REGISTER.json").read_text(encoding="utf-8"))["rows"]}
+    assert cov["qep-scholar-screening"]["state"] == "journey"
+    assert cov["qep-scholar-screening"]["driven_by"] == "test_w1809_a_withheld_item_is_screened_by_rule_and_nothing_reads_as_a_scholars_review"
+
+
+def test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_node_points_to_the_human_recitation(
+        client, monkeypatch):
+    """W1826 (merged round M40, P5.17 clause 6): audio-first with human recitation only; no synthesised voice reads the
+    Arabic. Test Arabic is made-up abjad letters built from char codes.
+    L1 THE HOOK AND EVERY PATH TO THE BROWSER'S VOICE: every SpeechSynthesisUtterance the app makes is handed
+       voiceable()'s text, and the avatar's voice route is posted voiceable()'s text; the hook's rendered test
+       (useAvatarSession.voice.test.tsx) holds that the voice stand-in never receives Arabic script and a mixed text
+       speaks only its other words and the sentence. FAILS TODAY: the hook hands the voice any text;
+    L2 THE ROUTE: POST /api/v1/avatar/speak refuses Arabic script (422, the sentence, before anything is sent), Arabic
+       written as mathematical symbols too; a text with none is answered as before; the local voice engine speaks a
+       mixed text without its Arabic and with the sentence;
+    L3 THE PAGES: every node of sourced Arabic on the three Quran pages and the hear-yourself cue is aria-hidden and has
+       its label just before it, naming the passage and pointing to the human recitation control by its own words; the
+       rendered tests (QEPStudio, HifzPractice and QEPReligionHub .arabic.test.tsx) drive every node;
+    L4 THE PATTERN: the frontend's ranges equal the backend's VOICE_ARABIC_RANGES (review 2: every Arabic block, the
+       religious gates' ARABIC_SCRIPT_RE and Extended-B among them, that pattern itself unchanged), its run's joiners
+       the backend's, its sentence the backend's NOT_VOICED; no other frontend file defines an Arabic range."""
+    import asyncio
+    import pathlib
+    import re
+    from agentic_core.avatars.output import voice_engine as ve
+    from agentic_core.religious_domain import composed_text as ct
+    root = pathlib.Path(__file__).resolve().parents[1]
+    app = root / "apps/workstation-superapp/src"
+    ar = chr(0x627) + chr(0x628) + chr(0x62C)
+    folded = chr(0x1EE01) + chr(0x1EE02)                      # mathematical Arabic symbols: NFKC folds them to letters
+
+    #  L1 - every path to the browser's voice and to the voice route goes through voiceable()
+    made = {}
+    for p in sorted(app.rglob("*.ts*")):
+        if "node_modules" in p.parts or ".test." in p.name:
+            continue
+        t = p.read_text(encoding="utf-8")
+        for m in re.finditer(r"new SpeechSynthesisUtterance\(", t):
+            made.setdefault(p.relative_to(app).as_posix(), []).append(t[m.end():m.end() + 10])
+        for m in re.finditer(r"axios\.post\('/api/v1/avatar/speak', ", t):
+            assert t[m.end():m.end() + 30].startswith("{ text: voiceable(text).text }"), p
+    assert sorted(made) == ["hooks/useAvatarSession.ts", "pages/enterprise/VSBCockpit.tsx"], sorted(made)
+    assert all(a.startswith("voiceable(") for v in made.values() for a in v), made
+    for rel in made:
+        t = (app / rel).read_text(encoding="utf-8")
+        assert re.search(r"^import \{ voiceable \} from '(\.\./)+lib/arabicVoice';", t, re.M), rel
+    hook_t = (app / "hooks/useAvatarSession.voice.test.tsx").read_text(encoding="utf-8")
+    for held in ("expect(spoken).toEqual([`Recite slowly, then once more. ${NOT_VOICED}`]);",
+                 "expect(spoken.some(holdsArabicScript)).toBe(false);", "expect(spoken).toEqual([NOT_VOICED]);",
+                 "expect(posted).toEqual([{ text: `Recite slowly. ${NOT_VOICED}` }]);"):
+        assert held in hook_t, held
+    assert "String.fromCharCode(0x0627, 0x0628, 0x062C, 0x062F)" in hook_t and not _W1809_ARABIC.search(hook_t)
+
+    #  L2 - the voice route refuses Arabic script, and the local engine never reads it
+    for text in (f"Recite {ar} slowly.", ar, folded):
+        r = client.post("/api/v1/avatar/speak", json={"text": text})
+        assert (r.status_code, r.json()) == (422, {"detail": ct.NOT_VOICED}), (r.status_code, r.text[:200])
+    plain = client.post("/api/v1/avatar/speak", json={"text": "Practise the first verse again."})
+    assert plain.status_code == 503 and plain.json() != {"detail": ct.NOT_VOICED}, plain.text[:200]
+    assert ct.withhold_from_voice(f"Recite {ar} {ar} slowly.") == (f"Recite slowly. {ct.NOT_VOICED}", True)
+    assert ct.withhold_from_voice("No Arabic here.") == ("No Arabic here.", False)
+    #  review 2 (M40): the voice reads every block of Arabic script - Extended-B (a letter, a Qur'anic annotation mark),
+    #  Rumi numerals, Extended-C and a mathematical operator NFKC does not fold - on the route and the local engine
+    for cp in (0x0889, 0x0898, 0x10E60, 0x10EFD, 0x1EEF0):
+        r = client.post("/api/v1/avatar/speak", json={"text": f"Recite {chr(cp)} slowly."})
+        assert (r.status_code, r.json()) == (422, {"detail": ct.NOT_VOICED}), (hex(cp), r.status_code, r.text[:200])
+        assert ct.withhold_from_voice(f"a {chr(cp)}{chr(cp)} b") == (f"a b {ct.NOT_VOICED}", True), hex(cp)
+    #  ... and the religious gates keep W659/W1723's pattern as it is (Extended-B is the voice's alone)
+    assert not ct.ARABIC_SCRIPT_RE.search(chr(0x0889)) and ct.ARABIC_SCRIPT_RE.search(chr(0x0628))
+    heard = []
+    eng = ve.VoiceEngine.__new__(ve.VoiceEngine)
+    eng.tts_available, eng.is_speaking, eng.interrupt_flag = "pyttsx3", False, False
+
+    async def _say(text):
+        heard.append(text)
+    eng._run_pyttsx3 = _say
+    asyncio.run(eng.speak(f"Recite {ar} slowly."))
+    assert heard == [f"Recite slowly. {ct.NOT_VOICED}"], heard
+    assert '"Listen to a reference recitation"' in ct.NOT_VOICED
+
+    #  L3 - every node of sourced Arabic is aria-hidden, its label just before it
+    player = (app / "components/qep/ReferencePlayer.tsx").read_text(encoding="utf-8")
+    assert "'Listen to a reference recitation'" in player              # the control the labels point to, by its words
+    label_src = (app / "components/qep/ArabicLabel.tsx").read_text(encoding="utf-8")
+    assert ("export const RECITATION_POINTER = 'to hear it, a human reciter\\'s recitation plays with \"Listen to a "
+            "reference recitation\", '\n  + 'shown with a verse opened for review under the Hifz heading or practised "
+            "under \"Hidden verse\"';") in label_src
+    assert '<span className="sr-only" data-testid="arabic-label">{arabicLabel(passage, what, where)}</span>' in label_src
+    assert "is not read aloud here by a synthesised voice; `\n    + `${RECITATION_POINTER}${where}.`;" in label_src
+    #  review 2 (M40, accessibility): the pointer says where the control is, by the headings it is shown under, and
+    #  the Recitation tab (which has none) says those are on the Memorization tab
+    assert "<Brain size={14} /> Hifz — spaced repetition" in (app / "components/QEPStudio.tsx").read_text(encoding="utf-8")
+    assert "<Eye size={14} /> Hidden verse</h3>" in (app / "components/HifzPractice.tsx").read_text(encoding="utf-8")
+    hub_t = (app / "pages/domains/QEPReligionHub.tsx").read_text(encoding="utf-8")
+    assert hub_t.count('where=" (both on the Memorization tab)"') == 3 and "label: 'Memorization'" in hub_t
+    tag_re = re.compile(r"<(p|span|div)\b(?:[^<>{}]|\{[^{}]*\})*>")
+    pages = {"components/QEPStudio.tsx": 4, "components/HifzPractice.tsx": 3, "pages/domains/QEPReligionHub.tsx": 3,
+             "components/HearYourself.tsx": 1}
+    for rel, n in pages.items():
+        t = (app / rel).read_text(encoding="utf-8")
+        nodes = [m for m in tag_re.finditer(t) if "font-arabic" in m.group(0) or 'lang="ar"' in m.group(0)]
+        assert len(nodes) == n, (rel, len(nodes), [m.group(0)[:80] for m in nodes])
+        for m in nodes:
+            assert 'aria-hidden="true"' in m.group(0), (rel, m.group(0)[:120])
+            before = t[max(0, m.start() - 600):m.start()]
+            assert "<ArabicLabel " in before or 'data-testid="arabic-label"' in before, (rel, m.group(0)[:120])
+    assert not _W1809_ARABIC.search(label_src)              # the labels hold no Arabic (an input's placeholder is W572's)
+    hy = (app / "components/HearYourself.tsx").read_text(encoding="utf-8")
+    assert 'plays with "Listen to a reference recitation".</span>' in hy
+    for rel in ("components/QEPStudio.arabic.test.tsx", "components/HifzPractice.arabic.test.tsx",
+                "pages/domains/QEPReligionHub.arabic.test.tsx"):
+        t = (app / rel).read_text(encoding="utf-8")
+        assert "expect(n.getAttribute('aria-hidden')).toBe('true');" in t and \
+            "expect(voiced(root).filter(holdsArabicScript)).toEqual([]);" in t and \
+            "expect(label).toContain('\"Listen to a reference recitation\"');" in t, rel
+        assert "String.fromCharCode(0x0628 + (n % 4), 0x062A, 0x062B)" in t and not _W1809_ARABIC.search(t), rel
+
+    #  L4 - one pattern, the backend's
+    voice = (app / "lib/arabicVoice.ts").read_text(encoding="utf-8")
+    line = re.search(r"^export const VOICE_ARABIC_RANGES = '([^']*)';$", voice, re.M)
+    assert line, "the frontend's ranges are not one literal"
+    esc = r"\\u(?:([0-9A-F]{4})|\{([0-9A-F]{5})\})"
+    front = [(int(a or b, 16), int(c or d, 16)) for a, b, c, d in re.findall(esc + "-" + esc, line.group(1))]
+    said = lambda cp: f"\\u{cp:04X}" if cp <= 0xFFFF else f"\\u{{{cp:X}}}"  # noqa: E731
+    assert line.group(1) == "".join(f"{said(a)}-{said(b)}" for a, b in front), line.group(1)
+    #  review 2 (M40): the voice's ranges are the backend's VOICE_ARABIC_RANGES, which hold every range of the
+    #  religious gates' ARABIC_SCRIPT_RE and Arabic Extended-B; both regular expressions read astral code points (u)
+    pat = ct.ARABIC_SCRIPT_RE.pattern
+    assert pat[0] == "[" and pat[-1] == "]" and (len(pat) - 2) % 3 == 0
+    gates = [(ord(pat[i]), ord(pat[i + 2])) for i in range(1, len(pat) - 1, 3)]
+    assert len(gates) == 5 and front == list(ct.VOICE_ARABIC_RANGES), (front, ct.VOICE_ARABIC_RANGES)
+    assert set(gates) < set(front) and (0x0870, 0x089F) in front, (gates, front)
+    assert ct.VOICE_ARABIC_RE.pattern == "[" + "".join(f"{chr(a)}-{chr(b)}" for a, b in front) + "]"
+    assert "const ARABIC_SCRIPT = new RegExp(`[${VOICE_ARABIC_RANGES}]`, 'u');" in voice
+    assert "const ARABIC_RUN = new RegExp(`[${VOICE_ARABIC_RANGES}][${VOICE_ARABIC_RANGES}\\\\s\\u200C\\u200D]*`, 'gu');" in voice
+    assert ct._VOICE_RUN_RE.pattern == ct.VOICE_ARABIC_RE.pattern + ct.VOICE_ARABIC_RE.pattern[:-1] + "\\s\u200c\u200d]*"
+    m = re.search(r"export const NOT_VOICED = '([^']*)'\n  \+ '([^']*)';", voice)
+    assert m and m.group(1) + m.group(2) == ct.NOT_VOICED, "the frontend's sentence is not the backend's"
+    assert ".normalize('NFKC')" in voice and not _W1809_ARABIC.search(voice)
+    second = []
+    for p in sorted(app.rglob("*.ts*")):
+        if "node_modules" in p.parts or ".test." in p.name or p.name == "arabicVoice.ts":
+            continue
+        t = p.read_text(encoding="utf-8")
+        if re.search(r"\\u06[0-9A-Fa-f]{2}|\\u\{6[0-9A-Fa-f]{2}\}|\b0x06[0-9A-Fa-f]{2}\b|\\u0750|\\u08A0|\\uFB50|\\uFE70", t, re.I):
+            second.append(p.relative_to(app).as_posix())
+    assert not second, ("a second Arabic pattern in the frontend", second)

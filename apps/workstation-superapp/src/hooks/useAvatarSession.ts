@@ -5,6 +5,7 @@ import axios from 'axios';
 import { axiosDetail, errorMessage } from '../lib/api';   // W1011 - a refusal's detail as text, whatever its shape
 import { getPrefs } from '../lib/userPrefs';
 import { signInNow, stillSignedIn } from '../lib/outputHistory';   // W1700 - the sign-in a message is sent under
+import { voiceable } from '../lib/arabicVoice';   // W1826 (M40) - no synthesised voice reads Arabic script
 
 export interface AvatarSuggestedArea {
   route: string;    // WHITELISTED backend catalogue — only real platform routes
@@ -207,7 +208,9 @@ export function useAvatarSession() {
     if (typeof window !== 'undefined' && window.speechSynthesis) {
       try {
         setSpeaking(true);
-        const u = new SpeechSynthesisUtterance(text.slice(0, 1200));
+        //  W1826 (M40, P5.17 clause 6) - Arabic script is not handed to the voice: the other words, then the sentence
+        //  that points to the human recitation
+        const u = new SpeechSynthesisUtterance(voiceable(text.slice(0, 1200)).text);
         u.volume = volume;
         u.onend = () => { setSpeaking(false); setAmplitude(0); };
         u.onerror = () => { setSpeaking(false); setAmplitude(0); };
@@ -219,7 +222,7 @@ export function useAvatarSession() {
     }
     try {
       setSpeaking(true);
-      const resp = await axios.post('/api/v1/avatar/speak', { text }, { responseType: 'blob' });
+      const resp = await axios.post('/api/v1/avatar/speak', { text: voiceable(text).text }, { responseType: 'blob' });   // W1826
       const url = URL.createObjectURL(resp.data);
       const audio = new Audio(url);
       audio.volume = volume;

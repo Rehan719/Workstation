@@ -162,7 +162,11 @@ export const HearYourself: React.FC<{ said: string; words?: string[]; quietMs?: 
         )}
       </div>
       {cue >= 0 && words[cue] && (
-        <p data-testid="hear-yourself-cue" className="mt-1 text-sm text-white font-arabic" dir="rtl">{words[cue]}</p>
+        <>
+          {/* W1826 (M40, P5.17 clause 6) - the cue hidden from assistive technology, labelled by its place in the verse */}
+          <span className="sr-only" data-testid="arabic-label">The cue, word {cue + 1} of {words.length} of the verse under review, from its sourced edition, is not read aloud here by a synthesised voice; to hear it, a human reciter's recitation plays with "Listen to a reference recitation".</span>
+          <p data-testid="hear-yourself-cue" aria-hidden="true" lang="ar" className="mt-1 text-sm text-white font-arabic" dir="rtl">{words[cue]}</p>
+        </>
       )}
       {refusal && <p role="alert" data-testid="hear-yourself-refusal" className="mt-1 text-[9px] text-amber-400">{refusal}</p>}
     </div>
