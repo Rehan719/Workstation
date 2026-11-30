@@ -144748,7 +144748,10 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
     }
     assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
                                                      sorted(set(driven_kinds) ^ set(RECIPES)))
-    VOLATILE = re.compile(r'"(timestamp|generated_at|read_at|checked_at|measured_at|at|now|ts|elapsed_ms|duration_ms|'
+    #  2026-11-30 (found in review 1 of M44): a key ending _at is a clock reading too: POST /science/gmp/records'
+    #  submitted_at (to the second) told A's id from no record whenever the two calls fell either side of a second
+    VOLATILE = re.compile(r'"(timestamp|generated_at|read_at|checked_at|measured_at|[a-z_]+_at|at|now|ts|elapsed_ms|'
+                          r'duration_ms|'
                           r'took_ms|run_id|request_id|id|session_id|transformation_id|cca_id|hold_id|claim_id|'
                           r'ticket_id|file_id|record_id|deliverable_id|project_id)"\s*:\s*("[^"]*"|-?[0-9.eE+-]+|null)')
 
