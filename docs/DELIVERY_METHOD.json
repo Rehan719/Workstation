@@ -1071,7 +1071,7 @@
       "rule": "A fix reviews the whole answer its function returns, and its guard asserts the property over the whole payload.",
       "defect": "W676 (assessment sections 20 and 22): across the fidelity audit's editions no line carrying a tier-1 defect was written in the week it was found, and nine of fifteen were last written by a round sent to remove that same class.",
       "apply": "Read every field the function returns before writing the fix. The guard walks the whole payload for the property and does not name the one field the finding named.",
-      "enforced_by": null,
+      "enforced_by": "scripts/fix_rule_check.py (W1819, P5.10 clause 2; run by the suite in test_w1819): a guard that a tier-1 or tier-2 row's close names must read the route answer whole, not only the field its finding named",
       "why_not_enforced": "Whether a fix read the whole answer is visible only to whoever reads the fix. A guard over the whole payload can be looked for; the reading cannot.",
       "ratified": "the Owner's ruling of 2026-10-13, as one batch"
     },
@@ -1354,6 +1354,66 @@
       "enforced_by": null,
       "why_not_enforced": "A practice of the session that does the work; nothing in the tree observes it.",
       "ratified": "the Owner's ruling of 2026-11-22, as one batch"
+    },
+    {
+      "id": "M-EXCH-11",
+      "group": "exchange",
+      "rule": "Engineering choices are the round's, and each is reported.",
+      "defect": "W677 (P5.14, assessment section 27): the exchange between the Owner and the work was measured, and on 2026-10-12 the Owner ruled six rules of how the work is done (P5.14's RULED line); on 2026-11-22 the Owner ruled that they go into the method, the fifth as the 8-hour work cycles amend it. The measure behind them stays in the assessment (the same ruling).",
+      "apply": "Make the engineering choice in the round, without asking, and name it in the round's report with its reason.",
+      "enforced_by": null,
+      "why_not_enforced": "A practice of the work with a person: nothing in the tree observes a session's choices or reports.",
+      "ratified": "the Owner's ruling of 2026-10-12, as amended on 2026-11-22 (the fifth as the 8-hour cycles amend it; entered apart from the batch of 27, as ruled)"
+    },
+    {
+      "id": "M-EXCH-12",
+      "group": "exchange",
+      "rule": "Purpose, names, money, deletion, public release and anything about people are the Owner's.",
+      "defect": "W677 (P5.14, assessment section 27): the exchange between the Owner and the work was measured, and on 2026-10-12 the Owner ruled six rules of how the work is done (P5.14's RULED line); on 2026-11-22 the Owner ruled that they go into the method, the fifth as the 8-hour work cycles amend it. The measure behind them stays in the assessment (the same ruling).",
+      "apply": "Put each such choice to the Owner as a question with a recommendation; do not make it in the round.",
+      "enforced_by": null,
+      "why_not_enforced": "A practice of the work with a person: nothing in the tree observes a session's choices or reports.",
+      "ratified": "the Owner's ruling of 2026-10-12, as amended on 2026-11-22 (the fifth as the 8-hour cycles amend it; entered apart from the batch of 27, as ruled)"
+    },
+    {
+      "id": "M-EXCH-13",
+      "group": "exchange",
+      "rule": "Decisions are put once per round, at its end, as confirmations and decisions.",
+      "defect": "W677 (P5.14, assessment section 27): the exchange between the Owner and the work was measured, and on 2026-10-12 the Owner ruled six rules of how the work is done (P5.14's RULED line); on 2026-11-22 the Owner ruled that they go into the method, the fifth as the 8-hour work cycles amend it. The measure behind them stays in the assessment (the same ruling).",
+      "apply": "Collect the round's questions and put them together at its end, each marked a confirmation or a decision.",
+      "enforced_by": null,
+      "why_not_enforced": "A practice of the work with a person: nothing in the tree observes a session's choices or reports.",
+      "ratified": "the Owner's ruling of 2026-10-12, as amended on 2026-11-22 (the fifth as the 8-hour cycles amend it; entered apart from the batch of 27, as ruled)"
+    },
+    {
+      "id": "M-EXCH-14",
+      "group": "exchange",
+      "rule": "Each report carries one proof a person can check in a minute.",
+      "defect": "W677 (P5.14, assessment section 27): the exchange between the Owner and the work was measured, and on 2026-10-12 the Owner ruled six rules of how the work is done (P5.14's RULED line); on 2026-11-22 the Owner ruled that they go into the method, the fifth as the 8-hour work cycles amend it. The measure behind them stays in the assessment (the same ruling).",
+      "apply": "End each report with one thing the person can open or run to see the work, and say what it shows.",
+      "enforced_by": null,
+      "why_not_enforced": "A practice of the work with a person: nothing in the tree observes a session's choices or reports.",
+      "ratified": "the Owner's ruling of 2026-10-12, as amended on 2026-11-22 (the fifth as the 8-hour cycles amend it; entered apart from the batch of 27, as ruled)"
+    },
+    {
+      "id": "M-EXCH-15",
+      "group": "exchange",
+      "rule": "The work runs in 8-hour cycles, and each cycle's report is the review point (the Owner's instruction of 2026-11-10, extended into December on 2026-11-20 and to 28 February 2027 on 2026-11-28); it replaces the ruling that long stretches continue automatically at most three times before stopping for review.",
+      "defect": "W677 (P5.14, assessment section 27): the exchange between the Owner and the work was measured, and on 2026-10-12 the Owner ruled six rules of how the work is done (P5.14's RULED line); on 2026-11-22 the Owner ruled that they go into the method, the fifth as the 8-hour work cycles amend it. The measure behind them stays in the assessment (the same ruling).",
+      "apply": "Report at the end of each 8-hour cycle with what was done, what waits and the next cycle's work; the report is where the person reviews.",
+      "enforced_by": null,
+      "why_not_enforced": "A practice of the work with a person: nothing in the tree observes a session's choices or reports.",
+      "ratified": "the Owner's ruling of 2026-10-12, as amended on 2026-11-22 (the fifth as the 8-hour cycles amend it; entered apart from the batch of 27, as ruled)"
+    },
+    {
+      "id": "M-EXCH-16",
+      "group": "exchange",
+      "rule": "Agents are used only for work that is independent.",
+      "defect": "W677 (P5.14, assessment section 27): the exchange between the Owner and the work was measured, and on 2026-10-12 the Owner ruled six rules of how the work is done (P5.14's RULED line); on 2026-11-22 the Owner ruled that they go into the method, the fifth as the 8-hour work cycles amend it. The measure behind them stays in the assessment (the same ruling).",
+      "apply": "Give an agent only work that needs nothing another agent is doing; keep dependent work in one line.",
+      "enforced_by": null,
+      "why_not_enforced": "A practice of the work with a person: nothing in the tree observes a session's choices or reports.",
+      "ratified": "the Owner's ruling of 2026-10-12, as amended on 2026-11-22 (the fifth as the 8-hour cycles amend it; entered apart from the batch of 27, as ruled)"
     },
     {
       "id": "M-PLAN-06",

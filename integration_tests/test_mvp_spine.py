@@ -64299,6 +64299,15 @@ def test_w695_the_spawn_route_is_retired_behind_a_switch_and_its_code_is_kept(cl
 # ══════════════════════════════════════════════════════════════════════════════════════════════════════════
 #  W696 - OWNER RULING 2026-10-13: a batch of lessons is ONE change record, and the ruled batch is in the method.
 # ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def _w1795_a_closed_row():
+    """W1795 - a closed register row's id, read now: a proposed lesson names the closed row it was derived from (the
+    door), so the older tests that file a proposal name one."""
+    import json as _j
+    import pathlib as _p
+    reg = _j.loads((_p.Path(__file__).resolve().parents[1] / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
+    return next(r["id"] for r in reg["items"] if isinstance(r, dict) and r.get("status") == "done")
+
+
 def test_w696_a_batch_of_lessons_is_one_change_record_and_a_faulty_batch_files_none(client):
     import json
     import pathlib
@@ -64315,7 +64324,7 @@ def test_w696_a_batch_of_lessons_is_one_change_record_and_a_faulty_batch_files_n
 
     def _lesson(i, **over):
         return {"id": f"M-W696{tag}-{i}", "group": "verification", "rule": f"a driven rule {i}",
-                "defect": f"W696: a driven defect {i}", "apply": f"apply it {i}",
+                "defect": f"W696: a driven defect {i} (from {_w1795_a_closed_row()})", "apply": f"apply it {i}",
                 "why_not_enforced": "a guard's own probe", **over}
 
     #  1. A PROPOSAL OF THREE IS ONE RECORD, naming all three, and the method is not written
@@ -69925,7 +69934,9 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     #  W973 (P5.22) - completeness refuses a record where no configuration ran a slice
                     "scripts/audit_completeness.py",
                     #  W1184 (FU-1054) - the calibration results' export and check refuse when there is no run
-                    "scripts/calibration_results.py"]
+                    "scripts/calibration_results.py",
+                    #  W1819 (P5.10 clause 2) - the fix rule's check refuses when no row it holds names a guard
+                    "scripts/fix_rule_check.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -72689,7 +72700,8 @@ def test_w827_whether_a_ratified_method_amendment_was_carried_out_can_be_read(cl
     tag = _uuid.uuid4().hex[:6]
     lid = f"M-W827{tag}-1"
     filed = client.post("/api/v1/method/amendment", json={"title": f"W827 {tag}", "lessons": [{
-        "id": lid, "group": "verification", "rule": "a driven rule", "defect": "W827: a driven defect",
+        "id": lid, "group": "verification", "rule": "a driven rule",
+        "defect": f"W827: a driven defect (from {_w1795_a_closed_row()})",
         "apply": "apply it", "why_not_enforced": "a guard's own probe"}]})
     assert filed.status_code == 200, filed.text[:300]
     cca = filed.json()["change_control"]["cca_id"]
@@ -114374,7 +114386,7 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
     assert nh("integration_test/w1502_none.py") is None, "a checkout's missing top-level folder is not in the tree"
     import agentic_core.api.method as _method
     from agentic_core.horizon import verifier as _v
-    lesson = {"id": "W1502-L1", "group": "g", "rule": "r", "defect": "d", "apply": "a",
+    lesson = {"id": "W1502-L1", "group": "g", "rule": "r", "defect": f"d ({_w1795_a_closed_row()})", "apply": "a",
               "enforced_by": "integration_tests/test_mvp_spine.py::test_w1502 and docs/w1502_none.md"}
     req = _method.AmendmentRequest(title="w1502", lessons=[_method.AmendmentLesson(**lesson)])
     method = {"lessons": [], "about": {"groups": ["g"]}}
@@ -131047,6 +131059,37 @@ def test_w1723_no_model_written_arabic_is_queued_for_a_scholar_and_the_recall_fi
     async def _fetch(s, a):
         return ref if (s, a) == (1, 2) else None
     monkeypatch.setattr(_q, "fetch_ayah_arabic", _fetch)
+    #  isolation (2026-11-29): the full suite's earlier writes reached it. The analyse call appends to stores kept
+    #  whole (the UEG chain, horizon/consumption.json); in a long run they held "0.867" in an earlier test's timestamp
+    #  and the census read the suite's bytes as this check's. The check runs on a store of its own: the data roots,
+    #  config's data_dir and every open UEG chain point at tmp_path, and all of it is searched; the suite's shared
+    #  roots are still searched, a file new since the check whole and a file that was there only past its length
+    import dataclasses
+    from agentic_core import config as _cfg
+    from agentic_core.gaas.v5 import ueg as _ueg
+    shared = {os.environ.get(k) for k in ("DATA_DIR", "WORKSTATION_DATA_DIR", "PROJECTS_DIR")}
+    _uegp = os.environ.get("WORKSTATION_UEG_PATH")
+    shared |= {os.path.dirname(_uegp)} if _uegp else set()
+    shared = [pathlib.Path(r) for r in shared if r and pathlib.Path(r).is_dir()]
+    assert shared, "no data root was set, so nothing was searched"
+    _ueg.UEGLogger()                                   # the default chain is open before it is moved
+    had = {}
+    for r in shared:
+        for f in r.rglob("*"):
+            try:
+                if f.is_file():
+                    had[f] = f.stat().st_size
+            except OSError:
+                continue
+            assert len(had) < 50000, "the census stopped: too many files"
+    own_store = tmp_path / "w1723_own_store"
+    for k, sub in (("DATA_DIR", "data"), ("WORKSTATION_DATA_DIR", "ws_data"), ("PROJECTS_DIR", "projects"),
+                   ("WORKSTATION_UEG_PATH", "ueg")):
+        (own_store / sub).mkdir(parents=True)
+        monkeypatch.setenv(k, str(own_store / sub / "ueg.json") if sub == "ueg" else str(own_store / sub))
+    monkeypatch.setattr(_cfg, "settings", dataclasses.replace(_cfg.settings, data_dir=str(own_store / "data")))
+    for i, chain in enumerate(list(_ueg.UEGLogger._instances.values())):
+        monkeypatch.setattr(chain, "storage_path", str(own_store / "ueg" / f"chain{i}.json"))
     caplog.set_level(logging.INFO)
     caplog.clear()
     t0 = time.time() - 1
@@ -131066,24 +131109,20 @@ def test_w1723_no_model_written_arabic_is_queued_for_a_scholar_and_the_recall_fi
     for m in logged:
         for s in figures + markers:
             assert s not in m, ("the recall figure or a marker was logged", m[:200])
-    roots = {os.environ.get(k) for k in ("DATA_DIR", "WORKSTATION_DATA_DIR", "PROJECTS_DIR")}
-    ueg = os.environ.get("WORKSTATION_UEG_PATH")
-    roots |= {os.path.dirname(ueg)} if ueg else set()
-    roots = [pathlib.Path(r) for r in roots if r and pathlib.Path(r).is_dir()]
-    assert roots, "no data root was set, so nothing was searched"
     read = 0
-    for r in roots:
-        for f in r.rglob("*"):
-            try:
-                if not f.is_file() or f.stat().st_mtime < t0 or f.stat().st_size > 5_000_000:
-                    continue
-                blob = f.read_bytes()
-            except OSError:
+    for f in [*own_store.rglob("*"), *(p for r in shared for p in r.rglob("*"))]:
+        try:
+            if not f.is_file() or f.stat().st_mtime < t0 or f.stat().st_size > 5_000_000:
                 continue
-            read += 1
-            assert read < 20000, "the census stopped: too many files"
-            for s in figures + markers:
-                assert s.encode("utf-8") not in blob, ("the recall figure or a marker was stored", str(f), s)
+            blob = f.read_bytes()
+        except OSError:
+            continue
+        read += 1
+        assert read < 20000, "the census stopped: too many files"
+        for s in figures + markers:
+            b_ = s.encode("utf-8")
+            new = blob[max(0, had[f] - len(b_) + 1):] if f in had else blob    # a file that was there: past its length
+            assert b_ not in new, ("the recall figure or a marker was stored", str(f), s)
 
     # ── 6. the coverage row ─────────────────────────────────────────────────────────────────────────────────────────
     cov = {r["id"]: r for r in json.loads((root / "docs/COVERAGE_REGISTER.json").read_text(encoding="utf-8"))["rows"]}
@@ -133044,6 +133083,10 @@ def test_w1712_no_page_of_another_site_acts_on_the_owners_own_platform_a_read_wr
     #  second run in one tree), so it is taken away before the reads are watched
     from agentic_core.api import products as _products
     _products._forecast_path().unlink(missing_ok=True)
+    #  isolation (2026-11-30): test_w439 leaves a one-entry adaptation registry in the shared test store; the read
+    #  below is of the seeded registry, so the earlier test's file is taken away before the reads are watched
+    from agentic_core.api.qep_intelligence import _REGISTRY as _w1712_reg
+    _w1712_reg.unlink(missing_ok=True)
     data_root = _config.data_path(".").resolve()
 
     def snapshot():
@@ -133933,3 +133976,471 @@ def test_w1711_a_removed_name_goes_to_no_one_else_a_reviewers_records_stay_a_rev
         rows_ = _m02_rows_by_title(title)
         assert len(rows_) == 1 and (rows_[0]["status"], rows_[0].get("closed_by")) in (("open", None), ("done", "W1712")), (
             title, [(r_["id"], r_["status"], r_.get("closed_by")) for r_ in rows_])
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  M03 (W1819, then W1795; P5.10 and P5.14, a records and method round) - every look counts against the last, and the
+#  method learns only from closed rows
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+def _w1819_load(name, rel):
+    import importlib.util
+    import pathlib
+    spec = importlib.util.spec_from_file_location(name, pathlib.Path(__file__).resolve().parents[1] / rel)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _w1819_scratch(tmp_path, stand_ins=()):
+    """W1819/W1795 - a scratch register beside the real plan's text (WORKSTATION_FOLLOWUPS_ROOT), with stand-in files
+    a row can name and a copy of the method; followups.py driven there, never against the tree. Returns (cli, rows)."""
+    import json
+    import os
+    import pathlib
+    import shutil
+    import subprocess
+    import sys
+    from agentic_core import plan_followups as fu
+    root = pathlib.Path(__file__).resolve().parents[1]
+    scratch = tmp_path / "w1819_root"
+    (scratch / "docs").mkdir(parents=True)
+    prompt, living = fu.read_doc(fu.PROMPT), fu.read_doc(fu.LIVING)
+    empty = {"items": [], "routes": []}
+    (scratch / "docs" / "FABLE_DELIVERY_PROMPT.md").write_bytes(fu.splice_all(prompt, empty, prompt).encode("utf-8"))
+    (scratch / "docs" / "WORKSTATION_IDBO_LIVING_PLAN.md").write_bytes(fu.splice_all(living, empty, prompt).encode("utf-8"))
+    (scratch / "docs" / "FOLLOWUPS.json").write_bytes(b'{"items": [], "routes": []}\n')
+    shutil.copyfile(root / "docs" / "DELIVERY_METHOD.json", scratch / "docs" / "DELIVERY_METHOD.json")
+    for rel in stand_ins:
+        (scratch / rel).parent.mkdir(parents=True, exist_ok=True)
+        (scratch / rel).write_bytes(b"# a stand-in\n")
+    env = dict(os.environ, WORKSTATION_FOLLOWUPS_ROOT=str(scratch), PYTHONIOENCODING="utf-8")
+    script = str(root / "scripts" / "followups.py")
+
+    def cli(*argv):
+        r = subprocess.run([sys.executable, script, *argv], env=env, capture_output=True, text=True, encoding="utf-8",
+                           timeout=300)
+        return r.returncode, r.stdout + r.stderr
+
+    def rows():
+        return json.loads((scratch / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+    return cli, rows, scratch
+
+
+def test_w1819_a_returned_finding_reopens_its_row_the_fix_rule_is_checked_and_tier3_rows_are_batched_or_dropped(
+        tmp_path, monkeypatch, capsys):
+    """W1819 (P5.10 clauses 1, 2 and 8; FU-2057, FU-2059 medium and FU-2058 low by title, registered in part 2 and
+    closed by this round; V45's W1655 and W1659 merged). Every look counts against the last:
+    L1 (clause 1) a planted final-audit record (the joined run record of W977's shape, under a temporary folder; the
+       real docs/fidelity_runs/ is not opened) holding a return of a closed row: audit_returns.py --check fails while
+       the finding is undecided, while the decision names no row, while the row is still closed, and while no guard
+       for its class is named; it passes once followups.py reopen opens the SAME row again, its history kept (the
+       closed_by, the close note and the learned note moved into `reopened`), never a new id. The final audit's run
+       steps name the check.
+    L2 (clause 2) scripts/fix_rule_check.py: a planted guard that reads the route answer only field by field is
+       refused; one reading it whole passes; one reading no answer is NOT ASSESSABLE, said; held over a planted
+       register's rows closed from W1819 on at tier 1 or 2 (closed_on, which close now writes), rows closed before are
+       not held, and a guard named but not found is refused; M-CORR-07 names it as its enforcer; the live register's
+       guards pass or nothing is examined yet.
+    L3 (clause 8) a planted register: an open tier-3 row riding no round in its files fails check; one sharing a file
+       with open tier-2 work rides; batched by a file it names it passes; a tier-3 row is dropped only with its reason
+       (on no reached surface); bundles and batches print which applies; a row waiting on the Owner is not the rule's.
+       The live register passes check with the rule, every open tier-3 row riding or batched."""
+    import json
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parents[1]
+    S1 = "agentic_core/w1819_stand_in_one.py"
+    S2 = "agentic_core/w1819_stand_in_two.py"
+    S3 = "agentic_core/w1819_stand_in_three.py"
+    cli, rows, scratch = _w1819_scratch(tmp_path, (S1, S2, S3))
+
+    #  L1 ── a return of the final audit reopens its closed row ───────────────────────────────────────────────────
+    ar = _w1819_load("audit_returns_w1819", "scripts/audit_returns.py")
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    monkeypatch.setattr(ar, "RUNS", runs)
+    monkeypatch.setattr(ar, "REGISTER", scratch / "docs" / "FOLLOWUPS.json")
+
+    class _R:                                         # how the renderer counts is test_w676's subject, not this one's
+        @staticmethod
+        def standing(f, v=None):
+            return ("PARTIAL", "survived")
+
+        @staticmethod
+        def standing_tier(f, v=None):
+            return f.get("tier")
+    monkeypatch.setattr(ar, "_renderer", lambda: _R)
+
+    def finding(title, file, tier=1):
+        return {"section": title, "observed": "seen in " + file, "evidence": file, "smallest_honest_fix": "", "tier": tier}
+    (runs / "ledger_v90_T_w1819.json").write_text(json.dumps([{"region": "R1", "findings": [
+        finding("The gate certifies filler under declared headings", "agentic_core/vbs/quality.py")], "verdicts": []}]),
+        encoding="utf-8")
+    commit = "c0ffee" + "1" * 34
+    record = {"measured_commit": commit, "configurations": {
+        "floor": {"ran": True, "slices": [{"region": "w1819-slice", "configuration": "floor", "status": "ok",
+                                           "findings": [finding("The gate certifies filler under its own headings",
+                                                                "agentic_core/vbs/quality.py"),
+                                                        finding("A wholly different statement about payouts",
+                                                                "agentic_core/api/other.py")],
+                                           "verdicts": []}]},
+        "local_model": {"ran": False, "why_not": "w1819: no local model here"}}}
+    run = tmp_path / "run.json"
+    run.write_text(json.dumps(record), encoding="utf-8")
+    assert ar.main([str(run), "--check"]) == 1, "an undecided return of the final audit passed"
+    out = capsys.readouterr().out
+    assert "examined 2 standing tier-1/2 finding(s) of the final audit (c0ffee111111)" in out, out
+    assert "floor:w1819-slice.0" in out and "v90 R1.0" in out, out
+    decided = runs / f"returns_final_{commit[:12]}.json"
+
+    def decide(**d):
+        decided.write_text(json.dumps({"floor:w1819-slice.0": {"returned": True, "of": "v90.R1.0",
+                                                                "because": "planted", **d}}), encoding="utf-8")
+        rc = ar.main([str(run), "--check", "--json"])
+        return rc, json.loads(capsys.readouterr().out)
+    rc, j = decide()
+    assert rc == 1 and j["summary"]["returned_not_reopened"] == ["floor:w1819-slice.0"], (rc, j["summary"])
+    assert "names no register row" in json.dumps(j["summary"]["returned"]), j["summary"]["returned"]
+    assert cli("add", "--title", "W1819 a planted finding's row", "--why", "planted", "--source", "W1819 test",
+               "--slot", "P5.10", "--files", S1, "--tier", "2")[0] == 0
+    rid = rows()[-1]["id"]
+    rc_, said = cli("close", rid, "--by", "W1819", "--because", "built", "--note", "held by test_w1819_planted",
+                    "--learned", "nothing new was learned")
+    assert rc_ == 0, said
+    closed = rows()[-1]
+    assert closed["status"] == "done" and closed["closed_on"] and closed["learned"] == "nothing new was learned", closed
+    rc, j = decide(row=rid, guard="test_w1819_the_class_guard")
+    assert rc == 1 and f"{rid} is done: python scripts/followups.py reopen {rid}" in json.dumps(j["summary"]), j["summary"]
+    rc_, said = cli("reopen", rid, "--because", "the final audit found it again (floor:w1819-slice.0)", "--by", "round-1819")
+    assert rc_ != 0 and "is not a round id" in said and rows()[-1]["status"] == "done", said
+    rc_, said = cli("reopen", rid, "--because", "the final audit found it again (floor:w1819-slice.0)", "--by", "W1819")
+    assert rc_ == 0 and "reopened by W1819" in said, said
+    after = rows()
+    assert [r["id"] for r in after] == [rid], ("a reopen added a row: a return reopens the SAME row", after)
+    r = after[0]
+    assert (r["status"], r["closed_by"]) == ("open", None) and not {"closed_on", "close_note", "learned", "because"} & set(r)
+    h = r["reopened"]
+    assert len(h) == 1 and h[0]["closed_by"] == "W1819" and h[0]["close_note"].startswith("held by test_w1819_planted")
+    assert h[0]["learned"] == "nothing new was learned" and h[0]["by"] == "W1819" and h[0]["was"] == "done", h
+    assert h[0]["because"] == "the final audit found it again (floor:w1819-slice.0)" and h[0]["closed_because"] == "built", h
+    assert cli("reopen", rid, "--because", "again", "--by", "W1819")[0] != 0, "an open row was reopened"
+    rc, j = decide(row=rid, guard="test_w1819_the_class_guard")
+    assert rc == 0 and j["summary"]["returned_not_reopened"] == [], j["summary"]
+    rc, j = decide(row=rid)
+    assert rc == 1 and "names no guard for its class" in json.dumps(j["summary"]["returned"]), j["summary"]
+    rc, j = decide(row="FU-999999", guard="test_w1819_the_class_guard")
+    assert rc == 1 and "FU-999999 is not in the register" in json.dumps(j["summary"]["returned"]), j["summary"]
+    run.write_text(json.dumps({**record, "measured_commit": "not a commit"}), encoding="utf-8")
+    assert ar.main([str(run), "--check"]) == 2 and "names no full commit" in capsys.readouterr().out
+    wf = (root / "scripts/workflows/fidelity_audit_final.js").read_text(encoding="utf-8")
+    assert "//   python scripts/audit_returns.py run.json --check" in wf, "the final audit's run steps skip the check"
+
+    #  L2 ── the fix rule's check ─────────────────────────────────────────────────────────────────────────────────
+    fr = _w1819_load("fix_rule_check_w1819", "scripts/fix_rule_check.py")
+    tests = tmp_path / "planted_tests"
+    tests.mkdir()
+    (tests / "test_planted.py").write_text(
+        "import json\n\n\n"
+        "def test_w9001_reads_one_field(client):\n"
+        "    r = client.get('/api/v1/w1819')\n"
+        "    assert r.json()['total'] == 3\n"
+        "    assert r.json().get('basis')\n\n\n"
+        "def test_w9002_reads_the_whole_answer(client):\n"
+        "    body = client.get('/api/v1/w1819').json()\n"
+        "    assert body['total'] == 3\n"
+        "    assert 'a private word' not in json.dumps(body)\n\n\n"
+        "def test_w9003_reads_no_answer():\n"
+        "    assert 1 + 1 == 2\n\n\n"
+        #  review 1 of M03: the isolation guards read the body text whole, and the refusals compare the answer in a
+        #  tuple; both are whole reads. A slice of the text in an assertion's message is not.
+        "def test_w9006_reads_the_body_text_whole(client):\n"
+        "    r = client.get('/api/v1/w1819')\n"
+        "    assert r.json()['total'] == 3\n"
+        "    assert not any(m in r.text for m in ('a private word',))\n\n\n"
+        "def test_w9007_compares_the_answer_in_a_tuple(client):\n"
+        "    r = client.get('/api/v1/w1819')\n"
+        "    assert r.json()['total'] == 3\n"
+        "    assert (r.status_code, r.json()) == (200, {'total': 3}), r.text[:200]\n\n\n"
+        "def test_w9008_slices_the_text_in_its_message(client):\n"
+        "    r = client.get('/api/v1/w1819')\n"
+        "    assert r.status_code == 200, r.text[:200]\n\n\n"
+        "def test_w9009_hands_the_answer_to_its_helper(client):\n"
+        "    body = client.get('/api/v1/w1819').json()\n"
+        "    assert body['total'] == 3 and len(body) == 1\n"
+        "    _no_private_word(body)\n", encoding="utf-8")
+    for name, verdict in (("test_w9006_reads_the_body_text_whole", "WHOLE"),
+                          ("test_w9007_compares_the_answer_in_a_tuple", "WHOLE"),
+                          ("test_w9008_slices_the_text_in_its_message", "NOT_ASSESSABLE"),
+                          ("test_w9009_hands_the_answer_to_its_helper", "WHOLE")):
+        fr.main(["--guard", f"{tests / 'test_planted.py'}::{name}"])
+        assert f"{name}: {verdict}" in capsys.readouterr().out, (name, verdict)
+    assert fr.main(["--guard", f"{tests / 'test_planted.py'}::test_w9001_reads_one_field"]) == 1
+    assert "FIELD_ONLY" in capsys.readouterr().out
+    assert fr.main(["--guard", f"{tests / 'test_planted.py'}::test_w9002_reads_the_whole_answer"]) == 0
+    assert "WHOLE" in capsys.readouterr().out
+    assert fr.main(["--guard", f"{tests / 'test_planted.py'}::test_w9003_reads_no_answer"]) == 0
+    assert "NOT_ASSESSABLE" in capsys.readouterr().out
+
+    def held(*rws):
+        p = tmp_path / "planted_register.json"
+        p.write_text(json.dumps({"items": list(rws)}), encoding="utf-8")
+        rc = fr.main(["--register", str(p), "--tests", str(tests), "--json"])
+        out = capsys.readouterr().out
+        return rc, json.loads(out.split("\nEXAMINED NOTHING")[0]), out
+
+    def row(i, note, tier=2, on="2026-11-28"):
+        return {"id": f"FU-{i}", "status": "done", "closed_by": "W1819", "tier": tier, "close_note": note,
+                **({"closed_on": on} if on else {})}
+    rc, j, _o = held(row(1, "held by test_w9001_reads_one_field"))
+    assert rc == 1 and [g["verdict"] for g in j["guards"]] == ["FIELD_ONLY"] and j["refused"], j
+    assert "total" in j["guards"][0]["fields"] and "basis" in j["guards"][0]["fields"], j["guards"]
+    rc, j, _o = held(row(2, "held by test_w9002_reads_the_whole_answer and test_w9003_reads_no_answer"))
+    assert rc == 0 and [g["verdict"] for g in j["guards"]] == ["WHOLE", "NOT_ASSESSABLE"], j
+    rc, j, _o = held(row(3, "held by test_w9004_not_planted"))
+    assert rc == 1 and j["guards"][0]["verdict"] == "NOT_FOUND", j
+    rc, j, out = held(row(4, "held by test_w9001_reads_one_field", on=None), row(5, "held by test_w9001", tier=3))
+    assert rc == 2 and "EXAMINED NOTHING" in out and j["closed_before_the_rule"] == 1 and j["guards"] == [], out
+    method = json.loads((root / "docs/DELIVERY_METHOD.json").read_text(encoding="utf-8"))
+    corr = next(l for l in method["lessons"] if l["id"] == "M-CORR-07")
+    assert corr["enforced_by"].startswith("scripts/fix_rule_check.py") and (root / "scripts/fix_rule_check.py").is_file()
+    assert "the reading cannot" in corr["why_not_enforced"], "the lesson no longer says what the check cannot see"
+    live = fr.main(["--json"])
+    out = capsys.readouterr().out
+    assert live in (0, 2), ("a guard a fix row's close names reads only fields, or is not found", out[-1500:])
+
+    #  L3 ── the triage rule ─────────────────────────────────────────────────────────────────────────────────────
+    def add(title, file, tier, *extra):
+        rc_, said_ = cli("add", "--title", title, "--why", "planted", "--source", "W1819 test", "--slot", "P5.10",
+                         "--files", file, "--tier", str(tier), *extra)
+        assert rc_ == 0, said_
+        return rows()[-1]["id"]
+    lone = add("W1819 a tier-3 row riding no round", S2, 3)
+    rc_, said = cli("check")
+    assert rc_ == 1 and f"{lone}: an open tier-3 row rides no round in its files" in said, said
+    rc_, said = cli("bundles")
+    assert "TRIAGE (P5.10 clause 8, W1819)" in said and f"{lone:<8} UNBATCHED" in said and "LIMIT: " in said, said
+    assert cli("batch", lone, "--round", "M15", "--file", S1, "--by", "W1819")[0] != 0, "batched by a file it does not name"
+    assert cli("batch", lone, "--round", "Z9", "--file", S2, "--by", "W1819")[0] != 0, "batched into what is not a round"
+    rc_, said = cli("batch", lone, "--round", "M15", "--file", S2, "--by", "W1819")
+    assert rc_ == 0 and rows()[-1]["batched_into"]["round"] == "M15", said
+    rc_, said = cli("check")
+    assert rc_ == 0, said
+    rc_, said = cli("batches")
+    assert f"{lone:<8} batched   into M15 by {S2}" in said, said
+    #  review 1 of M03: a row batched into a round that has landed (closed rows) without building it is carried
+    gone = add("W1819 a row a landed round closed", S3, 2)
+    assert cli("close", gone, "--by", "W9910", "--because", "built", "--note", "planted")[0] == 0
+    assert cli("batch", lone, "--round", "W9910", "--file", S2, "--by", "W1819")[0] == 0
+    rc_, said = cli("check")
+    assert rc_ == 1 and f"{lone}: an open tier-3 row rides no round" in said and "has landed" in said, said
+    assert cli("batch", lone, "--round", "M15", "--file", S2, "--by", "W1819")[0] == 0 and cli("check")[0] == 0
+    rider = add("W1819 a tier-3 row sharing a file with open work", S1, 3)
+    assert cli("check")[0] == 0, "a tier-3 row sharing its file with open tier-2 work does not ride it"
+    assert f"{rider:<8} rides     {S1} (with {rid})" in cli("bundles")[1]
+    other = add("W1819 another tier-3 row on its own", S3, 3)
+    assert cli("check")[0] == 1
+    rc_, said = cli("drop", other, "--note", "not worth doing")
+    assert rc_ != 0 and "dropped only with its reason" in said and rows()[-1]["status"] == "open", said
+    rc_, said = cli("reprioritise", other, "--clear", "tier")     # review 1 of M03: no carry by clearing its tier
+    assert rc_ != 0 and "its tier is not cleared" in said and rows()[-1].get("tier") == 3, said
+    assert cli("drop", other, "--note", "on no reached surface: a planted stand-in nothing serves")[0] == 0
+    assert cli("check")[0] == 0
+    gated = add("W1819 a tier-3 row waiting on the Owner", S3, 3, "--owner-gated")
+    assert cli("check")[0] == 0, ("a row waiting on the Owner is held to the triage rule", gated)
+    rc_, said = cli("reprioritise", rid, "--tier", "3")      # the tier-2 work becomes tier 3: nothing rides now
+    assert rc_ == 0 and cli("check")[0] == 1, said
+    #  the live register, after part 2: the rule holds, and each open tier-3 row says which case applies
+    import subprocess
+    import sys
+    live = subprocess.run([sys.executable, "scripts/followups.py", "check"], cwd=root, capture_output=True, text=True,
+                          timeout=300)
+    assert live.returncode == 0, live.stdout[-1500:]
+    fx = _w1819_load("followups_w1819", "scripts/followups.py")
+    reg = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
+    ts = fx.triage(reg)
+    assert ts and not [t for t in ts if t["state"] == "unbatched"], ts
+    by = {t["id"]: t for t in ts}
+    for title in ("One file is named by standing findings in every one of ten audit editions",
+                  "The audit has never been run against planted defects or deliberately false findings"):
+        mine = [x for x in reg["items"] if str(x.get("title", "")).startswith(title)]
+        assert len(mine) == 1 and (mine[0]["status"] != "open" or mine[0]["id"] in by), (title, mine)
+    for x in reg["items"]:
+        if x.get("source", "").startswith("W1819 (the clause work") and x.get("status") == "open":
+            assert x["slot"] == "P5.10" and x["tier"] in (2, 3), x
+
+
+def _w1795_lesson(i, tag, defect, **over):
+    return {"id": f"M-W1795{tag}-{i}", "group": "verification", "rule": f"a driven rule {i}", "defect": defect,
+            "apply": f"apply it {i}", "why_not_enforced": "a guard's own probe", **over}
+
+
+def test_w1795_the_method_learns_only_from_closed_rows_and_says_which_rounds_recorded_nothing_learned(
+        client, monkeypatch, tmp_path):
+    """W1795 (P5.14 clauses 1 and 2 and the constraints; no row, an item round; built in M03 with W1819):
+    L1 the door: POST /api/v1/method/amendment refuses a proposed lesson naming an open register row and one naming
+       none, each named with its row, and files nothing; a lesson on a closed row is filed; an unreadable register
+       checks nothing and says so.
+    L2 the finish step: followups.py close --learned writes "derived: M-..." (lessons the method holds) or "nothing new
+       was learned" on the row and its close note, and refuses other words or a lesson the method lacks; a stand-in
+       history of rounds after the method last learned (one "derived", one "nothing new" on the message's line, one
+       recorded on its row, one neither) makes GET /api/v1/method/learning name the fourth, as a round id; an
+       unreadable history is NOT ASSESSABLE.
+    L3 clause 2 pinned: GET /api/v1/method?group=exchange holds each of the five named defects on its own lesson
+       (M-EXCH-01 to -05) with its measure, the dated quotations kept (the ruling of 2026-11-22, morning).
+    L4 the six rules of how the work is done are lessons M-EXCH-11 to M-EXCH-16, each carrying the ruling of 2026-10-12
+       as amended on 2026-11-22, the fifth stating the 8-hour cycles; their record of a ruling files as one change
+       record; the 11 lessons not ratified are not entered.
+    L5 the census: no route, store writer or page keeps a measure of how a person works (timings of a person's acts,
+       counts of their messages or of recommendations they took, implicit signals), the operational records allowed
+       by name with their reasons, and no section 27 total is in the product's code."""
+    import json
+    import pathlib
+    import re
+    import uuid
+    from agentic_core.api import method as _m
+    from agentic_core import plan_followups as fu
+    root = pathlib.Path(__file__).resolve().parents[1]
+    tag = uuid.uuid4().hex[:6]
+    reg = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
+    closed = next(r["id"] for r in reg["items"] if r.get("status") == "done")
+    opened = next(r["id"] for r in reg["items"] if r.get("status") == "open")
+
+    #  L1 ── the door ─────────────────────────────────────────────────────────────────────────────────────────────
+    bad = client.post("/api/v1/method/amendment", json={"title": f"W1795 {tag}", "lessons": [
+        _w1795_lesson(1, tag, f"W1795: a driven defect ({opened})"),
+        _w1795_lesson(2, tag, "W1795: a driven defect with no row behind it"),
+        _w1795_lesson(3, tag, f"W1795: a driven defect ({closed})")]})
+    assert bad.status_code == 400, bad.text[:300]
+    faults = bad.json()["detail"]["faults"]
+    assert f"M-W1795{tag}-1 names {opened}, which is open, not closed: a lesson is derived from a confirmed defect, " \
+           f"and an open row may still be refuted" in faults, faults
+    assert any(f.startswith(f"M-W1795{tag}-2 names no closed register row") for f in faults), faults
+    assert not [f for f in faults if f.startswith(f"M-W1795{tag}-3")], ("a lesson on a closed row was refused", faults)
+    ok = client.post("/api/v1/method/amendment", json={"title": f"W1795 ok {tag}", "lessons": [
+        _w1795_lesson(3, tag, f"W1795: a driven defect ({closed})")]})
+    assert ok.status_code == 200 and ok.json()["kind"] == "proposal", ok.text[:300]
+    gone = client.post("/api/v1/method/amendment", json={"title": "x", "lessons": [
+        _w1795_lesson(4, tag, "W1795: a driven defect (FU-999999)")]})
+    assert gone.status_code == 400 and "FU-999999, which is not in the register" in json.dumps(gone.json()), gone.text
+    with monkeypatch.context() as mp:
+        mp.setattr(fu, "REGISTER", tmp_path / "no_register.json")
+        unread = _m.closed_row_faults([_m.AmendmentLesson(**_w1795_lesson(5, tag, f"d ({closed})"))])
+    assert unread == [f"M-W1795{tag}-5 names {closed}, and the register could not be read, so whether it is closed "
+                      f"cannot be checked here"], unread
+
+    #  L2 ── the finish step ─────────────────────────────────────────────────────────────────────────────────────
+    cli, rows, scratch = _w1819_scratch(tmp_path, ("agentic_core/w1795_stand_in.py",))
+    for k in range(3):
+        assert cli("add", "--title", f"W1795 a round's row {k}", "--why", "planted", "--source", "W1795 test",
+                   "--slot", "P5.10", "--files", "agentic_core/w1795_stand_in.py")[0] == 0
+    a, b, c = [r["id"] for r in rows()]
+    rc, said = cli("close", a, "--by", "W9902", "--because", "built", "--note", "planted", "--learned",
+                   "derived: M-CORR-07, M-EXCH-01")
+    assert rc == 0, said
+    assert rows()[0]["learned"] == "derived: M-CORR-07, M-EXCH-01"
+    assert rows()[0]["close_note"] == "planted Learned: derived: M-CORR-07, M-EXCH-01", rows()[0]
+    for words in ("we learned a lot", "derived: M-CORR-07 and more", "derived: M-NOPE-99"):
+        rc, said = cli("close", b, "--by", "W9903", "--learned", words)
+        assert rc != 0 and "REFUSED" in said and rows()[1]["status"] == "open", (words, said)
+    assert cli("close", b, "--by", "W9903", "--learned", "nothing new was learned")[0] == 0
+    assert rows()[1]["close_note"] == "Learned: nothing new was learned", rows()[1]
+    monkeypatch.setattr(fu, "REGISTER", scratch / "docs" / "FOLLOWUPS.json")
+    history = ("\x1eW9905: a round that recorded neither\n\nWhat changed.\n\nCo-Authored-By: a stand-in\n"
+               "\x1eW9904: a round that learned nothing new\n\nWhat changed.\nLearned: nothing new was learned\n\n"
+               "Co-Authored-By: a stand-in\n"
+               "\x1eW9903: a round whose row records it\n\nWhat changed.\n"
+               "\x1eW9902: a round that derived a lesson\n\nLearned: derived: M-CORR-07\n"
+               "\x1enot a round\n")
+
+    def stand_in(*args):
+        if "--pretty=%x1e%B" in args:
+            return history
+        if "--pretty=%s" in args:
+            return "\n".join(m.split("\n", 1)[0] for m in history.split("\x1e") if m) + "\n"
+        return None
+    monkeypatch.setattr(_m, "_git", stand_in)
+    got = client.get("/api/v1/method/learning")
+    assert got.status_code == 200, got.text[:300]
+    fs = got.json()["finish_step"]
+    assert fs["rounds_that_recorded_neither"] == ["W9905"] and fs["state"] == _m.UNMET, fs
+    assert fs["rounds_read"] == 4 and fs["register_read"] is True and re.fullmatch(r"W\d{3,4}", fs["since"]), fs
+    monkeypatch.setattr(_m, "_git", lambda *a: None)
+    fs = client.get("/api/v1/method/learning").json()["finish_step"]
+    assert fs["state"] == _m.NOT_ASSESSABLE and fs["rounds_that_recorded_neither"] is None, fs
+    monkeypatch.undo()
+
+    #  L3 ── clause 2: the five defects, each on its own lesson with its measure ─────────────────────────────────
+    ex = client.get("/api/v1/method", params={"group": "exchange"})
+    assert ex.status_code == 200, ex.text[:300]
+    lessons = {l["id"]: l for l in ex.json()["lessons"]}
+    measures = {"M-EXCH-01": ("Do not stop while work the person asked for is open and unblocked",
+                              ["of 1,229 messages the Owner typed", "'proceed' alone was 301", "about 450 (37%"]),
+                "M-EXCH-02": ("the state of the work", ["ten of the Owner's messages"]),
+                "M-EXCH-03": ("READ before it is told to a person", ["told as 9, 11 and 12 (W636)"]),
+                "M-EXCH-04": ("cannot be undone", ["52 of 56 decisions were accepted in one sentence"]),
+                "M-EXCH-05": ("is not the person's decision", ["a 28-rule canon", "the method holds 101 lessons"])}
+    for lid, (defect, said_) in measures.items():
+        l = lessons.get(lid) or {}
+        assert l.get("group") == "exchange" and l.get("ratified"), (lid, "is not a ratified exchange lesson")
+        assert defect.lower() in l["rule"].lower(), (lid, "no longer states its defect", l.get("rule"))
+        for m_ in said_:
+            assert m_ in l["defect"], (lid, "lost its measure", m_)
+            assert [k for k, o in lessons.items() if m_ in str(o.get("defect"))] == [lid], (m_, "is on another lesson")
+
+    #  L4 ── the six rules of how the work is done, as ruled ─────────────────────────────────────────────────────
+    ruling = "the Owner's ruling of 2026-10-12, as amended on 2026-11-22 (the fifth as the 8-hour cycles amend it; entered apart from the batch of 27, as ruled)"
+    six = {"M-EXCH-11": "Engineering choices are the round's", "M-EXCH-12": "Purpose, names, money, deletion, public "
+           "release and anything about people are the Owner's", "M-EXCH-13": "once per round, at its end, as "
+           "confirmations and decisions", "M-EXCH-14": "one proof a person can check in a minute",
+           "M-EXCH-15": "8-hour cycles, and each cycle's report is the review point",
+           "M-EXCH-16": "only for work that is independent"}
+    method = json.loads((root / "docs/DELIVERY_METHOD.json").read_text(encoding="utf-8"))
+    held = {l["id"]: l for l in method["lessons"]}
+    for lid, words in six.items():
+        l = held.get(lid) or {}
+        assert l.get("group") == "exchange" and l.get("ratified") == ruling, (lid, l.get("ratified"))
+        assert words in l["rule"] and l["defect"].startswith("W677 (P5.14") and l["apply"].strip(), lid
+        assert l.get("why_not_enforced") and l.get("enforced_by") is None, lid
+    assert "replaces the ruling that long stretches continue automatically at most three times" in held["M-EXCH-15"]["rule"]
+    assert [l["id"] for l in method["lessons"] if l.get("ratified") == ruling] == list(six), "the ruling's lessons are not the six"
+    rec = client.post("/api/v1/method/amendment", json={"title": "the six rules of how the work is done", "ruled_by": ruling,
+                                                       "lessons": [{k: held[i].get(k) for k in (
+                                                           "id", "group", "rule", "defect", "apply", "enforced_by",
+                                                           "why_not_enforced")} for i in six]})
+    assert rec.status_code == 200 and rec.json()["kind"] == "record_of_a_ruling", rec.text[:300]
+    assert rec.json()["records_filed"] == 1 and rec.json()["lesson_ids"] == list(six), rec.json()
+    blob = json.dumps(method["lessons"]).lower()
+    for not_ratified in ("variable named page", "par_blinds.py --only", "git add before registering",
+                         "tabs may block the keyboard"):
+        assert not_ratified not in blob, ("a lesson the Owner did not ratify was entered", not_ratified)
+
+    #  L5 ── the constraints census: nothing in the product measures how a person works ──────────────────────────
+    measure = re.compile(r"\b(clicked_at|click_times?|time_on_page|dwell_(?:time|ms)|keystrokes?|typing_speed|"
+                         r"time_to_decide|decision_time|think_time|message_count|messages_(?:sent|typed)|"
+                         r"recommendations_(?:taken|accepted)|accepted_recommendations|idle_time|active_time|"
+                         r"session_duration|time_spent|seconds_spent|reading_time|scroll_depth|hover_time|mouse_moves)\b")
+    allowed = {   # the platform's own operational records, each with why it is not a measure of a person
+        ("agentic_core/avatars/api.py", "message_count"): ("an avatar conversation's length, held in memory for that "
+                                                           "conversation's own card; not stored, never across a person's work"),
+        ("apps/workstation-superapp/src/components/layout/FourthColumn.tsx", "message_count"): (
+            "draws that conversation card's length"),
+        ("agentic_core/molecular/work_budget.py", "seconds_spent"): "the platform's own model-compute budget window",
+        ("agentic_core/app_mvp.py", "seconds_spent"): "reads the platform's compute budget for the organism's status",
+        ("apps/workstation-superapp/src/pages/organism/OrganismDashboard.tsx", "seconds_spent"): (
+            "draws the platform's compute budget"),
+    }
+    files = [p for p in (root / "agentic_core").rglob("*.py") if "__pycache__" not in p.parts]
+    src = root / "apps/workstation-superapp/src"
+    files += [p for d in ("pages", "components", "lib", "hooks") for p in (src / d).rglob("*.ts*")   # hooks: review 1
+              if ".test." not in p.name and "fixture" not in p.name] + [src / "App.tsx"]
+    assert len(files) > 500, len(files)
+    found, totals = set(), []
+    for p in files:
+        text = p.read_text(encoding="utf-8", errors="replace")
+        rel = p.relative_to(root).as_posix()
+        found |= {(rel, m.group(1)) for m in measure.finditer(text)}
+        if any(t in text for t in ("1,229 messages", "52 of 56", "is 301 of them", "301 of the Owner")):
+            totals.append(rel)
+    assert found - set(allowed) == set(), ("the product keeps a measure of how a person works", sorted(found - set(allowed)))
+    assert set(allowed) - found == set(), ("an allowed record is gone; take it off the list", sorted(set(allowed) - found))
+    assert all(v.strip() for v in allowed.values())
+    assert totals == [], ("a section 27 total is in the product's code, not the assessment", totals)

@@ -26404,7 +26404,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "the Owner's ruling of 2026-10-09 puts a tier-3 finding on P3.30, one row per region; this one's region is the genome registry",
-      "tier": 3
+      "tier": 3,
+      "batched_into": {
+        "round": "M15",
+        "file": "agentic_core/genetic_immune/genomic_registry.py",
+        "by": "W1819",
+        "on": "2026-11-30"
+      }
     },
     {
       "id": "FU-1801",
@@ -29469,7 +29475,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P3.32: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1513 (W1500)",
-      "tier": 3
+      "tier": 3,
+      "batched_into": {
+        "round": "M19",
+        "file": "agentic_core/ai/ceo/autonomy_pipelines.py",
+        "by": "W1819",
+        "on": "2026-11-30"
+      }
     },
     {
       "id": "FU-1956",
@@ -29685,7 +29697,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P5.1: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1641 (W1500)",
-      "tier": 3
+      "tier": 3,
+      "batched_into": {
+        "round": "M15",
+        "file": "scripts/round_tools/blinds.py",
+        "by": "W1819",
+        "on": "2026-11-30"
+      }
     },
     {
       "id": "FU-1967",
@@ -31392,7 +31410,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P5.17, the foundation's developer terms read whole by the Owner on 2026-11-22",
-      "tier": 3
+      "tier": 3,
+      "batched_into": {
+        "round": "M14",
+        "file": "agentic_core/orchestration/symbiosis/connectors.py",
+        "by": "W1819",
+        "on": "2026-11-30"
+      }
     },
     {
       "id": "FU-2052",
@@ -31410,7 +31434,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P5.17 and the plan's section 11.2 (no Quran text composed or typed in any file)",
-      "tier": 3
+      "tier": 3,
+      "batched_into": {
+        "round": "F01",
+        "file": "scripts/quran_content_scan.py",
+        "by": "W1819",
+        "on": "2026-11-30"
+      }
     },
     {
       "id": "FU-2053",
@@ -31428,7 +31458,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P5.20 clause 3: a quoted passage that differs from its publisher's text by one character is refused",
-      "tier": 3
+      "tier": 3,
+      "batched_into": {
+        "round": "F01",
+        "file": "agentic_core/legal/statute.py",
+        "by": "W1819",
+        "on": "2026-11-30"
+      }
     },
     {
       "id": "FU-2054",
@@ -31494,6 +31530,81 @@
       "note": "",
       "slot_source": "P4.1, as the row W1710 closes ('A refresh token is never retired and no session can be ended'): the person's own way to end a copied sign-in",
       "tier": 1
+    },
+    {
+      "id": "FU-2057",
+      "title": "A finding the final audit sees again does not reopen its row: audit_returns.py reads the ledger editions only, and the register has no reopen (P5.10 clause 1)",
+      "why": "Found in the clause work (W1819's brief, 2026-11-28): P5.10 clause 1 compares each new finding with the closed rows of earlier editions, and a return reopens the row and gives its class a guard at the mechanism every caller passes. scripts/audit_returns.py read the ledger editions only, never the final audit's joined run record (W977's shape), and followups.py had no verb to reopen a closed row, so a returned finding could only be a new row. ACCEPT: the final audit's record is read beside the editions; a decision that a finding returned names its row and its class's guard, and --check fails until the row is open again under the same id with its history kept.",
+      "source": "W1819 (the clause work of 2026-11-28; P5.10 clauses 1, 2 and 8, built in M03 with W1795)",
+      "found": "2026-11-30",
+      "files": [
+        "scripts/audit_returns.py",
+        "scripts/followups.py",
+        "scripts/workflows/fidelity_audit_final.js"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.10",
+      "status": "done",
+      "closed_by": "W1819",
+      "note": "",
+      "slot_source": "P5.10 clauses 1, 2 and 8, as W1819's brief (the clause work of 2026-11-28, V45's W1655 and W1659 merged): every look counts against the last",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A finding the final audit sees again does not reopen its row: audit_returns.py reads the ledger editions only, and the register has no reopen (P5.10 clause 1)\" (registered by W1819's part 2). Built in W1819 (merged round M03, with W1795, 2026-11-28) and held by test_w1819: scripts/audit_returns.py reads the final audit's joined run record (scripts/audit_completeness.py record, W977's shape), each configuration that ran and every slice's findings named <configuration>:<slice>.<index>, against every ledger edition (the latest N with --earlier N); its decisions sit in docs/fidelity_runs/returns_final_<commit, 12>.json, and a decision that a finding returned names the register row it came back to and the guard its class gets at the mechanism every caller passes; --check fails until that row is open again through scripts/followups.py reopen <id> --because <text> --by W### (the same id; what closed it moves into the row's reopened history) and the guard is named. The ledger editions are read as before (test_w676 unchanged). scripts/workflows/fidelity_audit_final.js's run steps name audit_returns.py run.json --check (text only). Driven on a planted final-audit record under a temporary folder; docs/fidelity_runs/ is not opened.",
+      "closed_on": "2026-11-30"
+    },
+    {
+      "id": "FU-2058",
+      "title": "Nothing enforces the fix rule: no check refuses a fix round's guard that reads only the field its finding named (P5.10 clause 2)",
+      "why": "Found in the clause work (W1819's brief, 2026-11-28): P5.10 clause 2 and lesson M-CORR-07 hold that a fix reviews the whole answer its function returns and its guard asserts the property over the whole payload; M-CORR-07 named no enforcer. ACCEPT: a check reads the guards a fix row's close names and refuses one that reads the route answer only field by field, driven both ways on planted guards, and is recorded as M-CORR-07's enforced_by.",
+      "source": "W1819 (the clause work of 2026-11-28; P5.10 clauses 1, 2 and 8, built in M03 with W1795)",
+      "found": "2026-11-30",
+      "files": [
+        "scripts/fix_rule_check.py",
+        "docs/DELIVERY_METHOD.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.10",
+      "status": "done",
+      "closed_by": "W1819",
+      "note": "",
+      "slot_source": "P5.10 clauses 1, 2 and 8, as W1819's brief (the clause work of 2026-11-28, V45's W1655 and W1659 merged): every look counts against the last",
+      "tier": 3,
+      "batched_into": {
+        "round": "W1819",
+        "file": "scripts/fix_rule_check.py",
+        "by": "W1819",
+        "on": "2026-11-30"
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Nothing enforces the fix rule: no check refuses a fix round's guard that reads only the field its finding named (P5.10 clause 2)\" (registered by W1819's part 2, batched into W1819 by scripts/fix_rule_check.py). Built in W1819 (merged round M03, with W1795, 2026-11-28) and held by test_w1819: scripts/fix_rule_check.py (new) reads each guard that the close note of a tier-1 or tier-2 row closed from W1819 on (rows carrying closed_on, which followups.py close now writes) names, from its own source with nothing run, and refuses one that reads a route answer only field by field (FIELD_ONLY, the fields named); a guard reading the answer whole at least once passes (WHOLE), and one reading no route answer is NOT_ASSESSABLE, said, never a pass by default; a named guard not found is refused; with no subject row it says it examined nothing (exit 2). Planted guards drive it both ways. It is M-CORR-07's enforced_by in docs/DELIVERY_METHOD.json, whose why_not_enforced still says the reading of the whole answer is not seen. The rows closed before W1819 (1,382) are counted, not held to it. The Owner's question 1 went as recommended: the check, not the lesson's why_not_enforced.",
+      "closed_on": "2026-11-30"
+    },
+    {
+      "id": "FU-2059",
+      "title": "The triage rule is not enforced: an open tier-3 row riding no round in its files and not dropped with its reason passes the register's check (P5.10 clause 8)",
+      "why": "Found in the clause work (W1819's brief, 2026-11-28): P5.10 clause 8 batches a tier-3 row by file into a round already in that file, or drops it with its reason when it is on no reached surface; and the Owner ruled on 2026-11-28 (~17:15) that found low rows are built, not carried into the audit. Nothing checked it: an open tier-3 row riding no round passed followups.py check. ACCEPT: check refuses such a row; batch records the round and the file; a tier-3 row is dropped only with that reason; bundles and batches print which case holds; the live register's rows are batched.",
+      "source": "W1819 (the clause work of 2026-11-28; P5.10 clauses 1, 2 and 8, built in M03 with W1795)",
+      "found": "2026-11-30",
+      "files": [
+        "scripts/followups.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.10",
+      "status": "done",
+      "closed_by": "W1819",
+      "note": "",
+      "slot_source": "P5.10 clauses 1, 2 and 8, as W1819's brief (the clause work of 2026-11-28, V45's W1655 and W1659 merged): every look counts against the last",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The triage rule is not enforced: an open tier-3 row riding no round in its files and not dropped with its reason passes the register's check (P5.10 clause 8)\" (registered by W1819's part 2). Built in W1819 (merged round M03, with W1795, 2026-11-28) and held by test_w1819: scripts/followups.py check refuses an open tier-3 row (not waiting on the Owner) that rides no round in its files (no open row that is not tier 3 names one of its files) and is not batched (scripts/followups.py batch <id> --round <W###, a merged round M## or a found-row round F##> --file <one of its files> --by W###); drop refuses a tier-3 row whose note does not say it is on no reached surface; bundles and batches print which case holds for each tier-3 row, with the rule's limit (the register cannot see the rounds a plan schedules). Found low rows are built, never carried past the audit (the Owner's ruling of 2026-11-28 ~17:15). Applied to the live register in part 2: FU-991, FU-993 and nine others share a file with open work and ride its round; six that rode none were batched by file (FU-1297 and FU-1966 into M15, FU-1955 into M19, FU-2051 into M14, FU-2052 and FU-2053 into the first found-row round, F01, no planned round being in their files).",
+      "closed_on": "2026-11-30"
     }
   ],
   "routes": [

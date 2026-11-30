@@ -20,6 +20,7 @@
 //   ... the same with configuration 'local_model', against the local model's backend         -> local_model.json
 //   python scripts/audit_completeness.py record floor.json local_model.json > run.json
 //   python scripts/audit_completeness.py run.json <the full commit id>      # COMPLETE, or each reason it is not
+//   python scripts/audit_returns.py run.json --check     # a finding seen again: its closed row reopened, its class's guard named
 //
 // NOT RUN BY THE ROUND THAT BUILT IT. It is guarded by a driven test (FidelityAuditFinal.test.ts, which runs this
 // script with planted agents), it is calibrated on planted defects before it is trusted (FU-993), and running it is
