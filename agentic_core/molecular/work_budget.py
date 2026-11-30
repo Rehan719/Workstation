@@ -351,7 +351,11 @@ def state() -> Dict[str, Any]:
                         "transformation) is held by the outermost run, which spends its own duration with the "
                         "tokens its inner runs counted. A run made where the mark does not reach (a worker thread "
                         "started without it) can still be counted at two levels. Durations a caller reported "
-                        "through /api/v1/operations/record are not counted"),
+                        "through /api/v1/operations/record are not counted. A model attempt that was cancelled, or "
+                        "whose stream its caller closed, is spent as a finished one is, with the tokens counted so "
+                        "far or none where its server reported none (W1762). A run whose process ended before it "
+                        "returned spent nothing here; the composition runs listing says it started and did not "
+                        "finish"),
         "basis": (f"{spent:.1f}s of a stated {CAPACITY_SECONDS:.0f}s capacity is recorded spent this window, "
                   f"from {int(rec.get('calls') or 0)} run(s) whose duration was measured — and "
                   + _gate_basis(fraction, why)),

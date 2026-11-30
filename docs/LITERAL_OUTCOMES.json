@@ -616,6 +616,38 @@
    "literal": "not_reset",
    "occurrences": 1,
    "reason": "said only when the account the administrator names holds no breaker in this server (it has not intercepted since the server started), before anything is touched; nothing was reset, and the answer says so (W1752, FU-2045)"
+  },
+  {
+   "file": "agentic_core/api/economy.py",
+   "function": "reverse_posting",
+   "key": "state",
+   "literal": "reversed",
+   "occurrences": 1,
+   "reason": "said only after the contra posting is written to the entity's ledger and the Change Control approval it rests on is marked spent, so the posting it names is answered by the reversal it says"
+  },
+  {
+   "file": "agentic_core/api/economy.py",
+   "function": "settle_invoice",
+   "key": "status",
+   "literal": "replay_of_posted_debit",
+   "occurrences": 1,
+   "reason": "said only when the payer's ledger already holds this settlement's debit (debit_posted), so the transfer recorded is the earlier attempt's and nothing is paid again"
+  },
+  {
+   "file": "agentic_core/api/economy.py",
+   "function": "settle_invoice",
+   "key": "outcome",
+   "literal": "unknown",
+   "occurrences": 1,
+   "reason": "kept on the invoice when a settlement attempt raised: whether its debit posted is not known until the payer's ledger is read, which the next attempt does first, and the note says to settle again"
+  },
+  {
+   "file": "agentic_core/api/economy.py",
+   "function": "settle_invoice",
+   "key": "outcome",
+   "literal": "settled",
+   "occurrences": 1,
+   "reason": "set only after debit_posted finds this settlement's debit in the payer's ledger, so the invoice reads settled only where the transfer's posting is"
   }
  ]
 }

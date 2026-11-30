@@ -1334,6 +1334,74 @@ def _composition_runs_read() -> tuple:
     return (runs if isinstance(runs, list) else None), (why if isinstance(runs, list) else
                                                        (why or "the run history does not hold a list"))
 
+#  W1762 (P3.30) - EVERY RUN THAT STARTS LEAVES A ROW. The run route writes a "started" row (under the store's lock,
+#  W1734's) before its pipeline runs, and completes that same row in place when the pipeline returns. A run whose
+#  process ends before it returns leaves the started row; once the run's own bound has passed (twice each stage's
+#  timeout, the owned model's outer bound where it may serve, times its stages and composed resources), every reader
+#  says it started and did not finish. No other past row is rewritten.
+RUN_STARTED = "started"
+RUN_RUNNING = "started: still running"
+RUN_NOT_FINISHED = "started, not finished: the process ended before it returned"
+RUN_FINISHED = "finished"
+RUN_REFUSED = "refused before anything ran"
+_LOCAL_OUTER_S = 200.0           # the orchestrator's outer bound on an owned-model stage (W353)
+
+
+def _run_bound_s(timeout: Any, stages: int, resources: int) -> float:
+    import os as _os1762
+    per = float(timeout or 0) or 12.0
+    if _os1762.getenv("AI_DISABLE_LOCAL", "").lower() not in ("1", "true", "yes"):
+        per = max(per, _LOCAL_OUTER_S)
+    return round(2 * per * max(1, int(stages) + int(resources)), 3)
+
+
+def run_state(r: Dict[str, Any], now: Optional[float] = None) -> str:
+    """W1762 - a composition run row's state, in words: finished, refused, still running, or started and not finished
+    (a started row older than its own bound: its process ended before it returned)."""
+    if r.get("refused"):
+        return RUN_REFUSED
+    if r.get("state") != RUN_STARTED:
+        return RUN_FINISHED
+    import calendar as _cal1762
+    began = r.get("started_s")                  # the exact start; the stamp below is to the second
+    if not isinstance(began, (int, float)) or isinstance(began, bool):
+        try:
+            began = _cal1762.timegm(time.strptime(str(r.get("started_at")), "%Y-%m-%dT%H:%M:%SZ"))   # a UTC stamp
+        except (ValueError, OverflowError):
+            return RUN_NOT_FINISHED
+    return RUN_NOT_FINISHED if (now or time.time()) - began > float(r.get("bound_s") or 0) else RUN_RUNNING
+
+
+def _start_run_row(row: Dict[str, Any]) -> Dict[str, Any]:
+    """W1762 - write the started row; what was written is said, never assumed."""
+    try:
+        from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+        _st = data_path("composition_runs.json")
+        with store_lock(_st):
+            runs = read_json_strict(_st, list, expect=list)
+            runs.append(row)
+            atomic_write_json(_st, runs[-_RUN_HISTORY_KEEPS:])
+        return {"persisted": True}
+    except Exception as e:                       # noqa: BLE001
+        return {"persisted": False, "reason": f"{e.__class__.__name__}: {str(e)[:120]}"}
+
+
+def _finish_run_row(row: Dict[str, Any]) -> None:
+    """W1762 - complete this run's own started row in place (its started_at kept); append when the history no longer
+    holds it (the cap dropped it, or it was never written). Raises as the write it replaces did."""
+    from agentic_core import config as _cfg
+    from agentic_core.config import atomic_write_json, store_lock
+    _st = data_path("composition_runs.json")
+    with store_lock(_st):
+        runs = _cfg.read_json_strict(_st, list, expect=list)
+        at = next((i for i, r in enumerate(runs) if isinstance(r, dict) and r.get("run_id") == row.get("run_id")
+                   and r.get("state") == RUN_STARTED), None)
+        if at is None:
+            runs.append(row)
+        else:
+            runs[at] = {**row, "started_at": runs[at].get("started_at"), "started_s": runs[at].get("started_s")}
+        atomic_write_json(_st, runs[-_RUN_HISTORY_KEEPS:])
+
 
 def _lifecycle_counts(comps: List[Dict[str, Any]]) -> Dict[str, int]:
     """How many saved compositions are in each lifecycle state, derived on this read."""
@@ -1510,7 +1578,8 @@ async def list_compositions(user: dict | None = Depends(get_current_user)):
 
 @router.get("/compositions/runs")
 async def list_composition_runs(limit: int = 20, user: dict | None = Depends(get_current_user)):
-    """§7 (W274) — composition run HISTORY: every run persists (compact, capped, atomic) so
+    """§7 (W274) — composition run HISTORY: every run that starts persists (compact, capped, atomic; W1762: from
+    the moment it starts, each with its state) so
     'rerunnable, reusable' includes the evidence of past runs, not just the design. (Declared
     before /compositions/{cid} so the static path wins over the dynamic id lookup.)
     §14 (W324): tenant-scoped under auth."""
@@ -1519,7 +1588,9 @@ async def list_composition_runs(limit: int = 20, user: dict | None = Depends(get
     _all, _why = read_json_reported(data_path("composition_runs.json"), [])
     rows = [r for r in (_all if isinstance(_all, list) else [])
             if user_can_access(_u, r.get("owner_id"))]
-    return {"runs": list(reversed(rows[-max(1, min(int(limit), 100)):])),
+    _now1762 = time.time()
+    return {"runs": [{**r, "state_said": run_state(r, _now1762)}          # W1762 - each run with its state
+                     for r in reversed(rows[-max(1, min(int(limit), 100)):])],
             # W577 (FU-298) — this listing IS the evidence that past runs happened ("rerunnable,
             # reusable includes the evidence of past runs"). A short list is a weaker claim than it
             # looks: it reads as the full record of what has run.
@@ -1527,7 +1598,10 @@ async def list_composition_runs(limit: int = 20, user: dict | None = Depends(get
             "listing_is_incomplete": bool(_why),
             "listing_basis": ("the runs this store could not be read whole are MISSING from this "
                               "listing, so more may have run than appear here"
-                              if _why else "every run you can access in the persisted history")}
+                              if _why else
+                              "every run that started that you can access in the persisted history, each with its "
+                              "state: finished, refused before anything ran, still running, or started and not "
+                              "finished (its process ended before it returned)")}
 
 
 @router.get("/compositions/{cid}")
@@ -3078,6 +3152,16 @@ async def run_composition(cid: str, req: RunCompositionRequest,
                 #  P3.31 - a refused run from a specification says that NOTHING proposed was attempted
                 **({"specification": _refused_spec} if _spec is not None else {}),
                 "final": f"[CONSTITUTIONAL REFUSAL] {_halt.get('refused_reason')}", "governance_checkpoint": _halt}
+    #  W1762 (P3.30) - THE RUN IS RECORDED BEFORE IT RUNS: its started row, completed in place when the pipeline returns
+    run_id = f"cr-{uuid.uuid4().hex[:8]}"
+    _now1762 = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    _started1762 = _start_run_row({
+        "run_id": run_id, "composition_id": cid, "name": comp["name"], "owner_id": comp.get("owner_id"),
+        "version": comp.get("version", 1), "objective": objective[:200], "state": RUN_STARTED,
+        "started_at": _now1762, "created_at": _now1762, "started_s": round(time.time(), 3),
+        "bound_s": _run_bound_s(req.timeout, len(stages), len(comp.get("resources") or [])),
+        "bound_basis": ("twice each stage's timeout (the owned model's outer bound where it may serve) times the "
+                        "run's stages and composed resources: a started row older than this has not finished")})
     from agentic_core.ai import data_class as _dc899
     #  W1242c - the stages carry the objective and their own instructions (the resources' configured parameters among
     #  them): nothing is declared when the religious-content screen flags any of them, so no stage leaves the platform
@@ -3274,7 +3358,7 @@ async def run_composition(cid: str, req: RunCompositionRequest,
     #  no specification (an absent link is said, not left off)
     _spec_link = (_specification_link(_spec, _spec_now, _spec_composed, real_runs, org_cascade)
                   if _spec is not None else None)
-    run_id = f"cr-{uuid.uuid4().hex[:8]}"
+    #  W1762 - run_id was given when the run started (its started row)
     # §7×§5 (W274) — a composition run can DELIVER a living-plan objective: on a QMS-passed run a
     # review writes back onto the bound objective and planned→in_progress advances (never auto-done).
     plan_binding = None
@@ -3377,11 +3461,10 @@ async def run_composition(cid: str, req: RunCompositionRequest,
         #  W1734 (FU-1850, P3.30) - THE HISTORY APPEND HOLDS THE STORE'S LOCK across its read and its write, as the
         #  refused-run path above does: two runs finishing together, in two threads or two processes, each read the
         #  history and wrote it back, and one row was dropped. The read stays strict (W472: refused, never replaced)
-        with store_lock(_cr_store):
-            _cr = _cfg1734.read_json_strict(_cr_store, list, expect=list)
-            _cr.append(_cr_row1734)
-            atomic_write_json(_cr_store, _cr[-100:])
-        run_record = {"persisted": True}
+        #  W1762 (P3.30) - the row completes this run's own started row, in place, under the same lock
+        _cr_row1734["state"] = RUN_FINISHED
+        _finish_run_row(_cr_row1734)
+        run_record = {"persisted": True, "started_row": _started1762}
     except Exception as _exc:
         # W472 — the run happened; whether its record was filed is said, never assumed
         run_record = {"persisted": False, "reason": (str(_exc) if _exc.__class__.__name__ == "StoreUnavailable"

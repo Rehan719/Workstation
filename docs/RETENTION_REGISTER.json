@@ -345,7 +345,9 @@
    "kind": "data_path",
    "writer": [
     "agentic_core/api/instrument_cell.py:cell_verify",
+    "agentic_core/api/resource_fabric.py:_finish_run_row",
     "agentic_core/api/resource_fabric.py:_composition_runs_read",
+    "agentic_core/api/resource_fabric.py:_start_run_row",
     "agentic_core/api/resource_fabric.py:state_census",
     "agentic_core/api/resource_fabric.py:list_composition_runs",
     "agentic_core/api/resource_fabric.py:run_composition"
