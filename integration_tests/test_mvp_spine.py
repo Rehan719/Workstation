@@ -133668,6 +133668,10 @@ def test_w1712_no_page_of_another_site_acts_on_the_owners_own_platform_a_read_wr
     #  second run in one tree), so it is taken away before the reads are watched
     from agentic_core.api import products as _products
     _products._forecast_path().unlink(missing_ok=True)
+    #  isolation (2026-11-30): test_w439 leaves a one-entry adaptation registry in the shared test store; the read
+    #  below is of the seeded registry, so the earlier test's file is taken away before the reads are watched
+    from agentic_core.api.qep_intelligence import _REGISTRY as _w1712_reg
+    _w1712_reg.unlink(missing_ok=True)
     data_root = _config.data_path(".").resolve()
 
     def snapshot():
