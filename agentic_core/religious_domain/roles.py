@@ -65,6 +65,13 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"GET {_Q}/hifz/practice/{{surah_number}}/{{ayah_number}}/next": "scripture",
     f"GET {_Q}/lessons": ("platform", {"lessons": "scholar_approved"}),               # W1773 (M24)
     f"GET {_Q}/device-features": "platform",                                          # W1775, W1776 (M29): hold H27
+    #  W1908 (P6.4) - the memorisation extras (religious_domain/memorisation_extras)
+    f"GET {_Q}/memorisation/extras": "platform",
+    f"GET {_Q}/memorisation/map/{{uid}}": "learner_record",
+    f"GET {_Q}/memorisation/plan/{{uid}}/export": "learner_record",
+    f"POST {_Q}/memorisation/plan/{{uid}}/import": "learner_record",
+    f"GET {_Q}/memorisation/plan/{{uid}}/imported": "learner_record",
+    f"GET {_Q}/memorisation/tips": ("platform", {"tips": "scholar_approved"}),
     #  W1777, W1778 (merged round M33): the teaching circle, hold H28
     f"GET {_Q}/circle": ("learner_record", {"facts": "learner_record", "assignments": "learner_record",
                                             "instruction": "educator_words", "shared_with_you": "learner_record"}),

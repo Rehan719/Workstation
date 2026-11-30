@@ -61873,7 +61873,10 @@ def test_t2_the_memorization_card_names_what_is_not_built(client):
     _entry = [ln for ln in _cards.splitlines() if "id: 'memorization'" in ln]
     assert len(_entry) == 1, _entry
     assert "kind: 'live'" in _entry[0] and "real SM-2 scheduling" in _entry[0], _entry[0]
-    assert "Flashcards, progress heatmaps and audio looping are not built." in _entry[0], (
+    #  CHANGED ON PURPOSE (W1908, P6.4, round 1908, 2026-11-30): looping and segments are built and held
+    #  (P6.4 clause 2): the card says so, and that the publisher's terms as read do not permit them
+    assert ("Flashcards and progress heatmaps are not built. Audio looping and segments are built and "
+            "held" in _entry[0]), (
         "the live card does not say what of its feature is not built", _entry[0])
     _studio = (_src / "QEPStudio.tsx").read_text(encoding="utf-8")
     #  W717 - this guard failed, as designed, when a reference recitation was added, and the card was re-read:
@@ -61884,8 +61887,9 @@ def test_t2_the_memorization_card_names_what_is_not_built(client):
     _player = (_src / "qep" / "ReferencePlayer.tsx").read_text(encoding="utf-8")
     assert "from './qep/ReferencePlayer'" in _studio and "<ReferencePlayer " in _studio, "the studio no longer draws the player"
     assert "<audio " in _player and "listen-reference" in _player, "the card says a recitation can be listened to and the studio holds none"
-    assert not re.search(r"(?i)flashcard|heatmap|\bloop", _studio + _player), (
-        "the studio or its player now mentions a flashcard, a heatmap or a loop: re-read the card's sentence")
+    assert not re.search(r"(?i)flashcard|heatmap", _studio + _player), (
+        "the studio or its player now mentions a flashcard or a heatmap: re-read the card's sentence")
+    assert "const mayLoop = loopAllowed(extras, listen?.human_recitation);" in _player, "a loop not held"
     assert re.search(r"(?i)hifz/review|hifz/schedule", _studio), "precondition: the studio holds the SM-2 review the card calls live"
 
 
@@ -63195,7 +63199,15 @@ def test_w686_every_answer_that_carries_a_learners_id_says_the_id_is_not_a_verif
     with_uid = sorted(r.path for r in _app.routes if getattr(r, "path", "").startswith("/api/v1/qep/") and "{uid}" in r.path)
     assert with_uid == ["/api/v1/qep/gamification/{uid}", "/api/v1/qep/hifz/portions/{uid}", "/api/v1/qep/hifz/progress/{uid}",
                         #  W852 (FU-1167) - the export and the delete: with sign-in off they refuse and carry no record
-                        "/api/v1/qep/learner/{uid}", "/api/v1/qep/learner/{uid}/export"], with_uid
+                        "/api/v1/qep/learner/{uid}", "/api/v1/qep/learner/{uid}/export",
+                        #  CHANGED ON PURPOSE (W1908, P6.4, round 1908, 2026-11-30): the memorisation
+                        #  extras' four (W1908): held for everyone with sign-in off, each refusing and carrying no record
+                        "/api/v1/qep/memorisation/map/{uid}", "/api/v1/qep/memorisation/plan/{uid}/export",
+                        "/api/v1/qep/memorisation/plan/{uid}/import", "/api/v1/qep/memorisation/plan/{uid}/imported"], with_uid
+    for _r1908 in (client.get(f"/api/v1/qep/memorisation/map/{uid}"), client.get(f"/api/v1/qep/memorisation/plan/{uid}/export"),
+                   client.post(f"/api/v1/qep/memorisation/plan/{uid}/import"),
+                   client.get(f"/api/v1/qep/memorisation/plan/{uid}/imported")):
+        assert _r1908.status_code == 403 and set(_r1908.json()) == {"detail"}, _r1908.text[:200]
     for _r852 in (client.get(f"/api/v1/qep/learner/{uid}/export"), client.delete(f"/api/v1/qep/learner/{uid}")):
         assert _r852.status_code == 409 and set(_r852.json()) == {"detail"}, ("with sign-in off a learner route "
                                                                               "handed out or removed a record", _r852.text[:200])
@@ -66007,9 +66019,13 @@ def test_w717_a_reference_recitation_is_listened_to_and_nothing_listens_to_the_l
         r"setReciterId\(\d", flat)
     assert "onChange={e => startListening(Number(e.target.value))}" in block, "the learner cannot choose a reciter"
     #  3. ONE VERSE, THEN IT STOPS; the words light only on the server's word-for-word verdict for the text shown
-    assert "if (ms >= listenVerse.to_ms) { a.pause();" in flat
+    #  CHANGED ON PURPOSE (W1908, P6.4, round 1908, 2026-11-30): the part played is the verse unless
+    #  a segment the publisher's row permits is chosen; it plays again only then, else once, then it stops
+    assert "const segTo = !listenVerse ? 0 : untilVerse ? untilVerse.to_ms" in flat and ": listenVerse.to_ms;" in flat
+    assert "if (ms >= segTo) {" in flat and "a.pause(); onLit?.(null); return;" in flat
+    assert "if (mayLoop && playsLeft.current > 1) {" in flat
     #     ...and play begins the verse again (driven in the browser: after the verse ended, play did nothing)
-    assert "if (ms < listenVerse.from_ms || ms >= listenVerse.to_ms - 50) a.currentTime = listenVerse.from_ms / 1000;" in flat
+    assert "if (ms < segFrom || ms >= segTo - 50) a.currentTime = segFrom / 1000;" in flat
     assert "onPlay={onAudioPlay}" in block
     assert "const wordsLight = !!listenVerse && !!shownWords && timings?.matches === true;" in flat
     assert "if (!wordsLight) return;" in flat and "words.length ===" not in flat
@@ -71274,7 +71290,8 @@ def test_w793_fu984_r5_the_stub_routers_are_archived_and_two_sentences_say_what_
     assert "<PlayfulEffectsManager" not in app and "import { PlayfulEffectsManager }" not in app
     qep = pathlib.Path("apps/workstation-superapp/src/components/QEPFlagshipFeatures.tsx").read_text(encoding="utf-8")
     assert "Launch Full Dashboard')" not in qep and "notImplemented" not in qep
-    assert "Flashcards, progress heatmaps and audio looping are not built." in qep
+    #  CHANGED ON PURPOSE (W1908, P6.4, round 1908, 2026-11-30): looping is built and held
+    assert "Flashcards and progress heatmaps are not built. Audio looping and segments are built and held" in qep
     av = pathlib.Path("apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx").read_text(encoding="utf-8")
     assert "Responses are tailored to the" not in av and "read only where a local vision model is installed" in av
     assert "whether a model or the deterministic floor answered it" in av
@@ -136334,7 +136351,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  features (hearing yourself, the offline copy, high contrast, the reminder), built and held as a gate
     #  CHANGED ON PURPOSE (W1777, merged round M33, round 1777, 2026-11-30): H28, the Quran platform's teaching
     #  circle (the educator, the circle, assignments as facts, shares, pinned notes, shared recordings), held as a gate
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 29)], list(rows)
+    #  CHANGED ON PURPOSE (W1908, P6.4, round 1908, 2026-11-30): H29, the memorisation extras (the
+    #  review map, loop and segment, the plan file), built and held as a gate
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 30)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -152343,3 +152362,319 @@ def test_w1778_a_learner_shares_only_what_they_choose_their_pinned_note_is_their
         assert ent[k]["reached"] is False and "H28" in ent[k]["why_not_reached"] and ent[k]["erasure"]["method"], k
         assert ent[k]["period"]["says"] == "not decided: the Owner's", k
     assert pathlib.Path(root / "agentic_core/religious_domain/circle.py").is_file()
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1908 (vision round, P6.4 "memorisation extras"; element V18). The map of a learner's own reviews, said as a count
+#  and never a certification; loop and segment of a reference recitation only where the publisher's row permits it;
+#  the learner's own plan exported and imported, never as a teacher's; method tips only in a scholar's approved exact
+#  text from a read method source; no new card deck. Held from the public, ON for the Owner's review accounts.
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+_W1908_X = "agentic_core/religious_domain/memorisation_extras/"
+_W1908_NEW = [_W1908_X + f for f in ("__init__.py", "review_map.py", "playback.py", "plans.py", "tips.py")] + [
+    "apps/workstation-superapp/src/" + f for f in (
+        "lib/memorisationExtras.ts", "components/qep/MemorisationExtras.tsx", "components/qep/ReviewMap.tsx",
+        "components/qep/PlanFile.tsx", "components/qep/ReviewMap.test.tsx", "components/qep/PlanFile.test.tsx",
+        "components/qep/ReferencePlayer.loop.test.tsx")]
+
+
+def test_w1908_the_memorisation_extras_count_only_own_reviews_loop_only_where_permitted_and_tips_come_from_the_source(
+        client, monkeypatch, tmp_path):
+    """W1908 (P6.4; two reviews: religious-content release, records). Held here:
+    L0 THE HOLD: the register's row for the extras (found by its what, its id the module's HOLD) is built, a gate, ON for
+       review accounts, unreleased, its site the module, which asks is_open with that id once; the public, a child's
+       account and sign-in off see the held sentence and every data route refuses (403) with it; H09 names method tips;
+    L1 THE MAP counts only the caller's own recorded reviews, by surah and by the source's page (page not known said),
+       every answer carries the not-a-certification sentence, nothing about how well is in it, and a second learner's
+       reviews never appear (another learner's id is not found);
+    L2 LOOP AND SEGMENT: with the publisher's row as read, refused with "looping is not permitted by this source's
+       terms"; a made-up permitting row (a test root) allows it, a forbid or a row not current refuses; the player asks
+       loopAllowed, plays again only then, and touches no store, cache or browser storage;
+    L3 THE PLAN FILE: the export holds the learner's portions and no set-by or teacher field; an imported file naming a
+       teacher and a circle is kept as "imported by you", each field dropped and reported by name, the names neither
+       kept nor said back (review 2: a field named only by a fixed word; an ayah range's ends in plain digits, kept
+       canonical; a set_at that is no real day dropped); an invalid portion, an oversized file and too many portions
+       are refused whole and keep nothing; no opt-in, nothing kept; another learner reads none; the learner's export
+       carries it (a copy not read whole said, never a 500), and the delete and the account erasure remove it;
+    L4 TIPS: withheld at the base ("held: no reviewed method source yet"); with a made-up method row and a made-up
+       roster approval of tip:<id>:v<n>, the exact approved text shows; a changed text is withheld; a review account
+       sees the drafts banded; no model is called by any of the routes;
+    L5 NO NEW DECK: the schedule route still refuses more than one trouble spot's ayaat, and the extras make no card.
+    The rendered tests (qep/ReviewMap.test.tsx, qep/PlanFile.test.tsx, qep/ReferencePlayer.loop.test.tsx) drive the
+    grid's keys, the file chooser and the audio element."""
+    import json
+    import pathlib
+    import re
+    import uuid
+    from agentic_core import holds
+    from agentic_core.ai import gateway as _gw
+    from agentic_core.api import scholar_review as sr
+    from agentic_core.auth import core as _ac
+    from agentic_core.religious_domain import api as q
+    from agentic_core.religious_domain import passages as _passages
+    from agentic_core.religious_domain import quran_foundation as _qf
+    from agentic_core.religious_domain import memorisation_extras as mx
+    from agentic_core.religious_domain.memorisation_extras import plans, playback, review_map, tips
+    root = pathlib.Path(__file__).resolve().parents[1]
+    src = {rel: (root / rel).read_text(encoding="utf-8") for rel in _W1908_NEW}
+    arabic = re.compile("[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]")
+    for rel, t in src.items():
+        assert not arabic.search(t), f"Arabic typed into {rel}"
+        assert not re.search(r"(AUTH_ENABLED|SELF_SERVE_SIGNUP|AI_ALLOW_EXTERNAL|REAL_MONEY_ENABLED|SOLE_TRADER_PACK_ENABLED)"
+                             r"\w*\W{0,4}[=:]\s*[\"']?(1|true|True|yes|on)\b", t), rel
+        assert not re.search(r"FU-\d+", t), f"{rel} names a register row by a typed id"
+    py = "\n".join(t for rel, t in src.items() if rel.endswith(".py"))
+    for word in ("gateway", "query_meta", "stream_meta", "anthropic", "openai", "synthes" + "ise(", "speechSynthesis"):
+        assert word not in py, f"the extras reach {word}"
+
+    #  L0 - THE HOLD
+    reg = {r["id"]: r for r in json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))["holds"]}
+    hid = [k for k, r in reg.items() if r.get("what") == mx.HOLD_WHAT]
+    assert hid == [mx.HOLD], ("L0: the hold's row, by its what", hid, mx.HOLD)
+    h = reg[mx.HOLD]
+    assert (h["built"], h["how"], h["opens_for_review_accounts"], h["released_on"]) == (True, "gate", True, None), h
+    assert h["site"]["file"] == _W1908_X + "__init__.py" and h["site"]["check"] in src[_W1908_X + "__init__.py"]
+    assert src[_W1908_X + "__init__.py"].count(f'is_open("{mx.HOLD}", ') == 1
+    assert "method tips" in reg["H09"]["what"] and "W1908" in reg["H09"]["built_part"], reg["H09"]
+    api_src = (root / "agentic_core/religious_domain/api.py").read_text(encoding="utf-8")
+    assert api_src.count("from agentic_core.religious_domain import memorisation_extras as _extras;") == 1
+    assert api_src.count("_extras.") == 3, "the mount line, and one line each in the learner's export and delete"
+    tag = uuid.uuid4().hex[:8]
+    A, B, P = f"w1908-a-{tag}", f"w1908-b-{tag}", f"w1908-p-{tag}"
+    opened = {A, B}
+    #  the stand-in opens both holds for the two made-up review accounts whatever else they carry, so the module's own
+    #  refusal of a child's account is what is held
+    monkeypatch.setattr(holds, "is_open", lambda hold, u: hold in (mx.HOLD, "H09") and isinstance(u, dict)
+                        and u.get("username") in opened)
+    monkeypatch.setattr(q, "_auth_on", lambda: True)
+    stands = {"ok": True}
+    monkeypatch.setattr(q._consent, "stands", lambda key, user: (stands["ok"], "made-up opt-in state"))
+    pages = {(2, 1): 2, (2, 2): 2, (2, 3): 3}
+    monkeypatch.setattr(q, "_known_juz_page", lambda s, a: {"page": pages.get((s, a)), "juz": None})
+
+    def _no_model(*a, **k):
+        raise AssertionError("a model was called")
+    for m in ("query", "query_meta", "stream_meta", "stream"):
+        monkeypatch.setattr(_gw.ModelGateway, m, _no_model)
+
+    def as_(name, **extra):
+        client.app.dependency_overrides[_ac.get_current_user] = lambda: {
+            "username": name, "user_id": f"id-{name}", "role": "user", **extra}
+    X = "/api/v1/qep/memorisation"
+    try:
+        for who, extra in ((P, {}), (A, {"child": {"synthetic": True}})):
+            as_(who, **extra)
+            e = client.get(f"{X}/extras")
+            assert e.status_code == 200 and e.json()["open"] is False and e.json()["said"] == mx.EXTRAS_HELD, e.text
+            assert "loop" not in e.json() and e.json()["map_said"] == review_map.NOT_A_CERTIFICATION
+            for method, path in (("get", f"/map/{who}"), ("get", f"/plan/{who}/export"),
+                                 ("post", f"/plan/{who}/import"), ("get", f"/plan/{who}/imported")):
+                r = getattr(client, method)(X + path)
+                assert r.status_code == 403 and mx.EXTRAS_HELD in r.text, ("L0: held", who, path, r.status_code)
+                assert review_map.NOT_A_CERTIFICATION in r.json()["detail"], ("L1: the held answer carries it", path)
+
+        #  L1 - THE MAP: the caller's own reviews only
+        as_(A)
+        for ref, qual in (("2:1", 4), ("2:2", 1), ("2:3", 5), ("3:1", 3)):
+            assert client.post("/api/v1/qep/hifz/review", json={"uid": A, "ayah_ref": ref, "quality": qual}).status_code == 200
+        as_(B)
+        for ref in ("2:1", "114:1", "114:2"):
+            assert client.post("/api/v1/qep/hifz/review", json={"uid": B, "ayah_ref": ref, "quality": 5}).status_code == 200
+        as_(A)
+        r = client.get(f"{X}/map/{A}")
+        assert r.status_code == 200, r.text
+        m = r.json()
+        assert m["said"] == review_map.NOT_A_CERTIFICATION and "not a hifz certification" in m["said"]
+        assert (m["by_surah"], m["by_page"], m["page_not_known"], m["reviews_counted"]) == (
+            [{"surah": 2, "reviews": 3}, {"surah": 3, "reviews": 1}], [{"page": 2, "reviews": 2}, {"page": 3, "reviews": 1}],
+            1, 4), m
+        low = r.text.lower()
+        for word in ("quality", "memorised", "certified", "efactor", "interval", "score", "grade", "accuracy"):
+            assert word not in low, ("L1: the map says how well", word)
+        assert B not in r.text, "L1: another learner's reviews in the map"
+        assert m["page_row"] == q._LAYOUT_ROW and "NOT VERIFIED" in m["page_basis"]
+        assert client.get(f"{X}/map/{B}").status_code == 404, "L1: another learner's map is offered"
+        assert client.get(f"{X}/extras").json()["map_said"] == review_map.NOT_A_CERTIFICATION
+
+        #  L2 - LOOP AND SEGMENT, by the publisher's row
+        loop = client.get(f"{X}/extras").json()["loop"]
+        assert loop["permitted"] is False and loop["said"] == playback.LOOP_HELD and loop["stored"] is False, loop
+        assert "looping is not permitted by this source's terms" in loop["said"] and loop["row"] == _qf.SOURCE_ROW
+        import datetime as _dt1908
+        today = _dt1908.date.today()
+        made = {"status": "current", "read_on": today.isoformat(), "hosts": ["audio.example.com"], "used_by": [playback.AUDIO_READER], "permits": ["play a recitation fetched for a request again, repeated playback "
+                                                 "within that request (a made-up row for this test)"], "forbids": []}
+        rows = dict(_passages.register_rows() or {})
+        assert playback.loop_decision({**rows, _qf.SOURCE_ROW: made})["permitted"] is True
+        assert playback.loop_decision({**rows, _qf.SOURCE_ROW: {**made, "forbids": ["looping the audio"]}})["permitted"] is False
+        assert playback.loop_decision({**rows, _qf.SOURCE_ROW: {**made, "status": "named_not_read"}})["permitted"] is False
+        #  review 1: a current row read outside the register's review period (stale), or with no date, permits nothing;
+        #  a register with no publisher's row permits nothing
+        old = (today - _dt1908.timedelta(days=playback.review_days() + 1)).isoformat()
+        stale = playback.loop_decision({**rows, _qf.SOURCE_ROW: {**made, "read_on": old}})
+        assert stale["permitted"] is False and stale["said"] == playback.LOOP_HELD and "not recently checked" in stale["basis"]
+        assert playback.loop_decision({**rows, _qf.SOURCE_ROW: {**made, "read_on": None}})["permitted"] is False
+        assert playback.loop_decision({k: v for k, v in rows.items() if k != _qf.SOURCE_ROW})["permitted"] is False
+        monkeypatch.setattr(_passages, "register_rows", lambda: {**rows, _qf.SOURCE_ROW: {**made, "read_on": old}})
+        assert client.get(f"{X}/extras").json()["loop"]["permitted"] is False, "L2: a stale row lets a loop play"
+        monkeypatch.setattr(_passages, "register_rows", lambda: {**rows, _qf.SOURCE_ROW: made})
+        assert client.get(f"{X}/extras").json()["loop"]["permitted"] is True
+        monkeypatch.setattr(_passages, "register_rows", lambda: rows)
+        player = " ".join(_code_only((root / "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx")
+                                     .read_text(encoding="utf-8")).split())
+        assert "const mayLoop = loopAllowed(extras, listen?.human_recitation);" in player
+        assert "if (mayLoop && playsLeft.current > 1) { playsLeft.current -= 1; a.currentTime = segFrom / 1000; return; }" in player
+        assert '<fieldset data-testid="listen-loop" disabled={!mayLoop}' in player and "{extras.loop?.said}" in player
+        assert "const segWords = mayLoop && wordsLight &&" in player
+        for kept in ("localStorage", "sessionStorage", "indexedDB", "caches", "createObjectURL", "new Blob", "fetch("):
+            assert kept not in player, ("L2: the player keeps or fetches the audio", kept)
+        lib = " ".join(_code_only(src["apps/workstation-superapp/src/lib/memorisationExtras.ts"]).split())
+        assert ("return !!x && x.open === true && x.loop?.permitted === true && humanRecitation === true;" in lib)
+
+        #  L3 - THE PLAN FILE
+        assert client.post("/api/v1/qep/hifz/portion", json={"uid": A, "track": "new_lesson", "unit": "page", "start": 2,
+                                                             "end": 3, "set_by": "learner"}).status_code == 200
+        ex = client.get(f"{X}/plan/{A}/export")
+        f = ex.json()["file"]
+        assert [(p["track"], p["unit"], p["start"], p["end"]) for p in f["portions"]] == [("new_lesson", "page", 2, 3)]
+        assert f["format"] == plans.FORMAT and not re.search(r"teacher|set_by|circle", json.dumps(f)), f
+        T1, T2 = f"Made-up Teacher {tag}", f"Made-up Circle {tag}"
+        doc = {"format": plans.FORMAT, "version": plans.VERSION, "set_by": "teacher", "portions": [
+            {"track": "recent_revision", "unit": "ayah_range", "start": "2:1", "end": "2:5", "teacher": T1, "circle": T2,
+             "set_at": "2026-11-01"}]}
+        path = plans.path_for(A)
+        stands["ok"] = False
+        assert client.post(f"{X}/plan/{A}/import", json=doc).status_code == 409 and not path.exists(), "L3: kept before opt-in"
+        stands["ok"] = True
+        r = client.post(f"{X}/plan/{A}/import", json=doc)
+        assert r.status_code == 200, r.text
+        rec = r.json()["plan"]
+        assert rec["imported_said"] == "imported by you" == plans.IMPORTED_SAID and rec["imported_by"] == "you"
+        assert sorted(d["field"] for d in r.json()["dropped"]) == ["portions[0].circle", "portions[0].teacher", "set_by"]
+        assert all(d["why"] == plans.DROPPED_TEACHER for d in r.json()["dropped"])
+        assert rec["portions"] == [{"track": "recent_revision", "unit": "ayah_range", "start": "2:1", "end": "2:5",
+                                    "set_at": "2026-11-01"}]
+        on_disk = path.read_text(encoding="utf-8")
+        for name in (T1, T2):
+            assert name not in r.text and name not in on_disk, "L3: a teacher's or circle's name kept or said back"
+        disk = json.loads(on_disk)
+        assert not {"teacher", "set_by", "circle"} & set(disk) and all(set(p) <= set(plans.PORTION_KEYS)
+                                                                       for p in disk["portions"]), disk
+        assert sorted(disk["dropped"]) == ["portions[0].circle", "portions[0].teacher", "set_by"], "L3: dropped, named"
+        kept = path.read_bytes()
+        bad = {**doc, "portions": [{"track": "old_revision", "unit": "page", "start": 0, "end": 700}]}
+        for body, code in ((bad, 422), ({**doc, "portions": [doc["portions"][0]] * 4}, 422),
+                           ({**doc, "pad": "x" * (plans.MOST_BYTES + 1)}, 413), ({"portions": []}, 422),
+                           ({**doc, "portions": [{**doc["portions"][0], "end": "2:999"}]}, 422)):
+            rr = client.post(f"{X}/plan/{A}/import", json=body)
+            assert rr.status_code == code and "Nothing was kept" in rr.text, (code, rr.status_code, rr.text[:200])
+        assert path.read_bytes() == kept, "L3: a refused file changed what was kept"
+        assert "a page portion" in client.post(f"{X}/plan/{A}/import", json=bad).json()["detail"]
+        #  review 1: a value that is not a word or a number, a version that is not a number, and a track that is not one
+        #  of the three are refused whole (never a 500), and a track the file wrote is not said back
+        N1 = f"Made-up Ustadh {tag}"
+        for body in ({**doc, "portions": [{"track": ["x"], "unit": {"u": 1}, "start": 1, "end": 2}]},
+                     {**doc, "version": True},
+                     {**doc, "portions": [{"track": N1, "unit": "page", "start": 1, "end": 2}] * 2}):
+            rr = client.post(f"{X}/plan/{A}/import", json=body)
+            assert rr.status_code == 422 and "Nothing was kept" in rr.text and N1 not in rr.text, rr.text[:300]
+        assert path.read_bytes() == kept, "L3: a refused file changed what was kept"
+        #  review 1: a field whose NAME carries a teacher's name is dropped and reported without that name
+        r = client.post(f"{X}/plan/{A}/import", json={**doc, f"Taught by {N1}": 1, "notes of " + T2: 2})
+        assert r.status_code == 200 and N1 not in r.text and T2 not in r.text, r.text[:300]
+        assert N1 not in path.read_text(encoding="utf-8") and T2 not in path.read_text(encoding="utf-8")
+        assert plans.TEACHER_FIELD in [d["field"] for d in r.json()["dropped"]], r.json()["dropped"]
+        #  review 2: a plain identifier can be a person's name, so only a fixed word is named; any other is neither said
+        #  back nor kept, and a key such as taughtBy<name> is a teacher's field
+        P1, P2 = f"Madeup{tag}Person", f"taughtByMadeup{tag}"
+        r = client.post(f"{X}/plan/{A}/import", json={**doc, P1: 1, P2: 2, "notes": "x",
+                                                       "portions": [{**doc["portions"][0], f"with_{P1}": 3}]})
+        assert r.status_code == 200 and P1 not in r.text and P2 not in r.text, r.text[:300]
+        assert P1 not in path.read_text(encoding="utf-8") and P2 not in path.read_text(encoding="utf-8")
+        fields = [d["field"] for d in r.json()["dropped"]]
+        assert "notes" in fields and plans.TEACHER_FIELD in fields and plans.OTHER_FIELD in fields, fields
+        #  review 2: an ayah range's ends only in plain digits, kept as the platform writes them; a set_at that is no real
+        #  day is not kept; a number too long to read is "not JSON text", never Python's own words
+        for s in (" 2:1", "+2:1", "2:" + chr(0x665), "2: 1", "2:0001"):
+            rr = client.post(f"{X}/plan/{A}/import", json={**doc, "portions": [{**doc["portions"][0], "start": s}]})
+            assert rr.status_code == 422 and "plain digits" in rr.text, (s, rr.status_code, rr.text[:200])
+        r = client.post(f"{X}/plan/{A}/import", json={**doc, "portions": [{**doc["portions"][0], "start": "002:01",
+                                                                          "set_at": "2026-99-99"}]})
+        assert r.status_code == 200 and r.json()["plan"]["portions"][0]["start"] == "2:1", r.text[:300]
+        assert "set_at" not in r.json()["plan"]["portions"][0], r.json()["plan"]
+        rr = client.post(f"{X}/plan/{A}/import", content=('{"format": "qep-portion-plan", "version": ' + "1" * 5000 + "}"))
+        assert rr.status_code == 422 and "not JSON text" in rr.text and "sys." not in rr.text, rr.text[:200]
+        #  review 2: a kept copy not read whole is said, and the learner's whole export still answers
+        path.write_text("{not json", encoding="utf-8")
+        ri = client.get(f"{X}/plan/{A}/imported")
+        assert ri.status_code == 200 and ri.json()["plan"] is None and ri.json()["said"] == plans.UNREAD, ri.text[:200]
+        ex2 = client.get(f"/api/v1/qep/learner/{A}/export")
+        assert ex2.status_code == 200 and ex2.json()["imported_plan"]["unreadable"] is True, ex2.text[:200]
+        #  review 2: the account erasure (retention.erase) reaches the kept plan, by the key the routes use
+        from agentic_core import retention as _rt
+        odd = f"Made Up {tag}"
+        assert plans.key_for(odd) == q._learner_key(odd, {"username": odd}) and plans.key_for(A) == A
+        assert client.post(f"{X}/plan/{A}/import", json=doc).status_code == 200 and path.exists()
+        _what, _by, run = _rt.ERASERS["qep_plan_imports"]
+        assert run(A, None) == 1 and not path.exists(), "review 2: the erasure leaves the imported plan"
+        reg_ret = {e["store"]: e for e in json.loads((root / "docs/RETENTION_REGISTER.json").read_text(encoding="utf-8"))["stores"]}
+        assert reg_ret["qep_plan_imports"]["erasure"]["method"].startswith("agentic_core.retention.erase")
+        assert client.post(f"{X}/plan/{A}/import", json=doc).status_code == 200
+        as_(B)
+        assert client.get(f"{X}/plan/{B}/imported").json()["plan"] is None and client.get(f"{X}/plan/{A}/imported").status_code == 404
+        as_(A)
+        assert client.get(f"{X}/plan/{A}/imported").json()["plan"]["imported_said"] == "imported by you"
+        assert client.get(f"/api/v1/qep/learner/{A}/export").json()["imported_plan"]["portions"] == rec["portions"]
+        gone = client.delete(f"/api/v1/qep/learner/{A}")
+        assert "imported portion plan" in gone.json()["removed"] and not path.exists(), gone.text
+        assert "review_mark(" in src[_W1908_X + "__init__.py"]
+
+        #  L4 - TIPS, from the method source's row and a scholar's approval of the exact text
+        as_(P)
+        t = client.get(f"{X}/tips").json()
+        assert t["tips"] == [] and t["said"] == tips.SOURCE_NOT_READ and "drafts" not in t, t
+        assert t["said"].startswith("held: no reviewed method source yet") and tips.TIPS == ()
+        text = f"A made-up tip for this test only ({tag}): read the portion aloud, then recite it from memory."
+        monkeypatch.setattr(tips, "TIPS", ({"id": f"w1908t{tag}", "version": 1, "text": text, "where": "made-up"},))
+        assert client.get(f"{X}/tips").json()["tips"] == [], "L4: a tip shown with the source not read"
+        read_row = {"status": "current", "page": "https://method.example.com/made-up", "read_on": today.isoformat()}
+        monkeypatch.setattr(_passages, "register_rows", lambda: {**rows, tips.METHOD_ROW: read_row})
+        monkeypatch.setattr(sr, "_review_path", lambda: tmp_path / "scholar_review.json")
+        monkeypatch.setattr(sr, "_roster_path", lambda: tmp_path / "scholar_roster.json")
+        assert client.get(f"{X}/tips").json()["tips"] == [], "L4: a tip shown with no scholar's approval"
+        sr.add_scholar(f"s-{tag}", "A Made-up Scholar", "a made-up credential", "the Owner")
+        key = f"tip:w1908t{tag}:v1"
+        sr.submit(key, "memorisation-method-tip", text)
+        sr.decide(key, f"s-{tag}", True, note="made-up", entered_by="the Owner")
+        shown = client.get(f"{X}/tips")
+        assert [x["text"] for x in shown.json()["tips"]] == [text] and "A Made-up Scholar" in shown.json()["tips"][0]["approved"]
+        #  review 1: the method row read outside the register's review period shows no tip, approved or not
+        monkeypatch.setattr(_passages, "register_rows", lambda: {**rows, tips.METHOD_ROW: {**read_row, "read_on": old}})
+        assert client.get(f"{X}/tips").json()["tips"] == [], "L4: an approved tip shown from a stale method row"
+        monkeypatch.setattr(_passages, "register_rows", lambda: {**rows, tips.METHOD_ROW: {**read_row, "status": "named_not_read"}})
+        assert client.get(f"{X}/tips").json()["tips"] == [], "L4: an approved tip shown from a method row not current"
+        monkeypatch.setattr(_passages, "register_rows", lambda: rows)
+        assert client.get(f"{X}/tips").json()["tips"] == [], "L4: an approved tip shown while the method source is not read"
+        monkeypatch.setattr(_passages, "register_rows", lambda: {**rows, tips.METHOD_ROW: read_row})
+        monkeypatch.setattr(tips, "TIPS", ({"id": f"w1908t{tag}", "version": 1, "text": text + " Changed.", "where": "made-up"},))
+        assert client.get(f"{X}/tips").json()["tips"] == [], "L4: a changed tip shown under the earlier approval"
+        as_(A)
+        rv = client.get(f"{X}/tips").json()
+        assert rv["tips"] == [] and [d["band"] for d in rv["drafts"]] == [tips.DRAFT_BAND] == ["draft, not approved by a scholar"]
+        as_(A, child={"synthetic": True})
+        assert client.get(f"{X}/tips").status_code == 403, "L4: tips for a child's account"
+
+        #  L5 - NO NEW DECK
+        as_(A)
+        assert q.TROUBLE_SPOT_MOST == 5
+        r = client.post("/api/v1/qep/hifz/schedule", json={"uid": A, "surah_number": 2, "ayaat_range": [1, 6]})
+        assert r.status_code == 422 and q.TROUBLE_SPOTS_ONLY in r.json()["detail"], r.text
+        for word in ('"cards"', "calculate_next_review", "next_review_date", "MemorizationEngine", "/schedule"):
+            assert word not in py, ("L5: the extras make cards", word)
+        mine = sorted((sorted(x.methods)[0], x.path) for x in client.app.routes
+                      if getattr(x, "path", "").startswith("/api/v1/qep/memorisation"))
+        assert mine == [("GET", f"{X}/extras"), ("GET", f"{X}/map/{{uid}}"), ("GET", f"{X}/plan/{{uid}}/export"),
+                        ("GET", f"{X}/plan/{{uid}}/imported"), ("GET", f"{X}/tips"),
+                        ("POST", f"{X}/plan/{{uid}}/import")], mine
+    finally:
+        client.app.dependency_overrides.pop(_ac.get_current_user, None)

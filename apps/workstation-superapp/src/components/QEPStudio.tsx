@@ -10,6 +10,7 @@ import { ReferencePlayer } from './qep/ReferencePlayer';   // W1774 (M24) - the 
 import { HearYourself } from './HearYourself';   // W1775 (M29) - hear yourself, on this device only (hold H27)
 import { OfflinePackOffer } from './qep/OfflinePackOffer';   // W1776 (M29) - the offline copy (hold H27)
 import { readDeviceHold, HELD, type DeviceHold } from '../lib/deviceHold';   // W1775, W1776 (M29) - the server's answer
+import { MemorisationExtras } from './qep/MemorisationExtras';   // W1908 (P6.4) - the memorisation extras (held)
 import { forgetOwnRecord } from '../lib/offlinePack';   // W1776 (M29) - a deleted record leaves no offline copy
 import { CirclePanel } from './qep/CirclePanel';   // W1777, W1778 (M33) - the teaching circle (hold H28)
 
@@ -632,6 +633,7 @@ export const QEPStudio: React.FC = () => {
 
       {/* W684 — memorisation practice: the plan in three tracks, the hidden verse, similar verses side by side */}
       {uid && <HifzPractice uid={uid} keepsFacts={signedIn && !!consent?.opted_in} />}
+      {uid && <MemorisationExtras uid={uid} />}
 
       <p className="text-[9px] text-slate-600 flex items-center gap-2">
         <Trophy size={11} className="text-slate-700" />

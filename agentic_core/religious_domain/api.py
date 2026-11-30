@@ -1346,6 +1346,7 @@ async def learner_export(uid: str, user: dict | None = Depends(get_current_user)
             "provenance": _export_provenance(_load_hifz(key) if has_hifz else None),     # W1725 (FU-1921)
             #  W1729 (FU-1930) - the dated opt-ins and withdrawals, theirs to keep with the record
             "consent": _consent_record(_consent.entries, key),
+            "imported_plan": _extras.plans.load(key),           # W1908 - the plan the learner imported, theirs
             #  W1778 (merged round M33) - their circle's assignments and shares, and their private pinned notes
             "circle": _circle.export_of(user if isinstance(user, dict) else None),
             "basis": ("the whole of the record this platform keeps for this learner: memorisation cards, review "
@@ -1364,7 +1365,8 @@ async def learner_delete(uid: str, user: dict | None = Depends(get_current_user)
     _signed_in_learner(user)
     key = _learner_key(uid, user)
     removed = []
-    for part, path in (("memorisation record", _hifz_path(key)), ("award record", _gami_path(key))):
+    for part, path in (("memorisation record", _hifz_path(key)), ("award record", _gami_path(key)),
+                       ("imported portion plan", _extras.plans.path_for(key))):          # W1908
         with store_lock(path):
             for p in [path, *sorted(path.parent.glob(f"{path.stem}.corrupt-*.json"))]:
                 if p.exists():
@@ -1882,6 +1884,10 @@ async def qep_note_delete(note_id: str, user: dict | None = Depends(get_current_
     """W1778 - delete one of the learner's own notes."""
     who = _circle_who(user if isinstance(user, dict) else None)
     return {**_circle_do(_circle.delete_note, who, note_id), "basis": "deleted at your request"}
+
+
+#  W1908 (P6.4) - the memorisation extras (religious_domain/memorisation_extras): one mount line
+from agentic_core.religious_domain import memorisation_extras as _extras; router.include_router(_extras.router)  # noqa: E402,E702
 
 
 _SIMILAR_MAX_SURAHS = 3

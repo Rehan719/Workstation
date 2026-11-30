@@ -1,19 +1,19 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 525,
+  "tests_naming_a_page": 527,
   "of_them_driving_no_route": 109,
-  "seen": 336,
+  "seen": 337,
   "source": 62,
-  "unclassified": 127,
+  "unclassified": 128,
   "overridden": 1,
-  "scan_only_seen_claims": 334,
+  "scan_only_seen_claims": 335,
   "held_by_render": 4,
-  "pages": 179,
-  "rendered_test_files": 205,
-  "testids_declared": 1733,
-  "testids_exercised": 1088,
-  "testids_not_exercised": 645,
+  "pages": 182,
+  "rendered_test_files": 208,
+  "testids_declared": 1762,
+  "testids_exercised": 1110,
+  "testids_not_exercised": 652,
   "testid_templates": 92,
   "testid_templates_exercised": 46
  },
@@ -861,6 +861,16 @@
    "testids": 8,
    "testids_exercised": 7
   },
+  "apps/workstation-superapp/src/components/qep/MemorisationExtras.tsx": {
+   "tests": 1,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 1,
+   "driving_a_route": 1,
+   "rendered_tests": 1,
+   "testids": 7,
+   "testids_exercised": 3
+  },
   "apps/workstation-superapp/src/components/qep/OfflinePackOffer.tsx": {
    "tests": 1,
    "seen": 0,
@@ -870,6 +880,16 @@
    "rendered_tests": 0,
    "testids": 6,
    "testids_exercised": 4
+  },
+  "apps/workstation-superapp/src/components/qep/PlanFile.tsx": {
+   "tests": 1,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 1,
+   "driving_a_route": 1,
+   "rendered_tests": 1,
+   "testids": 7,
+   "testids_exercised": 6
   },
   "apps/workstation-superapp/src/components/qep/QEPIntelligence.tsx": {
    "tests": 7,
@@ -882,14 +902,24 @@
    "testids_exercised": 2
   },
   "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx": {
-   "tests": 5,
-   "seen": 5,
+   "tests": 6,
+   "seen": 6,
    "source": 0,
    "unclassified": 0,
-   "driving_a_route": 3,
-   "rendered_tests": 0,
-   "testids": 8,
-   "testids_exercised": 5
+   "driving_a_route": 4,
+   "rendered_tests": 1,
+   "testids": 14,
+   "testids_exercised": 11
+  },
+  "apps/workstation-superapp/src/components/qep/ReviewMap.tsx": {
+   "tests": 1,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 1,
+   "driving_a_route": 1,
+   "rendered_tests": 1,
+   "testids": 9,
+   "testids_exercised": 7
   },
   "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.tsx": {
    "tests": 6,
@@ -2350,7 +2380,8 @@
     "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
-    "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx"
+    "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.loop.test.tsx"
    ],
    "override": "it reads a card's own sentences (\"Flashcards, progress heatmaps and audio looping are not built.\"): page text a person reads, held in an object literal the rule's markup markers do not see"
   },
@@ -3552,7 +3583,8 @@
     "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
-    "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx"
+    "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.loop.test.tsx"
    ]
   },
   "test_w1074_fu1261_the_approval_pack_takes_a_pack_it_could_not_read_off_the_page_and_reads_it_again_when_refused": {
@@ -5051,7 +5083,8 @@
     "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
-    "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx"
+    "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.loop.test.tsx"
    ]
   },
   "test_w1750_a_page_left_open_across_another_tabs_sign_in_sends_no_act_and_shows_nothing_of_the_last_persons": {
@@ -5300,7 +5333,8 @@
     "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
-    "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx"
+    "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.loop.test.tsx"
    ]
   },
   "test_w1775_a_learner_hears_themselves_on_the_device_only_and_nothing_listens_anywhere_else": {
@@ -5368,6 +5402,19 @@
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx"
+   ]
+  },
+  "test_w1778_a_learner_shares_only_what_they_choose_their_pinned_note_is_theirs_and_a_shared_recording_lives_thirty_days": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/MemorisationExtras.tsx",
+    "apps/workstation-superapp/src/components/qep/PlanFile.tsx",
+    "apps/workstation-superapp/src/components/qep/ReviewMap.tsx"
+   ],
+   "drives_route": true,
+   "kind": "unclassified",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/qep/PlanFile.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ReviewMap.test.tsx"
    ]
   },
   "test_w1795_the_method_learns_only_from_closed_rows_and_says_which_rounds_recorded_nothing_learned": {
@@ -5603,6 +5650,16 @@
     "apps/workstation-superapp/src/pages/domains/EducationHub.adult.test.tsx",
     "apps/workstation-superapp/src/pages/domains/EducationHub.numbers.test.tsx",
     "apps/workstation-superapp/src/pages/domains/EducationHub.test.tsx"
+   ]
+  },
+  "test_w1908_the_memorisation_extras_count_only_own_reviews_loop_only_where_permitted_and_tips_come_from_the_source": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx"
+   ],
+   "drives_route": true,
+   "kind": "seen",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.loop.test.tsx"
    ]
   },
   "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult": {
@@ -8738,6 +8795,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/QepDonorStatement.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.loop.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
@@ -19388,6 +19446,42 @@
     "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx"
    ]
   },
+  "listen-from-word": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.loop.test.tsx"
+   ]
+  },
+  "listen-loop": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.loop.test.tsx"
+   ]
+  },
+  "listen-loop-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.loop.test.tsx"
+   ]
+  },
+  "listen-loops": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.loop.test.tsx"
+   ]
+  },
   "listen-no-timing": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx"
@@ -19411,7 +19505,8 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx"
+    "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.loop.test.tsx"
    ]
   },
   "listen-reference": {
@@ -19445,6 +19540,24 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx"
+   ]
+  },
+  "listen-to-word": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.loop.test.tsx"
+   ]
+  },
+  "listen-until": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ReferencePlayer.loop.test.tsx"
    ]
   },
   "listing-unpriced": {
@@ -19579,6 +19692,22 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/MatterAssemblyPanel.test.tsx"
+   ]
+  },
+  "memorisation-extras": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/MemorisationExtras.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "memorisation-extras-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/MemorisationExtras.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ReviewMap.test.tsx"
    ]
   },
   "memorisation-refused": {
@@ -19732,6 +19861,45 @@
    "queried_by": [
     "apps/workstation-superapp/src/pages/governance/DeliveryMethod.test.tsx"
    ]
+  },
+  "method-tip": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/MemorisationExtras.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ReviewMap.test.tsx"
+   ]
+  },
+  "method-tip-draft": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/MemorisationExtras.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "method-tips": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/MemorisationExtras.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "method-tips-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/MemorisationExtras.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ReviewMap.test.tsx"
+   ]
+  },
+  "method-tips-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/MemorisationExtras.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "method-unavailable": {
    "pages": [
@@ -20899,6 +21067,31 @@
     "apps/workstation-superapp/src/pages/TransformationDashboard.test.tsx"
    ]
   },
+  "plan-dropped": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/PlanFile.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/PlanFile.test.tsx"
+   ]
+  },
+  "plan-export": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/PlanFile.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "plan-file": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/PlanFile.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ReviewMap.test.tsx"
+   ]
+  },
   "plan-generate-context": {
    "pages": [
     "apps/workstation-superapp/src/pages/enterprise/BusinessPlan.tsx"
@@ -20914,6 +21107,33 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "plan-import": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/PlanFile.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/PlanFile.test.tsx"
+   ]
+  },
+  "plan-kept": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/PlanFile.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/PlanFile.test.tsx"
+   ]
+  },
+  "plan-kept-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/PlanFile.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/PlanFile.test.tsx"
+   ]
   },
   "plan-lists-basis": {
    "pages": [
@@ -20931,6 +21151,15 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/TransformationDashboard.test.tsx"
+   ]
+  },
+  "plan-message": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/PlanFile.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/PlanFile.test.tsx"
    ]
   },
   "plan-next": {
@@ -22758,6 +22987,83 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx"
    ]
+  },
+  "review-map": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ReviewMap.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ReviewMap.test.tsx"
+   ]
+  },
+  "review-map-as-table": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ReviewMap.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ReviewMap.test.tsx"
+   ]
+  },
+  "review-map-basis": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ReviewMap.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "review-map-cell": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ReviewMap.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ReviewMap.test.tsx"
+   ]
+  },
+  "review-map-error": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ReviewMap.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ReviewMap.test.tsx"
+   ]
+  },
+  "review-map-grid": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ReviewMap.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ReviewMap.test.tsx"
+   ]
+  },
+  "review-map-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ReviewMap.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ReviewMap.test.tsx"
+   ]
+  },
+  "review-map-tables": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ReviewMap.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ReviewMap.test.tsx"
+   ]
+  },
+  "review-map-total": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ReviewMap.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "review-option-not-stated": {
    "pages": [

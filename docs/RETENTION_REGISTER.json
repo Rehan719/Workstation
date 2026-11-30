@@ -1189,7 +1189,10 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "readers": [
+    "agentic_core/religious_domain/memorisation_extras/__init__.py:memorisation_review_map (W1908: the map of the learner's own reviews, counts only, nothing written)"
+   ]
   },
   {
    "store": "horizon/asset_index.json",
@@ -1958,6 +1961,28 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: nothing in the tree writes it (W1773, merged round M24: the Quran platform's lesson records and their versioned decisions, written once a track opens by the Owner's named author and a scholar rostered for it; no track is open); it holds no learner's data, only a lesson's author id and each decision's scholar roster id and entering account",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "qep_plan_imports",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/religious_domain/memorisation_extras/plans.py:_dir"
+   ],
+   "lives": [
+    "qep_plan_imports/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows imports a plan (W1908: the learner's own imported portion plan, one file per learner's key, kept only after the opt-in; erased by that key with the learner's record by DELETE /api/v1/qep/learner/{uid}, and in the learner's export)",
+   "erasure": {
+    "method": "agentic_core.retention.erase: the learner's imported portion plan (W1908, held: the memorisation extras' hold)",
+    "key": "the account's name (the learner key derived from it; owner_id)"
+   },
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",

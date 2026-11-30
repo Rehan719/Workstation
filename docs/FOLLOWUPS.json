@@ -34047,6 +34047,90 @@
       "closed_by": null,
       "note": "",
       "slot_source": "the Quran platform's item (P5.17): found while building its restart later item f in merged round M33"
+    },
+    {
+      "id": "FU-2142",
+      "title": "A learner cannot see a map of their own reviews by surah and page, said as a count and not a certification",
+      "why": "P6.4 clause 1 (W1908's brief): the learner's own recorded reviews (hifz_progress's sessions) are counted nowhere by surah or by page, and no answer says that such a count is not a hifz certification. ACCEPT: GET /api/v1/qep/memorisation/map/{uid} counts the caller's own reviews only, by surah and by the source's page (its register row cited, the layout not verified), every answer carrying the not-a-certification sentence and nothing about how well; a grid with a table equivalent, moved by the keyboard.",
+      "source": "W1908 (vision round, P6.4; 2026-11-30), from the vision items (element V18)",
+      "found": "2026-11-30",
+      "files": [
+        "agentic_core/religious_domain/memorisation_extras/review_map.py",
+        "apps/workstation-superapp/src/components/qep/ReviewMap.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.4",
+      "status": "done",
+      "closed_by": "W1908",
+      "note": "",
+      "slot_source": "the vision item P6.4 (memorisation extras), built in its round W1908",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A learner cannot see a map of their own reviews by surah and page, said as a count and not a certification\". Built in W1908 (vision round, P6.4; 2026-11-30; the brief W1908). GET /api/v1/qep/memorisation/map/{uid} (religious_domain/memorisation_extras/review_map.py) counts the caller's own recorded reviews by surah and by the source's page (pages from the metadata fetched with each verse, register row alquran-cloud-terms cited, its layout NOT VERIFIED; a page not known is counted as such), and every answer, the held refusal included, carries \"A count of your reviews, not a hifz certification\"; no quality, interval or other learner's record is read or said. components/qep/ReviewMap.tsx draws the 114 surahs as a grid moved by the arrow keys, Home and End, with the same counts as two tables (rendered test qep/ReviewMap.test.tsx). Held from the public under the extras' hold (docs/HOLDS_REGISTER.json, found by its what), ON for the Owner's review accounts only, never for a child's account. Held by test_w1908_the_memorisation_extras_count_only_own_reviews_loop_only_where_permitted_and_tips_come_from_the_source.",
+      "closed_on": "2026-11-30"
+    },
+    {
+      "id": "FU-2143",
+      "title": "Reference audio cannot be looped or played by segment within the source's per-request terms",
+      "why": "P6.4 clause 2 (W1908's brief): W1774's player plays one verse once; no segment (a word or verse range by id) or loop count exists, and nothing reads whether the publisher's register row permits playing a fetched recitation again. ACCEPT: a segment and a loop count offered only where the row permits it, for a human reciter's recording, from the page's memory only; otherwise shown disabled with \"looping is not permitted by this source's terms\"; nothing of the audio kept.",
+      "source": "W1908 (vision round, P6.4; 2026-11-30), from the vision items (element V18)",
+      "found": "2026-11-30",
+      "files": [
+        "agentic_core/religious_domain/memorisation_extras/playback.py",
+        "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P6.4",
+      "status": "done",
+      "closed_by": "W1908",
+      "note": "",
+      "slot_source": "the vision item P6.4 (memorisation extras), built in its round W1908",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Reference audio cannot be looped or played by segment within the source's per-request terms\". Built in W1908 (vision round, P6.4; 2026-11-30; the brief W1908). religious_domain/memorisation_extras/playback.py reads the publisher's register row (quran_foundation.SOURCE_ROW) when the answer is made: a segment and a loop are offered only when it is current, read within the register's review period, and a permit speaks of playing a fetched recitation again and no forbid does; as read it does not, so GET /api/v1/qep/memorisation/extras says \"looping is not permitted by this source's terms\" and components/qep/ReferencePlayer.tsx shows the controls disabled with that sentence and plays the verse once. With a permitting row (a made-up one in the guard and the rendered test) the player plays a word range of the verse (only when the timings were checked for the text shown) or a run of verses by key, the chosen number of times, from its own audio element; nothing is written to a store, cache or browser storage; human recitation only (rendered test qep/ReferencePlayer.loop.test.tsx). Held from the public under the extras' hold (docs/HOLDS_REGISTER.json, found by its what), ON for the Owner's review accounts only, never for a child's account. Held by test_w1908_the_memorisation_extras_count_only_own_reviews_loop_only_where_permitted_and_tips_come_from_the_source.",
+      "closed_on": "2026-11-30"
+    },
+    {
+      "id": "FU-2144",
+      "title": "A learner cannot export or import their own portion plan",
+      "why": "P6.4 clause 3 (W1908's brief): the learner's portions on the three tracks cannot be taken away as a file or brought back from one. ACCEPT: a bounded JSON file of the learner's own portions, checked by validate_portion on import; an imported plan marked \"imported by you\", a teacher's or circle's field dropped and reported (decision 5); kept only after the opt-in, in the export, removed by the delete.",
+      "source": "W1908 (vision round, P6.4; 2026-11-30), from the vision items (element V18)",
+      "found": "2026-11-30",
+      "files": [
+        "agentic_core/religious_domain/memorisation_extras/plans.py",
+        "apps/workstation-superapp/src/components/qep/PlanFile.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.4",
+      "status": "done",
+      "closed_by": "W1908",
+      "note": "",
+      "slot_source": "the vision item P6.4 (memorisation extras), built in its round W1908",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A learner cannot export or import their own portion plan\". Built in W1908 (vision round, P6.4; 2026-11-30; the brief W1908). GET /api/v1/qep/memorisation/plan/{uid}/export gives the learner's own portions (track, unit, start, end, the day set; no set-by or teacher field); POST .../import reads a file bounded at 16 KB and at most one portion per track, checks every portion by validate_portion and an ayah range against the surah's count, refuses the file whole on any problem, keeps it as \"imported by you\" (qep_plan_imports/<key>.json, after the opt-in, a review account's copy review-marked) and drops and reports by name every other field, a teacher's, a circle's or a set-by field among them, never keeping or saying back its value; the learner's export carries it and the learner's delete removes it (components/qep/PlanFile.tsx; rendered test qep/PlanFile.test.tsx). Held from the public under the extras' hold (docs/HOLDS_REGISTER.json, found by its what), ON for the Owner's review accounts only, never for a child's account. Held by test_w1908_the_memorisation_extras_count_only_own_reviews_loop_only_where_permitted_and_tips_come_from_the_source.",
+      "closed_on": "2026-11-30"
+    },
+    {
+      "id": "FU-2145",
+      "title": "Memorisation method tips are not fixed texts from a scholar-reviewed method source",
+      "why": "P6.4 clause 4 (W1908's brief; decision 6): no method tip exists. W1908 built the read side: religious_domain/memorisation_extras/tips.py holds a fixed list of tip texts (empty: no method source has been read, so no text exists to enter), each shown only when the register row hifz-method-primary-text is current, read within the register's review period, and a rostered scholar approved the tip's exact text at tip:<id>:v<n> through the review gate (scholar_review.published_body); until then every tip is withheld (\"held: no reviewed method source yet\"), a review account sees drafts banded, and no model writes a tip. NOT BUILT, waiting: the Owner names and a person reads the method source (its row entered with its page and date); the tip texts are entered from it word for word; W1905's versioned gate (submit appending a version and keeping every decision) lands, and the tips are submitted through it; a scholar on the roster reviews each. ACCEPT: an approved tip's exact text shows to a learner with the scholar's name and date, a changed text is withheld, the trouble-spot cards stay the only cards; held by test_w1908_the_memorisation_extras_count_only_own_reviews_loop_only_where_permitted_and_tips_come_from_the_source.",
+      "source": "W1908 (vision round, P6.4; 2026-11-30), from the vision items (element V18)",
+      "found": "2026-11-30",
+      "files": [
+        "agentic_core/religious_domain/memorisation_extras/tips.py",
+        "apps/workstation-superapp/src/components/qep/MemorisationExtras.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P6.4",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the vision item P6.4 (memorisation extras), built in its round W1908"
     }
   ],
   "routes": [

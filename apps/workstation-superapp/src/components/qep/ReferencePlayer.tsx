@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { apiJson, errorMessage } from '../../lib/api';
+import { readExtras, loopAllowed, type ExtrasHold } from '../../lib/memorisationExtras';   // W1908 (P6.4)
 
 //  W717 (OWNER RULING 2026-10-13) - a REFERENCE recitation to listen to, the words lighting as it plays. Fetched only
 //  when asked for, played from the publisher's own address and never stored. Nothing here listens to the learner, and
@@ -10,6 +11,11 @@ import { apiJson, errorMessage } from '../../lib/api';
 //  word for word (never by their count), and otherwise the server's own sentence says why nothing lights; a playback
 //  speed for a human reciter's recording only. On the hidden-verse card no text is given to it, so playing reveals
 //  nothing: it lights nothing and shows no word.
+//  W1908 (P6.4 clause 2) - A SEGMENT AND A LOOP, held (the memorisation extras' hold) and offered only where the
+//  publisher's register row permits playing a fetched recitation again, for a human reciter's recording: a word range
+//  of this verse (only when the timings were checked for the text shown) or a run of verses by their keys, played a
+//  chosen number of times from this page's audio element. Otherwise the controls are shown disabled with the
+//  server's sentence. Nothing of the audio is kept: no store, cache or browser storage is touched here.
 type ListenVerse = { verse_key: string; from_ms: number; to_ms: number; words: { word: number; from_ms: number; to_ms: number }[] };
 type Listen = {
   audio_url: string; reciter_id: number; credit?: string; environment?: string; assessed_basis?: string; play_notice?: string; verses: ListenVerse[];
@@ -27,15 +33,32 @@ export const ReferencePlayer: React.FC<{ verseRef: string; shownWords?: string[]
   const [listenRefusal, setListenRefusal] = useState('');
   const [speed, setSpeed] = useState(1);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [extras, setExtras] = useState<ExtrasHold | null>(null);
+  const [loops, setLoops] = useState(1);
+  const [fromWord, setFromWord] = useState(0);
+  const [toWord, setToWord] = useState<number | null>(null);
+  const [untilKey, setUntilKey] = useState('');
+  const playsLeft = useRef(1);
   //  W1073's rule: an answer is said only under the verse it was asked for
   const asked = useRef(verseRef);
-  useEffect(() => { asked.current = verseRef; setListen(null); setListenRefusal(''); onLit?.(null); }, [verseRef]);
+  useEffect(() => { asked.current = verseRef; setListen(null); setListenRefusal(''); onLit?.(null); setFromWord(0); setToWord(null); setUntilKey(''); setLoops(1); }, [verseRef]);
   const listenVerse = listen ? listen.verses.find(v => v.verse_key === verseRef) ?? null : null;
   const timings = listen?.timings_text && listen.timings_text.verse_key === verseRef ? listen.timings_text : null;
   //  the words light ONLY when the server found the publisher's timings are for the text shown, word for word
   const wordsLight = !!listenVerse && !!shownWords && timings?.matches === true;
   const reciter = reciters?.find(r => r.id === (listen?.reciter_id ?? reciterId)) ?? null;
   const reciterName = reciter?.name ?? (listen ? `reciter ${listen.reciter_id}` : '');
+  //  W1908 - the part played: the whole verse unless a permitted segment is chosen
+  const mayLoop = loopAllowed(extras, listen?.human_recitation);
+  const [vs, va] = verseRef.split(':').map(Number);
+  const laterVerses = listen ? listen.verses.filter(v => { const [s, a] = v.verse_key.split(':').map(Number); return s === vs && a > va; })
+    .slice(0, Math.max(0, (extras?.loop?.most_verses ?? 1) - 1)) : [];
+  const untilVerse = mayLoop && untilKey ? laterVerses.find(v => v.verse_key === untilKey) ?? null : null;
+  const segWords = mayLoop && wordsLight && !untilVerse && listenVerse && listenVerse.words.length ? listenVerse.words : null;
+  const lastWord = segWords ? segWords.length - 1 : 0;
+  const segFrom = !listenVerse ? 0 : segWords ? segWords[Math.min(fromWord, lastWord)].from_ms : listenVerse.from_ms;
+  const segTo = !listenVerse ? 0 : untilVerse ? untilVerse.to_ms
+    : segWords ? segWords[Math.max(Math.min(toWord ?? lastWord, lastWord), Math.min(fromWord, lastWord))].to_ms : listenVerse.to_ms;
   const startListening = async (chosen?: number) => {
     const forRef = verseRef;
     setBusy(true); setListenRefusal(''); onLit?.(null);
@@ -52,13 +75,15 @@ export const ReferencePlayer: React.FC<{ verseRef: string; shownWords?: string[]
       const [ls, la] = forRef.split(':');
       const heard = await apiJson(`/api/v1/qep/recitation/audio/${ls}?reciter_id=${id}&verse=${la}`);
       if (asked.current === forRef) setListen(heard);
+      const held = await readExtras();                 // W1908 - the hold and the row's decision, read with the answer
+      if (asked.current === forRef) setExtras(held);
     } catch (e) { if (asked.current === forRef) { setListen(null); setListenRefusal(errorMessage(e)); } }
     setBusy(false);
   };
   const onAudioReady = () => {
     const a = audioRef.current;
     if (!a || !listenVerse) return;
-    a.currentTime = listenVerse.from_ms / 1000;
+    a.currentTime = segFrom / 1000;
     if (listen?.human_recitation === true) a.playbackRate = speed;
   };
   //  found by driving it: after the verse ended, play did nothing, because the position was already past
@@ -67,13 +92,19 @@ export const ReferencePlayer: React.FC<{ verseRef: string; shownWords?: string[]
     const a = audioRef.current;
     if (!a || !listenVerse) return;
     const ms = a.currentTime * 1000;
-    if (ms < listenVerse.from_ms || ms >= listenVerse.to_ms - 50) a.currentTime = listenVerse.from_ms / 1000;
+    //  W1908 - a play from the segment's start (or from outside it) counts the chosen number of plays afresh
+    if (ms < segFrom + 50 || ms >= segTo - 50) playsLeft.current = mayLoop ? loops : 1;
+    if (ms < segFrom || ms >= segTo - 50) a.currentTime = segFrom / 1000;
   };
   const onAudioTime = () => {
     const a = audioRef.current;
     if (!a || !listenVerse) return;
     const ms = a.currentTime * 1000;
-    if (ms >= listenVerse.to_ms) { a.pause(); onLit?.(null); return; }   // one verse, then it stops
+    if (ms >= segTo) {
+      //  W1908 - played again only where the row permits it, the chosen number of times; otherwise once, then it stops
+      if (mayLoop && playsLeft.current > 1) { playsLeft.current -= 1; a.currentTime = segFrom / 1000; return; }
+      a.pause(); onLit?.(null); return;
+    }
     if (!wordsLight) return;
     const i = listenVerse.words.findIndex(w => ms >= w.from_ms && ms < w.to_ms);
     onLit?.(i >= 0 ? i : null);
@@ -116,6 +147,41 @@ export const ReferencePlayer: React.FC<{ verseRef: string; shownWords?: string[]
                 {SPEEDS.map(s => <option key={s} value={s}>{s}x</option>)}
               </select>
             </label>
+          )}
+          {extras?.open === true && listen.human_recitation === true && (
+            <fieldset data-testid="listen-loop" disabled={!mayLoop} aria-label="Segment and loop"
+              className="text-[9px] text-slate-400 mt-1 flex flex-wrap items-center gap-1 border border-slate-800 rounded p-1">
+              {segWords && (
+                <>
+                  <label>From word
+                    <select aria-label="From word" data-testid="listen-from-word" value={fromWord} onChange={e => setFromWord(Number(e.target.value))}
+                      className="ml-1 text-[9px] bg-slate-900 border border-slate-800 rounded text-slate-300">
+                      {segWords.map((w, i) => <option key={w.word} value={i}>{i + 1}</option>)}
+                    </select>
+                  </label>
+                  <label>to word
+                    <select aria-label="To word" data-testid="listen-to-word" value={toWord ?? lastWord} onChange={e => setToWord(Number(e.target.value))}
+                      className="ml-1 text-[9px] bg-slate-900 border border-slate-800 rounded text-slate-300">
+                      {segWords.map((w, i) => <option key={w.word} value={i}>{i + 1}</option>)}
+                    </select>
+                  </label>
+                </>
+              )}
+              <label>Through verse
+                <select aria-label="Through verse" data-testid="listen-until" value={untilKey} onChange={e => setUntilKey(e.target.value)}
+                  className="ml-1 text-[9px] bg-slate-900 border border-slate-800 rounded text-slate-300">
+                  <option value="">{verseRef} only</option>
+                  {laterVerses.map(v => <option key={v.verse_key} value={v.verse_key}>{v.verse_key}</option>)}
+                </select>
+              </label>
+              <label>Times to play
+                <select aria-label="Times to play" data-testid="listen-loops" value={mayLoop ? loops : 1} onChange={e => setLoops(Number(e.target.value))}
+                  className="ml-1 text-[9px] bg-slate-900 border border-slate-800 rounded text-slate-300">
+                  {Array.from({ length: extras.loop?.most_loops ?? 1 }, (_, i) => i + 1).map(n => <option key={n} value={n}>{n}</option>)}
+                </select>
+              </label>
+              <span data-testid="listen-loop-said" className="basis-full text-amber-200/90">{extras.loop?.said}</span>
+            </fieldset>
           )}
           {timings && !timings.matches && <p data-testid="listen-timings-differ" className="text-[9px] text-amber-300/90 mt-1">{timings.said}</p>}
           <p data-testid="listen-basis" className="text-[9px] text-slate-500 mt-1">

@@ -122,8 +122,8 @@
   },
   {
    "id": "H09",
-   "what": "learner-facing lessons, explanations, prompts and duas while no scholar is rostered",
-   "built_by": "P6.3, P6.6; the lessons about a verse: W1773 (merged round M24)",
+   "what": "learner-facing lessons, explanations, prompts, duas and method tips while no scholar is rostered",
+   "built_by": "P6.3, P6.6; the lessons about a verse: W1773 (merged round M24); method tips: W1908",
    "built": true,
    "site": {
     "file": "agentic_core/religious_domain/lessons.py",
@@ -136,7 +136,7 @@
    "opens_for_review_accounts": true,
    "review_note": "shown as 'draft, not approved by a scholar' in a reviewer view only (question 52)",
    "held_text": "built, held from the public, ON for review-access accounts",
-   "built_part": "the lessons about a verse (GET /api/v1/qep/lessons): a review account also sees the lesson records about that verse a scholar has not approved, each marked 'draft, not approved by a scholar'; no lesson content exists. Explanations, prompts and duas are not built"
+   "built_part": "the lessons about a verse (GET /api/v1/qep/lessons): a review account also sees the lesson records about that verse a scholar has not approved, each marked 'draft, not approved by a scholar'; no lesson content exists. Explanations, prompts and duas are not built. Method tips (W1908, P6.4): GET /api/v1/qep/memorisation/tips shows a tip only in the exact text a rostered scholar approved at tip:<id>:v<n>, from the read method source's row (hifz-method-primary-text, not read), so none is shown; a review account sees each draft marked 'draft, not approved by a scholar'; no tip text is entered, and submitting one waits on W1905's versioned gate"
   },
   {
    "id": "H10",
@@ -400,6 +400,23 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "never for a child's or a reviewer's account; a review account names no educator (the Owner's command does), approves and releases nothing, and its own recordings are shared only after its own opt-in",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H29",
+   "what": "memorisation extras: the review map, loop and segment, plan export and import",
+   "built_by": "P6.4; W1908",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/memorisation_extras/__init__.py",
+    "check": "_holds.is_open(\"H29\", who)",
+    "asked_by": "apps/workstation-superapp/src/lib/memorisationExtras.ts (GET /api/v1/qep/memorisation/extras), read by components/qep/MemorisationExtras.tsx and components/qep/ReferencePlayer.tsx; and each data route of the module"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the Owner's dated release; loop and segment also need the publisher's register row to permit playing a fetched recitation again",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "never for a child's account (adults only, Q-B1); a review account's map counts only its own reviews, and its imported plan carries the review mark",
    "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]
