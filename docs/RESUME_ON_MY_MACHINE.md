@@ -390,6 +390,8 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     the site passes a retest of your live walk-through.
     You sent it on 2026-11-27 at 11:53:59, your own act ahead of that hold, which no longer covers it; the row stays
     open until the College answers.
+  - A scholar's reading of the Arabic phrases the content scan holds unclassified (FU-2146, W1970): there is nothing
+    to rule now; it waits on the scholar the letter above asks for, and no tester or AI reads them.
     As you ruled on 2026-11-28 (decision 6, W1696): send now; it was sent on 27 November, and your local session
     reported no answer yet that day; the roster stays empty until a scholar engages, and the row stays open.
   - After the first deploy, the channel test and the price test the canvas names first, each your act; the same
