@@ -2785,7 +2785,8 @@ be charged; agreement acceptance, cancellation and refunds stay declined until t
 The terms go to the solicitor (FU-1817), to whom the Owner sent three enquiries for fixed-fee quotes on 2026-11-27
 (W1262).
 
-THE EVIDENCE BEHIND THE £12, AS IT STANDS (FU-1980):
+THE EVIDENCE BEHIND THE £12, AS IT STANDS (FU-1980): as it stood on 2026-11-27, kept as written; THE COMPETITOR
+REGISTER below, read on 2026-11-30, replaces its competitor figures.
 - None of the eight named competitors' pricing pages (Lovable, Bolt, Replit, Base44, LivePlan, n8n, Zapier, Shopify)
   was read at its publisher. Nor were Base, Xero, Durable, Stripe, Gumroad or Y Combinator.
 - Every one of their figures is a web-search summary restricted to the company's own site, read 2026-11-27, at
@@ -2793,13 +2794,53 @@ THE EVIDENCE BEHIND THE £12, AS IT STANDS (FU-1980):
 - Direct reads were refused that day: two hosts did not resolve, and the network proxy refused four (403).
 - Read at their pages on 2026-11-27: Companies House's fees (£100 to incorporate online; page "Updated 25 September
   2026"), UK VAT (20%; registration above £90,000), and Google's Vertex AI prices.
-- The provider's small model (Haiku 5.5) at $0.10 / $0.50 per million tokens up to 100K-token prompts, and $0.50 /
-  $2.50 beyond, is from the assistant's reference table, cached 2026-11-03, not read at the provider's page.
+- The provider's small model at $0.10 / $0.50 per million tokens up to 100K-token prompts, and $0.50 / $2.50
+  beyond, was from the assistant's reference table, cached 2026-11-03, not read at the provider's page. Read at the
+  provider's own page on 2026-11-30 (W1780), it stands as written: THE PROVIDER'S PRICES below.
 - Decision 3 is done: the 17 hosts it lists were allowed in the cloud environment's network settings on 2026-11-27,
   by the Owner's approval of the proposal put that day (FU-1988, closed by W1500 as the Owner's act). No page has
   been read since; W1625 reads each and dates it, and until then every competitor figure stays labelled NOT READ AT
   SOURCE.
 - No competitor figure is written into docs/business. Each is read at its page and dated first.
+
+THE COMPETITOR REGISTER, READ AT EACH PUBLISHER'S PAGE (W1780, for round W1625 of the rounds document; 2026-11-30).
+Each row is the publisher's own pricing page, fetched whole from the cloud session on 2026-11-30 and its visible text
+read, not a search summary. The page's address is the row's own field in `docs/SOURCES.json`, under the id in the last
+column. Each price is as the page states it, in its own currency, unconverted, with its tax as the page states it, and
+as served to the reading session: a page may show another currency or figure to a reader elsewhere. A page that could
+not be read is marked NOT READ AT SOURCE with why; none was refused this time. None of these figures is written into
+docs/business.
+
+| Competitor | Plans, as the page names them | Prices, as the page states them | Currency and tax, as stated | Read | Its row |
+|---|---|---|---|---|---|
+| Lovable | Free; Pro; Business | $0; $25 / month; $50 / month (a Monthly / Yearly toggle, yearly "2 months free") | US dollars; tax not stated | 2026-11-30 | price-page-lovable |
+| Bolt | Free; Pro; Teams | $0 /month; $25 /month billed monthly; $30 /month per member billed monthly | US dollars; tax not stated | 2026-11-30 | price-page-bolt |
+| Replit | Core; Pro | $20 beside "$18 / month, billed annually"; $100 beside "$90 / month, billed annually" | US dollars; "Prices are subject to tax depending on your location" | 2026-11-30 | price-page-replit |
+| Base44 | Starter; Builder; Pro; Elite | $16 /mo; $40 /mo; $80 /mo; $160 /mo, each "Billed annually" (a sale code was shown; the plan prices are recorded) | US dollars; tax not stated | 2026-11-30 | price-page-base44 |
+| LivePlan | Standard; Premium | $15 beside $8 /mo; $30 beside $15 /mo, each "Paid annually", "50% off your first year" | US dollars; tax not stated | 2026-11-30 | price-page-liveplan |
+| n8n | Starter; Pro; Business | 20€ /mo; 50€ /mo; 667€ /mo, each "billed annually" | euros; tax not stated | 2026-11-30 | price-page-n8n |
+| Zapier | Free; Professional; Team | $0 /month; "Starting from $19.99 /month"; "Starting from $69 /month" | US dollars; billing period and tax not stated beside them | 2026-11-30 | price-page-zapier |
+| Shopify | Basic; Grow; Advanced; Plus | £25 or £19 /mo (monthly or yearly); £65 or £49; £344 or £259; from £1,800 /mo | pounds; VAT not stated | 2026-11-30 | price-page-shopify-uk |
+
+THE £12 BESIDE THE REGISTER, IN WORDS. The hypothesis, £12 a month or £120 a year for an established commercial
+entity from its fourth operating month, is in pounds, and only Shopify's page was read in pounds: £12 is below its
+Basic plan, £19 a month paid yearly or £25 paid monthly. The other seven pages state US dollars or euros: the AI app
+builders' entry paid plans (Lovable, Bolt, Replit and Base44) from $16 to $25 a month as stated, n8n's from 20€ and
+Zapier's from $19.99 a month, and LivePlan's first-year price, half off and paid annually, $8 a month. No exchange
+rate was read, so no currency is converted and none of these seven is said to be above or below £12. The plans are
+not alike: the builders sell AI credits, n8n and Zapier sell automation runs, Shopify sells a shop with its card
+rates, and LivePlan sells a business plan; none is free to build with and priced only once an entity operates. No
+tax is assumed. This compares, and recommends no change: the hypothesis is the Owner's, and the
+Owner's price test (held under ruling 5) is what tests it.
+
+THE PROVIDER'S PRICES (W1780, read at the provider's own page on 2026-11-30, for round W1784; row
+provider-model-prices). In US dollars per million tokens, input and output, named here by the catalogue's classes and
+never by a model's id: small, the page's high-volume model, $0.10 and $0.50 for prompts up to 100,000 tokens and $0.50
+and $2.50 beyond; medium, its model for "the best combination of speed and intelligence", $2 and $10; large, the
+dearest of the four current models the page's table lists, $8 and $40, with one more model between medium and large
+at $4 and $20 (older models listed further down, and a fast mode, are priced higher, and are not classed here). Which class a model the
+catalogue counts falls in is W1784's to rule; until then these are the page's figures with their date, at MEDIUM
+confidence as an input to a ceiling, and nothing is charged.
 
 THE SCENARIOS THE DIRECTIVE ASKED FOR (added to this section by round W1625, decision 21; never in docs/business).
 Each figure is ASSUMED and none is investor-facing (ruling of 2026-11-22). Inputs: £12 a month, card fees 1.5% + 20p
@@ -2807,6 +2848,23 @@ Each figure is ASSUMED and none is investor-facing (ruling of 2026-11-22). Input
 entities, or 32 if VAT-registered. W1625 states a conservative, a central and an ambitious count of paying entities,
 each as an assumption with the observation that would refute it. MRR, ARR, ARPA, acquisition cost and lifetime value
 are not produced: nothing measures them.
+
+THE THREE SCENARIOS (W1780, for round W1625 of the rounds document; 2026-11-30): the conservative, central and
+ambitious counts above, as lean, base and higher. Every figure in them is ASSUMED or read at its page with its date;
+none is a forecast of revenue, of users or of a return, none is investor-facing, and none is in docs/business.
+- The price: the £12 a month hypothesis (ASSUMED: the Owner's launch hypothesis under test, not offered and not charged).
+- The card fee: 1.5% + 20p a payment on a standard UK card (read 2026-11-30 at the payment provider's page, row stripe-uk-card-fees): 38p on £12, so £11.62 kept (ASSUMED arithmetic on the two).
+- Fixed costs: £300 a month (ASSUMED, as above), the founder's time kept apart.
+- VAT: 20% (read 2026-11-27, above); if VAT-registered, £2.00 of each £12 is VAT and £9.62 is kept (ASSUMED arithmetic on the two).
+
+| Scenario | Paying entities in a month | Kept after card fees | Less the fixed costs | The same, VAT-registered | What would refute it |
+|---|---|---|---|---|---|
+| Lean | 10 (ASSUMED) | £116.20 (ASSUMED count x £11.62) | -£183.80 (ASSUMED) | -£203.80 (ASSUMED) | a count, once one is kept, of more than 10 established commercial entities past their free months, or the price test finding the price refused |
+| Base | 26 (ASSUMED: the break-even count) | £302.12 (ASSUMED count x £11.62) | £2.12 (ASSUMED) | -£49.88 (ASSUMED; 32 break even) | a kept count below 26 or above 59 in the first year of charging, once the five gates are met |
+| Higher | 60 (ASSUMED) | £697.20 (ASSUMED count x £11.62) | £397.20 (ASSUMED) | £277.20 (ASSUMED) | a kept count below 60 a year after charging begins, or fixed costs above £300 a month (ASSUMED) once measured |
+
+No scenario is a recommendation: which, if any, comes true is what a count would show, and nothing counts paying
+entities today.
 
 A/B/C MAPPED ONTO WHAT THE TREE ALREADY SAYS (documentation only; no new field):
 

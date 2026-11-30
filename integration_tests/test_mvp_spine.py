@@ -152979,3 +152979,510 @@ def test_w1970_every_marked_arabic_run_is_classified_without_calling_any_scriptu
     scholar = by("The Arabic runs the content scan holds unclassified wait for a scholar's reading")
     assert len(scholar) == 1 and scholar[0]["status"] == "open" and scholar[0]["owner_gated"] is True, scholar
     assert _qs.HELD in scholar[0]["files"] and "W1970" in scholar[0]["source"], scholar
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1780 (merged round M26, "Pricing 1: the sources read, the catalogue"; round number 1780; absorbs W1780 and W1781;
+#  P5.2, P5.19). W1780: the competitor register read at each publisher's page, three ASSUMED scenarios in section 36
+#  only, the provider's prices read, the physical-assets sources re-read or held as not read. W1781: one tracked,
+#  versioned price catalogue holds today's ruled terms as v1-ruled-2026, its loader refusing anything invalid; the old
+#  names derived from it; the fee, the generation price and the formula modes v1 selects; every output unchanged.
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+_W1780_COMPETITORS = ("Lovable", "Bolt", "Replit", "Base44", "LivePlan", "n8n", "Zapier", "Shopify")
+_W1780_PHYSICAL = ("eu-machinery-regulation-2023-1230", "iso-10218-1", "iso-10218-2", "iso-13482", "iso-ts-15066")
+_W1780_MONEY = r"(?:[$£€]\s?\d|\d[\d,.]*\s?€|\b\d[\d,.]*\s?(?:USD|EUR|GBP|dollars|euros|pounds)\b)"
+
+
+def _w1780_read(rel):
+    import pathlib
+    return (pathlib.Path(__file__).resolve().parents[1] / rel).read_text(encoding="utf-8")
+
+
+def _w1780_s36():
+    doc = _w1780_read("docs/INSTRUMENT_CELL_BRIEF_ASSESSMENT.md")
+    assert doc.count("\n## 36. ") == 1, "section 36"
+    return doc.split("\n## 36. ", 1)[1].split("\n## 37.", 1)[0]
+
+
+def _w1780_signed_in(client, monkeypatch, tag):
+    import agentic_core.auth.core as _ac
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    who = f"w1780-{tag}"
+    users = _ac._load_users()
+    users[who] = {"user_id": who, "username": who, "hashed_password": _ac._pwd_ctx.hash("pw12345678"), "role": "user",
+                  "created_at": "2026-11-30T00:00:00Z", "api_keys": []}
+    _ac._save_users(users)
+    tok = client.post("/api/v1/auth/token", data={"username": who, "password": "pw12345678"})
+    assert tok.status_code == 200, tok.text[:200]
+    return {"Authorization": "Bearer " + tok.json()["access_token"]}
+
+
+def test_w1780_every_competitor_and_physical_assets_figure_is_read_at_its_page_or_says_it_was_not(client, monkeypatch):
+    """W1780 (P5.2, P5.19; the row on the £12 hypothesis's competitor prices, and the row on the two physical-assets
+    sources), records. Held here:
+    L1 section 36's competitor register: one row per named competitor, each read at its page with the date and its
+       row of the register of sources (the page's address in the row's own field, the row read that day, every figure
+       the table states said by the row), or NOT READ AT SOURCE with the reason; section 36 names no host;
+    L2 docs/business holds no competitor name beside a price (a bounded screen of its files);
+    L3 the three scenarios are inside section 36 and nowhere else, every line of them with a figure is ASSUMED or
+       carries its read date, and their arithmetic is the stated inputs' (no figure from nowhere);
+    L4 the physical-assets rows are read with a date or not read with the reason; driven through P5.19's routes, no
+       answer states a not-read fact (the EU regulation's date, a standard's edition)."""
+    import json
+    import re
+    import uuid
+    s36 = _w1780_s36()
+    rows = {r["id"]: r for r in json.loads(_w1780_read("docs/SOURCES.json"))["rows"]}
+
+    #  L1. the register: one row per competitor, read at its page with the date, or NOT READ AT SOURCE with why
+    head = "THE COMPETITOR REGISTER, READ AT EACH PUBLISHER'S PAGE (W1780"
+    assert s36.count(head) == 1, "section 36 holds no competitor register"
+    block = s36.split(head, 1)[1].split("\nTHE £12 BESIDE THE REGISTER, IN WORDS.", 1)[0]
+    lines = [ln for ln in block.split("\n") if ln.startswith("| ")]
+    assert lines and lines[0].startswith("| Competitor | Plans, as the page names them | Prices, as the page states"), lines[:1]
+    table = [[c.strip() for c in ln.strip().strip("|").split("|")] for ln in lines[1:]]
+    assert [r[0] for r in table] == list(_W1780_COMPETITORS), [r[0] for r in table]
+    read = 0
+    for name, plans, prices, currency, when, rid in table:
+        if when.startswith("NOT READ AT SOURCE"):
+            assert re.match(r"NOT READ AT SOURCE: \S.{10,}", when), (name, "not read, and no reason")
+            assert not re.search(r"\d", prices), (name, "a figure stands beside NOT READ AT SOURCE")
+            continue
+        assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", when), (name, "no read date", when)
+        src = rows.get(rid)
+        assert src, (name, "its row is not in the register of sources", rid)
+        assert (src["status"], src["read_on"], name in src["names"]) == ("current", when, True), (name, src["status"])
+        assert src["page"].startswith("https://") and src["kind"].startswith("a competitor's pricing page"), rid
+        assert "not through a summary" in src["read_by"] and len(src["not_read"]) > 20, (rid, src["read_by"])
+        said = src["says"].replace(" ", "")
+        for fig in re.findall(r"[$£€]?\d[\d,.]*\s?€?", prices):
+            assert fig.strip().replace(" ", "") in said, (name, "a figure the table states is not in its row", fig)
+        assert currency and plans, name
+        read += 1
+    assert read == len(_W1780_COMPETITORS), "a competitor row is neither read nor marked NOT READ AT SOURCE"
+    low = s36.lower()
+    assert not re.search(r"\b[a-z0-9-]+\.(?:co\.uk|com|net|org|io|ai|dev|new|co)\b", low), "section 36 names a host"
+    assert not re.search(r"\bclaude-[a-z0-9-]*\d|\b(?:haiku|sonnet|opus|fable|mythos) \d", low), "a model id"
+    assert "it recommends no change" not in low and "recommends no change" in low, "the comparison recommends"
+
+    #  L2. docs/business holds no competitor name beside a price (bounded: at most 80 files, 400 kB each)
+    import pathlib
+    biz = sorted((pathlib.Path(__file__).resolve().parents[1] / "docs/business").rglob("*.md"))[:80]
+    assert len(biz) >= 5, "docs/business holds almost nothing, so the screen would be vacuous"
+    near = []
+    for f in biz:
+        text = f.read_text(encoding="utf-8", errors="replace")[:400_000]
+        for name in _W1780_COMPETITORS:
+            for m in re.finditer(rf"(?i)\b{re.escape(name)}\b", text):
+                window = text[max(0, m.start() - 160): m.end() + 160]
+                if re.search(_W1780_MONEY, window):
+                    near.append((f.name, name, window[:120]))
+    assert near == [], ("a competitor's figure is in docs/business", near[:3])
+
+    #  L3. the three scenarios: inside section 36 only; every line with a figure ASSUMED or dated; the arithmetic held
+    mark = "THE THREE SCENARIOS (W1780"
+    assert s36.count(mark) == 1, "the scenarios are not in section 36"
+    scen = s36.split(mark, 1)[1].split("\nA/B/C MAPPED ONTO", 1)[0]
+    for ln in scen.split("\n")[1:]:                     # the heading's own line names the round and its day
+        if re.search(r"\d", ln):
+            assert "ASSUMED" in ln or re.search(r"\bread \d{4}-\d{2}-\d{2}\b", ln), ("a scenario figure is neither "
+                                                                                    "ASSUMED nor dated", ln[:120])
+    others = [p for p in sorted((pathlib.Path(__file__).resolve().parents[1] / "docs").rglob("*.md"))[:600]
+              if mark in p.read_text(encoding="utf-8", errors="replace")]
+    assert [p.name for p in others] == ["INSTRUMENT_CELL_BRIEF_ASSESSMENT.md"], [p.name for p in others]
+    money = lambda s: float(s.replace("£", "").replace(",", ""))  # noqa: E731
+    got = re.findall(r"^\| (Lean|Base|Higher) \| (\d+) \(ASSUMED[^|]*\| (£[\d.,]+) \(ASSUMED count x £11\.62\) \| "
+                     r"(-?£[\d.,]+) \(ASSUMED\) \| (-?£[\d.,]+) \(ASSUMED[^|]*\| (.{20,}) \|$", scen, re.M)
+    assert [g[0] for g in got] == ["Lean", "Base", "Higher"], ("three scenarios, lean, base and higher", got)
+    assert "1.5% + 20p a payment on a standard UK card (read 2026-11-30" in scen and "£300 a month (ASSUMED" in scen
+    for name, n, kept, net, vat, refute in got:
+        n = int(n)
+        assert round(n * 11.62, 2) == money(kept), (name, kept)
+        assert round(n * 11.62 - 300, 2) == round(money(net.replace("-", "")) * (-1 if net.startswith("-") else 1), 2)
+        assert round(n * 9.62 - 300, 2) == round(money(vat.replace("-", "")) * (-1 if vat.startswith("-") else 1), 2)
+        assert len(refute.strip()) > 20, (name, "no observation would refute it")
+    assert round(12 - (12 * 0.015 + 0.20), 2) == 11.62 and round(12 - 12 / 6 - (12 * 0.015 + 0.20), 2) == 9.62
+    stripe = rows["stripe-uk-card-fees"]
+    assert stripe["read_on"] == "2026-11-30" and "1.5% + 20p for standard UK cards" in stripe["says"], stripe["says"]
+    assert not re.search(r"(?i)\b(MRR|ARR|ARPA)\b\s*(?:of|is|=)", scen), "a measured figure is stated"
+
+    #  L4. the physical-assets rows, and P5.19's answers driven: no not-read fact stated
+    for rid in _W1780_PHYSICAL + ("highway-code-rules-for-pedestrians",):
+        r = rows[rid]
+        if r["status"] == "named_not_read":
+            assert not r.get("page") and not r.get("read_on"), (rid, "not read, with a page or a date")
+            assert r["says"].startswith("NOT READ.") and re.search(r"refused|could not be opened", r["not_read"]), rid
+            assert re.search(r"on 20\d\d-\d\d-\d\d", r["says"]), (rid, "the attempt is not dated")
+        else:
+            assert r["status"] == "current" and r["page"].startswith("https://") and re.fullmatch(
+                r"\d{4}-\d{2}-\d{2}", r["read_on"]) and r["not_read"], (rid, "read without its page and date")
+    unread = [rows[r] for r in _W1780_PHYSICAL if rows[r]["status"] == "named_not_read"]
+    stated = []
+    for r in unread:
+        for nm in r["names"]:
+            n = re.escape(nm)
+            stated += [rf"{n}[^.;()]{{0,140}}\b(?:appl(?:y|ies|ied|ication)|in force|enters? into force)\b[^.;]{{0,60}}"
+                       rf"\b(?:19|20)\d\d\b",
+                       rf"\b(?:appl(?:y|ies|ied|ication)|in force|enters? into force)\b[^.;()]{{0,80}}\b(?:19|20)\d\d\b"
+                       rf"[^.;()]{{0,60}}{n}",
+                       rf"{n}:(?:19|20)\d\d"]
+    assert stated, "no not-read row to screen for, so the leg would be vacuous"
+    tag = uuid.uuid4().hex[:8]
+    H = _w1780_signed_in(client, monkeypatch, tag)
+    pids = [client.post("/api/v1/agreements/parties", headers=H, json={
+        "kind": "person", "name": f"W1780 Madeup {n} {tag}", "read_from": "a made-up letter", "read_on": "2026-11-29"
+    }).json()["party"]["id"] for n in ("One", "Two")]
+    lid = client.post("/api/v1/agreements", headers=H, json={
+        "title": f"W1780 lease {tag}", "text": "w1780 a made-up lease",
+        "parties": [{"party_id": pids[0], "role": "lessor"}, {"party_id": pids[1], "role": "lessee"}]}).json()["id"]
+    answers = []
+    for use in ("workplace", "road", "footway", "air", "elsewhere"):
+        a = client.post("/api/v1/assets", headers=H, json={
+            "what": f"a made-up robot W1780-{tag} {use}", "kind": "robot", "owned_by": pids[0], "possessed_by": pids[1],
+            "agreement_id": lid, "use": use})
+        assert a.status_code == 200, (use, a.text[:300])
+        answers.append(json.dumps(a.json(), ensure_ascii=False))
+        g = client.get(f"/api/v1/assets/{a.json()['id']}", headers=H)
+        if g.status_code == 200:
+            answers.append(json.dumps(g.json(), ensure_ascii=False))
+    assert any("si-2026-867-machinery" in t for t in answers), "the workplace answer reads no row, so L4 is vacuous"
+    for t in answers:
+        for pat in stated:
+            m = re.search(pat, t)
+            assert not m, ("an answer states a fact whose source was not read", m.group(0)[:160])
+
+
+def _g1781_cases(patch):
+    """W1124's grid and W1123's arithmetic as canonical JSON, case by case. `patch(obj, name, value)` stands in for
+    monkeypatch.setattr. The same function made the snapshot on the base (930f8778), before the catalogue existed."""
+    import json
+    from agentic_core.api import pricing as _pr
+    from agentic_core.economy import generation_price as _gp
+    from agentic_core.economy import living_vsbs as _lv
+    from agentic_core.economy import metabolism as _mb
+    from agentic_core.economy import turnover as _to
+    from agentic_core.economy.entities import get_template
+    apex = _to._apex_ids(_to.protected_rule())[0]
+    reg = {"g1781-registered"}
+
+    def registered(vid):
+        if vid == "g1781-unreadable":
+            raise OSError("a made-up unreadable register")
+        return vid in reg
+    patch(_lv, "is_registered", registered)
+    ltd, charity = get_template("ltd"), get_template("charity")
+    out = {}
+    for profit in (-5.0, 0.0, 0.004, 0.005, 0.01, 1.0, 33.33, 99.99, 150.0, 600.0, 1234.57, 1000000.015):
+        for case, vid, tpl in (("registered", "g1781-registered", ltd), ("unregistered", "g1781-unregistered", ltd),
+                               ("non_distributing", "g1781-registered", charity), ("apex", apex, ltd),
+                               ("unreadable", "g1781-unreadable", ltd)):
+            out[f"fee/{case}/{profit!r}"] = _mb.platform_fee_of(vid, tpl, profit)
+    wf = {"owner": 0.2, "self_investment": 0.3, "capital_fund": 0.2, "user_projects": 0.15, "charity": 0.15}
+    for cost in (60, 45, 0.01, 33.33, 1234.57, 1000000):
+        out[f"arithmetic/{cost!r}"] = _pr.ARITHMETIC(cost, wf)
+    out["statement/standing"] = _gp.statement()
+    out["statement/non_distributing"] = _gp.statement(non_distributing=True)
+    out["credit"] = _mb._generation_credit()
+    out["names"] = {"PLATFORM_FEE_RATE": _mb.PLATFORM_FEE_RATE, "PLATFORM_FEE_RULING": _mb.PLATFORM_FEE_RULING,
+                    "PLATFORM_FEE_MEMO": _mb.PLATFORM_FEE_MEMO, "PRICE_GBP": _gp.PRICE_GBP, "RULED_ON": _gp.RULED_ON,
+                    "CREDIT_RULE": _gp.CREDIT_RULE, "CREDIT_RULED_ON": _gp.CREDIT_RULED_ON,
+                    "PLATFORM_MARGIN": _pr.PLATFORM_MARGIN, "RULING": _pr.RULING}
+    return {k: json.dumps(v, sort_keys=True, separators=(",", ":"), ensure_ascii=False) for k, v in out.items()}
+
+
+#  the snapshot: sha256 (first 16 hex) of each case's canonical JSON, made by _g1781_cases on the base (930f8778,
+#  W1762) before the catalogue existed; kept as test data, never regenerated by this round's code
+_G1781 = {
+    "arithmetic/0.01": "b5279c23c1c81d2c", "arithmetic/1000000": "3be20fc6ab4b8c4a",
+    "arithmetic/1234.57": "d074d6e58d0c6bca", "arithmetic/33.33": "50e137f875a4ba91",
+    "arithmetic/45": "d0e42170d4bc5a34", "arithmetic/60": "e46783127ff30d44", "credit": "18b1fb1122535dbe",
+    "fee/apex/-5.0": "37317e38f3da56a3", "fee/apex/0.0": "37317e38f3da56a3", "fee/apex/0.004": "37317e38f3da56a3",
+    "fee/apex/0.005": "9a2cbcd9d709a44b", "fee/apex/0.01": "9a2cbcd9d709a44b", "fee/apex/1.0": "c7829c855a83af07",
+    "fee/apex/1000000.015": "5192af67d48b7e5c", "fee/apex/1234.57": "c8672a87c06bd0e8",
+    "fee/apex/150.0": "690b4c055c2320f4", "fee/apex/33.33": "8997874a645d2c20", "fee/apex/600.0": "02be65038f8d4201",
+    "fee/apex/99.99": "3107b0ccca073445", "fee/non_distributing/-5.0": "37317e38f3da56a3",
+    "fee/non_distributing/0.0": "37317e38f3da56a3", "fee/non_distributing/0.004": "37317e38f3da56a3",
+    "fee/non_distributing/0.005": "801094405812ad7a", "fee/non_distributing/0.01": "801094405812ad7a",
+    "fee/non_distributing/1.0": "cb7638c4ab2dbbb7", "fee/non_distributing/1000000.015": "e0024d2d1536a60d",
+    "fee/non_distributing/1234.57": "0da7f9d629552d5f", "fee/non_distributing/150.0": "5c3c5cd313e90a0f",
+    "fee/non_distributing/33.33": "9ef35b6a876fc52e", "fee/non_distributing/600.0": "1b49cf0e2f8e139f",
+    "fee/non_distributing/99.99": "959bdd99207815d4", "fee/registered/-5.0": "37317e38f3da56a3",
+    "fee/registered/0.0": "37317e38f3da56a3", "fee/registered/0.004": "37317e38f3da56a3",
+    "fee/registered/0.005": "aa7bda6239b14e7b", "fee/registered/0.01": "aa7bda6239b14e7b",
+    "fee/registered/1.0": "5dd40fbe31244db9", "fee/registered/1000000.015": "9b4407d8d1451016",
+    "fee/registered/1234.57": "ec00b65eaa095198", "fee/registered/150.0": "105636a1cd83562c",
+    "fee/registered/33.33": "9c1568489eb45ed6", "fee/registered/600.0": "f0215022aa0c3f7b",
+    "fee/registered/99.99": "0bc7477385060cf7", "fee/unreadable/-5.0": "37317e38f3da56a3",
+    "fee/unreadable/0.0": "37317e38f3da56a3", "fee/unreadable/0.004": "37317e38f3da56a3",
+    "fee/unreadable/0.005": "1460940a83eb2290", "fee/unreadable/0.01": "1460940a83eb2290",
+    "fee/unreadable/1.0": "8cfa5cb3301f320a", "fee/unreadable/1000000.015": "ea9afc040b7873a7",
+    "fee/unreadable/1234.57": "be52184d81944bae", "fee/unreadable/150.0": "9271a7ec9fcc4aca",
+    "fee/unreadable/33.33": "bf798a788f09e5fb", "fee/unreadable/600.0": "268247a5b12c527c",
+    "fee/unreadable/99.99": "434fcbbf29688b1b", "fee/unregistered/-5.0": "37317e38f3da56a3",
+    "fee/unregistered/0.0": "37317e38f3da56a3", "fee/unregistered/0.004": "37317e38f3da56a3",
+    "fee/unregistered/0.005": "eabc47137b3004d5", "fee/unregistered/0.01": "eabc47137b3004d5",
+    "fee/unregistered/1.0": "86b00093d116a4b9", "fee/unregistered/1000000.015": "910d23524126af04",
+    "fee/unregistered/1234.57": "21f79c97147d95b0", "fee/unregistered/150.0": "fb6c8b3003d92e12",
+    "fee/unregistered/33.33": "82400b02fe0f57e3", "fee/unregistered/600.0": "77e257d11f4b1ebc",
+    "fee/unregistered/99.99": "ba881ad8261d9a9f", "names": "a2b2870d5b44d624",
+    "statement/non_distributing": "951cc89fd348e12e", "statement/standing": "7a0535e2791085c8",
+}
+
+
+#  review 1 of M26: v1-ruled-2026's digest as ruled, pinned (the tracked file's own digest is only self-consistency)
+_W1781_V1_PIN = "sha256:34507f21d9f47e21ed616d680a132342277df43ce19f30919b388a6c5f6dc7e4"
+
+
+def _w1781_variant(tmp_path, name, change, redigest=True, raw=None):
+    """A test catalogue in tmp: the tracked file with one change, its digests made again unless told not to."""
+    import json
+    from agentic_core.economy import price_catalogue as _pc
+    doc = json.loads(_pc.PATH.read_text(encoding="utf-8"))
+    change(doc)
+    if redigest:
+        for v in doc.get("versions") or []:
+            if isinstance(v, dict):
+                v["digest"] = _pc.digest(v)
+    p = tmp_path / f"w1781_{name}.json"
+    text = json.dumps(doc, indent=1, ensure_ascii=False) + "\n"
+    p.write_text(raw(text) if raw else text, encoding="utf-8")
+    return p
+
+
+def test_w1781_one_versioned_catalogue_holds_todays_ruled_terms_and_every_output_is_unchanged(client, monkeypatch,
+                                                                                             tmp_path):
+    """W1781 (P5.2; part 1 of the row on the price catalogue, whose note asks an AST leg and a golden snapshot). Held:
+    L1 load() of the tracked file validates; v1's digest is its stored digest and its pin; each of the eight rules refuses its
+       planted fault (a test file per fault, in tmp) with that rule alone, and an unreadable file is refused;
+    L2 AST: PLATFORM_FEE_RATE, PLATFORM_FEE_RULING, PRICE_GBP, CREDIT_RULE and PLATFORM_MARGIN are assigned from the
+       loader, never a literal; the fee, the statement and the arithmetic read the catalogue on each call;
+    L3 golden: W1124's grid (each profit, each case: registered, unregistered, non-distributing, the apex, a register
+       that cannot be read) and W1123's arithmetic, the statements and the credit equal the snapshot made on the base
+       before the catalogue existed; five cases by hand;
+    L4 modes: a test catalogue whose v1 says entity_fee none and generation free: the fee posts nothing, a cycle
+       writes no fee line, the statement and the route say free; the tracked catalogue is untouched;
+    L5 a refused catalogue (its rate changed in place): /price and the cost declaration answer 503 with the reasons
+       and write nothing, /genesis/price answers 503, a cycle is refused 503 before it posts anything (review 2 of
+       M26), and the fee read alone shows no fee and circulates none; a margin that leaves no price answers 503;
+    L6 free_always.domains is taxonomy.DOMAINS, expanded at load; no Domain name is typed in the file; nothing writes
+       the catalogue, imports a payments module or sets the real-money switch."""
+    import ast
+    import hashlib
+    import json
+    import pathlib
+    import re
+    from agentic_core.economy import price_catalogue as _pc
+    from agentic_core.economy import generation_price as _gp
+    from agentic_core.economy import living_vsbs as _lv
+    from agentic_core.economy import metabolism as _mb
+    from agentic_core.economy.entities import get_template
+    from agentic_core.economy.ledger import VirtualLedger
+    from agentic_core.taxonomy import DOMAINS
+    root = pathlib.Path(__file__).resolve().parents[1]
+    tracked = root / "agentic_core/economy/price_catalogue.json"
+    assert _pc.PATH == tracked
+    before = hashlib.sha256(tracked.read_bytes()).hexdigest()
+
+    #  L1. the tracked file validates, v1 is pinned by its digest, and each rule refuses its planted fault
+    raw = json.loads(tracked.read_text(encoding="utf-8"))
+    assert _pc.validate(_pc._parse(tracked.read_text(encoding="utf-8"))) == []
+    cat = _pc.load()
+    v1 = _pc.version("v1-ruled-2026")
+    assert v1["digest"] == _pc.digest(v1) and re.fullmatch(r"sha256:[0-9a-f]{64}", v1["digest"])
+    #  review 1 of M26: the pin. The stored digest only shows the file agrees with itself; v1 as ruled is pinned here,
+    #  so a figure changed in place with its digest made again is still caught (a round that must move v1, as W1786
+    #  closes it to new entities, moves this pin with its reason)
+    assert v1["digest"] == _W1781_V1_PIN, ("v1-ruled-2026 was rewritten in place", v1["digest"])
+    assert [v["id"] for v in cat["versions"]] == ["v1-ruled-2026", "f-success-plan"], [v["id"] for v in cat["versions"]]
+    assert (v1["status"], v1["effective_from"], cat["unrecorded_reads_as"]) == ("operative", "2026-10-12", v1["id"])
+    held = _pc.version("f-success-plan")
+    assert held["status"] == "held" and not [b for b in _pc.TERM_BLOCKS if b in held], "a held version has figures"
+    assert (v1["generation"]["mode"], v1["generation"]["price_pence"], v1["entity_fee"]["mode"], v1["entity_fee"]["rate"],
+            v1["deliverable_pricing"]["margin"], v1["operation"]["mode"], v1["tax"]["vat"]) == (
+        "once", 9900, "profit_share_taken_first", "0.25", "0.20", "none", "not_determined")
+    assert _pc.operative_for_new_entity("2026-11-30")["id"] == "v1-ruled-2026"
+    assert _pc.terms_for_entity("any-entity")["id"] == "v1-ruled-2026"
+    assert [g for g in raw["conditions_before_any_charge"]["gates"]][-1] == "the Owner's real-money switch, last"
+    assert _pc.conditions_before_any_charge()["generation"] == list(_gp.CONDITIONS)
+
+    def first(doc):
+        return doc["versions"][0]
+    faults = {
+        "R1": dict(change=lambda d: d.update(about="the platform's prices")),
+        "R2": dict(change=lambda d: d["currency"].update(code="USD")),
+        "R3": dict(change=lambda d: d["free_always"].update(domains=list(DOMAINS))),
+        "R4": dict(change=lambda d: d.update(not_for_sale=[])),
+        "R5": dict(change=lambda d: d.update(unrecorded_reads_as="f-success-plan")),
+        "R6": dict(change=lambda d: None, raw=lambda t: t.replace('"rate": "0.25"', '"rate": 0.25', 1)),
+        "R7": dict(change=lambda d: first(d)["entity_fee"].update(mode="a_percentage")),
+        "R8": dict(change=lambda d: first(d)["tax"].update(reason="a reason edited in place"), redigest=False),
+    }
+    #  review 1 of M26: three more faults, each refused by its own rule alone
+    more = [("R2", dict(change=lambda d: d["currency"].update(others="accepted"))),
+            ("R6", dict(change=lambda d: None, raw=lambda t: t.replace('"decision": 1', '"decision": NaN', 1))),
+            ("R7", dict(change=lambda d: first(d)["generation"].update(price_text="99 pounds"))),
+            #  review 2 of M26: seven more, each with its digest made again, so only the rule can refuse it
+            ("R1", dict(change=lambda d: None, raw=lambda t: t.replace('"rate": "0.25"', '"rate": "0.30",\n    "rate": '
+                                                                                       '"0.25"', 1))),
+            ("R1", dict(change=lambda d: d["free_always"].update(price_pence=500))),
+            ("R6", dict(change=lambda d: first(d)["entity_fee"].update(rate="0.\u0662\u0665"))),
+            ("R6", dict(change=lambda d: first(d)["generation"].update(price_pence=10 ** 30))),
+            ("R7", dict(change=lambda d: first(d)["entity_fee"].update(rate="0.30"))),
+            ("R7", dict(change=lambda d: first(d)["entity_fee"].update(exempt=[]))),
+            ("R7", dict(change=lambda d: first(d)["generation"].update(price_pence=9950)))]
+    for rule, how in list(faults.items()) + more:
+        p = _w1781_variant(tmp_path, rule, **how)
+        try:
+            _pc.load(p)
+        except _pc.CatalogueRefused as e:
+            tags = {r.split(":", 1)[0] for r in e.reasons}
+            assert tags == {rule}, (rule, "refused by another rule, or by more than its own", e.reasons)
+        else:
+            raise AssertionError(f"{rule}'s planted fault was not refused")
+    for bad in ("not json at all", ""):
+        (tmp_path / "w1781_unreadable.json").write_text(bad, encoding="utf-8")
+        try:
+            _pc.load(tmp_path / "w1781_unreadable.json")
+            raise AssertionError("an unreadable catalogue was read")
+        except _pc.CatalogueRefused as e:
+            assert "not readable JSON" in e.reasons[0], e.reasons
+    assert set(_pc.RULES) == {f"R{i}" for i in range(1, 9)}
+
+    #  L2. the old names are assigned from the loader, never a literal, and the paths read the catalogue each call
+    named = {"agentic_core/economy/metabolism.py": ("PLATFORM_FEE_RATE", "PLATFORM_FEE_RULING"),
+             "agentic_core/economy/generation_price.py": ("PRICE_GBP", "CREDIT_RULE"),
+             "agentic_core/api/pricing.py": ("PLATFORM_MARGIN",)}
+    for rel, names in named.items():
+        tree = ast.parse((root / rel).read_text(encoding="utf-8"))
+        assert any(isinstance(n, ast.ImportFrom) and any(a.name == "price_catalogue" and a.asname == "_pc"
+                                                          for a in n.names) for n in tree.body), (rel, "no loader")
+        found = {}
+        for n in tree.body:
+            if isinstance(n, (ast.Assign, ast.AnnAssign)):
+                for t in (n.targets if isinstance(n, ast.Assign) else [n.target]):
+                    if isinstance(t, ast.Name) and t.id in names:
+                        found[t.id] = n.value
+        assert sorted(found) == sorted(names), (rel, sorted(found))
+        for name, value in found.items():
+            calls = [c for c in ast.walk(value) if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute)
+                     and isinstance(c.func.value, ast.Name) and c.func.value.id == "_pc"]
+            nums = [c for c in ast.walk(value) if isinstance(c, ast.Constant) and isinstance(c.value, (int, float))
+                    and not isinstance(c.value, bool)]
+            assert calls and not nums and not isinstance(value, ast.Constant), (rel, name, "typed, not from the loader")
+    msrc = (root / "agentic_core/economy/metabolism.py").read_text(encoding="utf-8")
+    fee_body = msrc.split("\ndef platform_fee_of(", 1)[1].split("\ndef ", 1)[0]
+    assert "_pc.terms_for_entity(vsb_id)" in fee_body and "round(profit * rate, 2)" in fee_body
+    assert "PLATFORM_FEE_RATE" not in fee_body and "a quarter" not in fee_body, "the fee path types its rate"
+    gsrc = (root / "agentic_core/economy/generation_price.py").read_text(encoding="utf-8")
+    st_body = gsrc.split("\ndef statement(", 1)[1]
+    assert "_pc.operative_for_new_entity()" in st_body and "PRICE_GBP" not in st_body.split('"""', 2)[2]
+    psrc = (root / "agentic_core/api/pricing.py").read_text(encoding="utf-8")
+    ar_body = psrc.split("\ndef ARITHMETIC(", 1)[1].split("\nBASIS = ", 1)[0]
+    assert 't["margin"]' in ar_body and 't["ruling"]' in ar_body and "PLATFORM_MARGIN" not in ar_body
+    assert isinstance(_mb.PLATFORM_FEE_RATE, float) and _mb.PLATFORM_FEE_RATE == 0.25
+    assert type(_gp.PRICE_GBP) is int and _gp.PRICE_GBP == 99
+
+    #  L3. golden: every case equals the snapshot made on the base, and five by hand
+    import agentic_core.api.pricing as _pr
+    cases = _g1781_cases(monkeypatch.setattr)
+    got = {k: hashlib.sha256(v.encode("utf-8")).hexdigest()[:16] for k, v in cases.items()}
+    assert sorted(got) == sorted(_G1781), sorted(set(got) ^ set(_G1781))
+    changed = [k for k in sorted(got) if got[k] != _G1781[k]]
+    assert changed == [], ("an output changed", changed[:5], cases[changed[0]][:400] if changed else "")
+    c = {k: json.loads(v) for k, v in cases.items()}
+    f = c["fee/registered/600.0"]
+    assert (f["fee_wst"], f["split_base_wst"], f["posted"], f["rate"]) == (150.0, 450.0, True, 0.25), f
+    f = c["fee/unregistered/1234.57"]
+    assert (f["fee_wst"], f["split_base_wst"], f["posted"], f["simulated"]) == (308.64, 925.93, False, True), f
+    f = c["fee/non_distributing/600.0"]
+    assert (f["fee_wst"], f["exempt"], f["split_base_wst"]) == (0.0, "non_distributing", 600.0), f
+    assert (c["fee/apex/600.0"]["fee_wst"], c["fee/apex/600.0"]["exempt"]) == (0.0, "apex")
+    a60, a45 = c["arithmetic/60"], c["arithmetic/45"]
+    assert (a60["price_wst"], a60["reserve_wst"], a60["distributable_profit_wst"], a45["price_wst"]) == (
+        100.0, 20.0, 20.0, 75.0), (a60, a45)
+    assert c["statement/standing"]["price_gbp"] == 99 and c["statement/non_distributing"]["price_gbp"] == 0
+
+    #  L4. modes: a test catalogue whose v1 says entity_fee none and generation free; the tracked file untouched
+    def free(d):
+        v = first(d)
+        v["entity_fee"] = {"mode": "none", "unit": "WST (virtual)", "ruling": "a test catalogue: no profit share"}
+        v["generation"] = {"mode": "free"}
+    test_cat = _w1781_variant(tmp_path, "modes", free)
+    est = client.post("/api/v1/genesis/establish", json={"problem": "w1781 a made-up bakery", "name": "W1781 Bakery",
+                                                          "ship_output": False, "entity_type": "ltd"})
+    assert est.status_code == 200, est.text[:300]
+    vid = est.json()["vsb_id"]
+    d = client.post("/api/v1/deliverables/produce", json={"vsb_id": vid, "type": "report", "title": "W1781 report",
+                                                           "brief": "w1781 a report whose price is asked"})
+    assert d.status_code == 200, d.text[:300]
+    q = {"vsb_id": vid, "deliverable_id": d.json()["id"]}
+    fee_lines = lambda v: [p for p in VirtualLedger(v)._data.get("postings", [])  # noqa: E731
+                           if p.get("source") == "cycle_platform_fee"]
+    monkeypatch.setattr(_pc, "PATH", test_cat)
+    monkeypatch.setattr(_lv, "is_registered", lambda v: True)
+    none = _mb.platform_fee_of(vid, get_template("ltd"), 600.0)
+    assert (none["fee_wst"], none["posted"], none["split_base_wst"]) == (0.0, False, 600.0), none
+    assert "take no share of its profit" in none["basis"], none["basis"]
+    cyc = client.post("/api/v1/economy/cycle", json={"vsb_id": vid, "revenue": 1000, "costs": 200})
+    assert cyc.status_code == 200, cyc.text[:300]
+    cf = (cyc.json().get("cycle") or cyc.json())["platform_fee"]
+    assert (cf["fee_wst"], cf["posted"]) == (0.0, False) and fee_lines(vid) == [], (cf, fee_lines(vid))
+    st = _gp.statement()
+    assert (st["price_gbp"], st["charged_now"], st["this_answer_charges"]) == (0, False, False) and "free" in st[
+        "price_basis"], st
+    gr = client.get("/api/v1/genesis/price")
+    assert gr.status_code == 200 and gr.json() == json.loads(json.dumps(st)), gr.text[:300]
+    assert hashlib.sha256(tracked.read_bytes()).hexdigest() == before, "the tracked catalogue was written"
+
+    #  L5. a refused catalogue: 503 with the reasons, nothing written, no fee posted
+    refused = _w1781_variant(tmp_path, "refused", lambda d: first(d)["entity_fee"].update(rate="0.24"), redigest=False)
+    monkeypatch.setattr(_pc, "PATH", refused)
+    p = client.get("/api/v1/economy/price", params=q)
+    assert p.status_code == 503, p.text[:300]
+    said = json.dumps(p.json())
+    assert "price catalogue" in said and "R8:" in said and "was refused" in said, said[:300]
+    dc = client.post("/api/v1/economy/deliverable-cost", json={**q, "cost_wst": 60, "made_of": "w1781 made up"})
+    assert dc.status_code == 503 and "R8:" in dc.text, dc.text[:300]
+    assert client.get("/api/v1/economy/deliverable-cost", params=q).status_code == 404, "a refused catalogue wrote"
+    g = client.get("/api/v1/genesis/price")
+    assert g.status_code == 503 and "R8:" in json.dumps(g.json()), g.text[:300]
+    r = _mb.platform_fee_of(vid, get_template("ltd"), 600.0)
+    assert (r["fee_wst"], r["posted"], r["rate"], r["split_base_wst"]) == (0.0, False, None, 0.0) and (
+        "was refused" in r["basis"]), r
+    circulated = lambda v: [p for p in VirtualLedger(v)._data.get("postings", [])  # noqa: E731
+                            if p.get("source") == "cycle_distribution"]
+    before_refused = len(circulated(vid))
+    every = lambda v: len(VirtualLedger(v)._data.get("postings", []))  # noqa: E731
+    before_any = every(vid)
+    cyc = client.post("/api/v1/economy/cycle", json={"vsb_id": vid, "revenue": 1000, "costs": 200})
+    assert cyc.status_code == 503 and "R8:" in cyc.text and "No cycle ran" in cyc.text, cyc.text[:300]
+    assert fee_lines(vid) == [] and len(circulated(vid)) == before_refused, "a refused catalogue's cycle circulated"
+    assert every(vid) == before_any, "a refused catalogue's cycle posted its intake and held the profit back"
+    #  a margin the file accepts but that leaves no price with the cycle's reserve: 503, nothing computed
+
+    def no_price(d):
+        dp = first(d)["deliverable_pricing"]
+        dp["margin"], dp["ruling"] = "0.80", dp["ruling"].replace("20%", "80%")
+    monkeypatch.setattr(_pc, "PATH", tracked)                  # the variant is made from the tracked file
+    monkeypatch.setattr(_pc, "PATH", _w1781_variant(tmp_path, "no_price", no_price))
+    np_ = client.get("/api/v1/economy/price", params=q)
+    assert np_.status_code == 503 and "leaves no positive price" in np_.text, np_.text[:300]
+    monkeypatch.setattr(_pc, "PATH", tracked)
+    assert client.get("/api/v1/economy/price", params=q).status_code == 200
+
+    #  L6. the Domains are the taxonomy's, expanded at load; none typed; no writer, no payments, no switch
+    assert _pc.load()["expanded"]["domains"] == list(DOMAINS) and raw["free_always"]["domains"] == _pc.FROM_DOMAINS
+    from agentic_core.economy.not_for_sale import EXCLUSIONS
+    assert _pc.load()["expanded"]["not_for_sale"] == [x["id"] for x in EXCLUSIONS]
+    text = tracked.read_text(encoding="utf-8")
+    typed = [n for n in DOMAINS if re.search(rf"(?i)\b{re.escape(n)}\b", text)]
+    assert typed == [] and raw["free_always"]["qep"] is True, ("a Domain is typed in the catalogue", typed)
+    lsrc = (root / "agentic_core/economy/price_catalogue.py").read_text(encoding="utf-8")
+    assert not re.search(r"write_text|write_bytes|atomic_write|mutate_json|open\([^)]*['\"][wa]", lsrc), "a writer"
+    for rel in ("agentic_core/economy/price_catalogue.py", "agentic_core/economy/generation_price.py",
+                "agentic_core/api/pricing.py"):
+        s = (root / rel).read_text(encoding="utf-8")
+        assert not re.search(r"(?m)^\s*(?:from|import)\s+\S*(?:payments|stripe)\b", s), (rel, "imports payments")
+        assert not re.search(r"REAL_MONEY_ENABLED\s*=", s), (rel, "sets the switch")
+    from agentic_core.economy import owner_payments as _op
+    assert _op.REAL_MONEY_ENABLED is False

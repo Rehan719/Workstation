@@ -285,6 +285,7 @@ PROCESS_MEMORY = {
     "agentic_core/economy/governance.py:_LEDGER_UNAVAILABLE_SAID": _pm(False, _COUNTS),
     "agentic_core/economy/living_vsbs.py:_FINISHED_VISITS": _pm(False, "per entity: visit markers"),
     "agentic_core/economy/living_vsbs.py:_LEDGER_READS": _pm(False, _COUNTS),
+    "agentic_core/economy/price_catalogue.py:_cache": _pm(False, "the price catalogue as last read (W1781), keyed by its path, size and time; the platform's terms, no person"),
     "agentic_core/economy/transfers.py:_RECONCILE_FAILURES_LOGGED": _pm(False, _COUNTS),
     "agentic_core/evolution/economic_pipeline.py:economic_engine": _pm(False, _PLATFORM),
     "agentic_core/governance/industry_adaptive.py:span_of_control": _pm(False, _PLATFORM),

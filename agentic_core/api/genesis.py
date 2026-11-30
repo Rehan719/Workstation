@@ -554,9 +554,14 @@ async def _q(prompt: str, agent: str, user_text: str | None = None) -> str:
 @router.get("/price")
 async def genesis_price(non_distributing: bool = False):
     """What generating an entity costs, and what is charged now: nothing (OWNER RULING 2026-10-13). It states;
-    it posts nothing and calls no payment provider."""
+    it posts nothing and calls no payment provider. W1781: a refused price catalogue answers 503 with its reasons,
+    never a defaulted price."""
+    from agentic_core.economy import price_catalogue as _pc
     from agentic_core.economy.generation_price import statement
-    return statement(non_distributing=non_distributing)
+    try:
+        return statement(non_distributing=non_distributing)
+    except _pc.CatalogueRefused as e:
+        raise HTTPException(status_code=503, detail=e.said())
 
 
 @router.get("/status")

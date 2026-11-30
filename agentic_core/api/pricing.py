@@ -35,16 +35,39 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from agentic_core.auth.core import get_current_user, user_can_access
+from agentic_core.economy import price_catalogue as _pc
 
 router = APIRouter(prefix="/api/v1/economy", tags=["economy-pricing"])
 
 STORE = "deliverable_costs.json"
 #  W1123 (FU-1279) - OWNER RULING 2026-11-19 (FU-1185, the recommendation accepted): price = the declared cost /
 #  (1 - the prudential reserve rate - a platform margin set once). The reserve rate is the one a cycle applies by
-#  default, read from EconomicMetabolism.run_cycle itself so the two never drift; the margin is set once, here.
-PLATFORM_MARGIN = 0.20
-RULING = ("OWNER RULING 2026-11-19 (FU-1185): price = the declared cost / (1 - the prudential reserve rate - a "
-          "platform margin set once, 20%)")
+#  default, read from EconomicMetabolism.run_cycle itself so the two never drift; the margin is set once.
+#  W1781 (merged round M26, P5.2) - the margin and the ruling are the price catalogue's (price_catalogue.json, version
+#  v1-ruled-2026: deliverable_pricing), read through its loader, never typed here; ARITHMETIC reads the entity's
+#  version on each call, and a refused catalogue answers 503 with its reasons.
+PLATFORM_MARGIN = _pc.rate_of(_pc.ruled("deliverable_pricing", "margin"))
+RULING = _pc.ruled("deliverable_pricing", "ruling")
+
+
+def deliverable_terms(vsb_id: Optional[str] = None) -> Dict[str, Any]:
+    """The deliverable pricing of the entity's catalogue version; 503 with the reasons when the catalogue is refused,
+    so no price is computed from a defaulted figure."""
+    try:
+        terms = _pc.terms_for_entity(vsb_id)["deliverable_pricing"]
+    except _pc.CatalogueRefused as e:
+        raise HTTPException(status_code=503, detail=e.said() + ". No price is computed and none is declared.")
+    if terms["rule"] not in _pc.DELIVERABLE_RULES:
+        raise HTTPException(status_code=503, detail=f"The price catalogue's rule {terms['rule']!r} is not one this "
+                                                    f"module computes, so no price is computed.")
+    #  review 2 of M26: a margin the file accepts can leave no price (with the cycle's reserve, "0.80" divided by
+    #  zero and "0.9" gave a negative price); 1 - reserve - margin must be above zero, read now, never assumed
+    m = _pc.rate_of(terms.get("margin"))
+    if m is None or 1.0 - reserve_rate() - m <= 0.0:
+        raise HTTPException(status_code=503, detail=(f"The price catalogue's margin {terms.get('margin')!r} with the "
+                                                     f"cycle's reserve rate {reserve_rate()} leaves no positive price, "
+                                                     f"so no price is computed."))
+    return terms
 
 
 def reserve_rate() -> float:
@@ -54,14 +77,16 @@ def reserve_rate() -> float:
     return float(inspect.signature(EconomicMetabolism.run_cycle).parameters["reserve_rate"].default)
 
 
-def ARITHMETIC(cost_wst: float, waterfall: Dict[str, Any]) -> Dict[str, Any]:
+def ARITHMETIC(cost_wst: float, waterfall: Dict[str, Any], terms: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """The ruled arithmetic: the price, and what it is made of - the cost, the reserve and the distributable profit the
-    entity's waterfall splits. The waterfall does not move the price; it splits what the price leaves."""
-    r, m = reserve_rate(), PLATFORM_MARGIN
+    entity's waterfall splits. The waterfall does not move the price; it splits what the price leaves. `terms` is the
+    catalogue version's deliverable_pricing (read now when not given)."""
+    t = terms or deliverable_terms()
+    r, m = reserve_rate(), _pc.rate_of(t["margin"])
     price = round(cost_wst / (1.0 - r - m), 2)
     reserve = round(price * r, 2)
     distributable = round(price - cost_wst - reserve, 2)
-    return {"price_wst": price, "ruling": RULING, "reserve_rate": r, "platform_margin": m,
+    return {"price_wst": price, "ruling": t["ruling"], "reserve_rate": r, "platform_margin": m,
             "reserve_rate_source": "the rate a cycle applies by default (EconomicMetabolism.run_cycle's reserve_rate)",
             "cost_wst": round(float(cost_wst), 2), "reserve_wst": reserve, "distributable_profit_wst": distributable,
             "split_of_distributable_wst": {s: round(distributable * float(share), 2) for s, share in waterfall.items()},
@@ -130,6 +155,7 @@ def price_of(vsb_id: str, deliverable_id: str) -> Dict[str, Any]:
     """The price of one deliverable, recomputed now from its inputs, or null with each absent input named."""
     from agentic_core.api.economy import _resolve_entity_type
     from agentic_core.economy.metabolism import EconomicMetabolism
+    terms = deliverable_terms(vsb_id)
     entity_type, et_source = _resolve_entity_type(vsb_id, None)
     m = EconomicMetabolism(vsb_id, entity_type)
     history = _read().get(_key(vsb_id, deliverable_id), [])
@@ -139,8 +165,9 @@ def price_of(vsb_id: str, deliverable_id: str) -> Dict[str, Any]:
         missing.append({"input": "cost", "says": (
             "no cost has been declared for this deliverable (POST /api/v1/economy/deliverable-cost), and a "
             "deliverable whose cost is missing has no price")})
-    priced = None if missing else ARITHMETIC(cost["cost_wst"], dict(m.waterfall))
-    arithmetic = priced or {"ruling": RULING, "reserve_rate": reserve_rate(), "platform_margin": PLATFORM_MARGIN,
+    priced = None if missing else ARITHMETIC(cost["cost_wst"], dict(m.waterfall), terms)
+    arithmetic = priced or {"ruling": terms["ruling"], "reserve_rate": reserve_rate(),
+                            "platform_margin": _pc.rate_of(terms["margin"]),
                             "basis": "no price until a cost is declared; this is the arithmetic it will be priced by"}
     return {"vsb_id": vsb_id, "deliverable_id": deliverable_id, "price_wst": priced["price_wst"] if priced else None,
             "currency": "WST (virtual)", "arithmetic": arithmetic,
@@ -172,6 +199,7 @@ async def declare_cost(req: DeclaredCost, user: dict | None = Depends(get_curren
     if not math.isfinite(req.cost_wst):
         raise HTTPException(status_code=422, detail="Not declared: the cost is not a finite amount.")
     _refuse_if_not_for_sale(_deliverable_of(req.vsb_id, req.deliverable_id, user))
+    deliverable_terms(req.vsb_id)                        # a refused catalogue refuses before anything is written
     entry = {"vsb_id": req.vsb_id, "deliverable_id": req.deliverable_id, "cost_wst": round(float(req.cost_wst), 2),
              "made_of": made_of,
              "declared_by": (user.get("username") if isinstance(user, dict) else None) or "single-user-mode",

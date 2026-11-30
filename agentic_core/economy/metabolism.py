@@ -28,6 +28,7 @@ from agentic_core.config import StoreUnavailable, atomic_write_json, data_path, 
 from .entities import get_template
 from .ledger import VirtualLedger
 from .charity import CharityIntelligence
+from . import price_catalogue as _pc
 
 logger = logging.getLogger(__name__)
 
@@ -113,10 +114,12 @@ def waterfall_bound_violations(waterfall: Dict[str, Any], template: Dict[str, An
 #  unregistered simulation's fee is shown and never posted, as its owner share is (W658). No loss is carried from
 #  one cycle to the next (ruling 29.4 item 7), so the fee starts with the first profitable cycle. OWNER RULING
 #  2026-11-19 (FU-1057): released for a made-up entity now, ahead of the first walk.
-PLATFORM_FEE_RATE = 0.25
-PLATFORM_FEE_RULING = ("OWNER RULING 2026-10-12 (P5.16 clause 3): each generated entity pays 25% of its profit for "
-                       "updates and maintenance, taken first; released for a made-up entity on 2026-11-19 (FU-1057)")
-PLATFORM_FEE_MEMO = "platform fee (P5.16 clause 3): 25% of the cycle's profit, taken first"
+#  W1781 (merged round M26, P5.2) - the rate, the ruling and the memo are the price catalogue's
+#  (price_catalogue.json, version v1-ruled-2026: entity_fee), read through its loader at import, never typed here;
+#  platform_fee_of reads the entity's version on each call, so its mode (a profit share taken first, or none) decides.
+PLATFORM_FEE_RATE = _pc.rate_of(_pc.ruled("entity_fee", "rate"))
+PLATFORM_FEE_RULING = _pc.ruled("entity_fee", "ruling")
+PLATFORM_FEE_MEMO = _pc.ruled("entity_fee", "memo")
 
 
 def _generation_credit() -> Dict[str, Any]:
@@ -140,14 +143,35 @@ def _generation_credit() -> Dict[str, Any]:
 def platform_fee_of(vsb_id: str, template: Dict[str, Any], profit: float) -> Dict[str, Any]:
     """The platform's fee on one cycle's profit, the base the entity's split uses, and whether the fee is posted.
     Never raises: a fact it cannot read is said, and the fee is then shown and NOT posted, so nothing is taken on
-    a guess. A fee shown and not posted still comes off the split base, so the split is what it would be."""
+    a guess. A fee shown and not posted still comes off the split base, so the split is what it would be.
+    W1781: the rate, its words and its ruling are the entity's version of the price catalogue, read on this call; a
+    version whose entity_fee mode is none takes nothing, and a refused catalogue computes and posts no fee and
+    circulates none of the profit (review 1 of M26): with the rate unread, the share the split would leave is not
+    known, so nothing moves on a guess in either direction and the profit stays in the entity's books. run_cycle
+    refuses a cycle on a refused catalogue before anything moves (review 2), so this answer is reached only when
+    the file is refused during a cycle."""
     profit = round(max(0.0, float(profit)), 2)
-    out: Dict[str, Any] = {"rate": PLATFORM_FEE_RATE, "profit_wst": profit, "fee_wst": 0.0,
+    try:
+        terms = _pc.terms_for_entity(vsb_id)
+    except _pc.CatalogueRefused as e:
+        return {"rate": None, "profit_wst": profit, "fee_wst": 0.0, "split_base_wst": 0.0, "posted": False,
+                "exempt": None, "simulated": False, "ruling": None, "credit": _generation_credit(),
+                "basis": (f"{e.said()}. So no fee is computed and none is posted on a guess, and none of the "
+                          f"{profit:,.2f} WST of profit is circulated this cycle: it stays in the entity's books, "
+                          f"since the share the split would apply to cannot be known")}
+    fee_terms = terms["entity_fee"]
+    rate = _pc.rate_of(fee_terms.get("rate"))
+    out: Dict[str, Any] = {"rate": rate, "profit_wst": profit, "fee_wst": 0.0,
                            "split_base_wst": profit, "posted": False, "exempt": None, "simulated": False,
-                           "ruling": PLATFORM_FEE_RULING, "credit": _generation_credit()}
+                           "ruling": fee_terms.get("ruling"), "credit": _generation_credit()}
+    if fee_terms["mode"] != "profit_share_taken_first":
+        out["basis"] = (f"this entity's terms (the price catalogue's version {terms['id']}) take no share of its "
+                        f"profit, so no fee is taken or posted, and its split applies to the whole profit")
+        return out
+    words = fee_terms["share_in_words"]
     if profit < 0.005:
         out["basis"] = ("no profit this cycle, so no fee (P5.16 clause 4). No loss is carried to the next cycle: "
-                        "each cycle's fee is a quarter of that cycle's own profit")
+                        f"each cycle's fee is {words} of that cycle's own profit")
         return out
     if not template.get("distributes_profit", True):
         out["exempt"] = "non_distributing"
@@ -164,7 +188,7 @@ def platform_fee_of(vsb_id: str, template: Dict[str, Any], profit: float) -> Dic
         out["basis"] = ("this is the apex, which pays no fee (P5.16 clause 4); its split applies to the whole "
                         "profit")
         return out
-    fee = round(profit * PLATFORM_FEE_RATE, 2)
+    fee = round(profit * rate, 2)
     out["fee_wst"], out["split_base_wst"] = fee, round(profit - fee, 2)
     if apex is None:
         out["basis"] = (f"the Owner's protected-entities rule could not be read ({type(apex_err).__name__}), so "
@@ -186,7 +210,7 @@ def platform_fee_of(vsb_id: str, template: Dict[str, Any], profit: float) -> Dic
                         f"{out['split_base_wst']:,.2f} WST that remains, as it would for a registered entity")
         return out
     out["posted"] = True
-    out["basis"] = (f"a quarter of this cycle's profit ({profit:,.2f} WST) is {fee:,.2f} WST, taken first and posted as one line in "
+    out["basis"] = (f"{words} of this cycle's profit ({profit:,.2f} WST) is {fee:,.2f} WST, taken first and posted as one line in "
                     f"this entity's books; the entity's own split applies to the {out['split_base_wst']:,.2f} WST that "
                     f"remains; virtual WST")
     return out
@@ -286,6 +310,12 @@ class EconomicMetabolism:
         # W468 (register FU-041) — a ledger that cannot be read whole is refused BEFORE anything is drained from the
         # return and receipt queues (its first write would be refused anyway, and the drained intake only given back)
         self.ledger.check_readable()
+        # W1781 (review 2 of M26) - the entity's terms are read BEFORE anything is drained or posted. A refused price
+        # catalogue refuses the cycle (CatalogueRefused, which the route answers 503): nothing is drained, posted or
+        # circulated, and the intake and queues wait for a cycle that can read its terms. A cycle that posted its
+        # intake and then held the profit back kept that cycle's share from every stage for good, since no profit
+        # is carried to a later cycle and nothing recorded what was held.
+        _pc.terms_for_entity(self.vsb_id)
 
         # §6 — venture RETURNS RECYCLE into the waterfall: queued returns on this VSB's portfolio
         # are consumed here as intake revenue, so they genuinely enter this cycle's distribution.

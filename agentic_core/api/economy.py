@@ -32,6 +32,7 @@ from agentic_core.economy.metabolism import (
 from agentic_core.economy.charity import CharityIntelligence
 from agentic_core.config import StoreUnavailable
 from agentic_core.economy.ledger import LedgerUnavailable, LedgerWriteRefused
+from agentic_core.economy.price_catalogue import CatalogueRefused     # W1781 (review 2 of M26)
 
 router = APIRouter(prefix="/api/v1/economy", tags=["vsb-economy"])
 
@@ -300,6 +301,13 @@ async def run_cycle(req: CycleRequest, user: dict | None = Depends(get_current_u
     try:
         result = await governed_cycle(req.vsb_id, entity_type, owner,
                                       req.revenue, req.costs, req.reserve_rate, source="api")
+    except CatalogueRefused as e:
+        # W1781 (review 2 of M26) - the entity's terms could not be read from the price catalogue, so the cycle was
+        # refused before it drained or posted anything (EconomicMetabolism.run_cycle)
+        _cycle_raised(req, "CatalogueRefused", str(e), e)
+        raise HTTPException(status_code=503, detail=(
+            f"{e.said()}. No cycle ran and nothing was posted or circulated: the intake waits for a cycle that can "
+            f"read this entity's terms." + _intake_not_back(e))) from None
     except StoreUnavailable as e:
         # §12 (W496, FU-118) — the Owner's charity directives (the priorities AND the EXCLUSIONS a
         # grant must honour) could not be read whole, so no cycle ran and nothing was allocated. The

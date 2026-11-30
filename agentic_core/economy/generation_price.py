@@ -13,20 +13,25 @@ draws) and the cycle's fee (metabolism.py) each take.
 
 This module states the price and why it is not charged. It posts nothing and calls no payment provider. Every
 sentence a page shows about the price is built here, from these constants, so the figure is written once.
+
+W1781 (merged round M26, P5.2): the figure and its dates are the price catalogue's (price_catalogue.json, version
+v1-ruled-2026: generation), read through its loader, never typed here. statement() reads the version a new entity
+would be made under on each call, so its mode (once, or free) decides; a refused catalogue is refused, not defaulted.
 """
 from __future__ import annotations
 
 from typing import Any, Dict, List
 
-PRICE_GBP = 99
-RULED_ON = "2026-10-13"
+from . import price_catalogue as _pc
+
+PRICE_GBP = _pc.pounds_of(_pc.ruled("generation", "price_pence"))
+RULED_ON = _pc.ruled("generation", "ruled_on")
 CREDITED_AGAINST_FIRST_PROFIT_SHARE = True
 #  W1204 (FU-1881) - the flag above and the answer's field credited_against_first_profit_share keep their names,
 #  which the price panel and three guards read: each says whether the price is credited at all. CREDIT_RULE says
 #  how, as the Owner ruled on 2026-11-22: carried forward against the fees until it is used up.
-CREDIT_RULED_ON = "2026-11-22"
-CREDIT_RULE = ("credited against the platform's fees as they fall due, from the first, and carried forward until "
-               "it is used up, with no conversion while money is virtual")
+CREDIT_RULED_ON = _pc.ruled("generation", "credit", "ruled_on")
+CREDIT_RULE = _pc.ruled("generation", "credit", "rule")
 WAIVED_FOR_NON_DISTRIBUTING = True
 
 #  the three things that must exist before anything is charged; each is read, never assumed
@@ -58,17 +63,28 @@ def conditions_met() -> List[Dict[str, Any]]:
 
 
 def statement(non_distributing: bool = False) -> Dict[str, Any]:
-    """What a person is told about the price of generating an entity, and what is charged now: nothing."""
+    """What a person is told about the price of generating an entity, and what is charged now: nothing. The terms
+    are the catalogue version a new entity would be made under now; a refused catalogue raises CatalogueRefused,
+    which the route answers 503 with its reasons (the Genesis panel then says the price could not be read)."""
+    gen = _pc.operative_for_new_entity()["generation"]
     conds = conditions_met()
     chargeable = all(c["met"] for c in conds)
-    waived = bool(non_distributing and WAIVED_FOR_NON_DISTRIBUTING)
+    if gen["mode"] == "free":
+        free = {"price_gbp": 0, "price_basis": "generating an entity is free under the terms in force: no price is set",
+                "credited_against_first_profit_share": False, "credit_basis": None, "waived": False,
+                "waived_basis": None}
+        return {**free, "charged_now": False, "charged_now_gbp": 0, "chargeable": chargeable, "conditions": conds,
+                "not_charged_basis": "nothing is charged for generating an entity: no price is set for it",
+                "this_answer_charges": False}
+    price = _pc.pounds_of(gen["price_pence"])
+    waived = bool(non_distributing and "non_distributing" in (gen.get("waived_for") or ()))
     return {
-        "price_gbp": 0 if waived else PRICE_GBP,
-        "price_basis": (f"set by the Owner on {RULED_ON} from comparable prices read at their publishers' pages: "
-                        f"{PRICE_GBP} pounds, once"),
+        "price_gbp": 0 if waived else price,
+        "price_basis": (f"set by the Owner on {gen['ruled_on']} from comparable prices read at their publishers' pages: "
+                        f"{price} pounds, once"),
         "credited_against_first_profit_share": CREDITED_AGAINST_FIRST_PROFIT_SHARE and not waived,
-        "credit_basis": (f"the price, once charged, is {CREDIT_RULE} (ruled by the Owner on {CREDIT_RULED_ON}); the "
-                         f"unit the credit is held in is a question for an accountant"),
+        "credit_basis": (f"the price, once charged, is {gen['credit']['rule']} (ruled by the Owner on "
+                         f"{gen['credit']['ruled_on']}); the unit the credit is held in is a question for an accountant"),
         "waived": waived,
         "waived_basis": ("a charitable or non-distributing entity pays no price and no share; a stated gift, "
                          "decided on the fund's written criteria") if waived else None,

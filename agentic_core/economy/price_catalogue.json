@@ -1,0 +1,122 @@
+{
+ "schema": "workstation.price_catalogue/1",
+ "about": "The platform's price catalogue (W1781, P5.2): every price figure and mode the platform reads, by version, each version pinned by its digest. It charges nothing: GBP figures are integer pence shown and never charged while the Owner's real-money switch is off, and WST is virtual. It is a tracked file with no runtime writer; a new version is a new entry in a round, and a version in force is never edited.",
+ "currency": {
+  "code": "GBP",
+  "minor_unit": "penny",
+  "exponent": 2,
+  "others": "refused"
+ },
+ "free_always": {
+  "qep": true,
+  "domains": "FROM agentic_core.taxonomy.DOMAINS",
+  "basis": "QEP and every Domain are free always (P5.16, the Owner's ruling of 2026-10-12); the Domains are read from the taxonomy at load, never typed here"
+ },
+ "not_for_sale": "FROM agentic_core.economy.not_for_sale.EXCLUSIONS",
+ "conditions_before_any_charge": {
+  "generation": "FROM agentic_core.economy.generation_price.CONDITIONS",
+  "gates": [
+   "a named reviewer's pass on what is generated",
+   "a solicitor's view on consumer status and subscription duties",
+   "an accountant's view on VAT and the books",
+   "a scholar's view on the fee's form",
+   "the Owner's real-money switch, last"
+  ],
+  "gates_ruled": {
+   "on": "2026-11-27",
+   "by": "the Owner",
+   "decision": 1
+  }
+ },
+ "unrecorded_reads_as": "v1-ruled-2026",
+ "versions": [
+  {
+   "id": "v1-ruled-2026",
+   "status": "operative",
+   "ruled_by": "the Owner",
+   "effective_from": "2026-10-12",
+   "closed_to_new_entities_from": null,
+   "rulings": [
+    {
+     "on": "2026-09-27",
+     "item": "P5.2",
+     "says": "a price is in WST, derived from the waterfall and never typed; a deliverable whose cost inputs are missing has no price"
+    },
+    {
+     "on": "2026-10-12",
+     "item": "P5.16 clause 3",
+     "says": "each generated entity pays 25% of its profit for updates and maintenance, taken first; a non-distributing entity and the apex pay none, and an unregistered simulation's fee is shown and never posted"
+    },
+    {
+     "on": "2026-10-13",
+     "item": "P5.16 clause 2",
+     "says": "the price of generating an entity is ninety-nine pounds, once, waived for a charitable or non-distributing entity, and nothing is charged until the conditions before any charge exist"
+    },
+    {
+     "on": "2026-11-19",
+     "item": "P5.2 (FU-1185)",
+     "says": "price = the declared cost / (1 - the prudential reserve rate - a platform margin set once, 20%)"
+    },
+    {
+     "on": "2026-11-19",
+     "item": "P5.16 (FU-1057)",
+     "says": "the platform fee is released for a made-up entity, ahead of the first walk"
+    },
+    {
+     "on": "2026-11-22",
+     "item": "P5.16",
+     "says": "the generation price, once charged, is credited against the platform's fees as they fall due, from the first, and carried forward until it is used up, with no conversion while money is virtual"
+    }
+   ],
+   "generation": {
+    "mode": "once",
+    "price_pence": 9900,
+    "ruled_on": "2026-10-13",
+    "waived_for": [
+     "non_distributing"
+    ],
+    "credit": {
+     "ruled_on": "2026-11-22",
+     "rule": "credited against the platform's fees as they fall due, from the first, and carried forward until it is used up, with no conversion while money is virtual"
+    }
+   },
+   "operation": {
+    "mode": "none"
+   },
+   "entity_fee": {
+    "mode": "profit_share_taken_first",
+    "rate": "0.25",
+    "share_in_words": "a quarter",
+    "unit": "WST (virtual)",
+    "exempt": [
+     "non_distributing",
+     "apex"
+    ],
+    "unregistered": "shown, never posted",
+    "ruling": "OWNER RULING 2026-10-12 (P5.16 clause 3): each generated entity pays 25% of its profit for updates and maintenance, taken first; released for a made-up entity on 2026-11-19 (FU-1057)",
+    "memo": "platform fee (P5.16 clause 3): 25% of the cycle's profit, taken first"
+   },
+   "deliverable_pricing": {
+    "rule": "cost_over_one_less_reserve_and_margin",
+    "margin": "0.20",
+    "reserve": "FROM agentic_core.economy.metabolism.EconomicMetabolism.run_cycle reserve_rate default",
+    "unit": "WST (virtual)",
+    "ruling": "OWNER RULING 2026-11-19 (FU-1185): price = the declared cost / (1 - the prudential reserve rate - a platform margin set once, 20%)"
+   },
+   "tax": {
+    "vat": "not_determined",
+    "reason": "no VAT figure is computed or shown until an accountant's view on VAT and the books is held (the third gate before any charge)"
+   },
+   "digest": "sha256:34507f21d9f47e21ed616d680a132342277df43ce19f30919b388a6c5f6dc7e4"
+  },
+  {
+   "id": "f-success-plan",
+   "status": "held",
+   "ruled_by": "not ruled: entered as held, with no figures",
+   "effective_from": null,
+   "closed_to_new_entities_from": null,
+   "held_because": "it needs verified books, a solicitor's view and a scholar's view before any figure is entered (the pricing wave's question 5, recommended held)",
+   "digest": "sha256:e981f79fc0b9eeb58e4d14e2e590794cac47f5892d7ec8def494d07a85932f48"
+  }
+ ]
+}
