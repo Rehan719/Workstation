@@ -144621,6 +144621,30 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
             return json.dumps([x for x in d if isinstance(x, dict) and x.get(key) == i], sort_keys=True)
         return json.dumps({k: v for k, v in d.items() if str(k) == str(i) or str(k).startswith(f"{i}")},
                           sort_keys=True)
+    #  CHANGED ON PURPOSE (W1777 base fix, merged round M33, 2026-11-30): the teaching circle's ids (an
+    #  assignment, a share, a pinned note) are driven: A and B are learners of one circle, opted in, hold H28 opened for
+    #  them and its made-up educator only (as test_w1777_ opens it); B is the circle's other learner, never its educator
+    edu = f"w1719-edu-{run}"
+    ci = _m33_setup(monkeypatch, tmp_path, {full["a"], full["b"], edu}, "w1719")
+    H["edu"] = _w1729_accounts(client, edu)[edu]
+    for x in ("a", "b"):
+        _m33_opt_in(client, H[x])
+    assert ci.main(["name-educator", edu, "--confirm", edu]) == 0
+    assert client.post("/api/v1/qep/circle", headers=H["edu"]).status_code == 200
+    for x in ("a", "b"):
+        r = client.post("/api/v1/qep/circle/learners", json={"account": full[x]}, headers=H["edu"])
+        assert r.status_code == 200, ("L2: the circle's learner", x, r.text[:200])
+    webm = b"\x1a\x45\xdf\xa3\x9f\x42\x82\x84webm\x86\x86A_OPUS" + f"w1719 a made-up recording {can}".encode()
+
+    def circle_rec(i):
+        """A's record in the circle's store (each part's row of that id), and a recording's bytes."""
+        try:
+            d = json.loads(ci._path().read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+        return json.dumps([x for k in sorted(d) for x in d[k] if isinstance(x, dict) and x.get("id") == i],
+                          sort_keys=True) + str(digest(ci._recordings_dir() / f"{i}.bin"))
+
     #  each recipe: (make the first person's record -> its id, where A reads its own, the store A's bytes are in)
     RECIPES = {
         "project_id": (lambda: j(client.post("/api/v1/projects/", headers=H["a"], json={
@@ -144655,6 +144679,17 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         "session_id": (lambda: j(client.post("/api/v1/avatar/chat", headers=H["a"], json={
             "session_id": None, "message": f"hello {can}", "context": "general"})).get("session_id"),
             lambda i: f"/api/v1/avatar/session/{i}/history", None),
+        #  CHANGED ON PURPOSE (W1777 base fix, merged round M33, 2026-11-30): M33's circle (W1777, W1778)
+        "assignment_id": (lambda: (j(client.post("/api/v1/qep/circle/assignments", headers=H["edu"], json={
+            "learner": full["a"], "passage": "quran-uthmani/hafs/1:2",
+            "instruction": f"w1719 made-up words {can}"})).get("assignment") or {}).get("id"),
+            lambda i: "/api/v1/qep/circle", circle_rec),
+        "share_id": (lambda: (j(client.post("/api/v1/qep/circle/recordings", content=webm, headers={
+            **H["a"], "Content-Type": "audio/webm"})).get("share") or {}).get("id"),
+            lambda i: "/api/v1/qep/circle", circle_rec),
+        "note_id": (lambda: (j(client.post("/api/v1/qep/notes", headers=H["a"], json={
+            "passage": "quran-uthmani/hafs/1:2", "note": f"w1719 a made-up note {can}"})).get("note") or {}).get("id"),
+            lambda i: f"/api/v1/qep/notes/{i}", circle_rec),
     }
     assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
                                                      sorted(set(driven_kinds) ^ set(RECIPES)))
