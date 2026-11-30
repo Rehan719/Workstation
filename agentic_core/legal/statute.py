@@ -10,6 +10,10 @@ a reading of the answer's raw text by its tags, which does not go through Elemen
 Any difference refuses the answer and says where the first difference is. The sha256 of the text shown stays as a
 record (`fidelity` hashes the parts given and compares the hash; it is a record of the copy, not that comparison).
 `plain` and `strict` are the one strict check the Law page's other word-for-word readers use too (W1807).
+W1970 (F01): words the publisher sets out in a list, a block of text or a block amendment are shown in their place, and
+closing words after a part's limbs after the limbs, with the parts they sit in saying so; both readings agree on them,
+and the whole text shown is compared with the provision's words read whole, so only what neither reading can show as
+words (a numbered list's display-made numbers, a figure, a formula, an image, words outside every part) is refused.
 """
 import hashlib
 import html as _html
@@ -35,6 +39,19 @@ PARTS = ("section", "article", "regulation")
 _L = "{http://www.legislation.gov.uk/namespaces/legislation}"
 _M = "{http://www.legislation.gov.uk/namespaces/metadata}"
 _DC = "{http://purl.org/dc/elements/1.1/}"
+
+
+#  W1970 (F01) - what holds a part's words, in both readings: a Text, a block amendment's closing AppendText, and,
+#  inside a block amendment only, a quoted heading (Title); and the containers whose words are shown in their place and
+#  said to be set out so
+_NUMBERED = ("P1", "P2", "P3", "P4", "P5")
+_WORDS = ("Text", "AppendText")
+_SET_OUT_AS = {"UnorderedList": "a list", "OrderedList": "a numbered list", "BlockText": "a block of text",
+               "BlockAmendment": "a block amendment (quoted words)"}
+#  what neither reading can show as words: a numbered list's numbers are made by the publisher's display, not written
+#  in its text, and a figure, a formula or an image is not words; a provision holding one is refused, saying so
+_CANNOT_READ = {"OrderedList": "a numbered list whose numbers the publisher's display makes",
+                "Figure": "a figure", "Formula": "a formula", "Image": "an image"}
 
 
 class NotAnAddress(ValueError):
@@ -63,19 +80,53 @@ def address(kind: str, year: Any, number: Any, section: Any, part: str = "sectio
 
 def _lines(group: ET.Element) -> List[Dict[str, Any]]:
     """The provision as the publisher structured it: each numbered part with its own words, in order.
-    Words are taken from the publisher's nodes and whitespace-normalised; none is added or dropped."""
+    Words are taken from the publisher's nodes and whitespace-normalised; none is added or dropped.
+    W1970 (F01): a part's words are every Text (and a block amendment's AppendText and quoted headings) it holds that
+    no deeper numbered part holds, in the publisher's order: words in a list, a block of text or a block amendment are
+    shown in their place and said to be set out so (`set_out_as`), and words that come after one of the part's own
+    numbered sub-parts (closing words after its limbs) are shown after them, as an entry of the part's level with no
+    number (`after_its_parts`). A numbered part quoted inside a block amendment is a part too, marked `quoted`. A
+    table is set aside, as the provision's answer says."""
     out: List[Dict[str, Any]] = []
+    opened: set = set()                        # the parts a numbered sub-part has opened inside, so far
+    after: Dict[int, int] = {}                 # a part -> its entry of words after its latest sub-part
 
-    def walk(el: ET.Element) -> None:
-        tag = el.tag.replace(_L, "")
-        if tag in ("P1", "P2", "P3", "P4", "P5"):
-            num = el.find(_L + "Pnumber")
-            texts = [" ".join("".join(t.itertext()).split()) for t in el.findall(f"{_L}{tag}para/{_L}Text")]
-            out.append({"level": int(tag[1]), "number": ("".join(num.itertext()).strip() if num is not None else ""),
-                        "text": " ".join(x for x in texts if x)})
+    def add(owner, words: str, held: List[str]) -> None:
+        if owner is None or not words:
+            return                             # words outside every numbered part: verbatim's whole reading refuses
+        if owner in opened:
+            if owner not in after:
+                out.append({"level": out[owner]["level"], "number": "", "text": "", "after_its_parts": True})
+                if out[owner].get("quoted"):
+                    out[-1]["quoted"] = True
+                after[owner] = len(out) - 1
+            owner = after[owner]
+        out[owner]["text"] = " ".join(x for x in (out[owner]["text"], words) if x)
+        for h in held:
+            if h not in out[owner].setdefault("set_out_as", []):
+                out[owner]["set_out_as"].append(h)
+
+    def walk(el: ET.Element, owner, quoted: bool, held: List[str]) -> None:
         for child in el:
-            walk(child)
-    walk(group)
+            tag = child.tag.replace(_L, "") if isinstance(child.tag, str) else ""
+            if tag in _NUMBERED:
+                if owner is not None:
+                    opened.add(owner)
+                    after.pop(owner, None)
+                num = child.find(_L + "Pnumber")
+                out.append({"level": int(tag[1]), "number": ("".join(num.itertext()).strip() if num is not None else ""),
+                            "text": ""})
+                if quoted:
+                    out[-1]["quoted"] = True
+                walk(child, len(out) - 1, quoted, held)
+            elif tag == "Pnumber" or tag == "Tabular" or tag.endswith("}table"):
+                continue
+            elif tag in _WORDS or (tag == "Title" and quoted):
+                add(owner, " ".join("".join(child.itertext()).split()), held)
+            elif tag != "Title":
+                walk(child, owner, quoted or tag == "BlockAmendment",
+                     held + ([_SET_OUT_AS[tag]] if tag in _SET_OUT_AS else []))
+    walk(group, None, False, [])
     return out
 
 
@@ -108,7 +159,6 @@ _TAG = re.compile(r"""<(/?)((?:[A-Za-z_][\w.-]*:)?[A-Za-z_][\w.-]*)(\s(?:[^>"'/]
 _NOISE = re.compile(r"<!--.*?-->|<\?.*?\?>|<!DOCTYPE[^>]*>", re.S | re.I)
 _CDATA = re.compile(r"<!\[CDATA\[(.*?)\]\]>", re.S)
 _SET_ASIDE = ("Tabular", "table")
-_NUMBERED = ("P1", "P2", "P3", "P4", "P5")
 
 
 def _local(name: str) -> str:
@@ -149,36 +199,64 @@ def strict(shown: List[str], publisher: str, whole: bool = True) -> Dict[str, An
     return {"matches": True, "first_difference": None}
 
 
+def _group_span(s: str):
+    """W1970 (F01): the provision's own P1group in the raw answer, from its opening tag to the closing tag that closes
+    IT (a block amendment may quote a whole section, with a P1group of its own, inside it): (start, end), or None."""
+    opened = re.search(r"<(?:[\w.-]+:)?P1group\b", s)
+    if not opened:
+        return None
+    depth = 0
+    for m in _TAG.finditer(s, opened.start()):
+        if _local(m.group(2)) != "P1group":
+            continue
+        if m.group(1) == "/":
+            depth -= 1
+            if depth == 0:
+                return opened.start(), m.end()
+        elif m.group(4) != "/":
+            depth += 1
+    return None
+
+
 def second_reading(xml_text: str) -> List[Dict[str, Any]]:
     """The provision read a second way, from the raw answer by its tags: each numbered part (P1 to P5) in the order
-    its tag opens, its number (its own Pnumber) and its words (every Text it holds that no deeper numbered part holds,
-    a table set aside). Not through ElementTree, _lines or shown_text. Review 1 (M09): a part that holds words AFTER
-    one of its own numbered sub-parts (closing words after its limbs) is marked words_after_its_parts, because the
-    text shown gives a part's words before its sub-parts, so it would put those words in another place."""
+    its tag opens, its number (its own Pnumber) and its words (every Text or AppendText it holds that no deeper numbered
+    part holds, and inside a block amendment a quoted Title, a table set aside). Not through ElementTree, _lines or
+    shown_text. W1970 (F01): words that come after one of the part's own numbered sub-parts (closing words after its
+    limbs) are read as an entry of the part's level with no number, after those sub-parts (`after_its_parts`), where the
+    publisher puts them; words held in a list, a block of text or a block amendment are said to be set out so
+    (`set_out_as`), and a part quoted inside a block amendment is marked `quoted`, as the first reading marks them."""
     s = _NOISE.sub("", xml_text)
-    opened = re.search(r"<(?:[\w.-]+:)?P1group\b", s)
-    closed = re.search(r"</(?:[\w.-]+:)?P1group\s*>", s[opened.start():]) if opened else None
-    if not opened or not closed:
+    span = _group_span(s)
+    if span is None:
         raise PublisherRefused("the publisher's answer has no provision to read a second time", 200)
-    seg = s[opened.start():opened.start() + closed.end()]
+    seg = s[span[0]:span[1]]
     stack: List[str] = []
     owners: List[int] = []                     # the numbered parts open, innermost last (indexes into out)
     out: List[Dict[str, Any]] = []
     texts: Dict[int, List[str]] = {}
-    grab = None                                # (what, part, depth, start) while a Pnumber or a Text is read
+    grab = None                                # (what, part, depth, start, set out as) while a Pnumber or words are read
     parents: set = set()                       # the parts a numbered sub-part has opened inside, so far
+    after: Dict[int, int] = {}                 # a part -> its entry of words after its latest sub-part
     for m in _TAG.finditer(seg):
         closing, name, selfclosing = m.group(1) == "/", _local(m.group(2)), m.group(4) == "/"
         if not closing:
             if grab is None and name in _NUMBERED:
                 if owners:
                     parents.add(owners[-1])
+                    after.pop(owners[-1], None)
                 out.append({"level": int(name[1]), "number": "", "text": ""})
+                if "BlockAmendment" in stack:
+                    out[-1]["quoted"] = True
                 owners.append(len(out) - 1)
-            elif grab is None and name in ("Pnumber", "Text") and not selfclosing and owners and not any(
-                    a in _SET_ASIDE for a in stack):
-                if name == "Text" or (stack and stack[-1] in _NUMBERED):
-                    grab = (name, owners[-1], len(stack), m.end())
+            elif grab is None and (name in ("Pnumber",) + _WORDS or (name == "Title" and "BlockAmendment" in stack)) \
+                    and not selfclosing and owners and not any(a in _SET_ASIDE for a in stack):
+                if name != "Pnumber" or (stack and stack[-1] in _NUMBERED):
+                    held = []
+                    for a in stack:
+                        if a in _SET_OUT_AS and _SET_OUT_AS[a] not in held:
+                            held.append(_SET_OUT_AS[a])
+                    grab = (name, owners[-1], len(stack), m.end(), held)
             if not selfclosing:
                 stack.append(name)
             elif name in _NUMBERED and grab is None:
@@ -188,12 +266,21 @@ def second_reading(xml_text: str) -> List[Dict[str, Any]]:
             top = stack.pop()
             if grab is not None and len(stack) == grab[2] and top == grab[0]:
                 words = plain(seg[grab[3]:m.start()])
+                at = grab[1]
                 if grab[0] == "Pnumber":
-                    out[grab[1]]["number"] = words
+                    out[at]["number"] = words
                 elif words:
-                    texts.setdefault(grab[1], []).append(words)
-                    if grab[1] in parents:
-                        out[grab[1]]["words_after_its_parts"] = True
+                    if at in parents:
+                        if at not in after:
+                            out.append({"level": out[at]["level"], "number": "", "text": "", "after_its_parts": True})
+                            if out[at].get("quoted"):
+                                out[-1]["quoted"] = True
+                            after[at] = len(out) - 1
+                        at = after[at]
+                    texts.setdefault(at, []).append(words)
+                    for h in grab[4]:
+                        if h not in out[at].setdefault("set_out_as", []):
+                            out[at]["set_out_as"].append(h)
                 grab = None
             if top in _NUMBERED and grab is None and owners:
                 owners.pop()
@@ -204,10 +291,65 @@ def second_reading(xml_text: str) -> List[Dict[str, Any]]:
     return out
 
 
+#  W1970 (F01) - THE WHOLE READING: every tag that starts a new run of words leaves a space; inline mark-up leaves none
+_BLOCKS = ("P1group", "P1", "P2", "P3", "P4", "P5", "P1para", "P2para", "P3para", "P4para", "P5para", "Pnumber", "Text",
+           "AppendText", "Title", "Para", "ListItem", "UnorderedList", "OrderedList", "BlockText", "BlockAmendment", "P",
+           "Pblock", "PsubBlock", "Part", "Chapter", "Number", "Tabular", "table", "Figure", "Formula", "Image")
+
+
+def whole_words(xml_text: str) -> str:
+    """W1970 (F01) - the provision's words read a third way, whole: the raw answer's own P1group with its heading (the
+    group's own Title) and any table taken out, made plain (each block tag a space, inline mark-up nothing). Every part
+    shown, its number then its words, must be these words in this order with nothing left over, so a word held in a
+    shape neither part-by-part reading takes (outside every numbered part, or in an element neither reads) is a
+    difference, not a silent omission."""
+    s = _NOISE.sub("", xml_text)
+    span = _group_span(s)
+    if span is None:
+        return ""
+    seg = s[span[0]:span[1]]
+    keep: List[str] = []
+    at, stack, cut = 0, [], None               # cut: (the depth whose close ends what is taken out)
+    for m in _TAG.finditer(seg):
+        closing, name, selfclosing = m.group(1) == "/", _local(m.group(2)), m.group(4) == "/"
+        if not closing:
+            if cut is None and not selfclosing and (name in _SET_ASIDE or (name == "Title" and stack == ["P1group"])):
+                keep.append(seg[at:m.start()])
+                cut = len(stack)
+            if not selfclosing:
+                stack.append(name)
+            continue
+        while stack:
+            top = stack.pop()
+            if cut is not None and len(stack) == cut:
+                cut, at = None, m.end()
+                keep.append(" ")
+                break
+            if top == name:
+                break
+    if cut is None:
+        keep.append(seg[at:])
+    return plain("".join(keep), blocks=_BLOCKS)
+
+
+def cannot_read(xml_text: str):
+    """W1970 (F01) - what in the provision neither reading can show as words (a numbered list's display-made numbers, a
+    figure, a formula, an image), by its kind, or None."""
+    s = _NOISE.sub("", xml_text)
+    span = _group_span(s)
+    for m in _TAG.finditer(s[span[0]:span[1]] if span else ""):
+        if m.group(1) != "/" and _local(m.group(2)) in _CANNOT_READ:
+            return _CANNOT_READ[_local(m.group(2))]
+    return None
+
+
 def verbatim(parts: List[Dict[str, Any]], xml_text: str) -> Dict[str, Any]:
     """W1722 (FU-1885) - is each part about to be shown, its level, its number and its words, character for character
     the same part read the second way from the publisher's answer to this request? Says where the first difference
-    is, and says no more than it compared."""
+    is, and says no more than it compared. W1970 (F01): words after a part's own sub-parts are compared where the
+    publisher puts them (an entry of their own, after the sub-parts), and then the whole: every part shown, number and
+    words, must be the provision's words read whole a third way, in order, with nothing left over; a provision holding
+    what neither reading can show as words (`cannot_read`) is refused, saying what it holds."""
     try:
         second = second_reading(xml_text)
     except PublisherRefused:
@@ -215,6 +357,8 @@ def verbatim(parts: List[Dict[str, Any]], xml_text: str) -> Dict[str, Any]:
     diff = None
     if second is None:
         diff = "the publisher's answer could not be read a second time"
+    elif cannot_read(xml_text):
+        diff = f"the provision holds {cannot_read(xml_text)}, which this reading cannot show as words"
     elif len(second) != len(parts):
         diff = (f"the publisher's answer has {len(second)} numbered part(s) and {len(parts)} are about to be shown")
     else:
@@ -222,23 +366,32 @@ def verbatim(parts: List[Dict[str, Any]], xml_text: str) -> Dict[str, Any]:
             if (a.get("level"), " ".join(str(a.get("number") or "").split())) != (b["level"], b["number"]):
                 diff = f"part {i + 1} of {len(parts)} has another level or number than the publisher's"
                 break
+            if bool(a.get("after_its_parts")) != bool(b.get("after_its_parts")):
+                diff = (f"part {i + 1} of {len(parts)} puts words in another place than the publisher's, before or "
+                        f"after its own numbered sub-parts")
+                break
             got = strict([a.get("text") or ""], b["text"])
             if not got["matches"]:
                 diff = (f"part {i + 1} of {len(parts)} leaves out words the publisher's answer has in that part"
                         if got["first_difference"].startswith("the publisher's answer has words after") else
                         got["first_difference"].replace("part 1 of 1", f"part {i + 1} of {len(parts)}"))
                 break
-            if b.get("words_after_its_parts"):
-                diff = (f"part {i + 1} of {len(parts)} has words after its own numbered sub-parts, which the text "
-                        f"about to be shown would put before them")
-                break
+        if diff is None:
+            lines = [" ".join(x for x in (str(p.get("number") or ""), str(p.get("text") or "")) if x) for p in parts]
+            got = strict(lines, whole_words(xml_text))
+            where = re.match(r"part (\d+) of (\d+) differs .* at its character (\d+)", got["first_difference"] or "")
+            if not got["matches"]:
+                diff = (f"read whole, the provision has words that are not where line {where.group(1)} of "
+                        f"{where.group(2)} of the text about to be shown puts them (its character {where.group(3)})"
+                        if where else "the publisher's provision has words after the last part about to be shown")
     ok = diff is None
     return {"checked": True, "matches": ok, "first_difference": diff,
             "basis": ("an automated check by this platform: each part shown, its number and its words, was compared "
                       "character for character with the same part read a second time from the publisher's answer to "
                       "this request, by a separate reading of that answer's raw text (its mark-up taken away and its "
                       "whitespace made single spaces, as the shown words are; a table is set aside, as this answer "
-                      "says when there is one), and " + ("matches" if ok else f"DOES NOT MATCH ({diff})")
+                      "says when there is one), and the whole text shown with the provision's words read whole, and "
+                      + ("matches" if ok else f"DOES NOT MATCH ({diff})")
                       + ". It checks the copy, not the law")}
 
 
@@ -267,7 +420,9 @@ def parse(xml_text: str, section: str) -> Dict[str, Any]:
         root = ET.fromstring(xml_text)
     except ET.ParseError:
         raise PublisherRefused("the publisher's answer could not be read as a provision", 200) from None
-    groups = list(root.iter(_L + "P1group"))
+    #  W1970 (F01): a P1group quoted inside a block amendment is the amendment's words, not another provision
+    quoted = {id(q) for ba in root.iter(_L + "BlockAmendment") for q in ba.iter(_L + "P1group")}
+    groups = [g for g in root.iter(_L + "P1group") if id(g) not in quoted]
     if len(groups) != 1:
         raise PublisherRefused(f"the publisher returned {len(groups)} provisions where one was asked for", 200)
     g = groups[0]

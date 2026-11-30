@@ -32047,8 +32047,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1970",
       "note": "",
       "slot_source": "P5.17 and the plan's section 11.2 (no Quran text composed or typed in any file)",
       "tier": 3,
@@ -32057,7 +32057,11 @@
         "file": "scripts/quran_content_scan.py",
         "by": "W1819",
         "on": "2026-11-29"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Tracked files carry runs of Arabic script with vowel or Quranic marks that no reader has classified as Quran text or not\". Built in W1970 (found-row round F01, 2026-11-30): scripts/quran_content_scan.py puts every phrase of marked Arabic (marked by any vowel, Quranic or annotation mark of the Arabic block or extended-A: review 2 widened W1724's set, which missed runs marked only by maddah or hamza signs) in tracked files and files not yet added (the scan's own file read as typed, a UTF-16 file read, a file named in Arabic script a finding whose name is never printed), typed or built in code (chr(), map(chr, ...), String.fromCharCode, \\u and \\U escapes, letter names, numeric character references), in one class by how it came to be there, never by what it says: a verified-dataset quote (its bytes, whole words, in a licensed dataset file pinned by its sha256; none is pinned, as no dataset is in the tree yet), chr()-built test letters (in a test file, from code points passed to chr() or String.fromCharCode only, never an escape or a typed letter, plain abjad letters and the ordinary vowel marks only, touching no mark of another Arabic block), or unclassified, held for a scholar's reading in docs/ARABIC_RUNS_HELD.json by each phrase's sha256 and count (never its text, rendered by the scan); a new unclassified run fails the scan, and each held path is flagged by the command. The scan holds the list. The reading itself (scripture, a name or an interface word, and the scripture taken out or kept by a ruling) is a scholar's, not a tester's or an AI's: it is the row W1970 registers by title (\"The Arabic runs the content scan holds unclassified wait for a scholar's reading ...\"), owner-gated. This close says nothing of what any run is: no run was read, and none is called Quran text or not; the row's reading and the taking out of any scripture are not done here and are that row's ACCEPT. Held by test_w1970_every_marked_arabic_run_is_classified_without_calling_any_scripture_and_a_provisions_list_block_and_closing_words_are_shown (A1, A2).",
+      "closed_on": "2026-11-30"
     },
     {
       "id": "FU-2053",
@@ -32071,8 +32075,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.20",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1970",
       "note": "",
       "slot_source": "P5.20 clause 3: a quoted passage that differs from its publisher's text by one character is refused",
       "tier": 3,
@@ -32081,7 +32085,11 @@
         "file": "agentic_core/legal/statute.py",
         "by": "W1819",
         "on": "2026-11-29"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A statute provision whose words sit in a list, a block of text or closing words after its limbs is refused rather than shown, because the statute panel's reading takes only each part's own paragraph words and puts them before the part's limbs\". Built in W1970 (found-row round F01, 2026-11-30): agentic_core/legal/statute.py's first reading takes a part's words from every Text (and a block amendment's AppendText and quoted heading) it holds that no deeper part holds, in the publisher's order: words in a list, a block of text or a block amendment are shown in their place, said to be set out so (set_out_as), a quoted section's numbered parts marked quoted, and closing words after a part's limbs are shown after them (an entry of the part's level with no number, after_its_parts); the second reading reads the same shapes from the raw answer and agrees word for word, and the whole text shown is compared with the provision's words read whole a third way, so only what neither reading can show as words (a numbered list's display-made numbers, a figure, a formula, an image, words outside every part or in an element neither reads) is refused, saying what it holds and quoting nothing. The statute panel gives a numberless entry no \"()\", shows a quoted section's own number, and says when a line holds words the publisher sets out in a list, a block of text or a block amendment, beside the publisher, address and licence. test_w1722 plants each shape and sees it shown. Held by test_w1970_every_marked_arabic_run_is_classified_without_calling_any_scripture_and_a_provisions_list_block_and_closing_words_are_shown (B3, B4, B5).",
+      "closed_on": "2026-11-30"
     },
     {
       "id": "FU-2054",
@@ -34131,6 +34139,25 @@
       "closed_by": null,
       "note": "",
       "slot_source": "the vision item P6.4 (memorisation extras), built in its round W1908"
+    },
+    {
+      "id": "FU-2146",
+      "title": "The Arabic runs the content scan holds unclassified wait for a scholar's reading: whether each is Quran text, a name or an interface word",
+      "why": "Registered by W1970 (found-row round F01, 2026-11-30). scripts/quran_content_scan.py classifies each marked Arabic phrase in tracked files by how it came to be there (a quote byte-matched to a pinned licensed dataset, or chr()-built test letters of plain abjad letters) and holds the rest in docs/ARABIC_RUNS_HELD.json by sha256 and count, never its text: 105 phrase(s) in 38 file(s) on the tree this row was registered on (the scan's count, never printed), among them the archived documents and scripts, the vision ledgers (pinned, not edited) and other records, the register, the interface's language table, the religious domain's own code (read first: it is live) and the spine's older tests. A new one fails the scan. Which of the held runs is scripture is a scholar's to say; no tester or AI account classifies them, and the scan says nothing about what a run says. ACCEPT: a scholar engaged through the Owner's row on asking a scholar or a trusted institute reads each held path; scripture is taken out of the tree or, where a ruling keeps it (a pinned ledger, a quote of the licensed dataset once it is pinned), its file is named with the ruling; the held list is re-rendered from the scan after each change.",
+      "source": "W1970 (found-row round F01, the content scan's classes)",
+      "found": "2026-11-30",
+      "files": [
+        "docs/ARABIC_RUNS_HELD.json",
+        "scripts/quran_content_scan.py"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.17 and the plan's section 11.2 (no Quran text composed or typed in any file); the reading waits on the scholar the Owner's row on engaging one asks for",
+      "tier": 3
     }
   ],
   "routes": [

@@ -1,13 +1,13 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 527,
+  "tests_naming_a_page": 528,
   "of_them_driving_no_route": 109,
-  "seen": 337,
+  "seen": 338,
   "source": 62,
   "unclassified": 128,
   "overridden": 1,
-  "scan_only_seen_claims": 335,
+  "scan_only_seen_claims": 336,
   "held_by_render": 4,
   "pages": 182,
   "rendered_test_files": 208,
@@ -532,11 +532,11 @@
    "testids_exercised": 0
   },
   "apps/workstation-superapp/src/components/StatutePanel.tsx": {
-   "tests": 6,
-   "seen": 5,
+   "tests": 7,
+   "seen": 6,
    "source": 0,
    "unclassified": 1,
-   "driving_a_route": 6,
+   "driving_a_route": 7,
    "rendered_tests": 1,
    "testids": 12,
    "testids_exercised": 9
@@ -5672,6 +5672,16 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx"
+   ]
+  },
+  "test_w1970_every_marked_arabic_run_is_classified_without_calling_any_scripture_and_a_provisions_list_block_and_closing_words_are_shown": {
+   "pages": [
+    "apps/workstation-superapp/src/components/StatutePanel.tsx"
+   ],
+   "drives_route": true,
+   "kind": "seen",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/StatutePanel.test.tsx"
    ]
   },
   "test_w423_domainshub_tool_counts_match_what_is_wired": {

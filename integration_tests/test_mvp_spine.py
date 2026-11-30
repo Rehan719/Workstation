@@ -132239,26 +132239,27 @@ def test_w1722_a_quoted_provision_that_differs_by_one_character_is_refused_and_e
                                                                        '<Emphasis Note="a > b">marked up</Emphasis>'))):
         o = _st.parse(text, "7")
         assert _st.verbatim(o["parts"], text)["matches"] is True, name
-    #  review 1: closing words after a part's own limbs are shown by the first reading BEFORE the limbs, so the copy
-    #  would put the publisher's words in another place - refused, saying so, and quoting nothing
+    #  review 1: closing words after a part's own limbs were shown by the first reading BEFORE the limbs, and refused.
+    #  CHANGED ON PURPOSE (W1970, found-row round F01, 2026-11-30): both readings now put closing words after the limbs
+    #  (an entry of the part's level with no number) and take a list's words in their place, so each is SHOWN, the
+    #  readings agreeing; test_w1970 holds every shape, the faults that put them elsewhere, and what is still refused
     closing = sample.replace("</P3>\n              </P2para>", "</P3><Text>closing words.</Text>\n              </P2para>")
     cv = _st.verbatim(_st.parse(closing, "7")["parts"], closing)
-    assert cv["matches"] is False and "has words after its own numbered sub-parts" in cv["first_difference"], cv
-    assert "closing" not in cv["first_difference"], cv
+    assert cv["matches"] is True and _st.parse(closing, "7")["parts"][-1].get("after_its_parts") is True, cv
     _Client.answer = _Resp(200, closing)
     cr = client.get("/api/v1/law/statute/ukpga/2099/1/section/7")
-    assert cr.status_code == 502 and "WORDS-" not in cr.text and "closing" not in cr.text, cr.text[:300]
+    assert cr.status_code == 200 and "closing words." in json.dumps(cr.json()["parts"]), cr.text[:300]
     _Client.answer = _Resp(200, sample)
-    #  and a word the first reading would not show (in a list it drops) is a difference, not a silent omission
+    #  and a word in a list is shown in its place, not dropped (W1970: before, a difference and refused)
     listed = sample.replace("<P2para><Text>WORDS-ONE", "<P2para><UnorderedList><ListItem><Para><Text>a listed word"
                                                        "</Text></Para></ListItem></UnorderedList><Text>WORDS-ONE")
     lv = _st.verbatim(_st.parse(listed, "7")["parts"], listed)
-    assert lv["matches"] is False and lv["first_difference"].startswith("part 2 of 5 "), lv
-    #  and words left out after a part's own words are said with the part's number (review 1)
+    assert lv["matches"] is True and _st.parse(listed, "7")["parts"][1]["text"].startswith("a listed word"), lv
+    #  and words after a part's own words, in a list, are shown after them
     tail = sample.replace("then a comma.</Text></P2para>", "then a comma.</Text><UnorderedList><ListItem><Para><Text>"
                                                            "a listed word</Text></Para></ListItem></UnorderedList></P2para>")
     tv = _st.verbatim(_st.parse(tail, "7")["parts"], tail)
-    assert tv["matches"] is False and tv["first_difference"].startswith("part 2 of 5 leaves out words"), tv
+    assert tv["matches"] is True and _st.parse(tail, "7")["parts"][1]["text"].endswith("a listed word"), tv
 
     #  3. A TABLE IS STILL SHOWN AROUND, with not_shown said (set aside in both readings)
     tabled = sample.replace("<P2para><Text>WORDS-ONE", '<P2para><Tabular><table xmlns="http://www.w3.org/1999/xhtml">'
@@ -132372,7 +132373,9 @@ def test_w1722_a_quoted_provision_that_differs_by_one_character_is_refused_and_e
     fu1081 = by("The terms on which a published commentary may be shown have not been read for any work")
     assert len(fu1081) == 1 and fu1081[0]["status"] == "open", "FU-1081 is held, not closed"
     lim = by("A statute provision whose words sit in a list, a block of text or closing words after its limbs is refused")
-    assert len(lim) == 1 and lim[0]["status"] == "open" and lim[0]["slot"] == "P5.20", "the first reading's limits row"
+    #  CHANGED ON PURPOSE (W1970, found-row round F01, 2026-11-30): the first reading's limits row closes by W1970
+    assert len(lim) == 1 and (lim[0]["status"] == "open" or lim[0].get("closed_by") == "W1970") and (
+        lim[0]["slot"] == "P5.20"), "the first reading's limits row"
 
 
 def test_w1724_the_public_repository_holds_none_of_the_quran_foundations_content_and_no_model_or_store_receives_it(
@@ -132524,8 +132527,11 @@ def test_w1724_the_public_repository_holds_none_of_the_quran_foundations_content
                   "Tracked files carry runs of Arabic script with vowel or Quranic marks"):
         rows = by(start)
         #  CHANGED ON PURPOSE (W1729, merged round M14, 2026-11-29): the dormant code's row is closed by W1729 (W1772)
+        #  CHANGED ON PURPOSE (W1970, found-row round F01, 2026-11-30): the marked runs' row is closed by W1970 (the
+        #  scan classifies and holds them; the scholar's reading is W1970's row, test_w1970 holds both)
         assert len(rows) == 1 and (rows[0]["status"] == "open" or (
-            start.startswith("Dormant") and rows[0].get("closed_by") == "W1729")) and "W1724" in rows[0]["source"], start
+            start.startswith("Dormant") and rows[0].get("closed_by") == "W1729") or (
+            start.startswith("Tracked") and rows[0].get("closed_by") == "W1970")) and "W1724" in rows[0]["source"], start
 
 
 def test_w1807_guidance_and_one_judgment_are_shown_word_for_word_from_their_publishers_and_nothing_indexes_judgments(
@@ -152678,3 +152684,298 @@ def test_w1908_the_memorisation_extras_count_only_own_reviews_loop_only_where_pe
                         ("POST", f"{X}/plan/{{uid}}/import")], mine
     finally:
         client.app.dependency_overrides.pop(_ac.get_current_user, None)
+
+
+def test_w1970_every_marked_arabic_run_is_classified_without_calling_any_scripture_and_a_provisions_list_block_and_closing_words_are_shown(
+        client, monkeypatch, tmp_path):
+    """W1970 (found-row round F01, M09's two finds; two reviews). Held here:
+    A. THE ARABIC RUNS (the row titled "Tracked files carry runs of Arabic script with vowel or Quranic marks ..."):
+       1. over the tree, every phrase of marked Arabic, typed or built in code (chr(), String.fromCharCode, \\u
+          escapes), is in one class: a verified-dataset quote (its bytes, whole words, in a licensed dataset file
+          pinned by its sha256: none is pinned yet), chr()-built test letters (in a test file, plain abjad letters and
+          the ordinary vowel marks only), or unclassified, held for a scholar's reading in docs/ARABIC_RUNS_HELD.json
+          by each phrase's sha256 and count (never its text); no run is new, and the held list is exactly the scan's;
+       2. in a temporary tree, each class is reached by what it is planted as (a dataset quote, one mark changed in
+          it, a pin that no longer matches, test letters, the same letters built in product code, a Quranic mark in a
+          test file, a held run and a second copy of it), and the scan's command fails on a new run, flags each held
+          path and prints no Arabic; nothing here or in the scan decides that a run is or is not Quran text;
+    B. THE STATUTE PANEL (the row titled "A statute provision whose words sit in a list, a block of text ..."):
+       3. through GET /api/v1/law/statute/..., the network replaced by made-up provisions in the publisher's shape,
+          words in a list, a block of text, a block amendment (a quoted section and its closing words) and closing
+          words after a part's limbs are each shown where the publisher puts them, with the publisher, the address
+          and the licence, both readings agreeing and the whole text read whole agreeing;
+       4. only what neither reading can show as words is refused (a numbered list's display-made numbers, a formula,
+          words outside every part, words in an element neither reads), with the route's sentence and no words; a
+          first reading that puts closing words before the limbs, or drops a list's words, is refused;
+       5. the panel gives a numberless entry no "()" and says what the publisher set the words out as;
+    C. the two rows open or closed by W1970 (by title), and the scholar's row the round registers, open and waiting."""
+    import asyncio
+    import contextlib
+    import hashlib
+    import io
+    import json
+    import pathlib
+    import re
+    import sys
+    import httpx
+    import agentic_core.api.law as _law
+    from agentic_core.legal import statute as _st
+    root = pathlib.Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "scripts"))
+    import quran_content_scan as _qs
+    arabic = re.compile("[" + chr(0x600) + "-" + chr(0x6FF) + chr(0x750) + "-" + chr(0x77F) + chr(0x8A0) + "-"
+                        + chr(0x8FF) + chr(0xFB50) + "-" + chr(0xFDFF) + chr(0xFE70) + "-" + chr(0xFEFF) + "]")
+
+    #  A1. THE TREE: every marked run classified, none new, the held list exactly the scan's
+    res = _qs.scan(root)
+    assert res["findings"] == [] and res["arabic_new"] == {}, res["arabic_new"]
+    assert set(res["arabic_marked_runs"]) <= set(res["arabic_classes"]), "a marked run is in no class"
+    assert set().union(*[set(v) for v in res["arabic_classes"].values()]) <= set(_qs.CLASSES)
+    held_raw = (root / _qs.HELD).read_text(encoding="utf-8")
+    assert held_raw == _qs.held_document(res), "the held list is not the scan's: re-render it (and say why)"
+    held = json.loads(held_raw)
+    assert not arabic.search(held_raw) and all(re.fullmatch(r"[0-9a-f]{64}", k) for v in held["paths"].values()
+                                               for k in v["runs"]), "the held list carries text"
+    assert "Nothing here says a run is or is not Quran text" in held["about"] and "scholar" in held["about"]
+    assert _qs.DATASET_PINS == {} and not any(v.get("dataset") or v.get("dataset quote")
+                                              for v in res["arabic_classes"].values()), "a dataset is claimed"
+    reg = json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))
+    assert any(r["id"] == _qs.DATASET_ROW for r in reg["rows"]), "the dataset's licence row is not in the register"
+    assert not arabic.search((root / "scripts/quran_content_scan.py").read_text(encoding="utf-8"))
+    assert "scripts/quran_content_scan.py" not in res["arabic_classes"], "the scan classifies its own patterns"
+
+    #  A2. EACH CLASS, PLANTED (made-up abjad letters built here with chr(); no scripture is typed or built)
+    fatha, kasra, sukun = chr(0x64E), chr(0x650), chr(0x652)
+    one = chr(0x627) + fatha + chr(0x628) + sukun + " " + chr(0x62C) + kasra + chr(0x62F)
+    other = chr(0x647) + fatha + chr(0x648) + chr(0x632) + sukun
+    third = chr(0x62D) + kasra + chr(0x637) + chr(0x64A)                     # in no planted dataset
+    planted = tmp_path / "planted"
+    for rel, text in {
+        "data/ds.txt": one + "\n" + other + "\n",                    # the "dataset", pinned below
+        "docs/quote.md": "a quote: " + one + ".\n",
+        "docs/changed.md": "a changed mark: " + one.replace(kasra, fatha) + "\n",
+        "docs/part.md": "a part of a word: " + one[:-1] + "\n",
+        "integration_tests/test_x.py": "a = chr(0x628) + chr(0x64e) + chr(0x62a)\n",
+        "agentic_core/x.py": "a = chr(0x628) + chr(0x64e) + chr(0x62a)\n",
+        "integration_tests/test_y.py": "a = " + " + ".join("chr(%#x)" % c for c in (0x628, 0x6D6)) + "\n",
+        "data/typed.txt": third + " and " + third + "\n",
+        "data/ds_old.txt": other + "\n",
+    }.items():
+        (planted / rel).parent.mkdir(parents=True, exist_ok=True)
+        (planted / rel).write_text(text, encoding="utf-8")
+    pins = {"data/ds.txt": hashlib.sha256((planted / "data/ds.txt").read_bytes()).hexdigest(),
+            "data/ds_old.txt": "0" * 64}
+    files = sorted(str(p.relative_to(planted)) for p in planted.rglob("*") if p.is_file())
+    got = _qs.scan(planted, files=files, allowed={}, dataset=pins,
+                   held={"data/typed.txt": {_qs.run_id(third): 1}})
+    cls = got["arabic_classes"]
+    assert cls["data/ds.txt"] == {"dataset": 2}, cls
+    assert cls["docs/quote.md"] == {"dataset quote": 1}, cls
+    assert cls["docs/changed.md"] == {"new": 1} and cls["docs/part.md"] == {"new": 1}, cls
+    assert cls["integration_tests/test_x.py"] == {"test letters": 1}, cls
+    assert cls["agentic_core/x.py"] == {"new": 1}, ("letters built in product code are not test letters", cls)
+    assert cls["integration_tests/test_y.py"] == {"new": 1}, ("a Quranic mark is never a test letter", cls)
+    assert cls["data/typed.txt"] == {"held": 1, "new": 1}, ("a second copy of a held run is new", cls)
+    assert cls["data/ds_old.txt"] == {"dataset quote": 1}, cls           # its pin fails, so it is not the dataset ...
+    assert "data/ds_old.txt" not in [k for k, v in cls.items() if v.get("dataset")]
+    alone = _qs.scan(planted, files=["data/ds_old.txt"], allowed={}, dataset={"data/ds_old.txt": "0" * 64}, held={})
+    assert alone["arabic_classes"]["data/ds_old.txt"] == {"new": 1}, alone   # ... and alone it quotes nothing
+    assert set(got["arabic_new"]) == {"docs/changed.md", "docs/part.md", "agentic_core/x.py",
+                                      "integration_tests/test_y.py", "data/typed.txt"}, got["arabic_new"]
+    #  review 1: test letters come only from code points passed to chr() or String.fromCharCode in a test file, plain
+    #  letters only: an escape (a JSON capture's encoding), a typed letter with built marks, or a built run touching an
+    #  extended Quranic mark is unclassified; a letter by its name, a numeric reference or map(chr, ...) is read
+    bs, cps = "\\", (0x628, 0x64E, 0x62A)
+    more = {
+        "integration_tests/fixtures/cap.json": '{"x": "' + "".join(bs + "u%04x" % c for c in cps) + '"}\n',
+        "integration_tests/test_esc.py": 'a = "' + "".join(bs + "u%04x" % c for c in cps) + '"\n',
+        "integration_tests/test_typed.py": "a = '" + chr(0x628) + "' + " + "chr(%#x)" % 0x64E + "\n",
+        "integration_tests/test_ext.py": "a = " + " + ".join("chr(%#x)" % c for c in (0x628, 0x64E, 0x8F0, 0x62A)) + "\n",
+        "docs/ent.html": "<p>" + "".join("&#x%x;" % c for c in cps) + "</p>\n",
+        "integration_tests/test_named.py": "a = '" + bs + "N{ARABIC LETTER BEH}" + bs + "N{ARABIC FATHA}'\n",
+        "integration_tests/test_map.py": "a = ''.join(map(chr, [%s]))\n" % ", ".join("%#x" % c for c in cps),
+    }
+    for rel, text in more.items():
+        (tmp_path / "more" / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / "more" / rel).write_text(text, encoding="utf-8")
+    seen = _qs.scan(tmp_path / "more", files=sorted(more), allowed={}, dataset={}, held={})["arabic_classes"]
+    assert seen == {**{rel: {"new": 1} for rel in more}, "integration_tests/test_map.py": {"test letters": 1}}, seen
+    #  review 2: a run whose only marks are maddah or hamza signs is marked (W1724's set counted it nowhere); a run
+    #  typed into the scan's own file is read, not skipped; a UTF-16 file is read; a file named in Arabic script is a
+    #  finding, and neither the command nor the held list prints its name's Arabic; a file not yet added is scanned
+    #  (the maddah and hamza are computed, chr(0x652 + 1), so this spine's own text holds no run with them)
+    madd = chr(0x62B) + chr(0x632) + chr(0x652 + 1) + " " + chr(0x62E) + chr(0x630) + chr(0x652 + 2)
+    named = "docs/" + chr(0x62B) + chr(0x632) + ".md"
+    ext = chr(0x89F + 1) + chr(0x64E) + chr(0x8A1)       # an extended-A letter with a fatha (computed, as above)
+    r2 = {"docs/madd.md": "made-up letters: " + madd + "\n", "docs/ext.md": "made-up letters: " + ext + "\n", "scripts/quran_content_scan.py": "x = '" + other + "'\n",
+          named: "a run: " + other + "\n"}
+    for rel, text in r2.items():
+        (tmp_path / "r2" / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / "r2" / rel).write_text(text, encoding="utf-8")
+    (tmp_path / "r2" / "docs/wide.txt").write_bytes(("a run: " + other + "\n").encode("utf-16"))
+    g2 = _qs.scan(tmp_path / "r2", files=sorted(list(r2) + ["docs/wide.txt"]), allowed={}, dataset={}, held={})
+    assert g2["arabic_classes"] == {rel: {"new": 1} for rel in list(r2) + ["docs/wide.txt"]}, g2["arabic_classes"]
+    assert [f["kind"] for f in g2["findings"]] == ["a file name in Arabic script (not printed)"], g2["findings"]
+    assert not arabic.search(_qs.held_document(g2)) and "docs/??.md" in _qs.held_document(g2)
+    monkeypatch.setattr(_qs, "scan", lambda *a, **k: g2)
+    said = io.StringIO()
+    with contextlib.redirect_stdout(said):
+        rc = _qs.main([])
+    monkeypatch.undo()
+    assert rc == 1 and "FOUND: docs/??.md - a file name in Arabic script" in said.getvalue(), said.getvalue()
+    assert not arabic.search(said.getvalue()), "the command printed a file name's Arabic"
+    import subprocess
+    (tmp_path / "r3").mkdir()
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path / "r3", check=True, timeout=60)
+    (tmp_path / "r3" / "kept.md").write_text("added\n", encoding="utf-8")
+    subprocess.run(["git", "add", "kept.md"], cwd=tmp_path / "r3", check=True, timeout=60)
+    (tmp_path / "r3" / "new.md").write_text("not yet added\n", encoding="utf-8")
+    assert "new.md" in _qs.tracked(tmp_path / "r3"), "a file not yet added is not scanned"
+    nothing = _qs.scan(planted, files=files, allowed={}, dataset={}, held={})
+    assert all("dataset" not in c and "dataset quote" not in c for c in nothing["arabic_classes"].values())
+    #  the command: a new run fails it, each held path is flagged, and nothing it prints is Arabic
+    monkeypatch.setattr(_qs, "scan", lambda *a, **k: got)
+    said = io.StringIO()
+    with contextlib.redirect_stdout(said):
+        rc = _qs.main([])
+    out = said.getvalue()
+    assert rc == 1 and "NEW unclassified Arabic run" in out and "FOUND: agentic_core/x.py" in out, out
+    assert "HELD for a scholar's reading: data/typed.txt" in out and not arabic.search(out), out
+    clean = {**got, "arabic_new": {}}
+    monkeypatch.setattr(_qs, "scan", lambda *a, **k: clean)
+    said = io.StringIO()
+    with contextlib.redirect_stdout(said):
+        assert _qs.main([]) == 0
+    monkeypatch.undo()
+
+    #  B3. THE STATUTE PANEL, the network replaced
+    sample = (root / "integration_tests/fixtures/statute_sample_a.xml").read_text(encoding="utf-8")
+
+    class _Resp:
+        def __init__(self, status, text, host="www.legislation.gov.uk"):
+            self.status_code, self.text, self.url = status, text, httpx.URL(f"https://{host}/x")
+
+    class _Client:
+        answer = _Resp(200, sample)
+
+        def __init__(self, *a, **k):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *a):
+            return False
+
+        async def get(self, url):
+            return type(self).answer
+    monkeypatch.setattr(_st.httpx, "AsyncClient", _Client)
+
+    async def _no_model(*a, **k):
+        raise AssertionError("a model was called to show a provision")
+    monkeypatch.setattr(_law, "ai_text", _no_model)
+    url = "/api/v1/law/statute/ukpga/2099/1/section/7"
+    limb = "</P3>\n              </P2para>"
+    shapes = {
+        "closing words after the limbs": (sample.replace(limb, "</P3><Text>W1970-CLOSING words.</Text>\n"
+                                                               "              </P2para>"),
+                                          ["WORDS-B", "W1970-CLOSING"]),
+        "a list before a part's words": (sample.replace("<P2para><Text>WORDS-ONE", "<P2para><UnorderedList><ListItem>"
+                                                        "<Para><Text>W1970-LISTED one</Text></Para></ListItem><ListItem>"
+                                                        "<Para><Text>W1970-LISTED two</Text></Para></ListItem>"
+                                                        "</UnorderedList><Text>WORDS-ONE"),
+                                         ["W1970-LISTED one", "W1970-LISTED two", "WORDS-ONE"]),
+        "a list after a part's words": (sample.replace("then a comma.</Text></P2para>", "then a comma.</Text>"
+                                                       "<UnorderedList><ListItem><Para><Text>W1970-TAIL item</Text>"
+                                                       "</Para></ListItem></UnorderedList></P2para>"),
+                                        ["WORDS-ONE", "W1970-TAIL", "WORDS-TWO"]),
+        "a block of text": (sample.replace("WORDS-A the first limb, or</Text>", "WORDS-A the first limb, or</Text>"
+                                           "<BlockText><Para><Text>W1970-BLOCK words</Text></Para></BlockText>"),
+                            ["WORDS-A", "W1970-BLOCK", "WORDS-B"]),
+        "a block amendment": (sample.replace("WORDS-B the second limb.</Text>", "WORDS-B substitute—</Text>"
+                                             "<BlockAmendment><P1group><Title>W1970-QUOTED heading</Title><P1>"
+                                             "<Pnumber>9</Pnumber><P1para><Text>W1970-QUOTED nine</Text></P1para></P1>"
+                                             "</P1group></BlockAmendment><AppendText>W1970-APPENDED.</AppendText>"),
+                              ["WORDS-B", "W1970-QUOTED heading", "W1970-QUOTED nine", "W1970-APPENDED"]),
+    }
+    for name, (text, order) in shapes.items():
+        _Client.answer = _Resp(200, text)
+        r = client.get(url)
+        assert r.status_code == 200, (name, r.status_code, r.text[:300])
+        d = r.json()
+        assert d["fidelity"]["matches"] is True and d["fidelity"]["first_difference"] is None, (name, d["fidelity"])
+        assert (d["publisher"], d["licence"]) == (_st.PUBLISHER, _st.LICENCE) and d["address"].endswith("/section/7")
+        whole = _st.shown_text(d["parts"])
+        at = [whole.find(w) for w in order]
+        assert -1 not in at and at == sorted(at), (name, "the words are not where the publisher puts them", at)
+        assert _st.second_reading(text) == d["parts"] == _st.parse(text, "7")["parts"], name
+        assert _st.strict([whole], _st.whole_words(text))["matches"] is True, name
+        body = json.dumps(d)
+        assert all(w in body for w in order), name
+    closing = shapes["closing words after the limbs"][0]
+    last = _st.parse(closing, "7")["parts"][-1]
+    assert last == {"level": 2, "number": "", "text": "W1970-CLOSING words.", "after_its_parts": True}, last
+    listed = _st.parse(shapes["a list before a part's words"][0], "7")["parts"][1]
+    assert listed["set_out_as"] == ["a list"] and listed["number"] == "1", listed
+    quoted = [p for p in _st.parse(shapes["a block amendment"][0], "7")["parts"] if p.get("quoted")]
+    assert [q["number"] for q in quoted] == ["9"] and "a block amendment (quoted words)" in quoted[0]["set_out_as"]
+    assert len(list(_st.ET.fromstring(shapes["a block amendment"][0]).iter(_st._L + "P1group"))) == 2
+
+    #  B4. ONLY WHAT CANNOT BE READ IS REFUSED, saying so and quoting nothing
+    refused = {
+        "a numbered list": sample.replace("<P2para><Text>WORDS-ONE", "<P2para><OrderedList><ListItem><Para><Text>"
+                                          "W1970-NUMBERED</Text></Para></ListItem></OrderedList><Text>WORDS-ONE"),
+        "a formula": sample.replace("then a comma.</Text>", "then a comma.</Text><Formula>W1970-FORMULA</Formula>"),
+        "words outside every part": sample.replace("<Title>A made-up heading.</Title>", "<Title>A made-up heading."
+                                                   "</Title><Para><Text>W1970-STRAY words</Text></Para>"),
+        "words in an element neither reads": sample.replace("then a comma.</Text>", "then a comma.</Text>"
+                                                            "<W1970Strange>W1970-UNREAD words</W1970Strange>"),
+    }
+    for name, text in refused.items():
+        _Client.answer = _Resp(200, text)
+        r = client.get(url)
+        assert r.status_code == 502, (name, r.status_code, r.text[:300])
+        assert "is not the publisher's text read a second time" in r.text and "Nothing was composed" in r.text, name
+        assert "W1970-" not in r.text and "WORDS-" not in r.text, ("the refusal shows text", name, r.text[:300])
+    assert "numbered list" in _st.verbatim(_st.parse(refused["a numbered list"], "7")["parts"],
+                                           refused["a numbered list"])["first_difference"]
+    real_lines = _st._lines
+
+    def _closing_first(group):                       # the old first reading: closing words before the limbs
+        parts = [dict(p) for p in real_lines(group)]
+        tail = [p for p in parts if p.get("after_its_parts")]
+        rest = [p for p in parts if not p.get("after_its_parts")]
+        rest[2]["text"] = rest[2]["text"] + " " + tail[0]["text"]
+        return rest
+
+    def _list_dropped(group):
+        return [{**p, "text": p["text"].replace("W1970-LISTED one ", "")} for p in real_lines(group)]
+    for name, fault, text in (("closing words put before the limbs", _closing_first, closing),
+                              ("a list's words dropped", _list_dropped, shapes["a list before a part's words"][0])):
+        monkeypatch.setattr(_st, "_lines", fault)
+        _Client.answer = _Resp(200, text)
+        r = client.get(url)
+        assert r.status_code == 502 and "W1970-" not in r.text, (name, r.status_code, r.text[:300])
+    monkeypatch.setattr(_st, "_lines", real_lines)
+    _Client.answer = _Resp(200, sample)
+    ok = client.get(url)
+    assert ok.status_code == 200 and ok.json()["fidelity"]["matches"] is True, ok.text[:300]
+
+    #  B5. THE PANEL
+    panel = (root / "apps/workstation-superapp/src/components/StatutePanel.tsx").read_text(encoding="utf-8")
+    assert "{p.level > 1 && p.number && <span" in panel, "a numberless entry would show ()"
+    assert "this line holds words the publisher sets out in {p.set_out_as.join(', ')}" in panel
+    assert "after_its_parts?: boolean" in panel and "quoted?: boolean" in panel
+    assert "{p.level === 1 && p.quoted && p.number && <span" in panel and "|| (p.quoted && p.number))" in panel, \
+        "a quoted section's own number is not shown"
+
+    #  C. THE ROWS (found by title)
+    items = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+    by = lambda start: [r for r in items if r.get("title", "").startswith(start)]
+    for start in ("Tracked files carry runs of Arabic script with vowel or Quranic marks",
+                  "A statute provision whose words sit in a list, a block of text or closing words after its limbs"):
+        rows = by(start)
+        assert len(rows) == 1 and (rows[0]["status"] == "open" or rows[0].get("closed_by") == "W1970"), start
+    scholar = by("The Arabic runs the content scan holds unclassified wait for a scholar's reading")
+    assert len(scholar) == 1 and scholar[0]["status"] == "open" and scholar[0]["owner_gated"] is True, scholar
+    assert _qs.HELD in scholar[0]["files"] and "W1970" in scholar[0]["source"], scholar

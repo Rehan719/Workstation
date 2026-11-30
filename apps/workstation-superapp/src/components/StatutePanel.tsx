@@ -5,7 +5,10 @@ import UrgentRoutes, { UrgentRoute } from './UrgentRoutes';   // W1166 (P5.11 cl
 
 //  W724 (P5.20 clauses 1, 3 and 6) - ONE PROVISION OF AN ACT, WORD FOR WORD, FROM ITS PUBLISHER, and where
 //  regulated and free help is. Nothing here is composed by a model and nothing is fetched until asked for.
-type Part = { level: number; number: string; text: string };
+//  W1970 (F01): closing words after a part's limbs come as an entry with no number (after_its_parts); words set out
+//  in a list, a block of text or a block amendment say so (set_out_as). Review 1: a quoted section's own number is
+//  shown (quoted), and the note says the line HOLDS such words, since a line may hold others too
+type Part = { level: number; number: string; text: string; after_its_parts?: boolean; set_out_as?: string[]; quoted?: boolean };
 type Provision = {
   act: string | null; heading: string | null; section: string; parts: Part[];
   version_dated: string | null; extent: string | null; changes_basis: string;
@@ -72,9 +75,10 @@ const StatutePanel: React.FC = () => {
         <div data-testid="law-statute-text" className="p-3 rounded-xl bg-slate-950 border border-slate-900">
           <p className="text-[12px] text-white font-bold">{got.act ?? 'title not given by the publisher'} — section {got.section}{got.heading ? `: ${got.heading}` : ''}</p>
           <div className="mt-2 space-y-1">
-            {got.parts.filter(p => p.text || p.level > 1).map((p, i) => (
+            {got.parts.filter(p => p.text || p.level > 1 || (p.quoted && p.number)).map((p, i) => (
               <p key={i} className="text-[12px] text-slate-200 leading-relaxed" style={{ marginLeft: `${Math.max(0, p.level - 2) * 18}px` }}>
-                {p.level > 1 && <span className="text-slate-500">({p.number}) </span>}{p.text}
+                {p.level > 1 && p.number && <span className="text-slate-500">({p.number}) </span>}{p.level === 1 && p.quoted && p.number && <span className="text-slate-500">{p.number} </span>}{p.text}
+                {p.set_out_as?.length ? <span className="text-slate-500"> (this line holds words the publisher sets out in {p.set_out_as.join(', ')})</span> : null}
               </p>
             ))}
           </div>
