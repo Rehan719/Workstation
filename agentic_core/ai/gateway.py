@@ -748,16 +748,21 @@ class ModelGateway:
         from agentic_core.religious_domain.composed_text import ArabicStreamFilter, arabic_script_requested
         _keep = arabic_script_requested(language)
         _flt = ArabicStreamFilter()
-        async for ev in self._stream_meta_inner(prompt, agent=agent, owner_id=owner_id, augment=augment,
-                                                user_text=user_text, language=language,
-                                                prefer_external=prefer_external, data_class=data_class,
-                                                recall=recall):
-            if "token" in ev and not _keep:
-                _t = _flt.feed(ev["token"])
-                if _t:
-                    yield {"token": _t}
-                continue
-            yield ev
+        _inner = self._stream_meta_inner(prompt, agent=agent, owner_id=owner_id, augment=augment,
+                                         user_text=user_text, language=language,
+                                         prefer_external=prefer_external, data_class=data_class, recall=recall)
+        try:
+            async for ev in _inner:
+                if "token" in ev and not _keep:
+                    _t = _flt.feed(ev["token"])
+                    if _t:
+                        yield {"token": _t}
+                    continue
+                yield ev
+        finally:
+            #  W1762 (P3.30) - a consumer that closes this stream closes the attempt under it NOW, so the attempt
+            #  records how it ended; a stream read to its end is closed already, and this does nothing
+            await _inner.aclose()
 
     async def _stream_meta_inner(self, prompt: str, agent: str = "assistant",
                                  owner_id: str | None = None, augment: bool = _RECALL_OFF,
@@ -863,6 +868,19 @@ class ModelGateway:
             except Exception:
                 pass
 
+        def _ended1762(served_by: str, is_external: bool, t0: float, exc: BaseException) -> None:
+            """W1762 (P3.30) - an attempt the caller closed (GeneratorExit) or whose task was cancelled: recorded and
+            spent as a finished one, with no count where its server reported none; it is neither a success nor a
+            failure of the model, so neither the immune sensor nor the breaker hears it. The caller re-raises."""
+            try:
+                from agentic_core.api.operational_excellence import record_outcome
+                record_outcome("model_attempt", f"stream:{agent}", served_by=served_by, is_external=is_external,
+                               duration_ms=int((time.perf_counter() - t0) * 1000), success=False, tokens=None,
+                               ended="cancelled" if isinstance(exc, asyncio.CancelledError) else
+                               "closed by the caller")
+            except Exception:
+                pass
+
         _NOTICE = "\n[POLICY VIOLATION] The generated response was blocked by safety guardrails."
 
         #  W899 (FU-610) - what each external check decided, for the terminal frame. A refused provider is skipped
@@ -913,6 +931,7 @@ class ModelGateway:
         if (os.getenv("AI_DISABLE_LOCAL", "").lower() not in ("1", "true", "yes")
                 and not self_healer.is_open("ollama")):
             _t0 = time.perf_counter()
+            _rec1762 = False          # W1762 - whether this attempt's outcome is recorded already
             try:
                 full = ""
                 _count = None     # W741 (S18.1) - the zero-length CountedText the stream ends with, if any
@@ -928,6 +947,7 @@ class ModelGateway:
                 if full.strip():
                     self_healer.record_success("ollama")
                     _record("ollama", False, _t0, True, tokens=_mt)
+                    _rec1762 = True
                     _fin = _final(full, f"ollama:{self._effective_ollama_model}", False, _mt, _mt_basis)
                     if not _fin["guardrail_passed"]:
                         yield {"token": _NOTICE}
@@ -938,6 +958,10 @@ class ModelGateway:
                 #  orchestrator path already records this case as a failure with its count.
                 self_healer.record_failure("ollama")
                 _record("ollama", False, _t0, False, tokens=_mt)
+            except (GeneratorExit, asyncio.CancelledError) as _e1762:
+                if not _rec1762:
+                    _ended1762("ollama", False, _t0, _e1762)
+                raise                 # W1762 - a closing or a cancellation is never swallowed
             except Exception:
                 self_healer.record_failure("ollama")
                 _record("ollama", False, _t0, False)
@@ -954,6 +978,7 @@ class ModelGateway:
             if (self.anthropic_key and not self_healer.is_open("claude") and _may_send899("anthropic")
                     and _external_budget_allows("anthropic")):      # W899 (FU-610) - the class first
                 _t0 = time.perf_counter()
+                _rec1762 = False
                 try:
                     import anthropic
                     client = anthropic.AsyncAnthropic(api_key=self.anthropic_key)
@@ -975,17 +1000,23 @@ class ModelGateway:
                     _c870 = _external_counted(full, getattr(_final_msg870, "usage", None), "anthropic")
                     self_healer.record_success("claude")
                     _record("claude", True, _t0, True, tokens=_c870.model_tokens)
+                    _rec1762 = True
                     _fin = _final(full, "claude", True, _c870.model_tokens, _c870.model_tokens_basis)
                     if not _fin["guardrail_passed"]:
                         yield {"token": _NOTICE}
                     yield _fin
                     return
+                except (GeneratorExit, asyncio.CancelledError) as _e1762:
+                    if not _rec1762:
+                        _ended1762("claude", True, _t0, _e1762)
+                    raise
                 except Exception:
                     self_healer.record_failure("claude")
                     _record("claude", True, _t0, False)
             if (self.openai_key and not self_healer.is_open("openai") and _may_send899("openai")
                     and _external_budget_allows("openai")):         # W899 (FU-610) - the class first
                 _t0 = time.perf_counter()
+                _rec1762 = False
                 try:
                     from openai import AsyncOpenAI
                     client = AsyncOpenAI(api_key=self.openai_key)
@@ -1008,11 +1039,16 @@ class ModelGateway:
                     _c870 = _external_counted(full, _usage870, "openai")
                     self_healer.record_success("openai")
                     _record("openai", True, _t0, True, tokens=_c870.model_tokens)
+                    _rec1762 = True
                     _fin = _final(full, "openai", True, _c870.model_tokens, _c870.model_tokens_basis)
                     if not _fin["guardrail_passed"]:
                         yield {"token": _NOTICE}
                     yield _fin
                     return
+                except (GeneratorExit, asyncio.CancelledError) as _e1762:
+                    if not _rec1762:
+                        _ended1762("openai", True, _t0, _e1762)
+                    raise
                 except Exception:
                     self_healer.record_failure("openai")
                     _record("openai", True, _t0, False)
@@ -1025,22 +1061,33 @@ class ModelGateway:
             _observe_floor()               # W658
         except Exception as e:
             out = f"[native engine unavailable: {e}]"
-        for chunk in self._stream_chunks(out):
-            yield {"token": chunk}
-        _record("native", False, _floor_t0, True)   # W323 — the floor serve is a recorded outcome too
-        _fin = _final(out, "native", False)
-        if not _fin["guardrail_passed"]:
-            yield {"token": _NOTICE}
-        yield _fin
+        _rec1762 = False
+        try:
+            for chunk in self._stream_chunks(out):
+                yield {"token": chunk}
+            _record("native", False, _floor_t0, True)   # W323 — the floor serve is a recorded outcome too
+            _rec1762 = True
+            _fin = _final(out, "native", False)
+            if not _fin["guardrail_passed"]:
+                yield {"token": _NOTICE}
+            yield _fin
+        except (GeneratorExit, asyncio.CancelledError) as _e1762:
+            #  W1762 (P3.30) - a floor stream its caller closes, or whose task is cancelled, is recorded too
+            if not _rec1762:
+                _ended1762("native", False, _floor_t0, _e1762)
+            raise
 
     async def stream(self, prompt: str, agent: str = "assistant",
                      owner_id: str | None = None, augment: bool = _RECALL_OFF,
                      user_text: str | None = None) -> AsyncIterator[str]:
         """Token-only view of `stream_meta` (the three older SSE consumers keep their shape)."""
-        async for ev in self.stream_meta(prompt, agent=agent, owner_id=owner_id, augment=augment,
-                                         user_text=user_text):
-            if "token" in ev:
-                yield ev["token"]
+        _meta = self.stream_meta(prompt, agent=agent, owner_id=owner_id, augment=augment, user_text=user_text)
+        try:
+            async for ev in _meta:
+                if "token" in ev:
+                    yield ev["token"]
+        finally:
+            await _meta.aclose()        # W1762 - a closed token stream closes the attempt under it
 
 gateway = ModelGateway()
 

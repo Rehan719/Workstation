@@ -973,6 +973,8 @@ class OrganismHeartbeat:
             atp = _m900.get("energy_ratio") if _acts900 else _m900.get("atp_ratio", 1.0)
             out["read"], out["atp"] = True, atp
             out["reads"] = "work_budget" if _acts900 else "atp_simulator"
+            #  W1765 review 1 (P2.41) - whose figure the work budget's reading is, in the server's words
+            out["scope_said"] = _m900.get("energy_scope_said") if _acts900 else None
             # §8 (W506, P2.7(4)) - this threshold is UNREACHABLE on the current model, and said so rather
             # than silently never firing. Measured from the arithmetic: consumption is at most 0.1 per tick
             # and production at least 0.4 at the lowest efficiency this code passes, so the ratio only rises

@@ -340,13 +340,13 @@ class EconomicMetabolism:
         # THREE states so the record says which happened: adjusted (the term fell, once it can),
         # not_adjusted_term_unmeasured (today's answer), or unavailable (it could not be read at all).
         # The §8→§12 survival instinct returns the moment the term can actually fall — see P2.7(4).
-        metabolic_energy = self._atp_ratio()
+        metabolic_energy = self._atp_ratio(self.owner, self.vsb_id)   # W1765 - this entity's own chain, as ruled
         effective_reserve = float(reserve_rate)
         #  W901 (FU-1112, S18.1) - MEASURED while the work budget is switched on: the term is then the budget's
         #  remaining share (W900), seconds actually spent, so the reserve raise below can be reached. Off, it is
         #  the simulator, as W494 measured, and the reserve is not adjusted for it
         from agentic_core.molecular import work_budget as _wb901
-        _energy901 = _wb901.energy()
+        _energy901 = _wb901.energy(self.owner, self.vsb_id)     # W1765 - whose figure: this entity's chain, as ruled
         _atp_measured = bool(_energy901["acts"])
         if metabolic_energy is None:
             energy_state = "unavailable (the organism's metabolic term could not be read)"
@@ -621,6 +621,9 @@ class EconomicMetabolism:
             #  W901 (FU-1112) - the basis the economy page reads (typed since W617): set only when the term is
             #  measured, so the page's 'simulated, not measured' label stays true while the budget is off
             "metabolic_energy_basis": _energy901["basis"] if _atp_measured else None,
+            #  W1765 (OWNER RULING 2026-11-22) - whose figure it is, as the work budget says it, on or off
+            "metabolic_energy_scope": _energy901.get("scope"),
+            "metabolic_energy_scope_said": _energy901.get("scope_said"),
             "capital_preserved": self.template["capital_preserved"],
             #  W672 (ledger v16 R6.8) - the flag is a property of the entity FORM and was read as a result
             "capital_preserved_basis": (
@@ -654,7 +657,7 @@ class EconomicMetabolism:
             "waterfall_source": self.waterfall_source,
             "overrides_error": self.overrides_error,
             "capital_preserved": self.template["capital_preserved"],
-            "metabolic_energy": self._atp_ratio(),
+            "metabolic_energy": self._atp_ratio(self.owner, self.vsb_id),
             "ledger": self.ledger.statement(),
         }
 
@@ -693,7 +696,7 @@ class EconomicMetabolism:
 
     # ── biomimetic integration helpers (guarded) ──────────────────────────────
     @staticmethod
-    def _atp_ratio() -> Optional[float]:
+    def _atp_ratio(owner_id: Optional[str] = None, vsb_id: Optional[str] = None) -> Optional[float]:
         # The SAME shared organism ATP simulator the §8 homeostasis reads, NOT a fresh one (W742: and NOT a live
         # measurement of energy - production exceeds consumption on the current model, so it cannot fall).
         try:
@@ -704,7 +707,7 @@ class EconomicMetabolism:
             #  W900 (FU-1112, S18.1) - the work budget's remaining share while the budget is switched on: the
             #  cycle's reserve raise reads this, and it stays inert until the Owner's setting turns it on
             from agentic_core.molecular import work_budget as _wb900
-            return _wb900.energy_term(_sim)[0]
+            return _wb900.energy_term(_sim, _wb900.energy(owner_id, vsb_id))[0]   # W1765 - the entity's chain
         except Exception:
             return None
 

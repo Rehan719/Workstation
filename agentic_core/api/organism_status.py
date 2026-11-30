@@ -630,6 +630,8 @@ async def trigger_homeostasis(req: HomeostasisRequest):
             "system": "gateway",
             "action": "reduce_rpm",
             "reason": f"Low {_what900} ({_atp:.0%})",
+            #  W1765 - whose figure it read
+            "energy_scope_said": _m900.get("energy_scope_said") if _acts900 else None,
             "effective": True,
             "effect": "a config-change request is filed with Change Control (below)",
         })

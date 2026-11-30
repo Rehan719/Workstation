@@ -55,7 +55,8 @@ def _dc_send899(provider: str) -> None:
         raise DataClassRefused(provider, _pf["why"])
 
 
-def _record_model(name: str, success: bool, t0: float, tokens: Optional[int] = None) -> None:
+def _record_model(name: str, success: bool, t0: float, tokens: Optional[int] = None,
+                  ended: Optional[str] = None) -> None:
     """Record a real per-model-resource attempt (kind=model_attempt) so the orchestrator can
     LEARN which owned/external models actually perform. Best-effort, non-critical.
 
@@ -67,7 +68,7 @@ def _record_model(name: str, success: bool, t0: float, tokens: Optional[int] = N
         record_outcome("model_attempt", f"model:{name}", served_by=name,
                        is_external=name in ("anthropic", "openai"),
                        duration_ms=int((time.monotonic() - t0) * 1000), success=success,
-                       tokens=tokens)
+                       tokens=tokens, ended=ended)       # W1762 - how it ended, when it did not finish
     except Exception:
         pass
 
@@ -602,6 +603,14 @@ class NativeOrchestrator:
                 if isinstance(sk, DataClassRefused) and _dc_checks is not None:      # W899 (FU-610)
                     _dc_checks.append({"provider": name, "send": False, "why": sk.reason})
                 continue
+            except (asyncio.CancelledError, GeneratorExit) as _ended1762:
+                #  W1762 (P3.30) - an attempt whose task is cancelled (or whose caller is closed) is recorded with how
+                #  it ended and spent as a finished one, judges no model and opens no breaker; the cancellation is
+                #  re-raised, so it still cancels
+                _record_model(name, False, _t,
+                              ended="cancelled" if isinstance(_ended1762, asyncio.CancelledError) else
+                              "closed by the caller")
+                raise
             except Exception:
                 _record_model(name, False, _t)           # error/timeout = failure
                 _organism_report(name, False)

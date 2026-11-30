@@ -115,7 +115,7 @@ interface Simulation {
       projected_posture?: string; stage_concurrency?: number; stage_concurrency_basis?: string;
       cascade?: { requested_parallel: number; demand_nodes: number; granted_parallel: number; held_by_work_budget: boolean; basis: string } | null;
       work_budget?: { holds?: boolean; basis?: string } | null;
-      organism?: { mode?: string; circadian?: string; energy_ratio?: number | null; energy_acts?: boolean };
+      organism?: { mode?: string; circadian?: string; energy_ratio?: number | null; energy_acts?: boolean; energy_scope_said?: string | null };
     } | null;
   };
   simulation: {
@@ -679,8 +679,10 @@ export const ResourceFabric: React.FC = () => {
                      grant for four parallel nodes. A composition's stages run one at a time and nothing caps them;
                      only the org cascade runs officer pairs at once, under its own grant. The tooltip says what
                      governs each, in the server's words. */
-                  title={`§8 living-organism state now — mode ${sim.model.organism_capacity.organism?.mode}, the platform's work budget left ${sim.model.organism_capacity.organism?.energy_ratio != null ? Math.round((sim.model.organism_capacity.organism?.energy_ratio ?? 0) * 100) + '%' : 'unknown'} (${sim.model.organism_capacity.organism?.energy_acts ? "the budget is switched on: below 30%, or once it is spent, it holds this composition's org cascade to one C-Suite pair at a time, and its stages run one at a time whatever it reads" : 'the budget is switched off, so it limits nothing'}), ${sim.model.organism_capacity.organism?.circadian}. ${sim.model.organism_capacity.stage_concurrency_basis ?? ''}${sim.model.organism_capacity.cascade ? '. The org cascade: ' + sim.model.organism_capacity.cascade.basis : ''}.`}>
+                  title={`§8 living-organism state now — mode ${sim.model.organism_capacity.organism?.mode}, work budget left ${sim.model.organism_capacity.organism?.energy_ratio != null ? Math.round((sim.model.organism_capacity.organism?.energy_ratio ?? 0) * 100) + '%' : 'unknown'} (${sim.model.organism_capacity.organism?.energy_acts ? "the budget is switched on: below 30%, or once it is spent, it holds this composition's org cascade to one C-Suite pair at a time, and its stages run one at a time whatever it reads" : 'the budget is switched off, so it limits nothing'}), ${sim.model.organism_capacity.organism?.circadian}. ${sim.model.organism_capacity.stage_concurrency_basis ?? ''}${sim.model.organism_capacity.cascade ? '. The org cascade: ' + sim.model.organism_capacity.cascade.basis : ''}.`}>
                   §8 capacity: {sim.model.organism_capacity.projected_posture} · stages run one at a time
+                  {/* W1765 (S18.1, ruled 2026-11-22) - whose figure it is, in the server's words */}
+                  {sim.model.organism_capacity.organism?.energy_scope_said && <span data-testid="fabric-energy-scope"> · work budget left: {sim.model.organism_capacity.organism.energy_scope_said}</span>}
                   {sim.model.organism_capacity.cascade && <span data-testid="fabric-cascade-grant"> · the org cascade: {sim.model.organism_capacity.cascade.granted_parallel === 1 ? 'one C-Suite pair at a time' : `up to ${sim.model.organism_capacity.cascade.granted_parallel} C-Suite pairs at once`}</span>}
                   {/* W756 (FU-1114) — while the work budget holds, its reason; W1209 — the platform's, and it limits only the org cascade */}
                   {sim.model.organism_capacity.work_budget?.holds && <span data-testid="fabric-work-budget-reason"> · the platform's work budget; in this composition it holds only the org cascade: {sim.model.organism_capacity.work_budget.basis}</span>}

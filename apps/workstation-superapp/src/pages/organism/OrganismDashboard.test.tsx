@@ -16,6 +16,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import captured from './OrganismDashboard.fixture.json';
+import scope from '../EnergyScope.fixture.json';   // W1765
 import { OrganismDashboard } from './OrganismDashboard';
 
 type Metabolic = { energy_ratio: number | null; energy_acts: boolean; energy_basis: string };
@@ -116,5 +117,20 @@ describe('OrganismDashboard, the Metabolic card, rendered', () => {
     expect(screen.getByTestId('organism-carrying-capacity').textContent).toBe(
       `Carrying capacity: unmeasured — ${wb.carrying_capacity.basis}`);
     expect(screen.getByTestId('reconfig-wiring-basis').textContent).toBe(s.systems.reconfiguration.wiring_basis);
+  });
+});
+
+// W1765 (S18.1, the Owner's ruling of 2026-11-22) - whose figure the energy is, in the server's words: the scope
+// sentence as the route answered it on a fresh store with the work budget off (EnergyScope.fixture.json, captured by
+// scripts/round_tools/captures/w1765_capture.py)
+describe('the Organism page says whose figure the work budget left is (W1765)', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('the organism status\'s scope sentence is drawn on the metabolic card, as the route said it', async () => {
+    serve(scope.organism_status_metabolic as never);
+    render(<MemoryRouter><OrganismDashboard /></MemoryRouter>);
+    await waitFor(() => expect(screen.getByTestId('organism-energy-scope').textContent).toBe(scope.organism_status_metabolic.energy_scope_said));
   });
 });

@@ -93885,7 +93885,8 @@ def test_w1139_fu1281_the_cockpits_latest_cycle_says_the_platform_fee_and_what_t
                   "Platform fee: {String(lastCycle.platform_fee.basis)}."):
         assert drawn in src, ("the cockpit does not draw it", drawn)
     test = (page / "VSBCockpit.fee.test.tsx").read_text(encoding="utf-8")
-    assert "import captured from './VSBCockpit.fee.fixture.json';" in test and test.count("it(") == 1
+    #  CHANGED ON PURPOSE by M25's review 1 (W1765; 2026-11-30): the cockpit's cycle scope case is the file's second
+    assert "import captured from './VSBCockpit.fee.fixture.json';" in test and test.count("it(") == 2
     assert "'Revenue for this economic cycle in virtual WST'" in test and "expect(asked).toEqual([cycle.request]);" in test
 
 
@@ -151477,3 +151478,345 @@ def test_w1753_the_entity_organs_keep_an_own_case_question_a_malformed_record_an
     assert state() == before and tools == [], ("a planted instruction changed something", tools)
     assert set(marked() - owners) <= {"w1753rc"}, ("the tenant was taken from the planted text", marked() - owners)
     assert '"public"' not in r.text, r.text[-300:]
+# ── W1762 (M25 Runs and the energy figure, built in the Owner's local lane on branch lane-l4: W1762 every run and
+#    every model attempt leaves its record, a stream closed by its caller and an attempt cancelled recorded as ended and
+#    a fabric run cut short leaving its started row; W1765 the energy figure says whose figure it is, and with the
+#    throttle on admission reads the platform's total until a second person runs work, then each run's own chain;
+#    P3.30, P2.41). Moved from integration_tests/test_lane_l_w1762.py and test_lane_l_w1765.py at integration, their
+#    own copies of the spine's client fixture dropped ─────────────────────────────────────────────────────────────────
+import pathlib as _w1762_pathlib
+import asyncio as _w1762_asyncio
+import json as _w1762_json
+import sys as _w1762_sys
+import time as _w1762_time
+
+_W1762_ROOT = _w1762_pathlib.Path(__file__).resolve().parents[1]
+
+
+# ── W1762 (lane L, commit 5bb8be56) ────────────────────────────────────────────────────────────────────────────────
+def test_w1762_every_run_and_model_attempt_leaves_its_record_even_when_closed_cancelled_or_cut_short(
+        client, monkeypatch, tmp_path):
+    """W1762 (lane L):
+    L1 a streamed completion whose consumer closes the stream after its first token: one outcome row "closed by the
+       caller", its count said as not counted (never 0), on the floor and on a stand-in owned model; a stream read to
+       its end keeps its last frame and records one finished attempt;
+    L2 an attempt whose task is cancelled mid-call, in the orchestrator and on the stream path: one outcome row
+       "cancelled", the cancellation still propagates, and neither judges the model (model health, the breaker);
+    L3 a fabric run whose pipeline is cut short (a stand-in raising SystemExit inside it, caught here outside the
+       route): the store keeps its started row, read as still running within its bound and as started and not
+       finished after it; a run that returns completes its own row in place;
+    L4 the listing, the Learning Loop and the page say what they show: every run that started, each with its state."""
+    from agentic_core.ai import gateway as _gw
+    import sys
+    from agentic_core.ai.native import orchestrator as _orch_inst      # the package names the instance so
+    _orch_mod = _w1762_sys.modules["agentic_core.ai.native.orchestrator"]     # the module is read from _w1762_sys.modules
+    from agentic_core.api import operational_excellence as _oe
+    from agentic_core.api import resource_fabric as _rf
+    from agentic_core.organism.self_healing import self_healer
+    store = tmp_path / "w1762_outcomes.json"
+    monkeypatch.setattr(_oe, "_STORE", store)
+    rows = lambda: _w1762_json.loads(store.read_text(encoding="utf-8")) if store.exists() else []  # noqa: E731
+    mine = lambda agent: [r for r in rows() if r.get("resource") == f"stream:{agent}"]  # noqa: E731
+    loop = _w1762_asyncio.new_event_loop()
+    try:
+        #  L1 - CLOSED BY THE CALLER, on the floor
+        async def first_then_close(agent):
+            s = _gw.gateway.stream_meta("W1762 made up: say three short things", agent=agent)
+            async for ev in s:
+                if "token" in ev:
+                    break
+            await s.aclose()
+        loop.run_until_complete(first_then_close("w1762-close"))
+        got = mine("w1762-close")
+        assert len(got) == 1 and got[0]["ended"] == "closed by the caller", got
+        assert got[0]["served_by"] == "native" and got[0]["tokens_counted"] is None and (
+            got[0]["tokens_basis"] == _oe.ENDED_TOKENS), got[0]
+        assert got[0]["success_basis"].startswith("ENDED - closed by the caller"), got[0]["success_basis"]
+
+        async def to_the_end(agent):
+            return [ev async for ev in _gw.gateway.stream_meta("W1762 made up: say one thing", agent=agent)]
+        evs = loop.run_until_complete(to_the_end("w1762-whole"))
+        assert evs[-1].get("done") is True and evs[-1]["served_by"] == "native", evs[-1]
+        whole = mine("w1762-whole")
+        assert len(whole) == 1 and "ended" not in whole[0] and whole[0]["success"] is True, whole
+
+        #  L1 and L2 on a stand-in OWNED model, so the local attempt is the one that ends
+        monkeypatch.delenv("AI_DISABLE_LOCAL", raising=False)
+        monkeypatch.setattr(self_healer, "is_open", lambda name: False)
+        failures = []
+        monkeypatch.setattr(self_healer, "record_failure", lambda name: failures.append(name))
+
+        async def owned(self, augmented):
+            for w in ("W1762 ", "made ", "up "):
+                yield w
+                await _w1762_asyncio.sleep(0.05)
+        monkeypatch.setattr(_gw.ModelGateway, "_stream_owned_model", owned)
+        loop.run_until_complete(first_then_close("w1762-close-local"))
+        got = mine("w1762-close-local")
+        assert len(got) == 1 and (got[0]["ended"], got[0]["served_by"]) == ("closed by the caller", "ollama"), got
+
+        async def waits(self, augmented):
+            yield "W1762 "
+            await _w1762_asyncio.sleep(5)
+            yield "never"
+        monkeypatch.setattr(_gw.ModelGateway, "_stream_owned_model", waits)
+
+        async def read_all(agent):
+            return [ev async for ev in _gw.gateway.stream_meta("W1762 made up", agent=agent)]
+        with pytest.raises(_w1762_asyncio.TimeoutError):
+            loop.run_until_complete(_w1762_asyncio.wait_for(read_all("w1762-cancel-stream"), 0.2))
+        got = mine("w1762-cancel-stream")
+        assert len(got) == 1 and (got[0]["ended"], got[0]["served_by"]) == ("cancelled", "ollama"), got
+        assert failures == [], ("L2: an ended attempt opened the breaker", failures)
+
+        #  L2 - CANCELLED, in the orchestrator (the gateway's query path)
+        async def slow(self, name, prompt):
+            await _w1762_asyncio.sleep(5)
+            return "never"
+        monkeypatch.setattr(_orch_mod.NativeOrchestrator, "_run_model", slow)
+        with pytest.raises(_w1762_asyncio.TimeoutError):
+            loop.run_until_complete(_w1762_asyncio.wait_for(
+                _orch_mod.orchestrator.complete("W1762 made up", agent="w1762-cancel", prefer="local"), 0.2))
+        att = [r for r in rows() if r.get("kind") == "model_attempt" and r.get("ended") == "cancelled"
+               and r.get("resource") == "model:ollama"]
+        assert len(att) == 1 and att[0]["success_basis"].startswith("ENDED - cancelled"), att
+        task = loop.create_task(_orch_mod.orchestrator.complete("W1762 made up", agent="w1762-task", prefer="local"))
+        loop.run_until_complete(_w1762_asyncio.sleep(0.05))
+        task.cancel()
+        with pytest.raises(_w1762_asyncio.CancelledError):
+            loop.run_until_complete(task)                 # the cancellation still cancels
+        assert len([r for r in rows() if r.get("ended") == "cancelled" and r.get("resource") == "model:ollama"]) == 2
+        health = _oe.model_health()
+        assert "ollama" not in health, ("L2: an attempt that ended judged the model", health.get("ollama"))
+        monkeypatch.setenv("AI_DISABLE_LOCAL", "1")
+    finally:
+        loop.close()
+
+    #  L3 - A RUN CUT SHORT, AND ONE THAT RETURNS
+    comp = client.post("/api/v1/resources/compose", json={"name": "W1762 made-up run", "usage_area": "synthesis",
+                                                           "resource_ids": ["petri_dish"], "config": {}})
+    assert comp.status_code == 200, comp.text[:300]
+    cid = comp.json()["id"]
+    from agentic_core.config import data_path
+    runs = lambda: _w1762_json.loads(data_path("composition_runs.json").read_text(encoding="utf-8"))  # noqa: E731
+
+    async def ends(*a, **k):
+        raise SystemExit("W1762 made up: the process ended")
+    with monkeypatch.context() as m:
+        m.setattr(_orch_inst, "swarm", ends)
+        with pytest.raises(SystemExit):
+            _w1762_asyncio.run(_rf.run_composition(cid, _rf.RunCompositionRequest(objective="W1762 made up", timeout=0.05),
+                                            None))
+    cut = [r for r in runs() if r.get("composition_id") == cid]
+    assert len(cut) == 1 and cut[0]["state"] == _rf.RUN_STARTED and cut[0]["started_at"], cut
+    assert _rf.run_state(cut[0], _w1762_time.time()) == _rf.RUN_RUNNING, "L3: a run within its bound read as ended"
+    _w1762_time.sleep(0.4)
+    listed = client.get("/api/v1/resources/compositions/runs").json()
+    row = next(r for r in listed["runs"] if r["run_id"] == cut[0]["run_id"])
+    assert row["state_said"] == _rf.RUN_NOT_FINISHED == ("started, not finished: the process ended before it "
+                                                          "returned"), row
+    nf = client.get("/api/v1/operations/summary").json()["not_finished"]
+    assert nf["read"] is True and any(x["run_id"] == cut[0]["run_id"] for x in nf["runs"]), nf
+    ok = client.post(f"/api/v1/resources/compositions/{cid}/run", json={"objective": "W1762 made up", "timeout": 2})
+    assert ok.status_code == 200, ok.text[:300]
+    rid = ok.json()["run_id"]
+    same = [r for r in runs() if r.get("run_id") == rid]
+    assert len(same) == 1 and same[0]["state"] == _rf.RUN_FINISHED and same[0]["started_at"], (
+        "L3: the run's own started row was not completed in place", same)
+    assert ok.json()["run_record"]["started_row"] == {"persisted": True}
+    assert [r["run_id"] for r in runs() if r.get("composition_id") == cid][0] == cut[0]["run_id"], (
+        "L3: a past row was rewritten")
+    assert next(r for r in runs() if r["run_id"] == cut[0]["run_id"])["state"] == _rf.RUN_STARTED
+    #  L3b (review 1) - a run that RAISES while its process goes on says so on its own started row, and is never read
+    #  as one whose process ended; the exception is re-raised unchanged
+    async def raises(*a, **k):
+        raise RuntimeError("W1762 made up: a stage raised")
+    with monkeypatch.context() as m:
+        m.setattr(_orch_inst, "swarm", raises)
+        with pytest.raises(RuntimeError):
+            _w1762_asyncio.run(_rf.run_composition(cid, _rf.RunCompositionRequest(objective="W1762 made up raise",
+                                                                                  timeout=0.05), None))
+    _w1762_time.sleep(0.2)
+    raised = [r for r in runs() if r.get("objective") == "W1762 made up raise"]
+    assert len(raised) == 1 and raised[0]["state"] == _rf.RUN_ENDED_STATE and raised[0]["ended"] == (
+        "raised RuntimeError"), ("L3b: a run that raised was left as started", raised)
+    listed_b = client.get("/api/v1/resources/compositions/runs").json()
+    said_b = next(r for r in listed_b["runs"] if r["run_id"] == raised[0]["run_id"])["state_said"]
+    assert said_b == _rf.RUN_ENDED and said_b != _rf.RUN_NOT_FINISHED, ("L3b: a raised run read as ended", said_b)
+    assert "raised or was cancelled" in listed_b["listing_basis"], listed_b["listing_basis"]
+    #  the listing read whole: the raised run is said as ended and as nothing else anywhere in it
+    _whole_b = _w1762_json.dumps(listed_b)
+    assert _rf.RUN_ENDED in _whole_b and "raised RuntimeError" in _whole_b, "L3b: the listing does not say how it ended"
+    #  L3c (review 1) - two runs at once each complete their own started row, and neither touches the other's
+    async def both():
+        return await _w1762_asyncio.gather(*[_rf.run_composition(cid, _rf.RunCompositionRequest(
+            objective=f"W1762 made up together {i}", timeout=2), None) for i in range(2)])
+    pair = _w1762_asyncio.run(both())
+    mine2 = {r["run_id"]: r for r in runs() if str(r.get("objective", "")).startswith("W1762 made up together")}
+    assert sorted(mine2) == sorted(x["run_id"] for x in pair) and len(set(mine2)) == 2, mine2
+    assert all(mine2[x["run_id"]]["state"] == _rf.RUN_FINISHED and mine2[x["run_id"]]["objective"] ==
+               f"W1762 made up together {i}" for i, x in enumerate(pair)), ("L3c: a run completed another's row", mine2)
+
+    #  L4 - WHAT EACH SAYS IT SHOWS
+    assert "every run that started" in listed["listing_basis"] and "each with its state" in listed["listing_basis"]
+    assert client.get("/api/v1/operations/summary").json()["shows"] == _oe.SHOWS
+    page = (_W1762_ROOT / "apps" / "workstation-superapp" / "src" / "pages" / "OperationalExcellence.tsx").read_text(
+        encoding="utf-8")
+    assert "{summary.shows}" in page and "outcomes of every run" not in page, "L4: the page types what it shows"
+    from agentic_core.molecular import work_budget as _wb
+    assert "cancelled, or whose stream its caller closed" in _wb.state()["spend_basis"], (
+        "L4: the spend basis is silent on an attempt that ended")
+
+
+# ── W1765 (lane L, commit 0e593d9e) ────────────────────────────────────────────────────────────────────────────────
+#  the pages that draw the energy figure (test_w902's six) and the cockpit's cycle figures, and what each reads
+_W1765_PAGES = _W1762_ROOT / "apps" / "workstation-superapp" / "src" / "pages"
+_W1765_PAGE_READS = {
+    "developers/NativeAI.tsx": "homeo.organism.energy_scope_said",
+    "cognitive/Introspection.tsx": "bio.metabolic.energy_scope_said",
+    "organism/OrganismDashboard.tsx": "systems.metabolic.energy_scope_said",
+    "Deliverables.tsx": "organism?.energy_scope_said",
+    "synthesis/ResourceFabric.tsx": "organism?.energy_scope_said",
+    "enterprise/VSBEconomy.tsx": "organism_posture?.energy_scope_said",
+    "enterprise/VSBCockpit.tsx": "lastCycle.metabolic_energy_scope_said",
+}
+_W1765_A, _W1765_A1, _W1765_A2, _W1765_B, _W1765_B1 = "w1765-person-a", "vsb-w1765-a1", "vsb-w1765-a2", "w1765-person-b", "vsb-w1765-b1"
+
+
+def test_w1765_the_energy_figure_says_whose_it_is_and_admission_reads_each_runs_own_chain_once_a_second_person_runs_work(
+        client, monkeypatch, tmp_path):
+    """W1765 (lane L):
+    L1 throttle off: energy()'s answer and every reader's answer carry the scope "the platform's total" (the biobus
+       context, the organism status, the biometrics status, the economy board pack, the homeostasis answer, the capital
+       fund's posture, the economy cycle, the switch's report and the gate); nothing reads differently with two people;
+       the six pages and the cockpit draw the server's scope sentence (vitest: pages/EnergyScope.test.tsx);
+    L2 throttle on, one made-up person's runs, one of that person's entities with its own share spent: gate() and
+       energy() read the platform's total, say so, and hold nothing;
+    L3 throttle on, a second made-up person runs work: gate() and energy() read the run's own chain and say which level
+       is least; the first person's spent entity is held at admission while the second's run is not; a run that names
+       no one reads the platform level alone; the signed-in person is the run's owner when the reader names none;
+    L4 no birth or division is refused on L3's reading."""
+    from agentic_core.molecular import work_budget as wb
+    from agentic_core.ai.native.homeostasis import homeostasis
+    from agentic_core.organism.biobus import biobus
+    from agentic_core.api import capital_fund as cf
+    from agentic_core.api import _ai_provenance as ap
+    from agentic_core.economy.metabolism import EconomicMetabolism
+    monkeypatch.setattr(wb, "_store", lambda: tmp_path / "w1765_budget.json")
+    monkeypatch.setattr(wb, "CAPACITY_SECONDS", 100.0)
+    monkeypatch.delenv("WORKSTATION_WORK_BUDGET", raising=False)
+    ap.set_request_user("")
+
+    #  L1 - THROTTLE OFF: WHOSE FIGURE, AT EVERY READER
+    wb.spend(seconds=55.0, owner_id=_W1765_A, vsb_id=_W1765_A1)
+    wb.spend(seconds=1.0, owner_id=_W1765_A, vsb_id=_W1765_A2)
+    e = wb.energy()
+    assert e["scope"] == wb.SCOPE_PLATFORM == "the platform's total" and e["ratio"] == 0.44, e
+    assert e["scope_said"].startswith(wb.SCOPE_PLATFORM) and "switched off" in e["scope_said"], e["scope_said"]
+    met = biobus.organism_context(advance_atp=False)["metabolic"]
+    assert (met["energy_scope"], met["energy_scope_said"]) == (wb.SCOPE_PLATFORM, e["scope_said"]), met
+    readers = {
+        "organism status": client.get("/api/v1/organism/status").json()["systems"]["metabolic"],
+        "biometrics status": client.get("/api/v1/biometrics/status").json()["metabolic"],
+        "economy board pack": client.get("/api/v1/economy/board-pack").json()["organism_posture"],
+        "homeostasis": homeostasis.assess(demand_nodes=2, requested_parallel=2, read_only=True)["organism"],
+        "capital fund posture": cf._organism_posture(advance_atp=False),
+    }
+    for name, got in readers.items():
+        assert got.get("energy_scope") == wb.SCOPE_PLATFORM and got.get("energy_scope_said") == e["scope_said"], (
+            "L1: a reader does not pass through whose figure it is", name, got.get("energy_scope"))
+    #  the biometrics answer read whole: whose figure it is, and no other scope, anywhere in it
+    _bm = client.get("/api/v1/biometrics/status").json()
+    assert e["scope_said"] in _w1762_json.dumps(_bm) and wb.SCOPE_CHAIN not in _w1762_json.dumps(_bm), (
+        "L1: the biometrics answer reads another scope")
+    cyc = EconomicMetabolism(_W1765_A1, owner=_W1765_A)
+    assert cyc._atp_ratio(_W1765_A, _W1765_A1) is None or cyc._atp_ratio(_W1765_A, _W1765_A1) >= 0.0
+    st = wb.state()
+    assert (st["scope"], st["admission_reads"]) == (wb.SCOPE_PLATFORM, wb.SCOPE_PLATFORM), st
+    g = wb.gate(owner_id=_W1765_A, vsb_id=_W1765_A1)
+    assert g["scope"] == wb.SCOPE_PLATFORM and g["holds"] is False, g
+    wb.spend(seconds=1.0, owner_id=_W1765_B, vsb_id=_W1765_B1)           # a second person, with the throttle still off
+    assert wb.energy(_W1765_A, _W1765_A1)["ratio"] == wb.energy()["ratio"] == 0.43 and wb.energy(_W1765_A, _W1765_A1)["scope"] == wb.SCOPE_PLATFORM
+    assert wb.gate(owner_id=_W1765_A, vsb_id=_W1765_A1)["holds"] is False, "L1: with the throttle off a run was held"
+    assert wb.entity_gate() == {"enforced": False, "note": wb._ENTITY_GATE_NOTE}
+    for rel, needle in _W1765_PAGE_READS.items():
+        code = (_W1765_PAGES / rel).read_text(encoding="utf-8")
+        assert needle in code, ("L1: the page does not draw the server's scope sentence", rel, needle)
+        assert "the platform's total" not in code and "this run's chain" not in code, ("L1: the page types it", rel)
+
+    #  L2 - THROTTLE ON, ONE PERSON: the platform's total, said
+    monkeypatch.setattr(wb, "_store", lambda: tmp_path / "w1765_budget_on.json")
+    wb.spend(seconds=55.0, owner_id=_W1765_A, vsb_id=_W1765_A1)
+    wb.spend(seconds=1.0, owner_id=_W1765_A, vsb_id=_W1765_A2)
+    monkeypatch.setenv("WORKSTATION_WORK_BUDGET", "true")
+    assert wb.entity_state(_W1765_A, _W1765_A1)["least_headroom_seconds"] == 0.0, "L2: the first entity's own share is not spent"
+    for g in (wb.gate(owner_id=_W1765_A, vsb_id=_W1765_A1), wb.gate()):
+        assert g["scope"] == wb.SCOPE_PLATFORM and g["holds"] is False and g["persons_measured"] == 1, g
+        assert "one person has run work" in g["scope_said"] and "until a second person does" in g["scope_said"], g
+    e = wb.energy(_W1765_A, _W1765_A1)
+    assert e["scope"] == wb.SCOPE_PLATFORM and e["ratio"] == 0.44 and e["acts"] is True, e
+    assert homeostasis.assess(demand_nodes=3, requested_parallel=4, read_only=True, owner_id=_W1765_A, vsb_id=_W1765_A1)[
+        "work_budget"]["holds"] is False
+    assert wb.entity_gate()["enforced"] is False and wb.entity_gate()["note"].startswith("reported, not enforced")
+
+    #  L3 - THROTTLE ON, A SECOND PERSON: each run's own chain, and which level binds
+    wb.spend(seconds=1.0, owner_id=_W1765_B, vsb_id=_W1765_B1)
+    ga = wb.gate(owner_id=_W1765_A, vsb_id=_W1765_A1)
+    assert ga["scope"] == wb.SCOPE_CHAIN == "this run's chain: platform, owner, entity" and ga["persons_measured"] == 2
+    assert ga["holds"] is True and ga["bound_by"] == ["owner", "vsb"] and ga["chain_fraction_spent"] == 1.0, ga
+    assert "owner and vsb level of this run's chain is recorded spent" in ga["reason"], ga["reason"]
+    assert ga["fraction_spent"] == 0.57, ("L3: the platform total moved", ga["fraction_spent"])
+    gb = wb.gate(owner_id=_W1765_B, vsb_id=_W1765_B1)
+    assert gb["scope"] == wb.SCOPE_CHAIN and gb["holds"] is False and gb["bound_by"] == ["platform"], gb
+    ea, eb = wb.energy(_W1765_A, _W1765_A1), wb.energy(_W1765_B, _W1765_B1)
+    assert (ea["scope"], ea["ratio"], ea["bound_by"]) == (wb.SCOPE_CHAIN, 0.0, ["owner", "vsb"]), ea
+    assert (eb["scope"], eb["ratio"], eb["bound_by"]) == (wb.SCOPE_CHAIN, 0.43, ["platform"]), eb
+    assert "the level that binds is owner and vsb" in ea["scope_said"], ea["scope_said"]
+    nobody = wb.gate()
+    assert nobody["scope"] == wb.SCOPE_CHAIN and nobody["holds"] is False and "platform level alone" in nobody[
+        "scope_said"], nobody
+    ap.set_request_user(_W1765_A)
+    try:
+        signed = wb.gate()
+        assert signed["holds"] is True and signed["bound_by"] == ["owner"], ("L3: the signed-in person's chain", signed)
+    finally:
+        ap.set_request_user("")
+    held = homeostasis.assess(demand_nodes=3, requested_parallel=4, read_only=True, owner_id=_W1765_A, vsb_id=_W1765_A1)
+    assert held["max_parallel"] == 1 and held["work_budget"]["scope"] == wb.SCOPE_CHAIN, held["work_budget"]
+    free = homeostasis.assess(demand_nodes=3, requested_parallel=4, read_only=True, owner_id=_W1765_B, vsb_id=_W1765_B1)
+    assert free["work_budget"]["holds"] is False, free["work_budget"]
+    assert EconomicMetabolism._atp_ratio(_W1765_A, _W1765_A1) == 0.0 and EconomicMetabolism._atp_ratio(_W1765_B, _W1765_B1) == 0.43, (
+        "L3: the economy cycle does not read its own entity's chain")
+    #  review 1 - the cycle's own report says the chain it read, as its reserve raise reads it
+    _cy = EconomicMetabolism(_W1765_A1, owner=_W1765_A).run_cycle(1000.0, 100.0)
+    _cy = _cy.get("cycle", _cy) if isinstance(_cy, dict) else _cy
+    assert _cy["metabolic_energy_scope"] == wb.SCOPE_CHAIN and "owner and vsb" in _cy["metabolic_energy_scope_said"], (
+        "L3: the cycle reports another scope than the chain it read", _cy.get("metabolic_energy_scope_said"))
+    st = wb.state()
+    assert st["admission_reads"] == wb.SCOPE_CHAIN and st["scope"] == wb.SCOPE_PLATFORM, st
+    assert "admission reads each run's own chain" in st["gate_basis"], st["gate_basis"]
+    assert wb.entity_gate()["enforced"] is True and wb.entity_gate()["note"].startswith("enforced at admission")
+    #  review 1 - the note says no admission caller names an entity yet, and the heartbeat's energy reading says whose
+    assert "admission's callers name none yet" in wb.entity_gate()["note"], wb.entity_gate()["note"]
+    from agentic_core.organism.heartbeat import heartbeat as _hb1765
+    _re = _hb1765.respond_to_energy()
+    assert _re["reads"] == "work_budget" and _re["scope_said"].startswith((wb.SCOPE_PLATFORM, wb.SCOPE_CHAIN)), _re
+
+    #  L4 - NO BIRTH OR DIVISION IS REFUSED ON L3'S READING, even with every level spent, so that the gate holds for
+    #  every run whatever its owner (a request's own signed-in person is set by the app's middleware, not here)
+    wb.spend(seconds=50.0, owner_id=_W1765_B, vsb_id=_W1765_B1)
+    assert wb.gate()["holds"] is True and wb.gate(owner_id=_W1765_B, vsb_id=_W1765_B1)["holds"] is True, wb.gate()
+    reading = wb.birth_reading()
+    assert reading["consulted"] is True and reading["enforced"] is False, reading
+    ap.set_request_user(_W1765_A)
+    try:
+        est = client.post("/api/v1/genesis/establish", json={
+            "problem": "W1765 a made-up village bakery", "name": "W1765 Bakery", "domain": "enterprise",
+            "ship_output": False})
+    finally:
+        ap.set_request_user("")
+    assert est.status_code == 200, ("L4: a birth was refused on the chain's reading", est.text[:300])
+    assert est.json()["birth_vitals"]["capacity_at_birth"]["enforced"] is False
+    from agentic_core.economy import turnover as tv
+    res = _w1762_asyncio.run(tv.propose_mitosis("vsb-w1765-not-on-roster", "W1765 child", 1.0, "w1765 probe", "w1765"))
+    assert res["refused"] == "not_on_roster" and res["capacity_at_birth"]["enforced"] is False, res

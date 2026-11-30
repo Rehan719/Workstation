@@ -551,6 +551,14 @@
     "scripts/round_tools/captures/w1760_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/EnergyScope.fixture.json": {
+   "written_by": [
+    "W1765"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1765_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/pages/FeedbackInbox.fixture.json": {
    "written_by": [
     "W1674"
@@ -591,6 +599,14 @@
    ],
    "scripts": [
     "scripts/round_tools/captures/w986_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/OperationalExcellence.notfinished.fixture.json": {
+   "written_by": [
+    "W1762"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1762_capture.py"
    ]
   },
   "apps/workstation-superapp/src/pages/Settings.fixture.json": {

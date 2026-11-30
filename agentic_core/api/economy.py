@@ -2279,7 +2279,10 @@ async def board_pack(vsb_id: str = "workstation-idbo", entity_type: str | None =
                     #  W901 (FU-1112, S18.1) - the figure derived from the work budget, for the economy page
                     "energy_ratio": (ctx.get("metabolic") or {}).get("energy_ratio"),
                     "energy_acts": bool((ctx.get("metabolic") or {}).get("energy_acts")),
-                    "energy_basis": (ctx.get("metabolic") or {}).get("energy_basis")}
+                    "energy_basis": (ctx.get("metabolic") or {}).get("energy_basis"),
+                    #  W1765 (OWNER RULING 2026-11-22) - whose figure it is, as the work budget says it
+                    "energy_scope": (ctx.get("metabolic") or {}).get("energy_scope"),
+                    "energy_scope_said": (ctx.get("metabolic") or {}).get("energy_scope_said")}
     except Exception:
         organism = {}
 

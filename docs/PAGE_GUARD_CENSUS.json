@@ -1,19 +1,19 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 523,
+  "tests_naming_a_page": 524,
   "of_them_driving_no_route": 109,
   "seen": 336,
   "source": 61,
-  "unclassified": 126,
+  "unclassified": 127,
   "overridden": 1,
   "scan_only_seen_claims": 334,
   "held_by_render": 4,
   "pages": 178,
-  "rendered_test_files": 203,
-  "testids_declared": 1688,
-  "testids_exercised": 1053,
-  "testids_not_exercised": 635,
+  "rendered_test_files": 204,
+  "testids_declared": 1699,
+  "testids_exercised": 1062,
+  "testids_not_exercised": 637,
   "testid_templates": 92,
   "testid_templates_exercised": 46
  },
@@ -982,11 +982,11 @@
    "testids_exercised": 2
   },
   "apps/workstation-superapp/src/pages/Deliverables.tsx": {
-   "tests": 18,
+   "tests": 19,
    "seen": 12,
    "source": 3,
-   "unclassified": 3,
-   "driving_a_route": 11,
+   "unclassified": 4,
+   "driving_a_route": 12,
    "rendered_tests": 4,
    "testids": 11,
    "testids_exercised": 6
@@ -1052,14 +1052,14 @@
    "testids_exercised": 3
   },
   "apps/workstation-superapp/src/pages/OperationalExcellence.tsx": {
-   "tests": 12,
+   "tests": 13,
    "seen": 10,
    "source": 0,
-   "unclassified": 2,
-   "driving_a_route": 11,
-   "rendered_tests": 1,
-   "testids": 13,
-   "testids_exercised": 5
+   "unclassified": 3,
+   "driving_a_route": 12,
+   "rendered_tests": 2,
+   "testids": 17,
+   "testids_exercised": 8
   },
   "apps/workstation-superapp/src/pages/SetPassword.tsx": {
    "tests": 1,
@@ -1202,14 +1202,14 @@
    "testids_exercised": 6
   },
   "apps/workstation-superapp/src/pages/cognitive/Introspection.tsx": {
-   "tests": 8,
+   "tests": 9,
    "seen": 4,
    "source": 1,
-   "unclassified": 3,
-   "driving_a_route": 6,
+   "unclassified": 4,
+   "driving_a_route": 7,
    "rendered_tests": 1,
-   "testids": 3,
-   "testids_exercised": 1
+   "testids": 4,
+   "testids_exercised": 2
   },
   "apps/workstation-superapp/src/pages/create/CreatorStudio.tsx": {
    "tests": 6,
@@ -1292,14 +1292,14 @@
    "testids_exercised": 0
   },
   "apps/workstation-superapp/src/pages/developers/NativeAI.tsx": {
-   "tests": 37,
+   "tests": 38,
    "seen": 23,
    "source": 5,
-   "unclassified": 9,
-   "driving_a_route": 28,
+   "unclassified": 10,
+   "driving_a_route": 29,
    "rendered_tests": 2,
-   "testids": 71,
-   "testids_exercised": 13
+   "testids": 72,
+   "testids_exercised": 14
   },
   "apps/workstation-superapp/src/pages/domains/CareHub.tsx": {
    "tests": 21,
@@ -1462,24 +1462,24 @@
    "testids_exercised": 3
   },
   "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx": {
-   "tests": 75,
+   "tests": 76,
    "seen": 50,
    "source": 12,
-   "unclassified": 13,
-   "driving_a_route": 56,
+   "unclassified": 14,
+   "driving_a_route": 57,
    "rendered_tests": 14,
-   "testids": 115,
-   "testids_exercised": 54
+   "testids": 116,
+   "testids_exercised": 55
   },
   "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.tsx": {
-   "tests": 37,
+   "tests": 38,
    "seen": 27,
    "source": 4,
-   "unclassified": 6,
-   "driving_a_route": 31,
+   "unclassified": 7,
+   "driving_a_route": 32,
    "rendered_tests": 3,
-   "testids": 38,
-   "testids_exercised": 15
+   "testids": 40,
+   "testids_exercised": 16
   },
   "apps/workstation-superapp/src/pages/enterprise/VSBSpawnStudio.tsx": {
    "tests": 16,
@@ -1622,14 +1622,14 @@
    "testids_exercised": 12
   },
   "apps/workstation-superapp/src/pages/organism/OrganismDashboard.tsx": {
-   "tests": 14,
+   "tests": 15,
    "seen": 11,
    "source": 0,
-   "unclassified": 3,
-   "driving_a_route": 12,
+   "unclassified": 4,
+   "driving_a_route": 13,
    "rendered_tests": 1,
-   "testids": 16,
-   "testids_exercised": 10
+   "testids": 17,
+   "testids_exercised": 11
   },
   "apps/workstation-superapp/src/pages/profile/Wallet.tsx": {
    "tests": 7,
@@ -1712,14 +1712,14 @@
    "testids_exercised": 1
   },
   "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.tsx": {
-   "tests": 32,
+   "tests": 33,
    "seen": 22,
    "source": 5,
-   "unclassified": 5,
-   "driving_a_route": 28,
+   "unclassified": 6,
+   "driving_a_route": 29,
    "rendered_tests": 1,
-   "testids": 26,
-   "testids_exercised": 8
+   "testids": 27,
+   "testids_exercised": 9
   },
   "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.tsx": {
    "tests": 3,
@@ -4508,6 +4508,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/OperationalExcellence.notfinished.test.tsx",
     "apps/workstation-superapp/src/pages/OperationalExcellence.test.tsx"
    ]
   },
@@ -4767,6 +4768,7 @@
    "drives_route": true,
    "kind": "unclassified",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/OperationalExcellence.notfinished.test.tsx",
     "apps/workstation-superapp/src/pages/OperationalExcellence.test.tsx"
    ]
   },
@@ -5190,6 +5192,50 @@
     "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
    ]
   },
+  "test_w1762_every_run_and_model_attempt_leaves_its_record_even_when_closed_cancelled_or_cut_short": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Deliverables.tsx",
+    "apps/workstation-superapp/src/pages/OperationalExcellence.tsx",
+    "apps/workstation-superapp/src/pages/cognitive/Introspection.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.tsx",
+    "apps/workstation-superapp/src/pages/organism/OrganismDashboard.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.tsx"
+   ],
+   "drives_route": true,
+   "kind": "unclassified",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/pages/Deliverables.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/Deliverables.richtext.test.tsx",
+    "apps/workstation-superapp/src/pages/Deliverables.test.tsx",
+    "apps/workstation-superapp/src/pages/Deliverables.urgent.test.tsx",
+    "apps/workstation-superapp/src/pages/OperationalExcellence.notfinished.test.tsx",
+    "apps/workstation-superapp/src/pages/OperationalExcellence.test.tsx",
+    "apps/workstation-superapp/src/pages/cognitive/Introspection.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
+    "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.actions.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.board.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.chat.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.chief.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.deliverables.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.richtext.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx",
+    "apps/workstation-superapp/src/pages/organism/OrganismDashboard.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.test.tsx"
+   ]
+  },
   "test_w1766_a_configured_model_is_said_unpromoted_and_unevaluated_and_stated_reasoning_is_said_as_stated": {
    "pages": [
     "apps/workstation-superapp/src/pages/domains/CareHub.tsx"
@@ -5560,6 +5606,7 @@
    "drives_route": false,
    "kind": "unclassified",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/OperationalExcellence.notfinished.test.tsx",
     "apps/workstation-superapp/src/pages/OperationalExcellence.test.tsx"
    ]
   },
@@ -6470,6 +6517,7 @@
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
+    "apps/workstation-superapp/src/pages/OperationalExcellence.notfinished.test.tsx",
     "apps/workstation-superapp/src/pages/OperationalExcellence.test.tsx",
     "apps/workstation-superapp/src/pages/developers/DigitalReactor.test.tsx",
     "apps/workstation-superapp/src/pages/developers/Incubator.test.tsx",
@@ -7107,6 +7155,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.test.tsx",
+    "apps/workstation-superapp/src/pages/OperationalExcellence.notfinished.test.tsx",
     "apps/workstation-superapp/src/pages/OperationalExcellence.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
@@ -7157,6 +7206,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/OperationalExcellence.notfinished.test.tsx",
     "apps/workstation-superapp/src/pages/OperationalExcellence.test.tsx"
    ]
   },
@@ -8240,6 +8290,7 @@
     "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
+    "apps/workstation-superapp/src/pages/OperationalExcellence.notfinished.test.tsx",
     "apps/workstation-superapp/src/pages/OperationalExcellence.test.tsx",
     "apps/workstation-superapp/src/pages/TransformationDashboard.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx"
@@ -8370,6 +8421,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/CognitionIntegration.test.tsx",
+    "apps/workstation-superapp/src/pages/OperationalExcellence.notfinished.test.tsx",
     "apps/workstation-superapp/src/pages/OperationalExcellence.test.tsx",
     "apps/workstation-superapp/src/pages/TransformationDashboard.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.test.tsx",
@@ -9504,6 +9556,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/OperationalExcellence.notfinished.test.tsx",
     "apps/workstation-superapp/src/pages/OperationalExcellence.test.tsx"
    ]
   },
@@ -9588,6 +9641,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/OperationalExcellence.notfinished.test.tsx",
     "apps/workstation-superapp/src/pages/OperationalExcellence.test.tsx"
    ]
   },
@@ -9697,6 +9751,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/OperationalExcellence.notfinished.test.tsx",
     "apps/workstation-superapp/src/pages/OperationalExcellence.test.tsx"
    ]
   },
@@ -10445,6 +10500,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/OperationalExcellence.notfinished.test.tsx",
     "apps/workstation-superapp/src/pages/OperationalExcellence.test.tsx"
    ]
   },
@@ -13768,6 +13824,15 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx"
    ]
   },
+  "cockpit-energy-scope": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx"
+   ]
+  },
   "cockpit-entity-board": {
    "pages": [
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx"
@@ -15936,6 +16001,15 @@
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.test.tsx"
    ]
   },
+  "fabric-energy-scope": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.test.tsx"
+   ]
+  },
   "fabric-history-from-spec": {
    "pages": [
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.tsx"
@@ -18088,6 +18162,15 @@
     "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.test.tsx"
    ]
   },
+  "introspection-energy-scope": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/cognitive/Introspection.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/cognitive/Introspection.test.tsx"
+   ]
+  },
   "introspection-immune-health": {
    "pages": [
     "apps/workstation-superapp/src/pages/cognitive/Introspection.tsx"
@@ -19948,6 +20031,15 @@
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx"
    ]
   },
+  "native-energy-scope": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/developers/NativeAI.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx"
+   ]
+  },
   "native-ensemble-error": {
    "pages": [
     "apps/workstation-superapp/src/pages/developers/NativeAI.tsx"
@@ -20130,6 +20222,40 @@
     "apps/workstation-superapp/src/pages/OperationalExcellence.test.tsx"
    ]
   },
+  "ops-not-finished": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/OperationalExcellence.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "ops-not-finished-run": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/OperationalExcellence.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/OperationalExcellence.notfinished.test.tsx"
+   ]
+  },
+  "ops-not-finished-said": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/OperationalExcellence.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/OperationalExcellence.notfinished.test.tsx"
+   ]
+  },
+  "ops-shows": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/OperationalExcellence.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/OperationalExcellence.notfinished.test.tsx"
+   ]
+  },
   "ops-success-basis": {
    "pages": [
     "apps/workstation-superapp/src/pages/OperationalExcellence.tsx"
@@ -20168,6 +20294,15 @@
    "queried_by": []
   },
   "organism-carrying-capacity": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/organism/OrganismDashboard.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/organism/OrganismDashboard.test.tsx"
+   ]
+  },
+  "organism-energy-scope": {
    "pages": [
     "apps/workstation-superapp/src/pages/organism/OrganismDashboard.tsx"
    ],
@@ -24144,6 +24279,22 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "vsb-cycle-energy-scope": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "vsb-organism-energy-scope": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx"
+   ]
   },
   "vsb-organism-posture": {
    "pages": [

@@ -923,6 +923,8 @@ export const NativeAI: React.FC = () => {
                   work budget left: {homeo.organism.energy_ratio != null ? `${Math.round(homeo.organism.energy_ratio * 100)}%` : '—'}
                   <span className="text-amber-400">{homeo.organism.energy_acts ? '' : ' · read by nothing while the budget is off'}</span>
                 </span>
+                {/* W1765 (S18.1, ruled 2026-11-22) - whose figure it is, in the server's words */}
+                {homeo.organism.energy_scope_said && <span className="text-[9px] px-2 py-1 text-slate-500" data-testid="native-energy-scope">{homeo.organism.energy_scope_said}</span>}
                 <span className="text-[9px] font-bold uppercase px-2 py-1 rounded bg-slate-900 text-slate-400">immune: {homeo.organism.immune_threat}</span>
                 {/* W491 (refutation) - the same part-simulated blend, named as such */}
                 <span className="text-[9px] font-bold uppercase px-2 py-1 rounded bg-slate-900 text-slate-400"

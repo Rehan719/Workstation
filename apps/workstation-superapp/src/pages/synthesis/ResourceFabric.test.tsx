@@ -29,6 +29,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import captured from './ResourceFabric.fixture.json';
+import scope from '../EnergyScope.fixture.json';   // W1765
 import refused from './ResourceFabric.refusals.fixture.json';
 import forms from './ResourceFabric.forms.fixture.json';
 import { ResourceFabric } from './ResourceFabric';
@@ -281,5 +282,32 @@ describe('ResourceFabric, a run\'s domain-form rows (W1730), rendered', () => {
     expect(row('form_rel_fiqh_research').served_by).toBe('constitutional_policy_gate');
     await waitFor(() => expect(screen.getAllByText("refused by the platform's constitutional gate").length).toBeGreaterThan(0));
     expect(screen.queryByText(/in-house · constitutional_policy_gate/)).toBeNull();
+  });
+});
+
+// W1765 (S18.1, the Owner's ruling of 2026-11-22) - whose figure the energy is, in the server's words: the scope
+// sentence as the route answered it on a fresh store with the work budget off (EnergyScope.fixture.json, captured by
+// scripts/round_tools/captures/w1765_capture.py)
+describe('the fabric\'s capacity chip says whose figure the work budget left is (W1765)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  //  a simulation's organism block is the homeostasis snapshot's; its scope fields are the homeostasis route's own
+  it('the scope sentence is drawn on the capacity chip', async () => {
+    const resource = captured.resources.resources[0];
+    const answer = JSON.parse(JSON.stringify(captured.simulate_sequential));
+    Object.assign(answer.model.organism_capacity.organism, { energy_scope: scope.homeostasis.organism.energy_scope,
+                                                             energy_scope_said: scope.homeostasis.organism.energy_scope_said });
+    serve(undefined, undefined, { simulate: { status: 200, body: answer } });
+    const view = mount();
+    const card = (await screen.findAllByText(resource.name)).map(el => el.closest('button')).find(Boolean);
+    fireEvent.click(card!);
+    fireEvent.click(screen.getByRole('button', { name: /Model before commit/ }));
+    const chip = await screen.findByTestId('fabric-capacity');
+    expect(within(chip).getByTestId('fabric-energy-scope').textContent).toBe(
+      ` · work budget left: ${scope.homeostasis.organism.energy_scope_said}`);
+    expect(chip.getAttribute('title')).not.toContain("the platform's work budget left");
+    view.unmount();
   });
 });

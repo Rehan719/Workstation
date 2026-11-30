@@ -27498,8 +27498,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P3.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1762",
       "note": "",
       "slot_source": "P3.30, as FU-1103 (W772) and FU-1121 (W847) were",
       "tier": 3,
@@ -27508,7 +27508,11 @@
         "file": "agentic_core/ai/gateway.py",
         "by": "W1730",
         "on": "2026-11-29"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1762 (M25, the Owner's local lane, branch lane-l4; P3.30). gateway.record_outcome takes ended (\"cancelled\" or \"closed by the caller\"): such a row carries ended, tokens_counted (the count so far, or null where the server reported none, with a tokens_basis saying a null is never 0) and a success_basis beginning \"ENDED - \", neither a success nor a failure of the model; model_health and last_successful_server skip it and neither the breaker nor the immune report hears of it. stream_meta and stream close the generator under them in a finally; each attempt (the owned model, the two external accelerants and the floor) records one ended row when it is closed or cancelled before its own outcome, then re-raises; the orchestrator's complete() records an ended attempt on CancelledError or GeneratorExit and re-raises. A stream read to its end keeps its last frame and records one finished attempt. Held by test_w1762_every_run_and_model_attempt_leaves_its_record_even_when_closed_cancelled_or_cut_short (L1, L2).",
+      "closed_on": "2026-11-30"
     },
     {
       "id": "FU-1849",
@@ -27524,8 +27528,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P3.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1762",
       "note": "",
       "slot_source": "P3.30: the run history's, the Learning Loop's and the work budget's own sentences, restated",
       "tier": 3,
@@ -27534,7 +27538,11 @@
         "file": "agentic_core/api/resource_fabric.py",
         "by": "W1730",
         "on": "2026-11-29"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1762 (M25, the Owner's local lane, branch lane-l4; P3.30). The fabric's run writes a started row under W1734's lock before its pipeline runs (run_id, composition, owner, version, objective, started_at, started_s and its bound with the bound's basis) and completes that same row in place when it returns; a started row reads \"started: still running\" within its bound and \"started, not finished: the process ended before it returned\" after it. The runs listing gives each run state_said and its listing_basis names every run that started; the operations summary carries not_finished and shows, the server's sentence, which the Learning Loop page draws instead of its typed \"every run\", with the not-finished runs; the work budget's spend_basis says how an ended attempt and a run cut short are spent. Review 1: a run that raises or is cancelled while its process goes on marks its own started row ended, saying how, and is never read as one whose process ended. Held by test_w1762_every_run_and_model_attempt_leaves_its_record_even_when_closed_cancelled_or_cut_short (L3, L3b, L3c, L4) and OperationalExcellence.notfinished.test.tsx.",
+      "closed_on": "2026-11-30"
     },
     {
       "id": "FU-1850",
@@ -27710,8 +27718,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P2.41",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1762",
       "note": "",
       "slot_source": "P2.41 and P4.5 share one guard; this half is the work budget's readers",
       "tier": 3,
@@ -27720,7 +27728,11 @@
         "file": "agentic_core/molecular/work_budget.py",
         "by": "W1730",
         "on": "2026-11-29"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1765 (M25, the Owner's local lane, branch lane-l4; P2.41), landed as W1762. The work budget names two scopes in one place (SCOPE_PLATFORM, \"the platform's total\"; SCOPE_CHAIN, this run's chain); energy(), gate() and state() each carry scope and scope_said, and state() says which scope admission reads now. Every reader passes it through: the biobus's metabolic block (the organism status and the homeostasis answer), the biometrics status, the board pack's organism posture, the capital fund's posture and caution, the homeostasis adjustment and the economy cycle; the six pages test_w902 lists and the cockpit's cycle line draw the server's sentence and none types it. Held by test_w1765_the_energy_figure_says_whose_it_is_and_admission_reads_each_runs_own_chain_once_a_second_person_runs_work (L1) and the seven pages' rendered cases.",
+      "closed_on": "2026-11-30"
     },
     {
       "id": "FU-1858",
@@ -27882,10 +27894,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P3.30",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1762",
       "note": "",
-      "slot_source": "P3.30, where gap 17's admission mechanism sits"
+      "slot_source": "P3.30, where gap 17's admission mechanism sits",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1765 (M25, the Owner's local lane, branch lane-l4; P3.30, the Owner's ruling of 2026-11-22), landed as W1762. With the throttle on, the people are counted from the budget's own records this window; while one at most has run work gate() and energy() read the platform's total and say so, and once a second has each reads the run's own chain, the most-spent level of the platform, its owner and its entity binding (bound_by); gate() holds when a level of the chain is spent, naming it. A run's owner is the one its reader names, else the signed-in person of its request; homeostasis.assess passes owner_id and vsb_id to the gate (no caller changed: the row for naming the entity at the callers is open); the economy cycle reads its own entity's chain. Off, nothing is admitted or refused differently; births and divisions read birth_reading(), which refuses nothing. Held by test_w1765_the_energy_figure_says_whose_it_is_and_admission_reads_each_runs_own_chain_once_a_second_person_runs_work (L1 to L4).",
+      "closed_on": "2026-11-30"
     },
     {
       "id": "FU-1866",
@@ -33969,6 +33985,28 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P4.1: found by M27 (W1753, FU-1958's drive) in the planted-instruction pathways; the review's own decision path",
+      "tier": 2
+    },
+    {
+      "id": "FU-2139",
+      "title": "Admission's callers name no run's entity, so with a second person counted the gate reads the signed-in person's owner level and no entity level",
+      "why": "Found by W1765 (merged round M25, the Owner's local lane): homeostasis.assess takes owner_id and vsb_id and passes them to the work budget's gate, but none of its callers (the orchestrator's tree and cascade, deliverables' produce, the fabric's run, the swarm's two runs) names them, so with the throttle on and a second person counted the gate reads the signed-in person's owner level and no entity level. The throttle ships off, so nothing is admitted differently today. Naming the entity is a change to the callers, several of which M27 wraps. ACCEPT: each caller that runs for an entity passes its owner and entity to assess(), with a guard that, the throttle on in the test's process only and two people counted, a run for a spent entity is held naming the entity level and a run for a fresh one of the same owner is admitted; with the throttle off nothing is admitted or refused differently.",
+      "source": "W1762 (M25 Runs and the energy figure, built in the Owner's local lane on branch lane-l4: W1762 every run and model attempt leaves its record, W1765 the energy figure says whose figure it is)",
+      "found": "2026-11-30",
+      "files": [
+        "agentic_core/ai/native/homeostasis.py",
+        "agentic_core/ai/native/orchestrator.py",
+        "agentic_core/api/deliverables.py",
+        "agentic_core/api/resource_fabric.py",
+        "agentic_core/api/swarm.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1 (one tenant, concept to commercial output, measured): each run read against its own entity's chain",
       "tier": 2
     }
   ],

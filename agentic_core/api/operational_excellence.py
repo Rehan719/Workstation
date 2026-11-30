@@ -146,6 +146,25 @@ def _save(rows: List[Dict[str, Any]]) -> None:
     atomic_write_json(_STORE, _within_caps(rows))
 
 
+#  W1762 (P3.30) - HOW AN ATTEMPT ENDED when it did not finish: its task was cancelled, or the caller closed the stream
+#  it was reading. Such an attempt is recorded and spent as a finished one is, and it is neither a success nor a
+#  failure of the model: model_health and last_successful_server leave it out (is_ended)
+ENDED = ("cancelled", "closed by the caller")
+ENDED_TOKENS = "not counted: the attempt ended before its server reported a count; null, never 0"
+#  what the Learning Loop shows, said by the server (the page draws this sentence and types none of its own)
+SHOWS = ("The recorded outcomes of the runs on Workstation's own resources (swarm cascades, deliverables, "
+         "transformations, compositions), aggregated per resource: what ran, what produced output and, only where a "
+         "quality gate assessed it, what passed. A model attempt that was cancelled, or whose stream its caller closed, "
+         "is recorded with how it ended and judges no model. A composition run is recorded when it starts: one whose "
+         "process ended before it returned is listed below as started and not finished, and has no outcome here. "
+         "Empty until runs happen; never fabricated.")
+
+
+def is_ended(row: Any) -> bool:
+    """W1762 - whether a row is an attempt that ended before it finished (ENDED): it scores no model."""
+    return isinstance(row, dict) and row.get("ended") in ENDED
+
+
 def is_caller_reported(row: Any) -> bool:
     """W1681 (FU-1904) - whether a row is a caller's claim: written through POST /operations/record, which stamps it
     reported_by "caller" (W672), and not a run this platform recorded about itself. Such a row is kept and listed as
@@ -182,7 +201,8 @@ def record_outcome(kind: str, resource: str, *, served_by: str = "native",
                    served_by_all: Optional[List[str]] = None,
                    reported_by: str = "platform",
                    tokens: Optional[int] = None,
-                   owner_id: Optional[str] = None) -> Dict[str, Any]:
+                   owner_id: Optional[str] = None,
+                   ended: Optional[str] = None) -> Dict[str, Any]:
     """Append one real run outcome. Reusable in-process (the run paths call this best-effort)
     and via the /record endpoint. Never raises into a caller — recording is non-critical.
 
@@ -269,10 +289,16 @@ def record_outcome(kind: str, resource: str, *, served_by: str = "native",
         "success": _produced,
         # None means "no gate assessed this run" — never a pass, and never counted as one
         "quality_verdict": _verdict,
-        "success_basis": ("the quality gate passed" if _verdict is True else
+        "success_basis": ((f"ENDED - {ended}: the attempt did not finish, so it is neither a success nor a failure "
+                           "of the model; its time and any count were spent as a finished attempt's are")
+                          if ended in ENDED else
+                          "the quality gate passed" if _verdict is True else
                           "the quality gate failed" if _verdict is False else
                           "NOT ASSESSED — no quality gate evaluated this run; it produced "
                           + ("output" if _produced else "nothing")),
+        #  W1762 (P3.30) - how an attempt ended when it did not finish, and what of its count is known
+        **({"ended": ended, "tokens_counted": tokens,
+            **({"tokens_basis": ENDED_TOKENS} if tokens is None else {})} if ended in ENDED else {}),
         "ref": ref,
         "vsb_id": vsb_id,
         # W509 (FU-009) — the run this row came from, so an outcome can be cited by whatever produced it.
@@ -436,7 +462,7 @@ def model_health(window: int = 40) -> Dict[str, Dict[str, Any]]:
         #  write five failed attempts and put the promoted local model behind the floor for everyone. This reverses
         #  W672's designed behaviour ("a caller-reported attempt still scores a model's health") on purpose: the row
         #  is kept and listed as caller-reported, and it moves no model.
-        if is_caller_reported(r):
+        if is_caller_reported(r) or is_ended(r):         # W1762 - an attempt that ended judges no model
             continue
         name = r.get("served_by", "")
         since = (baselines.get(name) or {}).get("since")
@@ -504,7 +530,7 @@ def last_successful_server() -> Dict[str, Any]:
             continue
         #  W1681 (FU-1904) - a caller's row says nothing about what served: a caller's success is not the last server
         #  that served, and a caller's failure is not an attempt since it
-        if is_caller_reported(r):
+        if is_caller_reported(r) or is_ended(r):         # W1762 - nor names the last server that served
             continue
         name = (r.get("served_by") or "").strip()
         if not name:
@@ -795,6 +821,27 @@ def _before_isolation(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
     return {"rows_before_suite_isolation": pre, "rows_undated": undated, "rows_before_suite_isolation_basis": basis}
 
 
+def _not_finished1762(user: dict | None) -> Dict[str, Any]:
+    """W1762 - the composition runs that started and did not finish (their process ended before they returned), the
+    caller's own as the runs listing scopes them; read, never written."""
+    try:
+        from agentic_core.api import resource_fabric as _rf
+        rows, why = _rf._composition_runs_read()
+        rows = [r for r in (rows or []) if isinstance(r, dict) and _rf.run_state(r) == _rf.RUN_NOT_FINISHED
+                and _rf.user_can_access(user if isinstance(user, dict) else None, r.get("owner_id"))]
+    except Exception as e:                          # noqa: BLE001 - said in its place, never read as none
+        return {"read": False, "count": None, "runs": [],
+                "said": f"the composition runs could not be read ({e.__class__.__name__}), so none is shown"}
+    if why:
+        return {"read": False, "count": None, "runs": [], "said": f"the composition runs could not be read whole: {why}"}
+    return {"read": True, "count": len(rows),
+            "runs": [{k: r.get(k) for k in ("run_id", "name", "composition_id", "started_at")}
+                     | {"state": _rf.RUN_NOT_FINISHED} for r in rows[-10:]],
+            "said": (f"{len(rows)} composition run(s) started and did not finish: the process ended before they "
+                     "returned, so no outcome of theirs is above" if rows else
+                     "no composition run that started is left unfinished")}
+
+
 @router.get("/summary")
 async def summary(user: dict | None = Depends(get_current_user)):
     rows = [r for r in _not_anothers(_load(), user) if r.get("kind") != "model_attempt"]   # W1077
@@ -815,6 +862,9 @@ async def summary(user: dict | None = Depends(get_current_user)):
     _unstamped = sum(1 for r in rows if "reported_by" not in r)
     ranks = _rankings(rows)
     return {
+        #  W1762 (P3.30) - what this shows, and the composition runs that started and did not finish
+        "shows": SHOWS,
+        "not_finished": _not_finished1762(user),
         "total_runs": n,
         "assessed_runs": len(assessed),
         "unassessed_runs": n - len(assessed),

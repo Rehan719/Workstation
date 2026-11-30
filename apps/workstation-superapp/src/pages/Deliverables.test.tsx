@@ -10,6 +10,7 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import captured from './Deliverables.fixture.json';
+import scope from './EnergyScope.fixture.json';   // W1765
 import { Deliverables } from './Deliverables';
 import { setTechnicalDetails } from '../components/TechnicalDetails';   // W1257
 import { qualityBarPlain } from '../lib/plainWords';
@@ -134,5 +135,31 @@ describe('Deliverables, rendered against the deliverables routes\' own answers',
     await waitFor(() => expect(screen.getByTestId('deliverables-error').textContent).toBe(
       `Export failed (HTTP ${r.status}): ${r.body.detail}`));
     expect(alert).not.toHaveBeenCalled();
+  });
+});
+
+// W1765 (S18.1, the Owner's ruling of 2026-11-22) - whose figure the energy is, in the server's words: the scope
+// sentence as the route answered it on a fresh store with the work budget off (EnergyScope.fixture.json, captured by
+// scripts/round_tools/captures/w1765_capture.py)
+describe('a deliverable says whose figure the work budget left was (W1765)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  //  a deliverable keeps the homeostasis answer it ran under; its scope fields are the homeostasis route's own
+  it('the scope sentence travels with the figure on the posture', async () => {
+    const org = one.homeostasis.organism as Record<string, unknown>;
+    const kept = { ...org };
+    Object.assign(org, { energy_scope: scope.homeostasis.organism.energy_scope,
+                         energy_scope_said: scope.homeostasis.organism.energy_scope_said });
+    try {
+      serve(ok(captured.list));
+      render(<Deliverables />);
+      await openTheDeliverable();
+      expect(screen.getByText(/§8 homeostasis:/).getAttribute('title')).toContain(` — ${scope.homeostasis.organism.energy_scope_said}`);
+    } finally {
+      for (const k of Object.keys(org)) delete org[k];
+      Object.assign(org, kept);
+    }
   });
 });
