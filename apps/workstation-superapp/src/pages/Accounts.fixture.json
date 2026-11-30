@@ -9,23 +9,29 @@
      "created_at": "2026-11-27T21:00:00Z",
      "api_keys_count": 0,
      "access_revoked": false,
-     "revoked_at": null
+     "revoked_at": null,
+     "tester_role": null,
+     "synthetic": false
     },
     {
      "username": "w1672-reviewer",
      "role": "reviewer",
-     "created_at": "2026-11-27T21:34:00Z",
+     "created_at": "2026-11-28T14:31:36Z",
      "api_keys_count": 0,
      "access_revoked": false,
-     "revoked_at": null
+     "revoked_at": null,
+     "tester_role": null,
+     "synthetic": false
     },
     {
      "username": "w1672-ann",
      "role": "user",
-     "created_at": "2026-11-27T21:34:00Z",
+     "created_at": "2026-11-28T14:31:36Z",
      "api_keys_count": 0,
      "access_revoked": false,
-     "revoked_at": null
+     "revoked_at": null,
+     "tester_role": null,
+     "synthetic": false
     }
    ],
    "total": 3
@@ -44,7 +50,7 @@
    "role": "reviewer",
    "access_revoked": true,
    "already_revoked": false,
-   "revoked_at": "2026-11-27T21:34:01Z",
+   "revoked_at": "2026-11-28T14:31:37Z",
    "revoked_by": "w1672-owner",
    "sign_ins_ended": 1,
    "api_keys_revoked": 0,
@@ -67,26 +73,90 @@
      "created_at": "2026-11-27T21:00:00Z",
      "api_keys_count": 0,
      "access_revoked": false,
-     "revoked_at": null
+     "revoked_at": null,
+     "tester_role": null,
+     "synthetic": false
     },
     {
      "username": "w1672-reviewer",
      "role": "reviewer",
-     "created_at": "2026-11-27T21:34:00Z",
+     "created_at": "2026-11-28T14:31:36Z",
      "api_keys_count": 0,
      "access_revoked": true,
-     "revoked_at": "2026-11-27T21:34:01Z"
+     "revoked_at": "2026-11-28T14:31:37Z",
+     "tester_role": null,
+     "synthetic": false
     },
     {
      "username": "w1672-ann",
      "role": "user",
-     "created_at": "2026-11-27T21:34:00Z",
+     "created_at": "2026-11-28T14:31:36Z",
      "api_keys_count": 0,
      "access_revoked": false,
-     "revoked_at": null
+     "revoked_at": null,
+     "tester_role": null,
+     "synthetic": false
     }
    ],
    "total": 3
+  }
+ },
+ "users_testers": {
+  "status": 200,
+  "body": {
+   "users": [
+    {
+     "username": "w1672-owner",
+     "role": "admin",
+     "created_at": "2026-11-27T21:00:00Z",
+     "api_keys_count": 0,
+     "access_revoked": false,
+     "revoked_at": null,
+     "tester_role": null,
+     "synthetic": false
+    },
+    {
+     "username": "w1672-reviewer",
+     "role": "reviewer",
+     "created_at": "2026-11-28T14:31:36Z",
+     "api_keys_count": 0,
+     "access_revoked": true,
+     "revoked_at": "2026-11-28T14:31:37Z",
+     "tester_role": null,
+     "synthetic": false
+    },
+    {
+     "username": "w1672-ann",
+     "role": "user",
+     "created_at": "2026-11-28T14:31:36Z",
+     "api_keys_count": 0,
+     "access_revoked": false,
+     "revoked_at": null,
+     "tester_role": null,
+     "synthetic": false
+    },
+    {
+     "username": "ai-tester-teacher@example.com",
+     "role": "reviewer",
+     "created_at": "2026-11-28T14:31:37Z",
+     "api_keys_count": 0,
+     "access_revoked": false,
+     "revoked_at": null,
+     "tester_role": "teacher",
+     "synthetic": true
+    },
+    {
+     "username": "w1673-made-up-law-reviewer@example.com",
+     "role": "reviewer",
+     "created_at": "2026-11-28T14:31:37Z",
+     "api_keys_count": 0,
+     "access_revoked": false,
+     "revoked_at": null,
+     "tester_role": "law-reviewer",
+     "synthetic": false
+    }
+   ],
+   "total": 5
   }
  }
 }

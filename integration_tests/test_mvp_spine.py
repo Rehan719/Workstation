@@ -114300,6 +114300,9 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  git's working folder: not a file the image copies; .git is left out, and each run catches OSError (leg 6)
         "agentic_core/api/method.py::_git": [], "agentic_core/plan_followups.py::_tracked": [],
         "agentic_core/plan_priority.py::_tracked_files": [], "agentic_core/privacy_exposure.py::tracked": [],
+        #  W1673 (2026-11-29), CHANGED ON PURPOSE: the tester sandbox check's containment test compares resolved paths
+        #  (a path's parents) and opens nothing; the marker it bounds is read only inside the folder the variable names
+        "agentic_core/auth/testers.py::_inside": [],
     }
     assert set(variable) == set(bounded), ("a runtime load whose target this census cannot name is not in its table, or "
                                            "the table names one that is gone", sorted(set(variable) ^ set(bounded)))
@@ -117316,7 +117319,10 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
     for fx in (sfx, afx):
         text = json.dumps(fx)
         assert "hashed_password" not in text and "access_token" not in text and not re.search(r"eyJ[\w-]{20,}", text)
-    for rel, names in (("components/layout/Sidebar.reviewer.test.tsx", 6), ("pages/Accounts.test.tsx", 5)):
+    #  W1673 (2026-11-28), CHANGED ON PURPOSE: Accounts.test.tsx gains a sixth case (each account's tester role, and a
+    #  synthetic AI tester's labelled AI-simulated), and both fixtures were recaptured by w1673_capture.py once /me and
+    #  /users said every account's tester role and synthetic mark (the key sets compared above)
+    for rel, names in (("components/layout/Sidebar.reviewer.test.tsx", 6), ("pages/Accounts.test.tsx", 6)):
         t = (src / rel).read_text(encoding="utf-8")
         assert t.count("\n  it('") == names and "import captured from './" in t, (rel, t.count("\n  it('"))
 
@@ -134444,3 +134450,690 @@ def test_w1795_the_method_learns_only_from_closed_rows_and_says_which_rounds_rec
     assert set(allowed) - found == set(), ("an allowed record is gone; take it off the list", sorted(set(allowed) - found))
     assert all(v.strip() for v in allowed.values())
     assert totals == [], ("a section 27 total is in the product's code, not the assessment", totals)
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1673 - the eleven tester roles: reviewers with a main task, the child learner only inside a tester sandbox
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_child_learner_only_in_a_sandbox(
+        client, tmp_path, monkeypatch, capsys, caplog, request):
+    """W1673 (P4.2, the testers' row; wave 3, round 1 of 4; a security and records round). The Owner's request of
+    2026-11-27 (about 21:20): eleven roles filled by AI testers before any real person in them is invited, with an
+    invite flow, a reviewer role and a feedback workflow for each; every AI tester's feedback labelled AI-simulated and
+    never a real person's evidence; no child account on the live site. Decision 10 of 2026-11-28 (about 07:30) counts
+    "a role unable to do its main task" as serious, and agentic_core/auth/testers.py writes each role's main task.
+    Held here, through the real routes with sign-in on in this process only (monkeypatch), on a made-up users store
+    in a temporary folder that is made a tester sandbox only where a leg says so:
+    1. THE REGISTRY: exactly the eleven ids in their order; every field present and filled; live false for the child
+       learner alone; two to four feedback questions each, their ids unique; no row id or code in what a role stands
+       for or in its main task;
+    2. THE PERSONAS: an address at example.com, the display name "AI tester (<label>)", a background of at most two
+       sentences in they and them, with no gendered pronoun (the guard's own list, built from fragments), no Arabic
+       code point anywhere in the registry, no digit or age, no capitalised word but a sentence's first or one of the
+       registry's short allowed list, and nothing privacy_exposure.scan_one finds;
+    3. THE MAIN TASKS: every main-task route is mounted (the surface census's routes_of), asks who is calling and is
+       not on the reviewer's floor (read from core, never copied); a route that is an administrator's today is
+       declared with the title of the open row that opens it to the role, and a declared one that is not an
+       administrator's fails; every title waited on names one open row; the public routes ask no one and are declared
+       public; the areas are sidebar pages App.tsx routes, none an administrator's; the child learner's routes are
+       every route under the children's prefix, and each answers 423 with the gate's own sentence while it is held;
+    3b. THE TASKS (the Owner's ruling of 2026-11-28, about 14:15: AI reviewers carry out tasks that can be replayed for
+       calibration, verification and quality checks): each role's task is data, complete (an id, what the sandbox's
+       seed must make, at least three ordered steps, what counts as failing), and every step names a route of the
+       role's own that is on this tree, gives each path parameter, expects a status, fields and words, says what a
+       reviewer checks, and refers only to the account's name, a seeded value or an earlier step's answer; every
+       main-task route is called by a step; no step decides, approves, releases or moves money;
+    4. THE INVITATION: each of the ten roles that may run live invited as reviewer and tester role, as a synthetic AI
+       tester and as a person; the record and the answer carry both; refused with its sentence and nothing written:
+       a tester role or the mark with the role user, viewer or admin, an unknown tester role, a mark of the wrong
+       type, a synthetic account at an address that is not a made-up one, and the child learner with the variable
+       unset, set to a folder with no marker, with synthetic false or not a boolean, another kind, torn down, a
+       relative path, and with a data root outside the folder, whatever ENVIRONMENT says; accepted inside a real
+       temporary sandbox that holds both data roots and the users store; a synthetic account with no tester role
+       accepted (the sandbox's canary); a person's invitation with neither exactly as before; INVITE_ROLES and the
+       page's constant unchanged; the link still sets the password once;
+    5. THE MARK: a synthetic tester's entity (both entity stores) and feedback carry owner_role reviewer, ai_simulated
+       true and its tester role; a person invited as a reviewer, in a tester role or none, carries owner_role only; a
+       user's carries neither;
+    6. WHO SEES IT: /me and every account of /users say tester_role and synthetic; /tester-roles is refused to a user
+       and to every reviewer (403) and served to an administrator, the child learner invitable only inside a sandbox;
+       with sign-in off it refuses as the invitation does;
+    7. evidence_of_a_person: false for a synthetic account and an AI-simulated record, true for a person's;
+    8. A CENSUS: no module under agentic_core reads tester_role or synthetic from an account but the declared ones;
+       the pages and the captured fixtures are the routes' own;
+    9. the switches stay off in the tree; no deploy, compose, render, Docker or environment file names the sandbox
+       variable, and no module but testers.py; no token, link or password typed here is in a log record, a printed
+       line, a file under the data roots or a file of the repository written while this ran.
+    Fails on the tree before W1673: agentic_core.auth.testers does not exist, and an invitation carrying a tester role
+    is refused 422 (its request takes no field it does not name)."""
+    import importlib.util
+    import json
+    import logging
+    import os
+    import pathlib
+    import re
+    import time as _time
+
+    from fastapi.routing import APIRoute
+
+    from agentic_core import config as _config
+    from agentic_core import store_paths as _store_paths
+    from agentic_core.api import synthesis_studio as _studio
+    from agentic_core.api import vsb as _vsb
+    from agentic_core.api.v200 import contribute as _contrib
+    from agentic_core.auth import core
+    from agentic_core.auth import invite as inv
+    from agentic_core.auth import testers
+    from agentic_core.privacy_exposure import load_markers, scan_one
+    from agentic_core.religious_domain import approval_pack as _ap
+    root = pathlib.Path(__file__).resolve().parents[1]
+    src = root / "apps/workstation-superapp/src"
+    read = lambda rel: (root / rel).read_text(encoding="utf-8")  # noqa: E731
+    if not core._AUTH_DEPS_OK:
+        import pytest
+        pytest.skip("auth crypto deps not installed")
+    caplog.set_level(logging.DEBUG)
+    began = _time.time()
+    issued, typed = [], []          # every link token handed out and every password typed, looked for at the end
+
+    class _Withheld(logging.Filter):
+        """Keeps from pytest's report and the console a log line that holds a password typed here or anything shaped
+        like a token (43 URL-safe characters in a row), as test_w1671 does; caplog is not filtered, and the guard fails
+        on what it holds."""
+        def filter(self, record):
+            try:
+                said = f"{record.getMessage()} {record.args!r}"
+            except Exception:                  # noqa: BLE001 - a record that cannot be said is not shown
+                return False
+            return not (any(s in said for s in typed) or re.search(r"[A-Za-z0-9_-]{43}", said))
+    withheld = _Withheld()
+    shown_to = [h for h in logging.getLogger().handlers if h is not caplog.handler]
+    for h in shown_to:
+        h.addFilter(withheld)
+    request.addfinalizer(lambda: [h.removeFilter(withheld) for h in shown_to])
+    suite_root = pathlib.Path(_config.settings.data_dir).resolve()
+    box = tmp_path / "w1673-sandbox"           # a sandbox's folder: made one, by its marker, only where a leg says so
+    data = box / "data"
+    data.mkdir(parents=True)
+    store = data / "users.json"
+    monkeypatch.setattr(core, "_USER_STORE", store)
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    for k in ("AUTH_ENABLED", "ADMIN_PASSWORD", "SELF_SERVE_SIGNUP_ENABLED", testers.SANDBOX_VARIABLE):
+        monkeypatch.delenv(k, raising=False)
+    ADMIN_PW, USER_PW = "w1673 the made-up admin password", "w1673 the made-up user password"
+    typed += [ADMIN_PW, USER_PW]
+    store.write_text(json.dumps({
+        "admin": {"user_id": "w1673-admin-id", "username": "admin", "role": "admin", "password_source": "owner-set",
+                  "hashed_password": core._pwd_ctx.hash(ADMIN_PW), "created_at": "2026-11-28T13:00:00Z",
+                  "api_keys": []},
+        "w1673-user": {"user_id": "w1673-user-id", "username": "w1673-user", "role": "user",
+                       "hashed_password": core._pwd_ctx.hash(USER_PW), "created_at": "2026-11-28T13:00:00Z",
+                       "api_keys": []}}), encoding="utf-8")
+    held = lambda: json.loads(store.read_text(encoding="utf-8"))  # noqa: E731
+    same = lambda raw: store.read_bytes() == raw  # noqa: E731
+
+    #  1. THE REGISTRY
+    IDS = ("teacher", "adult-learner", "child-learner", "scholar", "enterprise-participant", "science-reviewer",
+           "law-reviewer", "care-reviewer", "employment-reviewer", "enterprise-founder", "funder")
+    assert testers.ROLE_IDS == IDS and tuple(r["id"] for r in testers.TESTER_ROLES) == IDS, testers.ROLE_IDS
+    FIELDS = {"id", "label", "stands_for", "areas", "main_task", "main_task_routes", "public_routes", "admin_until",
+              "waits_on", "never", "feedback_questions", "live", "persona", "task"}
+    for r in testers.TESTER_ROLES:
+        assert set(r) == FIELDS, (r["id"], sorted(set(r) ^ FIELDS))
+        for k in ("label", "stands_for", "areas", "main_task", "main_task_routes", "never", "feedback_questions",
+                  "persona", "task"):
+            assert r[k], (r["id"], k, "is empty")
+        assert isinstance(r["live"], bool) and all(isinstance(n, str) and n.strip() for n in r["never"]), r["id"]
+        qs = r["feedback_questions"]
+        assert 2 <= len(qs) <= 4 and len({q for q, _t in qs}) == len(qs), (r["id"], "two to four questions, ids unique")
+        assert all(re.fullmatch(r"[a-z][a-z-]*", q) and t.strip().endswith("?") for q, t in qs), r["id"]
+        for k in ("stands_for", "main_task"):
+            assert not re.search(r"FU-\d|\bW\d{3,}|/api/|[_{}]", r[k]), (r["id"], k, "names a row or code")
+    assert [r["id"] for r in testers.TESTER_ROLES if not r["live"]] == ["child-learner"] == list(testers.SANDBOX_ONLY)
+    assert (testers.TESTER_ROLE_FIELD, testers.SYNTHETIC, testers.AI_SIMULATED) == ("tester_role", "synthetic",
+                                                                                    "ai_simulated")
+    label = testers.AI_SIMULATED_LABEL
+    assert label.count(".") == 1 and label.endswith(".") and "AI" in label and "not a real person's evidence" in label
+    assert testers.role("teacher")["label"] == "Teacher" and testers.role("w1673-none") is None
+    assert core.ROLES == ("admin", "user", "viewer", "reviewer"), "a tester role was made an account role"
+
+    #  2. THE PERSONAS, and every word of the registry
+    gendered = re.compile(r"\b(?:" + "|".join("".join(p) for p in (
+        ("h", "e"), ("h", "is"), ("h", "im"), ("h", "imself"), ("s", "he"), ("h", "er"), ("h", "ers"),
+        ("h", "erself"))) + r")\b", re.I)
+    arabic = lambda s: [c for c in s if 0x0600 <= ord(c) <= 0x06FF or 0x0750 <= ord(c) <= 0x077F or  # noqa: E731
+                        0x08A0 <= ord(c) <= 0x08FF or 0xFB50 <= ord(c) <= 0xFDFF or 0xFE70 <= ord(c) <= 0xFEFF]
+
+    def words_of(v):
+        if isinstance(v, str):
+            return [v]
+        if isinstance(v, dict):
+            return [w for x in v.values() for w in words_of(x)]
+        if isinstance(v, (list, tuple)):
+            return [w for x in v for w in words_of(x)]
+        return []
+    every = words_of(testers.TESTER_ROLES) + [label, testers.CHILD_LEARNER_SANDBOX_ONLY]
+    assert not [s for s in every if gendered.search(s)], "a gendered pronoun in the registry: they and them only"
+    assert not [s for s in every if arabic(s)], "an Arabic letter in the registry"
+    allowed = set(testers.ALLOWED_CAPITALS)
+    assert 1 <= len(allowed) <= 5 and allowed <= {"England", "Wales", "Qur'an", "AI", "Scotland"}, allowed
+    for r in testers.TESTER_ROLES:
+        p = r["persona"]
+        assert set(p) == {"handle", "display_name", "email", "background"}, (r["id"], sorted(p))
+        assert (p["handle"], p["display_name"], p["email"]) == (
+            f"ai-tester-{r['id']}", f"AI tester ({r['label']})", f"ai-tester-{r['id']}@example.com"), r["id"]
+        bg = p["background"].strip()
+        said = [s for s in re.split(r"(?<=[.!?])\s+", bg) if s]
+        assert 1 <= len(said) <= 2 and all(s.startswith("They ") for s in said), (r["id"], "two sentences, they")
+        assert not re.search(r"\d|\byears old\b|\baged\b|\bage\b|@|https?:", bg, re.I), (r["id"], "an age or a number")
+        for s in said:
+            capitals = [w for i, w in enumerate(re.findall(r"[A-Za-z][A-Za-z'’-]*", s)) if i and w[0].isupper()]
+            assert set(capitals) <= allowed, (r["id"], "a capitalised word names someone", capitals)
+    tsrc = (root / "agentic_core/auth/testers.py").read_bytes()
+    markers = load_markers()
+    assert scan_one("agentic_core/auth/testers.py", tsrc, markers) == [], "the registry holds what privacy scans for"
+    assert scan_one("w1673_registry.json", json.dumps(testers.TESTER_ROLES).encode("utf-8"), markers) == []
+    hosts = set(re.findall(rb"@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)", tsrc))
+    assert hosts == {b"example.com"}, ("an address that is not a made-up one", hosts)
+    assert not re.findall(rb"\b(?:he|his|him|himself)\b", tsrc, re.I) and not arabic(tsrc.decode("utf-8"))
+
+    #  3. THE MAIN TASKS
+    spec = importlib.util.spec_from_file_location("w1673_census", root / "scripts/audit_surface_census.py")
+    census = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(census)
+    mounted = set(census.routes_of(client.app)[0])
+    routes = [r for r in client.app.routes if isinstance(r, APIRoute)]
+    ops = {(m, r.path): r for r in routes for m in (r.methods or ()) if m not in ("HEAD", "OPTIONS")}
+
+    def tree(dep, seen=None):
+        seen = seen if seen is not None else set()
+        if id(dep) in seen:
+            return set()
+        seen.add(id(dep))
+        out = {getattr(getattr(dep, "call", None), "__name__", "")}
+        for d in getattr(dep, "dependencies", None) or []:
+            out |= tree(d, seen)
+        return out
+    floor = {(m, p) for _what, rs in core.REVIEWER_REFUSED for m, p in rs}
+    assert len(floor) >= 38, "the reviewer's floor is not read from core"
+    rows = [x for x in json.loads(read("docs/FOLLOWUPS.json"))["items"] if isinstance(x, dict)]
+
+    def open_row(title):
+        hits = [x for x in rows if x.get("title") == title]
+        return len(hits) == 1 and hits[0].get("status") == "open"
+    public = {(d["method"], d["path"]) for d in json.loads(read("docs/PUBLIC_ROUTES.json"))["routes"]
+              if d.get("decision") == "public"}
+    side = _code_only(read("apps/workstation-superapp/src/components/layout/Sidebar.tsx"))
+    side_ids = set(re.findall(r"id: '([\w-]+)' \}", side))
+    pages, _redirects, _unparsed, _n = census.parse_pages(read("apps/workstation-superapp/src/App.tsx"))
+    page_paths = {pg["path"] for pg in pages}
+    roles_ts = read("apps/workstation-superapp/src/lib/roles.ts")
+    admin_pages = set(re.findall(r"'([\w-]+)'", roles_ts[roles_ts.index("export const ADMIN_PAGES"):].split(";", 1)[0]))
+    assert {"accounts", "sole-trader"} <= admin_pages and len(side_ids) > 30 and len(page_paths) > 40
+    waited = set()
+    for r in testers.TESTER_ROLES:
+        declared = {(m, p): t for m, p, t in r["admin_until"]}
+        assert set(declared) <= set(r["main_task_routes"]), (r["id"], "an administrator's route outside the task")
+        for m, p in r["main_task_routes"]:
+            assert f"{m} {p}" in mounted and (m, p) in ops, (r["id"], "a main-task route is not mounted", m, p)
+            names = tree(ops[(m, p)].dependant)
+            assert core.get_current_user.__name__ in names, (r["id"], "a main-task route asks no one", m, p)
+            assert (m, p) not in floor, (r["id"], "a main-task route is on the reviewer's floor", m, p)
+            admins = core.require_admin.__name__ in names
+            #  both directions: an administrator's route is declared with its row, and a declared one is an
+            #  administrator's (once the row's fix opens it, the declaration must go)
+            assert admins == ((m, p) in declared), (r["id"], "an administrator's route, declared or not", m, p, admins)
+        for title in set(declared.values()):
+            assert title in r["waits_on"], (r["id"], "an administrator's route waits on a title not listed")
+        for title in r["waits_on"]:
+            assert open_row(title), (r["id"], "a title waited on names no open row", title[:80])
+            waited.add(title)
+        for m, p in r["public_routes"]:
+            assert (m, p) in ops and core.get_current_user.__name__ not in tree(ops[(m, p)].dependant) and (
+                m, p) in public, (r["id"], "a public route the task reads is not declared public", m, p)
+        for sid, path in r["areas"]:
+            assert sid in side_ids and path in page_paths and sid not in admin_pages, (r["id"], "an area", sid, path)
+    assert len(waited) >= 4, ("the founder's Chief and Board, the care score's hold and the opt-in", len(waited))
+    under = sorted(op for op in ops if op[1].startswith(_ap.CHILDREN_PREFIX + "/"))
+    child = testers.role("child-learner")
+    assert sorted(child["main_task_routes"]) == under and len(under) >= 8, (
+        "the child learner's routes are not every route under the children's prefix", len(under))
+    assert all(p.startswith(_ap.CHILDREN_PREFIX + "/") for _m, p in child["main_task_routes"])
+
+    #  3b. THE TASKS, AS DATA THAT CAN BE REPLAYED (the Owner's ruling of 2026-11-28, about 14:15: AI reviewers carry
+    #  out tasks on the platform that can be replayed for calibration, verification and quality checks). Each role's
+    #  task is complete, and names only routes that exist on this tree and are the role's own; every value it refers
+    #  to is the account's name, a value the sandbox's seed makes, or an earlier step's answer; nothing in it decides,
+    #  approves, releases, pays, settles or allocates
+    STEP_KEYS = {"id", "method", "route", "params", "query", "body", "expect", "check", "reads_outside"}
+    forbidden = re.compile(r"/decide|/roster|/approve|/release|/purchase|/settle|/allocat|/payout|"
+                           r"/contribute/(?:zakat|sponsor)|/propose-|/revoke|/reverse")
+    for r in testers.TESTER_ROLES:
+        t = r["task"]
+        assert set(t) == {"id", "needs", "steps", "fails_when"} and t["id"] == f"{r['id']}-main-task", r["id"]
+        assert isinstance(t["needs"], dict) and all(re.fullmatch(r"[a-z][a-z_]*", k) and isinstance(v, str) and
+                                                    len(v) > 20 for k, v in t["needs"].items()), (r["id"], "needs")
+        assert isinstance(t["fails_when"], str) and len(t["fails_when"]) > 60 and t["fails_when"].endswith("."), r["id"]
+        steps = t["steps"]
+        assert isinstance(steps, tuple) and len(steps) >= 3, (r["id"], "a task of fewer than three steps")
+        own = set(r["main_task_routes"]) | set(r["public_routes"])
+        done, used = [], set()
+        for st in steps:
+            assert set(st) == STEP_KEYS, (r["id"], st.get("id"), sorted(set(st) ^ STEP_KEYS))
+            sid, op = st["id"], (st["method"], st["route"])
+            assert re.fullmatch(r"[a-z][a-z-]*", sid) and sid not in done, (r["id"], "a step's id", sid)
+            assert op in own and op in ops and f"{op[0]} {op[1]}" in mounted, (r["id"], sid, "a route not the "
+                                                                              "role's, or not on the tree", op)
+            assert not forbidden.search(op[1]), (r["id"], sid, "a step that decides, releases or moves money")
+            assert set(st["params"]) == set(re.findall(r"\{(\w+)\}", op[1])), (r["id"], sid, "a path parameter")
+            assert isinstance(st["query"], dict) and (st["body"] is None or isinstance(st["body"], dict)), (
+                r["id"], sid)
+            exp = st["expect"]
+            assert set(exp) == {"status", "fields", "says"} and isinstance(exp["status"], int) and \
+                100 <= exp["status"] <= 599 and isinstance(exp["fields"], tuple) and isinstance(exp["says"], tuple), (
+                r["id"], sid, "an outcome that is not a status, fields and words")
+            assert all(isinstance(x, str) and x for x in exp["fields"] + exp["says"]), (r["id"], sid)
+            assert isinstance(st["check"], str) and len(st["check"]) > 15 and isinstance(st["reads_outside"], str), (
+                r["id"], sid, "a step with no check")
+            refs = [v for v in words_of([st["params"], st["query"], st["body"], list(exp["says"])])
+                    if isinstance(v, str) and v.startswith("$")]
+            for ref in refs:
+                head, _dot, rest = ref[1:].partition(".")
+                ok = ref == "$me" or (head == "seed" and rest in t["needs"]) or (head in done and bool(rest))
+                assert ok, (r["id"], sid, "a value refers to nothing made before it", ref)
+            done.append(sid)
+            used.add(op)
+        assert set(r["main_task_routes"]) <= used, (r["id"], "a main-task route no step calls",
+                                                    sorted(set(r["main_task_routes"]) - used))
+        named = {k for st in steps for v in words_of([st["params"], st["query"], st["body"], list(st["expect"][
+            "says"])]) if isinstance(v, str) and v.startswith("$seed.") for k in [v.split(".", 1)[1]]}
+        assert named == set(t["needs"]), (r["id"], "a need no step uses, or a step's need not declared")
+    assert all(st["expect"]["status"] == 423 and "HELD: " in st["expect"]["says"] for st in child["task"]["steps"])
+    founder = testers.role("enterprise-founder")["task"]["steps"]
+    assert {(s["method"], s["route"]) for s in founder} >= {(m, p) for m, p, _t in
+                                                            testers.role("enterprise-founder")["admin_until"]}
+
+    #  4. THE INVITATION, with sign-in on in this process only
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+
+    def bearer(name, pw):
+        got = client.post("/api/v1/auth/token", data={"username": name, "password": pw})
+        assert got.status_code == 200, (name, got.status_code)
+        return {"Authorization": f"Bearer {got.json()['access_token']}"}
+    admin, user = bearer("admin", ADMIN_PW), bearer("w1673-user", USER_PW)
+    invite = lambda body: client.post("/api/v1/auth/invite", json=body, headers=admin)  # noqa: E731
+    setpw = lambda tok, pw: client.post("/api/v1/auth/set-password", json={  # noqa: E731
+        "token": tok, "password": pw, "password_again": pw})
+
+    def refused(answer, status, detail, what):
+        got = (answer.status_code, answer.json().get("detail"))
+        said = "(an answer that carries a link)" if "link" in answer.json() else answer.text[:300]
+        assert got == (status, detail), (what, said)
+
+    def token_of(answer):
+        assert answer.status_code == 200, answer.text[:300]      # a refusal: it carries no link
+        link = answer.json()["link"]
+        assert link.startswith("/set-password#token="), ("the link's token is not in its fragment", link[:20])
+        tok = link[len("/set-password#token="):]
+        issued.append(tok)
+        return tok
+    W1671_KEYS = {"status", "username", "name", "role", "replaced_an_unused_link", "link", "expires_at",
+                  "expires_in_hours", "said", "shown_once", "email_sent", "signed_in"}
+    tokens = {}
+    for i, r in enumerate(testers.TESTER_ROLES):
+        if r["id"] in testers.SANDBOX_ONLY:
+            continue
+        p = r["persona"]
+        for synth, email, name in ((True, p["email"], p["display_name"]),
+                                   (False, f"w1673-person-{r['id']}@example.com", f"A Made-up {r['label']}")):
+            ask = {"name": name, "email": email, "role": "reviewer", "tester_role": r["id"]}
+            if synth or i % 2:                 # a person's mark sent as false, or left out, by turns
+                ask["synthetic"] = synth
+            got = invite(ask)
+            tokens[email] = token_of(got)
+            body = {k: v for k, v in got.json().items() if k != "link"}
+            assert set(got.json()) == W1671_KEYS | {"tester_role", "synthetic"} and (
+                body["tester_role"], body["synthetic"], body["role"]) == (r["id"], synth, "reviewer"), (r["id"], body)
+            rec = held()[email]
+            assert (rec["tester_role"], rec["synthetic"], rec["role"], rec["status"], rec["hashed_password"]) == (
+                r["id"], synth, "reviewer", "invited", None), (r["id"], synth)
+    AI_T, PERSON_LAW = testers.role("teacher")["persona"]["email"], "w1673-person-law-reviewer@example.com"
+    ask = {"name": "A Made-up Tester", "email": "w1673-refused@example.com", "role": "reviewer"}
+    before = store.read_bytes()
+    for i, (wrong, status, detail) in enumerate((
+            ({**ask, "role": "user", "tester_role": "teacher"}, 422, inv.TESTER_IS_A_REVIEWER),
+            ({**ask, "role": "viewer", "tester_role": "teacher"}, 422, inv.TESTER_IS_A_REVIEWER),
+            ({**ask, "role": "admin", "tester_role": "teacher"}, 422, inv.TESTER_IS_A_REVIEWER),
+            ({**ask, "role": "user", "synthetic": True}, 422, inv.TESTER_IS_A_REVIEWER),
+            ({**ask, "tester_role": "w1673-not-a-role"}, 422, inv.NOT_A_TESTER_ROLE),
+            ({**ask, "tester_role": "Teacher"}, 422, inv.NOT_A_TESTER_ROLE),
+            ({**ask, "tester_role": ""}, 422, inv.NOT_A_TESTER_ROLE),
+            ({**ask, "email": "ai-tester-teacher@example.net", "tester_role": "teacher", "synthetic": True}, 422,
+             inv.SYNTHETIC_AT_EXAMPLE),
+            ({**ask, "email": "w1673-ai@sub.example.com", "synthetic": True}, 422, inv.SYNTHETIC_AT_EXAMPLE))):
+        refused(invite(wrong), status, detail, ("a tester's invitation that is refused", i))
+    for i, wrong in enumerate(({**ask, "tester_role": 7}, {**ask, "synthetic": "true"}, {**ask, "synthetic": 1},
+                               {**ask, "tester_role": ["teacher"]})):
+        got = invite(wrong)
+        assert got.status_code == 422 and "link" not in got.json(), ("a field of the wrong type", i, got.status_code)
+    assert same(before), "a refused invitation wrote"
+    assert inv.NOT_A_TESTER_ROLE == ("An invitation's tester role is one of: " + ", ".join(IDS) +
+                                     ". Nothing was created.")
+    #  the child learner, refused outside a real sandbox, whatever ENVIRONMENT says
+    kid = {"name": child["persona"]["display_name"], "email": child["persona"]["email"], "role": "reviewer",
+           "tester_role": "child-learner", "synthetic": True}
+    good = {"kind": testers.SANDBOX_KIND, "synthetic": True, "pass": 0, "torn_down": False}
+
+    def marker(folder, said):
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / testers.SANDBOX_MARKER).write_text(json.dumps(said), encoding="utf-8")
+    no_marker = tmp_path / "w1673-no-marker"
+    no_marker.mkdir()
+    real_dp, real_sp = _config.data_path, _store_paths.DATA_DIR
+    inside = lambda *parts: data.joinpath(*parts)  # noqa: E731
+    roles_answer = lambda: client.get("/api/v1/auth/tester-roles", headers=admin)  # noqa: E731
+    for i, (named, said, dp, sp, env) in enumerate((
+            (None, None, inside, data, "production"),                                     # the variable unset
+            (no_marker, None, inside, data, "production"),                                # a folder with no marker
+            (box, {**good, "synthetic": False}, inside, data, "production"),
+            (box, {**good, "synthetic": "true"}, inside, data, "development"),
+            (box, {**good, "kind": "w1673-not-a-sandbox"}, inside, data, "production"),
+            (box, {**good, "torn_down": True}, inside, data, "production"),
+            ("w1673-sandbox", good, inside, data, "production"),                          # a relative path
+            (box, good, real_dp, data, "production"),                                     # a data root outside it
+            (box, good, inside, real_sp, "production"))):                                 # the other root outside
+        if named is None:
+            monkeypatch.delenv(testers.SANDBOX_VARIABLE, raising=False)
+        else:
+            monkeypatch.setenv(testers.SANDBOX_VARIABLE, str(named))
+        if said is not None:
+            marker(box, said)
+        monkeypatch.setattr(_config, "data_path", dp)
+        monkeypatch.setattr(_store_paths, "DATA_DIR", sp)
+        monkeypatch.setenv("ENVIRONMENT", env)
+        snap = store.read_bytes()
+        refused(invite(kid), 409, testers.CHILD_LEARNER_SANDBOX_ONLY, ("the child learner outside a sandbox", i))
+        assert same(snap) and not testers.in_tester_sandbox(store), ("the child learner outside a sandbox wrote", i)
+        listed = {x["id"]: x for x in roles_answer().json()["roles"]}
+        assert (listed["child-learner"]["invitable_here"], listed["teacher"]["invitable_here"]) == (False, True), i
+    #  inside a real temporary sandbox: its marker, both data roots and the users store inside its folder
+    marker(box, good)
+    monkeypatch.setenv(testers.SANDBOX_VARIABLE, str(box))
+    monkeypatch.setattr(_config, "data_path", inside)
+    monkeypatch.setattr(_store_paths, "DATA_DIR", data)
+    assert testers.in_tester_sandbox(store) and not testers.in_tester_sandbox(tmp_path / "w1673-elsewhere.json")
+    here = roles_answer().json()
+    assert here["in_a_tester_sandbox"] is True and all(x["invitable_here"] for x in here["roles"]), here["roles"][2]
+    made_kid = invite(kid)
+    tokens[kid["email"]] = token_of(made_kid)
+    assert (made_kid.json()["tester_role"], made_kid.json()["synthetic"]) == ("child-learner", True)
+    monkeypatch.setattr(_config, "data_path", real_dp)
+    monkeypatch.setattr(_store_paths, "DATA_DIR", real_sp)
+    monkeypatch.delenv(testers.SANDBOX_VARIABLE, raising=False)
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
+    assert not testers.in_tester_sandbox(store), "the sandbox outlived its leg"
+    #  a synthetic account with no tester role (the sandbox's canary account), and a person's invitation as before
+    CANARY = "sandbox-other-person@example.com"
+    can = invite({"name": "A made-up other person", "email": CANARY, "role": "reviewer", "synthetic": True})
+    tokens[CANARY] = token_of(can)
+    assert (can.json()["tester_role"], can.json()["synthetic"]) == (None, True) and (
+        held()[CANARY]["tester_role"], held()[CANARY]["synthetic"]) == (None, True)
+    PLAIN = "w1673-reviewer@example.com"
+    plain = invite({"name": "A Made-up Reviewer", "email": PLAIN, "role": "reviewer"})
+    assert set(plain.json()) == W1671_KEYS, ("a person's invitation is not as before", sorted(set(plain.json())))
+    assert not {"tester_role", "synthetic"} & set(held()[PLAIN]), "a person's account carries a tester's fields"
+    #  an invitation again decides what the waiting account is: a tester role given, then taken off as a person's
+    again = invite({"name": "A Made-up Reviewer", "email": PLAIN, "role": "reviewer", "tester_role": "funder"})
+    assert again.json()["replaced_an_unused_link"] is True and held()[PLAIN]["tester_role"] == "funder"
+    issued.append(again.json()["link"].split("#token=", 1)[1])
+    back = invite({"name": "A Made-up Reviewer", "email": PLAIN, "role": "reviewer"})
+    tokens[PLAIN] = token_of(back)
+    assert set(back.json()) == W1671_KEYS and not {"tester_role", "synthetic"} & set(held()[PLAIN])
+    assert inv.INVITE_ROLES == ("reviewer",), "the invitation's roles moved"
+    panel = _code_only(read("apps/workstation-superapp/src/components/InvitePanel.tsx"))
+    assert "export const INVITE_ROLES = ['reviewer'] as const;" in panel
+    #  the link still sets the password once (W1671's leg, for one role)
+    pws = {}
+    for email in (AI_T, PERSON_LAW, PLAIN, kid["email"]):
+        pws[email] = f"w1673 a made-up password for {email.split('@')[0]}"
+        typed.append(pws[email])
+        done = setpw(tokens[email], pws[email])
+        assert done.status_code == 200 and done.json()["status"] == "password set", (email, done.status_code)
+    refused(setpw(tokens[AI_T], pws[AI_T]), 400, inv.LINK_REFUSED, "a link that worked twice")
+    ai_t, person, rev = bearer(AI_T, pws[AI_T]), bearer(PERSON_LAW, pws[PERSON_LAW]), bearer(PLAIN, pws[PLAIN])
+    kid_h = bearer(kid["email"], pws[kid["email"]])
+    #  the child learner's tools, each held, in the gate's own sentence (the gate is closed: no pack is approved)
+    gate = _ap.children_tools_open()
+    assert gate["open"] is False and gate["basis"].startswith("HELD: "), gate["basis"][:80]
+    filled = lambda path: re.sub(r"\{[^}]+\}", "1", path)  # noqa: E731
+    for m, p in child["main_task_routes"]:
+        got = client.request(m, filled(p), headers=kid_h, json={})
+        assert (got.status_code, got.json().get("detail")) == (423, gate["basis"]), (m, p, got.status_code)
+
+    #  4b. NO TESTER APPROVES OR RETURNS RELIGIOUS CONTENT, ON THE ROSTER OR NOT (review 1, 2026-11-29: probed, an
+    #  administrator who put a tester's account name on the roster let it approve the children's pack and a lesson)
+    from agentic_core.api import scholar_review as _sr
+    monkeypatch.setattr(_sr, "_review_path", lambda: tmp_path / "w1673-review.json")
+    monkeypatch.setattr(_sr, "_roster_path", lambda: tmp_path / "w1673-roster.json")
+    monkeypatch.setattr(_ap, "_store_path", lambda: tmp_path / "w1673-pack.json")
+    _sr.submit("w1673-a-made-up-lesson", "w1673", "A made-up lesson, held for a scholar's review.")
+    kept = lambda: tuple(p.read_bytes() if p.exists() else b"" for p in (  # noqa: E731
+        _sr._review_path(), _ap._store_path()))
+    for who, h in ((AI_T, ai_t), (PERSON_LAW, person)):
+        on = client.post("/api/v1/scholar-review/roster", json={
+            "scholar_id": who, "name": "A Made-up Name", "credential": "a made-up credential"}, headers=admin)
+        assert on.status_code == 200, on.text[:200]
+        before = kept()
+        for path, body in (("/api/v1/scholar-review/decide", {"content_key": "w1673-a-made-up-lesson",
+                                                              "scholar_id": who, "approve": True}),
+                           ("/api/v1/scholar-review/pack/decide", {"scholar_id": who, "decision": "approve",
+                                                                   "seen_hash": _ap.assemble()["pack_hash"]})):
+            refused(client.post(path, json=body, headers=h), 403, _sr.TESTER_DECIDES_NOT, (who, path))
+        assert kept() == before, (who, "a tester's refused decision wrote something")
+    #  the refusal is a tester's, not every reviewer's: a reviewer in no tester role, on the roster, still decides
+    assert client.post("/api/v1/scholar-review/roster", json={
+        "scholar_id": PLAIN, "name": "A Made-up Name", "credential": "a made-up credential"},
+        headers=admin).status_code == 200
+    ok = client.post("/api/v1/scholar-review/decide", json={"content_key": "w1673-a-made-up-lesson",
+                                                           "scholar_id": PLAIN, "approve": False}, headers=rev)
+    assert ok.status_code == 200 and ok.json()["record"]["state"] != "approved", ok.text[:200]
+
+
+    #  5. THE MARK, in both entity stores and in the feedback store
+    canary = f"w1673-{os.getpid()}-{int(began)}"
+
+    def establish(h, who):
+        got = client.post("/api/v1/genesis/establish", headers=h, json={
+            "problem": f"w1673 {who} made-up problem {canary}", "ship_output": False, "name": f"W1673 {who} {canary}"})
+        assert got.status_code == 200, (who, got.status_code, got.text[:300])
+        return got.json()["vsb_id"]
+    vid = {"ai": establish(ai_t, "ai tester"), "person": establish(person, "person"), "rev": establish(rev, "reviewer"),
+           "user": establish(user, "user")}
+    ent = lambda v: json.loads(_vsb._vsb_path(v).read_text(encoding="utf-8"))  # noqa: E731
+    marks = lambda rec: (rec.get("owner_role"), rec.get("ai_simulated"), rec.get("tester_role"))  # noqa: E731
+    assert marks(ent(vid["ai"])) == ("reviewer", True, "teacher") and ent(vid["ai"])["owner_id"] == AI_T
+    for k in ("person", "rev"):
+        assert marks(ent(vid[k])) == ("reviewer", None, None) and not {"ai_simulated", "tester_role"} & set(
+            ent(vid[k])), (k, "a person's record is marked as a tester's")
+    assert marks(ent(vid["user"])) == (None, None, None), "a user's record carries a reviewer's mark"
+    for owner, want in ((AI_T, ("reviewer", True, "teacher")), (CANARY, None), (PERSON_LAW, ("reviewer", None, None)),
+                        ("w1673-user", (None, None, None))):
+        if want is None:
+            continue
+        eid = f"w1673-studio-{owner.split('@')[0]}-{canary}"
+        _studio._save_vsb({"entity_id": eid, "owner_id": owner, "name": f"W1673 {canary}"})
+        assert marks(json.loads(_studio._vsb_path(eid).read_text(encoding="utf-8"))) == want, owner
+    fed = {}
+    for who, h in (("ai", ai_t), ("person", person), ("user", user)):
+        got = client.post("/api/v200/contribute/feedback", headers=h, json={"text": f"w1673 {who} {canary}",
+                                                                           "page": "/education"})
+        assert got.status_code == 200 and got.json()["status"] == "kept", (who, got.text[:200])
+        fed[who] = got.json()["feedback_id"]
+    kept = {x["feedback_id"]: x for x in json.loads(pathlib.Path(_contrib.FEEDBACK_STORE).read_text(encoding="utf-8"))}
+    assert marks(kept[fed["ai"]]) == ("reviewer", True, "teacher")
+    assert marks(kept[fed["person"]]) == ("reviewer", None, None) and marks(kept[fed["user"]]) == (None, None, None)
+    assert core.reviewer_mark({"owner_id": AI_T}) == {"owner_id": AI_T, "owner_role": "reviewer", "ai_simulated": True,
+                                                       "tester_role": "teacher"}
+    assert core.reviewer_mark({"owner_id": CANARY}) == {"owner_id": CANARY, "owner_role": "reviewer",
+                                                         "ai_simulated": True, "tester_role": None}
+    import inspect
+    mark_src = _code_only(inspect.getsource(core.reviewer_mark))
+    assert mark_src.count("_load_users()") == 1, "the mark reads the users store more than once on every write"
+
+    #  6. WHO SEES IT
+    me = lambda h: client.get("/api/v1/auth/me", headers=h).json()  # noqa: E731
+    for h, want in ((ai_t, ("teacher", True)), (person, ("law-reviewer", False)), (rev, (None, False)),
+                    (admin, (None, False)), (user, (None, False)), (kid_h, ("child-learner", True))):
+        got = me(h)
+        assert (got["tester_role"], got["synthetic"]) == want, (got.get("username"), got.get("tester_role"))
+    listed = {u["username"]: u for u in client.get("/api/v1/auth/users", headers=admin).json()["users"]}
+    stored = held()
+    for name, u in listed.items():
+        assert {"tester_role", "synthetic"} <= set(u), name
+        assert (u["tester_role"], u["synthetic"]) == (testers.tester_role_of(stored[name]),
+                                                      testers.is_synthetic(stored[name])), name
+    assert (listed[CANARY]["tester_role"], listed[CANARY]["synthetic"]) == (None, True)
+    assert (listed[AI_T]["tester_role"], listed[PERSON_LAW]["synthetic"]) == ("teacher", False)
+    for who, h in (("a user", user), ("a reviewer", rev), ("an AI tester", ai_t), ("the child learner", kid_h)):
+        refused(client.get("/api/v1/auth/tester-roles", headers=h), 403, "Admin access required.", who)
+    served = roles_answer()
+    assert served.status_code == 200, served.text[:200]
+    sv = served.json()
+    assert [x["id"] for x in sv["roles"]] == list(IDS) and sv["in_a_tester_sandbox"] is False and (
+        sv["ai_simulated_label"], sv["invite_role"]) == (label, "reviewer"), sv.get("in_a_tester_sandbox")
+    for x, r in zip(sv["roles"], testers.TESTER_ROLES):
+        assert (x["label"], x["stands_for"], x["main_task"], x["live"]) == (
+            r["label"], r["stands_for"], r["main_task"], r["live"]), r["id"]
+        assert x["invitable_here"] == (r["id"] != "child-learner") and x["invitable_basis"], r["id"]
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    refused(client.get("/api/v1/auth/tester-roles"), 409, inv.NOTHING_TO_INVITE_INTO, "the roles with sign-in off")
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+
+    #  7. A PERSON'S EVIDENCE, AND AN AI TESTER'S
+    ev = testers.evidence_of_a_person
+    assert ev(stored[AI_T]) is False and ev(stored[CANARY]) is False and ev(stored[kid["email"]]) is False
+    assert ev(stored[PERSON_LAW]) is True and ev(stored[PLAIN]) is True and ev(stored["w1673-user"]) is True
+    assert ev(ent(vid["ai"])) is False and ev(kept[fed["ai"]]) is False
+    assert ev(ent(vid["person"])) is True and ev(kept[fed["person"]]) is True and ev(kept[fed["user"]]) is True
+    assert [ev(x) for x in ({"synthetic": "yes"}, {"ai_simulated": 1}, {"synthetic": False}, None, "x", {})] == [
+        False, False, True, False, False, True], "an account or a record in doubt is counted as a person's"
+
+    #  8. A CENSUS OF WHO READS THE FIELDS, AND THE PAGES AND FIXTURES
+    reader = re.compile(r"""["'](?:tester_role|synthetic)["']|\bTESTER_ROLE_FIELD\b|\bSYNTHETIC\b|"""
+                        r"""\b(?:tester_role_of|is_synthetic|evidence_of_a_person)\(""")
+    READERS = {
+        "agentic_core/auth/testers.py": "the registry: it defines the two fields and the reading of them",
+        "agentic_core/auth/core.py": "reviewer_mark marks a synthetic account's records; /me and /users say both",
+        "agentic_core/auth/invite.py": "the invitation writes both on the account and says them",
+        "agentic_core/api/v200/contribute.py": "W1674's per-role feedback form reads the caller's tester role and mark "
+                                               "(declared ahead of it)",
+        "agentic_core/api/scholar_review.py": "a tester's account is refused a scholar's decision and the pack's, on "
+                                              "the roster or not (review 1, 2026-11-29)",
+    }
+    readers = sorted(p.relative_to(root).as_posix() for p in (root / "agentic_core").rglob("*.py")
+                     if reader.search(p.read_text(encoding="utf-8", errors="replace")))
+    assert set(readers) <= set(READERS), ("a module reads a tester's fields from an account: declare it with why",
+                                          sorted(set(readers) - set(READERS)))
+    assert {"agentic_core/auth/testers.py", "agentic_core/auth/core.py", "agentic_core/auth/invite.py"} <= set(readers)
+    assert all(len(why) > 30 for why in READERS.values())
+    assert "apiJson<TesterRoles>('/api/v1/auth/tester-roles')" in panel and \
+        "const offered = (testerRoles?.roles ?? []).filter(r => r.invitable_here);" in panel
+    assert "...(form.tester_role ? { tester_role: form.tester_role } : {})," in panel and \
+        "...(form.synthetic ? { synthetic: true } : {})," in panel
+    acc = _code_only(read("apps/workstation-superapp/src/pages/Accounts.tsx"))
+    assert f"export const AI_SIMULATED_LABEL = {json.dumps(label)};" in acc and "{AI_SIMULATED_LABEL}</p>" in acc
+    calls = re.findall(r"apiJson<[^>]*>\(\s*[`']([^`'$]+)", acc) + re.findall(r"[`'](/api/[^`']*)\$\{", acc)
+    assert calls and all(c.startswith("/api/v1/auth/users") for c in calls), calls
+    ifx = json.loads(read("apps/workstation-superapp/src/components/InvitePanel.fixture.json"))
+    out_fx, in_fx = ifx["tester_roles"], ifx["tester_roles_sandbox"]
+    assert out_fx["status"] == in_fx["status"] == 200 and set(out_fx["body"]) == set(in_fx["body"]) == set(sv)
+    assert [x["id"] for x in out_fx["body"]["roles"]] == [x["id"] for x in in_fx["body"]["roles"]] == list(IDS)
+    assert all(set(x) == set(sv["roles"][0]) for x in out_fx["body"]["roles"] + in_fx["body"]["roles"])
+    flags = lambda fx: {x["id"]: x["invitable_here"] for x in fx["body"]["roles"]}  # noqa: E731
+    assert flags(out_fx)["child-learner"] is False and flags(in_fx)["child-learner"] is True and \
+        out_fx["body"]["in_a_tester_sandbox"] is False and in_fx["body"]["in_a_tester_sandbox"] is True
+    afx = json.loads(read("apps/workstation-superapp/src/pages/Accounts.fixture.json"))
+    tus = afx["users_testers"]["body"]["users"]
+    assert all(set(u) == set(listed[AI_T]) for u in tus), "the accounts' fixture is not the route's shape"
+    assert [u for u in tus if u["synthetic"] is True and u["tester_role"]] and \
+        [u for u in tus if u["synthetic"] is False and u["tester_role"]]
+    sfx = json.loads(read("apps/workstation-superapp/src/components/layout/Sidebar.reviewer.fixture.json"))
+    assert set(sfx["me_reviewer"]["body"]) == set(me(rev)) and sfx["me_reviewer"]["body"]["tester_role"] is None
+    for fx in (ifx, afx, sfx):
+        text = json.dumps(fx)
+        assert "hashed_password" not in text and "#token=" not in text and not re.search(r"eyJ[\w-]{20,}", text)
+    pt = read("apps/workstation-superapp/src/components/InvitePanel.test.tsx")
+    at = read("apps/workstation-superapp/src/pages/Accounts.test.tsx")
+    for t, names in ((pt, ("offers the roles the route says can be invited here, the child learner only inside a "
+                           "tester sandbox",
+                           "a synthetic AI tester invited in a tester role sends the role and the mark, and the answer "
+                           "says them",
+                           "says a tester-roles read that failed, offers no tester role, and sends a person\\'s "
+                           "invitation as before")),
+                     (at, ("shows each account\\'s tester role, and labels a synthetic AI tester\\'s account "
+                           "AI-simulated",))):
+        for name in names:
+            assert t.count(f"  it('{name}', ") == 1, name
+    assert "import captured from './InvitePanel.fixture.json';" in pt and not re.search(r"<Route\b", pt + at)
+
+    #  9. THE SWITCHES, THE SANDBOX'S VARIABLE AND THE SECRETS
+    for rel in ("agentic_core/auth/core.py", "agentic_core/config.py"):
+        assert 'os.getenv("AUTH_ENABLED", "false").lower() == "true"' in read(rel), rel
+    assert 'os.getenv("SELF_SERVE_SIGNUP_ENABLED", "false").lower() == "true"' in read("agentic_core/auth/core.py")
+    assert 'return os.getenv("AI_ALLOW_EXTERNAL", "false").lower() == "true"' in read(
+        "agentic_core/ai/native/model_resource.py")
+    assert re.search(r"(?m)^REAL_MONEY_ENABLED = False\b", read("agentic_core/economy/owner_payments.py"))
+    switched = re.compile(r"(?:AUTH_ENABLED|SELF_SERVE_SIGNUP_ENABLED|AI_ALLOW_EXTERNAL)\s*[:=]\s*['\"]?true|"
+                          r"key:\s*(?:AUTH_ENABLED|SELF_SERVE_SIGNUP_ENABLED|AI_ALLOW_EXTERNAL)\s*\n\s*value:\s*['\"]?"
+                          r"true", re.I)
+    deploys = [root / f for f in ("Dockerfile", "docker-compose.yml", "docker-compose.prod.yml", "render.yaml",
+                                  ".env.example")]
+    for d in ("deploy", ".github", ".devcontainer"):
+        deploys += [f for f in (root / d).rglob("*") if f.is_file()] if (root / d).is_dir() else []
+    assert len(deploys) >= 6
+    for f in deploys:
+        t = f.read_text(encoding="utf-8", errors="replace")
+        settings = "\n".join(ln.split(" #")[0] for ln in t.splitlines() if not ln.lstrip().startswith("#"))
+        assert not switched.search(settings), (f.relative_to(root).as_posix(), "turns a switch on")
+        assert testers.SANDBOX_VARIABLE not in t, (f.relative_to(root).as_posix(), "names the sandbox's variable")
+    naming = sorted(p.relative_to(root).as_posix() for p in (root / "agentic_core").rglob("*.py")
+                    if testers.SANDBOX_VARIABLE in p.read_text(encoding="utf-8", errors="replace"))
+    assert naming == ["agentic_core/auth/testers.py"], naming
+    for rel in ("agentic_core/auth/testers.py", "agentic_core/auth/invite.py", "agentic_core/auth/core.py"):
+        t = _code_only(read(rel))
+        assert not re.search(r"os\.environ\[[^\]]+\]\s*=[^=]|os\.putenv\(|os\.environ\.(?:update|setdefault)\(|"
+                             r"setenv\(", t), (rel, "sets a variable of the environment")
+    printed = capsys.readouterr()
+    logged = caplog.text + "\n".join(f"{x.getMessage()} {x.args!r}" for x in caplog.records)
+    assert caplog.records, "nothing was captured from the log, so the log was not looked at"
+    secret = [t for t in issued] + [f"/set-password#token={t}" for t in issued] + typed
+    long_enough = len(issued) == 24 and all(len(t) >= 43 for t in issued)   # twenty for the ten, four more
+    assert long_enough, "the invitations did not each issue a token of 43 characters or more"
+    leaked = [i for i, s in enumerate(secret) if s in logged]
+    assert leaked == [], ("a token, a link or a password is in a log record", leaked)
+    leaked = [i for i, s in enumerate(secret) if s in printed.out or s in printed.err]
+    assert leaked == [], ("a token, a link or a password was printed", leaked)
+    scanned = 0
+    for base in sorted({tmp_path.resolve(), suite_root}):
+        for f in (base.rglob("*") if base.is_dir() else []):
+            if f.is_file() and f.stat().st_size < 50_000_000:
+                raw = f.read_bytes()
+                scanned += 1
+                leaked = [i for i, s in enumerate(secret) if s.encode("utf-8") in raw]
+                assert leaked == [], ("a token, a link or a password is in a file under the data roots", f.name, leaked)
+    assert scanned >= 2 and store.is_file(), "the data roots were not looked in"
+    this = pathlib.Path(__file__).resolve()
+    for base, dirs, files in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in (".git", "node_modules", "__pycache__", ".pytest_cache",
+                                                 "fidelity_runs")]
+        for name in files:
+            f = pathlib.Path(base) / name
+            try:
+                fresh = f.is_file() and f.stat().st_mtime >= began - 2 and f.stat().st_size < 50_000_000 and \
+                    f.resolve() != this
+            except OSError:
+                continue
+            if fresh:
+                raw = f.read_bytes()
+                leaked = [i for i, s in enumerate(secret) if s.encode("utf-8") in raw]
+                assert leaked == [], ("a token, a link or a password is in a file of the repository", f.name, leaked)

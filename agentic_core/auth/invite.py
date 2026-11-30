@@ -33,6 +33,16 @@ the link and the password are never logged, never put in an exception or another
 file: the store holds the hash. The account is read from and written to the users store whole, under its lock
 (core._users_mutation, read_json_strict, core._save_users), so a store that cannot be read whole is never written.
 The roles are W1672's to set: until it lands, an invitation's only role is "reviewer".
+
+W1673 (the eleven tester roles, agentic_core/auth/testers.py): an invitation may also carry a tester role, one of the
+eleven, and the synthetic mark of an AI tester's account, made up for a test. Either makes it a reviewer's invitation:
+every tester is a reviewer account on W1672's floor, and the tester role grants nothing. An unknown tester role is
+refused; the child learner's is refused unless this process runs inside a tester sandbox (testers.in_tester_sandbox,
+read at the call: the sandbox's marker, its data roots and this users store), whatever ENVIRONMENT says, so no child
+account is made on the live site; a synthetic account's address is a made-up one, at example.com, example.co.uk or
+example.org. Every refusal is made before anything is written. The account record keeps both, and the one answer
+says them; a person's invitation that carries neither is exactly as before. GET /api/v1/auth/tester-roles,
+administrators only, lists the roles and which of them can be invited on this machine.
 """
 from __future__ import annotations
 
@@ -42,12 +52,14 @@ import re
 import secrets
 import time
 import uuid
+from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, StrictBool, StrictStr
 
 from agentic_core.auth import core
+from agentic_core.auth import testers                 # W1673 - the eleven tester roles
 from agentic_core.auth.set_password import MIN_LENGTH
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
@@ -90,6 +102,20 @@ NOT_A_REQUEST = ("Send the link's token and the new password, twice, as JSON (to
                  "nothing was changed.")
 SIGNED_IN_NOTHING = ("Your password is set. Sign in with your email address and the new password: this page signed "
                      "nothing in, and the link no longer works.")
+#  W1673 - the tester roles' refusals, each made before anything is written
+TESTER_IS_A_REVIEWER = ("A tester's invitation, and a synthetic AI tester's, is a reviewer's: every tester is a reviewer "
+                        "account, and its tester role grants nothing. Nothing was created.")
+NOT_A_TESTER_ROLE = "An invitation's tester role is one of: " + ", ".join(testers.ROLE_IDS) + ". Nothing was created."
+SYNTHETIC_AT_EXAMPLE = ("A synthetic AI tester's address is a made-up one, at " + ", ".join(testers.EXAMPLE_DOMAINS[:-1])
+                        + " or " + testers.EXAMPLE_DOMAINS[-1] + ": nothing was created.")
+TESTERS_ARE_REVIEWERS = ("Every tester is a reviewer account with a tester role: the role names what the account tests "
+                         "and grants nothing, and a synthetic AI tester's account and every record it makes are marked "
+                         "AI-simulated.")
+INVITABLE_HERE = "Invited as a reviewer in this role: the reviewer's floor holds, and the role grants nothing more."
+CHILD_LEARNER_HERE = ("This machine runs inside a tester sandbox, so a child learner's account can be made here, inside "
+                      "it, as a reviewer's.")
+CHILD_LEARNER_NOT_HERE = ("A child learner's account exists only inside a tester sandbox, and this machine is not one, "
+                          "so it cannot be invited here.")
 _EMAIL = re.compile(r"[A-Za-z0-9._%+'-]{1,64}@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,24}")
 
 
@@ -98,6 +124,9 @@ class InviteRequest(BaseModel):
     name: str
     email: str
     role: str
+    #  W1673 - an AI tester's or a person's tester role (one of the eleven), and the mark of a synthetic AI tester
+    tester_role: Optional[StrictStr] = None
+    synthetic: StrictBool = False
 
 
 def _now_stamp(t: float) -> str:
@@ -182,6 +211,21 @@ async def invite(req: InviteRequest, admin: dict = Depends(core.require_admin)):
         raise _refused(422, "A name of 1 to 100 characters is needed: nothing was created.")
     if len(email) > 254 or not _EMAIL.fullmatch(email):
         raise _refused(422, "That is not an email address this page takes: nothing was created.")
+    #  W1673 - a tester role and the synthetic mark, each checked before anything is written; an invitation that
+    #  carries neither is a person's, as before
+    tester_role = None if req.tester_role is None else req.tester_role.strip()
+    synthetic = req.synthetic is True
+    marked = tester_role is not None or synthetic
+    if marked and role != core.REVIEWER_ROLE:
+        raise _refused(422, TESTER_IS_A_REVIEWER)
+    if tester_role is not None and tester_role not in testers.ROLE_IDS:
+        raise _refused(422, NOT_A_TESTER_ROLE)
+    if synthetic and not testers.example_address(email):
+        raise _refused(422, SYNTHETIC_AT_EXAMPLE)
+    #  the child learner's account only inside a tester sandbox, whatever ENVIRONMENT says: the sandbox's marker, its
+    #  data roots and the users store this invitation would write to are read now
+    if tester_role in testers.SANDBOX_ONLY and not testers.in_tester_sandbox(core._USER_STORE):
+        raise _refused(409, testers.CHILD_LEARNER_SANDBOX_ONLY)
     if role not in INVITE_ROLES:
         raise _refused(422, f"An invitation's role is one of: {', '.join(INVITE_ROLES)}. Nothing was created.")
     why = core._reserved_name_refusal(email, admin_register=False)
@@ -207,18 +251,28 @@ async def invite(req: InviteRequest, admin: dict = Depends(core.require_admin)):
                     "status": INVITED, "created_at": _now_stamp(now), "api_keys": []}
             users[email] = acct
         acct.update(display_name=name, role=role, invited_at=_now_stamp(now),
-                    invited_by=(admin or {}).get("username"))
+                    invited_by=(admin.get("username") if isinstance(admin, dict) else None))
+        #  W1673 - the tester role and the synthetic mark, kept on the account; an invitation again as a person takes
+        #  them off (nothing is kept under an account before its password is set)
+        if marked:
+            acct[testers.TESTER_ROLE_FIELD], acct[testers.SYNTHETIC] = tester_role, synthetic
+        else:
+            acct.pop(testers.TESTER_ROLE_FIELD, None)
+            acct.pop(testers.SYNTHETIC, None)
         acct[LINK_FIELD] = {"token_sha256": _digest(token), "account_id": acct["user_id"], "exp": exp,
                             "issued_at": _now_stamp(now), "expires_at": _now_stamp(exp)}
         core._save_users(users)
     if role == core.REVIEWER_ROLE:                         # W1711 - a reviewer's name kept in the names' history
         from agentic_core.auth import names
         names.record_reviewer(email, acct["user_id"], users)
-    return JSONResponse(headers=_NO_STORE, content={
+    answer = {
         "status": INVITED, "username": email, "name": name, "role": role, "replaced_an_unused_link": replaced,
         "link": LINK_PATH + token, "expires_at": _now_stamp(exp), "expires_in_hours": LINK_TTL_HOURS,
         "said": SEND_IT_YOURSELF, "shown_once": SHOWN_ONCE, "email_sent": False,
-        "signed_in": "The account has no password and cannot sign in until the person sets one from the link."})
+        "signed_in": "The account has no password and cannot sign in until the person sets one from the link."}
+    if marked:                    # W1673 - the tester role and the synthetic mark, said in the one answer
+        answer.update({testers.TESTER_ROLE_FIELD: tester_role, testers.SYNTHETIC: synthetic})
+    return JSONResponse(headers=_NO_STORE, content=answer)
 
 
 @router.post("/set-password")
@@ -273,3 +327,22 @@ async def set_password_from_link(request: Request):
                                 "try again later.") from None
     return JSONResponse(headers=_NO_STORE, content={"status": "password set", "username": username,
                                                     "signed_in": False, "said": SIGNED_IN_NOTHING})
+
+
+@router.get("/tester-roles")
+async def list_tester_roles(_admin: dict = Depends(core.require_admin)):
+    """W1673 - THE ELEVEN TESTER ROLES, for the invite page (administrators only): each role's label, who it stands
+    for, its main task, whether it may run on the live site, and whether it can be invited on this machine (the child
+    learner's only inside a tester sandbox, read now). With sign-in off there is no account to invite a person into."""
+    if not core.auth_enabled():
+        raise _refused(409, NOTHING_TO_INVITE_INTO)
+    here = testers.in_tester_sandbox(core._USER_STORE)
+    roles = []
+    for r in testers.TESTER_ROLES:
+        can = testers.invitable_here(r["id"], here)
+        roles.append({"id": r["id"], "label": r["label"], "stands_for": r["stands_for"], "main_task": r["main_task"],
+                      "live": r["live"], "invitable_here": can,
+                      "invitable_basis": (CHILD_LEARNER_HERE if can else CHILD_LEARNER_NOT_HERE)
+                      if r["id"] in testers.SANDBOX_ONLY else INVITABLE_HERE})
+    return {"roles": roles, "in_a_tester_sandbox": here, "invite_role": core.REVIEWER_ROLE,
+            "ai_simulated_label": testers.AI_SIMULATED_LABEL, "basis": TESTERS_ARE_REVIEWERS}

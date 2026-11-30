@@ -18,9 +18,19 @@ export const SEND_IT_YOURSELF = 'Send this link from your own email. It works on
 type Invited = {
   username: string; name: string; role: string; link: string; expires_at: string;
   replaced_an_unused_link?: boolean;
+  tester_role?: string | null; synthetic?: boolean;   // W1673 - said only for a tester's invitation
 };
+//  W1673 - THE ELEVEN TESTER ROLES, as GET /api/v1/auth/tester-roles lists them for this machine. A tester role names
+//  what the account tests and grants nothing (every tester is a reviewer); the page offers only the roles the route
+//  says can be invited here, so the child learner only inside a tester sandbox. A synthetic AI tester's account, made
+//  up for a test, and every record it makes are labelled AI-simulated. The server decides both.
+type TesterRole = {
+  id: string; label: string; stands_for: string; main_task: string; live: boolean;
+  invitable_here: boolean; invitable_basis: string;
+};
+type TesterRoles = { roles: TesterRole[]; in_a_tester_sandbox: boolean; ai_simulated_label: string; basis: string };
 
-const BLANK = { name: '', email: '', role: INVITE_ROLES[0] as string };
+const BLANK = { name: '', email: '', role: INVITE_ROLES[0] as string, tester_role: '', synthetic: false };
 
 export default function InvitePanel() {
   const [who, setWho] = useState<WhoAmI | null>(null);
@@ -28,6 +38,8 @@ export default function InvitePanel() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [made, setMade] = useState<Invited | null>(null);
+  const [testerRoles, setTesterRoles] = useState<TesterRoles | null>(null);   // W1673
+  const [testerNote, setTesterNote] = useState('');
   const [copied, setCopied] = useState<'' | 'copied' | 'refused'>('');
   //  W1700 - THE PERSON THIS PANEL WAS LOADED FOR (review 1). Settings draws it for whoever is signed in when the page
   //  opens, and shows it to an administrator only. A page left open while another tab of this browser signs in as
@@ -50,17 +62,36 @@ export default function InvitePanel() {
     return () => { live = false; };
   }, []);
 
+  //  W1673 - the tester roles, read once the session is known to be an administrator's; a read that failed is said,
+  //  and the page then invites a person in no tester role
+  useEffect(() => {
+    if (!who || who.mode !== 'authenticated' || who.role !== 'admin') return;
+    let live = true;
+    apiJson<TesterRoles>('/api/v1/auth/tester-roles')
+      .then(d => { if (live) { setTesterRoles(d); setTesterNote(''); } })
+      .catch(e => { if (live) { setTesterRoles(null); setTesterNote(`The tester roles could not be read (${errorMessage(e)}), so this page invites a person in no tester role.`); } });
+    return () => { live = false; };
+  }, [who]);
+
   //  only an administrator's session shows the panel: sign-in off, a session not known, or any other role, nothing
   if (!who || who.mode !== 'authenticated' || who.role !== 'admin') return null;
 
   const link = made ? `${window.location.origin}${made.link}` : '';
+  //  W1673 - only the roles the route says can be invited here
+  const offered = (testerRoles?.roles ?? []).filter(r => r.invitable_here);
+  const labelOf = (id: string) => testerRoles?.roles.find(r => r.id === id)?.label ?? id;
 
   const send = async () => {
     if (!stillTheirs()) return;   // W1700 - first, before the invitation is sent
     setBusy(true); setError(''); setMade(null); setCopied('');
     try {
       const d = await apiJson<Invited>('/api/v1/auth/invite', {
-        method: 'POST', body: { name: form.name, email: form.email, role: form.role },
+        method: 'POST', body: {
+          name: form.name, email: form.email, role: form.role,
+          //  W1673 - a tester role and the synthetic mark only when chosen: a person's invitation is sent as before
+          ...(form.tester_role ? { tester_role: form.tester_role } : {}),
+          ...(form.synthetic ? { synthetic: true } : {}),
+        },
       });
       setMade(d);
       setForm(BLANK);
@@ -107,6 +138,27 @@ export default function InvitePanel() {
           </select>
         </label>
       </div>
+      {/* W1673 - a tester role, and the mark of a synthetic AI tester */}
+      <div className="grid grid-cols-1 @[480px]:grid-cols-2 gap-2">
+        <label className="text-[10px] text-slate-400 flex flex-col gap-1">Tester role
+          <select value={form.tester_role} onChange={e => setForm({ ...form, tester_role: e.target.value })}
+            className="bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-sm text-white">
+            <option value="">None: a person invited in no tester role</option>
+            {offered.map(r => <option key={r.id} value={r.id}>{r.label}</option>)}
+          </select>
+        </label>
+        <label className="text-[10px] text-slate-400 flex items-center gap-2">
+          <input type="checkbox" checked={form.synthetic}
+            onChange={e => setForm({ ...form, synthetic: e.target.checked })} />
+          Synthetic AI tester
+        </label>
+      </div>
+      {testerNote && <p data-testid="invite-tester-roles-note" className="text-[11px] text-amber-400">{testerNote}</p>}
+      {form.synthetic && testerRoles && (
+        <p data-testid="invite-synthetic-label" className="text-[11px] text-slate-400">
+          Its account and every record it makes are marked: {testerRoles.ai_simulated_label}
+        </p>
+      )}
       <div className="flex items-center gap-3">
         <Button onClick={send} disabled={busy || !form.name.trim() || !form.email.trim()}
           className="bg-sky-500/20 text-sky-300 text-xs">Create the invitation</Button>
@@ -119,6 +171,12 @@ export default function InvitePanel() {
             Invited {made.name} ({made.username}) as {made.role}.
             {made.replaced_an_unused_link ? ' The link made for this email address before no longer works.' : ''}
           </p>
+          {(made.tester_role || made.synthetic) && (
+            <p data-testid="invite-made-tester" className="text-[11px] text-slate-300">
+              {made.tester_role ? `Tester role: ${labelOf(made.tester_role)}.` : 'No tester role.'}
+              {made.synthetic ? ` A synthetic AI tester: ${testerRoles?.ai_simulated_label ?? 'its records are marked AI-simulated.'}` : ''}
+            </p>
+          )}
           <div className="flex items-center gap-2">
             <input readOnly value={link} aria-label="The set-password link" data-testid="invite-link"
               onFocus={e => e.currentTarget.select()}

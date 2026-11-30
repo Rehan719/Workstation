@@ -11,7 +11,11 @@ type Account = {
   username: string; role: string; created_at?: string; api_keys_count?: number;
   access_revoked?: boolean; revoked_at?: string | null;
   name_reserved?: string;   // W1706 - the route's sentence, on an account under a name no account may hold
+  tester_role?: string | null; synthetic?: boolean;   // W1673 - none, and false, for a person in no tester role
 };
+//  W1673 - a synthetic AI tester's account is labelled in agentic_core/auth/testers.py's AI_SIMULATED_LABEL, word for
+//  word (test_w1673 compares the two); a tester role names what the account tests and grants nothing
+export const AI_SIMULATED_LABEL = "AI-simulated: made up by an AI tester for a test, and not a real person's evidence.";
 type Revoked = { revoked_at: string | null; already_revoked: boolean; sign_ins_ended: number; api_keys_revoked: number };
 
 export const Accounts: React.FC = () => {
@@ -68,6 +72,12 @@ export const Accounts: React.FC = () => {
                 Role {a.role}; made {a.created_at || 'when not recorded'}; {a.api_keys_count ?? 0} API key(s);{' '}
                 {a.access_revoked ? `access revoked ${a.revoked_at || '(when not recorded)'}` : 'can sign in'}
               </p>
+              {a.tester_role && (
+                <p data-testid="account-tester-role" className="text-xs text-sky-300">Tester role {a.tester_role}</p>
+              )}
+              {a.synthetic && (
+                <p data-testid="account-ai-simulated" className="text-xs text-amber-300 break-words">{AI_SIMULATED_LABEL}</p>
+              )}
               {a.name_reserved && (
                 <p data-testid="account-name-reserved" className="text-xs text-amber-400 break-words">{a.name_reserved}</p>
               )}
