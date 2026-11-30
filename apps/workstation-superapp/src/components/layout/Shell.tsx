@@ -12,6 +12,7 @@ import { Panel, PanelGroup, PanelResizeHandle, type ImperativePanelHandle } from
 import { AvatarWidget } from '../avatar/AvatarWidget';
 import { VoiceVisualizer } from '../avatar/VoiceVisualizer';
 import { ConversationPanel } from '../avatar/ConversationPanel';
+import { ReviewBand } from '../ReviewBand';                                 // W1950 - a review account's band
 import { useAvatarSession } from '../../hooks/useAvatarSession';
 import { progressWidthClass, heightClass, FOOTER_MIN_HEIGHT_PX, FOOTER_MAX_HEIGHT_PX } from '../../lib/progressWidth';
 
@@ -193,6 +194,7 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
         </div>
         <main className="custom-scrollbar relative flex-1 overflow-y-auto overflow-x-hidden p-4 min-w-0 @container">
           <div className="mx-auto max-w-full min-w-0">
+            <ReviewBand />
             {children(activeTab)}
           </div>
         </main>
@@ -246,6 +248,7 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
                 <div className="flex flex-col h-full min-w-0">
                   <main className="custom-scrollbar relative flex-1 overflow-y-auto overflow-x-hidden p-8 min-w-0">
                     <div className="mx-auto max-w-full min-w-0">
+                      <ReviewBand />
                       {children(activeTab)}
                     </div>
                   </main>

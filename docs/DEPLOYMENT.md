@@ -664,6 +664,31 @@ and every sign-in token and API key it held is refused from its next request. It
 and every store remove_account refuses. The account and its records stay, marked as a reviewer's; removing the account
 itself is remove_account's.
 
+The Owner's review accounts (W1950, the Owner's ruling of 2026-11-28): besides the admin account, which is not
+changed, the Owner makes an adult learner's account and a made-up child's account with a command on the machine, and
+signs in with each to see every feature built and held from the public as that kind of user would. Nothing is
+released: every other account, and every visitor, sees the platform as before; no switch or default changes, and
+REAL_MONEY_ENABLED stays off (money is seen in virtual WST).
+
+```bash
+sudo docker exec -it workstation python -m agentic_core.auth.review_accounts make-adult ADULT
+sudo docker exec -it workstation python -m agentic_core.auth.review_accounts make-child CHILD --guardian ADULT
+sudo docker exec -it workstation python -m agentic_core.auth.review_accounts list
+sudo docker exec -it workstation python -m agentic_core.auth.review_accounts revoke-all
+```
+
+Each make asks for a name again and for the password twice, without showing it; no password is given on the command
+line, and none is kept anywhere but as its hash in the users store. ADULT and CHILD are names the Owner chooses. The
+child is a made-up child under 13 (an invented display name, an age band, no birth date) with the adult account as
+its guardian and the guardian's consent recorded; it is shown in child mode, and the adult account shows the
+guardian's notice of it. A reviewer's adult account is made with `make-adult NAME --reviewer` (it never approves
+anything) and a reviewer's child under it as above. revoke-all revokes every one of these accounts in one write and
+keeps their records; each account made and each revoke-all is a line of the review-accounts log beside the users
+store, and each use of a hold is counted once a day. The holds are listed in docs/HOLDS_REGISTER.json; sign-in with an
+outside identity provider (H10) and real money (H25) never open for these accounts. Every approval is still asked for:
+a scholar's, a teacher's review of a score, a qualified person's review of a clinical score and the Owner's dated
+releases. Records these accounts make are marked and left out of totals.
+
 Then, with the admin's password set (step 7), the machine is told its domain and that sign-in is on, together, and
 its startup script is run again as in step 8:
 

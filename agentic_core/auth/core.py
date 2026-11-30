@@ -337,6 +337,9 @@ def _sign_in_ended(payload: dict, user: dict) -> str | None:
     _same_account, so it speaks only of the account the token was issued to."""
     if access_revoked(user):                         # W1672 - a revoked account's tokens all end, with this reason
         return ACCESS_REVOKED
+    _why1950 = guardian_refusal(user)                # W1950 - review 2: a child's tokens end with its guardian's access
+    if _why1950:
+        return _why1950
     gen = payload.get("gen")
     if not isinstance(payload.get("chain"), str) or not isinstance(gen, int) or isinstance(gen, bool) or (
             payload.get("type") == "refresh" and not isinstance(payload.get("jti"), str)):
@@ -565,7 +568,142 @@ def reviewer_mark(record):
             if _testers.is_synthetic(acct):
                 record[_testers.AI_SIMULATED] = True
                 record[_testers.TESTER_ROLE_FIELD] = _testers.tester_role_of(acct)
+    return review_mark(record)                      # W1950 - a review account's record is marked as one too
+
+
+#  W1950 (P6.20; the Owner's ruling of 28 Nov 2026 ~22:20 UK) - THE OWNER'S REVIEW ACCOUNTS. An account the Owner's
+#  command on the machine made (agentic_core/auth/review_accounts.py) carries its kind ("owner-review", or "reviewer"
+#  for a reviewer's), its maker and its mode (adult or child). Every hold opens for such an account and for no other
+#  (agentic_core/holds.py); its kind is read here from the users store, by the signed-in account's name AND id, never
+#  from what a request carries, and only with sign-in on. Records it makes carry review_mark and are left out of totals.
+REVIEW_ACCOUNT_KINDS = ("owner-review", "reviewer")
+REVIEW_MADE_BY = "review_accounts"
+REVIEW_MARK = "review_account"
+#  W1950 review 2 - a child review account has access only while its guardian is an active adult review account
+CHILD_ACCESS_ENDED = ("Access ended: this is a made-up child's review account, and its guardian's account is no longer "
+                      "an active adult review account (its access was revoked, or it was removed or changed), so the "
+                      "child's access ended with it. Nothing else was changed: the Owner makes a guardian and a child "
+                      "again with the command on the machine.")
+CHILD_VIEW_TO_COME = ("The child's own view is still to come (rounds W1958-W1959 build it): this account is shown the "
+                      "platform's ordinary pages with the held features on, not yet a child's screens.")
+
+
+def guardian_refusal(acct, get=None) -> str | None:
+    """W1950 review 2 - why a child review account has no access, or None. An account carrying a child record or child
+    mode has access only while its guardian (the name AND id its child record carries) is an adult review account the
+    Owner's command made, not revoked: revoking the guardian ends the child's access. Asked at sign-in (login), at
+    every request (_sign_in_ended, the API-key branch of get_current_user) and by review_account_kind, so is_open too.
+    `get` reads one account by name (default: the strict read, so a store not read whole refuses, 503)."""
+    if not isinstance(acct, dict) or not (acct.get("review_mode") == "child" or "child" in acct):
+        return None
+    c = acct.get("child") if isinstance(acct.get("child"), dict) else {}
+    g_name, g_id = c.get("guardian"), c.get("guardian_id")
+    g = (get or _get_user_strict)(g_name) if isinstance(g_name, str) and g_name else None
+    if (not isinstance(g, dict) or not isinstance(g_id, str) or not g_id or g.get("user_id") != g_id
+            or access_revoked(g) or g.get("review_mode") != "adult" or _review_kind_of(g) is None):
+        return CHILD_ACCESS_ENDED
+    return None
+
+
+def children_ended_said(users: dict, guardian) -> dict:
+    """W1950 review 2 - what the revoke route adds when the account it revoked was a child review account's guardian:
+    each such child, and the sentence that says its access ended too ({} for every other account)."""
+    gid = guardian.get("user_id") if isinstance(guardian, dict) else None
+    if not gid or not access_revoked(guardian):
+        return {}
+    kids = sorted(n for n, a in users.items() if isinstance(a, dict) and isinstance(a.get("child"), dict)
+                  and a["child"].get("guardian_id") == gid and not access_revoked(a))
+    if not kids:
+        return {}
+    return {"children_access_ended": kids,
+            "children_said": ("This account was the guardian of the made-up child review account(s) "
+                              f"{', '.join(kids)}: a child's access lasts only while its guardian's does, so their "
+                              "access ended with this account's (each is kept; revoke-all revokes them too).")}
+
+
+def _review_kind_of(acct) -> str | None:
+    """The kind of a stored account the command made, or None: its kind, maker and mode, and the role its kind takes
+    (a reviewer's is W1672's reviewer role, so it never approves anything; the Owner's adult and child are users)."""
+    if (isinstance(acct, dict) and acct.get("account_kind") in REVIEW_ACCOUNT_KINDS
+            and acct.get("review_made_by") == REVIEW_MADE_BY and acct.get("review_mode") in ("adult", "child")
+            and acct.get("role") == (REVIEWER_ROLE if acct.get("account_kind") == "reviewer" else "user")):
+        return acct["account_kind"]
+    return None
+
+
+def review_account_kind(user) -> str | None:
+    """W1950 - the review kind of the signed-in account, or None: with sign-in off, for a person the users store does
+    not hold under that name with that id, for one whose access was revoked, and for every account the Owner's command
+    did not make (the administrator's included: it is the Owner's own and behaves as before)."""
+    if not isinstance(user, dict) or not auth_enabled():
+        return None
+    name, uid = user.get("username"), user.get("user_id")
+    if not isinstance(name, str) or not name or not isinstance(uid, str) or not uid:
+        return None
+    acct = _get_user(name)
+    if not isinstance(acct, dict) or acct.get("user_id") != uid or access_revoked(acct):
+        return None
+    if guardian_refusal(acct, _get_user):         # review 2 - a child's access ends with its guardian's
+        return None
+    return _review_kind_of(acct)
+
+
+def review_mark(record):
+    """W1950 - a record whose owner (owner_id) is a review account carries review_account (its kind). Read from the
+    users store at the write, with sign-in on; a mark once written is kept. Returns the record."""
+    if isinstance(record, dict) and REVIEW_MARK not in record and auth_enabled():
+        owner = record.get("owner_id")
+        if isinstance(owner, str) and owner:
+            kind = _review_kind_of(_get_user(owner))
+            if kind:
+                record[REVIEW_MARK] = kind
     return record
+
+
+def is_review_record(record, held=None) -> bool:
+    """W1950 - whether a record is a review account's: its mark, or a name it is stamped with (REVIEWER_OWNER_FIELDS)
+    that the review-accounts log says the command made (kept for good, so a revoked or removed review account's
+    records stay told apart). `held` is that log's names, read once by a caller counting many records."""
+    if not isinstance(record, dict):
+        return False
+    if record.get(REVIEW_MARK) in REVIEW_ACCOUNT_KINDS:
+        return True
+    if held is None:
+        from agentic_core.auth import review_accounts as _ra1950
+        held = _ra1950.logged_names()
+    return any(isinstance(record.get(f), str) and record.get(f) in held for f in REVIEWER_OWNER_FIELDS)
+
+
+def review_said(user) -> dict | None:
+    """W1950 - what GET /me says of a review account (None for every other): the band, its mode, and for the child
+    (child mode) the made-up child and its guardian; for an adult, the guardian's notice of each child made under it."""
+    kind = review_account_kind(user)
+    if not kind:
+        return None
+    from agentic_core.holds import BAND
+    users = _load_users()
+    acct = users.get(user["username"]) or {}
+    if acct.get("review_mode") == "child":
+        c = acct.get("child") if isinstance(acct.get("child"), dict) else {}
+        return {"kind": kind, "mode": "child", "band": BAND, "child_view": CHILD_VIEW_TO_COME,
+                "child": {"display_name": c.get("display_name"), "age_band": c.get("age_band"),
+                          "guardian": c.get("guardian")},
+                "said": (f"Child mode: a made-up child's review account ({c.get('display_name')}, age band "
+                         f"{c.get('age_band')}), with {c.get('guardian')} as its guardian. Every feature built and held "
+                         f"from the public is on for it; nothing is released. {CHILD_VIEW_TO_COME}")}
+    notices = []
+    for name, a in sorted(users.items()):
+        c = a.get("child") if isinstance(a, dict) and isinstance(a.get("child"), dict) else None
+        if c and c.get("guardian_id") == acct.get("user_id") and _review_kind_of(a) and not access_revoked(a):
+            at = str((c.get("consent") or {}).get("at") or "")
+            notices.append({"child": name, "display_name": c.get("display_name"), "age_band": c.get("age_band"),
+                            "consent_at": at,
+                            "said": (f"A child account, {c.get('display_name')} (a made-up child, age band "
+                                     f"{c.get('age_band')}), was made with this account as its guardian on {at[:10]}; "
+                                     f"the guardian's consent is recorded.")})
+    return {"kind": kind, "mode": "adult", "band": BAND, "guardian_notices": notices,
+            "said": ("An adult learner's review account: every feature built and held from the public is on for it "
+                     "as an adult learner would see it; nothing is released.")}
 
 
 #  W1711 (FU-1991) - A REVIEWER'S RECORDS TOLD APART FOR GOOD. reviewer_mark marks the entity and feedback stores at
@@ -651,6 +789,9 @@ async def get_current_user(token: Optional[str] = Depends(_oauth2_scheme), reque
         if not user:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="API key not recognised.",
                                 headers={"WWW-Authenticate": "Bearer"})
+        _why1950 = guardian_refusal(user)               # W1950 - review 2: a child's keys end with its guardian's access
+        if _why1950:
+            raise _ended(_why1950)
         _refuse_a_write_by_a_reader(user, request)
         _refuse_what_a_reviewer_may_not(user, request)     # W1672
         return user
@@ -834,6 +975,9 @@ async def login(request: Request, form: OAuth2PasswordRequestForm = Depends()):
                                 headers={"WWW-Authenticate": "Bearer"})
         if access_revoked(held):                      # W1672 - a revoked account is never signed in to
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=ACCESS_REVOKED)
+        _why1950 = guardian_refusal(held, users.get)  # W1950 - review 2: nor a child whose guardian's access ended
+        if _why1950:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=_why1950)
         chain, jti = _start_chain(held)
         _save_users(users)
     _sign_in_day(held)                            # W1710 - the day, once; a failure to record it refuses nothing
@@ -880,6 +1024,8 @@ def _sign_in_day(user) -> None:
     """W1710 (FU-1878) - the day this account signed in or renewed, recorded once a day by its account id, only with
     sign-in on; never raises (agentic_core/auth/sign_in_days.py)."""
     if not auth_enabled() or not isinstance(user, dict):
+        return
+    if review_account_kind(user):                 # W1950 - a review account is left out of the returns count
         return
     try:
         from agentic_core.auth import sign_in_days
@@ -1081,6 +1227,7 @@ async def me(current_user: dict | None = Depends(get_current_user)):
     if not isinstance(current_user, dict):           # W1673 (test_w868) - a call from code passes no person
         raise HTTPException(status_code=401, detail="Not authenticated")
     from agentic_core.auth import testers as _testers  # W1673
+    review = review_said(current_user)            # W1950 - a review account only; every other answers as before
     return {
         "user_id": current_user["user_id"],
         "username": current_user["username"],
@@ -1090,6 +1237,7 @@ async def me(current_user: dict | None = Depends(get_current_user)):
         #  W1673 - the account's tester role (one of the eleven, or none) and whether it is a synthetic AI tester's
         "tester_role": _testers.tester_role_of(current_user),
         "synthetic": _testers.is_synthetic(current_user),
+        **({"review_account": review} if review else {}),
     }
 
 
@@ -1166,6 +1314,8 @@ async def list_users(_admin: dict = Depends(require_admin)):
                 #  W1673 - its tester role (one of the eleven, or none) and whether it is a synthetic AI tester's
                 "tester_role": _testers.tester_role_of(u),
                 "synthetic": _testers.is_synthetic(u),
+                #  W1950 - review 2: a review account is said as one in the list (its kind and mode), no key on any other
+                **({"review_account": f"{_review_kind_of(u)} {u.get('review_mode')}"} if _review_kind_of(u) else {}),
                 #  W1706 - an account under a name no account may hold is said, and kept (no key on any other)
                 **_name_held_said(u["username"]),
             }
@@ -1202,7 +1352,8 @@ async def revoke_account_access(username: str, admin: dict = Depends(require_adm
                 "api_keys_revoked", 0),
             "kept": ("The account is kept, and so is everything it made, under its name and, for a reviewer, marked as "
                      "a reviewer's. To remove the account itself: python -m agentic_core.auth.remove_account NAME, on "
-                     "the machine.")}
+                     "the machine."),
+            **children_ended_said(users, acct)}           # W1950 - review 2: the guardian's children said
 
 
 @router.get("/status")

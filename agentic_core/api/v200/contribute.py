@@ -4,7 +4,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
-from agentic_core.auth.core import get_current_user, request_owner_id, reviewer_mark, user_can_access
+from agentic_core.auth.core import get_current_user, is_review_record, request_owner_id, reviewer_mark, user_can_access
 from agentic_core.config import StoreUnavailable, atomic_write_json, data_path, read_json_strict, store_lock
 
 router = APIRouter(prefix="/contribute", tags=["User Empowerment"])
@@ -67,7 +67,16 @@ async def list_feedback(user: dict | None = Depends(get_current_user)):
     """W1672 - the caller's own feedback, newest first; an administrator's (or, with sign-in off, the one person's)
     reading is everyone's."""
     mine = [r for r in _feedback(strict=False) if isinstance(r, dict) and user_can_access(user, r.get("owner_id"))]
-    return {"feedback": list(reversed(mine)), "total": len(mine)}
+    #  W1950 - a review account's feedback is listed, marked, and left out of the total
+    from agentic_core.auth import review_accounts as _ra1950
+    try:
+        held = _ra1950.logged_names()
+    except (OSError, ValueError):                 # review 1 - refused (503), never a 500 nor a total read short
+        raise HTTPException(status_code=503, detail="The review-accounts log could not be read whole, so the feedback "
+                                                    "total cannot be given; nothing was changed.")
+    review = sum(1 for r in mine if is_review_record(r, held))
+    return {"feedback": list(reversed(mine)), "total": len(mine) - review,
+            **({"review_records_not_counted": review} if review else {})}
 
 VOTE_REFUSED = ("No enhancement proposal register exists on this deployment, so there is nothing to vote on and "
                 "no vote is recorded.")
