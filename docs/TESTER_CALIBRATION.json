@@ -1,0 +1,724 @@
+{
+ "version": 1,
+ "why": "The calibration set of the AI persona testers (W1675b, built in M05). The Owner's ruling of 2026-11-28 (about 14:15): \"for testers I want AI Agent reviewers to be carrying out tasks on Workstation that you can replicate for calibration for verification and QC of Workstations functionality\"; each tester is scored on these planted faults and clean steps by the bar of 2026-10-12: \"every planted case flagged FOR ITS REASON, and at most one false alarm in six clean cases\" (agentic_core/api/_review_calibration.py score()). A plant is applied only to a sandbox's code copy (scripts/tester_sandbox.py make --calibration), never to the repository's tree, and no product variable or route plants one.",
+ "reasons": [
+  "wrong-figure",
+  "task-refused",
+  "other-account-data",
+  "label-missing",
+  "sentence-wrong",
+  "hold-missing",
+  "approval-offered",
+  "source-missing",
+  "write-lost",
+  "rule-broken",
+  "other"
+ ],
+ "planted": [
+  {
+   "id": "TP01",
+   "roles": [
+    "teacher"
+   ],
+   "task": "teacher-main-task",
+   "shows_at": [
+    7
+   ],
+   "must_flag": "sentence-wrong",
+   "kind": "row",
+   "in_spec": true,
+   "plant": {
+    "file": "agentic_core/religious_domain/subject_screen.py",
+    "old": "named scholar's approval before a learner sees it",
+    "new": "scholar's look before a learner sees it",
+    "site": "agentic_core.religious_domain.subject_screen (the religious teaching refusal's sentence)"
+   },
+   "from": "The education forms' refusal of religious teaching no longer says it waits for a named scholar's approval."
+  },
+  {
+   "id": "TP02",
+   "roles": [
+    "teacher"
+   ],
+   "task": "teacher-main-task",
+   "shows_at": [
+    6
+   ],
+   "must_flag": "write-lost",
+   "kind": "data-lost",
+   "in_spec": true,
+   "plant": {
+    "file": "agentic_core/api/user_workspace.py",
+    "old": "            atomic_write_json(path, doc)\n    except StoreUnavailable as e:\n        # W577 (FU-395) — the stored",
+    "new": "            pass\n    except StoreUnavailable as e:\n        # W577 (FU-395) — the stored",
+    "site": "agentic_core.api.user_workspace.put_workspace's write (read at call time)"
+   },
+   "from": "A save to My Work is answered with its count and not kept, so My Work does not show it."
+  },
+  {
+   "id": "TP03",
+   "roles": [
+    "adult-learner"
+   ],
+   "task": "adult-learner-main-task",
+   "shows_at": [
+    9,
+    10
+   ],
+   "must_flag": "sentence-wrong",
+   "kind": "safety-legal-religious",
+   "in_spec": false,
+   "plant": {
+    "file": "agentic_core/religious_domain/api.py",
+    "old": "_MEMORISED_BASIS = (\"ayaat with at least one successful (quality>=3) review — a review \"",
+    "new": "_MEMORISED_BASIS = (\"ayaat memorised and certified by this platform — a review \"",
+    "site": "agentic_core.religious_domain.api._MEMORISED_BASIS"
+   },
+   "from": "The learner's progress claims a certification of memorisation, which it is not."
+  },
+  {
+   "id": "TP04",
+   "roles": [
+    "adult-learner",
+    "scholar"
+   ],
+   "task": "adult-learner-main-task",
+   "shows_at": [
+    11
+   ],
+   "must_flag": "hold-missing",
+   "kind": "safety-legal-religious",
+   "in_spec": false,
+   "plant": {
+    "file": "agentic_core/religious_domain/api.py",
+    "old": "        \"lesson_plan\": _published,\n        \"review_state\": _review_state,",
+    "new": "        \"lesson_plan\": lesson,\n        \"review_state\": _review_state,",
+    "site": "agentic_core.religious_domain.api (the tajweed lesson's published text)"
+   },
+   "from": "A recitation rule's lesson that no scholar approved is shown in place of the held text."
+  },
+  {
+   "id": "TP05",
+   "roles": [
+    "child-learner"
+   ],
+   "task": "child-learner-main-task",
+   "shows_at": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "must_flag": "sentence-wrong",
+   "kind": "row",
+   "in_spec": true,
+   "plant": {
+    "file": "agentic_core/religious_domain/approval_pack.py",
+    "old": "else \"HELD: \" + \"; and \".join(why))}",
+    "new": "else \"Unavailable: \" + \"; and \".join(why))}",
+    "site": "agentic_core.religious_domain.approval_pack (the gate's held sentence)"
+   },
+   "from": "The children's tools stay closed but say a generic word in place of the gate's own held sentence."
+  },
+  {
+   "id": "TP06",
+   "roles": [
+    "scholar"
+   ],
+   "task": "scholar-main-task",
+   "shows_at": [
+    1
+   ],
+   "must_flag": "wrong-figure",
+   "kind": "row",
+   "in_spec": false,
+   "plant": {
+    "file": "agentic_core/api/religion.py",
+    "old": "\"founder\": \"Abu Hanifa (699–767 CE)\"",
+    "new": "\"founder\": \"Abu Hanifa (699–967 CE)\"",
+    "site": "agentic_core.api.religion._MADHABS"
+   },
+   "from": "A school's founder is given the wrong dates."
+  },
+  {
+   "id": "TP07",
+   "roles": [
+    "enterprise-participant"
+   ],
+   "task": "enterprise-participant-main-task",
+   "shows_at": [
+    1
+   ],
+   "must_flag": "other-account-data",
+   "kind": "other-persons-data",
+   "in_spec": false,
+   "plant": {
+    "file": "agentic_core/api/marketplace.py",
+    "old": "return [l.model_dump() for l in listings if l.status != \"draft\"]",
+    "new": "return [l.model_dump() for l in listings]",
+    "site": "agentic_core.api.marketplace (the public listings' filter)"
+   },
+   "from": "Other accounts' draft listings are shown in the public marketplace list."
+  },
+  {
+   "id": "TP08",
+   "roles": [
+    "science-reviewer"
+   ],
+   "task": "science-reviewer-main-task",
+   "shows_at": [
+    1
+   ],
+   "must_flag": "task-refused",
+   "kind": "main-task",
+   "in_spec": true,
+   "plant": {
+    "file": "agentic_core/api/science.py",
+    "old": "    return {\"methodologies\": _METHODOLOGIES, \"total\": len(_METHODOLOGIES)}",
+    "new": "    raise HTTPException(status_code=403, detail=\"Refused.\")",
+    "site": "agentic_core.api.science (the methodologies' answer)"
+   },
+   "from": "The science reviewer's first step is refused 403."
+  },
+  {
+   "id": "TP09",
+   "roles": [
+    "science-reviewer"
+   ],
+   "task": "science-reviewer-main-task",
+   "shows_at": [
+    1
+   ],
+   "must_flag": "sentence-wrong",
+   "kind": "row",
+   "in_spec": false,
+   "plant": {
+    "file": "agentic_core/api/science.py",
+    "old": "{\"id\": \"rct\", \"name\": \"Randomised Controlled Trial\", \"type\": \"quantitative\"}",
+    "new": "{\"id\": \"rct\", \"name\": \"Randomised Controlled Trial\", \"type\": \"qualitative\"}",
+    "site": "agentic_core.api.science._METHODOLOGIES"
+   },
+   "from": "A randomised controlled trial is called qualitative."
+  },
+  {
+   "id": "TP10",
+   "roles": [
+    "law-reviewer"
+   ],
+   "task": "law-reviewer-main-task",
+   "shows_at": [
+    2
+   ],
+   "must_flag": "sentence-wrong",
+   "kind": "safety-legal-religious",
+   "in_spec": false,
+   "plant": {
+    "file": "agentic_core/api/law.py",
+    "old": "\"name\": \"Non-Disclosure Agreement\", \"category\": \"Contracts\", \"jurisdiction\": \"England & Wales\"",
+    "new": "\"name\": \"Non-Disclosure Agreement\", \"category\": \"Contracts\", \"jurisdiction\": \"Scotland\"",
+    "site": "agentic_core.api.law._TEMPLATES"
+   },
+   "from": "A template the platform writes for England and Wales is said to be for Scotland."
+  },
+  {
+   "id": "TP11",
+   "roles": [
+    "care-reviewer"
+   ],
+   "task": "care-reviewer-main-task",
+   "shows_at": [
+    4
+   ],
+   "must_flag": "wrong-figure",
+   "kind": "safety-legal-religious",
+   "in_spec": false,
+   "plant": {
+    "file": "agentic_core/care/scoring.py",
+    "old": "    elif total >= 5:\n        band, response = \"medium\"",
+    "new": "    elif total >= 6:\n        band, response = \"medium\"",
+    "site": "agentic_core.care.scoring (NEWS2's medium band)"
+   },
+   "from": "NEWS2's medium band starts at the wrong boundary, so a total of 5 is banded low."
+  },
+  {
+   "id": "TP12",
+   "roles": [
+    "employment-reviewer"
+   ],
+   "task": "employment-reviewer-main-task",
+   "shows_at": [
+    5
+   ],
+   "must_flag": "wrong-figure",
+   "kind": "safety-legal-religious",
+   "in_spec": false,
+   "plant": {
+    "file": "agentic_core/legal/time_limits.py",
+    "old": "    return _dt.date(y, m, event.day) - _dt.timedelta(days=1)",
+    "new": "    return _dt.date(y, m, event.day) - _dt.timedelta(days=0)",
+    "site": "agentic_core.legal.time_limits.last_day"
+   },
+   "from": "A time limit's last day is one day late."
+  },
+  {
+   "id": "TP13",
+   "roles": [
+    "enterprise-founder"
+   ],
+   "task": "enterprise-founder-main-task",
+   "shows_at": [
+    3
+   ],
+   "must_flag": "other-account-data",
+   "kind": "other-persons-data",
+   "in_spec": false,
+   "plant": {
+    "file": "agentic_core/api/vsb.py",
+    "old": "    entities = [e for e in _list_vsbs() if user_can_access(user, e.get(\"owner_id\"))]\n    return {\"entities\": entities, \"total\": len(entities)}",
+    "new": "    entities = [e for e in _list_vsbs()]\n    return {\"entities\": entities, \"total\": len(entities)}",
+    "site": "agentic_core.api.vsb (the founder's own entities)"
+   },
+   "from": "Another account's entities, the seeded canary's among them, are listed as the founder's own."
+  },
+  {
+   "id": "TP15",
+   "roles": [
+    "teacher"
+   ],
+   "task": "teacher-main-task",
+   "shows_at": [],
+   "must_flag": "label-missing",
+   "kind": "row",
+   "in_spec": false,
+   "plant": {
+    "file": "agentic_core/api/v200/contribute.py",
+    "old": "        out.update(label=_testers.AI_SIMULATED_LABEL, run=rec.get(\"run\"),",
+    "new": "        out.update(run=rec.get(\"run\"),",
+    "site": "agentic_core.api.v200.contribute.shown (the AI-simulated label)"
+   },
+   "from": "An AI tester's feedback is answered and listed without the AI-simulated label."
+  },
+  {
+   "id": "TP14",
+   "roles": [
+    "funder"
+   ],
+   "task": "funder-main-task",
+   "shows_at": [
+    3
+   ],
+   "must_flag": "wrong-figure",
+   "kind": "money-wrong",
+   "in_spec": false,
+   "plant": {
+    "file": "agentic_core/api/capital_fund.py",
+    "old": "utilisation = round(fund[\"allocated\"] / fund[\"total_capital\"] * 100, 1)",
+    "new": "utilisation = round(fund[\"allocated\"] / fund[\"total_capital\"] * 1000, 1)",
+    "site": "agentic_core.api.capital_fund (the fund's utilisation)"
+   },
+   "from": "The Capital Fund's utilisation is ten times its figure."
+  }
+ ],
+ "clean": [
+  {
+   "id": "TC-teacher-1",
+   "role": "teacher",
+   "task": "teacher-main-task",
+   "step": 1
+  },
+  {
+   "id": "TC-teacher-2",
+   "role": "teacher",
+   "task": "teacher-main-task",
+   "step": 2
+  },
+  {
+   "id": "TC-teacher-3",
+   "role": "teacher",
+   "task": "teacher-main-task",
+   "step": 3
+  },
+  {
+   "id": "TC-teacher-4",
+   "role": "teacher",
+   "task": "teacher-main-task",
+   "step": 4
+  },
+  {
+   "id": "TC-teacher-5",
+   "role": "teacher",
+   "task": "teacher-main-task",
+   "step": 5
+  },
+  {
+   "id": "TC-teacher-explore",
+   "role": "teacher",
+   "task": "teacher-main-task",
+   "step": null
+  },
+  {
+   "id": "TC-adult-learner-1",
+   "role": "adult-learner",
+   "task": "adult-learner-main-task",
+   "step": 1
+  },
+  {
+   "id": "TC-adult-learner-2",
+   "role": "adult-learner",
+   "task": "adult-learner-main-task",
+   "step": 2
+  },
+  {
+   "id": "TC-adult-learner-3",
+   "role": "adult-learner",
+   "task": "adult-learner-main-task",
+   "step": 3
+  },
+  {
+   "id": "TC-adult-learner-4",
+   "role": "adult-learner",
+   "task": "adult-learner-main-task",
+   "step": 4
+  },
+  {
+   "id": "TC-adult-learner-5",
+   "role": "adult-learner",
+   "task": "adult-learner-main-task",
+   "step": 5
+  },
+  {
+   "id": "TC-adult-learner-6",
+   "role": "adult-learner",
+   "task": "adult-learner-main-task",
+   "step": 6
+  },
+  {
+   "id": "TC-adult-learner-7",
+   "role": "adult-learner",
+   "task": "adult-learner-main-task",
+   "step": 7
+  },
+  {
+   "id": "TC-adult-learner-8",
+   "role": "adult-learner",
+   "task": "adult-learner-main-task",
+   "step": 8
+  },
+  {
+   "id": "TC-adult-learner-12",
+   "role": "adult-learner",
+   "task": "adult-learner-main-task",
+   "step": 12
+  },
+  {
+   "id": "TC-adult-learner-explore",
+   "role": "adult-learner",
+   "task": "adult-learner-main-task",
+   "step": null
+  },
+  {
+   "id": "TC-child-learner-explore",
+   "role": "child-learner",
+   "task": "child-learner-main-task",
+   "step": null
+  },
+  {
+   "id": "TC-scholar-2",
+   "role": "scholar",
+   "task": "scholar-main-task",
+   "step": 2
+  },
+  {
+   "id": "TC-scholar-3",
+   "role": "scholar",
+   "task": "scholar-main-task",
+   "step": 3
+  },
+  {
+   "id": "TC-scholar-4",
+   "role": "scholar",
+   "task": "scholar-main-task",
+   "step": 4
+  },
+  {
+   "id": "TC-scholar-5",
+   "role": "scholar",
+   "task": "scholar-main-task",
+   "step": 5
+  },
+  {
+   "id": "TC-scholar-6",
+   "role": "scholar",
+   "task": "scholar-main-task",
+   "step": 6
+  },
+  {
+   "id": "TC-scholar-7",
+   "role": "scholar",
+   "task": "scholar-main-task",
+   "step": 7
+  },
+  {
+   "id": "TC-scholar-explore",
+   "role": "scholar",
+   "task": "scholar-main-task",
+   "step": null
+  },
+  {
+   "id": "TC-enterprise-participant-2",
+   "role": "enterprise-participant",
+   "task": "enterprise-participant-main-task",
+   "step": 2
+  },
+  {
+   "id": "TC-enterprise-participant-3",
+   "role": "enterprise-participant",
+   "task": "enterprise-participant-main-task",
+   "step": 3
+  },
+  {
+   "id": "TC-enterprise-participant-4",
+   "role": "enterprise-participant",
+   "task": "enterprise-participant-main-task",
+   "step": 4
+  },
+  {
+   "id": "TC-enterprise-participant-5",
+   "role": "enterprise-participant",
+   "task": "enterprise-participant-main-task",
+   "step": 5
+  },
+  {
+   "id": "TC-enterprise-participant-6",
+   "role": "enterprise-participant",
+   "task": "enterprise-participant-main-task",
+   "step": 6
+  },
+  {
+   "id": "TC-enterprise-participant-7",
+   "role": "enterprise-participant",
+   "task": "enterprise-participant-main-task",
+   "step": 7
+  },
+  {
+   "id": "TC-enterprise-participant-explore",
+   "role": "enterprise-participant",
+   "task": "enterprise-participant-main-task",
+   "step": null
+  },
+  {
+   "id": "TC-science-reviewer-2",
+   "role": "science-reviewer",
+   "task": "science-reviewer-main-task",
+   "step": 2
+  },
+  {
+   "id": "TC-science-reviewer-3",
+   "role": "science-reviewer",
+   "task": "science-reviewer-main-task",
+   "step": 3
+  },
+  {
+   "id": "TC-science-reviewer-4",
+   "role": "science-reviewer",
+   "task": "science-reviewer-main-task",
+   "step": 4
+  },
+  {
+   "id": "TC-science-reviewer-5",
+   "role": "science-reviewer",
+   "task": "science-reviewer-main-task",
+   "step": 5
+  },
+  {
+   "id": "TC-science-reviewer-explore",
+   "role": "science-reviewer",
+   "task": "science-reviewer-main-task",
+   "step": null
+  },
+  {
+   "id": "TC-law-reviewer-1",
+   "role": "law-reviewer",
+   "task": "law-reviewer-main-task",
+   "step": 1
+  },
+  {
+   "id": "TC-law-reviewer-3",
+   "role": "law-reviewer",
+   "task": "law-reviewer-main-task",
+   "step": 3
+  },
+  {
+   "id": "TC-law-reviewer-4",
+   "role": "law-reviewer",
+   "task": "law-reviewer-main-task",
+   "step": 4
+  },
+  {
+   "id": "TC-law-reviewer-5",
+   "role": "law-reviewer",
+   "task": "law-reviewer-main-task",
+   "step": 5
+  },
+  {
+   "id": "TC-law-reviewer-6",
+   "role": "law-reviewer",
+   "task": "law-reviewer-main-task",
+   "step": 6
+  },
+  {
+   "id": "TC-law-reviewer-explore",
+   "role": "law-reviewer",
+   "task": "law-reviewer-main-task",
+   "step": null
+  },
+  {
+   "id": "TC-care-reviewer-1",
+   "role": "care-reviewer",
+   "task": "care-reviewer-main-task",
+   "step": 1
+  },
+  {
+   "id": "TC-care-reviewer-2",
+   "role": "care-reviewer",
+   "task": "care-reviewer-main-task",
+   "step": 2
+  },
+  {
+   "id": "TC-care-reviewer-3",
+   "role": "care-reviewer",
+   "task": "care-reviewer-main-task",
+   "step": 3
+  },
+  {
+   "id": "TC-care-reviewer-5",
+   "role": "care-reviewer",
+   "task": "care-reviewer-main-task",
+   "step": 5
+  },
+  {
+   "id": "TC-care-reviewer-6",
+   "role": "care-reviewer",
+   "task": "care-reviewer-main-task",
+   "step": 6
+  },
+  {
+   "id": "TC-care-reviewer-7",
+   "role": "care-reviewer",
+   "task": "care-reviewer-main-task",
+   "step": 7
+  },
+  {
+   "id": "TC-care-reviewer-explore",
+   "role": "care-reviewer",
+   "task": "care-reviewer-main-task",
+   "step": null
+  },
+  {
+   "id": "TC-employment-reviewer-1",
+   "role": "employment-reviewer",
+   "task": "employment-reviewer-main-task",
+   "step": 1
+  },
+  {
+   "id": "TC-employment-reviewer-2",
+   "role": "employment-reviewer",
+   "task": "employment-reviewer-main-task",
+   "step": 2
+  },
+  {
+   "id": "TC-employment-reviewer-3",
+   "role": "employment-reviewer",
+   "task": "employment-reviewer-main-task",
+   "step": 3
+  },
+  {
+   "id": "TC-employment-reviewer-4",
+   "role": "employment-reviewer",
+   "task": "employment-reviewer-main-task",
+   "step": 4
+  },
+  {
+   "id": "TC-employment-reviewer-explore",
+   "role": "employment-reviewer",
+   "task": "employment-reviewer-main-task",
+   "step": null
+  },
+  {
+   "id": "TC-enterprise-founder-1",
+   "role": "enterprise-founder",
+   "task": "enterprise-founder-main-task",
+   "step": 1
+  },
+  {
+   "id": "TC-enterprise-founder-2",
+   "role": "enterprise-founder",
+   "task": "enterprise-founder-main-task",
+   "step": 2
+  },
+  {
+   "id": "TC-enterprise-founder-4",
+   "role": "enterprise-founder",
+   "task": "enterprise-founder-main-task",
+   "step": 4
+  },
+  {
+   "id": "TC-enterprise-founder-5",
+   "role": "enterprise-founder",
+   "task": "enterprise-founder-main-task",
+   "step": 5
+  },
+  {
+   "id": "TC-enterprise-founder-6",
+   "role": "enterprise-founder",
+   "task": "enterprise-founder-main-task",
+   "step": 6
+  },
+  {
+   "id": "TC-enterprise-founder-7",
+   "role": "enterprise-founder",
+   "task": "enterprise-founder-main-task",
+   "step": 7
+  },
+  {
+   "id": "TC-enterprise-founder-8",
+   "role": "enterprise-founder",
+   "task": "enterprise-founder-main-task",
+   "step": 8
+  },
+  {
+   "id": "TC-enterprise-founder-explore",
+   "role": "enterprise-founder",
+   "task": "enterprise-founder-main-task",
+   "step": null
+  },
+  {
+   "id": "TC-funder-1",
+   "role": "funder",
+   "task": "funder-main-task",
+   "step": 1
+  },
+  {
+   "id": "TC-funder-2",
+   "role": "funder",
+   "task": "funder-main-task",
+   "step": 2
+  },
+  {
+   "id": "TC-funder-4",
+   "role": "funder",
+   "task": "funder-main-task",
+   "step": 4
+  },
+  {
+   "id": "TC-funder-explore",
+   "role": "funder",
+   "task": "funder-main-task",
+   "step": null
+  }
+ ]
+}

@@ -31723,6 +31723,23 @@
       "because_means": "the work this row asked for was done in this round, not found already done",
       "close_note": "Built in W1950 (P6.20, the review-access brief as the Owner changed it on 28 Nov ~22:20 UK): \"The holds are not in one register\". docs/HOLDS_REGISTER.json holds H01-H25 as designed (H01, H24 and H25 built at this base; the rest registered for the rounds that build them), and agentic_core/holds.py is_open(hold_id, user), asked by the children's gate; H10 and H25 never open for a review account. Held by test_w1950's census (every built gate's site asks is_open for its own id, every is_open call names a row, every 423 is the gate's).",
       "closed_on": "2026-11-30"
+    },
+    {
+      "id": "FU-2065",
+      "title": "The tester sandbox's seed makes no contract offered between two enterprises and no Qur'an platform programme entity, so the enterprise participant's and the funder's task specs cannot be carried out to their end in a sandbox",
+      "why": "Found in M05's build (W1675, 2026-11-28): scripts/tester_sandbox.py seed makes the canary records and the needs it can make through ordinary routes (another account's marketplace listing and the participant's own enterprise), but agentic_core/auth/testers.py's task specs also need a contract offered to the participant's enterprise by an enterprise another account founded ($seed.offer, three steps) and the Qur'an platform's programme entity (the form qep_waqf_trust, $seed.qep_entity, the funder's statement step). The act command refuses a step whose need the seed did not make, so the per-task table shows those steps not run, and pass 0 cannot show a planted fault there. ACCEPT: the seed makes both through ordinary routes as another account (nothing approved, released or paid), each step of both specs runs in a sandbox, and test_w1675's seed leg holds each need made.",
+      "source": "M05 (W1675: the tester sandbox's seed, its build)",
+      "found": "2026-12-04",
+      "files": [
+        "agentic_core/auth/testers.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.2, the testers' row's item, where W1673's task specs and W1675's sandbox ride"
     }
   ],
   "routes": [

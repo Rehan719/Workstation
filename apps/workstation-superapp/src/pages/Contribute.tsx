@@ -2,6 +2,7 @@ import React from 'react';
 import { Card, Badge, Button } from '@workstation/ui';
 import { Github, Globe, MessageSquare, History, Info, ChevronRight, Zap, Star, Users, Terminal, BookOpen, HeartPulse } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { MyFeedback } from '../components/MyFeedback';   // W1674 - the person's own feedback, with its state word
 
 const REPO = 'https://github.com/Rehan719/Workstation';
 const openExternal = (url: string) => window.open(url, '_blank', 'noopener,noreferrer');
@@ -87,6 +88,11 @@ export const Contribute: React.FC = () => {
                <p className="text-xs text-slate-500 font-semibold leading-relaxed">
                   No contribution registry is connected, so no community counts are shown.
                </p>
+            </Card>
+
+            {/* W1674 - what the person left, its label and what became of it (never the administrator's note) */}
+            <Card className="p-10 space-y-4">
+               <MyFeedback />
             </Card>
 
             <Card className="p-10 bg-slate-950 border-slate-900 space-y-8">

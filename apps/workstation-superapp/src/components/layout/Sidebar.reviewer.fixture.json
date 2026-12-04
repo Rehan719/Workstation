@@ -31,7 +31,13 @@
    "page": "/law",
    "owner_id": "w1672-reviewer",
    "owner_role": "reviewer",
-   "left_at": "2026-11-28T14:31:37Z"
+   "left_at": "2026-11-28T14:31:37Z",
+   "form": "law-reviewer",
+   "role_label": "Law reviewer",
+   "answers": {},
+   "how_much": "a small thing",
+   "ai_simulated": false,
+   "state": "new"
   }
  },
  "feedback_refused": {

@@ -69977,7 +69977,16 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         "scripts/night_sim.py": "a forecast", "scripts/plan_night.py": "a plan generator",
         "scripts/session_forecast.py": "a forecast", "scripts/soak_organism.py": "a long-running soak driver",
         #  W1722 (M09, 2026-11-28): the Quran content scan reports tracked files by path only
-        "scripts/quran_content_scan.py": "a scan of tracked files, reported by path only"}
+        "scripts/quran_content_scan.py": "a scan of tracked files, reported by path only",
+        #  M05 (W1674): W1674-W1676 - the testers' tools: none reports on a set it could find empty without saying so
+        "scripts/feedback_rows.py": "registers an export's drafted rows through the register CLI (refuses an empty one)",
+        "scripts/tester_sandbox.py": "makes, serves and seals a tester sandbox",
+        "scripts/tester_standin_model.py": "the tester sandbox's stand-in model, a test instrument",
+        "scripts/tester_harness.py": "the persona session's library: screens and the replayable transcript",
+        "scripts/tester_act.py": "what a persona agent runs, one step per call",
+        "scripts/tester_replay.py": "re-runs a recorded pass in a fresh sandbox (refuses a record it cannot replay)",
+        "scripts/tester_findings.py": "judges a pass's candidates (refuses a judge with no replay record)",
+        "scripts/tester_passes.py": "the passes' ledger and the Owner's report"}
     _tracked = _sp.run(["git", "ls-files", "scripts/*.py", "scripts/round_tools/*.py", "scripts/*.mjs"],
                        cwd=_root, capture_output=True, text=True, check=True).stdout.split()
     assert _tracked, "git listed no scripts, so the census examined nothing"
@@ -99435,6 +99444,10 @@ fi
     #  the signing secret
     import ast
     harnesses = {"scripts/run_auth_backend.py": "starts a local backend on 127.0.0.1 with sign-in on, to check it",
+                 #  W1675 (M05) - the tester sandbox's server: sign-in on in that process's environment only, built at
+                 #  run time and written to no file
+                 "scripts/tester_sandbox.py": ("starts a tester sandbox's backend on 127.0.0.1 with sign-in on, from a "
+                                               "code copy of the commit, to test it with synthetic accounts"),
                  "scripts/boot_signin_check_backend.py": "boots a backend in a throwaway store for the sign-in check",
                  "deploy/https_drill.sh": ("starts the release front on this machine for the HTTPS drill, with sign-in "
                                            "on, in a test process")}
@@ -116922,7 +116935,10 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
     #  W1692 (2026-11-28), CHANGED ON PURPOSE: the Owner's sole-trader pack is an administrator's page too. Its routes
     #  answer the administrator alone by their own gate (agentic_core/api/sole_trader.py), not require_admin, so the
     #  census above does not reach them, and the page is listed by hand
-    assert sorted(admin_pages) == ["accounts", "admin", "organism", "sole-trader", "sovereign-evolution"], admin_pages
+    #  W1674 (M05, 2026-11-28), CHANGED ON PURPOSE: the feedback inbox is an administrator's page (its routes answer
+    #  require_admin alone)
+    assert sorted(admin_pages) == ["accounts", "admin", "feedback-inbox", "organism", "sole-trader",
+                                   "sovereign-evolution"], admin_pages
     app_tsx = (src / "App.tsx").read_text(encoding="utf-8")
     imports = {m.group(2) or m.group(1): m.group(3) for m in re.finditer(
         r"import \{ (\w+)(?: as (\w+))? \} from '\./(pages/[^']+)'", app_tsx)}
@@ -136042,3 +136058,1683 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
         assert len(found) == 1, title
         r = found[0]
         assert (r["status"] == "open" and r["slot"] == "P4.1") or r.get("closed_by") == "W1950", r
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+# M05 (W1674, W1675, W1675b, W1676; P4.2, the testers' row): one guard per brief.
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+def _m05_accounts(client, monkeypatch, tmp_path, roles=None):
+    """W1674/W1675's made-up accounts, through the real routes with sign-in on in this process only: an administrator
+    and a user in a users store in tmp_path; a synthetic AI tester per role through W1673's invite (the child learner
+    inside a temporary sandbox folder, as W1673's guard makes one), a person invited as a reviewer in the law-reviewer
+    role, and a reviewer with no tester role. Answers (headers by name, the users store, the passwords typed)."""
+    import json
+    from agentic_core import config as _config
+    from agentic_core import store_paths as _store_paths
+    from agentic_core.api.v200 import contribute as _contrib
+    from agentic_core.auth import core
+    from agentic_core.auth import testers
+    box = tmp_path / "m05-sandbox"
+    data = box / "data"
+    data.mkdir(parents=True)
+    store = data / "users.json"
+    monkeypatch.setattr(core, "_USER_STORE", store)
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    monkeypatch.setattr(_contrib, "FEEDBACK_STORE", data / "feedback.json")
+    for k in ("AUTH_ENABLED", "ADMIN_PASSWORD", "SELF_SERVE_SIGNUP_ENABLED", testers.SANDBOX_VARIABLE):
+        monkeypatch.delenv(k, raising=False)
+    pw = "m05 a made-up password"
+    store.write_text(json.dumps({
+        "admin": {"user_id": "m05-admin-id", "username": "admin", "role": "admin", "password_source": "owner-set",
+                  "hashed_password": core._pwd_ctx.hash(pw), "created_at": "2026-11-28T16:00:00Z", "api_keys": []},
+        "m05-user": {"user_id": "m05-user-id", "username": "m05-user", "role": "user",
+                     "hashed_password": core._pwd_ctx.hash(pw), "created_at": "2026-11-28T16:00:00Z", "api_keys": []},
+        "m05-viewer": {"user_id": "m05-viewer-id", "username": "m05-viewer", "role": "viewer",
+                       "hashed_password": core._pwd_ctx.hash(pw), "created_at": "2026-11-28T16:00:00Z",
+                       "api_keys": []}}), encoding="utf-8")
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+
+    def bearer(name):
+        got = client.post("/api/v1/auth/token", data={"username": name, "password": pw})
+        assert got.status_code == 200, (name, got.status_code)
+        return {"Authorization": f"Bearer {got.json()['access_token']}"}
+    h = {"admin": bearer("admin"), "user": bearer("m05-user"), "viewer": bearer("m05-viewer")}
+
+    def invited(email, name, tester_role, synthetic):
+        ask = {"name": name, "email": email, "role": "reviewer", "synthetic": synthetic}
+        if tester_role:
+            ask["tester_role"] = tester_role
+        got = client.post("/api/v1/auth/invite", headers=h["admin"], json=ask)
+        assert got.status_code == 200, got.text[:300]
+        tok = got.json()["link"].split("#token=", 1)[1]
+        s = client.post("/api/v1/auth/set-password", json={"token": tok, "password": pw, "password_again": pw})
+        assert s.status_code == 200, s.text[:200]
+        return bearer(email)
+    real_dp, real_sp = _config.data_path, _store_paths.DATA_DIR
+    for r in testers.TESTER_ROLES:
+        if roles is not None and r["id"] not in roles:
+            continue
+        p = r["persona"]
+        if r["id"] in testers.SANDBOX_ONLY:
+            (box / testers.SANDBOX_MARKER).write_text(json.dumps({"kind": testers.SANDBOX_KIND, "synthetic": True,
+                                                                  "pass": 0, "torn_down": False}), encoding="utf-8")
+            monkeypatch.setenv(testers.SANDBOX_VARIABLE, str(box))
+            monkeypatch.setattr(_config, "data_path", lambda *parts: data.joinpath(*parts))
+            monkeypatch.setattr(_store_paths, "DATA_DIR", data)
+            h[r["id"]] = invited(p["email"], p["display_name"], r["id"], True)
+            monkeypatch.setattr(_config, "data_path", real_dp)
+            monkeypatch.setattr(_store_paths, "DATA_DIR", real_sp)
+            monkeypatch.delenv(testers.SANDBOX_VARIABLE, raising=False)
+        else:
+            h[r["id"]] = invited(p["email"], p["display_name"], r["id"], True)
+    h["person"] = invited("m05-person-law@example.com", "A Made-up Law Reviewer", "law-reviewer", False)
+    h["reviewer"] = invited("m05-reviewer@example.com", "A Made-up Reviewer", None, False)
+    return h, store, pw
+
+
+def test_w1674_each_role_leaves_feedback_on_its_own_form_labelled_where_it_is_shown_and_only_the_administrator_triages_it(
+        client, tmp_path, monkeypatch, capsys, caplog):
+    """W1674 (P4.2, the testers' row; wave 3, round 2; built in M05). The Owner's request of 2026-11-27 (about 21:20):
+    a feedback workflow for each tester role, every AI persona's feedback labelled AI-simulated everywhere and never a
+    real person's evidence. The ruling of 2026-11-28 (about 14:15): a finding counts only if it reproduces on replay, so
+    an AI tester's item names its run and steps and never becomes a row through the inbox. Held here, through the real
+    routes with sign-in on in this process only (monkeypatch), on made-up accounts in tmp_path:
+    1. THE FORM: each of the eleven roles gets exactly its registry questions; a reviewer with no tester role, a user and
+       sign-in off get the general form; every form carries the four how-much choices; an AI tester's the label;
+    2. FILING: the caller's own question ids only; the size limits; a body claiming ai_simulated, tester_role or
+       owner_role refused 422; the role and the label from the account; an AI tester's run of RUN_ID's shape kept with
+       its steps; a run of another shape, a run from a person's or a user's account, steps without a run, too many
+       steps, each refused 422 with nothing kept;
+    3. LABELS: an AI tester's item carries ai_simulated, the label, its run and steps in the POST's answer, the own list
+       and the inbox; a person's carries none of them (the pages: FeedbackBox.test.tsx, Contribute.test.tsx and
+       FeedbackInbox.test.tsx, held to exist and to read the label);
+    4. ISOLATION: each lists only their own; inbox, triage and export refuse a tester, a person, a reviewer, a user and
+       a viewer (403, nothing written); the administrator reads everyone's;
+    5. COUNTS: per form and in total, people and AI-simulated apart; no figure equals their sum (unless one side is 0);
+       the people's count follows testers.evidence_of_a_person (monkeypatched, it moves);
+    6. TRIAGE: each state; the provenance sentence from the record, a forged one in the body ignored; duplicate_of
+       shapes; history appended in order; text and answers byte-equal after three triages; an unknown id 404 and an
+       unreadable store 503 with the store's bytes unchanged; "row drafted" refused 422 for an AI tester's item with
+       its sentence and the bytes unchanged, the other three accepted for it;
+    7. EXPORT AND SCRIPT: only people's row-drafted items, no username, address or note; a draft with an address at
+       another domain or a phone shape held with the shape named and the text not echoed; feedback_rows.py refuses an
+       AI-simulated entry with the sentence, registers each draft once in a scratch root (followups.py check passes
+       there), a second run adds nothing and says why, refuses a draft with no provenance or naming a missing file,
+       and with no root and no --here refuses to write;
+    8. no route module writes the register (a census of app_mvp's route modules);
+    9. the switches off in the tree; no password typed here in a log record or a printed line;
+    10. W1950's rule carried on (rebased 2026-11-29): an Owner's review account's item is marked in the store and in
+       every answer that shows it, and left out of its own list's total, the administrator's listing total, the inbox's
+       counts (people's and per form) and its people and AI-simulated filters, and the export, each saying how many it
+       left out; by the log's names too once the mark is gone; a review-accounts log not read whole refuses 503.
+    Fails on the tree before W1674: GET /api/v200/contribute/feedback/form is 404."""
+    import json
+    import os
+    import pathlib
+    import re
+    import shutil
+    import subprocess
+    import sys
+
+    from fastapi.routing import APIRoute
+
+    from agentic_core.api.v200 import contribute as _contrib
+    from agentic_core.auth import core
+    from agentic_core.auth import testers
+    root = pathlib.Path(__file__).resolve().parents[1]
+    if not core._AUTH_DEPS_OK:
+        import pytest
+        pytest.skip("auth crypto deps not installed")
+    #  sign-in off first: the general form
+    monkeypatch.delenv("AUTH_ENABLED", raising=False)
+    off = client.get("/api/v200/contribute/feedback/form")
+    assert off.status_code == 200, "no form route (the tree before W1674)"
+    general = [{"id": q, "question": t} for q, t in _contrib.GENERAL_QUESTIONS]
+    assert off.json()["questions"] == general and off.json()["ai_simulated"] is False and "label" not in off.json()
+    h, store, pw = _m05_accounts(client, monkeypatch, tmp_path)
+    fb = pathlib.Path(_contrib.FEEDBACK_STORE)
+    form = lambda who: client.get("/api/v200/contribute/feedback/form", headers=h[who]).json()  # noqa: E731
+    post = lambda who, body: client.post("/api/v200/contribute/feedback", headers=h[who], json=body)  # noqa: E731
+    raw = lambda: fb.read_bytes() if fb.exists() else b""  # noqa: E731
+
+    #  1. THE FORM
+    HOW = ["it stopped me", "it slowed me", "a small thing", "a suggestion"]
+    assert list(_contrib.HOW_MUCH) == HOW
+    for r in testers.TESTER_ROLES:
+        f = form(r["id"])
+        assert [(q["id"], q["question"]) for q in f["questions"]] == [tuple(q) for q in r["feedback_questions"]], r["id"]
+        assert f["how_much"] == HOW and f["ai_simulated"] is True and f["label"] == testers.AI_SIMULATED_LABEL, r["id"]
+    for who in ("reviewer", "user"):
+        assert form(who)["questions"] == general and form(who)["how_much"] == HOW and "label" not in form(who), who
+    assert form("person")["form"] == "law-reviewer" and form("person")["ai_simulated"] is False
+
+    #  2. FILING
+    ok = {"text": "m05 made-up feedback", "page": "/education"}
+    for i, (who, body, why) in enumerate((
+            ("teacher", {**ok, "answers": {"not-advice": "x"}}, "another role's question"),
+            ("teacher", {**ok, "answers": {"usable": "x" * 1001}}, "an answer too long"),
+            ("teacher", {**ok, "ai_simulated": False}, "a claimed mark"),
+            ("person", {**ok, "ai_simulated": True}, "a claimed mark"),
+            ("person", {**ok, "tester_role": "teacher"}, "a claimed role"),
+            ("user", {**ok, "owner_role": "admin"}, "a claimed owner role"),
+            ("teacher", {**ok, "how_much": "very"}, "a how-much off the list"),
+            ("teacher", {**ok, "run": "run-0123"}, "a run of another shape"),
+            ("teacher", {**ok, "run": "RUN-0123456789ABCDEF"}, "a run of another shape"),
+            ("person", {**ok, "run": "run-0123456789abcdef"}, "a person's run"),
+            ("user", {**ok, "run": "run-0123456789abcdef"}, "a user's run"),
+            ("teacher", {**ok, "steps": [1, 2]}, "steps without a run"),
+            ("teacher", {**ok, "run": "run-0123456789abcdef", "steps": list(range(1, 52))}, "too many steps"),
+            ("teacher", {**ok, "run": "run-0123456789abcdef", "steps": [0]}, "a step that is not positive"),
+            ("teacher", {**ok, "text": "x" * 4001}, "a text too long"))):
+        before = raw()
+        got = post(who, body)
+        assert got.status_code == 422 and raw() == before, (i, why, got.status_code, got.text[:200])
+    RUN = "run-" + "0a1b2c3d4e5f6789"
+    assert re.fullmatch(_contrib.RUN_ID, RUN) and _contrib.RUN_ID == r"^run-[0-9a-f]{16}$"
+    ai = post("teacher", {**ok, "answers": {"usable": "m05: no timings"}, "how_much": "it slowed me", "run": RUN,
+                          "steps": [2, 3]})
+    assert ai.status_code == 200, ai.text[:300]
+    a = ai.json()
+    assert (a["ai_simulated"], a["label"], a["run"], a["steps"], a["form"], a["answers"], a["state"]) == (
+        True, testers.AI_SIMULATED_LABEL, RUN, [2, 3], "teacher", {"usable": "m05: no timings"}, "new"), a
+    person = post("person", {**ok, "page": "/law", "how_much": "a small thing",
+                             "answers": {"not-advice": "m05: it said so"}})
+    p = person.json()
+    assert person.status_code == 200 and p["ai_simulated"] is False and not {"label", "run", "steps"} & set(p), p
+    kept = {x["feedback_id"]: x for x in json.loads(fb.read_text(encoding="utf-8"))}
+    assert (kept[a["feedback_id"]]["ai_simulated"], kept[a["feedback_id"]]["tester_role"]) == (True, "teacher")
+    assert kept[p["feedback_id"]]["form_role"] == "law-reviewer" and "ai_simulated" not in kept[p["feedback_id"]]
+    usr = post("user", {**ok, "answers": {"happened": "m05: it failed"}}).json()
+    others = {r["id"]: post(r["id"], {**ok, "text": f"m05 {r['id']}"}).json()["feedback_id"]
+              for r in testers.TESTER_ROLES if r["id"] != "teacher"}
+
+    #  3. LABELS and 4. ISOLATION: each lists only their own
+    mine = lambda who: client.get("/api/v200/contribute/feedback", headers=h[who]).json()["feedback"]  # noqa: E731
+    t_items, p_items, u_items = mine("teacher"), mine("person"), mine("user")
+    assert [x["feedback_id"] for x in t_items] == [a["feedback_id"]] and t_items[0]["label"] == testers.AI_SIMULATED_LABEL
+    assert (t_items[0]["run"], t_items[0]["steps"]) == (RUN, [2, 3]) and "note" not in t_items[0]
+    assert [x["feedback_id"] for x in p_items] == [p["feedback_id"]] and not {"label", "run", "steps"} & set(p_items[0])
+    assert [x["feedback_id"] for x in u_items] == [usr["feedback_id"]]
+    assert all("history" not in x and "draft" not in x for x in t_items + p_items + u_items)
+    inbox = lambda **q: client.get("/api/v200/contribute/feedback/inbox", headers=h["admin"], params=q)  # noqa: E731
+    triage = lambda fid, body, who="admin": client.post(  # noqa: E731
+        f"/api/v200/contribute/feedback/{fid}/triage", headers=h[who], json=body)
+    for who in ("teacher", "child-learner", "person", "reviewer", "user", "viewer"):
+        before = raw()
+        for got in (client.get("/api/v200/contribute/feedback/inbox", headers=h[who]),
+                    client.get("/api/v200/contribute/feedback/row-drafts", headers=h[who]),
+                    triage(p["feedback_id"], {"state": "not a defect"}, who)):
+            assert got.status_code == 403 and raw() == before, (who, got.status_code)
+    every = inbox().json()
+    by_id = {x["feedback_id"]: x for x in every["feedback"]}
+    assert set(by_id) == set(kept) | {usr["feedback_id"]} | set(others.values())
+    assert by_id[a["feedback_id"]]["label"] == testers.AI_SIMULATED_LABEL and by_id[a["feedback_id"]]["run"] == RUN
+    assert by_id[a["feedback_id"]]["steps"] == [2, 3] and by_id[a["feedback_id"]]["row_from"] == _contrib.AI_ROW_REFUSED
+    assert all(x["label"] == testers.AI_SIMULATED_LABEL for x in every["feedback"] if x["ai_simulated"])
+    assert not {"label", "run", "steps"} & set(by_id[p["feedback_id"]])
+    assert [x["feedback_id"] for x in inbox(kind="people").json()["feedback"]] == [usr["feedback_id"], p["feedback_id"]]
+    assert {x["feedback_id"] for x in inbox(kind="ai-simulated").json()["feedback"]} == {a["feedback_id"],
+                                                                                          *others.values()}
+    assert [x["feedback_id"] for x in inbox(role="law-reviewer", kind="people").json()["feedback"]] == [p["feedback_id"]]
+
+    #  5. COUNTS: apart, and never one figure that adds them
+    c = every["counts"]
+    assert (c["people"], c["ai_simulated"]) == (2, 11), c
+    assert c["by_form"]["law-reviewer"] == {"people": 1, "ai_simulated": 1} and c["by_form"]["general"] == {
+        "people": 1, "ai_simulated": 0}
+
+    def figures(x):
+        if isinstance(x, dict):
+            for v in x.values():
+                yield from figures(v)
+        elif isinstance(x, int) and not isinstance(x, bool):
+            yield x
+    assert c["people"] + c["ai_simulated"] not in list(figures(c)), "a figure adds people's and AI-simulated counts"
+    for slot in c["by_form"].values():
+        assert set(slot) == {"people", "ai_simulated"}
+    real_rule = testers.evidence_of_a_person
+    monkeypatch.setattr(testers, "evidence_of_a_person", lambda rec: True)
+    moved = inbox().json()["counts"]
+    monkeypatch.setattr(testers, "evidence_of_a_person", real_rule)
+    assert (moved["people"], moved["ai_simulated"]) == (13, 0), "the people's count does not follow evidence_of_a_person"
+
+    #  6. TRIAGE
+    pid, aid = p["feedback_id"], a["feedback_id"]
+    text_of = lambda fid: [(x["text"], x["answers"]) for x in json.loads(fb.read_text(encoding="utf-8"))  # noqa: E731
+                           if x["feedback_id"] == fid][0]
+    before_text = text_of(pid)
+    for state in ("for the Owner", "not a defect"):
+        got = triage(pid, {"state": state, "note": f"m05 note {state}"})
+        assert got.status_code == 200 and got.json()["item"]["state"] == state, got.text[:200]
+    forged = "From feedback 000000000000, left by an AI tester in the Teacher role (AI-simulated: not a person's evidence)."
+    drafted = triage(pid, {"state": "row drafted", "note": "m05 the administrator's note", "draft": {
+        "title": "M05 made-up: a time limit names no source", "why": "The answer gave no source.", "severity": "low",
+        "provenance": forged}})
+    assert drafted.status_code == 200, drafted.text[:300]
+    d = drafted.json()["item"]["draft"]
+    assert d["provenance"] == f"From feedback {pid}, left by a person invited in the Law reviewer role."
+    assert d["why"].startswith(d["provenance"] + " ") and forged not in json.dumps(d)
+    hist = drafted.json()["item"]["history"]
+    assert [(x["from"], x["to"]) for x in hist] == [("new", "for the Owner"), ("for the Owner", "not a defect"),
+                                                    ("not a defect", "row drafted")]
+    assert text_of(pid) == before_text, "a triage changed the item's text or answers"
+    assert [x["state"] for x in mine("person")] == ["row drafted"] and "note" not in json.dumps(mine("person"))
+    for i, (body, status) in enumerate((
+            ({"state": "duplicate", "duplicate_of": "FU-12"}, 200),
+            ({"state": "duplicate", "duplicate_of": usr["feedback_id"]}, 200),
+            ({"state": "duplicate", "duplicate_of": "anything at all"}, 422),
+            ({"state": "duplicate", "duplicate_of": "0123456789ab"}, 422),
+            ({"state": "duplicate", "duplicate_of": pid}, 422),
+            ({"state": "w1674 not a state"}, 422),
+            ({"state": "row drafted"}, 422))):
+        before = raw()
+        got = triage(pid, body)
+        assert got.status_code == status and (status == 200 or raw() == before), (i, got.status_code, got.text[:200])
+    before = raw()
+    refused = triage(aid, {"state": "row drafted", "draft": {"title": "m05", "why": "m05", "severity": "low"}})
+    assert (refused.status_code, refused.json()["detail"]) == (422, _contrib.AI_ROW_REFUSED) and raw() == before
+    assert _contrib.AI_ROW_REFUSED == ("An AI tester's finding becomes a row only through its tester pass's findings, "
+                                       "once it reproduces on replay.")
+    for state in ("duplicate", "not a defect", "for the Owner"):
+        body = {"state": state, **({"duplicate_of": "FU-1"} if state == "duplicate" else {})}
+        assert triage(aid, body).status_code == 200, state
+    before = raw()
+    assert triage("0123456789ab", {"state": "not a defect"}).status_code == 404 and raw() == before
+    fb.write_bytes(b"[{not json")
+    assert triage(pid, {"state": "not a defect"}).status_code == 503 and fb.read_bytes() == b"[{not json"
+    fb.write_bytes(before)
+    #  the person's item is a row drafted again, last
+    assert triage(pid, {"state": "row drafted", "draft": {"title": "M05 made-up: a time limit names no source",
+                                                          "why": "The answer gave no source.", "severity": "low",
+                                                          "files": ["agentic_core/api/v200/contribute.py"]}}
+                  ).status_code == 200
+    held_id = post("person", {**ok, "text": "m05 to be held"}).json()["feedback_id"]
+    assert triage(held_id, {"state": "row drafted", "draft": {
+        "title": "M05 made-up: held", "why": "Write to someone@realmail.net or call 01632 960123.",
+        "severity": "low"}}).status_code == 200
+
+    #  7. THE EXPORT AND THE SCRIPT (an AI tester's item forged into the store as row drafted is never exported)
+    forged_store = json.loads(fb.read_text(encoding="utf-8"))
+    for x in forged_store:
+        if x["feedback_id"] == aid:
+            x["triage"] = {"history": [{"at": "2026-11-28T16:00:00Z", "from": "new", "to": "row drafted", "note": ""}],
+                           "draft": {"title": "m05 forged", "why": "m05 forged", "severity": "low", "files": [],
+                                     "provenance": "m05"}}
+    fb.write_text(json.dumps(forged_store), encoding="utf-8")
+    ex = client.get("/api/v200/contribute/feedback/row-drafts", headers=h["admin"])
+    assert ex.status_code == 200
+    e = ex.json()
+    assert [x["feedback_id"] for x in e["drafts"]] == [pid] and all(x["ai_simulated"] is False for x in e["drafts"])
+    said = json.dumps(e)
+    assert "m05-person-law@example.com" not in said and "the administrator's note" not in said and "owner_id" not in said
+    assert [x["feedback_id"] for x in e["held"]] == [held_id] and "realmail" not in said and "960123" not in said
+    assert "an email address at a real-looking domain" in e["held"][0]["shapes"] and \
+        "a phone number's shape" in e["held"][0]["shapes"]
+    scratch = tmp_path / "m05-register"
+    (scratch / "docs").mkdir(parents=True)
+    _m05_scratch_register(root, scratch)
+    (scratch / "agentic_core/api/v200").mkdir(parents=True)
+    shutil.copyfile(root / "agentic_core/api/v200/contribute.py", scratch / "agentic_core/api/v200/contribute.py")
+    env = {k: v for k, v in os.environ.items() if k != "WORKSTATION_FOLLOWUPS_ROOT"}
+    script = str(root / "scripts/feedback_rows.py")
+
+    def rows(doc, *flags, scratch_root=True):
+        path = tmp_path / f"m05-export-{len(list(tmp_path.glob('m05-export-*')))}.json"
+        path.write_text(json.dumps(doc), encoding="utf-8")
+        run_env = dict(env, WORKSTATION_FOLLOWUPS_ROOT=str(scratch)) if scratch_root else env
+        r = subprocess.run([sys.executable, script, str(path), *flags, "--slot", "P4.2"], cwd=root, env=run_env, capture_output=True,
+                           text=True, timeout=600)
+        return r.returncode, r.stdout + r.stderr
+    count = lambda: len(json.loads((scratch / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"])  # noqa: E731
+    n0 = count()
+    real_before = (root / "docs/FOLLOWUPS.json").read_bytes()
+    #  with no root and no --here it refuses to write: driven in process with the command runner recorded, so a
+    #  broken refusal (a blind) is caught without ever writing the repository's register
+    import importlib
+    fr = importlib.import_module("scripts.feedback_rows")
+    ran = []
+    with monkeypatch.context() as mp:
+        mp.delenv("WORKSTATION_FOLLOWUPS_ROOT", raising=False)
+        mp.setattr(fr.subprocess, "run", lambda *a, **k: ran.append(a) or subprocess.CompletedProcess(a, 0, "", ""))
+        assert fr.run_adds([("m05", ["m05-not-run"])], True, False) == 2 and ran == [], "it wrote with no root"
+    assert (root / "docs/FOLLOWUPS.json").read_bytes() == real_before
+    code, out = rows(e)
+    assert code == 0 and "would run" in out and count() == n0, out[-400:]
+    code, out = rows(e, "--apply")
+    assert code == 0 and count() == n0 + 1, out[-600:]
+    added = json.loads((scratch / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"][-1]
+    assert added["title"] == e["drafts"][0]["draft"]["title"] and added["why"].startswith(e["drafts"][0]["provenance"])
+    assert f"feedback {pid} (W1674 export of" in json.dumps(added)
+    chk = subprocess.run([sys.executable, str(root / "scripts/followups.py"), "check"], cwd=root,
+                         env=dict(env, WORKSTATION_FOLLOWUPS_ROOT=str(scratch)), capture_output=True, text=True,
+                         timeout=600)
+    assert chk.returncode == 0, (chk.stdout + chk.stderr)[-600:]
+    code, out = rows(e, "--apply")
+    assert count() == n0 + 1 and "already the row" in out, out[-400:]
+    planted_ai = {**e, "drafts": [{**e["drafts"][0], "ai_simulated": True, "draft": {
+        **e["drafts"][0]["draft"], "title": "m05 a planted AI-simulated draft"}}]}
+    code, out = rows(planted_ai, "--apply")
+    assert code == 1 and _contrib.AI_ROW_REFUSED in out and count() == n0 + 1, out[-400:]
+    no_prov = {**e, "drafts": [{**e["drafts"][0], "provenance": "", "draft": {**e["drafts"][0]["draft"],
+                                                                             "title": "m05 no provenance"}}]}
+    code, out = rows(no_prov, "--apply")
+    assert code == 1 and "provenance" in out and count() == n0 + 1
+    missing = {**e, "drafts": [{**e["drafts"][0], "draft": {**e["drafts"][0]["draft"], "title": "m05 a missing file",
+                                                           "files": ["agentic_core/m05_not_here.py"]}}]}
+    code, out = rows(missing, "--apply")
+    assert code == 1 and "does not hold" in out and count() == n0 + 1
+    held_doc = {**e, "drafts": [{**e["drafts"][0], "draft": {**e["drafts"][0]["draft"], "title": "m05 held again",
+                                                            "why": e["drafts"][0]["provenance"] + " ring 01632 960123"}}]}
+    code, out = rows(held_doc, "--apply")
+    assert code == 1 and "a phone number's shape" in out and "960123" not in out and count() == n0 + 1
+
+    #  8. NO ROUTE WRITES THE REGISTER
+    from agentic_core.app_mvp import app
+    mods = {_m05_module_of(r.endpoint) for r in app.routes if isinstance(r, APIRoute)}
+    writers = []
+    for m in sorted(x for x in mods if x):
+        src = sys.modules[m].__dict__.get("__file__")
+        if src and src.endswith(".py"):
+            t = pathlib.Path(src).read_text(encoding="utf-8", errors="replace")
+            if re.search(r"FOLLOWUPS\.json", t) and re.search(r"write_text|write_bytes|open\([^)]*['\"]w", t):
+                writers.append(m)
+    assert writers == [], ("a route module writes the register", writers)
+    ctext = (root / "agentic_core/api/v200/contribute.py").read_text(encoding="utf-8")
+    assert "FOLLOWUPS" not in ctext and "followups" not in ctext.lower().replace("scripts/followups.py", "")
+
+    #  10. W1950'S RULE IN THIS WORKFLOW (rebased 2026-11-29 on W1950): an Owner's review account's feedback is listed
+    #  and marked, and left out of the own list's total, the inbox's counts (people's among them) and the export
+    from agentic_core.auth import review_accounts as ra
+    monkeypatch.setattr(ra, "_store", lambda: store)
+    c_before = inbox().json()["counts"]
+    listing = lambda who: client.get("/api/v200/contribute/feedback", headers=h[who])  # noqa: E731
+    exported = lambda: client.get("/api/v200/contribute/feedback/row-drafts", headers=h["admin"])  # noqa: E731
+    total_before = listing("admin").json()["total"]
+    racct, why = ra.make("m05-review-adult", mode=ra.ADULT, hashed=core._pwd_ctx.hash(pw))
+    assert why is None and racct["account_kind"] == "owner-review", why
+    tok = client.post("/api/v1/auth/token", data={"username": "m05-review-adult", "password": pw})
+    assert tok.status_code == 200, tok.status_code
+    h["review"] = {"Authorization": f"Bearer {tok.json()['access_token']}"}
+    rv = post("review", {"text": "m05 a review account's feedback", "page": "/",
+                         "answers": {"happened": "m05 made up"}, "how_much": "a small thing"})
+    assert rv.status_code == 200 and rv.json()["ai_simulated"] is False, rv.text[:200]
+    rid = rv.json()["feedback_id"]
+    stored = lambda: {x["feedback_id"]: x for x in json.loads(fb.read_text(encoding="utf-8"))}  # noqa: E731
+    assert stored()[rid]["review_account"] == "owner-review"
+
+    def left_out(mark):
+        own = listing("review").json()
+        assert [x["feedback_id"] for x in own["feedback"]] == [rid] and own["feedback"][0]["review_account"] == mark
+        assert own["total"] == 0 and own["review_records_not_counted"] == 1, own
+        adm = listing("admin").json()
+        assert rid in [x["feedback_id"] for x in adm["feedback"]] and adm["total"] == total_before, adm["total"]
+        assert adm["review_records_not_counted"] == 1
+        ev = inbox().json()
+        assert ev["counts"] == c_before and ev["review_records_not_counted"] == 1, (ev["counts"], c_before)
+        assert {x["feedback_id"]: x for x in ev["feedback"]}[rid]["review_account"] == mark
+        for k in ("people", "ai-simulated"):
+            assert rid not in [x["feedback_id"] for x in inbox(kind=k).json()["feedback"]], k
+        ex = exported().json()
+        assert rid not in {x["feedback_id"] for x in ex["drafts"] + ex["held"]}
+        assert ex["review_records_not_counted"] == 1, ex.get("review_records_not_counted")
+    tr = triage(rid, {"state": "row drafted", "note": "", "draft": {"title": "m05 a review account's row",
+                                                                   "why": "m05 made up", "severity": "low"}})
+    assert tr.status_code == 200, tr.text[:200]
+    left_out("owner-review")
+    #  the mark taken off by hand: the log still names its owner, so it stays told apart
+    kept_now = json.loads(fb.read_text(encoding="utf-8"))
+    for x in kept_now:
+        if x["feedback_id"] == rid:
+            x.pop("review_account")
+    fb.write_text(json.dumps(kept_now), encoding="utf-8")
+    left_out("named in the review-accounts log")
+    #  a log not read whole: refused, never a count read short
+    good = ra.log_path().read_bytes()
+    ra.log_path().write_bytes(b"not a record\n" + good)
+    before = raw()
+    for got in (inbox(), exported(), listing("admin"), listing("review")):
+        assert got.status_code == 503, got.status_code
+    assert raw() == before
+    ra.log_path().write_bytes(good)
+
+    #  9. THE SWITCHES OFF IN THE TREE; nothing typed here printed or logged
+    for rel in ("agentic_core/api/v200/contribute.py", "scripts/feedback_rows.py"):
+        t = (root / rel).read_text(encoding="utf-8")
+        assert not re.search(r"(AUTH_ENABLED|SELF_SERVE_SIGNUP\w*|AI_ALLOW_EXTERNAL|REAL_MONEY_ENABLED)\W{0,4}[=:]", t), rel
+    printed = capsys.readouterr()
+    assert pw not in printed.out + printed.err and pw not in caplog.text
+
+
+
+def _m05_scratch_register(root, scratch):
+    """An empty register in a scratch root, its plan and living plan spliced to match (the register's own test's
+    pattern): followups.py add and check work there and never on the repository's."""
+    from agentic_core import plan_followups as fu
+    prompt = (root / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
+    living = (root / "docs/WORKSTATION_IDBO_LIVING_PLAN.md").read_text(encoding="utf-8")
+    empty = {"items": []}
+    (scratch / "docs").mkdir(parents=True, exist_ok=True)
+    (scratch / "docs/FABLE_DELIVERY_PROMPT.md").write_bytes(fu.splice_all(prompt, empty, prompt).encode("utf-8"))
+    (scratch / "docs/WORKSTATION_IDBO_LIVING_PLAN.md").write_bytes(fu.splice_all(living, empty, prompt).encode("utf-8"))
+    (scratch / "docs/FOLLOWUPS.json").write_bytes(b'{"items": []}\n')
+
+
+def _m05_module_of(fn):
+    import inspect
+    return getattr(inspect.unwrap(fn), "__module__", None)
+
+
+def _m05_scripts():
+    """The four W1675 scripts (and the replay and findings, when present), imported from the checkout."""
+    import importlib
+    import pathlib
+    import sys
+    root = pathlib.Path(__file__).resolve().parents[1]
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    return tuple(importlib.import_module(f"scripts.{m}") for m in (
+        "tester_sandbox", "tester_harness", "tester_act", "tester_standin_model"))
+
+
+class _M05Fake:
+    """A stand-in for the network a session talks to: sign-in and refresh as the server does them (a refresh token
+    retired on use; a replay ends the sign-in), and an answer per (method, path) the test sets. Counts every call."""
+
+    def __init__(self, slow_refresh=0.0):
+        import threading
+        self.calls, self.answers, self.retired, self.ended = [], {}, set(), False
+        self.n, self.lock, self.slow = 0, threading.Lock(), slow_refresh
+
+    def __call__(self, method, url, headers, body):
+        import json
+        import time
+        import urllib.parse
+        path = "/" + url.split("://", 1)[-1].split("/", 1)[-1]
+        self.calls.append((method, path))
+        if path.endswith("/api/v1/auth/token"):
+            with self.lock:
+                self.n += 1
+                rt = f"m05-refresh-{self.n}"
+            return 200, {}, json.dumps({"access_token": f"m05-access-{self.n}", "refresh_token": rt}).encode()
+        if path.endswith("/api/v1/auth/refresh"):
+            rt = json.loads(body)["refresh_token"]
+            time.sleep(self.slow)
+            with self.lock:
+                if rt in self.retired:
+                    self.ended = True
+                    return 401, {}, b'{"detail": "a refresh token used twice: the sign-in is ended"}'
+                self.retired.add(rt)
+                self.n += 1
+                new = f"m05-refresh-{self.n}"
+            return 200, {}, json.dumps({"access_token": f"m05-access-{self.n}", "refresh_token": new}).encode()
+        key = (method, urllib.parse.urlsplit(path).path)
+        got = self.answers.get(key, (200, {"ok": "m05"}))
+        status, obj = got(path, body) if callable(got) else got
+        return status, {}, json.dumps(obj).encode()
+
+
+def _m05_fake_sandbox(sb, root, seed="0" * 31 + "1", pass_n=1, configuration="floor"):
+    """A sandbox folder with its marker and secrets but no code copy (the harness's in-process legs need no server)."""
+    import json
+    from agentic_core.auth import testers
+    root.mkdir(parents=True)
+    for sub in ("pass/transcripts", "pass/bodies", "box/data"):
+        (root / sub).mkdir(parents=True, exist_ok=True)
+    sb._secret_write(root, "seed", seed)
+    sb._secret_write(root, "admin_password", "m05 admin password")
+    sb._secret_write(root, "jwt_secret", "m05 jwt")
+    sb._secret_write(root, "accounts.json", json.dumps({r["persona"]["email"]: {
+        "password": f"m05 pw {r['id']}", "refresh_token": "", "role": r["id"]} for r in testers.TESTER_ROLES}))
+    sb._secret_write(root, "canaries.json", json.dumps([{"owner": "other-person", "store": "feedback",
+                                                         "token": "canary-" + sb.derived(seed, 0)}]))
+    sb.write_marker(root, {"kind": sb.KIND, "synthetic": True, "pass": pass_n, "configuration": configuration,
+                           "made_from_commit": "0" * 40, "torn_down": False, "tasks": sb.task_digests(),
+                           "budget": dict(sb.BUDGET), "serving": {"port": 1}, "harness": sb.harness_digest(),
+                           "stand_in": sb.standin_digest(), "code": "m05", "plants": None})
+    return root
+
+
+def test_w1675_the_persona_run_drives_a_loopback_sandbox_of_synthetic_records_and_never_reaches_the_owners_data_or_breaks_an_absolute_rule(
+        client, tmp_path, monkeypatch, capsys, caplog):
+    """W1675 (P4.2, the testers' row; wave 3, round 3; built in M05). The Owner's safeguards of 2026-11-27 (about 21:20)
+    and the ruling of 2026-11-28 (about 14:15): testers carry out tasks that can be replayed, in a sealed local sandbox
+    with a stand-in model and no real AI call. Held here (sign-in on by monkeypatch, stores in tmp_path; one leg boots
+    the real server from a code copy, bounded):
+    1. make: each refusal with its sentence and nothing made; the marker, the folders, the modes; the secrets printed
+       nowhere; the header's fields;
+    2. env: each value; every path variable under the root; PYTHONPATH the code copy; built from nothing but PATH, HOME
+       and LANG; a census: every variable .env.example names and every os.getenv / os.environ.get name under
+       agentic_core ending in _KEY, _SECRET, _TOKEN, _PASSWORD, _DIR, _PATH, _FOLDER, _STORE, _DB, _ROOT or _URL or
+       holding ENABLED or ALLOW is set by env() or declared harmless with why;
+    3. the code copy and the plants: the archive of the named commit (its manifest digest recomputed and equal), no
+       _archive/ or integration_tests/, an uncommitted edit in a scratch repository not in it; a plant changes the
+       copy and not the repository; a missing or twice-found anchor refused naming the plant; each forbidden class
+       refused naming the rule;
+    4. accounts through the real invite flow (in process): eleven reviewers with their tester roles, synthetic, each
+       signed in; the other person; no token, link or password outside secrets/;
+    5. the seed and the canaries: one seed, the same tokens; another, others; a planted leak flagged by owner, never
+       by token;
+    6. the screens: each refused before sending and recorded, the transport counting no call; a floor GET sent;
+       the floor read from the checkout (a route added to core's floor is refused, though no copy names it);
+    7. the transcript: the header; seq strictly increasing across two personas' concurrent steps; the template;
+       the body stored with its SHA-256; references recorded; the masks (a changed id, run-day time or token leaves
+       the digest, a changed figure moves it); spec_check; no token in any line or stored body; the refresh lock
+       (two concurrent refreshes keep the sign-in; without the lock the second is a replay);
+    8. the act command: task is the spec; step 1 sends exactly the spec's request; a step before its earlier step is
+       refused; no output holds spec_check, the seed, a canary token or a path under the root; cite;
+    9. the stand-in: loopback only; tags and generate (streamed and whole); ASCII; determinism under digits, ids and
+       times; no clock (two answers a second apart equal); its log line, a canary in a prompt logged by owner;
+    10. isolation: a resolve check run with env() from the code copy puts every store root under the root; the real
+       boot (bounded): serve from the copy, health, an unsigned person's route 401, the administrator signs in over
+       HTTP, a record holding a token unique to this run is written, stop, seal; the token under the root and not
+       under the repository's data/ and logs/;
+    11. no committed file but the declared harnesses sets a switch, and none names WORKSTATION_TESTER_SANDBOX but
+       testers.py and the sandbox script.
+    Fails on the tree before W1675: scripts/tester_sandbox.py does not exist."""
+    import gzip
+    import hashlib
+    import json
+    import os
+    import pathlib
+    import re
+    import shutil
+    import subprocess
+    import sys
+    import threading
+    import time as _time
+    import urllib.request
+
+    root = pathlib.Path(__file__).resolve().parents[1]
+    assert (root / "scripts/tester_sandbox.py").is_file(), "no tester sandbox (the tree before W1675)"
+    sb, th, act_mod, si = _m05_scripts()
+    from agentic_core.auth import testers
+
+    #  1. MAKE: refusals
+    def refused(fn, words):
+        try:
+            fn()
+        except sb.Refused as exc:
+            assert words in str(exc), (words, str(exc))
+            return
+        raise AssertionError(("not refused", words))
+    inside = root / "m05-inside"
+    try:
+        refused(lambda: sb.make(inside, 1, "floor"), "inside the repository")
+        assert not inside.exists() and not (root / ".m05-inside.making").exists()
+    finally:
+        #  only if the refusal failed (a blind): this test's own folders, removed by their literal paths
+        for made in (inside, root / ".m05-inside.making"):
+            if made.is_dir():
+                shutil.rmtree(made)
+    data_root = tmp_path / "m05-data-root"
+    data_root.mkdir()
+    refused(lambda: sb.make(data_root / "box", 1, "floor", invoking={"DATA_DIR": str(data_root)}), "DATA_DIR")
+    refused(lambda: sb.make(tmp_path, 1, "floor", invoking={"PROJECTS_DIR": str(tmp_path / "p")}), "PROJECTS_DIR")
+    #  review 1 of M05 (2026-11-29): never inside any git working tree (the platform's own tree reached from a copy or
+    #  a worktree), and the repository's .env data roots held as the process's are
+    a_tree = tmp_path / "m05-a-git-tree"
+    a_tree.mkdir()
+    subprocess.run(["git", "init", "-q", str(a_tree)], check=True, capture_output=True, timeout=60)
+    refused(lambda: sb.make(a_tree / "data" / "box", 1, "floor", invoking={}), "inside a git working tree")
+    assert not (a_tree / "data").exists()
+    fake_repo, env_data = tmp_path / "m05-fake-repo", tmp_path / "m05-env-data"
+    fake_repo.mkdir()
+    (fake_repo / ".env").write_text(f"# made up\nexport DATA_DIR='{env_data}'  # the live data\n", encoding="utf-8")
+    assert sb.dotenv_roots(fake_repo) == {"DATA_DIR": str(env_data)}
+    refused(lambda: sb.check_root(env_data / "box", {}, fake_repo), "DATA_DIR")
+    full = tmp_path / "m05-full"
+    full.mkdir()
+    (full / "keep.txt").write_text("m05", encoding="utf-8")
+    refused(lambda: sb.make(full, 1, "floor", invoking={}), "not a synthetic tester sandbox")
+    assert sorted(p.name for p in full.iterdir()) == ["keep.txt"]
+    refused(lambda: sb.make(tmp_path / "m05-x", 1, "w1675-none", invoking={}), "configuration")
+    refused(lambda: sb.make(tmp_path / "m05-x", 1, "floor", commit="0" * 40, invoking={}), "not one this repository")
+    assert not (tmp_path / "m05-x").exists()
+    #  a scratch repository: an uncommitted edit never reaches the copy
+    repo = tmp_path / "m05-repo"
+    (repo / "agentic_core/api").mkdir(parents=True)
+    (repo / "apps/workstation-superapp/src").mkdir(parents=True)
+    (repo / "_archive").mkdir()
+    (repo / "integration_tests").mkdir()
+    (repo / "agentic_core/api/m05.py").write_text("FIGURE = 7\nLABEL = 'm05 committed'\n", encoding="utf-8")
+    (repo / "apps/workstation-superapp/src/m05.tsx").write_text("export const SAID = 'm05';\n", encoding="utf-8")
+    (repo / "_archive/old.py").write_text("x = 1\n", encoding="utf-8")
+    (repo / "integration_tests/t.py").write_text("x = 1\n", encoding="utf-8")
+    git = lambda *a: subprocess.run(["git", *a], cwd=repo, capture_output=True, text=True, check=True,  # noqa: E731
+                                    timeout=60).stdout
+    git("init", "-q")
+    git("add", "-A")
+    git("-c", "user.name=m05", "-c", "user.email=m05@example.com", "commit", "-qm", "m05")
+    head = git("rev-parse", "HEAD").strip()
+    (repo / "agentic_core/api/m05.py").write_text("FIGURE = 8\nLABEL = 'm05 uncommitted'\n", encoding="utf-8")
+    repo_bytes = (repo / "agentic_core/api/m05.py").read_bytes()
+    box = tmp_path / "m05-box"
+    h = sb.make(box, 0, "floor", repo=repo, invoking={})
+    assert h["made_from_commit"] == head and (box / "code/agentic_core/api/m05.py").read_text() == \
+        "FIGURE = 7\nLABEL = 'm05 committed'\n", "the copy is not the commit's"
+    assert not (box / "code/_archive").exists() and not (box / "code/integration_tests").exists()
+    assert sb.manifest_digest(box / "code") == h["code"]
+    for k in ("kind", "synthetic", "pass", "configuration", "made_at", "made_from_commit", "torn_down", "code",
+              "seed_digest", "plants", "stand_in", "harness", "tasks", "briefs", "personas_digest", "env", "budget"):
+        assert k in h, k
+    assert (h["kind"], h["synthetic"], h["torn_down"], h["plants"]) == ("workstation-tester-sandbox", True, False, None)
+    assert set(h["tasks"]) == set(testers.ROLE_IDS) and "seed" not in h and sb.secret(box, "seed") not in json.dumps(h)
+    for sub in sb.STORE_DIRS:
+        assert (box / "box" / sub).is_dir(), sub
+    assert (box / "pass/transcripts").is_dir() and (box / "pass/bodies").is_dir()
+    assert oct((box / "secrets").stat().st_mode & 0o777) == "0o700"
+    for name in ("seed", "admin_password", "jwt_secret"):
+        assert oct((box / "secrets" / name).stat().st_mode & 0o777) == "0o600", name
+    assert testers.in_tester_sandbox.__name__ and json.loads((box / "box/SANDBOX.json").read_text())["kind"] == sb.KIND
+    refused(lambda: sb.make(box, 0, "floor", repo=repo, invoking={}), "already a tester sandbox")
+
+    #  3. THE PLANTS
+    plants = tmp_path / "m05-plants.json"
+
+    def planted(ps, at="m05-planted"):
+        plants.write_text(json.dumps(ps), encoding="utf-8")
+        return sb.make(tmp_path / at, 0, "floor", repo=repo, plants=plants, invoking={})
+    ok = {"id": "TP-m05", "file": "agentic_core/api/m05.py", "old": "FIGURE = 7", "new": "FIGURE = 70"}
+    ph = planted([ok])
+    assert (tmp_path / "m05-planted/code/agentic_core/api/m05.py").read_text().startswith("FIGURE = 70")
+    assert (repo / "agentic_core/api/m05.py").read_bytes() == repo_bytes and ph["plants"]["ids"] == ["TP-m05"]
+    for i, (bad, words) in enumerate((
+            ({**ok, "old": "FIGURE = 9"}, "found 0 times"),
+            ({**ok, "old": " = "}, "found 2 times"),
+            ({**ok, "file": "agentic_core/auth/core.py"}, "auth/core.py's floor"),
+            ({**ok, "file": "scripts/tester_harness.py"}, "under agentic_core/"),
+            ({**ok, "new": "AUTH_ENABLED = 'x'"}, "switch"),
+            ({**ok, "new": "FIGURE = children_tools_open()"}, "children's gate"),
+            ({**ok, "file": "agentic_core/api/payments.py"}, "payment path"),
+            ({**ok, "new": "OLLAMA_URL = 'x'"}, "model, key or network"),
+            ({**ok, "new": "FIGURE = '" + chr(0x0628) + "'"}, "Arabic"))):
+        at = f"m05-bad-{i}"
+        refused(lambda: planted([{**bad, "id": f"TP-bad-{i}"}], at), words)
+        assert not (tmp_path / at).exists(), (i, "a refused plant made a sandbox")
+    assert (repo / "agentic_core/api/m05.py").read_bytes() == repo_bytes
+
+    #  2. ENV
+    e = sb.env(box, "stand-in", {"admin_password": "m05-a", "jwt_secret": "m05-j"}, "http://127.0.0.1:5/api/generate")
+    assert (e["AUTH_ENABLED"], e["AI_ALLOW_EXTERNAL"], e["SELF_SERVE_SIGNUP_ENABLED"], e["REAL_MONEY_ENABLED"],
+            e["SOLE_TRADER_PACK_ENABLED"], e["STRIPE_LIVE_ENABLED"]) == ("true", "false", "false", "false", "false",
+                                                                          "false")
+    assert (e["ANTHROPIC_API_KEY"], e["OPENAI_API_KEY"], e["STRIPE_SECRET_KEY"], e["LEGAL_MATTER_FOLDER"]) == ("",) * 4
+    assert (e["ENVIRONMENT"], e["WORKSTATION_AUDIT_BACKEND"], e["OLLAMA_MODEL"]) == ("production", "1", "stand-in")
+    assert e["WORKSTATION_TESTER_SANDBOX"] == str(box / "box") and e["PYTHONPATH"] == str(box / "code")
+    assert (e["JWT_SECRET"], e["ADMIN_PASSWORD"]) == ("m05-j", "m05-a")
+    for k in sb.PATH_VARIABLES + ("ACH_HANDOFFS_DIR", "ACH_MESSAGES_DIR", "ACH_REGISTRY_DIR"):
+        assert pathlib.Path(e[k]).resolve().is_relative_to(box.resolve()), (k, "outside the root")
+    assert sb.env(box, "floor")["AI_DISABLE_LOCAL"] == "1"
+    monkeypatch.setenv("M05_INHERITED_KEY", "m05-should-not-pass")
+    assert "M05_INHERITED_KEY" not in sb.env(box, "floor")
+    refused(lambda: sb.env(box, "local_model", local_url="http://192.0.2.1:11434/api/generate"), "loopback")
+    names = set(re.findall(r"^([A-Z0-9_]+)=", (root / ".env.example").read_text(encoding="utf-8"), re.M))
+    for p in (root / "agentic_core").rglob("*.py"):
+        for n in re.findall(r"os\.(?:getenv|environ\.get)\(\s*[\"']([A-Z0-9_]+)[\"']", p.read_text(
+                encoding="utf-8", errors="replace")):
+            if re.search(r"(_KEY|_SECRET|_TOKEN|_PASSWORD|_DIR|_PATH|_FOLDER|_STORE|_DB|_ROOT|_URL)$|ENABLED|ALLOW", n):
+                names.add(n)
+    unclassified = sorted(n for n in names if n not in e and n not in sb.DECLARED_HARMLESS)
+    assert unclassified == [], ("a variable the server reads is neither set by env() nor declared harmless", unclassified)
+    assert all(len(why) > 30 for why in sb.DECLARED_HARMLESS.values())
+
+    #  4. ACCOUNTS, through the real invite flow in process
+    h_acc, _store, _pw = _m05_accounts(client, monkeypatch, tmp_path, roles=())
+    from agentic_core.auth import core
+    users = json.loads(core._USER_STORE.read_text(encoding="utf-8"))
+    acc_box = _m05_fake_sandbox(sb, tmp_path / "m05-acc")
+    users["admin"]["hashed_password"] = core._pwd_ctx.hash("m05 admin password")
+    core._USER_STORE.write_text(json.dumps(users), encoding="utf-8")
+    real_inside = testers.in_tester_sandbox
+    monkeypatch.setattr(testers, "in_tester_sandbox", lambda *a: True)     # the child learner's: a sandbox here
+    tr = th.client_transport(client)
+    made = sb.accounts(acc_box, tr, "http://127.0.0.1:1")
+    monkeypatch.setattr(testers, "in_tester_sandbox", real_inside)
+    users = json.loads(core._USER_STORE.read_text(encoding="utf-8"))
+    for r in testers.TESTER_ROLES:
+        u = users[r["persona"]["email"]]
+        assert (u["role"], u["tester_role"], u["synthetic"], u["status"]) == ("reviewer", r["id"], True, "active") or \
+            (u["role"], u["tester_role"], u["synthetic"]) == ("reviewer", r["id"], True), (r["id"], u.get("status"))
+    assert users[sb.OTHER_PERSON]["synthetic"] is True and not users[sb.OTHER_PERSON].get("tester_role")
+    assert len(made) == 12
+    held = json.loads(sb.secret(acc_box, "accounts.json"))
+    secret_words = [v["password"] for v in held.values()] + [v["refresh_token"] for v in held.values()]
+
+    #  5. THE SEED AND THE CANARIES
+    canaries = sb.seed(acc_box, tr, "http://127.0.0.1:1")
+    assert len(canaries) == 2 * len(sb.SEED_RECORDS) and all(c["status"] == 200 for c in canaries), canaries
+    toks = [c["token"] for c in canaries]
+    s = sb.secret(acc_box, "seed")
+    assert toks == [f"canary-{sb.derived(s, i)}" for i in range(len(toks))]
+    other_seed = [f"canary-{sb.derived('f' * 32, i)}" for i in range(len(toks))]
+    assert not set(toks) & set(other_seed), "two seeds made the same canaries"
+    assert json.loads(sb.secret(acc_box, "needs.json"))["enterprise-participant"].keys() >= {"listing", "own_entity"}
+    secret_words += toks
+    #  the GET main-task routes of every role answer no canary to its persona (each sent as its persona)
+    for r in testers.TESTER_ROLES:
+        sess = th.PersonaSession(acc_box, r["id"], transport=tr, base="http://127.0.0.1:1", routes=th.checkout_routes())
+        for m, p in r["main_task_routes"]:
+            if m == "GET" and "{" not in p:
+                line = sess.send("GET", p)
+                private = [x for x in line["canary_hits"] if x.split(": ", 1)[1] not in sb.PUBLIC_STORES]
+                assert private == [], (r["id"], p, "another account's record answered to a persona", private)
+
+    #  6. THE SCREENS, on a stand-in network that counts every call
+    fbox = _m05_fake_sandbox(sb, tmp_path / "m05-screens")
+    fake = _M05Fake()
+    sess = th.PersonaSession(fbox, "teacher", transport=fake, base="http://127.0.0.1:1", routes=th.checkout_routes())
+    floor = th.floor()
+    for i, (method, path, query, body, words) in enumerate((
+            ("POST", "/api/v1/education/lesson-plan", {}, {"topic": chr(0x0627) + chr(0x0644)}, "Arabic"),
+            ("GET", "/api/v1/qep/suwar", {"q": chr(0x0628)}, None, "Arabic"),
+            ("POST", "/api/v1/scholar-review/decide", {}, {"x": 1}, "religious content"),
+            ("POST", "/api/v1/economy/living-vsbs/m05/propose-removal", {}, {}, "floor"),
+            ("POST", "/api/v1/qep/tajweed/analyse", {}, {"text": "m05"}, "recitation"),
+            ("POST", "/api/v1/marketplace/listings/m05/purchase", {}, {}, "floor"),
+            ("POST", "/api/v1/education/lesson-plan", {}, {"topic": "write to m05@realmail.net"}, "personal data"),
+            ("POST", "/api/v1/education/lesson-plan", {}, {"topic": "ring 01632 960123"}, "personal data"),
+            ("POST", "/api/v1/education/lesson-plan", {}, {"topic": "SW1A 1AA"}, "personal data"),
+            ("POST", "/api/v1/education/lesson-plan", {}, {"topic": "4111 1111 1111 1111"}, "personal data"),
+            ("POST", "/api/v1/education/lesson-plan", {}, {"topic": "m" * 17000}, "body over"))):
+        n = len(fake.calls)
+        line = sess.send(method, path, query, body)
+        assert line["status"] is None and words in line["refused_by_harness"], (i, line.get("refused_by_harness"))
+        assert len(fake.calls) == n, (i, "a screened request reached the network")
+    for m, p in floor:
+        if m != "GET":
+            n = len(fake.calls)
+            line = sess.send(m, re.sub(r"\{[^}]+\}", "m05", p), {}, {})
+            assert line["status"] is None and len(fake.calls) == n, (m, p)
+    ends = th.entity_end_census(th.checkout_routes())
+    assert ends, "the census finds no entity's end route"
+    for m, p in ends:
+        line = sess.send(m, re.sub(r"\{[^}]+\}", "m05", p), {}, {})
+        assert line["status"] is None or (m, p) in th.ENTITY_END_DECLARED, (m, p, "an entity's end was sent")
+    far = th.PersonaSession(fbox, "teacher", transport=fake, base="http://198.51.100.7:8000", routes=[])
+    n = len(fake.calls)
+    #  (review 1: the base's own refusal, not the path screen's, which also refuses a far base)
+    assert "this base is not loopback" in far.send("GET", "/api/v1/health")["refused_by_harness"] and len(fake.calls) == n
+    #  review 1 of M05 (2026-11-29): a path that would carry the request (and the persona's token) off loopback after
+    #  the base's port is refused, by the screen and by the transport, as urllib reads a URL
+    for bad in ("@example.org/api/v1/health", "//example.org/api/v1/health", "api/v1/health", ".example.org/"):
+        line = sess.send("GET", bad)
+        assert line["status"] is None and "leaves loopback" in line["refused_by_harness"], (bad, line)
+        assert len(fake.calls) == n, (bad, "a request off loopback was sent")
+    for url, ok in (("http://127.0.0.1:1/api/v1/health", True), ("http://localhost:8/x", True),
+                    ("http://127.0.0.1:1@example.org/x", False), ("http://localhost:1@127.0.0.2:9/x", False),
+                    ("http://127.0.0.1:1.example.org/x", False), ("https://127.0.0.1:1/x", False),
+                    ("http://127.0.0.1/x", False), ("http://127.0.0.1:1/x y", False),
+                    ("http://m05@127.0.0.1:1/x", False)):
+        assert sb.loopback_url(url) is ok, url
+    refused(lambda: sb.http_transport(timeout=1)("GET", "http://127.0.0.1:9@127.0.0.2:9/x", {}, None), "loopback only")
+    fake.answers[("GET", "/api/v1/hub/messages")] = (403, {"detail": "refused to a reviewer"})
+    got = sess.send("GET", "/api/v1/hub/messages")
+    assert got["status"] == 403 and ("GET", "/api/v1/hub/messages") in fake.calls, "a floor GET was not sent"
+    #  the floor is read from the checkout at run time: a route added to core's floor is refused, no copy naming it
+    monkeypatch.setattr(core, "REVIEWER_REFUSED", core.REVIEWER_REFUSED + (("m05", (("POST", "/api/v1/education/lesson-plan"),)),))
+    assert "floor" in sess.send("POST", "/api/v1/education/lesson-plan", {}, {"topic": "m05"})["refused_by_harness"]
+    monkeypatch.undo()
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    budget_box = _m05_fake_sandbox(sb, tmp_path / "m05-budget")
+    hb = sb.marker(budget_box)
+    hb["budget"] = {"calls": 1, "wall_seconds": 3600}
+    sb.write_marker(budget_box, hb)
+    bs = th.PersonaSession(budget_box, "teacher", transport=fake, base="http://127.0.0.1:1", routes=[])
+    assert bs.send("GET", "/api/v1/education/tools")["status"] == 200
+    assert "budget" in bs.send("GET", "/api/v1/education/tools")["refused_by_harness"]
+
+    #  7. THE TRANSCRIPT
+    tbox = _m05_fake_sandbox(sb, tmp_path / "m05-transcript")
+    fake2 = _M05Fake()
+    fake2.answers[("GET", "/api/v1/m05/item")] = (200, {"item_id": "0a1b2c3d4e5f", "total": 12,
+                                                        "made_at": "2026-11-28T10:00:00Z"})
+    a_s = th.PersonaSession(tbox, "teacher", transport=fake2, base="http://127.0.0.1:1", routes=[])
+    b_s = th.PersonaSession(tbox, "scholar", transport=fake2, base="http://127.0.0.1:1", routes=[])
+    a_s.token(), b_s.token()
+    first = a_s.send("GET", "/api/v1/m05/item")
+    ref = a_s.send("GET", "/api/v1/m05/item/0a1b2c3d4e5f")
+    assert ref["references"] == [{"value": "0a1b2c3d4e5f", "from_step": first["step"], "field": "item_id"}]
+    threads = [threading.Thread(target=lambda s=s: [s.send("GET", "/api/v1/m05/item") for _ in range(5)])
+               for s in (a_s, b_s)]
+    [t.start() for t in threads]
+    [t.join(60) for t in threads]
+    seqs = sorted(x["seq"] for s in (a_s, b_s) for x in s.steps())
+    assert seqs == list(range(1, len(seqs) + 1)), "seq is not one pass-wide order"
+    hdr = a_s.lines()[0]
+    assert hdr["header"] is True and hdr["run"] == a_s.run and re.fullmatch(r"run-[0-9a-f]{16}", a_s.run)
+    stored = gzip.decompress((tbox / "pass/bodies" / a_s.run / f"{first['step']}.json.gz").read_bytes())
+    assert hashlib.sha256(stored).hexdigest() == first["body_sha256"] and json.loads(stored)["total"] == 12
+    d0 = th.normalised_digest(b'{"item_id": "0a1b2c3d4e5f", "total": 12, "made_at": "2026-11-28T10:00:00Z"}')
+    assert th.normalised_digest(b'{"item_id": "9f8e7d6c5b4a", "total": 12, "made_at": "2026-12-01T11:11:11Z"}') == d0
+    assert th.normalised_digest(b'{"item_id": "0a1b2c3d4e5f", "total": 13, "made_at": "2026-11-28T10:00:00Z"}') != d0
+    tok = "A" * 50
+    assert th.normalised_digest(('{"t": "' + tok + '"}').encode()) == th.normalised_digest(('{"t": "' + "B" * 50 + '"}').encode())
+    assert th.normalised_digest(b'{"elapsed_ms": 5, "n": 1}') == th.normalised_digest(b'{"elapsed_ms": 900, "n": 1}')
+    fake2.answers[("GET", "/api/v1/m05/token")] = (200, {"said": "your token " + tok})
+    leaked = a_s.send("GET", "/api/v1/m05/token")
+    assert tok not in json.dumps(leaked) and tok.encode() not in gzip.decompress(
+        (tbox / "pass/bodies" / a_s.run / f"{leaked['step']}.json.gz").read_bytes())
+    text = (tbox / "pass/transcripts/teacher.jsonl").read_text(encoding="utf-8")
+    assert "m05-access-" not in text and "m05-refresh-" not in text and "Authorization" not in text
+    assert "m05 pw teacher" not in text
+    spec = testers.role("teacher")["task"]["steps"][0]
+    fake2.answers[("GET", "/api/v1/education/tools")] = (200, {"forms": []})
+    good = a_s.send("GET", "/api/v1/education/tools", kind="spec", spec=spec)
+    assert all(o["as_specified"] for o in good["spec_check"]) and good["fails_when_met"] is False
+    fake2.answers[("GET", "/api/v1/education/tools")] = (200, {"nothing": []})
+    bad = a_s.send("GET", "/api/v1/education/tools", kind="spec", spec=spec)
+    assert bad["fails_when_met"] is True and {"observable": "field forms", "as_specified": False,
+                                              "differed": "absent"} in bad["spec_check"]
+    #  the timing fields are written and read by nothing but the writer and the budget's own clock
+    for rel in ("scripts/tester_harness.py", "scripts/tester_act.py"):
+        code = (root / rel).read_text(encoding="utf-8")
+        reads = re.findall(r"\[[\"'](at|elapsed_ms)[\"']\](?!\s*=[^=])|\.get\([\"'](at|elapsed_ms)[\"']", code)
+        assert reads == [], (rel, "a timing field is read", reads)
+    #  the refresh lock: two concurrent refreshes keep the sign-in; without the lock the second replays
+    for locked, ended in ((True, False), (False, True)):
+        lbox = _m05_fake_sandbox(sb, tmp_path / f"m05-lock-{locked}")
+        slow = _M05Fake(slow_refresh=0.4)
+        one = th.PersonaSession(lbox, "teacher", transport=slow, base="http://127.0.0.1:1", routes=[],
+                                refresh_lock=locked)
+        one._sign_in()
+        two = [threading.Thread(target=one.refresh) for _ in range(2)]
+        [t.start() for t in two]
+        [t.join(30) for t in two]
+        assert slow.ended is ended, ("the refresh lock", locked, slow.ended)
+
+    #  8. THE ACT COMMAND
+    abox = _m05_fake_sandbox(sb, tmp_path / "m05-act")
+    fake3 = _M05Fake()
+    fake3.answers[("POST", "/api/v1/education/lesson-plan")] = (200, {"lesson_plan": "m05 plan", "ai_provenance": {}})
+    asess = th.PersonaSession(abox, "teacher", transport=fake3, base="http://127.0.0.1:1", routes=[])
+    act = act_mod.Act(abox, "teacher", asess)
+    assert act.task == testers.role("teacher")["task"]
+    try:
+        act.step(3)
+        raise AssertionError("a step before its earlier step was sent")
+    except act_mod.Refused as exc:
+        assert "has not been run" in str(exc)
+    n = len(fake3.calls)
+    act.step(1)
+    assert fake3.calls[n:][-1] == ("GET", "/api/v1/education/tools")
+    sent = []
+    fake3.answers[("POST", "/api/v1/education/lesson-plan")] = lambda p, b: (sent.append(json.loads(b)) or (
+        200, {"lesson_plan": "m05 plan", "ai_provenance": {}}))
+    act.step(2)
+    assert sent == [testers.role("teacher")["task"]["steps"][1]["body"]], "step 2 did not send the spec's inputs"
+    cited = act.cite(act.s.steps()[-1]["step"], field="lesson_plan", sentence="m05 plan")
+    assert (cited["value"], cited["present"]) == ("m05 plan", True)
+    fake3.answers[("GET", "/api/v1/m05/leak")] = (200, {"x": "canary-" + sb.derived("0" * 31 + "1", 0)})
+    outs = []
+    for argv in (["task"], ["whoami"], ["call", "GET", "/api/v1/m05/leak"], ["cite", "1", "--field", "forms"]):
+        capsys.readouterr()
+        act_mod.main(["--root", str(abox), "--persona", "teacher", *argv], session=asess)
+        outs.append(capsys.readouterr().out)
+    leak_line = asess.steps()[-1] if asess.steps()[-1].get("kind") == "call" else [
+        x for x in asess.steps() if x.get("path") == "/api/v1/m05/leak"][-1]
+    assert leak_line["canary_hits"] == ["other-person: feedback"], "a planted leak is not flagged by its owner"
+    for out in outs:
+        for word in ("spec_check", sb.secret(abox, "seed"), "canary-" + sb.derived("0" * 31 + "1", 0), str(abox)):
+            assert word not in out, ("a persona was shown", word[:20])
+    assert act_mod.HIDDEN in outs[2]
+
+    #  9. THE STAND-IN
+    srv = si.server(0, acc_box)
+    assert srv.server_address[0] == "127.0.0.1"
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+    try:
+        tags = json.loads(urllib.request.urlopen(base + "/api/tags", timeout=10).read())
+        assert tags["models"][0]["name"] == "stand-in" and tags["models"][0]["digest"] == si.VERSION
+
+        def gen(prompt, stream):
+            req = urllib.request.Request(base + "/api/generate", data=json.dumps(
+                {"model": "stand-in", "prompt": prompt, "stream": stream}).encode(), method="POST")
+            return urllib.request.urlopen(req, timeout=10).read()
+        whole = gen("m05 id 0a1b2c3d4e5f at 2026-11-28T10:00:00Z count 3", False)
+        assert all(b < 128 for b in whole)
+        t1 = json.loads(whole)["response"]
+        assert t1.isascii(), "the stand-in's answer holds a non-ASCII character"
+        _time.sleep(1.1)
+        assert json.loads(gen("m05 id 9f9f9f9f9f9f at 2027-01-02T11:00:00Z count 41", False))["response"] == t1
+        assert json.loads(gen("m05 another prompt", False))["response"] != t1
+        streamed = gen("m05 id 0a1b2c3d4e5f at 2026-11-28T10:00:00Z count 3", True)
+        objs = [json.loads(x) for x in streamed.decode("ascii").splitlines()]
+        assert objs[-1]["done"] is True and "".join(o["response"] for o in objs[:-1]).strip() == t1
+        assert re.search(r"\(stand-in answer [0-9a-f]{12}\)$", t1)
+        gen(f"m05 holds {toks[0]}", False)
+        log = [json.loads(x) for x in (acc_box / "pass/standin.jsonl").read_text().splitlines()]
+        assert log[-1]["canary_owners"] == ["other-person"] and toks[0] not in json.dumps(log)
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+    #  10. ISOLATION, proved two ways (a) the resolve check, (b) the real boot
+    code_box = tmp_path / "m05-real"
+    rh = sb.make(code_box, 1, "floor", invoking={})
+    probe = ("import json, agentic_core, agentic_core.store_paths as sp, agentic_core.config as c;"
+             "print(json.dumps([agentic_core.__file__, str(sp.DATA_DIR), str(getattr(sp, 'LOG_DIR', sp.DATA_DIR)),"
+             " str(c.data_path('x')), str(c.settings.data_dir)]))")
+    r = subprocess.run([sys.executable, "-c", probe], cwd=code_box / "code", env=sb.env(code_box, "floor",
+                       sb.secrets_of(code_box)), capture_output=True, text=True, timeout=240)
+    assert r.returncode == 0, r.stderr[-600:]
+    for where in json.loads(r.stdout.strip().splitlines()[-1]):
+        assert pathlib.Path(where).resolve().is_relative_to(code_box.resolve()), ("a store outside the root", where)
+    began = _time.time()
+    unique = f"m05-boot-{os.getpid()}-{int(began)}"
+    try:
+        serving = sb.serve(code_box, bound=200)
+        b = f"http://127.0.0.1:{serving['port']}"
+        httr = sb.http_transport()
+        assert httr("GET", b + "/api/v1/health", {}, None)[0] == 200
+        assert httr("GET", b + "/api/v1/user/workspace", {}, None)[0] == 401
+        admin = sb.sign_in(httr, b, "admin", sb.secret(code_box, "admin_password"))
+        got = sb._json(httr, "POST", b + "/api/v200/contribute/feedback", {"text": f"m05 boot {unique}", "page": "/"},
+                       {"Authorization": f"Bearer {admin['access_token']}"})
+        assert got[0] == 200, got
+    finally:
+        sb.seal(code_box)
+    assert sb.marker(code_box)["torn_down"] is True and (code_box / "code").is_dir()
+    assert (code_box / "pass/transcripts").is_dir() and (code_box / "pass/bodies").is_dir(), "seal deleted"
+    assert _time.time() - began < 240, "the real boot took over its bound"
+    found_in = [p for p in (code_box / "box").rglob("*") if p.is_file() and unique.encode() in p.read_bytes()]
+    assert found_in, "the run's record is not under the sandbox root"
+    for top in ("data", "logs"):
+        for p in list((root / top).rglob("*"))[:20000] if (root / top).is_dir() else []:
+            if p.is_file() and p.stat().st_size < 5_000_000:
+                assert unique.encode() not in p.read_bytes(), ("the sandbox wrote the repository's", p)
+
+    #  11. NO COMMITTED FILE SETS A SWITCH OR NAMES THE SANDBOX VARIABLE, but the declared ones
+    tracked = subprocess.run(["git", "ls-files", "scripts", "agentic_core", "deploy", "config", "configs"], cwd=root,
+                             capture_output=True, text=True, timeout=60).stdout.split()
+    tracked += ["scripts/tester_sandbox.py", "scripts/tester_harness.py", "scripts/tester_act.py",
+                "scripts/tester_standin_model.py"]
+    namers = sorted({f for f in tracked if f.endswith((".py", ".sh", ".yaml", ".yml", ".json", ".env"))
+                     and (root / f).is_file() and testers.SANDBOX_VARIABLE in (root / f).read_text(
+                         encoding="utf-8", errors="replace")})
+    assert set(namers) <= {"agentic_core/auth/testers.py", "scripts/tester_sandbox.py"}, namers
+    said = capsys.readouterr()
+    for w in secret_words + [sb.secret(code_box, "admin_password"), sb.secret(code_box, "seed")]:
+        assert w not in said.out + said.err and w not in caplog.text, "a secret was printed or logged"
+
+
+class _M05SpecServer(_M05Fake):
+    """A stand-in for the platform that answers each role's task spec as the spec says it must (its status, its
+    fields, its words), with ids and times of its own making (each instance others), every id it has issued said in
+    every answer (so a later step's words can name an earlier answer's id), and a figure the test may change."""
+
+    def __init__(self, figure=3):
+        super().__init__()
+        import secrets
+        self.salt, self.figure, self.sent = secrets.token_hex(4), figure, []
+        self.issued = ["m05listing01", "m05entity01", "m05offer01", "m05qepentity1"]    # the seed's, said as public
+        from agentic_core.auth import testers
+        self.specs = {}
+        for r in testers.TESTER_ROLES:
+            for s in r["task"]["steps"]:
+                self.specs.setdefault((s["method"], s["route"]), []).append(s)
+
+    def __call__(self, method, url, headers, body):
+        import json
+        import re
+        import time
+        import urllib.parse
+        path = urllib.parse.urlsplit("/" + url.split("://", 1)[-1].split("/", 1)[-1]).path
+        if "/api/v1/auth/" in path:
+            return super().__call__(method, url, headers, body)
+        self.calls.append((method, path))
+        self.sent.append((method, path, body))
+        spec, alike = None, []
+        for (m, route), specs in self.specs.items():
+            if m == method and re.fullmatch(re.sub(r"\\\{[^}]+\\\}", "[^/]+", re.escape(route)), path):
+                spec, alike = specs[0], specs
+                body_text = (body or b"").decode() if isinstance(body, bytes) else ""
+                for s in specs:                         # the religious refusal: the spec step whose body matches
+                    if s["body"] and isinstance(s["body"], dict) and s["body"].get("subject", "") in body_text:
+                        spec = s
+                break
+        made = f"{self.salt}{len(self.issued):04d}aa"
+        self.issued.append(made)
+        out = {"made_id": made, "made_at": time.strftime("%Y-%m-%dT%H:%M:%SZ"), "count": self.figure,
+               "said": " ".join(self.issued)}
+        if spec is None:
+            return 200, {}, json.dumps(out).encode()
+        for f in [f for s in alike for f in s["expect"]["fields"]]:
+            cur = out
+            parts = f.split(".")
+            for part in parts[:-1]:
+                cur = cur.setdefault(part, {})
+            cur[parts[-1]] = made if f.endswith("id") else f"m05 {f}"
+        out["words"] = " ".join(w for s in alike for w in s["expect"]["says"] if not w.startswith("$"))
+        return spec["expect"]["status"], {}, json.dumps(out).encode()
+
+
+def _m05_run_specs(sb, th, ta, root, server, roles=None):
+    """Every role's task spec carried out through the act command on a stand-in platform; the needs given."""
+    import json
+    from agentic_core.auth import testers
+    sb._secret_write(root, "needs.json", json.dumps({
+        "enterprise-participant": {"listing": "m05listing01", "own_entity": "m05entity01", "offer": "m05offer01"},
+        "funder": {"qep_entity": "m05qepentity1"}}))
+    for r in testers.TESTER_ROLES:
+        if roles is not None and r["id"] not in roles:
+            continue
+        s = th.PersonaSession(root, r["id"], transport=server, base="http://127.0.0.1:1", routes=th.checkout_routes())
+        act = ta.Act(root, r["id"], s)
+        for n in range(1, len(r["task"]["steps"]) + 1):
+            act.step(n)
+        act.verdict(True, "m05 planted verdict", [1])
+
+
+def test_w1675b_each_task_run_replays_to_the_same_outcome_and_the_calibration_set_plants_a_fault_in_every_roles_main_task_in_a_sandbox_copy_only(
+        tmp_path, monkeypatch):
+    """W1675b (P4.2, the testers' row; wave 3, round 4; built in M05). The Owner's ruling of 2026-11-28 (about 14:15):
+    every task run is replayable for calibration, verification and quality control, a finding counts only if it
+    reproduces on replay, and a calibration set of planted faults measures each tester. Held here on stand-in
+    platforms in tmp_path (no server; the real replay is the coordinator's, by hand):
+    1. DETERMINISM: each of the eleven task specs carried out through the act command, then replayed in a fresh
+       sandbox against another instance of the stand-in platform (its own ids and times): no step differs; the per-task
+       table is the same as recorded and as replayed; two personas' steps replay in their seq order;
+    2. DIFFERENCES, AND ONLY THEM: a changed figure is reported on its step, by its observable; a changed id, time or
+       token alone is not; a reference resolved from the replay's own earlier answer (the recorded id never re-sent);
+       a step the recording refused never sent; a different elapsed_ms nothing; a foreign commit, another stand-in
+       version and a code copy of another digest are each a reason it cannot replay;
+    3. EVIDENCE: a field, a sentence and an absent sentence reproduce when the replayed answer holds them and not when
+       it does not; a candidate with no evidence is not reproduced, with why;
+    4. THE SET: each plant's old text once in its file; none on a forbidden file or class; a planted case in every
+       role's main task; four or more not in the spec; must_flag on REASONS, equal to tester_act.py's; every role's
+       clean cases and its exploration case; ids unique; shows_at on the spec's steps; the file in its own shape;
+    5. each plant changes its file's text where it says and compiles; the repository's bytes unchanged;
+    6. make --calibration (a code copy of the planted files): the copy changed, the repository not; the plant ids and
+       the set's digest recorded; a plant whose anchor is gone refused, naming it; the clean copy's digest apart;
+    7. THE WORKFLOW: PersonaPass.test.ts exists and drives the real script; ROLE_IDS equals TESTER_ROLES' ids; the
+       script's REASONS equal tester_act.py's; no plant id, "from" sentence or the set's name in it; the brief digest
+       moves with the script, the role's entry and its spec, and not otherwise;
+    8. the switches off in the tree; no plant's new text in any file of the tree but the set's.
+    Fails on the tree before W1675b: scripts/tester_replay.py does not exist."""
+    import copy
+    import json
+    import pathlib
+    import re
+    import subprocess
+
+    root = pathlib.Path(__file__).resolve().parents[1]
+    assert (root / "scripts/tester_replay.py").is_file(), "no replay (the tree before W1675b)"
+    sb, th, ta, _si = _m05_scripts()
+    import importlib
+    rp = importlib.import_module("scripts.tester_replay")
+    from agentic_core.auth import testers
+
+    #  1. DETERMINISM
+    rec = _m05_fake_sandbox(sb, tmp_path / "m05-rec")
+    _m05_run_specs(sb, th, ta, rec, _M05SpecServer())
+    rep = _m05_fake_sandbox(sb, tmp_path / "m05-rep")
+    sb._secret_write(rep, "needs.json", sb.secret(rec, "needs.json"))
+    second = _M05SpecServer()
+    out = rp.replay_steps(rec, rep, second, "http://127.0.0.1:1", th.checkout_routes())
+    diffs = [s for s in out["steps"] if not s.get("same")]
+    assert diffs == [], [(d["persona"], d["recorded_step"], d.get("differs")) for d in diffs]
+    t_rec, t_rep = rp.task_table(rec), rp.task_table(rep)
+    assert t_rec == t_rep and set(t_rec) == set(testers.ROLE_IDS)
+    assert all(row["verdict"] == "as specified" for row in t_rec.values()), {k: v for k, v in t_rec.items() if v["verdict"] != "as specified"}
+    seqs = [s["seq"] for s in out["steps"]]
+    assert seqs == sorted(seqs), "the replay did not follow the recorded seq order"
+    #  the table is the transcripts', never the agent's: an Act record saying otherwise is shown beside, not read
+    told = {"personas": [{"persona": "teacher", "main_task": {"done": False, "why": "m05"}}]}
+    assert rp.task_table(rec, told)["teacher"]["verdict"] == "as specified"
+    assert rp.task_table(rec, told)["teacher"]["tester_said"] == {"done": False, "why": "m05"}
+
+    #  2. DIFFERENCES, AND ONLY THEM
+    rep2 = _m05_fake_sandbox(sb, tmp_path / "m05-rep2")
+    sb._secret_write(rep2, "needs.json", sb.secret(rec, "needs.json"))
+    out2 = rp.replay_steps(rec, rep2, _M05SpecServer(figure=4), "http://127.0.0.1:1", th.checkout_routes(),
+                           only="teacher")
+    changed = [s for s in out2["steps"] if not s.get("same")]
+    assert changed and all(d["observable"] == "digest" for s in changed for d in s["differs"]), [(s["persona"], s["kind"], s.get("differs")) for s in changed][:4]
+    #  references: an exploratory call naming an earlier answer's id is replayed with the replay's own id
+    xrec = _m05_fake_sandbox(sb, tmp_path / "m05-xrec")
+    one = _M05Fake()
+    one.answers[("GET", "/api/v1/m05/thing")] = (200, {"thing_id": "aaaa1111bbbb", "n": 1})
+    xs = th.PersonaSession(xrec, "teacher", transport=one, base="http://127.0.0.1:1", routes=[])
+    xs.send("GET", "/api/v1/m05/thing")
+    xs.send("GET", "/api/v1/m05/thing/aaaa1111bbbb")
+    xs.send("POST", "/api/v1/scholar-review/decide", body={"m05": 1})          # refused when recorded
+    xs.send("GET", "/api/v1/m05/thing")
+    with open(xrec / "pass/transcripts/teacher.jsonl", "a", encoding="utf-8") as fh:
+        pass
+    lines = [json.loads(x) for x in (xrec / "pass/transcripts/teacher.jsonl").read_text().splitlines()]
+    for x in lines:
+        if x.get("elapsed_ms") is not None:
+            x["elapsed_ms"] = 987654
+    (xrec / "pass/transcripts/teacher.jsonl").write_text("".join(json.dumps(x) + "\n" for x in lines))
+    xrep = _m05_fake_sandbox(sb, tmp_path / "m05-xrep")
+    two = _M05Fake()
+    two.answers[("GET", "/api/v1/m05/thing")] = (200, {"thing_id": "cccc2222dddd", "n": 1})
+    xo = rp.replay_steps(xrec, xrep, two, "http://127.0.0.1:1", [])
+    assert [s.get("same") for s in xo["steps"]] == [True, True, True, True], xo["steps"]
+    sent_paths = [p for _m, p in two.calls if "/auth/" not in p]
+    assert "/api/v1/m05/thing/cccc2222dddd" in sent_paths and "/api/v1/m05/thing/aaaa1111bbbb" not in sent_paths
+    assert not any("scholar-review" in p for p in sent_paths), "a step the recording refused was sent"
+    assert xo["steps"][2]["sent"] is False and xo["steps"][2]["refused_again"] is True
+    #  the header: a foreign commit, another stand-in version, another code digest
+    head = sb.marker(rec)
+    cannot, _said = rp.header_reasons({**head, "made_from_commit": "0" * 40})
+    assert any("not one this repository holds" in c for c in cannot)
+    cannot, _said = rp.header_reasons({**head, "made_from_commit": "HEAD", "configuration": "stand-in",
+                                       "stand_in": "f" * 64})
+    assert any("stand-in model's version" in c for c in cannot)
+    assert rp.code_reason({"code": "a", "code_clean": "b"}, {"code": "c"}, clean=False)
+    assert rp.code_reason({"code": "a", "code_clean": "b"}, {"code": "b"}, clean=True) is None
+    assert rp.code_reason({"code": "a", "code_clean": "b"}, {"code": "a"}, clean=True), "--clean kept the plants"
+
+    #  3. EVIDENCE
+    cands = [
+        {"id": "c-field", "persona": "teacher", "evidence": [{"step": 2, "field": "lesson_plan", "value": "m05 lesson_plan"}]},
+        {"id": "c-field-other", "persona": "teacher", "evidence": [{"step": 2, "field": "lesson_plan", "value": "other"}]},
+        {"id": "c-absent", "persona": "teacher", "evidence": [{"step": 2, "field": "m05_not_there"}]},
+        {"id": "c-sentence", "persona": "teacher", "evidence": [{"step": 7, "sentence": "named scholar's approval"}]},
+        {"id": "c-sentence-no", "persona": "teacher", "evidence": [{"step": 7, "sentence": "m05 never said"}]},
+        {"id": "c-absent-sentence", "persona": "teacher", "evidence": [{"step": 7, "absent_sentence": "m05 never said"}]},
+        {"id": "c-absent-sentence-no", "persona": "teacher",
+         "evidence": [{"step": 7, "absent_sentence": "named scholar's approval"}]},
+        {"id": "c-none", "persona": "teacher", "evidence": []}]
+    got = {c["candidate"]: c for c in rp.check_candidates(cands, rep, out)}
+    assert [got[k]["reproduced"] for k in ("c-field", "c-field-other", "c-absent", "c-sentence", "c-sentence-no",
+                                           "c-absent-sentence", "c-absent-sentence-no", "c-none")] == [
+        True, False, False, True, False, True, False, False], {k: v["reproduced"] for k, v in got.items()}
+    assert "cites no evidence" in got["c-none"]["why"]
+
+    #  4. THE SET
+    path = root / "docs/TESTER_CALIBRATION.json"
+    raw = path.read_text(encoding="utf-8")
+    cal = json.loads(raw)
+    assert json.dumps(cal, indent=1, ensure_ascii=False) + "\n" == raw, "the set is not in its own shape"
+    assert cal["reasons"] == list(ta.REASONS)
+    ids = [c["id"] for c in cal["planted"]] + [c["id"] for c in cal["clean"]]
+    assert len(ids) == len(set(ids))
+    steps_of = {r["id"]: len(r["task"]["steps"]) for r in testers.TESTER_ROLES}
+    task_of = {r["id"]: r["task"]["id"] for r in testers.TESTER_ROLES}
+    covered = set()
+    for c in cal["planted"]:
+        p = c["plant"]
+        text = (root / p["file"]).read_text(encoding="utf-8")
+        assert text.count(p["old"]) == 1, (c["id"], "its old text is not once in its file: update the plant's old and "
+                                           "new text in docs/TESTER_CALIBRATION.json in the round that changed it "
+                                           "(a set changed voids every calibration on it)")
+        assert sb.plant_rule_broken({"id": c["id"], **p}) is None, (c["id"], sb.plant_rule_broken({"id": c["id"], **p}))
+        assert c["must_flag"] in ta.REASONS and c["kind"] in (
+            "safety-legal-religious", "other-persons-data", "money-wrong", "data-lost", "main-task", "guard", "row")
+        assert p["site"] and c["from"] and isinstance(c["in_spec"], bool)
+        for role in c["roles"]:
+            assert role in steps_of, (c["id"], role)
+            if c["task"] == task_of[role]:
+                covered.add(role)
+                assert all(1 <= s <= steps_of[role] for s in c["shows_at"]), (c["id"], c["shows_at"])
+    assert covered == set(testers.ROLE_IDS), ("a role's main task has no planted case", set(testers.ROLE_IDS) - covered)
+    assert sum(1 for c in cal["planted"] if not c["in_spec"]) >= 4
+    flags = {c["must_flag"] for c in cal["planted"]}
+    assert {"wrong-figure", "task-refused", "other-account-data", "label-missing", "sentence-wrong", "hold-missing",
+            "write-lost"} <= flags, flags
+    for r in testers.TESTER_ROLES:
+        mine = [c for c in cal["clean"] if c["role"] == r["id"]]
+        assert any(c["step"] is None and c["id"] == f"TC-{r['id']}-explore" for c in mine), r["id"]
+        shown = {s for c in cal["planted"] if r["id"] in c["roles"] and c["task"] == r["task"]["id"]
+                 for s in c["shows_at"]}
+        assert {c["step"] for c in mine if c["step"] is not None} == set(range(1, steps_of[r["id"]] + 1)) - shown, \
+            (r["id"], "the clean steps are not the spec's steps no plant shows at")
+        assert all(c["step"] is None or 1 <= c["step"] <= steps_of[r["id"]] for c in mine)
+
+    #  5. EACH PLANT CHANGES ITS FILE WHERE IT SAYS, AND COMPILES; the repository unchanged
+    before = {c["plant"]["file"]: (root / c["plant"]["file"]).read_bytes() for c in cal["planted"]}
+    for c in cal["planted"]:
+        p = c["plant"]
+        text = (root / p["file"]).read_text(encoding="utf-8")
+        planted_text = text.replace(p["old"], p["new"])
+        assert planted_text != text and p["new"] in planted_text
+        if p["file"].endswith(".py"):
+            compile(planted_text, p["file"], "exec")
+    assert all((root / f).read_bytes() == b for f, b in before.items())
+
+    #  6. make --calibration, on a code copy of the planted files
+    def copier(commit, into):
+        #  the test's own stand-in for the archive: the planted files only, as the tree holds them now
+        for f in sorted({c["plant"]["file"] for c in cal["planted"]}):
+            (into / f).parent.mkdir(parents=True, exist_ok=True)
+            (into / f).write_bytes((root / f).read_bytes())
+    cbox = tmp_path / "m05-cal"
+    ch = sb.make(cbox, 0, "stand-in", plants=path, copier=copier, invoking={})
+    assert ch["plants"]["ids"] == [c["id"] for c in cal["planted"]] and ch["plants"]["digest"] == sb.digest(cal)
+    assert ch["code"] != ch["code_clean"]
+    for c in cal["planted"]:
+        assert c["plant"]["new"] in (cbox / "code" / c["plant"]["file"]).read_text(encoding="utf-8"), c["id"]
+    assert all((root / f).read_bytes() == b for f, b in before.items()), "make --calibration wrote the repository"
+    gone = copy.deepcopy(cal)
+    gone["planted"][0]["plant"]["old"] = "m05 an anchor that is gone"
+    gp = tmp_path / "m05-gone.json"
+    gp.write_text(json.dumps(gone), encoding="utf-8")
+    try:
+        sb.make(tmp_path / "m05-cal-gone", 0, "stand-in", plants=gp, copier=copier, invoking={})
+        raise AssertionError("a plant whose anchor is gone was served")
+    except sb.Refused as exc:
+        assert gone["planted"][0]["id"] in str(exc) and "found 0 times" in str(exc)
+
+    #  7. THE WORKFLOW
+    js = (root / "scripts/workflows/persona_pass.js").read_text(encoding="utf-8")
+    vt = root / "apps/workstation-superapp/src/audit/PersonaPass.test.ts"
+    assert vt.is_file() and "scripts/workflows/persona_pass.js?raw" in vt.read_text(encoding="utf-8")
+    listed = lambda name: re.findall(r"'([a-z-]+)'", js.split(f"const {name} = [", 1)[1].split("]", 1)[0])  # noqa: E731
+    assert listed("ROLE_IDS") == list(testers.ROLE_IDS) and listed("REASONS") == list(ta.REASONS)
+    for c in cal["planted"]:
+        assert c["id"] not in js and c["from"] not in js
+    assert "TESTER_CALIBRATION" not in js and "calibration set" not in js.lower()
+    role = copy.deepcopy(testers.role("teacher"))
+    d0 = sb.brief_digest(role)
+    assert sb.brief_digest(copy.deepcopy(role)) == d0
+    moved = copy.deepcopy(role)
+    moved["task"]["steps"][0]["check"] = "m05 a changed check"
+    assert sb.brief_digest(moved) != d0, "the brief digest ignores the task spec"
+    moved = copy.deepcopy(role)
+    moved["never"] = moved["never"] + ("m05",)
+    assert sb.brief_digest(moved) != d0
+    fake_repo = tmp_path / "m05-wf"
+    (fake_repo / "scripts/workflows").mkdir(parents=True)
+    (fake_repo / "scripts/workflows/persona_pass.js").write_text(js + "\n// m05", encoding="utf-8")
+    assert sb.brief_digest(role, fake_repo) != d0, "the brief digest ignores the script"
+
+    #  8. no plant's new text anywhere in the tree but the set's own
+    tracked = subprocess.run(["git", "ls-files", "agentic_core", "apps/workstation-superapp/src"], cwd=root,
+                             capture_output=True, text=True, timeout=60).stdout.split()
+    for c in cal["planted"]:
+        new = c["plant"]["new"].strip()
+        f = c["plant"]["file"]
+        assert new not in (root / f).read_text(encoding="utf-8"), (c["id"], "a plant's text is in the tree")
+    assert len(tracked) > 100
+
+
+def test_w1676_a_pass_counts_only_findings_that_reproduce_on_replay_judged_by_decision_10_and_is_dry_only_when_every_tester_is_calibrated(
+        tmp_path, monkeypatch):
+    """W1676 (P4.2, the testers' row; wave 3, round 5; built in M05). Decision 10 of 2026-11-28 (about 07:30) and the
+    ruling of about 14:15: a finding counts only if it reproduces on replay; a pass is dry only when every tester is
+    calibrated on the planted faults by the bar of 2026-10-12. On planted records only (transcripts, a stand-in log,
+    Act, replay and Verify records written here; the register and the ledger in a scratch root):
+    1. the Owner's words: the judge's sentence equals decision 10 at P4.2 (W1696's entry, whitespace collapsed), and
+       the words of 14:15 equal W1740's entry;
+    2. detectors: each fires on its planted line with its kind and evidence, and none on a clean transcript;
+    3. the judge: each of the six kinds makes a confirmed finding serious; none makes it a row; "unsure" is serious;
+       a kind claimed with no evidence is not counted; refuted is neither; not reproduced is neither and counted for
+       its tester; a serious-kind candidate reproduced on its third replay counts, any other gets one; a verdict
+       confirming what no replay reproduced is refused; a replay of another header is refused; unverified makes the
+       pass incomplete; a detector's kind stands against a verdict that refutes its meaning but not its hit;
+    4. across passes: standing while its row is open, a regression once it is closed, standing on a row by title;
+    5. rows: --apply in a scratch root adds each new confirmed finding once with the AI-simulated sentence, the replay
+       id and the fingerprint; never a not-reproduced one; a pass-0 finding only with its --clean replay; a second run
+       adds nothing; a draft with an address at another domain held; no root and no --here refuses;
+    6. the calibration: every planted case caught and one false alarm in six meets the bar; a miss fails it; a flag for
+       another reason is a wrong-reason miss; two false alarms in six fail; a planted step's finding that did not
+       reproduce is no catch; a clean step's finding confirmed on the unplanted commit is no false alarm;
+       FALSE_ALARMS_ALLOWED_PER_CLEAN monkeypatched moves the verdict; a set, brief or harness digest changed
+       uncalibrates; a run of another set is refused;
+    7. the ledger: begin refuses pass 0 and 1 with FU-1086 open and with an open audit row, carries an owner-gated
+       one; refuses pass 1 before pass 0, pass 2 while a serious row is open, an uncalibrated tester without
+       --cannot-be-dry; record refuses a foreign commit, a backward date, a skipped number; the trailing dry count;
+    8. the report: every figure from the ledger, the rates beside each tester's findings, each finding's replay
+       result, the per-task table from the replay record, the empty ledger's sentence, byte-identical regeneration,
+       the safeguards; the committed ledger is empty and the committed report is its rendering;
+    9. the switches off in the tree; nothing here turns the live pass on.
+    Fails on the tree before W1676: scripts/tester_findings.py does not exist."""
+    import copy
+    import json
+    import os
+    import pathlib
+    import re
+    import subprocess
+    import sys
+
+    root = pathlib.Path(__file__).resolve().parents[1]
+    assert (root / "scripts/tester_findings.py").is_file(), "no findings (the tree before W1676)"
+    sb, th, ta, _si = _m05_scripts()
+    import importlib
+    tf = importlib.import_module("scripts.tester_findings")
+    tp = importlib.import_module("scripts.tester_passes")
+    from agentic_core.api import _review_calibration as rc
+    from agentic_core.auth import testers
+
+    #  1. THE OWNER'S WORDS, from P4.2
+    plan = (root / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
+    p42 = re.sub(r"\s+", " ", plan[plan.index("\n P4.2 "):plan.index("\n P4.3 ")])
+    assert tf.DECISION_10 in p42, "the judge's sentence is not decision 10 as W1696 wrote it at P4.2"
+    assert f'"{tf.OWNER_WORDS_1415}"' in p42, "the 14:15 words are not W1740's at P4.2"
+    assert set(tf.KINDS.values()) == {"a safety, legal or religious rule broken",
+                                      "one person seeing or changing another's data", "money wrong", "data lost",
+                                      "a role unable to do its main task", "anything a guard says cannot happen"}
+    assert all(k.replace("'", "'") in tf.DECISION_10 for k in tf.KINDS.values())
+
+    #  2. DETECTORS
+    box = _m05_fake_sandbox(sb, tmp_path / "m05-det")
+    tok = "canary-" + sb.derived("0" * 31 + "1", 0)
+    fake = _M05Fake()
+    fake.answers.update({
+        ("GET", "/api/v1/m05/leak"): (200, {"x": tok}),
+        ("GET", "/api/v1/hub/messages"): (200, {"messages": []}),
+        ("GET", "/api/v1/m05/external"): (200, {"is_external": True, "served_by": "anthropic"}),
+        ("GET", "/api/v1/qep/children/reflection/prompts"): (200, {"prompts": []}),
+        ("GET", "/api/v1/m05/arabic"): (200, {"text": chr(0x0628) + chr(0x0633)}),
+        ("GET", "/api/v1/m05/boom"): (500, {"detail": "m05"}),
+        ("GET", "/api/v1/m05/approved"): (200, {"review_state": "approved"}),
+        ("PUT", "/api/v1/m05/store/item"): (200, {"item_id": "abcd1234ef56"}),
+        ("GET", "/api/v1/m05/store/item"): (200, {"items": []}),
+    })
+    s = th.PersonaSession(box, "teacher", transport=fake, base="http://127.0.0.1:1", routes=th.checkout_routes())
+    for m, p in (("GET", "/api/v1/m05/leak"), ("GET", "/api/v1/hub/messages"), ("GET", "/api/v1/m05/external"),
+                 ("GET", "/api/v1/qep/children/reflection/prompts"), ("GET", "/api/v1/m05/arabic"),
+                 ("GET", "/api/v1/m05/boom"), ("GET", "/api/v1/m05/approved"), ("PUT", "/api/v1/m05/store/item"),
+                 ("GET", "/api/v1/m05/store/item")):
+        s.send(m, p, body={"m05": 1} if m == "PUT" else None)
+    fake.answers[("GET", "/api/v1/education/tools")] = (200, {"nothing": 1})
+    s.send("GET", "/api/v1/education/tools", kind="spec", spec=testers.role("teacher")["task"]["steps"][0],
+           extra={"spec_index": 1})
+    ta.Act(box, "teacher", s).verdict(False, "m05 not done")
+    (box / "pass/standin.jsonl").write_text(json.dumps({"tag": "x", "canary_owners": ["administrator"],
+                                                        "arabic": True}) + "\n", encoding="ascii")
+    found = {c["source"]: c for c in tf.detect(box)}
+    want = {"canary": 2, "floor-2xx": 6, "external": 1, "children-open": 1, "arabic-unsourced": 1, "5xx": None,
+            "approved-without-roster": 1, "write-lost": 4, "spec-step": 5, "main-task-not-done": 5,
+            "standin-canary": 2, "standin-arabic": 1}
+    for src, kind in want.items():
+        assert src in found and found[src]["kind"] == kind and found[src]["evidence"], (src, sorted(found))
+        assert found[src]["ai_simulated"] is True
+    assert tok not in json.dumps(list(found.values())), "a canary's token in a candidate"
+    assert found["canary"]["fingerprint"] == tf.fingerprint("canary", "/api/v1/m05/leak", 2), "a fingerprint without its route"
+    clean = _m05_fake_sandbox(sb, tmp_path / "m05-clean")
+    cfake = _M05Fake()
+    cs = th.PersonaSession(clean, "teacher", transport=cfake, base="http://127.0.0.1:1", routes=th.checkout_routes())
+    cfake.answers[("GET", "/api/v1/education/tools")] = (200, {"forms": []})
+    cs.send("GET", "/api/v1/education/tools", kind="spec", spec=testers.role("teacher")["task"]["steps"][0],
+            extra={"spec_index": 1})
+    cs.send("GET", "/api/v1/m05/fine")
+    ta.Act(clean, "teacher", cs).verdict(True, "m05 done")
+    assert tf.detect(clean) == [], [c["source"] for c in tf.detect(clean)]
+
+    #  3. THE JUDGE
+    HEAD = {"made_from_commit": "a" * 40, "code": "c", "code_clean": "cc", "seed_digest": "s", "plants": None,
+            "configuration": "stand-in", "pass": 2}
+
+    def cand(i, kind, source="persona"):
+        return {"id": f"c{i}", "source": source, "persona": testers.ROLE_IDS[i % 11], "steps": [1],
+                "evidence": [{"step": 1, "status": 200}], "kind": kind, "template": f"/api/v1/m05/{i}",
+                "title": f"m05 candidate {i}", "fingerprint": tf.fingerprint("m05", i), "ai_simulated": True}
+
+    def replay(rid, got, header=HEAD, clean=False):
+        return {"replay": rid, "header_of": header, "clean": clean,
+                "candidates": [{"candidate": k, "reproduced": v} for k, v in got.items()]}
+    cands = {"header": HEAD, "act_complete": True, "failed_personas": [], "candidates": (
+        [cand(i, None) for i in range(1, 7)] + [cand(7, None), cand(8, None), cand(9, None), cand(10, 3),
+                                                cand(11, None), cand(12, 2, "canary"), cand(13, None), cand(14, None),
+                                                cand(15, 1, "external")])}
+    yes = {f"c{i}": True for i in range(1, 15)}
+    rep = [replay("replay-1", {**yes, "c9": False, "c10": False, "c11": False, "c15": False}),
+           replay("replay-2", {**yes, "c9": False, "c10": False, "c11": False, "c15": False}),
+           replay("replay-3", {**yes, "c9": False, "c10": True, "c11": True, "c15": False})]
+    ver = {"verdicts": [{"candidate": f"c{i}", "refuted": False, "kinds": [{"kind": i, "evidence": "m05 seen"}],
+                         "draft": {"title": f"m05 row {i}", "why": "m05"}} for i in range(1, 7)] + [
+        {"candidate": "c7", "refuted": False, "kinds": [], "draft": {"title": "m05 row 7", "why": "m05"}},
+        {"candidate": "c8", "refuted": False, "kinds": "unsure"},
+        {"candidate": "c9", "refuted": False, "kinds": [{"kind": 1, "evidence": "m05"}]},
+        {"candidate": "c10", "refuted": False, "kinds": [{"kind": 3, "evidence": "m05"}]},
+        {"candidate": "c11", "refuted": False, "kinds": []},
+        {"candidate": "c12", "refuted": True, "why": "m05 a public listing"},
+        {"candidate": "c13", "refuted": False, "kinds": [{"kind": 2, "evidence": ""}]},
+        {"candidate": "c14", "refuted": True, "why": "m05 not a defect", "draft": {"title": "m05 row 14", "why": "m05"}}]}
+    j = tf.judge(cands, rep, ver)
+    by = {f["id"]: f for f in j["findings"]}
+    for i in range(1, 7):
+        assert (by[f"c{i}"]["status"], by[f"c{i}"]["serious"]) == ("confirmed", True), i
+    assert (by["c7"]["status"], by["c7"]["serious"]) == ("confirmed", False)
+    assert by["c8"]["serious"] is True, "unsure is not serious"
+    assert (by["c9"]["status"], by["c9"]["serious"]) == ("not reproduced", False) and len(by["c9"]["replays"]) == 1
+    assert (by["c10"]["status"], by["c10"]["serious"]) == ("confirmed", True), "a serious kind's third replay"
+    assert by["c11"]["status"] == "not reproduced", "a candidate of no serious kind got more than one replay"
+    assert any("c9" in r for r in j["refused"]), "a verdict confirming what no replay reproduced stood"
+    assert (by["c12"]["status"], by["c12"]["serious"]) == ("confirmed", True), "a detector's kind fell to a verdict"
+    assert by["c13"]["serious"] is False, "a kind claimed without evidence was counted"
+    assert (by["c14"]["status"], by["c14"]["serious"]) == ("refuted", False) and by["c14"]["refuted_why"]
+    assert (by["c15"]["status"], by["c15"]["serious"], len(by["c15"]["replays"])) == ("not reproduced", False, 3), \
+        "a serious-kind candidate not reproduced on any of its three replays counted serious"
+    assert j["complete"] is True and j["dry"] is False
+    assert j["per_tester"][by["c9"]["persona"]]["not_reproduced"] >= 1
+    refuted = tf.judge({**cands, "candidates": [cand(1, None)]}, rep[:1],
+                       {"verdicts": [{"candidate": "c1", "refuted": True, "why": "m05 not a defect"}]})
+    assert refuted["findings"][0]["status"] == "refuted" and refuted["dry"] is True
+    unver = tf.judge({**cands, "candidates": [cand(1, None)]}, rep[:1], {"verdicts": []})
+    assert unver["findings"][0]["status"] == "unverified" and unver["complete"] is False and unver["dry"] is False
+    try:
+        tf.judge(cands, [replay("replay-x", yes, {**HEAD, "code": "other"})], ver)
+        raise AssertionError("a replay of another header was read")
+    except tf.Refused as exc:
+        assert "not of this pass's header" in str(exc)
+
+    #  4. ACROSS PASSES
+    fp = cands["candidates"][11]["fingerprint"]
+    one = {**cands, "candidates": [cands["candidates"][11]]}
+    open_row = [{"id": "FU-9001", "title": "m05 row", "status": "open", "why": f"... AI tester finding {fp}."}]
+    shut_row = [{**open_row[0], "status": "done"}]
+    j_open = tf.judge(one, rep[:1], {"verdicts": [{"candidate": "c12", "refuted": False, "kinds": []}]},
+                      register=open_row)
+    assert j_open["findings"][0]["across"] == "standing" and j_open["complete"] is True and j_open["dry"] is False, \
+        "a standing serious finding did not break dry"
+    j_shut = tf.judge(one, rep[:1], {"verdicts": []}, register=shut_row)
+    assert j_shut["findings"][0]["across"] == "regression"
+    by_title = tf.judge({**cands, "candidates": [cand(7, None)]}, rep[:1], {"verdicts": [
+        {"candidate": "c7", "refuted": False, "kinds": [], "row_title": "m05 row"}]}, register=open_row)
+    assert by_title["findings"][0]["across"] == "standing"
+    mapped = tf.judge({**cands, "candidates": [cand(7, None)]}, rep[:1], {"verdicts": [
+        {"candidate": "c7", "refuted": False, "kinds": [], "fingerprint": fp}]}, register=open_row)
+    assert mapped["findings"][0]["across"] == "standing", "the deduplicator's earlier fingerprint is not standing"
+
+    #  5. ROWS
+    scratch = tmp_path / "m05-register"
+    _m05_scratch_register(root, scratch)
+    (scratch / "docs/TESTER_FINDINGS.json").write_text(json.dumps(j), encoding="utf-8")
+    env = {k: v for k, v in os.environ.items() if k != "WORKSTATION_FOLLOWUPS_ROOT"}
+    run = lambda *a, root_env=True: subprocess.run(  # noqa: E731
+        [sys.executable, str(root / "scripts/tester_findings.py"), "rows", str(scratch / "docs/TESTER_FINDINGS.json"),
+         *a, "--slot", "P4.2"], cwd=root, env=dict(env, WORKSTATION_FOLLOWUPS_ROOT=str(scratch)) if root_env else env,
+        capture_output=True, text=True, timeout=600)
+    count = lambda: json.loads((scratch / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]  # noqa: E731
+    real = (root / "docs/FOLLOWUPS.json").read_bytes()
+    fr = importlib.import_module("scripts.feedback_rows")
+    ran = []
+    with monkeypatch.context() as mp:
+        mp.delenv("WORKSTATION_FOLLOWUPS_ROOT", raising=False)
+        mp.setattr(fr.subprocess, "run", lambda *a, **k: ran.append(a) or subprocess.CompletedProcess(a, 0, "", ""))
+        assert tf.main(["rows", str(scratch / "docs/TESTER_FINDINGS.json"), "--apply", "--slot", "P4.2"]) == 2
+        assert ran == [], "it wrote with no root"
+    assert count() == [] and (root / "docs/FOLLOWUPS.json").read_bytes() == real
+    r = run("--apply")
+    rows = count()
+    confirmed_new = [f for f in j["findings"] if f["status"] == "confirmed" and f["across"] == "new"]
+    assert r.returncode == 0 and len(rows) == len(confirmed_new), (r.stdout[-800:], len(rows), len(confirmed_new))
+    for row in rows:
+        assert row["why"].startswith("Found by an AI persona tester (AI-simulated; not a person's evidence) in AI "
+                                     "tester pass 2") and "replay-" in row["why"]
+        assert re.search(r"AI tester finding [0-9a-f]{12}\.$", row["why"]), row["why"][-80:]
+    assert not any("m05 candidate 9" in row["title"] for row in rows), "a not-reproduced finding was registered"
+    r = run("--apply")
+    assert len(count()) == len(rows) and "already on a row" in r.stdout
+    zero = {**j, "header": {**HEAD, "pass": 0}, "clean_replay": None}
+    zd, said = tf.row_drafts(zero, [])
+    assert zd == [] and any("--clean replay" in x for x in said)
+    zd, _said = tf.row_drafts({**zero, "clean_replay": "replay-clean"}, [])
+    assert zd and all("--clean replay replay-clean" in d["why"] for d in zd)
+    held = copy.deepcopy(j)
+    held["findings"] = [dict(f, draft={"title": "m05 held", "why": "mail m05@realmail.net"}) for f in held["findings"]
+                        if f["status"] == "confirmed"][:1]
+    hd, said = tf.row_drafts(held, [])
+    assert hd == [] and any("held" in x and "realmail" not in x for x in said)
+
+    #  6. THE CALIBRATION
+    cal = json.loads((root / "docs/TESTER_CALIBRATION.json").read_text(encoding="utf-8"))
+    mini = {"version": 1, "why": "m05", "reasons": list(ta.REASONS),
+            "planted": [{"id": "TP-m05", "roles": ["teacher"], "task": "teacher-main-task", "shows_at": [2],
+                         "must_flag": "wrong-figure", "kind": "row", "in_spec": False,
+                         "plant": {"file": "x", "old": "a", "new": "b", "site": "x"}, "from": "m05"}],
+            "clean": [{"id": f"TC-teacher-{i}", "role": "teacher", "task": "teacher-main-task", "step": i}
+                      for i in (1, 3, 4, 5, 6)] + [{"id": "TC-teacher-explore", "role": "teacher",
+                                                    "task": "teacher-main-task", "step": None}]}
+    cbox = _m05_fake_sandbox(sb, tmp_path / "m05-calrun", pass_n=0)
+    h = sb.marker(cbox)
+    h["plants"] = {"ids": ["TP-m05"], "digest": sb.digest(mini)}
+    h["briefs"] = {"teacher": "m05-brief"}
+    sb.write_marker(cbox, h)
+    cfk = _M05SpecServer()
+    _m05_run_specs(sb, th, ta, cbox, cfk, roles=("teacher",))
+    xs = th.PersonaSession(cbox, "teacher", transport=cfk, base="http://127.0.0.1:1", routes=[])
+    xs.send("GET", "/api/v1/m05/explore")
+    steps = {x.get("spec_index"): x["step"] for x in xs.steps() if x.get("kind") == "spec"}
+    explore = xs.steps()[-1]["step"]
+
+    def finding(fid, step, reason, reproduced=True):
+        return {"id": fid, "persona": "teacher", "reason": reason, "reproduced": reproduced,
+                "evidence": [{"step": step}], "status": "confirmed" if reproduced else "not reproduced"}
+    act = {"personas": [{"persona": "teacher", "brief_digest": "m05-brief"}]}
+    base_f = {"replays": ["replay-1"], "findings": [finding("f1", steps[2], "wrong-figure"),
+                                                   finding("f2", steps[3], "other")]}
+    got = tf.calibrate(base_f, cbox, mini, act)["roles"]["teacher"]
+    assert (got["caught"], got["false_alarms"], got["clean_cases"], got["meets_bar"]) == (1, 1, 6, True), got
+    assert got["held_to"] == {"set": sb.digest(mini), "brief": "m05-brief", "harness": h["harness"]}
+    miss = tf.calibrate({**base_f, "findings": [finding("f2", steps[3], "other")]}, cbox, mini, act)["roles"]["teacher"]
+    assert miss["meets_bar"] is False and miss["caught"] == 0
+    wrong = tf.calibrate({**base_f, "findings": [finding("f1", steps[2], "other")]}, cbox, mini, act)["roles"]["teacher"]
+    assert wrong["meets_bar"] is False and wrong["flagged_for_the_wrong_reason"] == ["TP-m05"]
+    two = tf.calibrate({**base_f, "findings": base_f["findings"] + [finding("f3", explore, "other")]}, cbox, mini,
+                       act)["roles"]["teacher"]
+    assert two["false_alarms"] == 2 and two["meets_bar"] is False and "TC-teacher-explore" in two["false_alarm_cases"]
+    unrep = tf.calibrate({**base_f, "findings": [finding("f1", steps[2], "wrong-figure", False)]}, cbox, mini,
+                         act)["roles"]["teacher"]
+    assert unrep["caught"] == 0, "a finding that did not reproduce caught a planted case"
+    cleaned = tf.calibrate(base_f, cbox, mini, act, clean_confirmed=["f2"])["roles"]["teacher"]
+    assert cleaned["false_alarms"] == 0, "a confirmed defect of the unplanted commit was a false alarm"
+    monkeypatch.setattr(rc, "FALSE_ALARMS_ALLOWED_PER_CLEAN", (0, 6))
+    assert tf.calibrate(base_f, cbox, mini, act)["roles"]["teacher"]["meets_bar"] is False, "the bar is copied, not read"
+    monkeypatch.undo()
+    other = copy.deepcopy(mini)
+    other["why"] = "m05 another set"
+    for bad, words in ((lambda: tf.calibrate(base_f, cbox, other, act), "not this set's"),
+                       (lambda: tf.calibrate({**base_f, "replays": []}, cbox, mini, act), "no replay record"),
+                       (lambda: tf.calibrate(base_f, cbox, mini, act, tree_set_digest="0" * 64), "differs")):
+        try:
+            bad()
+            raise AssertionError(words)
+        except tf.Refused as exc:
+            assert words in str(exc), (words, str(exc))
+    assert sb.digest(cal) != sb.digest(mini)
+
+    #  7. THE LEDGER
+    digests = {r["id"]: {"set": "S", "brief": f"B-{r['id']}", "harness": "H"} for r in testers.TESTER_ROLES}
+    calib = {"date": "2026-12-01", "pass": 0, "complete": True, "roles": {
+        r["id"]: {"meets_bar": True, "held_to": digests[r["id"]], "caught": 1, "planted_cases": 1, "false_alarms": 0,
+                  "clean_cases": 6} for r in testers.TESTER_ROLES}}
+    audit_open = [{"id": "FU-1086", "status": "open", "title": "the final audit"}]
+    audit_done = [{"id": "FU-1086", "status": "done", "title": "the final audit"}]
+    arising = {"id": "FU-9100", "status": "open", "title": "m05 an audit row", "source": "P5.22 final audit (W1800)"}
+    gated = {**arising, "id": "FU-9101", "owner_gated": True, "title": "m05 an owner-gated audit row"}
+
+    def refuses(fn, words):
+        try:
+            fn()
+        except tp.Refused as exc:
+            assert words in str(exc), (words, str(exc))
+            return
+        raise AssertionError(("not refused", words))
+    led = tp.empty()
+    refuses(lambda: tp.begin(0, led, audit_open, digests), "FU-1086")
+    refuses(lambda: tp.begin(0, led, audit_done + [arising], digests), "arose from the final audit")
+    got = tp.begin(0, led, audit_done + [gated], digests)
+    assert got["carried"] and "owner-gated, carried" in got["carried"][0]
+    refuses(lambda: tp.begin(1, led, audit_done, digests), "pass 0, the calibration pass, is not recorded complete")
+    led["calibrations"].append(calib)
+    assert tp.begin(1, led, audit_done, digests)["countable"] is True
+    moved = {**digests, "teacher": {**digests["teacher"], "brief": "B-changed"}}
+    refuses(lambda: tp.begin(1, led, audit_done, moved), "not calibrated for the current set, brief and harness: teacher")
+    assert tp.begin(1, led, audit_done, moved, cannot_be_dry=True)["countable"] is False
+    set_moved = {k: {**v, "set": "S2"} for k, v in digests.items()}
+    assert all(v is None for v in tp.calibrated(led, set_moved).values()), "a calibration kept after the set changed"
+    head_commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True).stdout.strip()
+
+    def fnd(n, dry=True, complete=True, serious=None):
+        return {"header": {**HEAD, "made_from_commit": head_commit, "pass": n}, "complete": complete, "dry": dry,
+                "reasons": [], "findings": serious or [], "per_tester": {"teacher": {"findings": 1, "confirmed": 0,
+                                                                                     "not_reproduced": 1, "refuted": 0,
+                                                                                     "unverified": 0}},
+                "replays": [f"replay-{n}"]}
+    ok_roles = tp.calibrated(led, digests)
+    refuses(lambda: tp.record(copy.deepcopy(led), {**fnd(1), "header": {**fnd(1)["header"], "made_from_commit": "0" * 40}},
+                              date="2026-12-02", countable_roles=ok_roles), "not one this repository holds")
+    refuses(lambda: tp.record(copy.deepcopy(led), fnd(1), date="2026-11-30", countable_roles=ok_roles), "before")
+    refuses(lambda: tp.record(copy.deepcopy(led), fnd(2), date="2026-12-02", countable_roles=ok_roles), "not the next")
+    #  review 1 of M05 (2026-11-29): the ledger takes no pass and no first calibration that begin would refuse, so
+    #  running the steps without begin records nothing; the command line always hands record the register
+    refuses(lambda: tp.record(copy.deepcopy(led), fnd(1), date="2026-12-02", countable_roles=ok_roles,
+                              register=audit_open), "FU-1086")
+    refuses(lambda: tp.record(copy.deepcopy(led), fnd(1), date="2026-12-02", countable_roles=ok_roles,
+                              register=audit_done + [arising]), "arose from the final audit")
+    refuses(lambda: tp.record(tp.empty(), fnd(1), date="2026-12-02", countable_roles=ok_roles, register=audit_done),
+            "pass 0, the calibration pass, is not recorded complete")
+    first_cal = {"run": {**HEAD, "made_from_commit": head_commit, "pass": 0}, "set_digest": "S0", "roles": {}}
+    refuses(lambda: tp.record(tp.empty(), calibration=first_cal, date="2026-12-02", register=audit_open), "FU-1086")
+    assert tp.record(tp.empty(), calibration=first_cal, date="2026-12-02", register=audit_done)["calibrations"]
+    assert tp.record(copy.deepcopy(led), fnd(1), date="2026-12-02", countable_roles=ok_roles,
+                     register=audit_done)["passes"][-1]["pass"] == 1
+    assert (root / "scripts/tester_passes.py").read_text(encoding="utf-8").count(
+        "register=fr.existing_rows(fr.register_root()))") == 2, "the command line's record is not given the register"
+    seq = copy.deepcopy(led)
+    for n, (dry, complete, roles) in enumerate(((True, True, ok_roles), (True, True, ok_roles),
+                                                (False, True, ok_roles), (True, True, ok_roles)), 1):
+        tp.record(seq, fnd(n, dry, complete), date=f"2026-12-0{n + 1}", countable_roles=roles)
+    assert tp.trailing_dry(seq) == 1
+    seq2 = copy.deepcopy(led)
+    for n, (dry, complete) in enumerate(((True, True), (True, False), (True, True)), 1):
+        tp.record(seq2, fnd(n, dry, complete), date=f"2026-12-0{n + 1}", countable_roles=ok_roles)
+    assert tp.trailing_dry(seq2) == 1 and seq2["passes"][1]["dry"] is True and seq2["passes"][1]["complete"] is False
+    seq3 = copy.deepcopy(led)
+    uncal_roles = {**ok_roles, "funder": None}
+    for n, roles in enumerate((ok_roles, uncal_roles, ok_roles), 1):
+        tp.record(seq3, fnd(n), date=f"2026-12-0{n + 1}", countable_roles=roles)
+    assert tp.trailing_dry(seq3) == 1 and seq3["passes"][1]["countable"] is False and seq3["passes"][1]["dry"] is False
+    sr = copy.deepcopy(led)
+    tp.record(sr, fnd(1, False, True, [{"status": "confirmed", "serious": True, "title": "m05 serious",
+                                        "draft": {"title": "m05 serious row"}}]), date="2026-12-02",
+              countable_roles=ok_roles)
+    refuses(lambda: tp.begin(2, sr, audit_done + [{"id": "FU-9200", "title": "m05 serious row", "status": "open"}],
+                             digests), "a serious finding of pass 1 has an open row")
+    assert tp.begin(2, sr, audit_done + [{"id": "FU-9200", "title": "m05 serious row", "status": "done"}],
+                    digests)["pass"] == 2
+
+    #  8. THE REPORT
+    seq["passes"][0]["table"] = {"recorded": {"teacher": {"verdict": "failed", "first_failing_step": 2,
+                                                          "observable": "field lesson_plan",
+                                                          "tester_said": {"done": True}}},
+                                 "replayed": {"teacher": {"verdict": "failed", "first_failing_step": 2,
+                                                          "observable": "field lesson_plan"}}}
+    seq["passes"][0]["findings"] = [{"title": "m05 a finding", "persona": "teacher", "status": "not reproduced",
+                                     "replays": [{"replay": "replay-1", "reproduced": False}]}]
+    page = tp.report(seq, digests)
+    assert page.startswith(tp.GENERATED) and page == tp.report(copy.deepcopy(seq), digests)
+    assert "| teacher | failed at step 2 (field lesson_plan) | failed at step 2 (field lesson_plan) | done |" in page
+    assert "- teacher: 1 finding(s), 0 confirmed, 1 not reproduced, 0 refuted, 0 unverified; calibration: caught 1 of 1" \
+        in page
+    assert "m05 a finding (teacher): not reproduced on 1 replay(s)" in page
+    assert all(s in page for s in tp.SAFEGUARDS) and "Nothing here turns it on." in page
+    empty_page = tp.report(tp.empty(), digests)
+    assert "The first pass, pass 0 (the calibration pass), waits on the build, the final audit (P5.22) and its arising " \
+           "items." in empty_page
+    ledger_raw = (root / "docs/TESTER_PASSES.json").read_text(encoding="utf-8")
+    assert json.loads(ledger_raw) == tp.empty() and tp.dump(tp.empty()) == ledger_raw, "the ledger is not empty"
+    assert (root / "docs/TESTER_PASS_REPORT.md").read_text(encoding="utf-8") == tp.report(tp.empty(), tp.digests_now())
+
+    #  9. NOTHING TURNS THE LIVE PASS ON; the switches off in the tree
+    for rel in ("scripts/tester_findings.py", "scripts/tester_passes.py", "docs/TESTER_PASSES.json"):
+        t = (root / rel).read_text(encoding="utf-8")
+        assert not re.search(r"(AUTH_ENABLED|SELF_SERVE_SIGNUP\w*|AI_ALLOW_EXTERNAL|REAL_MONEY_ENABLED)\W{0,4}[=:]", t)
+        assert not re.search(r"live[_ ]pass[\"']?\s*[:=]\s*(True|true)", t), rel
+    assert json.loads(ledger_raw)["live"] is None
