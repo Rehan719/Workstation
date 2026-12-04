@@ -4,7 +4,7 @@
 // player is drawn for it, while permitted audio draws the one reference player under its passage only; "no licensed
 // video"; the controls are buttons in reading order with no tab index of their own; a review account's draft is banded.
 // No Arabic is typed: the stand-in verse is built from code points.
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -74,9 +74,12 @@ describe('LessonPlayer: the approved version part by part, each with its text eq
       ...VERSES });
     render(<LessonPlayer lessonId="L-0123456789ab" />);
     await waitFor(() => expect(screen.getAllByText('Listen to a reference recitation')).toHaveLength(1));
+    await waitFor(() => expect(screen.getAllByTestId('arabic-label')).toHaveLength(2));   // both verses read, as in CI
     const passages = screen.getAllByTestId('player-passage');
-    expect(passages[0].textContent).not.toContain('Listen to a reference recitation');
-    expect(passages[1].textContent).toContain('Listen to a reference recitation');
+    //  the control, not its name: the Arabic label's pointer (W1826) quotes the control's name in every passage
+    const listen = (n: HTMLElement) => within(n).queryAllByRole('button', { name: 'Listen to a reference recitation' });
+    expect(listen(passages[0])).toHaveLength(0);
+    expect(listen(passages[1])).toHaveLength(1);
   });
 
   it('keeps the keyboard order: buttons only, in reading order, none with a tab index of its own', async () => {

@@ -40,7 +40,11 @@ export const PendingSections: React.FC<{
       const r = await fetch(`/api/v1/vsb/${encodeURIComponent(id)}/body/compose`);
       if (asked.current !== id) return;
       if (!r.ok) { setOffer(null); setUnread(await said(r)); return; }
-      setOffer(await r.json()); setUnread('');
+      //  an answer without its list of sections is said as not read, never drawn (nor allowed to stop the page)
+      const b = await r.json().catch(() => null);
+      if (asked.current !== id) return;
+      if (!Array.isArray(b?.sections)) { setOffer(null); setUnread('The sections could not be read: the server\'s answer listed none.'); return; }
+      setOffer(b); setUnread('');
     } catch {
       if (asked.current === id) { setOffer(null); setUnread('The sections could not be read: the backend did not answer.'); }
     }
@@ -66,10 +70,10 @@ export const PendingSections: React.FC<{
 
   if (unread) return <p role="status" data-testid="pending-sections-unread" className="text-[10px] text-amber-400 leading-relaxed">{unread}</p>;
   if (!offer) return null;
-  const open = offer.sections.filter(s => s.offers.length > 0);
+  const open = offer.sections.filter(s => Array.isArray(s?.offers) && s.offers.length > 0);
   return (
     <div data-testid="pending-sections" className="space-y-2">
-      <p data-testid="pending-sections-composer" className="text-[10px] text-slate-400 leading-relaxed">{offer.composer.said}</p>
+      <p data-testid="pending-sections-composer" className="text-[10px] text-slate-400 leading-relaxed">{offer.composer?.said}</p>
       {open.map(s => (
         <div key={s.section} data-testid={`pending-section-${s.section}`} className="space-y-1">
           <p className="text-[10px] font-bold text-slate-300">{s.section} <span className="font-normal text-slate-500">— {s.said}</span></p>

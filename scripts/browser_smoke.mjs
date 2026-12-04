@@ -360,8 +360,10 @@ for (const route of swept) {
     }
     // Dev-only noise: the vite origin and the ws stream are not part of this assertion.
     const real = errs.filter((e) => !/favicon|ERR_CONNECTION_REFUSED|WebSocket/i.test(e))
-      // a held children's route answers 423 until the Owner's dated release (W1728): the hold, not a fault
-      .filter((e) => !(route.startsWith("/children/") && /status of 423 \(Locked\)/.test(e)));
+      // a held route answers 423 until the Owner's dated release (W1728's children's routes; /my-week, hold H07,
+      // whose page shows that answer's sentence): the hold, not a fault, on whichever page reads it. Only 423: a 403
+      // is never excused
+      .filter((e) => !/status of 423 \(Locked\)/.test(e));
     if (real.length) failures.push(`${route}: console error - ${real[0]}`);
   } catch (e) {
     failures.push(`${route}: render check failed - ${String(e).slice(0, 120)}`);
