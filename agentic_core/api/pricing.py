@@ -280,7 +280,7 @@ def _uncharged(**more: Any) -> Dict[str, Any]:
             "conditions_before_any_charge": _quote.gates_state()}
 
 
-def _owners_entity(vsb_id: str, user: Any) -> str:
+def _owners_entity(vsb_id: str, user: Any, held: bool = True) -> str:
     """The entity's id when the caller is its owner; otherwise 404 in the words an id naming no entity gets (another
     person's, an administrator's included); then, with sign-in on, the hold: a review account is answered, every other
     account 423. With sign-in off (the Owner's own install) the Owner is answered."""
@@ -292,7 +292,7 @@ def _owners_entity(vsb_id: str, user: Any) -> str:
     vsb = entity_for_caller(vid, u)
     if not isinstance(vsb, dict) or (auth_enabled() and vsb.get("owner_id") != (u or {}).get("username")):
         raise HTTPException(status_code=404, detail=f"No entity '{vid[:80]}' is recorded.")
-    if auth_enabled() and not holds.is_open("H31", u):
+    if held and auth_enabled() and not holds.is_open("H31", u):     # W1784: the usage read asks its own hold
         raise HTTPException(status_code=423, detail=HELD)
     return vid
 
@@ -344,3 +344,209 @@ async def chosen_terms(vsb_id: str, user: dict | None = Depends(get_current_user
     except (StoreUnavailable, _pc.CatalogueRefused) as e:
         raise HTTPException(status_code=503, detail=f"{e}. Nothing is shown and nothing is charged.")
     return _uncharged(vsb_id=vid, choices=rows, terms_now=now)
+
+
+# ── W1784 and W1785 (merged round M34, P5.2 and P3.32): the usage read, the terms on every surface ──────────────────
+#  the holds register's row for the round's surfaces (docs/HOLDS_REGISTER.json), found there by HOLD_WHAT_1784; with
+#  sign-in on, every account but a review account is answered 423 (the routes are built and held from the public)
+HOLD_ID_1784 = "H36"
+HOLD_WHAT_1784 = ("the commercial terms stated from the backend: the pricing page and estimator, the entity's terms and "
+                  "its month's AI usage against its allowance")
+HELD_1784 = ("Held from the public: the pricing page, the estimator and an entity's terms and AI usage are built and ON "
+             "for the Owner's review accounts only (their row of the holds register); this account is not one of "
+             "those. Nothing is charged.")
+HYPOTHETICAL = "HYPOTHETICAL"
+WOULD_BILL_SAYS = ("HYPOTHETICAL: what the catalogue's flat operating fee would bill each entity for this UTC month, "
+                   "counted by its rules (C8, C9) and multiplied by the catalogue's price; not offered, not charged, "
+                   "and no forecast: no later month is projected")
+QEP_NAME = "the Quran Education Platform"
+
+
+def _held_1784(u: Any) -> None:
+    from agentic_core import holds
+    from agentic_core.auth.core import auth_enabled
+    if auth_enabled() and not holds.is_open("H36", u):
+        raise HTTPException(status_code=423, detail=HELD_1784)
+
+
+def _is_admin_1784(u: Any) -> bool:
+    from agentic_core.auth.core import auth_enabled
+    return (not auth_enabled()) or (isinstance(u, dict) and u.get("role") == "admin")
+
+
+def _free_always_1784() -> Dict[str, Any]:
+    """QEP and every Domain by name, free: the Domains read from the catalogue's expansion of the taxonomy."""
+    cat = _pc.load()
+    said = "free always: no price, no fee and no allowance counts it"
+    return {"qep": {"name": QEP_NAME, "free": True, "said": said},
+            "domains": [{"name": d, "free": True, "said": said} for d in cat["expanded"]["domains"]],
+            "basis": cat["free_always"]["basis"], "heading": "Free always"}
+
+
+def _flat_version_1784(cat: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    return next((v for v in cat["versions"] if (v.get("operation") or {}).get("mode") == "flat_per_entity"), None)
+
+
+def _operating_offer_1784(cat: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """For an administrator only (decision 2): the flat operating offers, each the quote engine's answer, labelled a
+    hypothesis under test, not offered and not charged."""
+    from agentic_core.economy import quote as _quote
+    v = _flat_version_1784(cat)
+    if v is None:
+        return None
+    return {"shown_as": "a hypothesis under test: " + NOT_OFFERED, "version": v["id"], "status": v["status"],
+            "offers": [_quote.quote(o["id"], version=v) for o in v["operation"]["offers"]]}
+
+
+def _means_1784(v: Dict[str, Any], admin: bool) -> List[str]:
+    """What a version would mean for an entity under it, in the catalogue's own words; an operating figure only for an
+    administrator (the founder is told only that one is shown to administrators)."""
+    out: List[str] = []
+    g = v.get("generation") or {}
+    out.append("generating an entity is free under these terms" if g.get("mode") == "free" else
+               "a generation price is set under these terms; nothing is charged until the conditions before any "
+               "charge exist")
+    f = v.get("entity_fee") or {}
+    out.append(f["memo"] + " (virtual WST)" if f.get("mode") == "profit_share_taken_first" else
+               "no profit share is taken under these terms")
+    op = v.get("operation") or {}
+    if op.get("mode") == "flat_per_entity":
+        out.append(op["ruling"] if admin else "an operating fee is a hypothesis under test, shown to administrators "
+                                              "only; it is not offered and not charged")
+    else:
+        out.append("no operating fee is set under these terms")
+    al = _pc.allowance(v)
+    if al:
+        #  review 1 of M34: the share and the rate are said unruled wherever they show, and an account is not told them
+        #  (with the offer's name they give its price, which is an administrator's only)
+        out.append(f"AI work is included up to a monthly limit ({al['share_in_words']} of the monthly offer at "
+                   f"{al['usd_per_gbp']} US dollars to the pound: the share {al['share_is']}; the rate "
+                   f"{al['usd_per_gbp_is']}); past it, " + al["past_the_limit"] if admin else
+                   "AI work is included up to a monthly limit (" + _usage_limit_is() + "); past it, "
+                   + al["past_the_limit"])
+    return out
+
+
+def _usage_limit_is() -> str:
+    from agentic_core.economy import usage as _usage
+    return _usage.LIMIT_IS
+
+
+@pricing_router.get("/usage/{vsb_id}")
+async def entity_usage(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    """W1784 (FU-1975, FU-1978): the entity's month's tally of AI work against its allowance, for its owner only (an
+    id naming another person's entity, an administrator's included, is answered as one naming none); held from the
+    public. The tally unread is said NOT READ, never 0. Nothing is charged."""
+    from agentic_core.economy import usage as _usage
+    u = user if isinstance(user, dict) else None
+    vid = _owners_entity(vsb_id, u, held=False)
+    _held_1784(u)
+    return _uncharged(**_usage.usage_of(vid, admin=_is_admin_1784(u)))
+
+
+@pricing_router.get("/terms")
+async def pricing_terms(user: dict | None = Depends(get_current_user)):
+    """W1785 (FU-1976): the terms from the backend. QEP and every Domain by name, free; the terms of the caller's own
+    entities, what each would mean, nothing is charged and the five gates; an administrator also sees the operating
+    offer, labelled a hypothesis under test, not offered and not charged (decision 2). Held from the public."""
+    from agentic_core.auth.core import auth_enabled
+    from agentic_core.economy import living_vsbs as _lv
+    u = user if isinstance(user, dict) else None
+    _held_1784(u)
+    admin = _is_admin_1784(u)
+    try:
+        cat = _pc.load()
+        free = _free_always_1784()
+        roster = _lv._load()
+    except _pc.CatalogueRefused as e:
+        raise HTTPException(status_code=503, detail=e.said() + ". Nothing is shown and nothing is charged.")
+    except Exception as e:                                # noqa: BLE001 - said, never guessed
+        raise HTTPException(status_code=503, detail=f"The living roster could not be read ({type(e).__name__}). "
+                                                    "Nothing is shown and nothing is charged.")
+    me = (u or {}).get("username")
+    mine = [r for r in roster.values() if isinstance(r, dict)
+            and (not auth_enabled() or (me and r.get("owner") == me))][:50]
+    entities = []
+    for r in mine:
+        try:
+            t = _pc.terms_of(r)
+            v = _pc.version(t["version"])
+            entities.append({"vsb_id": r.get("vsb_id"), "name": r.get("name"), "version": t["version"],
+                             "source": t["source"], "says": t["says"], "means": _means_1784(v, admin)})
+        except _pc.CatalogueRefused as e:
+            entities.append({"vsb_id": r.get("vsb_id"), "name": r.get("name"), "version": None,
+                             "says": "its terms could not be read: " + "; ".join(e.reasons)[:300], "means": []})
+    out = _uncharged(free_always=free, entities=entities,
+                     entities_says=("the terms of your own entities, as each is recorded" if entities else
+                                    "you have no registered entity, so no terms apply to you yet"),
+                     operating_offer=_operating_offer_1784(cat) if admin else None,
+                     operating_offer_says=(None if admin else "no operating price is shown to this account: it is a "
+                                           "hypothesis under test, shown to administrators only until the retest "
+                                           "passes"))
+    return out
+
+
+@pricing_router.get("/estimate")
+async def pricing_estimate(commercial: bool = True, distributing: bool = True,
+                           user: dict | None = Depends(get_current_user)):
+    """W1785 (FU-1976): for a described entity (commercial or not, distributing or not), what would apply to a new
+    entity today: the generation quote, the free list, and, for an administrator only, the operating offer labelled a
+    hypothesis under test. Held from the public. Nothing is charged."""
+    from agentic_core.economy import quote as _quote
+    u = user if isinstance(user, dict) else None
+    _held_1784(u)
+    admin = _is_admin_1784(u)
+    nd = not (commercial and distributing)
+    try:
+        cat = _pc.load()
+        v = _pc.operative_for_new_entity()
+        gen = _quote.quote("generation", non_distributing=nd)
+    except _pc.CatalogueRefused as e:
+        raise HTTPException(status_code=503, detail=e.said() + ". Nothing is shown and nothing is charged.")
+    return _uncharged(described={"commercial": bool(commercial), "distributing": bool(distributing)},
+                      version=v["id"], generation=gen, means=_means_1784(v, admin), free_always=_free_always_1784(),
+                      operating_offer=_operating_offer_1784(cat) if admin else None,
+                      operating_offer_says=(None if admin else "no operating price is shown to this account: it is a "
+                                            "hypothesis under test, shown to administrators only"))
+
+
+@pricing_router.get("/would-bill")
+async def would_bill(admin: dict = Depends(require_admin)):
+    """W1785 (FU-1976): administrators only. What the catalogue's flat operating fee would bill each entity for this UTC
+    month, by its counting rules, every figure HYPOTHETICAL: a count times the catalogue's price, no forecast."""
+    from datetime import datetime, timezone
+    from agentic_core.economy import billing_months as _bm
+    from agentic_core.economy import living_vsbs as _lv
+    from agentic_core.economy import quote as _quote
+    try:
+        cat = _pc.load()
+        roster = _lv._load()
+    except _pc.CatalogueRefused as e:
+        raise HTTPException(status_code=503, detail=e.said() + ". Nothing is shown and nothing is charged.")
+    except Exception as e:                                # noqa: BLE001 - said, never guessed
+        raise HTTPException(status_code=503, detail=f"The living roster could not be read ({type(e).__name__}).")
+    v = _flat_version_1784(cat)
+    if v is None:
+        raise HTTPException(status_code=404, detail="No version of the catalogue sets an operating fee.")
+    price = next(o["price_pence"] for o in v["operation"]["offers"] if o["id"] == "operate_monthly")
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    rows, billable = [], 0
+    for r in [r for r in roster.values() if isinstance(r, dict)][:500]:
+        row = {"vsb_id": r.get("vsb_id"), "name": r.get("name"), "label": HYPOTHETICAL}
+        try:
+            f = _quote._facts(r)
+            if f.get("non_distributing") is None or f.get("apex") is None:
+                raise _bm.NotKnown("its form or whether it is the apex could not be read")
+            m = _bm.months(v, established_at=r.get("registered_at"), history=r.get("lifecycle_history") or (),
+                           through=now, registered=True, distributing=not f["non_distributing"], apex=f["apex"])[-1]
+            row.update(month=m["month"], billable=m["billable"], why=m["why"],
+                       would_bill_pence=price if m["billable"] else 0)
+            billable += 1 if m["billable"] else 0
+        except (_bm.NotKnown, ValueError, TypeError) as e:
+            row.update(billable=None, would_bill_pence=None, why=f"not known: {str(e)[:160]}")
+        rows.append(row)
+    return _uncharged(label=HYPOTHETICAL, says=WOULD_BILL_SAYS, version=v["id"], status=v["status"],
+                      shown_as="a hypothesis under test: " + NOT_OFFERED,
+                      price_pence=price, entities=rows, billable_count=billable,
+                      would_bill_total_pence=billable * price,
+                      arithmetic=f"HYPOTHETICAL: {billable} billable entities x {price} pence")

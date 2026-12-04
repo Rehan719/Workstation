@@ -1278,7 +1278,8 @@ async def _generate(d_type: str, title: str, brief: str, domain: str,
     #  cannot be read keeps the call on the platform) and the domain the request names, with what the call sends read by
     #  the rule's screens (data_class.by_rule); a care, religion or education deliverable stays on the platform
     from agentic_core.ai import data_class as _dc1753
-    with _dc1753.by_rule([_dc1753.entity_domain(vsb_id), domain], prompt):
+    from agentic_core.economy import usage as _usage1784      # W1784 (FU-1978) - the entity's own work, for its ceiling
+    with _dc1753.by_rule([_dc1753.entity_domain(vsb_id), domain], prompt), _usage1784.entity_work(vsb_id):
         meta = await gateway.query_meta(prompt, agent=f"deliverable:{d_type}", timeout=30.0,
                                         user_text=(chr(10).join(x for x in (title, brief) if isinstance(x, str) and x.strip()) or None),   # W641
                                         augment=False)   # W332 — deliverables are saved+exported: no cross-request recall

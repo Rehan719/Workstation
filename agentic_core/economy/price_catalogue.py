@@ -31,6 +31,16 @@ W1782 and W1783 (merged round M30, P5.2; parts 2 and 3 of the row on the price c
   and none can choose it until a later round puts it in force; R7 closes its mode's terms to the ones
   economy/billing_months.py counts.
 
+W1784 (merged round M34, P5.2 and P3.32): model_prices, a top-level block, holds the external provider's per-token
+prices as verified at its pricing page on 2026-12-04 (its row in docs/SOURCES.json), by the catalogue's classes (standard
+and fast: the one model whose prices were confirmed, at its standard rate and in its fast mode; never a model id; no
+price that reading did not confirm), in integer micro-units of a US dollar per million tokens, with its own digest
+pinned (PRICES_PIN).
+v2 gains allowances.external_model_work, the fair-use ceiling: per entity per UTC calendar month, a share of an offer
+at a labelled exchange rate, the limit in micro-units and the digest of the prices it is counted at, each figure tied
+to its words (R7). v2's pin moved with it (CHANGED ON PURPOSE: v2 is proposed, so no entity is under it). The tally
+and the ceiling are economy/usage.py's; price_run(class, tokens) prices one run, upper bounds said.
+
 Nothing here writes the file: there is no runtime writer. Nothing here charges, posts or calls a payment provider;
 GBP figures are integer pence, and a rate is a decimal string read through Decimal, never a float in the file.
 """
@@ -43,7 +53,7 @@ import logging
 import re
 import threading
 from datetime import date, datetime, timezone
-from decimal import Decimal, InvalidOperation
+from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -52,7 +62,7 @@ logger = logging.getLogger(__name__)
 PATH = Path(__file__).resolve().with_name("price_catalogue.json")
 SCHEMA = "workstation.price_catalogue/1"
 TOP_KEYS = ("schema", "about", "currency", "free_always", "not_for_sale", "conditions_before_any_charge",
-            "unrecorded_reads_as", "versions")
+            "unrecorded_reads_as", "versions", "model_prices")
 FROM_DOMAINS = "FROM agentic_core.taxonomy.DOMAINS"
 FROM_NOT_FOR_SALE = "FROM agentic_core.economy.not_for_sale.EXCLUSIONS"
 FROM_CONDITIONS = "FROM agentic_core.economy.generation_price.CONDITIONS"
@@ -98,7 +108,23 @@ PENCE_MAX = 2 ** 53 - 1
 #  R1 closes the top-level blocks the loader reads (review 2 of M26: a figure under free_always was carried, read by
 #  no path, and refused by no rule)
 _TOP_BLOCK_KEYS = {"free_always": {"qep", "domains", "basis"},
-                   "conditions_before_any_charge": {"generation", "gates", "gates_ruled"}}
+                   "conditions_before_any_charge": {"generation", "gates", "gates_ruled"},
+                   #  W1784: the provider's verified prices by class, a reading with its source and date
+                   "model_prices": {"source", "read_on", "read_by", "confidence", "currency", "unit", "classes",
+                                    "unclassed_at", "unclassed_why", "total_only_at", "total_only_why",
+                                    "smaller_band_when", "digest"}}
+#  W1784: the model classes, the figures a price band carries, and the allowance's terms as economy/usage.py counts
+#  them (R7), so a term the tally or the ceiling does not follow is refused rather than carried
+#  review 1 of M34: only the prices the verified reading of 2026-12-04 confirmed (one model, at its standard rate and in
+#  its fast mode); the classes of W1780's earlier reading (small, medium, large) carried figures no verified reading holds
+MODEL_CLASSES = ("standard", "fast")
+MICRO_MAX = 2 ** 53 - 1
+_FX = re.compile(r"\A[0-9]\.[0-9]{2,4}\Z")
+ALLOWANCE_KEYS = {"per", "of_offer", "share", "share_in_words", "share_is", "usd_per_gbp", "usd_per_gbp_is",
+                  "limit_micro_usd", "counted_at", "model_prices_digest", "past_the_limit", "never_counted", "ruling"}
+ALLOWANCE_PER = "entity_per_calendar_month_utc"
+ALLOWANCE_PAST = "the entity's own AI work runs on the platform's own model until the month ends; nothing is charged"
+ALLOWANCE_NEVER = "QEP and every Domain, free always"
 #  R7: the terms the fee path implements, so a version saying otherwise is refused rather than silently not followed
 #  (review 2 of M26: exempt [] or "unregistered": "posted" were accepted and ignored)
 _FEE_EXEMPT = ["non_distributing", "apex"]
@@ -139,9 +165,15 @@ def _is_day(s: str) -> bool:
 #  is not pinned. v1 as ruled (W1781); v2 as entered by W1783; the success plan as held (W1781).
 PINS = {
     "v1-ruled-2026": "sha256:34507f21d9f47e21ed616d680a132342277df43ce19f30919b388a6c5f6dc7e4",
-    "v2-free-build-flat-operate": "sha256:98b197d1965f2438c1c7398b28056855dbdf491155b3b5fd229847dfb3580dc2",
+    #  CHANGED ON PURPOSE (W1784, merged round M34, 2026-12-04): v2 carries the fair-use allowance (W1784 enters it,
+    #  as W1783's notes said it must); v2 is proposed, so no entity is under it and no record names its old digest
+    "v2-free-build-flat-operate": "sha256:c57cbefafd47b26d1140acf2d23e63a31e2f730e96fef66436fe9e91822e9b65",
     "f-success-plan": "sha256:e981f79fc0b9eeb58e4d14e2e590794cac47f5892d7ec8def494d07a85932f48",
 }
+#  W1784: the provider's prices as verified on 2026-12-04 (model_prices), pinned as the versions are; a new reading is
+#  a round that moves this pin with its reason, and a version counting at the old prices names their digest. CHANGED
+#  ON PURPOSE by review 1 of M34: the reading of 2026-11-30 carried prices the verified reading does not confirm
+PRICES_PIN = "sha256:326f2aa570b4a096362d9bb257bc6404b30430c41ff8a5a39ea6806e72d4e244"
 TRACKED = PATH
 
 
@@ -313,11 +345,18 @@ def validate(doc: Any, pins: Optional[Dict[str, str]] = None) -> List[str]:
                                        or val > PENCE_MAX):
             out.append(f"R6: {path} is {val!r}, not a whole number of pence (at most {PENCE_MAX})")
         if path.startswith("versions[") and isinstance(val, int) and not isinstance(val, bool) \
-                and not key.endswith("_pence") and not key.endswith("_months"):
+                and not key.endswith("_pence") and not key.endswith("_months") \
+                and not (key == "limit_micro_usd" and ".allowances." in path):
             out.append(f"R6: {path} is a number ({val}) outside a figure in pence; a version's figures are pence")
         if key.endswith("_months") and path.startswith("versions[") and isinstance(val, int) \
                 and not isinstance(val, bool) and not 0 <= val <= _MONTHS_MAX:
             out.append(f"R6: {path} is {val}, not a count of months from 0 to {_MONTHS_MAX}")
+        if path.startswith("model_prices.") and not isinstance(val, (dict, list, str)) and not (
+                isinstance(val, int) and not isinstance(val, bool) and 0 < val <= MICRO_MAX
+                and (key.endswith("_micro_usd") or key.endswith("_tokens"))):
+            out.append(f"R6: {path} is {val!r}: model_prices holds whole micro-units and token counts above zero only")
+        if key == "limit_micro_usd" and (isinstance(val, bool) or not isinstance(val, int) or not 0 < val <= MICRO_MAX):
+            out.append(f"R6: {path} is {val!r}, not a whole number of micro-units above zero")
         if key in ("rate", "margin") and not (isinstance(val, str) and not isinstance(val, _Float) and _RATE.match(val)):
             out.append(f"R6: {path} is {val!r}, not a decimal string below one")
     #  R7 the modes
@@ -395,6 +434,8 @@ def validate(doc: Any, pins: Optional[Dict[str, str]] = None) -> List[str]:
             out.extend(_flat_faults(vid, o))
         if t.get("vat") != "not_determined" or not str(t.get("reason") or "").strip():
             out.append(f"R7: {vid}: tax is not vat not_determined with its reason")
+        if "allowances" in v:
+            out.extend(_allowance_faults(vid, v, doc.get("model_prices")))
     #  R8 the digests, and in the tracked file the pins
     for pid, pin in (pins or {}).items():
         have = [v for v in vs if v.get("id") == pid]
@@ -403,6 +444,8 @@ def validate(doc: Any, pins: Optional[Dict[str, str]] = None) -> List[str]:
         elif digest(have[0]) != pin:
             out.append(f"R8: {pid}: the version as it stands ({digest(have[0])[:19]}...) is not the version pinned "
                        f"({pin[:19]}...): a version is never edited in place; a new one is a new entry")
+    #  W1784: the provider's prices carry their own digest, pinned for the tracked file
+    out.extend(_prices_faults(doc.get("model_prices"), pinned=pins is not None))
     for v in vs:
         dg = v.get("digest")
         if not (isinstance(dg, str) and _DIGEST.match(dg)):
@@ -459,6 +502,97 @@ def _flat_faults(vid: Any, o: Dict[str, Any]) -> List[str]:
     if not ruling.strip() or not said or said != want or loose or not nth <= {first}:
         out.append(f"R7: {vid}: the operating ruling's words ({ruling[:60]!r}) do not state each offer's figure with "
                    f"its period ({sorted(want)}) and the first billable month ({first})")
+    return out
+
+
+def _prices_faults(mp: Any, pinned: bool) -> List[str]:
+    """W1784 - the provider's verified prices (R1 shape, R6 figures, R7 terms, R8 digest): the classes, each with its
+    bands (two only when split at one prompt size; one otherwise), unread models at the dearest class by its output
+    rate, a tokens-only run at the output rate, read at a source with a date and confirmed there."""
+    if not isinstance(mp, dict):
+        return ["R1: model_prices is not an object"]
+    out: List[str] = []
+    if not (str(mp.get("source") or "").strip() and _is_date(mp.get("read_on")) and mp.get("currency") == "USD"
+            and mp.get("confidence") == "CONFIRMED"):
+        out.append("R7: model_prices is not USD, CONFIRMED, read at a named source on a date")
+    cl = mp.get("classes")
+    if not (isinstance(cl, dict) and tuple(cl) == MODEL_CLASSES):
+        return out + [f"R7: model_prices' classes are not {', '.join(MODEL_CLASSES)}, in that order"]
+    dearest = {}
+    for name, c in cl.items():
+        bands = c.get("bands") if isinstance(c, dict) else None
+        if not (isinstance(c, dict) and set(c) == {"described_as", "bands"} and isinstance(bands, list) and bands
+                and all(isinstance(b, dict) for b in bands)):
+            out.append(f"R7: model_prices: the class {name} has no described_as and bands")
+            continue
+        for b in bands:
+            if not (isinstance(b.get("input_micro_usd"), int) and isinstance(b.get("output_micro_usd"), int)) \
+                    or set(b) - {"input_micro_usd", "output_micro_usd", "prompts_up_to_tokens", "prompts_over_tokens"}:
+                out.append(f"R7: model_prices: a band of {name} is not an input and an output rate (and its prompt size)")
+        if len(bands) == 2:
+            lo, hi = bands
+            if not (set(lo) >= {"prompts_up_to_tokens"} and set(hi) >= {"prompts_over_tokens"}
+                    and lo.get("prompts_up_to_tokens") == hi.get("prompts_over_tokens")):
+                out.append(f"R7: model_prices: {name}'s two bands are not split at one prompt size")
+        elif len(bands) != 1 or set(bands[0]) & {"prompts_up_to_tokens", "prompts_over_tokens"}:
+            out.append(f"R7: model_prices: {name} has neither one band nor two split at one prompt size")
+        outs = [b.get("output_micro_usd") for b in bands if isinstance(b.get("output_micro_usd"), int)]
+        dearest[name] = max(outs) if outs else 0
+    if dearest and mp.get("unclassed_at") != max(dearest, key=lambda k: dearest[k]):
+        out.append(f"R7: model_prices: an unclassed model is priced at {mp.get('unclassed_at')!r}, not the dearest "
+                   f"listed class")
+    if mp.get("total_only_at") != "output":
+        out.append("R7: model_prices: a run reporting only a total is not priced at the output rate (the upper bound)")
+    dg = mp.get("digest")
+    if not (isinstance(dg, str) and _DIGEST.match(dg)) or dg != digest(mp):
+        out.append("R8: model_prices: its stored digest is not the digest of the prices as they stand")
+    elif pinned and dg != PRICES_PIN:
+        out.append("R8: model_prices: the prices as they stand are not the prices pinned: a reading is never edited in "
+                   "place; a new one is a round that moves the pin")
+    return out
+
+
+def _allowance_faults(vid: Any, v: Dict[str, Any], mp: Any) -> List[str]:
+    """W1784 - R7 for a version's fair-use allowance: exactly the terms economy/usage.py counts, the limit the figure
+    its words state (a share of a named offer at a labelled exchange rate), counted at the prices this file holds."""
+    al = v.get("allowances")
+    a = al.get("external_model_work") if isinstance(al, dict) else None
+    if not (isinstance(al, dict) and set(al) == {"external_model_work"} and isinstance(a, dict)):
+        return [f"R7: {vid}: allowances is not one external_model_work allowance"]
+    out: List[str] = []
+    if set(a) != ALLOWANCE_KEYS:
+        out.append(f"R7: {vid}: the allowance carries {sorted(set(a) ^ ALLOWANCE_KEYS)} beyond or short of its terms")
+    if (a.get("per"), a.get("counted_at"), a.get("past_the_limit"), a.get("never_counted")) != (
+            ALLOWANCE_PER, "model_prices", ALLOWANCE_PAST, ALLOWANCE_NEVER):
+        out.append(f"R7: {vid}: the allowance's period, prices, past-the-limit or never-counted terms are not the "
+                   f"ones the tally and the ceiling implement")
+    if not (isinstance(mp, dict) and a.get("model_prices_digest") == mp.get("digest")):
+        out.append(f"R7: {vid}: the allowance is not counted at the prices this file holds (their digest)")
+    offers = {x.get("id"): x.get("price_pence") for x in ((v.get("operation") or {}).get("offers") or [])
+              if isinstance(x, dict)}
+    pp, sh, fx = offers.get(a.get("of_offer")), a.get("share"), a.get("usd_per_gbp")
+    if not (isinstance(pp, int) and not isinstance(pp, bool)):
+        return out + [f"R7: {vid}: the allowance names no offer of this version ({a.get('of_offer')!r})"]
+    if not (isinstance(sh, str) and not isinstance(sh, _Float) and _RATE.match(sh) and Decimal(sh) > 0):
+        return out + [f"R7: {vid}: the allowance's share is not a decimal string above zero and below one"]
+    if not (isinstance(fx, str) and not isinstance(fx, _Float) and _FX.match(fx) and Decimal(fx) > 0):
+        return out + [f"R7: {vid}: the allowance's exchange rate is not a decimal string"]
+    if not str(a.get("usd_per_gbp_is") or "").startswith("ASSUMED"):
+        out.append(f"R7: {vid}: the allowance's exchange rate is not labelled ASSUMED (no rate was read at a page)")
+    if not str(a.get("share_is") or "").startswith("UNRULED"):           # review 1 of M34: the share is no ruling
+        out.append(f"R7: {vid}: the allowance's share is not labelled UNRULED (the Owner ruled no share)")
+    words, ruling = str(a.get("share_in_words") or ""), str(a.get("ruling") or "")
+    said = _SHARE_WORDS.get(words)
+    pct = [Decimal(x) for x in _PERCENT.findall(ruling)]
+    if said != Decimal(sh) or not pct or any(x != Decimal(sh) * 100 for x in pct) or fx not in ruling:
+        #  review 2 of M34: a refusal is served whole (CatalogueRefused.said(): the public generation price's 503
+        #  among them), so it names no figure that, with the limit, gives the operating price (decision 2)
+        out.append(f"R7: {vid}: the allowance's words (its share in words and its ruling) do not state its share and "
+                   f"its exchange rate")
+    want = int((Decimal(pp) * Decimal(sh) * Decimal(fx) * 10000).to_integral_value(rounding=ROUND_HALF_UP))
+    if a.get("limit_micro_usd") != want:
+        out.append(f"R7: {vid}: the allowance's limit is not its offer's price x its share x its exchange rate, in "
+                   f"micro-units of a US dollar (rounded half up)")
     return out
 
 
@@ -701,3 +835,39 @@ def pounds_of(pence: Any) -> Any:
     if pence is None or isinstance(pence, bool) or not isinstance(pence, int):
         return None
     return pence // 100 if pence % 100 == 0 else Decimal(pence).scaleb(-2)
+
+
+# ── W1784 (merged round M34, P5.2): the provider's prices by class, and a version's allowance ─────────────────────────
+def model_prices(path: Optional[Path] = None) -> Dict[str, Any]:
+    """The provider's verified prices by class (validated with the file; CatalogueRefused when it is refused)."""
+    return load(path)["model_prices"]
+
+
+def allowance(version_obj: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """A version's fair-use allowance for external model work, or None when the version carries none (v1)."""
+    al = version_obj.get("allowances") if isinstance(version_obj, dict) else None
+    return al.get("external_model_work") if isinstance(al, dict) else None
+
+
+def price_run(model_class: Optional[str], tokens: int, prices: Dict[str, Any]) -> Dict[str, Any]:
+    """One external run's cost in whole micro-units of a US dollar, at the verified prices `prices` holds, and how it
+    was priced. A class the prices do not list (no model is classed: the catalogue names none) is priced at the dearest
+    listed class; a run reporting one tokens total, at the output rate; a class split at a prompt size, at its larger
+    prompts' band whenever the total exceeds the smaller band's prompt size. Each is an upper bound and says so. Decimal, rounded up to a
+    whole micro-unit (ROUND_CEILING), so the figure is never below what the prices give; never a float."""
+    if isinstance(tokens, bool) or not isinstance(tokens, int) or tokens < 0:
+        raise ValueError("a run's tokens are a whole count of at least zero")
+    said = [prices["total_only_why"]]
+    cls = model_class if model_class in prices["classes"] else prices["unclassed_at"]
+    if cls != model_class:
+        said.insert(0, prices["unclassed_why"])
+    bands = prices["classes"][cls]["bands"]
+    band = bands[0]
+    if len(bands) == 2:
+        band = bands[0] if tokens <= bands[0]["prompts_up_to_tokens"] else bands[1]
+        said.append(prices.get("smaller_band_when") or "a total above the smaller band's prompt size is priced at "
+                                                       "the larger prompts' band: an upper bound")
+    rate = band[prices["total_only_at"] + "_micro_usd"]
+    micro = int((Decimal(tokens) * Decimal(rate) / Decimal(1000000)).to_integral_value(rounding=ROUND_CEILING))
+    return {"model_class": cls, "micro_usd": micro, "rate_micro_usd_per_million": rate, "upper_bound": True,
+            "priced_at": prices["digest"], "basis": "; ".join(said)}

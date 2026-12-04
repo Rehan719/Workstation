@@ -574,6 +574,12 @@ class ModelGateway:
         #  it declares: the local model or the floor serves, and the answer says why (profile_kept_in), naming the kind
         #  of material and never the profile's own words
         _kept1682 = _dc899.profile_kept_in(_preamble)
+        #  W1784 (P3.32; FU-1978) - THE FAIR-USE CEILING'S ONE CHECK: read only with the external switch on, for a call
+        #  made for an entity (usage.entity_work) whose terms carry an allowance; at or over the month's limit, or with
+        #  the tally or the terms unread, the call is kept on the platform (kept_here) and says why. A Domain or QEP call,
+        #  a v1 entity and a call for no entity are never routed by it; it refuses nothing and charges nothing
+        from agentic_core.economy import usage as _usage1784
+        _ceil1784 = _usage1784.ceiling(agent)
         augmented = _preamble + augmented
         served_by, is_external = "native", False
         #  W741 (OWNER RULING S18.1) - the token count the serving model reported, carried to the reply. It
@@ -586,10 +592,12 @@ class ModelGateway:
             # W323 adaptive budget dead code on every gateway path (the owned model failed every
             # substantial completion and was demoted below the floor). The orchestrator bounds the
             # local model by its own budget; this bound governs only the external accelerants.
-            with _dc899.kept_here(_kept1682):      # W1682 (FU-1941) - a flagged profile keeps this call here
-                res = await native_orchestrator.complete(augmented, agent=agent,
-                                                         timeout=(timeout or 30.0), user_text=user_text,
-                                                         language=language)      # W738 - the Arabic rule's exception
+            #  W1784 - the ceiling's mark outside the profile's: the innermost reason is the one said
+            with _dc899.kept_here((_ceil1784 or {}).get("why")), _usage1784.call_scope(agent):
+                with _dc899.kept_here(_kept1682):      # W1682 (FU-1941) - a flagged profile keeps this call here
+                    res = await native_orchestrator.complete(augmented, agent=agent,
+                                                             timeout=(timeout or 30.0), user_text=user_text,
+                                                             language=language)      # W738 - the Arabic rule's exception
             response = res.get("output", "")
             _arabic738 = res.get("arabic")
             served_by, is_external = res.get("served_by", "native"), res.get("is_external", False)
@@ -683,7 +691,9 @@ class ModelGateway:
                 #  W741 (S18.1) - what the serving model reported it spent, or null and why nothing counted
                 "model_tokens": _mt, "model_tokens_basis": _mt_basis,
                 #  W842 (FU-1092) - which model and which build answered, beside the server's name
-                "served_identity": served_identity_of(served_by)}
+                "served_identity": served_identity_of(served_by),
+                #  W1784 (FU-1978) - present only when the fair-use ceiling kept this call on the platform, and why
+                **({"usage_ceiling": _ceil1784} if _ceil1784 else {})}
 
     #  W744 - `_call`, the legacy external-first cascade (Anthropic, then OpenAI, then a local model), and
     #  `_preferred_provider`, which only it read, are archived verbatim at
@@ -832,6 +842,8 @@ class ModelGateway:
         #  W1682 (FU-1941) - and on the stream path: a profile the one rule flags keeps every provider's check refused
         #  (data_class.kept_here, below), whatever the stream declares, and the terminal frame says why
         _kept1682s = _dc899.profile_kept_in(_preamble)
+        from agentic_core.economy import usage as _usage1784s
+        _ceil1784s = _usage1784s.ceiling(agent)          # W1784 (FU-1978) - the ceiling's one check, as on the query
         augmented = _preamble + augmented
         augmented = _qag1956.instructed(augmented)      # W1956 - quote the Qur'an by reference (review accounts only)
         from agentic_core.organism.self_healing import self_healer   # W323 — breaker on the stream path
@@ -904,8 +916,9 @@ class ModelGateway:
         _dc_checks899: list = []
 
         def _may_send899(provider: str) -> bool:
-            with _dc899.kept_here(_kept1682s):     # W1682 (FU-1941) - a flagged profile keeps the stream here
-                _pf = _dc899.preflight(provider, data_class)
+            with _dc899.kept_here((_ceil1784s or {}).get("why")):     # W1784 - the ceiling's mark, outside the profile's
+                with _dc899.kept_here(_kept1682s):     # W1682 (FU-1941) - a flagged profile keeps the stream here
+                    _pf = _dc899.preflight(provider, data_class)
             _dc_checks899.append({"provider": provider, "send": _pf["send"], "why": _pf["why"]})
             return _pf["send"]
 
@@ -935,7 +948,9 @@ class ModelGateway:
                     #  W899 (FU-610) - the class declared for what the stream carried, and what each check decided
                     "data_class": _dc899.provenance(data_class, _dc_checks899, is_external),
                     #  W1682 (FU-1941) - why no call of it left the platform, when the saved profile was flagged; else None
-                    "profile_kept_in": _kept1682s}
+                    "profile_kept_in": _kept1682s,
+                    #  W1784 (FU-1978) - present only when the fair-use ceiling kept the stream on the platform
+                    **({"usage_ceiling": _ceil1784s} if _ceil1784s else {})}
 
         #  W1242 (OWNER RULING 2026-11-22) - whether an in-house model is reachable, read BEFORE the local attempt (a
         #  failed attempt below may open the breaker), and only when it can decide anything: the switch on and no ask

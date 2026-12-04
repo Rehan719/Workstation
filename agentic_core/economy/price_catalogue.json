@@ -197,11 +197,28 @@
     "unit": "WST (virtual)",
     "ruling": "OWNER RULING 2026-11-19 (FU-1185): price = the declared cost / (1 - the prudential reserve rate - a platform margin set once, 20%)"
    },
+   "allowances": {
+    "external_model_work": {
+     "per": "entity_per_calendar_month_utc",
+     "of_offer": "operate_monthly",
+     "share": "0.20",
+     "share_in_words": "a fifth",
+     "share_is": "UNRULED: the pricing wave's design figure, not a share the Owner has ruled; part of the hypothesis under test",
+     "usd_per_gbp": "1.30",
+     "usd_per_gbp_is": "ASSUMED: the assessment's rate, read at no page and not ruled by the Owner; the Owner may set one by a new version",
+     "limit_micro_usd": 3120000,
+     "counted_at": "model_prices",
+     "model_prices_digest": "sha256:326f2aa570b4a096362d9bb257bc6404b30430c41ff8a5a39ea6806e72d4e244",
+     "past_the_limit": "the entity's own AI work runs on the platform's own model until the month ends; nothing is charged",
+     "never_counted": "QEP and every Domain, free always",
+     "ruling": "ruling 2 of 2026-11-27 (model C, as the pricing wave's overview records it): AI work included up to a fair-use ceiling, then the floor, no overage bills. The limit, 20% of the monthly offer's price at an ASSUMED 1.30 US dollars to the pound, counted at the provider's prices as verified on 2026-12-04, is the pricing wave's design and part of the hypothesis under test: the Owner ruled no figure for it"
+    }
+   },
    "tax": {
     "vat": "not_determined",
     "reason": "no VAT figure is computed or shown until an accountant's view on VAT and the books is held (the third gate before any charge)"
    },
-   "digest": "sha256:98b197d1965f2438c1c7398b28056855dbdf491155b3b5fd229847dfb3580dc2"
+   "digest": "sha256:c57cbefafd47b26d1140acf2d23e63a31e2f730e96fef66436fe9e91822e9b65"
   },
   {
    "id": "f-success-plan",
@@ -212,5 +229,38 @@
    "held_because": "it needs verified books, a solicitor's view and a scholar's view before any figure is entered (the pricing wave's question 5, recommended held)",
    "digest": "sha256:e981f79fc0b9eeb58e4d14e2e590794cac47f5892d7ec8def494d07a85932f48"
   }
- ]
+ ],
+ "model_prices": {
+  "source": "provider-model-prices-verified",
+  "read_on": "2026-12-04",
+  "read_by": "the API claims check of 2026-12-04, at the external model provider's own pricing page read live (docs/SOURCES.json, its row provider-model-prices-verified): the one model whose per-token prices it confirmed, at its standard rate and in its fast mode; no other model's price is taken",
+  "confidence": "CONFIRMED",
+  "currency": "USD",
+  "unit": "micro-units of a US dollar per million tokens",
+  "classes": {
+   "standard": {
+    "described_as": "the one model whose prices the verified reading confirmed, at its standard rate",
+    "bands": [
+     {
+      "input_micro_usd": 4000000,
+      "output_micro_usd": 20000000
+     }
+    ]
+   },
+   "fast": {
+    "described_as": "the same model in its fast mode: the dearest per-token rate the verified reading lists",
+    "bands": [
+     {
+      "input_micro_usd": 8000000,
+      "output_micro_usd": 40000000
+     }
+    ]
+   }
+  },
+  "unclassed_at": "fast",
+  "unclassed_why": "the platform records no class for the model that served a call (the catalogue names classes, never a model), and the model it is set to call is not one whose price was verified, so a run is priced at the dearest per-token rate the verified reading lists: an upper bound against that reading, not a price read for the model that served",
+  "total_only_at": "output",
+  "total_only_why": "a run whose server reported one tokens total, with no split into input and output, is priced at the output rate: an upper bound",
+  "digest": "sha256:326f2aa570b4a096362d9bb257bc6404b30430c41ff8a5a39ea6806e72d4e244"
+ }
 }

@@ -532,6 +532,23 @@
    "opens_for_review_accounts": true,
    "review_note": "never for a child's account (adults only, Q-B1); a review account sees drafts in a reviewer view only, banded, and never approves, releases or writes a lesson; its requests carry the review mark",
    "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H36",
+   "what": "the commercial terms stated from the backend: the pricing page and estimator, the entity's terms and its month's AI usage against its allowance",
+   "built_by": "P5.2, P3.32; W1784, W1785 (merged round M34, round W1784)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/pricing.py",
+    "check": "holds.is_open(\"H36\", u)",
+    "asked_by": "GET /api/v1/pricing/usage/{vsb_id} (the entity's owner only), GET /api/v1/pricing/terms and GET /api/v1/pricing/estimate, read by pages/Pricing.tsx at /pricing; GET /api/v1/pricing/would-bill is administrators only (require_admin)"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "sign-in on for the public, both reviews of M34 passed and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "virtual terms only: the page states the terms, the free list and an entity's month of AI work; no operating price is shown to a non-administrator, and nothing is charged or offered",
+   "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]
 }

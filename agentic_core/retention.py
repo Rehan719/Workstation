@@ -594,6 +594,18 @@ def _erase_price_choices(name, acct):
         raise Refused(f"it could not be read whole ({exc.problem})") from None
 
 
+def _erase_model_usage(name, acct):
+    """W1784 (merged round M34) - the month's tally of model work (model_usage_tally.json): the account's name, which its
+    runs were booked under, becomes "an erased account", the figures merged there and kept (an entity's month's figure
+    is its allowance's measure; no amount is charged or billed from it)."""
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.economy import usage
+    try:
+        return usage.erase(name)["erased"]
+    except StoreUnavailable as exc:              # stopped and said, as every store here, never a 500
+        raise Refused(f"it could not be read whole ({exc.problem})") from None
+
+
 def _erase_seats(name, acct):
     """M11's seats (people/seats.json, built in M11, in review): a fill that names the erased account's id is taken
     out, by that exact id; the seat then shows what its roster says fills it. A tree without the store erases none."""
@@ -664,6 +676,9 @@ ERASERS = {
     "pricing_choices.json": ("who chose an entity's price terms (W1783, held: the price-terms choice's hold); each "
                              "choice is kept, its chooser's name replaced", "the account's name (by)",
                              _erase_price_choices),
+    "model_usage_tally.json": ("the month's tally of model work booked under the account's name (W1784, held: the "
+                               "pricing surfaces' hold); each figure is kept, the name replaced",
+                               "the account's name (the owner key)", _erase_model_usage),
 }
 ERASE_ORDER = tuple(ERASERS)
 #  what the erasure keeps, with its reason (the register's entries say the same)

@@ -1721,6 +1721,29 @@
    }
   },
   {
+   "store": "model_usage_tally.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/economy/usage.py:_path"
+   ],
+   "lives": [
+    "model_usage_tally.json"
+   ],
+   "reached": true,
+   "holds": "per owner (the account's name a run was booked under), entity, UTC month and model class: the calls, the external calls, the tokens counted, the cost in micro-units of a US dollar at the provider's verified prices (a call whose server reported no count at a bound), and the external calls whose server reported no count; no words of any request",
+   "erasure": {
+    "method": "agentic_core.retention.erase: the month's tally of model work booked under the account's name (W1784); each figure is kept under \"an erased account\", the name replaced",
+    "key": "the account's name (the owner key)"
+   },
+   "export": "GET /api/v1/pricing/usage/{vsb_id} answers the entity's owner with the month's figure against its allowance",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
    "store": "names_history.json",
    "kind": "beside_a_store",
    "writer": [

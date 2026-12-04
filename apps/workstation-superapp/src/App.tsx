@@ -14,6 +14,7 @@ import { DashboardNew as Dashboard } from './pages/DashboardNew';
 import { MyWork } from './pages/MyWork';
 import { MyWeek } from './pages/MyWeek';   // W1802 (M18; P5.8 clause 3) - held from the public (hold H07)
 import { Settings } from './pages/Settings';
+import { Pricing } from './pages/Pricing';                 // W1785 (M34) - the terms from the backend
 // Organism · Heartbeat · Cognition consolidated into one tabbed OrganismHub (§8 living organism).
 import { OrganismHub } from './pages/organism/OrganismHub';
 
@@ -272,6 +273,7 @@ function App() {
           <Route path="/sole-trader" element={<SoleTrader />} />
           <Route path="/landing"    element={<Navigate to="/" replace />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/pricing" element={<Pricing />} />
           <Route path="/login"    element={<Login />} />
           <Route path="/set-password" element={<SetPassword />} />
 

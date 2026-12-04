@@ -136417,7 +136417,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  (the reference form, the renderer, the gate that blocks and logs), held as a gate
     #  CHANGED ON PURPOSE (W1905, P6.3, round 1905, 2026-12-04): H35, a named author's lessons and
     #  their explanations (the published version, the explanation requests), built and held as a gate
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 36)], list(rows)
+    #  CHANGED ON PURPOSE (W1784, merged round M34, round 1784, 2026-12-04): H36, the commercial terms stated from the
+    #  backend: the pricing page, the estimator and an entity's month of AI usage (W1784, W1785)
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 37)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -153315,7 +153317,10 @@ _W1781_V1_PIN = "sha256:34507f21d9f47e21ed616d680a132342277df43ce19f30919b388a6c
 #  CHANGED ON PURPOSE (W1782, merged round M30, round 1782, 2026-11-30): v2-free-build-flat-operate's digest as entered
 #  (model C, proposed), pinned beside v1's; price_catalogue.PINS holds the same, so the loader refuses it
 #  edited in place (review 2 of M26). A round that must move it (W1786 puts v2 in force) moves it here.
-_W1783_V2_PIN = "sha256:98b197d1965f2438c1c7398b28056855dbdf491155b3b5fd229847dfb3580dc2"
+#  CHANGED ON PURPOSE (W1784, merged round M34, round 1784, 2026-12-04): v2 carries the fair-use allowance (W1784 enters
+#  it, as W1783's notes said it must); v2 is proposed, so no entity is under it and no record names the
+#  old digest; price_catalogue.PINS moves with it.
+_W1783_V2_PIN = "sha256:c57cbefafd47b26d1140acf2d23e63a31e2f730e96fef66436fe9e91822e9b65"
 
 
 def _w1781_variant(tmp_path, name, change, redigest=True, raw=None):
@@ -157312,3 +157317,422 @@ def test_w1905_a_lesson_or_explanation_reaches_a_learner_only_through_a_scholar_
     r = client.get(f"/api/v1/qep/authored-lessons/{lid}", headers=H["la"])
     assert (r.json()["lesson"]["version"], r.json()["lesson"]["author"]) == (2, st.FORMER_AUTHOR), r.text[:300]
     assert re.search(r"\bFU-\d+", (root / "agentic_core/religious_domain/authored_lessons/store.py").read_text()) is None
+
+
+#  W1784 (merged round M34): a test catalogue in tmp on which v2 (model C, with its allowance) is open to new entities
+def _w1784_catalogue(tmp_path, change=None):
+    import json
+    from agentic_core.economy import price_catalogue as _pc
+    doc = json.loads(_pc.PATH.read_text(encoding="utf-8"))
+    v1, v2 = doc["versions"][0], doc["versions"][1]
+    v2.update(status="operative", effective_from="2026-01-01")
+    v1["closed_to_new_entities_from"] = "2026-01-01"
+    if change:
+        change(doc)
+    for v in doc["versions"]:
+        v["digest"] = _pc.digest(v)
+    p = tmp_path / "w1784_catalogue.json"
+    p.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    return p
+
+
+def _w1784_stand_in(monkeypatch, tokens=(30000, 20000)):
+    """The external switch on in this process only (model_resource.external_allowed replaced; AI_ALLOW_EXTERNAL is never
+    set), a stand-in provider that records every call and reports made-up usage, the local model off."""
+    import importlib
+    import sys
+    import types
+    from agentic_core.ai import gateway as _g
+    from agentic_core.organism.self_healing import self_healer as _sh
+    _o = importlib.import_module("agentic_core.ai.native.orchestrator")
+    _mr = importlib.import_module("agentic_core.ai.native.model_resource")
+    sent = []
+
+    class _Messages:
+        async def create(self, **kw):
+            sent.append("query")
+            return types.SimpleNamespace(content=[types.SimpleNamespace(text="w1784 stand-in reply.")],
+                                         usage=types.SimpleNamespace(input_tokens=tokens[0], output_tokens=tokens[1]))
+
+    class _Anthropic:
+        def __init__(self, api_key=None, **_k):
+            self.messages = _Messages()
+    fa = types.ModuleType("anthropic")
+    fa.AsyncAnthropic = _Anthropic
+    monkeypatch.setitem(sys.modules, "anthropic", fa)
+    switch = {"on": True}
+    monkeypatch.setattr(_mr, "external_allowed", lambda: switch["on"])      # read, never set
+    monkeypatch.setenv("AI_DISABLE_LOCAL", "1")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "w1784-placeholder-not-a-key")
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.setenv("EXTERNAL_MAX_CALLS_PER_HOUR", "1000")
+    monkeypatch.setattr(_o.NativeOrchestrator, "_external_calls", [])
+    monkeypatch.setattr(_o, "_reorder_by_health", lambda order: order)
+    monkeypatch.setattr(_o, "_breaker_open", lambda name: False)
+    monkeypatch.setattr(_o, "_FLOOR_RECORD_EVERY_S", 0.0)
+    monkeypatch.setattr(_sh, "is_open", lambda endpoint, *_a, **_k: False)
+    monkeypatch.setattr(_sh, "record_failure", lambda endpoint, *_a, **_k: None)
+    monkeypatch.setattr(_sh, "record_success", lambda endpoint, *_a, **_k: None)
+    monkeypatch.setattr(_g.gateway, "anthropic_key", "w1784-placeholder-not-a-key")
+    monkeypatch.setattr(_g.gateway, "openai_key", None)
+    return sent, switch
+
+
+def test_w1784_an_entitys_model_work_is_tallied_by_month_and_past_its_allowance_its_own_work_runs_on_the_floor(
+        client, monkeypatch, tmp_path):
+    """W1784 (P5.2, P3.32; FU-1975, FU-1978). The external switch on in this process only, a stand-in provider, a test
+    catalogue on which v2 (model C, with its allowance) is open to new entities, made-up founders. Held:
+    L1 a stand-in external run for entity A under owner X adds to X/A/month/class at the class's price (the dearest
+       listed class: no model is classed); a floor run adds a zero-cost call; a Domain and a QEP call add nothing; the
+       prices are exactly the verified reading's (review 1: $4/$20 and the fast mode's $8/$40 a million tokens, read on
+       2026-12-04, its row in the register of sources), no other figure; a run nested in another is counted once;
+       (review 2) a catalogue refused for its allowance names no figure that gives the operating price;
+    L2 23:59:59Z on 31 January and 00:00:00Z on 1 February go to different months, whatever the process's time zone;
+    L3 A over its limit: its next own call, on the query and the stream path, is kept on the platform with the
+       sentence, nothing sent; B's call still goes out; nothing is charged;
+    L4 a v1 entity over any figure is never routed by the ceiling; a Domain call for A is never routed; with the switch
+       off the ceiling reads nothing;
+    L5 an unreadable tally: A's call kept on the platform, the answer says the tally could not be read; the store is
+       kept byte for byte (never written over) and read NOT READ, never 0;
+    L5b (review 2) an external call whose server reported no count is priced at a bound (the most output a call asks
+       for at the dearest verified output rate), never 0, so calls that all come back uncounted reach the ceiling;
+    L6 a birth and a division for A over its limit complete: the gateway's call answers (on the platform's own model),
+       the establishment route answers 200 and a division's proposal is refused on nothing of the ceiling's;
+    L7 GET /api/v1/pricing/usage/{A} answers its founder with the month's tally and the limit, read whole; another
+       account, an administrator's included, as for an id naming none; a public account is held 423; (review 1) the
+       limit is said unruled, and the founder is told neither the share, the offer nor the rate under it (with the
+       limit they give the operating price), in the usage read or the terms; an administrator is, each labelled;
+    and the census: every Domain router's and QEP module's agent is a free call; usage.py writes its store only whole
+    (atomic_write_json), holds no float; its register entry, eraser and the hold's row."""
+    import ast
+    import asyncio
+    import json
+    import os
+    import pathlib
+    import re
+    import time
+    from datetime import datetime, timezone
+    from agentic_core import holds
+    from agentic_core import retention as _rt
+    from agentic_core.ai import data_class as _dc
+    from agentic_core.ai import gateway as _g
+    from agentic_core.api import operational_excellence as _oe
+    from agentic_core.api import pricing as _pr
+    from agentic_core.economy import living_vsbs as _lv
+    from agentic_core.economy import price_catalogue as _pc
+    from agentic_core.economy import usage as _u
+    from agentic_core.economy import turnover as _tv
+    from agentic_core.taxonomy import DOMAINS
+    root = pathlib.Path(__file__).resolve().parents[1]
+    store = tmp_path / "w1784_tally.json"
+    monkeypatch.setattr(_u, "_path", lambda: store)
+    sent, switch = _w1784_stand_in(monkeypatch)
+    cat = _w1784_catalogue(tmp_path)
+    _w1782_roster_put("vsb-w1784-c", {"vsb_id": "vsb-w1784-c", "name": "W1784 C", "entity_type": "ltd",
+                                      "owner": "w1784-y", "registered_at": "2026-03-01T00:00:00Z"})   # v1: no stamp
+    monkeypatch.setattr(_pc, "PATH", cat)
+    for v in ("a", "b"):
+        _lv.register(f"vsb-w1784-{v}", name=f"W1784 {v}", entity_type="ltd", owner="w1784-x")
+    terms = {v: _pc.terms_of(f"vsb-w1784-{v}")["version"] for v in "abc"}
+    assert terms == {"a": "v2-free-build-flat-operate", "b": "v2-free-build-flat-operate", "c": "v1-ruled-2026"}, terms
+    lim = _pc.allowance(_pc.version("v2-free-build-flat-operate"))["limit_micro_usd"]
+    assert lim == 3120000 and _pc.allowance(_pc.version("v1-ruled-2026")) is None
+    month = _u.month_of()
+
+    def run(vid, agent="w1784_own_work", owner="w1784-x", stream=False):
+        async def _go():
+            with _oe.run_span("deliverable"):
+                with _u.entity_work(vid), _dc.declared("person_entered"):
+                    if stream:
+                        r = [ev async for ev in _g.gateway.stream_meta("w1784: name one risk", agent=agent)][-1]
+                    else:
+                        r = await _g.gateway.query_meta("w1784: name one risk", agent=agent)
+                _oe.record_outcome("deliverable", "deliverable:w1784", served_by=r["served_by"],
+                                   is_external=r["is_external"], duration_ms=3, owner_id=owner, vsb_id=vid)
+            return r
+        return asyncio.run(_go())
+
+    #  L1. the tally: the class's price, a floor run at zero, a Domain and a QEP call nothing, a nest counted once
+    r1 = run("vsb-w1784-a")
+    assert (r1["served_by"], r1["is_external"], "usage_ceiling" in r1) == ("anthropic", True, False), r1
+    doc = json.loads(store.read_text(encoding="utf-8"))
+    cell = doc["owners"]["w1784-x"]["vsb-w1784-a"][month]["fast"]
+    assert cell == {"calls": 1, "external_calls": 1, "tokens": 50000, "micro_usd": 2000000, "uncounted": 0}, cell
+    prices = _pc.model_prices()
+    assert prices["read_on"] == "2026-12-04" and prices["source"] == "provider-model-prices-verified" and \
+        prices["digest"] == _pc.PRICES_PIN and prices["confidence"] == "CONFIRMED"
+    #  review 1 of M34: the verified reading's figures and no other (S's API claims check, rows 2a and 2e)
+    assert {c: [(b["input_micro_usd"], b["output_micro_usd"]) for b in v["bands"]]
+            for c, v in prices["classes"].items()} == {"standard": [(4000000, 20000000)],
+                                                        "fast": [(8000000, 40000000)]}, prices["classes"]
+    src_rows = {r["id"]: r for r in json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))["rows"]}
+    vr = src_rows[prices["source"]]
+    assert (vr["read_on"], vr["page"], vr["status"]) == ("2026-12-04", src_rows["provider-model-prices"]["page"],
+                                                         "current") and "$4 / $20" in vr["says"] and \
+        "$8 / $40" in vr["says"], vr
+    assert (_pc.price_run("standard", 1000, prices)["micro_usd"], _pc.price_run("fast", 1000, prices)["micro_usd"],
+            _pc.price_run(None, 1000, prices)["model_class"], _pc.price_run(None, 1, prices)["micro_usd"]) == (
+        20000, 40000, "fast", 40)
+    #  review 1 of M34: the allowance's share and rate are each labelled as no ruling, or the file is refused
+    for key, said, word in (("share_is", "a share the Owner ruled", "UNRULED"), ("usd_per_gbp_is", "read", "ASSUMED")):
+        bad = json.loads(cat.read_text(encoding="utf-8"))
+        bad["versions"][1]["allowances"]["external_model_work"][key] = said
+        assert any(word in f for f in _pc.validate(bad)), (key, _pc.validate(bad))
+    #  review 2 of M34: a refusal is served whole (CatalogueRefused.said(), the public generation price's 503 among
+    #  them), so an operating price edited without its limit is refused naming no figure that gives that price
+    bad = json.loads(cat.read_text(encoding="utf-8"))
+    al_bad = bad["versions"][1]["allowances"]["external_model_work"]
+    al_bad["share"] = "0.25"
+    for o in bad["versions"][1]["operation"]["offers"]:
+        o["price_pence"] += 300 if o["id"] == "operate_monthly" else 0
+    said = " ".join(f for f in _pc.validate(bad) if "allowance" in f)
+    assert "allowance's limit" in said and "do not state its share" in said and not re.search(
+        r"\b1[05]00\b|0\.2[05]\b|\b1\.30\b|\b3120000\b|\b4875000\b|pence", said), said
+    switch["on"] = False
+    rf = run("vsb-w1784-a")
+    switch["on"] = True
+    assert rf["served_by"] == "native"
+    floor = json.loads(store.read_text(encoding="utf-8"))["owners"]["w1784-x"]["vsb-w1784-a"][month]["floor"]
+    assert floor["micro_usd"] == 0 and floor["calls"] == 1 and floor["external_calls"] == 0, floor
+    before = store.read_bytes()
+    for free in ("law_analyst", "qep_translator", "tajweed_lesson"):
+        assert run("vsb-w1784-a", agent=free)["served_by"] == "anthropic"
+    assert store.read_bytes() == before, "a Domain or QEP call was counted"
+    assert len(sent) == 4
+
+    #  L2. the month is the UTC month, whatever the process's own time zone
+    jan = datetime(2027, 1, 31, 23, 59, 59, tzinfo=timezone.utc).timestamp()
+    feb = datetime(2027, 2, 1, 0, 0, 0, tzinfo=timezone.utc).timestamp()
+    monkeypatch.setenv("TZ", "Pacific/Kiritimati")
+    time.tzset()
+    try:
+        assert (_u.month_of(jan), _u.month_of(feb)) == ("2027-01", "2027-02")
+        _u.add("w1784-x", "vsb-w1784-l2", [{"served_by": "anthropic", "is_external": True, "tokens": 10, "entity": None,
+                                            "at": t} for t in (jan, feb)])
+    finally:
+        monkeypatch.delenv("TZ")
+        time.tzset()
+    l2 = json.loads(store.read_text(encoding="utf-8"))["owners"]["w1784-x"]["vsb-w1784-l2"]
+    assert sorted(l2) == ["2027-01", "2027-02"], l2
+
+    #  L3. A over its limit: kept on the platform, with the sentence, on both paths; B goes out
+    run("vsb-w1784-a")
+    assert _u.entity_month("vsb-w1784-a", month)["micro_usd"] == 4000000 >= lim
+    n = len(sent)
+    r3 = run("vsb-w1784-a")
+    want = _u.USED.format(month=month)
+    assert r3["served_by"] == "native" and r3["usage_ceiling"]["why"] == want and len(sent) == n, r3.get("usage_ceiling")
+    assert want.endswith("nothing is charged") and "until the month ends" in want
+    s3 = run("vsb-w1784-a", stream=True)
+    assert s3["served_by"] == "native" and s3["usage_ceiling"]["why"] == want and len(sent) == n, s3.get("usage_ceiling")
+    assert any(want in c["why"] for c in s3["data_class"]["checks"]), s3["data_class"]
+    assert run("vsb-w1784-b")["served_by"] == "anthropic" and len(sent) == n + 1
+
+    #  L4. never v1, never a Domain call, nothing read with the switch off
+    _u.add("w1784-y", "vsb-w1784-c", [{"served_by": "anthropic", "is_external": True, "tokens": 10 ** 6,
+                                       "entity": None, "at": time.time()}] * 3)
+    assert _u.entity_month("vsb-w1784-c", month)["micro_usd"] > lim
+    assert run("vsb-w1784-c", owner="w1784-y")["served_by"] == "anthropic"
+    assert run("vsb-w1784-a", agent="employment_cv")["served_by"] == "anthropic"
+    switch["on"] = False
+    with _u.entity_work("vsb-w1784-a"):
+        assert _u.ceiling("w1784_own_work") is None
+
+    switch["on"] = True
+    #  L5. an unreadable tally: kept on the platform, said; the store kept as found, NOT READ, never 0
+    store.write_text('{"schema": "workstation.model_usage_tally/1", "owners": {"x": [', encoding="utf-8")
+    raw = store.read_bytes()
+    n = len(sent)
+    r5 = run("vsb-w1784-b")
+    assert r5["served_by"] == "native" and r5["usage_ceiling"]["why"] == _u.UNREAD.format(month=month), r5
+    assert r5["usage_ceiling"]["tally"] == "not read" and len(sent) == n and store.read_bytes() == raw
+    u5 = _u.usage_of("vsb-w1784-b")
+    assert u5["tally"] == "not read" and "not read as 0" in u5["tally_says"], u5
+    store.write_text(json.dumps({"schema": _u.SCHEMA, "owners": {}}), encoding="utf-8")
+    #  L5b (review 2 of M34, decision 3): an external attempt whose server reported no count (a timeout, an error, a
+    #  cancelled stream) is priced at a bound, never 0, through the producer: such calls reach the ceiling
+    monkeypatch.delenv("GATEWAY_MAX_TOKENS", raising=False)
+    bound = _pc.price_run(None, _u.uncounted_bound(), prices)["micro_usd"]
+    assert (_u.uncounted_bound(), bound) == (4096, 163840)
+    for _ in range(20):
+        _oe.record_outcome("model_attempt", "model:anthropic", served_by="anthropic", is_external=True,
+                           duration_ms=30000, success=False, tokens=None, owner_id="w1784-x", vsb_id="vsb-w1784-b")
+    ub = json.loads(store.read_text(encoding="utf-8"))["owners"]["w1784-x"]["vsb-w1784-b"][month]["fast"]
+    assert ub == {"calls": 20, "external_calls": 20, "tokens": 0, "micro_usd": 20 * bound, "uncounted": 20}, ub
+    with _u.entity_work("vsb-w1784-b"):
+        assert (_u.ceiling("w1784_own_work") or {}).get("why") == _u.USED.format(month=month)
+    assert "priced at a bound" in _u.usage_of("vsb-w1784-b")["tally_says"]
+    store.write_text(json.dumps({"schema": _u.SCHEMA, "owners": {}}), encoding="utf-8")
+
+    #  L6. a birth and a division complete, over the limit
+    _u.add("w1784-x", "vsb-w1784-a", [{"served_by": "anthropic", "is_external": True, "tokens": 10 ** 6,
+                                       "entity": None, "at": time.time()}])
+    with _u.entity_work("vsb-w1784-a"):
+        assert _u.ceiling("genesis_establish")["why"] == want
+    r6 = run("vsb-w1784-a", agent="genesis_establish")
+    assert r6["served_by"] == "native" and str(r6["output"]).strip() and not r6.get("refused"), r6
+    e = client.post("/api/v1/genesis/establish", json={"problem": "W1784 a village bakery", "name": "W1784 Bakery",
+                                                       "domain": "enterprise", "ship_output": False})
+    assert e.status_code == 200, e.text[:300]
+    div = asyncio.run(_tv.propose_mitosis("vsb-w1784-a", "W1784 child", 1.0, "w1784 probe", "w1784"))
+    assert not re.search(r"(?i)allowance|ceiling|usage", json.dumps(div)), div
+
+    #  L7. the usage read: the founder's own entity only, held from the public, read whole
+    switch["on"] = False
+    full, run_, sign_in = _m12_people(client, monkeypatch, tmp_path, "w1784s", ("a", "b", "c"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    H = {k: sign_in(k) for k in ("a", "b", "c", "adm")}
+    review = {full["a"], full["b"], full["adm"]}
+    real_open = holds.is_open
+    monkeypatch.setattr(holds, "is_open", lambda hid, u: (hid == _pr.HOLD_ID_1784 and isinstance(u, dict)
+                                                          and u.get("username") in review) or real_open(hid, u))
+    va = _w1782_establish(client, "w1784-a", headers=H["a"])
+    _u.add(full["a"], va, [{"served_by": "anthropic", "is_external": True, "tokens": 1000, "entity": None,
+                            "at": time.time()}])
+    r7 = client.get(f"/api/v1/pricing/usage/{va}", headers=H["a"])
+    assert r7.status_code == 200, r7.text[:300]
+    body = r7.json()
+    assert body["tally"]["micro_usd"] == 40000 and body["allowance"]["limit_micro_usd"] == lim, body
+    #  review 1 of M34: the limit said unruled; the share, the offer and the rate under it (which with the limit give
+    #  the operating price) are not told to the founder, in the usage read or in the terms; an administrator is told them
+    assert sorted(body["allowance"]) == ["limit_is", "limit_micro_usd", "never_counted", "past_the_limit"], body
+    assert "not ruled by the Owner" in body["said"] and "ASSUMED" in body["allowance_says"], body
+    tf = client.get("/api/v1/pricing/terms", headers=H["a"])
+    assert tf.status_code == 200 and [e["version"] for e in tf.json()["entities"]] == ["v2-free-build-flat-operate"]
+    for said in (r7.text, tf.text):
+        assert not re.search(r"operate_monthly|a fifth|\b1\.30\b|\b0\.20\b|20 ?%|usd_per_gbp", said), \
+            re.search(r"operate_monthly|a fifth|\b1\.30\b|\b0\.20\b|20 ?%|usd_per_gbp", said)
+    assert any("not ruled by the Owner" in m for m in tf.json()["entities"][0]["means"]), tf.json()["entities"]
+    ad = _u.usage_of(va, admin=True)["allowance"]
+    assert (ad["share_in_words"], ad["usd_per_gbp"], ad["share_is"][:7], ad["usd_per_gbp_is"][:7]) == (
+        "a fifth", "1.30", "UNRULED", "ASSUMED"), ad
+    assert (body["charged_now"], body["this_answer_charges"], body["month"]) == (False, False, month)
+    text = json.dumps(body)
+    assert '"charged_now": true' not in text and "w1784-x" not in text and full["a"] not in text, text[:300]
+    for who in ("b", "adm"):
+        theirs = client.get(f"/api/v1/pricing/usage/{va}", headers=H[who])
+        none = client.get("/api/v1/pricing/usage/w1784-no-such-entity", headers=H[who])
+        assert theirs.status_code == none.status_code == 404
+        assert theirs.json()["detail"].replace(va, "X") == none.json()["detail"].replace("w1784-no-such-entity", "X")
+    vc = _w1782_establish(client, "w1784-c", headers=H["c"])
+    held = client.get(f"/api/v1/pricing/usage/{vc}", headers=H["c"])
+    assert held.status_code == 423 and held.json()["detail"] == _pr.HELD_1784
+    monkeypatch.delenv("AUTH_ENABLED")
+
+    #  the census: the free calls, the store's writes, no float; the register entry, the eraser, the hold's row
+    agents = set()
+    for rel in [f"agentic_core/api/{d}.py" for d in DOMAINS] + ["agentic_core/religious_domain/api.py"] + sorted(
+            p.relative_to(root).as_posix() for p in (root / "agentic_core/api").glob("qep_*.py")):
+        src = (root / rel).read_text(encoding="utf-8")
+        agents |= set(re.findall(r'ai_text\([a-z_]+, "([a-z_]+)"', src))
+        agents |= {a for a in re.findall(r'agent="([a-z_]+)"', src) if not a.startswith("assistant")}
+    assert len(agents) >= 25 and not [a for a in agents if not _u.free_call(a)], sorted(
+        a for a in agents if not _u.free_call(a))
+    usrc = (root / "agentic_core/economy/usage.py").read_text(encoding="utf-8")
+    tree = ast.parse(usrc)
+    assert not [c for c in ast.walk(tree) if isinstance(c, ast.Constant) and isinstance(c.value, float)]
+    assert "atomic_write_json(_path(), doc)" in usrc and not re.search(r"open\([^)]*['\"]w|write_text|json\.dump\(",
+                                                                        usrc)
+    reg = json.loads((root / "docs/RETENTION_REGISTER.json").read_text(encoding="utf-8"))
+    entry = [s for s in reg["stores"] if s.get("store") == _u.STORE]
+    assert len(entry) == 1 and entry[0]["writer"] == ["agentic_core/economy/usage.py:_path"], entry
+    assert _u.STORE in _rt.ERASERS
+    _u.add("w1784-erase-me", "vsb-w1784-a", [{"served_by": "anthropic", "is_external": True, "tokens": 10,
+                                              "entity": None, "at": time.time()}])
+    assert _rt.ERASERS[_u.STORE][2]("w1784-erase-me", {}) == 1
+    after = json.loads(store.read_text(encoding="utf-8"))["owners"]
+    assert "w1784-erase-me" not in after and after[_u.ERASED]["vsb-w1784-a"][month]["fast"]["micro_usd"] == 400
+    hr = [r for r in json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))["holds"]
+          if r.get("what") == _pr.HOLD_WHAT_1784]
+    assert [r["id"] for r in hr] == [_pr.HOLD_ID_1784] and hr[0]["opens_for_review_accounts"] is True, hr
+    assert os.environ.get("AI_ALLOW_EXTERNAL", "false") != "true" and os.environ.get("REAL_MONEY_ENABLED") is None
+
+
+def test_w1785_every_commercial_term_is_the_servers_text_and_the_operating_price_is_an_administrators_only(
+        client, monkeypatch, tmp_path):
+    """W1785 (P5.2; FU-1976). Sign-in on (monkeypatch), an administrator and made-up founders. Held:
+    L1 /pricing/terms for the founder: QEP and the six Domains by name, free, in the server's words; their entity's
+       terms and what they mean; no operating figure anywhere in the answer, read whole;
+    L2 the same for the administrator: the operating offer, "a hypothesis under test: not offered and not charged";
+    L3 /pricing/would-bill: the administrator sees every figure HYPOTHETICAL (a count times the catalogue's price); the
+       founder 403 with no figure;
+    L4 /pricing/estimate: no operating figure for the founder; with it, labelled, for the administrator; a public
+       account is held 423 on every one;
+    L5 the pages (vitest, one file at a time, outside this test): this test holds that each is there with its capture;
+    L6 census: the pricing page types no currency amount, price word or "free" outside a server field (a bounded scan
+       of its string literals and JSX text), and App.tsx defines /pricing once."""
+    import json
+    import pathlib
+    import re
+    from agentic_core import holds
+    from agentic_core.api import pricing as _pr
+    from agentic_core.taxonomy import DOMAINS
+    root = pathlib.Path(__file__).resolve().parents[1]
+    full, run_, sign_in = _m12_people(client, monkeypatch, tmp_path, "w1785s", ("a", "c"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    H = {k: sign_in(k) for k in ("a", "c", "adm")}
+    review = {full["a"], full["adm"]}
+    real_open = holds.is_open
+    monkeypatch.setattr(holds, "is_open", lambda hid, u: (hid == _pr.HOLD_ID_1784 and isinstance(u, dict)
+                                                          and u.get("username") in review) or real_open(hid, u))
+    va = _w1782_establish(client, "w1785-a", headers=H["a"])
+    operating = re.compile(r"operate_monthly|operate_yearly|pounds a (month|year)|\b1200\b|\b12000\b")
+
+    #  L1. the founder: the free list by name, their own terms, no operating figure
+    t = client.get("/api/v1/pricing/terms", headers=H["a"])
+    assert t.status_code == 200, t.text[:300]
+    T = t.json()
+    assert T["free_always"]["qep"] == {"name": _pr.QEP_NAME, "free": True, "said": T["free_always"]["qep"]["said"]}
+    assert [d["name"] for d in T["free_always"]["domains"]] == list(DOMAINS) and len(DOMAINS) == 6
+    assert all(d["free"] is True and d["said"].startswith("free always") for d in T["free_always"]["domains"])
+    assert [e["vsb_id"] for e in T["entities"]] == [va] and T["entities"][0]["version"] == "v1-ruled-2026", T["entities"]
+    assert T["operating_offer"] is None and "administrators only" in T["operating_offer_says"]
+    assert not operating.search(t.text), operating.search(t.text)
+    assert (T["charged_now"], T["this_answer_charges"]) == (False, False) and len(
+        T["conditions_before_any_charge"]) == 5
+    assert "nothing is charged" in T["nothing_is_charged"]
+
+    #  L2. the administrator: the operating offer, labelled
+    ta = client.get("/api/v1/pricing/terms", headers=H["adm"]).json()
+    off = ta["operating_offer"]
+    assert off["shown_as"] == "a hypothesis under test: " + _pr.NOT_OFFERED and "not offered and not charged" in \
+        off["shown_as"]
+    assert [(o["offer"], o["amount_pence"], o["charged_now"]) for o in off["offers"]] == [
+        ("operate_monthly", 1200, False), ("operate_yearly", 12000, False)], off["offers"]
+
+    #  L3. would-bill: HYPOTHETICAL for the administrator, refused to the founder
+    wb = client.get("/api/v1/pricing/would-bill", headers=H["adm"])
+    assert wb.status_code == 200, wb.text[:300]
+    W = wb.json()
+    assert W["label"] == _pr.HYPOTHETICAL and W["says"].startswith("HYPOTHETICAL") and W["arithmetic"].startswith(
+        "HYPOTHETICAL") and W["entities"] and all(r["label"] == "HYPOTHETICAL" for r in W["entities"]), W
+    assert W["would_bill_total_pence"] == W["billable_count"] * W["price_pence"] and W["charged_now"] is False
+    assert "forecast" in W["says"] and not [k for k in W if "forecast" in k and k != "says"]
+    fb = client.get("/api/v1/pricing/would-bill", headers=H["a"])
+    assert fb.status_code == 403 and not operating.search(fb.text) and "HYPOTHETICAL" not in fb.text
+
+    #  L4. the estimator
+    es = client.get("/api/v1/pricing/estimate", headers=H["a"], params={"commercial": "false", "distributing": "false"})
+    assert es.status_code == 200 and es.json()["operating_offer"] is None and not operating.search(es.text), es.text[:300]
+    assert es.json()["generation"]["waived"] is True and es.json()["charged_now"] is False
+    ea = client.get("/api/v1/pricing/estimate", headers=H["adm"]).json()
+    assert ea["operating_offer"]["shown_as"].startswith("a hypothesis under test") and ea["generation"]["waived"] is False
+    for path in ("/api/v1/pricing/terms", "/api/v1/pricing/estimate"):
+        held = client.get(path, headers=H["c"])
+        assert held.status_code == 423 and held.json()["detail"] == _pr.HELD_1784, (path, held.text[:200])
+    monkeypatch.delenv("AUTH_ENABLED")
+
+    #  L5 and L6. the page, its rendered test and capture; nothing typed; one route
+    src = root / "apps/workstation-superapp/src"
+    page = (src / "pages/Pricing.tsx").read_text(encoding="utf-8")
+    assert (src / "pages/Pricing.test.tsx").is_file() and (src / "pages/Pricing.fixture.json").is_file()
+    idx = json.loads((root / "scripts/round_tools/captures/INDEX.json").read_text(encoding="utf-8"))
+    assert "Pricing.fixture.json" in json.dumps(idx), "the page's capture is not in the captures INDEX"
+    typed = re.compile(r"(?i)£|€|\$\s?[0-9]|\b[0-9]+\s*(pence|pounds?|p)\b|\bfree\b|\bpounds?\b|\bpence\b|"
+                       r"hypothetical|not offered|not charged|nothing is charged|\bvat\b")
+    page = re.sub(r'data-testid="[a-z0-9-]+"', "", page)       # a test id names an element; it is not drawn
+    texts = re.findall(r"'([^'\n]*)'|\"([^\"\n]*)\"|`([^`]*)`", page) + [(x,) for x in re.findall(r">([^<>{}]+)<", page)]
+    found = [s for tup in texts for s in tup if s and typed.search(s)]
+    assert not found, ("the pricing page types a price, an amount or a term the server says", found[:5])
+    app = (src / "App.tsx").read_text(encoding="utf-8")
+    assert len(re.findall(r'<Route path="/pricing"', app)) == 1, "App.tsx does not define /pricing once"

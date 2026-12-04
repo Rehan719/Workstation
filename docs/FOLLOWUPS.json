@@ -30365,11 +30365,15 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1784",
       "note": "",
       "slot_source": "P5.2: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1630 (W1500)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No per-entity monthly figure of model work exists, so no allowance can be computed\". Built in W1784 (merged round M34, with W1785; 2026-12-04; the brief W1784). operational_excellence.record_outcome, the one producer, hands every model attempt it records to agentic_core/economy/usage.py, beside the work budget's spend and under the same nest rule (W847: counted once, where the outermost run spends); usage.add writes, under the tally store's lock, owners[owner][entity][YYYY-MM UTC][model class] = calls, external calls, tokens, micro-units of a US dollar and uncounted calls. External attempts are priced at the catalogue's model_prices (the provider's per-token prices as verified at its page on 2026-12-04, by class, pinned: review 1 of M34 took only the verified figures, so the small model's two bands of the earlier reading are not priced, and no run is classed small), at the dearest listed class (no model is classed) and at the output rate for a tokens-only total, each an upper bound and said; an external attempt whose server reported no count (a timeout, an error, a cancellation) at a bound, the most output a call asks for at the dearest verified output rate, never 0 (review 2 of M34); the floor and a local model at zero; a Domain or QEP call adds nothing; an unreadable tally reads not read, never 0, and is kept as found. The store has its retention entry, eraser and export. Held by test_w1784_an_entitys_model_work_is_tallied_by_month_and_past_its_allowance_its_own_work_runs_on_the_floor (L1 the class's price, a floor run at zero, Domain and QEP calls nothing; L2 the UTC month whatever the time zone; L5 the unreadable tally kept and read NOT READ; L5b a call with no count priced at a bound; L7 the usage read answered whole).",
+      "closed_on": "2026-12-04"
     },
     {
       "id": "FU-1976",
@@ -30385,11 +30389,15 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1784",
       "note": "",
       "slot_source": "P5.2: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1631, W1632, W1637 (W1500)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No surface states the commercial terms from the backend\". Built in W1784 (merged round M34; 2026-12-04; the brief W1785). GET /api/v1/pricing/terms (QEP and every Domain by name, free, in the server's words; the caller's entities' terms and what each means; nothing is charged and the five gates; the operating offer for an administrator only, \"a hypothesis under test: not offered and not charged\"), GET /api/v1/pricing/estimate (the same rule for an operating figure) and GET /api/v1/pricing/would-bill (administrators only, every figure HYPOTHETICAL, a count times the catalogue's price, no forecast), held from the public; pages/Pricing.tsx at /pricing draws each answer and types no amount, price word or \"free\", with each entity's month of AI work against its allowance. The Cockpit's own panel and the Genesis panel's free list are a found row of this round, batched into the decision pages' round. Held by test_w1785_every_commercial_term_is_the_servers_text_and_the_operating_price_is_an_administrators_only (the founder's and the administrator's answers read whole; the page's census) and pages/Pricing.test.tsx.",
+      "closed_on": "2026-12-04"
     },
     {
       "id": "FU-1977",
@@ -30426,11 +30434,15 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P3.32",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1784",
       "note": "",
       "slot_source": "P3.32: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1635 (W1500)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No fair-use ceiling exists for an entity's external model work\". Built in W1784 (merged round M34, with W1785; 2026-12-04; the brief W1784). v2 (model C) carries allowances.external_model_work (a fifth, labelled UNRULED, of the monthly offer at an ASSUMED 1.30 US dollars to the pound, counted at the pinned prices; R7 ties each figure to its words and requires both labels; an account is told the limit and that it is unruled, never the share, the offer or the rate under it, which with the limit give the operating price, an administrator's only); economy/usage.ceiling is the gateway's one check, on the query and the stream path, read only with the external switch on (read, never set): for a call made for an entity whose terms carry an allowance, at or over the month's limit, or with its tally or terms unread, the call is kept on the platform (data_class.kept_here) and the answer says why (\"this entity's included AI work for <month> (UTC) is used; its own work runs on the platform's own model until the month ends; nothing is charged\"); calls whose server reports no count reach it, each priced at a bound (review 2 of M34). A Domain or QEP call, a v1 entity and a call for no entity are never routed by it; nothing is refused, billed or charged; a birth and a division complete. Held by test_w1784_an_entitys_model_work_is_tallied_by_month_and_past_its_allowance_its_own_work_runs_on_the_floor (L3 A kept, B out, both paths; L4 v1 and a Domain call never routed; L5 an unreadable tally kept on the platform; L5b uncounted calls reach the limit; L6 a birth and a division complete).",
+      "closed_on": "2026-12-04"
     },
     {
       "id": "FU-1979",
@@ -34713,6 +34725,50 @@
       "because_means": "the work this row asked for was done in this round, not found already done",
       "close_note": "Its title: \"An explanation of a lesson's passage cannot be requested by a learner or shown only in the exact text a scholar approved\". Built in W1905 (vision round, P6.3 clauses 1 and 6; 2026-12-04; the brief W1905). POST /api/v1/qep/authoring/lessons/{qep_lesson_id}/explanations takes an explanation of one of the lesson's passages from its named author, in English (Arabic script refused), and puts it to the scholars at explanation:<id>.<passage>:v<n>; a new text is a new version. POST /api/v1/qep/explanation-requests keeps a learner's request (the passage, when; who asked is the file's owner) in qep_explanation_requests/<key>.json only after their opt-in (409 before it and after a withdrawal), a review account's carrying the review mark; GET /api/v1/qep/explanation-requests and /explanation-requests/{explanation_request_id} say \"requested\" until a scholar on the roster, rostered for the lesson's track, approves an explanation of that verse in its exact text with the fingerprint of the text shown, then show that text with the scholar's name and date; another learner's id is answered as an unknown id. The learner's export carries the requests, their own delete and the account erasure remove them; an author sees the verses asked about as counts only. No model writes an explanation (religious_domain/authored_lessons/explanations.py; components/qep/ExplainRequest.tsx, rendered test qep/ExplainRequest.test.tsx). Held from the public under the lessons' hold (docs/HOLDS_REGISTER.json, found by its what), ON for the Owner's review accounts only, never for a child's account; drafts banded in a reviewer view under H09; held by test_w1905_a_lesson_or_explanation_reaches_a_learner_only_through_a_scholar_decision_binding_its_version.",
       "closed_on": "2026-12-04"
+    },
+    {
+      "id": "FU-2168",
+      "title": "The fair-use ceiling reads the entity a call is made for only where a caller marks it (a deliverable); the swarm, the composition and the cascade name their entity only when they record the run",
+      "why": "usage.ceiling reads the entity from usage.entity_work, which W1784 puts around a deliverable's call alone; a swarm run, a composition and a cascade tier name their entity only in record_outcome, after the call, so with the external switch on their calls are tallied to the entity but not routed by its ceiling. Nothing is charged either way; the switch is off",
+      "source": "W1784 (merged round M34, Pricing 3: usage tally and ceiling, terms on every surface; W1784, W1785)",
+      "found": "2026-12-04",
+      "files": [
+        "agentic_core/api/swarm.py",
+        "agentic_core/api/resource_fabric.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P3.32",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P3.32: the fair-use ceiling's reach (W1784, the ceiling's own round, merged round M34); it rides the admission row in the same files, which asks the same callers to name their entity",
+      "tier": 3
+    },
+    {
+      "id": "FU-2169",
+      "title": "The Cockpit draws no terms and usage panel and the Genesis panel no free list; the pricing page draws both from the server",
+      "why": "W1785's scope named the Cockpit's terms and usage panel and the Genesis panel's free list; W1784 (merged round M34) drew both on pages/Pricing.tsx from GET /api/v1/pricing/terms and /usage/{vsb_id}, and left VSBCockpit.tsx and GenerationPrice.tsx unchanged (their thirteen and one rendered tests read them as they are)",
+      "source": "W1784 (merged round M34, Pricing 3: usage tally and ceiling, terms on every surface; W1784, W1785)",
+      "found": "2026-12-04",
+      "files": [
+        "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx",
+        "apps/workstation-superapp/src/components/GenerationPrice.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.2: the commercial terms on every surface (W1785's brief, built in merged round M34)",
+      "tier": 3,
+      "batched_into": {
+        "round": "M46",
+        "file": "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx",
+        "by": "W1784",
+        "on": "2026-12-04"
+      }
     }
   ],
   "routes": [

@@ -9,11 +9,11 @@
   "overridden": 1,
   "scan_only_seen_claims": 339,
   "held_by_render": 4,
-  "pages": 193,
-  "rendered_test_files": 224,
-  "testids_declared": 1893,
-  "testids_exercised": 1187,
-  "testids_not_exercised": 706,
+  "pages": 194,
+  "rendered_test_files": 225,
+  "testids_declared": 1924,
+  "testids_exercised": 1209,
+  "testids_not_exercised": 715,
   "testid_templates": 104,
   "testid_templates_exercised": 56
  },
@@ -1190,6 +1190,16 @@
    "rendered_tests": 2,
    "testids": 17,
    "testids_exercised": 8
+  },
+  "apps/workstation-superapp/src/pages/Pricing.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 31,
+   "testids_exercised": 22
   },
   "apps/workstation-superapp/src/pages/SetPassword.tsx": {
    "tests": 1,
@@ -22422,6 +22432,267 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/law/PremisesPanel.test.tsx"
+   ]
+  },
+  "pricing-entities": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "pricing-entities-says": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Pricing.test.tsx"
+   ]
+  },
+  "pricing-entity": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "pricing-entity-means": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Pricing.test.tsx"
+   ]
+  },
+  "pricing-estimate-commercial": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Pricing.test.tsx"
+   ]
+  },
+  "pricing-estimate-distributing": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Pricing.test.tsx"
+   ]
+  },
+  "pricing-estimate-means": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "pricing-estimate-not-charged": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Pricing.test.tsx"
+   ]
+  },
+  "pricing-estimate-price": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Pricing.test.tsx"
+   ]
+  },
+  "pricing-estimate-waived": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Pricing.test.tsx"
+   ]
+  },
+  "pricing-estimator": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "pricing-free-always": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Pricing.test.tsx"
+   ]
+  },
+  "pricing-free-item": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Pricing.test.tsx"
+   ]
+  },
+  "pricing-gate": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Pricing.test.tsx"
+   ]
+  },
+  "pricing-nothing-charged": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Pricing.test.tsx"
+   ]
+  },
+  "pricing-operating-offer": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Pricing.test.tsx"
+   ]
+  },
+  "pricing-operating-quote": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Pricing.test.tsx"
+   ]
+  },
+  "pricing-operating-shown-as": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Pricing.test.tsx"
+   ]
+  },
+  "pricing-operating-withheld": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Pricing.test.tsx"
+   ]
+  },
+  "pricing-page": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "pricing-terms-error": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Pricing.test.tsx"
+   ]
+  },
+  "pricing-usage": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "pricing-usage-allowance": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Pricing.test.tsx"
+   ]
+  },
+  "pricing-usage-said": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Pricing.test.tsx"
+   ]
+  },
+  "pricing-usage-tally": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "pricing-usage-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "pricing-would-bill": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Pricing.test.tsx"
+   ]
+  },
+  "pricing-would-bill-arithmetic": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "pricing-would-bill-label": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Pricing.test.tsx"
+   ]
+  },
+  "pricing-would-bill-row": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Pricing.test.tsx"
+   ]
+  },
+  "pricing-would-bill-says": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Pricing.test.tsx"
    ]
   },
   "profile-applied": {

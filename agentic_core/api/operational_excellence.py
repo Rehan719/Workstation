@@ -48,7 +48,8 @@ _RUN_SPAN: "contextvars.ContextVar[Optional[Dict[str, Any]]]" = contextvars.Cont
 def _span_new(kind: str) -> Dict[str, Any]:
     return {"id": f"span-{uuid.uuid4().hex[:8]}", "kind": kind, "parent": _open_span(_RUN_SPAN.get()),
             "recorded": False, "closed": False,
-            "held_seconds": 0.0, "held_tokens": None, "held_answers": 0, "owner_id": None, "vsb_id": None}
+            "held_seconds": 0.0, "held_tokens": None, "held_answers": 0, "owner_id": None, "vsb_id": None,
+            "held_usage": []}                    # W1784 - the model attempts inside, for the tally at the outermost
 
 
 def _open_span(sp: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
@@ -60,7 +61,7 @@ def _open_span(sp: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
 
 
 def _span_hold(sp: Dict[str, Any], seconds: float, tokens: Optional[int], owner_id, vsb_id,
-               answers: Optional[int] = None) -> None:
+               answers: Optional[int] = None, usage: Optional[List[Dict[str, Any]]] = None) -> None:
     """What an inner run did, held by the span around it rather than spent. `answers` is how many counted model
     answers `tokens` sums (one, unless a span handed up several)."""
     sp["held_seconds"] = round(float(sp.get("held_seconds") or 0.0) + max(0.0, float(seconds or 0.0)), 3)
@@ -69,18 +70,35 @@ def _span_hold(sp: Dict[str, Any], seconds: float, tokens: Optional[int], owner_
         sp["held_answers"] = int(sp.get("held_answers") or 0) + (int(answers) if answers else 1)
     if owner_id and not sp.get("owner_id"):
         sp["owner_id"], sp["vsb_id"] = owner_id, vsb_id
+    if usage:
+        sp.setdefault("held_usage", []).extend(usage)       # W1784 - counted once, where the nest spends
+
+
+def _tally1784(owner_id, vsb_id, usage: Optional[List[Dict[str, Any]]]) -> None:
+    """W1784 (P5.2; FU-1975) - THE TALLY, FED HERE AND NOWHERE ELSE: what the model attempts of a run cost, added to its
+    entity's month and class (economy/usage.py, under that store's lock), where the work budget is spent, so an
+    attempt is counted once. Never raises: accounting is not the work."""
+    if not usage:
+        return
+    try:
+        from agentic_core.economy import usage as _usage1784
+        _usage1784.add(owner_id, vsb_id, usage)
+    except Exception:                                    # noqa: BLE001 - accounting never breaks a run
+        pass
 
 
 def _span_close(sp: Dict[str, Any]) -> None:
     """The run that opened the span recorded nothing (it raised, or records no outcome of its kind): what its inner
     runs held is handed to the span around it, or spent here when there is none - never lost."""
-    if sp.get("recorded") or not (sp.get("held_seconds") or sp.get("held_tokens") is not None):
+    if sp.get("recorded") or not (sp.get("held_seconds") or sp.get("held_tokens") is not None
+                                  or sp.get("held_usage")):
         return
     _up = _open_span(sp.get("parent"))
     if _up is not None:
         _span_hold(_up, sp.get("held_seconds") or 0.0, sp.get("held_tokens"), sp.get("owner_id"), sp.get("vsb_id"),
-                   answers=sp.get("held_answers") or None)
+                   answers=sp.get("held_answers") or None, usage=sp.get("held_usage"))
         return
+    _tally1784(sp.get("owner_id"), sp.get("vsb_id"), sp.get("held_usage"))      # W1784
     try:
         from agentic_core.molecular import work_budget as _wb
         _wb.spend(seconds=float(sp.get("held_seconds") or 0.0), tokens=sp.get("held_tokens"),
@@ -240,6 +258,13 @@ def record_outcome(kind: str, resource: str, *, served_by: str = "native",
     try:
         if reported_by != "caller":
             from agentic_core.molecular import work_budget as _wb
+            #  W1784 (P5.2; FU-1975) - a model attempt is also a piece of the month's tally (its served_by, tokens and
+            #  instant; a Domain or QEP call none), held and added exactly where its seconds are spent
+            try:
+                from agentic_core.economy import usage as _usage1784
+                _u1784 = _usage1784.piece(kind, resource, served_by, is_external, tokens)
+            except Exception:                            # noqa: BLE001 - accounting never breaks a run
+                _u1784 = []
             #  W741 (S18.1) - `tokens` is what the serving model reported for THIS run, in the same spend as
             #  its seconds, so a counted run is one call and not two. None means nothing counted.
             #  S18.6 (W743) - and to the entity that ran it, so each entity has its own figure and the carrying
@@ -256,17 +281,20 @@ def record_outcome(kind: str, resource: str, *, served_by: str = "native",
                 _an = (1 if tokens is not None else 0) + int(_sp.get("held_answers") or 0)
                 _ow, _vs = (owner_id, vsb_id) if owner_id else (_sp["owner_id"], _sp["vsb_id"])
                 _up = _open_span(_sp["parent"])
+                _uu = list(_sp.get("held_usage") or []) + _u1784                # W1784
                 if _up is not None:
-                    _span_hold(_up, _secs, _tk, _ow, _vs, answers=_an or None)
+                    _span_hold(_up, _secs, _tk, _ow, _vs, answers=_an or None, usage=_uu)
                     _spend = f"held by the {_up['kind']} run around it, which spends the whole"
                 else:
                     _wb.spend(seconds=_secs, tokens=_tk, owner_id=_ow, vsb_id=_vs, answers=_an or None)
+                    _tally1784(_ow, _vs, _uu)                                     # W1784
                     _spend = "spent: the outermost run of its nest, its own duration covering what ran inside it"
             elif _sp is not None:
-                _span_hold(_sp, _secs, tokens, owner_id, vsb_id)
+                _span_hold(_sp, _secs, tokens, owner_id, vsb_id, usage=_u1784)
                 _spend = f"held by the {_sp['kind']} run around it, which spends the whole"
             else:
                 _wb.spend(seconds=_secs, tokens=tokens, owner_id=owner_id, vsb_id=vsb_id)
+                _tally1784(owner_id, vsb_id, _u1784)                              # W1784
                 _spend = "spent: no run around it"
     except Exception:                                    # noqa: BLE001
         pass

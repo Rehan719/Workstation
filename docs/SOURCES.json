@@ -2641,6 +2641,22 @@
    "not_read": "batch, fast-mode, long-context and regional prices beyond the table's two prompt-size rows; whether tax is added; the prices of any model the catalogue does not name by class"
   },
   {
+   "id": "provider-model-prices-verified",
+   "names": [
+    "the external model provider's published per-token prices, as verified"
+   ],
+   "kind": "a model provider's pricing page (for the usage ceiling, round W1784; review 1 of M34)",
+   "nation": [
+    "as served to the reading session"
+   ],
+   "status": "current",
+   "page": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "read_on": "2026-12-04",
+   "read_by": "the API claims check of 2026-12-04, the publisher's own pricing page read live and each figure quoted from it; carried into the catalogue by review 1 of M34",
+   "says": "For the one model whose prices the check confirmed (named here by no id): $4 / $20 per million tokens, input / output, at its standard rate; $8 / $40 in its fast mode; prompt-caching writes at $5 (five minutes) and $8 (an hour) and cache hits at $0.20; the batch interface at half price ($2 / $10). The catalogue's model_prices takes the standard rate and the fast mode's (the dearest per-token rate listed) and no other figure. The earlier reading's four-model table (its row provider-model-prices, 2026-11-30) is not confirmed by this check: its dearest figure, $8 / $40, is the price this check gives for the fast mode.",
+   "not_read": "the price of any other model, the model this platform is set to call among them; tax; regional multipliers beyond the one the check names (US-only inference at 1.1 times)"
+  },
+  {
    "id": "highway-code-rules-for-pedestrians",
    "names": [
     "The Highway Code: rules for pedestrians (1 to 35)"
