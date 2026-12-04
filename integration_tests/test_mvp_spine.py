@@ -156457,7 +156457,7 @@ def test_w1951_scoring_stays_inside_its_stated_scope_on_the_machine_and_is_held(
                   "Recitation scoring has no on-machine pipeline: alignment to the verified text, one detector per rule, "
                   "a confidence per finding"):
         row = by[title]
-        assert row["slot"] == "P6.16" and (row["status"], row.get("closed_by")) in (("open", None), ("closed", "W1951")), row
+        assert row["slot"] == "P6.16" and (row["status"], row.get("closed_by")) in (("open", None), ("done", "W1951")), row
     own = by["The acoustic model recitation scoring aligns a take with is not named, its licence is not read, and it is "
              "not installed on this machine"]
     assert (own["status"], own["owner_gated"], own["slot"]) == ("open", True, "OWNER"), own
