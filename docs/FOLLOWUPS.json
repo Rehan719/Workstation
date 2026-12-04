@@ -7240,7 +7240,13 @@
       "status": "open",
       "closed_by": null,
       "note": "W1738 (merged round M23, 2026-11-29): FU-399 part 112, the page-guard census (scripts/page_guard_census.py writes docs/PAGE_GUARD_CENSUS.json; test_w1738_ holds it current). Of 1473 spine tests, 514 name a page (108 drive no route): 333 claim what a person sees, 58 the source, 123 unclassified by the rule; 4 scan-held disclosures now stand beside a render (the Genesis gate list, template notes and attach line; the Cockpit's review-gates panel), and 331 seen-claims are still held only by a scan. 168 pages, 189 rendered test files; 1594 declared data-testids, 979 queried by a rendered test, 615 not (81 built ids, 37 queried). Left for this row (the recommendation to the Owner: it closes when the census is guarded and no open plan item's clause is held only by a scan of what a person sees): the QEP roadmap, header and Recitation tab (P3.30); the P2.40 and P2.41 legs; the Deliverables and Genesis QMS chip; the Centres empty state; the cockpit's energy label; the remaining scan-only seen-claims counted above, carried then by one low row. W1770 (merged round M39, 2026-12-04; part 113, the census at W1770 with the round's guards in): of 1522 spine tests, 541 tests naming a page (110 drive no route): 344 claim what a person sees, 67 the source, 130 unclassified by the rule; 21 held by a render (the QEP header, Recitation tab and roadmap now among them), 21 open clause legs (0 held only by a scan), 338 scan-only seen claims (18 of them named by an open plan item); 194 pages, 242 rendered test files; 1932 declared data-testids, 1229 queried by a rendered test, 703 not. W1771 (merged round M39, 2026-12-04; parts 114 and 115, the briefs W1770 and W1771): the Deliverables and Genesis QMS chip, the fabric's run row and engine claim, the Centres empty state, the Living Enterprises target, the three 'held at 1 by the work budget' chips (the budget put in its holding state by monkeypatch in the kept capture), the host CPU window on the Home vital, the Introspection headroom bar and the cycle page, and the New-project default rendered against captured answers; the cockpit's energy label was already rendered (W1765's VSBCockpit.fee.test.tsx) and is named; the Quran platform's three disclosures rendered (part 113). scripts/page_guard_census.py names each beside its scan (RENDERS: 21) and the legs P2.40's, P2.41's and P3.30's measured work names (CLAUSE_LEGS: 21, 0 held only by a scan). The row does not close here: 18 other scan-only seen claims are named by open plan items (their own tests, by tag or by name: P2.41 1, P3.30 2, P3.32 1, P5.13 1, P5.14 2, P5.15 2, P5.17 7, P5.18 2; listed in docs/PAGE_GUARD_CENSUS.json as scan_only_open_item), so an open item's clause is still held only by a scan, which the close condition W1738 recorded refuses. It closes when each is rendered beside its scan (RENDERS) or its item closes. The 320 scan-only seen claims whose test no open item names are carried by the one low row registered beside this note. Held by test_w1771_fu399_parts_114_and_115_the_clause_legs_are_rendered_and_each_scan_only_claim_says_whether_an_open_item_names_it (L1 the census, L2 the renders, L3 the leftover count is the row's and this row stays open while an open item's scan stands) and test_w1770_fu399_part_113_the_qep_disclosures_are_rendered_and_the_next_line_says_the_hold (L2, L3).",
-      "slot_source": "Owner ruling 2026-10-07b: P2.24 closes without it; it rides P5.1 as a named, scheduled follow-up (no code fix can close it: FU-301/FU-417 need a reproduction or cause, FU-399 is a multi-round conversion)"
+      "slot_source": "Owner ruling 2026-10-07b: P2.24 closes without it; it rides P5.1 as a named, scheduled follow-up (no code fix can close it: FU-301/FU-417 need a reproduction or cause, FU-399 is a multi-round conversion)",
+      "batched_into": {
+        "round": "F06",
+        "file": "integration_tests/test_mvp_spine.py",
+        "by": "W1973",
+        "on": "2026-12-04"
+      }
     },
     {
       "id": "FU-400",
@@ -7626,7 +7632,13 @@
       "closed_by": null,
       "note": "W1739 (merged round M23, read 2026-11-29 through the session's GitHub tool): the Owner's ruling of 2026-11-21 (afternoon) closes this row as not reproduced after twenty consecutive green Spine CI runs. Since the ruling, runs 1336 to 1372 completed (1337 none): red 1349 (2026-11-22, Backend on Windows: test_w892's limiter timing), 1356 (2026-11-22, Backend on Windows: test_w1208, a file name Windows refuses) and 1361 (2026-11-27, Backend on Windows: test_w892's limiter timing); none was this row's own symptom (no access violation, no lost worker, no stall, no test_w585_p33 failure), and each reset the count. 11 consecutive green runs since 1361 (1362 to 1372, the last of 2026-11-29 00:54), under twenty, so the row stays open and goes to the audit with this count; it closes when the count reaches twenty, its note naming the runs, and reopens the day it recurs. Since W1678 (2026-11-28) the Windows job runs only in a run started by hand.",
       "tier": 2,
-      "slot_source": "Owner ruling 2026-10-07b: P2.24 closes without it; it rides P5.1 as a named, scheduled follow-up (no code fix can close it: FU-301/FU-417 need a reproduction or cause, FU-399 is a multi-round conversion)"
+      "slot_source": "Owner ruling 2026-10-07b: P2.24 closes without it; it rides P5.1 as a named, scheduled follow-up (no code fix can close it: FU-301/FU-417 need a reproduction or cause, FU-399 is a multi-round conversion)",
+      "batched_into": {
+        "round": "F05",
+        "file": "agentic_core/organism/heartbeat.py",
+        "by": "W1973",
+        "on": "2026-12-04"
+      }
     },
     {
       "id": "FU-418",
@@ -21480,10 +21492,10 @@
       "slot_source": "it is a fault of the build job, and the stall of the parallel suite already sits on this item",
       "tier": 3,
       "batched_into": {
-        "round": "M21",
+        "round": "F05",
         "file": ".github/workflows/spine.yml",
-        "by": "W1730",
-        "on": "2026-11-29"
+        "by": "W1973",
+        "on": "2026-12-04"
       }
     },
     {
@@ -21505,10 +21517,10 @@
       "slot_source": "it is a stall of the suite, and the parallel suite's stall already sits on this item",
       "tier": 3,
       "batched_into": {
-        "round": "M33",
+        "round": "F05",
         "file": "agentic_core/organism/heartbeat.py",
-        "by": "W1730",
-        "on": "2026-11-29"
+        "by": "W1973",
+        "on": "2026-12-04"
       }
     },
     {
@@ -21655,10 +21667,10 @@
       "slot_source": "chartered with the item in this round; it is the item's third clause",
       "tier": 3,
       "batched_into": {
-        "round": "M14",
+        "round": "W2212",
         "file": "docs/SOURCES.json",
-        "by": "W1730",
-        "on": "2026-11-29"
+        "by": "W1973",
+        "on": "2026-12-04"
       }
     },
     {
@@ -21778,10 +21790,10 @@
       "slot_source": "rides the open row for the Windows access violation on the same item",
       "tier": 3,
       "batched_into": {
-        "round": "M21",
+        "round": "F05",
         "file": ".github/workflows/spine.yml",
-        "by": "W1738",
-        "on": "2026-11-29"
+        "by": "W1973",
+        "on": "2026-12-04"
       }
     },
     {
@@ -27668,10 +27680,10 @@
       "slot_source": "P3.30, tier 3, as FU-1125 (W779) and FU-1158 (W792) were",
       "tier": 3,
       "batched_into": {
-        "round": "M23",
-        "file": "docs/NATIVE_PRIMITIVE_DEFECT_LEDGER.md",
-        "by": "W1730",
-        "on": "2026-11-29"
+        "round": "F05",
+        "file": "agentic_core/topology/defense.py",
+        "by": "W1973",
+        "on": "2026-12-04"
       }
     },
     {
@@ -29189,7 +29201,13 @@
       "status": "open",
       "closed_by": null,
       "note": "2026-11-29, W1773 (merged round M24, with W1774): built - scripts/qep_journey.mjs drives the adult journey at 375px and 1280px, keyboard only, every control found by its accessible name, the eight steps and the three failure cases (422, 503, 503), the publisher stood in by the app's own captures; Spine CI runs it as one step of the browser smoke job, bounded at 3 minutes; the coverage row qep-adult-memorisation-journey is a journey (held by test_w1774_listening_is_offered_beside_practice_with_its_reciter_and_riwayah_and_the_adult_journey_is_driven, S3). Driven green at both widths on the build machine only. Review 1 (2026-11-29) held the close: this row closes on the journey step's first green run in Spine CI, citing that run's log, and stays open until then.",
-      "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a first-release round of P5.17, the Quran platform's item; no route claims the Quran platform's files"
+      "slot_source": "the Owner's QEP restart of 2026-11-22 (W1236): a first-release round of P5.17, the Quran platform's item; no route claims the Quran platform's files",
+      "batched_into": {
+        "round": "W2407",
+        "file": "scripts/browser_smoke.mjs",
+        "by": "W1973",
+        "on": "2026-12-04"
+      }
     },
     {
       "id": "FU-1925",
@@ -29471,10 +29489,10 @@
       "slot_source": "OWNER RULING 2026-11-22 (W1236, the QEP restart): adult private reflection is admitted as a plan item after FU-1838; until it is chartered this row on P5.17, the Quran platform's item, holds it",
       "tier": 3,
       "batched_into": {
-        "round": "M14",
+        "round": "W1912",
         "file": "agentic_core/religious_domain/api.py",
-        "by": "W1730",
-        "on": "2026-11-29"
+        "by": "W1973",
+        "on": "2026-12-04"
       }
     },
     {
@@ -29545,10 +29563,10 @@
       "slot_source": "P4.2, the Owner's ruling of 2026-11-22 (W1242): what an invited person meets on a server with no model, and what a journey's calls may carry out, are settled before the invited stage opens",
       "tier": 3,
       "batched_into": {
-        "round": "F01",
+        "round": "F05",
         "file": "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx",
-        "by": "W1730",
-        "on": "2026-11-29"
+        "by": "W1973",
+        "on": "2026-12-04"
       }
     },
     {
@@ -29569,10 +29587,10 @@
       "slot_source": "P4.2, the Owner's ruling of 2026-11-22 (W1242): what an invited person meets on a server with no model, and what a journey's calls may carry out, are settled before the invited stage opens",
       "tier": 3,
       "batched_into": {
-        "round": "F01",
+        "round": "F05",
         "file": "apps/workstation-superapp/src/pages/developers/ForgePipeline.tsx",
-        "by": "W1730",
-        "on": "2026-11-29"
+        "by": "W1973",
+        "on": "2026-12-04"
       }
     },
     {
@@ -29593,10 +29611,10 @@
       "slot_source": "P4.2, the Owner's ruling of 2026-11-22 (W1242): what an invited person meets on a server with no model, and what a journey's calls may carry out, are settled before the invited stage opens",
       "tier": 3,
       "batched_into": {
-        "round": "M13",
+        "round": "F05",
         "file": "apps/workstation-superapp/src/components/DomainTool.tsx",
-        "by": "W1730",
-        "on": "2026-11-29"
+        "by": "W1973",
+        "on": "2026-12-04"
       }
     },
     {
@@ -31649,10 +31667,10 @@
       "slot_source": "P3.30, as FU-1987 (W1686) was: a defect of the payments route's own text found by a tier-3 reading is that item's class",
       "tier": 3,
       "batched_into": {
-        "round": "F01",
+        "round": "F05",
         "file": "agentic_core/api/v310/payments.py",
-        "by": "W1730",
-        "on": "2026-11-29"
+        "by": "W1973",
+        "on": "2026-12-04"
       }
     },
     {
@@ -31747,10 +31765,10 @@
       "slot_source": "P4.2, beside FU-1996's fix (W1697, which closed it): the precision of the one rule's screens that the fix reads, under the Owner's ruling 4 of 2026-11-27 (W1261)",
       "tier": 3,
       "batched_into": {
-        "round": "M27",
+        "round": "W2109",
         "file": "agentic_core/ai/data_class.py",
-        "by": "W1730",
-        "on": "2026-11-29"
+        "by": "W1973",
+        "on": "2026-12-04"
       }
     },
     {
@@ -31796,10 +31814,10 @@
       "slot_source": "P5.9, as the pack's row (W1683): the pack's records of what the pages give, for a calendar of what is owed and when that computes no tax and files nothing, are that item's clause 4",
       "tier": 3,
       "batched_into": {
-        "round": "F01",
+        "round": "F05",
         "file": "agentic_core/api/sole_trader_pages.py",
-        "by": "W1730",
-        "on": "2026-11-29"
+        "by": "W1973",
+        "on": "2026-12-04"
       }
     },
     {
@@ -32206,7 +32224,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P4.1, as the row W1710 closes ('A refresh token is never retired and no session can be ended'): the person's own way to end a copied sign-in",
-      "tier": 1
+      "tier": 1,
+      "batched_into": {
+        "round": "W1900",
+        "file": "apps/workstation-superapp/src/pages/Settings.tsx",
+        "by": "W1973",
+        "on": "2026-12-04"
+      }
     },
     {
       "id": "FU-2057",
@@ -32324,7 +32348,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P5.12 clauses 8 and 4, the Owner's ruling of 2026-10-12 (education: routes with the date read and the ninety-day rule)",
-      "tier": 3
+      "tier": 3,
+      "batched_into": {
+        "round": "W2212",
+        "file": "docs/SOURCES.json",
+        "by": "W1973",
+        "on": "2026-12-04"
+      }
     },
     {
       "id": "FU-2062",
@@ -32343,7 +32373,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P5.12 clauses 8 and 4, the Owner's ruling of 2026-10-12 (education: routes with the date read and the ninety-day rule)",
-      "tier": 3
+      "tier": 3,
+      "batched_into": {
+        "round": "W2212",
+        "file": "docs/SOURCES.json",
+        "by": "W1973",
+        "on": "2026-12-04"
+      }
     },
     {
       "id": "FU-2063",
@@ -32408,7 +32444,13 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P4.2, the testers' row's item, where W1673's task specs and W1675's sandbox ride"
+      "slot_source": "P4.2, the testers' row's item, where W1673's task specs and W1675's sandbox ride",
+      "batched_into": {
+        "round": "F05",
+        "file": "agentic_core/auth/testers.py",
+        "by": "W1973",
+        "on": "2026-12-04"
+      }
     },
     {
       "id": "FU-2066",
@@ -32486,10 +32528,10 @@
       "slot_source": "P5.18 clauses 5 and 6, the Owner's ruling of 2026-10-13 (assessment section 31): premises and equipment arrangements recorded as the document states them",
       "tier": 3,
       "batched_into": {
-        "round": "M35",
+        "round": "F05",
         "file": "agentic_core/api/agreements.py",
-        "by": "W1810",
-        "on": "2026-11-29"
+        "by": "W1973",
+        "on": "2026-12-04"
       }
     },
     {
@@ -32510,10 +32552,10 @@
       "slot_source": "P5.10 clause 1 (a read writes nothing), as FU-1870's read census",
       "tier": 3,
       "batched_into": {
-        "round": "F01",
+        "round": "F05",
         "file": "agentic_core/api/v191/evolution.py",
-        "by": "W1730",
-        "on": "2026-11-29"
+        "by": "W1973",
+        "on": "2026-12-04"
       }
     },
     {
@@ -32534,10 +32576,10 @@
       "slot_source": "P5.10 clause 1 (a read writes nothing), as FU-1870's read census",
       "tier": 3,
       "batched_into": {
-        "round": "M14",
+        "round": "F05",
         "file": "agentic_core/religious_domain/api.py",
-        "by": "W1730",
-        "on": "2026-11-29"
+        "by": "W1973",
+        "on": "2026-12-04"
       }
     },
     {
@@ -32652,7 +32694,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P6.19 (child accounts), designed 2026-11-28 and changed by the Owner the same evening; no P6 item is in this tree's plan, so it rides P4.1, the invited stage's sign-in and review accounts (W1672, W1711, W1950), on whose made-up child account it builds",
-      "tier": 2
+      "tier": 2,
+      "batched_into": {
+        "round": "W1909",
+        "file": "agentic_core/auth/child_accounts.py",
+        "by": "W1973",
+        "on": "2026-12-04"
+      }
     },
     {
       "id": "FU-2076",
@@ -32955,7 +33003,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P5.1 (isolation between people): found by M17's reading of the marketplace against W1075's rule (W1751's brief, FU-1982's ACCEPT: each gap found registered or closed); not closed here because what a buyer is shown of a seller is a product decision, and the listing page and its tests read these fields",
-      "tier": 2
+      "tier": 2,
+      "batched_into": {
+        "round": "M43",
+        "file": "agentic_core/api/marketplace.py",
+        "by": "W1973",
+        "on": "2026-12-04"
+      }
     },
     {
       "id": "FU-2089",
@@ -32997,7 +33051,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P4.2: the erasure drill of the Owner's ruling of 2026-11-22 found it (W1717)",
-      "tier": 2
+      "tier": 2,
+      "batched_into": {
+        "round": "F04",
+        "file": "agentic_core/api/deliverables.py",
+        "by": "W1973",
+        "on": "2026-12-04"
+      }
     },
     {
       "id": "FU-2091",
@@ -33015,7 +33075,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P4.2: the erasure drill of the Owner's ruling of 2026-11-22 (W1717's review 1 found it)",
-      "tier": 2
+      "tier": 2,
+      "batched_into": {
+        "round": "F04",
+        "file": "agentic_core/retention.py",
+        "by": "W1973",
+        "on": "2026-12-04"
+      }
     },
     {
       "id": "FU-2092",
@@ -33033,7 +33099,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P4.1: W1719's isolation census found it",
-      "tier": 2
+      "tier": 2,
+      "batched_into": {
+        "round": "F04",
+        "file": "agentic_core/api/v250/treaties.py",
+        "by": "W1973",
+        "on": "2026-12-04"
+      }
     },
     {
       "id": "FU-2093",
@@ -33073,7 +33145,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P4.1: W1719's isolation census found it",
-      "tier": 2
+      "tier": 2,
+      "batched_into": {
+        "round": "F04",
+        "file": "agentic_core/api/v290/ceo_generate.py",
+        "by": "W1973",
+        "on": "2026-12-04"
+      }
     },
     {
       "id": "FU-2095",
@@ -33091,7 +33169,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P4.1: W1719's isolation census found it",
-      "tier": 2
+      "tier": 2,
+      "batched_into": {
+        "round": "F04",
+        "file": "agentic_core/avatars/api.py",
+        "by": "W1973",
+        "on": "2026-12-04"
+      }
     },
     {
       "id": "FU-2096",
@@ -33109,7 +33193,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P4.1: FU-1972's census (W1719) leaves these kinds named, as its brief allows",
-      "tier": 2
+      "tier": 2,
+      "batched_into": {
+        "round": "F04",
+        "file": "agentic_core/route_inventory.py",
+        "by": "W1973",
+        "on": "2026-12-04"
+      }
     },
     {
       "id": "FU-2097",
@@ -33127,7 +33217,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P5.1 (the round tools a build is checked with): found by M15's census of the fixtures' capture scripts (W1769's brief, FU-1963's ACCEPT); not closed here because rewriting a capture as a test that sets sign-in only through monkeypatch, or reaches no outside address, is a capture of its own, and the brief forbids changing what a fixture holds",
-      "tier": 2
+      "tier": 2,
+      "batched_into": {
+        "round": "F05",
+        "file": "scripts/round_tools/captures/INDEX.json",
+        "by": "W1973",
+        "on": "2026-12-04"
+      }
     },
     {
       "id": "FU-2098",
@@ -33145,7 +33241,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P4.2, the testers' row: the live pass leaves the synthetic testers' records in these stores, and the Owner ruled (2026-11-27 ~21:20) that persona feedback is labelled AI-simulated everywhere",
-      "tier": 2
+      "tier": 2,
+      "batched_into": {
+        "round": "W1900",
+        "file": "agentic_core/auth/core.py",
+        "by": "W1973",
+        "on": "2026-12-04"
+      }
     },
     {
       "id": "FU-2099",
@@ -33300,7 +33402,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P5.20 (quote, do not compose): the Law answers' sources (clauses 4 and 5, drawn)",
-      "tier": 2
+      "tier": 2,
+      "batched_into": {
+        "round": "F05",
+        "file": "apps/workstation-superapp/src/pages/domains/LawHub.tsx",
+        "by": "W1973",
+        "on": "2026-12-04"
+      }
     },
     {
       "id": "FU-2106",
@@ -33319,7 +33427,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P5.20 (quote, do not compose): the Law answers' sources (clause 7, the source re-read)",
-      "tier": 3
+      "tier": 3,
+      "batched_into": {
+        "round": "W2212",
+        "file": "docs/SOURCES.json",
+        "by": "W1973",
+        "on": "2026-12-04"
+      }
     },
     {
       "id": "FU-2107",
@@ -33391,10 +33505,10 @@
       "slot_source": "P5.15 clause 7 (the review cell's disciplines in order: Care, Law, then Education), the ruling of 2026-11-21; the Owner's run on the Owner's machine",
       "tier": 3,
       "batched_into": {
-        "round": "M21",
+        "round": "W2015",
         "file": "docs/DEPLOYMENT.md",
-        "by": "W1818",
-        "on": "2026-11-29"
+        "by": "W1973",
+        "on": "2026-12-04"
       }
     },
     {
@@ -33438,10 +33552,10 @@
       "slot_source": "P5.10: FU-1060's measurement (W1739's brief, scope 4), the row it closes on",
       "tier": 3,
       "batched_into": {
-        "round": "M32",
+        "round": "W2212",
         "file": "docs/SOURCES.json",
-        "by": "W1738",
-        "on": "2026-11-29"
+        "by": "W1973",
+        "on": "2026-12-04"
       }
     },
     {
@@ -33467,10 +33581,10 @@
       "slot_source": "P5.10: FU-1060's measurement (W1739's brief, scope 4), the row it closes on",
       "tier": 3,
       "batched_into": {
-        "round": "M22",
+        "round": "F05",
         "file": "apps/workstation-superapp/src/pages/domains/CareHub.tsx",
-        "by": "W1738",
-        "on": "2026-11-29"
+        "by": "W1973",
+        "on": "2026-12-04"
       }
     },
     {
@@ -33491,10 +33605,10 @@
       "slot_source": "P5.10: FU-1060's measurement (W1739's brief, scope 4), the row it closes on",
       "tier": 3,
       "batched_into": {
-        "round": "M32",
+        "round": "W2212",
         "file": "docs/SOURCES.json",
-        "by": "W1738",
-        "on": "2026-11-29"
+        "by": "W1973",
+        "on": "2026-12-04"
       }
     },
     {
@@ -33587,7 +33701,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P5.18 clause 4 (its ACCEPT: the reserved documents are refused through the route a person would use)",
-      "tier": 2
+      "tier": 2,
+      "batched_into": {
+        "round": "F05",
+        "file": "agentic_core/legal/specialist.py",
+        "by": "W1973",
+        "on": "2026-12-04"
+      }
     },
     {
       "id": "FU-2118",
@@ -33772,7 +33892,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P5.9 (an entity's money on paper): the economy holds' titles",
-      "tier": 2
+      "tier": 2,
+      "batched_into": {
+        "round": "W2324",
+        "file": "agentic_core/api/change_control.py",
+        "by": "W1973",
+        "on": "2026-12-04"
+      }
     },
     {
       "id": "FU-2126",
@@ -33892,7 +34018,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P4.5 (the release machine): the plan's optional CI image job",
-      "tier": 2
+      "tier": 2,
+      "batched_into": {
+        "round": "W2015",
+        "file": "docs/DEPLOYMENT.md",
+        "by": "W1973",
+        "on": "2026-12-04"
+      }
     },
     {
       "id": "FU-2131",
@@ -33911,7 +34043,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P4.5 (the release machine): W1678's rule on the new job",
-      "tier": 2
+      "tier": 2,
+      "batched_into": {
+        "round": "W2015",
+        "file": ".github/workflows/release_image.yml",
+        "by": "W1973",
+        "on": "2026-12-04"
+      }
     },
     {
       "id": "FU-2132",
@@ -33930,7 +34068,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P4.5 (the release machine's caps): the pacing read apart",
-      "tier": 2
+      "tier": 2,
+      "batched_into": {
+        "round": "W2015",
+        "file": "agentic_core/ai/gateway.py",
+        "by": "W1973",
+        "on": "2026-12-04"
+      }
     },
     {
       "id": "FU-2133",
@@ -34049,7 +34193,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P5.13 (Care: routes and checks only, nothing only a clinician may write) (clause 3, the other nations)",
-      "tier": 2
+      "tier": 2,
+      "batched_into": {
+        "round": "W2212",
+        "file": "docs/SOURCES.json",
+        "by": "W1973",
+        "on": "2026-12-04"
+      }
     },
     {
       "id": "FU-2138",
@@ -34067,7 +34217,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P4.1: found by M27 (W1753, FU-1958's drive) in the planted-instruction pathways; the review's own decision path",
-      "tier": 2
+      "tier": 2,
+      "batched_into": {
+        "round": "W2005",
+        "file": "agentic_core/api/change_control.py",
+        "by": "W1973",
+        "on": "2026-12-04"
+      }
     },
     {
       "id": "FU-2139",
@@ -34089,7 +34245,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P5.1 (one tenant, concept to commercial output, measured): each run read against its own entity's chain",
-      "tier": 2
+      "tier": 2,
+      "batched_into": {
+        "round": "W2501",
+        "file": "agentic_core/api/resource_fabric.py",
+        "by": "W1973",
+        "on": "2026-12-04"
+      }
     },
     {
       "id": "FU-2140",
@@ -34110,10 +34272,10 @@
       "slot_source": "the Quran platform's item (P5.17): found while building its restart later item f in merged round M33",
       "tier": 3,
       "batched_into": {
-        "round": "M44",
-        "file": "apps/workstation-superapp/src/components/qep/CirclePanel.tsx",
-        "by": "W1777",
-        "on": "2026-11-30"
+        "round": "W1909",
+        "file": "apps/workstation-superapp/src/components/HearYourself.tsx",
+        "by": "W1973",
+        "on": "2026-12-04"
       }
     },
     {
@@ -34134,10 +34296,10 @@
       "slot_source": "the Quran platform's item (P5.17): found while building its restart later item f in merged round M33",
       "tier": 3,
       "batched_into": {
-        "round": "M44",
+        "round": "W1909",
         "file": "agentic_core/religious_domain/circle.py",
-        "by": "W1777",
-        "on": "2026-11-30"
+        "by": "W1973",
+        "on": "2026-12-04"
       }
     },
     {
@@ -34222,7 +34384,13 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "the vision item P6.4 (memorisation extras), built in its round W1908"
+      "slot_source": "the vision item P6.4 (memorisation extras), built in its round W1908",
+      "batched_into": {
+        "round": "W1919",
+        "file": "agentic_core/religious_domain/memorisation_extras/tips.py",
+        "by": "W1973",
+        "on": "2026-12-04"
+      }
     },
     {
       "id": "FU-2146",
@@ -34428,7 +34596,13 @@
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P5.17's canon: no religious text reaches a learner unless a scholar approved that exact text"
+      "slot_source": "P5.17's canon: no religious text reaches a learner unless a scholar approved that exact text",
+      "batched_into": {
+        "round": "W1955",
+        "file": "agentic_core/api/scholar_review.py",
+        "by": "W1973",
+        "on": "2026-12-04"
+      }
     },
     {
       "id": "FU-2155",
@@ -34767,7 +34941,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P3.32: the fair-use ceiling's reach (W1784, the ceiling's own round, merged round M34); it rides the admission row in the same files, which asks the same callers to name their entity",
-      "tier": 3
+      "tier": 3,
+      "batched_into": {
+        "round": "W2501",
+        "file": "agentic_core/api/swarm.py",
+        "by": "W1973",
+        "on": "2026-12-04"
+      }
     },
     {
       "id": "FU-2169",
@@ -34837,9 +35017,9 @@
       "slot_source": "P5.1 (one tenant, concept to commercial output): the page-guard census carried on, the page guards a person's view needs (the census's row rode P5.1)",
       "tier": 3,
       "batched_into": {
-        "round": "F03",
+        "round": "F06",
         "file": "scripts/page_guard_census.py",
-        "by": "W1761",
+        "by": "W1973",
         "on": "2026-12-04"
       }
     }

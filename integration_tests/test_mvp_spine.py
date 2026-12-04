@@ -139612,8 +139612,10 @@ def test_w1730_the_readings_of_28_nov_are_entered_and_every_found_low_row_rides_
     late = [(r["id"], r["batched_into"]["round"]) for r in items if r.get("status") == "open"
             and (r.get("batched_into") or {}).get("by") == "W1730" and r["batched_into"]["round"] in landed]
     assert late == [], ("batched into a round that has landed", late)
-    for start, rnd in (("GET /api/v1/evolution/proposals saves the store", "F01"),
-                       ("The Quran reads write their fetch cache on first touch", "M14")):
+    #  W1973 (merge pass 2, step 0, 2026-12-04): F01 and M14 landed without building these two rows; both are
+    #  batched into F05 (found rows 5: records, wording and tests), which builds them
+    for start, rnd in (("GET /api/v1/evolution/proposals saves the store", "F05"),
+                       ("The Quran reads write their fetch cache on first touch", "F05")):
         r = [x for x in items if x.get("title", "").startswith(start)]
         assert len(r) == 1 and r[0]["tier"] == 3 and r[0]["batched_into"]["round"] == rnd, (start, r)
 # ── W1958 (P6.19, child accounts: W1958 and W1959 as one round; a children's round, two reviews) ───────────────────────
