@@ -1,4 +1,33 @@
 import containerQueries from '@tailwindcss/container-queries';
+import { readFileSync } from 'node:fs';
+
+//  W2400 (P11.2) - EVERY COLOUR THE TREE DRAWS IS A VARIABLE FROM ONE TOKEN FILE. docs/DESIGN_TOKENS.json names each
+//  colour the tree uses (scripts/appearance_census.py); src/styles/tokens.css (scripts/build_tokens.py) declares each as
+//  its rgb channels, and here each used name draws `rgb(var(--ws-<name>) / <alpha-value>)`, so every opacity modifier
+//  keeps working and the dark values are Tailwind's own (or the base config's for the five names it added). A palette
+//  name the tree does not use keeps Tailwind's default. The semantic utilities (bg-canvas, text-ink-muted,
+//  border-strong ...) are added beside them; high contrast (index.css) stays above every theme.
+const tokens = JSON.parse(readFileSync(new URL('../../docs/DESIGN_TOKENS.json', import.meta.url), 'utf-8'));
+const variable = (name, alpha) => `rgb(var(--ws-${name}) / ${alpha ?? '<alpha-value>'})`;
+const colors = {};
+for (const name of Object.keys(tokens.names)) {
+  const shade = /^([a-z]+)-(\d+)$/.exec(name);
+  if (shade) (colors[shade[1]] ??= {})[shade[2]] = variable(name);
+  else colors[name] = variable(name);
+}
+//  the base config's `border` colour (white at 10%) is the semantic border-subtle
+colors.border = variable('border-subtle', tokens.semantic['border-subtle'].alpha);
+const semantic = { textColor: {}, backgroundColor: {}, borderColor: {}, ringColor: {}, outlineColor: {} };
+const ROLE = { text: 'textColor', bg: 'backgroundColor', border: 'borderColor', ring: 'ringColor', outline: 'outlineColor' };
+//  Tailwind's own default ring colour is blue-500 at 50%; a variable is not a colour it can parse, so without this the
+//  preflight would fall back to another blue (found by diffing the built CSS against the base's)
+semantic.ringColor.DEFAULT = ({ opacityValue }) => `rgb(var(--ws-blue-500) / ${opacityValue ?? 1})`;
+for (const [name, spec] of Object.entries(tokens.semantic)) {
+  if (name in tokens.names) continue;   // surface: the config's own name already draws it
+  for (const role of spec.roles) {
+    semantic[ROLE[role]][role === 'border' ? name.replace(/^border-/, '') : name] = variable(name, spec.alpha);
+  }
+}
 
 /** @type {import('tailwindcss').Config} */
 export default {
@@ -9,14 +38,10 @@ export default {
   ],
   theme: {
     extend: {
-      colors: {
-        sovereign: "#020617", // Deep Space Blue
-        aura: "#64ffda",      // Neural Cyan
-        highlight: "#ffd740", // Luminous Amber
-        vital: "#ff5252",      // Kinetic Red
-        surface: "#0f172a",
-        border: "rgba(255, 255, 255, 0.1)",
-      },
+      //  sovereign (deep space blue), aura (neural cyan), highlight (luminous amber), vital (kinetic red), surface:
+      //  their values are in docs/DESIGN_TOKENS.json
+      colors,
+      ...semantic,
       fontFamily: {
         sans: ['Inter', 'SF Pro Display', 'sans-serif'],
         mono: ['JetBrains Mono', 'monospace'],
@@ -77,7 +102,7 @@ export default {
       },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-        'aura-glow': 'radial-gradient(circle at 50% 50%, rgba(100, 255, 218, 0.1) 0%, transparent 70%)',
+        'aura-glow': 'radial-gradient(circle at 50% 50%, rgb(var(--ws-aura) / 0.1) 0%, transparent 70%)',
       }
     },
   },

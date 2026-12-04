@@ -5,6 +5,24 @@
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Workstation IDBO</title>
+    <!-- W2401 (P11.4) - the appearance before the first paint. Its key, version, default and available list are
+         src/theme/appearanceKey.ts's (theme/ThemeContext.test.tsx compares them). Static: no value is written into it
+         at build or serve time, so a later Content-Security-Policy can admit it by its hash. -->
+    <script>
+      (function () {
+        var key = 'ws:appearance', version = 1, fallback = 'dark', available = ['dark'];
+        var a = fallback;
+        try {
+          var s = JSON.parse(window.localStorage.getItem(key) || 'null');
+          if (s && s.v === version && typeof s.appearance === 'string') a = s.appearance;
+          else if (window.localStorage.getItem('workstation-theme') !== null) a = 'dark';
+        } catch (e) { a = fallback; /* storage refused: the default is drawn, as theme/ThemeContext.tsx says */ }
+        if (available.indexOf(a) < 0) a = fallback;
+        if (a === 'system') a = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-appearance', a);
+        document.documentElement.style.colorScheme = a;
+      })();
+    </script>
   </head>
   <body class="bg-[#020617] text-[#f8fafc]">
     <div id="root"></div>

@@ -35371,6 +35371,57 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P3.32: the local model serves what it can, found by review 2 of F03"
+    },
+    {
+      "id": "FU-2188",
+      "title": "The dark theme draws about 1,900 text uses under 4.5:1 (slate-500, slate-600, slate-700 and white at 20-40% on the dark surfaces)",
+      "why": "Found by W2400 (P11.3, merged round D01): scripts/contrast_census.py, over every text and background pair the appearance census saw written in one class list, lists 62 pairs under their floor in the dark theme in docs/CONTRAST_CENSUS.json (among them slate-500 on slate-800 at 3.07, slate-500 on slate-900 at 3.75, slate-600 on slate-900 at 2.36, slate-700 on slate-900 at 1.72). On the canvas, 1,896 text uses of slate-500 (1,298), slate-600 (541) and slate-700 (57) fall under 4.5:1, and 94 more of white at 20 to 45 per cent: 1,990 in all at this base. W2400 changes no rendered dark colour, by its own rule, so nothing is lifted here. ACCEPT: the dark values the failing text colours resolve to are lifted to their floors in docs/DESIGN_TOKENS.json (P11.5, W2402), the contrast census re-written lists no dark failing pair that is not registered, and the guard of W2400 stays green.",
+      "source": "W2400 (merged round D01: the appearance census, the token file and the contrast census)",
+      "found": "2026-12-04",
+      "files": [
+        "apps/workstation-superapp/tailwind.config.js",
+        "apps/workstation-superapp/src/index.css"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P11.5",
+      "status": "open",
+      "closed_by": null,
+      "note": ""
+    },
+    {
+      "id": "FU-2189",
+      "title": "The SPA is served with no Content-Security-Policy",
+      "why": "Found by W2401 (P11.4, merged round D01): searched agentic_core, deploy and apps/workstation-superapp/index.html for a Content-Security-Policy: none is sent, so the pre-paint script W2401 adds to index.html runs as any inline script would. That script is static (no value is written into it at build or serve time), so a policy can admit it by its hash; W2401's notes record the hash of the script as written. Adding a policy is not W2401's. ACCEPT: the SPA is served with a Content-Security-Policy that admits its own scripts (the pre-paint script by its hash) and the origins it reads, with a guard that reads the header from the served shell and fails on an inline script the policy does not name.",
+      "source": "W2401 (merged round D01: one appearance state)",
+      "found": "2026-12-04",
+      "files": [
+        "apps/workstation-superapp/index.html"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the perimeter P4.1 closes before sign-in is switched on is where a served header belongs; no route owns index.html"
+    },
+    {
+      "id": "FU-2190",
+      "title": "On a shared browser, the previous person's locally kept preferences (the appearance among them) win over the next person's stored ones when the next person signs in",
+      "why": "Found by W2401 (P11.4, merged round D01), from its attack list: lib/outputHistory.ts adopts a signed-in person's workspace preferences as {...doc.prefs, ...getPrefs()}, so a value this browser already holds wins over the one the person stored; on a browser two people share, the first person's local choices (the interface language, the font size, and now the appearance) are kept for the second after sign-in. Every preference behaves this way today (W1687); W2401 does not change the sync. ACCEPT: at a change of who is signed in, the newcomer's stored preferences are adopted over what the browser held for someone else (a value the browser held while signed out, for nobody, may still be kept), with a guard that signs two made-up people in on one stood-in browser and reads each one's preferences back.",
+      "source": "W2401 (merged round D01: one appearance state)",
+      "found": "2026-12-04",
+      "files": [
+        "apps/workstation-superapp/src/lib/outputHistory.ts"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the workspace sync of W1687 rides P4.1, as its other rows did"
     }
   ],
   "routes": [

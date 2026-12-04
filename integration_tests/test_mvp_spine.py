@@ -82048,8 +82048,12 @@ def test_w961_fu1181_every_silence_in_the_frontend_is_named_with_its_reason():
                                      f.read_text(encoding="utf-8"))]
     #  W1008 - the five stream readers (Intelligence Lab, Design & Dev, Authorship, Synthesis Nexus, the spawn
     #  studio) are one, lib/stream.ts
-    assert len(in_catch) == 38, (len(in_catch), sorted({f for f, _ in in_catch}))
-    assert len(named) == 40 and sum(1 for f, _ in named if f.endswith("PresentationPlayer.tsx")) == 2, len(named)
+    #  moved on purpose 2026-12-04: W2401 (P11.4) - theme/ThemeContext.tsx names four silences: an unreadable
+    #  appearance mirror read as no choice (a catch holding only its silence, 38 -> 39), storage refused on read and on
+    #  write (the choice held for the visit, the reason also said in the context's storageSaid) and a device that
+    #  cannot say its colour scheme (40 -> 44)
+    assert len(in_catch) == 39, (len(in_catch), sorted({f for f, _ in in_catch}))
+    assert len(named) == 44 and sum(1 for f, _ in named if f.endswith("PresentationPlayer.tsx")) == 2, len(named)
     assert all(len(why) >= 30 for _, why in named), [w for _, w in named if len(w) < 30]
     kinds = {"storage": "browser storage is a per-browser convenience", "event": "an in-page event",
              "clipboard": "shows Copied only when the copy succeeded", "frame": "a stream frame that is not JSON"}
@@ -161119,3 +161123,252 @@ def test_w1972_the_local_models_up_check_waits_for_a_slow_list_and_asks_again_be
     keep = ("output", "served_by", "is_external", "model_tokens", "model_tokens_basis", "arabic")
     assert {k: down.get(k) for k in keep} == {k: said.get(k) for k in keep}, "L3: the floor's answer changed"
     assert "ollama" not in json.dumps(down.get("resources_tried") or [], default=str), down.get("resources_tried")
+
+
+# ── W2400 + W2401 (merged round D01, Phase 11: appearance foundations, no visible change) ─────────────────────────────
+#    W2400 (P11.1-P11.3): one appearance census on the audit's own page denominator (scripts/appearance_census.py), every
+#    colour the tree draws a variable from one token file (docs/DESIGN_TOKENS.json -> src/styles/tokens.css ->
+#    tailwind.config.js), the dark values the base's own, high contrast extended to the semantic utilities, and the
+#    contrast of every drawn pair computed (scripts/contrast_census.py). W2401 (P11.4): one appearance state.
+_D01_APP = "apps/workstation-superapp"
+
+
+def _d01_load(root, name):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(f"_d01_{name}", root / "scripts" / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _d01_row(title):
+    from agentic_core import plan_followups as fu
+    reg = json.loads(fu.REGISTER.read_text(encoding="utf-8"))
+    rows = [r for r in reg["items"] if r.get("title") == title]
+    assert len(rows) == 1, ("the row is not registered once", title, len(rows))
+    return rows[0]
+
+
+def test_w2400_one_token_file_draws_every_colour_the_tree_uses_and_the_dark_theme_is_unchanged(tmp_path):
+    """W2400 (P11.1, P11.2, P11.3; merged round D01). Held by: L1 the census's page list is audit_surface_census's own
+    parse (a route removed from a copy of App.tsx shrinks it by exactly one; no page or file counted twice) and the
+    census as written at this base reproduces its totals; L2 every colour name the tree draws is a token (a planted
+    palette name is reported outside the set; a run-time class is UNRESOLVED, never skipped); L3 the ratchet (a planted
+    arbitrary colour raises it and the guard says so); L4 tailwind.config.js draws every token name from its variable
+    with <alpha-value> (read as text, and resolved by node where the frontend is installed); L5 tokens.css is a fresh
+    render; L6 the contrast census's formula and ratios, and the dark failures registered; L8 high contrast names every
+    semantic utility; L7 the census lists the guard lines that pin class strings; the vitest file (V1-V3) green."""
+    import pathlib
+    import re
+    import shutil
+    import subprocess
+    root = pathlib.Path(__file__).resolve().parents[1]
+    census = _d01_load(root, "appearance_census")
+    asc = _d01_load(root, "audit_surface_census")
+    tracked = json.loads((root / "docs/APPEARANCE_CENSUS.json").read_text(encoding="utf-8"))
+    tokens = json.loads((root / "docs/DESIGN_TOKENS.json").read_text(encoding="utf-8"))
+    fresh = census.measure(root, pinned=False)
+
+    #  L1 - ONE DENOMINATOR. The page list is audit_surface_census's parse of App.tsx, each page once, each file once.
+    app_src = (root / _D01_APP / "src/App.tsx").read_text(encoding="utf-8")
+    pgs = asc.parse_pages(app_src)[0]
+    assert [(p["path"], p["component"]) for p in fresh["pages"]] == [(p["path"], p["component"]) for p in pgs], \
+        "L1: the census's page list is not audit_surface_census's"
+    assert fresh["denominator"]["pages"] == len(pgs) == len({p["path"] for p in pgs}), "L1: a page counted twice"
+    paths = [f["path"] for f in fresh["files"]]
+    assert len(paths) == len(set(paths)) == fresh["totals"]["files"], "L1: a file counted twice"
+    assert {f["path"] for f in fresh["files"] if f["kind"] == "page"} == {p["file"] for p in fresh["pages"] if p["file"]}
+    assert not any(".test." in p for p in paths), "L1: a test file counted as drawing"
+    one = next(m for m in re.finditer(r'\n[ \t]*<Route path="[^"]+"\s+element=\{<(\w+)', app_src) if m.group(1) != "Navigate")
+    copy = tmp_path / "App.tsx"
+    copy.write_text(app_src[: one.start()] + app_src[one.end():].split("\n", 1)[1], encoding="utf-8")
+    fewer = census.measure(root, app_source=copy, pinned=False)
+    assert fewer["denominator"]["pages"] == fresh["denominator"]["pages"] - 1, "L1: one route removed, not one page fewer"
+    #  the census as written at this base (2026-12-04; the designer's figures, from an older head and .tsx only, were
+    #  81 names, 10,023 uses, 30 arbitrary, 93 hex, 3,557 small: the differences are in .lane notes)
+    t = tracked["totals"]
+    assert (t["names"], t["uses"], t["arbitrary_colour"], t["raw_hex"], t["small_sizes"]) == (81, 10329, 32, 99, 3680), t
+    assert tracked["about"].startswith("W2400 (P11.1) - written by scripts/appearance_census.py --write, never by hand")
+
+    #  L2 - EVERY NAME THE TREE DRAWS IS A TOKEN; a planted one is not, and a run-time class is said, not skipped
+    known = set(tokens["names"]) | set(tokens["semantic"])
+    assert len(tokens["names"]) == 81 and tokens["version"] == 1, len(tokens["names"])
+    assert fresh["outside_tokens"] == [] and set(fresh["names"]) <= known, ("L2", sorted(set(fresh["names"]) - known))
+    fixture = f"{_D01_APP}/src/components/W2400Fixture.tsx"
+    planted = census.measure(root, pinned=False, overrides={fixture: (
+        'export const W2400Fixture = ({ c }: { c: string }) => (<div>\n  <p className="text-teal-300">made up</p>\n'
+        '  <p className={`text-${c}-400`}>made up</p>\n</div>);\n')})
+    assert planted["outside_tokens"] == ["teal-300"] and planted["totals"]["names_outside_tokens"] == 1, planted["outside_tokens"]
+    assert [(u["file"], u["line"]) for u in planted["unresolved"]] == [(fixture, 3)], planted["unresolved"]
+    assert census.ratchet_rises(planted, tracked) == ["names_outside_tokens: 0 -> 1"]
+
+    #  L3 - THE RATCHET: the tree's totals never rise above the tracked file's; a planted arbitrary colour does
+    assert census.ratchet_rises(fresh, tracked) == [], ("L3: the ratchet rose", census.ratchet_rises(fresh, tracked))
+    assert tracked["ratchet"] == {k: tracked["totals"][k] for k in ("raw_hex", "arbitrary_colour", "names_outside_tokens")}
+    page = next(f["path"] for f in fresh["files"] if f["kind"] == "page")
+    text = (root / page).read_text(encoding="utf-8")
+    raised = census.measure(root, pinned=False, overrides={page: text + '\nconst w2400Planted = "bg-[#123456]";\n'})
+    assert raised["totals"]["arbitrary_colour"] == fresh["totals"]["arbitrary_colour"] + 1
+    rises = census.ratchet_rises(raised, tracked)
+    assert any(r.startswith("arbitrary_colour:") for r in rises) and any(r.startswith("raw_hex:") for r in rises), rises
+
+    #  L4 - THE CONFIG DRAWS EVERY TOKEN NAME FROM ITS VARIABLE
+    cfg = (root / _D01_APP / "tailwind.config.js").read_text(encoding="utf-8")
+    assert "readFileSync(new URL('../../docs/DESIGN_TOKENS.json', import.meta.url), 'utf-8')" in cfg
+    assert "const variable = (name, alpha) => `rgb(var(--ws-${name}) / ${alpha ?? '<alpha-value>'})`;" in cfg
+    assert "for (const name of Object.keys(tokens.names)) {" in cfg
+    assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(\s*\d", cfg), ("L4: a literal colour in the config",
+                                                                  re.findall(r"#[0-9a-fA-F]{3,8}\b|rgba?\(\s*\d", cfg))
+    node = shutil.which("node")
+    tw = root / "node_modules/tailwindcss/resolveConfig.js"
+    if node and tw.is_file():
+        script = ("import c from './tailwind.config.js'; import r from 'tailwindcss/resolveConfig.js'; "
+                  "const t = r(c).theme; const n = JSON.parse(process.argv[1]); "
+                  "const get = k => { const m = /^([a-z]+)-(\\d+)$/.exec(k); return m ? t.colors[m[1]][m[2]] : t.colors[k]; }; "
+                  "console.log(JSON.stringify(Object.fromEntries(n.map(k => [k, get(k)]))));")
+        ran = subprocess.run([node, "--input-type=module", "-e", script, json.dumps(sorted(tokens["names"]) + ["teal-300"])],
+                             cwd=root / _D01_APP, capture_output=True, text=True, timeout=120)
+        assert ran.returncode == 0, ran.stderr[-800:]
+        got = json.loads(ran.stdout.strip().splitlines()[-1])
+        for k in ("slate-800", "aura", "white"):
+            assert got[k] == f"rgb(var(--ws-{k}) / <alpha-value>)", ("L4", k, got[k])
+        assert all(got[k] == f"rgb(var(--ws-{k}) / <alpha-value>)" for k in tokens["names"]), \
+            ("L4: a token name not drawn from its variable", {k: got[k] for k in tokens["names"] if "var(" not in got[k]})
+        assert got["teal-300"] == "#5eead4", "L4: a name the tree does not use left its Tailwind default"
+
+    #  L5 - tokens.css IS A FRESH RENDER of the token file
+    build = _d01_load(root, "build_tokens")
+    css = (root / _D01_APP / "src/styles/tokens.css").read_text(encoding="utf-8").replace("\r\n", "\n")
+    assert css == build.render(tokens), "L5: src/styles/tokens.css is stale (python scripts/build_tokens.py)"
+    assert len(re.findall(r"(?m)^  --ws-[a-z0-9-]+: ", css)) == len(tokens["names"]) + sum(
+        1 for k, v in tokens["semantic"].items() if v["dark"] != k), "L5: a token without its variable"
+    index_css = (root / _D01_APP / "src/index.css").read_text(encoding="utf-8")
+    assert index_css.index('@import "./styles/tokens.css";') < index_css.index("@tailwind base;")
+    assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(\s*\d", index_css), "L5: a literal colour left in index.css"
+
+    #  L6 - THE CONTRAST CENSUS: lib/highContrast.ts's formula (the 0.04045 threshold shows on the darkest channels)
+    cc = _d01_load(root, "contrast_census")
+    dark = {k: v["dark"] for k, v in tokens["names"].items()}
+    for (a, b), want in ((("slate-500", "slate-800"), "3.07"), (("slate-600", "slate-900"), "2.36"),
+                         (("white", "sovereign"), "20.17"), (("aura", "surface"), "14.33")):
+        assert f"{cc.contrast_ratio(dark[a], dark[b]):.2f}" == want, ("L6", a, b, cc.contrast_ratio(dark[a], dark[b]))
+    assert f"{cc.contrast_ratio(dark['white'], dark['sovereign']):.4f}" == "20.1728"
+    written = json.loads((root / "docs/CONTRAST_CENSUS.json").read_text(encoding="utf-8"))
+    computed = cc.compute(tokens, fresh)
+    listed = {(r["text"], r["bg"], r["large"]): r["ratio"] for r in written["dark"]["failing"]}
+    now = {(r["text"], r["bg"], r["large"]): r["ratio"] for r in computed["dark"]["failing"]}
+    assert set(now) <= set(listed), ("L6: a pair under its floor the census does not list", sorted(set(now) - set(listed)))
+    assert all(listed[k] == now[k] for k in now), "L6: a listed ratio is not the formula's"
+    assert listed[("slate-500", "slate-800", False)] == 3.07 and listed[("slate-600", "slate-900", False)] == 2.36
+    assert written["light"]["computed"] is False and written["floors"] == {"text": 4.5, "large_text": 3.0, "focus": 3.0,
+                                                                          "border_strong": 3.0}
+    under = cc.compute(tokens, census.measure(root, pinned=False, overrides={fixture: (
+        'export const W2400Fixture = () => <p className="text-amber-900 bg-slate-950">made up</p>;\n')}))
+    hit = [r for r in under["dark"]["failing"] if (r["text"], r["bg"]) == ("amber-900", "slate-950")]
+    assert len(hit) == 1 and hit[0]["ratio"] == 2.22 and hit[0]["files"] == [fixture], hit
+    for rel in ("docs/CONTRAST_CENSUS.json", "scripts/contrast_census.py", "docs/APPEARANCE_CENSUS.json"):
+        said = (root / rel).read_text(encoding="utf-8").lower()
+        assert not re.search(r"\bcompliant|\baccessible\b|conformant", said), ("L6: a claim, not a ratio", rel)
+    row = _d01_row("The dark theme draws about 1,900 text uses under 4.5:1 (slate-500, slate-600, slate-700 and white "
+                   "at 20-40% on the dark surfaces)")
+    assert row["status"] == "open" and row["slot"] == "P11.5" and row["severity"] == "medium", row
+
+    #  L8 - HIGH CONTRAST NAMES EVERY SEMANTIC UTILITY (a catch-all is not a group), and text-ink-muted takes the dim text
+    hc = [ln for ln in index_css.split("\n") if ln.startswith(".ws-high-contrast ")]
+    groups = []
+    for i, ln in enumerate(hc):
+        decl = ln[ln.index("{"):]
+        for sub in re.findall(r'\[class\*="([^"]+)"\]', ln[: ln.index("{")]):
+            groups.append((i, sub, decl))
+    catch_all = {"text-", "bg-", "border-"}
+    utilities = []
+    for name, spec in tokens["semantic"].items():
+        for role in spec["roles"]:
+            if role in ("text", "bg"):
+                utilities.append(f"{role}-{name}")
+            elif role == "border":
+                utilities.append("border-" + name.removeprefix("border-"))
+    assert len(utilities) >= 18, utilities
+    for u in utilities:
+        assert any(sub in u for _, sub, _ in groups if sub not in catch_all), ("L8: outside high contrast", u)
+
+    def hc_colour(cls):
+        won = [(i, d) for i, sub, d in groups if sub in cls and "color: var(" in d and "background-color" not in d]
+        return re.search(r"color: var\((--hc-[a-z-]+)\)", max(won)[1]).group(1) if won else None
+    assert hc_colour("text-ink-muted") == "--hc-text-dim" and hc_colour("text-danger") == "--hc-alert", \
+        (hc_colour("text-ink-muted"), hc_colour("text-danger"))
+
+    #  L7 - PINNED: the guard lines that pin a class string in a file are listed under it, by test and line
+    pinned = census.measure(root)
+    spine = (root / "integration_tests/test_mvp_spine.py").read_text(encoding="utf-8").split("\n")
+    by_name = {f["path"].rsplit("/", 1)[-1]: f for f in pinned["files"]}
+    for name in ("VSBCockpit.tsx", "GenesisJourney.tsx", "Header.tsx"):
+        pins = by_name[name]["pinned"]
+        assert pins, ("L7: no pinned line listed", name)
+        for p in pins:
+            assert p["test"].startswith("test_") and re.search(r"(?:text|bg|border)-", spine[p["line"] - 1]), (name, p)
+    assert pinned["totals"]["pinned_lines"] >= 50, pinned["totals"]["pinned_lines"]
+
+    #  V1-V3 - the token file's dark values, the shared formula and the staleness check, in the frontend's own runner
+    cases = _m02_vitest(root, "styles/tokens.test.ts", "", tmp_path)
+    if cases is not None:
+        assert len(cases) == 4 and set(cases.values()) == {"passed"}, cases
+
+
+def test_w2401_one_appearance_state_is_migrated_synced_and_set_before_paint_and_never_resets_work(tmp_path):
+    """W2401 (P11.4; merged round D01). L1 the dead theme's values live only in the migration, and the type names the
+    three; L2 index.html's pre-paint script comes before the module entry and carries appearanceKey.ts's key and
+    default; L3 nothing reads data-theme, and data-appearance is set in exactly two places; L4 the script holds nothing
+    dynamic (a later policy can admit it by its hash) and the rows exist; the vitest file (V1-V6) green."""
+    import pathlib
+    import re
+    root = pathlib.Path(__file__).resolve().parents[1]
+    src = root / _D01_APP / "src"
+    ctx = (src / "theme/ThemeContext.tsx").read_text(encoding="utf-8")
+    keys = (src / "theme/appearanceKey.ts").read_text(encoding="utf-8")
+
+    #  L1 - one appearance state; 'legacy' and 'advanced' only inside the migration
+    start = ctx.index("function migrateLegacyTheme(")
+    end = ctx.index("\n}\n", start)
+    outside = ctx[:start] + ctx[end:]
+    assert not re.search(r"""['"](?:legacy|advanced)['"]""", outside), "L1: the dead theme outside its migration"
+    assert re.search(r"""['"](?:legacy|advanced)['"]""", ctx[start:end]) is None or "becomes dark" in ctx[start:end]
+    assert "export type Appearance = 'light' | 'dark' | 'system';" in keys
+    assert "export const APPEARANCE_AVAILABLE: Appearance[] = ['dark'];" in keys, "light is offered before W2402"
+    assert "localStorage.removeItem(LEGACY_THEME_KEY);" in ctx[start:end]
+    assert "export const ThemeProvider" in ctx and "export const useTheme" in ctx
+    assert "<ThemeProvider>" in (src / "App.tsx").read_text(encoding="utf-8")
+    assert "appearance?: 'light' | 'dark' | 'system';" in (src / "lib/userPrefs.ts").read_text(encoding="utf-8")
+
+    #  L2 - the pre-paint script, before the module entry, with the module's key, version, default and list
+    html = (root / _D01_APP / "index.html").read_text(encoding="utf-8")
+    assert "\r\n" not in html, "index.html is LF"
+    assert html.count("<script>") == 1 and html.index("<script>") < html.index("</head>") < html.index('<script type="module"')
+    script = html.split("<script>", 1)[1].split("</script>", 1)[0]
+    val = lambda pat: re.search(pat, keys).group(1)
+    key, version = val(r"APPEARANCE_KEY = '([^']+)'"), val(r"APPEARANCE_VERSION = (\d+);")
+    default, avail = val(r"APPEARANCE_DEFAULT: ResolvedAppearance = '([^']+)'"), val(r"APPEARANCE_AVAILABLE: Appearance\[\] = \[([^\]]*)\]")
+    assert f"var key = '{key}', version = {version}, fallback = '{default}', available = [{avail}];" in script, script[:300]
+    assert f"'{val(r'LEGACY_THEME_KEY = ' + chr(39) + '([^' + chr(39) + ']+)' + chr(39))}'" in script
+
+    #  L3 - the dead attribute is gone; the live one is set in exactly two places
+    readers, setters = [], []
+    files = [p for p in src.rglob("*") if p.suffix in (".ts", ".tsx", ".css") and ".test." not in p.name]
+    for p in files + [root / _D01_APP / "index.html"]:
+        t = p.read_text(encoding="utf-8")
+        if "data-theme" in t or "dataset.theme" in t:
+            readers.append(p.relative_to(root).as_posix())
+        for _ in re.finditer(r"dataset\.appearance\s*=(?!=)|setAttribute\(\s*['\"]data-appearance['\"]", t):
+            setters.append(p.relative_to(root).as_posix())
+    assert readers == [], ("L3: data-theme is still read or written", readers)
+    assert sorted(setters) == [f"{_D01_APP}/index.html", f"{_D01_APP}/src/theme/ThemeContext.tsx"], setters
+
+    #  L4 - nothing dynamic in the script; the rows this round found
+    assert not re.search(r"\$\{|`|%[A-Z_]+%|\{\{|<%", script), "L4: a dynamic value in the pre-paint script"
+    assert _d01_row("The SPA is served with no Content-Security-Policy")["status"] == "open"
+    assert _d01_row("On a shared browser, the previous person's locally kept preferences (the appearance among them) "
+                    "win over the next person's stored ones when the next person signs in")["status"] == "open"
+
+    cases = _m02_vitest(root, "theme/ThemeContext.test.tsx", "", tmp_path)
+    if cases is not None:
+        assert len(cases) == 13 and set(cases.values()) == {"passed"}, cases
