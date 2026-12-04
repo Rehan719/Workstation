@@ -185,6 +185,8 @@ built from this tree and booted on a round's machine, with the memory a free-tie
   image"), on each pull request to `main` that touches the Dockerfile, a `startup.sh`, the requirements, `deploy/`
   or the CI files, and when started by hand: it builds this image and boots it with the same cap, no swap beyond it
   and the floor only, then asks these five routes and `/api/v1/care/tools`.
+  Since W1742 a production machine answers the clerk's bundle route 404 (the legal matter is kept on the Owner's
+  own install), so the job expects 404 there and 200 from the others (changed 2026-12-04).
 
 How it was built here: this environment reaches the internet only through an egress proxy that re-signs TLS and
 refuses the Debian package mirror. The image installs no system package, so the mirror is not needed; the two base

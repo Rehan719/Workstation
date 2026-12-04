@@ -62,8 +62,11 @@ jobs:
         run: |
           for path in /health /api/v1/plan /api/v1/plan/followups /api/v1/catalog/products /api/v1/law/bundle /api/v1/care/tools; do
             code=$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:8000$path")
-            echo "$path $code"
-            [ "$code" = "200" ] || { docker logs --tail 200 workstation-ci; exit 1; }
+            #  W1742: a production machine answers the clerk's /api/v1/law/bundle 404 (the matter is kept on the
+            #  Owner's own install), so the image must refuse it, not serve it (changed 2026-12-04)
+            want=200; [ "$path" = "/api/v1/law/bundle" ] && want=404
+            echo "$path $code (want $want)"
+            [ "$code" = "$want" ] || { docker logs --tail 200 workstation-ci; exit 1; }
           done
       - name: The container's memory, under its cap
         run: docker stats --no-stream --format '{{.MemUsage}}' workstation-ci
