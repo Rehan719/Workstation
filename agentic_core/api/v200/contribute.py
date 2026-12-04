@@ -123,7 +123,7 @@ def _account(user: Any) -> Optional[dict]:
     """The caller's account record (its tester role and mark), read from the users store; none with sign-in off."""
     if not auth_enabled() or not isinstance(user, dict):
         return None
-    acct = _core._load_users().get(user.get("username"))
+    acct = _core._get_user_strict(user.get("username"))    # W1710: read whole, or 503 (base-fix)
     return acct if isinstance(acct, dict) else None
 
 

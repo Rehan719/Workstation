@@ -96,6 +96,7 @@ def real_candidates(exclude_vsb: str = "", cap: int = 40,
     #  W1704 - the federation view is cut first, as before; a person's view is read first and cut after
     every = _reads_every_record(user)
     left_projects = left_living = 0
+    unread_living = 0                        # W1751 (FU-2041) - entries or entity records that could not be read
     try:
         from agentic_core.projects.api import _all_projects
         _projects = _all_projects()
@@ -151,10 +152,17 @@ def real_candidates(exclude_vsb: str = "", cap: int = 40,
             if vid == exclude_vsb:
                 continue
             if every:                        # the federation view, read as before
-                ent = _load_vsb(vid) or {}
-                if not _visible(ent.get("owner_id") or rec.get("owner")):
+                #  W1751 (FU-2041) - an entry or entity record that cannot be read is passed over and counted; the one
+                #  try around the whole loop ended the harvest at it, so the entities after it were not scored
+                try:
+                    ent = _load_vsb(vid) or {}
+                    if not _visible(ent.get("owner_id") or rec.get("owner")):
+                        continue
+                    row = _row(vid, rec, ent)
+                except Exception:            # noqa: BLE001 - not read: counted, neither scored nor credited
+                    unread_living += 1
                     continue
-                out.append(_row(vid, rec, ent))
+                out.append(row)
                 continue
             #  W1704 - a person's view reads the roster past the first `cap`, so an entry or an entity record that
             #  cannot be read is passed over rather than ending the harvest: fewer of the reader's own, never another's
@@ -174,7 +182,8 @@ def real_candidates(exclude_vsb: str = "", cap: int = 40,
         pass
     if isinstance(cut, dict):                # W1704 - how many records the cut left out of this harvest
         cut.update({"cap": cap, "read_before_the_cut": not every,
-                    "projects_left_out": left_projects, "living_entities_left_out": left_living})
+                    "projects_left_out": left_projects, "living_entities_left_out": left_living,
+                    **({"living_entities_unread": unread_living} if unread_living else {})})
     return out
 
 
@@ -195,7 +204,12 @@ def candidates_cut(cut: Optional[Dict[str, Any]]) -> Dict[str, Any]:
         basis = (f"the federation view (every person's records, which only an administrator reads), cut as it "
                  f"always was: the first {cap} projects in the store (newest first) and the first {cap} entries on the "
                  f"living roster; {lp} project(s) and {ll} living entit(ies) stood past the cut and were not scored")
-    return {"cap": cap, "projects_left_out": lp, "living_entities_left_out": ll, "basis": basis}
+    #  W1751 (FU-2041) - how many roster entries or entity records could not be read: passed over, never scored
+    un = int(c.get("living_entities_unread") or 0)
+    basis += (f"; {un} living entit(ies) could not be read and were passed over, neither scored nor credited"
+              if un else "")
+    return {"cap": cap, "projects_left_out": lp, "living_entities_left_out": ll,
+            **({"living_entities_unread": un} if un else {}), "basis": basis}
 
 
 #  W1695 (FU-1992) - the reader of an entity whose record cannot be read: no one, so no person's record is scored

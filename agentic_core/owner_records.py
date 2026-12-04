@@ -22,8 +22,13 @@ refused, and so is a write when the pack or its approval moved after the fingerp
 appended and never edited.
 
 ONE WRITER FOR THE OWNER'S RECORDS. KINDS names each kind of record: where its store is, the attestations it carries
-and what it binds to. W1729 adds one more kind (the Owner's sign-off of the Privacy Policy and Terms) here, with its
-own subject, and the same command writes it.
+and what it binds to. W1729 (merged round M14, FU-1930) adds two kinds, each with its own fingerprint, written by the
+same command: qep-optin-wording (the Owner's approval of the Quran platform's religious-data opt-in wording, bound to
+the wording's fingerprint) and qep-privacy-terms-signoff (the Owner's sign-off, as publisher, of the platform's own
+Privacy Policy and Terms of Use, which the production listening service waits for):
+
+    sudo docker exec -it workstation python -m agentic_core.owner_records qep-optin-wording release \\
+        --attest wording_read_whole=yes:2027-01-25 --attest solicitor_advice_taken=yes:2027-01-25
 """
 from __future__ import annotations
 
@@ -60,8 +65,28 @@ def _children_kind() -> Dict[str, Any]:
             "subject": _children_subject}
 
 
+def _wording_kind() -> Dict[str, Any]:
+    """W1729 (M14, FU-1930) - the Owner's approval of the Quran platform's religious-data opt-in wording: it binds to
+    the fingerprint of the words as they stand (religious_domain/consent.py reads the store; this writes it)."""
+    from agentic_core.religious_domain import consent as c
+    return {"path": lambda: c._path(c.APPROVAL_STORE), "record_kind": c.APPROVAL_KIND,
+            "attestations": dict(c.APPROVAL_ATTESTATIONS), "fingerprint": "wording_hash",
+            "subject": lambda action: {"wording_hash": c.wording_hash()}}
+
+
+def _signoff_kind() -> Dict[str, Any]:
+    """W1729 (M14, FU-1930) - the Owner's sign-off, as publisher, of the platform's own Privacy Policy and Terms of
+    Use: the condition the reading module asks before it uses the publisher's production service."""
+    from agentic_core.religious_domain import consent as c
+    return {"path": lambda: c._path(c.SIGNOFF_STORE), "record_kind": c.SIGNOFF_KIND,
+            "attestations": dict(c.SIGNOFF_ATTESTATIONS), "fingerprint": "subject",
+            "subject": lambda action: {"subject": c.SIGNOFF_SUBJECT}}
+
+
 KINDS: Dict[str, Callable[[], Dict[str, Any]]] = {
     "children-release": _children_kind,
+    "qep-optin-wording": _wording_kind,               # W1729
+    "qep-privacy-terms-signoff": _signoff_kind,       # W1729
 }
 
 
@@ -116,8 +141,10 @@ def record(kind: str, action: str, attestations: Optional[Dict[str, Any]] = None
     now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     subject = k["subject"](action)
     if confirmed is not None and subject != confirmed:
-        raise Refused(f"the pack changed after its fingerprint was typed again (it is {subject['pack_hash']} now, "
-                      f"approved {subject.get('approval_at') or 'not'}): show it again and confirm what it is now")
+        raise Refused(f"the {_what(k)} changed after its fingerprint was typed again (it is "
+                      f"{subject[k.get('fingerprint', 'pack_hash')]} now"
+                      + (f", approved {subject.get('approval_at') or 'not'}" if "approval_at" in subject or
+                         "approval_at" in confirmed else "") + "): show it again and confirm what it is now")
     rec: Dict[str, Any] = {"kind": k["record_kind"], "action": action, **subject, "at": now}
     if action == "release":
         rec["attestations"] = _attestations(k["attestations"], dict(attestations or {}), now[:10])
@@ -131,6 +158,11 @@ def record(kind: str, action: str, attestations: Optional[Dict[str, Any]] = None
         rows.append(rec)
         atomic_write_json(p, rows)
     return rec
+
+
+def _what(k: Dict[str, Any]) -> str:
+    """W1729 - what a kind's fingerprint is the fingerprint of, in the command's words."""
+    return {"wording_hash": "wording", "subject": "subject"}.get(k.get("fingerprint", "pack_hash"), "pack")
 
 
 def _parse_attest(items: List[str]) -> Dict[str, Dict[str, str]]:
@@ -157,21 +189,23 @@ def main(argv: Optional[List[str]] = None) -> int:
         if args.action == "show":
             for key, said in k["attestations"].items():
                 print(f"  {key}: {said}")
+            fp = k.get("fingerprint", "pack_hash")              # W1729 - each kind's own fingerprint
             for r in read(args.kind):
-                print(f"{r.get('at')} {r.get('action')} pack {r.get('pack_hash')}")
+                print(f"{r.get('at')} {r.get('action')} {_what(k)} {r.get(fp)}")
             return 0
         given = _parse_attest(args.attest)
         subject = k["subject"](args.action)
         before = len(read(args.kind))
         try:
-            typed = input(f"{args.action} {args.kind} for pack {subject['pack_hash']}"
+            fp = k.get("fingerprint", "pack_hash")              # W1729 - each kind's own fingerprint
+            typed = input(f"{args.action} {args.kind} for {_what(k)} {subject[fp]}"
                           + (f" (approved {subject['approval_at']})" if subject.get("approval_at") else "")
                           + ". Type the pack's fingerprint again to go on: ")
         except (EOFError, KeyboardInterrupt):
             print("Refused, and nothing was written: the fingerprint was not typed again.")
             return 2
-        if typed.strip() != subject["pack_hash"]:
-            raise Refused("the fingerprint typed again is not the pack's")
+        if typed.strip() != subject[fp]:
+            raise Refused(f"the fingerprint typed again is not the {_what(k)}'s")
         try:
             rec = record(args.kind, args.action, given or None, confirmed=subject)
         except KeyboardInterrupt:
@@ -192,7 +226,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     except Refused as why:
         print(f"Refused, and nothing was written: {why}.")
         return 2
-    print(f"Written: {rec['action']} of pack {rec['pack_hash']} at {rec['at']}, by {BY}.")
+    print(f"Written: {rec['action']} of {_what(k)} {rec[fp]} at {rec['at']}, by {BY}.")
     return 0
 
 

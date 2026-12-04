@@ -1108,6 +1108,20 @@ def _form_evidence(prov: Dict[str, Any], served: Optional[str]) -> Dict[str, Any
     return dict(_FORM_NO_LEVEL_STATED)
 
 
+#  W1730 (FU-1826, P3.32) - WHAT A FORM ROW LEAVES OUT OF THE ANSWER'S PROVENANCE, said on the row. The row carries
+#  what served the answer (served_by, is_external, the evidence), its tier (review), the floor's note and how much
+#  material was read; each field below is left out, by name, and the form's own page shows it (reasons per field in
+#  W1730's notes: a run row is a summary kept in a capped history, and these are the form's own detail)
+_FORM_LEFT_OUT_FIELDS = ("quality_assurance", "served_identity", "language_requested", "language_delivered",
+                         "language_basis", "profile_applied", "profile_state", "profile_basis", "model_tokens",
+                         "context_material")
+_FORM_LEFT_OUT = ("This row leaves out the rest of the answer's provenance: the form's own quality assurance "
+                  "(quality_assurance), the model and build that served it (served_identity), the language verdict "
+                  "(language_requested, language_delivered, language_basis), the profile verdict (profile_applied, "
+                  "profile_state, profile_basis), the model's token count (model_tokens) and the context material's "
+                  "figure (context_material). The form's own page shows them.")
+
+
 def _form_served(prov: Any, out: Any = None) -> Dict[str, Any]:
     """W1186 - the row's statement of what served a form. served_by is the provenance's own string ("none" when
     it says no call served it), or None when it names nothing; is_external is the provenance's; the evidence is
@@ -1117,7 +1131,8 @@ def _form_served(prov: Any, out: Any = None) -> Dict[str, Any]:
     provenance's, as DomainTool reads them."""
     prov = prov if isinstance(prov, dict) else {}
     out = out if isinstance(out, dict) else {}
-    carried = {"review": prov.get("review"), "floor_note": out.get("floor_note") or prov.get("floor_note")}
+    carried = {"review": prov.get("review"), "floor_note": out.get("floor_note") or prov.get("floor_note"),
+               "provenance_left_out": _FORM_LEFT_OUT}                          # W1730 (FU-1826)
     sb = prov.get("served_by")
     if isinstance(sb, dict):
         return {**_intel_served(prov), **carried}
@@ -1319,6 +1334,127 @@ def _composition_runs_read() -> tuple:
     return (runs if isinstance(runs, list) else None), (why if isinstance(runs, list) else
                                                        (why or "the run history does not hold a list"))
 
+#  W1762 (P3.30) - EVERY RUN THAT STARTS LEAVES A ROW. The run route writes a "started" row (under the store's lock,
+#  W1734's) before its pipeline runs, and completes that same row in place when the pipeline returns. A run whose
+#  process ends before it returns leaves the started row; once the run's own bound has passed (twice each stage's
+#  timeout, the owned model's outer bound where it may serve, times its stages and composed resources), every reader
+#  says it started and did not finish. No other past row is rewritten.
+RUN_STARTED = "started"
+RUN_RUNNING = "started: still running"
+RUN_NOT_FINISHED = "started, not finished: the process ended before it returned"
+RUN_FINISHED = "finished"
+RUN_REFUSED = "refused before anything ran"
+#  W1762 review 1 - a run that raised or was cancelled while its process went on: its own started row says how it
+#  ended, in place, so it is never read as one whose process ended
+RUN_ENDED_STATE = "ended"
+RUN_ENDED = "started, did not finish: the run raised or was cancelled before it returned, and its process went on"
+import asyncio as _aio1762, contextvars as _cv1762, functools as _ft1762   # noqa: E401,E402
+_RUN_OPEN1762 = _cv1762.ContextVar("_run_open1762", default=None)   # the run ids this request has started
+_LOCAL_OUTER_S = 200.0           # the orchestrator's outer bound on an owned-model stage (W353)
+
+
+def _run_bound_s(timeout: Any, stages: int, resources: int) -> float:
+    import os as _os1762
+    per = float(timeout or 0) or 12.0
+    if _os1762.getenv("AI_DISABLE_LOCAL", "").lower() not in ("1", "true", "yes"):
+        per = max(per, _LOCAL_OUTER_S)
+    return round(2 * per * max(1, int(stages) + int(resources)), 3)
+
+
+def run_state(r: Dict[str, Any], now: Optional[float] = None) -> str:
+    """W1762 - a composition run row's state, in words: finished, refused, still running, or started and not finished
+    (a started row older than its own bound: its process ended before it returned)."""
+    if r.get("refused"):
+        return RUN_REFUSED
+    if r.get("state") == RUN_ENDED_STATE:          # review 1 - it raised or was cancelled; its process went on
+        return RUN_ENDED
+    if r.get("state") != RUN_STARTED:
+        return RUN_FINISHED
+    import calendar as _cal1762
+    began = r.get("started_s")                  # the exact start; the stamp below is to the second
+    if not isinstance(began, (int, float)) or isinstance(began, bool):
+        try:
+            began = _cal1762.timegm(time.strptime(str(r.get("started_at")), "%Y-%m-%dT%H:%M:%SZ"))   # a UTC stamp
+        except (ValueError, OverflowError):
+            return RUN_NOT_FINISHED
+    return RUN_NOT_FINISHED if (now or time.time()) - began > float(r.get("bound_s") or 0) else RUN_RUNNING
+
+
+def _start_run_row(row: Dict[str, Any]) -> Dict[str, Any]:
+    """W1762 - write the started row; what was written is said, never assumed."""
+    try:
+        from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+        _st = data_path("composition_runs.json")
+        with store_lock(_st):
+            runs = read_json_strict(_st, list, expect=list)
+            runs.append(row)
+            atomic_write_json(_st, runs[-_RUN_HISTORY_KEEPS:])
+        _held = _RUN_OPEN1762.get()
+        if isinstance(_held, list):
+            _held.append(row.get("run_id"))
+        return {"persisted": True}
+    except Exception as e:                       # noqa: BLE001
+        return {"persisted": False, "reason": f"{e.__class__.__name__}: {str(e)[:120]}"}
+
+
+def _finish_run_row(row: Dict[str, Any]) -> None:
+    """W1762 - complete this run's own started row in place (its started_at kept); append when the history no longer
+    holds it (the cap dropped it, or it was never written). Raises as the write it replaces did."""
+    from agentic_core import config as _cfg
+    from agentic_core.config import atomic_write_json, store_lock
+    _st = data_path("composition_runs.json")
+    with store_lock(_st):
+        runs = _cfg.read_json_strict(_st, list, expect=list)
+        at = next((i for i, r in enumerate(runs) if isinstance(r, dict) and r.get("run_id") == row.get("run_id")
+                   and r.get("state") == RUN_STARTED), None)
+        if at is None:
+            runs.append(row)
+        else:
+            runs[at] = {**row, "started_at": runs[at].get("started_at"), "started_s": runs[at].get("started_s")}
+        atomic_write_json(_st, runs[-_RUN_HISTORY_KEEPS:])
+    _held = _RUN_OPEN1762.get()
+    if isinstance(_held, list) and row.get("run_id") in _held:
+        _held.remove(row.get("run_id"))
+
+
+def _end_run_row(run_id: Any, exc: BaseException) -> None:
+    """W1762 review 1 - a run that raised or was cancelled while its process went on: its own started row is marked
+    ended in place, saying how (no other row is touched). Best effort: the caller re-raises whatever happens here."""
+    how = "cancelled" if isinstance(exc, _aio1762.CancelledError) else f"raised {exc.__class__.__name__}"
+    try:
+        from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+        _st = data_path("composition_runs.json")
+        with store_lock(_st):
+            runs = read_json_strict(_st, list, expect=list)
+            at = next((i for i, r in enumerate(runs) if isinstance(r, dict) and r.get("run_id") == run_id
+                       and r.get("state") == RUN_STARTED), None)
+            if at is None:
+                return
+            runs[at] = {**runs[at], "state": RUN_ENDED_STATE, "ended": how,
+                        "ended_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+            atomic_write_json(_st, runs[-_RUN_HISTORY_KEEPS:])
+    except Exception:                            # noqa: BLE001 - the run's own exception is what propagates
+        pass
+
+
+def _ends_its_row1762(fn):
+    """W1762 review 1 - around the run route (beneath its W847 span): a run that raises or is cancelled after its
+    started row is written marks that row ended, saying how, and the exception is re-raised unchanged. A process that
+    ends (SystemExit, a kill) runs none of this, so its row stays started and is read as not finished."""
+    @_ft1762.wraps(fn)
+    async def _inner(*a, **k):
+        held: list = []
+        tok = _RUN_OPEN1762.set(held)
+        try:
+            return await fn(*a, **k)
+        except (Exception, _aio1762.CancelledError) as exc:
+            for rid in list(held):
+                _end_run_row(rid, exc)
+            raise
+        finally:
+            _RUN_OPEN1762.reset(tok)
+    return _inner
+
 
 def _lifecycle_counts(comps: List[Dict[str, Any]]) -> Dict[str, int]:
     """How many saved compositions are in each lifecycle state, derived on this read."""
@@ -1495,7 +1631,8 @@ async def list_compositions(user: dict | None = Depends(get_current_user)):
 
 @router.get("/compositions/runs")
 async def list_composition_runs(limit: int = 20, user: dict | None = Depends(get_current_user)):
-    """§7 (W274) — composition run HISTORY: every run persists (compact, capped, atomic) so
+    """§7 (W274) — composition run HISTORY: every run that starts persists (compact, capped, atomic; W1762: from
+    the moment it starts, each with its state) so
     'rerunnable, reusable' includes the evidence of past runs, not just the design. (Declared
     before /compositions/{cid} so the static path wins over the dynamic id lookup.)
     §14 (W324): tenant-scoped under auth."""
@@ -1504,7 +1641,9 @@ async def list_composition_runs(limit: int = 20, user: dict | None = Depends(get
     _all, _why = read_json_reported(data_path("composition_runs.json"), [])
     rows = [r for r in (_all if isinstance(_all, list) else [])
             if user_can_access(_u, r.get("owner_id"))]
-    return {"runs": list(reversed(rows[-max(1, min(int(limit), 100)):])),
+    _now1762 = time.time()
+    return {"runs": [{**r, "state_said": run_state(r, _now1762)}          # W1762 - each run with its state
+                     for r in reversed(rows[-max(1, min(int(limit), 100)):])],
             # W577 (FU-298) — this listing IS the evidence that past runs happened ("rerunnable,
             # reusable includes the evidence of past runs"). A short list is a weaker claim than it
             # looks: it reads as the full record of what has run.
@@ -1512,7 +1651,11 @@ async def list_composition_runs(limit: int = 20, user: dict | None = Depends(get
             "listing_is_incomplete": bool(_why),
             "listing_basis": ("the runs this store could not be read whole are MISSING from this "
                               "listing, so more may have run than appear here"
-                              if _why else "every run you can access in the persisted history")}
+                              if _why else
+                              "every run that started that you can access in the persisted history, each with its "
+                              "state: finished, refused before anything ran, still running, started and not "
+                              "finished (its process ended before it returned), or started and ended before it "
+                              "returned (it raised or was cancelled, and says which)")}
 
 
 @router.get("/compositions/{cid}")
@@ -1719,6 +1862,25 @@ for _rid815, _ri815 in RUNS_INSTEAD.items():
         _BY_ID[_rid815]["runs_instead_basis"] = _ri815["basis"]
 
 
+def _composer1752() -> Optional[Dict[str, Any]]:
+    """W1751, W1752 (FU-2035, FU-2044, FU-2045) - THE PERSON COMPOSING, as the server read their sign-in. The handlers
+    below run in process and are handed no caller; with sign-in on, the account the request layer resolved from the
+    bearer token (_ai_provenance.request_user, set once per request by app_mvp's middleware, never from a field a
+    request carries) is read from the accounts store here, so the fund resource reads that person's own portfolio and
+    the gate requisition is recorded as theirs and trips their breaker only. None with sign-in off, or for a run that
+    holds no request (the heartbeat's), or when the account cannot be read: then nothing of anyone's is read for it."""
+    try:
+        from agentic_core.auth.core import auth_enabled, _get_user
+        from agentic_core.api._ai_provenance import request_user
+        if not auth_enabled():
+            return None
+        name = request_user()
+        u = _get_user(name) if name else None
+        return dict(u, username=name) if isinstance(u, dict) else None
+    except Exception:                    # noqa: BLE001 - an unread account is no account: nothing is read for it
+        return None
+
+
 async def _run_real_resource_handler(rid: str, config: dict, objective: str, domain: str) -> Optional[Dict[str, Any]]:
     """§7 deep integration — invoke a composed resource's REAL endpoint logic (not a prompt approximation),
     built from the user's reconfigured params, so a committed composition runs the ACTUAL engines/resources.
@@ -1871,9 +2033,12 @@ async def _run_real_resource_handler(rid: str, config: dict, objective: str, dom
         #   which is the genuine, appropriate behaviour of a governance gate).
         if rid == "gaas_v5":
             from agentic_core.api.constitutional_gaas import gaas_intercept, InterceptRequest
+            #  W1752 (FU-2044, FU-2045) - the requisition is the composing person's: recorded as theirs, and a trip
+            #  halts only their own breaker; none composing (sign-in off, the heartbeat) is the platform's, as before
             res = await gaas_intercept(InterceptRequest(
                 action_type=str(cfg.get("action_type") or "fabric.composition"),
-                payload={"objective": objective, "domain": domain}, proposed_output=objective[:500]))
+                payload={"objective": objective, "domain": domain}, proposed_output=objective[:500]),
+                user=_composer1752())
             keep = {k: res.get(k) for k in ("status", "allowed", "decision", "verdict", "ueg_hash", "escalated")
                     if isinstance(res, dict) and k in res}
             return {"resource": "gaas_v5", "ran": "/api/v1/gaas/intercept", **keep,
@@ -1927,15 +2092,30 @@ async def _run_real_resource_handler(rid: str, config: dict, objective: str, dom
         #   proliferation): live treasury · the genuine tiered-governance verdict for the objective · the
         #   real Products Catalogue (matched to the objective) · a real Build-to-Order blueprint.
         if rid == "capital_fund":
+            #  W1751 (FU-2035) - THE FUND'S TOTALS, AND THE PORTFOLIO ONLY AS THE PERSON COMPOSING. The portfolio was read
+            #  as no account, so by_domain summed every allocation's domain word, whoever asked for it, into what a
+            #  composition returned. With sign-in on it is read as the composer (W1701's own scope: their allocations
+            #  only), and not at all for a run that holds no person; with sign-in off, as before (one person's fund).
             from agentic_core.api.capital_fund import fund_status, fund_portfolio
-            s = await fund_status(); p = await fund_portfolio()
+            from agentic_core.auth.core import auth_enabled as _signed1751
+            _by1751 = _composer1752()
+            s = await fund_status(user=_by1751)
+            p = (await fund_portfolio(user=_by1751)) if (_by1751 is not None or not _signed1751()) else None
+            _fig1751 = {"available": s.get("available"), "allocated": s.get("allocated"),
+                        "utilisation_pct": s.get("utilisation_pct")}
+            if p is not None:
+                _fig1751["by_domain"] = p.get("by_domain")
             return {"resource": "capital_fund", "ran": "/api/v1/fund/status",
                     "total_capital": s.get("total_capital"), "available": s.get("available"),
                     "allocated": s.get("allocated"), "utilisation_pct": s.get("utilisation_pct"),
-                    "fund_health": s.get("fund_health"), "allocation_count": p.get("allocation_count"),
-                    "output": json.dumps({"available": s.get("available"), "allocated": s.get("allocated"),
-                                          "utilisation_pct": s.get("utilisation_pct"), "by_domain": p.get("by_domain")},
-                                         default=str)[:400]}
+                    "fund_health": s.get("fund_health"),
+                    "allocation_count": p.get("allocation_count") if p is not None else None,
+                    **({"portfolio_basis": ("the fund's figures are the whole fund's; the allocations counted and "
+                                            "summed by domain are yours only, as the server read your sign-in"
+                                            if _by1751 is not None else
+                                            "the fund's figures are the whole fund's; no person composed this run, so "
+                                            "no allocation is counted or summed for it")} if _signed1751() else {}),
+                    "output": json.dumps(_fig1751, default=str)[:400]}
         if rid == "change_control":
             # the REAL tiered-governance verdict for the objective (classification + the live organism gate),
             #   WITHOUT persisting a change record (no proliferation on every composition run).
@@ -2480,13 +2660,16 @@ _OUTCOME_PHRASE = {
     "withheld": "ran, and everything it composed was withheld — nothing is offered as its output",
     "specified": "composed a design blueprint from the catalogue — nothing was provisioned or activated",
     "narrated": "wrote a scenario narrative from a persona prompt — no simulator or engine ran, nothing was computed",
+    #  W1730 (FU-1829, P3.32) - a form's answer no call served has a word of its own: it is not an engine run, so
+    #  no counter of "produced" counts it, and the phrase is the one W1186's review wrote (it never says one ran)
+    "not_composed": "answered by the form's own route: nothing was composed and no call served it",
 }
 #  W1186 (its review) - two form rows whose shared phrases would be false, stamped in _run_real_resource: a form
 #  the platform's constitutional gate refused was not refused by the form's own rules, and a form's answer that no
 #  call served (its provenance's word "none") ran no engine
 _GATE_REFUSED_PHRASE = ("refused by the platform's constitutional gate before any resource was asked — nothing was "
                         "composed; the gate's reason is in `detail`")
-_FORM_NOT_COMPOSED_PHRASE = "answered by the form's own route: nothing was composed and no call served it"
+_FORM_NOT_COMPOSED_PHRASE = _OUTCOME_PHRASE["not_composed"]       # W1730 - one wording, the outcome's own
 #  W1195b - a resource that is not a form, refused by its own route's rules (the Generator's reading of a reserved
 #  document asked for): it was not refused by "the form's own rules"
 _ROUTE_REFUSED_PHRASE = ("refused by its own route's rules before anything was composed — nothing was produced; "
@@ -2518,6 +2701,13 @@ def _resource_outcome(rid: str, r: Dict[str, Any]) -> str:
         from agentic_core.ai.native.engine import _MARKER as _floor_marker1186
         if str(r.get("output") or "").strip() == _floor_marker1186.strip():
             return "withheld"
+    #  W1730 (FU-1829) - A FORM'S ANSWER NO CALL SERVED is "not_composed", never "produced". Keyed on the row's
+    #  served_by "none" (_FORM_NO_SERVER): it is the provenance's own word, _form_served copies it onto every form
+    #  row and every stored run row keeps served_by (_RUN_ROW_PROVENANCE), while `composed` is not carried onto the
+    #  row; the routes that say "none" (the Law research route's routed answers, the child concern) say composed
+    #  False beside it. Decided per run: a stored row keeps the word it was written with (nothing is rewritten).
+    if rid in _FORM_BY_ID and r.get("served_by") == _FORM_NO_SERVER:
+        return "not_composed"
     calls, failed = r.get("calls") or 0, r.get("failed_calls") or 0
     if calls and failed >= calls:
         return "no_calls_ran"
@@ -2545,18 +2735,17 @@ async def _run_real_resource(rid: str, config: dict, objective: str, domain: str
         r["outcome_phrase"] = ("ran its engine, which encoded nothing: every value it returned is a default, "
                                "not an analysis of this objective")
     # kind_phrase describes the resource; on a failed attempt it must not describe an output
-    r["kind_phrase"] = (_OUTCOME_PHRASE[outcome] if outcome in ("raised", "no_calls_ran", "refused", "withheld")
+    r["kind_phrase"] = (_OUTCOME_PHRASE[outcome] if outcome in ("raised", "no_calls_ran", "refused", "withheld",
+                                                                "not_composed")      # W1730 - no engine is named
                         else _KIND_PHRASE[kind])
     #  W1186 (its review) - as an engine that encoded nothing is not said to have produced its output, a form the
     #  constitutional gate refused is not said to be refused by its own rules, and a form's answer no call served
-    #  is not said to have run an engine. That answer keeps the outcome word "produced" until the row W1186
-    #  registers gives it a word of its own, with the page's count and chip
+    #  is not said to have run an engine. W1730 (FU-1829) gave that answer its own word, "not_composed" (above),
+    #  with the page's count and chip
     if outcome == "refused" and r.get("served_by") == _REFUSAL_GATE:
         r["outcome_phrase"] = r["kind_phrase"] = _GATE_REFUSED_PHRASE
     elif outcome == "refused" and rid not in _FORM_BY_ID:        # W1195b - a route's own refusal, never a form's
         r["outcome_phrase"] = r["kind_phrase"] = _ROUTE_REFUSED_PHRASE
-    elif rid in _FORM_BY_ID and outcome == "produced" and r.get("served_by") == _FORM_NO_SERVER:
-        r["outcome_phrase"] = r["kind_phrase"] = _FORM_NOT_COMPOSED_PHRASE
     r["invocation"] = "in_process"
     if rid in _READ_SIDE_EFFECTS:
         r["side_effect"] = _READ_SIDE_EFFECTS[rid]
@@ -2868,6 +3057,7 @@ from agentic_core.api.operational_excellence import spans_run    # W847 (FU-1121
 
 @router.post("/compositions/{cid}/run")
 @spans_run("composition_run")      # W847 (FU-1121) - the stages' runs inside are held
+@_ends_its_row1762                 # W1762 review 1 - a run that raises says so on its own started row
 async def run_composition(cid: str, req: RunCompositionRequest,
                           user: dict | None = Depends(get_current_user)):
     """Run a saved configuration end-to-end on Workstation's OWN native swarm (§6): each composed resource
@@ -3017,6 +3207,16 @@ async def run_composition(cid: str, req: RunCompositionRequest,
                 #  P3.31 - a refused run from a specification says that NOTHING proposed was attempted
                 **({"specification": _refused_spec} if _spec is not None else {}),
                 "final": f"[CONSTITUTIONAL REFUSAL] {_halt.get('refused_reason')}", "governance_checkpoint": _halt}
+    #  W1762 (P3.30) - THE RUN IS RECORDED BEFORE IT RUNS: its started row, completed in place when the pipeline returns
+    run_id = f"cr-{uuid.uuid4().hex[:8]}"
+    _now1762 = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    _started1762 = _start_run_row({
+        "run_id": run_id, "composition_id": cid, "name": comp["name"], "owner_id": comp.get("owner_id"),
+        "version": comp.get("version", 1), "objective": objective[:200], "state": RUN_STARTED,
+        "started_at": _now1762, "created_at": _now1762, "started_s": round(time.time(), 3),
+        "bound_s": _run_bound_s(req.timeout, len(stages), len(comp.get("resources") or [])),
+        "bound_basis": ("twice each stage's timeout (the owned model's outer bound where it may serve) times the "
+                        "run's stages and composed resources: a started row older than this has not finished")})
     from agentic_core.ai import data_class as _dc899
     #  W1242c - the stages carry the objective and their own instructions (the resources' configured parameters among
     #  them): nothing is declared when the religious-content screen flags any of them, so no stage leaves the platform
@@ -3074,7 +3274,7 @@ async def run_composition(cid: str, req: RunCompositionRequest,
     org_r = next((r for r in comp.get("resources", []) if r["id"] == "vsb_org_swarm"), None)
     if org_r:
         try:
-            from agentic_core.api.swarm import cascade_orchestration, CascadeRequest
+            from agentic_core.api.swarm import cascade_orchestration, CascadeRequest, cascade_for as _for1752
             # §5/§7 (W495, FU-123, S4.8) — this used the RAW effective config, so the registry's own
             # example placeholder ("e.g. CSO,CFO,CTO,COO,CLO,Forecasting,Policy") was parsed as the
             # user's design: the "e.g. CSO" fragment was silently discarded and the remaining six were
@@ -3085,11 +3285,12 @@ async def run_composition(cid: str, req: RunCompositionRequest,
             _declared_org = (_BY_ID.get(org_r["id"]) or {}).get("reconfigurable_params") or {}
             cfg = {k: v for k, v in _eff_cfg(org_r).items() if v != _declared_org.get(k)}
             def _csv(v): return [s.strip() for s in str(v).replace(";", ",").split(",") if s.strip()]
-            casc = await cascade_orchestration(CascadeRequest(
-                mission=objective, domain=(comp.get("usage_area") or "general"),
-                csuite_roles=_csv(cfg.get("csuite_roles", "")),
-                coe_specialisms=_csv(cfg.get("coe_specialisms", "")),
-            ))
+            with _for1752(user):  # W1752 (FU-2044) - the ledger's event is the signed-in person's
+                casc = await cascade_orchestration(CascadeRequest(
+                    mission=objective, domain=(comp.get("usage_area") or "general"),
+                    csuite_roles=_csv(cfg.get("csuite_roles", "")),
+                    coe_specialisms=_csv(cfg.get("coe_specialisms", "")),
+                ))
             org_cascade = {
                 "ran": "real §5 Chief→Build-to-Order cascade",
                 "run_id": casc.get("run_id"),
@@ -3196,6 +3397,9 @@ async def run_composition(cid: str, req: RunCompositionRequest,
             # come from the run, never 'real-engine' / False by default.
             _calls, _failed = rr.get("calls") or 0, rr.get("failed_calls") or 0
             _ok = not rr.get("error") and not (_calls and _failed >= _calls)
+            #  W1730 review 1 (FU-1829) - a form's answer no call served produced nothing: its fabric row is never
+            #  booked as produced output (operational excellence's produced_rate and the horizon membrane read it)
+            _ok = _ok and rr.get("outcome") != "not_composed"
             #  W829 (FU-1119) - no owner here: the composition_run row books this nest to its entity
             _ro("fabric_resource", f"fabric:{rr['resource']}",
                 served_by=str(rr.get("served_by") or ("real-engine" if _ok and not _calls else "none")),
@@ -3209,7 +3413,7 @@ async def run_composition(cid: str, req: RunCompositionRequest,
     #  no specification (an absent link is said, not left off)
     _spec_link = (_specification_link(_spec, _spec_now, _spec_composed, real_runs, org_cascade)
                   if _spec is not None else None)
-    run_id = f"cr-{uuid.uuid4().hex[:8]}"
+    #  W1762 - run_id was given when the run started (its started row)
     # §7×§5 (W274) — a composition run can DELIVER a living-plan objective: on a QMS-passed run a
     # review writes back onto the bound objective and planned→in_progress advances (never auto-done).
     plan_binding = None
@@ -3257,13 +3461,13 @@ async def run_composition(cid: str, req: RunCompositionRequest,
     # §7 (W274) — the run itself PERSISTS (compact + capped + atomic): design id/version, what ran,
     # provenance, the QMS verdict, and any plan binding — queryable at GET /compositions/runs.
     try:
-        from agentic_core.config import StoreUnavailable, atomic_write_json, read_json_strict
+        from agentic_core import config as _cfg1734
+        from agentic_core.config import StoreUnavailable, atomic_write_json, store_lock
         _served: Dict[str, int] = {}
         for t in (res.get("trace") or []):
             _served[t.get("served_by", "native")] = _served.get(t.get("served_by", "native"), 0) + 1
         _cr_store = data_path("composition_runs.json")
-        _cr = read_json_strict(_cr_store, list, expect=list)        # W472 (FU-053) — refused, never replaced
-        _cr.append({**_reply_evidence(_served), 
+        _cr_row1734 = {**_reply_evidence(_served), 
             "run_id": run_id, "composition_id": cid, "name": comp["name"],
             "owner_id": comp.get("owner_id"),   # §14 (W324) — runs inherit the design's tenant
             "version": comp.get("version", 1), "objective": objective[:200],
@@ -3308,9 +3512,14 @@ async def run_composition(cid: str, req: RunCompositionRequest,
             "plan_binding": plan_binding,
             "duration_ms": int((time.perf_counter() - _t0) * 1000),
             "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        })
-        atomic_write_json(_cr_store, _cr[-100:])
-        run_record = {"persisted": True}
+        }
+        #  W1734 (FU-1850, P3.30) - THE HISTORY APPEND HOLDS THE STORE'S LOCK across its read and its write, as the
+        #  refused-run path above does: two runs finishing together, in two threads or two processes, each read the
+        #  history and wrote it back, and one row was dropped. The read stays strict (W472: refused, never replaced)
+        #  W1762 (P3.30) - the row completes this run's own started row, in place, under the same lock
+        _cr_row1734["state"] = RUN_FINISHED
+        _finish_run_row(_cr_row1734)
+        run_record = {"persisted": True, "started_row": _started1762}
     except Exception as _exc:
         # W472 — the run happened; whether its record was filed is said, never assumed
         run_record = {"persisted": False, "reason": (str(_exc) if _exc.__class__.__name__ == "StoreUnavailable"
@@ -3749,6 +3958,14 @@ async def run_swarm(req: RunSwarmRequest, user: dict | None = Depends(get_curren
         raise HTTPException(status_code=422, detail=(
             f"this cascade holds {len(stages)} stages and a run attempts at most {_max_stages} "
             f"({_max_basis}). Nothing was run."))
+    #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs: the request's
+    #  context and each stage's instruction (not the living entity's grounding the run adds)
+    from agentic_core.legal import specialist as _sp1744
+    _help1744 = _sp1744.reserved_help(("the context", req.context),
+                                      *[("a stage's instruction", (s or {}).get("instruction")) for s in stages
+                                        if isinstance(s, dict)])
+    if _help1744:
+        return _sp1744.reserved_help_answer(_help1744, "final", run_id=None, swarm_id=req.swarm_id, trace=[])
     from agentic_core.ai.native import orchestrator
     _t0 = time.perf_counter()
     # W509 (FU-009) — the run's own identity, minted BEFORE the run so the outcome row, the ledger entry

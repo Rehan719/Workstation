@@ -1,6 +1,7 @@
 import sqlite3
 import datetime
 import os
+import uuid
 from agentic_core.store_paths import INTERACTIONS_DB
 
 class InteractionLogger:
@@ -20,16 +21,120 @@ class InteractionLogger:
         cols = {r[1] for r in c.execute("PRAGMA table_info(logs)").fetchall()}
         if "owner_id" not in cols:
             c.execute("ALTER TABLE logs ADD COLUMN owner_id TEXT")
+        _kept_ids(c)
         conn.commit()
         conn.close()
 
     def log_interaction(self, agent, query, response, feedback=0, owner_id=None):
-        conn = sqlite3.connect(self.db_path)
+        conn = sqlite3.connect(self.db_path, timeout=LOG_WAIT_SECONDS)
         c = conn.cursor()
-        c.execute("INSERT INTO logs (timestamp, agent, user_query, ai_response, feedback, owner_id) "
-                  "VALUES (?, ?, ?, ?, ?, ?)",
-                  (datetime.datetime.now().isoformat(), agent, query, response, feedback, owner_id))
+        _kept_ids(c, fill=False)        # review 2 of M18: the legacy rows were given ids when the log opened
+        c.execute("INSERT INTO logs (timestamp, agent, user_query, ai_response, feedback, owner_id, kept_id) "
+                  "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                  (datetime.datetime.now().isoformat(), agent, query, response, feedback, owner_id,
+                   uuid.uuid4().hex[:16]))
         conn.commit()
         conn.close()
 
+def _kept_ids(c, fill: bool = True) -> None:
+    """W1745 (M18) - each row's kept id: a column added to an older log, and an id given to each row without one, so
+    a row a person is shown is named the same after any delete and VACUUM (SQLite may renumber rowids on VACUUM).
+    Review 2 of M18: the rows without one are filled when the log opens and before a person's read or delete
+    (fill), not at every write, which would read the whole table each time a question is logged."""
+    cols = {r[1] for r in c.execute("PRAGMA table_info(logs)").fetchall()}
+    if "kept_id" not in cols:
+        c.execute("ALTER TABLE logs ADD COLUMN kept_id TEXT")
+    if fill:
+        c.execute("UPDATE logs SET kept_id = lower(hex(randomblob(8))) WHERE kept_id IS NULL")
+
+
+#  review 2 of M18 - HOW LONG A WRITER WAITS FOR THE LOG. A person's delete rebuilds the whole file (VACUUM), holding
+#  it alone while it does: 13 s on a log of 781 MB here, past SQLite's 5 s default, so another person's question being
+#  logged meanwhile failed ("database is locked": an error on the gateway's call, a row lost on the stream path).
+#  Every connection here waits this long instead.
+LOG_WAIT_SECONDS = 120
+
+
 interaction_logger = InteractionLogger()
+
+
+class LogUnreadable(RuntimeError):
+    """W1745 - the interaction log exists and could not be read whole: nothing is listed as empty, nothing deleted."""
+
+
+def _open_strict(path: str):
+    """The log opened for a person's own read or delete, read strictly: a file that is not a SQLite database, or one
+    whose pages fail the quick check, is refused (LogUnreadable), never read as empty."""
+    conn = sqlite3.connect(path, timeout=LOG_WAIT_SECONDS)
+    try:
+        ok = conn.execute("PRAGMA quick_check").fetchone()
+        if not ok or ok[0] != "ok":
+            raise LogUnreadable("the interaction log failed its check")
+        _kept_ids(conn)
+        conn.commit()
+        return conn
+    except sqlite3.DatabaseError as exc:
+        conn.close()
+        raise LogUnreadable(f"the interaction log could not be read whole ({exc.__class__.__name__})") from None
+    except LogUnreadable:
+        conn.close()
+        raise
+
+
+def _agents_clause(agents):
+    names = sorted({str(a) for a in agents})
+    return (" AND agent IN (" + ",".join("?" for _ in names) + ")", names) if names else (" AND 0", [])
+
+
+def rows_for(owner: str, agents, db_path=None) -> list:
+    """W1745 (M18; P4.2) - one person's rows of the interaction log for the tools named, oldest first: the kept id,
+    when, which tool, and the kept question and answer whole with their lengths. The owner is matched exactly, never
+    by a part of a name; a tool not in the list is never read. A log that is not there holds none."""
+    path = str(db_path or interaction_logger.db_path)
+    if not owner or not agents or not os.path.exists(path):
+        return []
+    clause, names = _agents_clause(agents)
+    conn = _open_strict(path)
+    try:
+        got = conn.execute("SELECT kept_id, timestamp, agent, user_query, ai_response FROM logs WHERE owner_id = ?"
+                           + clause + " ORDER BY rowid", [owner, *names]).fetchall()
+    except sqlite3.DatabaseError as exc:
+        raise LogUnreadable(f"the interaction log could not be read whole ({exc.__class__.__name__})") from None
+    finally:
+        conn.close()
+    return [{"id": k, "when": t, "agent": a, "question": q or "", "answer": r or "",
+             "question_length": len(q or ""), "answer_length": len(r or "")} for k, t, a, q, r in got]
+
+
+def delete_rows(owner: str, agents=None, rowid=None, db_path=None) -> int:
+    """W1745 (M18; P4.2) - one person's rows taken out of the interaction log: every row of the owner (agents None:
+    the erasure's, W1717), or only the tools named, or only the one row whose kept id is `rowid`. The owner is matched
+    exactly. PRAGMA secure_delete=ON overwrites the deleted rows' bytes, and VACUUM rebuilds the file, so nothing of
+    them stays in its free pages. Returns the rows taken out; a log that is not there takes out none."""
+    path = str(db_path or interaction_logger.db_path)
+    if not owner or not os.path.exists(path):
+        return 0
+    conn = _open_strict(path) if agents is not None else sqlite3.connect(path, timeout=LOG_WAIT_SECONDS)
+    try:
+        conn.execute("PRAGMA secure_delete=ON")
+        sql, args = "DELETE FROM logs WHERE owner_id = ?", [owner]
+        if agents is not None:
+            clause, names = _agents_clause(agents)
+            sql, args = sql + clause, args + names
+        if rowid is not None:
+            sql, args = sql + " AND kept_id = ?", args + [str(rowid)]
+        n = conn.execute(sql, args).rowcount
+        conn.commit()
+        conn.execute("VACUUM")
+        return n
+    finally:
+        conn.close()
+
+
+def erase_owner(owner_id: str, db_path=None) -> int:
+    """W1717 (FU-1863) - one person's rows taken out of the interaction log, by the exact owner_id, for the erasure
+    (agentic_core/retention.py). PRAGMA secure_delete=ON overwrites the deleted rows' bytes, and VACUUM rebuilds the
+    file, so nothing of them stays in its free pages (a plain DELETE leaves the bytes there). Returns the rows taken
+    out; a log that is not there takes out none."""
+    #  W1745 (M18) - the one deleting path: delete_rows, for every row of the owner
+    return delete_rows(owner_id, None, None, db_path)

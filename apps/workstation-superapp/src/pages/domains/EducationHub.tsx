@@ -1,4 +1,5 @@
 import { StartProjectCTA } from '../../components/StartProjectCTA';
+import KeptQuestions from '../../components/KeptQuestions';   // W1758 (M18)
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, Badge, Button } from '@workstation/ui';
@@ -12,6 +13,11 @@ import { apiJson, errorMessage } from '../../lib/api';
 import { EducationRoutesOut } from '../../components/EducationRoutesOut';   // W1820 (P5.12 clause 8)
 
 const EDUCATION_TABS = ['lessons', 'curriculum', 'assessment', 'feedback'] as const;
+//  W1827 (P5.15 clause 7, Education) - each Education form and the route its answer comes from, for the tier card
+const REVIEWED: ReadonlyArray<readonly [(typeof EDUCATION_TABS)[number], string]> = [
+  ['lessons', '/api/v1/education/lesson-plan'], ['curriculum', '/api/v1/education/curriculum'],
+  ['assessment', '/api/v1/education/assessment'], ['feedback', '/api/v1/education/feedback'],
+];
 
 export const EducationHub: React.FC = () => {
   const T = toolsFor('/education');   // W470 — the one tool registry the front doors count from
@@ -58,6 +64,8 @@ export const EducationHub: React.FC = () => {
   const serving = useServingStatus();
   const [eduTools, setEduTools] = useState<Record<string, any> | null>(null);
   const [eduToolsNote, setEduToolsNote] = useState('');
+  //  W1827 - the Education reviewer agent, named, and what it is, from the same list
+  const [eduReviewer, setEduReviewer] = useState<{ agent?: string; said?: string } | null>(null);
   useEffect(() => {
     let alive = true;
     apiJson<any>('/api/v1/education/tools')
@@ -65,9 +73,27 @@ export const EducationHub: React.FC = () => {
         if (!alive) return;
         const byId: Record<string, any> = {};
         (Array.isArray(d?.forms) ? d.forms : []).forEach((f: any) => { if (f?.id) byId[String(f.id)] = f; });
-        setEduTools(byId); setEduToolsNote('');
+        setEduTools(byId); setEduToolsNote(''); setEduReviewer(d?.reviewer ?? null);
       })
       .catch(e => { if (alive) { setEduTools(null); setEduToolsNote(`What each form does could not be read (${errorMessage(e)}), so nothing is said about it here. Each answer still says what composed it.`); } });
+    return () => { alive = false; };
+  }, []);
+  //  W1827 (P5.15 clause 7, Education) - THE REVIEW EACH EDUCATION FORM HAS REACHED, AND THE EDUCATION REVIEWER.
+  //  Each line is its form's answer from GET /api/v1/review-options: the one tier function every answer passes
+  //  through, and the Education reviewer agent's calibration as the server states it. The page types no tier, label
+  //  or figure; a failed read is said on its form's line.
+  const [tiers, setTiers] = useState<Record<string, { said?: any; error?: string }>>({});
+  useEffect(() => {
+    let alive = true;
+    REVIEWED.forEach(([tab, endpoint]) => {
+      apiJson<any>(`/api/v1/review-options?endpoint=${encodeURIComponent(endpoint)}`)
+        .then(a => {
+          if (!alive) return;
+          setTiers(t => ({ ...t, [tab]: a?.review?.label && a?.review?.basis
+            ? { said: a } : { error: 'the answer carried no tier of review' } }));
+        })
+        .catch(e => { if (alive) setTiers(t => ({ ...t, [tab]: { error: errorMessage(e) } })); });
+    });
     return () => { alive = false; };
   }, []);
   const floorNow = serving ? servingIsFloor(serving) : null;
@@ -200,6 +226,50 @@ export const EducationHub: React.FC = () => {
       <Card className="p-10">
          <EducationRoutesOut />
       </Card>
+      {/* W1827 (P5.15 clause 7, Education) - THE REVIEW EACH FORM HAS REACHED, each line in the server's words: its
+          tool, the tier and its basis, and the Education reviewer agent's calibration, with its rates once it has a
+          run of its own; and what the Education reviewer is, in the Education router's sentence. A failed read is
+          said on its form's line. */}
+      <Card className="p-6" data-testid="education-tiers">
+        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">The review each form has reached</h3>
+        {eduReviewer?.said && (
+          <p data-testid="education-reviewer-said" className="text-[10px] text-slate-400 leading-relaxed mb-3">{eduReviewer.said}</p>
+        )}
+        <ul className="space-y-3">
+          {REVIEWED.map(([tab]) => {
+            const got = tiers[tab];
+            const said = got?.said;
+            return (
+              <li key={tab} data-testid="education-tier" className="text-[10px] text-slate-300 space-y-0.5">
+                <p data-testid="education-tier-tool" className="font-bold text-white">{T[tab]?.title ?? tab}{said ? ` · ${said.tool}` : ''}</p>
+                {got?.error ? (
+                  <p data-testid="education-tier-refusal" className="text-amber-300 leading-relaxed">The tier of review this form has reached could not be read, so none is shown: {got.error}</p>
+                ) : !said ? (
+                  <p className="text-slate-600">Reading the tier of review this form has reached…</p>
+                ) : (
+                  <>
+                    <p data-testid="education-tier-review" className="text-slate-400 leading-relaxed">
+                      <span className="font-black uppercase tracking-widest text-[9px] text-slate-300">Review reached: {said.review.label}</span>
+                      {' — '}{said.review.basis}.
+                    </p>
+                    {said.reviewer && (
+                      <p data-testid="education-tier-reviewer" className="text-slate-400 leading-relaxed">
+                        <span className="font-black uppercase tracking-widest text-[9px] text-slate-300">Reviewer agent ({said.reviewer.agent}): {said.reviewer.label}</span>
+                        {' — '}{said.reviewer.basis}.
+                      </p>
+                    )}
+                    {said.reviewer?.rates && (
+                      <p data-testid="education-tier-reviewer-rates" className="text-slate-500 leading-relaxed">{said.reviewer.rates.basis}.</p>
+                    )}
+                  </>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </Card>
+      {/* W1758 (M18; P4.2) - what is kept of your questions on this page, seen and deleted by you (signed in) */}
+      <Card className="p-6"><KeptQuestions page="education" title="What is kept of your Education questions" /></Card>
     </div>
   );
 };

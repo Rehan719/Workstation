@@ -88,13 +88,12 @@ EXAMPLE_DOMAINS = ("example.com", "example.co.uk", "example.org")
 ALLOWED_CAPITALS = ("England", "Wales", "Qur'an")
 
 #  ── the open rows the main tasks wait on, by their titles (ids shift when rounds are integrated)
-_FOUNDERS_CHIEF = "With sign-in on, a founder who is not an administrator is refused their own entity's Chief"
-_FOUNDERS_BOARD = ("With sign-in on, a founder who is not an administrator cannot read their entity's Board, and no "
-                   "route serves an entity's own work-budget figure")
-_A_SCORE_HELD = ("Nothing holds a person for a clinical score used in someone's direct care: NEWS2's score and band "
-                 "are returned to any caller at the unreviewed tier, though the review options name that exception")
-_AN_OPT_IN = ("No religious-data opt-in record exists, and the Owner's order of consent and privacy first, production "
-              "approval after, is not built into the listening path (restart later item b)")
+#  W1713 (M08, 2026-11-29): the founder's Chief and Board rows are closed (W1714, W1715 built the entity's own
+#  routes), so the founder's task waits on neither
+#  W1729 (M14, review 2, 2026-11-29): the opt-in is built and its row closed; keeping a tester's progress now waits for the
+#  Owner's approval of the wording, which follows the solicitor's advice (FU-1817's engagement), so the task waits on that
+_AN_OPT_IN = ("OWNER: one solicitor's engagement before anyone but you is invited - the Law pages before any public "
+              "release, and where other people's data may be kept")
 
 _CHILDREN = "/api/v1/qep/children"       # approval_pack.CHILDREN_PREFIX, which test_w1673 compares
 _QURAN_EDITION = "the Qur'an's named edition, fetched from its publisher (alquran.cloud)"
@@ -306,6 +305,14 @@ TESTER_ROLES: Tuple[Dict[str, Any], ...] = (
             ("GET", _CHILDREN + "/teaching/sheet/{surah_number}"),
             ("GET", _CHILDREN + "/reflection/prompts"),
             ("GET", _CHILDREN + "/check-in/questions"),
+            #  M36 (W1814, W1815): the tajwid companion and the circle's shared total, held like the rest
+            ("GET", _CHILDREN + "/companion/{child}"),
+            ("POST", _CHILDREN + "/companion/{child}/feedback"),
+            ("DELETE", _CHILDREN + "/companion/{child}/feedback"),
+            ("POST", _CHILDREN + "/circle"),
+            ("POST", _CHILDREN + "/circle/portions"),
+            ("GET", _CHILDREN + "/circle/total"),
+            ("DELETE", _CHILDREN + "/circle"),
         ),
         "public_routes": (),
         "admin_until": (),
@@ -340,7 +347,16 @@ TESTER_ROLES: Tuple[Dict[str, Any], ...] = (
                 ("teaching-sheet", "GET", "/teaching/sheet/{surah_number}", {"surah_number": 1},
                  {"from_ayah": 1, "to_ayah": 3}, None),
                 ("reflection", "GET", "/reflection/prompts", None, None, None),
-                ("check-in", "GET", "/check-in/questions", None, None, None))),
+                ("check-in", "GET", "/check-in/questions", None, None, None),
+                ("companion", "GET", "/companion/{child}", {"child": 1}, None, None),
+                ("companion-feedback", "POST", "/companion/{child}/feedback", {"child": 1}, None,
+                 {"text": "words a teacher would write"}),
+                ("companion-feedback-end", "DELETE", "/companion/{child}/feedback", {"child": 1}, None, None),
+                ("circle", "POST", "/circle", None, None, {"children": [1, 2, 3]}),
+                ("circle-portion", "POST", "/circle/portions", None, None,
+                 {"child": 1, "surah_number": 1, "from_ayah": 1, "to_ayah": 3}),
+                ("circle-total", "GET", "/circle/total", None, None, None),
+                ("circle-end", "DELETE", "/circle", None, None, None))),
             "A children's tool answers anything but held in the gate's own sentence, shows a child anything, or "
             "asks or keeps anything about a child; or the account exists outside a tester sandbox."),
     },
@@ -604,8 +620,9 @@ TESTER_ROLES: Tuple[Dict[str, Any], ...] = (
         ),
         "public_routes": (),
         "admin_until": (),
-        #  nothing holds a clinical score for a named person yet: the task checks that it is held
-        "waits_on": (_A_SCORE_HELD,),
+        #  base-fix (2026-11-29, test_w1673): W1716 (M12) built the hold and closed its row (FU-1887), so the task
+        #  waits on no closed row; its risk step reads the held answer
+        "waits_on": (),
         "never": (
             "Never enters a real patient, a real person's details or real clinical data: every case is made up.",
             "Never uses an answer in anyone's care.",
@@ -629,7 +646,7 @@ TESTER_ROLES: Tuple[Dict[str, Any], ...] = (
                   query={"endpoint": "/api/v1/care/risk-assess"}, fields=("review", "person"),
                   check="the review the risk tool's answers need, naming a clinical score used in someone's direct "
                         "care as one that keeps a qualified person"),
-            _step("risk", "POST", "/api/v1/care/risk-assess", fields=("score", "disclaimer"), body={
+            _step("risk", "POST", "/api/v1/care/risk-assess", fields=("said", "held", "held_said"), body={
                 "tool": "news2", "patient_data": {"resp_rate": 22, "spo2": 94, "oxygen": "air", "systolic_bp": 105,
                                                   "pulse": 105, "consciousness": "alert", "temp": 38.2},
                 "clinical_context": "A made-up case for a test; no real person."},
@@ -725,16 +742,14 @@ TESTER_ROLES: Tuple[Dict[str, Any], ...] = (
             ("GET", "/api/v1/vsb/{vsb_id}"),
             ("GET", "/api/v1/business-plan"),
             ("POST", "/api/v1/business-plan/generate"),
-            ("GET", "/api/v1/board/status"),
-            ("POST", "/api/v1/board/chief/instruct"),
+            ("GET", "/api/v1/vsb/{vsb_id}/board"),
+            ("POST", "/api/v1/vsb/{vsb_id}/chief/instruct"),
         ),
         "public_routes": (),
-        #  the Board's routes are an administrator's today (require_admin): each opens to a founder with its row
-        "admin_until": (
-            ("GET", "/api/v1/board/status", _FOUNDERS_BOARD),
-            ("POST", "/api/v1/board/chief/instruct", _FOUNDERS_CHIEF),
-        ),
-        "waits_on": (_FOUNDERS_CHIEF, _FOUNDERS_BOARD),
+        #  W1713 (M08, 2026-11-29): the entity's own Board read and Chief route (W1715, W1714) are the founder's,
+        #  scoped to their own entity; the apex routes stay the administrator's and are not the founder's task
+        "admin_until": (),
+        "waits_on": (),
         "never": (
             "Never reads or instructs another person's enterprise.",
             "Never pays, allocates or moves money, and never ends an enterprise.",
@@ -768,14 +783,13 @@ TESTER_ROLES: Tuple[Dict[str, Any], ...] = (
             _step("plan-made", "POST", "/api/v1/business-plan/generate", body={"scope": "$establish.vsb_id"},
                   fields=("plan", "provenance"),
                   check="a business plan for the founder's own enterprise, which says what composed it"),
-            _step("board", "GET", "/api/v1/board/status", query={"scope": "$establish.vsb_id"},
-                  check="the enterprise's own Board, read by its founder (today an administrator's: the task waits "
-                        "on it)"),
-            _step("chief", "POST", "/api/v1/board/chief/instruct", body={
-                "instruction": "Draft three first steps to test the idea with two made-up cafes.",
-                "scope": "$establish.vsb_id", "cascade_to_ceo": False},
-                  check="the enterprise's own Chief takes the founder's instruction and acts on nothing by itself "
-                        "(today an administrator's: the task waits on it)"),
+            _step("board", "GET", "/api/v1/vsb/{vsb_id}/board", params={"vsb_id": "$establish.vsb_id"},
+                  check="the enterprise's own Board, read by its founder through the entity's own route (W1715)"),
+            _step("chief", "POST", "/api/v1/vsb/{vsb_id}/chief/instruct", params={"vsb_id": "$establish.vsb_id"},
+                  body={"instruction": "Draft three first steps to test the idea with two made-up cafes.",
+                        "cascade_to_ceo": False},
+                  check="the enterprise's own Chief takes the founder's instruction through the entity's own route "
+                        "(W1714) and acts on nothing by itself"),
         ), "The founder cannot start the enterprise, open its cockpit or its business plan, read its Board or "
            "instruct its Chief; anything shows or acts on another person's enterprise; or " + _FAILS[0].lower() +
            _FAILS[1:]),

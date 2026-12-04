@@ -23,7 +23,9 @@
       "replaced_by": null,
       "status_said": "current; its publisher's page was read on 2026-11-19, within the 90-day review period"
      }
-    ]
+    ],
+    "door": "/api/v1/care/risk-assess",
+    "door_said": "used through the risk door, which computes the score from the published chart and composes nothing"
    },
    {
     "id": "must",
@@ -46,7 +48,9 @@
       "replaced_by": null,
       "status_said": "current; its publisher's page was read on 2026-11-22, within the 90-day review period"
      }
-    ]
+    ],
+    "door": null,
+    "door_said": "used through no door: nothing is computed or composed for it"
    },
    {
     "id": "waterlow",
@@ -68,7 +72,9 @@
       "replaced_by": null,
       "status_said": "named only: not read at its publisher's page"
      }
-    ]
+    ],
+    "door": null,
+    "door_said": "used through no door: nothing is computed or composed for it"
    },
    {
     "id": "falls_risk",
@@ -103,7 +109,9 @@
       "replaced_by": null,
       "status_said": "current; its publisher's page was read on 2026-11-22, within the 90-day review period"
      }
-    ]
+    ],
+    "door": null,
+    "door_said": "used through no door: nothing is computed or composed for it"
    },
    {
     "id": "dementia_care",
@@ -125,7 +133,9 @@
       "replaced_by": null,
       "status_said": "current; its publisher's page was read on 2026-11-19, within the 90-day review period"
      }
-    ]
+    ],
+    "door": "/api/v1/care/care-plan",
+    "door_said": "not a score: used through the care-plan organiser (POST /api/v1/care/care-plan), which arranges what is supplied and writes nothing only a clinician may say"
    },
    {
     "id": "mental_health",
@@ -133,7 +143,9 @@
     "type": "care_plan",
     "does": "frame",
     "standard": "no source has been read for this entry",
-    "sources": []
+    "sources": [],
+    "door": "/api/v1/care/care-plan",
+    "door_said": "not a score: used through the care-plan organiser (POST /api/v1/care/care-plan), which arranges what is supplied and writes nothing only a clinician may say"
    },
    {
     "id": "discharge",
@@ -141,7 +153,9 @@
     "type": "checklist",
     "does": "frame",
     "standard": "no single published standard is held for this entry",
-    "sources": []
+    "sources": [],
+    "door": "/api/v1/care/care-plan",
+    "door_said": "not a score: used through the care-plan organiser (POST /api/v1/care/care-plan), which arranges what is supplied and writes nothing only a clinician may say"
    },
    {
     "id": "safeguarding",
@@ -163,7 +177,9 @@
       "replaced_by": null,
       "status_said": "named only: not read at its publisher's page"
      }
-    ]
+    ],
+    "door": "/api/v1/care/safeguarding",
+    "door_said": "not a score: used through the safeguarding form (POST /api/v1/care/safeguarding), which asks who the concern is about and the jurisdiction"
    }
   ],
   "total": 8,
@@ -311,9 +327,39 @@
     "residual": "a model may still follow an instruction inside the material; marking it as data does not prevent that",
     "guard_present": true,
     "guarded": true
+   },
+   {
+    "id": "CARE-HZ-15",
+    "tool": "risk-assess",
+    "hazard": "a held score is waited on in an emergency",
+    "guard": "agentic_core.api.care:held_answer",
+    "how": "every held answer says the risk door's fixed 999 line first (RISK_URGENT), before the sentence that the score is held for a named reviewer; nothing of the score is shown or composed until they review it",
+    "residual": "a person who does not read the first line may still wait on the review",
+    "guard_present": true,
+    "guarded": true
+   },
+   {
+    "id": "CARE-HZ-16",
+    "tool": "reviewers",
+    "hazard": "an account that is not a qualified person is put on the roster of clinical reviewers",
+    "guard": "agentic_core.api.care:add_clinical_reviewer",
+    "how": "only an administrator engages a reviewer, naming the account, the role as stated, who added them and when",
+    "residual": "the role is as the administrator stated it: nothing here verifies a registration",
+    "guard_present": true,
+    "guarded": true
+   },
+   {
+    "id": "CARE-HZ-17",
+    "tool": "review",
+    "hazard": "a held score is released by someone other than the reviewer it was held for",
+    "guard": "agentic_core.care.hold:review",
+    "how": "only the named reviewer, signed in as the roster's account and still on it, releases or declines it; anyone else is refused, and a person who may not see the hold is answered as for no hold",
+    "residual": null,
+    "guard_present": true,
+    "guarded": true
    }
   ],
-  "count": 14,
+  "count": 17,
   "unguarded": [
    "CARE-HZ-02",
    "CARE-HZ-11",
@@ -324,10 +370,12 @@
    "all four",
    "care-plan",
    "handover",
+   "review",
+   "reviewers",
    "risk-assess",
    "safeguarding"
   ],
-  "basis": "14 hazards across the Care tools: 11 linked to a guard found in the code now, 3 unguarded. An instruction written into a prompt is not counted as a guard. Open log (Owner ruling 2026-10-12): an entry is added when a hazard is found."
+  "basis": "17 hazards across the Care tools: 14 linked to a guard found in the code now, 3 unguarded. An instruction written into a prompt is not counted as a guard. Open log (Owner ruling 2026-10-12): an entry is added when a hazard is found."
  },
  "review_handover": {
   "endpoint": "/api/v1/care/handover",
@@ -349,7 +397,7 @@
   "person": {
    "option": "A qualified person's review is an option for anything this tool gives. Workstation does not arrange one. When a person signs a review of this tool, it is recorded as the third tier, with their credential as they stated it.",
    "warranted_when": "Before anything it gives is used in a person's direct care, a registered professional who knows that person checks it.",
-   "release": "Release is the Owner's switch. Even then, a clinical score used in someone's direct care keeps a qualified person.",
+   "release": "Release is the Owner's switch. Even then, a clinical score used in someone's direct care keeps a qualified person: the risk tool holds such a score, showing none of it, until a named clinical reviewer on this platform's roster has reviewed it; a score for training with made-up observations is shown, labelled.",
    "kept_by_the_ruling": "a clinical score used in someone's direct care",
    "basis": "The release sentence is the Owner's ruling of 2026-10-12 (P5.15). When a person is warranted is Workstation's own statement (W925): it claims no professional's role, and it does not say that any person has reviewed anything."
   },
@@ -397,7 +445,7 @@
   "person": {
    "option": "A qualified person's review is an option for anything this tool gives. Workstation does not arrange one. When a person signs a review of this tool, it is recorded as the third tier, with their credential as they stated it.",
    "warranted_when": "Before anything it gives is used in a person's direct care, a registered professional who knows that person checks it.",
-   "release": "Release is the Owner's switch. Even then, a clinical score used in someone's direct care keeps a qualified person.",
+   "release": "Release is the Owner's switch. Even then, a clinical score used in someone's direct care keeps a qualified person: the risk tool holds such a score, showing none of it, until a named clinical reviewer on this platform's roster has reviewed it; a score for training with made-up observations is shown, labelled.",
    "kept_by_the_ruling": "a clinical score used in someone's direct care",
    "basis": "The release sentence is the Owner's ruling of 2026-10-12 (P5.15). When a person is warranted is Workstation's own statement (W925): it claims no professional's role, and it does not say that any person has reviewed anything."
   },
@@ -488,7 +536,7 @@
   ]
  },
  "news2": {
-  "assessment_id": "8b4663180d",
+  "assessment_id": "6ea3ae4ef6",
   "tool": "news2",
   "tool_name": "NEWS2 Early Warning Score",
   "score": {
@@ -546,37 +594,17 @@
    "acknowledgement": "Reproduced from: Royal College of Physicians. National Early Warning Score (NEWS) 2: Standardising the assessment of acute-illness severity in the NHS. Updated report of a working party. London: RCP, 2017."
   },
   "score_summary": "NEWS2 8 · high · emergency response — urgent or emergency clinical review by a team with critical-care competencies; continuous monitoring (respiratory_rate 2, spo2_scale_1 2, air_or_oxygen 0, systolic_bp 1, pulse 2, consciousness 0, temperature 1)",
-  "assessment": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Clinical Interpretation\nNative structured frame for 'Clinical Interpretation' over: resp_rate: 22 spo2: 93 oxygen: air systolic_bp: 105 pulse: 112 temp: 38.4 consciousness: alert (domain: care). The list below is the request's most frequent terms, not findings about them.\n- resp rate\n- oxygen air\n- consciousness alert\n- systolic\n- pulse\n\n## Recommended Actions\nStructured option frame for: resp_rate: 22 spo2: 93 oxygen: air systolic_bp: 105 pulse: 112 temp: 38.4 consciousness: alert.\n- Generate ≥3 distinct variants of the approach.\n- Score each against value, feasibility, risk, and values-fit (halal/beneficence).\n- Recommend the highest-scoring; record why — to be enriched by a model resource.\n\n## Escalation Triggers\nNative structured frame for 'Escalation Triggers' over: resp_rate: 22 spo2: 93 oxygen: air systolic_bp: 105 pulse: 112 temp: 38.4 consciousness: alert (domain: care). The list below is the request's most frequent terms, not findings about them.\n- resp rate\n- oxygen air\n- consciousness alert\n- systolic\n- pulse\n\n## Documentation Guidance\nNative structured frame for 'Documentation Guidance' over: resp_rate: 22 spo2: 93 oxygen: air systolic_bp: 105 pulse: 112 temp: 38.4 consciousness: alert (domain: care). The list below is the request's most frequent terms, not findings about them.\n- resp rate\n- oxygen air\n- consciousness alert\n- systolic\n- pulse\n\n_A DRAFT that no professional has reviewed: a qualified professional must check it before anyone relies on it._",
+  "assessment": "If anyone is in immediate danger, call 999 now.\n\nClinical response (Chart 4, as this platform holds it): emergency response — urgent or emergency clinical review by a team with critical-care competencies; continuous monitoring.\n\nReproduced from: Royal College of Physicians. National Early Warning Score (NEWS) 2: Standardising the assessment of acute-illness severity in the NHS. Updated report of a working party. London: RCP, 2017.\n\nNothing here interprets the score or adds to the chart's response: no diagnosis, triage, escalation or care action is composed.\n\n_A DRAFT that no professional has reviewed: a qualified professional must check it before anyone relies on it._",
+  "composed": false,
+  "composed_basis": "the risk door computes the score from the published chart and composes nothing: no model and no floor was asked, and the clinical response is the chart's own wording",
+  "clinical_context_read": false,
   "ai_provenance": {
-   "posture": "in-house-first",
-   "served_by": "native",
+   "served_by": "none",
    "is_external": false,
-   "language_requested": null,
-   "language_delivered": null,
-   "language_basis": "no language was requested, so no claim is made about the output's language",
-   "profile_applied": false,
-   "profile_state": "none_written",
-   "profile_basis": "you have not written a profile",
-   "model_tokens": null,
-   "model_tokens_basis": "NOT COUNTED - the deterministic floor served this and runs no model, so there are no tokens to count; null, never 0",
-   "evidence_level": "behaviour",
-   "evidence_level_number": 1,
-   "evidence_basis": "what came back for this input, and which resource gave it. Level 1 - inputs and outputs only; the highest level anything here reaches, and not a measurement of the resource beyond this answer",
-   "served_identity": {
-    "model": null,
-    "build_digest": null,
-    "processor": null,
-    "basis": "the deterministic floor answered: no model ran"
-   },
-   "material": {
-    "label": "CARE RECORD",
-    "chars": 143,
-    "read_chars": 143,
-    "read_whole": true,
-    "limit": 12000,
-    "delimiter_marks_defused": false,
-    "basis": "all 143 characters of the care record were handed over; it was marked as data and not as instruction"
-   },
+   "composed": false,
+   "evidence_level": null,
+   "evidence_level_number": null,
+   "evidence_basis": "NOT SERVED: no resource gave a reply for this - nothing was asked, or what was asked did not answer - so there is no behaviour to state and it carries no level",
    "review": {
     "tier": "unreviewed",
     "label": "Unreviewed",
@@ -589,24 +617,13 @@
      "Signed by a qualified person"
     ],
     "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
-   },
-   "floor_note": "Composed by the native floor, not by a model: the headings are a structure filled with terms taken from your input. NO research, legal or clinical analysis, guidance, marking, market data or safeguarding assessment was performed - read it as an outline to work from, not as an answer.",
-   "quality_assurance": {
-    "qms_gate_passed": null,
-    "qms_basis": "not assessable — floor-served: the deterministic floor emits the requested headings, so coverage cannot fail by construction and the stub regex never matches its vocabulary; no instrument here can say whether this content is good",
-    "delivery_coverage": 1.0,
-    "stub_found": false,
-    "compliance_overall": "review",
-    "compliance_basis": "keyword and vocabulary screens plus the ethical dimensions. A screen can refuse and can escalate; it cannot clear — so only a row with coverage 'engine' can carry a pass, and `coverage_gaps` names every area nothing here assessed. Matched only by a word list, which establishes nothing either way: sharia_halal — NOTHING here assessed this subject, so the overall is 'review' and no part of it may be reported as compliant",
-    "compliance_echo_only": false,
-    "quality_record_hash": "a284f9b042e8239545e92c97d24cf12d612d5be2ef21564505e955b67d258532182add6500ff2f743614a4d7a24739c8f6caad4d8f5223d182ecdf7828337caf"
    }
   },
-  "generated_at": "2026-11-15T22:33:08Z",
-  "disclaimer": "The score is computed in-house from the published table (NEWS2, Royal College of Physicians, 2017) and is a decision aid, not a diagnosis; the narrative is a structured frame from the native floor, not an interpretation by AI or by a clinician. Clinical judgement by a qualified professional is required."
+  "generated_at": "2026-11-29T03:54:56Z",
+  "disclaimer": "The score is computed in-house from the published table (NEWS2, Royal College of Physicians, 2017) and is a decision aid, not a diagnosis; nothing was composed: the response wording is the chart's own. Clinical judgement by a qualified professional is required."
  },
  "news2_partial": {
-  "assessment_id": "cde285bd87",
+  "assessment_id": "5a2f1debf7",
   "tool": "news2",
   "tool_name": "NEWS2 Early Warning Score",
   "score": {
@@ -643,37 +660,17 @@
    "acknowledgement": "Reproduced from: Royal College of Physicians. National Early Warning Score (NEWS) 2: Standardising the assessment of acute-illness severity in the NHS. Updated report of a working party. London: RCP, 2017."
   },
   "score_summary": "NEWS2 ≥ 2 (lower bound) · no band · no band — the total is a lower bound until the missing observations are recorded (respiratory_rate 2) — INCOMPLETE, missing: spo2, oxygen (air or supplemental oxygen), systolic_bp, pulse, consciousness (ACVPU), temperature",
-  "assessment": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Clinical Interpretation\nNative structured frame for 'Clinical Interpretation' over: resp_rate: 22 skin_colour: pale (domain: care). The list below is the request's most frequent terms, not findings about them.\n- resp rate\n- skin colour\n- colour pale\n\n## Recommended Actions\nStructured option frame for: resp_rate: 22 skin_colour: pale.\n- Generate ≥3 distinct variants of the approach.\n- Score each against value, feasibility, risk, and values-fit (halal/beneficence).\n- Recommend the highest-scoring; record why — to be enriched by a model resource.\n\n## Escalation Triggers\nNative structured frame for 'Escalation Triggers' over: resp_rate: 22 skin_colour: pale (domain: care). The list below is the request's most frequent terms, not findings about them.\n- resp rate\n- skin colour\n- colour pale\n\n## Documentation Guidance\nNative structured frame for 'Documentation Guidance' over: resp_rate: 22 skin_colour: pale (domain: care). The list below is the request's most frequent terms, not findings about them.\n- resp rate\n- skin colour\n- colour pale\n\n_A DRAFT that no professional has reviewed: a qualified professional must check it before anyone relies on it._",
+  "assessment": "If anyone is in immediate danger, call 999 now.\n\nClinical response (Chart 4, as this platform holds it): no band — the total is a lower bound until the missing observations are recorded.\n\nReproduced from: Royal College of Physicians. National Early Warning Score (NEWS) 2: Standardising the assessment of acute-illness severity in the NHS. Updated report of a working party. London: RCP, 2017.\n\nNothing here interprets the score or adds to the chart's response: no diagnosis, triage, escalation or care action is composed.\n\n_A DRAFT that no professional has reviewed: a qualified professional must check it before anyone relies on it._",
+  "composed": false,
+  "composed_basis": "the risk door computes the score from the published chart and composes nothing: no model and no floor was asked, and the clinical response is the chart's own wording",
+  "clinical_context_read": false,
   "ai_provenance": {
-   "posture": "in-house-first",
-   "served_by": "native",
+   "served_by": "none",
    "is_external": false,
-   "language_requested": null,
-   "language_delivered": null,
-   "language_basis": "no language was requested, so no claim is made about the output's language",
-   "profile_applied": false,
-   "profile_state": "none_written",
-   "profile_basis": "you have not written a profile",
-   "model_tokens": null,
-   "model_tokens_basis": "NOT COUNTED - the deterministic floor served this and runs no model, so there are no tokens to count; null, never 0",
-   "evidence_level": "behaviour",
-   "evidence_level_number": 1,
-   "evidence_basis": "what came back for this input, and which resource gave it. Level 1 - inputs and outputs only; the highest level anything here reaches, and not a measurement of the resource beyond this answer",
-   "served_identity": {
-    "model": null,
-    "build_digest": null,
-    "processor": null,
-    "basis": "the deterministic floor answered: no model ran"
-   },
-   "material": {
-    "label": "CARE RECORD",
-    "chars": 70,
-    "read_chars": 70,
-    "read_whole": true,
-    "limit": 12000,
-    "delimiter_marks_defused": false,
-    "basis": "all 70 characters of the care record were handed over; it was marked as data and not as instruction"
-   },
+   "composed": false,
+   "evidence_level": null,
+   "evidence_level_number": null,
+   "evidence_basis": "NOT SERVED: no resource gave a reply for this - nothing was asked, or what was asked did not answer - so there is no behaviour to state and it carries no level",
    "review": {
     "tier": "unreviewed",
     "label": "Unreviewed",
@@ -686,21 +683,10 @@
      "Signed by a qualified person"
     ],
     "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
-   },
-   "floor_note": "Composed by the native floor, not by a model: the headings are a structure filled with terms taken from your input. NO research, legal or clinical analysis, guidance, marking, market data or safeguarding assessment was performed - read it as an outline to work from, not as an answer.",
-   "quality_assurance": {
-    "qms_gate_passed": null,
-    "qms_basis": "not assessable — floor-served: the deterministic floor emits the requested headings, so coverage cannot fail by construction and the stub regex never matches its vocabulary; no instrument here can say whether this content is good",
-    "delivery_coverage": 1.0,
-    "stub_found": false,
-    "compliance_overall": "review",
-    "compliance_basis": "keyword and vocabulary screens plus the ethical dimensions. A screen can refuse and can escalate; it cannot clear — so only a row with coverage 'engine' can carry a pass, and `coverage_gaps` names every area nothing here assessed. Matched only by a word list, which establishes nothing either way: sharia_halal — NOTHING here assessed this subject, so the overall is 'review' and no part of it may be reported as compliant",
-    "compliance_echo_only": false,
-    "quality_record_hash": "84d48bf02e97f6e4203db94bd95d94bbd36de6bc29f08cc35bb7def84e38bab7085b4bf7f61a058836dabf48164a151820bb4670f495efa429c6d3bb6d4ed2c6"
    }
   },
-  "generated_at": "2026-11-15T22:33:09Z",
-  "disclaimer": "The score is computed in-house from the published table (NEWS2, Royal College of Physicians, 2017) and is a decision aid, not a diagnosis; the narrative is a structured frame from the native floor, not an interpretation by AI or by a clinician. Clinical judgement by a qualified professional is required."
+  "generated_at": "2026-11-29T03:54:56Z",
+  "disclaimer": "The score is computed in-house from the published table (NEWS2, Royal College of Physicians, 2017) and is a decision aid, not a diagnosis; nothing was composed: the response wording is the chart's own. Clinical judgement by a qualified professional is required."
  },
  "review_handover_uncalibrated": {
   "endpoint": "/api/v1/care/handover",
@@ -754,7 +740,7 @@
   "person": {
    "option": "A qualified person's review is an option for anything this tool gives. Workstation does not arrange one. When a person signs a review of this tool, it is recorded as the third tier, with their credential as they stated it.",
    "warranted_when": "Before anything it gives is used in a person's direct care, a registered professional who knows that person checks it.",
-   "release": "Release is the Owner's switch. Even then, a clinical score used in someone's direct care keeps a qualified person.",
+   "release": "Release is the Owner's switch. Even then, a clinical score used in someone's direct care keeps a qualified person: the risk tool holds such a score, showing none of it, until a named clinical reviewer on this platform's roster has reviewed it; a score for training with made-up observations is shown, labelled.",
    "kept_by_the_ruling": "a clinical score used in someone's direct care",
    "basis": "The release sentence is the Owner's ruling of 2026-10-12 (P5.15). When a person is warranted is Workstation's own statement (W925): it claims no professional's role, and it does not say that any person has reviewed anything."
   },
@@ -896,7 +882,7 @@
   "person": {
    "option": "A qualified person's review is an option for anything this tool gives. Workstation does not arrange one. When a person signs a review of this tool, it is recorded as the third tier, with their credential as they stated it.",
    "warranted_when": "Before anything it gives is used in a person's direct care, a registered professional who knows that person checks it.",
-   "release": "Release is the Owner's switch. Even then, a clinical score used in someone's direct care keeps a qualified person.",
+   "release": "Release is the Owner's switch. Even then, a clinical score used in someone's direct care keeps a qualified person: the risk tool holds such a score, showing none of it, until a named clinical reviewer on this platform's roster has reviewed it; a score for training with made-up observations is shown, labelled.",
    "kept_by_the_ruling": "a clinical score used in someone's direct care",
    "basis": "The release sentence is the Owner's ruling of 2026-10-12 (P5.15). When a person is warranted is Workstation's own statement (W925): it claims no professional's role, and it does not say that any person has reviewed anything."
   },
@@ -963,7 +949,7 @@
   "person": {
    "option": "A qualified person's review is an option for anything this tool gives. Workstation does not arrange one. When a person signs a review of this tool, it is recorded as the third tier, with their credential as they stated it.",
    "warranted_when": "Before anything it gives is used in a person's direct care, a registered professional who knows that person checks it.",
-   "release": "Release is the Owner's switch. Even then, a clinical score used in someone's direct care keeps a qualified person.",
+   "release": "Release is the Owner's switch. Even then, a clinical score used in someone's direct care keeps a qualified person: the risk tool holds such a score, showing none of it, until a named clinical reviewer on this platform's roster has reviewed it; a score for training with made-up observations is shown, labelled.",
    "kept_by_the_ruling": "a clinical score used in someone's direct care",
    "basis": "The release sentence is the Owner's ruling of 2026-10-12 (P5.15). When a person is warranted is Workstation's own statement (W925): it claims no professional's role, and it does not say that any person has reviewed anything."
   },
@@ -1011,7 +997,7 @@
   "person": {
    "option": "A qualified person's review is an option for anything this tool gives. Workstation does not arrange one. When a person signs a review of this tool, it is recorded as the third tier, with their credential as they stated it.",
    "warranted_when": "Before anything it gives is used in a person's direct care, a registered professional who knows that person checks it.",
-   "release": "Release is the Owner's switch. Even then, a clinical score used in someone's direct care keeps a qualified person.",
+   "release": "Release is the Owner's switch. Even then, a clinical score used in someone's direct care keeps a qualified person: the risk tool holds such a score, showing none of it, until a named clinical reviewer on this platform's roster has reviewed it; a score for training with made-up observations is shown, labelled.",
    "kept_by_the_ruling": "a clinical score used in someone's direct care",
    "basis": "The release sentence is the Owner's ruling of 2026-10-12 (P5.15). When a person is warranted is Workstation's own statement (W925): it claims no professional's role, and it does not say that any person has reviewed anything."
   },
@@ -1040,11 +1026,155 @@
   }
  },
  "safeguarding_child": {
-  "triage_id": "3b3e3e4fbb",
+  "danger_first": "If anyone is in immediate danger, call 999 now.",
+  "urgent": [
+   {
+    "id": "seriously_ill_or_injured",
+    "situation": "Someone is seriously ill or injured, and their life may be at risk",
+    "nations": [
+     "England"
+    ],
+    "steps": [
+     "999 is for life-threatening emergencies like serious road traffic accidents, strokes and heart attacks."
+    ],
+    "places": [
+     {
+      "nation": "UK-wide",
+      "name": "999",
+      "number": "999",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     }
+    ],
+    "here": null,
+    "sources": [
+     {
+      "id": "nhs-when-to-call-999",
+      "read": true,
+      "name": "When to call 999 (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     }
+    ],
+    "nations_not_read": [
+     "Wales",
+     "Scotland",
+     "Northern Ireland"
+    ],
+    "not_read_said": "the health service's own page was not read for Wales, Scotland and Northern Ireland, so these steps are the NHS website's, for England"
+   },
+   {
+    "id": "mental_health_crisis",
+    "situation": "Someone is in a mental health crisis",
+    "nations": [
+     "England"
+    ],
+    "steps": [
+     "Call 999 or go to A&E now if:",
+     "someone's life is at risk – for example, they have seriously injured themselves or taken an overdose",
+     "Get help from 111 online or call 111 and select the mental health option."
+    ],
+    "places": [
+     {
+      "nation": "UK-wide",
+      "name": "999",
+      "number": "999",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     },
+     {
+      "nation": "England",
+      "name": "NHS 111, the mental health option",
+      "number": "111",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     }
+    ],
+    "here": null,
+    "sources": [
+     {
+      "id": "nhs-urgent-help-mental-health",
+      "read": true,
+      "name": "Where to get urgent help for mental health (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     }
+    ],
+    "nations_not_read": [
+     "Wales",
+     "Scotland",
+     "Northern Ireland"
+    ],
+    "not_read_said": "the health service's own page was not read for Wales, Scotland and Northern Ireland, so these steps are the NHS website's, for England"
+   },
+   {
+    "id": "getting_worse",
+    "situation": "Someone's condition is getting worse",
+    "nations": [
+     "England"
+    ],
+    "steps": [
+     "NHS 111 can help if you think you need medical help right now.",
+     "999 is for life-threatening emergencies like serious road traffic accidents, strokes and heart attacks."
+    ],
+    "places": [
+     {
+      "nation": "England",
+      "name": "NHS 111",
+      "number": "111",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     },
+     {
+      "nation": "UK-wide",
+      "name": "999",
+      "number": "999",
+      "link": null,
+      "own_site": "named on that NHS website page; its own site was not opened"
+     }
+    ],
+    "here": null,
+    "sources": [
+     {
+      "id": "nhs-when-to-use-111",
+      "read": true,
+      "name": "When to use NHS 111 online or call 111 (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-use-111/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     },
+     {
+      "id": "nhs-when-to-call-999",
+      "read": true,
+      "name": "When to call 999 (the NHS website)",
+      "page": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/",
+      "read_on": "2026-11-29",
+      "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+      "recently_checked": true,
+      "checked": "read on 29 November 2026"
+     }
+    ],
+    "nations_not_read": [
+     "Wales",
+     "Scotland",
+     "Northern Ireland"
+    ],
+    "not_read_said": "the health service's own page was not read for Wales, Scotland and Northern Ireland, so these steps are the NHS website's, for England"
+   }
+  ],
+  "triage_id": "db35095372",
   "setting": "community",
   "jurisdiction": "England (Care Act 2014)",
   "concern_about": "a child or young person",
-  "guidance": "**If anyone is in immediate danger, call 999 now - before reading on and before recording anything.** Nothing below replaces that call. What follows is general process guidance, not a decision about this concern.\n\n**A concern about a child or young person is not set out here.** In England, contact the children's social care team at the child's local council, or call 999 if the child is at immediate risk (read at https://www.gov.uk/report-child-abuse on 2026-10-12). Nothing was composed: this platform holds no process for a child's safeguarding concern.",
+  "guidance": "**If anyone is in immediate danger, call 999 now - before reading on and before recording anything.** Nothing below replaces that call. What follows is general process guidance, not a decision about this concern.\n\n**A concern about a child or young person is not set out here.** In England, contact the children's social care team at the child's local council, or call 999 if the child is at immediate risk (https://www.gov.uk/report-child-abuse, read on 22 November 2026). Nothing was composed: this platform holds no process for a child's safeguarding concern.",
   "composed": false,
   "composed_basis": "a child's concern goes to the children's route; nothing about it was sent to a composer and nothing was written about it",
   "ai_provenance": {
@@ -1068,7 +1198,259 @@
     "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
    }
   },
-  "generated_at": "2026-11-22T18:33:20Z",
+  "generated_at": "2026-11-29T21:40:57Z",
   "disclaimer": "If a child is in immediate danger, call 999."
+ },
+ "safeguarding_adult": {
+  "triage_id": "62c6e84d64",
+  "setting": "community",
+  "jurisdiction": "England (Care Act 2014)",
+  "concern_about": "an adult",
+  "composed": true,
+  "guidance": "**If anyone is in immediate danger, call 999 now - before reading on and before recording anything.** Nothing below replaces that call. What follows is general process guidance, not a decision about this concern.\n\n**This form follows the ADULT safeguarding route for England.** If the concern is about a child or young person, do not use this form: contact the children's social care team at the child's local council, or call 999 if the child is at immediate risk (read at https://www.gov.uk/report-child-abuse on 2026-10-12).\n\n_A DRAFT that no professional has reviewed: a qualified professional must check it before anyone relies on it._\n\n_[Workstation native structured engine — owned, no external dependency]_\n\n## Immediate Safety\nNative structured frame for 'Immediate Safety' over: w1733 made-up: a worker is worried about unexplained bruising on an older adult (domain: care). The list below is the request's most frequent terms, not findings about them.\n- unexplained bruising\n- about unexplained\n- made-up worker\n- worker worried\n- bruising older\n\n## Likely Category\nNative structured frame for 'Likely Category' over: w1733 made-up: a worker is worried about unexplained bruising on an older adult (domain: care). The list below is the request's most frequent terms, not findings about them.\n- unexplained bruising\n- about unexplained\n- made-up worker\n- worker worried\n- bruising older\n\n## Who to Notify (organisation's safeguarding lead, local authority adult safeguarding team, and the police if a crime may have occurred) and the urgency of each\nNative structured frame for 'Who to Notify (organisation's safeguarding lead, local authority adult safeguarding team, and the police if a crime may have occurred) and the urgency of each' over: w1733 made-up: a worker is worried about unexplained bruising on an older adult (domain: care). The list below is the request's most frequent terms, not findings about them.\n- unexplained bruising\n- about unexplained\n- made-up worker\n- worker worried\n- bruising older\n\n## What to Record\nNative structured frame for 'What to Record' over: w1733 made-up: a worker is worried about unexplained bruising on an older adult (domain: care). The list below is the request's most frequent terms, not findings about them.\n- unexplained bruising\n- about unexplained\n- made-up worker\n- worker worried\n- bruising older\n\n## Consent & Making Safeguarding Personal\nNative structured frame for 'Consent & Making Safeguarding Personal' over: w1733 made-up: a worker is worried about unexplained bruising on an older adult (domain: care). The list below is the request's most frequent terms, not findings about them.\n- unexplained bruising\n- about unexplained\n- made-up worker\n- worker worried\n- bruising older\n\n## Immediate Next Steps\n- Validate the structured outputs above against the stated objective.\n- Route richer generation to a model resource (local-first; external only if enabled).\n- Iterate via the orchestrator's cascade for care; record outcomes to memory/UEG.",
+  "ai_provenance": {
+   "posture": "in-house-first",
+   "served_by": "native",
+   "is_external": false,
+   "language_requested": null,
+   "language_delivered": null,
+   "language_basis": "no language was requested, so no claim is made about the output's language",
+   "profile_applied": false,
+   "profile_state": "none_written",
+   "profile_basis": "you have not written a profile",
+   "model_tokens": null,
+   "model_tokens_basis": "NOT COUNTED - the deterministic floor served this and runs no model, so there are no tokens to count; null, never 0",
+   "evidence_level": "behaviour",
+   "evidence_level_number": 1,
+   "evidence_basis": "what came back for this input, and which resource gave it. Level 1 - inputs and outputs only; the highest level anything here reaches, and not a measurement of the resource beyond this answer",
+   "served_identity": {
+    "model": null,
+    "build_digest": null,
+    "processor": null,
+    "basis": "the deterministic floor answered: no model ran"
+   },
+   "material": {
+    "label": "CARE RECORD",
+    "chars": 89,
+    "read_chars": 89,
+    "read_whole": true,
+    "limit": 12000,
+    "delimiter_marks_defused": false,
+    "basis": "all 89 characters of the care record were handed over; it was marked as data and not as instruction"
+   },
+   "review": {
+    "tier": "unreviewed",
+    "label": "Unreviewed",
+    "known": true,
+    "records_counted": 0,
+    "records_not_counted": 0,
+    "of_tiers": [
+     "Checked by rule",
+     "Reviewed by Workstation's specialist agent",
+     "Signed by a qualified person"
+    ],
+    "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+   },
+   "floor_note": "Composed by the native floor, not by a model: the headings are a structure filled with terms taken from your input. NO research, legal or clinical analysis, guidance, marking, market data or safeguarding assessment was performed - read it as an outline to work from, not as an answer.",
+   "quality_assurance": {
+    "qms_gate_passed": null,
+    "qms_basis": "not assessable — floor-served: the deterministic floor emits the requested headings, so coverage cannot fail by construction and the stub regex never matches its vocabulary; no instrument here can say whether this content is good",
+    "delivery_coverage": 1.0,
+    "stub_found": false,
+    "compliance_overall": "review",
+    "compliance_basis": "keyword and vocabulary screens plus the ethical dimensions. A screen can refuse and can escalate; it cannot clear — so only a row with coverage 'engine' can carry a pass, and `coverage_gaps` names every area nothing here assessed — NOTHING here assessed this subject, so the overall is 'review' and no part of it may be reported as compliant",
+    "compliance_echo_only": false,
+    "quality_record_hash": "bdbd6993ca46970cbb7a22985fe7300aaabf1e6baee150d1a8b2b79ec22c0d46cdd0473e310bfc303e06dbe87ca57b55a0bb74cbf0eb8ca528fc7cd3c43fe277"
+   },
+   "kept_in": "nothing was declared, so no call of this request was sent outside the platform: its domain is care, and care and health material is not sent outside the platform. It was served on the platform; nothing was refused"
+  },
+  "generated_at": "2026-11-29T03:54:56Z",
+  "disclaimer": "General safeguarding PROCESS guidance only — not legal or clinical advice, and not a substitute for your organisation's safeguarding policy or professional judgement. If anyone is in immediate danger, call 999."
+ },
+ "handover": {
+  "handover_id": "559f2f194c",
+  "handover_type": "SBAR",
+  "handover": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Understanding\nThe request concerns: w1733 made-up: settled overnight w1733 made-up 84F (domain: care).\n\n## Terms most frequent in the text you wrote\n_Extracted by counting words and adjacent pairs — not an analysis of the subject. Counted over the text the calling tool identified as yours, and over nothing else._\n- settled overnight\n- made-up settled\n\n## Native approach\nWorkstation composes a structured response from its own process-intelligence and knowledge for the agent 'care_handover', framing the request above rather than analysing it.\n\n## Next steps\n- Validate the structured outputs above against the stated objective.\n- Route richer generation to a model resource (local-first; external only if enabled).\n- Iterate via the orchestrator's cascade for care; record outcomes to memory/UEG.\n\n_A DRAFT that no professional has reviewed: a qualified professional must check it before anyone relies on it._",
+  "disclaimer": "Composed by the native floor, not by a model: a structured frame, with nothing generated, reasoned or interpreted by AI. It has not been reviewed by anyone, has not been sent to or received by anyone, and is not a clinical record. The person handing over remains responsible for every word.",
+  "ai_provenance": {
+   "posture": "in-house-first",
+   "served_by": "native",
+   "is_external": false,
+   "language_requested": null,
+   "language_delivered": null,
+   "language_basis": "no language was requested, so no claim is made about the output's language",
+   "profile_applied": false,
+   "profile_state": "none_written",
+   "profile_basis": "you have not written a profile",
+   "model_tokens": null,
+   "model_tokens_basis": "NOT COUNTED - the deterministic floor served this and runs no model, so there are no tokens to count; null, never 0",
+   "evidence_level": "behaviour",
+   "evidence_level_number": 1,
+   "evidence_basis": "what came back for this input, and which resource gave it. Level 1 - inputs and outputs only; the highest level anything here reaches, and not a measurement of the resource beyond this answer",
+   "served_identity": {
+    "model": null,
+    "build_digest": null,
+    "processor": null,
+    "basis": "the deterministic floor answered: no model ran"
+   },
+   "material": {
+    "label": "CARE RECORD",
+    "chars": 87,
+    "read_chars": 87,
+    "read_whole": true,
+    "limit": 12000,
+    "delimiter_marks_defused": false,
+    "basis": "all 87 characters of the care record were handed over; it was marked as data and not as instruction"
+   },
+   "review": {
+    "tier": "unreviewed",
+    "label": "Unreviewed",
+    "known": true,
+    "records_counted": 0,
+    "records_not_counted": 0,
+    "of_tiers": [
+     "Checked by rule",
+     "Reviewed by Workstation's specialist agent",
+     "Signed by a qualified person"
+    ],
+    "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+   },
+   "floor_note": "Composed by the native floor, not by a model: the headings are a structure filled with terms taken from your input. NO research, legal or clinical analysis, guidance, marking, market data or safeguarding assessment was performed - read it as an outline to work from, not as an answer.",
+   "quality_assurance": {
+    "qms_gate_passed": null,
+    "qms_basis": "not assessable — floor-served: the deterministic floor emits the requested headings, so coverage cannot fail by construction and the stub regex never matches its vocabulary; no instrument here can say whether this content is good",
+    "delivery_coverage": null,
+    "stub_found": false,
+    "compliance_overall": "review",
+    "compliance_basis": "keyword and vocabulary screens plus the ethical dimensions. A screen can refuse and can escalate; it cannot clear — so only a row with coverage 'engine' can carry a pass, and `coverage_gaps` names every area nothing here assessed — NOTHING here assessed this subject, so the overall is 'review' and no part of it may be reported as compliant",
+    "compliance_echo_only": false,
+    "quality_record_hash": "3fb8bbe0161612f06b68dc5120ff661ad7be38f697a321dfcdaf3d0ce08e4f74f850cd2212ff27c8139c78f3956581c8b67fda7b5f874542b6751443b427fb5b"
+   },
+   "kept_in": "nothing was declared, so no call of this request was sent outside the platform: its domain is care, and care and health material is not sent outside the platform. It was served on the platform; nothing was refused"
+  },
+  "generated_at": "2026-11-29T03:54:56Z"
+ },
+ "news2_held": {
+  "said": "If anyone is in immediate danger, call 999 now.",
+  "held": true,
+  "held_said": "This score is for someone's care, so it is held: a score for someone's care is shown only after a named qualified person on this platform's roster of clinical reviewers has reviewed it. No one is on the roster of clinical reviewers today. No clinical reviewer has been engaged: an administrator adds one to the roster first. Nothing you typed was kept on the server, so nothing waits for review: an administrator engages a clinical reviewer (POST /api/v1/care/reviewers), and with sign-in on a held score is then kept for the reviewer you name.",
+  "assessment": "If anyone is in immediate danger, call 999 now.\n\nThis score is for someone's care, so it is held: a score for someone's care is shown only after a named qualified person on this platform's roster of clinical reviewers has reviewed it. No one is on the roster of clinical reviewers today. No clinical reviewer has been engaged: an administrator adds one to the roster first. Nothing you typed was kept on the server, so nothing waits for review: an administrator engages a clinical reviewer (POST /api/v1/care/reviewers), and with sign-in on a held score is then kept for the reviewer you name.",
+  "purpose": "direct_care",
+  "asked": "What is this score for? Someone's care (it is held for a named reviewer), or training with made-up observations (it is shown, labelled, and nothing is kept). Not answered is read as someone's care.",
+  "tool": "news2",
+  "tool_name": "NEWS2 Early Warning Score",
+  "kept": false,
+  "hold_id": null,
+  "reviewer": null,
+  "ai_provenance": {
+   "served_by": "none",
+   "is_external": false,
+   "composed": false,
+   "evidence_level": null,
+   "evidence_level_number": null,
+   "evidence_basis": "NOT SERVED: no resource gave a reply for this - nothing was asked, or what was asked did not answer - so there is no behaviour to state and it carries no level",
+   "review": {
+    "tier": "unreviewed",
+    "label": "Unreviewed",
+    "known": true,
+    "records_counted": 0,
+    "records_not_counted": 0,
+    "of_tiers": [
+     "Checked by rule",
+     "Reviewed by Workstation's specialist agent",
+     "Signed by a qualified person"
+    ],
+    "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+   }
+  }
+ },
+ "news2_training": {
+  "label": "For training with made-up observations, not for anyone's care.",
+  "purpose": "training",
+  "assessment_id": "993ca08da1",
+  "tool": "news2",
+  "tool_name": "NEWS2 Early Warning Score",
+  "score": {
+   "tool": "news2",
+   "table": "NEWS2 — Royal College of Physicians, 2017",
+   "spo2_scale": 1,
+   "components": {
+    "respiratory_rate": {
+     "value": 22.0,
+     "points": 2,
+     "note": "/min"
+    },
+    "spo2_scale_1": {
+     "value": 93.0,
+     "points": 2,
+     "note": "%"
+    },
+    "air_or_oxygen": {
+     "value": "air",
+     "points": 0,
+     "note": ""
+    },
+    "systolic_bp": {
+     "value": 105.0,
+     "points": 1,
+     "note": "mmHg"
+    },
+    "pulse": {
+     "value": 112.0,
+     "points": 2,
+     "note": "/min"
+    },
+    "consciousness": {
+     "value": "alert",
+     "points": 0,
+     "note": ""
+    },
+    "temperature": {
+     "value": 38.4,
+     "points": 1,
+     "note": "°C"
+    }
+   },
+   "total": 8,
+   "band": "high",
+   "response": "emergency response — urgent or emergency clinical review by a team with critical-care competencies; continuous monitoring",
+   "single_parameter_3": false,
+   "complete": true,
+   "missing": [],
+   "warnings": [],
+   "keys_not_read": [],
+   "note": null,
+   "basis": "computed in-house from the published table — a decision aid, not a diagnosis; clinical judgement by a qualified professional is required",
+   "available": true,
+   "acknowledgement": "Reproduced from: Royal College of Physicians. National Early Warning Score (NEWS) 2: Standardising the assessment of acute-illness severity in the NHS. Updated report of a working party. London: RCP, 2017."
+  },
+  "score_summary": "NEWS2 8 · high · emergency response — urgent or emergency clinical review by a team with critical-care competencies; continuous monitoring (respiratory_rate 2, spo2_scale_1 2, air_or_oxygen 0, systolic_bp 1, pulse 2, consciousness 0, temperature 1)",
+  "assessment": "If anyone is in immediate danger, call 999 now.\n\nClinical response (Chart 4, as this platform holds it): emergency response — urgent or emergency clinical review by a team with critical-care competencies; continuous monitoring.\n\nReproduced from: Royal College of Physicians. National Early Warning Score (NEWS) 2: Standardising the assessment of acute-illness severity in the NHS. Updated report of a working party. London: RCP, 2017.\n\nNothing here interprets the score or adds to the chart's response: no diagnosis, triage, escalation or care action is composed.\n\n_A DRAFT that no professional has reviewed: a qualified professional must check it before anyone relies on it._",
+  "composed": false,
+  "composed_basis": "the risk door computes the score from the published chart and composes nothing: no model and no floor was asked, and the clinical response is the chart's own wording",
+  "clinical_context_read": false,
+  "ai_provenance": {
+   "served_by": "none",
+   "is_external": false,
+   "composed": false,
+   "evidence_level": null,
+   "evidence_level_number": null,
+   "evidence_basis": "NOT SERVED: no resource gave a reply for this - nothing was asked, or what was asked did not answer - so there is no behaviour to state and it carries no level",
+   "review": {
+    "tier": "unreviewed",
+    "label": "Unreviewed",
+    "known": true,
+    "records_counted": 0,
+    "records_not_counted": 0,
+    "of_tiers": [
+     "Checked by rule",
+     "Reviewed by Workstation's specialist agent",
+     "Signed by a qualified person"
+    ],
+    "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+   }
+  },
+  "generated_at": "2026-11-29T06:52:41Z",
+  "disclaimer": "The score is computed in-house from the published table (NEWS2, Royal College of Physicians, 2017) and is a decision aid, not a diagnosis; nothing was composed: the response wording is the chart's own. Clinical judgement by a qualified professional is required."
  }
 }

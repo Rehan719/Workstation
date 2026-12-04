@@ -9,6 +9,15 @@ and each route says that page, the day it was read, and NOT RECENTLY CHECKED nin
 limits and the directory use. A place a page names whose own site was not opened is said so. The only words of this
 platform's own are each situation's name and, where there is one, the line saying what this platform has for it.
 Nothing here says whether a place is open, will answer or has room; nothing is fetched and nothing is composed.
+
+W1816 (P5.13 clause 3; ruled 2026-10-12: the register of sources and the urgent routes are one shared mechanism) - THE
+ONE LIST CARRIES CARE'S THREE TOO: someone seriously ill or injured, a mental health crisis, and someone getting worse.
+Each step is a sentence of the NHS website's page that gives it, quoted as read whole on 2026-11-29, each page a row of
+the register, said by the same ninety-day rule. A situation says whose answers it is shown on ("for": the Law page's
+answers or the Care page's); shown() gives Law's three, as before, and shown(domain="care") Care's three. Each Care
+situation names the nations its page is for (England) and says that the health service's pages for the other nations
+were not read. No health information about a condition, a medicine or a treatment is given: the steps route to the
+health service's own pages and numbers, in their words.
 """
 from __future__ import annotations
 
@@ -18,6 +27,11 @@ from agentic_core.legal import time_limits as _tl       # the register reader an
 
 GOV_UK = "a GOV.UK page"
 NOT_OPENED = "named on that GOV.UK page; its own site was not opened"
+#  W1816 - a Care situation's page is the NHS website's: a place it names is said as named on that page
+NHS = "the NHS website"
+NOT_OPENED_NHS = "named on that NHS website page; its own site was not opened"
+NOT_READ_NATIONS = ("the health service's own page was not read for {nations}, so these steps are the NHS website's, "
+                    "for England")
 
 #  the fixed three, in the order they are shown. Every sentence in `steps` is the page's own, quoted; " ... " marks
 #  where the page's words were left out.
@@ -72,15 +86,55 @@ SITUATIONS = (
      "here": ("For a time limit, the time-limit tool on the Law page works out the date from a dated rule, or says "
               "that a limit may still apply and where to ask today."),
      "sources": ("gov-uk-find-court-tribunal", "gov-uk-represent-yourself")},
+    #  W1816 (P5.13 clause 3) - CARE'S THREE, in the order a Care answer shows them. Every sentence in `steps` is the
+    #  NHS website page's own, quoted as read on 2026-11-29 (" ... " marks where its words were left out); 999 and 111
+    #  are the numbers those pages give. Nothing here is about a condition, a medicine or a treatment.
+    {"id": "seriously_ill_or_injured", "for": "care", "publisher": NHS,
+     "situation": "Someone is seriously ill or injured, and their life may be at risk",
+     "nations": ("England",), "not_read": ("Wales", "Scotland", "Northern Ireland"),
+     "steps": ("999 is for life-threatening emergencies like serious road traffic accidents, strokes and heart attacks.",),
+     "places": ({"nation": "UK-wide", "name": "999", "number": "999", "link": None},),
+     "here": None,
+     "sources": ("nhs-when-to-call-999",)},
+    {"id": "mental_health_crisis", "for": "care", "publisher": NHS,
+     "situation": "Someone is in a mental health crisis",
+     "nations": ("England",), "not_read": ("Wales", "Scotland", "Northern Ireland"),
+     "steps": ("Call 999 or go to A&E now if:",
+               "someone's life is at risk – for example, they have seriously injured themselves or taken an overdose",
+               "Get help from 111 online or call 111 and select the mental health option."),
+     "places": ({"nation": "UK-wide", "name": "999", "number": "999", "link": None},
+                {"nation": "England", "name": "NHS 111, the mental health option", "number": "111", "link": None}),
+     "here": None,
+     "sources": ("nhs-urgent-help-mental-health",)},
+    {"id": "getting_worse", "for": "care", "publisher": NHS,
+     "situation": "Someone's condition is getting worse",
+     "nations": ("England",), "not_read": ("Wales", "Scotland", "Northern Ireland"),
+     "steps": ("NHS 111 can help if you think you need medical help right now.",
+               "999 is for life-threatening emergencies like serious road traffic accidents, strokes and heart attacks."),
+     "places": ({"nation": "England", "name": "NHS 111", "number": "111", "link": None},
+                {"nation": "UK-wide", "name": "999", "number": "999", "link": None}),
+     "here": None,
+     "sources": ("nhs-when-to-use-111", "nhs-when-to-call-999")},
 )
-FIXED_IDS = tuple(s["id"] for s in SITUATIONS)
+#  Law's three, as before; W1816 - each situation is for Law's answers unless it says "for": "care"
+DOMAINS = ("law", "care")
+FIXED_IDS = tuple(s["id"] for s in SITUATIONS if s.get("for", "law") == "law")
+CARE_IDS = tuple(s["id"] for s in SITUATIONS if s.get("for") == "care")
 BASIS = ("Shown before anything else, whatever was asked: each step is in the words of the GOV.UK page that gives it, "
          "with the day that page was read, and is said as not recently checked ninety days on. A place a page names "
          "whose own site was not opened is said so. Nothing here says whether a place is open, will answer or has room. "
          "Nothing here is legal advice.")
+#  W1816 - what a Care answer's routes rest on
+CARE_BASIS = ("Shown before anything else on every Care answer, whatever was asked: each step is in the words of the "
+              "NHS website's page that gives it, with the day that page was read, and is said as not recently checked "
+              "ninety days on; the health service's pages for Wales, Scotland and Northern Ireland were not read. "
+              "Nothing here is composed, and nothing here is about a condition, a medicine or a treatment.")
 
 
-def _place(p: Dict[str, Any]) -> Dict[str, Any]:
+def _place(p: Dict[str, Any], publisher: str = "GOV.UK") -> Dict[str, Any]:
+    if publisher == NHS:       # W1816 - a Care situation's place, named on its NHS website page
+        nhs = bool(p.get("link") and str(p["link"]).startswith("https://www.nhs.uk/"))
+        return {**p, "own_site": NHS if nhs else NOT_OPENED_NHS}
     gov = bool(p.get("link") and str(p["link"]).startswith("https://www.gov.uk/"))
     return {**p, "own_site": GOV_UK if gov else NOT_OPENED}
 
@@ -100,18 +154,28 @@ def _sources(ids: Iterable[str], rows: Any) -> List[Dict[str, Any]]:
 
 
 def _said(s: Dict[str, Any], rows: Any) -> Dict[str, Any]:
-    return {"id": s["id"], "situation": s["situation"], "nations": list(s.get("nations") or ()),
-            "steps": list(s["steps"]), "places": [_place(dict(p)) for p in s.get("places") or ()],
-            "here": s.get("here"), "sources": _sources(s.get("sources") or (), rows)}
+    out = {"id": s["id"], "situation": s["situation"], "nations": list(s.get("nations") or ()),
+           "steps": list(s["steps"]),
+           "places": [_place(dict(p), s.get("publisher") or "GOV.UK") for p in s.get("places") or ()],
+           "here": s.get("here"), "sources": _sources(s.get("sources") or (), rows)}
+    if s.get("not_read"):      # W1816 - the nations whose health service's page was not read, said so
+        names = list(s["not_read"])
+        out["nations_not_read"] = names
+        out["not_read_said"] = NOT_READ_NATIONS.format(nations=", ".join(names[:-1]) + " and " + names[-1]
+                                                       if len(names) > 1 else names[0])
+    return out
 
 
-def shown(added: Optional[Iterable[Any]] = None) -> List[Dict[str, Any]]:
+def shown(added: Optional[Iterable[Any]] = None, domain: str = "law") -> List[Dict[str, Any]]:
     """The fixed three first, always, then any route a screen adds. A screen can add a route and can never remove one:
     whatever it returns - nothing, None, a shorter list, something that is not a route - the three are shown, and a
-    route a screen gives under a fixed id never replaces the fixed one."""
+    route a screen gives under a fixed id never replaces the fixed one. W1816: DOMAIN "law" (the default) gives Law's
+    three, as before; "care" gives Care's three, by the same rule."""
+    if domain not in DOMAINS:
+        raise ValueError(f"no urgent routes are kept for {domain!r}")
     rows = _tl._register()
-    out = [_said(s, rows) for s in SITUATIONS]
-    seen = set(FIXED_IDS)
+    out = [_said(s, rows) for s in SITUATIONS if s.get("for", "law") == domain]
+    seen = {s["id"] for s in SITUATIONS}
     try:
         extra = list(added or ())
     except TypeError:                    # a screen that returned something that is not a list adds nothing

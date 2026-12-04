@@ -247,8 +247,10 @@ async def design_curriculum(req: CurriculumRequest):
     prompt = (
         f"Claim no professional role.\n"
         f"Design a complete {n_weeks}-week curriculum.\n\n"
-        f"Subject: {req.subject}\n"
-        f"Level: {req.level}\n"
+        #  W1821 (P5.12 clause 1) - the subject and the level a person typed, each on one line: a line break typed into
+        #  either cannot open a section of this instruction
+        f"Subject: {one_line(req.subject)}\n"
+        f"Level: {one_line(req.level)}\n"
         f"Framework: {req.framework.replace('_', ' ')}\n"
         f"Duration: {n_weeks} weeks\n\n"
         "Produce:\n"
@@ -281,8 +283,10 @@ async def design_curriculum(req: CurriculumRequest):
         "framework": req.framework,
         "framework_basis": FRAMEWORK_HELD,
         "adjusted": _adjusted,
+        #  W1822 (P5.12 clause 3) - the screen's line travels with the curriculum's TEXT too, as with the other forms
         "curriculum": (curriculum or "") + "\n\n_" + FOR_WHOM + " Framework: " + FRAMEWORK_HELD + "."
-                      + ((" Adjusted: " + "; ".join(_adjusted) + ".") if _adjusted else "") + "_",
+                      + ((" Adjusted: " + "; ".join(_adjusted) + ".") if _adjusted else "")
+                      + ("" if _screen.get("flagged") else " " + SCREEN_NOT_CLEARED) + "_",
         "ai_provenance": provenance,
         "external_ai": _ext1261,                 # W1261 - whether this request could leave the platform, and why
         #  P3.10 — the screen's result travels WITH the output. It did not clear this subject; it only
@@ -296,8 +300,7 @@ async def design_curriculum(req: CurriculumRequest):
         #  the saved history record - so the note travels with the TEXT, not as a badge beside it.
         #  ONE LINE on purpose: the full basis is right for an audit trail and noise on a mathematics
         #  curriculum.
-        "screen_note": ("Not reviewed as religious teaching content: this platform's subject screen did not "
-                        "flag it. The screen cannot certify a subject as secular - it can only flag one."
+        "screen_note": (SCREEN_NOT_CLEARED          # W1822 - the one constant the four forms say it with
                         if not _screen.get("flagged") else
                         "Flagged as religious teaching content - a named human scholar must approve it "
                         "before a learner sees it (R7 / §A.12.3)."),
@@ -320,7 +323,8 @@ _ASSESSMENT_CLAIM = "An AI-drafted assessment."
 _CURRICULUM_CLAIM = "An AI-drafted curriculum outline."
 _CURRICULUM_NOTE = FOR_WHOM + " Framework: " + FRAMEWORK_HELD + "."
 _FEEDBACK_CLAIM = "AI-assisted marking and feedback."
-_FEEDBACK_NOTE = ("An aid for the teacher's professional judgement — indicative only, NOT a final or official grade. "
+#  W1821 (P5.12's boundary) - marking's note says who it is for, as the other three forms' notes do
+_FEEDBACK_NOTE = (FOR_WHOM + " An aid for the teacher's professional judgement — indicative only, NOT a final or official grade. "
                   "The teacher remains responsible for the mark awarded.")
 
 #  what each form does, in this platform's words, with no promise the machine may not keep: nothing is called
@@ -358,6 +362,9 @@ def education_tools():
         "basis": ("Read from this router's constants: each sentence is the disclaimer the form's answer carries, "
                   "with a model and on the native floor. Whether a model is serving now is the native status's "
                   "reading, not this list's."),
+        #  W1827 (P5.15 clause 7) - the Education reviewer agent, named, and what it is; whether it is calibrated is the
+        #  review cell's statement (GET /api/v1/review-options), never said here
+        "reviewer": {"agent": _reviewer_of1827(), "said": EDUCATION_REVIEWER_SAID},
         "composed": False,
     }
 
@@ -378,7 +385,7 @@ class LessonPlanRequest(BaseModel):
 @router.post("/lesson-plan", openapi_extra={"x-review-tool": "education_lesson_plan"})
 async def generate_lesson_plan(req: LessonPlanRequest):
     """
-    Generate a detailed, structured lesson plan ready for classroom delivery.
+    Draft a structured lesson plan for a teacher to check and adapt.
     """
     #  W659 (ledger v15 FU-689); W1720 (FU-2014) - and the teacher's notes, which reach the prompt as material: the
     #  special educational needs and the prior knowledge; and the subject field read for RE named as the subject
@@ -394,7 +401,8 @@ async def generate_lesson_plan(req: LessonPlanRequest):
                             prior_knowledge=req.prior_knowledge)
     prompt = (
         f"Claim no professional role. "
-        f"Create a detailed, classroom-ready lesson plan.\n\n"
+        #  W1821 (P5.12's boundary) - the model is asked for a draft, never for a plan called ready for a classroom
+        f"Draft a detailed lesson plan for a teacher to check and adapt.\n\n"
         f"Subject: {one_line(req.subject)}\n"
         f"Topic: {one_line(req.topic)}\n"
         f"Level: {one_line(req.level)}\n"
@@ -602,9 +610,11 @@ async def create_assessment(req: AssessmentRequest):
         f"Assessment type: {req.assessment_type.replace('_', ' ')}\n\n"
         + objectives_context
         + type_prompt
-        + "\n\nEnsure the assessment is:\n"
-        "- Aligned to the stated topic and level\n"
-        "- Clearly formatted and ready to use\n"
+        #  W1821 (P5.12's boundary) - nothing asked for is a word the boundary forbids: the draft keeps to the topic and
+        #  level it was given and is a draft for a teacher to check, never "aligned" or "ready to use"
+        + "\n\nMake the draft:\n"
+        "- Keep to the stated topic and level\n"
+        "- Clearly formatted, as a draft for a teacher to check\n"
         "- Accompanied by a complete answer key/mark scheme\n"
         "- Free of ambiguity"
     )
@@ -631,3 +641,18 @@ async def create_assessment(req: AssessmentRequest):
         "external_ai": _ext1261,                 # W1261 - whether this request could leave the platform, and why
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
+
+
+#  W1827 (P5.15 clause 7, Education) - WHAT THE EDUCATION REVIEWER AGENT IS, said on the Education page's tier card
+#  beside its calibration as the review cell states it. Whether it is calibrated now is never typed here.
+EDUCATION_REVIEWER_SAID = ("Workstation's Education reviewer agent checks an Education tool's answers against its own "
+                           "checklist over the register of sources, never against the prompt that composed them. It "
+                           "claims no professional role: it is not a teacher, and it grades, ranks or measures no "
+                           "learner. Until a run of its own on its calibration set, made on the Owner's machine with a "
+                           "model serving, meets the bar, it is uncalibrated: a review by it is labelled so and raises "
+                           "no tool's tier.")
+
+
+def _reviewer_of1827() -> str:
+    from agentic_core.api import _review_calibration as _cal
+    return _cal.REVIEWER_OF["education"]

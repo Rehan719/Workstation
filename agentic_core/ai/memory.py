@@ -147,4 +147,43 @@ class VectorMemory:
         scored.sort(key=lambda x: (-x[0], -x[1]))
         return [t for _, _, t in scored[:max(1, int(k))]]
 
+    #  W1745 (M18; P4.2) - A PERSON'S OWN ENTRIES, READ AND FORGOTTEN. Read strictly first (_load above heals a
+    #  damaged store by keeping its valid prefix, which a delete must never write back as the whole store): an
+    #  unreadable store is refused, nothing forgotten. The owner and the tool are matched exactly, never by a part
+    #  of a name; one row's entries are those made from its prompt ("User: <prompt>", or "User: <prompt> | AI: ...").
+    def _load_strict(self) -> List[Dict[str, Any]]:
+        from agentic_core.config import read_json_strict
+        return read_json_strict(self.storage_path, [], list)
+
+    @staticmethod
+    def _mine(m, owner: str, agents, prompt=None) -> bool:
+        md = m.get("metadata") if isinstance(m, dict) else None
+        if not (isinstance(md, dict) and md.get("owner_id") == owner and md.get("agent") in set(agents)):
+            return False
+        if prompt is None:
+            return True
+        text = str(m.get("text") or "")
+        return text == f"User: {prompt}" or text.startswith(f"User: {prompt} | AI: ")
+
+    def entries_for(self, owner: str, agents, prompt=None) -> List[Dict[str, Any]]:
+        """The person's entries for the tools named (and, given a prompt, those made from it)."""
+        if not owner or not agents:
+            return []
+        return [m for m in self._load_strict() if self._mine(m, owner, agents, prompt)]
+
+    def forget(self, owner: str, agents, prompt=None) -> int:
+        """The person's entries for the tools named (or those made from one prompt) taken out, under the store's
+        lock, from a strict read. Returns how many."""
+        if not owner or not agents:
+            return 0
+        from agentic_core.config import store_lock
+        with store_lock(self.storage_path):
+            if not os.path.exists(self.storage_path):
+                return 0
+            rows = self._load_strict()
+            kept = [m for m in rows if not self._mine(m, owner, agents, prompt)]
+            if len(kept) != len(rows):
+                self._write(kept)
+            return len(rows) - len(kept)
+
 memory = VectorMemory()

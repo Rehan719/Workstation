@@ -478,6 +478,10 @@ The vision was distilled — in `docs/core_features_definition.md`, dated 2024-0
 
 Underpinning all fifteen is a conceptual sixteenth, **Platform Core & Foundational Technologies** (ID: `Core-Infra`) — monorepo, CI/CD, core infrastructure, GraphQL, deployment, QA and support.
 
+> *Re-stated 2026-11-30 (W1829): what each of these fifteen features is today (built, planned, excluded or not
+> chartered) is said feature by feature in `WORKSTATION_IDBO_WHOLE_VISION.md`, Appendix A.6a; this table is kept as
+> the vision wrote it.*
+
 ## 10. Full feature catalogue
 
 Each feature below carries its scope, its user stories as written in the Developer Guide, and its rationale.

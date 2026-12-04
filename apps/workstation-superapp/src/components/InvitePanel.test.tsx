@@ -6,6 +6,10 @@
 // answers (test_w1671 drives the route itself and checks the sentences used here are the route's): sign-in is off on
 // the shipped store, so an administrator's session cannot be captured from it. The link's token is a made-up
 // stand-in, not a token the platform issued.
+// Capture (W1769): InvitePanel.fixture.json - its capture script is not kept; how it was captured: W1673 - capture
+// the rendered tests' fixtures from the routes' own answers, on a fresh store, in this process only. Its script
+// (w1673_capture.py) is not kept in the tree: it names the tester sandbox's variable, which only the sandbox's own
+// two files may name.
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';

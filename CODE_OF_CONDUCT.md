@@ -19,7 +19,7 @@ Instances of abusive, harassing, or otherwise unacceptable behavior may be repor
 
 ## Attribution
 
-This Code of Conduct is adapted from the Contributor Covenant, version 1.4: the pledge, the standards and the enforcement paragraph above follow its wording. The covenant's pages state no licence for its text.
+The pledge, the standards and the enforcement paragraph above are adapted from the Contributor Covenant, version 1.4, which its publisher releases under the Creative Commons Attribution 4.0 International licence (CC BY 4.0).
 
 ---
 *Ratified by the Sovereign Inter-Republic Council.*

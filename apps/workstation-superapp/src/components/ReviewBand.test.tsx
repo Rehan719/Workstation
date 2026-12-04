@@ -30,12 +30,12 @@ describe('W1950 the review band', () => {
   it('draws child mode for the made-up child, with no guardian notice', async () => {
     answer({ username: 'w1950-child', role: 'user', review_account: { kind: 'owner-review', mode: 'child', band: BAND,
       said: "Child mode: a made-up child's review account (Made-up Child One, age band 8-10).",
-      child_view: "The child's own view is still to come (rounds W1958-W1959 build it)." } });
+      child_view: "Child mode: this account sees the child's own screens in place of the adult app (W1958)." } });
     render(<ReviewBand />);
     await waitFor(() => expect(screen.getByTestId('review-band-said').textContent).toContain('Child mode'));
     expect(screen.queryByTestId('guardian-notice')).toBeNull();
-    //  review 2 - the band says plainly that the child's own view is still to come
-    expect(screen.getByTestId('review-band-child-view').textContent).toContain('still to come');
+    //  review 2, moved by W1958 (2026-11-29): the band says plainly what the child's view is, now built
+    expect(screen.getByTestId('review-band-child-view').textContent).toContain("child's own screens");
   });
 
   it('draws nothing for an account that is not a review account, or with sign-in off', async () => {

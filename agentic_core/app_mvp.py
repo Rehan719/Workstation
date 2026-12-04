@@ -22,6 +22,7 @@ from fastapi.middleware.cors import CORSMiddleware
 load_dotenv()
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("workstation.mvp")
+from agentic_core import access_log as _access_log; _access_log.install()  # noqa: E402,E702 - W1746: no full address or query in the request log
 
 from agentic_core.config import settings
 # W746 - imported at boot, so the one host observation opens its first sampling window with the process
@@ -143,6 +144,12 @@ async def _horizon_observe(request, call_next):
         from agentic_core.api._ai_provenance import set_request_language
         set_request_language((request.headers.get("accept-language") or "").split(",")[0])
     except Exception:          # noqa: BLE001 - a missing header must never fail a request
+        pass
+    #  W1956 (P6.18) - the request's scope, so a block of the Qur'an Arabic gate is logged under its route's template
+    try:
+        from agentic_core.ai import quran_arabic_gate as _qag1956
+        _qag1956.set_request_scope(request.scope)
+    except Exception:          # noqa: BLE001 - never fails a request
         pass
     #  W619 (FU-501) — the authenticated caller, resolved from the bearer token this layer already sees, so the
     #  domain tools (which declare no user dependency) apply THAT person's own profile. Resolution never fails a
@@ -442,6 +449,9 @@ app.include_router(qep_api.router)
 #  scholar on the roster has approved the current pack
 from agentic_core.api import qep_children as qep_children_api
 app.include_router(qep_children_api.router, dependencies=[_Depends(_get_current_user)])
+#  W1958 (P6.19) - child mode and the guardian's page: a made-up child's review account and its guardian only
+from agentic_core.api import child_mode as child_mode_api
+app.include_router(child_mode_api.router, dependencies=[_Depends(_get_current_user)])
 
 # 45. IDBO Nervous System (signal routing, reflex arcs, arousal state)
 from agentic_core.organism import nervous as nervous_api
@@ -527,6 +537,9 @@ app.include_router(entity_specialists_api.router, dependencies=[_Depends(_get_cu
 #  deliverable carries is a person's declaration. Owner-scoped like the rest of the economy
 from agentic_core.api import pricing as pricing_api
 app.include_router(pricing_api.router, dependencies=[_Depends(_get_current_user)])
+#  W1783 (merged round M30, P5.2) - the catalogue's versions for administrators (decision 2 of 2026-11-27) and an
+#  entity owner's recorded choice of terms (held from the public)
+app.include_router(pricing_api.pricing_router, dependencies=[_Depends(_get_current_user)])
 #  W941 (P5.3) - a claim that an output is wrong: recorded with its provenance, filed with Change Control at a tier
 #  only a person decides, logged to the UEG, and OPEN until a person answers it
 from agentic_core.api import support_claims as support_claims_api
@@ -652,6 +665,27 @@ app.include_router(user_workspace_api.router, dependencies=[_Depends(_get_curren
 #  on, and then for the administrator alone; a machine where it is off answers 404 (agentic_core/api/sole_trader.py)
 from agentic_core.api import sole_trader as sole_trader_api
 app.include_router(sole_trader_api.router, dependencies=[_Depends(_get_current_user)])
+
+#  W1800 and W1801 (merged round M11; P5.8 clauses 1 and 2) - an entity's seats and its virtual pay runs. With sign-in
+#  on they answer only the Owner's review accounts (hold H26, agentic_core/holds.py); another person's entity is
+#  answered as an id that names none (agentic_core/api/people.py)
+from agentic_core.api import people as people_api
+app.include_router(people_api.router, dependencies=[_Depends(_get_current_user)])
+
+#  W1758 (merged round M18; P4.2) - what is kept of a signed-in person's questions on the Care, Education, Science,
+#  Employment and Religion pages, seen and deleted by them (the Law page's own routes are on law.py's router)
+from agentic_core.api import kept as kept_api
+app.include_router(kept_api.router, dependencies=[_Depends(_get_current_user)])
+
+#  W1802 (merged round M18; P5.8 clause 3) - a person's own record of their week: held from the public (hold H07),
+#  answering 423 before any read or write until it opens (agentic_core/api/wellbeing.py)
+from agentic_core.api import wellbeing as wellbeing_api
+app.include_router(wellbeing_api.router, dependencies=[_Depends(_get_current_user)])
+
+#  W1956 (P6.18 clause 1) - the renderer's source: the licensed dataset's bytes for each passage an AI quoted by
+#  reference, for the Owner's review accounts only (its hold); every other account is answered 404, as a path not served
+from agentic_core.api import quran_quotes as quran_quotes_api
+app.include_router(quran_quotes_api.router, dependencies=[_Depends(_get_current_user)])
 
 # ── Health ────────────────────────────────────────────────────────────────────
 
@@ -825,6 +859,9 @@ async def biometrics_status():
                            "energy_ratio": _energy901.get("ratio"),
                            "energy_acts": bool(_energy901.get("acts")),
                            "energy_basis": _energy901.get("basis"),
+                           #  W1765 (OWNER RULING 2026-11-22) - whose figure it is, as the work budget says it
+                           "energy_scope": _energy901.get("scope"),
+                           "energy_scope_said": _energy901.get("scope_said"),
                            "concept_projects": concept_count, "total_projects": total_projects},
         "nervous":        {"arousal_state": nervous_status["arousal_state"], "signal_rate": nervous_status["signal_rate_per_second"]},
     }
@@ -898,6 +935,8 @@ async def _stream_listener(token):
     try:
         user = await _core.get_current_user(token=token, request=None)
     except Exception:                                  # noqa: BLE001 - every refusal of the token is a refusal here
+        return None
+    if _core.is_child_account(user):                   # W1958 - review 1: the socket is outside child mode
         return None
     return user if isinstance(user, dict) else None
 

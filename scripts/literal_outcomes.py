@@ -37,6 +37,11 @@ REGISTER = ROOT / "docs" / "FOLLOWUPS.json"
 OUTCOME_KEYS = ("status", "state", "outcome", "verdict", "result", "decision", "passed", "approved", "success",
                 "score", "confidence", "grade", "rating", "compliant", "valid", "ok", "healthy", "verified")
 REASON_SHORTEST = 30
+#  W1713 (M08, review 1) - A HANDLER WHOSE ANSWER IS A HELPER'S: the Chief's instruction is answered by
+#  board.instruct_chief, which both Chief routes return (the apex route and the entity's own, W1714) and which is not
+#  itself a mounted handler, so its typed outcomes are read as the answer of each route named here
+READ_THROUGH = {("agentic_core.api.board", "chief_instruct"): ("agentic_core.api.board", "instruct_chief"),
+                ("agentic_core.api.vsb", "instruct_entity_chief"): ("agentic_core.api.board", "instruct_chief")}
 
 
 def census(app: Any, root: pathlib.Path = ROOT) -> Tuple[int, List[Dict[str, Any]], List[str]]:
@@ -56,6 +61,18 @@ def census(app: Any, root: pathlib.Path = ROOT) -> Tuple[int, List[Dict[str, Any
         routes_of[k].append(f"{'/'.join(sorted(r.methods or ()))} {r.path}")
     found: List[Dict[str, Any]] = []
     unread: List[str] = []
+    for k, _fn in list(order):      # W1713 review 1 - READ_THROUGH: the helper a handler answers with, read once
+        h = READ_THROUGH.get(k)
+        if h is None:
+            continue
+        hf = getattr(sys.modules.get(h[0]), h[1], None)
+        if not callable(hf):
+            unread.append(f"{h[0]}.{h[1]} (named in READ_THROUGH, and not found)")
+            continue
+        if h not in routes_of:
+            routes_of[h] = []
+            order.append((h, inspect.unwrap(hf)))
+        routes_of[h].extend(routes_of[k])
     for k, fn in order:
         try:
             lines, first = inspect.getsourcelines(fn)

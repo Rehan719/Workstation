@@ -108,6 +108,11 @@ def _enforcement_summary(lessons: List[Dict[str, Any]]) -> Dict[str, Any]:
     }
 
 
+def _money_rungs1817() -> str:
+    from agentic_core.api.review_options import MONEY_RUNGS
+    return MONEY_RUNGS
+
+
 @router.get("")
 async def get_method(group: Optional[str] = None, user: dict | None = Depends(get_current_user)):
     """The delivery method: every lesson with the defect that produced it, and what enforces it."""
@@ -134,6 +139,8 @@ async def get_method(group: Optional[str] = None, user: dict | None = Depends(ge
         "mechanisms": d["mechanisms"] if not group else
                       [m for m in d["mechanisms"] if m.get("group") == group],
         "enforcement": _enforcement_summary(d["lessons"]),
+        #  W1817 (P5.15 clause 7) - the money discipline's ceiling, in the method's own answer
+        "money_readiness": _money_rungs1817(),
         "amended_by": ("Change Control only. POST /api/v1/method/derive proposes a CANDIDATE; the agency "
                        "ratifies it. The agency that checks changes against the method also owns it. An edit "
                        "that carries a ratified proposal out names its change record in each lesson's "
@@ -160,6 +167,8 @@ class DeriveRequest(BaseModel):
     proposed_rule: Optional[str] = None          # the imperative, if the proposer has one
     proposed_group: Optional[str] = None
     submit_to_change_control: bool = True
+    #  W1817 (P5.15 clause 8) - a review's miss enters the method here, its own door, with the closed row it rests on
+    miss_id: Optional[str] = None
 
 
 def _followup_row(row_id: str) -> Dict[str, Any]:
@@ -204,6 +213,22 @@ async def derive_lesson(req: DeriveRequest, user: dict | None = Depends(get_curr
                     f"defect: an open row may still be refuted, and two rows were dropped as factually wrong "
                     f"in W507. Close the row first."))
 
+    from_miss = None
+    if req.miss_id:
+        #  W1817 - a miss enters the method only through this door and only with the closed register row it rests on;
+        #  the row is the miss's own, read from the miss, never the caller's
+        from agentic_core.api import _review_misses as _rm
+        miss = _rm.find(req.miss_id)
+        if miss is None:
+            raise HTTPException(status_code=404, detail=f"No miss {str(req.miss_id)[:40]!r}.")
+        if not miss.get("row_id"):
+            raise HTTPException(status_code=409, detail=(
+                "This miss names no register row, so it does not enter the method: a miss enters it only as a "
+                "candidate lesson resting on the closed row it was found in or that closed it."))
+        if miss["row_id"] != req.row_id:
+            raise HTTPException(status_code=409, detail=(
+                "This miss rests on another register row than the one given, so nothing was derived."))
+        from_miss = {k: miss.get(k) for k in ("miss_id", "agent", "tool", "item", "found_in", "found_on")}
     candidate = {
         "id": f"CANDIDATE-{req.row_id}",
         "group": group,
@@ -221,6 +246,8 @@ async def derive_lesson(req: DeriveRequest, user: dict | None = Depends(get_curr
                     "it must carry a rule and an apply before it can be ratified."),
         "derived_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
+    if from_miss:
+        candidate["from_miss"] = from_miss
     incomplete = [k for k in ("rule",) if not candidate.get(k)]
     candidate["incomplete"] = incomplete or None
 
@@ -588,12 +615,16 @@ class CheckRequest(BaseModel):
 
 @router.post("/check")
 async def check_a_change(req: CheckRequest, user: dict | None = Depends(get_current_user)):
-    """Check a change against the method — by cca_id (read from the store) or on a supplied record."""
+    """Check a change against the method — by cca_id (read from the store) or on a supplied record.
+
+    W1763 (merged round M23) - another person's change, named by its id, is answered as one that does not exist
+    (W1077's _caller_may_see_change, as GET /api/v1/cca/{cca_id} answers it)."""
+    user = user if isinstance(user, dict) else None      # W1763 - an in-process call is no signed-in person
     change = req.change
     if req.cca_id:
-        from agentic_core.api.change_control import _load_change
+        from agentic_core.api.change_control import _caller_may_see_change, _load_change
         change = _load_change(req.cca_id)
-        if change is None:
+        if change is None or not _caller_may_see_change(change, user):
             raise HTTPException(status_code=404, detail=f"No change record {req.cca_id}.")
     if not isinstance(change, dict):
         raise HTTPException(status_code=400, detail="supply either cca_id or change")

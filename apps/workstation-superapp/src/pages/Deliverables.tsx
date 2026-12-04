@@ -41,7 +41,7 @@ interface Deliverable {
   // is a simulation that cannot fall; the type stopped at the number, so the only fields that could
   // have qualified it were invisible to the page that claimed ATP had been "expended".
   homeostasis?: { posture?: string; organism?: { circadian?: string;
-                                                 energy_ratio?: number | null; energy_basis?: string } } | null;
+                                                 energy_ratio?: number | null; energy_basis?: string; energy_scope_said?: string | null } } | null;
   // §13 (W-versions) — each version carries its full stored text (the API already returns it);
   // the UI now lets the user read any prior version, not just the count.
   versions: { created_at: string; content?: string; brief?: string; ai_provenance?: { refine?: RefineKept } }[];
@@ -57,6 +57,16 @@ interface Deliverable {
     verdict: 'improved' | 'regressed' | 'unchanged' | 'not_compared';
     note?: string | null;
   };
+}
+
+//  W1760 (P5.13) - A REFUSAL THAT OPENS WITH THE 999 LINE KEEPS IT FIRST. A care score or a safeguarding concern asked for
+//  here is refused and sent to the Care page with the 999 line first (agentic_core/api/care.py RISK_URGENT, which
+//  test_lane_e_w1760 holds this to); the page's own words (what failed, the status) come after that line, never before it.
+export const URGENT_FIRST = 'If anyone is in immediate danger, call 999 now.';
+export function urgentFirst(said: string, e: unknown): string {
+  const detail = e instanceof ApiError ? String(e.detail ?? '') : '';
+  return detail.startsWith(URGENT_FIRST) && said.includes(detail)
+    ? `${URGENT_FIRST} ${said.replace(detail, detail.slice(URGENT_FIRST.length).trim())}` : said;
 }
 
 export const Deliverables: React.FC = () => {
@@ -114,7 +124,7 @@ export const Deliverables: React.FC = () => {
     try {
       setSelected(await apiJson('/api/v1/deliverables/produce', { method: 'POST', body: { type, title, brief } }));
       await loadList();
-    } catch (e) { setError(errorMessage(e)); }
+    } catch (e) { setError(urgentFirst(errorMessage(e), e)); }
     setProducing(false);
   };
 
@@ -133,7 +143,7 @@ export const Deliverables: React.FC = () => {
         method: 'POST', body: { brief: regenBrief || undefined } }));
       setRegenBrief('');
       await loadList();
-    } catch (e) { setError(errorMessage(e)); }
+    } catch (e) { setError(urgentFirst(errorMessage(e), e)); }
     setBusy(false);
   };
 
@@ -175,7 +185,7 @@ export const Deliverables: React.FC = () => {
       await loadList();
     } catch (e) {
       setError(e instanceof ApiError || e instanceof TypeError
-        ? `${step === 'refine' ? 'The refine was not done' : 'The refined text was not saved as a new version'}: ${errorMessage(e)}`
+        ? urgentFirst(`${step === 'refine' ? 'The refine was not done' : 'The refined text was not saved as a new version'}: ${errorMessage(e)}`, e)
         : (e instanceof Error ? e.message : String(e)));
     }
     setRefining(false);
@@ -346,7 +356,8 @@ Document-controlled under the QMS (DCMS) · record ${selected.quality_assurance.
                          is, and the payload's own basis is carried here rather than summarised. */
                       title={`§8→§13 — produced under the organism's homeostatic posture (${selected.homeostasis.organism?.circadian}). `
                         + `Work budget left ${selected.homeostasis.organism?.energy_ratio != null ? Math.round((selected.homeostasis.organism?.energy_ratio ?? 0) * 100) + '%' : 'not recorded (this deliverable ran before W902)'} — `
-                        + `${selected.homeostasis.organism?.energy_basis ?? 'no basis recorded for this figure'}`}>
+                        + `${selected.homeostasis.organism?.energy_basis ?? 'no basis recorded for this figure'}`
+                        + (selected.homeostasis.organism?.energy_scope_said ? ` — ${selected.homeostasis.organism.energy_scope_said}` : '')}>
                       §8 homeostasis: {selected.homeostasis.posture}
                       {/* W756 (FU-1114) — while the work budget holds, the reason the posture is what it is */}
                       {(selected.homeostasis as any).work_budget?.holds && <span data-testid="deliverable-work-budget-reason"> · held at 1 by the work budget: {(selected.homeostasis as any).work_budget.basis}</span>}

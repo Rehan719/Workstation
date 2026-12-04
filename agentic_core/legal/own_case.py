@@ -39,6 +39,34 @@ def recognises(text: Any) -> bool:
     return bool(_FIRST_PERSON.search(low) and _DISPUTE.search(low) and _ADVICE.search(low))
 
 
+#  W1808 (P5.20 clause 5) - THE PUBLISHED MATERIAL HELD FOR THE SUBJECT A ROUTED QUESTION NAMES, quoted word for word
+#  from where this platform already holds it: the dated rules of the time-limit tool and the lists of what to gather,
+#  each in its page's words with the rows it was read from and the day each was read. Nothing is composed and nothing
+#  is chosen for the person: every rule and list held for the subject is shown, and none is said to apply.
+_MONEY = re.compile(r"\b(?:court|money|debt|owed|owe|deposit|pay|paid|refund|small claim|county court)\b")
+MATERIAL_BASIS = ("each item is quoted from where this platform already holds it, with the rows it was read from and "
+                  "the day each was read; nothing is composed, none is chosen for you, and none is said to apply to "
+                  "your case")
+
+
+def held_material(text: Any) -> List[Dict[str, Any]]:
+    """W1808 - the dated rules and the lists held for the subject the question names, each as the code holds it."""
+    from agentic_core.legal import checklists as _cl
+    from agentic_core.legal import time_limits as _tl
+    low = str(text or "").lower()
+    out: List[Dict[str, Any]] = []
+    if _WORK.search(low):
+        for rid, r in _tl.RULES.items():
+            out.append({"kind": "a time limit, in the words of the provision that sets it", "name": r["name"],
+                        "periods": _tl.periods(rid), "sources": _tl.sources(rid), "basis": MATERIAL_BASIS})
+    lists = {c["id"]: c for c in _cl.rows()}
+    for cid, cue in (("employment_tribunal_claim", _WORK), ("court_claim_for_money", _MONEY)):
+        if cid in lists and cue.search(low):
+            out.append({"kind": "what to gather, in the words of the page that gives it", "name": lists[cid]["subject"],
+                        "list": lists[cid], "basis": MATERIAL_BASIS})
+    return out
+
+
 def own_case_route(question: Any, context: Any = "") -> Optional[Dict[str, Any]]:
     """The routing for a question about the person's own dispute, or None. None is NOT a clearance."""
     text = f"{question or ''} {context or ''}"
@@ -59,7 +87,7 @@ def own_case_route(question: Any, context: Any = "") -> Optional[Dict[str, Any]]
         "published_material": [
             {"name": "Read a provision of an Act",
              "how": ("on this page, by the provision's address; the text is fetched from its publisher when you ask "
-                     "and shown word for word")}],
+                     "and shown word for word")}] + held_material(text),
         "coverage": COVERAGE,
         "composed": False,
     }

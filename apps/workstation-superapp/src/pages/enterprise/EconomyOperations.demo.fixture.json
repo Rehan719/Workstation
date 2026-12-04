@@ -1,0 +1,107 @@
+{
+ "vsb_id": "vsb-69921f4b8e",
+ "portfolio": {
+  "status": 200,
+  "body": {
+   "vsb_id": "vsb-69921f4b8e",
+   "currency": "WST",
+   "invested_total": 0.0,
+   "positions_count": 0,
+   "holdings": [],
+   "pending_returns_wst": 0.0,
+   "returns_total": 0.0,
+   "recycled_total_wst": 0.0,
+   "funding_state": "recorded_unfunded",
+   "funding_basis": "recorded, unfunded — the investee is NOT credited. The position is the investor's own record of an allocation; no intake is queued for the named entity and its waterfall never receives this amount. Virtual WST throughout.",
+   "funding_share": null,
+   "funding_share_source": null,
+   "funded_total_wst": 0.0,
+   "last_funding": null,
+   "note": "No venture investments yet (virtual)."
+  }
+ },
+ "candidates": {
+  "status": 200,
+  "body": {
+   "candidates": [
+    {
+     "id": "v_health_triage",
+     "name": "Community health-triage assistant",
+     "domain": "care",
+     "outcome": 0.85,
+     "value": 0.8,
+     "benefit": 0.9,
+     "feasibility": 0.78,
+     "strategic_fit": 0.82,
+     "score": 0.834,
+     "score_basis": "policy constants (stage/operating/governance/domain) — not a measurement",
+     "tied_with": 0
+    },
+    {
+     "id": "v_edu_tutor",
+     "name": "Adaptive tutor for under-resourced schools",
+     "domain": "education",
+     "outcome": 0.82,
+     "value": 0.78,
+     "benefit": 0.92,
+     "feasibility": 0.75,
+     "strategic_fit": 0.85,
+     "score": 0.8225,
+     "score_basis": "policy constants (stage/operating/governance/domain) — not a measurement",
+     "tied_with": 0
+    },
+    {
+     "id": "v_legal_aid",
+     "name": "Free legal-aid document drafter",
+     "domain": "law",
+     "outcome": 0.8,
+     "value": 0.75,
+     "benefit": 0.88,
+     "feasibility": 0.82,
+     "strategic_fit": 0.8,
+     "score": 0.8065,
+     "score_basis": "policy constants (stage/operating/governance/domain) — not a measurement",
+     "tied_with": 0
+    },
+    {
+     "id": "v_halal_supply",
+     "name": "Halal supply-chain verification",
+     "domain": "religion",
+     "outcome": 0.78,
+     "value": 0.85,
+     "benefit": 0.75,
+     "feasibility": 0.8,
+     "strategic_fit": 0.83,
+     "score": 0.7995,
+     "score_basis": "policy constants (stage/operating/governance/domain) — not a measurement",
+     "tied_with": 0
+    },
+    {
+     "id": "v_green_logistics",
+     "name": "Zero-waste last-mile logistics",
+     "domain": "enterprise",
+     "outcome": 0.76,
+     "value": 0.82,
+     "benefit": 0.8,
+     "feasibility": 0.72,
+     "strategic_fit": 0.78,
+     "score": 0.779,
+     "score_basis": "policy constants (stage/operating/governance/domain) — not a measurement",
+     "tied_with": 0
+    }
+   ],
+   "method": "policy score: weighted sum of eligibility constants (outcome .30 + value .25 + benefit .20 + feasibility .15 + strategic_fit .10)",
+   "method_basis": "nothing here is measured: the five inputs are constants keyed on stage, operating history, governance and domain, so candidates in the same bucket share a score and their order between each other is arbitrary",
+   "using_demo_candidates": true,
+   "disclaimer": "Virtual/simulated WST. Candidates are the REAL projects and entities this entity's owner may read, with deterministically-derived metrics — the demo set only when none of those is a candidate.",
+   "candidates_cut": {
+    "cap": 40,
+    "projects_left_out": 0,
+    "living_entities_left_out": 0,
+    "living_entities_unread": 0,
+    "basis": "read as this entity's owner may read them, then cut: up to 40 of the projects (newest first) and up to 40 of the living entities (in the roster's order) that the owner may read are scored, whatever other people's records stand before them in the stores; 0 of the owner's projects and 0 of the owner's living entities stood past that cut and were not scored"
+   },
+   "demo_set_basis": "none of the projects and living entities this entity's owner may read is a candidate, so the curated demo set stands in; other people's records are not read for this owner"
+  }
+ }
+}

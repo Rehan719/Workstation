@@ -50,6 +50,13 @@ OPTION = ("A qualified person's review is an option for anything this tool gives
 #  the generic release sentence (the ruling's rule), and the four exceptions that keep a person (the ruling's own)
 RELEASE = ("Release is the Owner's switch. A released tool may answer on the review of Workstation's calibrated "
            "specialist agent alone, and each answer then says that no qualified person reviewed it.")
+#  W1817 (P5.15 clause 7) - THE MONEY DISCIPLINE'S CEILING, said where the review cell's disciplines are said: its
+#  reviews stop at the second rung, on paper, and the third waits behind the real-money boundary. Nothing here touches
+#  a payment path.
+MONEY_RUNGS = ("Money readiness has three rungs: virtual (simulated WST only), on paper (an entity's records, invoices "
+               "and books, P5.9), and a payment provider's test mode. Its reviews stop at the second rung, on paper. The "
+               "third, a payment provider's test mode, waits behind the real-money boundary (P4.6) and the compliance "
+               "review before it, and no review here reaches a payment path.")
 BASIS = ("The release sentence is the Owner's ruling of 2026-10-12 (P5.15). When a person is warranted is "
          "Workstation's own statement (W925): it claims no professional's role, and it does not say that any "
          "person has reviewed anything.")
@@ -58,8 +65,12 @@ PERSON: Dict[str, Dict[str, Any]] = {
     "care": {
         "warranted_when": ("Before anything it gives is used in a person's direct care, a registered professional "
                            "who knows that person checks it."),
+        #  W1718 (FU-1887) - the exception is a hold now: the risk tool asks what a score is for, and a score for
+        #  someone's care is held, its 999 line first, until a named reviewer on the platform's roster reviews it
         "release": ("Release is the Owner's switch. Even then, a clinical score used in someone's direct care keeps "
-                    "a qualified person."),
+                    "a qualified person: the risk tool holds such a score, showing none of it, until a named "
+                    "clinical reviewer on this platform's roster has reviewed it; a score for training with made-up "
+                    "observations is shown, labelled."),
         "kept_by_the_ruling": "a clinical score used in someone's direct care",
     },
     "law": {

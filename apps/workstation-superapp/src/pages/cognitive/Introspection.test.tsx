@@ -11,6 +11,7 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import captured from './Introspection.fixture.json';
+import scope from '../EnergyScope.fixture.json';   // W1765
 import { Introspection } from './Introspection';
 
 type Reply = { status: number; data: unknown };
@@ -68,5 +69,20 @@ describe('Introspection (Self Vision), rendered against the biometrics route\'s 
     await vi.advanceTimersByTimeAsync(10_000);
     await waitFor(() => expect(screen.getByRole('alert').textContent?.trim()).toBe(
       'The organism is not reporting (HTTP 502: the organism did not answer). The last reading is not shown, because it may no longer be current.'));
+  });
+});
+
+// W1765 (S18.1, the Owner's ruling of 2026-11-22) - whose figure the energy is, in the server's words: the scope
+// sentence as the route answered it on a fresh store with the work budget off (EnergyScope.fixture.json, captured by
+// scripts/round_tools/captures/w1765_capture.py)
+describe('Introspection says whose figure the work budget left is (W1765)', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('the biometrics answer\'s scope sentence is drawn under the bar, as the route said it', async () => {
+    serve(ok({ ...captured.status, metabolic: scope.biometrics_metabolic }));
+    render(<Introspection />);
+    await waitFor(() => expect(screen.getByTestId('introspection-energy-scope').textContent).toBe(scope.biometrics_metabolic.energy_scope_said));
   });
 });

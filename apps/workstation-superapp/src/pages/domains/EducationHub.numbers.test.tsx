@@ -8,6 +8,9 @@
 // before anything is sent, and a 422 is said as a sentence naming the field. This mounts the real hub against its
 // reads (EducationHub.fixture.json, W1004's capture) and the lesson-plan route's own 422 for a duration it could not
 // read (EducationHub.fieldcheck.fixture.json, captured by w1256's capture.py).
+// Capture (W1769): EducationHub.fieldcheck.fixture.json - its capture script is not kept; how it was captured: W1256:
+// the education router's answer to POST /api/v1/education/lesson-plan with a duration that is not a whole number, and
+// with none, on a fresh temporary data root (the fixture's _captured_by); the script was not kept.
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import axios from 'axios';
 import React from 'react';

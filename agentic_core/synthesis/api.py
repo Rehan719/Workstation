@@ -173,7 +173,10 @@ class SynthesisManager:
         response; a composition of several calls reports the last one that served it."""
         #  W646 - `said` is the person's own instructions for this output. The TOPIC is not passed as theirs:
         #  with no instructions it is inferred from the knowledge base, which they did not write.
-        meta = await gateway.query_meta(prompt, agent=f"synthesis:{tag}", augment=False, user_text=(said or None))
+        #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the topic and the knowledge base's documents
+        from agentic_core.ai import data_class as _dc1754
+        with _dc1754.by_rule(["general"], prompt):
+            meta = await gateway.query_meta(prompt, agent=f"synthesis:{tag}", augment=False, user_text=(said or None))
         self._last_served_by = meta.get("served_by", "native")
         self._last_is_external = bool(meta.get("is_external"))
         return meta.get("output", "")
@@ -574,16 +577,19 @@ async def stream_synthesis(request: SynthesisRequest, user: dict | None = Depend
         # W451 — stream_meta: the done frame discloses who served it and whether the profile shaped it
         # P2.2 (W511) — stated, not inherited. This was one of the 29 call sites W489 found carrying
         # another request's content when the default was True.
-        async for ev in gateway.stream_meta(prompt, agent=f"synthesis:stream:{otype}", augment=False,
-                                            user_text=(instructions or None),   # W646
-                                            owner_id=_stream_owner886):         # W886
-            if "token" in ev:
-                _tok659 = _flt659.feed(ev["token"])
-                collected.append(_tok659)
-                safe = _tok659.replace("\n", "\\n").replace("\r", "")
-                yield f"data: {json.dumps({'token': safe})}\n\n"
-            elif ev.get("done"):
-                fin = ev
+        #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the topic and the knowledge base's documents
+        from agentic_core.ai import data_class as _dc1754
+        with _dc1754.by_rule(["general"], prompt):
+            async for ev in gateway.stream_meta(prompt, agent=f"synthesis:stream:{otype}", augment=False,
+                                                user_text=(instructions or None),   # W646
+                                                owner_id=_stream_owner886):         # W886
+                if "token" in ev:
+                    _tok659 = _flt659.feed(ev["token"])
+                    collected.append(_tok659)
+                    safe = _tok659.replace("\n", "\\n").replace("\r", "")
+                    yield f"data: {json.dumps({'token': safe})}\n\n"
+                elif ev.get("done"):
+                    fin = ev
 
         # Persist full content (the guardrail's replacement, never a violation — as query_meta persists)
         if fin.get("guardrail_passed") is not False:

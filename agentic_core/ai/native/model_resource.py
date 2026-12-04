@@ -18,6 +18,13 @@ from typing import Any, Dict, List, Optional
 
 _OLLAMA_CACHE = {"at": 0.0, "up": False}
 _OLLAMA_TTL = 30.0
+#  F03 (W1972; found on the Owner's machine, 4 Dec 2026) - HOW LONG THE LOCAL RUNTIME'S MODEL LIST MAY TAKE BEFORE IT IS
+#  READ AS NOT ANSWERING. One second was too short: on a CPU-only machine, right after a long generation, /api/tags
+#  answered in 1.7 to 3.1 s, so the model read as down for the next 30 s (the cache) and cases fell to the floor (the
+#  Care calibration run was refused three times for it). Five seconds; and a call about to be served by the floor
+#  because the CACHED state says down asks once more, fresh (ollama_recheck), first. Nothing is reported up that did not
+#  answer with a model.
+UP_CHECK_TIMEOUT_S = 5.0
 
 
 def external_allowed() -> bool:
@@ -55,18 +62,89 @@ def ollama_up() -> bool:
     now = time.monotonic()
     if now - _OLLAMA_CACHE["at"] < _OLLAMA_TTL:
         return _OLLAMA_CACHE["up"]
-    up = False
+    return _probe_up()
+
+
+def _probe_up() -> bool:
+    """One read of the runtime's model list now (UP_CHECK_TIMEOUT_S), written to the cache (and to the model list's:
+    _take_tags)."""
+    _take_tags(time.monotonic())
+    return bool(_OLLAMA_CACHE["up"])
+
+
+def _take_tags(now: float) -> None:
+    """F03 (W1972, review 2) - ONE READ OF THE MODEL LIST, FOR BOTH CACHES. The up-check (_OLLAMA_CACHE) and the model
+    list (_MODELS_CACHE) each read /api/tags on their own, and an up reading after a down one emptied the list's cache,
+    so one registry.select (local_models, ollama_up, then the list again) read it three times, each on the caller's
+    thread: the event loop, from a route. Measured with a made-up stand-in runtime whose list answers in 3 s, the loop
+    was held 9.4 s (2.4 s before this round's longer timeout); with one that hangs, 10.4 s. Each read now writes both
+    caches, stamped when it started, so a select holds its caller for one read at most (the list's own time, never past
+    UP_CHECK_TIMEOUT_S)."""
+    up, waited = False, False
+    models: List[str] = []
+    digests: Dict[str, str] = {}
+    caps: Dict[str, List[str]] = {}
+    #  W854 - whether this read of the runtime succeeded: an empty list from a runtime that did not answer
+    #  is not a runtime that holds nothing
+    _read926, _why926 = False, "no answer"
     try:
         import httpx
-        r = httpx.get(f"{_ollama_base()}/api/tags", timeout=1.0)
+        r = httpx.get(f"{_ollama_base()}/api/tags", timeout=UP_CHECK_TIMEOUT_S)
+        _why926 = f"HTTP {r.status_code}"
+        _rows = (r.json().get("models") or []) if r.status_code == 200 else []
         # A server that merely responds is not enough — it must have a model pulled, or it
         # cannot serve a completion. Requiring a model avoids burning the per-call read
         # timeout on a server that will only fail, keeping the in-house path snappy.
-        up = r.status_code == 200 and bool(r.json().get("models"))
-    except Exception:
-        up = False
-    _OLLAMA_CACHE.update(at=now, up=up)
-    return up
+        up = r.status_code == 200 and bool(_rows)
+        if r.status_code == 200:
+            _read926 = True
+            models = [m.get("name", "").split(":")[0] if ":latest" in m.get("name", "") else m.get("name", "")
+                      for m in _rows]
+            models = sorted({m for m in models if m})
+            #  W841 - the build each name is, read from the same list (a name is not a build)
+            for m in _rows:
+                n = str(m.get("name") or "")
+                short = n.split(":")[0] if ":latest" in n else n
+                if short and m.get("digest"):
+                    digests[short] = str(m.get("digest"))
+                #  W846 - the capabilities the runtime states for each model, from the same row
+                if short and isinstance(m.get("capabilities"), list):
+                    caps[short] = [str(c) for c in m["capabilities"]]
+    except Exception as e:                       # noqa: BLE001 - not answering with a model is down
+        models, digests, caps = [], {}, {}
+        _read926, _why926 = False, e.__class__.__name__
+        #  review 1 - a read that ran out of time (the runtime hung, or answered past UP_CHECK_TIMEOUT_S) is not read
+        #  again by ollama_recheck before the cache's own time is up: each such read holds the caller for the whole
+        #  timeout, on the event loop when the caller is a route
+        waited = "Timeout" in type(e).__name__
+    waited = waited or time.monotonic() - now >= UP_CHECK_TIMEOUT_S
+    _OLLAMA_CACHE.update(at=now, up=up, waited=waited)
+    _MODELS_CACHE.update(at=now, models=models, digests=digests, capabilities=caps, read=_read926, why=_why926)
+
+
+def ollama_recheck() -> bool:
+    """F03 (W1972) - ONE FRESH CHECK before a call falls to the floor because the CACHED state says the local runtime is
+    down: the model list is read now and the cache takes the answer. Up only when the runtime answered with a model; a
+    runtime that is down is still down (a refused connection is read at once). Not asked again when the down reading
+    is not the cache's (made under RECHECK_AFTER_S ago, by this very call), when there is no reading, or when the
+    up-check is not this module's own (a caller that replaced ollama_up has given its answer)."""
+    if os.getenv("AI_DISABLE_LOCAL", "").lower() in ("1", "true", "yes"):
+        return False
+    if globals().get("ollama_up") is not _OWN_UP or not _OLLAMA_CACHE.get("at") or _OLLAMA_CACHE.get("up"):
+        return False
+    #  review 1 - the down reading ran out of time: a fresh read would most likely hold the caller as long again, and
+    #  with nothing to space them every call bound for the floor would (the reading is stamped when it starts, so a
+    #  timed-out one is already older than RECHECK_AFTER_S); it stands until the cache's own time is up
+    if _OLLAMA_CACHE.get("waited"):
+        return False
+    if time.monotonic() - _OLLAMA_CACHE["at"] < RECHECK_AFTER_S:
+        return False
+    return _probe_up()
+
+
+_OWN_UP = ollama_up
+#  a down reading younger than this was made by the call now asking: it is not read again at once
+RECHECK_AFTER_S = 1.0
 
 
 _MODELS_CACHE = {"at": 0.0, "models": [], "digests": {},      # W841 (FU-1087) - each build's digest, same fetch
@@ -81,36 +159,8 @@ def local_models() -> List[str]:
     now = time.monotonic()
     if now - _MODELS_CACHE["at"] < _OLLAMA_TTL:
         return list(_MODELS_CACHE["models"])
-    models: List[str] = []
-    digests: Dict[str, str] = {}
-    caps: Dict[str, List[str]] = {}
-    #  W854 (FU-926) - whether this read of the runtime succeeded: an empty list from a runtime that did not answer
-    #  is not a runtime that holds nothing
-    _read926, _why926 = False, "no answer"
-    try:
-        import httpx
-        r = httpx.get(f"{_ollama_base()}/api/tags", timeout=1.0)
-        _why926 = f"HTTP {r.status_code}"
-        if r.status_code == 200:
-            _read926 = True
-            _rows = r.json().get("models") or []
-            models = [m.get("name", "").split(":")[0] if ":latest" in m.get("name", "") else m.get("name", "")
-                      for m in _rows]
-            models = sorted({m for m in models if m})
-            #  W841 (FU-1087) - the build each name is, read from the same list (a name is not a build)
-            for m in _rows:
-                n = str(m.get("name") or "")
-                short = n.split(":")[0] if ":latest" in n else n
-                if short and m.get("digest"):
-                    digests[short] = str(m.get("digest"))
-                #  W846 (FU-1129) - the capabilities the runtime states for each model, from the same row
-                if short and isinstance(m.get("capabilities"), list):
-                    caps[short] = [str(c) for c in m["capabilities"]]
-    except Exception as _e926:
-        models, digests, caps = [], {}, {}
-        _read926, _why926 = False, _e926.__class__.__name__
-    _MODELS_CACHE.update(at=now, models=models, digests=digests, capabilities=caps, read=_read926, why=_why926)
-    return models
+    _take_tags(now)                    # F03 (W1972, review 2) - the one read, for both caches
+    return list(_MODELS_CACHE["models"])
 
 
 def local_estate_reading() -> Dict[str, Any]:
@@ -273,6 +323,8 @@ def served_identity(served_by: Any) -> Dict[str, Any]:
             src = "the runtime's list of installed models"
         proc = _processor_of(run) if run else None
         return {"model": name, "build_digest": dg, "processor": proc,
+                #  W1766 (FU-1954) - served by configuration and not promoted is said on the answer's provenance
+                "served_by_configuration": serving_by_configuration(name),
                 "basis": ((f"the model the answer was routed to, and the build digest {src} reports for it now"
                            if dg else
                            "the model the answer was routed to; the runtime reports no digest for it, so which build "
@@ -414,6 +466,63 @@ def configured_default_local() -> Optional[str]:
     return os.getenv("OLLAMA_MODEL", "llama3.2") or None
 
 
+#  W1766 (merged round M19; FU-1954, P3.32; decision 10 of the assessment, accepted 2026-11-27) - SERVING BY THE
+#  CONFIGURED NAME IS SAID AS CONFIGURED AND UNPROMOTED. When nothing is promoted (or the promotion no longer holds),
+#  the local model served is the one OLLAMA_MODEL names, and no evaluation of that build is recorded: every provenance
+#  block that names it (served_identity) and GET /lifecycle say so, with whether the licence text was read. A name set
+#  by configuration stands in for promotion only. A licence family is read from the licence text the runtime holds
+#  (LICENCE_FAMILIES: each entry cites what it matched), else "licence text not read" and no family; the runtime's
+#  "family" tag is the model family (its architecture), never a licence. Revisited when a local model is installed.
+CONFIGURED_UNPROMOTED = "served by configuration (OLLAMA_MODEL), not promoted: no evaluation of this build"
+CONFIGURATION_COVERS = ("a model named by configuration stands in for promotion only: it is not an evaluation of the "
+                        "build, and not a reading of its licence")
+LICENCE_NOT_READ = "licence text not read"
+MODEL_FAMILY_IS_NOT_A_LICENCE = ("the runtime's family tag names the model family (its architecture), not a licence")
+LICENCE_FAMILIES = (
+    (r"^\s*apache license\b", "Apache License", "the licence text's first line begins 'Apache License'"),
+    (r"^\s*mit license\b", "MIT License", "the licence text's first line begins 'MIT License'"),
+    (r"^\s*llama 3\.2 community license", "Llama 3.2 Community License",
+     "the licence text's first line begins 'LLAMA 3.2 COMMUNITY LICENSE'"),
+)
+
+
+def licence_family(licence: Any) -> Dict[str, Any]:
+    """W1766 - the licence family read from the licence text the runtime holds (a described row's "licence": its
+    first line), or none: {"licence_read", "licence_family", "licence_family_basis"}. Never from the family tag."""
+    import re as _re
+    first = licence.get("first_line") if isinstance(licence, dict) else None
+    if not isinstance(first, str) or not first.strip():
+        return {"licence_read": False, "licence_family": None, "licence_family_basis": LICENCE_NOT_READ}
+    for pat, fam, cite in LICENCE_FAMILIES:
+        if _re.search(pat, first, _re.I):
+            return {"licence_read": True, "licence_family": fam,
+                    "licence_family_basis": f"read from the licence text the runtime holds: {cite}"}
+    return {"licence_read": True, "licence_family": None,
+            "licence_family_basis": ("the licence text the runtime holds was read, and its first line matches no "
+                                     "family this platform knows, so no family is named")}
+
+
+def serving_by_configuration(name: Optional[str], described: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """W1766 - is the local model `name` served by configuration, not promoted? {"served_by_configuration", "basis",
+    "covers", "licence_read", "licence_family", "licence_family_basis", "licence_basis"}. When it is, the licence is
+    read from the runtime's description of it (`described`, or one /api/show call); when it is not (a promoted
+    default, another model named, or nothing served), basis is None and nothing is described."""
+    n = str(name or "")
+    n = n[:-len(":latest")] if n.endswith(":latest") else n
+    conf = configured_default_local()
+    st = lifecycle_state()
+    promoted = st.get("default_local")
+    if not n or n != conf or (promoted and effective_default_local() == promoted):
+        return {"served_by_configuration": False, "basis": None, "covers": None, "licence_read": None,
+                "licence_family": None, "licence_family_basis": None,
+                "licence_basis": ("not served by configuration: a promoted default, another model named, or none "
+                                  "served")}
+    one = described if isinstance(described, dict) else describe_installed_one(n)
+    return {"served_by_configuration": True, "basis": CONFIGURED_UNPROMOTED, "covers": CONFIGURATION_COVERS,
+            **licence_family(one.get("licence")),
+            "licence_basis": (one.get("show_basis") or "the runtime's description of the model, read now")}
+
+
 def active_local_models() -> List[str]:
     """Discovered local models MINUS retired ones — what default orchestration may draw on.
     (Explicit ollama:<name> routing remains the user's explicit choice, retired or not.)"""
@@ -472,6 +581,7 @@ def describe_installed(show: bool = True) -> Dict:
                "parameter_size": det.get("parameter_size") or None,
                "quantization_level": det.get("quantization_level") or None,
                "family": det.get("family") or None,
+               "family_is": MODEL_FAMILY_IS_NOT_A_LICENCE,      # W1766 - the tag is the model family, never a licence
                "format": det.get("format") or None,
                "modified_at": m.get("modified_at") or None,
                "parameter_count": None, "capabilities": None, "licence": None,
@@ -479,6 +589,7 @@ def describe_installed(show: bool = True) -> Dict:
                "show_basis": None if show else "not asked: this read lists the models and describes none of them"}
         if show:
             row.update(_described(base, name))               # W1203 - the one parse of a description
+        row.update(licence_family(row.get("licence")))       # W1766 - from the licence text, never the family tag
         _asked = _LISTED_FIELDS + _DESCRIBED_FIELDS if row["show_read"] else _LISTED_FIELDS
         row["not_reported"] = [f for f in _asked if row.get(f) is None]
         models.append(row)
@@ -716,7 +827,8 @@ class ModelResourceRegistry:
         order`), ahead of a running local model, on the query path."""
         avail = {r["name"]: r for r in self.available()}
         order: List[str] = []
-        if avail["ollama"]["available"]:
+        #  F03 (W1972) - the cached state says down: one fresh check before the call is left to the floor
+        if avail["ollama"]["available"] or ollama_recheck():
             order.append("ollama")            # owned, self-hosted, real model — preferred
         # external accelerants only if allowed; placed AFTER owned local always, and before the floor only when asked
         externals = [n for n in ("anthropic", "openai") if avail[n]["available"]]

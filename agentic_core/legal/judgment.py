@@ -12,10 +12,12 @@ Nothing is composed, summarised or explained, and nothing says what the judgment
 model is called, and a person's question never reaches this module: only the citation does.
 
 This is the only module that names the service's host (test_w1807).
-NOT YET ESTABLISHED: the address shape (the service's path for a citation, and /data.xml for its text in its
-published mark-up) is this platform's own reading; the service's pages on addresses and formats were not read from
-this session (its host is not reachable here: NOT READ), and if the service answers otherwise the route says what it
-answered and shows nothing.
+THE ADDRESS SHAPE IS READ (the Owner's local session, 2026-11-28, entered by W1730 in register row
+tna-find-case-law-permission's address_shape): a judgment's address is https://caselaw.nationalarchives.gov.uk/
+{court}/{year}/{number} (for example /uksc/2023/1), with data.xml (its text in its published mark-up), data.pdf and
+press-summary beside it. If the service answers otherwise the route says what it answered and shows nothing. Whether
+the strict check is computational analysis under the Open Justice Licence v2.0's exclusion is a question for the
+solicitor (docs/business/FORMATION_WORKPACK.md, question 11); the route stays as built.
 """
 import json
 import re
@@ -44,7 +46,8 @@ REGISTER = Path(__file__).resolve().parents[2] / "docs" / "SOURCES.json"
 PublisherRefused = _st.PublisherRefused
 _AKN = "{http://docs.oasis-open.org/legaldocml/ns/akn/3.0}"
 
-#  the courts a neutral citation names, and the service's path for each (the platform's reading: NOT READ at a page)
+#  the courts a neutral citation names, and the service's path for each (the address shape READ 2026-11-28: the module's
+#  docstring; which courts the service holds is the platform's own list)
 COURTS = {
     ("UKSC", None): "uksc", ("UKPC", None): "ukpc", ("EWCA", "Civ"): "ewca/civ", ("EWCA", "Crim"): "ewca/crim",
     ("EWHC", "Admin"): "ewhc/admin", ("EWHC", "Ch"): "ewhc/ch", ("EWHC", "KB"): "ewhc/kb", ("EWHC", "QB"): "ewhc/qb",

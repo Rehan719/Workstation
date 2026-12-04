@@ -9,6 +9,9 @@
 // change made from the record's hash that ends it, a change from an old hash refused, and a record whose kind is not
 // stated. Every party and text is made up, and nothing is legal advice. The last test mounts the agreements panel and
 // opens a record, so the Law page's agreements area is seen drawing this panel.
+// Capture (W1769): PremisesPanel.fixture.json - its capture script is not kept; how it was captured: W1810: the
+// agreement routes' own answers (GET and POST /api/v1/economy/contracts) on made-up parties, on a scratch store, as
+// the fixture's own 'about' says; the lane's capture script was not kept in the build folder.
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';

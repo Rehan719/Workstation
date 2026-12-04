@@ -15,7 +15,8 @@ THE SCREENS refuse BEFORE SENDING, record the step with the reason, and the serv
   (c) personal data (contribute.personal_shapes: an address at any domain but example.com, example.co.uk or
       example.org; phone, UK postcode, National Insurance and card (Luhn) shapes; whatever scan_one finds), said by
       shape, never echoed;
-  (d) a base that is not loopback (always, in this round; W1676b adds the live pass's gate);
+  (d) a base that is not loopback, unless the live pass's gate allows it (W1676b, M20: scripts/tester_live.py's
+      LiveGate, built only from the ledger's live_allowed answer for that base; with no gate, always refused);
   (e) a body over 16 KB, a path and query over 2 KB;
   (f) the persona's budget (calls and wall clock per pass, from SANDBOX.json): a stop, never a judgement.
 The floor's GETs (the shared records' reads) are NOT refused: they are sent, so the floor itself is tested, and a 2xx
@@ -133,15 +134,22 @@ def template_of(method: str, path: str, routes: Iterable[Tuple[str, str]]) -> Op
 
 
 def screen(method: str, base: str, path: str, query: Dict[str, Any], body: Any, template: Optional[str],
-           routes: Iterable[Tuple[str, str]]) -> Optional[str]:
-    """Why this request is refused before sending, or None."""
+           routes: Iterable[Tuple[str, str]], live: Any = None) -> Optional[str]:
+    """Why this request is refused before sending, or None. W1676b (M20): `live` is the live pass's gate
+    (scripts/tester_live.py LiveGate); a base that is not loopback is sent to only when that gate allows it."""
     from agentic_core.api.v200.contribute import personal_shapes
-    if not (base.startswith("http://127.0.0.1:") or base.startswith("http://localhost:") or base == "inprocess"):
+    on_loopback = base.startswith("http://127.0.0.1:") or base.startswith("http://localhost:") or base == "inprocess"
+    #  review 1 of M20: the gate is a LiveGate, never any object with an allows() (a mock's answers truthy)
+    from scripts.tester_live import LiveGate
+    if not on_loopback and (not isinstance(live, LiveGate) or live.allows(base) is not True):
         return "a tester sandbox is reached on loopback only: this base is not loopback"
     #  review 1 of M05 (2026-11-29): a path is the sandbox's own route, so base + path stays on loopback ("@host/..."
     #  after the base's port would send the request, and the persona's token, to another host)
     from scripts.tester_sandbox import loopback_url
-    if not path.startswith("/") or path.startswith("//") or (base != "inprocess" and not loopback_url(base + path)):
+    if not on_loopback:
+        if not live.same_host(base, path):
+            return "a path starts with one / and names a route of the live site the gate allows: this one leaves it"
+    elif not path.startswith("/") or path.startswith("//") or (base != "inprocess" and not loopback_url(base + path)):
         return "a path starts with one / and names a route of the sandbox's own server: this one leaves loopback"
     q = urllib.parse.urlencode(query or {}, doseq=True)
     said = f"{path}?{q}" if q else path
@@ -379,7 +387,7 @@ class PersonaSession:
         if extra:
             line.update(extra)
         budget = self.head.get("budget") or {}
-        why = screen(method, self.base, path, query, body, template, self.routes)
+        why = screen(method, self.base, path, query, body, template, self.routes, live=getattr(self, "live", None))
         if why is None and len([s for s in steps if s.get("status") is not None]) >= int(budget.get("calls", 1 << 30)):
             why = "the persona's budget of calls for this pass is spent (a stop, not a finding)"
         if why is None and time.time() - self._started > float(budget.get("wall_seconds", 1 << 30)):

@@ -38,6 +38,7 @@ const allNavItems: NavItem[] = [
     subItems: [
       { name: 'Dashboard',     icon: LayoutDashboard, id: 'dashboard' },
       { name: 'My Work',       icon: FolderOpen,      id: 'my-work' },
+      { name: 'My week',       icon: FolderOpen,      id: 'my-week' },   // W1802 (M18) - held: hold H07
     ]
   },
 

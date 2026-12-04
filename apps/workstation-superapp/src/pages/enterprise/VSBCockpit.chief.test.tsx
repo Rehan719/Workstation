@@ -8,6 +8,10 @@
 // it). Rendering found the Chief's answer tied to no entity: an answer that came after another entity was opened was
 // said under that entity's Chief, and an answer or a failure stood under every entity opened after it; and a failure
 // was said with nothing to say what had failed. Fixed in this round.
+//
+// CHANGED ON PURPOSE (W1714, merged round M08; FU-1859): the tab instructs the entity's own Chief route,
+// POST /api/v1/vsb/{id}/chief/instruct, with the instruction alone (no owner, no scope: the server stamps both), and
+// the fixture's ask, its answer and its refusal are recaptured from that route (S/w1713_capture.py).
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import axios from 'axios';
 import React from 'react';
@@ -42,7 +46,7 @@ function serve(o: { instruct?: Outcome[] } = {}) {
   let letGo: () => void = () => undefined;
   const post = vi.spyOn(axios, 'post').mockImplementation(async (url: string) => {
     if (url === `/api/v1/vsb/${VID}/board-pack`) { assembled = true; return { status: captured.assembled.status, data: captured.assembled.body }; }
-    if (url !== '/api/v1/board/chief/instruct') throw axiosRefusal(404, { detail: `not served here: ${url}` });
+    if (url !== `/api/v1/vsb/${VID}/chief/instruct`) throw axiosRefusal(404, { detail: `not served here: ${url}` });
     const x = instruct.shift();
     if (x === 'unreachable') throw unreached();
     if (x === 'refused') throw axiosRefusal(captured.instruct_refused.status, captured.instruct_refused.body);
@@ -90,7 +94,8 @@ describe('VSBCockpit\'s chief tab, rendered against its routes\' own answers', (
     const b = captured.instructed.body;
     await waitFor(() => expect(screen.getByTestId('cockpit-objectives-fallback').textContent).toBe(
       'your instruction was recorded as ONE objective in place of a plan'));
-    expect(post).toHaveBeenCalledWith('/api/v1/board/chief/instruct', captured.ask);
+    expect(post).toHaveBeenCalledWith(`/api/v1/vsb/${VID}/chief/instruct`, captured.ask);
+    expect(Object.keys(captured.ask).sort()).toEqual(['cascade_to_ceo', 'instruction']);   // no owner, no scope
     expect(screen.getByTestId('cockpit-directive-reason').textContent).toBe(said(b, 'directive_reason'));
     expect(screen.getByTestId('cockpit-ceo-plan-reason').textContent).toBe(said(b, 'ceo_plan_reason'));
     expect(box().value).toBe('');

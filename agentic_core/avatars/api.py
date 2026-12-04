@@ -47,6 +47,11 @@ from agentic_core.avatars.core.avatar_engine import AvatarState
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/avatar", tags=["Avatar Interaction"])
 
+#  W1753 (M27) - the domain an avatar's context is, for the one rule: the domain suite's avatar answers for the five
+#  domain tools, so its message is read as of all five (religion first: the rule keeps it in); any other context is
+#  read by its own words
+_AVATAR_DOMAIN1753: Dict[str, str] = {"domains": "religion, science, law, care and education"}
+
 DOMAIN_PROMPTS: Dict[str, str] = {
     "ceo": "You are the Workstation AI CEO's executive assistant avatar. Be decisive, strategic, and concise.",
     "c-suite": "You are a C-Suite advisory avatar (CFO/CTO/COO perspective). Focus on operational and financial clarity.",
@@ -133,6 +138,12 @@ class ChatResponse(BaseModel):
     #  an empty list (no forced suggestion - that is designed and tested); this says an empty list means no
     #  KEYWORD matched, which is not the same as no area of the platform fitting the question.
     suggested_areas_basis: Optional[str] = None
+    #  W1744 (M18; FU-1906 part b) - set only when the screen read the message as an ask for a reserved document:
+    #  nothing composed it, the answer is where help is
+    composed: Optional[bool] = None
+    routed_by: Optional[str] = None
+    reserved_screen: Optional[Dict[str, Any]] = None
+    ai_provenance: Optional[Dict[str, Any]] = None
 
 
 # ── §5/§9 guided navigation — the avatar can take the user to any platform area ──
@@ -540,6 +551,13 @@ async def chat(request: ChatRequest, user: dict | None = Depends(get_current_use
     _img_intake = _image_intake()
     session_id = _get_or_create_session(request.session_id, owner_id=_owner)   # W350 — stamped
     session = _require_session_access(session_id, user)   # resuming another tenant's id → 404
+    #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs (no turn of it is kept in
+    #  the session's history)
+    from agentic_core.legal import specialist as _sp1744
+    _help1744 = _sp1744.reserved_help(("the message", request.message))
+    if _help1744:
+        return ChatResponse(**_sp1744.reserved_help_answer(_help1744, "response", session_id=session_id,
+                                                           context=request.context))
     history: List[Dict[str, str]] = session["history"]
 
     session["context"] = request.context
@@ -643,9 +661,17 @@ async def chat(request: ChatRequest, user: dict | None = Depends(get_current_use
     # since W489; this caller and the AI-CEO chat are the two that opt back in, by name
     # (W332, extended to all of them in W488); an unauthenticated caller here has no namespace, so it
     # reaches platform memory only.
-    meta = await gateway.query_meta(prompt, agent=f"avatar:{request.context}", timeout=20.0,
-                                    owner_id=_owner, augment=True,
-                                    user_text=(request.message or None))   # W641 - the message typed
+    #  W1753 (M27; W1508's row, part 1) - THE MESSAGE DECLARES BY THE ONE RULE (data_class.by_rule): over the domain of the
+    #  entity it is grounded in (a record that cannot be read keeps it on the platform) and the avatar's own (the
+    #  domain suite's avatar answers for religion, science, law, care and education, so it is kept with them), and over
+    #  what it sends: the composed prompt and the lines recall will put before it, read as the gateway reads them.
+    from agentic_core.ai import data_class as _dc1753
+    _recall1753 = gateway._augment(prompt, owner_id=_owner)
+    with _dc1753.by_rule([_dc1753.entity_domain(request.vsb_id) if grounding else "",
+                          _AVATAR_DOMAIN1753.get(request.context, request.context)], prompt, _recall1753):
+        meta = await gateway.query_meta(prompt, agent=f"avatar:{request.context}", timeout=20.0,
+                                        owner_id=_owner, augment=True,
+                                        user_text=(request.message or None))   # W641 - the message typed
     response_text = meta.get("output", "")
     #  P3.28 clause (5) — THE HOLD IS RELEASED BY THE CHAIN, NOT AROUND IT. An approved learner's reply is
     #  delivered only if the clearance chain clears it; otherwise the gate's reason is what they see.
@@ -833,7 +859,9 @@ async def transcribe(file: UploadFile = File(...)):
             model="whisper-1",
             file=(file.filename or "audio.webm", audio_bytes),
         )
-        return {"text": transcript.text}
+        #  W1956 (P6.18 clause 2) - a model's text: gated for the Owner's review accounts, as it was for everyone else
+        from agentic_core.ai import quran_arabic_gate as _qag1956
+        return {"text": _qag1956.checked(transcript.text, "avatar:transcribe")}
     except Exception as e:
         raise HTTPException(status_code=503, detail=f"Voice transcription backend unavailable: {str(e)[:200]}")
 
@@ -843,6 +871,11 @@ async def speak(request: SpeakRequest):
     """Real TTS — the labelled EXTERNAL accelerant: requires BOTH a working OpenAI key AND the
     explicit AI_ALLOW_EXTERNAL opt-in (§6, W335). The in-house default is browser-native
     speechSynthesis in the client (W325). Returns raw MP3 audio bytes."""
+    #  W1826 (merged round M40, P5.17 clause 6) - no synthesised voice reads Arabic script: refused before anything
+    #  else is read or sent, with the sentence that points to the human recitation
+    from agentic_core.religious_domain.composed_text import NOT_VOICED as _not_voiced, holds_arabic_script as _ar1826
+    if _ar1826(request.text):
+        raise HTTPException(status_code=422, detail=_not_voiced)
     from agentic_core.ai.native.model_resource import external_allowed
     openai_key = os.getenv("OPENAI_API_KEY")
     if not openai_key or not external_allowed():

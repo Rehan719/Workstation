@@ -1,4 +1,5 @@
 import { StartProjectCTA } from '../../components/StartProjectCTA';
+import KeptQuestions from '../../components/KeptQuestions';   // W1758 (M18)
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, Badge, Button } from '@workstation/ui';
@@ -8,8 +9,18 @@ import { DomainTool } from '../../components/DomainTool';
 import { toolsFor } from '../../lib/toolRegistry';
 import { useTab } from '../../lib/useTab';   // W1027 - the tab is in the address
 import { apiJson, errorMessage } from '../../lib/api';     // W955 (P5.13 clause 1)
+import UrgentRoutes from '../../components/UrgentRoutes';   // W1816 (P5.13 clause 3)
 
 const CARE_TABS = ['clinical', 'care-plan', 'risk', 'safeguarding'] as const;
+//  W1760 review 1 (the 999 line first: W1733, M12, M16) - what every Care answer draws before anything else: the
+//  server's 999 line (danger_first, the risk door's "If anyone is in immediate danger, call 999 now."), then Care's
+//  urgent routes from the one list, whose first step says what 999 is for but tells no one to call
+const careFirst = (r: any) => (
+  <div data-testid="care-urgent">
+    {r?.danger_first && <p data-testid="care-danger-first" className="text-sm font-black text-rose-200">{r.danger_first}</p>}
+    <UrgentRoutes routes={r?.urgent} />
+  </div>
+);
 //  W1185 (FU-1823) - the four tools whose tiers the page states together, in the order of their tabs, each with the
 //  route its form sends to
 const REVIEWED: ReadonlyArray<readonly [(typeof CARE_TABS)[number], string]> = [
@@ -129,6 +140,8 @@ export const CareHub: React.FC = () => {
                 resultKey="care_plan"
                 submitLabel="Build care plan"
                 refinable={false}
+                // W1816 (P5.13 clause 3) - Care's urgent routes from the one list, before anything else of the answer
+                renderFirst={careFirst}
                 fields={[
                   { name: 'patient_profile', label: 'Patient profile (key: value per line)', type: 'keyvalue', default: 'age: \ncondition: \nmobility: ' },
                   { name: 'care_needs', label: 'Care needs (one per line)', type: 'list', placeholder: 'breathlessness management\nfalls prevention' },
@@ -140,14 +153,27 @@ export const CareHub: React.FC = () => {
             ) : activeTab === 'risk' ? (
               <DomainTool
                 title={T['risk'].title}
-                description={<>Pick a tool and enter the observations — the score is <span className="text-vital">computed in-house from the published chart</span> for NEWS2 and shown first (MUST and Waterlow are withheld on their owners' terms, and say so if picked); Workstation's own AI interprets it. A decision aid — clinical judgement by a qualified professional is required.</>}
+                description={<>Enter the observations — the NEWS2 score is <span className="text-vital">computed in-house from the published chart</span> and shown after the urgent routes and the 999 line, with its band and the chart's clinical response; nothing is composed and nothing interprets it. MUST and Waterlow are withheld on their owners' terms. The care frames are used through the care plan tab, and safeguarding through its own tab. A decision aid — clinical judgement by a qualified professional is required.</>}
                 endpoint="/api/v1/care/risk-assess"
                 resultKey="assessment"
+                // W1816 (M16 review 2) - the 999 line opens the text, drawn before the badge and the score
+                emergencyFirst
                 submitLabel="Assess risk"
                 refinable={false}
-                renderExtra={(r: any) => r.score && (
+                // W1816 (P5.13 clause 3) - Care's urgent routes from the one list, before anything else of the answer
+                renderFirst={careFirst}
+                renderExtra={(r: any) => r.held ? (
+                  // W1718 (FU-1887) - a score for someone's care is held: the server's 999 line first, then that it
+                  // is held for a named reviewer; nothing of the score is in the answer, so nothing of it is drawn
+                  <div className="p-4 rounded-xl bg-slate-950 border border-vital/40 space-y-2" data-testid="care-held">
+                    <p className="text-[11px] text-vital font-bold" data-testid="care-held-said">{r.said}</p>
+                    <p className="text-[11px] text-slate-300" data-testid="care-held-reason">{r.held_said}</p>
+                  </div>
+                ) : r.score && (
                   <div className="p-4 rounded-xl bg-slate-950 border border-slate-900 space-y-2" data-testid="care-score">
-                    {/* W457 (P1.9) — the computed score renders FIRST; the narrative below is interpretation only */}
+                    {/* W1718 - a training score is labelled first, in the server's words */}
+                    {r.label && <p className="text-[10px] text-amber-400 font-black" data-testid="care-training-label">{r.label}</p>}
+                    {/* W457 (P1.9) — the computed score renders FIRST; W1733 - the text below it holds typed lines only, and nothing interprets the score */}
                     {r.score.available === false ? (
                       <p className="text-[10px] text-amber-400 font-bold">{r.score.note}</p>
                     ) : (
@@ -185,9 +211,13 @@ export const CareHub: React.FC = () => {
                   </div>
                 )}
                 fields={[
-                  { name: 'tool', label: 'Tool (news2 computes a score; the other four are narrative only; must and waterlow are withheld on their owners terms and the falls count is retired)', type: 'select', options: ['news2', 'dementia_care', 'mental_health', 'discharge', 'safeguarding'], optionLabels: toolNames, default: 'news2' },
+                  // W1733 (FU-1886) - each entry goes to its own door: only a score comes here; the frames go to the care plan tab and
+                  // the safeguarding entry to its tab. Nothing here is composed, so no clinical context is asked for.
+                  { name: 'tool', label: 'Tool (news2 computes a score and nothing is composed; the care frames are used through the care plan tab and safeguarding through its own tab; must and waterlow are withheld on their owners terms and the falls count is retired)', type: 'select', options: ['news2'], optionLabels: toolNames, default: 'news2' },
+                  // W1718 - what the score is for is asked, never assumed: someone's care is held for a named reviewer
+                  { name: 'purpose', label: 'What is this score for? (someone\'s care is held for a named reviewer; training shows it, labelled)', type: 'select', options: ['direct_care', 'training'], optionLabels: { direct_care: 'Someone\'s care (held for a named reviewer)', training: 'Training with made-up observations' }, default: 'direct_care' },
+                  { name: 'reviewer', label: 'Clinical reviewer from the roster (optional; with sign-in on the held score is kept for them)', type: 'text', placeholder: 'the reviewer\'s account' },
                   { name: 'patient_data', label: 'Observations / data (key: value per line)', type: 'keyvalue', default: 'resp_rate: \nspo2: \noxygen: air\nsystolic_bp: \npulse: \ntemp: \nconsciousness: alert' },
-                  { name: 'clinical_context', label: 'Clinical context (optional)', type: 'textarea', placeholder: 'e.g. 72yo post-op day 2, query chest infection' },
                 ]}
               />
             ) : activeTab === 'safeguarding' ? (
@@ -196,8 +226,11 @@ export const CareHub: React.FC = () => {
                 description={<>Describe a safeguarding concern — Workstation's <span className="text-vital">own</span> AI structures the right response under the Care Act 2014 (immediate-safety check, category, who to notify, what to record, consent &amp; Making Safeguarding Personal), in-house. Process guidance only — if anyone is in immediate danger, call 999.</>}
                 endpoint="/api/v1/care/safeguarding"
                 resultKey="guidance"
+                emergencyFirst
                 submitLabel="Set out the process"
                 refinable={false}
+                // W1816 (P5.13 clause 3) - Care's urgent routes from the one list, before anything else of the answer
+                renderFirst={careFirst}
                 fields={[
                   // W950 (P5.13 clause 4) - who the concern is about is asked, never assumed: a child's concern gets
                   // the children's route and nothing is composed
@@ -217,6 +250,8 @@ export const CareHub: React.FC = () => {
                 resultKey="handover"
                 submitLabel="Compose handover"
                 refinable={false}
+                // W1816 (P5.13 clause 3) - Care's urgent routes from the one list, before anything else of the answer
+                renderFirst={careFirst}
                 fields={[
                   { name: 'patient_summary', label: 'Patient summary', type: 'textarea', placeholder: 'e.g. 72yo M, admitted with community-acquired pneumonia, day 2 post-op' },
                   { name: 'current_situation', label: 'Current situation', type: 'textarea', placeholder: 'e.g. rising NEWS2, new confusion, sats 92% on 2L' },
@@ -317,6 +352,8 @@ export const CareHub: React.FC = () => {
           </ul>
         </Card>
       )}
+      {/* W1758 (M18; P4.2) - what is kept of your questions on this page, seen and deleted by you (signed in) */}
+      <Card className="p-6"><KeptQuestions page="care" title="What is kept of your Care questions" /></Card>
     </div>
   );
 };

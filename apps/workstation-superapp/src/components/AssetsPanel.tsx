@@ -213,6 +213,10 @@ export default function AssetsPanel() {
           {open && (
             <section className="space-y-3 p-4 rounded-xl border border-slate-800" data-testid="asset-open">
               <h4 className="text-[12px] font-black text-white">{open.what}</h4>
+              {/* W1751 (FU-1973) - the entity of the person's own it concerns, never its owner or possessor */}
+              {open.concerns_entity && (
+                <p data-testid="asset-concerns" className="text-[10px] text-slate-400">{`It concerns your entity ${open.concerns_entity}. ${open.concerns_basis ?? ''}`}</p>
+              )}
               <p data-testid="asset-held" className="text-[10px] text-slate-400">
                 {`Owned by ${open.owned_by?.name ?? open.owned_by?.party_id}; possessed by ${open.possessed_by?.name ?? open.possessed_by?.party_id}; held under ${open.held_under?.title ?? open.held_under?.agreement_id}. ${open.held_under?.basis}`}
               </p>

@@ -49,8 +49,12 @@ from agentic_core.religious_domain.memorization.engine import MemorizationEngine
 from agentic_core.religious_domain.tajwid.coach import TajwidCoach
 from agentic_core.religious_domain import passages as _passages                                  # W1725
 from agentic_core.religious_domain.composed_text import withhold_arabic as _withhold_arabic      # W1723 (W738's rule)
+from agentic_core.religious_domain import consent as _consent                                    # W1729 (FU-1930)
 
-router = APIRouter(prefix="/api/v1/qep", tags=["qep"])
+from agentic_core.religious_domain import roles as _roles                                        # W1772 (FU-1927)
+
+#  W1772 (FU-1927) - every successful answer of this router says its content role (religious_domain/roles.py)
+router = APIRouter(prefix="/api/v1/qep", tags=["qep"], route_class=_roles.RoledRoute)
 
 _hifz_engine = MemorizationEngine()
 _tajweed_coach = TajwidCoach()
@@ -270,6 +274,13 @@ def _numbering() -> dict:
 
 def _page_juz() -> dict:
     row = (_passages.register_rows() or {}).get(_LAYOUT_ROW) or {}
+    #  W1730 (FU-2048; the Owner's local session's reading of 2026-11-28) - the row says what was read of the layout:
+    #  the source states none, and its pages match the 604-page Madinah layout by measurement. Still NOT VERIFIED as a
+    #  statement, so the portions stay labelled not mapped (the Owner's ruling of 2026-11-22)
+    if row.get("layout"):
+        return {"scheme": _PAGE_JUZ, "layout_verified": False, "register_row": _LAYOUT_ROW, "layout": row["layout"],
+                "said": (f"page and juz are numbered {_PAGE_JUZ}; the layout those numbers follow is NOT VERIFIED: "
+                         f"{row['layout']} (register row {_LAYOUT_ROW}, read on {row.get('layout_read_on')})")}
     return {"scheme": _PAGE_JUZ, "layout_verified": False, "register_row": _LAYOUT_ROW,
             "said": (f"page and juz are numbered {_PAGE_JUZ}; the layout those numbers follow is NOT VERIFIED: "
                      f"alquran.cloud's terms and its page and juz metadata have not been re-read for the layout they "
@@ -387,10 +398,28 @@ def _learner_key(uid: str, user) -> str:
     return _safe_uid(uid)
 
 
+#  W1772 (merged round M14, FU-1927; restart round R7) - THE NAMED DEMO LEARNER. One reserved, made-up id, never a
+#  person's: its records carry demo: true, every answer about it says so, and every count (the status's learner
+#  records, the ranking's code kept behind its switch, the analytics answer) leaves it out and says so.
+DEMO_LEARNER_ID = "qep-demo-learner"
+DEMO_BASIS = ("the platform's reserved demo learner: a made-up id for showing the platform, never a person; its records "
+              "are marked demo and left out of every count")
+
+
+def _is_demo(uid) -> bool:
+    return str(uid or "") == DEMO_LEARNER_ID
+
+
 def _identity(uid: str, user=None) -> dict:
     """WHOSE RECORD THIS IS, said on EVERY answer that carries a learner's id (OWNER RULING 2026-10-12: the
     record is kept, and said to be unverified; it is offered to no one else until sign-in exists, and is then
     the learner's to export and delete). One function, so no answer can say it differently or not at all."""
+    if _is_demo(uid):                                          # W1772 - the demo learner says so, on every answer
+        return {**_identity_said(uid, user), "demo": True, "demo_basis": DEMO_BASIS, "counted_in_totals": False}
+    return _identity_said(uid, user)
+
+
+def _identity_said(uid: str, user=None) -> dict:
     if _auth_on() and isinstance(user, dict) and user.get("username"):
         #  W848 (FU-1064) - with sign-in on, the record is the caller's own and said so
         return {"identity_verified": True,
@@ -405,12 +434,26 @@ def _identity(uid: str, user=None) -> dict:
     }
 
 
+#  W1729 (merged round M14, FU-1930; the Owner's ruling of 2026-11-22: consent and privacy first) - NOTHING ABOUT A
+#  SIGNED-IN LEARNER IS KEPT BEFORE THEIR OPT-IN. Every route that keeps something about a signed-in person asks this
+#  before it writes: until that person's opt-in to the wording stands (religious_domain/consent.py), it refuses (409,
+#  the one sentence: what would be kept, why it waits, how to opt in) and writes nothing. With sign-in off a record is
+#  tied to no person and this asks nothing, so sign-in off is unchanged. Practice that keeps nothing asks nothing.
+def _kept_only_after_opt_in(key: str, user, what: str) -> None:
+    if not (_auth_on() and isinstance(user, dict) and user.get("username")):
+        return
+    ok, why = _consent.stands(key, user)
+    if not ok:
+        raise HTTPException(status_code=409, detail=_consent.refusal(what, why))
+
+
 def _hifz_path(uid: str) -> Path:
     return _HIFZ_STORE / f"{_safe_uid(uid)}.json"
 
 
 def _fresh_hifz(uid: str) -> dict:
     return {
+        **({"demo": True} if _is_demo(uid) else {}),               # W1772 - the demo learner's record is marked
         "uid": uid,
         "sessions": [],
         "cards": {},  # {ayah_ref: {repetitions, interval, efactor, next_review_date}}
@@ -489,7 +532,8 @@ def _load_gami(uid: str) -> dict:
                 p.rename(p.with_name(f"{p.stem}.corrupt-{_uuid.uuid4().hex[:8]}.json"))
             except OSError:
                 pass
-    return {"uid": uid, "xp": 0, "achievements": [], "award_days": [], "history": [],
+    return {**({"demo": True} if _is_demo(uid) else {}),        # W1772 - the demo learner's record is marked
+            "uid": uid, "xp": 0, "achievements": [], "award_days": [], "history": [],
             "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
 
 
@@ -878,11 +922,26 @@ _TRANSLATION_LABEL = ("a translation of the meanings by a named translator - not
 #  listens to a person, and nothing is scored, graded or corrected (A.9.1): this is the reciter a person may
 #  play beside their own practice. A source that is not configured, or that refuses, is SAID - no other source
 #  is put in its place.
+#  W1746 (merged round M14, P4.2; the Owner's question 2 of W1746, its recommendation: say it, do not proxy) - THE
+#  PLAYER SAYS SO FIRST. The audio is played from the address the publisher returned, so when a person presses play
+#  their browser fetches it from the publisher's audio service, which sees the device's network address. The answer
+#  carries the sentence and the studio shows it beside the player, before play. The audio is never fetched, proxied or
+#  cached by this server (docs/PRIVACY_FACTS.json, recitation_audio).
+AUDIO_PLAY_SENTENCE = ("Pressing play loads the recitation from the Quran Foundation's audio service, which sees the "
+                       "network address of the device that plays it. Nothing is loaded before you press play, and the "
+                       "platform sends the Quran Foundation nothing else about you.")
+
+
 @router.get("/recitation/source", dependencies=_ASKS)
-async def recitation_source():
-    """What this deployment may fetch a reference recitation from, and on what conditions. No credential is shown."""
+async def recitation_source(user: dict | None = Depends(get_current_user)):
+    """What this deployment may fetch a reference recitation from, and on what conditions. No credential is shown.
+    W1729 - the environment is said for the caller, and why (production waits for the Owner's sign-off)."""
     from agentic_core.religious_domain import quran_foundation as _qf
-    return _qf.status()
+    _who = _qf.CALLER.set(user if isinstance(user, dict) else None)
+    try:
+        return _qf.status()
+    finally:
+        _qf.CALLER.reset(_who)
 
 
 def _recitation_refusal(exc: Exception) -> HTTPException:
@@ -899,33 +958,97 @@ def _recitation_refusal(exc: Exception) -> HTTPException:
 
 
 @router.get("/recitation/reciters", dependencies=_ASKS)
-async def recitation_reciters():
+async def recitation_reciters(user: dict | None = Depends(get_current_user)):
     """The reciters the publisher offers whole-chapter audio for, fetched now."""
     from agentic_core.religious_domain import quran_foundation as _qf
+    _who = _qf.CALLER.set(user if isinstance(user, dict) else None)     # W1729 - the environment is the caller's
     try:
         out = await _qf.chapter_reciters()
     except (_qf.NotConfigured, _qf.PublisherRefused) as exc:
         raise _recitation_refusal(exc) from None
+    finally:
+        _qf.CALLER.reset(_who)
     return {**out, "credit": _qf.CREDIT, "stored": False,
             "register_rows": _passages.rows_said((_qf.SOURCE_ROW,))}             # W1725
 
 
+#  W1774 (merged round M24; P5.17, FU-1925, the restart's round R5) - THE WORD TIMINGS ARE USED ONLY FOR THE TEXT THEY
+#  TIME. The publisher times word positions in its own text of the verse; the page shows the text fetched from the named
+#  source. The two are compared word for word, each word's letters as the platform compares a written recall (TajwidCoach:
+#  marks removed, alif wasla read as alif), never by their count alone. When they differ, or the publisher's words are
+#  not read, the answer says "timings for a different text" and the page lights nothing; the audio still plays. The
+#  publisher's words are compared in this request and never returned, stored or logged.
+TIMINGS_DIFFER = "timings for a different text"
+HUMAN_RECITATION_BASIS = ("a recording of a named reciter, as the publisher lists it; nothing here is a synthesised "
+                          "voice, so the page offers a playback-speed control for it")
+
+
+def _timed_words_match(shown: str | None, theirs: list | None, timed: list) -> tuple[bool, str]:
+    """(match, said): the publisher's timed words and the text shown, word for word, letters compared."""
+    if not shown:
+        return False, (f"{TIMINGS_DIFFER} cannot be ruled out: the text shown could not be read from the named source, "
+                       f"so nothing lights")
+    if theirs is None:
+        return False, (f"{TIMINGS_DIFFER} cannot be ruled out: the publisher's words for this verse were not read, "
+                       f"so nothing lights")
+    ours = [TajwidCoach._letters_only(w) for w in shown.split()]
+    pub = [TajwidCoach._letters_only(w) for w in theirs]
+    positions = sorted(w.get("word") for w in timed if isinstance(w, dict) and isinstance(w.get("word"), int))
+    if pub != ours:
+        return False, (f"{TIMINGS_DIFFER}: the publisher's text of this verse is not the text shown, word for word "
+                       f"(letters compared, marks not counted), so nothing lights")
+    if positions != list(range(1, len(ours) + 1)):
+        return False, (f"{TIMINGS_DIFFER}: the publisher times {len(positions)} word position(s) and the text shown "
+                       f"has {len(ours)} words, so nothing lights")
+    return True, ("the word timings are for the text shown, word for word (letters compared, marks not counted), so "
+                  "each word lights as it is recited")
+
+
+async def _timings_said(surah_number: int, ayah: int, verses: list) -> dict:
+    from agentic_core.religious_domain import quran_foundation as _qf
+    key = f"{surah_number}:{ayah}"
+    v = next((x for x in verses if isinstance(x, dict) and x.get("verse_key") == key), None)
+    if v is None:
+        return {"verse_key": key, "matches": False, "said": f"the publisher gives no timing for {key}"}
+    shown = await fetch_ayah_arabic(surah_number, ayah)
+    try:
+        theirs = await _qf.verse_words(key)
+    except (_qf.NotConfigured, _qf.PublisherRefused):
+        theirs = None
+    ok, said = _timed_words_match(shown, theirs, v.get("words") or [])
+    return {"verse_key": key, "matches": ok, "said": said}
+
+
 @router.get("/recitation/audio/{surah_number}", dependencies=_ASKS)
-async def recitation_audio(surah_number: int, reciter_id: int):
-    """One surah's reference recitation: its audio address and each ayah's and word's timing, fetched now."""
+async def recitation_audio(surah_number: int, reciter_id: int, verse: int | None = None,
+                           user: dict | None = Depends(get_current_user)):
+    """One surah's reference recitation: its audio address and each ayah's and word's timing, fetched now.
+    W1774 - with `verse`, whether the timings are for that verse's text as shown (timings_text)."""
     if not 1 <= surah_number <= 114:
         raise HTTPException(status_code=400, detail="Surah number must be 1-114.")
     if reciter_id < 1:
         raise HTTPException(status_code=422, detail="reciter_id must be one the publisher lists (GET /api/v1/qep/recitation/reciters).")
+    if verse is not None and not 1 <= verse <= _AYAH_COUNTS[surah_number]:
+        raise HTTPException(status_code=422, detail=f"surah {surah_number} has {_AYAH_COUNTS[surah_number]} ayaat, so "
+                                                    f"there is no verse {verse} to listen to")
     from agentic_core.religious_domain import quran_foundation as _qf
+    _who = _qf.CALLER.set(user if isinstance(user, dict) else None)     # W1729 - the environment is the caller's
     try:
         out = await _qf.chapter_audio(surah_number, reciter_id)
+        _env = _qf.environment()
+        _said = (await _timings_said(surah_number, verse, out.get("verses") or [])) if verse is not None else None
     except (_qf.NotConfigured, _qf.PublisherRefused) as exc:
         raise _recitation_refusal(exc) from None
-    return {**out, "credit": _qf.CREDIT, "stored": False, "environment": _qf.environment(),
+    finally:
+        _qf.CALLER.reset(_who)
+    if _said is not None:
+        out = {**out, "timings_text": _said}                                        # W1774 (FU-1925)
+    return {**out, "credit": _qf.CREDIT, "stored": False, "environment": _env,
+            "human_recitation": True, "human_recitation_basis": HUMAN_RECITATION_BASIS,      # W1774 (FU-1925)
             "register_rows": _passages.rows_said((_qf.SOURCE_ROW,)),              # W1725
             "assessed": False,
-            "assessed_basis": "a reference recitation to listen to. Nothing here listens to, scores or corrects a person"}
+            "assessed_basis": "a reference recitation to listen to. Nothing here listens to, scores or corrects a person",
+            "play_notice": AUDIO_PLAY_SENTENCE}                                      # W1746 (M14)
 
 
 @router.get("/translation/editions")
@@ -1036,6 +1159,7 @@ async def hifz_schedule(req: HifzScheduleRequest, user: dict | None = Depends(ge
     if _asked > TROUBLE_SPOT_MOST:                  # W957 (P5.17 clause 1) - a spot, never a portion
         raise HTTPException(status_code=422, detail=(f"{_asked} ayaat were asked for. " + TROUBLE_SPOTS_ONLY
                                                      + " Nothing was scheduled."))
+    _kept_only_after_opt_in(req.uid, user, "a trouble spot's review cards")             # W1729 (FU-1930)
 
     with store_lock(_hifz_path(req.uid)):
         hifz = _load_hifz(req.uid)
@@ -1124,6 +1248,7 @@ async def hifz_review(req: HifzReviewRequest, user: dict | None = Depends(get_cu
     if not m or not (1 <= int(m.group(1)) <= 114) or not (1 <= int(m.group(2)) <= _AYAH_COUNTS[int(m.group(1))]):
         raise HTTPException(status_code=422,
                             detail=f"ayah_ref {req.ayah_ref!r} does not name an ayah of the Qur'an")
+    _kept_only_after_opt_in(req.uid, user, "this review and the points it earns")        # W1729 (FU-1930)
 
     # locked read-modify-write (the manual __enter__/__exit__ first version leaked the lock on
     # any exception between them); the XP award below takes its OWN lock, outside this one
@@ -1169,6 +1294,8 @@ async def hifz_review(req: HifzReviewRequest, user: dict | None = Depends(get_cu
 
         #  R1.1 - recomputed on EVERY review, a failure included, by the function that states the basis
         hifz["total_ayaat_memorised"] = _hifz_memorised(hifz)["count"]
+        if _auth_on() and isinstance(user, dict) and user.get("username"):
+            _keep_fact(hifz, "trouble_spot_reviewed", req.ayah_ref)       # W1772 (FU-1928) - after sign-in, a fact
 
         _save_hifz(req.uid, hifz)
 
@@ -1207,6 +1334,18 @@ def _signed_in_learner(user) -> None:
         raise HTTPException(status_code=409, detail=_EXPORT_DELETE_NEEDS_SIGN_IN)
 
 
+def _children_export(user) -> dict:
+    """Review 1 of M36 - the adult's own children's record for their export (agentic_core/api/qep_children.py)."""
+    from agentic_core.api import qep_children as _qc1814
+    return _qc1814.export_of(user)
+
+
+def _children_delete(user) -> list:
+    """Review 2 of M36 - the adult's own children's record, removed by their own delete (their export carries it)."""
+    from agentic_core.api import qep_children as _qc1814
+    return _qc1814.delete_own(user)
+
+
 @router.get("/learner/{uid}/export", dependencies=_ASKS)
 async def learner_export(uid: str, user: dict | None = Depends(get_current_user)):
     """W852 (FU-1167) - the signed-in learner's whole record, theirs to keep."""
@@ -1217,6 +1356,14 @@ async def learner_export(uid: str, user: dict | None = Depends(get_current_user)
             "hifz": _load_hifz(key) if has_hifz else None,
             "gamification": _load_gami(key) if has_gami else None,
             "provenance": _export_provenance(_load_hifz(key) if has_hifz else None),     # W1725 (FU-1921)
+            #  W1729 (FU-1930) - the dated opt-ins and withdrawals, theirs to keep with the record
+            "consent": _consent_record(_consent.entries, key),
+            "imported_plan": _extras.plans.load(key),           # W1908 - the plan the learner imported, theirs
+            **_m1905.export_parts(key, user),                   # W1905 - their explanation requests, lessons they wrote
+            #  W1778 (merged round M33) - their circle's assignments and shares, and their private pinned notes
+            "circle": _circle.export_of(user if isinstance(user, dict) else None),
+            #  review 1 of M36 - the children's record this adult keeps: practice, written feedback, the circle
+            "children": _children_export(user if isinstance(user, dict) else None),
             "basis": ("the whole of the record this platform keeps for this learner: memorisation cards, review "
                       "sessions, set portions and recorded awards"
                       + ("" if (has_hifz and has_gami) else
@@ -1233,16 +1380,128 @@ async def learner_delete(uid: str, user: dict | None = Depends(get_current_user)
     _signed_in_learner(user)
     key = _learner_key(uid, user)
     removed = []
-    for part, path in (("memorisation record", _hifz_path(key)), ("award record", _gami_path(key))):
+    for part, path in (("memorisation record", _hifz_path(key)), ("award record", _gami_path(key)),
+                       ("imported portion plan", _extras.plans.path_for(key))):          # W1908
         with store_lock(path):
             for p in [path, *sorted(path.parent.glob(f"{path.stem}.corrupt-*.json"))]:
                 if p.exists():
                     p.unlink()
                     removed.append(part if p == path else f"{part} (a copy set aside after a corrupt read)")
+    #  W1778's review 2 (M33) - their own circle records (pinned notes, assignments, shares and recordings' bytes)
+    removed += _circle_do(_circle.delete_own, user if isinstance(user, dict) else None)
+    #  review 2 of M36 - and the children's record this adult keeps (their export carries it)
+    removed += _children_delete(user if isinstance(user, dict) else None)
+    removed += _m1905.delete_parts(key)                                  # W1905 - their explanation requests
     return {"uid": uid, "deleted": bool(removed), "removed": removed,
             "basis": ("removed at the learner's own request; nothing of it is kept on this platform's stores"
                       if removed else "there was no record for this learner to remove"),
             **_identity(uid, user)}
+
+
+#  W1729 (merged round M14, FU-1930) - THE RELIGIOUS-DATA OPT-IN: read it with its wording, opt in to the wording shown
+#  (the fingerprint sent back must be the wording's now), withdraw. Each is the signed-in caller's own, keyed as their
+#  learner record is; with sign-in off there is no one to opt in and each says so. An opt-in to a wording the Owner has
+#  not approved is refused, except for one of the Owner's review accounts (hold H08), marked as such.
+class OptInRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+    wording_hash: str = Field(..., min_length=8, max_length=80)
+
+
+def _consent_said(key: str, user) -> dict:
+    st = _consent.wording_state()
+    ok, why = _consent.stands(key, user)
+    review = _consent.review_opens(user)
+    return {"wording": _consent.wording(), "wording_hash": st["wording_hash"], "wording_state": st["state"],
+            "wording_basis": st["basis"], "opted_in": ok, "opted_in_basis": why,
+            "may_opt_in": st["state"] == _consent.APPROVED or review,
+            "review_access": review,
+            "entries": _consent_record(_consent.entries, key),
+            "kept_until_opt_in": ("nothing about your practice: the schedule, reviews, points, portions and practice "
+                                  "facts each wait for your opt-in, and say so"),
+            "basis": ("your own dated opt-ins and withdrawals, keyed by your account only; withdrawing keeps nothing "
+                      "more, and what was kept stays yours to download or delete")}
+
+
+#  review 2 (2026-11-29): an opt-in record not read whole is said in one sentence (503) and nothing is recorded over it;
+#  stands() reads it as no opt-in, so every keeping route refuses meanwhile (driven: the three routes answered 500)
+CONSENT_UNREAD = ("Nothing was recorded: your opt-in record cannot be read whole, so no opt-in of yours stands and "
+                  "nothing about your practice is kept until it is restored.")
+
+
+def _consent_record(fn, *args):
+    from agentic_core.config import StoreUnavailable
+    try:
+        return fn(*args)
+    except (ValueError, StoreUnavailable):
+        raise HTTPException(status_code=503, detail=CONSENT_UNREAD)
+
+
+def _consent_caller(user) -> str:
+    if not (_auth_on() and isinstance(user, dict) and user.get("username")):
+        raise HTTPException(status_code=409, detail=_consent.NEEDS_SIGN_IN)
+    return _learner_key(str(user["username"]), user)
+
+
+@router.get("/consent", dependencies=_ASKS)
+async def consent_read(user: dict | None = Depends(get_current_user)):
+    """The wording, its fingerprint and state, and the caller's own opt-in record."""
+    if not (_auth_on() and isinstance(user, dict) and user.get("username")):
+        return {"needed": False, "basis": _consent.NEEDS_SIGN_IN, "wording_state": _consent.wording_state()["state"]}
+    return {"needed": True, **_consent_said(_consent_caller(user), user)}
+
+
+@router.post("/consent/opt-in", dependencies=_ASKS)
+async def consent_opt_in(req: OptInRequest, user: dict | None = Depends(get_current_user)):
+    """Opt in to the wording as it is now: the fingerprint sent must be the wording's, and the wording approved."""
+    key = _consent_caller(user)
+    st = _consent.wording_state()
+    if req.wording_hash != st["wording_hash"]:
+        raise HTTPException(status_code=422, detail=(
+            "Nothing was recorded: the fingerprint sent is not the wording's as it is now, so the words you read are "
+            "not the words this would record. Read the wording again at GET /api/v1/qep/consent."))
+    review = st["state"] != _consent.APPROVED and _consent.review_opens(user)
+    if st["state"] != _consent.APPROVED and not review:
+        raise HTTPException(status_code=409, detail=_consent.NOT_APPROVED)
+    ok, _why = _consent.stands(key, user)
+    if not ok:
+        entry = {"action": "opt_in", "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                 "wording_hash": st["wording_hash"],
+                 "wording_state": (st["state"] if not review else
+                                   "draft, opted in to by one of the Owner's review accounts (hold H08)"),
+                 "review_access": bool(review)}
+        if isinstance(user, dict) and isinstance(user.get("child"), dict):
+            #  the Owner's ruling of 2026-11-28 ~21:50 UK: a child's features with its guardian's consent (made-up
+            #  children only, on the Owner's review accounts): the child record carries the guardian's consent
+            #  review 1 (2026-11-29): the guardian's consent as W1950 and W1958 hold it - a made-up child's attested
+            #  record, its guardian an active adult review account, and not withdrawn (each fails closed). Child mode
+            #  (W1958) does not offer this route to a child today, so this is the floor if it ever does.
+            from agentic_core.auth import child_accounts as _ca1729, core as _ac1729
+            try:
+                _g = _ac1729._get_user_strict(str(user["child"].get("guardian") or ""))
+                _why = (_ca1729.OwnerCommandAttests().refuses(user, _g)
+                        or ("withdrawn" if _ca1729.withdrawn(user.get("user_id")) else None))
+            except Exception as e:                    # noqa: BLE001 - a consent not read whole is no consent
+                _why = type(e).__name__
+            if _why:
+                raise HTTPException(status_code=409, detail=(
+                    "Nothing was recorded: a child's opt-in is given with its guardian's consent, and this account "
+                    "carries none that stands."))
+            entry["with_guardian_consent"] = True
+        _consent_record(_consent.append, key, entry)
+    return {"recorded": not ok, **_consent_said(key, user)}
+
+
+@router.post("/consent/withdraw", dependencies=_ASKS)
+async def consent_withdraw(user: dict | None = Depends(get_current_user)):
+    """Withdraw: a later dated entry. Nothing more is kept from now; what was kept stays the learner's."""
+    key = _consent_caller(user)
+    es = _consent_record(_consent.entries, key)
+    if not es or es[-1].get("action") != "opt_in":
+        raise HTTPException(status_code=409, detail="Nothing was recorded: there is no opt-in standing to withdraw.")
+    _consent_record(_consent.append, key, {"action": "withdraw", "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
+    return {"recorded": True, **_consent_said(key, user),
+            "kept_basis": ("what was kept before stays yours: download it at /api/v1/qep/learner/{uid}/export or "
+                           "delete it at DELETE /api/v1/qep/learner/{uid}")}
 
 
 @router.get("/hifz/progress/{uid}", dependencies=_ASKS)
@@ -1273,6 +1532,66 @@ async def hifz_progress(uid: str, user: dict | None = Depends(get_current_user))
         #  W686 - said by the one function every learner answer uses.
         **_identity(uid, user),
     }
+
+
+# ── Practice kept as facts (W1772, merged round M14; FU-1928, restart round R8) ─────────────────────────────
+#  OWNER RULING 2026-11-22 (QEP decision 10, W1723): after sign-in only factual events are stored. With sign-in on and
+#  the learner's opt-in standing (W1729), one entry per fact is kept in the learner's own record - the fact, the verse
+#  and the day, never a time of day, a similarity, a score or a grade - and the learner's export carries them and the
+#  learner's delete removes them with the record. Without the opt-in nothing is kept and the refusal says why; with
+#  sign-in off nothing is kept and the answer says why. No count of them is shown to anyone but the learner.
+PRACTICE_FACTS = {
+    "verse_opened": "you opened this verse to practise it hidden",
+    "verse_revealed": "you asked to see the whole of this verse",
+    "returned_to": "you opened this verse again on a later day than you first did",
+    "trouble_spot_reviewed": "you recorded a review of this verse as one of your trouble spots",
+}
+_FACTS_KEPT = 2000
+_FACTS_SAID = ("each fact is what you did and the day, with a plain description of what it covers; no time of day, "
+               "similarity, score or grade is kept, and no one but you is shown them")
+
+
+def _keep_fact(hifz: dict, fact: str, ref: str) -> dict:
+    """Append one fact to the learner's record (the caller holds its lock and saves it)."""
+    day = time.strftime("%Y-%m-%d", time.gmtime())
+    facts = [f for f in (hifz.get("practice_facts") or []) if isinstance(f, dict)]
+    if fact == "verse_opened" and any(f.get("ref") == ref and f.get("fact") in ("verse_opened", "returned_to")
+                                      and str(f.get("on")) < day for f in facts):
+        fact = "returned_to"
+    entry = {"fact": fact, "ref": ref, "on": day, "covers": PRACTICE_FACTS[fact]}
+    hifz["practice_facts"] = (facts + [entry])[-_FACTS_KEPT:]
+    return entry
+
+
+class PracticeFactRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+    uid: str
+    fact: str                 # verse_opened | verse_revealed (the review route keeps trouble_spot_reviewed itself)
+    ref: str                  # "surah:ayah"
+
+
+@router.post("/practice/fact", dependencies=_ASKS)
+async def practice_fact(req: PracticeFactRequest, user: dict | None = Depends(get_current_user)):
+    """Keep one fact of the signed-in learner's practice, after their opt-in. Nothing is kept with sign-in off."""
+    req.uid = _learner_key(req.uid, user)
+    if req.fact not in ("verse_opened", "verse_revealed"):
+        raise HTTPException(status_code=422, detail=(
+            "fact is verse_opened or verse_revealed: a verse returned to is said by the platform from the facts kept, "
+            "and a trouble spot's review is kept by the review itself"))
+    m = re.fullmatch(r"(\d{1,3}):(\d{1,3})", req.ref or "")
+    if not m or not 1 <= int(m.group(1)) <= 114 or not 1 <= int(m.group(2)) <= _AYAH_COUNTS[int(m.group(1))]:
+        raise HTTPException(status_code=422, detail=f"ref {req.ref!r} does not name an ayah of the Qur'an")
+    if not (_auth_on() and isinstance(user, dict) and user.get("username")):
+        return {"kept": False, "fact": None, **_identity(req.uid, user),
+                "kept_basis": ("nothing was kept: with sign-in off a record is tied to no person, and practice is kept "
+                               "as facts only after sign-in and the learner's opt-in")}
+    _kept_only_after_opt_in(req.uid, user, "this fact of your practice")
+    with store_lock(_hifz_path(req.uid)):
+        hifz = _load_hifz(req.uid)
+        entry = _keep_fact(hifz, req.fact, req.ref)
+        _save_hifz(req.uid, hifz)
+    return {"kept": True, "fact": entry, "facts_basis": _FACTS_SAID, "passage_id": _pid(req.ref),
+            **_identity(req.uid, user)}
 
 
 # ── Memorisation practice (W684; the plan item for the four areas, first clause) ──────────────────────────
@@ -1340,6 +1659,271 @@ async def hifz_practice_next(surah_number: int, ayah_number: int, after_words: i
                       "learner recited: nothing was listened to")}
 
 
+#  W1773 (merged round M24; P5.17, FU-1936, the restart's later item h) - THE LESSONS ABOUT THIS VERSE. A learner moves
+#  from the verse being practised to the lessons about the same ayah, linked through the same passage catalogue
+#  (passages.passage_id). Only a lesson a scholar rostered for its track approved at its current version is listed
+#  (agentic_core/religious_domain/lessons.py); none exists yet, and the answer says so. Hold H09: a review account also
+#  sees the drafts about the verse, each marked. Nothing is composed, drafted or approved here.
+@router.get("/lessons", dependencies=_ASKS)
+async def qep_lessons(passage: str, user: dict | None = Depends(get_current_user)):
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.religious_domain import lessons as _lessons
+    m = _lessons.PASSAGE_ID.match(str(passage or "").strip())
+    if not m:
+        raise HTTPException(status_code=422, detail=(
+            "passage is a passage id (edition/riwayah/surah:ayah), as every practice answer names its verse"))
+    s, a = int(m.group(1)), int(m.group(2))
+    if not 1 <= s <= 114 or not 1 <= a <= _AYAH_COUNTS[s]:
+        raise HTTPException(status_code=422, detail=f"{passage!r} names no verse: surah 1-114, and its ayaat")
+    try:
+        return _lessons.lessons_answer(str(passage).strip(), user if isinstance(user, dict) else None)
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"{e}. No lesson is listed in its place.")
+
+
+#  W1775 and W1776 (merged round M29; P5.17) - HOLD H27, THE QURAN PLATFORM'S DEVICE FEATURES.
+#  Hearing yourself (a recording made, replayed and discarded in the learner's own browser tab), the offline copy (the
+#  Tanzil text, and with the learner's opt-in their own record, encrypted on the device), high contrast and a local
+#  practice reminder are built and held from the public: they open for one of the Owner's review accounts only
+#  (agentic_core/holds.py is_open), never for a child's account (the children's tools stay closed), and with sign-in
+#  off for no one. Each runs in the browser alone: this answer is the hold's decision and the sentences the page shows,
+#  and it keeps nothing. Nothing on this platform receives, keeps, compares or scores a learner's recording.
+HEAR_YOURSELF_SAID = "Your recording stays in this browser tab and is never sent or kept; nothing scores it."
+OFFLINE_SAID = ("Keep the text for offline use: the Arabic text you read is kept on this device as the server gave it, "
+                "with its credit to the Tanzil Project and its copyright notice, unchanged (its register row permits "
+                "verbatim copies on those conditions); no translation and no audio is kept. Once your opt-in stands, "
+                "your own schedule and cards are kept too, encrypted on this device, for reading only. Remove the "
+                "offline copy deletes all of it. Nothing is sent to anyone.")
+REMINDER_SAID = ("The reminder is shown by this browser, at the time and on the days you choose, only while a tab of this "
+                 "platform is open, and only once you allow notifications. No server sends it, and nothing is sent to "
+                 "anyone. It is off until you turn it on.")
+DEVICE_HELD = ("Hearing yourself, the offline copy, high contrast and the practice reminder are built and held from the "
+               "public until the Owner releases them; they are on for the Owner's review accounts only, and never for "
+               "a child's account.")
+
+
+@router.get("/device-features", dependencies=_ASKS)
+async def qep_device_features(user: dict | None = Depends(get_current_user)):
+    from agentic_core import holds as _holds
+    who = user if isinstance(user, dict) else None
+    from agentic_core.auth import core as _core
+    #  review 1: a child's account in every shape the platform marks one (child mode or a child record), as the sign-in does
+    child = who is not None and (isinstance(who.get("child"), dict) or _core.is_child_account(who))
+    opened = who is not None and not child and _holds.is_open("H27", who)
+    said = {"hold": "H27", "open": bool(opened), "said": _holds.BAND if opened else DEVICE_HELD,
+            "basis": ("the holds register's row H27, decided for the account signed in by the server; the features "
+                      "run in the browser alone, and this answer keeps nothing")}
+    if opened:
+        said.update(hear_yourself_said=HEAR_YOURSELF_SAID, offline_said=OFFLINE_SAID, reminder_said=REMINDER_SAID)
+    return said
+
+
+
+#  W1777 and W1778 (merged round M33; P5.17 clause 4, the restart's later item f) - THE TEACHING CIRCLE, HOLD H28.
+#  Every rule is in agentic_core/religious_domain/circle.py; these routes only hand it the account signed in and say
+#  its refusal. No route names an educator (the Owner's command does: circle.main), and none lifts the cap. Each answer
+#  is the caller's own: an educator's own circle, a learner's own records; anyone else is answered as for no circle.
+from agentic_core.religious_domain import circle as _circle                                       # W1777, W1778 (M33)
+from fastapi import Request as _Request1777
+from fastapi.responses import Response as _Response1777
+
+
+def _circle_do(fn, *args):
+    try:
+        return fn(*args)
+    except _circle.Refusal as r:
+        raise HTTPException(status_code=r.status, detail=r.detail)
+
+
+def _circle_who(user) -> dict:
+    return _circle_do(_circle.caller, user if isinstance(user, dict) else None)
+
+
+def _circle_passage(passage) -> str:
+    """A passage id (edition/riwayah/surah:ayah) that names a verse, as every practice answer names its verse."""
+    from agentic_core.religious_domain import lessons as _lessons
+    p = str(passage or "").strip()
+    m = _lessons.PASSAGE_ID.match(p)
+    if not m or not 1 <= int(m.group(1)) <= 114 or not 1 <= int(m.group(2)) <= _AYAH_COUNTS[int(m.group(1))]:
+        raise HTTPException(status_code=422, detail=(
+            "passage is a passage id (edition/riwayah/surah:ayah) that names a verse: surah 1-114, and its ayaat"))
+    return p
+
+
+class CircleLearnerIn(BaseModel):
+    model_config = {"extra": "forbid"}
+    account: str = Field(..., min_length=1, max_length=120)
+
+
+class CircleAssignmentIn(BaseModel):
+    model_config = {"extra": "forbid"}            # a score, a duration or any other key is refused (422)
+    learner: str = Field(..., min_length=1, max_length=120)
+    passage: str = Field(..., min_length=5, max_length=120)
+    instruction: Optional[str] = Field(None, max_length=_circle.INSTRUCTION_CAP)
+
+
+class CircleShareIn(BaseModel):
+    model_config = {"extra": "forbid"}
+    what: str = Field(..., min_length=4, max_length=12)
+    assignment: Optional[str] = Field(None, max_length=40)
+    note: Optional[str] = Field(None, max_length=_circle.NOTE_CAP)
+
+
+class CircleNoteIn(BaseModel):
+    model_config = {"extra": "forbid"}
+    passage: str = Field(..., min_length=5, max_length=120)
+    note: str = Field(..., min_length=1, max_length=_circle.NOTE_CAP)
+
+
+@router.get("/circle", dependencies=_ASKS)
+async def qep_circle(user: dict | None = Depends(get_current_user)):
+    """W1777 - the educator's own circle (its learners, the facts, what was shared with them) or a learner's own."""
+    who = _circle_who(user if isinstance(user, dict) else None)
+    return _circle_do(_circle.view, who)
+
+
+@router.post("/circle", dependencies=_ASKS)
+async def qep_circle_make(user: dict | None = Depends(get_current_user)):
+    """W1777 - the educator makes the one circle; a second is refused by the cap."""
+    who = _circle_who(user if isinstance(user, dict) else None)
+    c = _circle_do(_circle.make_circle, who)
+    return {"circle": {"id": c["id"], "made_on": c["made_on"], "learners": []},
+            "basis": "the one circle of the first stage, capped at one until the first stage is reviewed"}
+
+
+@router.post("/circle/learners", dependencies=_ASKS)
+async def qep_circle_add(body: CircleLearnerIn, user: dict | None = Depends(get_current_user)):
+    """W1777 - the educator adds an adult learner whose religious-data opt-in stands."""
+    who = _circle_who(user if isinstance(user, dict) else None)
+    x = _circle_do(_circle.add_learner, who, body.account)
+    return {"added": {"account": x["account"], "added_on": x["added_on"]},
+            "basis": "an adult account whose religious-data opt-in stands, added by the circle's educator"}
+
+
+@router.post("/circle/leave", dependencies=_ASKS)
+async def qep_circle_leave(user: dict | None = Depends(get_current_user)):
+    """W1777 - a learner leaves; what was kept of them in the circle goes with them."""
+    who = _circle_who(user if isinstance(user, dict) else None)
+    out = _circle_do(_circle.leave, who)
+    return {**out, "basis": "you left the circle: your assignments and shares in it were removed with you"}
+
+
+@router.post("/circle/assignments", dependencies=_ASKS)
+async def qep_circle_assign(body: CircleAssignmentIn, user: dict | None = Depends(get_current_user)):
+    """W1777 - the educator assigns a passage by its id, with an optional instruction in their own words."""
+    who = _circle_who(user if isinstance(user, dict) else None)
+    a = _circle_do(_circle.assign, who, body.learner, _circle_passage(body.passage), body.instruction)
+    return {"assignment": _circle._facts(a), "basis": _circle.FACTS_BASIS}
+
+
+@router.post("/circle/assignments/{assignment_id}/opened", dependencies=_ASKS)
+async def qep_circle_opened(assignment_id: str, user: dict | None = Depends(get_current_user)):
+    """W1777 - the learner opened their assignment: the first day is kept, once."""
+    who = _circle_who(user if isinstance(user, dict) else None)
+    return {"assignment": _circle._for_learner(_circle_do(_circle.mark, who, assignment_id, "opened")),
+            "basis": _circle.FACTS_BASIS}
+
+
+@router.post("/circle/assignments/{assignment_id}/done", dependencies=_ASKS)
+async def qep_circle_done(assignment_id: str, user: dict | None = Depends(get_current_user)):
+    """W1777 - the learner marks their assignment done; practise again opens the passage's practice door."""
+    who = _circle_who(user if isinstance(user, dict) else None)
+    return {"assignment": _circle._for_learner(_circle_do(_circle.mark, who, assignment_id, "done")),
+            "basis": _circle.FACTS_BASIS}
+
+
+@router.post("/circle/shares", dependencies=_ASKS)
+async def qep_circle_share(body: CircleShareIn, user: dict | None = Depends(get_current_user)):
+    """W1778 - the learner shares an assignment's facts or a note with their circle's educator only."""
+    who = _circle_who(user if isinstance(user, dict) else None)
+    return {"share": _circle_do(_circle.share, who, body.what, body.assignment, body.note),
+            "basis": "shared with your circle's educator only, until you stop sharing it"}
+
+
+@router.delete("/circle/shares/{share_id}", dependencies=_ASKS)
+async def qep_circle_stop(share_id: str, user: dict | None = Depends(get_current_user)):
+    """W1778 - Stop sharing: out of the educator's view at once (a recording's bytes deleted with it)."""
+    who = _circle_who(user if isinstance(user, dict) else None)
+    return {**_circle_do(_circle.stop_sharing, who, share_id),
+            "basis": "no longer shared: your educator no longer sees it, and a recording's bytes were deleted"}
+
+
+@router.post("/circle/recordings", dependencies=_ASKS)
+async def qep_circle_recording(request: _Request1777, user: dict | None = Depends(get_current_user)):
+    """W1778 - the learner shares one recording made in their browser with their circle's educator (held: see circle.py).
+    Refused before a byte is read unless it opens for this account; read bounded."""
+    who = _circle_who(user if isinstance(user, dict) else None)
+    if not _circle.recordings_open(who):
+        raise HTTPException(status_code=409, detail=_circle.RECORDINGS_HELD)
+    said_len = request.headers.get("content-length")
+    if said_len and said_len.isdigit() and int(said_len) > _circle.RECORDING_CAP:
+        raise HTTPException(status_code=413, detail="the recording is larger than the cap; nothing was kept")
+    raw = bytearray()
+    async for chunk in request.stream():
+        raw.extend(chunk)
+        if len(raw) > _circle.RECORDING_CAP:
+            raise HTTPException(status_code=413, detail="the recording is larger than the cap; nothing was kept")
+    return {"share": _circle_do(_circle.share_recording, who, bytes(raw), request.headers.get("content-type", "")),
+            "basis": _circle.RECORDINGS_SAID}
+
+
+@router.get("/circle/recordings/{share_id}", dependencies=_ASKS)
+async def qep_circle_recording_read(share_id: str, user: dict | None = Depends(get_current_user)):
+    """W1778 - a shared recording, for its learner and their circle's educator only, while its period stands."""
+    who = _circle_who(user if isinstance(user, dict) else None)
+    raw, kind = _circle_do(_circle.read_recording, who, share_id)
+    return _Response1777(content=raw, media_type=kind, headers={"Cache-Control": "no-store"})
+
+
+@router.get("/notes", dependencies=_ASKS)
+async def qep_notes(user: dict | None = Depends(get_current_user)):
+    """W1778 - the learner's own private pinned notes."""
+    who = _circle_who(user if isinstance(user, dict) else None)
+    return {"notes": _circle_do(_circle.notes_of, who), "basis": "your own pinned notes: only you read them"}
+
+
+@router.post("/notes", dependencies=_ASKS)
+async def qep_notes_pin(body: CircleNoteIn, user: dict | None = Depends(get_current_user)):
+    """W1778 - pin a private note to a passage."""
+    who = _circle_who(user if isinstance(user, dict) else None)
+    return {"note": _circle_do(_circle.pin_note, who, _circle_passage(body.passage), body.note),
+            "basis": "pinned for you alone: no educator, other learner or administrator's page reads it"}
+
+
+@router.get("/notes/{note_id}", dependencies=_ASKS)
+async def qep_note(note_id: str, user: dict | None = Depends(get_current_user)):
+    """W1778 - one of the learner's own notes; any other account is answered as for no note."""
+    who = _circle_who(user if isinstance(user, dict) else None)
+    return {"note": _circle_do(_circle.note_of, who, note_id), "basis": "your own pinned note"}
+
+
+@router.delete("/notes/{note_id}", dependencies=_ASKS)
+async def qep_note_delete(note_id: str, user: dict | None = Depends(get_current_user)):
+    """W1778 - delete one of the learner's own notes."""
+    who = _circle_who(user if isinstance(user, dict) else None)
+    return {**_circle_do(_circle.delete_note, who, note_id), "basis": "deleted at your request"}
+
+
+#  W1908 (P6.4) - the memorisation extras (religious_domain/memorisation_extras): one mount line
+from agentic_core.religious_domain import memorisation_extras as _extras; router.include_router(_extras.router)  # noqa: E402,E702
+#  W1951 (P6.16 clauses 1-2) - recitation scoring (religious_domain/recitation_scoring), held: one mount line
+from agentic_core.religious_domain import recitation_scoring as _rscoring; router.include_router(_rscoring.router)  # noqa: E402,E702
+#  M44 (W1828, W1829; P5.17 clauses 4 and 5) - the circle's extras (religious_domain/circle_extras): one mount line
+from agentic_core.religious_domain import circle_extras as _m44; router.include_router(_m44.router)  # noqa: E402,E702
+#  W1905 (P6.3 clauses 1 and 6) - a named author's lessons and their explanations (religious_domain/authored_lessons)
+from agentic_core.religious_domain import authored_lessons as _m1905; router.include_router(_m1905.router)  # noqa: E402,E702
+#  W1906 (P6.3 clauses 2, 3, 5, 7) - the four tracks, the lesson player, the next lesson, the record of completion
+from agentic_core.religious_domain.authored_lessons import learning_api as _m1906; router.include_router(_m1906.router)  # noqa: E402,E702
+
+
+def reference_audio_row() -> str:
+    """W1906 review 1 - the register row the reference recitation (GET /recitation/audio) is fetched under: the only
+    row whose permits can let a lesson's player offer it (authored_lessons/player.py; this module is the publisher's
+    one importer, test_w1724)."""
+    from agentic_core.religious_domain import quran_foundation as _qf
+    return _qf.SOURCE_ROW
+
+
 _SIMILAR_MAX_SURAHS = 3
 
 
@@ -1401,6 +1985,7 @@ async def hifz_set_portion(req: PortionRequest, user: dict | None = Depends(get_
         for end_ref in (str(req.start), str(req.end)):
             s, a = (int(x) for x in end_ref.split(":"))
             _check_ref(s, a)
+    _kept_only_after_opt_in(req.uid, user, "the portion you set")                        # W1729 (FU-1930)
     entry = {"unit": req.unit, "start": req.start, "end": req.end, "set_by": req.set_by,
              "set_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     with store_lock(_hifz_path(req.uid)):
@@ -1570,7 +2155,10 @@ class TajweedLessonRequest(BaseModel):
     level: str = "beginner"  # beginner | intermediate | advanced
 
 
+from agentic_core.ai import data_class as _dc1754   # W1754 (M27) - NEEDS_NO_CLASS
+
 @router.post("/tajweed/lesson", dependencies=_ASKS)
+@_dc1754.needs_no_class          # W1754 (M27; W1508's row) - listed, with why
 async def tajweed_lesson(req: TajweedLessonRequest):
     """
     Generate a tajweed lesson plan. Clearly labelled as AI-assisted educational content.
@@ -1621,6 +2209,8 @@ async def tajweed_lesson(req: TajweedLessonRequest):
         "review_state": _review_state,
         "review_note": _review_why,
         "scholar_reviewed": _review_state == "approved",
+        "approved_label": _approved_label(_key, _review_state),          # W1772 (FU-1927)
+        "approved_label_basis": None if _review_state == "approved" else _LABEL_NONE,
         "served_by": served_by,
         "is_external": bool(meta.get("is_external")),
         "floor_served": floor_served,
@@ -1728,6 +2318,8 @@ async def qep_leaderboard(limit: int = 20):
     rows = []
     unreadable = []
     for p in sorted(_GAMI_STORE.glob("*.json")):
+        if _is_demo(p.stem) or ".corrupt-" in p.name:              # W1772 - the demo learner is in no count
+            continue
         try:
             g = json.loads(p.read_text(encoding="utf-8"))
         except Exception as e:                       # noqa: BLE001 — reported, never skipped silently
@@ -1797,13 +2389,39 @@ async def qep_leaderboard(limit: int = 20):
     }
 
 
+#  W1772 (FU-1927; restart round R7) - AN APPROVED ITEM'S LABEL. Once a scholar on the roster has approved the exact text
+#  (api/scholar_review.py decides; this only reads its record), the answer carries the label a page shows with it: its
+#  sources, that a model wrote it, who approved it by the roster's role word (never a name in the tree) and which
+#  version of the text was approved. Nothing is approved here, and while nothing is, the label is None and says why.
+_LABEL_NONE = "no label: nothing is shown until a scholar on the roster approves the exact text"
+
+
+def _approved_label(key: str, state: str) -> dict | None:
+    #  review 1 (2026-11-29): the label names no resource of its own (the answer it sits in names what served it and
+    #  states the level; test_w727)
+    if state != "approved":
+        return None
+    from agentic_core.api import scholar_review as _sr
+    rec = _sr._load(_sr._review_path()).get(key) or {}
+    return {"sources": [],
+            "sources_basis": ("composed by a model from the request alone: it quotes no verse (Arabic is withheld at "
+                              "this door) and names no source of the platform's register"),
+            "ai_assisted": True,
+            "reviewer": "a scholar on the platform's roster",
+            "version": str(rec.get("body_hash") or "")[:16],
+            "approved_on": str(rec.get("reviewed_at") or "")[:10]}
+
+
 class QepCurriculumRequest(BaseModel):
     subject: str = "Quran & Islamic Studies"
     level: str = "Intermediate"
     duration_weeks: int = 12
 
 
+from agentic_core.ai import data_class as _dc1754   # W1754 (M27) - NEEDS_NO_CLASS
+
 @router.post("/curriculum", dependencies=_ASKS)
+@_dc1754.needs_no_class          # W1754 (M27; W1508's row) - listed, with why
 async def qep_curriculum(req: QepCurriculumRequest):
     """P3.10 — religious curriculum BEHIND the R7 gate: composed, submitted, and served only if approved.
 
@@ -1849,6 +2467,11 @@ async def qep_curriculum(req: QepCurriculumRequest):
         "review_state": _state,
         "review_note": _why,
         "scholar_reviewed": _state == "approved",
+        #  W1772 (FU-1927) - a model wrote whatever this door composed, and an approved item carries its label
+        "ai_assisted": True,
+        "ai_assisted_basis": f"composed by {served_by} and labelled so; shown only once a scholar on the roster approves it",
+        "approved_label": _approved_label(_key, _state),
+        "approved_label_basis": None if _state == "approved" else _LABEL_NONE,
         "gate": _sr.gate_status(),
         "served_by": served_by,
         "floor_served": served_by == "native",
@@ -1876,9 +2499,12 @@ async def qep_status():
     """Platform status — component lines say what each ACTUALLY is (W439: they were constants —
     gamification claimed "active — GamifiedLearning" while every award vanished, and quran_text
     claimed "live" without probing anything)."""
-    learners = len(list(_GAMI_STORE.glob("*.json")))
-    hifz_users = len(list(_HIFZ_STORE.glob("*.json")))
+    #  W1772 (FU-1927) - the demo learner's records are not counted, and the answer says so
+    learners = len([p for p in _GAMI_STORE.glob("*.json") if not _is_demo(p.stem)])
+    hifz_users = len([p for p in _HIFZ_STORE.glob("*.json") if not _is_demo(p.stem)])
     return {
+        "demo_learner_counted": False,
+        "demo_basis": f"the learner records counted leave out the reserved demo learner ({DEMO_LEARNER_ID}): {DEMO_BASIS}",
         "platform": "Quran Education Platform (QEP)",
         "components": {
             "hifz_sm2": f"active — MemorizationEngine (real SM-2); {hifz_users} learner record(s)",

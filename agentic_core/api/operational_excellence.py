@@ -48,7 +48,8 @@ _RUN_SPAN: "contextvars.ContextVar[Optional[Dict[str, Any]]]" = contextvars.Cont
 def _span_new(kind: str) -> Dict[str, Any]:
     return {"id": f"span-{uuid.uuid4().hex[:8]}", "kind": kind, "parent": _open_span(_RUN_SPAN.get()),
             "recorded": False, "closed": False,
-            "held_seconds": 0.0, "held_tokens": None, "held_answers": 0, "owner_id": None, "vsb_id": None}
+            "held_seconds": 0.0, "held_tokens": None, "held_answers": 0, "owner_id": None, "vsb_id": None,
+            "held_usage": []}                    # W1784 - the model attempts inside, for the tally at the outermost
 
 
 def _open_span(sp: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
@@ -60,7 +61,7 @@ def _open_span(sp: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
 
 
 def _span_hold(sp: Dict[str, Any], seconds: float, tokens: Optional[int], owner_id, vsb_id,
-               answers: Optional[int] = None) -> None:
+               answers: Optional[int] = None, usage: Optional[List[Dict[str, Any]]] = None) -> None:
     """What an inner run did, held by the span around it rather than spent. `answers` is how many counted model
     answers `tokens` sums (one, unless a span handed up several)."""
     sp["held_seconds"] = round(float(sp.get("held_seconds") or 0.0) + max(0.0, float(seconds or 0.0)), 3)
@@ -69,18 +70,35 @@ def _span_hold(sp: Dict[str, Any], seconds: float, tokens: Optional[int], owner_
         sp["held_answers"] = int(sp.get("held_answers") or 0) + (int(answers) if answers else 1)
     if owner_id and not sp.get("owner_id"):
         sp["owner_id"], sp["vsb_id"] = owner_id, vsb_id
+    if usage:
+        sp.setdefault("held_usage", []).extend(usage)       # W1784 - counted once, where the nest spends
+
+
+def _tally1784(owner_id, vsb_id, usage: Optional[List[Dict[str, Any]]]) -> None:
+    """W1784 (P5.2; FU-1975) - THE TALLY, FED HERE AND NOWHERE ELSE: what the model attempts of a run cost, added to its
+    entity's month and class (economy/usage.py, under that store's lock), where the work budget is spent, so an
+    attempt is counted once. Never raises: accounting is not the work."""
+    if not usage:
+        return
+    try:
+        from agentic_core.economy import usage as _usage1784
+        _usage1784.add(owner_id, vsb_id, usage)
+    except Exception:                                    # noqa: BLE001 - accounting never breaks a run
+        pass
 
 
 def _span_close(sp: Dict[str, Any]) -> None:
     """The run that opened the span recorded nothing (it raised, or records no outcome of its kind): what its inner
     runs held is handed to the span around it, or spent here when there is none - never lost."""
-    if sp.get("recorded") or not (sp.get("held_seconds") or sp.get("held_tokens") is not None):
+    if sp.get("recorded") or not (sp.get("held_seconds") or sp.get("held_tokens") is not None
+                                  or sp.get("held_usage")):
         return
     _up = _open_span(sp.get("parent"))
     if _up is not None:
         _span_hold(_up, sp.get("held_seconds") or 0.0, sp.get("held_tokens"), sp.get("owner_id"), sp.get("vsb_id"),
-                   answers=sp.get("held_answers") or None)
+                   answers=sp.get("held_answers") or None, usage=sp.get("held_usage"))
         return
+    _tally1784(sp.get("owner_id"), sp.get("vsb_id"), sp.get("held_usage"))      # W1784
     try:
         from agentic_core.molecular import work_budget as _wb
         _wb.spend(seconds=float(sp.get("held_seconds") or 0.0), tokens=sp.get("held_tokens"),
@@ -146,6 +164,25 @@ def _save(rows: List[Dict[str, Any]]) -> None:
     atomic_write_json(_STORE, _within_caps(rows))
 
 
+#  W1762 (P3.30) - HOW AN ATTEMPT ENDED when it did not finish: its task was cancelled, or the caller closed the stream
+#  it was reading. Such an attempt is recorded and spent as a finished one is, and it is neither a success nor a
+#  failure of the model: model_health and last_successful_server leave it out (is_ended)
+ENDED = ("cancelled", "closed by the caller")
+ENDED_TOKENS = "not counted: the attempt ended before its server reported a count; null, never 0"
+#  what the Learning Loop shows, said by the server (the page draws this sentence and types none of its own)
+SHOWS = ("The recorded outcomes of the runs on Workstation's own resources (swarm cascades, deliverables, "
+         "transformations, compositions), aggregated per resource: what ran, what produced output and, only where a "
+         "quality gate assessed it, what passed. A model attempt that was cancelled, or whose stream its caller closed, "
+         "is recorded with how it ended and judges no model. A composition run is recorded when it starts: one whose "
+         "process ended before it returned is listed below as started and not finished, and has no outcome here. "
+         "Empty until runs happen; never fabricated.")
+
+
+def is_ended(row: Any) -> bool:
+    """W1762 - whether a row is an attempt that ended before it finished (ENDED): it scores no model."""
+    return isinstance(row, dict) and row.get("ended") in ENDED
+
+
 def is_caller_reported(row: Any) -> bool:
     """W1681 (FU-1904) - whether a row is a caller's claim: written through POST /operations/record, which stamps it
     reported_by "caller" (W672), and not a run this platform recorded about itself. Such a row is kept and listed as
@@ -182,7 +219,8 @@ def record_outcome(kind: str, resource: str, *, served_by: str = "native",
                    served_by_all: Optional[List[str]] = None,
                    reported_by: str = "platform",
                    tokens: Optional[int] = None,
-                   owner_id: Optional[str] = None) -> Dict[str, Any]:
+                   owner_id: Optional[str] = None,
+                   ended: Optional[str] = None) -> Dict[str, Any]:
     """Append one real run outcome. Reusable in-process (the run paths call this best-effort)
     and via the /record endpoint. Never raises into a caller — recording is non-critical.
 
@@ -220,6 +258,13 @@ def record_outcome(kind: str, resource: str, *, served_by: str = "native",
     try:
         if reported_by != "caller":
             from agentic_core.molecular import work_budget as _wb
+            #  W1784 (P5.2; FU-1975) - a model attempt is also a piece of the month's tally (its served_by, tokens and
+            #  instant; a Domain or QEP call none), held and added exactly where its seconds are spent
+            try:
+                from agentic_core.economy import usage as _usage1784
+                _u1784 = _usage1784.piece(kind, resource, served_by, is_external, tokens)
+            except Exception:                            # noqa: BLE001 - accounting never breaks a run
+                _u1784 = []
             #  W741 (S18.1) - `tokens` is what the serving model reported for THIS run, in the same spend as
             #  its seconds, so a counted run is one call and not two. None means nothing counted.
             #  S18.6 (W743) - and to the entity that ran it, so each entity has its own figure and the carrying
@@ -236,17 +281,20 @@ def record_outcome(kind: str, resource: str, *, served_by: str = "native",
                 _an = (1 if tokens is not None else 0) + int(_sp.get("held_answers") or 0)
                 _ow, _vs = (owner_id, vsb_id) if owner_id else (_sp["owner_id"], _sp["vsb_id"])
                 _up = _open_span(_sp["parent"])
+                _uu = list(_sp.get("held_usage") or []) + _u1784                # W1784
                 if _up is not None:
-                    _span_hold(_up, _secs, _tk, _ow, _vs, answers=_an or None)
+                    _span_hold(_up, _secs, _tk, _ow, _vs, answers=_an or None, usage=_uu)
                     _spend = f"held by the {_up['kind']} run around it, which spends the whole"
                 else:
                     _wb.spend(seconds=_secs, tokens=_tk, owner_id=_ow, vsb_id=_vs, answers=_an or None)
+                    _tally1784(_ow, _vs, _uu)                                     # W1784
                     _spend = "spent: the outermost run of its nest, its own duration covering what ran inside it"
             elif _sp is not None:
-                _span_hold(_sp, _secs, tokens, owner_id, vsb_id)
+                _span_hold(_sp, _secs, tokens, owner_id, vsb_id, usage=_u1784)
                 _spend = f"held by the {_sp['kind']} run around it, which spends the whole"
             else:
                 _wb.spend(seconds=_secs, tokens=tokens, owner_id=owner_id, vsb_id=vsb_id)
+                _tally1784(owner_id, vsb_id, _u1784)                              # W1784
                 _spend = "spent: no run around it"
     except Exception:                                    # noqa: BLE001
         pass
@@ -269,10 +317,16 @@ def record_outcome(kind: str, resource: str, *, served_by: str = "native",
         "success": _produced,
         # None means "no gate assessed this run" — never a pass, and never counted as one
         "quality_verdict": _verdict,
-        "success_basis": ("the quality gate passed" if _verdict is True else
+        "success_basis": ((f"ENDED - {ended}: the attempt did not finish, so it is neither a success nor a failure "
+                           "of the model; its time and any count were spent as a finished attempt's are")
+                          if ended in ENDED else
+                          "the quality gate passed" if _verdict is True else
                           "the quality gate failed" if _verdict is False else
                           "NOT ASSESSED — no quality gate evaluated this run; it produced "
                           + ("output" if _produced else "nothing")),
+        #  W1762 (P3.30) - how an attempt ended when it did not finish, and what of its count is known
+        **({"ended": ended, "tokens_counted": tokens,
+            **({"tokens_basis": ENDED_TOKENS} if tokens is None else {})} if ended in ENDED else {}),
         "ref": ref,
         "vsb_id": vsb_id,
         # W509 (FU-009) — the run this row came from, so an outcome can be cited by whatever produced it.
@@ -436,7 +490,7 @@ def model_health(window: int = 40) -> Dict[str, Dict[str, Any]]:
         #  write five failed attempts and put the promoted local model behind the floor for everyone. This reverses
         #  W672's designed behaviour ("a caller-reported attempt still scores a model's health") on purpose: the row
         #  is kept and listed as caller-reported, and it moves no model.
-        if is_caller_reported(r):
+        if is_caller_reported(r) or is_ended(r):         # W1762 - an attempt that ended judges no model
             continue
         name = r.get("served_by", "")
         since = (baselines.get(name) or {}).get("since")
@@ -504,7 +558,7 @@ def last_successful_server() -> Dict[str, Any]:
             continue
         #  W1681 (FU-1904) - a caller's row says nothing about what served: a caller's success is not the last server
         #  that served, and a caller's failure is not an attempt since it
-        if is_caller_reported(r):
+        if is_caller_reported(r) or is_ended(r):         # W1762 - nor names the last server that served
             continue
         name = (r.get("served_by") or "").strip()
         if not name:
@@ -795,6 +849,27 @@ def _before_isolation(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
     return {"rows_before_suite_isolation": pre, "rows_undated": undated, "rows_before_suite_isolation_basis": basis}
 
 
+def _not_finished1762(user: dict | None) -> Dict[str, Any]:
+    """W1762 - the composition runs that started and did not finish (their process ended before they returned), the
+    caller's own as the runs listing scopes them; read, never written."""
+    try:
+        from agentic_core.api import resource_fabric as _rf
+        rows, why = _rf._composition_runs_read()
+        rows = [r for r in (rows or []) if isinstance(r, dict) and _rf.run_state(r) == _rf.RUN_NOT_FINISHED
+                and _rf.user_can_access(user if isinstance(user, dict) else None, r.get("owner_id"))]
+    except Exception as e:                          # noqa: BLE001 - said in its place, never read as none
+        return {"read": False, "count": None, "runs": [],
+                "said": f"the composition runs could not be read ({e.__class__.__name__}), so none is shown"}
+    if why:
+        return {"read": False, "count": None, "runs": [], "said": f"the composition runs could not be read whole: {why}"}
+    return {"read": True, "count": len(rows),
+            "runs": [{k: r.get(k) for k in ("run_id", "name", "composition_id", "started_at")}
+                     | {"state": _rf.RUN_NOT_FINISHED} for r in rows[-10:]],
+            "said": (f"{len(rows)} composition run(s) started and did not finish: the process ended before they "
+                     "returned, so no outcome of theirs is above" if rows else
+                     "no composition run that started is left unfinished")}
+
+
 @router.get("/summary")
 async def summary(user: dict | None = Depends(get_current_user)):
     rows = [r for r in _not_anothers(_load(), user) if r.get("kind") != "model_attempt"]   # W1077
@@ -815,6 +890,9 @@ async def summary(user: dict | None = Depends(get_current_user)):
     _unstamped = sum(1 for r in rows if "reported_by" not in r)
     ranks = _rankings(rows)
     return {
+        #  W1762 (P3.30) - what this shows, and the composition runs that started and did not finish
+        "shows": SHOWS,
+        "not_finished": _not_finished1762(user),
         "total_runs": n,
         "assessed_runs": len(assessed),
         "unassessed_runs": n - len(assessed),

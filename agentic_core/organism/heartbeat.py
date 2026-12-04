@@ -42,7 +42,8 @@ def screen_one_deliverable() -> Dict[str, Any]:
     The rotation mirrors the VSB one deliberately — one per beat by least-recently-screened — so the cost
     per beat is bounded and a fleet is covered over time rather than all at once.
     """
-    from agentic_core.api.deliverables import _load as _dlv_load, _save as _dlv_save
+    #  W1734 (FU-1970) - the re-screen writes only its own keys onto the stored row, under the store's lock
+    from agentic_core.api.deliverables import _load as _dlv_load, update_screening as _dlv_screened
     from agentic_core.api.compliance import screen_compliance
 
     try:
@@ -65,7 +66,7 @@ def screen_one_deliverable() -> Dict[str, Any]:
     if not _text.strip():
         target["last_screened_error"] = ("this deliverable carries no screenable text, so no verdict was "
                                          "produced - which is NOT a clean screen")
-        _dlv_save(rows)
+        _dlv_screened(target, ("last_screened_error",))
         return {"screened": None, "id": target.get("id"), "verdict": None, "deliverables": len(rows),
                 "could_not_run": "the deliverable carries no screenable text",
                 "basis": ("recorded on the deliverable so a reader is not shown a blank where a verdict "
@@ -81,7 +82,7 @@ def screen_one_deliverable() -> Dict[str, Any]:
         f"screened per beat, least-recently-screened first, so a fleet is covered over time - a deliverable "
         f"with no `last_screened` has NOT been reached yet and is not thereby clean.")
     target.pop("last_screened_error", None)
-    _dlv_save(rows)
+    _dlv_screened(target, ("last_screened", "last_screened_verdict", "last_screened_basis", "last_screened_error"))
     return {"screened": target.get("id"), "id": target.get("id"), "verdict": verdict.get("overall"),
             "deliverables": len(rows), "could_not_run": None,
             "basis": target["last_screened_basis"]}
@@ -93,7 +94,7 @@ def screen_living_vsb(vsb_id: str) -> Optional[Dict[str, Any]]:
     marks the shipped repo stale (§13 drift honesty, W309). Reusable: the heartbeat's rotation
     (W288) and the ESTABLISHMENT first-screen (W309 — birth is alive) share this one path."""
     _side_failed: List[str] = []   # FU-461 — the parts that failed, said rather than swallowed
-    from agentic_core.config import StoreUnavailable, atomic_write_json, data_path, read_json_strict
+    from agentic_core.config import StoreUnavailable, atomic_write_json, data_path, read_json_strict, store_lock
     from agentic_core.economy.living_vsbs import list_living
     living = (list_living() or {}).get("living_vsbs") or []
     target = next((v for v in living if v.get("vsb_id") == vsb_id), None)
@@ -138,30 +139,50 @@ def screen_living_vsb(vsb_id: str) -> Optional[Dict[str, Any]]:
         _side_failed.append(f"blueprint_text: {_swallowed.__class__.__name__}: {_swallowed}")
     from agentic_core.api.compliance import screen_compliance
     screen = screen_compliance(" ".join(p for p in parts if p))
-    rec = hist.get(vsb_id) or {}
-    prior = rec.get("overall")
-    regression = bool(prior and prior != "fail" and screen["overall"] == "fail")
-    entries = (rec.get("history") or [])[-19:]
-    _entry = {"overall": screen["overall"], "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-    #  W791 (FU-1155) - A FINDING KEEPS ITS REASON. An entry held only "fail" and its time, and the verdicts beside it
-    #  were the latest screen's alone, so a FAIL recorded weeks ago carried no reason once the next screen ran (five
-    #  change records on the Owner's store met exactly this). A failing entry keeps which frameworks failed and why.
-    if screen.get("overall") == "fail":
-        _entry["failing"] = [{"framework": str(v.get("framework") or ""), "reason": str(v.get("reason") or "")[:240]}
-                             for v in (screen.get("verdicts") or [])
-                             if isinstance(v, dict) and v.get("status") == "fail"][:6]
-    entries.append(_entry)
-    # W506 (P2.7(6)) - the latest screen's VERDICTS are persisted, with the coverage statement that
-    # qualifies them. `screen_compliance` returns all three and this writer kept only `overall`, so the
-    # roster's `verdicts` field could never be filled and every row showed an empty list for an entity
-    # that had been screened. Latest only and capped, so the store does not grow with every beat.
-    _verdicts = [v for v in (screen.get("verdicts") or []) if isinstance(v, dict)][:12]
-    hist[vsb_id] = {"overall": screen["overall"], "last_at": entries[-1]["at"],
-                    "regression": regression, "verdicts": _verdicts,
-                    "coverage_gaps": screen.get("coverage_gaps"),
-                    "assessed_by": screen.get("assessed_by"),
-                    "history": entries}
-    atomic_write_json(store_path, hist)
+    #  W1761 (FU-1851) - the history is read again under its lock and written in the same critical section (no await
+    #  inside): two screens at once (the heartbeat's beat and an establishment's first screen) each wrote the copy it
+    #  read first, and the other entity's entry was lost. The first read above stays: it refuses before the screen.
+    try:
+        with store_lock(store_path):
+            try:
+                hist = read_json_strict(store_path, dict, expect=dict)
+            except StoreUnavailable as e:
+                return {"vsb_id": vsb_id, "overall": None, "regression": False, "history_unavailable": str(e),
+                        "side_effects_failed": _side_failed,
+                        "note": "the compliance history could not be read whole — the screen was not recorded"}
+            rec = hist.get(vsb_id) or {}
+            prior = rec.get("overall")
+            regression = bool(prior and prior != "fail" and screen["overall"] == "fail")
+            entries = (rec.get("history") or [])[-19:]
+            _entry = {"overall": screen["overall"], "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+            #  W791 (FU-1155) - A FINDING KEEPS ITS REASON. An entry held only "fail" and its time, and the verdicts
+            #  beside it were the latest screen's alone, so a FAIL recorded weeks ago carried no reason once the next
+            #  screen ran (five change records on the Owner's store met exactly this). A failing entry keeps which
+            #  frameworks failed and why.
+            if screen.get("overall") == "fail":
+                _entry["failing"] = [{"framework": str(v.get("framework") or ""),
+                                      "reason": str(v.get("reason") or "")[:240]}
+                                     for v in (screen.get("verdicts") or [])
+                                     if isinstance(v, dict) and v.get("status") == "fail"][:6]
+            entries.append(_entry)
+            # W506 (P2.7(6)) - the latest screen's VERDICTS are persisted, with the coverage statement that
+            # qualifies them. `screen_compliance` returns all three and this writer kept only `overall`, so the
+            # roster's `verdicts` field could never be filled and every row showed an empty list for an entity
+            # that had been screened. Latest only and capped, so the store does not grow with every beat.
+            _verdicts = [v for v in (screen.get("verdicts") or []) if isinstance(v, dict)][:12]
+            hist[vsb_id] = {"overall": screen["overall"], "last_at": entries[-1]["at"],
+                            "regression": regression, "verdicts": _verdicts,
+                            "coverage_gaps": screen.get("coverage_gaps"),
+                            "assessed_by": screen.get("assessed_by"),
+                            "history": entries}
+            atomic_write_json(store_path, hist)
+    except OSError as e:          # W1761 review 1: the lock not had (TimeoutError), or the store not writable
+        return {"vsb_id": vsb_id, "overall": None, "regression": False,
+                "history_unavailable": str(e) if isinstance(e, TimeoutError) else e.__class__.__name__,
+                "side_effects_failed": _side_failed,
+                "note": ("the compliance history's lock could not be had - the screen was not recorded"
+                         if isinstance(e, TimeoutError) else
+                         "the compliance history could not be written - the screen was not recorded")}
     if regression:
         try:
             from agentic_core.organism.immune import immune
@@ -687,6 +708,19 @@ class OrganismHeartbeat:
         except Exception as _swallowed:   # FU-461 (W611) — recorded, never swallowed
             self._step_failed("composition_expiry", _swallowed)
 
+        # 2i. W1778 (merged round M33; OWNER RULING 2026-11-22) - A SHARED RECORDING'S PERIOD ENDS ON THE BEAT. A
+        #     recording a learner shared with their circle's educator is kept 30 days from sharing; the beat deletes
+        #     each one whose period has ended, its bytes and its share record, and nothing else: never a note, an
+        #     assignment, a circle or an entity (religious_domain/circle.py expire_recordings). Nothing is added to
+        #     `actions` when nothing expired.
+        try:
+            from agentic_core.religious_domain.circle import expire_recordings as _expire1778
+            _n1778 = _expire1778()
+            if _n1778:
+                actions.append(f"circle_recordings_expired:{_n1778}")
+        except Exception as _swallowed:   # FU-461 (W611) — recorded, never swallowed
+            self._step_failed("circle_recording_expiry", _swallowed)
+
         # 3. Transformation tick — vision-realisation introspection (no AI)
         try:
             from agentic_core.api.transformation import _realise
@@ -972,6 +1006,8 @@ class OrganismHeartbeat:
             atp = _m900.get("energy_ratio") if _acts900 else _m900.get("atp_ratio", 1.0)
             out["read"], out["atp"] = True, atp
             out["reads"] = "work_budget" if _acts900 else "atp_simulator"
+            #  W1765 review 1 (P2.41) - whose figure the work budget's reading is, in the server's words
+            out["scope_said"] = _m900.get("energy_scope_said") if _acts900 else None
             # §8 (W506, P2.7(4)) - this threshold is UNREACHABLE on the current model, and said so rather
             # than silently never firing. Measured from the arithmetic: consumption is at most 0.1 per tick
             # and production at least 0.4 at the lowest efficiency this code passes, so the ratio only rises

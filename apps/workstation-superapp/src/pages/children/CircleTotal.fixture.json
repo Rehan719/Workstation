@@ -1,0 +1,84 @@
+{
+ "held": {
+  "url": "/api/v1/qep/children/circle/total",
+  "status": 423,
+  "body": {
+   "detail": "HELD: no dated release record of the Owner's names this pack (only the Owner's command on the machine writes one)"
+  }
+ },
+ "open": {
+  "url": "/api/v1/qep/children/circle/total",
+  "status": 200,
+  "body": {
+   "circle": {
+    "id": "cc-w1814madeup",
+    "made_on": "2026-11-30",
+    "size": 3
+   },
+   "this_week": 2,
+   "earlier_weeks": [
+    {
+     "week_starting": "2026-11-23",
+     "portions": 0
+    },
+    {
+     "week_starting": "2026-11-16",
+     "portions": 0
+    },
+    {
+     "week_starting": "2026-11-09",
+     "portions": 0
+    },
+    {
+     "week_starting": "2026-11-02",
+     "portions": 0
+    },
+    {
+     "week_starting": "2026-10-26",
+     "portions": 0
+    },
+    {
+     "week_starting": "2026-10-19",
+     "portions": 0
+    },
+    {
+     "week_starting": "2026-10-12",
+     "portions": 0
+    },
+    {
+     "week_starting": "2026-10-05",
+     "portions": 0
+    }
+   ],
+   "screen": {
+    "tool": "circle-total",
+    "name": "A circle's shared total, run by a teacher",
+    "wording": [
+     "Our circle practised {this_week} portions this week.",
+     "Last week our circle practised {last_week}.",
+     "This is the whole circle's total. Nobody is counted alone, and nobody is compared with anyone."
+    ],
+    "sentences": [
+     "Our circle practised 2 portions this week.",
+     "Last week our circle practised 0.",
+     "This is the whole circle's total. Nobody is counted alone, and nobody is compared with anyone."
+    ],
+    "run_by": "a teacher, signed in on their own account, for a circle of at least three of their numbered children (1 to 9). No child is named, signed in or given an account",
+    "steps": [
+     "The teacher keeps one children's circle of at least three of their numbered children.",
+     "After a practice, the teacher notes the portion a child of the circle practised: a surah, and its first and last verse. Which child it was is checked against the circle and is not kept.",
+     "The platform keeps which portions were noted for the circle and on which day, for this teacher only.",
+     "The total shows this week's portions for the circle beside its own earlier weeks.",
+     "Nothing counts one child, ranks children or compares one with another, and nothing counts days in a row.",
+     "The teacher can remove the circle at any time, and nothing of it is kept afterwards."
+    ],
+    "arabic_from": "none: this tool shows no Arabic, only counts of the portions the teacher noted."
+   },
+   "compared_with": "the circle's own earlier weeks; never one child, and never one child with another",
+   "kept_basis": "Which portions were noted for the circle and on which day, for you only (children_practice/ in the data folder, named by a digest of your account). Which child practised a portion is not kept, so no child's own count exists to show; the weekly totals are worked out when read, and are not kept.",
+   "judged": false,
+   "judged_basis": "the teacher says a portion was practised; nothing here assesses it",
+   "content_role": "platform"
+  }
+ }
+}

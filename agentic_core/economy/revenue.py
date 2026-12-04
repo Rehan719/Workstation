@@ -13,6 +13,11 @@ VSB's books. Now every economic event is RECORDED when the real activity happens
                          tariff (virtual WST — an honest simulation constant, never real money);
                          its cost side is the W271 BMS estimate for the run.
 
+  - marketplace_sale_cost (W1787, P5.2; OWNER RULING 2026-11-22) - a sale of a listing made from an entity's
+                         deliverable posts the deliverable's declared cost, naming the receipt, unless a cost for
+                         that deliverable is already on the books (looked up by its key, "vsb_id/deliverable_id"):
+                         record_sale() writes the revenue and, once, the cost under one store lock.
+
 With NO recorded events, the next cycle is an honest ZERO-revenue maintenance cycle — the organism
 still tends the entity (governed), but distributes only what real activity brought. Never fabricated.
 Virtual/simulated WST only; real-money rails remain Owner-gated.
@@ -109,7 +114,8 @@ def _trim(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     for ev in rows:
         # W467 (refutation) — an event a cycle consumed and has not settled (it still carries the cycle's token) is in
         # flight: dropping it would leave that cycle nothing to give back if its first ledger write then fails
-        if excess > 0 and ev.get("consumed") and not ev.get("consume_token"):
+        # W1787 — a deliverable's cost on the books (its key) is the record a later sale reads to post it once: kept
+        if excess > 0 and ev.get("consumed") and not ev.get("consume_token") and not ev.get("deliverable_key"):
             excess -= 1
             continue
         kept.append(ev)
@@ -135,6 +141,47 @@ def record_event(vsb_id: str, kind: str, amount_wst: float, source: str, ref: st
         rows.append(ev)
         atomic_write_json(_STORE, _trim(rows))
     return ev
+
+
+def cost_on_the_books(deliverable_key: str) -> Optional[Dict[str, Any]]:
+    """W1787 - the cost event already recorded for a deliverable (by its key), pending or consumed, or None."""
+    for ev in _read_rows():
+        if ev.get("kind") == "cost" and ev.get("deliverable_key") == deliverable_key:
+            return dict(ev)
+    return None
+
+
+def record_sale(vsb_id: str, price_wst: float, receipt_id: str, deliverable_key: str, declared_cost_wst: float,
+                note: str = "") -> Dict[str, Any]:
+    """W1787 (P5.2; OWNER RULING 2026-11-22) - one sale of a listing made from an entity's deliverable, in virtual WST:
+    a revenue event for the seller's entity (source marketplace_sale, ref the receipt) and, unless a cost event for the
+    deliverable (its key) is already on the books, its declared cost as a cost event (source marketplace_sale_cost, ref
+    the receipt). Both are appended under the store's one lock, so two sales cannot both post the cost; the next cycle
+    consumes them as it consumes every event. Returns {"revenue": event, "cost": event or None, "cost_on_the_books":
+    the earlier cost event or None}. Raises before writing anything when an amount is not finite and above zero."""
+    for what, amount in (("price", price_wst), ("declared cost", declared_cost_wst)):
+        if isinstance(amount, bool) or not isinstance(amount, (int, float)) or not math.isfinite(amount) or amount <= 0:
+            raise ValueError(f"sale refused: the {what} must be a finite amount above zero, got {amount!r}")
+    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+    def _ev(kind: str, amount: float, source: str, why: str) -> Dict[str, Any]:
+        return {"id": f"rev-{uuid.uuid4().hex[:10]}", "vsb_id": vsb_id, "kind": kind,
+                "amount_wst": round(float(amount), 6), "source": source, "ref": receipt_id,
+                "note": why, "consumed": False, "at": now}
+    with store_lock(_STORE):
+        rows = _read_rows()
+        rev = _ev("revenue", price_wst, "marketplace_sale", note or "a sale of the entity's deliverable (virtual WST)")
+        rows.append(rev)
+        before = next((dict(ev) for ev in rows if ev.get("kind") == "cost"
+                       and ev.get("deliverable_key") == deliverable_key), None)
+        cost = None
+        if before is None:
+            cost = {**_ev("cost", declared_cost_wst, "marketplace_sale_cost",
+                          f"the declared cost of {deliverable_key}, posted once at its first sale (virtual WST)"),
+                    "deliverable_key": deliverable_key}
+            rows.append(cost)
+        atomic_write_json(_STORE, _trim(rows))
+    return {"revenue": rev, "cost": cost, "cost_on_the_books": before}
 
 
 def peek_pending(vsb_id: str) -> Dict[str, Any]:

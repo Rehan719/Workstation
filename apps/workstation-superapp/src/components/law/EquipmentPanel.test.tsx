@@ -9,6 +9,10 @@
 // refused for its missing clause, a treatment refused, the arrangement entered with its label, regime and asset, a
 // change made from its hash and a change from an old hash refused. Every party, asset and text is made up, and
 // nothing is legal, tax or accounting advice. The last two tests mount the agreements panel and the assets panel.
+// Capture (W1769): EquipmentPanel.fixture.json - its capture script is not kept; how it was captured: W1811: the
+// agreement and asset routes' own answers (GET and POST /api/v1/economy/contracts and the asset routes) on made-up
+// parties, on a scratch store, as the fixture's own 'about' says; the lane's capture script was not kept in the build
+// folder.
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';

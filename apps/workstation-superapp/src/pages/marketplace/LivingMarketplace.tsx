@@ -61,6 +61,11 @@ interface Listing {
   //  this round has no such field and the `price_wst > 0` fallback below is what tells the truth about it.
   priced?: boolean;
   price_basis?: string;
+  //  W1787 (P5.2) — a listing made from an entity's deliverable: its price is read by the server on every read from the
+  //  deliverable's declared cost (price_read), never typed; price_says is the server's own short sentence for it.
+  price_read?: { from: string; rule: string; price_wst: number | null };
+  price_says?: string;
+  source_deliverable_id?: string;
   tier: string;
   certified: boolean;
   status: string;
@@ -428,6 +433,10 @@ export const LivingMarketplace: React.FC = () => {
                     </div>
                   </div>
                   <p className="text-[10px] text-slate-500 font-semibold leading-relaxed line-clamp-3">{l.description}</p>
+                  {l.price_read && l.price_says && (
+                    <p data-testid="listing-price-read" title={l.price_read.rule}
+                      className="text-[9px] text-slate-400 leading-relaxed">{l.price_says}</p>
+                  )}
                   <div className="flex items-center gap-2 text-[9px] font-black uppercase tracking-widest text-slate-600">
                     <span>{l.category}</span><span>·</span><span>{l.author}</span>
                     {l.sales_count > 0 && <><span>·</span><span>{l.sales_count} sold</span></>}
@@ -485,7 +494,9 @@ const ListingDrawer: React.FC<{ id: string; onClose: () => void }> = ({ id, onCl
     if (!edit) return;
     setBusy('save'); setNotice(''); setDErr(''); setHeld(false);
     try {
-      const d = await apiJson<any>(`/api/v1/marketplace/listings/${id}`, { method: 'PATCH', body: edit });
+      //  W1787 — a listing made from an entity's deliverable takes its price from the server's formula: no price is sent
+      const body = detail?.price_read ? { name: edit.name, description: edit.description } : edit;
+      const d = await apiJson<any>(`/api/v1/marketplace/listings/${id}`, { method: 'PATCH', body });
       setDetail(d); setHeld(d.status === 'held');
       // W492 (FU-182) - this said "re-screened and stays live" for ANY non-held result, including one
       // where the screen RAISED and nothing was screened at all.
@@ -604,12 +615,17 @@ const ListingDrawer: React.FC<{ id: string; onClose: () => void }> = ({ id, onCl
               <textarea value={edit.description} onChange={e => setEdit({ ...edit, description: e.target.value })} rows={3} aria-label="listing description"
                 className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white" />
               <div className="flex items-end gap-2">
+                {detail.price_read ? (
+                  <p data-testid="drawer-price-read" title={detail.price_read.rule}
+                    className="text-[9px] text-slate-400 leading-relaxed max-w-xs">{detail.price_basis}</p>
+                ) : (
                 <div>
                   <label className="text-[8px] font-black uppercase tracking-widest text-slate-600 block mb-1">Set price (WST, virtual; 0 = unpriced)</label>
                   <input type="number" min={0} value={edit.price_wst} onChange={e => setEdit({ ...edit, price_wst: Number(e.target.value) })}
                     aria-label="listing price"
                     className="w-32 bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white" />
                 </div>
+                )}
                 <button type="button" onClick={save} disabled={busy === 'save'}
                   className="px-3 py-2 bg-aura text-sovereign font-black rounded-xl text-[9px] uppercase tracking-widest disabled:opacity-40">
                   {busy === 'save' ? 'Saving…' : 'Save'}

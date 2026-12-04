@@ -6,6 +6,21 @@ import { refusalOf } from '../lib/stream';   // W1025 - the surah list's refusal
 import { whoami } from '../lib/auth';
 import { HifzPractice } from './HifzPractice';
 import { AskPerson } from './AskPerson';   // W968 (P5.14 clause 6)
+import { ReferencePlayer } from './qep/ReferencePlayer';   // W1774 (M24) - the one player, here and on the hidden-verse card
+import { HearYourself } from './HearYourself';   // W1775 (M29) - hear yourself, on this device only (hold H27)
+import { OfflinePackOffer } from './qep/OfflinePackOffer';   // W1776 (M29) - the offline copy (hold H27)
+import { readDeviceHold, HELD, type DeviceHold } from '../lib/deviceHold';   // W1775, W1776 (M29) - the server's answer
+import { MemorisationExtras } from './qep/MemorisationExtras';   // W1908 (P6.4) - the memorisation extras (held)
+import { RecitationScoring } from './qep/RecitationScoring';   // W1951 (P6.16) - recitation scoring (held)
+import { readScoringHold, SCORING_HELD, type ScoringHold } from '../lib/recitationScoring';   // W1951 - the server's answer
+import { forgetOwnRecord } from '../lib/offlinePack';   // W1776 (M29) - a deleted record leaves no offline copy
+import { ArabicLabel, passageWords } from './qep/ArabicLabel';   // W1826 (M40) - the Arabic kept from a synthesised voice
+import { CirclePanel } from './qep/CirclePanel';   // W1777, W1778 (M33) - the teaching circle (hold H28)
+import { QuotedText } from './qep/QuotedText';   // W1956 (P6.18) - an AI's quote drawn from the licensed dataset's bytes
+import { CircleTeaching } from './qep/CircleTeaching';   // W1828 (M44) - the note pinned to a word, the attestation (held)
+import { Competitions } from './qep/Competitions';   // W1829 (M44) - competitions that rank nobody (held)
+import { LessonAuthoring } from './qep/LessonAuthoring';   // W1905 (P6.3) - a named author's lessons, explanations (held)
+import { TrackPage } from './qep/TrackPage';   // W1906 (P6.3) - the four tracks, the player, the next lesson (held)
 
 // W439 — the REAL Quran Education Platform surface (Owner directive: QEP lives in the Religion
 // domain). Every capability here is a wired backend route that was AUDITED before wiring:
@@ -44,6 +59,7 @@ export const QEPStudio: React.FC = () => {
   const [surahNo, setSurahNo] = useState(1);
   const [ayaat, setAyaat] = useState<Ayah[] | null>(null);
   const [surahMeta, setSurahMeta] = useState<CorpusProvenance | null>(null);
+  const [readSurah, setReadSurah] = useState(0);   // W1826 - the surah the reader shows, named by its labels
   const [progress, setProgress] = useState<HifzProgress | null>(null);
   const [gami, setGami] = useState<GamiState | null>(null);
   //  W1073 - each card says its own failure: one line at the top of the studio said all seven actions' failures,
@@ -56,7 +72,19 @@ export const QEPStudio: React.FC = () => {
   const [signedIn, setSignedIn] = useState(false);
   const [recordMsg, setRecordMsg] = useState('');
   const [askingDelete, setAskingDelete] = useState(false);   // W968 - the question before the record is deleted
+  //  W1729 (M14, FU-1930) - the religious-data opt-in, read and given here once sign-in is on: nothing about the
+  //  learner's practice is kept before it. Every line is the answer's own words.
+  type Consent = { wording: string; wording_hash: string; wording_state: string; wording_basis: string; opted_in: boolean; opted_in_basis: string; may_opt_in: boolean };
+  const [consent, setConsent] = useState<Consent | null>(null);
+  const [consentMsg, setConsentMsg] = useState('');
   const [busy, setBusy] = useState('');
+  //  W1775 and W1776 (merged round M29) - hold H27, the device features: open only where the server's answer for the
+  //  account signed in says so (the Owner's review accounts); held, nothing of them is drawn
+  const [device, setDevice] = useState<DeviceHold>(HELD);
+  //  W1951 (P6.16) - recitation scoring's hold, the server's answer for the account signed in; and the take the
+  //  recorder handed over (in this tab's memory, sent only at the learner's Send)
+  const [scoring, setScoring] = useState<ScoringHold>(SCORING_HELD);
+  const [take, setTake] = useState<Blob | null>(null);
 
   const getJson = (url: string, set: (d: any) => void) =>
     fetch(url)
@@ -97,6 +125,21 @@ export const QEPStudio: React.FC = () => {
     }).catch(() => setUid(LOCAL_UID));
   }, []);
   useEffect(() => { if (uid) loadCore(); }, [uid]);
+  const loadConsent = () => {
+    apiJson('/api/v1/qep/consent').then((d: any) => setConsent(d && d.needed ? d : null)).catch(e => setConsentMsg(errorMessage(e)));
+  };
+  useEffect(() => { if (signedIn) loadConsent(); }, [signedIn]);
+  useEffect(() => { void readDeviceHold().then(setDevice); }, [signedIn]);   // W1775, W1776 (M29) - hold H27
+  useEffect(() => { void readScoringHold().then(setScoring); }, [signedIn]);   // W1951 (P6.16)
+  const consentAct = async (act: 'opt-in' | 'withdraw') => {
+    setConsentMsg('');
+    try {
+      const d: any = await apiJson(`/api/v1/qep/consent/${act}`, { method: 'POST', body: act === 'opt-in' ? { wording_hash: consent?.wording_hash } : {} });
+      setConsent(d);
+      if (act === 'withdraw') void forgetOwnRecord();   // W1776 (M29) review 1 - a withdrawn opt-in leaves no offline copy
+      setConsentMsg(String(d.opted_in_basis ?? ''));
+    } catch (e) { setConsentMsg(errorMessage(e)); }
+  };
 
   //  W852 (FU-1167) - the learner's record is theirs to keep and to remove (sign-in on)
   const exportRecord = async () => {
@@ -118,6 +161,7 @@ export const QEPStudio: React.FC = () => {
     try {
       const out: any = await apiJson(`/api/v1/qep/learner/${encodeURIComponent(uid ?? LOCAL_UID)}`, { method: 'DELETE' });
       setRecordMsg(`${out.basis}${(out.removed ?? []).length ? `: ${out.removed.join(', ')}` : ''}`);
+      void forgetOwnRecord();   // W1776 (M29) - and the copy of it kept on this device, if any
       loadCore();
     } catch (e) { setRecordMsg(errorMessage(e)); }
   };
@@ -127,7 +171,7 @@ export const QEPStudio: React.FC = () => {
     try {
       const d = await apiJson(`/api/v1/qep/surah/${n}`);
       setAyaat(d.ayaat || []);
-      setSurahMeta(d);
+      setSurahMeta(d); setReadSurah(n);
     } catch (e) { setReaderErr(`Surah ${n} was not read: ${errorMessage(e)}`); }
     setBusy('');
   };
@@ -167,62 +211,15 @@ export const QEPStudio: React.FC = () => {
     setBusy('');
   };
   //  W717 (OWNER RULING 2026-10-13) - a REFERENCE recitation to listen to, the words lighting as it plays.
-  //  Fetched only when asked for, played from the publisher's own address and never stored. Nothing here
-  //  listens to the learner, and nothing here assesses anyone.
-  type ListenVerse = { verse_key: string; from_ms: number; to_ms: number; words: { word: number; from_ms: number; to_ms: number }[] };
-  type Listen = { audio_url: string; reciter_id: number; credit?: string; environment?: string; assessed_basis?: string; verses: ListenVerse[] };
-  const [reciters, setReciters] = useState<{ id: number; name: string }[] | null>(null);
-  const [reciterId, setReciterId] = useState<number | null>(null);
-  const [listen, setListen] = useState<Listen | null>(null);
-  const [listenRefusal, setListenRefusal] = useState('');
+  //  W1774 (M24, FU-1925) - the player is components/qep/ReferencePlayer.tsx, shared with the hidden-verse card; this
+  //  card gives it the text shown and lights the word it names (it names one only when the publisher's timings are
+  //  for this text, word for word)
   const [litWord, setLitWord] = useState<number | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const listenVerse = listen && reviewRef ? listen.verses.find(v => v.verse_key === reviewRef) ?? null : null;
   const shownWords = reviewAyah ? reviewAyah.text_arabic.trim().split(/\s+/) : [];
-  //  the words light ONLY when the publisher times as many words as the text shown has; otherwise the
-  //  recitation still plays and the page says why nothing lights
-  const wordsLight = !!listenVerse && listenVerse.words.length === shownWords.length;
-  const startListening = async (chosen?: number) => {
-    if (!reviewRef) return;
-    const forRef = reviewRef;
-    setBusy('listen'); setListenRefusal(''); setLitWord(null);
-    try {
-      let list = reciters;
-      if (!list) {
-        list = ((await apiJson('/api/v1/qep/recitation/reciters')).reciters ?? []) as { id: number; name: string }[];
-        setReciters(list);
-      }
-      //  the default is chosen by the publisher's own name for the reciter, never by a number typed here
-      const id = chosen ?? reciterId ?? (list.find(r => /husar/i.test(r.name)) ?? list[0])?.id;
-      if (id == null) { setListen(null); setListenRefusal('The publisher lists no reciter, so nothing can be played.'); setBusy(''); return; }
-      setReciterId(id);
-      const [ls] = forRef.split(':');
-      const heard = await apiJson(`/api/v1/qep/recitation/audio/${ls}?reciter_id=${id}`);
-      if (reviewing.current === forRef) setListen(heard);
-    } catch (e) { if (reviewing.current === forRef) { setListen(null); setListenRefusal(errorMessage(e)); } }
-    setBusy('');
-  };
-  const onAudioReady = () => { if (audioRef.current && listenVerse) audioRef.current.currentTime = listenVerse.from_ms / 1000; };
-  //  found by driving it: after the verse ended, play did nothing, because the position was already past
-  //  the verse. Play always begins the verse again unless it is part-way through it.
-  const onAudioPlay = () => {
-    const a = audioRef.current;
-    if (!a || !listenVerse) return;
-    const ms = a.currentTime * 1000;
-    if (ms < listenVerse.from_ms || ms >= listenVerse.to_ms - 50) a.currentTime = listenVerse.from_ms / 1000;
-  };
-  const onAudioTime = () => {
-    const a = audioRef.current;
-    if (!a || !listenVerse) return;
-    const ms = a.currentTime * 1000;
-    if (ms >= listenVerse.to_ms) { a.pause(); setLitWord(null); return; }   // one verse, then it stops
-    const i = listenVerse.words.findIndex(w => ms >= w.from_ms && ms < w.to_ms);
-    setLitWord(i >= 0 ? i : null);
-  };
   const openReview = async (ref: string) => {
     reviewing.current = ref;
     setReviewRef(ref); setReviewAyah(null); setReviewResult(null); setRecall(null); setRecallText(''); setMeaning(null);
-    setListen(null); setListenRefusal(''); setLitWord(null); setReviewErr('');
+    setLitWord(null); setReviewErr('');
     setRecallSaid(null);
     const [s, a] = ref.split(':');
     try {
@@ -268,7 +265,9 @@ export const QEPStudio: React.FC = () => {
   const [lesson, setLesson] = useState<{ lesson_plan: string | null; served_by: string; floor_served: boolean; floor_note?: string; disclaimer: string; review_state?: string; review_note?: string; withheld_note?: string | null;
     //  W1723 - what the door withheld, and the verses an approved lesson names, in the sourced edition's words
     arabic?: { arabic_passages_withheld: number; basis: string | null }; examples_basis?: string;
-    example_passages?: { ref: string; passage_id: string; text_arabic: string | null; byte_checked: boolean; credit?: string }[] } | null>(null);
+    example_passages?: { ref: string; passage_id: string; text_arabic: string | null; byte_checked: boolean; credit?: string }[];
+    //  W1772 - an approved lesson's label
+    approved_label?: { sources: string[]; sources_basis: string; ai_assisted: boolean; reviewer: string; version: string; approved_on: string } | null } | null>(null);
   const runLesson = async () => {
     setBusy('lesson'); setLessonErr(''); setLesson(null);
     try { setLesson(await apiJson('/api/v1/qep/tajweed/lesson', { method: 'POST', body: { rule_name: rule } })); }
@@ -293,6 +292,18 @@ export const QEPStudio: React.FC = () => {
     <div className="space-y-6">
       {loadErrs.length > 0 && (
         <p role="alert" data-testid="qep-sections-unread" className="text-amber-400 text-[10px] font-bold">{loadErrs.length} section(s) failed to load — {loadErrs.slice(0, 2).join(' · ')}</p>
+      )}
+      {/* W1777, W1778 (M33) - the teaching circle and the private notes: the server's answer for this account */}
+      <CirclePanel signedIn={signedIn} onPractise={ref => void openReview(ref)} />
+      {/* M44 (W1828, W1829) - the circle's extras, held: the server's answer for this account */}
+      <CircleTeaching signedIn={signedIn} />
+      <Competitions signedIn={signedIn} />
+      <LessonAuthoring signedIn={signedIn} />
+      <TrackPage signedIn={signedIn} />
+      {/* W1776 (M29) - the offline copy, offered here only; the learner's own record only under their opt-in */}
+      {device.open && (
+        <OfflinePackOffer uid={uid} said={device.offline_said ?? ''} optedIn={consent ? consent.opted_in : (signedIn ? null : false)}
+          progress={progress} progressUnread={!progress && loadErrs.length > 0} onCopy={rec => setProgress(rec)} />
       )}
 
       {/* W685 (OWNER RULING 2026-10-12) — A LEARNER SEES THEIR OWN PROGRESS, NEVER A RANK. The ranking of learners
@@ -350,7 +361,8 @@ export const QEPStudio: React.FC = () => {
           <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1 flex items-center gap-2"><BookOpen size={14} /> Qur'an — authentic text</h3>
           <p className="text-[9px] text-slate-600 mb-3">Arabic text from alquran.cloud (constitutional source) — never AI-generated. Unreachable source reports 503 honestly.</p>
           <div className="flex items-center gap-2 mb-3 flex-wrap">
-            <select value={surahNo} onChange={e => setSurahNo(Number(e.target.value))}
+            {/* W1774 (M24) - every control the adult journey drives has an accessible name (scripts/qep_journey.mjs) */}
+            <select aria-label="Surah to read" value={surahNo} onChange={e => setSurahNo(Number(e.target.value))}
               className="text-[11px] bg-slate-950 border border-slate-900 rounded-lg p-2 text-slate-300 max-w-56">
               {(suwar ?? []).map(s => <option key={s.number} value={s.number}>{s.number}. {s.name_transliteration} ({s.ayah_count} ayaat)</option>)}
               {suwar === null && !suwarFailed && <option>loading surahs…</option>}
@@ -366,14 +378,20 @@ export const QEPStudio: React.FC = () => {
           {ayaat && (
             <>
               <div className="max-h-64 overflow-y-auto p-3 rounded-xl bg-slate-950 border border-slate-900 mb-1">
-                {surahMeta?.basmala && (
-                  <p data-testid="reader-basmala" title={surahMeta.basmala_note || undefined}
+                {/* W1826 (M40, P5.17 clause 6) - each node of sourced Arabic is hidden from assistive technology, whose
+                    voice is synthesised, and labelled just before it with its passage and the human recitation */}
+                {surahMeta?.basmala && (<>
+                  <ArabicLabel passage={passageWords(String(readSurah))} what="The Basmala above" />
+                  <p data-testid="reader-basmala" title={surahMeta.basmala_note || undefined} aria-hidden="true" lang="ar"
                      className="text-base text-slate-400 leading-loose font-arabic mb-2" dir="rtl">{surahMeta.basmala}</p>
-                )}
+                </>)}
                 {ayaat.map(a => (
-                  <p key={a.number_in_surah} className="text-lg text-white leading-loose font-arabic mb-2" dir="rtl">
-                    {a.text_arabic} <span className="text-[10px] text-aura">({a.number_in_surah})</span>
-                  </p>
+                  <React.Fragment key={a.number_in_surah}>
+                    <ArabicLabel passage={passageWords(`${readSurah}:${a.number_in_surah}`)} />
+                    <p aria-hidden="true" lang="ar" className="text-lg text-white leading-loose font-arabic mb-2" dir="rtl">
+                      {a.text_arabic} <span className="text-[10px] text-aura">({a.number_in_surah})</span>
+                    </p>
+                  </React.Fragment>
                 ))}
               </div>
               <p data-testid="reader-provenance" className="text-[9px] text-slate-500 mb-1">
@@ -390,10 +408,10 @@ export const QEPStudio: React.FC = () => {
             {/* W957 (P5.17 clause 1) - cards are for a trouble spot the learner marks; a portion goes on the plan */}
             <span className="text-[9px] font-black uppercase text-slate-500"
                   title="Cards are for the few ayaat you keep stumbling on. A portion goes on the plan's three tracks.">mark a trouble spot: ayaat</span>
-            <input type="number" min={1} max={selSurah?.ayah_count ?? 286} value={rangeStart} onChange={e => setRangeStart(Number(e.target.value))}
+            <input type="number" aria-label="Trouble spot: first ayah" min={1} max={selSurah?.ayah_count ?? 286} value={rangeStart} onChange={e => setRangeStart(Number(e.target.value))}
               className="w-16 text-[11px] bg-slate-950 border border-slate-900 rounded-lg p-1.5 text-slate-300" />
             <span className="text-slate-600 text-[10px]">to</span>
-            <input type="number" min={1} max={selSurah?.ayah_count ?? 286} value={rangeEnd} onChange={e => setRangeEnd(Number(e.target.value))}
+            <input type="number" aria-label="Trouble spot: last ayah" min={1} max={selSurah?.ayah_count ?? 286} value={rangeEnd} onChange={e => setRangeEnd(Number(e.target.value))}
               className="w-16 text-[11px] bg-slate-950 border border-slate-900 rounded-lg p-1.5 text-slate-300" />
             <Button onClick={schedule} disabled={busy === 'schedule'} className="flex items-center gap-1.5 bg-slate-900 text-aura text-[10px]">
               {busy === 'schedule' ? <Loader2 size={11} className="animate-spin" /> : <Brain size={11} />} Make cards for this spot (SM-2)
@@ -418,6 +436,23 @@ export const QEPStudio: React.FC = () => {
               {/* W852 (FU-1167) - the learner's own record, to keep or to remove; offered once sign-in is on */}
               {signedIn ? (
                 <span className="basis-full flex flex-wrap gap-1.5 items-center">
+                  {consent && (
+                    <span data-testid="qep-consent" className="basis-full flex flex-col gap-1 p-2 rounded border border-slate-800">
+                      <span data-testid="qep-consent-wording" className="text-[9px] text-slate-300 whitespace-pre-line">{consent.wording}</span>
+                      <span data-testid="qep-consent-state" className="text-[9px] text-slate-500">{consent.wording_basis} · {consent.opted_in_basis}</span>
+                      <span className="flex gap-1.5">
+                        {!consent.opted_in && consent.may_opt_in && (
+                          <button type="button" data-testid="qep-consent-opt-in" onClick={() => void consentAct('opt-in')}
+                            className="text-[9px] font-black uppercase px-2 py-0.5 rounded border border-aura/40 text-aura hover:bg-aura/10">I agree: keep my practice</button>
+                        )}
+                        {consent.opted_in && (
+                          <button type="button" data-testid="qep-consent-withdraw" onClick={() => void consentAct('withdraw')}
+                            className="text-[9px] font-black uppercase px-2 py-0.5 rounded border border-slate-700 text-slate-300 hover:text-white">withdraw my agreement</button>
+                        )}
+                      </span>
+                      {consentMsg && <span data-testid="qep-consent-message" className="text-[9px] text-slate-400">{consentMsg}</span>}
+                    </span>
+                  )}
                   <button type="button" data-testid="hifz-export" onClick={exportRecord}
                     className="text-[9px] font-black uppercase px-2 py-0.5 rounded border border-slate-700 text-slate-300 hover:text-white">download my record</button>
                   <button type="button" data-testid="hifz-delete" onClick={() => setAskingDelete(true)}
@@ -452,8 +487,11 @@ export const QEPStudio: React.FC = () => {
           {reviewRef && reviewAyah && (
             <div className="p-3 rounded-xl bg-slate-950 border border-slate-900">
               {/* W717 - the same fetched text in both branches: split on spaces and joined with spaces, never altered */}
-              <p className="text-xl text-white leading-loose font-arabic mb-2" dir="rtl">
-                {wordsLight
+              {/* W1826 (M40) - the verse hidden from assistive technology; its label names the passage, and the word the
+                  recitation lights by its place in the verse (the reference, never a transliteration) */}
+              <ArabicLabel passage={passageWords(reviewRef) + (litWord !== null ? `, word ${litWord + 1} of ${shownWords.length}, lit as the recitation plays,` : '')} />
+              <p aria-hidden="true" lang="ar" className="text-xl text-white leading-loose font-arabic mb-2" dir="rtl">
+                {litWord !== null
                   ? shownWords.map((w, i) => <span key={i} data-testid={litWord === i ? 'listen-word-lit' : undefined} className={litWord === i ? 'text-aura' : undefined}>{w}{' '}</span>)
                   : reviewAyah.text_arabic}
               </p>
@@ -465,34 +503,11 @@ export const QEPStudio: React.FC = () => {
               {reviewAyah.juz_page_basis && (
                 <p data-testid="review-juz-page" className="text-[9px] text-slate-600 mb-2">juz {reviewAyah.juz ?? 'not given'} · page {reviewAyah.page ?? 'not given'} · {reviewAyah.juz_page_basis}</p>
               )}
-              <div data-testid="listen-reference" className="mb-2">
-                <button type="button" onClick={() => startListening()} disabled={busy === 'listen'}
-                  className="text-[9px] font-bold text-sky-400 hover:text-sky-300 underline underline-offset-2">
-                  {busy === 'listen' ? 'Fetching…' : 'Listen to a reference recitation'}
-                </button>
-                {reciters && reciters.length > 1 && (
-                  <select aria-label="Reciter" value={reciterId ?? ''} onChange={e => startListening(Number(e.target.value))}
-                    className="ml-2 text-[9px] bg-slate-900 border border-slate-800 rounded text-slate-300">
-                    {reciters.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
-                  </select>
-                )}
-                {listenRefusal && <p data-testid="listen-refusal" className="text-[9px] text-amber-300/90 mt-1">{listenRefusal}</p>}
-                {listen && !listenVerse && (
-                  <p data-testid="listen-no-timing" className="text-[9px] text-amber-300/90 mt-1">
-                    The publisher gives no timing for {reviewRef}, so this verse cannot be played by itself.
-                  </p>
-                )}
-                {listen && listenVerse && (
-                  <>
-                    <audio ref={audioRef} src={listen.audio_url} controls preload="none"
-                      onLoadedMetadata={onAudioReady} onPlay={onAudioPlay} onTimeUpdate={onAudioTime} className="mt-1 w-full h-8" />
-                    <p data-testid="listen-basis" className="text-[9px] text-slate-500 mt-1">
-                      {listen.credit}{listen.environment ? ` · ${listen.environment} service` : ''} · {listen.assessed_basis}
-                      {!wordsLight && ` · The words do not light: the publisher times ${listenVerse.words.length} word(s) and the text shown has ${shownWords.length}.`}
-                    </p>
-                  </>
-                )}
-              </div>
+              <ReferencePlayer verseRef={reviewRef} shownWords={shownWords} onLit={setLitWord} />
+              {/* W1775 (M29) - beside the player only: the learner hears themselves; kept in this tab, never sent or scored */}
+              {device.open && <HearYourself key={reviewRef} said={scoring.open ? (scoring.hear_yourself_said ?? '') : (device.hear_yourself_said ?? '')} words={shownWords} onTake={scoring.open ? setTake : undefined} />}
+              {/* W1951 (P6.16) - beside the recorder, only where the server opens recitation scoring */}
+              {device.open && scoring.open && <RecitationScoring key={`rs-${reviewRef}`} verseRef={reviewRef} take={take} hold={scoring} />}
               {/* W640 — a SOURCED translation of the meanings, shown only when asked for, in its own block
                   under its own label: the translator, the year, the licence basis and the server's statement
                   that it is not the Qur'an all travel with the words. Never composed by a model. */}
@@ -543,7 +558,7 @@ export const QEPStudio: React.FC = () => {
               )}
               <div className="pt-2 border-t border-slate-900">
                 <p className="text-[9px] font-black uppercase text-slate-500 mb-1">written recall check — TEXT only</p>
-                <textarea value={recallText} onChange={e => setRecallText(e.target.value)} rows={2} dir="rtl"
+                <textarea aria-label="Your written recall of the verse being reviewed" value={recallText} onChange={e => setRecallText(e.target.value)} rows={2} dir="rtl"
                   className="w-full text-base font-arabic bg-slate-900 border border-slate-800 rounded-lg p-2 text-white mb-1.5"
                   placeholder="اكتب الآية من الذاكرة…" />
                 <Button onClick={checkRecall} disabled={busy === 'recall' || !recallText.trim()} className="bg-slate-900 text-aura text-[10px]">
@@ -592,11 +607,18 @@ export const QEPStudio: React.FC = () => {
               {lesson.floor_note && <p className="text-[9px] text-amber-200/70 italic mb-1.5">{lesson.floor_note}</p>}
               {lesson.lesson_plan == null
                 ? <p className="text-[11px] text-amber-200/80" data-testid="qep-lesson-withheld">{lesson.withheld_note || lesson.review_note || 'Withheld: this lesson has not been approved by a scholar.'}</p>
-                : <p className="text-[11px] text-slate-300 whitespace-pre-wrap max-h-40 overflow-y-auto">{lesson.lesson_plan}</p>}
+                : <QuotedText className="text-[11px] text-slate-300 whitespace-pre-wrap max-h-40 overflow-y-auto" text={lesson.lesson_plan} />}
+              {/* W1772 (M14, FU-1927) - an approved lesson's label, from the answer: sources, that a model wrote it, the reviewer's role word, the version */}
+              {lesson.lesson_plan != null && lesson.approved_label && (
+                <p data-testid="qep-lesson-label" className="text-[9px] text-slate-500 mt-1">
+                  {lesson.approved_label.ai_assisted ? 'AI-assisted' : 'not AI-assisted'} · approved by {lesson.approved_label.reviewer} on {lesson.approved_label.approved_on} · version {lesson.approved_label.version} · {lesson.approved_label.sources.length ? lesson.approved_label.sources.join(', ') : lesson.approved_label.sources_basis}
+                </p>
+              )}
               {/* W1723 - a verse an approved lesson names is shown in the sourced edition's words, checked byte for byte */}
               {lesson.lesson_plan != null && (lesson.example_passages ?? []).filter(p => p.byte_checked && p.text_arabic).map(p => (
                 <div key={p.passage_id} data-testid="qep-lesson-passage" className="mt-1.5">
-                  <p dir="rtl" lang="ar" className="text-base text-white leading-loose font-arabic">{p.text_arabic}</p>
+                  <ArabicLabel passage={passageWords(p.ref)} />
+                  <p aria-hidden="true" dir="rtl" lang="ar" className="text-base text-white leading-loose font-arabic">{p.text_arabic}</p>
                   <p className="text-[8px] text-slate-500">{p.ref} · {p.credit}</p>
                 </div>
               ))}
@@ -641,7 +663,8 @@ export const QEPStudio: React.FC = () => {
       </div>
 
       {/* W684 — memorisation practice: the plan in three tracks, the hidden verse, similar verses side by side */}
-      {uid && <HifzPractice uid={uid} />}
+      {uid && <HifzPractice uid={uid} keepsFacts={signedIn && !!consent?.opted_in} />}
+      {uid && <MemorisationExtras uid={uid} />}
 
       <p className="text-[9px] text-slate-600 flex items-center gap-2">
         <Trophy size={11} className="text-slate-700" />

@@ -1,0 +1,186 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Recitation scoring's calibration set (W1952, P6.16 clause 3)",
+ "description": "The set marked by qualified teachers that scripts/recitation_calibration.py generates the calibration report from. Supplied by the Owner as recitation_calibration_set.json in the DATA FOLDER, never in the repository (review 2: its reciters', consent records' and recordings' ids would otherwise stay in git history after a withdrawal); the report generated from it lives beside it; only this schema and the made-up report (docs/RECITATION_CALIBRATION.json) are tracked; the recordings' audio stays outside the tree (the folder given to generate), each named here by file name and digest. Ids only: no name, address or contact of a reciter or teacher anywhere (no key outside this shape is accepted). Each rule instance is marked as_written or error by at least two teachers; only a mark whose role is teacher and whose author is a listed teacher counts: a review_mark, the Owner's mark or a reviewer's is kept and counted for nothing. Checked by agentic_core/religious_domain/recitation_scoring/calibration.py check_set, which the generator and the server both run. Review 1: a mark's author is an id (T or V and digits, or owner), never a name; the Owner states for each teacher that they are one person listed once and not the Owner, a reviewer, a tester or an AI account (independent: true); two recordings with the same audio digest are refused. A reciter who withdraws consent: scripts/recitation_calibration.py withdraw --reciter takes their recordings and marks out of this file, deletes the report generated from it and (given the audio folder) their audio; then the report is generated again (until then no rule is calibrated). export --reciter prints what this file holds of one reciter. Review 2: each teacher is also stated to have marked without seeing the pipeline's verdicts or another teacher's marks.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "version",
+  "made_up",
+  "teachers",
+  "recordings",
+  "marks"
+ ],
+ "properties": {
+  "about": {
+   "type": "string"
+  },
+  "schema": {
+   "type": "string"
+  },
+  "version": {
+   "const": 1
+  },
+  "made_up": {
+   "type": "boolean",
+   "description": "true only for the made-up set the generator builds in memory; a supplied set is false"
+  },
+  "teachers": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "qualification",
+     "entered_by",
+     "independent"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^T[0-9]{2,4}$"
+     },
+     "qualification": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "the teacher's qualification (for example an ijazah and its chain, or years teaching tajwid), as the Owner enters it; no name"
+     },
+     "entered_by": {
+      "const": "owner"
+     },
+     "independent": {
+      "const": true,
+      "description": "the Owner's statement that this teacher is one person listed once, is not the Owner, a reviewer, a tester or an AI account, and marked each instance on hearing it, without seeing the pipeline's verdicts or another teacher's marks (review 2)"
+     }
+    }
+   }
+  },
+  "recordings": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "reciter",
+     "consent_record",
+     "consent_covers"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^R[0-9]{2,6}$"
+     },
+     "reciter": {
+      "type": "string",
+      "pattern": "^P[0-9]{2,6}$"
+     },
+     "consent_record": {
+      "type": "string",
+      "pattern": "^C[0-9]{2,8}$",
+      "description": "the id of the reciter's consent record, kept by the Owner outside the tree"
+     },
+     "consent_covers": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z_]{1,40}$"
+      },
+      "contains": {
+       "const": "calibration"
+      }
+     },
+     "verse": {
+      "type": "string",
+      "pattern": "^[0-9]{1,3}:[0-9]{1,3}$"
+     },
+     "audio": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}\\.wav$"
+     },
+     "audio_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     },
+     "made_up_words": {
+      "type": "array",
+      "description": "made-up sets only: words as lists of code points",
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "minimum": 1
+       }
+      }
+     }
+    }
+   }
+  },
+  "marks": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "recording",
+     "rule",
+     "word",
+     "nth",
+     "by",
+     "role",
+     "verdict"
+    ],
+    "properties": {
+     "recording": {
+      "type": "string",
+      "pattern": "^R[0-9]{2,6}$"
+     },
+     "rule": {
+      "enum": [
+       "word_omitted",
+       "word_added",
+       "word_substituted",
+       "madd_natural",
+       "madd_connected",
+       "madd_separated",
+       "madd_necessary",
+       "ghunnah_shaddah",
+       "ghunnah_ikhfa",
+       "ghunnah_idgham",
+       "qalqalah_sakin"
+      ]
+     },
+     "word": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "the verse's word number (the text split on spaces); for word_added, the word after which"
+     },
+     "nth": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "which instance of the rule in that word, in order"
+     },
+     "by": {
+      "type": "string",
+      "description": "a listed teacher's id; a reviewer's id (V and digits) or owner on a review_mark; any other author's mark counts for nothing; never a name",
+      "pattern": "^(T[0-9]{2,4}|V[0-9]{2,4}|owner)$"
+     },
+     "role": {
+      "enum": [
+       "teacher",
+       "review_mark"
+      ]
+     },
+     "verdict": {
+      "enum": [
+       "as_written",
+       "error"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

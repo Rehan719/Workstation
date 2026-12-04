@@ -145,9 +145,11 @@ entered only when the Owner chooses a route, on the form that route requires.
 8. For how long may each store that holds a person's data keep it, and how is a person's data to be erased when they ask, so that the Owner can approve a record of processing once this is answered? [owner decision]
 9. Who owns the code and documents in this repository that were written with AI help at the Owner's direction, under the Copyright, Designs and Patents Act 1988, section 9(3), and what record of those arrangements should the Owner keep? [owner decision]
 10. Is the change from the Apache License 2.0 to all rights reserved, for versions from 2026-11-28 on, effective as made, and what may anyone who obtained an earlier version still do with it? [owner decision]
+11. The Open Justice Licence v2.0 excludes "computational analysis of the Information (including indexing by search engines)" from what it permits, which needs a separate licence. The Law page's judgment route fetches one judgment a person asks for and checks the quoted paragraphs against that same judgment's text as fetched, with no index, search or bulk processing: is that check computational analysis under the licence, so that the route needs the separate licence? [owner decision]
 - Questions 6 and 7 were added on the Owner's ruling of 2026-11-22, for the one solicitor's engagement. [owner-defined, 2026-11-22]
 - Question 8 was added on the Owner's ruling of the morning of 2026-11-22 that the solicitor also be asked in writing about retention and erasure, and that the Owner approves a record of processing once the solicitor has answered. [owner-defined, 2026-11-22]
 - Questions 9 and 10 were added on the Owner's ruling of 2026-11-27, for after a firm is chosen; by the Owner's direction of 2026-11-28 they go to the firm only if it takes them at little or no extra cost, and are otherwise answered in-house, in a written analysis. [owner-defined, 2026-11-27]
+- Question 11 was added on the Owner's local session's reading of the Open Justice Licence v2.0 on 2026-11-28; the judgment route stays as built until it is answered. [owner-defined, 2026-11-28]
 
 ## Sources, each read on 2026-11-20
 

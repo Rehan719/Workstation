@@ -298,11 +298,13 @@ def set_aside_reconciliation(user: dict | None = None) -> dict:
 
 # ── Capital Fund ──────────────────────────────────────────────────────────────
 
-def _organism_posture() -> dict:
+def _organism_posture(advance_atp: bool = True) -> dict:
     """Read the living organism's current energy/economic posture (§8) — best-effort, read-only, so the
-    Capital Fund reflects (and is governed by) the living system's state, not a detached ledger."""
+    Capital Fund reflects (and is governed by) the living system's state, not a detached ledger.
+    W1737 (FU-1870) - GET /fund/status passes advance_atp=False: a read advances no simulator; the allocation
+    (a POST that acts) keeps advancing it."""
     try:
-        ctx = biobus.organism_context()
+        ctx = biobus.organism_context(advance_atp=advance_atp)
         # W492 (refutation) - composite_health is a BLEND with a simulated ATP term and, while no circuits
         # are tracked, a defaulted self-healing term. biobus already reports the measured-only figure and
         # per-term basis; dropping them here meant the fund page printed the blend as a measurement.
@@ -330,7 +332,10 @@ def _organism_posture() -> dict:
                 #  W901 (FU-1112, S18.1) - the figure derived from the work budget, and whether a threshold reads it
                 "energy_ratio": (ctx.get("metabolic") or {}).get("energy_ratio"),
                 "energy_acts": bool((ctx.get("metabolic") or {}).get("energy_acts")),
-                "energy_basis": (ctx.get("metabolic") or {}).get("energy_basis")}
+                "energy_basis": (ctx.get("metabolic") or {}).get("energy_basis"),
+                #  W1765 (OWNER RULING 2026-11-22) - whose figure it is, as the work budget says it
+                "energy_scope": (ctx.get("metabolic") or {}).get("energy_scope"),
+                "energy_scope_said": (ctx.get("metabolic") or {}).get("energy_scope_said")}
     except Exception:
         return {}
 
@@ -403,7 +408,7 @@ async def fund_status(user: dict | None = Depends(get_current_user)):
             "are missing: `allocated` and `utilisation_pct` are both UNDERSTATED and this health "
             "reading is therefore OPTIMISTIC - it may say HEALTHY of a fund that is constrained"
             if fund.get("balances_are_incomplete") else None),
-        "organism": _organism_posture(),
+        "organism": _organism_posture(advance_atp=False),        # W1737 (FU-1870) - a read advances nothing
     }
 
 
@@ -617,8 +622,10 @@ def _energy_caution(posture: dict, amount: float, available: float) -> "str | No
     frac = amount / available if available else 1.0
     if isinstance(energy, (int, float)) and energy < 0.3 and frac > 0.25:
         what = "work budget left" if acts else "simulated ATP"
-        return (f"§8 survival instinct: the organism is energy-depleted ({what} {energy:.0%}); this tranche is "
-                f"{frac:.0%} of available capital. Consider a smaller tranche or deferring until recovery.")
+        return (f"§8 survival instinct: the organism is energy-depleted ({what} {energy:.0%}"
+                + (f", {posture['energy_scope']}" if acts and posture.get("energy_scope") else "")  # W1765
+                + f"); this tranche is {frac:.0%} of available capital. Consider a smaller tranche or deferring "
+                  "until recovery.")
     return None
 
 
@@ -1118,8 +1125,11 @@ async def generate_fund_report(req: FundReportRequest, user: dict | None = Depen
     #  W1701 review 1 - with sign-in on the caller is in scope, so the call threads them (FU-276's rule, test_w575): the
     #  prompt, which names their own allocations (an administrator's, every one), is kept in their own namespace, as the
     #  valuation's is; with sign-in off no account is named, and it is kept unattributed, as before
-    meta = await gateway.query_meta(prompt, agent="fund_manager", augment=False,
-                                    owner_id=(_caller or {}).get("username"), user_text=(req.focus or None))
+    #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the fund's allocations, named with their entities' domains
+    from agentic_core.ai import data_class as _dc1754
+    with _dc1754.by_rule([str(a.get("domain") or "") for a in (_named or []) if isinstance(a, dict)] + ["finance"], prompt):
+        meta = await gateway.query_meta(prompt, agent="fund_manager", augment=False,
+                                        owner_id=(_caller or {}).get("username"), user_text=(req.focus or None))
     biobus.record_operation("fund_report", "fund.report", success=True)
 
     return {**_reply_evidence(meta.get('served_by')), 
@@ -1181,7 +1191,10 @@ async def ai_valuation(req: ValuationRequest, user: dict | None = Depends(get_cu
 
     # §17.5 invariant 1 (W343, FU-276) — the caller's identity reaches the memory layer, or what they asked for is stored where even they cannot recall it.
     _owner_id = user.get("username") if isinstance(user, dict) else None
-    meta = await gateway.query_meta(prompt, agent="marketplace_valuation", augment=False, owner_id=_owner_id, user_text=(chr(10).join(x for x in (req.title, req.description) if isinstance(x, str) and x.strip()) or None))
+    #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the product the person describes, of the domain they name
+    from agentic_core.ai import data_class as _dc1754
+    with _dc1754.by_rule([req.domain], prompt):
+        meta = await gateway.query_meta(prompt, agent="marketplace_valuation", augment=False, owner_id=_owner_id, user_text=(chr(10).join(x for x in (req.title, req.description) if isinstance(x, str) and x.strip()) or None))
     if meta.get("served_by") == "native":
         raise HTTPException(status_code=503, detail=(
             "No model is available to produce a valuation — the deterministic floor can only "

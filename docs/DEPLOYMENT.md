@@ -181,6 +181,10 @@ built from this tree and booted on a round's machine, with the memory a free-tie
   the 1 GiB cap. The tree's own boot, with torch loaded, measured 711 MB.
 - Asked: `/` served the pages; `/health`, `/api/v1/plan`, `/api/v1/plan/followups`, `/api/v1/catalog/products`
   and `/api/v1/law/bundle` answered 200 from the files the image carries.
+- Held since W1823 by the CI job `release-image` (its own workflow, `.github/workflows/release_image.yml`, "Release
+  image"), on each pull request to `main` that touches the Dockerfile, a `startup.sh`, the requirements, `deploy/`
+  or the CI files, and when started by hand: it builds this image and boots it with the same cap, no swap beyond it
+  and the floor only, then asks these five routes and `/api/v1/care/tools`.
 
 How it was built here: this environment reaches the internet only through an egress proxy that re-signs TLS and
 refuses the Debian package mirror. The image installs no system package, so the mirror is not needed; the two base
@@ -1006,6 +1010,47 @@ decision 7 writes the bars into the register of barred classes, round W1508). Pr
 ruled: the £20 cap is shared by every entity and the AI CEO, so a fair-use ceiling that cannot be read sends the
 work to the floor (round W1635).
 
+## The release machine's settings, as the code reads them (W1755)
+
+What the release machine (`deploy/gcp/startup.sh`) and its image (`Dockerfile`) set, and what they leave unset, each
+with the file that sets it and the code that reads it. A guard (test_lane_l_w1755) reads this list against the code
+and against the variables `startup.sh` passes. This guide names these settings; it sets none of them.
+
+- `ENVIRONMENT`: the image sets `production` (`Dockerfile`), as both compose files and `render.yaml` do. Read by
+  `agentic_core/config.py` and by `on_a_production_machine` (`agentic_core/api/sole_trader.py`). Every deployment the
+  tree configures is read as production. The Owner's own install is set up as `development` (`setup.ps1`, and README's
+  Run locally for a copy made by hand).
+- `AUTH_ENABLED`: `startup.sh` passes the machine metadata's value. Read by `agentic_core/auth/core.py` and
+  `agentic_core/config.py`. Unset, sign-in is off.
+- `SELF_SERVE_SIGNUP_ENABLED`: left unset by the image and by `startup.sh`, so self-serve sign-up is off. Read by
+  `agentic_core/auth/core.py`.
+- `WORKSTATION_WORK_BUDGET`: left unset by the image and by `startup.sh`, so the work budget reports and enforces
+  nothing. Read by `agentic_core/molecular/work_budget.py`.
+- `AI_ALLOW_EXTERNAL`: the image sets `false`. `startup.sh` passes `false`, or `true` with the key when the metadata
+  turns external models on (step 12). Read by `agentic_core/ai/native/model_resource.py`, `agentic_core/app_mvp.py` and
+  `agentic_core/avatars/api.py`.
+- `ANTHROPIC_API_KEY` / `OPENAI_API_KEY`: `startup.sh` passes the one the metadata names, by name alone, only when
+  external models are on. Otherwise both are unset. Read by the gateway's providers (`agentic_core/ai/`).
+- `CORS_ORIGINS`: `startup.sh` passes the domain's origins. Read by `agentic_core/config.py`.
+- `WORKSTATION_PAGE_ORIGINS` / `WORKSTATION_SERVED_HOSTS`: `startup.sh` passes the domain's origins and its names
+  (step 7). Read by `agentic_core/request_guard.py`.
+- `SITE_HOSTS` / `SITE_VERIFICATION`: `startup.sh` passes the domain's names and the metadata's verification pairs.
+  Read by `agentic_core/site_hosts.py`.
+- `FORWARDED_ALLOW_IPS`: `startup.sh` passes the front's address. Read by uvicorn and by
+  `agentic_core/privacy_facts.py`.
+- `GATEWAY_RPM`: left unset by the image and by `startup.sh`, so the AI gateway paces calls at 20 a minute. Read by
+  `agentic_core/config.py`.
+- `DATA_DIR`: the image sets `/app/data`, the mounted disk. Read by `agentic_core/config.py`.
+
+A reviewer agent's run (the Care reviewer's now; the Law and Education reviewers' once lane E's round E-M41 is
+integrated) needs the local runtime to give its model a context at least as long as the figure that run states. A
+shorter context refuses the run, and the refusal names `OLLAMA_CONTEXT_LENGTH`, the local runtime's own setting, which
+the platform does not read. The figure is printed in that refusal (`_context_refusal` in
+`agentic_core/api/review_cell.py`) and kept in each run's record, under `runtime_context` as `needs`. It is the bytes of
+the longest prompt the run's set sends and of its reply, counted from the set as it stands (`longest_prompt` in
+`agentic_core/api/care_reviewer.py`), so it moves when the set or the register moves; E-M41's second part measures each
+reviewer's figure and writes it down when it lands. This guide types no figure.
+
 ## Payments & money safety (READ BEFORE LAUNCH)
 
 The payments rails (`agentic_core/api/v310/payments.py`) operate in modes
@@ -1018,6 +1063,22 @@ The payments rails (`agentic_core/api/v310/payments.py`) operate in modes
   `.env` and is auto-loaded at boot. The payments code correctly *gates* it (refuses to charge), but
   the recommendation stands: **swap the local `.env` to a `sk_test_` key.** Never commit `.env` (it
   is gitignored), never set `STRIPE_LIVE_ENABLED`, and never deploy the live key to Render.
+
+### The fee postings reconciled, read only (W1786)
+
+Model C is in force for new entities from the day round W1786 states (the Owner's decision 4 of 2026-11-27): the
+date is v2's `effective_from` in `agentic_core/economy/price_catalogue.json`, and v1 is closed to new entities from the
+same day while it stays in force for every entity made under it. To check that every virtual platform-fee posting
+matches the rule of the price version it names, run on the server, as often as wanted:
+
+    python scripts/pricing_reconcile.py --data-root "$DATA_DIR"          # add --json for the whole answer
+
+It writes nothing. For each fee posting it recomputes the fee from that cycle's recorded intake, costs and reserve
+under the posting's own version (a posting from before postings named their terms is read as v1-ruled-2026 and said
+so), and lists any posting that differs (an amount altered by hand), any posting or entity whose terms cannot be
+resolved (never guessed), and any posting made under other terms than the entity's at the time. Exit 0: everything
+reconciles; 1: something is listed for a person to read; 2: it examined nothing or could not read the catalogue.
+Nothing is repaired: a listed posting is a person's to look into. Money stays virtual.
 
 ## Watching the deploy: an outage is alerted, route failures are recorded
 
@@ -1072,10 +1133,12 @@ the run on `main` with `windows` true straight after the merge, and the next mer
 Runs are grouped by workflow and ref: a pull request's runs are one group, and a run started by hand on its branch
 is another. A newer push to a pull request cancels its run still in progress; a run on
 `main`, or one started by hand, is never cancelled once it has started. Every job has a time limit
-(`timeout-minutes` in both workflows), so a hung job stops at its limit, not at GitHub's 6 hours. The limits were set
+(`timeout-minutes` in every workflow), so a hung job stops at its limit, not at GitHub's 6 hours. The limits were set
 from the job times measured on the public runners in November; once the repository is private, the session reads
 the first runs' job times against them. `documentation_sync.yml` runs weekly, on Sundays, and when started by hand,
-and on no push.
+and on no push. `release_image.yml` (W1823, integrated in M21) runs on no push: only on a pull request to `main`
+that touches the image or what deploys it, and when started by hand, since a build and boot of the image costs
+Actions minutes.
 
 Read on 2026-11-28 by the Owner's local session, on GitHub's own documentation pages, and cited here (W1696): a run
 started by hand is offered only once the workflow's `workflow_dispatch` trigger is on the default branch (`gh` can

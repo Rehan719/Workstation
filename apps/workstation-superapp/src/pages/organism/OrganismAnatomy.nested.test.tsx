@@ -8,6 +8,9 @@
 // w1256's capture_config.py): a nested setting is a nested list, its edit field holds the values it is stored as,
 // a change is sent as those values, what is not in that form is said before anything is sent, and the history says
 // a change of several values in words.
+// Capture (W1769): OrganismAnatomy.nested.fixture.json - its capture script is not kept; how it was captured: W1256:
+// the reconfiguration router's answers to a nested update and the history after it, on a fresh temporary data root
+// (the fixture's _captured_by); the script was not kept.
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';

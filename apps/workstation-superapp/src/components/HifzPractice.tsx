@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Card, Button } from '@workstation/ui';
 import { BookOpen, Eye, GitCompare, ListChecks, Loader2 } from 'lucide-react';
 import { apiJson, errorMessage } from '../lib/api';
+import { ArabicLabel, passageWords } from './qep/ArabicLabel';   // W1826 (M40) - the Arabic kept from a synthesised voice
+import { ReferencePlayer } from './qep/ReferencePlayer';   // W1774 (M24) - the one player, on this card too
 
 // W684 — MEMORISATION PRACTICE (the four areas, first clause; Owner rulings 2026-10-12). Three things a learner
 // does for themselves: set a portion in each of three tracks, practise a verse with its words hidden, and set
@@ -14,7 +16,12 @@ interface Portions { tracks: string[]; portions: Record<string, Portion>; tracks
   portion_mappings?: Record<string, { said?: string } | null>; set_by_said?: Record<string, string | null> }
 interface Hidden { ref: string; shown: string; hidden_words: number; total_words: number; revealed: boolean; text?: string; basis: string; judged_basis: string; source?: string; edition?: string; riwayah?: string | null;
   //  W1725 - the credit; W1726 - the numbering, and the source's juz and page with their basis
-  credit?: string; correspondence?: { numbering?: { said?: string } }; juz?: number | null; page?: number | null; juz_page_basis?: string }
+  credit?: string; correspondence?: { numbering?: { said?: string } }; juz?: number | null; page?: number | null; juz_page_basis?: string;
+  //  W1773 - the verse's passage id, by which its lessons are found
+  passage_id?: string }
+//  W1773 (M24, FU-1936) - the lessons about the verse being practised, in the server's words (none is approved yet)
+interface Lessons { passage_id: string; lessons: { lesson_id: string; version: number; objective: string; activity: string; tradition: string; decision: { scholar_id?: string; version?: number } }[]; count: number; said: string; basis: string; tracks?: string;
+  drafts?: { lesson_id: string; objective: string; marked: string }[]; band?: string }
 //  W1727 - the written-recall answer (the review card's route): its figures with their bases, and its own sentences
 interface RecallAnswer {
   comparison: { comparable: boolean; reason?: string; text_similarity?: number; similarity_basis?: string; exact_similarity?: number; exact_similarity_basis?: string; scope?: string };
@@ -25,8 +32,15 @@ interface Similar { pairs: Pair[]; pairs_found: number; pairs_returned: number; 
 
 const TRACK_LABEL: Record<string, string> = { new_lesson: 'New lesson', recent_revision: 'Recent revision', old_revision: 'Old revision' };
 const inputCls = 'text-[11px] bg-slate-950 border border-slate-900 rounded-lg p-1.5 text-slate-300';
+//  W1826 (M40, P5.17 clause 6) - where a similar verse continues: the sourced Arabic hidden from assistive technology and
+//  labelled with its passage and the human recitation; "(ends)" where the verse ends there
+const Continues: React.FC<{ text: string | null; at: string }> = ({ text, at }) => (text
+  ? <><ArabicLabel passage={passageWords(at)} what="How it continues in" /><span aria-hidden="true" dir="rtl" lang="ar" className="text-sm text-slate-200">{text}</span></>
+  : <>(ends)</>);
 
-export const HifzPractice: React.FC<{ uid: string }> = ({ uid }) => {
+//  W1772 (M14, FU-1928) - keepsFacts: the studio passes true only when the learner is signed in and their opt-in stands;
+//  then opening and revealing a verse are kept as facts (the server says what each covers), and nothing else is
+export const HifzPractice: React.FC<{ uid: string; keepsFacts?: boolean }> = ({ uid, keepsFacts = false }) => {
   //  W1071 - each card says its own failure, where its action is: one line above all three said every failure
   //  away from the action that met it, and whatever was done next took it away
   const [planErr, setPlanErr] = useState('');
@@ -66,14 +80,32 @@ export const HifzPractice: React.FC<{ uid: string }> = ({ uid }) => {
   //  W1727 (FU-1923) - a written recall of the verse being practised
   const [recallText, setRecallText] = useState('');
   const [recall, setRecall] = useState<RecallAnswer | null>(null);
+  const [factMsg, setFactMsg] = useState('');
+  const [lessons, setLessons] = useState<Lessons | null>(null);
+  //  W1773 (FU-1936) - from the verse being practised to the lessons about the same ayah, by its passage id
+  const readLessons = async () => {
+    const pid = hidden?.passage_id;
+    if (!pid) return;
+    setBusy('lessons'); setHiddenErr('');
+    try { const r = await apiJson<Lessons>(`/api/v1/qep/lessons?passage=${encodeURIComponent(pid)}`); setLessons(r.passage_id === pid ? r : null); }
+    catch (e) { setLessons(null); setHiddenErr(`The lessons about this verse were not read: ${errorMessage(e)}`); }
+    setBusy('');
+  };
+  const keepFact = (fact: 'verse_opened' | 'verse_revealed', at: { surah: number; ayah: number }) => {
+    if (!keepsFacts) return;
+    apiJson('/api/v1/qep/practice/fact', { method: 'POST', body: { uid, fact, ref: `${at.surah}:${at.ayah}` } })
+      .then(() => setFactMsg(''))
+      .catch(e => setFactMsg(`This practice was not kept: ${errorMessage(e)}`));
+  };
   const openHidden = async (reveal = false) => {
     const at = reveal && practising ? practising : { surah, ayah };
     setBusy('hidden'); setHiddenErr('');
     try {
       const r = await apiJson<Hidden>(`/api/v1/qep/hifz/practice/${at.surah}/${at.ayah}${reveal ? '?reveal=true' : ''}`);
       setHidden(r); setPractising(at);
+      keepFact(reveal ? 'verse_revealed' : 'verse_opened', at);
       if (!reveal) { setSeen(r.shown ? [r.shown] : []); setEnded(r.hidden_words === 0); }
-      if (!reveal) { setRecall(null); setRecallText(''); }
+      if (!reveal) { setRecall(null); setRecallText(''); setLessons(null); }
     } catch (e) { setHidden(null); setPractising(null); setHiddenErr(errorMessage(e)); }
     setBusy('');
   };
@@ -162,9 +194,12 @@ export const HifzPractice: React.FC<{ uid: string }> = ({ uid }) => {
           </Button>
         </div>
         {hiddenErr && <p role="alert" data-testid="hifz-hidden-error" className="text-[10px] text-vital mb-2">{hiddenErr}</p>}
+        {factMsg && <p data-testid="hifz-fact-message" className="text-[9px] text-amber-300/90 mb-2">{factMsg}</p>}
         {hidden && (
           <div data-testid="hifz-hidden">
-            <p dir="rtl" lang="ar" data-testid="hifz-hidden-text" className="text-xl text-white leading-loose mb-2">
+            {/* W1826 (M40, P5.17 clause 6) - hidden from assistive technology, labelled with its passage and the recitation */}
+            <ArabicLabel passage={passageWords(hidden.ref)} what={hidden.revealed ? 'The Arabic of' : 'The words shown so far of'} />
+            <p aria-hidden="true" dir="rtl" lang="ar" data-testid="hifz-hidden-text" className="text-xl text-white leading-loose mb-2">
               {hidden.revealed && hidden.text ? hidden.text : seen.join(' ')}{!hidden.revealed && !ended ? ' …' : ''}
             </p>
             <p data-testid="hifz-hidden-count" className="text-[9px] text-slate-500 mb-2">
@@ -180,6 +215,27 @@ export const HifzPractice: React.FC<{ uid: string }> = ({ uid }) => {
               <Button onClick={() => openHidden(true)} disabled={busy === 'hidden' || hidden.revealed} className="bg-slate-900 text-slate-200 text-[10px]">Show the whole verse</Button>
             </div>
             <p data-testid="hifz-hidden-judged" className="text-[9px] text-slate-600 leading-relaxed">{hidden.judged_basis}</p>
+            {/* W1774 (FU-1925) - the same player as the review card; it is given no text, so listening reveals nothing */}
+            {practising && <div className="pt-2 mt-2 border-t border-slate-900"><ReferencePlayer verseRef={`${practising.surah}:${practising.ayah}`} /></div>}
+            {/* W1773 (FU-1936) - the lessons about this verse, through the same passage catalogue; every sentence is the answer's */}
+            {hidden.passage_id && (
+              <div data-testid="hifz-lessons" className="pt-2 mt-2 border-t border-slate-900">
+                <button type="button" onClick={readLessons} disabled={busy === 'lessons'}
+                  className="text-[9px] font-bold text-sky-400 hover:text-sky-300 underline underline-offset-2">Lessons about this verse</button>
+                {lessons && (
+                  <div className="mt-1 space-y-1">
+                    <p data-testid="hifz-lessons-said" className="text-[10px] text-slate-300">{lessons.said}</p>
+                    {lessons.lessons.map(l => (
+                      <p key={l.lesson_id} data-testid="hifz-lesson" className="text-[10px] text-white">{l.objective} · {l.activity} · {l.tradition} · version {l.version}, approved by {l.decision.scholar_id}</p>
+                    ))}
+                    {(lessons.drafts ?? []).map(d => (
+                      <p key={d.lesson_id} data-testid="hifz-lesson-draft" className="text-[10px] text-amber-300/90">{d.objective} · {d.marked}{lessons.band ? ` · ${lessons.band}` : ''}</p>
+                    ))}
+                    <p data-testid="hifz-lessons-basis" className="text-[8px] text-slate-500 leading-relaxed">{lessons.basis}</p>
+                  </div>
+                )}
+              </div>
+            )}
             {/* W1727 (FU-1923) - written recall of the verse being practised; every sentence below is the answer's */}
             <div className="pt-2 mt-2 border-t border-slate-900">
               <textarea aria-label="Your written recall of this verse" dir="rtl" lang="ar" rows={2} value={recallText} onChange={e => setRecallText(e.target.value)}
@@ -228,10 +284,11 @@ export const HifzPractice: React.FC<{ uid: string }> = ({ uid }) => {
               {similar.pairs.map(p => (
                 <div key={`${p.a}-${p.b}`} data-testid={`hifz-pair-${p.a}-${p.b}`} className="p-2 rounded-lg border border-slate-900">
                   <p className="text-[10px] font-mono text-slate-400">{p.a} and {p.b} · {p.shared_words} words shared{p.whole_verse_identical ? ' · the whole verse is the same' : ''}</p>
-                  <p dir="rtl" lang="ar" className="text-base text-white leading-loose">{p.shared}</p>
+                  <ArabicLabel passage={`${passageWords(p.a)} and ${passageWords(p.b)}`} what="The words shared by" />
+                  <p aria-hidden="true" dir="rtl" lang="ar" className="text-base text-white leading-loose">{p.shared}</p>
                   {!p.whole_verse_identical && (continuing[`${p.a}-${p.b}`] ? (
                     <p data-testid="hifz-pair-continues" className="text-[9px] text-slate-500">
-                      then {p.a} continues <span dir="rtl" lang="ar" className="text-sm text-slate-200">{p.a_continues ?? '(ends)'}</span> and {p.b} continues <span dir="rtl" lang="ar" className="text-sm text-slate-200">{p.b_continues ?? '(ends)'}</span>
+                      then {p.a} continues <Continues text={p.a_continues} at={p.a} /> and {p.b} continues <Continues text={p.b_continues} at={p.b} />
                     </p>
                   ) : (
                     <button type="button" aria-label={`Show where ${p.a} and ${p.b} each continue`}

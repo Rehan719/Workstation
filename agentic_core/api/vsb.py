@@ -592,13 +592,42 @@ def _repo_version(prior: Dict[str, Any] | None, digests: Dict[str, str]) -> Dict
             "removed": removed, "note": note}
 
 
-def _write_changelog(root, name: str, ver: Dict[str, Any]) -> None:
-    """Prepend this version's entry to CHANGELOG.md: every file added, changed or removed, by name."""
+def _replace_bytes(p, data: bytes) -> None:
+    """W1735 (FU-1995) - write DATA as the whole of P by replace: a temporary file in P's own folder, written, flushed
+    and fsynced, then os.replace. A kill mid-write leaves P as it was; the bytes are kept as given (LF on every
+    system). The temporary file is removed when anything fails, and the error propagates."""
+    import os as _os1735
+    import tempfile as _tf1735
+    fd, tmp = _tf1735.mkstemp(dir=str(p.parent), prefix=f".{p.name}.", suffix=".tmp")
+    try:
+        try:
+            view = memoryview(data)
+            while view:
+                view = view[_os1735.write(fd, view):]
+            _os1735.fsync(fd)
+        finally:
+            _os1735.close(fd)
+        _os1735.replace(tmp, str(p))
+    except BaseException:
+        try:
+            _os1735.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def _write_changelog(root, name: str, ver: Dict[str, Any]) -> "str | None":
+    """Prepend this version's entry to CHANGELOG.md: every file added, changed or removed, by name.
+
+    W1735 (FU-1995) - WRITTEN WHOLE BY REPLACE (_replace_bytes), so a kill mid-write never loses the earlier entries,
+    which are only in this file. A changelog that cannot be read whole is LEFT AS IT IS (never written over with this
+    version alone) and the sentence returned says so, as does a write that failed; None when it was written."""
     p = root / "CHANGELOG.md"
     try:
-        old = p.read_text(encoding="utf-8") if p.exists() else ""
-    except OSError:
-        old = ""
+        old = p.read_bytes().decode("utf-8") if p.exists() else ""
+    except (OSError, UnicodeDecodeError) as e:
+        return (f"CHANGELOG.md could not be read whole ({type(e).__name__}), so it was left as it is: version "
+                f"{ver.get('version')}'s entry was not written into it, and nothing in it was written over")
     earlier = old[old.index("## Version "):] if "## Version " in old else ""
     head = (f"# Changelog - {name}\n\n"
             "Each version is a generation of this repository in which a file of the entity's own changed, compared by "
@@ -608,7 +637,12 @@ def _write_changelog(root, name: str, ver: Dict[str, Any]) -> None:
     if ver.get("note"):
         lines.append(ver["note"])
     lines += [f"- {k}: {f}" for k in ("added", "changed", "removed") for f in ver[k]]
-    p.write_bytes((head + "\n".join(lines) + "\n\n" + earlier).encode("utf-8"))
+    try:
+        _replace_bytes(p, (head + "\n".join(lines) + "\n\n" + earlier).encode("utf-8"))
+    except OSError as e:
+        return (f"CHANGELOG.md could not be written ({type(e).__name__}), so it is as it was: version "
+                f"{ver.get('version')}'s entry is not in it")
+    return None
 
 
 #  W937 (P5.4) - WHICH PART OF THE REPOSITORY EACH FILE IS, so a reader is not handed a template as a business
@@ -806,8 +840,9 @@ async def generate_vsb_repo(vsb_id: str, user: dict | None = Depends(get_current
     _digests = _repo_digests(root)
     _ver = _repo_version(_prior936, _digests)
     (root / "VERSION").write_bytes(f"{_ver['version']}\n".encode("utf-8"))
+    _cl1735 = None      # W1735 (FU-1995) - why the changelog was left as it is, when it was
     if _ver["moved"] or not (root / "CHANGELOG.md").exists():
-        _write_changelog(root, vsb.get("name") or vsb_id, _ver if _ver["moved"] else {**_ver, "note": (
+        _cl1735 = _write_changelog(root, vsb.get("name") or vsb_id, _ver if _ver["moved"] else {**_ver, "note": (
             "CHANGELOG.md was not on disk and is written again; the entries before this version are not held.")})
     #  §13 (W574, M1 R2.2) — THE REPOSITORY IS WHAT IS ON DISK, not what this call wrote. The count,
     #  the byte total and the tree were all built from `written` — the files THIS generator produced
@@ -884,6 +919,8 @@ async def generate_vsb_repo(vsb_id: str, user: dict | None = Depends(get_current
     }
     #  W936 (P5.4) - THE COMMIT CARRIES THE MANIFEST THAT DESCRIBES IT: written first, then committed. A commit's id
     #  cannot be written inside the commit it names, so the platform's copy records it and this copy says so.
+    if _cl1735:
+        manifest["changelog_not_written"] = _cl1735      # W1735 (FU-1995) - the generation says so
     manifest["version_control_basis"] = ("the commit that carries this manifest is the repository's HEAD; a commit's "
                                          "id cannot be written inside that commit, so the platform's copy of this "
                                          "manifest records it (version_control)")
@@ -1188,6 +1225,8 @@ _FLOOR_NARRATION = (
     "route richer generation", "iterate via the orchestrator", "validate the structured outputs",
     "native approach", "process-intelligence and knowledge for the agent", "record outcomes to",
     "plain-prose paragraphs", "the stated domain", "no headings", "no markdown",
+    #  W1731 (FU-1950) - the floor's next steps, reworded for a person, are still the floor's narration
+    "check the outline above against", "ask again when a model is serving", "record what you decide for",
 )
 
 
@@ -1319,6 +1358,10 @@ async def generate_vsb_website(vsb_id: str, user: dict | None = Depends(get_curr
     _refuse_pending_name(vsb)   # W450 — no public surface under a pending working name
     _refuse_gated(vsb, "website")   # W452 (refuter F3) — the ship's parts honour the gate as the ship does
     name, challenge, domain = vsb.get("name"), vsb.get("challenge", ""), vsb.get("domain", "enterprise")
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this entity's website", "vsb_copy", ("the entity's name", name),
+                           ("the problem its founder stated", challenge))
     concept = _blueprint(vsb)["concept"]     # W301 - canonical accessor (both shapes)
     prov: dict = {"posture": "in-house-first", "served_by": {}, "any_external": False, **_reply_evidence()}
     #  W670 (ledger v16 R2.8) - WHICH PATH EACH BLOCK OF COPY TOOK: "composed" (a model's text, accepted) or
@@ -1336,8 +1379,11 @@ async def generate_vsb_website(vsb_id: str, user: dict | None = Depends(get_curr
     async def _public_copy(prompt: str, kind: str, one_line: bool = False) -> str:
         # §17.5 invariant 1 (W343, FU-276) — the caller's identity reaches the memory layer, or what they asked for is stored where even they cannot recall it.
         _owner_id = user.get("username") if isinstance(user, dict) else None
-        m = await gateway.query_meta(prompt, agent="vsb-website", augment=False, owner_id=_owner_id,   # W332 — no cross-request recall
-                                     user_text=(challenge or None))   # W651 (FU-675) - what the founder wrote
+        #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the entity's public copy, of its domain
+        from agentic_core.ai import data_class as _dc1754
+        with _dc1754.by_rule([domain], prompt):
+            m = await gateway.query_meta(prompt, agent="vsb-website", augment=False, owner_id=_owner_id,   # W332 — no cross-request recall
+                                         user_text=(challenge or None))   # W651 (FU-675) - what the founder wrote
         sb = m.get("served_by", "native")
         prov["served_by"][sb] = prov["served_by"].get(sb, 0) + 1
         prov["any_external"] = prov["any_external"] or bool(m.get("is_external"))
@@ -1938,12 +1984,14 @@ def _ceo_handed(vsb: dict) -> dict:
             "note": f"_The AI CEO specification recorded on this entity (source: {src or 'not recorded'})._"}
 
 
-def _tell_plan_founder_wrote(vsb: dict, section: str, text: str) -> dict:
+def _tell_plan_founder_wrote(vsb: dict, section: str, text: str, source: str = "founder") -> dict:
     """ledger v17 R2.1 - THE ENTITY'S PLAN RECORD IS TOLD. W644 made a concept written on the PLAN reach the
     entity; nothing went the other way, so the plan kept "content pending the owned model" as its concept and
     listed every section as pending after the founder had written them on the entity. A concept the plan has
     NOT got is taken (never over one already there), and a section the founder has written leaves the plan's
-    pending list. Best-effort and SAID: the answer states what was done or why it was not."""
+    pending list. Best-effort and SAID: the answer states what was done or why it was not. W1767 (M31) - a section
+    composed at the founder's click (source "model") leaves the pending list too; the plan's concept is taken only from
+    the founder's own words."""
     try:
         from agentic_core.api import business_plan as _bpm
         _scope = vsb.get("business_plan_scope") or vsb.get("vsb_id")
@@ -1952,7 +2000,7 @@ def _tell_plan_founder_wrote(vsb: dict, section: str, text: str) -> dict:
         plan = _bpm._load(_scope)
         _did = []
         prov = plan.get("provenance") if isinstance(plan.get("provenance"), dict) else None
-        if section == "concept" and _bpm._is_unset(plan.get("concept")):
+        if source == "founder" and section == "concept" and _bpm._is_unset(plan.get("concept")):
             _ts = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
             plan["concept"] = text[:2000]
             plan.setdefault("owner_edits", {})["concept"] = _ts
@@ -1977,7 +2025,7 @@ def _tell_plan_founder_wrote(vsb: dict, section: str, text: str) -> dict:
                 "basis": "the plan record could NOT be updated; it may still show this section as pending"}
 
 
-def founder_wrote_section(vsb: dict, section: str, text: str) -> dict:
+def founder_wrote_section(vsb: dict, section: str, text: str, source: str = "founder") -> dict:
     """W644 (FU-628, ledger v14 R2) - EVERY WRITER OF A BODY SECTION UPDATES WHAT THE ENTITY SAYS ABOUT IT.
 
     The entity's `body_pending` map and its genome's copy of the concept were written once, at birth. A founder
@@ -1985,7 +2033,9 @@ def founder_wrote_section(vsb: dict, section: str, text: str) -> dict:
     repository, that the concept "still awaits the owned model", and the genome still carried the pending
     marker. One function now does what each writer owed: the section is no longer pending, the genome's copy is
     the founder's text where the genome holds that section, and the status and stage are derived again from
-    the facts as they now stand. Mutates and returns `vsb`; the caller saves it."""
+    the facts as they now stand. Mutates and returns `vsb`; the caller saves it. W1767 (M31) - `source` is who wrote
+    it: "founder", or "model" for a section composed at the founder's click (the CEO specification follows only the
+    founder's own words)."""
     pending = vsb.get("body_pending")
     if isinstance(pending, dict) and section in pending:
         pending[section] = False
@@ -1999,10 +2049,10 @@ def founder_wrote_section(vsb: dict, section: str, text: str) -> dict:
         spec[section] = text[:1000]
     sources = vsb.setdefault("body_sources", {})
     if isinstance(sources, dict):
-        sources[section] = "founder"
+        sources[section] = source
     #  ledger v17 R2.1 - the field Genesis filled once with "(commercialisation or concept)" follows the
     #  founder's text. A specification a model composed (any other source) is never overwritten.
-    if section in ("commercialisation", "concept") and (
+    if source == "founder" and section in ("commercialisation", "concept") and (
             vsb.get("ceo_specification_source") in _CEO_FOUNDER_SOURCES
             or not str(vsb.get("ceo_specification") or "").strip()):
         _handed = _ceo_handed(dict(vsb, ceo_specification="", ceo_specification_source="absent"))
@@ -2082,6 +2132,324 @@ async def record_vsb_body_section(vsb_id: str, section: str, req: BodySectionReq
             "plan_record": _plan_note}
 
 
+# ═══ W1767 AND W1768 (merged round M31, P5.1) - THE ENTITY COCKPIT: PENDING SECTIONS, THE DOMAINS TAB ═════════════════
+#  W1767 (FU by title: "No route composes an established entity's pending sections once a model serves; only the
+#  founder can write them"). An entity established while every stage was floor-served keeps only the founder's own
+#  words, its body pending (W1242b). POST /{vsb_id}/body/{section}/compose composes ONE pending section, at the
+#  founder's click (decision 17 of the Retry 9 assessment: the AI CEO never acts without it), with the model that
+#  serves, declared by the one rule over the entity's recorded domain (data_class.by_rule, as W1753 did for the
+#  organs): a religion or care entity's call never leaves the platform (the Owner's ruling 4 of 2026-11-27), so only the
+#  platform's own model composes it. Refused 409, with nothing written, when only the floor would serve (before any
+#  call, and again when the call came back from the floor: the floor never fills a section), for a section the founder
+#  wrote (compose never replaces their words), for a section that is not pending, and for a reply that still carries
+#  Arabic script after the gateway's rule (W738: the rule withholds it from every completion; this route saves none).
+#  The section is saved with its provenance (who served, the class declared, the founder's click) and the body's
+#  pending map follows (founder_wrote_section, with the source "model"). GET /{vsb_id}/body/compose says, for each
+#  section, its state, what it waits on and what the founder may do: compose (only when a model serves it, the server
+#  says) and write (the existing door); never "run again".
+#  W1768 (FU by title: "The entity's Cockpit reaches no Domain, Law, agreements, GMP or Instrument Cell surface").
+#  GET /{vsb_id}/domains: every Domain (taxonomy.DOMAINS) and the Quran platform, each as the price catalogue's
+#  free_always says (its own sentence, never typed here), each Domain's tools with the tier of review each has reached
+#  (review_options: the x-review-tool each route declares, review_statement), and the records that concern this entity
+#  (the caller's own agreements and assets whose concerns_entity names it, W1751). It writes nothing.
+#  HELD FROM THE PUBLIC under one hold of docs/HOLDS_REGISTER.json (its id is the register's next free id, written here
+#  at apply time): with sign-in on, the three routes answer only the Owner's review accounts (agentic_core/holds.py
+#  is_open); every other account is answered 423 with the hold's sentence. With sign-in off (the Owner's own install)
+#  they answer the Owner. Another person's entity is answered exactly as an id that names no entity (404), first.
+COCKPIT_HOLD = "H33"
+COCKPIT_HELD = ("Held from the public: composing an entity's pending sections and the Cockpit's Domains tab are built "
+                "and ON for the Owner's review accounts only (hold H33 of the holds register); nothing here "
+                "is released to the public, and this account is not one of those.")
+COMPOSABLE_SECTIONS = ("concept", "design", "commercialisation", "operations")
+_SECTION_HOLDER = {"concept": "genesis_blueprint", **_FOUNDER_SECTIONS}
+FOUNDERS_WORDS_KEPT = "written by the founder; compose never replaces it"
+FLOOR_NEVER_COMPOSES = ("Nothing was composed, and nothing was written: only the deterministic floor would serve this "
+                        "section, and the floor never writes an entity's section. ")
+PLATFORM_MODEL = "the platform's own model (a local model on this server)"
+OUTSIDE_MODEL = "an outside model, by the Owner's external-AI switch"
+COMPOSE_BASIS = ("Composing is the founder's act: nothing here runs on its own (decision 17 of the Retry 9 assessment). "
+                 "A pending section is composed only by a model that serves it, chosen by the one per-domain rule "
+                 "(agentic_core/ai/data_class.py): religion and care stay on the platform's own model even with the "
+                 "external switch on (the Owner's ruling 4 of 2026-11-27). The floor never fills a section, and a "
+                 "section the founder wrote is never replaced.")
+
+
+def _cockpit_entity1767(vsb_id: str, user) -> dict:
+    """W1767/W1768 - the entity, if this caller's (404 exactly as for an id that names no entity), then the hold."""
+    if user is not None and not isinstance(user, dict):
+        user = None
+    vsb = entity_for_caller(vsb_id, user)
+    if not isinstance(vsb, dict):
+        raise HTTPException(status_code=404, detail=f"VSB {vsb_id} not found.")
+    from agentic_core.auth.core import auth_enabled as _auth_on1767
+    from agentic_core import holds as _holds
+    if _auth_on1767() and not _holds.is_open("H33", user):
+        raise HTTPException(status_code=423, detail=COCKPIT_HELD)
+    return vsb
+
+
+def _compose_texts1767(vsb: dict) -> tuple:
+    """What a compose call sends beside its prompt's frame: the founder's own words, the entity's name and domain."""
+    return tuple(str(vsb.get(k) or "") for k in ("name", "challenge", "domain"))
+
+
+def _founder_texts1767(vsb: dict) -> tuple:
+    """Review 2 of M31 - each section the founder wrote, as a compose prompt carries it."""
+    return tuple(str(((vsb.get(_SECTION_HOLDER[k]) or {}) if isinstance(vsb.get(_SECTION_HOLDER[k]), dict) else {}).get(k)
+                     or "") for k in COMPOSABLE_SECTIONS if _founder_wrote1767(vsb, k))
+
+
+def composer1767(vsb: dict) -> dict:
+    """W1767 - which model would compose this entity's sections now, read by the one rule over its recorded domain:
+    {serves, who, data_class, kept_in, said}. The platform's own model serves whenever it runs; an outside one only with
+    the Owner's switch on, a provider's key set, and a class the rule lets leave. Otherwise only the floor would."""
+    import os as _os1767
+    from agentic_core.ai import data_class as _dc1767
+    from agentic_core.ai.native import model_resource as _mr1767
+    #  review 2 of M31: the founder's own written sections are read too, as every compose prompt sends them, so the
+    #  offer never says a model serves a section whose call the rule then keeps on the platform (a 409 after the call)
+    cls = _dc1767.entity_class([_dc1767.entity_domain(vsb.get("vsb_id"))], *_compose_texts1767(vsb),
+                               *_founder_texts1767(vsb))
+    local = bool(_mr1767.ollama_up())
+    keyed = bool(_os1767.getenv("ANTHROPIC_API_KEY") or _os1767.getenv("OPENAI_API_KEY"))
+    switch = bool(_mr1767.external_allowed())
+    outside = switch and keyed and cls["data_class"] is not None
+    if local:
+        who, said = PLATFORM_MODEL, f"A pending section would be composed by {PLATFORM_MODEL}."
+    elif outside:
+        who, said = OUTSIDE_MODEL, (f"A pending section would be composed by {OUTSIDE_MODEL}: this entity's material "
+                                    f"may leave the platform by the one rule (declared {cls['data_class']}).")
+    else:
+        who = None
+        why = ("no model is running on this server" + (
+            ", and " + str(cls["kept_in"]) if cls["kept_in"] and switch else
+            ", and no outside model is set up (the Owner's external-AI switch is off)" if not switch else
+            ", and no outside provider's key is set"))
+        said = FLOOR_NEVER_COMPOSES + "It waits on a model: " + why + "."
+    return {"serves": who is not None, "who": who, "data_class": cls["data_class"], "kept_in": cls["kept_in"],
+            "said": said}
+
+
+def _founder_wrote1767(vsb: dict, section: str) -> bool:
+    src = vsb.get("body_sources") if isinstance(vsb.get("body_sources"), dict) else {}
+    return src.get(section) == "founder" or (section == "concept" and vsb.get("concept_source") == "founder")
+
+
+def _section_row1767(vsb: dict, section: str, comp: dict) -> dict:
+    pend = vsb.get("body_pending") if isinstance(vsb.get("body_pending"), dict) else {}
+    absent = vsb.get("body_absent") if isinstance(vsb.get("body_absent"), dict) else {}
+    prov = (vsb.get("body_provenance") or {}).get(section) if isinstance(vsb.get("body_provenance"), dict) else None
+    if _founder_wrote1767(vsb, section):
+        return {"section": section, "state": "founder", "said": f"This section is {FOUNDERS_WORDS_KEPT}.",
+                "offers": [], "waits_on": None}
+    if isinstance(prov, dict) and pend.get(section) is False:
+        return {"section": section, "state": "composed",
+                "said": f"Composed by {prov.get('who')} at the founder's click ({prov.get('composed_at')}).",
+                "offers": [], "waits_on": None}
+    if pend.get(section):
+        return {"section": section, "state": "pending",
+                "said": "Pending: the floor served this section at establishment, so nothing of it was kept.",
+                "offers": (["compose", "write"] if comp["serves"] else ["write"]),
+                "waits_on": (f"Your click: {comp['said']} Or write it yourself." if comp["serves"] else
+                             f"{comp['said']} You can write it yourself now.")}
+    if absent.get(section):
+        return {"section": section, "state": "absent",
+                "said": "Not provided at establishment: nothing was supplied, so no model was asked to write it.",
+                "offers": ["write"], "waits_on": "Your own words."}
+    return {"section": section, "state": "written", "said": "Written: the entity's record holds this section.",
+            "offers": [], "waits_on": None}
+
+
+@router.get("/{vsb_id}/body/compose")
+async def body_compose_offer(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    """W1767 - each body section's state, what it waits on, and what the founder may do (compose only when a model
+    serves it; write; never run again). Reads only."""
+    if user is not None and not isinstance(user, dict):
+        user = None
+    vsb = _cockpit_entity1767(vsb_id, user)
+    comp = composer1767(vsb)
+    return {"vsb_id": vsb_id, "composer": comp, "basis": COMPOSE_BASIS,
+            "sections": [_section_row1767(vsb, s, comp) for s in COMPOSABLE_SECTIONS]}
+
+
+def _compose_prompt1767(vsb: dict, section: str) -> str:
+    what = {"operations": "operational intelligence"}.get(section, section)
+    own = [f"{k}: {str(((vsb.get(_SECTION_HOLDER[k]) or {}) if isinstance(vsb.get(_SECTION_HOLDER[k]), dict) else {}).get(k) or '')[:800]}"
+           for k in COMPOSABLE_SECTIONS if k != section and _founder_wrote1767(vsb, k)]
+    return (f"Compose the {what} section of the enterprise '{str(vsb.get('name') or '')[:120]}' in plain prose, from "
+            f"the founder's own words below. Write only the section's text, in under 500 words, and claim nothing "
+            f"the founder did not say.\n\nThe founder's problem statement: {str(vsb.get('challenge') or '')[:1500]}\n"
+            f"Domain: {str(vsb.get('domain') or '')[:80]}\n"
+            + ("\nWhat the founder wrote of the other sections:\n" + "\n".join(own) if own else ""))
+
+
+@router.post("/{vsb_id}/body/{section}/compose")
+async def compose_body_section(vsb_id: str, section: str, user: dict | None = Depends(get_current_user)):
+    """W1767 - the founder's click composes one pending section with the model that serves it, by the one rule; see
+    the block above. Nothing is written on any refusal."""
+    if user is not None and not isinstance(user, dict):
+        user = None
+    vsb = _cockpit_entity1767(vsb_id, user)
+    if section not in COMPOSABLE_SECTIONS:
+        raise HTTPException(status_code=404, detail=(
+            f"no body section '{section}' is composed here: the sections are {', '.join(COMPOSABLE_SECTIONS)}"))
+    if _founder_wrote1767(vsb, section):
+        raise HTTPException(status_code=409, detail=f"{section}: {FOUNDERS_WORDS_KEPT}. Nothing was composed.")
+    if not ((vsb.get("body_pending") or {}) if isinstance(vsb.get("body_pending"), dict) else {}).get(section):
+        raise HTTPException(status_code=409, detail=(
+            f"{section} is not pending on this entity, so there is nothing to compose. Nothing was written."))
+    #  W1744's screen at this door (FU-1906 part b), before anything is composed or written: the words the call sends
+    from agentic_core.legal import specialist as _sp1767
+    _sp1767.refuse_at_door(f"this entity's {section}", "vsb_compose", ("the entity's name", vsb.get("name")),
+                           ("the problem its founder stated", vsb.get("challenge")),
+                           *[(f"the founder's {k}", ((vsb.get(_SECTION_HOLDER[k]) or {}) if isinstance(
+                               vsb.get(_SECTION_HOLDER[k]), dict) else {}).get(k))
+                             for k in COMPOSABLE_SECTIONS if k != section and _founder_wrote1767(vsb, k)],
+                           act="composed", kept="composed or written")
+    comp = composer1767(vsb)
+    if not comp["serves"]:
+        raise HTTPException(status_code=409, detail=comp["said"])
+    from agentic_core.ai import data_class as _dc1767
+    prompt = _compose_prompt1767(vsb, section)
+    _owner = user.get("username") if isinstance(user, dict) else None
+    with _dc1767.by_rule([_dc1767.entity_domain(vsb_id)], prompt, *_compose_texts1767(vsb)) as _cls1767:
+        meta = await gateway.query_meta(prompt, agent="vsb_body_compose", augment=False, owner_id=_owner,
+                                        user_text=(str(vsb.get("challenge") or "") or None))
+    served = meta.get("served_by")
+    if gateway._is_floor(served):
+        raise HTTPException(status_code=409, detail=FLOOR_NEVER_COMPOSES + (
+            "No model answered the call, so the floor did." + (f" {_cls1767['kept_in']}." if _cls1767["kept_in"] else "")))
+    #  review 1 of M31: the second line reads every block of Arabic script after NFKC folding (composed_text's
+    #  holds_arabic_script, VOICE_ARABIC_RANGES), wider than the gateway's ARABIC_SCRIPT_RE: Arabic Extended-B and -C
+    #  and the mathematical Arabic letters pass the gateway's rule, and none of them is saved either
+    from agentic_core.religious_domain.composed_text import holds_arabic_script as _ar1767
+    text = _public_prose(str(meta.get("output") or "")).strip()[:4000]
+    #  review 2 of M31: Arabic spelled as HTML character references (&#1576; or &#x628;) passes both lines as plain
+    #  ASCII, is saved, and renders as Arabic script where the section is shown as Markdown (the shipped repository's
+    #  BUSINESS_PLAN.md): the reply is read again with its references resolved (nested ones too), and refused alike
+    import html as _html1767
+    _resolved1767 = text
+    for _i1767 in range(4):
+        _resolved1767 = _html1767.unescape(_resolved1767)
+    if _ar1767(text) or _ar1767(_resolved1767):
+        raise HTTPException(status_code=409, detail=(
+            "The reply still carries Arabic script after the gateway's rule, so nothing was written: composed "
+            "Arabic is never saved (W738)."))
+    if len(text) < 10:
+        raise HTTPException(status_code=409, detail="The model's reply held no text to save, so nothing was written.")
+    #  review 1 of M31: the entity is read AGAIN after the call, with no await between this read and the save. A section
+    #  the founder wrote while the model was composing is kept (never replaced), one another compose filled meanwhile
+    #  is not pending, and a compose of another section that landed meanwhile is kept, not overwritten by a stale copy
+    _now1767 = entity_for_caller(vsb_id, user)
+    if not isinstance(_now1767, dict):
+        raise HTTPException(status_code=404, detail=f"VSB {vsb_id} not found.")
+    if _founder_wrote1767(_now1767, section):
+        raise HTTPException(status_code=409, detail=f"{section}: {FOUNDERS_WORDS_KEPT}. Nothing was composed.")
+    if not ((_now1767.get("body_pending") or {}) if isinstance(_now1767.get("body_pending"), dict) else {}).get(section):
+        raise HTTPException(status_code=409, detail=(
+            f"{section} is not pending on this entity now (it was composed while this call was out), so nothing was written."))
+    vsb = _now1767
+    holder_key = _SECTION_HOLDER[section]
+    holder = vsb.get(holder_key) if isinstance(vsb.get(holder_key), dict) else {}
+    vsb[holder_key] = dict(holder, **{section: text})
+    if section == "concept":
+        vsb["concept_source"] = "model"
+    _at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    _prov = {"who": (PLATFORM_MODEL if not meta.get("is_external") else OUTSIDE_MODEL), "served_by": served,
+             "is_external": bool(meta.get("is_external")), "data_class": _cls1767["data_class"],
+             "kept_in": _cls1767["kept_in"], "arabic": meta.get("arabic"), "composed_at": _at,
+             "by": "the founder's click (POST /api/v1/vsb/{vsb_id}/body/{section}/compose)",
+             **_reply_evidence(served)}
+    _bp1767 = vsb.get("body_provenance") if isinstance(vsb.get("body_provenance"), dict) else {}
+    vsb["body_provenance"] = dict(_bp1767, **{section: _prov})
+    founder_wrote_section(vsb, section, text, source="model")
+    _save_vsb(vsb)
+    mark_repo_stale(vsb_id, f"the {section} was composed after this body was shipped")
+    _screen1767 = _rescreen_after_founder_text(vsb_id)
+    _plan1767 = _tell_plan_founder_wrote(vsb, section, text, source="model")
+    return {"vsb_id": vsb_id, "section": section, "text": text, "source": "model", "provenance": _prov,
+            "screen": _screen1767, "plan_record": _plan1767, "body_pending": vsb.get("body_pending"), "body_absent": vsb.get("body_absent"),
+            "status": vsb.get("status"), "status_basis": vsb.get("status_basis"),
+            "stage": vsb.get("stage"), "stage_basis": vsb.get("stage_basis"),
+            "ai_provenance": {"served_by": {served: 1}, "any_external": bool(meta.get("is_external")),
+                              **_reply_evidence(served)}}
+
+
+DOMAINS_BASIS = ("Read when asked, and nothing is written: each Domain from the taxonomy (agentic_core/taxonomy.py), "
+                 "what it costs from the price catalogue's free_always (agentic_core/economy/price_catalogue.json), "
+                 "each tool's tier of review from the review register (the x-review-tool its route declares), and the "
+                 "records that concern this entity from your own agreement, asset and GMP records whose concerns_entity "
+                 "names it.")
+#  F03 (W1972; the row W1767 found) - a GMP record may now name the entity it concerns (science/gmp_signoff.py), so the
+#  caller's own GMP records naming this entity are listed (id, kind, QA state; never a body) and are no longer said to
+#  be unlistable. With sign-in off the records kept without an owner are the one person's, so they are listed too.
+GMP_SAID = ("GMP records: your own records whose concerns_entity names this entity, each with its QA state; a record's "
+            "body is shown only where QA released it, on the record itself.")
+RECORDS_OFF_SAID = ("agreement and asset records are kept only for a signed-in person, and sign-in is off, so none is "
+                    "listed; GMP records that name this entity are listed")
+NOT_LISTED_LAW = ("Law matters are not listed: the matter clerk keeps the Owner's own matter on this install, and it "
+                  "names no entity.")
+
+
+@router.get("/{vsb_id}/domains")
+async def entity_domains(vsb_id: str, request: Request, user: dict | None = Depends(get_current_user)):
+    """W1768 - every Domain and the Quran platform as the catalogue prices them, each Domain's tools with their tier of
+    review, and the records that concern this entity. Reads only."""
+    if user is not None and not isinstance(user, dict):
+        user = None
+    vsb = _cockpit_entity1767(vsb_id, user)
+    from agentic_core.economy import price_catalogue as _pc1768
+    try:
+        cat = _pc1768.load()
+    except _pc1768.CatalogueRefused as e:
+        raise HTTPException(status_code=503, detail=("the price catalogue was refused, so nothing is said of what a "
+                                                     "Domain costs: " + "; ".join(e.reasons)))
+    fa, listed = cat["free_always"], cat["expanded"]["domains"]
+    from agentic_core.taxonomy import DOMAINS as _D1768, DOMAIN_LABELS as _L1768
+    from agentic_core.api import review_options as _ro1768
+    from agentic_core.api._review_tier import review_statement as _rs1768
+    from fastapi.routing import APIRoute as _AR1768
+    tools: dict = {}
+    for r in request.app.routes:
+        if isinstance(r, _AR1768) and "POST" in (r.methods or set()):
+            t = (r.openapi_extra or {}).get(_ro1768.TOOL_KEY)
+            d = _ro1768.discipline_of(r.path)
+            if t and d:
+                st = _rs1768(str(t))
+                tools.setdefault(d, []).append({"tool": str(t), "endpoint": r.path, "tier": st.get("tier"),
+                                                "tier_label": st.get("label"), "tier_basis": st.get("basis")})
+    domains = [{"domain": d, "label": _L1768.get(d, d), "page": f"/{d}", "free_always": d in listed,
+                "price_said": fa.get("basis") if d in listed else None,
+                "tools": sorted(tools.get(d, []), key=lambda x: x["endpoint"])} for d in _D1768]
+    qep = {"name": "qep", "label": "the Quran platform (QEP)", "page": "/qep", "free_always": fa.get("qep") is True,
+           "price_said": fa.get("basis") if fa.get("qep") is True else None}
+    from agentic_core.auth.core import auth_enabled as _auth_on1768
+    me = user.get("username") if (_auth_on1768() and isinstance(user, dict)) else None
+    records: dict = {"agreements": [], "assets": []}
+    from agentic_core.science import gmp_signoff as _gmp1972
+    try:
+        records["gmp"] = _gmp1972.concerning(vsb_id, me)                    # F03 (W1972) - the caller's own
+        records["gmp_said"] = GMP_SAID
+    except Exception as _e1972:                                             # the store could not be read whole: said
+        records["gmp"] = []
+        records["gmp_said"] = ("GMP records are not listed: the GMP store could not be read whole "
+                               f"({type(_e1972).__name__}).")
+    if me:
+        from agentic_core.api import agreements as _ag1768, assets as _as1768
+        parties, ags = _ag1768._read(_ag1768.PARTIES), _ag1768._read(_ag1768.AGREEMENTS)
+        records["agreements"] = [_ag1768._summary(a, parties) for a in ags
+                                 if a.get("owner") == me and a.get("concerns_entity") == vsb_id]
+        records["assets"] = [_as1768._public(a, parties, ags) for a in _as1768._read(_as1768.ASSETS)
+                             if a.get("owner") == me and a.get("concerns_entity") == vsb_id]
+        records["said"] = "your own records whose concerns_entity names this entity"
+    else:
+        records["said"] = RECORDS_OFF_SAID                                 # F03 (W1972)
+    from agentic_core.api import law as _law1768
+    not_listed = [NOT_LISTED_LAW] if _law1768.matter_served_here() else []      # F03 (W1972) - GMP records are listed
+    return {"vsb_id": vsb_id, "domains": domains, "qep": qep, "records": records, "not_listed": not_listed,
+            "catalogue_version": cat.get("unrecorded_reads_as"), "basis": DOMAINS_BASIS, "wrote": False}
+
+
 def _pack_content_hash(layers: dict, economy: dict, narrative: str, name: str = "") -> str:
     """W471 — the hash of what the pack CARRIES (layers · economy · narrative), so 'unchanged' means the pack
     is unchanged. The DCS seal covers only the narrative and its verdict, and a floor narrative is one constant
@@ -2119,6 +2487,10 @@ async def generate_vsb_board_pack(vsb_id: str, user: dict | None = Depends(get_c
     name, challenge = vsb.get("name"), vsb.get("challenge", "")
     bp = _blueprint(vsb)                     # W301 - canonical accessor (both shapes)
     _refuse_empty_blueprint(vsb, bp)          # W471 — no concept recorded, no pack
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this entity's board pack", "vsb_copy", ("the entity's name", name),
+                           ("the problem its founder stated", challenge))
     concept, commercial = _recorded_concept(vsb, bp), bp["commercialisation"]
     concept_source = _concept_source(vsb, bp)
     concept_label = "Concept" if concept_source == "blueprint" else "Founder's problem statement (no concept recorded yet)"
@@ -2173,14 +2545,17 @@ async def generate_vsb_board_pack(vsb_id: str, user: dict | None = Depends(get_c
     # §17.5 invariant 1 (W343, FU-276) — the caller's identity reaches the memory layer, or what
     # they asked for is stored where even they cannot recall it.
     _owner_id = user.get("username") if isinstance(user, dict) else None
-    meta = await gateway.query_meta(
-        f"You are the AI CEO assembling a fresh Board Pack for the VSB '{name}'. Live data — stage: "
-        f"{operational['stage']}; generation: {operational['generation']}; domain: {operational['domain']}; "
-        f"governance: {operational['governance']}. {concept_label}: {concept[:500]}. Commercialisation: "
-        f"{commercial[:400]}.\n\nProduce a concise board pack:\n## Executive Summary\n## Strategic Position\n"
-        "## Action Priorities (this period)\n## Key Risks\n## Recommendation",
-        agent="vsb-board-pack", augment=False,   # W332 — persisted board pack: no cross-request recall
-        owner_id=_owner_id, user_text=(str(vsb.get("challenge") or "") or None))   # W651 (FU-675)
+    #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the entity's board pack, of its domain
+    from agentic_core.ai import data_class as _dc1754
+    with _dc1754.by_rule([vsb.get("domain") or ""], name, concept, commercial, vsb.get("challenge")):
+        meta = await gateway.query_meta(
+            f"You are the AI CEO assembling a fresh Board Pack for the VSB '{name}'. Live data — stage: "
+            f"{operational['stage']}; generation: {operational['generation']}; domain: {operational['domain']}; "
+            f"governance: {operational['governance']}. {concept_label}: {concept[:500]}. Commercialisation: "
+            f"{commercial[:400]}.\n\nProduce a concise board pack:\n## Executive Summary\n## Strategic Position\n"
+            "## Action Priorities (this period)\n## Key Risks\n## Recommendation",
+            agent="vsb-board-pack", augment=False,   # W332 — persisted board pack: no cross-request recall
+            owner_id=_owner_id, user_text=(str(vsb.get("challenge") or "") or None))   # W651 (FU-675)
     sb = meta.get("served_by", "native")
     prov["served_by"][sb] = prov["served_by"].get(sb, 0) + 1
     prov["any_external"] = bool(meta.get("is_external"))
@@ -2600,6 +2975,8 @@ def _read_view(vsb: dict) -> dict:
     is a copy, and `status_derived_at` on it is the moment of the read."""
     v = dict(vsb)
     v["owner_stamp"] = owner_stamp_view(vsb)        # W753 (FU-1048) - given at this read, never stored
+    from agentic_core.economy.entities import NO_COMPANY_FORMED as _ncf1757
+    v["no_company_formed"] = _ncf1757               # W1757 (M19) - given at this read, never stored
     try:
         _rederive(v)
         if isinstance(v.get("living"), dict) and v["living"].get("registered") is not False:
@@ -3071,6 +3448,47 @@ def _seal_refused1205(lead: str, exc: Exception) -> HTTPException:
         "can be written." + _kept))
 
 
+def _save_after_seal1735(vsb: dict, artifact_id: str, dcs_hash: str, lead: str) -> None:
+    """W1735 (FU-1965) - SAVE A SEALED CHANGE, OR SAY ITS SEAL IS MARKED NOT SAVED. The routes seal, then save; a save
+    that raised after the seal left a sealed record of a change that was never saved, and nothing marked it. Now the
+    ledger is appended a line marking that sealed version not saved (append only: the sealed line is never removed),
+    and the route answers 503 with W1205's sentence and says the seal is marked not saved, or that the mark itself
+    could not be appended."""
+    try:
+        _rederive(vsb)
+        _save_vsb(vsb)
+        return
+    except Exception as exc:                  # noqa: BLE001 - every failure of the save is said, never a bare 500
+        from agentic_core.vbs.registry import qms
+        _ver = len(qms.dcms.registry.get(artifact_id, []))
+        try:
+            qms.dcms.mark_not_saved(artifact_id, _ver, dcs_hash, f"{type(exc).__name__}: {str(exc)[:200]}")
+            _mark = (f" Its sealed record (version {_ver} of {artifact_id}) is in the document-control ledger and is "
+                     "marked there as not saved.")
+        except Exception as _m:                # noqa: BLE001
+            _mark = (f" Its sealed record (version {_ver} of {artifact_id}) is in the document-control ledger, and it "
+                     f"could NOT be marked not saved ({type(_m).__name__}: {str(_m)[:120]}): the ledger holds a "
+                     "sealed record of a change that was not saved, and says nothing of it.")
+        raise HTTPException(status_code=503, detail=(
+            f"{lead}: it was sealed, and saving it then failed ({type(exc).__name__}: {str(exc)[:160]}). This route "
+            "saves a change only with its sealed record. Nothing was saved; send it again once the entity can be "
+            "written." + _mark)) from exc
+
+
+def _sealed_not_saved1735(vsb_id: str) -> dict:
+    """W1735 (FU-1965) - this entity's sealed versions marked not saved, as the ledger holds them."""
+    from agentic_core.vbs.registry import qms
+    try:
+        marks = qms.dcms.not_saved_marks([f"vsb_review_gates:{vsb_id}"], (f"vsb_review_decision:{vsb_id}:",))
+    except Exception as e:                    # noqa: BLE001 - an unreadable ledger is said, never read as none
+        return {"sealed_not_saved": None, "sealed_not_saved_basis": (
+            f"the document-control ledger could not be read whole ({type(e).__name__}), so whether a sealed change "
+            "of this entity was not saved is not known")}
+    return {"sealed_not_saved": marks, "sealed_not_saved_basis": (
+        "each is a version of this entity's review gates or a review decision that was sealed in the "
+        "document-control ledger and then not saved; the sealed line is kept, and a line after it marks it")}
+
+
 class ReviewGatesRequest(BaseModel):
     stages: list[str] = []
 
@@ -3092,6 +3510,7 @@ async def get_review_gates(vsb_id: str, user: dict | None = Depends(get_current_
             "stages": rg.get("stages", []), "lifecycle": _lifecycle_meta(),
             "statuses": [_gate_status(rg, s[0]) for s in _CONCEPT_TO_COMMERCIALISE_STAGES],
             "gated_count": len(rg.get("stages", [])),
+            **_sealed_not_saved1735(vsb_id),                   # W1735 (FU-1965) - the entity's ledger view
             **_gate_scope(),                                   # P3.30 (ledger v14 R3[7])
             #  W633 (FU-564) - these stages are NOT the Genesis journey's: said, so no reader takes them for one lifecycle
             "lifecycle_basis": (f"these {len(_CONCEPT_TO_COMMERCIALISE_STAGES)} stages are the entity's GOVERNANCE "
@@ -3123,8 +3542,8 @@ async def set_review_gates(vsb_id: str, req: ReviewGatesRequest, user: dict | No
         dcs_hash = await qms.control_document(f"vsb_review_gates:{vsb_id}", {"stages": rg["stages"]}, "Owner")
     except (_SU1205, OSError) as _exc1205:     # W1205 (FU-1845) - refused and said, nothing saved
         raise _seal_refused1205("The review gates were NOT changed", _exc1205) from _exc1205
-    _rederive(vsb)   # W614 — the gates changed, so the status read from them is derived again
-    _save_vsb(vsb)
+    #  W614 — the gates changed, so the status read from them is derived again; W1735 - saved, or the seal marked
+    _save_after_seal1735(vsb, f"vsb_review_gates:{vsb_id}", dcs_hash, "The review gates were NOT changed")
     try:
         biobus.fire_signal("cognitive", "vsb.review_gates", f"{vsb.get('name')}: {len(rg['stages'])} gated", 0.5)
     except Exception:
@@ -3179,8 +3598,8 @@ async def decide_review_gate(vsb_id: str, stage: str, req: GateDecisionRequest, 
                                               "unidentified-caller")
     except (_SU1205, OSError) as _exc1205:     # W1205 (FU-1845) - refused and said, nothing saved
         raise _seal_refused1205("The review decision was NOT recorded", _exc1205) from _exc1205
-    _rederive(vsb)   # W614 — a decision moves the gate, so the status read from it is derived again
-    _save_vsb(vsb)
+    #  W614 — a decision moves the gate, so the status read from it is derived again; W1735 - saved, or the seal marked
+    _save_after_seal1735(vsb, f"vsb_review_decision:{vsb_id}:{stage}", dcs_hash, "The review decision was NOT recorded")
     return {"vsb_id": vsb_id, **_gate_status(rg, stage), "dcs_hash": dcs_hash,
             "entity_status": vsb.get("status"), "entity_status_basis": vsb.get("status_basis")}
 
@@ -3245,6 +3664,129 @@ async def get_vsb_genome(vsb_id: str, user: dict | None = Depends(get_current_us
         "epigenetic_traits": vsb.get("epigenetic_traits", {}),
         "generation": vsb.get("generation", 0),
     }
+
+
+#  W1714 (FU-1859, P4.2; the Owner's ruling of 2026-11-22) - A FOUNDER INSTRUCTS THEIR OWN ENTITY'S CHIEF. The board
+#  router is the administrator's (require_admin); this route is the entity's own: the entity is read through
+#  _require_vsb_access (404, never 403, for an entity the caller may not see), the record's owner is the entity's
+#  owner_id and instructed_by the signed-in person. The request names no owner and no scope (STRICT: either answers
+#  422), and scope "workstation" is not an entity (404). The cascade to the AI CEO runs only because the founder asked
+#  in this call (decision 16): nothing starts later on its own.
+class EntityChiefInstruction(BaseModel):
+    model_config = {"extra": "forbid"}
+    instruction: str
+    cascade_to_ceo: bool = True
+
+
+def _caller_named(user) -> str:
+    """W1714 - who acted: the signed-in person, or the configured single-user owner with sign-in off."""
+    from agentic_core.auth.core import auth_enabled
+    from agentic_core.config import single_user_owner
+    if auth_enabled() and isinstance(user, dict) and user.get("username"):
+        return str(user["username"])
+    return str(single_user_owner()["owner_id"])
+
+
+@router.post("/{vsb_id}/chief/instruct")
+async def instruct_entity_chief(vsb_id: str, req: EntityChiefInstruction,
+                                user: dict | None = Depends(get_current_user)):
+    user = user if isinstance(user, dict) else None          # W1714 - the signed-in person, read as such
+    if vsb_id == "workstation":                              # the platform's scope is the apex route's, not an entity
+        raise HTTPException(status_code=404, detail=f"VSB {vsb_id} not found.")
+    vsb = _require_vsb_access(vsb_id, user)
+    from agentic_core.api import board as _board1714
+    from agentic_core.config import single_user_owner
+    owner = str(vsb.get("owner_id") or single_user_owner()["owner_id"])
+    by = _caller_named(user)
+    ask = _board1714.ChiefInstruction(instruction=req.instruction, owner=owner, cascade_to_ceo=req.cascade_to_ceo,
+                                      scope=vsb_id)
+    return await _board1714.instruct_chief(ask, user, entity=vsb, stamp={
+        "owner": owner,
+        "owner_source": ("the entity record's owner (the entity's own route takes no owner from the request)"
+                         if vsb.get("owner_id") else
+                         "the configured single-user owner (the entity record names no owner)"),
+        "owner_as_requested": None,
+        "instructed_by": by,
+        "instructed_by_source": ("the signed-in person who sent this instruction" if user is not None and
+                                 by == str(user.get("username")) else
+                                 "the configured single-user owner (sign-in is off)"),
+        "instruction_source": "supplied directly by the entity's founder, through the entity's own route"})
+
+
+#  W1715 (FU-1860, P4.2) - A FOUNDER READS THEIR OWN ENTITY'S BOARD AND ITS OWN WORK-BUDGET FIGURE. Both read the
+#  entity through _require_vsb_access (another person's entity answers as an id that names none). The apex reads
+#  (GET /api/v1/board/status) stay the administrator's.
+@router.get("/{vsb_id}/board")
+async def get_entity_board(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    user = user if isinstance(user, dict) else None
+    vsb = _require_vsb_access(vsb_id, user)
+    from agentic_core.api.board import entity_board
+    eb = entity_board(vsb, vsb_id)
+    if eb is None:
+        raise HTTPException(status_code=404, detail=f"No board found for VSB {vsb_id}.")
+    return {**eb, "live_left_out": (
+        "the platform's live immune snapshot is the platform's, not this entity's, so it is left out of the "
+        "founder's read; the administrator's Board read carries it")}
+
+
+@router.get("/{vsb_id}/work-budget")
+async def get_entity_work_budget(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    user = user if isinstance(user, dict) else None
+    vsb = _require_vsb_access(vsb_id, user)
+    from agentic_core.config import single_user_owner
+    from agentic_core.molecular import work_budget as _wb1715
+    st = _wb1715.entity_state(str(vsb.get("owner_id") or single_user_owner()["owner_id"]), vsb_id)
+    return {**st, "vsb_id": vsb_id,
+            "levels": [{**r, "platform_wide": r.get("level") == "platform"} for r in st.get("levels") or []],
+            **_wb1715.entity_gate(),          # W1765 - enforced, and its note, computed on this read
+            "platform_wide": {
+                "figures": ["the platform level: the seconds every person's runs spent this window",
+                            "the count of owners measured this window, which divides the capacity into each "
+                            "owner's share (named in capacity_basis)"],
+                "basis": ("declared platform-wide, as W1694 declares platform totals: each is a sum or a count over "
+                          "every person's runs, which names no one, and the least headroom on this entity's chain "
+                          "is read against it; no other owner's or entity's own figure is in this answer")}}
+
+
+class TendingRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+    auto_economy: bool | None = None
+    auto_compliance: bool | None = None
+
+
+#  W1715 (FU-1971, P4.1) - THE FOUNDER DECIDES WHETHER THEIR ENTITY IS TENDED. Here, beside the Board read (an
+#  entity-scoped route through _require_vsb_access), and not in api/economy.py beside the life-cycle route, because
+#  that file is another round's and this one is entity-scoped like the reads beside it. The owner, or an
+#  administrator, sets auto_economy on the entity's living-roster record (living_vsbs.set_tending: the roster's own
+#  lock, a strict read). Turning auto_compliance off answers 409 with the section 11 sentence and writes nothing. No
+#  organism lever is read for writing or changed.
+@router.post("/{vsb_id}/tending")
+async def set_entity_tending(vsb_id: str, req: TendingRequest, user: dict | None = Depends(get_current_user)):
+    user = user if isinstance(user, dict) else None
+    _require_vsb_access(vsb_id, user)
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.economy import living_vsbs as _lv1715
+    if req.auto_compliance is False:
+        raise HTTPException(status_code=409, detail=_lv1715.RESCREEN_NOT_OPTIONAL)
+    if req.auto_economy is None:
+        raise HTTPException(status_code=422, detail=(
+            "Nothing to set: name auto_economy (true or false). auto_compliance is not a choice: "
+            + _lv1715.RESCREEN_NOT_OPTIONAL))
+    try:
+        res = _lv1715.set_tending(vsb_id, req.auto_economy, by=_caller_named(user))
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=(
+            f"The living roster could not be read whole ({e}), so the tending flag was NOT changed and the roster was "
+            "not written.")) from e
+    except OSError as e:          # review 1 - the roster's write failed: atomic_write_json leaves it as it was
+        raise HTTPException(status_code=503, detail=(
+            f"The living roster could not be written ({type(e).__name__}), so the tending flag was NOT changed: the "
+            "roster is as it was.")) from e
+    if res["refused"]:
+        raise HTTPException(status_code=409, detail=res["basis"])
+    return {"vsb_id": vsb_id, "changed": True, "flags": res["flags"], "basis": res["basis"],
+            "rescreen": "the section 11 re-screen reads no entity flag: " + _lv1715.RESCREEN_NOT_OPTIONAL.split(
+                " Nothing")[0]}
 
 
 def enrich_vsb_entity(entity: dict, *, owner_id: str = "default", problem: str = "",
@@ -3438,6 +3980,7 @@ async def spawn_vsb(req: SpawnRequest, user: dict | None = Depends(get_current_u
     The cognitive cascade, MJM, GaaS gate, and genome encoding happen
     before the AI synthesis cascade begins.
     """
+    #  W1744 (M18) - retired: if this route is ever restored, the reserved screen (refuse_at_door) comes first
     if SPAWN_ROUTE_RETIRED:            # read at call time, and before the stream: a 410 after status 200 is lost
         raise HTTPException(status_code=410, detail=SPAWN_ROUTE_RETIRED_REASON)
     # §17.5 user isolation — with auth enabled the owner is ALWAYS the authenticated user
@@ -3604,8 +4147,11 @@ async def spawn_vsb(req: SpawnRequest, user: dict | None = Depends(get_current_u
         try:
             # §17.5 invariant 1 (W343, FU-276) — the caller's identity reaches the memory layer, or what they asked for is stored where even they cannot recall it.
             _owner_id = user.get("username") if isinstance(user, dict) else None
-            _cm = await gateway.query_meta(ceo_prompt, agent="vsb_ceo", augment=False, owner_id=_owner_id,   # W332 — no cross-request recall
-                                           user_text=(req.challenge or None))   # W651 (FU-675)
+            #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the entity being spawned, of the domain it names
+            from agentic_core.ai import data_class as _dc1754
+            with _dc1754.by_rule([req.domain], ceo_prompt):
+                _cm = await gateway.query_meta(ceo_prompt, agent="vsb_ceo", augment=False, owner_id=_owner_id,   # W332 — no cross-request recall
+                                               user_text=(req.challenge or None))   # W651 (FU-675)
             _csb = _cm.get("served_by", "native")
             _spawn_prov["served_by"][_csb] = 1
             _spawn_prov["served_by_agent"] = {"vsb_ceo": _csb}
@@ -3928,7 +4474,7 @@ async def run_repo_cascade(vsb_id: str, req: RepoCascadeRequest, user: dict | No
         stored = json.loads(casc_path.read_text(encoding="utf-8"))
     except Exception:
         stored = {}
-    from agentic_core.api.swarm import CascadeRequest, cascade_orchestration, _AGENTS
+    from agentic_core.api.swarm import CascadeRequest, cascade_orchestration, _AGENTS, cascade_for as _for1752
     # §13 (W319) — the STORED cascade configuration is genuinely EXECUTED, not discarded: the
     # entity's own swarm design (its specialist C-Suite + CoE specialisms from cascades.json)
     # shapes the org cascade that re-runs — 'reconfigurable, re-runnable' is true on the re-run leg.
@@ -3938,12 +4484,13 @@ async def run_repo_cascade(vsb_id: str, req: RepoCascadeRequest, user: dict | No
     #  W628 (FU-520) - the founder's problem travels with the run (the W434 lesson): the default mission named
     #  only the enterprise, so 23 floor calls reasoned about a sentence and not about bees
     _problem = str(vsb.get("challenge") or vsb.get("problem") or "").strip()
-    run = await cascade_orchestration(CascadeRequest(
-        mission=req.mission or (f"Operate and advance {vsb.get('name')} per its living plan"
-                                + (f" — for the problem it was founded on: {_problem[:400]}" if _problem else "")),
-        domain=vsb.get("domain", "enterprise"),
-        csuite_roles=_csuite, coe_specialisms=_coe,
-        scope=vsb_id, objective_id=req.objective_id))
+    with _for1752(user):          # W1752 (FU-2044) - the ledger's event is the signed-in person's
+        run = await cascade_orchestration(CascadeRequest(
+            mission=req.mission or (f"Operate and advance {vsb.get('name')} per its living plan"
+                                    + (f" — for the problem it was founded on: {_problem[:400]}" if _problem else "")),
+            domain=vsb.get("domain", "enterprise"),
+            csuite_roles=_csuite, coe_specialisms=_coe,
+            scope=vsb_id, objective_id=req.objective_id))
     summary = {**_reply_evidence((run.get('ai_provenance') or {}).get('served_by')), 
         "run_id": run.get("run_id"), "mission": run.get("mission"),
         "stored_config_applied": {"csuite_roles": _csuite, "coe_specialisms": _coe,
@@ -3985,6 +4532,10 @@ async def evolve_vsb(vsb_id: str, req: EvolveRequest, user: dict | None = Depend
     """
     vsb = _require_vsb_access(vsb_id, user)
     _refuse_gated(vsb, "evolve")   # W452 — Mode 3 gates gate
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this entity's evolution", "vsb_evolve", ("the trigger", req.trigger),
+                           ("the context", req.context))
 
     # §8 (W310) — the genome is EXPRESSED here: the entity's genome spec, epigenetic traits and
     # previously-APPLIED mutations genuinely shape the next evolution (a real read, not decoration).
@@ -4022,8 +4573,11 @@ async def evolve_vsb(vsb_id: str, req: EvolveRequest, user: dict | None = Depend
     # this output drives PERSISTED mutations, so it must carry no cross-request recall.
     # §17.5 invariant 1 (W343, FU-276) — the caller's identity reaches the memory layer, or what they asked for is stored where even they cannot recall it.
     _owner_id = user.get("username") if isinstance(user, dict) else None
-    _vr = await gateway.query_meta(prompt, agent=f"vsb_evolution_{vsb_id}", augment=False, owner_id=_owner_id,
-                                   user_text=(req.context or None))   # W651 (FU-675) - only the context is typed here
+    #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the entity's evolution, of its domain
+    from agentic_core.ai import data_class as _dc1754
+    with _dc1754.by_rule([vsb.get("domain") or ""], prompt):
+        _vr = await gateway.query_meta(prompt, agent=f"vsb_evolution_{vsb_id}", augment=False, owner_id=_owner_id,
+                                       user_text=(req.context or None))   # W651 (FU-675) - only the context is typed here
     raw = _vr.get("output", "")
     _evo_served, _evo_ext = _vr.get("served_by"), bool(_vr.get("is_external"))
     proposals = []

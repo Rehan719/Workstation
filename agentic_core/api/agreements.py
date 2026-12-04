@@ -50,11 +50,49 @@ NOT_KEPT = ("Nothing is kept here before sign-in: an agreement record holds its 
 NO_PERSON = "No signed-in person is on this call, so nothing was kept."
 NOT_CHECKED = "This platform did not check it against any register or document."
 AUTHORITY_NOT_VERIFIED = "This platform did not verify this authority; it is recorded as stated, by the person named."
-LAW_NOT_READ = ("Which formalities the law requires is not stated here: the rules on execution have not been read at "
-                "their publisher, so the formalities are the ones the person entered.")
+#  W1812 (P5.18 clause 8) - THE LAW BASIS OF AN EXECUTION NAMES ITS ROWS. It said the rules on execution had not been
+#  read, though three rows of the register were read at their publishers on 2026-11-20. It is built from those rows when
+#  it is said: each row's name, page and read date, what each did not read, and a row that is missing, not current or
+#  read more than the register's review period ago is said so. No formality is decided for anyone: the formalities
+#  shown are the ones the person entered.
+EXECUTION_ROWS = ("companies-act-2006-s44", "lpmpa-1989-s1", "hmlr-practice-guide-8")
+
+
+def law_basis() -> str:
+    """W1812 - which formalities the law requires is not decided here; the rows on execution this platform read, from
+    the register when asked, with what each did not read."""
+    got = _register_rows(EXECUTION_ROWS)
+    if not got["rows"]:
+        return ("Which formalities the law requires is not decided here for anyone: " + got.get("said", "")
+                + " The formalities shown are the ones the person entered.")
+    parts = []
+    for r in got["rows"]:
+        if "page" not in r:
+            parts.append(f"{r['id']}: {r.get('said')}")
+            continue
+        name = (r.get("names") or [r["id"]])[0]
+        said = f"{name} ({r.get('page')}, read {r.get('read_on')}"
+        if r.get("stands") != "current":
+            said += f", held by the register as {r.get('stands')}"
+        if not r.get("recently_checked"):
+            said += ", NOT RECENTLY CHECKED: " + str(r.get("checked_basis") or "not read within the review period")
+        said += f"; not read: {r.get('not_read') or 'nothing is listed as not read'})"
+        parts.append(said)
+    return ("Which formalities the law requires is not decided here for anyone. This platform read the rules on "
+            "execution at their publishers, not a qualified person: " + "; ".join(parts) + ". The formalities shown "
+            "are the ones the person entered, and none is said to be enough or to be needed.")
 NOT_AN_ENTITY = ("{id} is an entity of this platform. An entity here is a record on this platform, not a person in "
                  "law: it has no incorporation, its form is a template for a profit split, and it is never a party to "
                  "an agreement with an outside party. Enter the party as the person or registered body it is.")
+#  W1751 (FU-1973, P5.18) - WHAT A RECORD CONCERNS. An agreement or an asset may name one of its maker's own entities of
+#  this platform as what it concerns (concerns_entity): a note of which of the person's enterprises the record is about,
+#  never a party (NOT_AN_ENTITY is unchanged: an entity is still refused as a party, owner or possessor) and binding no
+#  one. The id is read through W1075's entity_for_caller for the caller, so another person's entity and an id that names
+#  none are refused with the same sentence; an administrator may name any entity, as they reach every one.
+CONCERNS_NOT_FOUND = ("No entity {id} of yours was found, so nothing was kept. What an agreement or an asset concerns "
+                      "is one of your own entities of this platform, named by its id.")
+CONCERNS_BASIS = ("The entity of this platform the record concerns, as its maker named it: a note of which of their "
+                  "enterprises it is about. It is not a party, binds no one and is not a person in law.")
 SERVICE_CONTRACTS_ARE = ("Service contracts between two entities of this platform, priced in virtual units (WST): records "
                          "of this platform's own economy, not agreements with an outside party, and never listed as "
                          "one. Neither side of one is a person in law.")
@@ -224,6 +262,32 @@ def _entity_named(value: Optional[str], user) -> bool:
         return False
 
 
+def concerns_entity(value, user) -> Optional[str]:
+    """W1751 (FU-1973) - the entity id an agreement or an asset concerns, read for this caller, or None when none was
+    named. An id that is not one of the caller's entities (another person's, or one that names none) is refused 404 with
+    one sentence for both (entity_for_caller's one answer)."""
+    if value is None:
+        return None
+    v = str(value).strip()
+    if not v:
+        return None
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,120}", v):
+        raise HTTPException(status_code=404, detail=CONCERNS_NOT_FOUND.format(id=f"'{v[:120]}'"))
+    from agentic_core.api.vsb import entity_for_caller
+    if not isinstance(entity_for_caller(v, user), dict):
+        raise HTTPException(status_code=404, detail=CONCERNS_NOT_FOUND.format(id=f"'{v}'"))
+    return v
+
+
+concerns_entity_of = concerns_entity      # a name the list routes' own `concerns_entity` parameter does not hide
+
+
+def concerns_said(rec: dict) -> dict:
+    """W1751 - a record's concerns_entity as an answer gives it: the id and what it is, or None and nothing more."""
+    v = rec.get("concerns_entity")
+    return {"concerns_entity": v, **({"concerns_basis": CONCERNS_BASIS} if v else {})}
+
+
 def _public_party(p: dict) -> dict:
     out = {k: p.get(k) for k in ("id", "kind", "name", "registered_on", "registered_number", "read_from", "read_on",
                                  "entered_by", "entered_at")}
@@ -278,6 +342,7 @@ class AgreementRequest(_Asked):
     title: str = ""
     text: str = ""
     parties: List[Any] = []
+    concerns_entity: Optional[str] = None   # W1751 (FU-1973) - one of the maker's own entities, never a party
 
 
 class TextChange(_Asked):
@@ -400,7 +465,7 @@ def _facts(a: dict) -> List[dict]:
          "ended_approvals": a.get("approvals_ended") or []},
         {"state": "executed", "recorded": ex is not None,
          **({**ex, "of_current_text": ex.get("hash") == cur.get("hash"), "formalities_the_law_requires": None,
-             "law_basis": LAW_NOT_READ} if ex else {"said": "No execution is recorded."})},
+             "law_basis": law_basis()} if ex else {"said": "No execution is recorded."})},
         {"state": "in_force", "recorded": inf is not None, **(inf or {"said": "That it is in force is not recorded."})},
         {"state": "ended", "recorded": end is not None, **(end or {"said": "No end is recorded."})},
     ]
@@ -423,13 +488,14 @@ def _summary(a: dict, parties: Optional[list]) -> dict:
     cur = _current(a)
     return {"id": a.get("id"), "title": a.get("title"), "version": cur.get("version"), "hash": cur.get("hash"),
             "parties": [{"role": p["role"], "name": (p["party"] or {}).get("name")} for p in _parties_of(a, parties)],
+            **concerns_said(a),           # W1751 (FU-1973)
             "facts": [{k: f.get(k) for k in ("state", "recorded", "by", "at", "entered_by", "entered_at")
                        if f.get(k) is not None} for f in _facts(a)]}
 
 
 def _whole(a: dict, parties: Optional[list]) -> dict:
     return {"id": a.get("id"), "title": a.get("title"), "owner": a.get("owner"),
-            "parties": _parties_of(a, parties),
+            "parties": _parties_of(a, parties), **concerns_said(a),      # W1751 (FU-1973)
             "versions": [{k: v.get(k) for k in ("version", "hash", "by", "at", "text")} for v in a.get("versions") or []],
             "current": {k: _current(a).get(k) for k in ("version", "hash")},
             "obligations": _obligations(a), "notice": _notice(a), "text_kept": _text_kept(a), "date_basis": DATE_BASIS,
@@ -462,6 +528,7 @@ async def draft_agreement(req: AgreementRequest, user: dict | None = Depends(get
     """Clause 2: an agreement record, drafted: its text as version 1 with its hash, and its parties by party record."""
     who = _person(user)
     _only(req, "An agreement is drafted with its title, its text and its parties;")
+    concerns = concerns_entity(req.concerns_entity, user)       # W1751 (FU-1973) - before anything is kept
     title = _text(req.title, "The agreement's title", "title")
     text = _text(req.text, "The agreement's text", "text")
     if not isinstance(req.parties, list) or len(req.parties) < 2:
@@ -490,21 +557,25 @@ async def draft_agreement(req: AgreementRequest, user: dict | None = Depends(get
     a = {"id": f"agr-{uuid.uuid4().hex[:10]}", "owner": who, "title": title, "parties": named,
          "versions": [{"version": 1, "hash": h, "text": text, "by": who, "at": at}],
          "drafted": {"by": who, "at": at, "version": 1, "hash": h},
-         "reviews": [], "approval": None, "approvals_ended": [], "executed": None, "in_force": None, "ended": None}
+         "reviews": [], "approval": None, "approvals_ended": [], "executed": None, "in_force": None, "ended": None,
+         **({"concerns_entity": concerns} if concerns else {})}
     _mutate(AGREEMENTS, lambda rows: rows.append(a))
     return _whole(a, list(mine.values()))
 
 
 @router.get("")
-async def list_agreements(user: dict | None = Depends(get_current_user)):
+async def list_agreements(concerns_entity: Optional[str] = None, user: dict | None = Depends(get_current_user)):
     """This person's agreement records (an administrator: every one), each with its six facts apart; the internal
-    service contracts in virtual units listed apart, never as agreements."""
+    service contracts in virtual units listed apart, never as agreements. W1751 - `concerns_entity` lists only the
+    records that concern that entity of the caller's (another person's, or none, is refused as at the draft)."""
     contracts = _service_contracts(user)
     if not auth_enabled():
         return {"agreements": [], "kept": False, "not_kept_because": NOT_KEPT,
                 "internal_service_contracts": contracts, "not_legal_advice": NOT_LEGAL_ADVICE}
     parties = _read(PARTIES)
-    rows = [_summary(a, parties) for a in _read(AGREEMENTS) if _reaches(user, a)]
+    _about = concerns_entity_of(concerns_entity, user) if concerns_entity else None
+    rows = [_summary(a, parties) for a in _read(AGREEMENTS) if _reaches(user, a)
+            and (_about is None or a.get("concerns_entity") == _about)]
     return {"agreements": rows[::-1], "kept": True, "total": len(rows), "internal_service_contracts": contracts,
             "not_legal_advice": NOT_LEGAL_ADVICE}
 
@@ -630,7 +701,7 @@ async def executed(aid: str, req: ExecutionRequest, user: dict | None = Depends(
     if not met or len(met) > 20:
         raise HTTPException(status_code=400, detail=(
             "An execution says which formalities were met, as the person states them (one to twenty), so nothing "
-            f"was recorded. {LAW_NOT_READ}"))
+            f"was recorded. {law_basis()}"))
 
     def _record(a, who):
         _not_after_end(a, "an execution")

@@ -460,7 +460,7 @@ REVIEWER_REFUSAL = ("A reviewer's account may not {what}: it is for trying the p
                     "was changed.")
 REVIEWER_REFUSED = (
     ("move money, real or virtual (a payment, a payout, an allocation from the Capital Fund, a transfer, a settlement, "
-     "a purchase, a contribution, or a metabolic cycle, which pays into the shared Capital Fund)", (
+     "a purchase, a contribution, a pay run, or a metabolic cycle, which pays into the shared Capital Fund)", (
         ("POST", "/api/v310/payments/create-session"),
         ("POST", "/api/v310/payments/payout"),
         ("POST", "/api/v1/economy/owner-payments/payout"),
@@ -477,6 +477,20 @@ REVIEWER_REFUSED = (
         #  (probed: a reviewer's cycle of 100,000 WST raised the fund by 12,000), and its answer named every person's
         #  projects and entities, read as venture candidates for no one (the P5.1 row part 2 registers)
         ("POST", "/api/v1/economy/cycle"),
+        #  M11 base fix (W1672's rule on W1801's routes) - a pay run posts an entity's reserve to its expense account
+        #  (virtual WST). Composing one files a hold at Change Control for the Owner's decision, and a release posts its
+        #  lines: both are moving money, refused to a reviewer as the fund's allocate and reverse are. H26 still opens
+        #  the seats and the runs to a reviewer's review account to read; the Owner's own review accounts (role user)
+        #  keep composing, and every run still waits for an administrator's decision at Change Control
+        ("POST", "/api/v1/people/{vsb_id}/pay-runs"),
+        ("POST", "/api/v1/people/{vsb_id}/pay-runs/{run_id}/release"),
+        #  W1803 - a reversal posts a contra entry to an entity's books (virtual WST): moving money too
+        ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse"),
+        #  W1804 - an invoice is a bill between two entities, and its settlement a transfer between them (virtual WST)
+        ("POST", "/api/v1/economy/invoices"),
+        ("PUT", "/api/v1/economy/invoices/{invoice_id}"),        # a draft bill's lines changed
+        ("POST", "/api/v1/economy/invoices/{invoice_id}/approve"),
+        ("POST", "/api/v1/economy/invoices/{invoice_id}/settle"),
     )),
     ("change the platform's settings or switches", (
         ("POST", "/api/v1/organism/config/update"),
@@ -584,8 +598,55 @@ CHILD_ACCESS_ENDED = ("Access ended: this is a made-up child's review account, a
                       "an active adult review account (its access was revoked, or it was removed or changed), so the "
                       "child's access ended with it. Nothing else was changed: the Owner makes a guardian and a child "
                       "again with the command on the machine.")
-CHILD_VIEW_TO_COME = ("The child's own view is still to come (rounds W1958-W1959 build it): this account is shown the "
-                      "platform's ordinary pages with the held features on, not yet a child's screens.")
+#  W1958 (P6.19; 2026-11-29, the dated move of W1950's "still to come") - the child's own view is built
+CHILD_VIEW = ("Child mode: this account sees the child's own screens in place of the adult app (W1958): the five "
+              "children's tools, the learning features labelled as made by a computer, and tell someone on every page.")
+CHILD_CONSENT_WITHDRAWN = ("Access ended: the guardian withdrew consent for this made-up child's review account, and its "
+                           "records were erased.")
+#  W1958 - CHILD MODE AT THE FLOOR: a child account reaches only its own screens and its own sign-in's routes. Every
+#  route that asks who is calling passes the caller dependency, so a child is refused (403) everywhere else, and no
+#  route where an adult it does not know could reach it (a board, an event, a message, peer questions) answers it.
+CHILD_MODE_PREFIXES = ("/api/v1/child-mode/", "/api/v1/qep/children/")
+CHILD_MODE_CALLS = (("GET", "/api/v1/auth/me"), ("POST", "/api/v1/auth/sign-out-everywhere"))
+CHILD_MODE_ONLY = ("This is a child's account in child mode: it reaches only the child's own screens, so this part of "
+                   "the platform is closed to it.")
+
+
+def is_child_account(user) -> bool:
+    """W1958 - an account carrying child mode or a child record (whatever else it carries)."""
+    return isinstance(user, dict) and (user.get("review_mode") == "child" or "child" in user)
+
+
+#  M36 (W1814, W1815) - under the children's prefix, the routes a teacher runs for a circle or writes for a child are
+#  never a child account's: the children's circle (a circle is a contact surface; test_w1958's census) and the
+#  teacher's written feedback (the companion's rules, read with the grown-up, stay the child's)
+import re as _re1814                                              # noqa: E402
+
+CHILD_MODE_NEVER = _re1814.compile(r"^/api/v1/qep/children/(?:circle(?:/|$)|companion/[^/]+/feedback/?$)")
+
+
+def child_may_call(method: str, path: str) -> bool:
+    """W1958 - whether a child account may call this route: its own screens, /me and ending its own sign-ins."""
+    p = str(path or "")
+    if CHILD_MODE_NEVER.match(p):
+        return False
+    return p.startswith(CHILD_MODE_PREFIXES) or (str(method or "").upper(), p) in CHILD_MODE_CALLS
+
+
+def _refuse_outside_child_mode(user, request) -> None:
+    if request is None or not is_child_account(user):
+        return
+    if not child_may_call(getattr(request, "method", ""), getattr(getattr(request, "url", None), "path", "")):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=CHILD_MODE_ONLY)
+
+
+def _signup_1958(acct) -> list:
+    """W1958 - the guardian's sign-up notice of each feature, for /me (none when the consent store cannot be read)."""
+    try:
+        from agentic_core.auth import child_accounts as _ca1958
+        return _ca1958.signup_notice(acct)
+    except Exception:                       # noqa: BLE001 - /me answers; the guardian's page says the store's state
+        return []
 
 
 def guardian_refusal(acct, get=None) -> str | None:
@@ -602,6 +663,9 @@ def guardian_refusal(acct, get=None) -> str | None:
     if (not isinstance(g, dict) or not isinstance(g_id, str) or not g_id or g.get("user_id") != g_id
             or access_revoked(g) or g.get("review_mode") != "adult" or _review_kind_of(g) is None):
         return CHILD_ACCESS_ENDED
+    from agentic_core.auth import child_accounts as _ca1958
+    if _ca1958.withdrawn(acct.get("user_id")):     # W1958 - withdrawal ends the child's access (and erased its records)
+        return CHILD_CONSENT_WITHDRAWN
     return None
 
 
@@ -685,12 +749,12 @@ def review_said(user) -> dict | None:
     acct = users.get(user["username"]) or {}
     if acct.get("review_mode") == "child":
         c = acct.get("child") if isinstance(acct.get("child"), dict) else {}
-        return {"kind": kind, "mode": "child", "band": BAND, "child_view": CHILD_VIEW_TO_COME,
+        return {"kind": kind, "mode": "child", "band": BAND, "child_view": CHILD_VIEW,    # W1958 - built
                 "child": {"display_name": c.get("display_name"), "age_band": c.get("age_band"),
                           "guardian": c.get("guardian")},
                 "said": (f"Child mode: a made-up child's review account ({c.get('display_name')}, age band "
                          f"{c.get('age_band')}), with {c.get('guardian')} as its guardian. Every feature built and held "
-                         f"from the public is on for it; nothing is released. {CHILD_VIEW_TO_COME}")}
+                         f"from the public is on for it; nothing is released. {CHILD_VIEW}")}
     notices = []
     for name, a in sorted(users.items()):
         c = a.get("child") if isinstance(a, dict) and isinstance(a.get("child"), dict) else None
@@ -700,7 +764,8 @@ def review_said(user) -> dict | None:
                             "consent_at": at,
                             "said": (f"A child account, {c.get('display_name')} (a made-up child, age band "
                                      f"{c.get('age_band')}), was made with this account as its guardian on {at[:10]}; "
-                                     f"the guardian's consent is recorded.")})
+                                     f"the guardian's consent is recorded."),
+                            "signup": _signup_1958(a)})         # W1958 - what the guardian was told of each feature
     return {"kind": kind, "mode": "adult", "band": BAND, "guardian_notices": notices,
             "said": ("An adult learner's review account: every feature built and held from the public is on for it "
                      "as an adult learner would see it; nothing is released.")}
@@ -794,6 +859,7 @@ async def get_current_user(token: Optional[str] = Depends(_oauth2_scheme), reque
             raise _ended(_why1950)
         _refuse_a_write_by_a_reader(user, request)
         _refuse_what_a_reviewer_may_not(user, request)     # W1672
+        _refuse_outside_child_mode(user, request)          # W1958 - a child reaches only its own screens
         return user
 
     payload = _decode_token(token)
@@ -815,6 +881,7 @@ async def get_current_user(token: Optional[str] = Depends(_oauth2_scheme), reque
 
     _refuse_a_write_by_a_reader(user, request)
     _refuse_what_a_reviewer_may_not(user, request)         # W1672 - what no tester is given
+    _refuse_outside_child_mode(user, request)              # W1958 - a child reaches only its own screens
     return user
 
 

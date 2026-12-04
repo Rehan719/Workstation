@@ -1,0 +1,276 @@
+{
+ "schema": "workstation.price_catalogue/1",
+ "about": "The platform's price catalogue (W1781, P5.2): every price figure and mode the platform reads, by version, each version pinned by its digest. It charges nothing: GBP figures are integer pence shown and never charged while the Owner's real-money switch is off, and WST is virtual. It is a tracked file with no runtime writer; a new version is a new entry in a round, and a version in force is never edited.",
+ "currency": {
+  "code": "GBP",
+  "minor_unit": "penny",
+  "exponent": 2,
+  "others": "refused"
+ },
+ "free_always": {
+  "qep": true,
+  "domains": "FROM agentic_core.taxonomy.DOMAINS",
+  "basis": "QEP and every Domain are free always (P5.16, the Owner's ruling of 2026-10-12); the Domains are read from the taxonomy at load, never typed here"
+ },
+ "not_for_sale": "FROM agentic_core.economy.not_for_sale.EXCLUSIONS",
+ "conditions_before_any_charge": {
+  "generation": "FROM agentic_core.economy.generation_price.CONDITIONS",
+  "gates": [
+   "a named reviewer's pass on what is generated",
+   "a solicitor's view on consumer status and subscription duties",
+   "an accountant's view on VAT and the books",
+   "a scholar's view on the fee's form",
+   "the Owner's real-money switch, last"
+  ],
+  "gates_ruled": {
+   "on": "2026-11-27",
+   "by": "the Owner",
+   "decision": 1
+  }
+ },
+ "unrecorded_reads_as": "v1-ruled-2026",
+ "versions": [
+  {
+   "id": "v1-ruled-2026",
+   "status": "operative",
+   "ruled_by": "the Owner",
+   "effective_from": "2026-10-12",
+   "closed_to_new_entities_from": "2026-12-04",
+   "rulings": [
+    {
+     "on": "2026-09-27",
+     "item": "P5.2",
+     "says": "a price is in WST, derived from the waterfall and never typed; a deliverable whose cost inputs are missing has no price"
+    },
+    {
+     "on": "2026-10-12",
+     "item": "P5.16 clause 3",
+     "says": "each generated entity pays 25% of its profit for updates and maintenance, taken first; a non-distributing entity and the apex pay none, and an unregistered simulation's fee is shown and never posted"
+    },
+    {
+     "on": "2026-10-13",
+     "item": "P5.16 clause 2",
+     "says": "the price of generating an entity is ninety-nine pounds, once, waived for a charitable or non-distributing entity, and nothing is charged until the conditions before any charge exist"
+    },
+    {
+     "on": "2026-11-19",
+     "item": "P5.2 (FU-1185)",
+     "says": "price = the declared cost / (1 - the prudential reserve rate - a platform margin set once, 20%)"
+    },
+    {
+     "on": "2026-11-19",
+     "item": "P5.16 (FU-1057)",
+     "says": "the platform fee is released for a made-up entity, ahead of the first walk"
+    },
+    {
+     "on": "2026-11-22",
+     "item": "P5.16",
+     "says": "the generation price, once charged, is credited against the platform's fees as they fall due, from the first, and carried forward until it is used up, with no conversion while money is virtual"
+    },
+    {
+     "on": "2026-12-04",
+     "item": "decision 4, closed to new entities",
+     "says": "closed to new entities from 2026-12-04, the day v2-free-build-flat-operate came into force for them (decision 4); it stays operative for every entity made under it or read as made under it, until its owner chooses otherwise (decision 5), and no posting made under it is repriced (ruling 2)"
+    }
+   ],
+   "generation": {
+    "mode": "once",
+    "price_pence": 9900,
+    "ruled_on": "2026-10-13",
+    "waived_for": [
+     "non_distributing"
+    ],
+    "credit": {
+     "ruled_on": "2026-11-22",
+     "rule": "credited against the platform's fees as they fall due, from the first, and carried forward until it is used up, with no conversion while money is virtual"
+    }
+   },
+   "operation": {
+    "mode": "none"
+   },
+   "entity_fee": {
+    "mode": "profit_share_taken_first",
+    "rate": "0.25",
+    "share_in_words": "a quarter",
+    "unit": "WST (virtual)",
+    "exempt": [
+     "non_distributing",
+     "apex"
+    ],
+    "unregistered": "shown, never posted",
+    "ruling": "OWNER RULING 2026-10-12 (P5.16 clause 3): each generated entity pays 25% of its profit for updates and maintenance, taken first; released for a made-up entity on 2026-11-19 (FU-1057)",
+    "memo": "platform fee (P5.16 clause 3): 25% of the cycle's profit, taken first"
+   },
+   "deliverable_pricing": {
+    "rule": "cost_over_one_less_reserve_and_margin",
+    "margin": "0.20",
+    "reserve": "FROM agentic_core.economy.metabolism.EconomicMetabolism.run_cycle reserve_rate default",
+    "unit": "WST (virtual)",
+    "ruling": "OWNER RULING 2026-11-19 (FU-1185): price = the declared cost / (1 - the prudential reserve rate - a platform margin set once, 20%)"
+   },
+   "tax": {
+    "vat": "not_determined",
+    "reason": "no VAT figure is computed or shown until an accountant's view on VAT and the books is held (the third gate before any charge)"
+   },
+   "digest": "sha256:9df3c5e4fd3315078c345cb92ffa1e01dac4d204a9a0c458313b56d0a5bbaa46"
+  },
+  {
+   "id": "v2-free-build-flat-operate",
+   "status": "operative",
+   "ruled_by": "the Owner",
+   "provenance": "owner-ruled 2026-11-27 as the launch hypothesis",
+   "effective_from": "2026-12-04",
+   "closed_to_new_entities_from": null,
+   "rulings": [
+    {
+     "on": "2026-11-27",
+     "item": "ruling 2 (model C)",
+     "says": "free to build, flat fee to operate, the launch hypothesis: an established commercial entity would pay 12 pounds a month or 120 pounds a year from its 4th operating month; charitable, non-distributing and paused entities pay nothing; no default profit share and no default generation fee: the profit share and the generation price of v1-ruled-2026 are kept as superseded options, not deleted; no retroactive change (virtual fee postings stay as history)"
+    },
+    {
+     "on": "2026-11-27",
+     "item": "decision 1",
+     "says": "the gates before anything is charged are five: a named reviewer's pass, a solicitor's view on consumer status and subscription duties, an accountant's view on VAT and the books, a scholar's view on the fee's form, then the Owner's real-money switch, last"
+    },
+    {
+     "on": "2026-11-27",
+     "item": "decision 2",
+     "says": "P5.5 amended in words: the operating price may be shown as a hypothesis under test, not offered and not charged, to administrators only until the retest passes"
+    },
+    {
+     "on": "2026-11-27",
+     "item": "decision 3",
+     "says": "the competitors' price pages may be read: their hosts are allowed"
+    },
+    {
+     "on": "2026-11-27",
+     "item": "decision 4",
+     "says": "model C is effective for new entities on the day the round that puts it in force lands"
+    },
+    {
+     "on": "2026-11-27",
+     "item": "decision 5",
+     "says": "an existing entity keeps v1-ruled-2026 unless its owner chooses model C"
+    },
+    {
+     "on": "2026-11-27",
+     "item": "decision 6 (C8, C9)",
+     "says": "the month of establishment and the next three full UTC calendar months are free, the fourth the first billable (C8); a month can be billed if the entity was active at any moment in it, and a month paused throughout is free (C9)"
+    },
+    {
+     "on": "2026-12-04",
+     "item": "decision 4, in force",
+     "says": "effective for new entities from 2026-12-04 (decision 4): the day stated by the round that puts model C in force (W1786), the day its recommendation was accepted; an entity registered from that day under a tree carrying the round is made under this version (one stamped before keeps its stamp), an existing entity keeps v1-ruled-2026 unless its owner chooses this version (decision 5), and nothing earlier is repriced (ruling 2)"
+    }
+   ],
+   "generation": {
+    "mode": "free"
+   },
+   "operation": {
+    "mode": "flat_per_entity",
+    "offers": [
+     {
+      "id": "operate_monthly",
+      "price_pence": 1200,
+      "covers": "one calendar month (UTC)"
+     },
+     {
+      "id": "operate_yearly",
+      "price_pence": 12000,
+      "covers": "twelve billable calendar months (UTC), extended by each month paused throughout"
+     }
+    ],
+    "period": "calendar_month_utc",
+    "free_months": {
+     "month_of_establishment": "free, not counted",
+     "following_full_months": 3
+    },
+    "billable": "active_at_any_moment_in_the_month",
+    "exempt": [
+     "non_distributing",
+     "apex",
+     "unregistered",
+     "paused_throughout",
+     "retired"
+    ],
+    "ruling": "OWNER RULING 2026-11-27 (ruling 2, model C, the launch hypothesis): 12 pounds a month or 120 pounds a year from the 4th operating month; shown to administrators only, not offered and not charged"
+   },
+   "entity_fee": {
+    "mode": "none",
+    "unit": "WST (virtual)",
+    "ruling": "OWNER RULING 2026-11-27 (ruling 2): no default profit share; the profit share of v1-ruled-2026 is kept as a superseded option, not deleted"
+   },
+   "deliverable_pricing": {
+    "rule": "cost_over_one_less_reserve_and_margin",
+    "margin": "0.20",
+    "reserve": "FROM agentic_core.economy.metabolism.EconomicMetabolism.run_cycle reserve_rate default",
+    "unit": "WST (virtual)",
+    "ruling": "OWNER RULING 2026-11-19 (FU-1185): price = the declared cost / (1 - the prudential reserve rate - a platform margin set once, 20%)"
+   },
+   "allowances": {
+    "external_model_work": {
+     "per": "entity_per_calendar_month_utc",
+     "of_offer": "operate_monthly",
+     "share": "0.20",
+     "share_in_words": "a fifth",
+     "share_is": "UNRULED: the pricing wave's design figure, not a share the Owner has ruled; part of the hypothesis under test",
+     "usd_per_gbp": "1.30",
+     "usd_per_gbp_is": "ASSUMED: the assessment's rate, read at no page and not ruled by the Owner; the Owner may set one by a new version",
+     "limit_micro_usd": 3120000,
+     "counted_at": "model_prices",
+     "model_prices_digest": "sha256:326f2aa570b4a096362d9bb257bc6404b30430c41ff8a5a39ea6806e72d4e244",
+     "past_the_limit": "the entity's own AI work runs on the platform's own model until the month ends; nothing is charged",
+     "never_counted": "QEP and every Domain, free always",
+     "ruling": "ruling 2 of 2026-11-27 (model C, as the pricing wave's overview records it): AI work included up to a fair-use ceiling, then the floor, no overage bills. The limit, 20% of the monthly offer's price at an ASSUMED 1.30 US dollars to the pound, counted at the provider's prices as verified on 2026-12-04, is the pricing wave's design and part of the hypothesis under test: the Owner ruled no figure for it"
+    }
+   },
+   "tax": {
+    "vat": "not_determined",
+    "reason": "no VAT figure is computed or shown until an accountant's view on VAT and the books is held (the third gate before any charge)"
+   },
+   "digest": "sha256:c7bdef83bca28ac3e47a51599b35cd0665701b5bd38bfb3c2de72d2e8459c1be"
+  },
+  {
+   "id": "f-success-plan",
+   "status": "held",
+   "ruled_by": "not ruled: entered as held, with no figures",
+   "effective_from": null,
+   "closed_to_new_entities_from": null,
+   "held_because": "it needs verified books, a solicitor's view and a scholar's view before any figure is entered (the pricing wave's question 5, recommended held)",
+   "digest": "sha256:e981f79fc0b9eeb58e4d14e2e590794cac47f5892d7ec8def494d07a85932f48"
+  }
+ ],
+ "model_prices": {
+  "source": "provider-model-prices-verified",
+  "read_on": "2026-12-04",
+  "read_by": "the API claims check of 2026-12-04, at the external model provider's own pricing page read live (docs/SOURCES.json, its row provider-model-prices-verified): the one model whose per-token prices it confirmed, at its standard rate and in its fast mode; no other model's price is taken",
+  "confidence": "CONFIRMED",
+  "currency": "USD",
+  "unit": "micro-units of a US dollar per million tokens",
+  "classes": {
+   "standard": {
+    "described_as": "the one model whose prices the verified reading confirmed, at its standard rate",
+    "bands": [
+     {
+      "input_micro_usd": 4000000,
+      "output_micro_usd": 20000000
+     }
+    ]
+   },
+   "fast": {
+    "described_as": "the same model in its fast mode: the dearest per-token rate the verified reading lists",
+    "bands": [
+     {
+      "input_micro_usd": 8000000,
+      "output_micro_usd": 40000000
+     }
+    ]
+   }
+  },
+  "unclassed_at": "fast",
+  "unclassed_why": "the platform records no class for the model that served a call (the catalogue names classes, never a model), and the model it is set to call is not one whose price was verified, so a run is priced at the dearest per-token rate the verified reading lists: an upper bound against that reading, not a price read for the model that served",
+  "total_only_at": "output",
+  "total_only_why": "a run whose server reported one tokens total, with no split into input and output, is priced at the output rate: an upper bound",
+  "digest": "sha256:326f2aa570b4a096362d9bb257bc6404b30430c41ff8a5a39ea6806e72d4e244"
+ }
+}

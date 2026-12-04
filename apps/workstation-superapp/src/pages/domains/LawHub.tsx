@@ -1,4 +1,3 @@
-import { StartProjectCTA } from '../../components/StartProjectCTA';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, Badge, Button } from '@workstation/ui';
@@ -13,6 +12,7 @@ import ChecklistsPanel from '../../components/ChecklistsPanel';   // W1168 (P5.1
 import AgreementsPanel from '../../components/AgreementsPanel';   // W1081 (P5.18)
 import AssetsPanel from '../../components/AssetsPanel';   // W1083 (P5.19)
 import WaitingPanel from '../../components/WaitingPanel';   // W1086 (P5.18 clause 3)
+import LawKeptPanel from '../../components/LawKeptPanel';   // W1745 (M18; P4.2)
 import { DomainTool } from '../../components/DomainTool';
 import { toolsFor } from '../../lib/toolRegistry';
 import { useTab } from '../../lib/useTab';   // W1027 - the tab is in the address
@@ -28,6 +28,28 @@ const readFailure = (e: unknown) => (e instanceof ApiError || e instanceof TypeE
   : String((e as { message?: string } | null)?.message ?? e));
 
 const LAW_TABS = ['compliance', 'draft', 'research'] as const;
+//  W1818 (P5.15 clause 7, Law) - each Law form and the route its answer comes from, for the tier card
+const REVIEWED: ReadonlyArray<readonly [(typeof LAW_TABS)[number], string]> = [
+  ['compliance', '/api/v1/law/analyse'], ['draft', '/api/v1/law/generate'], ['research', '/api/v1/law/research'],
+];
+
+//  W1741 (P5.15) - THE ONE LIST OF PLACES A PERSON CAN GO, drawn the same way under every Law answer that carries one:
+//  a question routed to people (W874, W1167) and every composed answer (W1741). Each place with what it is for, for
+//  whom and the day its page was read, in the server's words (placeSaid, said once in this page's code: W1163). The
+//  caller draws the box and its id.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const HelpFromAPerson: React.FC<{ places: any[]; heading: string; tone: string }> = ({ places, heading, tone }) => (
+  <>
+    <p className={`text-[10px] font-bold ${tone}`}>{heading}</p>
+    <ul className="space-y-1">
+      {places.map((h: any) => (
+        <li key={h.link} className="text-[10px] text-slate-300"><a href={h.link} target="_blank" rel="noreferrer" className="underline text-sky-400">{h.name}</a> - {h.for_what}
+          {/* W1163 (P5.11 clause 3) - for whom, and when the page that says so was read */}
+          <span data-testid="law-routed-checked" className="block text-[9px] text-slate-500">{placeSaid(h)}</span></li>
+      ))}
+    </ul>
+  </>
+);
 
 export const LawHub: React.FC = () => {
   const T = toolsFor('/law');   // W470 — the one tool registry the front doors count from
@@ -64,13 +86,32 @@ export const LawHub: React.FC = () => {
   // composed it. Whether a model is serving now is the one status read the forms below also show. A failed read
   // is said, and nothing is claimed in its place.
   const serving = useServingStatus();
-  const [lawTools, setLawTools] = useState<{ needs_no_model?: any[]; needs_a_model?: any[]; basis?: string } | null>(null);
+  const [lawTools, setLawTools] = useState<{ needs_no_model?: any[]; needs_a_model?: any[]; basis?: string;
+    reviewer?: { agent?: string; said?: string } } | null>(null);
   const [lawToolsNote, setLawToolsNote] = useState('');
   useEffect(() => {
     let alive = true;
     apiJson('/api/v1/law/tools')   // W996 - through apiJson, as the template list
       .then(d => { if (alive) { setLawTools(d); setLawToolsNote(''); } })
       .catch(e => { if (alive) { setLawTools(null); setLawToolsNote(`What each Law tool does could not be read (${readFailure(e)}), so nothing is said about it here. Each answer still says what composed it.`); } });
+    return () => { alive = false; };
+  }, []);
+  //  W1818 (P5.15 clause 7, Law) - THE REVIEW EACH LAW FORM HAS REACHED, AND THE LAW REVIEWER. Each line is its form's
+  //  answer from GET /api/v1/review-options: the one tier function every answer passes through, and the Law reviewer
+  //  agent's calibration as the server states it. The page types no tier, label or figure, and an answer that carries
+  //  no tier is not shown as one; a failed read is said on its form's line.
+  const [tiers, setTiers] = useState<Record<string, { said?: any; error?: string }>>({});
+  useEffect(() => {
+    let alive = true;
+    REVIEWED.forEach(([tab, endpoint]) => {
+      apiJson<any>(`/api/v1/review-options?endpoint=${encodeURIComponent(endpoint)}`)
+        .then(a => {
+          if (!alive) return;
+          setTiers(t => ({ ...t, [tab]: a?.review?.label && a?.review?.basis
+            ? { said: a } : { error: 'the answer carried no tier of review' } }));
+        })
+        .catch(e => { if (alive) setTiers(t => ({ ...t, [tab]: { error: readFailure(e) } })); });
+    });
     return () => { alive = false; };
   }, []);
   //  W1166 (P5.11 clause 4) - THE URGENT ROUTES, before anything else on this page: the server's fixed list, each
@@ -105,7 +146,9 @@ export const LawHub: React.FC = () => {
         : urgentNote ? <p data-testid="law-urgent-note" className="text-[11px] font-bold text-rose-300">{urgentNote}</p> : null}
       <header className="flex flex-col @[480px]:flex-row @[480px]:justify-between @[480px]:items-end gap-6">
         <div>
-          <h1 className="text-3xl @[480px]:text-4xl @[680px]:text-6xl font-black mb-1 text-white tracking-tighter uppercase break-words">Bastion of Order</h1>
+          <h1 className="text-3xl @[480px]:text-4xl @[680px]:text-6xl font-black mb-1 text-white tracking-tighter uppercase break-words">Law</h1>
+          {/* W1742 (P5.15) - the heading says plainly what the page is */}
+          <p data-testid="law-what-this-page-is" className="text-[11px] text-slate-300 mb-1">General legal information and document tools. Not legal advice.</p>
           <div className="flex items-center gap-4">
              <p className="text-aura font-black uppercase text-[10px] tracking-[0.3em]">Law Hub • the tools that need no model come first</p>
              {/* W493 (FU-154, sweep S10.5, C4) - these read "GUIDED MODE" / "ENCOURAGING TONE" as
@@ -125,7 +168,6 @@ export const LawHub: React.FC = () => {
            </Button>
         </div>
       </header>
-      <StartProjectCTA realm="law" domain="policy" />
 
       {/* W866 (FU-1013) - WHAT THIS MACHINE DOES IN LAW, before any form. The tools that call no model come first and
           work now; the forms say, before they are filled, what their answer is when no model composes it, in the
@@ -171,10 +213,14 @@ export const LawHub: React.FC = () => {
         {/* W1168 (P5.11 clause 8) - what to gather, each list in the words of the page that gives it */}
         <ChecklistsPanel />
       </Card>
-      {/* P3.23 — the matter specialist: provenance per particular, refused authorities, unresolved checks */}
-      <Card className="p-6">
-        <MatterAssemblyPanel />
-      </Card>
+      {/* P3.23 — the matter specialist: provenance per particular, refused authorities, unresolved checks. W1742
+          (P5.18) - drawn only when the server lists it: it serves the Owner's own matter on the Owner's own install,
+          and a production deployment lists it nowhere. A list not read, or read without it, shows no clerk. */}
+      {(lawTools?.needs_no_model ?? []).some((t: any) => t?.id === 'matter') && (
+        <Card className="p-6">
+          <MatterAssemblyPanel />
+        </Card>
+      )}
 
       <Card className="p-10 space-y-10">
          <div className="flex justify-between items-center border-b border-white/5 pb-8">
@@ -193,7 +239,7 @@ export const LawHub: React.FC = () => {
             {activeTab === 'research' ? (
               <DomainTool
                 title={T['research'].title}
-                description={<>Ask a legal question. With a model serving, Workstation's <span className="text-aura">own</span> AI composes an answer under the IRAC headings (Issue · Relevant Law · Application · Conclusion) with practical steps, risks and next actions, in-house. Informational only — not legal advice.</>}
+                description={<>General information about the law on a question, the options people commonly have, and where to get help from a person. With a model serving, an AI model writes the answer; it does not apply the law to your situation or say what you should do. Not legal advice.</>}
                 endpoint="/api/v1/law/research"
                 resultKey="analysis"
                 submitLabel="Research question"
@@ -220,27 +266,22 @@ export const LawHub: React.FC = () => {
                   /* W874 (FU-1082), W1167 - a question about the person's own case, or on a subject that is
                      regulated advice, is routed to people: who they are */
                   <div data-testid="law-routed-to-people" className="p-3 rounded-xl bg-slate-950 border border-amber-500/30 space-y-1">
-                    <p className="text-[10px] font-bold text-amber-300">Help from a person</p>
-                    <ul className="space-y-1">
-                      {r.routed_to_people.map((h: any) => (
-                        <li key={h.link} className="text-[10px] text-slate-300"><a href={h.link} target="_blank" rel="noreferrer" className="underline text-sky-400">{h.name}</a> - {h.for_what}
-                          {/* W1163 (P5.11 clause 3) - for whom, and when the page that says so was read */}
-                          <span data-testid="law-routed-checked" className="block text-[9px] text-slate-500">{placeSaid(h)}</span></li>
-                      ))}
-                    </ul>
+                    <HelpFromAPerson places={r.routed_to_people} heading="Help from a person" tone="text-amber-300" />
                   </div>
-                ) : null}</>}
+                ) : null}
+                  {Array.isArray(r?.help_from_a_person) && r.help_from_a_person.length > 0 && (
+                    <div data-testid="law-research-help" className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                      <HelpFromAPerson places={r.help_from_a_person} heading="Help from a person" tone="text-slate-300" /></div>)}</>}
                 fields={[
                   { name: 'question', label: 'Legal question', type: 'textarea', placeholder: 'e.g. Can an employer enforce a 12-month non-compete clause against a junior employee?' },
                   { name: 'area_of_law', label: 'Area of law', type: 'select', options: ['general', 'contract', 'employment', 'intellectual property', 'data protection', 'dispute resolution', 'company', 'property', 'consumer'], default: 'general' },
                   { name: 'jurisdiction', label: 'Jurisdiction', type: 'text', default: 'England & Wales' },
-                  { name: 'context', label: 'Context / facts (optional)', type: 'textarea', placeholder: 'Any relevant facts or background…' },
                 ]}
               />
             ) : activeTab === 'draft' ? (
               <DomainTool
                 title={T['draft'].title}
-                description={<>Pick a template. With a model serving, Workstation's <span className="text-aura">own</span> AI drafts the full document (clause-numbered Markdown) for your parties and jurisdiction, in-house.
+                description={<>Pick a template. With a model serving, an AI model writes a first draft from the template for your parties: a starting point that a solicitor must review before anyone relies on it, signs it or sends it.
                   {(templatesHeld?.templates ?? []).length > 0 && (
                     <span className="block text-[10px] text-amber-400 mt-1" data-testid="law-templates-held">
                       Held for a qualified read: {(templatesHeld!.templates ?? []).map(t => templateNames[t] ?? t).join(', ')} - {templatesHeld!.reason}
@@ -256,7 +297,7 @@ export const LawHub: React.FC = () => {
                 resultKey="document"
                 submitLabel="Draft document"
                 fields={[
-                  { name: 'template_id', label: 'Template', type: 'select', options: (templates && templates.length > 0 ? templates : ['nda', 'employment_contract', 'service_agreement', 'partnership_deed', 'privacy_policy', 'terms_of_service', 'ip_assignment', 'et1_claim', 'cease_desist', 'data_processing_agreement']), optionLabels: templateNames, default: 'nda' },
+                  { name: 'template_id', label: 'Template', type: 'select', options: (templates && templates.length > 0 ? templates : ['nda', 'employment_contract', 'service_agreement', 'partnership_deed', 'privacy_policy', 'terms_of_service', 'ip_assignment', 'data_processing_agreement']), optionLabels: templateNames, default: 'nda' },
                   { name: 'parties', label: 'Parties (key: value per line)', type: 'keyvalue', default: 'party_a: \nparty_b: ' },
                   { name: 'custom_instructions', label: 'Custom instructions (optional)', type: 'textarea', placeholder: 'e.g. 2-year term, mutual confidentiality, governed by English law' },
                   { name: 'jurisdiction', label: 'Jurisdiction', type: 'text', default: 'England & Wales' },
@@ -268,19 +309,65 @@ export const LawHub: React.FC = () => {
                  downloaded, refined and saved to My Work. It was a hand-built form that showed none of those. */
               <DomainTool
                 title={T['compliance'].title}
-                description={<>Paste a contract or legal document. With a model serving, Workstation's <span className="text-aura">own</span> AI composes a structured England &amp; Wales analysis (key clauses, risks, missing provisions, recommendations), in-house.</>}
+                description={<>Paste a contract or other legal document. With a model serving, an AI model explains in general terms what clauses of this kind commonly mean and lists questions to take to a solicitor; it does not assess your document's risks, recommend changes or propose terms. Not legal advice.</>}
                 endpoint="/api/v1/law/analyse"
                 resultKey="analysis"
                 submitLabel="Analyse document"
+                renderExtra={(r: any) => (Array.isArray(r?.help_from_a_person) && r.help_from_a_person.length > 0
+                  ? <div data-testid="law-analyse-help" className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                    <HelpFromAPerson places={r.help_from_a_person} heading="Help from a person" tone="text-slate-300" /></div> : null)}
                 fields={[
                   { name: 'document_text', label: 'Legal document text', type: 'textarea', placeholder: 'Paste the legal document text here…' },
-                  { name: 'analysis_focus', label: 'Analysis focus', type: 'select', options: ['general', 'risk', 'compliance', 'negotiation'], default: 'risk' },
+                  //  W1741 - the four ids stay (the route and the fabric read them); the labels say what each asks for
+                  { name: 'analysis_focus', label: 'What to explain', type: 'select', options: ['general', 'risk', 'compliance', 'negotiation'],
+                    optionLabels: { general: 'The clauses in general', risk: 'Clauses people often ask a solicitor about', compliance: 'Clauses that relate to rules such as data protection', negotiation: 'Clauses often discussed before signing' }, default: 'general' },
                 ]}
               />
             )}
          </div>
       </Card>
 
+      {/* W1818 (P5.15 clause 7, Law) - THE REVIEW EACH FORM HAS REACHED, each line in the server's words: its tool, the
+          tier and its basis, and the Law reviewer agent's calibration, with its rates once it has a run of its own;
+          and what the Law reviewer is, in the Law router's sentence. A failed read is said on its form's line. */}
+      <Card className="p-6" data-testid="law-tiers">
+        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">The review each form has reached</h3>
+        {lawTools?.reviewer?.said && (
+          <p data-testid="law-reviewer-said" className="text-[10px] text-slate-400 leading-relaxed mb-3">{lawTools.reviewer.said}</p>
+        )}
+        <ul className="space-y-3">
+          {REVIEWED.map(([tab]) => {
+            const got = tiers[tab];
+            const said = got?.said;
+            return (
+              <li key={tab} data-testid="law-tier" className="text-[10px] text-slate-300 space-y-0.5">
+                <p data-testid="law-tier-tool" className="font-bold text-white">{T[tab]?.title ?? tab}{said ? ` · ${said.tool}` : ''}</p>
+                {got?.error ? (
+                  <p data-testid="law-tier-refusal" className="text-amber-300 leading-relaxed">The tier of review this form has reached could not be read, so none is shown: {got.error}</p>
+                ) : !said ? (
+                  <p className="text-slate-600">Reading the tier of review this form has reached…</p>
+                ) : (
+                  <>
+                    <p data-testid="law-tier-review" className="text-slate-400 leading-relaxed">
+                      <span className="font-black uppercase tracking-widest text-[9px] text-slate-300">Review reached: {said.review.label}</span>
+                      {' — '}{said.review.basis}.
+                    </p>
+                    {said.reviewer && (
+                      <p data-testid="law-tier-reviewer" className="text-slate-400 leading-relaxed">
+                        <span className="font-black uppercase tracking-widest text-[9px] text-slate-300">Reviewer agent ({said.reviewer.agent}): {said.reviewer.label}</span>
+                        {' — '}{said.reviewer.basis}.
+                      </p>
+                    )}
+                    {said.reviewer?.rates && (
+                      <p data-testid="law-tier-reviewer-rates" className="text-slate-500 leading-relaxed">{said.reviewer.rates.basis}.</p>
+                    )}
+                  </>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </Card>
       {/* W1086 (P5.18 clause 3) - the one list of what waits on you, from the records it reads */}
       <Card className="p-6">
         <WaitingPanel />
@@ -296,6 +383,11 @@ export const LawHub: React.FC = () => {
           apart, nothing computed across them, and nothing connected or controlled */}
       <Card className="p-6">
         <AssetsPanel />
+      </Card>
+
+      {/* W1745 (M18; P4.2) - what is kept of your Law questions, seen and deleted by you (signed in) */}
+      <Card className="p-6">
+        <LawKeptPanel />
       </Card>
     </div>
   );

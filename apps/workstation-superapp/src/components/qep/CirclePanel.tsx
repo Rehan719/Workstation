@@ -1,0 +1,152 @@
+import React, { useEffect, useState } from 'react';
+import { ApiError, apiJson, errorMessage } from '../../lib/api';
+
+//  W1777 and W1778 (merged round M33; P5.17 clause 4) - THE TEACHING CIRCLE, on the Quran platform's studio (hold H28:
+//  built, held from the public, ON for the Owner's review accounts). Everything drawn here is the server's answer for
+//  the account signed in (religious_domain/circle.py): the educator the Owner named sees their own circle's learners,
+//  the dated facts of what they assigned (assigned, opened, marked done: never a score, a duration or a ranking) and
+//  what each learner chose to share; a learner sees their own assignments, practise again on a done one (the studio's
+//  own practice door), what they share and "Stop sharing"; anyone else sees nothing. A private pinned note is the
+//  learner's alone. The sentences are the server's. Nothing here listens, records or scores.
+type Fact = { id: string; learner?: string; passage: string; instruction: string | null; assigned_on: string;
+  opened_on: string | null; done_on: string | null; practise_again?: { ref: string; door: string } };
+type Share = { id: string; what: string; shared_on: string; until: string | null; until_said: string;
+  assignment?: string | null; note?: string | null; recording?: { read: string; kind: string; bytes: number };
+  with?: string; from?: string };
+type Circle = { as: 'educator' | 'learner'; circle: any; facts?: Fact[]; assignments?: Fact[];
+  shared_with_you?: Share[]; shares?: Share[]; facts_basis?: string; recording_said?: string; basis: string;
+  may_make_circle?: boolean };
+type Note = { id: string; passage: string; note: string; pinned_on: string };
+
+const said = (e: unknown) => (e instanceof ApiError ? e.detail : errorMessage(e));
+
+export const CirclePanel: React.FC<{ signedIn: boolean; onPractise: (ref: string) => void }> = ({ signedIn, onPractise }) => {
+  const [circle, setCircle] = useState<Circle | null>(null);
+  const [held, setHeld] = useState('');
+  const [notes, setNotes] = useState<Note[] | null>(null);
+  const [msg, setMsg] = useState('');
+  const [account, setAccount] = useState('');
+  const [learner, setLearner] = useState('');
+  const [passage, setPassage] = useState('');
+  const [instruction, setInstruction] = useState('');
+  const [shareNote, setShareNote] = useState('');
+  const [notePassage, setNotePassage] = useState('');
+  const [noteText, setNoteText] = useState('');
+
+  const load = async () => {
+    try { setCircle(await apiJson<Circle>('/api/v1/qep/circle')); setHeld(''); }
+    catch (e) {
+      setCircle(null);
+      //  no circle for this account (404) draws nothing; a hold or a refusal is said in the server's words
+      setHeld(e instanceof ApiError && e.status === 404 ? '' : said(e));
+    }
+    try { setNotes((await apiJson<{ notes: Note[] }>('/api/v1/qep/notes')).notes); }
+    catch { setNotes(null); }
+  };
+  useEffect(() => { if (signedIn) void load(); }, [signedIn]);
+
+  const act = async (url: string, method: 'POST' | 'DELETE', body?: unknown, done?: string) => {
+    setMsg('');
+    try { await apiJson(url, { method, body }); if (done) setMsg(done); await load(); }
+    catch (e) { setMsg(said(e)); }
+  };
+
+  if (!signedIn) return null;
+  if (held) return <p data-testid="qep-circle-held" className="text-[10px] text-slate-400">{held}</p>;
+  const learners: { account: string; added_on: string }[] = circle?.circle?.learners ?? [];
+
+  return (
+    <div data-testid="qep-circle" className="space-y-3">
+      {msg && <p role="status" data-testid="qep-circle-msg" className="text-[10px] text-amber-300">{msg}</p>}
+      {circle?.as === 'educator' && (
+        <section data-testid="qep-circle-educator" className="space-y-2">
+          <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">your circle</p>
+          <p className="text-[10px] text-slate-400">{circle.basis}</p>
+          {!circle.circle && circle.may_make_circle && (
+            <button data-testid="qep-circle-make" onClick={() => void act('/api/v1/qep/circle', 'POST', {}, 'Your circle is made.')}>Make the circle</button>
+          )}
+          {circle.circle && (<>
+            <ul data-testid="qep-circle-learners">
+              {learners.map(x => <li key={x.account} className="text-[10px] text-white">{x.account} · added {x.added_on}</li>)}
+            </ul>
+            <input data-testid="qep-circle-add-account" aria-label="the learner's account" value={account} onChange={e => setAccount(e.target.value)} />
+            <button data-testid="qep-circle-add" onClick={() => void act('/api/v1/qep/circle/learners', 'POST', { account }, 'The learner is added.')}>Add a learner</button>
+            <select data-testid="qep-circle-assign-learner" aria-label="the learner" value={learner} onChange={e => setLearner(e.target.value)}>
+              <option value="">choose a learner</option>
+              {learners.map(x => <option key={x.account} value={x.account}>{x.account}</option>)}
+            </select>
+            <input data-testid="qep-circle-assign-passage" aria-label="the passage id" value={passage} onChange={e => setPassage(e.target.value)} />
+            <textarea data-testid="qep-circle-assign-instruction" aria-label="your instruction, in your own words" value={instruction} onChange={e => setInstruction(e.target.value)} />
+            <button data-testid="qep-circle-assign" onClick={() => void act('/api/v1/qep/circle/assignments', 'POST', { learner, passage, instruction: instruction || null }, 'The passage is assigned.')}>Assign the passage</button>
+            <p className="text-[10px] text-slate-400">{circle.facts_basis}</p>
+            <ul data-testid="qep-circle-facts">
+              {(circle.facts ?? []).map(f => (
+                <li key={f.id} data-testid="qep-circle-fact" className="text-[10px] text-white">
+                  {f.learner} · {f.passage} · assigned {f.assigned_on} · opened {f.opened_on ?? 'not yet'} · marked done {f.done_on ?? 'not yet'}
+                  {f.instruction && <span className="block text-slate-400">your words: {f.instruction}</span>}
+                </li>
+              ))}
+            </ul>
+            <ul data-testid="qep-circle-shared">
+              {(circle.shared_with_you ?? []).map(s => (
+                <li key={s.id} className="text-[10px] text-white">
+                  {s.from} shared {s.what} on {s.shared_on} ({s.until_said}){s.note ? `: ${s.note}` : ''}
+                  {s.recording && <a href={s.recording.read} className="ml-1 underline">the recording</a>}
+                </li>
+              ))}
+            </ul>
+          </>)}
+        </section>
+      )}
+      {circle?.as === 'learner' && (
+        <section data-testid="qep-circle-learner" className="space-y-2">
+          <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">your circle · educator {circle.circle?.educator}</p>
+          <p className="text-[10px] text-slate-400">{circle.facts_basis}</p>
+          <ul data-testid="qep-circle-assignments">
+            {(circle.assignments ?? []).map(a => {
+              const ref = a.passage.split('/').pop() ?? '';
+              return (
+                <li key={a.id} data-testid="qep-circle-assignment" className="text-[10px] text-white">
+                  {a.passage} · assigned {a.assigned_on} · opened {a.opened_on ?? 'not yet'} · marked done {a.done_on ?? 'not yet'}
+                  {a.instruction && <span className="block text-slate-400">your educator's words: {a.instruction}</span>}
+                  <button data-testid="qep-circle-open" onClick={() => { void act(`/api/v1/qep/circle/assignments/${a.id}/opened`, 'POST'); onPractise(ref); }}>Open the passage</button>
+                  {!a.done_on && <button data-testid="qep-circle-done" onClick={() => void act(`/api/v1/qep/circle/assignments/${a.id}/done`, 'POST', undefined, 'Marked done.')}>Mark done</button>}
+                  {a.practise_again && <button data-testid="qep-circle-practise-again" onClick={() => onPractise(a.practise_again!.ref)}>Practise again</button>}
+                  <button data-testid="qep-circle-share-facts" onClick={() => void act('/api/v1/qep/circle/shares', 'POST', { what: 'facts', assignment: a.id }, 'Shared with your educator.')}>Share these facts</button>
+                </li>
+              );
+            })}
+          </ul>
+          <textarea data-testid="qep-circle-share-note" aria-label="a note for your educator" value={shareNote} onChange={e => setShareNote(e.target.value)} />
+          <button data-testid="qep-circle-share-note-send" onClick={() => void act('/api/v1/qep/circle/shares', 'POST', { what: 'note', note: shareNote }, 'Shared with your educator.')}>Share this note with your educator</button>
+          <p data-testid="qep-circle-recording-said" className="text-[10px] text-slate-400">{circle.recording_said}</p>
+          <ul data-testid="qep-circle-shares">
+            {(circle.shares ?? []).map(s => (
+              <li key={s.id} className="text-[10px] text-white">
+                {s.what} shared with {s.with} on {s.shared_on} · {s.until_said}
+                <button data-testid="qep-circle-stop" onClick={() => void act(`/api/v1/qep/circle/shares/${s.id}`, 'DELETE', undefined, 'You stopped sharing it.')}>Stop sharing</button>
+              </li>
+            ))}
+          </ul>
+          <button data-testid="qep-circle-leave" onClick={() => void act('/api/v1/qep/circle/leave', 'POST', undefined, 'You left the circle.')}>Leave the circle</button>
+        </section>
+      )}
+      {notes && (
+        <section data-testid="qep-notes" className="space-y-2">
+          <p className="text-[9px] font-black uppercase tracking-widest text-slate-500">your private notes · only you read them</p>
+          <input data-testid="qep-note-passage" aria-label="the passage id" value={notePassage} onChange={e => setNotePassage(e.target.value)} />
+          <textarea data-testid="qep-note-text" aria-label="your note" value={noteText} onChange={e => setNoteText(e.target.value)} />
+          <button data-testid="qep-note-pin" onClick={() => void act('/api/v1/qep/notes', 'POST', { passage: notePassage, note: noteText }, 'Your note is pinned.')}>Pin the note</button>
+          <ul>
+            {notes.map(n => (
+              <li key={n.id} data-testid="qep-note" className="text-[10px] text-white">
+                {n.passage} · {n.pinned_on} · {n.note}
+                <button data-testid="qep-note-delete" onClick={() => void act(`/api/v1/qep/notes/${n.id}`, 'DELETE', undefined, 'Your note is deleted.')}>Delete</button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+};

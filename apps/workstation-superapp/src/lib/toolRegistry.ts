@@ -35,21 +35,23 @@ export const TOOL_REGISTRY: DomainTools[] = [
     form('literature', 'Literature Review', 'Map the literature into a themed review outline (themes, key works, gaps).'),
   ]},
   { name: 'Education', route: '/education', tools: [
-    form('lessons', 'Lesson Plan Generator', 'A classroom-ready lesson plan (objectives, sequence, differentiation, assessment).'),
+    //  W1821 (P5.12's boundary) - a draft for a teacher to check, never a plan called ready for a classroom
+    form('lessons', 'Lesson Plan Generator', 'A lesson plan draft for a teacher to check and adapt (objectives, sequence, differentiation, assessment).'),
     form('curriculum', 'Curriculum Designer', 'A week-by-week curriculum outline with objectives and assessment. Only a framework\'s name is held, so nothing is checked against one.'),
     form('assessment', 'Assessment Builder', 'Quizzes, rubrics, exams, project briefs and formative checks with mark schemes.'),
     form('feedback', 'Marking & Feedback', 'Mark a student’s work against the task and rubric with constructive feedback and an indicative level. An aid to your judgement, never a grade.'),
   ]},
   { name: 'Law', route: '/law', tools: [
     //  W662 (FU-726) - a FORM tool now: it runs on the shared DomainTool like the two below it
-    form('compliance', 'Legal Document Analyser', 'Analyse a contract or legal document for key clauses, risks, compliance points and missing provisions.'),
-    form('draft', 'Legal Document Drafter', 'Draft a clause-numbered legal document from a template for your parties and jurisdiction.'),
-    form('research', 'Legal Research (IRAC)', 'Research a legal question by the IRAC method with practical steps, risks and next actions. Informational only — not legal advice.'),
+    //  W1741 - each title and description says plainly what the form does and does not do
+    form('compliance', 'What the clauses of a document commonly mean', 'Explains in general terms what clauses of this kind commonly mean and lists questions for a solicitor. It does not assess the risks in your document, recommend changes or propose terms.'),
+    form('draft', 'Legal Document Drafter', 'Writes a first draft from a template for your parties: a starting point a solicitor must review before anyone relies on it, signs it or sends it.'),
+    form('research', 'General legal information', 'General information about the law, the options people commonly have and where to get help. It does not apply the law to your situation or say what you should do. Not legal advice.'),
   ]},
   { name: 'Care', route: '/care', tools: [
     form('clinical', 'Clinical Handover (SBAR)', 'Compose a structured clinical handover in the SBAR/ISBAR framework.'),
     form('care-plan', 'Care plan organiser', 'A draft organiser of what you supply: goals, interventions, review schedule. Not a care plan.'),
-    form('risk', 'Clinical Risk Assessment', 'Score NEWS2 from its published chart, with AI interpretation; MUST and Waterlow are withheld on their owners\' terms. A decision aid.'),   // W789 (FU-1157)
+    form('risk', 'Clinical Risk Assessment', 'Score NEWS2 from its published chart; nothing is composed and nothing interprets the score. MUST and Waterlow are withheld on their owners\' terms. A decision aid.'),   // W789 (FU-1157)
     form('safeguarding', 'Safeguarding process guidance', 'For a concern about an adult in England: the process under the Care Act 2014 (immediate safety, category, who to notify, what to record). A concern about a child gets the children\'s route.'),
   ]},
   { name: 'Employment', route: '/employment', tools: [

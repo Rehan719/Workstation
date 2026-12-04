@@ -375,9 +375,21 @@ def _folded_named1697(rx: Any, texts: Any) -> str:
     return ""
 
 
+def _too_long1752(texts: Any) -> str:
+    """W1752 - the one rule's screens read at most SCREEN_READ_CAP characters in all (religious_domain/subject_screen);
+    a longer text is named as one not read, so it is kept on the platform and never cleared, or "" when it is not."""
+    from agentic_core.religious_domain.subject_screen import too_long_said, too_long_to_read
+    n = too_long_to_read(*texts)
+    return f"a text that {too_long_said(n)}" if n else ""
+
+
 def children_stage_named(*texts: Any) -> str:
     """W1261 - the first children's stage of education any of `texts` names, as written, or "" for none.
-    W1697's review 2 - and, when none is named as written, as the religious-content screen folds a text."""
+    W1697's review 2 - and, when none is named as written, as the religious-content screen folds a text.
+    W1752 - a text longer than the screens read is named as that (kept on the platform, never cleared)."""
+    _long = _too_long1752(texts)
+    if _long:
+        return _long
     for t in texts:
         for part in (t if isinstance(t, (list, tuple)) else [t]):
             m = CHILDREN_STAGE.search(str(part if part is not None else ""))
@@ -507,10 +519,18 @@ def provenance(data_class: Optional[str], checks: List[Dict[str, Any]], is_exter
         external = "refused before transmission"
     else:
         external = "not attempted"
-    return {"declared": cls, "class_basis": CLASSES.get(cls) if cls else None,
-            "legal_matter_read": _LEGAL_READ.get() is not None,
-            "external": external, "checks": [dict(c) for c in checks],
-            "barred": sorted(BARRED)}
+    out = {"declared": cls, "class_basis": CLASSES.get(cls) if cls else None,
+           "legal_matter_read": _LEGAL_READ.get() is not None,
+           "external": external, "checks": [dict(c) for c in checks],
+           "barred": sorted(BARRED)}
+    #  W1753 (M27; W1508's row, part 1) - THE ONE CENTRAL SENTENCE: why a call the switch let ask an outside model stayed on
+    #  the platform, the preflight's own why, said here once for every caller (kept_on_platform, below). A call no
+    #  outside model was asked for (the switch off) says nothing, as before.
+    _said1753 = kept_on_platform(checks, is_external)
+    if _said1753:
+        out["kept_on_platform"] = _said1753
+    _KEPT_SAID1753.set(_said1753)
+    return out
 
 
 # ═══ W1508 - THE ONE PER-DOMAIN RULE: WHICH DOMAINS' MATERIAL STAYS ON THE PLATFORM ═══════════════════════════════════
@@ -752,7 +772,11 @@ CARE_HEALTH = _re1261.compile(
 def care_health_named(*texts: Any) -> str:
     """W1508 (its review) - the first care or health term any of `texts` names, as written, or "" for none.
     W1697's review 2 - and, when none is named as written, as the religious-content screen folds a text
-    (_folded_named1697, above children_stage_named)."""
+    (_folded_named1697, above children_stage_named).
+    W1752 - a text longer than the screens read is named as that (kept on the platform, never cleared)."""
+    _long = _too_long1752(texts)
+    if _long:
+        return _long
     for t in texts:
         for part in (t if isinstance(t, (list, tuple)) else [t]):
             m = CARE_HEALTH.search(str(part if part is not None else ""))
@@ -793,6 +817,11 @@ def domain_class(data_class: Optional[str], domain: Any, *texts: Any) -> Dict[st
                    "outside the platform" if child else
                    f"names care or health material ({care}), and {KEPT_IN_SAID['care_health']}")
                 + ". It was served on the platform; nothing was refused")}
+    #  M27 (its review 2) - AND THE OWN-CASE SCREEN, IN THE ONE RULE: review 1 put it in entity_class only, so the
+    #  native-AI console and the AI CEO's chat (person_entered, read by this rule) sent a question about the person's own
+    #  legal case outside with the switch on. Every caller that reads the rule now runs it, after the other screens.
+    if out["data_class"] is not None and own_case_named(*said):
+        out = {"data_class": None, "kept_by_domain": False, "kept_in": OWN_CASE_KEPT}
     return out
 
 
@@ -815,10 +844,17 @@ def declares_by_domain(read: _Callable1508[[Dict[str, Any]], Any], confirmable: 
             bound = sig.bind_partial(*args, **kwargs)
             bound.apply_defaults()
             domain, texts = read(dict(bound.arguments))
-            d = _domain_of1508(domain)
-            if not d or (confirmable and d in LEAVES_ON_CONFIRMATION):
-                return await fn(*args, **kwargs)
-            cls = domain_class("person_entered", d, *(texts or ()))
+            if isinstance(domain, (list, tuple)):
+                #  W1753 (M27) - the domains of the entity records a call carries, and any domain it names (None for
+                #  a record that could not be read): the rule for them is entity_class's, below
+                cls = entity_class(domain, *(texts or ()))
+                if cls["data_class"] is None and not cls["kept_in"]:
+                    return await fn(*args, **kwargs)
+            else:
+                d = _domain_of1508(domain)
+                if not d or (confirmable and d in LEAVES_ON_CONFIRMATION):
+                    return await fn(*args, **kwargs)
+                cls = domain_class("person_entered", d, *(texts or ()))
             with declared_exactly(cls["data_class"]), kept_here(cls["kept_in"]):
                 out = await fn(*args, **kwargs)
             if cls["kept_in"]:
@@ -910,5 +946,201 @@ def why_kept(domain: Any, *texts: Any) -> Optional[Dict[str, str]]:
     if _care1697:
         return {"by": "care_health", "names": f"names care or health material ({_care1697})",
                 "why": KEPT_IN_SAID["care_health"]}
+    if own_case_named(*_said1697):                      # M27 (its review 2) - the rule's own-case screen
+        return {"by": "own_case", "names": "reads as a question about the person's own legal case (the own-case screen)",
+                "why": "such a question is not sent outside the platform"}
     return {"by": "other", "names": "holds material the one rule keeps on the platform",
             "why": "the one rule keeps such material on the platform (the Owner's ruling 4 of 2026-11-27)"}
+
+
+# ═══ W1753 AND W1754 (M27; W1508's row) - EVERY CALLER OF THE GATEWAY DECLARES WHAT IT CARRIES, OR IS LISTED WITH WHY ══════
+#  W1508's census found 36 modules that called the gateway and declared nothing, the four entity organs first
+#  (deliverables, the Board's Chief and directive, the business plan, the avatar's message). A call that declares nothing
+#  is never sent outside (preflight), so with the external switch on each stayed on the platform, the safe side, and
+#  none said that this was why. Now:
+#    * a call about one or more entities, or with a domain of its own, declares by the one rule at the call itself
+#      (by_rule, a with-block round the gateway call; or declares_by_domain given a list of domains), over the domains
+#      of the entity records it carries (entity_domain: an entity whose record cannot be read keeps the call on the
+#      platform, as the AI CEO's _scope_domain does) and any domain it names, with what it sends read by the rule's
+#      screens (entity_class);
+#    * a caller that sends no person's material, or whose material the Owner's ruling keeps on the platform (religion,
+#      care), is listed in NEEDS_NO_CLASS with why, and its function carries needs_no_class, which keeps its calls on
+#      the platform with that reason (kept_here); it declares nothing and is never declared as leaving;
+#    * when the switch let a call ask an outside model and the call stayed, the answer's provenance says why in one
+#      sentence, the preflight's own (kept_on_platform), said once here for every caller (provenance(), and
+#      _ai_provenance.reply_evidence for the routes' own blocks). With the switch off nothing is asked, and nothing is
+#      said, as before.
+#  The census (test_w1508's census1508, changed on purpose on 2026-11-29) reads by_rule and entity_class as the rule's
+#  readers and NEEDS_NO_CLASS as ruled: its undeclared list is empty, and a new caller with neither fails it.
+ENTITY_UNREAD = ("nothing was declared, so no call of this request was sent outside the platform: the record of an "
+                 "entity it carries could not be read, so its domain is not known. It was served on the platform; "
+                 "nothing was refused")
+
+
+def entity_domain(vsb_id: Any) -> Optional[str]:
+    """W1753 - the recorded domain of the entity `vsb_id` names, for the one rule: "" when no entity is named (none, or
+    the platform's own scope, "workstation"), and None when its record cannot be read, which keeps the call on the
+    platform (the AI CEO's _scope_domain reads a scope the same way)."""
+    v = str(vsb_id if vsb_id is not None else "").strip()
+    if not v or v == "workstation":
+        return ""
+    try:
+        from agentic_core.api.vsb import _load_vsb
+        rec = _load_vsb(v)
+    except Exception:                                   # noqa: BLE001 - not read is not known to be clear
+        return None
+    if not isinstance(rec, dict):
+        return None
+    _d1753r = rec.get("domain")
+    if not isinstance(_d1753r, str):
+        return None                                 # M27 (review 1) - a record with no domain written as text
+                                                    # (absent, null, a number) is malformed: not read as clear
+    return str(_d1753r or "")
+
+
+_DOMAIN_LINE1753 = _re1261.compile(r"(?mi)^[ \t>*-]*Domain[ \t]*:[ \t]*([^\n|]{1,120})")
+
+
+def domains_named(*texts: Any) -> List[str]:
+    """W1753 - the domains the texts name on a Domain line of their own ("Domain: care"): a prompt that says its
+    domain sends it, so the rule reads it as a domain too (a planted line can only keep more in, never let out)."""
+    out: List[str] = []
+    for t in texts:
+        if isinstance(t, str):
+            out += [m.strip() for m in _DOMAIN_LINE1753.findall(t) if m.strip()]
+    return out
+
+
+def entity_class(domains: Any, *texts: Any) -> Dict[str, Any]:
+    """W1753 - THE ONE RULE FOR A CALL ABOUT ENTITIES, OR WITH DOMAINS OF ITS OWN: domain_class's answer
+    {"data_class", "kept_in", "kept_by_domain"}. `domains` are the recorded domains of the entity records the call
+    carries (None for one that could not be read: the call is kept, ENTITY_UNREAD) and any domain the request names;
+    the Domain lines of what it sends are read too (domains_named). The first domain the rule keeps in decides, else
+    the first named; the others are read by the rule's screens with the texts. With no domain at all nothing of its own
+    is declared (data_class and kept_in None), as declares_by_domain does."""
+    given = list(domains) if isinstance(domains, (list, tuple)) else [domains]
+    if any(d is None for d in given):
+        return {"data_class": None, "kept_by_domain": True, "kept_in": ENTITY_UNREAD}
+    named = [str(d).strip() for d in given if str(d).strip()] + domains_named(*texts)
+    if not named:
+        return {"data_class": None, "kept_by_domain": False, "kept_in": None}
+    d = next((x for x in named if kept_in(x)), named[0])
+    return domain_class("person_entered", d, *texts, *[x for x in named if x != d])   # the own-case screen is the rule's
+
+
+#  M27 (its review 1; in the rule itself since its review 2) - A QUESTION ABOUT THE PERSON'S OWN LEGAL CASE IS NOT SENT
+#  OUT BY A CALLER WITH NO DOMAIN OF ITS OWN. The Law routes never hand one to a model (agentic_core/legal/own_case.py routes it to people); a caller
+#  that declares "general" or "platform support" by the rule answered it and, with the switch on, let it leave. The
+#  own-case screen reads what the call sends; like the other screens it can keep a call in, never clear one.
+OWN_CASE_KEPT = ("nothing was declared, so no call of this request was sent outside the platform: what it sends "
+                 "reads as a question about the person's own legal case (the own-case screen), and such a "
+                 "question is not sent outside the platform. It was served on the platform; nothing was refused")
+
+
+def own_case_named(*texts: Any) -> bool:
+    """M27 (review 1) - whether the own-case screen reads a question about the person's own case in any text (a
+    screen that cannot run keeps the call in)."""
+    try:
+        from agentic_core.legal.own_case import recognises
+        return any(recognises(t) for t in texts if isinstance(t, str) and t.strip())
+    except Exception:                               # noqa: BLE001 - not read is not known to be clear
+        return True
+
+
+@contextlib.contextmanager
+def by_rule(domains: Any, *texts: Any) -> Iterator[Dict[str, Any]]:
+    """W1753/W1754 - ONE WRAPPER AT A GATEWAY CALL: the enclosed calls declare exactly the class the one rule gives
+    (entity_class over `domains` and the texts the call sends), over any outer declaration, and a call the rule keeps is
+    kept here (kept_here) with the rule's reason, so nothing made inside it leaves either. Yields the rule's answer."""
+    cls = entity_class(domains, *texts)
+    with declared_exactly(cls["data_class"]), kept_here(cls["kept_in"]):
+        yield cls
+
+
+#  W1754 - THE CALLERS THAT DECLARE NO CLASS, EACH WITH WHY (module, function): a function here carries needs_no_class,
+#  which keeps every call made inside it on the platform with this reason; the census reads the table as ruled and
+#  fails an entry whose function is gone or calls no gateway. Nothing here may leave: a caller that sends a person's
+#  material outside these rulings declares by the rule instead.
+SENDS_NO_PERSONS_MATERIAL = ("sends no person's material: the prompt is composed from the platform's own state and "
+                             "nothing a person typed reaches it")
+KEPT_BY_RULING = {
+    "religious_content": "religion: kept by ruling (the Owner's ruling 4 of 2026-11-27): " + KEPT_IN_SAID["religious_content"],
+    "care_health": "care: kept by ruling (the Owner's ruling 4 of 2026-11-27): " + KEPT_IN_SAID["care_health"],
+}
+NEEDS_NO_CLASS: Dict[tuple, str] = {
+    ("agentic_core/api/care_reviewer.py", "review"): (
+        KEPT_BY_RULING["care_health"] + "; the review cell's reviewer reads a review set's answers and its register, "
+        "and the Law reviewer, which calls it too, is kept on the platform with it"),
+    ("agentic_core/api/organism_status.py", "trigger_homeostasis"): (
+        SENDS_NO_PERSONS_MATERIAL + " (the organism's mode, immune and nervous readings; the reason given is not in "
+        "the prompt)"),
+    ("agentic_core/api/transformation.py", "assess"): (
+        SENDS_NO_PERSONS_MATERIAL + " (the computed realisation of each pillar)"),
+    ("agentic_core/api/qep_intelligence.py", "translation_translate"): (
+        KEPT_BY_RULING["religious_content"] + "; the Quran Education Platform's translator"),
+    ("agentic_core/api/qep_intelligence.py", "adaptation_execute"): (
+        KEPT_BY_RULING["religious_content"] + "; the Quran Education Platform's adapter"),
+    ("agentic_core/religious_domain/api.py", "tajweed_lesson"): (
+        KEPT_BY_RULING["religious_content"] + "; a tajweed lesson"),
+    ("agentic_core/religious_domain/api.py", "qep_curriculum"): (
+        KEPT_BY_RULING["religious_content"] + "; the Quran Education Platform's curriculum"),
+    #  M27 (its review 1) - a refine is kept, as W1708 holds (test_w1708: no refine, an ordinary one included,
+    #  sends anything outside): its draft is any tool's output, a Care or Religion tool's or a Law tool's
+    #  composed from the legal matter, and nothing in it says which, so the rule cannot read a draft as clear
+    ("agentic_core/api/refine.py", "refine"): (
+        "kept by W1708 (test_w1708: no refine sends anything outside): its draft may be any tool's output (a Care or "
+        "Religion tool's, or a Law tool's composed from the legal matter) and does not say which, so it is not "
+        "read as clear"),
+}
+LISTED_SAID = " (listed in agentic_core/ai/data_class.py, NEEDS_NO_CLASS)"
+
+
+def needs_no_class(fn):
+    """W1754 - a caller listed in NEEDS_NO_CLASS: every call made inside it is kept on the platform with the table's
+    reason (kept_here), whatever an outer caller declared. A function not in the table cannot carry it (KeyError at
+    import), so the table and the code are one list."""
+    why = NEEDS_NO_CLASS[(fn.__module__.replace(".", "/") + ".py", fn.__qualname__)] + LISTED_SAID
+    if _inspect1508.isasyncgenfunction(fn):
+        @_functools1508.wraps(fn)
+        async def _listed_gen1754(*args, **kwargs):
+            with kept_here(why):
+                async for item in fn(*args, **kwargs):
+                    yield item
+        wrapped = _listed_gen1754
+    elif _inspect1508.iscoroutinefunction(fn):
+        @_functools1508.wraps(fn)
+        async def _listed1754(*args, **kwargs):
+            with kept_here(why):
+                return await fn(*args, **kwargs)
+        wrapped = _listed1754
+    else:
+        @_functools1508.wraps(fn)
+        def _listed_sync1754(*args, **kwargs):
+            with kept_here(why):
+                return fn(*args, **kwargs)
+        wrapped = _listed_sync1754
+    wrapped.w1754_needs_no_class = why
+    return wrapped
+
+
+_KEPT_SAID1753: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar("w1753_kept_said", default=None)
+KEPT_PREFIX = "kept on the platform: "
+
+
+def kept_on_platform(checks: List[Dict[str, Any]], is_external: bool) -> Optional[str]:
+    """W1753 - THE CENTRAL SENTENCE: why a call stayed on the platform when an outside model was asked for it (the
+    switch on and a provider reachable), in the preflight's own words ("kept on the platform: the call declared no data
+    class, and an external call must say what it carries"), or None when it left or no outside model was asked."""
+    if is_external or not checks:
+        return None
+    refused = [c for c in checks if not c.get("send")]
+    if len(refused) != len(checks):
+        return None
+    why = str(refused[0].get("why") or "")
+    return KEPT_PREFIX + (why[len("not sent: "):] if why.startswith("not sent: ") else why)
+
+
+def kept_said() -> Optional[str]:
+    """W1753 - the central sentence of this request's latest call, for a route's own provenance block (None when it
+    left, or no outside model was asked)."""
+    return _KEPT_SAID1753.get()

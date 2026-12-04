@@ -185,6 +185,10 @@ export const provenanceBadge = (servedBy: string | Record<string, number> | null
     title: 'the run recorded no serving call at all - neither a model nor the floor is claimed' };
   if (sb === 'unavailable') return { label: 'the serving call FAILED', cls: 'bg-vital/20 text-vital',
     title: 'the resource that should have served this raised, so there is no output to attribute' };
+  // W1730 (FU-1828) - a refusal by the platform's constitutional gate fell to the emerald arm and read as an
+  // in-house model's answer. It names the gate and claims no model.
+  if (sb === 'constitutional_policy_gate') return { label: "refused by the platform's constitutional gate", cls: 'bg-amber-500/20 text-amber-300',
+    title: "the platform's constitutional gate refused this before any model or the floor was asked - no model is claimed" };
   return { label: `in-house · ${sb}`, cls: 'bg-emerald-500/20 text-emerald-400', title: undefined };
 };
 

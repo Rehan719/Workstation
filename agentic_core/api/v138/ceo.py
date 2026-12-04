@@ -25,6 +25,11 @@ router = APIRouter(prefix="/ceo", tags=["AI CEO"])
 
 from agentic_core.ai.gateway import gateway
 from agentic_core.auth.core import get_current_user, request_owner_id
+from agentic_core.auth.core import auth_enabled as _auth_on1713, user_can_access as _may1713   # W1713 (FU-1968)
+import contextvars as _cv1713
+#  W1713 (FU-1968) - whose meeting the chat calls, and on which scope, for the call it makes (a context variable, so
+#  two chats at once each post their own); call_meeting reads it when it is not passed the two itself
+_MEETING_FOR1713 = _cv1713.ContextVar("w1713_meeting_for", default=(None, None))
 from agentic_core.api._ai_provenance import (failed_call_evidence as _failed_call_evidence, reply_evidence as _reply_evidence)   # W727
 
 class ChatRequest(BaseModel):
@@ -49,7 +54,10 @@ class ToolRegistry:
             "qep_learn_teach": self.qep_learn_teach,
             "qep_community": self.qep_community,
             "qep_analytics": self.qep_analytics,
-            "qep_certifications": self.qep_certifications,
+            #  W1906 review 2 (2026-12-04) - qep_certifications unregistered and removed: certifications() keeps a
+            #  record of completion in the learner's own file now (religious_domain/authored_lessons/completion.py),
+            #  so a tool naming any learner key was a write into another person's record; a learner asks for their
+            #  own at POST /api/v1/qep/courses/{course_id}/completion-record, after their opt-in, under the hold
             "qep_billing_donations": self.qep_billing_donations,
             "qep_guidance_assistant": self.qep_guidance_assistant,
             "qep_swarm_learning": self.qep_swarm_learning,
@@ -112,10 +120,6 @@ class ToolRegistry:
         """v0.9: Analytics, Ratings & Reports."""
         return await qep_flagship_service.analytics_reports(user_id)
 
-    async def qep_certifications(self, user_id: str, course_id: str):
-        """v0.9: Certifications & Credentials."""
-        return await qep_flagship_service.certifications(user_id, course_id)
-
     async def qep_billing_donations(self):
         """v0.9: Secure Billing & Donations."""
         return await qep_flagship_service.secure_billing_donations()
@@ -159,8 +163,13 @@ class ToolRegistry:
         available = list(self.tools.keys())
         return {"available_tools": available, "message": "New tools can be registered in the ToolRegistry class."}
 
-    async def call_meeting(self, agenda: str, domains: Optional[List[Any]] = None):
+    async def call_meeting(self, agenda: str, domains: Optional[List[Any]] = None,
+                           owner_id: Optional[str] = None, scope: Optional[str] = None):
         """Deliberate for real, or record nothing.
+
+        W1713 (FU-1968) - every entry it posts carries the owner who called the meeting and the scope of the chat
+        that called it, so the record is read back per person and per scope (memory_v01.MeetingLog). The chat names
+        both through _MEETING_FOR1713 when it does not pass them.
 
         W404 - this looped six officer titles and wrote
             "Synthesized position on {agenda} from {agent} perspective."   stance APPROVE
@@ -179,6 +188,8 @@ class ToolRegistry:
         an empty record is honest, a unanimous invented approval is not.
         """
         agents = ["CEvO", "CGO", "CPEO", "CBO", "CoS", "CEnvO"]
+        if owner_id is None and scope is None:
+            owner_id, scope = _MEETING_FOR1713.get()      # W1713 - as the chat that called it named them
         #  W1239 - what the meeting's calls declare, read once from the agenda every one of them carries: nothing, when
         #  it names religious content (the Owner's ruling 4 of 2026-11-27), else _CEO_DATA_CLASS
         #  W1241's second review - and from the domains it is given: the chat passes the domain of the entity whose
@@ -211,9 +222,11 @@ class ToolRegistry:
             if _served == "native":
                 floor_served.append(agent)
                 meeting_log.post_argument(agent, f"[floor-served — no position taken] {text[:520]}",
-                                          "NO POSITION (floor-served)", served_by=_served)
+                                          "NO POSITION (floor-served)", served_by=_served,
+                                          owner_id=owner_id, scope=scope)      # W1713 (FU-1968)
                 continue
-            meeting_log.post_argument(agent, text[:600], stance, served_by=_served)
+            meeting_log.post_argument(agent, text[:600], stance, served_by=_served,
+                                      owner_id=owner_id, scope=scope)          # W1713 (FU-1968)
             posted.append(agent)
         return {
             "status": "MEETING_COMPLETE" if posted else "NO_POSITIONS_RECORDED",
@@ -635,7 +648,8 @@ def _ungrounded_sections(answer: str, facts: dict) -> list:
     return out
 
 
-def _ceo_grounding(prompt: str, scope: str, owner_id: Optional[str], debate: bool = True) -> tuple:
+def _ceo_grounding(prompt: str, scope: str, owner_id: Optional[str], debate: bool = True,
+                   unowned: bool = False) -> tuple:
     """W451 (P1.3, ledger 1.3) — the AI CEO answers from the §5 chain, not from a persona: the
     Board's directives for this scope, the living plan's adherence and phases, the scope's business
     plan, and the REAL C-Suite meeting log. Returns (grounding_text, facts) — facts travel in the
@@ -712,8 +726,12 @@ def _ceo_grounding(prompt: str, scope: str, owner_id: Optional[str], debate: boo
         if not debate:
             parts.append("## Recent C-Suite debate\n- not handed to a call that may go to an external model")
         else:
-            facts["debate_entries"] = len(meeting_log.log)
-            _minuted1241 = meeting_log.get_recent_debate()
+            #  W1713 (FU-1968) - only this scope's entries, and of them this person's (with sign-in off, the single
+            #  user's: every owner); an entry with no owner only when UNOWNED (an administrator's chat)
+            _own1713 = owner_id if _auth_on1713() else None
+            facts["debate_entries"] = len(meeting_log.entries_for(scope, _own1713, unowned or not _auth_on1713()))
+            _minuted1241 = meeting_log.get_recent_debate(scope=scope, owner_id=_own1713,
+                                                          unowned=unowned or not _auth_on1713())
             parts.append("## Recent C-Suite debate (real meeting log)\n"
                          + (_minuted1241 if _minuted1241 and _minuted1241.strip() else "- none held yet"))
     except Exception:
@@ -770,7 +788,7 @@ def _ceo_grounding(prompt: str, scope: str, owner_id: Optional[str], debate: boo
     return "\n\n".join(_labelled), facts
 
 
-async def generate_ceo_stream(prompt: str, scope: str, owner_id: Optional[str]):
+async def generate_ceo_stream(prompt: str, scope: str, owner_id: Optional[str], admin: bool = False):
     """W451 (P1.3) — the AI CEO chat on the OWNED fabric. It used to open its own client stream to a
     hard-coded local model as a space-opera persona (invented constitutional articles and debates),
     ignoring AI_DISABLE_LOCAL, the breaker, guardrails, tenant memory and provenance; registered a
@@ -795,7 +813,13 @@ async def generate_ceo_stream(prompt: str, scope: str, owner_id: Optional[str]):
             #  W1241's second review - the meeting reads the domain of the entity whose scope this chat answers for
             #  W1682 (its second review) - and a meeting called from a chat whose saved profile is flagged is kept here
             with _dc1508.kept_here(_prof1682):
-                tool_output = await tool_registry.call_tool("call_meeting", agenda=prompt, domains=[_scope_domain(scope)])
+                #  W1713 (FU-1968) - the meeting's entries are this person's, on this chat's scope
+                from agentic_core.config import single_user_owner as _suo1713
+                _tok1713 = _MEETING_FOR1713.set((owner_id if _auth_on1713() else _suo1713()["owner_id"], scope))
+                try:
+                    tool_output = await tool_registry.call_tool("call_meeting", agenda=prompt, domains=[_scope_domain(scope)])
+                finally:
+                    _MEETING_FOR1713.reset(_tok1713)
     except Exception:
         tool_output = None
     #  W1239 - whether a model can answer this chat (read here, before the grounding, since W1241's second review)
@@ -805,7 +829,8 @@ async def generate_ceo_stream(prompt: str, scope: str, owner_id: Optional[str]):
     #  The meeting log is the platform's, one for every scope and every person, and it holds the minutes of meetings
     #  kept on the platform (one called from the chat of a religion, care or education entity, or on an agenda the
     #  screen flags), while the class below is read from this call's scope, the directives it is handed and its text.
-    grounding, facts = _ceo_grounding(prompt, scope, owner_id, debate=not _model1239["external"])
+    grounding, facts = _ceo_grounding(prompt, scope, owner_id, debate=not _model1239["external"],
+                                      unowned=admin)       # W1713 - an administrator's chat, the old entries too
     full_prompt = (
         # W574 (M1 R3.7) — this said "the owner's digital-twin Chief". No twin model is trained
         # (§17.4 Mode 2 is planned, P3.4); the Chief is the Owner's standing charter and stored
@@ -915,15 +940,23 @@ async def generate_ceo_stream(prompt: str, scope: str, owner_id: Optional[str]):
                                      "error": f"the owned fabric raised: {str(exc)[:160]}",
                                      "grounding": _cited("", facts)}) + "\n\n"
 
+def _meeting_entries_for(user) -> list:
+    """W1713 (FU-1968) - the entries of the debate record this reader may see: a person their own, an administrator
+    all; an entry with no owner (written before W1713) is an administrator's only. With sign-in off, all of them."""
+    return [e for e in meeting_log.log if isinstance(e, dict) and _may1713(user, e.get("owner_id"))]
+
+
 @router.get("/meeting/log")
-async def get_meeting_log():
-    return meeting_log.log
+async def get_meeting_log(user: dict | None = Depends(get_current_user)):
+    user = user if isinstance(user, dict) else None        # W1713 - the signed-in person, read as such
+    return _meeting_entries_for(user)
 
 @router.get("/meeting/minutes")
-async def get_meeting_minutes():
-    """v0.2: Export meeting minutes as Markdown."""
+async def get_meeting_minutes(user: dict | None = Depends(get_current_user)):
+    """v0.2: Export meeting minutes as Markdown. W1713 (FU-1968): the minutes of this reader's own entries."""
     from fastapi.responses import Response
-    content = meeting_log.export_minutes()
+    user = user if isinstance(user, dict) else None        # W1713 - the signed-in person, read as such
+    content = meeting_log.export_minutes(_meeting_entries_for(user))
     return Response(content=content, media_type="text/markdown")
 
 @router.post("/chat")
@@ -940,7 +973,19 @@ async def ceo_chat(req: ChatRequest, user: dict | None = Depends(get_current_use
         _v = _load_vsb(scope)
         if not _v or not user_can_access(user if isinstance(user, dict) else None, _v.get("owner_id")):
             raise HTTPException(status_code=404, detail=f"scope {scope} not found")
-    return StreamingResponse(generate_ceo_stream(req.message, scope, owner_id),
+    #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs
+    from agentic_core.legal import specialist as _sp1744
+    _help1744 = _sp1744.reserved_help(("the message", req.message))
+    if _help1744:
+        _done1744 = {k: v for k, v in _sp1744.reserved_help_answer(_help1744, "content").items() if k != "content"}
+
+        async def _said1744():
+            yield f"data: {json.dumps({'content': _help1744['said'], 'done': False})}\n\n"
+            yield f"data: {json.dumps({**_done1744, 'done': True})}\n\n"
+        return StreamingResponse(_said1744(), media_type="text/event-stream",
+                                 headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+    _admin1713 = isinstance(user, dict) and user.get("role") == "admin"     # W1713 - the old entries are theirs
+    return StreamingResponse(generate_ceo_stream(req.message, scope, owner_id, admin=_admin1713),
                              media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 

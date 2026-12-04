@@ -1,0 +1,183 @@
+"""W1745 and W1758 (merged round M18; P4.2) - WHAT IS KEPT OF A PERSON'S QUESTIONS, SEEN AND DELETED BY THEM.
+
+With sign-in on, every domain tool's call is written with its owner to the interaction log (agentic_core/ai/logger.py:
+the whole prompt with the person's words, and the answer) and, for every page but Law, to the recall store
+(agentic_core/ai/memory.py: "User: <prompt>", or "User: <prompt> | AI: <answer>"). Here a signed-in person reads their
+own rows for one page's tools, whole, with how many recall entries were made from each, and deletes one row and its
+entries, or all of them. The owner and the tool are matched exactly (never a part of a name), each store is read whole
+first and an unreadable one refuses everything (503, naming the store), and the log's rows go under PRAGMA
+secure_delete=ON and then VACUUM (logger.delete_rows), so nothing of them stays in the file's free pages.
+
+The Law page has its own routes (GET/DELETE /api/v1/law/kept, /law/kept/{rowid}: W1745); this router serves the other
+five domain pages, one table naming each page's tools (W1758). Both answer through listed() and deleted() below.
+Another person's row, and an id that names no row, are answered with the same 404. With sign-in off nothing typed into
+a form is kept with its words (W952), so there is nothing to show; with sign-in on and nobody signed in the sign-in
+layer answers 401.
+
+Not here: a learner's QEP practice on the Religion page, which is kept under the religious-data opt-in (W1729) and
+listed there; a Care review record; the copies My Work keeps; saved projects and deliverables; claims; the ledgers.
+"""
+from __future__ import annotations
+
+from typing import Any, Dict, Optional
+
+from fastapi import APIRouter, Depends, HTTPException
+
+from agentic_core.auth.core import get_current_user
+
+router = APIRouter(prefix="/api/v1/kept", tags=["kept"])
+
+#  each page and the tools whose calls it makes, by the agent name the gateway logs (each domain router's ai_text calls)
+PAGES: Dict[str, Dict[str, Any]] = {
+    "law": {"label": "the Law page", "tools": {
+        "law_analyst": "the contract analyser", "law_researcher": "the legal research form",
+        "law_generator": "the draft form"}},
+    "care": {"label": "the Care page", "tools": {
+        "care_planner": "the care plan form", "care_handover": "the handover form",
+        "care_safeguarding": "the safeguarding form"}},
+    "education": {"label": "the Education page", "tools": {
+        "education_lesson_plan": "the lesson plan form", "education_assessment": "the assessment form",
+        "education_curriculum": "the curriculum form", "education_feedback": "the marking feedback form"}},
+    "science": {"label": "the Science page", "tools": {
+        "science_hypothesis": "the hypothesis form", "science_experiment": "the experiment design form",
+        "science_literature": "the literature review form", "science_synthesiser": "the research synthesis form"}},
+    "employment": {"label": "the Employment page", "tools": {
+        "employment_cv": "the CV form", "employment_cover_letter": "the cover letter form",
+        "employment_application": "the application form", "employment_interview": "the interview preparation form",
+        "employment_career_path": "the career path form", "employment_salary": "the salary negotiation form",
+        "career_generator": "the Application Studio", "career_job_search": "the job search",
+        "career_classifier": "the Application Studio's upload sorter"}},
+    "religion": {"label": "the Religion page", "tools": {
+        "religion_fiqh": "the fiqh research form", "religion_hadith": "the hadith study form",
+        "religion_halal": "the halal pre-assessment form", "religion_interfaith": "the interfaith dialogue form",
+        "religion_tafsir": "the tafsir form"}},
+}
+THIS_ROUTER = ("care", "education", "science", "employment", "religion")
+
+OFF_SAID = ("Sign-in is off, so nothing typed into a form on {label} is kept with its words, and there is nothing to "
+            "show or delete.")
+NOT_FOUND = "No kept question of yours on {label} has that id, so nothing was deleted."
+QUESTION_BASIS = ("Each question is kept as the whole prompt the tool sent (its instructions with your words and "
+                  "anything you pasted), and each answer as it was given.")
+RELIGION_NOTE = ("A learner's Quran practice is not listed here: it is kept under the religious-data opt-in, and is "
+                 "seen and withdrawn there.")
+
+
+def not_touched() -> str:
+    """What a delete here does not touch, said beside every answer (W1717's sentence for an external provider)."""
+    from agentic_core.retention import EXTERNAL_BEYOND_REACH
+    return ("This does not touch: the copies My Work keeps of an answer (cleared from My Work), saved projects and "
+            "deliverables, claims (which keep a fingerprint of an answer only), and the daily snapshots of the data "
+            "disk, kept 14 days (docs/DEPLOYMENT.md, step 5). Whether any of these questions was sent to an external "
+            "provider is not recorded in the log. " + EXTERNAL_BEYOND_REACH)
+
+
+def _page(page: str) -> Dict[str, Any]:
+    p = PAGES.get(str(page))
+    if p is None:
+        raise HTTPException(status_code=404, detail=f"No page '{str(page)[:40]}' keeps questions here.")
+    return p
+
+
+def _owner(user: Optional[dict]) -> Optional[str]:
+    """The signed-in person's name, or None with sign-in off. With sign-in on and no person, 401 (the sign-in layer
+    answers first; this is the second line)."""
+    from agentic_core.auth.core import auth_enabled
+    if not auth_enabled():
+        return None
+    name = str(user.get("username") or "") if isinstance(user, dict) else ""
+    if not name:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    return name
+
+
+def _read(owner: str, tools) -> tuple:
+    """Both stores read whole for this person and these tools, or 503 naming the store, with nothing deleted."""
+    from agentic_core.ai import logger as _log
+    from agentic_core.ai.memory import memory as _mem
+    from agentic_core.config import StoreUnavailable
+    try:
+        rows = _log.rows_for(owner, tools)
+    except _log.LogUnreadable as exc:
+        raise HTTPException(status_code=503, detail=f"{exc}; nothing was listed or deleted") from None
+    try:
+        entries = _mem.entries_for(owner, tools)
+    except StoreUnavailable as exc:
+        raise HTTPException(status_code=503, detail=(f"the AI memory store could not be read whole ({exc.problem}); "
+                                                     "nothing was listed or deleted")) from None
+    return rows, entries
+
+
+def _made_from(entry: Dict[str, Any], prompt: str) -> bool:
+    text = str(entry.get("text") or "")
+    return text == f"User: {prompt}" or text.startswith(f"User: {prompt} | AI: ")
+
+
+def listed(page: str, user: Optional[dict]) -> Dict[str, Any]:
+    """The person's own rows for the page's tools, whole, oldest first, each with how many recall entries go with it."""
+    p = _page(page)
+    owner = _owner(user if isinstance(user, dict) else None)
+    base = {"page": page, "page_label": p["label"], "not_touched": not_touched(),
+            **({"religion_note": RELIGION_NOTE} if page == "religion" else {})}
+    if owner is None:
+        return {**base, "signed_in": False, "rows": [], "count": 0, "said": OFF_SAID.format(label=p["label"])}
+    rows, entries = _read(owner, tuple(p["tools"]))
+    out = [{**r, "form": p["tools"].get(r["agent"], r["agent"]),
+            "recall_entries": sum(1 for e in entries if _made_from(e, r["question"]))} for r in rows]
+    return {**base, "signed_in": True, "rows": out, "count": len(out), "question_basis": QUESTION_BASIS,
+            "recall_entries_total": len(entries),
+            "said": (f"{len(out)} of your questions on {p['label']} are kept, with {len(entries)} recall entries made "
+                     f"from them. Each can be deleted here, one at a time or all.")}
+
+
+def deleted(page: str, user: Optional[dict], rowid: Optional[str]) -> Dict[str, Any]:
+    """One of the person's own rows and the recall entries made from it (rowid), or all of them (None)."""
+    from agentic_core.ai import logger as _log
+    from agentic_core.ai.memory import memory as _mem
+    p = _page(page)
+    owner = _owner(user if isinstance(user, dict) else None)
+    if owner is None:
+        return {"page": page, "signed_in": False, "deleted_rows": 0, "deleted_recall_entries": 0,
+                "said": OFF_SAID.format(label=p["label"]), "not_touched": not_touched()}
+    tools = tuple(p["tools"])
+    rows, _entries = _read(owner, tools)
+    if rowid is not None:
+        row = next((r for r in rows if r["id"] == str(rowid)), None)
+        if row is None:            # another person's row and an id that names none: the same answer
+            raise HTTPException(status_code=404, detail=NOT_FOUND.format(label=p["label"]))
+        n_mem = _mem.forget(owner, tools, prompt=row["question"])
+        n_log = _log.delete_rows(owner, tools, rowid=row["id"])
+        said = (f"That question and its answer were deleted from the interaction log, with {n_mem} recall entries "
+                f"made from it.")
+    else:
+        n_mem = _mem.forget(owner, tools)
+        n_log = _log.delete_rows(owner, tools)
+        said = (f"{n_log} of your questions on {p['label']} and their answers were deleted from the interaction log, "
+                f"with {n_mem} recall entries made from them.")
+    return {"page": page, "signed_in": True, "deleted_rows": n_log, "deleted_recall_entries": n_mem,
+            "said": said + " The log's deleted rows were overwritten and the file rebuilt, so nothing of them stays "
+                           "in it.", "not_touched": not_touched()}
+
+
+def _this_router(page: str) -> str:
+    if page not in THIS_ROUTER:      # the Law page's own routes are /api/v1/law/kept
+        raise HTTPException(status_code=404, detail=f"No page '{str(page)[:40]}' keeps questions here.")
+    return page
+
+
+@router.get("/{page}")
+async def kept_list(page: str, user: dict | None = Depends(get_current_user)):
+    """W1758 - the signed-in person's own rows for one domain page's tools."""
+    return listed(_this_router(page), user if isinstance(user, dict) else None)
+
+
+@router.delete("/{page}/{rowid}")
+async def kept_forget_one(page: str, rowid: str, user: dict | None = Depends(get_current_user)):
+    """W1758 - one of the person's own rows on that page and its recall entries; another's, or none, 404 alike."""
+    return deleted(_this_router(page), user if isinstance(user, dict) else None, rowid)
+
+
+@router.delete("/{page}")
+async def kept_forget_all(page: str, user: dict | None = Depends(get_current_user)):
+    """W1758 - all of the person's own rows on that page and their recall entries; the other pages' are kept."""
+    return deleted(_this_router(page), user if isinstance(user, dict) else None, None)

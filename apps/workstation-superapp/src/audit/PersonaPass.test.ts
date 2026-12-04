@@ -127,3 +127,49 @@ describe('the persona pass\'s workflow, driven with planted agents (W1675b)', ()
     expect(logs[0]).toContain('2 of 11 persona(s) did not complete (scholar, funder)');
   });
 });
+
+//  W1676b (M20) - THE LIVE MODE: ten personas on the live site's https base, never the child learner, the live site's
+//  words in every prompt; the sandbox mode as before
+const LIVE_IDS = IDS.filter(id => id !== 'child-learner');
+const LIVE_PERSONAS = { base: 'https://example.com', configuration: 'live', live: true, sandbox: false,
+  personas: LIVE_IDS.map(persona) };
+const LIVE_ARGS = { base: 'https://example.com', head: HEAD, date: '2027-01-04', pass: 0, configuration: 'live',
+  root: '/live-run', personas: LIVE_PERSONAS, live: true };
+
+describe('the persona pass\'s live mode (W1676b, built in M20)', () => {
+  it('runs the ten live personas, each told it is on the live site and to touch nothing that is not its own', async () => {
+    const { result, calls } = await run(LIVE_ARGS, () => ACTED);
+    expect(calls.map(c => c.label)).toEqual(LIVE_IDS.map(id => `act:${id}`));
+    expect(calls.map(c => c.label)).not.toContain('act:child-learner');
+    for (const c of calls) {
+      for (const s of ['THIS IS THE LIVE SITE at https://example.com', 'Touch nothing that is not your own account\'s',
+        'never send a record id your own answers did not give you', 'at most\n8 model-served answers',
+        'act on the live site as your own synthetic account only', 'YOUR FEEDBACK IS AI-SIMULATED']) expect(c.prompt).toContain(s);
+      expect(c.prompt).not.toContain('THIS IS A SANDBOX');
+    }
+    expect(result.live).toBe(true);
+    expect(result.personas.map((p: { persona: string }) => p.persona)).toEqual(LIVE_IDS);
+  });
+
+  it('refuses, before any agent runs, the child learner, a loopback or http base, a sandbox personas JSON or eleven roles', async () => {
+    const bad: [Record<string, unknown>, string][] = [
+      [{ ...LIVE_ARGS, personas: { ...LIVE_PERSONAS, personas: IDS.map(persona) } }, 'never runs the child learner'],
+      [{ ...LIVE_ARGS, personas: { ...LIVE_PERSONAS, personas: [...LIVE_IDS.map(persona), persona('child-learner', 2)] } },
+        'never runs the child learner'],
+      [{ ...LIVE_ARGS, base: 'http://example.com' }, 'https address (never loopback)'],
+      [{ ...LIVE_ARGS, base: 'https://127.0.0.1' }, 'https address (never loopback)'],
+      [{ ...LIVE_ARGS, base: 'https://localhost' }, 'https address (never loopback)'],
+      [{ ...LIVE_ARGS, configuration: 'stand-in' }, 'needs args.configuration live'],
+      [{ ...LIVE_ARGS, personas: { ...LIVE_PERSONAS, live: false } }, 'says live true'],
+      [{ ...LIVE_ARGS, personas: { ...LIVE_PERSONAS, sandbox: true } }, 'says live true'],
+      [{ ...LIVE_ARGS, personas: { ...LIVE_PERSONAS, personas: LIVE_IDS.slice(1).map(persona) } }, 'exactly the ten live roles'],
+      [{ ...ARGS, base: 'https://example.com' }, 'loopback address'],
+      [{ ...ARGS, personas: LIVE_PERSONAS }, 'tester sandbox only'],
+    ];
+    for (const [args, said] of bad) {
+      let calls = 0;
+      await expect(run(args, () => { calls += 1; return ACTED; })).rejects.toThrow(said);
+      expect(calls).toBe(0);
+    }
+  });
+});

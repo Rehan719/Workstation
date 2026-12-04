@@ -20,6 +20,7 @@ import { Technical } from '../../components/TechnicalDetails';   // W1257 - the 
 import { qualityBarPlain } from '../../lib/plainWords';   // W1257 - the quality bar in plain words
 import { RichText } from '../../components/RichText';   // W1255 - a stage's text is rendered, never raw markdown
 import { getPrefs } from '../../lib/userPrefs';
+import { PendingSections } from '../../components/PendingSections';   // W1767 (M31) - the establishment's pending sections
 import { AdultLearnersConfirm } from '../../components/AdultLearnersConfirm';   // W1261 (the Owner's ruling 4 of 2026-11-27)
 import {
   Sparkles, Loader2, AlertCircle, ChevronDown, ChevronUp,
@@ -188,6 +189,15 @@ interface ReviewGates {
   holds?: string[]; not_held?: string[]; holds_basis?: string;   // P3.30 (ledger v14 R3[7]) — the server's own list
 }
 
+//  W1736 (M19; FU-1869) - the server's 409 for a journey that already established an entity: its id and its own
+//  message, read from a body held in its own variable; null for every other refusal, which is said as before
+function alreadyEstablishedOf(body: any): { vsb_id: string; message: string } | null {
+  const d = body && typeof body === 'object' ? body.detail : null;
+  if (!d || typeof d !== 'object' || d.already_established !== true || typeof d.vsb_id !== 'string') return null;
+  return { vsb_id: d.vsb_id,
+           message: typeof d.message === 'string' && d.message ? d.message : `This journey already established ${d.vsb_id}; nothing new was made.` };
+}
+
 // W303 — idempotent seed reader: module-level cache survives React StrictMode's double-mount
 // (a side-effectful useState initializer would consume the seed on the discarded first mount).
 // W806 (FU-837) - output_withheld: why the domain tool's answer is absent (the scholar gate withheld it)
@@ -271,7 +281,13 @@ export const GenesisJourney: React.FC = () => {
     // never read it, and ticked "Operate" from the existence of a repo instead.
     living?: { autonomous_cycles?: boolean; autonomous_operation?: string };
     // W1242c - the establishment's own no-model notice, naming the entity that keeps the founder's words
-    no_model?: JourneyResult['no_model'] } | null>(null);
+    no_model?: JourneyResult['no_model'];
+    // W1757 (M19) - the server's sentence that the form chosen forms no company
+    no_company_formed?: string } | null>(null);
+  //  W1736 (M19) - a repeat of a journey already established: the entity it made, never a failure
+  const [alreadyEstablished, setAlreadyEstablished] = useState<{ vsb_id: string; message: string } | null>(null);
+  //  W1757 (M19) - the server's sentence beside the forms (GET /economy/entity-types), never typed here
+  const [noCompanyFormed, setNoCompanyFormed] = useState('');
   // W450 (P1.2) — the founder names the enterprise: optionally before the journey, or on the newborn card
   const [enterpriseName, setEnterpriseName] = useState(() => (restoring ? recalled?.name ?? '' : ''));   // W1254 - kept
   const [naming, setNaming] = useState(false);
@@ -310,7 +326,10 @@ export const GenesisJourney: React.FC = () => {
 
   useEffect(() => {
     apiJson('/api/v1/economy/entity-types')
-      .then(d => { setEntityTypes(d.types ?? []); if (d.default) setEntityType(d.default); })
+      .then(d => {
+        setEntityTypes(d.types ?? []); if (d.default) setEntityType(d.default);
+        setNoCompanyFormed(typeof d.no_company_formed === 'string' ? d.no_company_formed : '');   // W1757
+      })
       .catch(noteRead('the entity types'));
   }, []);
   // §13 — the VSB IDBO Entity Repository (integrated Website · Web app · Phone app scaffold)
@@ -567,6 +586,7 @@ export const GenesisJourney: React.FC = () => {
     if (floorUnconfirmed) return;   // W1504 - nothing is registered from a journey no model wrote until it is confirmed
     setEstablishing(true);
     setBirthStages([]);
+    setAlreadyEstablished(null);   // W1736
     const cands = result?.stage_5_model_simulate_rank?.candidates ?? [];
     const body = JSON.stringify({
       problem, domain, realm, entity_type: entityType,
@@ -627,7 +647,13 @@ export const GenesisJourney: React.FC = () => {
         const res = await fetch('/api/v1/genesis/establish', {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body,
         });
-        if (!res.ok) {
+        //  W1736 - a journey already established is answered with its entity (read from a copy of the body, held in
+        //  its own variable); every other refusal is said as before
+        const repeat = !res.ok && res.status === 409 && typeof res.clone === 'function'
+          ? alreadyEstablishedOf(await bodyOrNull(res.clone())) : null;
+        if (repeat) {
+          setAlreadyEstablished(repeat);
+        } else if (!res.ok) {
           const detail = bodyDetail(await bodyOrNull(res), '');   // W1012 - text, whatever its shape
           setError(`Establishment failed (HTTP ${res.status})${detail ? `: ${asClause(detail)}` : ''}.`);
         } else {
@@ -1019,6 +1045,8 @@ export const GenesisJourney: React.FC = () => {
                 className="bg-slate-900 border border-slate-800 rounded-lg text-[11px] font-black uppercase text-slate-300 px-3 py-2 focus:outline-none focus:border-highlight/50">
                 {entityTypes.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
               </select>
+              {/* W1757 (M19) - the server's sentence beside the form */}
+              {noCompanyFormed && <p data-testid="genesis-no-company-formed-first" className="text-[9px] text-slate-500 mt-1 max-w-md leading-relaxed">{noCompanyFormed}</p>}
             </div>
           )}
         </div>
@@ -1031,6 +1059,16 @@ export const GenesisJourney: React.FC = () => {
           {/* W1690 - beside the button: the journey's answer was set aside, because who is signed in changed while it was out */}
           {answerAside && <p role="status" className="text-amber-400 text-xs font-bold leading-relaxed">{answerAside}</p>}
           {error && <p className="text-vital text-xs font-bold flex items-center gap-2"><AlertCircle size={14} /> {error}</p>}
+          {/* W1736 (M19) - a repeat of a journey already established names the entity it made, with a link to it */}
+          {alreadyEstablished && (
+            <p role="status" data-testid="genesis-already-established" className="text-amber-300 text-xs font-bold leading-relaxed">
+              {alreadyEstablished.message}{' '}
+              <button type="button" data-testid="genesis-already-established-open" className="underline text-highlight"
+                      onClick={() => navigate(`/vsb-cockpit?vsb=${encodeURIComponent(alreadyEstablished.vsb_id)}`)}>
+                Open it →
+              </button>
+            </p>
+          )}
         </div>
         {/* W1254 - BEFORE GENESIS STARTS: what the idea leaves out, the domain and the enterprise's name are asked here,
             and nothing is sent, and no enterprise is registered, until they are answered (the questions about the idea
@@ -1507,6 +1545,8 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                         {entityTypes.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
                       </select>
                       <p className="text-[9px] text-slate-600 mt-1">{entityTypes.find(t => t.id === entityType)?.description}</p>
+                      {/* W1757 (M19) - the server's sentence beside the form, never typed here */}
+                      {noCompanyFormed && <p data-testid="genesis-no-company-formed" className="text-[9px] text-slate-500 mt-1 leading-relaxed">{noCompanyFormed}</p>}
                     </div>
                   )}
                   {/* W485 (refutation) — THE ONE CONTROL THAT CREATES THE ENTERPRISE honours the veto.
@@ -1653,6 +1693,17 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                     {/* W646 (FU-681) — the status is the entity's derived one, not the word "Living" */}
                     Enterprise IDBO registered — {vsb.status ?? 'status not returned'} — dashboard {vsb.dashboard}
                   </p>
+                  {/* W1767 (M31) - a body left pending: each section's offer, compose with the model (where the server
+                      says one serves) or write it yourself in the Cockpit; never run again */}
+                  {Object.values(vsb.body_pending || {}).some(Boolean) && (
+                    <div className="mt-3" data-testid="genesis-pending-sections">
+                      <PendingSections vsbId={vsb.vsb_id} writeHref={`/vsb-cockpit?vsb=${encodeURIComponent(vsb.vsb_id)}`} />
+                    </div>
+                  )}
+                  {/* W1757 (M19) - the establishment's own answer says the form chosen forms no company */}
+                  {vsb.no_company_formed && (
+                    <p className="text-[9px] text-slate-500 mt-1 leading-relaxed" data-testid="genesis-vsb-no-company-formed">{vsb.no_company_formed}</p>
+                  )}
                   <div className="flex flex-wrap gap-2 mt-3">
                     <button type="button" onClick={() => navigate(`/business-plan?scope=${encodeURIComponent(vsb.vsb_id)}`)}
                       className="text-[10px] font-black uppercase tracking-widest text-highlight border border-highlight/40 px-3 py-1.5 rounded-lg hover:bg-highlight/10 transition-colors">

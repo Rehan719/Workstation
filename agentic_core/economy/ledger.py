@@ -25,6 +25,15 @@ class LedgerUnavailable(RuntimeError):
     route reads ValueError as a refused funds check.)"""
 
 
+class ReversalRefused(RuntimeError):
+    """W1803 (P5.9 clause 3) - a reversal that cannot be made, with the status its route answers and the reason, said
+    whole. Nothing was posted."""
+
+    def __init__(self, status: int, why: str):
+        super().__init__(why)
+        self.status = status
+
+
 class LedgerWriteRefused(RuntimeError):
     """W468 (refutation) — a write would save books in a shape the strict read refuses (e.g. a posting that overflows a
     balance to Infinity): nothing is saved. The writer keeps the reader's shape, so the ledger's own writes can never
@@ -309,6 +318,7 @@ CHART: Dict[str, str] = {
     "transfer_out":                  "expense",   # inter-VSB transfers (federation seed, W262)
     "operating_costs":               "expense",   # W475 (ledger v4 R6.1) — a cycle's declared costs
     "platform_fee":                  "expense",   # W1124 (FU-1057) - P5.16 clause 3: the platform's 25% of a cycle's profit
+    "pay_run":                       "expense",   # W1801 (P5.8 clause 2) - a virtual pay run's lines, from the reserve
     "retained_earnings":             "equity",
 }
 _DEBIT_NORMAL = ("asset", "expense")
@@ -402,18 +412,19 @@ class VirtualLedger:
 
     # ── double-entry core ─────────────────────────────────────────────────────
     def post(self, debit: str, credit: str, amount: float, memo: str = "",
-             save: bool = True, source: Optional[str] = None) -> Dict[str, Any]:
+             save: bool = True, source: Optional[str] = None,
+             terms: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """One BALANCED posting (VSB_ECONOMIC_LEGAL_MODEL §3): every movement debits one account and
         credits another for the same amount, so the books always balance (trial_balance).
         save=True runs under the store lock; save=False assumes the CALLER holds the lock
         (record/close_period batch postings inside one locked mutation)."""
         if save:
             with self._locked():
-                return self._apply_posting(debit, credit, amount, memo, source=source)
-        return self._apply_posting(debit, credit, amount, memo, source=source)
+                return self._apply_posting(debit, credit, amount, memo, source=source, terms=terms)
+        return self._apply_posting(debit, credit, amount, memo, source=source, terms=terms)
 
     def _apply_posting(self, debit: str, credit: str, amount: float, memo: str = "",
-                       source: Optional[str] = None) -> Dict[str, Any]:
+                       source: Optional[str] = None, terms: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """W506 (P2.7(8)) - `source` names WHAT MOVED THE MONEY, on the one function every posting passes
         through. `post` is not that function: transfers calls this directly, so tagging `post` alone would
         have left every inter-VSB debit untagged.
@@ -466,13 +477,17 @@ class VirtualLedger:
             # W506 (P2.7(8)) - omitted entirely when not stated, so a reader can tell an untagged posting
             # from one tagged with an unknown source
             **({"source": source} if source else {}),
+            #  W1782 (merged round M30, P5.2) - the price terms a posting was made under ({version, digest}): written by
+            #  the cycle's fee; omitted when not stated, and postings made before are left as they are (UNRECORDED)
+            **({"terms": dict(terms)} if terms else {}),
         }
         self._data.setdefault("postings", []).append(posting)
         return posting
 
     def record(self, account: str, amount: float, memo: str = "", kind: str = "credit",
                ref: Optional[str] = None, source: Optional[str] = None,
-               entered_as: Optional[Dict[str, float]] = None) -> Dict[str, Any]:
+               entered_as: Optional[Dict[str, float]] = None,
+               terms: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """Record an entry (LEGACY single-sided surface — kept intact for existing readers). Also
         makes the corresponding BALANCED double-entry posting, so the real books stay double-entry
         while the legacy balances/statement remain byte-compatible."""
@@ -497,7 +512,7 @@ class VirtualLedger:
                 or ((account, "cash") if kind == "debit" else ("cash", account))
             #  W759 (FU-876) - a zero record keeps its entry and makes no balanced posting (there is nothing to move)
             if abs(round(float(amount), 2)) >= 0.005:
-                self.post(dr, cr, amount, memo=memo or f"legacy:{account}", save=False, source=source)
+                self.post(dr, cr, amount, memo=memo or f"legacy:{account}", save=False, source=source, terms=terms)
             return entry
 
     def spend_from(self, account: str, amount: float, memo: str = "",
@@ -545,7 +560,9 @@ class VirtualLedger:
     #  W1124 (FU-1057) - cycle_platform_fee: the platform's fee, a quarter of a cycle's profit, taken first (P5.16)
     POSTING_SOURCES = ("cycle_intake", "cycle_costs", "cycle_reserve", "cycle_distribution", "cycle_platform_fee",
                        "inter_vsb_transfer", "self_investment", "period_close",
-                       "qep_zakat", "qep_sponsor_a_student")
+                       "qep_zakat", "qep_sponsor_a_student",
+                       "pay_run",      # W1801 - a released virtual pay run's lines (agentic_core/api/people.py)
+                       "reversal")     # W1803 - a contra posting that answers a wrong one, naming it (reverse())
 
     def postings_by_source(self) -> Dict[str, Any]:
         """Every posting split by WHAT MOVED THE MONEY. W506 (P2.7(8)).
@@ -583,6 +600,107 @@ class VirtualLedger:
                       "posting with no tag is counted under `not_stated` and attributed to nothing - the "
                       "books held no source before this, so an untagged posting is not evidence of any."),
         }
+
+    #  W1803 (P5.9 clause 3, OWNER RULING 2026-10-12) - CORRECTION BY REVERSAL. A wrong posting is answered by a second
+    #  posting that names it, its reason and who asked: debit and credit swapped, the same amount, so every balance is
+    #  as it was before the wrong one. Nothing already posted is changed or removed. A posting made before postings
+    #  carried an identifier (before W760) cannot be named, so it cannot be reversed, and the read says how many there
+    #  are. The waterfall pots (balances(), the legacy view record() keeps) are not touched: the chart of accounts is
+    #  the book of record, and a reversal is made there.
+    REVERSAL_SOURCE = "reversal"
+    NO_ID_SAID = "made before postings carried an identifier"
+    REASON_LIMIT = 500
+
+    def postings_read(self, recent: int = 20) -> Dict[str, Any]:
+        """The latest postings that carry an identifier, each saying whether it was reversed (and by which) and whether
+        it can be; and how many postings carry none, said as made before postings carried one."""
+        self.require_readable()
+        ps = [p for p in (self._data.get("postings") or []) if isinstance(p, dict)]
+        reversed_by = {p.get("reverses"): p.get("posting_id") for p in ps if p.get("reverses")}
+        named = [p for p in ps if p.get("posting_id")]
+        n_none = len(ps) - len(named)
+        rows = []
+        for p in named[-max(0, int(recent)):] if recent else []:
+            row = dict(p)
+            if p["posting_id"] in reversed_by:
+                row["reversed_by"] = reversed_by[p["posting_id"]]
+            row["reversible"] = not p.get("reverses") and p["posting_id"] not in reversed_by
+            rows.append(row)
+        return {"recent": rows, "with_id": len(named),
+                "without_id": {"count": n_none,
+                               "said": (f"{n_none} posting(s) here were {self.NO_ID_SAID}: none of them can be named, "
+                                        f"so none can be reversed" if n_none else None)},
+                "basis": ("each posting is read from the books as written; a reversal is a posting of its own that "
+                          "names the one it answers, and the one it answers is never changed")}
+
+    def _reversal_target(self, posting_id: Any) -> Dict[str, Any]:
+        ps = [p for p in (self._data.get("postings") or []) if isinstance(p, dict)]
+        pid = str(posting_id or "").strip()
+        target = next((p for p in ps if p.get("posting_id") == pid), None) if pid else None
+        if target is None:
+            n = sum(1 for p in ps if not p.get("posting_id"))
+            raise ReversalRefused(404, (
+                f"No posting in {self.vsb_id}'s books has the identifier '{pid[:40]}'"
+                + (f"; {n} posting(s) there were {self.NO_ID_SAID} and cannot be named, so none of them can be "
+                   f"reversed" if n else "") + ". Nothing was posted."))
+        if target.get("source") == "inter_vsb_transfer" or isinstance(target.get("transfer"), dict):
+            #  review 1 (M28) - a transfer's debit is one side of a movement between two entities: a contra posting in
+            #  this entity's books alone gave the payer its money back while the receiver kept the credit, and an
+            #  invoice that transfer settled still read settled (its debit is still found). Refused: a transfer is
+            #  answered by a transfer back between the two entities, which a person enters and Change Control holds.
+            raise ReversalRefused(409, (
+                f"Posting {pid} is the debit of a transfer between two entities: a reversal in one entity's books "
+                f"would give the money back on one side while the other keeps it. A transfer is answered by a "
+                f"transfer back between the two entities. Nothing was posted."))
+        if target.get("reverses"):
+            raise ReversalRefused(409, (
+                f"Posting {pid} is itself the reversal of {target['reverses']}, and a reversal is not reversed: if the "
+                f"posting it answered was right after all, post that movement again. Nothing was posted."))
+        prior = next((p for p in ps if p.get("reverses") == pid), None)
+        if prior:
+            raise ReversalRefused(409, (
+                f"Posting {pid} was already reversed, by {prior.get('posting_id')} at {prior.get('ts')}. A posting is "
+                f"reversed once. Nothing was posted."))
+        return target
+
+    def reversal_target(self, posting_id: Any) -> Dict[str, Any]:
+        """The posting a reversal of `posting_id` would answer, read now, or ReversalRefused saying why there is none."""
+        self.require_readable()
+        #  review 1 (M28) - the books read now, never the snapshot this instance took when it was made: a second ask
+        #  waiting on the reversal lock saw the posting as not yet reversed and filed a fresh hold for it
+        self._data = read_strict(self.path, self.vsb_id)
+        return dict(self._reversal_target(posting_id))
+
+    @classmethod
+    def reversal_reason(cls, reason: Any) -> str:
+        """The reason as it is kept, or ReversalRefused when there is none or it is too long."""
+        why = " ".join(str(reason or "").split())
+        if not why:
+            raise ReversalRefused(422, "A reversal says why the posting was wrong (its reason). Nothing was posted.")
+        if len(why) > cls.REASON_LIMIT:
+            raise ReversalRefused(422, (f"A reversal's reason is at most {cls.REASON_LIMIT} characters ({len(why)} were "
+                                        f"sent). Nothing was posted."))
+        return why
+
+    def reversal_lock(self):
+        """The lock one reversal request holds from its check to its posting, beside this ledger's books."""
+        return store_lock(_STORE / f"{self.vsb_id}_reversal")
+
+    def reverse(self, posting_id: Any, reason: Any, requested_by: Any) -> Dict[str, Any]:
+        """ONE contra posting answering `posting_id`, made under the books' lock: its debit and credit swapped, the
+        same amount, naming the posting it reverses, the reason and who asked. Refused (ReversalRefused) for an unknown
+        identifier, a posting that is itself a reversal, and one already reversed; the posting answered stays as it
+        was, byte for byte."""
+        why = self.reversal_reason(reason)
+        who = " ".join(str(requested_by or "").split())
+        if not who:
+            raise ReversalRefused(422, "A reversal names who asked for it. Nothing was posted.")
+        with self._locked():
+            target = self._reversal_target(posting_id)
+            contra = self._apply_posting(target["credit"], target["debit"], float(target["amount"]),
+                                         memo=f"reversal of {target['posting_id']}: {why}", source=self.REVERSAL_SOURCE)
+            contra.update({"reverses": target["posting_id"], "reason": why, "requested_by": who})
+            return dict(contra)
 
     def trial_balance(self) -> Dict[str, Any]:
         """The double-entry invariant, GENUINELY verified: the sum of debit-normal account balances

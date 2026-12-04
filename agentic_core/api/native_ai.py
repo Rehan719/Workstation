@@ -365,6 +365,8 @@ async def model_lifecycle():
             # non-empty but neither the promoted nor the configured name was in it. Both facts are read.
             "serving_basis": _serving_basis(_eff, st.get("default_local"),
                                             configured_default_local(), _estate),
+            #  W1766 (M19; FU-1954) - served by configuration, not promoted: no evaluation of this build; licence read
+            "served_by_configuration": _mr_lc.serving_by_configuration(_eff),
             #  W854 (FU-926) - the reading the serving basis rests on, for the page to say in its own words
             "local_estate": _local_estate_reading854(),
             "retired": st.get("retired") or [],
@@ -1178,7 +1180,9 @@ NOT_AN_ANSWER: Dict[tuple, tuple] = {
         1, "a cadence refresh: the fields are derived by a dated rule from stored records; it answers nobody"),
     ("agentic_core/api/vsb.py", "_action_plan_layer"): (
         1, "a cadence refresh: the fields are derived by a dated rule from stored records; it answers nobody"),
-    ("agentic_core/api/board.py", "chief_instruct"): (
+    #  W1713 (2026-11-29) - the Chief's body moved from the route chief_instruct into board.instruct_chief, which both
+    #  routes call, so the UEG ledger entry it writes is declared where it now is
+    ("agentic_core/api/board.py", "instruct_chief"): (
         1, "the ledger entry written about a directive; the directive's own answer is another block"),
     ("agentic_core/api/economy.py", "deliver_contract"): (
         1, "a delivery record that names the run it rests on; the run's own answer states the level"),
@@ -1190,6 +1194,11 @@ NOT_AN_ANSWER: Dict[tuple, tuple] = {
         1, "the ledger entry written about an answer; the answer itself is another block and states its level"),
     ("agentic_core/api/sovereign_evolution.py", "<module>"): (
         1, "an accumulator of what served each call of a cycle; the cycle's own answer states the level"),
+    #  W1759 (M16, FU-1898) - the Care reviewer's run records what composed each answer it reviewed; W1818 (M41) -
+    #  that run is now each discipline's, Care's, Law's and Education's, in one function
+    ("agentic_core/api/review_cell.py", "_run_reviewer_over_a_tool"): (
+        1, "the review record's note of what composed each answer the run reviewed, beside the reviewing model; each "
+           "answer's own block states its level, and the record answers nobody"),
     #  W796 (FU-980 R1[3]) - the scholar-review queue's record of an item now names what composed it
     ("agentic_core/api/scholar_review.py", "submit"): (
         1, "the review queue's record of a composed item, naming what composed it for the scholar who reads "
@@ -1567,6 +1576,11 @@ async def native_ensemble(req: EnsembleRequest):
     """§6 — run a prompt across MULTIPLE owned models in parallel, then synthesise a consensus. Owned
     orchestration as a composable resource; every member reports which owned resource served it."""
     _refuse_nothing_asked(req.prompt, "prompt")   # W1065
+    #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs
+    from agentic_core.legal import specialist as _sp1744
+    _help1744 = _sp1744.reserved_help(("the prompt", req.prompt))
+    if _help1744:
+        return _sp1744.reserved_help_answer(_help1744, "final", agent=req.agent, members=[], synthesis=None)
     #  W627 (FU-531) - the same constitutional pre-gate and response checkpoint /complete and /swarm carry
     from agentic_core.ai.gateway import console_pre_gate, console_post_gate
     _halt = console_pre_gate(req.agent)
@@ -1599,6 +1613,13 @@ async def native_ensemble(req: EnsembleRequest):
 @_states_level("/complete")
 async def native_complete(req: CompleteRequest):
     _refuse_nothing_asked(req.prompt, "prompt")   # W1065 - before the gates: an empty ask is not a request
+    #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs
+    from agentic_core.legal import specialist as _sp1744
+    _help1744 = _sp1744.reserved_help(("the prompt", req.prompt))
+    if _help1744:
+        from agentic_core.ai.native.orchestrator import REFUSED_TOKENS_BASIS as _rtb1744
+        return _sp1744.reserved_help_answer(_help1744, "output", resources_tried=[], model_tokens=None,
+                                            model_tokens_basis=_rtb1744)
     # W619 (FU-496) — the console reaches the orchestrator directly, so it gets the gateway's gates here
     from agentic_core.ai.gateway import console_pre_gate, console_post_gate
     _halt = console_pre_gate(req.agent)
@@ -1653,6 +1674,13 @@ async def native_swarm(req: SwarmRequest):
         raise HTTPException(status_code=422, detail=(
             f"this run names {len(stages)} stages and a run attempts at most {_max_stages} ({_max_basis}). "
             f"Nothing was run."))
+    #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs
+    from agentic_core.legal import specialist as _sp1744
+    _help1744 = _sp1744.reserved_help(("the context", req.context),
+                                      *[("a stage's instruction", s["instruction"]) for s in stages])
+    if _help1744:
+        return _sp1744.reserved_help_answer(_help1744, "final", agent=req.agent, stages=0, trace=[], any_external=False,
+                                            homeostasis=None)
     if not stages:
         stages = [
             {"role": "analyst", "instruction": "Analyse the objective and key factors."},
@@ -2142,6 +2170,11 @@ async def native_tree(req: TreeRequest, user: dict | None = Depends(get_current_
     W1705 - the run's ledger event, which carries the goal, is written under the signed-in account
     (account_to_stamp, a non-dict read as no account); with sign-in off as before."""
     _refuse_nothing_asked(req.goal, "goal")   # W1065
+    #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs
+    from agentic_core.legal import specialist as _sp1744
+    _help1744 = _sp1744.reserved_help(("the goal", req.goal), ("the context", req.context))
+    if _help1744:
+        return _sp1744.reserved_help_answer(_help1744, "final", goal=req.goal, nodes=[])
     #  W627 (FU-531) - gated as /complete and /swarm are; the orchestrator itself applies no policy
     from agentic_core.ai.gateway import console_pre_gate, console_post_gate
     _halt = console_pre_gate("tree")

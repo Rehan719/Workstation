@@ -27,6 +27,8 @@ from agentic_core.auth.core import get_current_user, request_owner_id, user_can_
 from agentic_core.config import (StoreUnavailable, atomic_write_json, data_path,
                                  read_json_reported, read_json_strict, store_lock)
 
+from agentic_core.retention import EXTERNAL_BEYOND_REACH      # W1717 (FU-1959)
+
 router = APIRouter(prefix="/api/v1/user", tags=["user-workspace"])
 
 _STORE_DIR = data_path("user_workspace")
@@ -186,7 +188,9 @@ async def clear_workspace(owner_id: str = "default", user: dict | None = Depends
             atomic_write_json(path, doc)
     except TimeoutError:
         raise HTTPException(status_code=503, detail="Workspace busy — please retry.") from None
-    return {"owner_id": resolved, "cleared": True, "updated_at": doc["updated_at"]}
+    #  W1717 (FU-1959) - beside what was cleared, what nothing here can clear (the erasure's report says it too)
+    return {"owner_id": resolved, "cleared": True, "updated_at": doc["updated_at"],
+            "beyond_reach": EXTERNAL_BEYOND_REACH}
 
 
 # ── §4.2 (W428) — the explicit user profile ────────────────────────────────────────────────────
@@ -290,4 +294,6 @@ async def clear_profile(owner_id: str = "default", user: dict | None = Depends(g
             detail=f"{e}; your profile was NOT overwritten, so nothing stored was lost") from None
     except TimeoutError:
         raise HTTPException(status_code=503, detail="Profile busy — please retry.") from None
-    return {"owner_id": resolved, "cleared": True, "updated_at": doc["updated_at"]}
+    #  W1717 (FU-1959) - beside what was cleared, what nothing here can clear (the erasure's report says it too)
+    return {"owner_id": resolved, "cleared": True, "updated_at": doc["updated_at"],
+            "beyond_reach": EXTERNAL_BEYOND_REACH}

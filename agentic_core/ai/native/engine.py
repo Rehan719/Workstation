@@ -23,6 +23,18 @@ from typing import List, Optional
 
 _MARKER = "_[Workstation native structured engine — owned, no external dependency]_"
 
+#  W1731 (FU-1950, P3.32; the Owner's live test of 2026-11-27, finding 1) - THE FLOOR'S OWN NOTES ARE NOT WRITTEN
+#  INTO THE TEXT A PERSON READS. The lead and the generic body carried sentences about this engine ("This engine
+#  RECORDS the realm and does not act on it ...", "This engine lists them; it does not analyse the material.", the
+#  "Native approach" paragraph naming the internal agent id, and next steps naming the orchestrator and the event
+#  chain). Each moved to the floor's note every floor-served answer carries (_ai_provenance.FLOOR_NOTE, worded for
+#  a person, FLOOR_NOTES_SAID below), so nothing it disclosed is lost; the text keeps only what is about the
+#  person's request: the attached material's most frequent terms, the realm chosen. The census of every note this
+#  composer writes, moved or kept with its reason, is W1731's guard's (test_w1731_..., leg b).
+FLOOR_NOTES_SAID = ("It lists the most frequent terms of any attached material rather than analysing the material, "
+                    "and it records a chosen realm without writing in its style: a house style is a directive only "
+                    "a served model can follow. It frames the request rather than analysing it.")
+
 _STOPWORDS = {
     "the", "a", "an", "and", "or", "of", "to", "in", "for", "on", "with", "is", "are",
     "be", "as", "that", "this", "you", "your", "i", "we", "it", "by", "from", "at",
@@ -388,13 +400,10 @@ class NativeReasoningEngine:
             _dt = [p for p in _phrases(_doc)] + [k for k in _keywords(_doc, n=8)]
             _dt = [t for i, t in enumerate(_dt) if t not in _dt[:i]][:10]
             if _dt:
-                lead += (f"_Attached material considered — its most frequent terms: {', '.join(_dt)}. This "
-                         f"engine lists them; it does not analyse the material._\n\n")
+                lead += f"_Attached material — its most frequent terms: {', '.join(_dt)}._\n\n"   # W1731
         _realm_named = _field(prompt, "Realm")
         if _realm_named:
-            lead += (f"_Composed for the {_realm_named} realm. This engine RECORDS the realm and does not "
-                     f"act on it: it composes from the text the calling tool identified as yours, and a house style is a "
-                     f"directive only a served model can follow._\n\n")
+            lead += f"_Realm chosen: {_realm_named}._\n\n"      # W1731 - what the floor does with it: its note
 
         if sections:
             _personal = any(w in prompt.lower() for w in _PERSONAL_MARKERS)      # W631 (FU-557)
@@ -443,9 +452,8 @@ class NativeReasoningEngine:
                 # the input" is gone, which read as "grounded in YOUR subject" when the input could carry
                 # another request's recalled text (closed at the gateway in the same round).
                 f"{_termsec}"
-                f"## Native approach\nWorkstation composes a structured response from its own "
-                f"process-intelligence and knowledge for the agent '{agent}', framing the request above "
-                f"rather than analysing it.\n\n"
+                #  W1731 (FU-1950) - the "Native approach" paragraph was about this engine (and named the internal
+                #  agent id): what it says is in the floor's note under the answer
                 f"## Next steps\n{self._plan(domain)}"
             )
         return f"{_MARKER}\n\n{body}"
@@ -462,8 +470,7 @@ class NativeReasoningEngine:
             return ("Structured risk frame for this dimension — surface, don't invent. The items below are terms "
                     "taken from the request to CHECK, not risks this engine identified:\n"
                     + self._dims(terms, "Check:") +
-                    "\n- Likelihood × impact to be scored; mitigations and owners to be assigned.\n"
-                    "- The native engine flags areas needing attention; a model resource details them.")
+                    "\n- Likelihood × impact to be scored; mitigations and owners to be assigned.")      # W1731
         if has("architecture", "component", "system", "technical", "build", "mvp", "stack", "blueprint"):
             return (f"Structured architecture frame for: {subject}.\n"
                     f"- Core capability: address {terms[0] if terms else 'the primary need'}.\n"
@@ -518,7 +525,7 @@ class NativeReasoningEngine:
                     "- Question/hypothesis: state it falsifiably.\n"
                     + self._dims(terms[:4], "Variable") +
                     "\n- Method: how evidence is gathered; controls and validity threats.\n"
-                    "- Findings/verdict: to be populated from real evidence — the native engine sets the rigour, not the claims.")
+                    "- Findings/verdict: to be populated from real evidence, never from this frame.")    # W1731
         if has("timeline", "days", "roadmap", "phase", "milestone", "delivery plan"):
             return ("Structured phased frame (deterministic scaffold):\n"
                     "- Phase 1 — validate: cheapest test of the riskiest assumption.\n"
@@ -533,7 +540,7 @@ class NativeReasoningEngine:
             return (f"Structured option frame for: {subject}.\n"
                     "- Generate ≥3 distinct variants of the approach.\n"
                     "- Score each against value, feasibility, risk, and values-fit (halal/beneficence).\n"
-                    "- Recommend the highest-scoring; record why — to be enriched by a model resource.")
+                    "- Recommend the highest-scoring, and record why.")                                  # W1731
         if has("next", "step", "action", "plan", "recommend", "directive", "framing", "first 90"):
             return self._plan(domain)
         if has("summary", "assessment", "faithful", "understanding", "concept", "boundary",
@@ -557,9 +564,11 @@ class NativeReasoningEngine:
         return "\n".join(f"- {k}" for k in terms[:n]) or "- (no terms were counted for this reply)"
 
     def _plan(self, domain: str) -> str:
-        return ("- Validate the structured outputs above against the stated objective.\n"
-                "- Route richer generation to a model resource (local-first; external only if enabled).\n"
-                f"- Iterate via the orchestrator's cascade for {domain}; record outcomes to memory/UEG.")
+        #  W1731 (FU-1950) - next steps for the person: the routing, the orchestrator and the event chain were the
+        #  platform's own notes about itself
+        return ("- Check the outline above against what you set out to do.\n"
+                "- For a written analysis, ask again when a model is serving.\n"
+                f"- Record what you decide for {domain}, and what follows from it.")
 
 
 native_engine = NativeReasoningEngine()

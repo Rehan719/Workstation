@@ -12,6 +12,8 @@ import { errorMessage } from '../lib/api';   // W980 (FU-399 part 13)
 import AvatarClearancePanel from '../components/AvatarClearancePanel';
 import ProtectedEntitiesPanel from '../components/ProtectedEntitiesPanel';
 import InvitePanel from '../components/InvitePanel';   // W1671 - shown to administrators only
+import LearnerDeviceSettings from '../components/qep/LearnerDeviceSettings';   // W1776 (M29) - contrast and a reminder (hold H27)
+import LearningGoalSetting from '../components/qep/LearningGoalSetting';   // W1906 (P6.3) - the stated goal (held)
 import {
   PROFILE_FIELDS, MAX_FIELD_CHARS, EMPTY_PROFILE,
   getProfile, putProfile, clearProfile, type UserProfile,
@@ -248,6 +250,11 @@ export const Settings: React.FC = () => {
         {/* W493 (FU-154, sweep S10.5, C4) - "drive the affordances shown on the domain hubs" was not
             true: only the hub badges read guidance and tone. Text size genuinely applies app-wide. */}
         <p className="text-[10px] text-slate-600" data-testid="prefs-effect-basis">On save, text size takes effect across the whole app. Guidance and tone are saved and shown on the domain hubs, but nothing yet changes with them — no affordance is gated on guidance and no request carries the tone.</p>
+
+        {/* W1776 (M29) - high contrast and a practice reminder, saved with the preferences below */}
+        <LearnerDeviceSettings prefs={prefs} update={update} />
+        {/* W1906 (P6.3 clause 5) - the learner's stated goal, from a fixed list, saved with the preferences below */}
+        <LearningGoalSetting prefs={prefs} update={update} />
 
         <div className="flex items-center gap-3 flex-wrap">
           <Button type="button" onClick={save} className="bg-aura text-sovereign flex items-center gap-2 text-xs">

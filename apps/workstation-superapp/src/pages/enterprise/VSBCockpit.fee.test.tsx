@@ -15,6 +15,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import captured from './VSBCockpit.fee.fixture.json';
+import scope from '../EnergyScope.fixture.json';   // W1765
 import { VSBCockpit } from './VSBCockpit';
 
 type Answer = { status: number; body: any; request?: unknown };
@@ -70,5 +71,32 @@ describe('VSBCockpit, the latest cycle and the platform fee (P5.16)', () => {
     expect([figure('Distributable profit'), figure('Platform fee'), figure('Split over')]).toEqual(
       [cy.distributable_profit, cy.platform_fee.fee_wst, cy.split_base_wst].map((n: number) => n.toLocaleString()));
     expect(asked).toEqual([cycle.request]);
+  });
+});
+
+// W1765 (S18.1, the Owner's ruling of 2026-11-22) - whose figure the energy is, in the server's words: the scope
+// sentence as the route answered it on a fresh store with the work budget off (EnergyScope.fixture.json, captured by
+// scripts/round_tools/captures/w1765_capture.py)
+describe('the cockpit\'s latest cycle says whose figure its metabolic energy is (W1765)', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  //  the cycle route's own scope sentence, from the same route's answer on a fresh store
+  it('a cycle run from the cockpit draws the scope sentence under its figures', async () => {
+    const said = (scope.cycle.body as { cycle: { metabolic_energy_scope_said: string } }).cycle.metabolic_energy_scope_said;
+    const cy = cycle.body.cycle;
+    const kept = cy.metabolic_energy_scope_said;
+    cy.metabolic_energy_scope_said = said;
+    try {
+      serve();
+      render(<MemoryRouter initialEntries={['/cockpit?tab=economy']}><VSBCockpit /></MemoryRouter>);
+      fireEvent.change(await screen.findByLabelText('Revenue for this economic cycle in virtual WST'), { target: { value: '10000' } });
+      fireEvent.click(screen.getByRole('button', { name: /Run economic cycle/ }));
+      await waitFor(() => expect(screen.getByTestId('cockpit-energy-scope').textContent).toBe(`Metabolic energy: ${said}`));
+    } finally {
+      cy.metabolic_energy_scope_said = kept;
+    }
   });
 });

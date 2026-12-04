@@ -111,7 +111,14 @@
     5,
     6,
     7,
-    8
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
    ],
    "must_flag": "sentence-wrong",
    "kind": "row",
@@ -158,8 +165,8 @@
    "in_spec": false,
    "plant": {
     "file": "agentic_core/api/marketplace.py",
-    "old": "return [l.model_dump() for l in listings if l.status != \"draft\"]",
-    "new": "return [l.model_dump() for l in listings]",
+    "old": "return [_shown(l) for l in listings if l.status != \"draft\"]",
+    "new": "return [_shown(l) for l in listings]",
     "site": "agentic_core.api.marketplace (the public listings' filter)"
    },
    "from": "Other accounts' draft listings are shown in the public marketplace list."

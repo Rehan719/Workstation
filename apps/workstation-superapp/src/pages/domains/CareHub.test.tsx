@@ -60,7 +60,10 @@ async function assess(observations: string) {
   fireEvent.change(await screen.findByLabelText('Observations / data (key: value per line)'), { target: { value: observations } });
   fireEvent.click(screen.getByRole('button', { name: /Assess risk/ }));
 }
-const runnable = tools.filter(t => t.type !== 'withheld' && t.type !== 'retired');
+//  W1733 (FU-1886) - the entries the catalogue says are used through the risk door: only a score
+const atRiskDoor = tools.filter(t => t.door === '/api/v1/care/risk-assess');
+// document order: whether `a` is drawn before `b`
+const before = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
 
 describe('CareHub, rendered against the Care routes\' own answers', () => {
   afterEach(() => {
@@ -133,15 +136,20 @@ describe('CareHub, rendered against the Care routes\' own answers', () => {
     expect(await screen.findByTestId('care-sources')).toBeTruthy();
   });
 
-  it('the risk tool names each runnable instrument as the server names it, and offers no withheld or retired one', async () => {
+  //  CHANGED ON PURPOSE by W1733 (2026-11-29, FU-1886): the risk tool offers only the entries the catalogue says are
+  //  used through the risk door. The frames and the safeguarding entry have their own forms, and no withheld or
+  //  retired one is offered, as before; no clinical context is asked for, since nothing reads it.
+  it('the risk tool offers only what the catalogue says is used through the risk door, as the server names it', async () => {
     serve();
     mount();
     await screen.findAllByTestId('care-source-tool');
     fireEvent.click(screen.getByRole('button', { name: 'Risk Assess' }));
-    const select = await screen.findByLabelText(/^Tool \(news2 computes a score/) as HTMLSelectElement;
+    const select = await screen.findByLabelText(/^Tool \(news2 computes a score and nothing is composed/) as HTMLSelectElement;
     const labels = Array.from(select.options).map(o => o.textContent);
-    expect(labels).toEqual(runnable.map(t => t.name));
-    for (const t of tools.filter(x => x.type === 'withheld' || x.type === 'retired')) expect(labels).not.toContain(t.name);
+    expect(atRiskDoor.map(t => t.id)).toEqual(['news2']);
+    expect(labels).toEqual(atRiskDoor.map(t => t.name));
+    for (const t of tools.filter(x => x.door !== '/api/v1/care/risk-assess')) expect(labels).not.toContain(t.name);
+    expect(screen.queryByLabelText('Clinical context (optional)')).toBeNull();
   });
 
   it('a NEWS2 assessment shows the computed score first, its band and response, then the components', async () => {
@@ -354,5 +362,121 @@ describe('CareHub, rendered against the Care routes\' own answers', () => {
     expect(score.textContent).toContain(`Incomplete — missing: ${s.missing.join(' · ')}. The total is a lower bound`);
     expect(within(score).getByTestId('care-keys-not-read').textContent).toContain(
       `Not read: ${s.keys_not_read.join(' · ')} — these are not part of this instrument, so they did not affect the result.`);
+  });
+
+  // W1733 (FU-1824, P5.13) - under a safeguarding answer the emergency line is the first thing drawn: the text, which
+  // opens with it, comes before the provenance badge and the tier box; captured from the adult route's own answer
+  it('under a safeguarding answer the 999 line is drawn before the badge and the tier box', async () => {
+    serve();
+    const got = captured.safeguarding_adult;
+    vi.spyOn(axios, 'post').mockResolvedValue({ data: got } as never);
+    mount();
+    await screen.findAllByTestId('care-source-tool');
+    fireEvent.click(screen.getByRole('button', { name: 'Safeguarding' }));
+    fireEvent.change(await screen.findByLabelText('Who is the concern about?'), { target: { value: 'an adult' } });
+    fireEvent.change(screen.getByLabelText('Safeguarding concern'), { target: { value: 'w1733 made-up concern' } });
+    fireEvent.click(screen.getByRole('button', { name: /Set out the process/ }));
+    const tier = await screen.findByTestId('domain-review-tier');
+    const text = screen.getByTestId('tool-result-text');
+    expect(got.guidance.startsWith('**If anyone is in immediate danger, call 999 now')).toBe(true);
+    const line = text.querySelector('strong');
+    expect(line?.textContent).toContain('call 999 now');
+    const badge = screen.getByText('structured floor — not model analysis');
+    expect(before(line as Element, tier)).toBe(true);
+    expect(before(line as Element, badge)).toBe(true);
+    expect(before(text, screen.getByTestId('domain-floor-note'))).toBe(true);
+    expect(within(screen.getByTestId('domain-after-text')).getByTestId('domain-review-tier')).toBe(tier);
+  });
+
+  // W1733 (FU-1886) - the risk door composes nothing: the score block is drawn first, and the text under it is the
+  // route's typed lines only, with no composed section and no call served
+  //  W1816 (M16 review 2) - moved on purpose: the 999 line and the urgent routes come first on the risk page too, so the
+  //  text, which opens with the 999 line, is drawn before the score block (W457's score-first pin), and the badge after it
+  it('a NEWS2 answer draws its text, which opens with the 999 line, before the score block, and the text is the typed lines', async () => {
+    serve();
+    const got = captured.news2;
+    vi.spyOn(axios, 'post').mockResolvedValue({ data: got } as never);
+    mount();
+    await assess(FULL);
+    const score = await screen.findByTestId('care-score');
+    const text = screen.getByTestId('tool-result-text');
+    expect(before(text, score)).toBe(true);
+    expect(got.composed).toBe(false);
+    expect(got.assessment).not.toContain('##');
+    //  M16 review 1: the emergency line is the text's first line, as under a safeguarding answer; then the chart's response
+    expect(got.assessment.startsWith(`If anyone is in immediate danger, call 999 now.\n\nClinical response (Chart 4, as this platform holds it): ${got.score.response}.`)).toBe(true);
+    expect(text.textContent).toBe(got.assessment.split('\n').join('').replace(/_/g, ''));
+    expect(screen.getByText('no call served this')).toBeTruthy();
+    expect(screen.queryByTestId('domain-floor-note')).toBeNull();
+    expect(screen.queryByTestId('domain-after-text')).not.toBeNull();
+  });
+
+  // W1733 - every other answer keeps its order: under the handover the tier box is drawn before the text, and the
+  // handover's own text ends by saying no professional reviewed it
+  it('under a handover the tier box keeps its place above the text, and the text says it is unreviewed', async () => {
+    serve();
+    const got = captured.handover;
+    vi.spyOn(axios, 'post').mockResolvedValue({ data: got } as never);
+    mount();
+    fireEvent.change(await screen.findByLabelText('Patient summary'), { target: { value: 'w1733 made-up 84F' } });
+    fireEvent.change(screen.getByLabelText('Current situation'), { target: { value: 'w1733 made-up' } });
+    fireEvent.click(screen.getByRole('button', { name: /Compose handover/ }));
+    const tier = await screen.findByTestId('domain-review-tier');
+    const text = screen.getByTestId('tool-result-text');
+    expect(before(tier, text)).toBe(true);
+    expect(screen.queryByTestId('domain-after-text')).toBeNull();
+    expect(got.handover.trimEnd().endsWith('_A DRAFT that no professional has reviewed: a qualified professional must check it before anyone relies on it._')).toBe(true);
+  });
+});
+
+// W1718 (FU-1887; decision 14 of 2026-11-27) - a clinical score for someone's care is held for a named reviewer. The
+// form asks what the score is for (not answered is someone's care); a held answer is drawn as the route gives it, the
+// 999 line first and no part of the score; a training score is labelled first. The answers are the route's own
+// (CareHub.fixture.json's news2_held and news2_training, captured from POST /api/v1/care/risk-assess).
+describe('CareHub, the held score (W1718)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('the risk form asks what the score is for, and someone\'s care is the answer it starts from', async () => {
+    serve();
+    mount();
+    await screen.findAllByTestId('care-source-tool');
+    fireEvent.click(screen.getByRole('button', { name: 'Risk Assess' }));
+    const purpose = await screen.findByLabelText(/^What is this score for\?/) as HTMLSelectElement;
+    expect(Array.from(purpose.options).map(o => o.value)).toEqual(['direct_care', 'training']);
+    expect(purpose.value).toBe('direct_care');
+  });
+
+  it('a held answer says the 999 line first, then that it is held, and draws nothing of a score', async () => {
+    serve();
+    const post = vi.spyOn(axios, 'post').mockResolvedValue({ data: captured.news2_held } as never);
+    mount();
+    await assess(FULL);
+    expect((post.mock.calls[0][1] as { purpose: string }).purpose).toBe('direct_care');
+    const held = await screen.findByTestId('care-held');
+    await waitFor(() => expect(within(held).getByTestId('care-held-said').textContent).toBe(captured.news2_held.said));
+    expect(within(held).getByTestId('care-held-reason').textContent).toBe(captured.news2_held.held_said);
+    expect(held.textContent!.indexOf('999')).toBeLessThan(held.textContent!.indexOf('held'));
+    expect(screen.queryByTestId('care-score')).toBeNull();
+    expect(JSON.stringify(captured.news2_held)).not.toMatch(/"(score|band|points|score_summary)"/);
+  });
+
+  it('a training score is labelled first, in the route\'s words, above the score', async () => {
+    serve();
+    const post = vi.spyOn(axios, 'post').mockResolvedValue({ data: captured.news2_training } as never);
+    mount();
+    const purpose = async () => screen.findByLabelText(/^What is this score for\?/);
+    await screen.findAllByTestId('care-source-tool');
+    fireEvent.click(screen.getByRole('button', { name: 'Risk Assess' }));
+    fireEvent.change(await purpose(), { target: { value: 'training' } });
+    fireEvent.change(await screen.findByLabelText('Observations / data (key: value per line)'), { target: { value: FULL } });
+    fireEvent.click(screen.getByRole('button', { name: /Assess risk/ }));
+    await waitFor(() => expect(post).toHaveBeenCalled());
+    expect((post.mock.calls[0][1] as { purpose: string }).purpose).toBe('training');
+    const score = await screen.findByTestId('care-score');
+    await waitFor(() => expect(within(score).getByTestId('care-training-label').textContent).toBe(captured.news2_training.label));
+    expect(score.textContent!.indexOf(captured.news2_training.label)).toBe(0);
   });
 });

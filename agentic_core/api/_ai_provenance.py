@@ -29,7 +29,11 @@ _REQUEST_LANGUAGE: "contextvars.ContextVar[str]" = contextvars.ContextVar("ws_re
 #  already sees into this; a token that does not resolve leaves it empty, which is the old behaviour.
 FLOOR_NOTE = ("Composed by the native floor, not by a model: the headings are a structure filled with terms "
               "taken from your input. NO research, legal or clinical analysis, guidance, marking, market data or "
-              "safeguarding assessment was performed - read it as an outline to work from, not as an answer.")
+              "safeguarding assessment was performed - read it as an outline to work from, not as an answer. "
+              #  W1731 (FU-1950) - the floor's own notes, moved out of the text and said here, for a person
+              "It lists the most frequent terms of any attached material rather than analysing the material, "
+              "and it records a chosen realm without writing in its style: a house style is a directive only "
+              "a served model can follow. It frames the request rather than analysing it.")
 
 
 #  W698 (OWNER RULING 2026-10-13) - EVERY ROUTER THAT NAMES A MODEL STATES ITS EVIDENCE LEVEL. Two levels exist
@@ -94,8 +98,19 @@ def call_evidence(served_by: Any = None, failed: bool = False, asked: bool = Tru
 
 
 def reply_evidence(served_by: Any = None) -> Dict[str, Any]:
-    """The evidence level of an answer a resource gave - or, for a refusal, the statement that there is none."""
-    return dict(_REFUSAL_EVIDENCE if served_by == REFUSAL_GATE else _REPLY_EVIDENCE)
+    """The evidence level of an answer a resource gave - or, for a refusal, the statement that there is none.
+    W1753 (M27; W1508's row, part 1) - an answer a resource gave says, beside it, why its call stayed on the platform when
+    the external switch let it ask an outside model (kept_on_platform: the preflight's own why, from data_class, the one
+    place it is said); with the switch off, or a call that left, nothing is added."""
+    if served_by == REFUSAL_GATE:
+        return dict(_REFUSAL_EVIDENCE)
+    out = dict(_REPLY_EVIDENCE)
+    if served_by is not None:
+        from agentic_core.ai.data_class import kept_said as _kept_said1753
+        _said1753 = _kept_said1753()
+        if _said1753:
+            out["kept_on_platform"] = _said1753
+    return out
 
 
 def is_floor_served(served_by: Any) -> bool:
@@ -226,7 +241,9 @@ def wrap_material(material: str, label: str = "MATERIAL", limit: int = DEFAULT_M
 def one_line(value) -> str:
     """A short field a person typed, put on one line for the instruction: a line break typed into it cannot open a
     section there."""
-    return " ".join(str(value or "").split())
+    #  W1821 review 1 - and it cannot carry the material's slot: the helper puts the block at the slot's first
+    #  occurrence, so a field typed as the slot moved the block into the instruction's line
+    return " ".join(str(value or "").split()).replace(MATERIAL_SLOT, "{ {MATERIAL} }")
 
 
 def person_material(label: str, limit: int = DEFAULT_MATERIAL_LIMIT, **parts) -> Dict[str, Any]:
@@ -291,7 +308,7 @@ async def ai_text(prompt: str, agent: str, timeout: float = 30.0,
                   user_text: str | None = None,
                   material: str | None = None, material_label: str = "MATERIAL",
                   material_limit: int = DEFAULT_MATERIAL_LIMIT,
-                  context: Dict[str, Any] | None = None) -> Tuple[str, Dict[str, Any]]:
+                  context: Dict[str, Any] | None = None, recall: bool = True) -> Tuple[str, Dict[str, Any]]:
     """Return (text, provenance) where provenance = {posture, served_by, is_external}.
 
     Every call is recorded into the operational-excellence learning loop (best-effort, non-critical)
@@ -335,7 +352,9 @@ async def ai_text(prompt: str, agent: str, timeout: float = 30.0,
     #  analysis told its reader the request named no domain. Written here, once, from an argument each router
     #  binds explicitly — never inferred from the agent's name — and only when the prompt carries no Domain
     #  line of its own, so a tool that names a narrower domain keeps it.
-    if str(domain or "").strip() and not re.search(r"(?m)^[ \t]*Domain[ \t]*:", prompt):
+    #  W1821 review 1 - the Domain line is looked for in the caller's own instruction, never in the person's
+    #  material: a "Domain:" line typed into the material dropped the router's, and the floor then read the person's
+    if str(domain or "").strip() and not re.search(r"(?m)^[ \t]*Domain[ \t]*:", _instruction):
         prompt = f"Domain: {domain.strip()}\n{prompt}"
     t0 = time.monotonic()
     owner_id = owner_id or request_user() or None     # W619 (FU-501) — the authenticated caller, when there is one
@@ -349,7 +368,10 @@ async def ai_text(prompt: str, agent: str, timeout: float = 30.0,
                                    #  P3.6 clause (2) — the request's own language, so the output can be
                                    #  labelled when it is not delivered in it ("the defect is silent
                                    #  English"). One seam, so all six domain tools are covered at once.
-                                   language=request_language())
+                                   language=request_language(),
+                                   #  W1745 (M18) - recall off only when asked (the Law page's), so a stand-in
+                                   #  query_meta of the old shape is called as before everywhere else
+                                   **({} if recall else {"recall": False}))
     output = res.get("output", "")
     served_by = res.get("served_by", "native")
     is_external = bool(res.get("is_external"))

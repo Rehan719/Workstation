@@ -150,7 +150,7 @@ _STAGE_PROMPTS: dict[str, str] = {
         "Design the integrated management systems for this VSB entity.\n\n"
         "SOLUTION: {solution_name}\nDOMAIN: {domain}\n\n"
         "Deliver:\n"
-        "## Quality Management System (QMS) — ISO 9001-aligned framework\n"
+        "## Quality Management System (QMS) — a framework outline, its headings modelled on ISO 9001's\n"
         "   - Quality policy, objectives, KPIs\n"
         "   - Document control procedures\n"
         "   - Non-conformance and corrective action process\n"
@@ -161,7 +161,7 @@ _STAGE_PROMPTS: dict[str, str] = {
         "## Document Control System (DCS)\n"
         "   - Document taxonomy and naming convention\n"
         "   - Version control and approval workflow\n"
-        "## Environmental Management System (EMS) — ISO 14001 considerations\n"
+        "## Environmental Management System (EMS) — environmental considerations\n"
         "## AI Governance Framework\n"
     ),
     "regulatory_map": (
@@ -445,6 +445,7 @@ async def spawn_vsb_entity(req: SpawnRequest, user: dict | None = Depends(get_cu
     Spawn a VSB entity from an existing project.
     Generates a compact VSB structure without the full cascade.
     """
+    #  W1744 (M18) - retired: if this route is ever restored, the reserved screen (refuse_at_door) comes first
     if STUDIO_SPAWN_RETIRED:           # P3.30 r5 - read at call time; refused before anything is composed
         from fastapi import HTTPException
         raise HTTPException(status_code=410, detail=STUDIO_SPAWN_RETIRED_REASON)

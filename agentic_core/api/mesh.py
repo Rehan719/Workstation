@@ -20,6 +20,18 @@ router = APIRouter(prefix="/api/v1/mesh", tags=["federation-mesh"])
 _NODE = "workstation-node-0"
 
 
+class _NoChainWrite:
+    """W1737 (FU-1870, the read census) - THIS READ WRITES NOTHING TO THE EVENT CHAIN. The status read's simulated
+    discovery logged a "peer_discovery" minimisation event on every call (ueg_audit.log grew by one entry a read).
+    The read hands the discovery this logger, which records nothing; a discovery run for its own sake still logs."""
+
+    async def log_minimisation_event(self, *_a, **_k) -> str:
+        return ""
+
+    async def log_event(self, *_a, **_k) -> str:
+        return ""
+
+
 @router.get("/status")
 async def mesh_status():
     out = {
@@ -46,7 +58,8 @@ async def mesh_status():
     # Peer discovery (simulated in a single-node deployment — honestly flagged).
     try:
         from agentic_core.mesh.discovery.discovery import MeshDiscovery, PeerID
-        peers = await MeshDiscovery(PeerID(_NODE)).discover_peers("vsb-federation", limit=5)
+        peers = await MeshDiscovery(PeerID(_NODE), ueg_logger=_NoChainWrite()).discover_peers("vsb-federation",
+                                                                                                limit=5)
         out["discovery"] = {"topic": "vsb-federation", "peers": [str(p) for p in peers],
                             "simulated": True,
                             "note": "single-node deployment — peers are simulated until real remote "

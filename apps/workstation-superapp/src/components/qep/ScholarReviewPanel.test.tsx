@@ -154,4 +154,18 @@ describe('ScholarReviewPanel, rendered against its routes\' own answers', () => 
     await waitFor(() => expect(screen.getByRole('status').textContent).toBe(
       `Not decided. Failed (HTTP 409): ${captured.decide_unknown.body.detail}`));
   });
+
+  //  review 2 of M36 - a tajwid rule's decision carries the fingerprint of the text shown (the queue's body_hash)
+  it('decides a tajwid rule with the fingerprint of the text it shows', async () => {
+    const rule = { ...ITEM, content_key: 'children-tajwid:rvw2-made-up', body_hash: 'rvw2-made-up-fingerprint' };
+    const sent = serve({ status: [captured.status_one],
+                         queue: [{ status: 200, body: { ...captured.queue_one.body, items: [rule] } }] });
+    render(<ScholarReviewPanel />);
+    await waitFor(() => expect(within(item()).getByText(ITEM.body)).toBeTruthy());
+    fireEvent.change(screen.getByLabelText('Scholar deciding'), { target: { value: SCHOLAR.scholar_id } });
+    fireEvent.click(within(item()).getByRole('button', { name: 'Approve' }));
+    await waitFor(() => expect(sent.some(s => s.url === DECIDE)).toBe(true));
+    expect(sent.find(s => s.url === DECIDE)?.body).toEqual(
+      { content_key: rule.content_key, scholar_id: SCHOLAR.scholar_id, approve: true, seen_hash: rule.body_hash });
+  });
 });

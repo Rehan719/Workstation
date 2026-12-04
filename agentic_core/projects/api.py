@@ -538,6 +538,10 @@ async def run_project(project_id: str,
     project = _load_scoped(project_id, user)
     if project.status == "running":
         raise HTTPException(status_code=409, detail="Project is already running")
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored (before the project is marked running)
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this project", "project", ("the project's title", project.title),
+                           ("the project's description", project.description), ("the project's domain", project.domain))
 
     project.status = "running"
     _save(project)
@@ -569,15 +573,18 @@ async def run_project(project_id: str,
             # own record, so no cross-request recall is wanted here.
             # §17.5 invariant 1 (W343, FU-276) — the caller's identity reaches the memory layer, or what they asked for is stored where even they cannot recall it.
             _owner_id = user.get("username") if isinstance(user, dict) else None
-            async for ev in gateway.stream_meta(full_prompt, agent="projects", augment=False, owner_id=_owner_id,
-                                                user_text=(chr(10).join(x for x in (   # W651 (FU-675)
-                                                    project.title, project.description) if x) or None)):
-                if "token" in ev:
-                    accumulated += ev["token"]
-                    safe = ev["token"].replace("\n", "\\n")
-                    yield f'data: {{"token": {json.dumps(safe)}}}\n\n'
-                elif ev.get("done"):
-                    fin = ev
+            #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the project, of its subject and domain
+            from agentic_core.ai import data_class as _dc1754
+            with _dc1754.by_rule([project.realm, project.domain], full_prompt):
+                async for ev in gateway.stream_meta(full_prompt, agent="projects", augment=False, owner_id=_owner_id,
+                                                    user_text=(chr(10).join(x for x in (   # W651 (FU-675)
+                                                        project.title, project.description) if x) or None)):
+                    if "token" in ev:
+                        accumulated += ev["token"]
+                        safe = ev["token"].replace("\n", "\\n")
+                        yield f'data: {{"token": {json.dumps(safe)}}}\n\n'
+                    elif ev.get("done"):
+                        fin = ev
             if fin.get("guardrail_passed") is False:
                 accumulated = fin.get("output") or accumulated   # persist the replacement, never the violation
 

@@ -167,7 +167,7 @@ def served_identity_of(served_by: str | None) -> dict:
 def in_house_reachable() -> bool:
     """W1242 (OWNER RULING 2026-11-22) - whether an in-house model can be reached for a stream: the local model is not
     turned off (AI_DISABLE_LOCAL), its breaker is closed, and the local runtime answers with a model pulled
-    (model_resource.ollama_up, a probe with a one-second timeout, cached). With none reachable and the Owner's switch
+    (model_resource.ollama_up, a probe with a five-second timeout, UP_CHECK_TIMEOUT_S, cached; F03: rechecked once, fresh, when the cache says down). With none reachable and the Owner's switch
     on, the stream tries an external provider before the floor; with one reachable, the local model is tried first and
     a caller that did not ask is answered by the floor if it fails, as on the query path."""
     if os.getenv("AI_DISABLE_LOCAL", "").lower() in ("1", "true", "yes"):
@@ -177,7 +177,8 @@ def in_house_reachable() -> bool:
         if _sh1242.is_open("ollama"):
             return False
         from agentic_core.ai.native import model_resource as _mr1242
-        return bool(_mr1242.ollama_up())
+        #  F03 (W1972) - the cached state says down: one fresh check before the stream is left to the floor
+        return bool(_mr1242.ollama_up()) or bool(_mr1242.ollama_recheck())
     except Exception:                             # noqa: BLE001 - not known to be reachable is not reachable
         return False
 
@@ -292,6 +293,12 @@ NOT_KEPT_BASIS = ("this call carried a person's own words and no signed-in perso
 
 def not_kept(text) -> str:
     return f"[NOT KEPT: {len(str(text or ''))} characters - {NOT_KEPT_BASIS}]"
+
+
+#  W1745 (M18; P4.2, the Owner's question 1 built as recommended) - a call its caller keeps for no recall (the Law
+#  page's): its log row is kept, for the person to see and delete, and nothing of it enters the recall store
+RECALL_OFF_BASIS = ("this call is kept for no recall (a Law question): its row in the interaction log is kept, which "
+                    "the person can see and delete on the Law page, and nothing of it enters the recall store")
 
 
 class ModelGateway:
@@ -479,7 +486,7 @@ class ModelGateway:
                          owner_id: str | None = None, augment: bool = _RECALL_OFF,
                          governance: dict | None = None,
                          language: str | None = None, user_text: str | None = None,
-                         keep_text: bool = True) -> dict:
+                         keep_text: bool = True, recall: bool = True) -> dict:
         """Like `query()` but returns PROVENANCE — {output, served_by, is_external} — so callers
         can surface which OWNED resource served the completion (Genesis/Forge/Transformation use
         this to prove their cascades run in-house). Same in-house-first routing as `query()`.
@@ -568,6 +575,12 @@ class ModelGateway:
         #  it declares: the local model or the floor serves, and the answer says why (profile_kept_in), naming the kind
         #  of material and never the profile's own words
         _kept1682 = _dc899.profile_kept_in(_preamble)
+        #  W1784 (P3.32; FU-1978) - THE FAIR-USE CEILING'S ONE CHECK: read only with the external switch on, for a call
+        #  made for an entity (usage.entity_work) whose terms carry an allowance; at or over the month's limit, or with
+        #  the tally or the terms unread, the call is kept on the platform (kept_here) and says why. A Domain or QEP call,
+        #  a v1 entity and a call for no entity are never routed by it; it refuses nothing and charges nothing
+        from agentic_core.economy import usage as _usage1784
+        _ceil1784 = _usage1784.ceiling(agent)
         augmented = _preamble + augmented
         served_by, is_external = "native", False
         #  W741 (OWNER RULING S18.1) - the token count the serving model reported, carried to the reply. It
@@ -580,10 +593,12 @@ class ModelGateway:
             # W323 adaptive budget dead code on every gateway path (the owned model failed every
             # substantial completion and was demoted below the floor). The orchestrator bounds the
             # local model by its own budget; this bound governs only the external accelerants.
-            with _dc899.kept_here(_kept1682):      # W1682 (FU-1941) - a flagged profile keeps this call here
-                res = await native_orchestrator.complete(augmented, agent=agent,
-                                                         timeout=(timeout or 30.0), user_text=user_text,
-                                                         language=language)      # W738 - the Arabic rule's exception
+            #  W1784 - the ceiling's mark outside the profile's: the innermost reason is the one said
+            with _dc899.kept_here((_ceil1784 or {}).get("why")), _usage1784.call_scope(agent):
+                with _dc899.kept_here(_kept1682):      # W1682 (FU-1941) - a flagged profile keeps this call here
+                    res = await native_orchestrator.complete(augmented, agent=agent,
+                                                             timeout=(timeout or 30.0), user_text=user_text,
+                                                             language=language)      # W738 - the Arabic rule's exception
             response = res.get("output", "")
             _arabic738 = res.get("arabic")
             served_by, is_external = res.get("served_by", "native"), res.get("is_external", False)
@@ -598,7 +613,8 @@ class ModelGateway:
             except Exception:
                 response = "[native engine unavailable]"
             from agentic_core.religious_domain.composed_text import apply_arabic_rule
-            response, _arabic738 = apply_arabic_rule(response, language)     # W738 - the fallback floor too
+            from agentic_core.ai import quran_arabic_gate as _qag1956             # W1956 - the gate before W738's rule
+            response, _arabic738 = apply_arabic_rule(_qag1956.gate_if_open(response, agent)[0], language)     # W738 - the fallback floor too
 
         _screen = screen_reason(response)
         if _screen:
@@ -620,9 +636,9 @@ class ModelGateway:
         # away the half recall exists for: what the person said. The interaction LOG above keeps both
         # either way - that is an audit trail, not a recall pool.
         _floor = self._is_floor(served_by)
-        _stored = (not _floor) and keep_text
-        if not keep_text:
-            pass                                 # W952 (FU-1189) - nothing of this call is kept for recall
+        _stored = (not _floor) and keep_text and recall
+        if not keep_text or not recall:
+            pass                                 # W952 (FU-1189); W1745 (M18) - a call kept for no recall
         elif _floor:
             memory.add_memory(f"User: {prompt}",
                               metadata={"agent": agent, "ai_reply_withheld": "served by the "
@@ -653,6 +669,7 @@ class ModelGateway:
                 "recall_not_stored_because": (
                     None if _stored else
                     NOT_KEPT_BASIS if not keep_text else
+                    RECALL_OFF_BASIS if not recall else
                     "the deterministic floor served this, so its structured prose was withheld from the "
                     "recall pool - it is the engine's own framing, not prior knowledge. Your own "
                     "message was kept."),
@@ -675,7 +692,9 @@ class ModelGateway:
                 #  W741 (S18.1) - what the serving model reported it spent, or null and why nothing counted
                 "model_tokens": _mt, "model_tokens_basis": _mt_basis,
                 #  W842 (FU-1092) - which model and which build answered, beside the server's name
-                "served_identity": served_identity_of(served_by)}
+                "served_identity": served_identity_of(served_by),
+                #  W1784 (FU-1978) - present only when the fair-use ceiling kept this call on the platform, and why
+                **({"usage_ceiling": _ceil1784} if _ceil1784 else {})}
 
     #  W744 - `_call`, the legacy external-first cascade (Anthropic, then OpenAI, then a local model), and
     #  `_preferred_provider`, which only it read, are archived verbatim at
@@ -734,26 +753,47 @@ class ModelGateway:
     async def stream_meta(self, prompt: str, agent: str = "assistant",
                           owner_id: str | None = None, augment: bool = _RECALL_OFF,
                           user_text: str | None = None, language: str | None = None,
-                          prefer_external: bool = False, data_class: str | None = None) -> AsyncIterator[dict]:
+                          prefer_external: bool = False, data_class: str | None = None,
+                          recall: bool = True) -> AsyncIterator[dict]:
         """W738 - the stream with the Arabic rule: each token passes ArabicStreamFilter (unless the person asked
         for an Arabic-script language), and the terminal frame's text is ruled inside _final."""
         from agentic_core.religious_domain.composed_text import ArabicStreamFilter, arabic_script_requested
         _keep = arabic_script_requested(language)
         _flt = ArabicStreamFilter()
-        async for ev in self._stream_meta_inner(prompt, agent=agent, owner_id=owner_id, augment=augment,
-                                                user_text=user_text, language=language,
-                                                prefer_external=prefer_external, data_class=data_class):
-            if "token" in ev and not _keep:
-                _t = _flt.feed(ev["token"])
-                if _t:
-                    yield {"token": _t}
-                continue
-            yield ev
+        #  W1956 (P6.18 clause 2) - for the Owner's review accounts (the hold), every token passes the gate's stream,
+        #  whatever the language: nothing of an Arabic run is let out until it has been compared with the source
+        from agentic_core.ai import quran_arabic_gate as _qag1956
+        _gate1956 = _qag1956.GateStream() if _qag1956.opened() else None
+        _inner = self._stream_meta_inner(prompt, agent=agent, owner_id=owner_id, augment=augment,
+                                         user_text=user_text, language=language,
+                                         prefer_external=prefer_external, data_class=data_class, recall=recall)
+        try:
+            async for ev in _inner:
+                if "token" in ev and _gate1956 is not None:
+                    _t = _gate1956.feed(ev["token"])
+                    if _t:
+                        yield {"token": _t}
+                    continue
+                if ev.get("done") and _gate1956 is not None:
+                    _t = _gate1956.close()            # W1956 - what the gate held back, before the terminal frame
+                    if _t:
+                        yield {"token": _t}
+                if "token" in ev and not _keep:
+                    _t = _flt.feed(ev["token"])
+                    if _t:
+                        yield {"token": _t}
+                    continue
+                yield ev
+        finally:
+            #  W1762 (P3.30) - a consumer that closes this stream closes the attempt under it NOW, so the attempt
+            #  records how it ended; a stream read to its end is closed already, and this does nothing
+            await _inner.aclose()
 
     async def _stream_meta_inner(self, prompt: str, agent: str = "assistant",
                                  owner_id: str | None = None, augment: bool = _RECALL_OFF,
                                  user_text: str | None = None, language: str | None = None,
-                                 prefer_external: bool = False, data_class: str | None = None) -> AsyncIterator[dict]:
+                                 prefer_external: bool = False, data_class: str | None = None,
+                                 recall: bool = True) -> AsyncIterator[dict]:
         """Yield {"token": …} events then ONE terminal {"done": True, "served_by", "is_external",
         "output", "guardrail_passed", "profile_applied"} — IN-HOUSE FIRST (§6), in the same order as
         query_meta since W755 (FU-1124, Owner ruling 2026-11-06; see the class docstring):
@@ -797,12 +837,16 @@ class ModelGateway:
             return
         augmented = self._augment(prompt, owner_id=owner_id) if augment else prompt
         from agentic_core.religious_domain.composed_text import apply_arabic_rule      # W738
+        from agentic_core.ai import quran_arabic_gate as _qag1956      # W1956 - the gate before W738's rule
         from agentic_core.ai.user_context import load_preamble
         _preamble = load_preamble(owner_id)
         #  W1682 (FU-1941) - and on the stream path: a profile the one rule flags keeps every provider's check refused
         #  (data_class.kept_here, below), whatever the stream declares, and the terminal frame says why
         _kept1682s = _dc899.profile_kept_in(_preamble)
+        from agentic_core.economy import usage as _usage1784s
+        _ceil1784s = _usage1784s.ceiling(agent)          # W1784 (FU-1978) - the ceiling's one check, as on the query
         augmented = _preamble + augmented
+        augmented = _qag1956.instructed(augmented)      # W1956 - quote the Qur'an by reference (review accounts only)
         from agentic_core.organism.self_healing import self_healer   # W323 — breaker on the stream path
         from agentic_core.ai.native.orchestrator import external_counted as _external_counted   # W870 (FU-1100)
 
@@ -812,7 +856,9 @@ class ModelGateway:
                 # W505 (P2.1) — the same rule as query_meta, at the second writer. A truth fix is done
                 # only when EVERY writer says the new truth (W475), and this path stores too: the user's
                 # words are kept, the floor's prose is not.
-                if self._is_floor(served_by):
+                if not recall:
+                    pass                         # W1745 (M18) - a call kept for no recall
+                elif self._is_floor(served_by):
                     memory.add_memory(f"User: {prompt}",
                                       metadata={"agent": agent, "ai_reply_withheld": "served by the "
                                                 "deterministic floor",
@@ -851,6 +897,19 @@ class ModelGateway:
             except Exception:
                 pass
 
+        def _ended1762(served_by: str, is_external: bool, t0: float, exc: BaseException) -> None:
+            """W1762 (P3.30) - an attempt the caller closed (GeneratorExit) or whose task was cancelled: recorded and
+            spent as a finished one, with no count where its server reported none; it is neither a success nor a
+            failure of the model, so neither the immune sensor nor the breaker hears it. The caller re-raises."""
+            try:
+                from agentic_core.api.operational_excellence import record_outcome
+                record_outcome("model_attempt", f"stream:{agent}", served_by=served_by, is_external=is_external,
+                               duration_ms=int((time.perf_counter() - t0) * 1000), success=False, tokens=None,
+                               ended="cancelled" if isinstance(exc, asyncio.CancelledError) else
+                               "closed by the caller")
+            except Exception:
+                pass
+
         _NOTICE = "\n[POLICY VIOLATION] The generated response was blocked by safety guardrails."
 
         #  W899 (FU-610) - what each external check decided, for the terminal frame. A refused provider is skipped
@@ -858,8 +917,9 @@ class ModelGateway:
         _dc_checks899: list = []
 
         def _may_send899(provider: str) -> bool:
-            with _dc899.kept_here(_kept1682s):     # W1682 (FU-1941) - a flagged profile keeps the stream here
-                _pf = _dc899.preflight(provider, data_class)
+            with _dc899.kept_here((_ceil1784s or {}).get("why")):     # W1784 - the ceiling's mark, outside the profile's
+                with _dc899.kept_here(_kept1682s):     # W1682 (FU-1941) - a flagged profile keeps the stream here
+                    _pf = _dc899.preflight(provider, data_class)
             _dc_checks899.append({"provider": provider, "send": _pf["send"], "why": _pf["why"]})
             return _pf["send"]
 
@@ -869,7 +929,7 @@ class ModelGateway:
             F2: the first cut logged the raw text into tenant memory, then judged it). A streamed
             reply cannot be retracted, so the notice is a token every consumer sees; what is
             logged and remembered is the replacement, exactly as query_meta persists it."""
-            full, _arabic738s = apply_arabic_rule(full, language)          # W738 - before anything is kept
+            full, _arabic738s = apply_arabic_rule(_qag1956.gate_if_open(full, agent)[0], language)          # W738 - before anything is kept; W1956's gate first
             ok = validate_response(full)
             _log(full if ok else _NOTICE.strip(), served_by)
             return {"done": True, "served_by": served_by, "is_external": is_external,
@@ -889,7 +949,9 @@ class ModelGateway:
                     #  W899 (FU-610) - the class declared for what the stream carried, and what each check decided
                     "data_class": _dc899.provenance(data_class, _dc_checks899, is_external),
                     #  W1682 (FU-1941) - why no call of it left the platform, when the saved profile was flagged; else None
-                    "profile_kept_in": _kept1682s}
+                    "profile_kept_in": _kept1682s,
+                    #  W1784 (FU-1978) - present only when the fair-use ceiling kept the stream on the platform
+                    **({"usage_ceiling": _ceil1784s} if _ceil1784s else {})}
 
         #  W1242 (OWNER RULING 2026-11-22) - whether an in-house model is reachable, read BEFORE the local attempt (a
         #  failed attempt below may open the breaker), and only when it can decide anything: the switch on and no ask
@@ -901,6 +963,7 @@ class ModelGateway:
         if (os.getenv("AI_DISABLE_LOCAL", "").lower() not in ("1", "true", "yes")
                 and not self_healer.is_open("ollama")):
             _t0 = time.perf_counter()
+            _rec1762 = False          # W1762 - whether this attempt's outcome is recorded already
             try:
                 full = ""
                 _count = None     # W741 (S18.1) - the zero-length CountedText the stream ends with, if any
@@ -916,6 +979,7 @@ class ModelGateway:
                 if full.strip():
                     self_healer.record_success("ollama")
                     _record("ollama", False, _t0, True, tokens=_mt)
+                    _rec1762 = True
                     _fin = _final(full, f"ollama:{self._effective_ollama_model}", False, _mt, _mt_basis)
                     if not _fin["guardrail_passed"]:
                         yield {"token": _NOTICE}
@@ -926,6 +990,10 @@ class ModelGateway:
                 #  orchestrator path already records this case as a failure with its count.
                 self_healer.record_failure("ollama")
                 _record("ollama", False, _t0, False, tokens=_mt)
+            except (GeneratorExit, asyncio.CancelledError) as _e1762:
+                if not _rec1762:
+                    _ended1762("ollama", False, _t0, _e1762)
+                raise                 # W1762 - a closing or a cancellation is never swallowed
             except Exception:
                 self_healer.record_failure("ollama")
                 _record("ollama", False, _t0, False)
@@ -942,6 +1010,7 @@ class ModelGateway:
             if (self.anthropic_key and not self_healer.is_open("claude") and _may_send899("anthropic")
                     and _external_budget_allows("anthropic")):      # W899 (FU-610) - the class first
                 _t0 = time.perf_counter()
+                _rec1762 = False
                 try:
                     import anthropic
                     client = anthropic.AsyncAnthropic(api_key=self.anthropic_key)
@@ -963,17 +1032,23 @@ class ModelGateway:
                     _c870 = _external_counted(full, getattr(_final_msg870, "usage", None), "anthropic")
                     self_healer.record_success("claude")
                     _record("claude", True, _t0, True, tokens=_c870.model_tokens)
+                    _rec1762 = True
                     _fin = _final(full, "claude", True, _c870.model_tokens, _c870.model_tokens_basis)
                     if not _fin["guardrail_passed"]:
                         yield {"token": _NOTICE}
                     yield _fin
                     return
+                except (GeneratorExit, asyncio.CancelledError) as _e1762:
+                    if not _rec1762:
+                        _ended1762("claude", True, _t0, _e1762)
+                    raise
                 except Exception:
                     self_healer.record_failure("claude")
                     _record("claude", True, _t0, False)
             if (self.openai_key and not self_healer.is_open("openai") and _may_send899("openai")
                     and _external_budget_allows("openai")):         # W899 (FU-610) - the class first
                 _t0 = time.perf_counter()
+                _rec1762 = False
                 try:
                     from openai import AsyncOpenAI
                     client = AsyncOpenAI(api_key=self.openai_key)
@@ -996,11 +1071,16 @@ class ModelGateway:
                     _c870 = _external_counted(full, _usage870, "openai")
                     self_healer.record_success("openai")
                     _record("openai", True, _t0, True, tokens=_c870.model_tokens)
+                    _rec1762 = True
                     _fin = _final(full, "openai", True, _c870.model_tokens, _c870.model_tokens_basis)
                     if not _fin["guardrail_passed"]:
                         yield {"token": _NOTICE}
                     yield _fin
                     return
+                except (GeneratorExit, asyncio.CancelledError) as _e1762:
+                    if not _rec1762:
+                        _ended1762("openai", True, _t0, _e1762)
+                    raise
                 except Exception:
                     self_healer.record_failure("openai")
                     _record("openai", True, _t0, False)
@@ -1013,22 +1093,33 @@ class ModelGateway:
             _observe_floor()               # W658
         except Exception as e:
             out = f"[native engine unavailable: {e}]"
-        for chunk in self._stream_chunks(out):
-            yield {"token": chunk}
-        _record("native", False, _floor_t0, True)   # W323 — the floor serve is a recorded outcome too
-        _fin = _final(out, "native", False)
-        if not _fin["guardrail_passed"]:
-            yield {"token": _NOTICE}
-        yield _fin
+        _rec1762 = False
+        try:
+            for chunk in self._stream_chunks(out):
+                yield {"token": chunk}
+            _record("native", False, _floor_t0, True)   # W323 — the floor serve is a recorded outcome too
+            _rec1762 = True
+            _fin = _final(out, "native", False)
+            if not _fin["guardrail_passed"]:
+                yield {"token": _NOTICE}
+            yield _fin
+        except (GeneratorExit, asyncio.CancelledError) as _e1762:
+            #  W1762 (P3.30) - a floor stream its caller closes, or whose task is cancelled, is recorded too
+            if not _rec1762:
+                _ended1762("native", False, _floor_t0, _e1762)
+            raise
 
     async def stream(self, prompt: str, agent: str = "assistant",
                      owner_id: str | None = None, augment: bool = _RECALL_OFF,
                      user_text: str | None = None) -> AsyncIterator[str]:
         """Token-only view of `stream_meta` (the three older SSE consumers keep their shape)."""
-        async for ev in self.stream_meta(prompt, agent=agent, owner_id=owner_id, augment=augment,
-                                         user_text=user_text):
-            if "token" in ev:
-                yield ev["token"]
+        _meta = self.stream_meta(prompt, agent=agent, owner_id=owner_id, augment=augment, user_text=user_text)
+        try:
+            async for ev in _meta:
+                if "token" in ev:
+                    yield ev["token"]
+        finally:
+            await _meta.aclose()        # W1762 - a closed token stream closes the attempt under it
 
 gateway = ModelGateway()
 

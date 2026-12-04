@@ -1,0 +1,1241 @@
+{
+ "compositions": {
+  "compositions": [
+   {
+    "id": "comp-072e19bc",
+    "owner_id": "default",
+    "name": "Three forms on the floor",
+    "usage_area": "synthesis",
+    "resources": [
+     {
+      "id": "form_law_research",
+      "name": "Legal research outline",
+      "resource_class": "domain_form",
+      "endpoint": "/api/v1/law/research",
+      "config": {
+       "question": "str",
+       "jurisdiction": "str (default 'England & Wales')",
+       "area_of_law": "str (default 'general')",
+       "context": "str (default '')",
+       "realm": "str (default '')"
+      }
+     },
+     {
+      "id": "form_care_safeguarding",
+      "name": "Safeguarding process guidance",
+      "resource_class": "domain_form",
+      "endpoint": "/api/v1/care/safeguarding",
+      "config": {
+       "concern": "str",
+       "setting": "str (default 'community')",
+       "person_context": "str (default '')",
+       "jurisdiction": "str (default 'England (Care Act 2014)')",
+       "realm": "str (default '')",
+       "concern_about": "str ('an adult' or 'a child or young person'; asked of the person, never assumed)"
+      }
+     },
+     {
+      "id": "form_rel_fiqh_research",
+      "name": "Jurisprudence research",
+      "resource_class": "domain_form",
+      "endpoint": "/api/v1/religion/fatwa-research",
+      "config": {
+       "question": "str",
+       "madhab": "str (default 'hanafi')",
+       "context": "str (default '')",
+       "language": "str (default 'english')",
+       "realm": "str (default '')"
+      }
+     },
+     {
+      "id": "form_sci_hypothesis",
+      "name": "Hypotheses",
+      "resource_class": "domain_form",
+      "endpoint": "/api/v1/science/hypothesis",
+      "config": {
+       "research_question": "str",
+       "domain": "str (default 'general')",
+       "background_context": "str (default '')",
+       "num_hypotheses": "int (default 3)",
+       "realm": "str (default '')"
+      }
+     }
+    ],
+    "model": {
+     "unset_params": {
+      "form_law_research": [
+       "question",
+       "jurisdiction",
+       "area_of_law",
+       "context",
+       "realm"
+      ],
+      "form_care_safeguarding": [
+       "concern",
+       "setting",
+       "person_context",
+       "jurisdiction",
+       "realm",
+       "concern_about"
+      ],
+      "form_rel_fiqh_research": [
+       "question",
+       "madhab",
+       "context",
+       "language",
+       "realm"
+      ],
+      "form_sci_hypothesis": [
+       "research_question",
+       "domain",
+       "background_context",
+       "num_hypotheses",
+       "realm"
+      ]
+     }
+    },
+    "commit_ready": false,
+    "reusable": true,
+    "rerunnable": true,
+    "created_at": "2026-11-29T01:42:18Z",
+    "lifecycle": {
+     "state": "operating",
+     "runnable": true,
+     "expires_at": null,
+     "expired": false,
+     "runs_kept": 1,
+     "last_run_at": "2026-11-29T01:42:18Z",
+     "not_known_because": null,
+     "read_at": "2026-11-29T01:42:18Z",
+     "basis": "Derived on this read and never stored, from the composition's own declared expiry and from the runs of it that the history keeps. expired: its declared expires_at has passed, and a run of it is refused before anything runs (renew it with a later expires_at, or retire it). operating: the history keeps at least one run of it. provisioned: saved, and the history, which covers its whole life, keeps no run of it. A state the stores cannot settle is 'not known'. A simulation (POST /api/v1/resources/compose/simulate) stores nothing, so no saved composition is ever 'requested'. Retiring (DELETE) removes the design from the store and keeps the rows of its runs, so no saved composition reads 'retired'. The beat records an expiry once, on the first beat after it passes, as the service identity (expiry_recorded); a run is refused at the expiry whether or not that record has been written yet. A change to the expiry is kept in the composition's own lifecycle_events.",
+     "expiry_recorded": null
+    }
+   }
+  ]
+ },
+ "resources": {
+  "resources": [
+   {
+    "id": "form_law_research",
+    "name": "Legal research outline",
+    "resource_class": "domain_form",
+    "type": "form",
+    "description": "The law form at /api/v1/law/research, called through its own handler.",
+    "capabilities": [
+     "legal research outline",
+     "law form"
+    ],
+    "reconfigurable_params": {
+     "question": "str",
+     "jurisdiction": "str (default 'England & Wales')",
+     "area_of_law": "str (default 'general')",
+     "context": "str (default '')",
+     "realm": "str (default '')"
+    },
+    "endpoint": "/api/v1/law/research",
+    "methods": [
+     "POST"
+    ],
+    "reusable": true,
+    "rerunnable": true,
+    "biomimetic": false,
+    "usable_in": [
+     "domain_working",
+     "composition"
+    ],
+    "needs": [
+     {
+      "kind": "module",
+      "module": "agentic_core.api.law",
+      "attr": "legal_research",
+      "why": "the form's own route handler - a composition calls the same function the form's page does"
+     },
+     {
+      "kind": "completion",
+      "why": "one completion composes the answer; on the floor it is a frame over the request, and the answer says so"
+     }
+    ],
+    "fabric_runs_engine": true,
+    "fabric_runs_basis": "the fabric's real-resource handler has a branch for it",
+    "fabric_handler_kind": "facility_run",
+    "endpoint_retired": false,
+    "endpoint_retired_basis": "no retirement switch is recorded for this path; whether its handler answers a real request is known only by calling it"
+   },
+   {
+    "id": "form_care_safeguarding",
+    "name": "Safeguarding process guidance",
+    "resource_class": "domain_form",
+    "type": "form",
+    "description": "The care form at /api/v1/care/safeguarding, called through its own handler.",
+    "capabilities": [
+     "safeguarding process guidance",
+     "care form"
+    ],
+    "reconfigurable_params": {
+     "concern": "str",
+     "setting": "str (default 'community')",
+     "person_context": "str (default '')",
+     "jurisdiction": "str (default 'England (Care Act 2014)')",
+     "realm": "str (default '')",
+     "concern_about": "str ('an adult' or 'a child or young person'; asked of the person, never assumed)"
+    },
+    "endpoint": "/api/v1/care/safeguarding",
+    "methods": [
+     "POST"
+    ],
+    "reusable": true,
+    "rerunnable": true,
+    "biomimetic": false,
+    "usable_in": [
+     "domain_working",
+     "composition"
+    ],
+    "needs": [
+     {
+      "kind": "module",
+      "module": "agentic_core.api.care",
+      "attr": "safeguarding_triage",
+      "why": "the form's own route handler - a composition calls the same function the form's page does"
+     },
+     {
+      "kind": "completion",
+      "why": "one completion composes the answer; on the floor it is a frame over the request, and the answer says so"
+     }
+    ],
+    "fabric_runs_engine": true,
+    "fabric_runs_basis": "the fabric's real-resource handler has a branch for it",
+    "fabric_handler_kind": "facility_run",
+    "endpoint_retired": false,
+    "endpoint_retired_basis": "no retirement switch is recorded for this path; whether its handler answers a real request is known only by calling it"
+   },
+   {
+    "id": "form_sci_hypothesis",
+    "name": "Hypotheses",
+    "resource_class": "domain_form",
+    "type": "form",
+    "description": "The science form at /api/v1/science/hypothesis, called through its own handler.",
+    "capabilities": [
+     "hypotheses",
+     "science form"
+    ],
+    "reconfigurable_params": {
+     "research_question": "str",
+     "domain": "str (default 'general')",
+     "background_context": "str (default '')",
+     "num_hypotheses": "int (default 3)",
+     "realm": "str (default '')"
+    },
+    "endpoint": "/api/v1/science/hypothesis",
+    "methods": [
+     "POST"
+    ],
+    "reusable": true,
+    "rerunnable": true,
+    "biomimetic": false,
+    "usable_in": [
+     "domain_working",
+     "composition"
+    ],
+    "needs": [
+     {
+      "kind": "module",
+      "module": "agentic_core.api.science",
+      "attr": "generate_hypotheses",
+      "why": "the form's own route handler - a composition calls the same function the form's page does"
+     },
+     {
+      "kind": "completion",
+      "why": "one completion composes the answer; on the floor it is a frame over the request, and the answer says so"
+     }
+    ],
+    "fabric_runs_engine": true,
+    "fabric_runs_basis": "the fabric's real-resource handler has a branch for it",
+    "fabric_handler_kind": "facility_run",
+    "endpoint_retired": false,
+    "endpoint_retired_basis": "no retirement switch is recorded for this path; whether its handler answers a real request is known only by calling it"
+   },
+   {
+    "id": "form_rel_fiqh_research",
+    "name": "Jurisprudence research",
+    "resource_class": "domain_form",
+    "type": "form",
+    "description": "The religion form at /api/v1/religion/fatwa-research, called through its own handler.",
+    "capabilities": [
+     "jurisprudence research",
+     "religion form"
+    ],
+    "reconfigurable_params": {
+     "question": "str",
+     "madhab": "str (default 'hanafi')",
+     "context": "str (default '')",
+     "language": "str (default 'english')",
+     "realm": "str (default '')"
+    },
+    "endpoint": "/api/v1/religion/fatwa-research",
+    "methods": [
+     "POST"
+    ],
+    "reusable": true,
+    "rerunnable": true,
+    "biomimetic": false,
+    "usable_in": [
+     "domain_working",
+     "composition"
+    ],
+    "needs": [
+     {
+      "kind": "module",
+      "module": "agentic_core.api.religion",
+      "attr": "fatwa_research",
+      "why": "the form's own route handler - a composition calls the same function the form's page does"
+     },
+     {
+      "kind": "completion",
+      "why": "one completion composes the answer; on the floor it is a frame over the request, and the answer says so"
+     }
+    ],
+    "fabric_runs_engine": true,
+    "fabric_runs_basis": "the fabric's real-resource handler has a branch for it",
+    "fabric_handler_kind": "facility_run",
+    "endpoint_retired": false,
+    "endpoint_retired_basis": "no retirement switch is recorded for this path; whether its handler answers a real request is known only by calling it"
+   }
+  ],
+  "total": 66,
+  "classes": {
+   "process_intelligence": 11,
+   "digital_resource": 10,
+   "organism_system": 8,
+   "enterprise_org": 7,
+   "ai_native": 3,
+   "output_media": 1,
+   "federation": 1,
+   "domain_form": 25
+  },
+  "usage_areas": [
+   "synthesis",
+   "design",
+   "development",
+   "delivery",
+   "build_to_order",
+   "forge",
+   "commercialisation",
+   "governance",
+   "evolution"
+  ]
+ },
+ "cell_availability": {
+  "resources": [
+   {
+    "id": "form_law_research",
+    "state": "available",
+    "reason": "the fabric's real-resource handler has a branch for it",
+    "handler_kind": "facility_run",
+    "runs_engine": true,
+    "runs_engine_basis": "the fabric's real-resource handler has a branch for it",
+    "needs_declared": true,
+    "needs_state": "met",
+    "needs": [
+     {
+      "kind": "module",
+      "optional": false,
+      "why": "the form's own route handler - a composition calls the same function the form's page does",
+      "needs": "agentic_core.api.law.legal_research",
+      "met": true,
+      "basis": "imported at this call"
+     },
+     {
+      "kind": "completion",
+      "optional": false,
+      "why": "one completion composes the answer; on the floor it is a frame over the request, and the answer says so",
+      "needs": "an owned completion tier",
+      "met": true,
+      "served_first": "native",
+      "basis": "native is the first owned tier in the selection order read at this call; that is the deterministic floor, so this need is met WITHOUT a model"
+     }
+    ],
+    "needs_per_run": [],
+    "needs_basis": "2 declared need(s) checked at this call and met",
+    "needs_narrowed": [],
+    "needs_declared_none": false,
+    "checked": "available",
+    "checked_basis": "the fabric has a handler for it, and 2 declared need(s) checked at this call and met",
+    "endpoint_state": "served",
+    "endpoint_basis": "the declared endpoint and method are in the route table",
+    "endpoint_retired": false,
+    "endpoint_retired_basis": "no retirement switch is recorded for this path; whether its handler answers a real request is known only by calling it",
+    "not_checked": "whether its engine succeeds on a real input - that is known only by running it, and a run records it as its outcome",
+    "name": "Legal research outline"
+   },
+   {
+    "id": "form_care_safeguarding",
+    "state": "available",
+    "reason": "the fabric's real-resource handler has a branch for it",
+    "handler_kind": "facility_run",
+    "runs_engine": true,
+    "runs_engine_basis": "the fabric's real-resource handler has a branch for it",
+    "needs_declared": true,
+    "needs_state": "met",
+    "needs": [
+     {
+      "kind": "module",
+      "optional": false,
+      "why": "the form's own route handler - a composition calls the same function the form's page does",
+      "needs": "agentic_core.api.care.safeguarding_triage",
+      "met": true,
+      "basis": "imported at this call"
+     },
+     {
+      "kind": "completion",
+      "optional": false,
+      "why": "one completion composes the answer; on the floor it is a frame over the request, and the answer says so",
+      "needs": "an owned completion tier",
+      "met": true,
+      "served_first": "native",
+      "basis": "native is the first owned tier in the selection order read at this call; that is the deterministic floor, so this need is met WITHOUT a model"
+     }
+    ],
+    "needs_per_run": [],
+    "needs_basis": "2 declared need(s) checked at this call and met",
+    "needs_narrowed": [],
+    "needs_declared_none": false,
+    "checked": "available",
+    "checked_basis": "the fabric has a handler for it, and 2 declared need(s) checked at this call and met",
+    "endpoint_state": "served",
+    "endpoint_basis": "the declared endpoint and method are in the route table",
+    "endpoint_retired": false,
+    "endpoint_retired_basis": "no retirement switch is recorded for this path; whether its handler answers a real request is known only by calling it",
+    "not_checked": "whether its engine succeeds on a real input - that is known only by running it, and a run records it as its outcome",
+    "name": "Safeguarding process guidance"
+   },
+   {
+    "id": "form_sci_hypothesis",
+    "state": "available",
+    "reason": "the fabric's real-resource handler has a branch for it",
+    "handler_kind": "facility_run",
+    "runs_engine": true,
+    "runs_engine_basis": "the fabric's real-resource handler has a branch for it",
+    "needs_declared": true,
+    "needs_state": "met",
+    "needs": [
+     {
+      "kind": "module",
+      "optional": false,
+      "why": "the form's own route handler - a composition calls the same function the form's page does",
+      "needs": "agentic_core.api.science.generate_hypotheses",
+      "met": true,
+      "basis": "imported at this call"
+     },
+     {
+      "kind": "completion",
+      "optional": false,
+      "why": "one completion composes the answer; on the floor it is a frame over the request, and the answer says so",
+      "needs": "an owned completion tier",
+      "met": true,
+      "served_first": "native",
+      "basis": "native is the first owned tier in the selection order read at this call; that is the deterministic floor, so this need is met WITHOUT a model"
+     }
+    ],
+    "needs_per_run": [],
+    "needs_basis": "2 declared need(s) checked at this call and met",
+    "needs_narrowed": [],
+    "needs_declared_none": false,
+    "checked": "available",
+    "checked_basis": "the fabric has a handler for it, and 2 declared need(s) checked at this call and met",
+    "endpoint_state": "served",
+    "endpoint_basis": "the declared endpoint and method are in the route table",
+    "endpoint_retired": false,
+    "endpoint_retired_basis": "no retirement switch is recorded for this path; whether its handler answers a real request is known only by calling it",
+    "not_checked": "whether its engine succeeds on a real input - that is known only by running it, and a run records it as its outcome",
+    "name": "Hypotheses"
+   },
+   {
+    "id": "form_rel_fiqh_research",
+    "state": "available",
+    "reason": "the fabric's real-resource handler has a branch for it",
+    "handler_kind": "facility_run",
+    "runs_engine": true,
+    "runs_engine_basis": "the fabric's real-resource handler has a branch for it",
+    "needs_declared": true,
+    "needs_state": "met",
+    "needs": [
+     {
+      "kind": "module",
+      "optional": false,
+      "why": "the form's own route handler - a composition calls the same function the form's page does",
+      "needs": "agentic_core.api.religion.fatwa_research",
+      "met": true,
+      "basis": "imported at this call"
+     },
+     {
+      "kind": "completion",
+      "optional": false,
+      "why": "one completion composes the answer; on the floor it is a frame over the request, and the answer says so",
+      "needs": "an owned completion tier",
+      "met": true,
+      "served_first": "native",
+      "basis": "native is the first owned tier in the selection order read at this call; that is the deterministic floor, so this need is met WITHOUT a model"
+     }
+    ],
+    "needs_per_run": [],
+    "needs_basis": "2 declared need(s) checked at this call and met",
+    "needs_narrowed": [],
+    "needs_declared_none": false,
+    "checked": "available",
+    "checked_basis": "the fabric has a handler for it, and 2 declared need(s) checked at this call and met",
+    "endpoint_state": "served",
+    "endpoint_basis": "the declared endpoint and method are in the route table",
+    "endpoint_retired": false,
+    "endpoint_retired_basis": "no retirement switch is recorded for this path; whether its handler answers a real request is known only by calling it",
+    "not_checked": "whether its engine succeeds on a real input - that is known only by running it, and a run records it as its outcome",
+    "name": "Jurisprudence research"
+   }
+  ],
+  "counts": {
+   "available": 64,
+   "prompt_stage_only": 2
+  },
+  "total": 66,
+  "needs_counts": {
+   "met": 65,
+   "unmet": 1
+  },
+  "checked_counts": {
+   "available": 63,
+   "unavailable": 3
+  },
+  "needs_declared": 66,
+  "needs_basis": "66 of 66 registration(s) declare what they need, and each declared need was checked at this call. None is without a declaration: a registration that declares nothing is refused when the registry is read at import. 5 start here with less than they declare: an optional need is absent, and each says what that costs",
+  "needs_narrowed_count": 5,
+  "retired_endpoints": [
+   {
+    "id": "synthesis_studio",
+    "endpoint": "/api/v1/studio/synthesise",
+    "basis": "the door at /api/v1/studio/synthesise is RETIRED: it is in the route table and answers 410 to every request. Its own reason: This door is retired (Owner ruling 2026-10-11): one door establishes an enterprise, and it is Genesis. Nothing was composed and nothing was created. Establish through the Genesis page (/genesis), or POST /api/v1/genesis/establish. This route's code is kept and the retirement is reversible."
+   }
+  ],
+  "declaration_defects": [],
+  "available_without_engine": [
+   "build_to_order",
+   "capital_fund",
+   "change_control",
+   "circadian",
+   "digital_twin",
+   "federation_mesh",
+   "immune",
+   "metabolic",
+   "omnimedia",
+   "products_catalogue",
+   "self_healing",
+   "sovereign_evolution"
+  ],
+  "basis": "read at this call from the fabric's handler and the application's route table. 'available' means the fabric has a handler for the resource. It does NOT mean an engine runs: 12 of the available resource(s) run no engine when composed (they read state, query records, draft a blueprint or write a narrative) and are named in available_without_engine. Nor does it mean an engine that runs will succeed"
+ },
+ "specifications": {
+  "specifications": [],
+  "total": 0,
+  "limit": 500,
+  "basis": "every kept specification you can access, newest first. Each version is its own record; `superseded_by` and `digest_ok` are computed at this read"
+ },
+ "run": {
+  "run_id": "cr-491ffce9",
+  "plan_binding": null,
+  "run_record": {
+   "persisted": true
+  },
+  "composition_id": "comp-072e19bc",
+  "name": "Three forms on the floor",
+  "usage_area": "synthesis",
+  "objective": "read three questions",
+  "posture": "in-house-first",
+  "quality_assurance": {
+   "quality": {
+    "bar": [
+     "specifically designed",
+     "modelled",
+     "simulated",
+     "optimised",
+     "categorised",
+     "ranked",
+     "best-in-class",
+     "innovative",
+     "effective",
+     "safe",
+     "efficient",
+     "commercially viable",
+     "compliant",
+     "verified",
+     "tested",
+     "validated"
+    ],
+    "delivery_coverage": 0.0,
+    "delivery_coverage_basis": "4 declared section(s) checked against the delivered content",
+    "substantive_length": true,
+    "stub_found": false,
+    "stub_marker_found": false,
+    "stub_screen_basis": "the length and stub screen ran on this text, whether or not the coverage gate could: no stub marker matched and the text is not under the minimum length",
+    "served_by": "native",
+    "not_assessable": true,
+    "compliance": {
+     "overall": "review",
+     "compliant": null,
+     "verdicts": [
+      {
+       "framework": "sharia_halal",
+       "status": "review",
+       "reason": "no engine covers this area — the haram-term screen matched nothing and no halal vocabulary is present; not a certification (engine ran and produced no finding here, so it backs no verdict)",
+       "coverage": "none"
+      },
+      {
+       "framework": "uk_legal",
+       "status": "review",
+       "reason": "no engine covers this area — keyword screen + employment-statute vocabulary matched nothing (jurisdiction UK / London); not legal advice (UK engine ran and produced no finding here, so it backs no verdict · audit ba44f55a11d4440a… over the subject)",
+       "coverage": "none"
+      },
+      {
+       "framework": "regulatory",
+       "status": "not_assessed",
+       "reason": "keyword screen found no regulated-activity trigger — the absence of a trigger word is not a regulatory clearance; nothing here assessed this subject",
+       "coverage": "screen"
+      },
+      {
+       "framework": "ehs",
+       "status": "not_assessed",
+       "reason": "keyword screen found no hazard term — the absence of a hazard word is not an EHS clearance; nothing here assessed this subject",
+       "coverage": "screen"
+      },
+      {
+       "framework": "ethical",
+       "status": "not_assessed",
+       "reason": "human: not_assessed; environment: not_assessed; quality: not_assessed; value: not_assessed (engine ran and produced no finding here, so it backs no verdict)",
+       "coverage": "none",
+       "dimensions_not_assessed": [
+        "human",
+        "environment",
+        "quality",
+        "value"
+       ]
+      }
+     ],
+     "coverage_gaps": [
+      "ehs",
+      "ethical",
+      "regulatory",
+      "sharia_halal",
+      "uk_legal"
+     ],
+     "assessed_by": [],
+     "basis": "keyword and vocabulary screens plus the ethical dimensions. A screen can refuse and can escalate; it cannot clear — so only a row with coverage 'engine' can carry a pass, and `coverage_gaps` names every area nothing here assessed — NOTHING here assessed this subject, so the overall is 'review' and no part of it may be reported as compliant"
+    },
+    "qms_gate_passed": null,
+    "qms_basis": "not assessable — floor-served: the deterministic floor emits the requested headings, so coverage cannot fail by construction and the stub regex never matches its vocabulary; no instrument here can say whether this content is good",
+    "qms_min_coverage": 0.95,
+    "qms_non_conformance_rate": null,
+    "qms_defects": {
+     "gates_run": 0,
+     "defects_total": 0,
+     "gate_failures": 0,
+     "open": 0,
+     "corrected": 0,
+     "closed": 0,
+     "closed_source_retired": 0,
+     "not_reproducible": 0,
+     "development_run": 0,
+     "non_conformance_rate": null,
+     "what_if_gates": 0,
+     "reported_total": 0,
+     "person_reported_open": 0,
+     "what_if_failures": 0,
+     "open_from_retired_labels": 0,
+     "closed_basis": "'closed' counts defects re-verified and passed. A defect closed because its source was retired or because a development run opened it, or reported not reproducible, was not re-verified: each is counted apart and moves nothing in the rate",
+     "dispositions_basis": "0 defect(s) closed because the surface that opened them was retired and 0 reported not reproducible, each with the reason, name and time its person gave; neither is a re-verification, so neither is counted as closed above, as a gate pass or in the rate. 0 defect(s) closed because a development run opened them, not a delivery, with the evidence its person gave: not a re-verification either, and the gate failures that opened them stay counted in the rate as they were recorded, because the rate is never recomputed. Open now under a label no live surface opens a defect under: 0",
+     "attested_reverifications": 0,
+     "attested_counted_since": null,
+     "defects_closed_on_attestation": 0,
+     "attested_basis": "No caller-attested re-verification has been counted: the counter starts at the first one after it was added, and any run before that is in the rate and not in this count. 0 defect(s) closed now were last re-verified on typed figures. By ruling (OWNER 2026-10-11) attested re-verifications STAY in the rate: these counts stand beside it and change it by nothing.",
+     "rate_basis": "gate failures / gates run across ALL deliveries on this platform (every entity and tenant share one QMS store) — not one entity's record. What-if gates run on typed metrics, and re-verifications of the defects they open, are counted separately and excluded. A re-verification of a DELIVERY defect does count, including one attested by its caller (W316: a correction that does not hold must raise the rate)."
+    },
+    "bar_measured": {
+     "criteria": {
+      "specifically designed": {
+       "met": null,
+       "basis": "not assessable — floor-served: the deterministic floor emits the requested headings, so coverage cannot fail by construction and the stub regex never matches its vocabulary; no instrument here can say whether this content is good",
+       "measured": false,
+       "attested": false,
+       "source": "none"
+      },
+      "verified": {
+       "met": null,
+       "basis": "not assessable — floor-served: the deterministic floor emits the requested headings, so coverage cannot fail by construction and the stub regex never matches its vocabulary; no instrument here can say whether this content is good",
+       "measured": false,
+       "attested": false,
+       "source": "none"
+      },
+      "compliant": {
+       "met": null,
+       "measured": false,
+       "attested": false,
+       "source": "screen",
+       "basis": "§11 screen verdicts: {'sharia_halal': 'review', 'uk_legal': 'review', 'regulatory': 'not_assessed', 'ehs': 'not_assessed', 'ethical': 'not_assessed'} — not established: ehs, ethical, regulatory, sharia_halal, uk_legal could not assess this subject (a keyword screen can refuse, not clear)"
+      },
+      "safe": {
+       "met": null,
+       "measured": false,
+       "attested": false,
+       "source": "screen",
+       "basis": "§11 safety-bearing frameworks: {'sharia_halal': 'review', 'ehs': 'not_assessed', 'ethical': 'not_assessed'} — not established: ehs, ethical, sharia_halal could not assess this subject (a keyword screen can refuse, not clear)"
+      },
+      "modelled": {
+       "met": null,
+       "basis": "not measured by this gate",
+       "measured": false,
+       "attested": false,
+       "source": "none"
+      },
+      "simulated": {
+       "met": null,
+       "basis": "not measured by this gate",
+       "measured": false,
+       "attested": false,
+       "source": "none"
+      },
+      "optimised": {
+       "met": null,
+       "basis": "not measured by this gate",
+       "measured": false,
+       "attested": false,
+       "source": "none"
+      },
+      "categorised": {
+       "met": null,
+       "basis": "not measured by this gate",
+       "measured": false,
+       "attested": false,
+       "source": "none"
+      },
+      "ranked": {
+       "met": null,
+       "basis": "not measured by this gate",
+       "measured": false,
+       "attested": false,
+       "source": "none"
+      },
+      "best-in-class": {
+       "met": null,
+       "basis": "not measured by this gate",
+       "measured": false,
+       "attested": false,
+       "source": "none"
+      },
+      "innovative": {
+       "met": null,
+       "basis": "not measured by this gate",
+       "measured": false,
+       "attested": false,
+       "source": "none"
+      },
+      "effective": {
+       "met": null,
+       "basis": "not measured by this gate",
+       "measured": false,
+       "attested": false,
+       "source": "none"
+      },
+      "efficient": {
+       "met": null,
+       "basis": "not measured by this gate",
+       "measured": false,
+       "attested": false,
+       "source": "none"
+      },
+      "commercially viable": {
+       "met": null,
+       "basis": "not measured by this gate",
+       "measured": false,
+       "attested": false,
+       "source": "none"
+      },
+      "tested": {
+       "met": null,
+       "basis": "not measured by this gate",
+       "measured": false,
+       "attested": false,
+       "source": "none"
+      },
+      "validated": {
+       "met": null,
+       "basis": "not measured by this gate",
+       "measured": false,
+       "attested": false,
+       "source": "none"
+      }
+     },
+     "measured": 0,
+     "met": 0,
+     "attested": 0,
+     "not_measured": 16,
+     "not_measured_basis": "16 = 14 with no source + 2 screen-only: a criterion only a screen read is not measured either. The summary prints the two as separate buckets so that its figures add up to the bar's 16",
+     "screen_only": 2,
+     "screen_only_criteria": [
+      "compliant",
+      "safe"
+     ],
+     "summary": "0 measured · 0 attested · 2 screen-only · 14 not measured (of 16)",
+     "total": 16,
+     "gate_measurements": {},
+     "gate_measurements_summary": "none - the gate did not run on this output (see the criteria's basis)",
+     "gate_measurements_basis": "structure only: whether every declared section heading is present, and whether a stub marker (or too little text) was found. The content was not read, so a pass here is not a finding that the delivery is specifically designed or verified",
+     "measured_criteria": [],
+     "attested_criteria": []
+    },
+    "quality_record_hash": "b749ab443ab232f97afd7831a8098c0deba36d6d42e8afdfc9b8172bf0f5ad7637631cad131efa06bc9740288481330e3f2ec9c18ae293c7abb2783028265f01",
+    "document_controlled": true
+   },
+   "biomimetic": {
+    "layers": [
+     "Immune"
+    ],
+    "layers_declared": [
+     "Genome",
+     "Nervous",
+     "Immune",
+     "Cardiovascular",
+     "Respiratory",
+     "Musculoskeletal",
+     "Endocrine"
+    ],
+    "self": "self-managing · improving · healing",
+    "immune": {
+     "health": 1.0,
+     "threat_level": "NOMINAL",
+     "hot_endpoint_errors": 0,
+     "hot_endpoint_tied": [],
+     "errors_in_window": 0,
+     "review_flags_in_window": 0,
+     "events_in_window": 0,
+     "health_basis": "health and threat are computed from 0 failure(s) in the window; 0 compliance review flag(s) are reported beside them and are NOT counted — a flag asks a human to look, it is not a finding of harm",
+     "window_seconds": 300,
+     "observations_in_window": 4,
+     "observed_basis": "4 call(s) were observed in the last 5 minutes",
+     "by_type": {},
+     "hot_endpoint": null,
+     "response_playbook": [
+      "recommended: passive surveillance"
+     ]
+    },
+    "circadian": "MAINTENANCE_REST",
+    "layers_not_contributing": [
+     "Genome",
+     "Nervous",
+     "Cardiovascular",
+     "Respiratory",
+     "Musculoskeletal",
+     "Endocrine"
+    ],
+    "layer_states": {
+     "Genome": "implemented_not_on_this_path",
+     "Nervous": "engaged_no_value",
+     "Immune": "engaged_with_value",
+     "Cardiovascular": "measurement_under_this_name",
+     "Respiratory": "implemented_not_on_this_path",
+     "Musculoskeletal": "implemented_not_on_this_path",
+     "Endocrine": "engaged_no_value"
+    },
+    "layer_basis": {
+     "Genome": "agentic_core/organism/genome.py — encode/crossover/mutate, mounted under /api/v1/organism/genome; a quality record does not exercise it",
+     "Nervous": "agentic_core/organism/nervous.py — the fire_signal below routes into the NervousSystem; it contributes no value to this record",
+     "Immune": "agentic_core/organism/immune.py — immune.status() is read into this record",
+     "Cardiovascular": "agentic_core/app_mvp.py serves resource_flow = 100 - cpu_percent as 'cardiovascular'. That is host CPU headroom, honestly measured, under an anatomical name — there is no circulatory subsystem",
+     "Respiratory": "agentic_core/api/agent_hub.py — the Agent Hub (the vision's 17.2 map): a bus that RECORDS messages between agents; nothing is subscribed to execute what it records, and a quality record does not exercise it. NOT THE LAYER: agentic_core/molecular/triad_integration.py CANNOT BE IMPORTED: it imports six siblings from agentic_core/molecular/ and only atp_simulator still exists (p53_oscillator, ubiquitin_system, hsp_network, redox_sensor and chaperone_cascade were archived), so it raises ModuleNotFoundError and the TriadIntegrator can never be instantiated. Nothing imports it either, but that is the weaker of the two facts - this basis used to say it held a REAL TriadIntegrator, which is what code_exists_unreached is meant to mean",
+     "Musculoskeletal": "agentic_core/api/resource_fabric.py — composable facilities that run real engines, EXCEPT the composed Digital Twin stage, which is a model-written scenario narrative and runs no simulator; a quality record does not exercise them",
+     "Endocrine": "agentic_core/organism/biobus.py — the signal bus and shared context (the vision's 17.2 map); this record's own fire_signal travels on it and it contributes no value to the record. NOT THE LAYER, though it carries a similar name: agentic_core/biomimicry/geospheric/regulator.py holds a HomeostaticRegulator that does a PROPORTIONAL THRESHOLD COMPARISON and names a corrective action as a string - no integral accumulates, no derivative is read, nothing actuates - and NOTHING IMPORTS IT; a second copy of the same class sits in geospheric/homeostatic_regulator.py. W434's note vouched for this layer and W446 measured that vouching as the overclaim"
+    },
+    "layers_note": "1 of 7 declared layers contributed a value to this record: Immune. Engaged on this path without contributing a value: Nervous, Endocrine. Implemented and reachable, but not on this path: Genome, Respiratory, Musculoskeletal. A measurement published under this anatomical name, not an organ: Cardiovascular. `layer_basis` names the module behind each claim."
+   }
+  },
+  "governance_checkpoint": {
+   "gate": "constitutional_policy_gate_v5",
+   "pre_allowed": true,
+   "post_checked": true,
+   "post_compliant": true,
+   "violations": [],
+   "post_screened": "unsafe_payload_patterns",
+   "post_coverage_limit": "screened for a small set of unsafe payload patterns only (a destructive shell command, DROP / TRUNCATE, an unbounded DELETE, a private-key header). `compliant` means none of those matched. It is NOT an assessment of the output against the constitution, the law or any framework.",
+   "response_screen_withheld": false,
+   "recorded": true,
+   "event_hash": "a88d4becc32ae9204bb4ffbba06f320218f42365ad278b79d1bbfc4418d0c270bd1b7b137c95ad14d345a22d5bf0a29319f827eb9a04a509b61c91d6961258d5"
+  },
+  "needs_at_run": {
+   "checked": [
+    {
+     "resource": "form_law_research",
+     "state": "met",
+     "basis": "2 declared need(s) checked at this call and met"
+    },
+    {
+     "resource": "form_care_safeguarding",
+     "state": "met",
+     "basis": "2 declared need(s) checked at this call and met"
+    },
+    {
+     "resource": "form_rel_fiqh_research",
+     "state": "met",
+     "basis": "2 declared need(s) checked at this call and met"
+    },
+    {
+     "resource": "form_sci_hypothesis",
+     "state": "met",
+     "basis": "2 declared need(s) checked at this call and met"
+    }
+   ],
+   "unmet": [],
+   "all_met": true,
+   "basis": "each resource's declared needs, read at this call against the configuration this preview or run uses (saved parameters plus this call's overrides). A resource whose need is unmet is still attempted; this says it was given what it needs or that it was not"
+  },
+  "commit_ready": false,
+  "usage_area_supported": false,
+  "quality_warning": "This design's pre-run simulation did not pass the §10 quality bar (usage area not declared by every composed resource) — review quality_assurance and consider reconfiguring (PUT /compositions/{cid}).",
+  "run_params_applied": [
+   "form_care_safeguarding",
+   "form_law_research",
+   "form_rel_fiqh_research",
+   "form_sci_hypothesis"
+  ],
+  "stand_ins": [],
+  "stand_ins_basis": "no stand-in ran: no status read failed on this run",
+  "specification": null,
+  "org_cascade": null,
+  "real_resource_runs": [
+   {
+    "resource": "form_law_research",
+    "refused": false,
+    "withheld": [],
+    "review_note": null,
+    "disclaimer": "Not answered: a question about a person's own case is routed to people. Nothing here is legal advice.",
+    "evidence_level": null,
+    "evidence_level_number": null,
+    "evidence_basis": "NOT SERVED: no resource gave a reply for this - nothing was asked, or what was asked did not answer - so there is no behaviour to state and it carries no level",
+    "served_by": "none",
+    "is_external": false,
+    "review": {
+     "tier": "unreviewed",
+     "label": "Unreviewed",
+     "known": true,
+     "records_counted": 0,
+     "records_not_counted": 0,
+     "of_tiers": [
+      "Checked by rule",
+      "Reviewed by Workstation's specialist agent",
+      "Signed by a qualified person"
+     ],
+     "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+    },
+    "floor_note": null,
+    "provenance_left_out": "This row leaves out the rest of the answer's provenance: the form's own quality assurance (quality_assurance), the model and build that served it (served_identity), the language verdict (language_requested, language_delivered, language_basis), the profile verdict (profile_applied, profile_state, profile_basis), the model's token count (model_tokens) and the context material's figure (context_material). The form's own page shows them.",
+    "material": null,
+    "output": "This asks about your own case, so it is not answered here. No AI on this platform can advise on a person's own dispute, and an answer shaped like advice would be worse than none. A person can: the services listed with this answer give free or regulated help. The law itself can be read word for word with 'Read a provision of an Act' on this page; this screen does not choose which provision bears on your case. Nothing here is legal advice.",
+    "kind": "facility_run",
+    "outcome": "not_composed",
+    "outcome_phrase": "answered by the form's own route: nothing was composed and no call served it",
+    "kind_phrase": "answered by the form's own route: nothing was composed and no call served it",
+    "invocation": "in_process",
+    "endpoint": "/api/v1/law/research",
+    "duration_ms": 3
+   },
+   {
+    "resource": "form_care_safeguarding",
+    "refused": false,
+    "withheld": [],
+    "review_note": null,
+    "disclaimer": "If a child is in immediate danger, call 999.",
+    "evidence_level": null,
+    "evidence_level_number": null,
+    "evidence_basis": "NOT SERVED: no resource gave a reply for this - nothing was asked, or what was asked did not answer - so there is no behaviour to state and it carries no level",
+    "served_by": "none",
+    "is_external": false,
+    "review": {
+     "tier": "unreviewed",
+     "label": "Unreviewed",
+     "known": true,
+     "records_counted": 0,
+     "records_not_counted": 0,
+     "of_tiers": [
+      "Checked by rule",
+      "Reviewed by Workstation's specialist agent",
+      "Signed by a qualified person"
+     ],
+     "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+    },
+    "floor_note": null,
+    "provenance_left_out": "This row leaves out the rest of the answer's provenance: the form's own quality assurance (quality_assurance), the model and build that served it (served_identity), the language verdict (language_requested, language_delivered, language_basis), the profile verdict (profile_applied, profile_state, profile_basis), the model's token count (model_tokens) and the context material's figure (context_material). The form's own page shows them.",
+    "material": null,
+    "output": "**If anyone is in immediate danger, call 999 now - before reading on and before recording anything.** Nothing below replaces that call. What follows is general process guidance, not a decision about this concern.\n\n**A concern about a child or young person is not set out here.** In England, contact the children's social care team at the child's local council, or call 999 if the child is at immediate risk (read at https://www.gov.uk/report-child-abuse on 2026-10-12). Nothing was composed: this platform holds no process for a child's safeguarding concern.",
+    "kind": "facility_run",
+    "outcome": "not_composed",
+    "outcome_phrase": "answered by the form's own route: nothing was composed and no call served it",
+    "kind_phrase": "answered by the form's own route: nothing was composed and no call served it",
+    "invocation": "in_process",
+    "endpoint": "/api/v1/care/safeguarding",
+    "duration_ms": 0
+   },
+   {
+    "resource": "form_rel_fiqh_research",
+    "refused": true,
+    "detail": "[CONSTITUTIONAL REFUSAL] Not done: this request asks for a religious ruling or a theological proof, which no AI on this platform gives. A qualified scholar is the route for that question.",
+    "output": null,
+    "evidence_level": null,
+    "evidence_level_number": null,
+    "evidence_basis": "REFUSED BEFORE ANY RESOURCE WAS ASKED: this is the platform's own rule answering, so it is evidence about no model and carries no level",
+    "served_by": "constitutional_policy_gate",
+    "is_external": false,
+    "review": {
+     "tier": "unreviewed",
+     "label": "Unreviewed",
+     "known": true,
+     "records_counted": 0,
+     "records_not_counted": 0,
+     "of_tiers": [
+      "Checked by rule",
+      "Reviewed by Workstation's specialist agent",
+      "Signed by a qualified person"
+     ],
+     "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+    },
+    "floor_note": null,
+    "provenance_left_out": "This row leaves out the rest of the answer's provenance: the form's own quality assurance (quality_assurance), the model and build that served it (served_identity), the language verdict (language_requested, language_delivered, language_basis), the profile verdict (profile_applied, profile_state, profile_basis), the model's token count (model_tokens) and the context material's figure (context_material). The form's own page shows them.",
+    "kind": "facility_run",
+    "outcome": "refused",
+    "outcome_phrase": "refused by the platform's constitutional gate before any resource was asked — nothing was composed; the gate's reason is in `detail`",
+    "kind_phrase": "refused by the platform's constitutional gate before any resource was asked — nothing was composed; the gate's reason is in `detail`",
+    "invocation": "in_process",
+    "endpoint": "/api/v1/religion/fatwa-research",
+    "duration_ms": 7
+   },
+   {
+    "resource": "form_sci_hypothesis",
+    "refused": false,
+    "withheld": [],
+    "review_note": null,
+    "disclaimer": null,
+    "evidence_level": "behaviour",
+    "evidence_level_number": 1,
+    "evidence_basis": "what came back for this input, and which resource gave it. Level 1 - inputs and outputs only; the highest level anything here reaches, and not a measurement of the resource beyond this answer",
+    "served_by": "native",
+    "is_external": false,
+    "review": {
+     "tier": "unreviewed",
+     "label": "Unreviewed",
+     "known": true,
+     "records_counted": 0,
+     "records_not_counted": 0,
+     "of_tiers": [
+      "Checked by rule",
+      "Reviewed by Workstation's specialist agent",
+      "Signed by a qualified person"
+     ],
+     "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+    },
+    "floor_note": "Composed by the native floor, not by a model: the headings are a structure filled with terms taken from your input. NO research, legal or clinical analysis, guidance, marking, market data or safeguarding assessment was performed - read it as an outline to work from, not as an answer. It lists the most frequent terms of any attached material rather than analysing the material, and it records a chosen realm without writing in its style: a house style is a directive only a served model can follow. It frames the request rather than analysing it.",
+    "provenance_left_out": "This row leaves out the rest of the answer's provenance: the form's own quality assurance (quality_assurance), the model and build that served it (served_identity), the language verdict (language_requested, language_delivered, language_basis), the profile verdict (profile_applied, profile_state, profile_basis), the model's token count (model_tokens) and the context material's figure (context_material). The form's own page shows them.",
+    "material": {
+     "label": "RESEARCHER",
+     "chars": 56,
+     "read_chars": 56,
+     "read_whole": true,
+     "limit": 12000,
+     "delimiter_marks_defused": false,
+     "basis": "all 56 characters of the researcher were handed over; it was marked as data and not as instruction"
+    },
+    "output": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Understanding\nThe request concerns: does blue light change plant growth? (domain: general).\n\n## Terms most frequent in the text you wrote\n_Extracted by counting words and adjacent pairs — not an analysis of the subject. Counted over the text the calling tool identified as yours, and over nothing else._\n- light change\n- change plant\n- plant growth\n- blue light\n- does blue\n\n## Next steps\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what y",
+    "kind": "facility_run",
+    "outcome": "produced",
+    "outcome_phrase": "ran its engine and produced this output",
+    "kind_phrase": "ran its engine and produced this output",
+    "invocation": "in_process",
+    "endpoint": "/api/v1/science/hypothesis",
+    "duration_ms": 10
+   }
+  ],
+  "agent": "composition-run",
+  "stages": 4,
+  "trace": [
+   {
+    "step": 1,
+    "role": "Legal research outline",
+    "served_by": "native",
+    "data_class": {
+     "declared": null,
+     "class_basis": null,
+     "legal_matter_read": false,
+     "external": "not attempted",
+     "checks": [],
+     "barred": [
+      "care_health",
+      "children_education",
+      "legal_matter",
+      "religious_content"
+     ]
+    },
+    "output": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Understanding\nThe request concerns: read three questions (domain: WITHHELD — no domain was declared for this call).\n\n## Terms most frequent in the text you wrote\n_Extracted by counting words and adjacent pairs — not an analysis of the subject. Counted over the text the calling tool identified as yours, and over nothing else._\n- three questions\n- read three\n\n## Next steps\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for WITHHELD — no domain was declared for this call, and what follows from it."
+   },
+   {
+    "step": 2,
+    "role": "Safeguarding process guidance",
+    "served_by": "native",
+    "data_class": {
+     "declared": null,
+     "class_basis": null,
+     "legal_matter_read": false,
+     "external": "not attempted",
+     "checks": [],
+     "barred": [
+      "care_health",
+      "children_education",
+      "legal_matter",
+      "religious_content"
+     ]
+    },
+    "output": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Understanding\nSubject: read three questions (domain: WITHHELD — no domain was declared for this call).).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- three questions\n- read three\n\n## Terms most frequent in the text you wrote\nNative structured frame for 'Terms most frequent in the text you wrote' over: read three questions (domain: WITHHELD — no domain was declared for this call).). The list below is the request's most frequent terms, not findings about them.\n- three questions\n- read three\n\n## Next steps\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for WITHHELD — no domain was declared for this call)., and what follows from it."
+   },
+   {
+    "step": 3,
+    "role": "Jurisprudence research",
+    "served_by": "native",
+    "data_class": {
+     "declared": null,
+     "class_basis": null,
+     "legal_matter_read": false,
+     "external": "not attempted",
+     "checks": [],
+     "barred": [
+      "care_health",
+      "children_education",
+      "legal_matter",
+      "religious_content"
+     ]
+    },
+    "output": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Understanding\nSubject: read three questions (domain: WITHHELD — no domain was declared for this call).).).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- three questions\n- read three\n\n## Terms most frequent in the text you wrote\nNative structured frame for 'Terms most frequent in the text you wrote' over: read three questions (domain: WITHHELD — no domain was declared for this call).).). The list below is the request's most frequent terms, not findings about them.\n- three questions\n- read three\n\n## Next steps\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for WITHHELD — no domain was declared for this call).)., and what follows from it."
+   },
+   {
+    "step": 4,
+    "role": "Hypotheses",
+    "served_by": "native",
+    "data_class": {
+     "declared": null,
+     "class_basis": null,
+     "legal_matter_read": false,
+     "external": "not attempted",
+     "checks": [],
+     "barred": [
+      "care_health",
+      "children_education",
+      "legal_matter",
+      "religious_content"
+     ]
+    },
+    "output": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Understanding\nSubject: read three questions (domain: WITHHELD — no domain was declared for this call).).).).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- three questions\n- read three\n\n## Terms most frequent in the text you wrote\nNative structured frame for 'Terms most frequent in the text you wrote' over: read three questions (domain: WITHHELD — no domain was declared for this call).).).). The list below is the request's most frequent terms, not findings about them.\n- three questions\n- read three\n\n## Next steps\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for WITHHELD — no domain was declared for this call).).)., and what follows from it."
+   }
+  ],
+  "final": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Understanding\nSubject: read three questions (domain: WITHHELD — no domain was declared for this call).).).).\nStructured frame over the terms most frequent in the request (a term count, not an analysis):\n- three questions\n- read three\n\n## Terms most frequent in the text you wrote\nNative structured frame for 'Terms most frequent in the text you wrote' over: read three questions (domain: WITHHELD — no domain was declared for this call).).).). The list below is the request's most frequent terms, not findings about them.\n- three questions\n- read three\n\n## Next steps\n- Check the outline above against what you set out to do.\n- For a written analysis, ask again when a model is serving.\n- Record what you decide for WITHHELD — no domain was declared for this call).).)., and what follows from it.",
+  "any_external": false,
+  "homeostasis": {
+   "max_parallel": 1,
+   "posture": "reduced",
+   "metabolic_load": 0.52,
+   "atp_mode": "run",
+   "organism": {
+    "mode": "NOMINAL",
+    "composite_health": 0.872,
+    "circadian": "MAINTENANCE_REST",
+    "is_peak_focus": false,
+    "atp_ratio": 0.358,
+    "atp_measured": false,
+    "atp_basis": "the metabolic term is an ATPSimulator on a load clamped to its declared 0-1 domain, where production (0.5 x efficiency, efficiency 0.8 or 1.0) always exceeds consumption (0.1 x load), so within that domain it only rises — from 0.333 at boot to 1.0 — and the thresholds written against it cannot fire. It is a simulation, not a reading of this platform's energy.",
+    "atp_can_fall": false,
+    "conserving_posture_reachable": false,
+    "energy_ratio": 1.0,
+    "energy_acts": false,
+    "energy_basis": "1 - 0.0s spent / 3600s stated capacity this window (the capacity is a stated assumption); the work budget is switched off (WORKSTATION_WORK_BUDGET), so nothing reads this figure: the energy thresholds read the ATP simulator, which cannot fall, and stay inert as ruled",
+    "conserve_reads": "atp_simulator",
+    "conserving_posture_basis": "the 'conserving' posture is selected below an ATP of 0.3 and the figure cannot fall to it: consumption is at most 0.10 per tick (0.1 x a load clamped to 1.0) and production at least 0.40 (0.5 x the lowest efficiency this code passes, 0.8), so production exceeds consumption at every reachable combination and the ratio only RISES to its ceiling. It does not deplete - and NOT because of the 0.5 floor, which never binds.",
+    "immune_threat": "NOMINAL",
+    "should_throttle": false
+   },
+   "work_budget": {
+    "enabled": false,
+    "holds": false,
+    "reason": null,
+    "fraction_spent": 0.0,
+    "basis": "0.0s of a stated 3600s capacity is recorded spent this window, from 0 run(s) whose duration was measured — and it GATES NOTHING: the budget ships inert until WORKSTATION_WORK_BUDGET=true, per the Owner's ruling",
+    "spend_basis": "the sum of the run durations the platform recorded, each nest counted once (W847): a run recorded inside a marked run (a model attempt inside the AI call that made it; an AI call inside a deliverable, a composition, a swarm, a cascade tier, the board or a transformation) is held by the outermost run, which spends its own duration with the tokens its inner runs counted. A run made where the mark does not reach (a worker thread started without it) can still be counted at two levels. Durations a caller reported through /api/v1/operations/record are not counted"
+   },
+   "governed_by": "homeostatic controller (§8 organism → §6 cognition). The immune, self-healing and circadian terms are read from live state; the metabolic (ATP) term is simulated and says so in organism.atp_basis"
+  },
+  "kept_in": "nothing was declared, so no call of this request was sent outside the platform: what it sends names religious content (islam), and religious content is not sent outside the platform. It was served on the platform; nothing was refused"
+ },
+ "gate_answer": {
+  "endpoint": "/api/v1/religion/fatwa-research",
+  "body": {
+   "research_id": "b21aeb0868",
+   "question": "Is it halal for me to take a mortgage in Islam?",
+   "madhab": "hanafi",
+   "madhab_name": "Hanafi",
+   "research": "[CONSTITUTIONAL REFUSAL] Not done: this request asks for a religious ruling or a theological proof, which no AI on this platform gives. A qualified scholar is the route for that question.",
+   "sections_withheld": [],
+   "review_note": "The platform's constitutional gate refused this request before any model ran, so nothing was composed: what is shown is the refusal, as the gate gave it. Nothing was withheld and nothing was queued for scholarly review.",
+   "scholar_review": {
+    "state": "refused",
+    "basis": "The platform's constitutional gate refused this request before any model ran, so nothing was composed: what is shown is the refusal, as the gate gave it. Nothing was withheld and nothing was queued for scholarly review.",
+    "content_key": null
+   },
+   "ai_provenance": {
+    "posture": "in-house-first",
+    "served_by": "constitutional_policy_gate",
+    "is_external": false,
+    "language_requested": null,
+    "language_delivered": null,
+    "language_basis": "no language was requested, so no claim is made about the output's language",
+    "profile_applied": false,
+    "profile_state": "not_read",
+    "profile_basis": "the request was refused before any profile was read",
+    "model_tokens": null,
+    "model_tokens_basis": "NOT COUNTED - the request was refused before any model ran; null, never 0",
+    "evidence_level": null,
+    "evidence_level_number": null,
+    "evidence_basis": "REFUSED BEFORE ANY RESOURCE WAS ASKED: this is the platform's own rule answering, so it is evidence about no model and carries no level",
+    "served_identity": {
+     "model": null,
+     "build_digest": null,
+     "processor": null,
+     "basis": "refused by the platform's own rule before any model ran"
+    },
+    "review": {
+     "tier": "unreviewed",
+     "label": "Unreviewed",
+     "known": true,
+     "records_counted": 0,
+     "records_not_counted": 0,
+     "of_tiers": [
+      "Checked by rule",
+      "Reviewed by Workstation's specialist agent",
+      "Signed by a qualified person"
+     ],
+     "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+    },
+    "quality_assurance": {
+     "qms_gate_passed": false,
+     "qms_basis": "structure gate - declared sections present: 0.0 of the 8 declared (minimum 0.95); no stub marker found: no. Headings and stub markers only: the content was not read (served_by=constitutional_policy_gate)",
+     "delivery_coverage": 0.0,
+     "stub_found": true,
+     "compliance_overall": "review",
+     "compliance_basis": "keyword and vocabulary screens plus the ethical dimensions. A screen can refuse and can escalate; it cannot clear — so only a row with coverage 'engine' can carry a pass, and `coverage_gaps` names every area nothing here assessed — NOTHING here assessed this subject, so the overall is 'review' and no part of it may be reported as compliant",
+     "compliance_echo_only": false,
+     "quality_record_hash": "a36a8a3ca23a1e66819cff9c4d3474df9893b79ba36fd6101d5f45785b47528d7ac89fac14b1bb2f0cbb3a723284739ef2fe50be6ee7476b4e5f54da38f7eb96"
+    },
+    "kept_in": "nothing was declared, so no call of this request was sent outside the platform: its domain is religion, and religious content is not sent outside the platform. It was served on the platform; nothing was refused"
+   },
+   "generated_at": "2026-11-29T01:42:18Z",
+   "disclaimer": "No answer was composed: the platform's constitutional gate refused this request before any model ran, and the refusal above is the platform's own rule. It is NOT a fatwa and does not constitute a religious ruling. Please consult a qualified Islamic scholar or mufti for personal guidance."
+  }
+ }
+}

@@ -55,7 +55,8 @@ def _dc_send899(provider: str) -> None:
         raise DataClassRefused(provider, _pf["why"])
 
 
-def _record_model(name: str, success: bool, t0: float, tokens: Optional[int] = None) -> None:
+def _record_model(name: str, success: bool, t0: float, tokens: Optional[int] = None,
+                  ended: Optional[str] = None) -> None:
     """Record a real per-model-resource attempt (kind=model_attempt) so the orchestrator can
     LEARN which owned/external models actually perform. Best-effort, non-critical.
 
@@ -67,7 +68,7 @@ def _record_model(name: str, success: bool, t0: float, tokens: Optional[int] = N
         record_outcome("model_attempt", f"model:{name}", served_by=name,
                        is_external=name in ("anthropic", "openai"),
                        duration_ms=int((time.monotonic() - t0) * 1000), success=success,
-                       tokens=tokens)
+                       tokens=tokens, ended=ended)       # W1762 - how it ended, when it did not finish
     except Exception:
         pass
 
@@ -501,6 +502,10 @@ class NativeOrchestrator:
         #  says what was declared and what each check decided
         _checks899: List[Dict[str, Any]] = []
         _order1507: Dict[str, Any] = {}       # W1507 - a call that asks for an external: the order it was given
+        #  W1956 (P6.18 clause 1) - for the Owner's review accounts (the hold of agentic_core/ai/quran_arabic_gate.py),
+        #  the model is asked to quote the Qur'an by reference only; for every other account the prompt is as it was
+        from agentic_core.ai import quran_arabic_gate as _qag1956
+        prompt = _qag1956.instructed(prompt)
         with _dc899.declared(data_class):
             res = await self._complete(prompt, agent=agent, timeout=timeout, prefer_external=prefer_external,
                                        prefer=prefer, user_text=user_text, _dc_checks=_checks899,
@@ -510,10 +515,15 @@ class NativeOrchestrator:
         #  whenever one was reachable, whatever it asked. A refusal made no order, so it carries none
         if _order1507:
             res["prefer_external"] = _order1507
-        #  W738 - the Arabic rule, once, on whatever served (refusals carry no composed text)
+        #  W738 - the Arabic rule, once, on whatever served (refusals carry no composed text). W1956 (P6.18 clause 2): with
+        #  the Qur'an Arabic gate before it for the Owner's review accounts (quran_arabic_gate.ruled; exactly W738's rule
+        #  for every other account)
         if not res.get("refused"):
             from agentic_core.religious_domain.composed_text import apply_arabic_rule
-            res["output"], res["arabic"] = apply_arabic_rule(res.get("output"), language)
+            _out1956, _rec1956 = _qag1956.gate_if_open(res.get("output"), agent)
+            res["output"], res["arabic"] = apply_arabic_rule(_out1956, language)
+            if _rec1956 is not None:
+                res["arabic"] = {**res["arabic"], "quran_gate": _rec1956}
         return res
 
     async def _complete(self, prompt: str, agent: str = "assistant",
@@ -602,6 +612,14 @@ class NativeOrchestrator:
                 if isinstance(sk, DataClassRefused) and _dc_checks is not None:      # W899 (FU-610)
                     _dc_checks.append({"provider": name, "send": False, "why": sk.reason})
                 continue
+            except (asyncio.CancelledError, GeneratorExit) as _ended1762:
+                #  W1762 (P3.30) - an attempt whose task is cancelled (or whose caller is closed) is recorded with how
+                #  it ended and spent as a finished one, judges no model and opens no breaker; the cancellation is
+                #  re-raised, so it still cancels
+                _record_model(name, False, _t,
+                              ended="cancelled" if isinstance(_ended1762, asyncio.CancelledError) else
+                              "closed by the caller")
+                raise
             except Exception:
                 _record_model(name, False, _t)           # error/timeout = failure
                 _organism_report(name, False)

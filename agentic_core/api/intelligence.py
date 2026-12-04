@@ -283,6 +283,20 @@ _SPI_PROMPTS = {
 # ── AI-powered cognitive + MJM helpers ───────────────────────────────────────
 
 # §7 — the cognitive engines as a reconfigurable catalogue: users can select WHICH engines run.
+#  W1731 (FU-1950, P3.32) - THE LENS NAMES STAY OUT OF THE TEXT A PERSON READS. Each lens heads the cascade's prompt,
+#  and the floor composes its sections from the prompt's headings, so "## INKASHAF (Pattern Discovery & Revelation)"
+#  went into the answer itself: a copy, a download or another page kept the name, which the shared renderer only
+#  glossed on screen (plainWords.ts, W1257). The heading is now the plain gloss W1257 shows (LENS_GLOSS); the lens's
+#  own name is kept where technical details are shown: the catalogue (GET /cognitive-engines) and the selection ids.
+#  A served model's words are never edited: only the prompt's headings changed.
+_LENS_HEADING = {
+    "inkashaf": "Discovery: patterns and connections",
+    "samajh": "Understanding: what the problem really is",
+    "soch": "Reflection: other ways to see it",
+    "aqal": "Reasoning: a logical plan",
+    "hoshiyari": "Awareness: risks and blind spots",
+    "iman": "Values: what is right to do",
+}
 _COGNITIVE_LENSES = [
     ("inkashaf",  "INKASHAF (Pattern Discovery & Revelation)",
      "What hidden patterns, structures, and non-obvious connections does this reveal? What is the deep nature of this challenge?"),
@@ -314,7 +328,10 @@ async def _staged_query(prompt: str, agent: str, label: str, said: str | None = 
     failures too — never a stage that 'ran', and never fed forward."""
     try:
         #  W640 - `said` is the person's own words for this engine run; every caller names them
-        meta = await gateway.query_meta(prompt, agent=agent, augment=False, user_text=(said or None))
+        #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): an engine stage's prompt, with the domain it names and the stages before it
+        from agentic_core.ai import data_class as _dc1754
+        with _dc1754.by_rule(["general"], prompt, said):
+            meta = await gateway.query_meta(prompt, agent=agent, augment=False, user_text=(said or None))
     except Exception as e:
         return f"[{label} did not run — {e}]", {**_no_reply_evidence(), "served_by": None, "is_external": False, "failed": True}
     out = meta.get("output") or ""
@@ -406,7 +423,7 @@ async def _ai_cognitive_prime_meta(problem: str, domain: str, engines: list | No
     WHICH lenses head the prompt; empty = all six. Returns (text, provenance) — W479: it is one call,
     not six engines, and the caller must be able to say so and say what served it."""
     sel = _selected_lenses(engines)
-    lenses = "".join(f"## {name}\n{q}\n\n" for _id, name, q in sel)
+    lenses = "".join(f"## {_LENS_HEADING[_id]}\n{q}\n\n" for _id, _name, q in sel)     # W1731 - the plain gloss
     prompt = (
         f"You are the Cognitive Architecture — {len(sel)} specialised intelligence systems operating in "
         "biological cascade sequence. Analyse the following through each lens:\n\n"
@@ -598,7 +615,7 @@ class SolveRequest(BaseModel):
 @router.get("/cognitive-engines")
 async def cognitive_engines_catalogue():
     """§7 — the reconfigurable cognitive-engine catalogue: the lenses users can select for the cascade."""
-    return {"engines": [{"id": e[0], "name": e[1]} for e in _COGNITIVE_LENSES],
+    return {"engines": [{"id": e[0], "name": e[1], "plain": _LENS_HEADING[e[0]]} for e in _COGNITIVE_LENSES],
             "note": "Select any subset for /solve (or the cascade); empty = all run."}
 
 
@@ -1231,6 +1248,10 @@ async def authorship_intelligence_engine(req: AuthorshipRequest):
     evidence weaving → peer review → revision → integrity audit → publication readiness.
     Streamed as SSE.
     """
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    from agentic_core.legal import specialist as _sp1744
+    _sp1744.refuse_at_door("this paper", "authorship", ("the topic", req.topic), ("the genre", req.genre),
+                           ("the domain", req.domain), ("the audience", req.audience))
     return StreamingResponse(
         _run_authorship_stream(req),
         media_type="text/event-stream",

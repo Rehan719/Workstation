@@ -46,7 +46,7 @@
    "licence": {
     "row": "gov-uk-content-reuse",
     "name": "Open Government Licence",
-    "says": "GOV.UK's terms say most content on GOV.UK is subject to Crown copyright protection and is published under the Open Government Licence, which also sets out which content is exempt, and that content not under Crown copyright or the OGL is usually credited to its author or copyright holder; the licence's own conditions were not read by this platform",
+    "says": "GOV.UK's terms say most content on GOV.UK is subject to Crown copyright protection and is published under the Open Government Licence, which also sets out which content is exempt. The Open Government Licence v3.0, READ on 2026-11-28: worldwide, royalty-free, perpetual and non-exclusive; the information may be copied, published, adapted and exploited commercially; the source is acknowledged with the provider's attribution statement or, where none is given, 'Contains public sector information licensed under the Open Government Licence v3.0.', with a link to the licence where possible; it does not cover personal data, logos and the like, and nothing may suggest official status",
     "page": "https://www.gov.uk/help/terms-conditions",
     "read_on": "2026-11-28"
    },
@@ -110,8 +110,8 @@
     "read_on": "2026-10-13",
     "licence_text": {
      "row": "open-justice-licence",
-     "status": "named_not_read",
-     "not_read": "the licence's text, its conditions and its attribution statement. W1807 (2026-11-28) could not read it: the service's host is refused by the session's network. What would change that: a session whose network allows the host, or the Owner's local session, reads it and enters page, read_on and read_by here"
+     "status": "current",
+     "not_read": "whether the judgment route's strict check (one requested judgment's text compared with itself as fetched, with no index, search or bulk processing) is computational analysis under the exclusion: a question for the solicitor (docs/business/FORMATION_WORKPACK.md, question 11); the route stays as built meanwhile"
     }
    },
    "fidelity": {

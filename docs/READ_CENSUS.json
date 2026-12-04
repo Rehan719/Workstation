@@ -1,0 +1,30 @@
+{
+ "about": "W1737 (P5.10 clause 1; FU-1870): the read census's declarations, read by scripts/read_census.py. previews: the POSTs that say nothing is saved and are called as reads; not_previews: the POSTs whose 'nothing is saved' words cover only a refusal or a part of what they do, each with its why; entries: a write a read makes, declared {method, path, effect, pass} with a reason of at least 30 characters or a defect naming an open row (a closed row excuses nothing); first_touch: a store a read creates the first time it is called, declared the same way.",
+ "previews": [
+  {
+   "method": "POST",
+   "path": "/api/v1/resources/compose/simulate",
+   "body": {
+    "name": "w1737 a census preview",
+    "resource_ids": [
+     "compliance"
+    ]
+   },
+   "why": "the compose preview models and simulates a configuration before commit and says nothing is saved or recorded (W1197)"
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/resources/cell/propose",
+   "body": {
+    "objective": "w1737 a census preview: read the compliance position",
+    "required_capabilities": [
+     "compliance"
+    ]
+   },
+   "why": "the instrument cell's proposal says it saves nothing and runs nothing: a person composes and runs what they accept (P3.31)"
+  }
+ ],
+ "not_previews": [],
+ "entries": [],
+ "first_touch": []
+}

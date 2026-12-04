@@ -62,9 +62,12 @@ async def auto_classify_upload(file: UploadFile = File(...), user: dict | None =
         "\nOnly output valid JSON. Do not add any other text."
     )
 
-    result, provenance = await ai_text(prompt, "career_classifier", material=text_whole,
-                                       material_label="DOCUMENT", material_limit=CLASSIFY_PREVIEW_LIMIT,
-                                       owner_id=request_owner_id(user if isinstance(user, dict) else None))   # W885
+    #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): an uploaded career document
+    from agentic_core.ai import data_class as _dc1754
+    with _dc1754.by_rule(["employment"], prompt, text_whole):
+        result, provenance = await ai_text(prompt, "career_classifier", material=text_whole,
+                                           material_label="DOCUMENT", material_limit=CLASSIFY_PREVIEW_LIMIT,
+                                           owner_id=request_owner_id(user if isinstance(user, dict) else None))   # W885
 
     # W489 (sweep S12.1, C3) — A DOCUMENT NOBODY CLASSIFIED IS NOT FILED AS IF SOMEBODY HAD.
     # This block invented three readings. On the native floor the reply is not JSON, so the `except`
@@ -210,6 +213,18 @@ async def generate_career_docs(req: GenerateRequest):
     """
     if not req.output_types:
         raise HTTPException(status_code=400, detail="At least one output_type required.")
+    #  W1744 (M18; FU-1906 part b) - THE SCREEN AT THIS DOOR, before anything is composed or stored
+    from agentic_core.legal import specialist as _sp1744
+    _unlisted1744 = [str(t) for t in req.output_types if t not in _OUTPUT_PROMPTS]
+    if _unlisted1744:
+        #  it composed "a professional <type> document" for a type it does not list, so a reserved instrument named
+        #  as a type was composed: refused here, as the Law draft form refuses an id it does not list (W1194)
+        raise HTTPException(status_code=404, detail=(
+            f"'{_unlisted1744[0]}' is not an output type the Application Studio composes, and nothing is composed for "
+            f"a type it does not list. It composes only these {len(_OUTPUT_PROMPTS)}: {', '.join(_OUTPUT_PROMPTS)}."))
+    #  review 1 of M18 - the company's website and the LinkedIn address are typed and go into the prompt as words
+    _sp1744.refuse_at_door("this application", "career", ("the instructions", req.instructions),
+                           ("the company's website", req.company_website), ("the LinkedIn address", req.linkedin_url))
 
     # Retrieve uploaded file content from ingestion registry
     profile_context = ""
@@ -279,8 +294,11 @@ async def generate_career_docs(req: GenerateRequest):
             + "\nGenerate the complete document now in Markdown format."
         )
 
-        content, provenance = await ai_text(prompt, "career_generator",
-        user_text=person_said(req.instructions), **_record856)
+        #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the candidate's record
+        from agentic_core.ai import data_class as _dc1754
+        with _dc1754.by_rule(["employment"], prompt, _record856.get("material")):
+            content, provenance = await ai_text(prompt, "career_generator",
+            user_text=person_said(req.instructions), **_record856)
         _cut856 = material_cut_said(provenance, "THE CANDIDATE RECORD")
         if _cut856:
             #  said in the TEXT, so it travels with a copy, a download and a saved version
@@ -384,8 +402,11 @@ async def job_search(req: JobSearchRequest):
         + f"Output exactly {limit} JSON objects, one per line. No other text."
     )
 
-    raw, provenance = await ai_text(prompt, "career_job_search",
-        user_text=person_said(req.query, req.instructions), **_search856)
+    #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the candidate's profile and search
+    from agentic_core.ai import data_class as _dc1754
+    with _dc1754.by_rule(["employment"], prompt, _search856.get("material")):
+        raw, provenance = await ai_text(prompt, "career_job_search",
+            user_text=person_said(req.query, req.instructions), **_search856)
 
     # W574 (M1 R5.1) — THE PROMPT'S OWN FIELD TEMPLATE CAME BACK AS A JOB LISTING. The deterministic
     # floor echoes the template line above ({"title": "...", "company": "...", …}) and this parser

@@ -53,7 +53,7 @@ class HomeostaticController:
     capacity on absent evidence (W494 clause 1)."""
 
     def assess(self, demand_nodes: int = 1, requested_parallel: int = 4, *,
-               read_only: bool = False) -> Dict[str, Any]:
+               read_only: bool = False, owner_id: str | None = None, vsb_id: str | None = None) -> Dict[str, Any]:
         """Compute the homeostatic cognitive posture for a unit of work.
 
         `demand_nodes` scales the metabolic load (more agents = more energy expended — the WRITE side of
@@ -63,10 +63,14 @@ class HomeostaticController:
         W742 — `read_only=True` is a projection: the organism is read WITHOUT advancing the ATP simulator
         and no reflex signal is fired, so the projection changes no ATP or reflex state. `atp_mode` says which
         mode was asked for.
+
+        W1765 (OWNER RULING 2026-11-22) - `owner_id` and `vsb_id` name the run being admitted. With the work budget
+        on and a second person counted this window, the gate reads that run's own chain (else the signed-in person's);
+        the answer's work_budget.scope says which was read.
         """
         # WRITE side: cognitive demand → metabolic load (0.2 floor; grows with the agent count, capped 1.0).
         load = max(0.2, min(1.0, 0.2 + max(0, demand_nodes) * 0.08))
-        _wb = _work_budget.gate()           # W742 (S18.1) — the throttle the ruling ships inert
+        _wb = _work_budget.gate(owner_id=owner_id, vsb_id=vsb_id)   # W742 (S18.1); W1765 - the run's chain
         try:
             from agentic_core.organism.biobus import biobus
             ctx = (biobus.organism_context(metabolic_load=load, advance_atp=False) if read_only
@@ -155,6 +159,9 @@ class HomeostaticController:
                 "energy_ratio": _met.get("energy_ratio"),
                 "energy_acts": _acts900,
                 "energy_basis": _met.get("energy_basis"),
+                #  W1765 (OWNER RULING 2026-11-22) - whose figure it is, as the work budget says it
+                "energy_scope": _met.get("energy_scope"),
+                "energy_scope_said": _met.get("energy_scope_said"),
                 "conserve_reads": "work_budget" if _acts900 else "atp_simulator",
                 "conserving_posture_basis": (
                     None if (_dep["can_deplete"] or _acts900) else

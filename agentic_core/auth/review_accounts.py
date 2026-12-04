@@ -494,6 +494,9 @@ def main(argv=None) -> int:
           f"and held from the public is on for it, as that kind of user would see it; nothing is released, and its "
           f"records are marked and left out of totals. Revoke every review account with: python -m "
           f"agentic_core.auth.review_accounts revoke-all")
+    if mode == CHILD:                       # W1958 - the guardian is told at sign-up what each feature does
+        from agentic_core.auth import child_accounts as _ca1958
+        print(_ca1958.signup_text(acct))
     return 0
 
 

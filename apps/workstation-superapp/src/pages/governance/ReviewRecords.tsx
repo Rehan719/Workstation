@@ -13,12 +13,23 @@ interface Rec {
   entered_by?: string; entered_at?: string; name?: string; credential_as_stated?: string; lapses_on?: string;
   rule?: string; test?: string; checklist?: string; model?: string; agent?: string;
   tool_version?: string;          // W921 (P5.15 clause 2)
+  //  W1759 (FU-1899) - the build that reviewed, the reviewing agent's calibration and its two rates once it has a run
+  //  of its own, and (FU-1898) whether the model that reviewed is the one that composed: each the server's own words
+  build?: string;
+  agent_calibration?: { agent: string; label: string; basis: string } | null;
+  agent_rates?: { basis: string } | null;
+  same_model_said?: string;
+  //  W1817 (P5.15 clause 8) - the reviewing agent's misses, beside its rates, in the server's sentence
+  agent_misses?: { said: string; count?: number; basis?: string } | null;
 }
-interface Listing { records: Rec[]; total: number; counted: number; tools: Record<string, string>; credential_basis: string; basis: string }
+//  W1817 (P5.15 clause 7) - money_readiness: the money discipline's three rungs and where its reviews stop
+interface Listing { records: Rec[]; total: number; counted: number; tools: Record<string, string>; credential_basis: string; basis: string; money_readiness?: string }
 
 const TIERS: { id: string; fields: string[] }[] = [
   { id: 'checked_by_rule', fields: ['rule', 'test'] },
-  { id: 'reviewed_by_workstation_agent', fields: ['agent', 'checklist', 'tool_version', 'sources_read', 'model', 'could_not_check'] },
+  //  W1759 (FU-1899) - the build is asked for: a review counts only by the model AND build of the run that calibrated
+  //  its agent (W1195c), and the form could not send one
+  { id: 'reviewed_by_workstation_agent', fields: ['agent', 'checklist', 'tool_version', 'sources_read', 'model', 'build', 'could_not_check'] },
   { id: 'signed_by_a_qualified_person', fields: ['name', 'credential_as_stated', 'reviewed', 'lapses_on'] },
 ];
 const FIELD_LABEL: Record<string, string> = {
@@ -26,7 +37,7 @@ const FIELD_LABEL: Record<string, string> = {
   rule: 'The rule', test: 'The test that runs it', checklist: 'The checklist used',
   tool_version: 'The version of the tool it reviewed',
   sources_read: 'Sources read, one per line: register id | page or section | date read (YYYY-MM-DD)',
-  model: 'The model that reviewed', could_not_check: 'What it could not check ("nothing" if so)', name: 'The person’s name',
+  model: 'The model that reviewed', build: 'The build of that model, as its runtime reports it', could_not_check: 'What it could not check ("nothing" if so)', name: 'The person’s name',
   credential_as_stated: 'Their credential, as they state it', reviewed: 'What was reviewed', lapses_on: 'Lapses on (YYYY-MM-DD)',
 };
 const inputCls = 'text-[11px] bg-slate-950 border border-slate-900 rounded-lg p-1.5 text-slate-300';
@@ -81,6 +92,9 @@ export const ReviewRecords: React.FC = () => {
           <>
             <p data-testid="review-records-basis" className="text-[9px] text-slate-500 leading-relaxed">{listing.basis}.</p>
             <p data-testid="review-records-credential" className="text-[9px] text-amber-300/90 leading-relaxed mb-2">{listing.credential_basis}.</p>
+            {listing.money_readiness && (
+              <p data-testid="review-records-money" className="text-[9px] text-slate-400 leading-relaxed mb-2">{listing.money_readiness}</p>
+            )}
             <p data-testid="review-records-count" className="text-[9px] text-slate-500 mb-2">{listing.counted} of {listing.total} record(s) count.</p>
             <div className="flex flex-wrap gap-1.5 mb-3">
               {Object.entries(listing.tools).map(([t, label]) => (
@@ -96,6 +110,23 @@ export const ReviewRecords: React.FC = () => {
                     {r.test ? ` · ${r.test}` : ''}{r.agent ? ` · ${r.agent}` : ''}{r.model ? ` · ${r.model}` : ''}
                     {r.tool_version ? ` · version ${r.tool_version}` : ''}
                   </p>
+                  {/* W1759 (FU-1899) - the reviewing agent's calibration beside its review, and its two rates with their
+                      counts once it has a run of its own; (FU-1898) whether the model that reviewed composed */}
+                  {r.agent_calibration && (
+                    <p data-testid={`review-record-calibration-${r.record_id}`} className="text-[9px] text-slate-400">
+                      Reviewer agent ({r.agent_calibration.agent}): {r.agent_calibration.label} — {r.agent_calibration.basis}.
+                    </p>
+                  )}
+                  {r.agent_rates && (
+                    <p data-testid={`review-record-rates-${r.record_id}`} className="text-[9px] text-slate-400">{r.agent_rates.basis}.</p>
+                  )}
+                  {r.agent_misses?.said && (
+                    <p data-testid={`review-record-misses-${r.record_id}`} className="text-[9px] text-slate-400"
+                       title={r.agent_misses.basis}>Misses: {r.agent_misses.said}.</p>
+                  )}
+                  {r.same_model_said && (
+                    <p data-testid={`review-record-same-model-${r.record_id}`} className="text-[9px] text-slate-400">{r.same_model_said}.</p>
+                  )}
                   {!r.counts && r.why_not && (
                     <p data-testid={`review-record-why-not-${r.record_id}`} className="text-[9px] text-amber-400">Does not count: {r.why_not}.</p>
                   )}

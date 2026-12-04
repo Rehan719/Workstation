@@ -324,3 +324,29 @@ first-by-position as "arbitration" (it now warns exactly what it does), and
   containment defence flags itself "for Board ratification" and no Board surface reads the flag;
   the change reports implemented immediately. Either wire a Board queue for flagged changes or
   stop flagging. (The W318 rule's own lesson, one field over.)
+
+## Latent entries added by W1763 (the regulators' reach)
+
+Recorded 2026-11-29 by W1763 (merged round M23; FU-1957, P3.30). `scripts/regulator_reach.py` walks the import graph
+from the application (`agentic_core/app_mvp.py`, every router) and the heartbeat (`agentic_core/organism/heartbeat.py`),
+following every import statement of a reached module, lazy ones included; a name in a string reaches nothing. Of the
+three classes the finding names, one is reached and two are not; the one reached carries a method named after
+Ziegler-Nichols that nothing reached runs. Nothing below is deleted; each is UNREACHED code, recorded rather than
+inflated into an incident.
+
+- **`HomeostaticRegulator`** (`agentic_core/biomimicry/geospheric/regulator.py`) — a proportional threshold comparison
+  that names an action as a string (its docstring has said since W515, FU-307, that it is not PID: no integral
+  accumulates and `dt` is never read). No module the application or the heartbeat reaches imports this file; the
+  platform's layer table already reads the Endocrine layer as `code_exists_unreached` (`agentic_core/vbs/quality.py`).
+  If revived: say it as a threshold comparison, never as a controller.
+- **`HomeostaticRegulator`** (`agentic_core/biomimicry/geospheric/homeostatic_regulator.py`) — a second class of the
+  same name, an "allostatic load" over ten biomarkers seeded with fixed and random values. No reached module imports
+  this file. Two classes of one name in one package: if either is revived, rename one first, so a reader of an import
+  knows which ran.
+- **`Regulator._apply_ziegler_nichols`** (`agentic_core/change_control/regulator.py`) — named after the
+  Ziegler-Nichols tuning method and not that method: it multiplies `kp` by 1.01 or 0.99 on the size of one error, where
+  Ziegler-Nichols sets the gains from the ultimate gain and period of a sustained oscillation. It runs only inside
+  `update_homeostasis` with `auto_tune` true; the class is reached (the UCI interceptor,
+  `agentic_core/governance/uci_interceptor.py`, constructs it with the default `auto_tune=False` and calls `repair`),
+  and no reached module calls `update_homeostasis` or sets `auto_tune`. The class's docstring and the method's now say
+  so. If revived: implement the method it is named for, or rename it to what it does.

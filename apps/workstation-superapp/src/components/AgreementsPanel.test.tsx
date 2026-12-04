@@ -10,6 +10,15 @@
 // entity and text is made up, and nothing is legal advice.
 // W1086 (P5.18 clauses 3 and 7): an obligation refused for naming one party on both sides, the obligation, a second,
 // a person's confirmation and a second one refused, and the notice period as the text states it.
+// Capture (W1769): AgreementsPanel.fixture.json - its capture script is not kept; how it was captured: Capture
+// AgreementsPanel.fixture.json from the app's own routes, on a fresh isolated store (usage: w1103_capture.py TREE
+// OUT). W1103 (FU-399 part 92): W1086's capture of the agreements, and with it each action's own refusal, taken where
+// the record stands so that nothing changes (a review of the old text, a change giving the text as it stands, a
+// signatory for no party, a second execution, a second entry that it is in force, a notice period with no clause),
+// and a second made-up person's two agreements, so that one record can be opened after another. The one list of what
+// waits on a person is captured by W1087's capture, not here. Its script (w1103_capture.py) is not kept in the tree:
+// it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do;
+// the tree's tests set one only through monkeypatch.
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';

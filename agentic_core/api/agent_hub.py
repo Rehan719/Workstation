@@ -138,6 +138,23 @@ def _told(reached: list, user) -> int:
                and r.get("username") == user.get("username") and r.get("user_id") == user.get("user_id"))
 
 
+#  W1752 (FU-2038) - WHOSE A LISTING IS, SAID. With sign-in on, a person is listed their own records of the hub only
+#  (W1694), and the hub panel said an empty list of theirs as nothing being there ("no messages", "no work-orders
+#  filed", "none registered") over a hub that may hold other accounts' records. Each listing now says whose it is, in
+#  these words, and the page says an empty list in them; with sign-in off nothing is added.
+HUB_LISTED_YOURS = ("your own {what} only: other accounts' {what} are not shown to you, so an empty list says that you "
+                    "have none, not that the hub holds none")
+HUB_LISTED_ALL = "every account's {what}: an administrator reads every record"
+
+
+def _listed_basis(user, what: str) -> dict:
+    """W1752 - {"<what>_basis": sentence} with sign-in on, saying whose the listing of `what` is; {} with it off."""
+    if not auth_enabled():
+        return {}
+    said = HUB_LISTED_ALL if _may_read(user, None) else HUB_LISTED_YOURS
+    return {f"{what.replace(' ', '_').replace('-', '_')}_basis": said.format(what=what)}
+
+
 def _told_basis(user) -> dict:
     """W1703 (FU-2018) - with sign-in on, the answer says whose streams the count is: nothing is added with it off."""
     if not auth_enabled():
@@ -908,6 +925,7 @@ async def list_agents(user: dict | None = Depends(get_current_user)) -> dict:
         "note": ("`registered` lists external agent sessions that called /hub/agents/register; "
                  "`platform_roster` is the swarm's list of role definitions, not running agents. Registration gates nothing "
                  "by itself — it is a presence record."),
+        **_listed_basis(user, "registrations"),           # W1752 (FU-2038)
     }
 
 
@@ -1066,7 +1084,15 @@ def _handoffs_listing(limit: int, user) -> dict:
             rows.append(rec)
         held = len(own)
     out = {"handoffs": rows, "total_on_disk": held,
-           "note": "records only — no executor is subscribed; statuses move via POST /hub/handoffs/{id}/status"}
+           "note": "records only — no executor is subscribed; statuses move via POST /hub/handoffs/{id}/status",
+           #  W1752 (FU-2038, FU-2021) - whose each listing is (GET /hub/messages answers a list, which carries no key,
+           #  so the work-order listing says the messages' too), and how much this listing read
+           **_listed_basis(user, "work-orders"), **_listed_basis(user, "messages")}
+    if auth_enabled():
+        out["read_basis"] = ("every work-order file, newest first, up to the limit: an administrator reads every record"
+                             if everyone else
+                             f"your own work-orders only, found through the store's owner index ({held} held), the "
+                             f"newest up to the limit read; no other account's file was read")
     if auth_enabled():
         out["retention"] = _retention_said(user)          # W1703 (FU-2016) - what the sweep removed, and its rule
     return out

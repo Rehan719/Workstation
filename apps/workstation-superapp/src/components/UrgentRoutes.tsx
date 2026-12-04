@@ -1,6 +1,7 @@
 //  W1166 (P5.11 clause 4) - THE URGENT ROUTES, drawn before anything else wherever help is said: each situation, its
-//  steps in the words of the GOV.UK page that gives them, the places that page names for each nation, and the page
-//  with the day it was read. Every word here is the server's but the heading and the joining ones; a page whose
+//  steps in the words of the page that gives them (GOV.UK's for the Law page; W1816, the NHS website's for the Care
+//  page), the places that page names for each nation, the nations whose page was not read, and the page with the day
+//  it was read. Every word here is the server's but the heading and the joining ones; a page whose
 //  route list could not be read says so in its own place, and nothing is drawn as if there were no route.
 import React from 'react';
 
@@ -11,6 +12,8 @@ export type UrgentSource = {
 export type UrgentRoute = {
   id: string; situation: string; nations: string[]; steps: string[]; places: UrgentPlace[]; here: string | null;
   sources: UrgentSource[]; added_by_screen?: boolean;
+  //  W1816 - a Care situation's nations whose health service's page was not read, and the server's sentence saying so
+  nations_not_read?: string[]; not_read_said?: string;
 };
 
 //  a source as the panel says it: its name and when it was read, or why it is not said as read
@@ -49,6 +52,7 @@ export default function UrgentRoutes({ routes, basis }: { routes?: UrgentRoute[]
             </ul>
           )}
           {r.here && <p data-testid="urgent-here" className="text-[11px] text-slate-300">{r.here}</p>}
+          {r.not_read_said && <p data-testid="urgent-not-read" className="text-[10px] text-amber-300">Not read: {r.not_read_said}.</p>}
           <p data-testid="urgent-read" className="text-[10px] text-slate-500">
             Read: {r.sources.map(urgentSourceSaid).join('; ')}.
           </p>

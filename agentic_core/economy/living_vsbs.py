@@ -362,6 +362,44 @@ def tending(rec: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+#  W1715 (FU-1971, P4.2) - THE FOUNDER DECIDES WHETHER THEIR ENTITY IS TENDED. auto_economy was recorded at register()
+#  and nothing changed it after birth. set_tending writes it for one entity, under the roster's own lock, from a strict
+#  read of the roster (an unreadable roster raises StoreUnavailable and nothing is written). auto_compliance cannot be
+#  turned off: an entity may not opt out of being re-screened, so such a request is refused and nothing is written.
+#  No organism lever (the heartbeat's own auto_economy, its re-screen lever) is read for writing or changed here.
+RESCREEN_NOT_OPTIONAL = ("An entity may not opt out of being re-screened (section 11: compliance is continuous, not "
+                         "bolted on), so auto_compliance cannot be turned off. Nothing was changed.")
+
+
+def set_tending(vsb_id: str, auto_economy: bool, by: str = "") -> Dict[str, Any]:
+    """Set this entity's own auto_economy flag, or REFUSE naming why. Recorded with who set it and when.
+    {changed, refused, flags, basis}; refused is "not_on_roster" or "unattributed". Raises StoreUnavailable when the
+    roster cannot be read whole (nothing is written then)."""
+    from agentic_core.config import store_lock
+    who = str(by or "").strip()
+    out = {"vsb_id": vsb_id, "changed": False, "refused": None, "flags": None, "basis": ""}
+    if not who:
+        out.update(refused="unattributed", basis="REFUSED: a tending change records WHO made it, and none was named")
+        return out
+    with store_lock(_STORE):
+        d = _load()
+        rec = d.get(vsb_id)
+        if not isinstance(rec, dict):
+            out.update(refused="not_on_roster",
+                       basis=(f"{vsb_id} is not on the living roster, so the organism is not tending it and there is "
+                              "no tending flag to set. Nothing was changed."))
+            return out
+        was = tending(rec)["flags"]["auto_economy"]
+        rec["auto_economy"] = bool(auto_economy)
+        rec.setdefault("tending_history", []).append({"flag": "auto_economy", "from": was, "to": bool(auto_economy),
+                                                      "by": who, "at": _now()})
+        del rec["tending_history"][:-50]
+        _save(d)
+    out.update(changed=True, flags=tending(rec)["flags"],
+               basis=f"auto_economy {'on' if was else 'off'} -> {'on' if auto_economy else 'off'}, recorded as set by {who}")
+    return out
+
+
 def register(vsb_id: str, name: str = "", entity_type: str = "waqf_ltd_hybrid",
              domain: str = "enterprise", owner: str = "",
              parent_vsb: str = "", auto_economy: bool = True,
@@ -390,8 +428,9 @@ def register(vsb_id: str, name: str = "", entity_type: str = "waqf_ltd_hybrid",
         if vsb_id not in d:
             #  resolved INSIDE the lock, so the parent cannot be retired between the check and the write
             _lin = resolve_parent(parent_vsb)
+            _at = _now()
             d[vsb_id] = {"vsb_id": vsb_id, "name": name or vsb_id, "entity_type": entity_type,
-                         "domain": domain, "owner": owner, "registered_at": _now(),
+                         "domain": domain, "owner": owner, "registered_at": _at,
                          "operating_cycles": 0, "last_operated": None, "status": "living",
                          #  ADDED, never folded into `status`: it already has readers.
                          "parent_vsb": _lin["parent_vsb"],
@@ -405,9 +444,53 @@ def register(vsb_id: str, name: str = "", entity_type: str = "waqf_ltd_hybrid",
                          "auto_compliance": bool(auto_compliance),
                          #  P3.26 clause (2) — born juvenile, and the record says what that means
                          "lifecycle_state": "juvenile",
-                         "lifecycle_basis": "juvenile: " + _operated_phrase()}
+                         "lifecycle_basis": "juvenile: " + _operated_phrase(),
+                         #  W1782 (merged round M30, P5.2) - the price version this entity is made under: the one
+                         #  open to a new entity at this instant, with its digest. A record made before carries none
+                         #  and reads "UNRECORDED, read as v1-ruled-2026" (price_catalogue.terms_of), never written back
+                         "born_under": _born_under(_at)}
+            #  W1786 (merged round M38) - an entity that left the roster and comes back keeps the terms it was first
+            #  made under (its stamp, or no stamp: UNRECORDED, read as v1), never the version open today
+            _first = _first_terms(vsb_id, _at)
+            if _first is _NO_STAMP:
+                d[vsb_id].pop("born_under")
+            elif _first is not None:
+                d[vsb_id]["born_under"] = _first
             _save(d)
         return d[vsb_id]
+
+
+_NO_STAMP = object()
+
+
+def _first_terms(vsb_id: str, at: str) -> Any:
+    """W1786 - the terms kept for this entity when it left the roster (price_choices.keep_first_terms): its stamp,
+    _NO_STAMP when its record had none, None when nothing is kept. NOTHING THROWS (register's rule): a kept-terms store
+    that cannot be read is recorded on the stamp, and terms_of refuses to read such a record (no guess)."""
+    try:
+        from agentic_core.economy import price_choices as _ch1786
+        kept = _ch1786.kept_terms(vsb_id)
+    except Exception as e:                       # noqa: BLE001 - said on the record, never guessed
+        logger.error("register: the kept price terms could not be read for %s (%s)", vsb_id, type(e).__name__)
+        return {"version": None, "digest": None, "at": at, "kept_terms_unread": True,
+                "basis": (f"the terms kept when this entity left the roster could not be read ({type(e).__name__}); "
+                          f"no version is recorded and none is guessed")}
+    if kept is None:
+        return None
+    return dict(kept["born_under"]) if kept["had_born_under"] else _NO_STAMP
+
+
+def _born_under(at: str) -> Dict[str, Any]:
+    """W1782 - the stamp a new registration carries. NOTHING THROWS (register's rule): a catalogue that cannot be read
+    records no version and says why, and terms_of reads such a record as the version open to a new entity that day."""
+    try:
+        from agentic_core.economy import price_catalogue as _pc1782
+        return _pc1782.born_under(at)
+    except Exception as e:                       # noqa: BLE001 - said on the record, never guessed
+        logger.error("register: the price version could not be read for a new entity (%s)", type(e).__name__)
+        return {"version": None, "digest": None, "at": at,
+                "basis": (f"the price catalogue could not be read at registration ({type(e).__name__}); no version "
+                          f"is recorded and none is guessed")}
 
 
 def deregister(vsb_id: str) -> bool:
@@ -424,6 +507,11 @@ def deregister(vsb_id: str) -> bool:
         d = _load()
         if vsb_id not in d:
             return False
+        #  W1786 (merged round M38) - the terms the entity was made under are kept before its row goes, so a later
+        #  registration of it is not made under the version open that day; a store that cannot keep them raises
+        #  here, and the row stays
+        from agentic_core.economy import price_choices as _ch1786
+        _ch1786.keep_first_terms(vsb_id, d[vsb_id])
         del d[vsb_id]
         _save(d)
     return True
@@ -733,6 +821,45 @@ def list_living() -> Dict[str, Any]:
                     "cycles on the circadian heartbeat). Virtual/simulated — no real funds."}
 
 
+#  M17 (M08 review 2's item, W1751) - NO MONEY CYCLE FOR AN ENTITY A TEST ACCOUNT MADE. An entity a reviewer's, an AI
+#  tester's or a review account's sign-in made starts with tending on, so the heartbeat ran its virtual economy cycles,
+#  whose platform fee enters the shared Capital Fund, although W1672's reviewer block refuses that act through POST
+#  /api/v1/economy/cycle. The heartbeat now passes such an entity over (its flags and its record are left as they are:
+#  nothing is changed, moved or deleted), and says so when it is the only one left to tend. Its maker is read from the
+#  entity record (its owner, and the marks W1672 and W1673 write on it) and from the accounts store as it is now.
+TEST_MAKER_HELD = "made_by_a_test_account"
+
+
+def test_account_maker(entry: Dict[str, Any]) -> Optional[str]:
+    """M17 - why an entity on the roster is a test account's, in words naming the kind of account, or None. Read from
+    its entity record (owner_role reviewer, ai_simulated) and its owner's account (a reviewer's role, a synthetic AI
+    tester's or a tester role, or an account the review_accounts command made). An entity record that cannot be read
+    is left to operate_vsb, which refuses or records it in its own words (W503's four outcomes), as before."""
+    try:
+        from agentic_core.api.vsb import _load_vsb
+        from agentic_core.auth import core as _core
+        from agentic_core.auth import testers as _testers
+        from agentic_core.auth.review_accounts import is_review_account
+        vsb = _load_vsb(str(entry.get("vsb_id"))) or {}
+        if vsb.get(_core.REVIEWER_MARK) == _core.REVIEWER_ROLE:
+            return "a reviewer's account made it"
+        if vsb.get(_testers.AI_SIMULATED) is True:
+            return "an AI tester's account made it"
+        owner = vsb.get("owner_id") or entry.get("owner")
+        acct = _core._get_user(owner) if isinstance(owner, str) and owner else None
+        if not isinstance(acct, dict):
+            return None
+        if acct.get("role") == _core.REVIEWER_ROLE:
+            return "a reviewer's account made it"
+        if _testers.is_synthetic(acct) or _testers.tester_role_of(acct):
+            return "an AI tester's account made it"
+        if is_review_account(acct):
+            return "a review account made it"
+        return None
+    except Exception:                     # noqa: BLE001 - operate_vsb reads it again and says what it found
+        return None
+
+
 def operate_one() -> Optional[Dict[str, Any]]:
     """Autonomously operate the least-recently-operated living VSB: one virtual economy cycle. Round-robin,
     paced by the heartbeat. Returns a compact record, or None when there are no living VSBs. Best-effort."""
@@ -755,10 +882,21 @@ def operate_one() -> Optional[Dict[str, Any]]:
     # second-resolution timestamps tie when beats fire sub-second (the audit observed 23×/8×/7×
     # starvation), so ties break by FEWEST operating cycles, then registration order — every
     # entity gets tended even under a burst of manual beats.
-    target = sorted(entries, key=lambda v: (str(v.get("last_operated") or ""),
-                                            _int0(v.get("operating_cycles")),        # W472 — one bad entry never stops all
-                                            str(v.get("registered_at") or "")))[0]
-    return operate_vsb(target["vsb_id"])
+    ordered = sorted(entries, key=lambda v: (str(v.get("last_operated") or ""),
+                                             _int0(v.get("operating_cycles")),        # W472 — one bad entry never stops all
+                                             str(v.get("registered_at") or "")))
+    #  M17 - the first in that order that no test account made; one a test account made is passed over, never operated
+    passed = []
+    for target in ordered:
+        why = test_account_maker(target)
+        if why is None:
+            return operate_vsb(target["vsb_id"])
+        passed.append((target["vsb_id"], why))
+    return {"cycle_ran": False, "held": TEST_MAKER_HELD, "outcome": "held", "vsb_id": passed[0][0],
+            "passed_over": len(passed),
+            "note": (f"every entity left to tend was made by a test account ({passed[0][1]}), so no economy cycle ran "
+                     f"for it and nothing entered the Capital Fund; its record and flags are unchanged. "
+                     f"Virtual/simulated WST — no real funds moved.")}
 
 
 # W468 (refutations 2–4) — holds that record an Owner's decision (or a hold awaiting one): a heartbeat visit that raises
@@ -924,6 +1062,15 @@ def operate_vsb(vsb_id: str, source: str = "roster") -> Optional[Dict[str, Any]]
     target = d.get(vsb_id)
     if not target:
         return None
+    #  M17 review 1 - the establishment's first cycle is a money cycle too (its fee enters the shared Capital Fund):
+    #  for an entity a test account made it is held, as the heartbeat passes it over; nothing of it is changed
+    if source == "establishment":
+        _why1751 = test_account_maker({"vsb_id": vsb_id, "owner": target.get("owner")})
+        if _why1751:
+            return {"vsb_id": vsb_id, "name": target.get("name"), "cycle_ran": False, "held": TEST_MAKER_HELD,
+                    "outcome": "held",
+                    "note": (f"{_why1751}, so no economy cycle ran for it and nothing entered the Capital Fund; its "
+                             f"record and flags are unchanged. Virtual/simulated WST - no real funds moved.")}
     #  P3.26 clause (2) — REFUSED BEFORE ANYTHING IS CLAIMED OR POSTED, so a dormant entity costs nothing
     _lc = lifecycle(target)
     if not _lc["operable"]:

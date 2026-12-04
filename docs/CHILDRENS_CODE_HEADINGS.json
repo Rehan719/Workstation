@@ -1,0 +1,95 @@
+{
+ "about": "The UK Children's Code's fifteen standards, as headings only (W1958, P6.19 clause 3). Each says what is built for it in this tree and the test that holds it. These are headings for review: no claim is made that the platform meets the code; the solicitor and the safeguarding lead read it before any real child is admitted.",
+ "headings": [
+  {
+   "n": 1,
+   "heading": "Best interests of the child",
+   "built": "Child mode shows a made-up child only its own screens: the five children's tools, the learning features and tell someone; every other route that asks who is calling refuses its account (the public pages hold no person).",
+   "test": "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult"
+  },
+  {
+   "n": 2,
+   "heading": "Data protection impact assessments",
+   "built": "Not built here: the DPIA is extended before any public release (the Owner's question 62); under review only made-up children exist.",
+   "test": "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult"
+  },
+  {
+   "n": 3,
+   "heading": "Age appropriate application",
+   "built": "An age band under 13 (6-7, 8-10, 11-12) and a display name from a fixed made-up list; the child's screens use short words and big buttons.",
+   "test": "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult"
+  },
+  {
+   "n": 4,
+   "heading": "Transparency",
+   "built": "The guardian is told at sign-up what each AI feature does, that it is AI-generated and not checked by a teacher or scholar, and how it is calibrated; the child sees a label in a child's words.",
+   "test": "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult"
+  },
+  {
+   "n": 5,
+   "heading": "Detrimental use of data",
+   "built": "Nothing a child does is used to rank, nudge or keep the child coming back; a question the child types is not kept.",
+   "test": "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult"
+  },
+  {
+   "n": 6,
+   "heading": "Policies and community standards",
+   "built": "No boards, events, peer questions or messages reach a child account: every route outside the child's own screens refuses it.",
+   "test": "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult"
+  },
+  {
+   "n": 7,
+   "heading": "Default settings",
+   "built": "High privacy by default: keeping recordings is off; the AI features say coming until their rounds land, and the guardian can switch each off.",
+   "test": "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult"
+  },
+  {
+   "n": 8,
+   "heading": "Data minimisation",
+   "built": "A child account holds a made-up display name, an age band and its guardian's consent; no birth date, photo, location or free-text profile.",
+   "test": "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult"
+  },
+  {
+   "n": 9,
+   "heading": "Data sharing",
+   "built": "Nothing about a child is shared. Scoring is coming (W1951-W1953): today a recording is read on this platform's own machine and thrown away, never sent to another company.",
+   "test": "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult"
+  },
+  {
+   "n": 10,
+   "heading": "Geolocation",
+   "built": "No location is asked for or kept.",
+   "test": "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult"
+  },
+  {
+   "n": 11,
+   "heading": "Parental controls",
+   "built": "The guardian's page shows the consent record and switches each AI feature and keeping recordings; withdrawal ends the child's access and erases its records.",
+   "test": "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult"
+  },
+  {
+   "n": 12,
+   "heading": "Profiling",
+   "built": "No profile of a child is made; nothing is chosen for a child from what it did before.",
+   "test": "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult"
+  },
+  {
+   "n": 13,
+   "heading": "Nudge techniques",
+   "built": "No streaks, ranks, points, badges or reminders to come back in child mode.",
+   "test": "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult"
+  },
+  {
+   "n": 14,
+   "heading": "Connected toys and devices",
+   "built": "None: the platform connects to no toy or device.",
+   "test": "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult"
+  },
+  {
+   "n": 15,
+   "heading": "Online tools",
+   "built": "Tell someone is on every child page and goes to the safeguarding lead's queue; while no lead is named the page says so and shows the urgent routes.",
+   "test": "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult"
+  }
+ ]
+}

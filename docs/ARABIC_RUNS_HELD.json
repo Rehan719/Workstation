@@ -1,0 +1,312 @@
+{
+ "about": "W1970 (F01): the Arabic runs with vowel or Quranic marks in tracked files that no rule classifies as a verified-dataset quote or as chr()-built test letters, held for a scholar's reading: whether the run is Quran text, a name or an interface word is a scholar's to say, not a scan's, a tester's or an AI's; the register row titled \"The Arabic runs the content scan holds unclassified wait for a scholar's reading\" carries it. Each run is its sha256 and count, never its text; scripts/quran_content_scan.py fails on a run not held here. Nothing here says a run is or is not Quran text.",
+ "paths": {
+  "_archive/agentic_core/domains/education/pdf_generator.py": {
+   "runs": {
+    "0ac8b55b86cb494d9c4fbc6c13ef723144b57d3cea48df2b9ce062732c586600": 1
+   },
+   "count": 1,
+   "held_for": "a scholar's reading"
+  },
+  "_archive/docs-releases/certification_vFINAL_SaaS.md": {
+   "runs": {
+    "0ac8b55b86cb494d9c4fbc6c13ef723144b57d3cea48df2b9ce062732c586600": 1
+   },
+   "count": 1,
+   "held_for": "a scholar's reading"
+  },
+  "_archive/docs-releases/certification_vΩ∞-GEOSPHERIC-FINAL.md": {
+   "runs": {
+    "0ac8b55b86cb494d9c4fbc6c13ef723144b57d3cea48df2b9ce062732c586600": 1
+   },
+   "count": 1,
+   "held_for": "a scholar's reading"
+  },
+  "_archive/docs-releases/certification_v∞-FINAL.md": {
+   "runs": {
+    "0ac8b55b86cb494d9c4fbc6c13ef723144b57d3cea48df2b9ce062732c586600": 1
+   },
+   "count": 1,
+   "held_for": "a scholar's reading"
+  },
+  "_archive/docs/archive/CLAUDE_CODE_PROMPT.md": {
+   "runs": {
+    "a83ca7b2c2b3d1ef0c5dd0a0d10ae2704707602ed48cfca8268df5453a69cb34": 1
+   },
+   "count": 1,
+   "held_for": "a scholar's reading"
+  },
+  "_archive/docs/archive/DUA.md": {
+   "runs": {
+    "a83ca7b2c2b3d1ef0c5dd0a0d10ae2704707602ed48cfca8268df5453a69cb34": 1
+   },
+   "count": 1,
+   "held_for": "a scholar's reading"
+  },
+  "_archive/docs/archive/KNOWLEDGE_COMMONS.md": {
+   "runs": {
+    "a83ca7b2c2b3d1ef0c5dd0a0d10ae2704707602ed48cfca8268df5453a69cb34": 1
+   },
+   "count": 1,
+   "held_for": "a scholar's reading"
+  },
+  "_archive/docs/archive/PURPOSE.md": {
+   "runs": {
+    "a83ca7b2c2b3d1ef0c5dd0a0d10ae2704707602ed48cfca8268df5453a69cb34": 1
+   },
+   "count": 1,
+   "held_for": "a scholar's reading"
+  },
+  "_archive/docs/archive/VSB_ENTITY_ARCHITECTURE.md": {
+   "runs": {
+    "a83ca7b2c2b3d1ef0c5dd0a0d10ae2704707602ed48cfca8268df5453a69cb34": 1
+   },
+   "count": 1,
+   "held_for": "a scholar's reading"
+  },
+  "_archive/docs/archive/WORKSTATION_MASTER.md": {
+   "runs": {
+    "500c9463bc84dd98adfb82ea750cfb50c878c5606a679d2f2348018b09fe9c0e": 1,
+    "a83ca7b2c2b3d1ef0c5dd0a0d10ae2704707602ed48cfca8268df5453a69cb34": 1
+   },
+   "count": 2,
+   "held_for": "a scholar's reading"
+  },
+  "_archive/docs/archive/WORKSTATION_TRANSFORMATION_PLAN.md": {
+   "runs": {
+    "a83ca7b2c2b3d1ef0c5dd0a0d10ae2704707602ed48cfca8268df5453a69cb34": 1
+   },
+   "count": 1,
+   "held_for": "a scholar's reading"
+  },
+  "_archive/legacy-archive/certification_files/FINAL_AVATAR_OMNISYNTHESIS_CERTIFICATION.md": {
+   "runs": {
+    "a83ca7b2c2b3d1ef0c5dd0a0d10ae2704707602ed48cfca8268df5453a69cb34": 1
+   },
+   "count": 1,
+   "held_for": "a scholar's reading"
+  },
+  "_archive/legacy-archive/certification_files/ZERO_PLACEHOLDER_CERTIFIED.md": {
+   "runs": {
+    "0ac8b55b86cb494d9c4fbc6c13ef723144b57d3cea48df2b9ce062732c586600": 1
+   },
+   "count": 1,
+   "held_for": "a scholar's reading"
+  },
+  "_archive/legacy-archive/certification_files/certification_supreme_final.md": {
+   "runs": {
+    "a83ca7b2c2b3d1ef0c5dd0a0d10ae2704707602ed48cfca8268df5453a69cb34": 1
+   },
+   "count": 1,
+   "held_for": "a scholar's reading"
+  },
+  "_archive/legacy-archive/tests/religious_domain/test_qep_core.py": {
+   "runs": {
+    "ac1e6f8f64c2e83d0b5087625a5e1eb0067b99d4a8962d3ad30528709dcf3dd6": 1
+   },
+   "count": 1,
+   "held_for": "a scholar's reading"
+  },
+  "_archive/outputs/GrandOperation_vInfinity/C_Suite_Certification_vInfinity.md": {
+   "runs": {
+    "0ac8b55b86cb494d9c4fbc6c13ef723144b57d3cea48df2b9ce062732c586600": 1
+   },
+   "count": 1,
+   "held_for": "a scholar's reading"
+  },
+  "_archive/outputs/business/action_plan_launch.md": {
+   "runs": {
+    "a83ca7b2c2b3d1ef0c5dd0a0d10ae2704707602ed48cfca8268df5453a69cb34": 1
+   },
+   "count": 1,
+   "held_for": "a scholar's reading"
+  },
+  "_archive/outputs/business/business_model_canvas_completed.md": {
+   "runs": {
+    "a83ca7b2c2b3d1ef0c5dd0a0d10ae2704707602ed48cfca8268df5453a69cb34": 1
+   },
+   "count": 1,
+   "held_for": "a scholar's reading"
+  },
+  "_archive/outputs/business/business_plan_vΩ∞.md": {
+   "runs": {
+    "a83ca7b2c2b3d1ef0c5dd0a0d10ae2704707602ed48cfca8268df5453a69cb34": 1
+   },
+   "count": 1,
+   "held_for": "a scholar's reading"
+  },
+  "_archive/outputs/business/certification_business_strategy.md": {
+   "runs": {
+    "a83ca7b2c2b3d1ef0c5dd0a0d10ae2704707602ed48cfca8268df5453a69cb34": 1
+   },
+   "count": 1,
+   "held_for": "a scholar's reading"
+  },
+  "_archive/outputs/business/completed_business_model_canvas.md": {
+   "runs": {
+    "a83ca7b2c2b3d1ef0c5dd0a0d10ae2704707602ed48cfca8268df5453a69cb34": 1
+   },
+   "count": 1,
+   "held_for": "a scholar's reading"
+  },
+  "_archive/outputs/business/founder_deployment_guide_windows_free_tier.md": {
+   "runs": {
+    "a83ca7b2c2b3d1ef0c5dd0a0d10ae2704707602ed48cfca8268df5453a69cb34": 1
+   },
+   "count": 1,
+   "held_for": "a scholar's reading"
+  },
+  "_archive/outputs/business/founder_zero_cost_guide.md": {
+   "runs": {
+    "a83ca7b2c2b3d1ef0c5dd0a0d10ae2704707602ed48cfca8268df5453a69cb34": 1
+   },
+   "count": 1,
+   "held_for": "a scholar's reading"
+  },
+  "_archive/outputs/business/self_business_plan.md": {
+   "runs": {
+    "a83ca7b2c2b3d1ef0c5dd0a0d10ae2704707602ed48cfca8268df5453a69cb34": 1
+   },
+   "count": 1,
+   "held_for": "a scholar's reading"
+  },
+  "_archive/scripts/Religion/QuranEducation/ai/cv_simulator.py": {
+   "runs": {
+    "1c20554713065bec358fa84a68d14089aa924bb55ab54382d1869691e825ce0e": 1,
+    "6af28b805da8886e0fdf9eb093fdc5285d0243b9ce3d738670ec171b0d85cde4": 1,
+    "98de16f99311628f46a728212d046048783da7091d5218bc42941f5fcf15c3cb": 1,
+    "a93115238c654ace014ae9f582c729faf6a7cc92272012266293a38c3975808b": 1,
+    "cf82a6ccd2e71acd692fb6e1bbca7fb1c7ec88cc12ec01d587b803e3a3b5f44b": 1
+   },
+   "count": 5,
+   "held_for": "a scholar's reading"
+  },
+  "_archive/scripts/generate_final_report.py": {
+   "runs": {
+    "a83ca7b2c2b3d1ef0c5dd0a0d10ae2704707602ed48cfca8268df5453a69cb34": 1
+   },
+   "count": 1,
+   "held_for": "a scholar's reading"
+  },
+  "agentic_core/religious_domain/api.py": {
+   "runs": {
+    "037fe8394fed06b07d8ced8cd122c09e0b8d5ecdff1a3a8edaf49d13796ff48c": 1,
+    "365e6835680e677e777e907d0238d66ecbce797688114d1d6b966571e4700221": 1,
+    "90453030c548c62e4158189b7a1b20a0ffe98583fab54e5639ba984406fb40c1": 1
+   },
+   "count": 3,
+   "held_for": "a scholar's reading"
+  },
+  "agentic_core/religious_domain/tajwid/coach.py": {
+   "runs": {
+    "e7217df2947b5ecfa8733d4558ceb1208151684ba14d33ad6161a48762f32bb5": 3
+   },
+   "count": 3,
+   "held_for": "a scholar's reading"
+  },
+  "apps/workstation-superapp/src/lib/i18n.tsx": {
+   "runs": {
+    "07c0b79720da259d34eda4d2a4aeccc5b52cfcd303048ef570ac2f0ba543c102": 1,
+    "56c32995a6757f8f788bf376e27adb0db480a377690ef442e9fd3be678663a08": 1,
+    "5815ae612dce0f90e668c8b821c0b3c9c22d91505313dad468566cf657198811": 1,
+    "731a3749675a8a3a89b9860b5f550f884deab692302a59ae6340b80f7b31a4ec": 1,
+    "8fd11a84b7c0ba76e4d792362d298fe82c728c71bca41570eb60b7f82ab266f9": 1,
+    "a3c60ed6cc2638a6f99cdf0b7837dd99c9210193310199d9f2d794f63b101917": 1,
+    "a7950e3b738a7ca4953c01fa40c5f4a26f423da29d0e5a40ac67e17d7e0f9a65": 1,
+    "bd92398d3b0f74650d43c738912eedc9dc2ea372d06cb28bf47f877bc4e0ac00": 2,
+    "d619ad5d014232c7d40584a33c6c073e603d67c5c2774a0f445d455e906ce20c": 1,
+    "e9ae6e208154b060acad08f95485a6c81ad7b2c7e2e20adb33c92e1d66d7b337": 1
+   },
+   "count": 11,
+   "held_for": "a scholar's reading"
+  },
+  "docs/AUTONOMOUS_PROGRESS.md": {
+   "runs": {
+    "bd92398d3b0f74650d43c738912eedc9dc2ea372d06cb28bf47f877bc4e0ac00": 2
+   },
+   "count": 2,
+   "held_for": "a scholar's reading"
+  },
+  "docs/FOLLOWUPS.json": {
+   "runs": {
+    "6b022dae1316b53da30f8062cf4e1340aa49709be1f2e96d1f0fa41893b11161": 1
+   },
+   "count": 1,
+   "held_for": "a scholar's reading"
+  },
+  "docs/TRUTH_SWEEP_W477.md": {
+   "runs": {
+    "1c562fd4a7951a03c69ed9f9a10f9423120f439d4fea482d35f3a5c6062dc006": 2,
+    "21041c635804b8bbd88a531d0169ab1336c714810e0a9178412257a4a9355756": 3,
+    "49c5355bd921dc0d810e3be457432004847a72d5dbe754562be895be707be6c3": 6,
+    "5721328bdc075b990b013b3627b79c4fdd3f48f3b260e0df79eda937260c1c5b": 1,
+    "a83ca7b2c2b3d1ef0c5dd0a0d10ae2704707602ed48cfca8268df5453a69cb34": 1
+   },
+   "count": 13,
+   "held_for": "a scholar's reading"
+  },
+  "docs/VISION_FIDELITY_LEDGER_v4.md": {
+   "runs": {
+    "331fb98cca93a041af0670130d1e0227da45e099089416a82ae8e486dc55407b": 2,
+    "602ea7f8fc4ec01c859fe335d6b93ad54514cb13c856e6acfc0a06457da78661": 1,
+    "934ab11039d196468da09c1a1d61ab8b36ec98a22182a7ca055fbd2dbf9f6ef9": 2,
+    "a79adbf62f361d91204b3044a760f248815f59591a1b5f0d1c8b38494a42cd22": 2
+   },
+   "count": 7,
+   "held_for": "a scholar's reading"
+  },
+  "docs/VISION_FIDELITY_LEDGER_v5.md": {
+   "runs": {
+    "21041c635804b8bbd88a531d0169ab1336c714810e0a9178412257a4a9355756": 1,
+    "2cec5ff2ad09c324ffe5ecde8d169498270ce68df27d5f2262b0c9f9f359f42c": 2,
+    "381ce7568db549a2cac6f37252c03a1e0eae40086f9fffaff4a19183b31ece96": 3,
+    "84c27c06ce4114989c44c85ea0ed7e8f27d9ba96ef8937b2ca336c36c0bb9241": 1,
+    "aca6b1a50079ef258f439a25c9ede9a9d13588929a40c2180e19ad3240f8b8c6": 1,
+    "ed62ef89bbb006453bbd7937bace42657e3560230fc045c29df68356f062f075": 2,
+    "f7fb7fe1cc518beb9c0f3177d2cedd598084bd75d4a6258b9e479955c522aaac": 1
+   },
+   "count": 11,
+   "held_for": "a scholar's reading"
+  },
+  "docs/VISION_FIDELITY_LEDGER_v6.md": {
+   "runs": {
+    "07ebeb359dec9e119453286c1db097ff478bd9be04f28c3e5ea0877aacf71d44": 1,
+    "07f25640a2b9ecd660dae8b1e8ad2e905d17d65261d1946782a130c189583068": 1,
+    "10c3cb8581d4a4cf9bf90d45b7afd74fb304c00f8059e60eea290ed70e50b9e7": 2,
+    "381ce7568db549a2cac6f37252c03a1e0eae40086f9fffaff4a19183b31ece96": 1,
+    "49c5355bd921dc0d810e3be457432004847a72d5dbe754562be895be707be6c3": 4,
+    "a83ca7b2c2b3d1ef0c5dd0a0d10ae2704707602ed48cfca8268df5453a69cb34": 2,
+    "cf523b6f35250b2437377990b7b33485dfba2a8f2513705906a1cf6f2da4066e": 1
+   },
+   "count": 12,
+   "held_for": "a scholar's reading"
+  },
+  "docs/VISION_FIDELITY_LEDGER_v7.md": {
+   "runs": {
+    "e7217df2947b5ecfa8733d4558ceb1208151684ba14d33ad6161a48762f32bb5": 2
+   },
+   "count": 2,
+   "held_for": "a scholar's reading"
+  },
+  "docs/VISION_FIDELITY_LEDGER_v8.md": {
+   "runs": {
+    "6b022dae1316b53da30f8062cf4e1340aa49709be1f2e96d1f0fa41893b11161": 2
+   },
+   "count": 2,
+   "held_for": "a scholar's reading"
+  },
+  "integration_tests/test_mvp_spine.py": {
+   "runs": {
+    "10c3cb8581d4a4cf9bf90d45b7afd74fb304c00f8059e60eea290ed70e50b9e7": 1,
+    "5abcd9e1410e57f62499e3ee2cbe2d3e094cd520aa3a8c625f01cae755997017": 1,
+    "6b022dae1316b53da30f8062cf4e1340aa49709be1f2e96d1f0fa41893b11161": 1,
+    "87c9734829da0178ccd96ecc96c7ac84804e3d5e137f6a478c433789edf7cf9b": 1,
+    "8cbf66fddeedccc036af1c7c7266e18294d256a82f6b0b982a5c81e5ec6c1bda": 1,
+    "a83ca7b2c2b3d1ef0c5dd0a0d10ae2704707602ed48cfca8268df5453a69cb34": 1,
+    "f94fc1e2870804ffdef5e9cc99ae78100693c03974c77ba8ed5a25413646742d": 1
+   },
+   "count": 7,
+   "held_for": "a scholar's reading"
+  }
+ }
+}

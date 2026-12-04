@@ -257,7 +257,10 @@ async def realisation():
     return _realise()
 
 
+from agentic_core.ai import data_class as _dc1754   # W1754 (M27) - NEEDS_NO_CLASS
+
 @router.post("/assess")
+@_dc1754.needs_no_class          # W1754 (M27; W1508's row) - listed, with why
 async def assess():
     """AI-mediated narrative assessment of how faithfully the current state realises the vision."""
     r = _realise()

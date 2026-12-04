@@ -54,7 +54,10 @@ READS = ["the obligations on your agreement records: each one falling due within
          #  W1095 (FU-1270)
          "a method amendment Change Control decided and the method does not carry out yet, an immune defence in "
          "place until it is lifted, and a follow-up in the platform's register waiting on the Owner's decision; an "
-         "administrator records all three, so with sign-in on they wait on an administrator"]
+         "administrator records all three, so with sign-in on they wait on an administrator",
+         #  W1817 (P5.15 clause 8)
+         "a person's check by hand of a checklist item a reviewer agent missed twice on the same tool, on that "
+         "tool's next review; an administrator records the misses, so with sign-in on it waits on an administrator"]
 #  W1087 - the census of the stores that hold something waiting on a person found these as well; each is named until
 #  the list reads it (FU-1270)
 NOT_READ_YET: list = []   # W1095 - the list reads every store the census found (FU-1270)
@@ -82,7 +85,9 @@ WHERE = {"agreement": "the agreements on the Law page", "asset": "the assets on 
          "amendment": ("no page yet: a method edit that names its change record carries it out, and GET "
                        "/api/v1/method/amendments says which are"),
          "defence": "no page yet: an administrator lifts it through Change Control's immune revert route",
-         "followup": "the follow-up register on the Transformation Dashboard"}
+         "followup": "the follow-up register on the Transformation Dashboard",
+         #  W1817 (P5.15 clause 8)
+         "check": "no page yet: GET /api/v1/review/misses says which checks are asked, and on which tool"}
 NOT_KEPT = ("Your agreement and asset records are kept only once you are signed in, and sign-in is off, so nothing "
             "of theirs is on this list.")
 BASIS = ("One list of what waits on you, from the records it reads; a record it could not read is said with why, and "
@@ -101,7 +106,8 @@ _RANK = {"falls_due": 0, "evidence_lapses": 0, "evidence_lapsed": 0, "decision":
          "approval": 1, "cosign": 1,   # W1090
          "confirm": 1, "correct": 1, "reverify": 1,   # W1091
          "proposal": 1, "curate": 1,   # W1092
-         "carry": 1, "owner": 1, "lift": 2}   # W1095
+         "carry": 1, "owner": 1, "lift": 2,   # W1095
+         "check": 1}   # W1817
 
 
 def _iso(ts) -> str:
@@ -388,6 +394,7 @@ def _gmp(user) -> tuple:
     for rid, r in recs.items():
         if not isinstance(r, dict) or r.get("state") != gs.PENDING:
             continue
+        rid = str(r.get("record_id") or rid)     # W1713 (FU-1969) - a maker's record is kept under its owner too
         since = str(r.get("submitted_at") or "")
         items.append({"source": "gmp", "kind": "qa", "record_id": rid, "what": "a QA signatory's sign-off",
                       "on": f"the GMP {r.get('kind') or 'record'} {rid}", "ref": None, "where": WHERE["gmp"],
@@ -628,6 +635,22 @@ def _owner_rows(user) -> tuple:
     return items, []
 
 
+def _review_checks(user) -> tuple:
+    """W1817 - each check a repeated miss asks of a person, waiting on an administrator (with sign-in off, on the one
+    person using this machine); a store that cannot be read is said in its place."""
+    if not _decider(user):
+        return [], []
+    from agentic_core.api import _review_misses as _rm
+    from agentic_core.config import StoreUnavailable
+    try:
+        checks = _rm.checks_asked()
+    except StoreUnavailable as e:
+        return [], [{"store": "review misses", "said": str(e)}]
+    return [{"source": "review", "kind": "check", "what": _rm.WAITING_SAID, "on": c["tool"], "ref": c["said"],
+             "where": WHERE["check"], "since": c.get("since") or "", "said": _ago(c.get("since") or "")}
+            for c in checks], []
+
+
 @router.get("")
 async def what_waits(within_days: int = 30, user: dict | None = Depends(get_current_user)):
     """What waits on this person, from the records the list reads, soonest first; each store it could not read, with
@@ -676,6 +699,10 @@ async def what_waits(within_days: int = 30, user: dict | None = Depends(get_curr
     #  W1095 (FU-1270) - a follow-up waiting on the Owner, and a method amendment not carried out, read from the
     #  method's own answer; an administrator records both
     got, missed = _owner_rows(user)
+    items += got
+    unread += missed
+    #  W1817 (P5.15 clause 8) - a repeated miss asks a person's check, an administrator's
+    got, missed = _review_checks(user)
     items += got
     unread += missed
     if _decider(user):

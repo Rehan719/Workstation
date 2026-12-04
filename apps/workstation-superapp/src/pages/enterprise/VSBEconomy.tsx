@@ -30,6 +30,7 @@ interface Cycle {
   metabolic_energy: number | null; entity_name: string; capital_preserved: boolean;
   energy_state?: string; reserve_rate_applied?: number;   // §8→§12 economic survival instinct
   metabolic_energy_basis?: string | null;   // W617 (FU-507) — null: the energy term was not measured
+  metabolic_energy_scope_said?: string | null;   // W1765 - whose figure it is, in the server's words
   biogeochemical_model: string;
   // W465 (FU-016) — whether this cycle's owner share was recorded in Owner Payments
   owner_accrual?: { accrued: boolean; amount_wst: number; error?: string; note?: string; ueg_logged?: boolean };
@@ -63,6 +64,8 @@ const STAGE_LABEL: Record<string, string> = {
 export const VSBEconomy: React.FC = () => {
   const { failures: readFailures, note: noteRead, clear: clearRead } = useReadFailures();   // W928 - a read that fails is said
   const [types, setTypes] = useState<EntityType[]>([]);
+  //  W1757 (M19) - the server's sentence beside the forms, that no company is formed (never typed here)
+  const [noCompanyFormed, setNoCompanyFormed] = useState('');
   // W298 - the economy surface is SCOPE-AWARE: manage the workstation apex OR any of YOUR
   // established VSBs (the backend was already fully per-VSB; only this UI pinned the apex).
   const [sp] = useSearchParams();
@@ -157,7 +160,10 @@ export const VSBEconomy: React.FC = () => {
       .catch((e: unknown) => setLoadErr(`Could not load the living entities, so nothing is shown rather than stale figures: ${errorMessage(e)}`));
 
   useEffect(() => {
-    apiJson('/api/v1/economy/entity-types').then(d => setTypes(d.types ?? [])).catch(noteRead('the entity types'));
+    apiJson('/api/v1/economy/entity-types').then(d => {
+      setTypes(d.types ?? []);
+      setNoCompanyFormed(typeof d.no_company_formed === 'string' ? d.no_company_formed : '');   // W1757
+    }).catch(noteRead('the entity types'));
     loadOwnerPay();
     loadBoardPack();
     loadLiving();
@@ -361,6 +367,7 @@ export const VSBEconomy: React.FC = () => {
           was not used. */}
       <Card className="p-6">
         <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-4 flex items-center gap-2"><Building2 size={14} /> Legal / Economic Form</h3>
+        {noCompanyFormed && <p data-testid="economy-no-company-formed" className="text-[10px] text-slate-400 font-bold mb-4 leading-relaxed">{noCompanyFormed}</p>}
         {formIgnored && (
           <div className="mb-4 p-3 rounded-xl border border-vital/40 bg-vital/5" data-testid="form-claim-ignored">
             <p className="text-[10px] font-black uppercase tracking-wide text-vital">Your selection is not the form in force</p>
@@ -653,6 +660,8 @@ export const VSBEconomy: React.FC = () => {
                 value={cycle.metabolic_energy != null ? `${Math.round(cycle.metabolic_energy * 100)}%` : '—'}
                 tone={cycle.metabolic_energy_basis ? 'good' : undefined} />
             </div>
+            {/* W1765 (S18.1, ruled 2026-11-22) - whose figure it is, in the server's words */}
+            {cycle.metabolic_energy_scope_said && <p className="text-[9px] text-slate-500 mt-1" data-testid="vsb-cycle-energy-scope">Metabolic energy: {cycle.metabolic_energy_scope_said}</p>}
             {cycle.platform_fee && (
               <p className="text-[9px] text-slate-400 mt-2" data-testid="cycle-platform-fee">
                 Platform fee: {cycle.platform_fee.basis}.
@@ -825,6 +834,8 @@ export const VSBEconomy: React.FC = () => {
                 {bp.organism_posture?.composite_health != null
                   ? ` · blended ${Math.round(bp.organism_posture.composite_health * 100)}%` : ''}
               </p>
+              {/* W1765 (S18.1, ruled 2026-11-22) - whose figure it is, in the server's words */}
+              {bp.organism_posture?.energy_scope_said && <p className="text-[9px] text-slate-500 mt-0.5" data-testid="vsb-organism-energy-scope">{bp.organism_posture.energy_scope_said}</p>}
             </div>
           </div>
           {/* W442 — §9.1: the CFO's current-period statements (real double-entry postings) + the

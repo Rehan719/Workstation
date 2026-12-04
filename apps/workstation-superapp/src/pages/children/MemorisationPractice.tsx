@@ -1,11 +1,15 @@
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ChildrenToolScreen, readTool, Screened, useTool } from './ChildrenToolScreen';
+import { passageWords } from '../../components/qep/ArabicLabel';   // F02 (W1971) - the passage named by its numbers
 
 // W1813 (P5.21 clause 4) - memorisation practice's screen, held behind the gate (ChildrenToolScreen). Open, it draws
 // the verse's first word as the route fetched it, the route's own wording and buttons, and the edition the route
 // names; the next word and the whole verse only when the adult asks. The verse is chosen by the adult in the address
 // (?surah=&ayah=). Nothing listens and nothing is sent about the child.
+// F02 (W1971; the row W1809 found) - the verse is aria-hidden, so a screen reader's synthesised voice never reads the
+// Arabic; just before it a label names the passage by its numbers, and says, in the pack's words (its last wording line,
+// which the scholar and the safeguarding review read and sign off with the pack), that no recitation is offered here.
 interface Practice extends Screened {
   ref: string; shown: string; hidden_words: number; text?: string; source: string; edition: string;
 }
@@ -41,7 +45,8 @@ export const MemorisationPractice: React.FC = () => {
         return (<>
           <p data-testid="memorisation-say" className="text-sm text-white">{w[0]}</p>
           <p className="text-xs text-slate-400">{w[1]}</p>
-          <p data-testid="memorisation-shown" lang="ar" dir="rtl" className="text-2xl text-white">
+          <span className="sr-only" data-testid="arabic-label">{`${passageWords(p.ref)}: ${w[5]}`}</span>
+          <p data-testid="memorisation-shown" aria-hidden="true" lang="ar" dir="rtl" className="text-2xl text-white">
             {whole ?? [p.shown, ...more].join(' ')}
           </p>
           <div className="flex gap-2">

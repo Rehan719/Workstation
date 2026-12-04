@@ -1,0 +1,57 @@
+{
+ "summary": {
+  "shows": "The recorded outcomes of the runs on Workstation's own resources (swarm cascades, deliverables, transformations, compositions), aggregated per resource: what ran, what produced output and, only where a quality gate assessed it, what passed. A model attempt that was cancelled, or whose stream its caller closed, is recorded with how it ended and judges no model. A composition run is recorded when it starts: one whose process ended before it returned is listed below as started and not finished, and has no outcome here. Empty until runs happen; never fabricated.",
+  "not_finished": {
+   "read": true,
+   "count": 1,
+   "runs": [
+    {
+     "run_id": "cr-caf73746",
+     "name": "W1762 made-up run",
+     "composition_id": "comp-bdc47c6e",
+     "started_at": "2026-11-30T01:24:22Z",
+     "state": "started, not finished: the process ended before it returned"
+    }
+   ],
+   "said": "1 composition run(s) started and did not finish: the process ended before they returned, so no outcome of theirs is above"
+  },
+  "total_runs": 0,
+  "assessed_runs": 0,
+  "unassessed_runs": 0,
+  "success_rate": null,
+  "success_rate_basis": "NOT ASSESSED — no quality gate evaluated any of these 0 run(s). 0 returned output, which the deterministic floor always does, so it is not a success measure.",
+  "produced_rate": null,
+  "in_house_rate": null,
+  "caller_reported_runs": 0,
+  "in_house_rate_excluding_caller_reported": null,
+  "in_house_rate_basis": "No run is recorded, so there is no in-house rate.",
+  "distinct_resources": 0,
+  "top_resource": null,
+  "kinds": [],
+  "rows_before_suite_isolation": 0,
+  "rows_undated": 0,
+  "rows_before_suite_isolation_basis": "None of the 0 row(s) read here was recorded before 2026-08-31, when the test suite's store was isolated (W394)."
+ },
+ "runs": {
+  "runs": [
+   {
+    "run_id": "cr-caf73746",
+    "composition_id": "comp-bdc47c6e",
+    "name": "W1762 made-up run",
+    "owner_id": "default",
+    "version": 1,
+    "objective": "W1762 made up",
+    "state": "started",
+    "started_at": "2026-11-30T01:24:22Z",
+    "created_at": "2026-11-30T01:24:22Z",
+    "started_s": 1796001862.927,
+    "bound_s": 0.04,
+    "bound_basis": "twice each stage's timeout (the owned model's outer bound where it may serve) times the run's stages and composed resources: a started row older than this has not finished",
+    "state_said": "started, not finished: the process ended before it returned"
+   }
+  ],
+  "store_incomplete": null,
+  "listing_is_incomplete": false,
+  "listing_basis": "every run that started that you can access in the persisted history, each with its state: finished, refused before anything ran, still running, started and not finished (its process ended before it returned), or started and ended before it returned (it raised or was cancelled, and says which)"
+ }
+}

@@ -9,7 +9,10 @@
 #   HTTPS: both names answer through Caddy, neither redirected to the other, each with a certificate of its own; HTTP
 #            is redirected to HTTPS for each; the platform has no port of its own and takes both names' origins.
 #   THE CLIENT'S ADDRESS: the platform logs the address Caddy saw a request come from, and does not believe a forwarded
-#            address the caller wrote itself; started without the setting, it logs Caddy's own address instead.
+#            address the caller wrote itself; started without the setting, it logs Caddy's own address instead. Since
+#            W1746 the log keeps only the address's network (/24 or /48) and no query string, so each request is marked
+#            in its path and each reading is a network: a forged address shows as its own network, and Caddy's own
+#            address and the one it saw may share one network on this machine's bridge.
 #   THE PAGE'S ORIGIN (W1202): on each name, a write from a page of another origin is refused (403), and one from that
 #            name's own page reaches sign-in (401: the front has sign-in on); the platform's request guard is given
 #            both names' origins and both names, comma-separated (W1250).
@@ -48,8 +51,8 @@ healthy() {
   done
   return 1
 }
-seen() {    # the address the platform's access log gives for the request marked $1
-  docker logs workstation 2>&1 | grep "GET /health?drill=$1 " | tail -1 | awk '{print $2}' | sed 's/:[0-9]*$//'
+seen() {    # the network the platform's access log gives for the request marked $1 (W1746: the log drops the query)
+  docker logs workstation 2>&1 | grep "GET /health/drill-$1 " | tail -1 | awk '{print $2}' | sed 's/:[0-9]*$//'
 }
 served() { echo | openssl s_client -connect 127.0.0.1:443 -servername "$1" 2>/dev/null; }
 issuer() { served "$1" | openssl x509 -noout -issuer 2>/dev/null | sed 's/^issuer= *//'; }
@@ -84,9 +87,9 @@ echo "PLATFORM_PORTS_PUBLISHED=$(docker port workstation | grep -c .)"
 echo "CADDY_ADDRESS=$(docker inspect caddy --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}')"
 echo "PLATFORM_ADDRESS=$(docker inspect workstation --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}')"
 echo "GATEWAY=$(docker network inspect workstation-front --format '{{range .IPAM.Config}}{{.Gateway}}{{end}}')"
-get -o /dev/null "https://$ONE/health?drill=plain"
-get -o /dev/null -H 'X-Forwarded-For: 203.0.113.7' "https://$ONE/health?drill=forged"
-get -o /dev/null "https://$TWO/health?drill=second"
+get -o /dev/null "https://$ONE/health/drill-plain"
+get -o /dev/null -H 'X-Forwarded-For: 203.0.113.7' "https://$ONE/health/drill-forged"
+get -o /dev/null "https://$TWO/health/drill-second"
 sleep 1
 echo "PLATFORM_SAW=$(seen plain)"
 echo "PLATFORM_SAW_WITH_A_FORGED_HEADER=$(seen forged)"
@@ -106,7 +109,7 @@ docker rm -f workstation >/dev/null
 docker run --name=workstation --detach --network=workstation-front --volume="$M":/app/data "$IMG" >/dev/null || {
   echo "CONTROL_START_FAILED"; exit 1; }
 healthy || { echo "CONTROL_NOT_HEALTHY"; exit 1; }
-get -o /dev/null "https://$ONE/health?drill=control"
+get -o /dev/null "https://$ONE/health/drill-control"
 sleep 1
 echo "WITHOUT_THE_SETTING_PLATFORM_SAW=$(seen control)"
 echo "DRILL_DONE=yes"

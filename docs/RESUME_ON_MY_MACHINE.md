@@ -3,7 +3,7 @@
 When you want to continue locally, open Claude Code (Claude Opus 5.5) **in your local clone** (`~\Workstation`)
 and paste the block below as your first message. Nothing else is needed.
 
-Updated 2026-11-28 (W1131, W1164, W1184, W1187, W1188, W1190, W1191, W1192, W1193, W1193b, W1193c, W1199, W1193d, W1234, W1260, W1262, W1501, W1670, W1683, W1684, W1696, W1740). The cloud session works in 8-hour cycles into December, until the plan's
+Updated 2026-11-29 (W1131, W1164, W1184, W1187, W1188, W1190, W1191, W1192, W1193, W1193b, W1193c, W1199, W1193d, W1234, W1260, W1262, W1501, W1670, W1683, W1684, W1696, W1740, W1732). The cloud session works in 8-hour cycles into December, until the plan's
 build items are closed and the final audit has run (2026-12-31 at the latest), and pushes to `main-l1fsqo`. While
 it runs, the local session works on a branch of its own (step 1), so the two never push to the same branch.
 
@@ -43,6 +43,20 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
    in the new books and then name each in Settings, Protected enterprises, was done on 2026-11-28 and the row is
    closed (W1696): both are named, 2 of 2, and removing either is refused. The second's birth did not complete; as I
    ruled that morning, it is finished on the server after the first deploy, which is no step on this machine.)
+   - FU-1831: as I ruled on the afternoon of 2026-11-21 and the evening of 2026-11-22, my second calibration run
+     of the Care reviewer, made from this machine before 2027-01-10. What it waited on has landed: the reply form
+     and the agent's digest (W1195c), the re-read of the set's sources (W1195d), and FU-1822, settled in W1732 (the
+     reviewer is not shown the NEWS2 chart, and the cases that rely on the chart say they measure its recall).
+     First read GET /api/v1/review/calibration/care-reviewer for the set as it stands, the days it can be run and
+     the server's own date. Serve the reviewer with a larger local model of seven to eight billion parameters, such
+     as the one I named that afternoon, if this machine has about 16 GB of memory. The local runtime must report a
+     context for that model of at least what longest_prompt() gives for the set (W1195c; a run refused for its
+     context says the figure): with Ollama, set OLLAMA_CONTEXT_LENGTH. Then run it through the agent's own door,
+     POST /api/v1/review/calibration/agent-run, dated the day it is made; nothing made where no model serves is a
+     run. Then python scripts/calibration_results.py export and check, run test_w1184, and commit
+     docs/CARE_REVIEW_CALIBRATION_RESULTS.json on your branch and push it, whether or not it met the bar. The bar
+     does not move: a run that does not meet it leaves the reviewer uncalibrated. Leave FU-1831 open: the cloud
+     session closes it on the run's results, pass or fail.
    (FU-1840's step here was done on 2026-11-22 and the row is closed (W1234): the local session listed 38
    lessons from these notes, and I ratified 27 and did not ratify 11, each with its reason. The 27 are in the
    method, docs/DELIVERY_METHOD.json; the 11 and their reasons are at P5.14 in the plan.)
@@ -294,7 +308,7 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     later rounds go in a new pull request.
     As you ruled on 2026-11-28 (decision 2, W1696): PR #470 is merged on 1 December once every check is green; the
     hold lifts then.
-  - No row is in step 5 now: FU-1165's step was done on 2026-11-28 and the row is closed (W1696).
+  - The row in step 5: FU-1831, a step there (W1732). FU-1165's step was done on 2026-11-28 and the row is closed (W1696).
   - One line in `.env` on your machine for the legal matter's folder (step 3 of the prompt), if the local
     session has not added it.
   - At the first deploy, restoring the data disk once from its snapshot, watching (FU-1288).
@@ -308,10 +322,12 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     billion parameters, such as llama3.1:8b, if your machine has about 16 GB of memory), when the cloud session
     says its three fixes have landed, and before 2027-01-10 (FU-1831, P5.15).
     As you ruled on the evening of 2026-11-22, it also waits for FU-1822 (whether the reviewer may be shown the
-    NEWS2 table), settled first, in 0.5-1 round, before 2027-01-10; the run's step is not yet in step 5.
+    NEWS2 table), settled first, in 0.5-1 round, before 2027-01-10.
     As you ruled at about 14:15 that day (item 6, W1740): the NEWS2 chart is not shown to the reviewing model and no
     licence is asked, which settles that row's question first (FU-1822); the second run goes ahead on the set as it
-    stands, before 2027-01-10.
+    stands, before 2027-01-10. W1732 built that ruling: the reviewer is not shown the chart, since the college's
+    terms allow it only unmodified and in colour, and the cases that rely on it say they measure its recall. The
+    run's step is in step 5 of the prompt.
   - What no round takes (ruling of 2026-11-19): the deploy on your Google Cloud project, the external-model key,
     and real money, which stays off until a compliance and KYC review by qualified people. On the evening of
     2026-11-20 you recorded outside models and real money as dated boundaries (P4.3, P4.6), so P4 completes
@@ -374,8 +390,22 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     the site passes a retest of your live walk-through.
     You sent it on 2026-11-27 at 11:53:59, your own act ahead of that hold, which no longer covers it; the row stays
     open until the College answers.
+  - A scholar's reading of the Arabic phrases the content scan holds unclassified (FU-2146, W1970): there is nothing
+    to rule now; it waits on the scholar the letter above asks for, and no tester or AI reads them.
     As you ruled on 2026-11-28 (decision 6, W1696): send now; it was sent on 27 November, and your local session
     reported no answer yet that day; the roster stays empty until a scholar engages, and the row stays open.
+  - Naming the acoustic model recitation scoring aligns a take with (FU-2163, W1951): open-licensed, run on
+    this machine and never an outside service, and never trained, tuned or tested on the reference
+    recitations' publisher's content (question 54). Until it is named and its licence is read and entered
+    in the register of sources, every real take is answered "not assessed"; the teachers' marked
+    recordings (W1952) and a scholar's reading of the scope's wording (question 53) wait on the people you
+    name.
+  - Supplying the recitations marked by qualified teachers (FU-2173, W1952): the set in the data folder
+    (recitation_calibration_set.json, never committed), recordings kept off the
+    repository, each with its reciter's consent record, at least two teachers with the qualification you
+    enter for each, and each rule instance marked by two or more of them; then
+    `python scripts/recitation_calibration.py generate --audio-dir <the recordings' folder>` and `check` on
+    this machine. Until then no rule is calibrated and no finding may reach a learner.
   - After the first deploy, the channel test and the price test the canvas names first, each your act; the same
     row carries three measures the metrics document defers, not yet scheduled (FU-1839).
   - The price test (FU-1839), as you ruled on 2026-11-27: model C is the launch hypothesis, and the test compares
@@ -454,6 +484,11 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - Once round W1950 lands: making your three accounts by your command, the existing administrator, an adult learner
     and a made-up child learner with your adult account as guardian, as you ruled at about 22:20 on 28 November
     (W1740); reviewers later get the same kinds by the same command.
+  - Naming the safeguarding lead (FU-2076, W1958): until you name one (your question 50's list), a child's
+    "tell someone" message is kept in the queue and read by the administrator, and the child's page says so
+    and shows the urgent routes. Recommended: name the lead before any real child is admitted.
+  - Supplying the licensed Quran text file for the AI's quotes (FU-2164, W1956): until it is in the tree and pinned,
+    every Arabic quote an AI makes is withheld; the scholar you engage confirms its edition. No tester or AI supplies it.
 - **Settled on 2026-11-20:** the five places that named your Windows home folder (FU-1286, closed W1180), each
   as you accepted that day: `venv/` was untracked on your machine (7afa4aa9, merged into `main-l1fsqo` at
   07fb9817), the folder kept on your disk; the three permissions in `.claude/settings.json` were removed in the

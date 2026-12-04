@@ -12,7 +12,9 @@ import { DashboardNew as Dashboard } from './pages/DashboardNew';
 // GrandOpsDashboard + IntrospectionDashboard archived — fabricated static infra/reasoning metrics
 // (no backend); redundant with /organism + the real cognition pages.
 import { MyWork } from './pages/MyWork';
+import { MyWeek } from './pages/MyWeek';   // W1802 (M18; P5.8 clause 3) - held from the public (hold H07)
 import { Settings } from './pages/Settings';
+import { Pricing } from './pages/Pricing';                 // W1785 (M34) - the terms from the backend
 // Organism · Heartbeat · Cognition consolidated into one tabbed OrganismHub (§8 living organism).
 import { OrganismHub } from './pages/organism/OrganismHub';
 
@@ -113,11 +115,15 @@ import { OwnPastChallenge } from './pages/children/OwnPastChallenge';
 import { TeachingAids } from './pages/children/TeachingAids';
 import { PrivateReflection } from './pages/children/PrivateReflection';
 import { SelfCheckIn } from './pages/children/SelfCheckIn';
+//  M36 (W1814, W1815) - the tajwid companion's and the circle total's screens, held like the others
+import { TajwidCompanion } from './pages/children/TajwidCompanion';
+import { CircleTotal } from './pages/children/CircleTotal';
 import { Login } from './pages/Login';
 import { SetPassword } from './pages/SetPassword';   // W1671 - the page an invitation's link opens
 import { installAuth, sendSignedOutToLogin } from './lib/auth';
 import { WorkspaceSync } from './components/layout/WorkspaceSync';   // W1687 - the server workspace, once per sign-in
 import { PageSignInShell } from './components/PageSignInShell';   // W1750 - a page left open across another tab's sign-in
+import { ChildModeGate } from './components/ChildModeGate';   // W1958 - a child's account sees child mode, not the app
 import { applyDocumentDirection } from './lib/i18n';
 
 // W296 - the bearer token rides on every /api call app-wide (honest no-op when auth is off)
@@ -163,6 +169,8 @@ function App() {
   ];
 
   return (
+    //  W1958 (P6.19) - a made-up child's review account is drawn child mode in place of everything below
+    <ChildModeGate>
     <ThemeProvider>
     <AdaptiveUIProvider>
     <ErrorBoundary>
@@ -180,6 +188,7 @@ function App() {
           <Route path="/"               element={<Dashboard />} />
           <Route path="/dashboard"      element={<Navigate to="/" replace />} />
           <Route path="/my-work"        element={<MyWork />} />
+          <Route path="/my-week"        element={<MyWeek />} />
           <Route path="/organism"       element={<OrganismHub />} />
           <Route path="/heartbeat"      element={<Navigate to="/organism?tab=heartbeat" replace />} />
           <Route path="/cognition"      element={<Navigate to="/organism?tab=cognition" replace />} />
@@ -264,6 +273,7 @@ function App() {
           <Route path="/sole-trader" element={<SoleTrader />} />
           <Route path="/landing"    element={<Navigate to="/" replace />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/pricing" element={<Pricing />} />
           <Route path="/login"    element={<Login />} />
           <Route path="/set-password" element={<SetPassword />} />
 
@@ -279,6 +289,8 @@ function App() {
           <Route path="/children/teaching-aids"         element={<TeachingAids />} />
           <Route path="/children/private-reflection"    element={<PrivateReflection />} />
           <Route path="/children/self-check-in"         element={<SelfCheckIn />} />
+          <Route path="/children/tajwid-companion"      element={<TajwidCompanion />} />
+          <Route path="/children/circle-total"          element={<CircleTotal />} />
           {/* Off-vision experimental pages (Cosmic/Reality/AR-VR/Wearables/Embodiment/Civilization)
               archived to _archive/frontend-pages — not part of the Workstation IDBO vision. */}
 
@@ -299,6 +311,7 @@ function App() {
     </ErrorBoundary>
     </AdaptiveUIProvider>
     </ThemeProvider>
+    </ChildModeGate>
   );
 }
 

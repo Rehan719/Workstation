@@ -6,6 +6,10 @@
     python scripts/tester_passes.py record FINDINGS.json [--calibration CAL.json] [--table REPLAY.json] [--date D]
     python scripts/tester_passes.py status
     python scripts/tester_passes.py report
+    python scripts/tester_passes.py redeploy --commit C --date D --said "the Owner's words"     (W1676b)
+    python scripts/tester_passes.py owner-go --date D --said "the Owner's words"                (W1676b)
+    python scripts/tester_passes.py live-check --base URL --per-persona 10 --total 100         (W1676b)
+    python scripts/tester_passes.py record-live COUNTED.json --root RUN --commit C --date D      (W1676b)
 
 THE RUN SHEET (one pass; W1675 to W1676b build every step, and nothing runs before the Owner's order allows: the
 build, the final audit (P5.22) and its arising items closed, then pass 0):
@@ -24,8 +28,11 @@ of an earlier pass has an open row; a number that is not the next; and for N >= 
 for the current set, brief and harness digests and refuses unless --cannot-be-dry (the pass is then recorded not
 countable). A pass is DRY when complete, holding no serious finding (new, standing or a regression), and countable.
 TWO IN A ROW: the ledger's last two sandbox passes are both dry; a pass that is not dry sets the count back to 0. Pass 0
-is never counted. The live pass's place (the switch, the redeploy, the Owner's go, the live check) is W1676b's: the
-ledger leaves it empty and nothing here can turn the live pass on.
+is never counted. The live pass's place (the switch, the redeploy, the Owner's go, the live check) is W1676b's
+(built in M20: scripts/tester_live.py): redeploy and owner-go record the Owner's words in the ledger's live place, each
+refused before two dry passes; live-check answers allowed with the ten live personas, or every reason it is refused.
+The ledger starts with the place empty, and nothing here can turn the live pass on: only the ledger's state, written
+by records rounds on the Owner's word, can.
 """
 from __future__ import annotations
 
@@ -297,7 +304,8 @@ def report(doc: Dict[str, Any], digests: Dict[str, Dict[str, str]]) -> str:
     L += ["## What waits on the passes", ""]
     for what, needs in WAITS.items():
         L.append(f"- Before {what}: " + "; ".join(needs))
-    L += ["", "## The live pass", "", "(Filled by the live pass's records round, W1676b. Nothing here turns it on.)", "",
+    from scripts import tester_live as tl          # W1676b (M20) - the switch condition by condition, the findings
+    L += ["", "## The live pass", ""] + tl.report_lines(doc, None, digests) + [
           "## The standing safeguards", ""] + [f"- {s}" for s in SAFEGUARDS] + [""]
     return "\n".join(L)
 
@@ -327,7 +335,24 @@ def main(argv: Optional[List[str]] = None) -> int:
     r.add_argument("--date", required=True)
     sub.add_parser("status")
     sub.add_parser("report")
+    rd = sub.add_parser("redeploy")
+    rd.add_argument("--commit", required=True)
+    rd.add_argument("--date", required=True)
+    rd.add_argument("--said", required=True)
+    og = sub.add_parser("owner-go")
+    og.add_argument("--date", required=True)
+    og.add_argument("--said", required=True)
+    lc = sub.add_parser("live-check")
+    lc.add_argument("--base", required=True)
+    lc.add_argument("--per-persona", type=int)
+    lc.add_argument("--total", type=int)
+    rl = sub.add_parser("record-live")
+    rl.add_argument("counted")
+    rl.add_argument("--root", required=True)
+    rl.add_argument("--commit", required=True)
+    rl.add_argument("--date", required=True)
     a = ap.parse_args(argv)
+    from scripts import tester_live as tl
     doc = load(Path(a.ledger))
     try:
         if a.cmd == "begin":
@@ -348,12 +373,30 @@ def main(argv: Optional[List[str]] = None) -> int:
                        register=fr.existing_rows(fr.register_root()))
             Path(a.ledger).write_bytes(dump(doc).encode("utf-8"))
             print("recorded")
+        elif a.cmd in ("redeploy", "owner-go"):
+            if a.cmd == "redeploy":
+                tl.record_redeploy(doc, a.commit, a.date, a.said)
+            else:
+                tl.record_owner_go(doc, a.date, a.said)
+            Path(a.ledger).write_bytes(dump(doc).encode("utf-8"))
+            print(f"recorded the {a.cmd}")
+        elif a.cmd == "record-live":
+            counted = json.loads(Path(a.counted).read_text(encoding="utf-8"))
+            tl.record_live_pass(doc, a.date, a.commit, counted, tl.spent(Path(a.root)))
+            Path(a.ledger).write_bytes(dump(doc).encode("utf-8"))
+            print("recorded the live pass")
+        elif a.cmd == "live-check":
+            got = tl.live_allowed(doc, fr.existing_rows(fr.register_root()), digests_now(), a.base,
+                                  {"per_persona": a.per_persona, "total": a.total})
+            if not got["allowed"]:
+                raise Refused("; ".join(got["reasons"]))
+            print("the live pass is allowed, with " + ", ".join(got["personas"]))
         elif a.cmd == "status":
             print(status_said(doc, digests_now()))
         else:
             REPORT.write_bytes(report(doc, digests_now()).encode("utf-8"))
             print(f"rendered {REPORT.relative_to(REPO)}")
-    except Refused as exc:
+    except (Refused, tl.Refused) as exc:
         print(f"REFUSED: {exc}")
         return 2
     return 0

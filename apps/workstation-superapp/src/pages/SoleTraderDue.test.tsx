@@ -6,6 +6,11 @@
 // ruling, its figures in pounds and pence by integer arithmetic, and what the ledger says of it; the company pack says
 // it is held, the trigger check and each step's cost with its page; a pack that is off says the route's refusal; and
 // the summary for 2025-26, whose form was read, names each category's boxes and lists the boxes on each basis.
+// Capture (W1769): SoleTraderDue.fixture.json - its capture script is not kept; how it was captured: W1693 - capture
+// SoleTraderDue.fixture.json from the sole-trader routes' own answers, on made-up figures, in a fresh data root, on
+// the machine's date fixed at 2026-11-28 (the calendar says each date as passed or to come on it). Its script
+// (w1693_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned
+// on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.
 import { render, screen, waitFor, within } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';

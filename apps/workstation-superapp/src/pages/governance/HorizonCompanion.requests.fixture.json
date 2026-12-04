@@ -1,0 +1,61 @@
+{
+ "records_person": {
+  "status": 200,
+  "body": {
+   "records": [],
+   "total": 0,
+   "not_compressed": 0,
+   "observed_not_enforced": 0,
+   "history_cap": 2000,
+   "basis": "no request stamped with your account has been observed yet; a record with no owner stamp (one the observing seam or a gate wrote, or one written before records were stamped with the account that wrote them) is the administrator's",
+   "records_basis": "your own: each record listed is stamped with the signed-in account that wrote it, and a record with no owner stamp (one the observing seam or a gate wrote, or one written before records were stamped with the account that wrote them) is the administrator's, so it is not listed here"
+  }
+ },
+ "consumption_person": {
+  "status": 200,
+  "body": {
+   "records": [],
+   "total": 0,
+   "measured_fields": 0,
+   "possible_fields": 0,
+   "owner_fields_filled": null,
+   "basis": "no run attributed to you has been accounted for: a run attributed to no account is the administrator's to read, and the observing seam attributes none",
+   "states": {
+    "computed_fields": {
+     "wall_ms": "the elapsed time around the handler, measured by the observing seam's own clock (agentic_core/horizon/membrane.py). It is wall time, not CPU time, and it includes whatever the handler waited on",
+     "calls": "the number of entries in the run's provenance map — the record of model calls this platform already keeps. It counts CALLS RECORDED, which is not the same as calls made if something failed to record one",
+     "served_by": "who served each recorded call, read from that same provenance map. A call whose server was not recorded appears as null rather than being attributed to the floor",
+     "stores_read": "the JSON stores a run opened, as the run itself reported them. Nothing instruments the filesystem, so this is a declaration by the caller and not an observation of it",
+     "whose_data": "the account the run was attributed to, from the owner id threaded through the call. None means the run was not attributed — which is the ordinary state on the 52 gateway sites that thread no owner id (FU-276), not a claim that the data belonged to nobody"
+    },
+    "owner_fields": {
+     "used_well": "what the Owner judges was used well in this run. Their words, written by them, or empty",
+     "what_was_formed": "what the Owner judges was formed by this run. Their words, written by them, or empty"
+    },
+    "owner_field_basis": "NOT FILLED: this is the Owner's own field and nothing but the Owner may write it. There is no default, no suggestion is persisted as a value, and nothing is inferred from the run's figures — a platform that guessed what a person had formed would be doing what Ruling A.9.5 forbids in a friendlier vocabulary. Empty here means the Owner has not written it, and nothing else",
+    "never_computed": [
+     "virtue",
+     "gratitude",
+     "barakah",
+     "spiritual",
+     "piety",
+     "sincerity",
+     "fitrah",
+     "righteous",
+     "devotion",
+     "faith_level"
+    ],
+    "never_computed_basis": "Ruling A.9.5 — the Fitrah Spectrum is never a measurement and no AI verdict is passed on anyone's spiritual state. These are not a word filter: the record's COMPUTED set is closed to the fields above, so a field about any of them would have to be declared there, naming what measures it. A guard asserts the closure, which a comment cannot satisfy",
+    "zero_is_not_absence": "a measured zero and an unmeasured field are different states and are reported differently. calls=0 means a run whose provenance map was present and empty; calls=null means nothing recorded a map at all. Collapsing the second into the first is the defect this item names",
+    "store_cap": 2000
+   },
+   "records_basis": "the runs attributed to you (whose_data); a run attributed to no account is the administrator's, and the Owner's own fields are not shown"
+  }
+ },
+ "archive_person": {
+  "status": 403,
+  "body": {
+   "detail": "The Owner's archive is the Owner's: on this machine only the platform's administrator scans and reads it, and every other account is refused it."
+  }
+ }
+}

@@ -41,7 +41,9 @@ def _held(user: dict | None = Depends(get_current_user)) -> None:
         raise HTTPException(status_code=423, detail=gate["basis"])
 
 
-router = APIRouter(prefix=_ap.CHILDREN_PREFIX, tags=["qep-children"], dependencies=[Depends(_held)])
+from agentic_core.religious_domain.roles import RoledRoute as _RoledRoute   # W1772 (M14, FU-1927) - each answer's role
+router = APIRouter(prefix=_ap.CHILDREN_PREFIX, tags=["qep-children"], dependencies=[Depends(_held)],
+                   route_class=_RoledRoute)
 
 MEMORISATION = "memorisation-practice"
 _EDITION = "quran-uthmani"           # the edition the adult practice routes fetch, named on every answer
@@ -156,6 +158,10 @@ def _view(slot: str, children: dict) -> dict:
             "judged": False, "judged_basis": "the adult says a portion was practised; nothing here assesses it"}
 
 
+CHILD_NOT_KEPT = ("Nothing was kept: noting practice is for a parent or teacher on their own account, after their "
+                  "opt-in; a child's opt-in is given with its guardian's consent, and child mode does not offer one.")
+
+
 @router.post("/challenge/{child}/practised")
 async def children_challenge_practised(child: int, req: PractisedRequest,
                                        user: dict | None = Depends(get_current_user)):
@@ -166,6 +172,14 @@ async def children_challenge_practised(child: int, req: PractisedRequest,
     if req.to_ayah < req.from_ayah:
         raise HTTPException(status_code=422, detail="A portion runs from its first verse to its last; the last is "
                                                     "before the first here.")
+    #  W1729 (merged round M14, FU-1930; review 1, 2026-11-29) - which portion a child memorised, and on which day, is
+    #  religious data kept under the signed-in account, so it waits for that account's opt-in like every other keeping
+    #  route of the Quran platform. A child account never keeps here: a child's opt-in is given with its guardian's
+    #  consent, and child mode offers it no opt-in route.
+    from agentic_core.auth import core as _ac1729
+    if isinstance(user, dict) and _ac1729.is_child_account(user):
+        raise HTTPException(status_code=409, detail=CHILD_NOT_KEPT)
+    _qep._kept_only_after_opt_in(_qep._learner_key(adult, user), user, "the portions you note for this child")
     path = _record_path(adult)
     path.parent.mkdir(parents=True, exist_ok=True)
     with store_lock(path):
@@ -293,3 +307,415 @@ async def children_check_in_questions(user: dict | None = Depends(get_current_us
                                "kept"),
             "inferred": False,
             "inferred_basis": "nothing about the child is worked out from anything; only what the child chooses is shown"}
+
+
+
+# ── M36 (W1814 and W1815, merged round 1814) - EACH HELD TWICE: THE GATE ABOVE, AND ITS OWN ROW OF THE HOLDS REGISTER ─
+#  The router's gate (_held) asks the pack's gate first, so nothing below runs while it is closed. Where the gate is
+#  open only for one of the Owner's review accounts (approval_pack.children_tools_open's review_account), the tool's own
+#  row must open too: H02 the tajwid companion, H03 the circle's shared total (docs/HOLDS_REGISTER.json). Once the gate
+#  opens to the public (the scholar's approval of the current pack and the Owner's dated release), the gate decides.
+import unicodedata as _ud1814                                    # noqa: E402
+
+from agentic_core import holds as _holds                          # noqa: E402
+from agentic_core.religious_domain import circle as _ci          # noqa: E402 - W1777's circle: its record's shape, its rules
+
+_HELD_1814 = ("HELD: {what} is built and held from the public; it opens for the Owner's review accounts, and this "
+              "account does not open it.")
+
+
+def _gate(user) -> dict:
+    return _ap.children_tools_open(user) if isinstance(user, dict) else _ap.children_tools_open()
+
+
+def _companion_held(user: dict | None = Depends(get_current_user)) -> None:
+    """W1814 - hold H02 asked beside the gate, for a review account."""
+    if _gate(user).get("review_account") and not _holds.is_open("H02", user):
+        raise HTTPException(status_code=423, detail=_HELD_1814.format(what="the tajwid companion"))
+
+
+def _circle_held(user: dict | None = Depends(get_current_user)) -> None:
+    """W1815 - hold H03 asked beside the gate, for a review account."""
+    if _gate(user).get("review_account") and not _holds.is_open("H03", user):
+        raise HTTPException(status_code=423, detail=_HELD_1814.format(what="the circle's shared total"))
+
+
+def _no_arabic(text: str, said: str) -> None:
+    """Arabic script is refused, as typed and after NFKC folding (W1777's review 2): a verse is fetched, never typed."""
+    if text and (_ci._ARABIC.search(text) or _ci._ARABIC.search(_ud1814.normalize("NFKC", text))):
+        raise HTTPException(status_code=422, detail=said)
+
+
+def _may_keep(user, adult: str, what: str) -> None:
+    """What the M36 tools keep is kept for the signed-in adult only: never for a child's account, never in an AI
+    tester's or a tester's words (W1777's rule), and only after the adult's religious-data opt-in (W1729)."""
+    from agentic_core.auth import core as _ac1814
+    if isinstance(user, dict) and _ac1814.is_child_account(user):
+        raise HTTPException(status_code=409, detail=CHILD_NOT_KEPT)
+    why = _ci._a_tester(user) if isinstance(user, dict) else None
+    if why:
+        raise HTTPException(status_code=403, detail=why)
+    _qep._kept_only_after_opt_in(_qep._learner_key(adult, user), user, what)
+
+
+def _tool(tool_id: str) -> dict:
+    return next(t for t in _ap.CHILDREN_TOOLS if t["id"] == tool_id)
+
+
+# ── TOOL 6 - A CIRCLE'S SHARED TOTAL FOR NUMBERED CHILDREN (W1815, merged round M36) ─────────────────────────────
+#  R4: a circle sees only its shared total. A signed-in teacher keeps one children's circle in W1777's circle record's
+#  shape (an id, the day it was made, its members each with the day added), its members numbered children (1 to 9) in
+#  place of accounts: no name, no account, no age. The teacher notes a portion one of the circle's children practised;
+#  the child's number is asked only to check that the child is in the circle and is NOT kept with the portion, so no
+#  store and no answer can carry one child's count, a rank, a name or a comparison of children. A circle has at least
+#  CIRCLE_FEWEST children, so its total is never one or two children's own count. The total is this week's portions
+#  for the circle beside its own earlier weeks, worked out when read.
+CIRCLE_TOTAL = "circle-total"
+CIRCLE_FEWEST = 3
+NO_CHILDREN_CIRCLE = "You keep no children's circle yet, so there is no total to show."
+CIRCLE_ALREADY = ("You already keep a children's circle (one a teacher, as W1777's circle is capped); remove it first to "
+                  "make another.")
+CIRCLE_SIZE = (f"A children's circle is at least {CIRCLE_FEWEST} of your numbered children, each 1 to 9 and each once: a "
+               f"smaller circle's total would be one child's own count. A child is never named here.")
+NOT_IN_CIRCLE = "That numbered child is not in your children's circle, so nothing was noted."
+CIRCLE_KEPT = ("Which portions were noted for the circle and on which day, for you only (children_practice/ in the data "
+               "folder, named by a digest of your account). Which child practised a portion is not kept, so no child's "
+               "own count exists to show; the weekly totals are worked out when read, and are not kept.")
+
+
+class ChildrenCircleRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+    children: list[int]
+
+
+class CirclePortionRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+    child: int
+    surah_number: int
+    from_ayah: int
+    to_ayah: int
+
+
+def _week_counts(days: list) -> tuple:
+    today = _today()
+    monday = today - _dt.timedelta(days=today.weekday())
+    per_week: dict = {}
+    for d in days:
+        day = _dt.date.fromisoformat(d)
+        start = day - _dt.timedelta(days=day.weekday())
+        per_week[start] = per_week.get(start, 0) + 1
+    earlier = [{"week_starting": (monday - _dt.timedelta(weeks=i)).isoformat(),
+                "portions": per_week.get(monday - _dt.timedelta(weeks=i), 0)} for i in range(1, _EARLIER_WEEKS + 1)]
+    return per_week.get(monday, 0), earlier
+
+
+def _circle_view(circle: dict) -> dict:
+    """The circle's shared total: this week's portions beside the circle's earlier weeks, and nothing of any child."""
+    this_week, earlier = _week_counts([p["on"] for p in circle.get("portions") or []])
+    tool = _tool(CIRCLE_TOTAL)
+    fill = {"this_week": this_week, "last_week": earlier[0]["portions"], "size": len(circle.get("members") or [])}
+    return {"circle": {"id": circle["id"], "made_on": circle["made_on"], "size": fill["size"]},
+            "this_week": this_week, "earlier_weeks": earlier,
+            "screen": {"tool": tool["id"], "name": tool["name"], "wording": list(tool["wording"]),
+                       "sentences": [w.format(**fill) for w in tool["wording"]], **_said(tool)},
+            "compared_with": "the circle's own earlier weeks; never one child, and never one child with another",
+            "kept_basis": CIRCLE_KEPT,
+            "judged": False, "judged_basis": "the teacher says a portion was practised; nothing here assesses it"}
+
+
+def _circle_of(rec: dict) -> dict:
+    c = rec.get("circle")
+    if not isinstance(c, dict):
+        raise HTTPException(status_code=404, detail=NO_CHILDREN_CIRCLE)
+    return c
+
+
+@router.post("/circle", dependencies=[Depends(_circle_held)])
+async def children_circle_make(req: ChildrenCircleRequest, user: dict | None = Depends(get_current_user)):
+    """The teacher makes their one children's circle of numbered children (at least CIRCLE_FEWEST, each once)."""
+    adult = _adult(user if isinstance(user, dict) else None)
+    nums = list(req.children)
+    if len(nums) < CIRCLE_FEWEST or len(set(nums)) != len(nums) or any(n not in _CHILDREN for n in nums):
+        raise HTTPException(status_code=422, detail=CIRCLE_SIZE)
+    _may_keep(user, adult, "the children's circle you keep")
+    path = _record_path(adult)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with store_lock(path):
+        rec = _load(path)
+        if isinstance(rec.get("circle"), dict):
+            raise HTTPException(status_code=409, detail=CIRCLE_ALREADY)
+        day = _today().isoformat()
+        rec["circle"] = {"id": _ci._new_id("cc"), "made_on": day,
+                         "members": [{"number": n, "added_on": day} for n in sorted(nums)], "portions": []}
+        atomic_write_json(path, rec)
+    return _circle_view(rec["circle"])
+
+
+@router.post("/circle/portions", dependencies=[Depends(_circle_held)])
+async def children_circle_portion(req: CirclePortionRequest, user: dict | None = Depends(get_current_user)):
+    """The teacher notes a portion one of the circle's numbered children practised today: kept for the circle only."""
+    adult = _adult(user if isinstance(user, dict) else None)
+    _qep._check_ref(req.surah_number, req.from_ayah)
+    _qep._check_ref(req.surah_number, req.to_ayah)
+    if req.to_ayah < req.from_ayah:
+        raise HTTPException(status_code=422, detail="A portion runs from its first verse to its last; the last is "
+                                                    "before the first here.")
+    _may_keep(user, adult, "the portions you note for your children's circle")
+    path = _record_path(adult)
+    with store_lock(path):
+        rec = _load(path)
+        circle = _circle_of(rec)
+        if req.child not in {m["number"] for m in circle.get("members") or []}:
+            raise HTTPException(status_code=422, detail=NOT_IN_CIRCLE)
+        #  the child's number is not kept: the portion is the circle's
+        circle.setdefault("portions", []).append({"surah": req.surah_number, "from_ayah": req.from_ayah,
+                                                  "to_ayah": req.to_ayah, "on": _today().isoformat()})
+        atomic_write_json(path, rec)
+    return _circle_view(circle)
+
+
+@router.get("/circle/total", dependencies=[Depends(_circle_held)])
+async def children_circle_total(user: dict | None = Depends(get_current_user)):
+    """The circle's shared total: this week beside its earlier weeks."""
+    adult = _adult(user if isinstance(user, dict) else None)
+    return _circle_view(_circle_of(_load(_record_path(adult))))
+
+
+@router.delete("/circle", dependencies=[Depends(_circle_held)])
+async def children_circle_remove(user: dict | None = Depends(get_current_user)):
+    """The teacher removes the children's circle and every portion noted for it. Nothing of it is kept afterwards."""
+    adult = _adult(user if isinstance(user, dict) else None)
+    path = _record_path(adult)
+    if not path.exists():
+        raise HTTPException(status_code=404, detail=NO_CHILDREN_CIRCLE)
+    with store_lock(path):
+        rec = _load(path)
+        _circle_of(rec)
+        removed = len(rec.pop("circle").get("portions") or [])
+        atomic_write_json(path, rec)
+    return {"removed": removed, "basis": (f"removed the children's circle and the {removed} portion(s) noted for it; "
+                                          "nothing of them is kept")}
+
+
+# ── TOOL 7 - THE TAJWID COMPANION (W1814, merged round M36; P5.21 clause 4, ruled in reformed on 2026-10-14) ─────────
+#  THE RULES are persons' texts proposed into the review store (POST /api/v1/scholar-review/tajwid-rules, as W946's
+#  prompts are): the platform composes none and types no Arabic. A rule is shown only while a roster scholar's approval
+#  covers its exact text (its body hash), and the text shown is the one approved: its name, its words, its transmission
+#  (Hafs from Asim, the item's one reading) and its example's address are all inside the approved text, so an edit to
+#  any of them is a new text awaiting a new approval. THE EXAMPLE of each rule is said as not available, with nothing in
+#  its place, until a row of the register of sources (docs/SOURCES.json) whose terms are current names this use in its
+#  permits_uses; none does (the recordings request is unanswered), and even then only the example's address
+#  is named: no audio is served or played here, and never a synthesised voice. RECORD AND LISTEN happens on the device
+#  (the page's hear-yourself recorder, W1775): no route here takes a recording, and nothing listens, scores, marks or
+#  corrects. THE TEACHER'S FEEDBACK is words a signed-in teacher types, kept under the numbered child in the teacher's
+#  own children's record and read by that teacher only; never a score.
+COMPANION = "tajwid-companion"
+EXAMPLE_USE = "children-tajwid-example"         # what a register row's permits_uses must name for an example's address
+EXAMPLE_NOT_AVAILABLE = "not available: no recitation source's terms permit this use yet"
+FEEDBACK_MOST_CHARS = 1000
+FEEDBACK_PER_CHILD = 20
+FEEDBACK_NO_ARABIC = ("Write your feedback in words without Arabic script: every verse is shown from its named source, "
+                      "never typed, so nothing was kept.")
+FEEDBACK_NO_SCORE = ("A teacher's feedback is words, never a score, a mark out of a number or a percentage, so nothing "
+                     "was kept.")
+FEEDBACK_FULL = (f"This numbered child already has {FEEDBACK_PER_CHILD} pieces of your feedback; remove them to write "
+                 f"more. Nothing was kept.")
+FEEDBACK_KEPT = ("Your written feedback is kept for you and this numbered child only, in your own children's record "
+                 "(children_practice/ in the data folder, named by a digest of your account), until you remove it. "
+                 "Nobody else reads it. It is never a score, and nothing about how the child recited is kept (R7: "
+                 "nothing is kept as a measure of the child). Write no name, age or school: the child is your "
+                 "numbered child only (R6).")
+NO_SUCH_RULE = "No rule a scholar has approved has that key, so nothing was kept."
+import re as _re1814                                              # noqa: E402
+
+#  review 1 of M36 (2026-11-30) - probed: "seven out of ten", "70\uff05" (a full-width percent), "8\u204410" (a fraction
+#  slash), "80 per cent" and "rated 4 stars" were each kept as feedback. The text is now NFKC-folded before it is read
+#  (a full-width form reads as its plain one), a number may be written as a word, and a rating's shape is refused too.
+#  "mark" stays allowed (decision 10: tajwid talk needs it; no answer's key carries it)
+_NUM1814 = (r"(?:\d+(?:\.\d+)?|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|"
+            r"thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)")
+_SCORE_SHAPE = _re1814.compile(
+    rf"\b{_NUM1814}\s*(?:[/\u2044\u2215]|out\s+of)\s*{_NUM1814}\b|\b{_NUM1814}\s*(?:%|per\s*cent\b)"
+    rf"|\b(?:score|grade|rated|rating)|\b{_NUM1814}\s+stars?\b", _re1814.I)
+
+
+#  review 2 of M36 (2026-11-30) - probed: a count of mistakes ("you made 3 mistakes", "two errors"), a rank ("ranked
+#  first", "1st place", "top of the class"), a mark as a score ("full marks"), a letter grade ("A+"), stars as glyphs,
+#  an award ("a gold star", "a trophy"), a streak ("five days in a row") and a comparison with another child ("better
+#  than child 2", "the best in the circle") were each kept as feedback, against R2 and R4 and the brief ("no answer
+#  carries a score, mark, rank or count of mistakes"). Each shape is refused now. Still allowed on purpose: "mark"
+#  alone (decision 10), "ten points" (tajwid's points of articulation), "4 of 5" (a verse's place), and the child's
+#  own past ("better than last week": R4 allows a child's own past)
+_MEASURE_SHAPE = _re1814.compile(
+    rf"\b{_NUM1814}\s+(?:\w+\s+)?(?:mistakes?|errors?|slips?|faults?)\b|\b(?:mistakes?|errors?)\s*[:=]\s*{_NUM1814}\b"
+    rf"|\brank(?:ed|ing|s)?\b|\b(?:\d+\s*(?:st|nd|rd|th)|first|second|third|last)\s+place\b(?!\s+(?:of|to|for|where))"
+    rf"|\btop\s+of\s+(?:the|our|your|their|my)\b|\bbest\s+in\s+(?:the|our|your|this|my)\s+(?:circle|class|group)\b"
+    rf"|\bthan\s+(?:child|number|no\.?|#)\s*{_NUM1814}\b|\b(?:full|top|high|low|bonus|extra)\s+marks?\b|\b{_NUM1814}\s+marks?\b"
+    rf"|\bgold\s+stars?\b|\b(?:troph(?:y|ies)|medals?|badges?|prizes?|awards?)\b|\bstreaks?\b"
+    rf"|\b(?:days|weeks|times|sessions)\s+in\s+a\s+row\b|[\u2605\u2606\u2b50\u272a-\u2730\U0001f31f\U0001f3c5-\U0001f3c6\U0001f947-\U0001f949]",
+    _re1814.I)
+_LETTER_GRADE = _re1814.compile(r"(?<![\w+*-])[A-F][+*-](?![\w+*-])")
+
+
+def _score_shaped(text: str) -> bool:
+    folded = _ud1814.normalize("NFKC", text)
+    return any(rx.search(s) for rx in (_SCORE_SHAPE, _MEASURE_SHAPE, _LETTER_GRADE) for s in (text, folded))
+
+
+#  review 2 of M36 - R6: no child's name, age or school is recorded. A teacher's free words could carry them; an age
+#  ("aged 7", "a 6 year old"), a school ("... Primary School", "academy") or a school year ("Year 3") is refused. A
+#  name cannot be told from other words, so the screen and the kept sentence say to write none (FEEDBACK_KEPT)
+FEEDBACK_NO_CHILD = ("Feedback names nothing of the child: no name, age, school or school year (R6: no child's name, "
+                     "age or school is recorded), so nothing was kept.")
+_CHILD_FACT = _re1814.compile(
+    rf"\baged?\s+{_NUM1814}\b|\b{_NUM1814}[\s-]*(?:years?|yrs?)[\s-]*old\b|\b(?:school|academy)\b"
+    rf"|\byear\s+{_NUM1814}\b", _re1814.I)
+
+
+def _names_the_child(text: str) -> bool:
+    return bool(_CHILD_FACT.search(text) or _CHILD_FACT.search(_ud1814.normalize("NFKC", text)))
+
+
+class CompanionFeedbackRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+    text: str
+    rule: str | None = None
+
+
+def example_said(example) -> dict:
+    """A rule's example as it may be said: its address, only where a current register row names this use; otherwise
+    not available, with the reason and nothing else."""
+    from agentic_core.religious_domain import passages as _pa
+    if isinstance(example, dict):
+        row = (_pa.register_rows() or {}).get(str(example.get("register_row") or ""))
+        if (isinstance(row, dict) and row.get("status") == "current"
+                and EXAMPLE_USE in (row.get("permits_uses") or [])):
+            return {"available": True, "register_row": str(example["register_row"]),
+                    "address": str(example.get("address") or "")}
+    return {"available": False, "said": EXAMPLE_NOT_AVAILABLE}
+
+
+def approved_rules() -> tuple:
+    """(the rules a roster scholar approved, each in its exact approved text, oldest approval first; how many are not
+    shown). A rule is shown only when its record is approved, by a reviewer, its body hash is its body's, and its body
+    is the text its fields make (so what is shown is what was approved). Review 1 of M36: and only when the decision
+    was entered at /decide (scholar_review.TAJWID_FOOTINGS), never one recorded by decide() called from code."""
+    from agentic_core.api import scholar_review as _sr
+    recs = _sr._load(_sr._review_path())
+    shown, waiting = [], 0
+    for k, r in recs.items():
+        if not str(k).startswith(_sr.TAJWID_PREFIX):
+            continue
+        fields = _sr.tajwid_fields(r)
+        if (r.get("state") == _sr.APPROVED and r.get("reviewer_id") and fields
+                and r.get("attestation") in _sr.TAJWID_FOOTINGS          # review 1: only /decide's footings
+                and r.get("seen_hash") == r.get("body_hash")             # review 2: the approval saw this text
+                and r.get("body_hash") == _sr.body_hash(r.get("body") or "")
+                and r.get("body") == _sr.tajwid_rule_body(fields["name"], fields["text"], fields.get("example"))):
+            shown.append({"content_key": r["content_key"], "name": fields["name"], "text": fields["text"],
+                          "transmission": _sr.TAJWID_TRANSMISSION, "approved_by": r["reviewer_id"],
+                          "approved_at": r["reviewed_at"], "example": example_said(fields.get("example"))})
+        else:
+            waiting += 1
+    return sorted(shown, key=lambda x: str(x["approved_at"] or "")), waiting
+
+
+def _companion_view(slot: str, rec: dict) -> dict:
+    rules, waiting = approved_rules()
+    tool = _tool(COMPANION)
+    return {"child": int(slot), "rules": rules, "not_shown": waiting,
+            "not_shown_basis": ("a rule no scholar on the roster has approved in its exact text is not shown, and "
+                                "nothing is put in its place"),
+            "feedback": list((rec.get("feedback") or {}).get(slot) or []), "feedback_basis": FEEDBACK_KEPT,
+            "recorder_said": tool["wording"][1],
+            "screen": {"tool": tool["id"], "name": tool["name"], "wording": list(tool["wording"]), **_said(tool)},
+            "received": False,
+            "received_basis": ("no route here takes a recording: what is recorded stays on this device and is gone when "
+                               "it is discarded or the page is closed"),
+            "judged": False, "judged_basis": "nothing here listens to, assesses or corrects a recitation"}
+
+
+@router.get("/companion/{child}", dependencies=[Depends(_companion_held)])
+async def children_companion(child: int, user: dict | None = Depends(get_current_user)):
+    """The companion: the approved rules, each with its example as it may be said, and your feedback for this child."""
+    adult, slot = _adult(user if isinstance(user, dict) else None), _child(child)
+    return _companion_view(slot, _load(_record_path(adult)))
+
+
+@router.post("/companion/{child}/feedback", dependencies=[Depends(_companion_held)])
+async def children_companion_feedback(child: int, req: CompanionFeedbackRequest,
+                                      user: dict | None = Depends(get_current_user)):
+    """A signed-in teacher's written feedback for one of their numbered children, kept for that teacher only."""
+    adult, slot = _adult(user if isinstance(user, dict) else None), _child(child)
+    text = " ".join(str(req.text).split())
+    if not text or len(text) > FEEDBACK_MOST_CHARS:
+        raise HTTPException(status_code=422, detail=(f"Feedback is written by the teacher, 1 to {FEEDBACK_MOST_CHARS} "
+                                                     f"characters; nothing was kept."))
+    _no_arabic(text, FEEDBACK_NO_ARABIC)
+    if _score_shaped(text):
+        raise HTTPException(status_code=422, detail=FEEDBACK_NO_SCORE)
+    if _names_the_child(text):
+        raise HTTPException(status_code=422, detail=FEEDBACK_NO_CHILD)       # review 2 of M36 (R6)
+    if req.rule is not None and req.rule not in {r["content_key"] for r in approved_rules()[0]}:
+        raise HTTPException(status_code=422, detail=NO_SUCH_RULE)
+    _may_keep(user, adult, "the feedback you write for this child")
+    path = _record_path(adult)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with store_lock(path):
+        rec = _load(path)
+        mine = rec.setdefault("feedback", {}).setdefault(slot, [])
+        if len(mine) >= FEEDBACK_PER_CHILD:
+            raise HTTPException(status_code=409, detail=FEEDBACK_FULL)
+        mine.append({"text": text, "rule": req.rule, "on": _today().isoformat()})
+        atomic_write_json(path, rec)
+    return _companion_view(slot, rec)
+
+
+@router.delete("/companion/{child}/feedback", dependencies=[Depends(_companion_held)])
+async def children_companion_feedback_remove(child: int, user: dict | None = Depends(get_current_user)):
+    """The teacher removes their feedback for this child. Nothing of it is kept afterwards."""
+    adult, slot = _adult(user if isinstance(user, dict) else None), _child(child)
+    path = _record_path(adult)
+    removed = 0
+    if path.exists():
+        with store_lock(path):
+            rec = _load(path)
+            removed = len((rec.get("feedback") or {}).pop(slot, None) or [])
+            atomic_write_json(path, rec)
+    return {"child": int(slot), "removed": removed,
+            "basis": (f"removed the {removed} piece(s) of feedback for this child; nothing of them is kept" if removed
+                      else "there was no feedback for this child to remove")}
+
+
+def export_of(user) -> dict:
+    """Review 1 of M36 (2026-11-30) - the signed-in adult's own children's record whole, for their export (GET
+    /api/v1/qep/learner/{uid}/export): each numbered child's practice, the teacher's written feedback, the children's
+    circle and the portions noted for it. Read whatever the gate says now: what was kept is the adult's."""
+    from agentic_core.config import StoreUnavailable as _SU1814
+    if not (isinstance(user, dict) and user.get("username")):
+        return {"record": None, "basis": "no one is signed in, so no children's record is anyone's"}
+    path = _record_path(str(user["username"]))
+    if not path.exists():
+        return {"record": None, "basis": "you keep no children's record"}
+    try:
+        return {"record": _load(path), "basis": ("the whole children's record you keep: your numbered children's "
+                                                  "practice, your written feedback, your children's circle")}
+    except _SU1814:
+        return {"record": None, "unreadable": True,
+                "basis": "your children's record cannot be read whole now, so it is not handed out in part"}
+
+
+def delete_own(user) -> list:
+    """Review 2 of M36 (2026-11-30) - the learner's own delete (DELETE /api/v1/qep/learner/{uid}) removes the children's
+    record the signed-in adult keeps, as their export carries it (probed: the export carried it, and the delete left
+    it, though withdrawing the opt-in points the adult to that delete). Says what it removed; nothing of anyone else's."""
+    if not (isinstance(user, dict) and user.get("username")):
+        return []
+    path = _record_path(str(user["username"]))
+    if not path.exists():
+        return []
+    with store_lock(path):
+        if not path.exists():
+            return []
+        path.unlink()
+    return ["children's record (your numbered children's practice, your written feedback, your children's circle)"]

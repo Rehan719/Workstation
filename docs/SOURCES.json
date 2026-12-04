@@ -71,8 +71,8 @@
    "status": "current",
    "page": "https://www.rcp.ac.uk/resources/national-early-warning-score-news-2/",
    "read_on": "2026-11-19",
-   "read_by": "rounds W676 and W678, in a browser; the charts by round W1122, fetched as PDFs at the college's page",
-   "says": "Active, dated 19 December 2017: six physiological parameters, aggregated, with 2 added for supplemental oxygen. THE CHARTS READ 2026-11-19 (W1122): Chart 1 (the scoring system), Chart 2 (thresholds and triggers) and Chart 4 (clinical response to the trigger thresholds), as the college publishes them; every band and threshold agentic_core/care/scoring.py applies matches them. REUSE TERMS READ 2026-10-12: no copyright restriction on NEWS2 provided the stated acknowledgement is given, the material is not modified or amended in any way, and the charts are reproduced in colour."
+   "read_by": "rounds W676 and W678, in a browser; the charts by round W1122, fetched as PDFs at the college's page; the reuse terms again by round W1732 (lane E, the Owner's local session), the college's own page read in a browser on 2026-11-29 at about 03:34 UTC (read_on stays the charts' read)",
+   "says": "Active, dated 19 December 2017: six physiological parameters, aggregated, with 2 added for supplemental oxygen. THE CHARTS READ 2026-11-19 (W1122): Chart 1 (the scoring system), Chart 2 (thresholds and triggers) and Chart 4 (clinical response to the trigger thresholds), as the college publishes them; every band and threshold agentic_core/care/scoring.py applies matches them. REUSE TERMS READ 2026-10-12 and again on 2026-11-29 (W1732), the page saying the same both days: no copyright restriction on NEWS2 provided the stated acknowledgement is given, the material is not modified or amended in any way, and the charts are reproduced in colour. Read on 2026-11-29 and not recorded before: the page also asks that the high-quality charts it links be used, not the low-quality versions in the report, and that translated material carry the college's stated disclaimer."
   },
   {
    "id": "gov-national-curriculum",
@@ -553,16 +553,22 @@
    "page": "https://tanzil.net/docs/text_license",
    "read_on": "2026-10-12",
    "read_by": "round W683, by the delivery assistant through a fetch that summarises the page",
-   "says": "Creative Commons Attribution 3.0 with added conditions: verbatim copies only - changing the text is not allowed; credit the Tanzil Project and link to tanzil.net; keep the copyright notice in copies and derived files. Bundling in an application is allowed on those conditions. The page does not mention commercial use.",
-   "not_read": "the page's exact wording character for character; the Tanzil translations page's separate terms",
+   "says": "Creative Commons Attribution 3.0 with added conditions: verbatim copies only - changing the text is not allowed; credit the Tanzil Project and link to tanzil.net; keep the copyright notice in copies and derived files. Bundling in an application is allowed on those conditions. The page does not mention commercial use. READ AGAIN 2026-11-28 (the Owner's local session, word for word): the notice reads, line by line, 'Tanzil Quran Text', 'Copyright (C) 2007-2021 Tanzil Project', 'License: Creative Commons Attribution 3.0'; its TERMS OF USE: verbatim copies only ('CHANGING IT IS NOT ALLOWED'); the source (Tanzil Project) clearly indicated, with a link to tanzil.net; the notice included in all verbatim copies, and reproduced appropriately in files derived from or containing a substantial portion of the text.",
+   "not_read": "the Tanzil translations page's separate terms",
    "used_by": [
-    "agentic_core/religious_domain/api.py"
+    "agentic_core/religious_domain/api.py",
+    "agentic_core/ai/quran_arabic_gate.py"
    ],
    "hosts": [],
    "permits": [
     "show the text verbatim, unchanged, crediting the Tanzil Project with a link to tanzil.net and keeping its copyright notice",
     "bundle verbatim copies in an application on those conditions"
-   ]
+   ],
+   "notice": "Tanzil Quran Text\nCopyright (C) 2007-2021 Tanzil Project\nLicense: Creative Commons Attribution 3.0",
+   "notice_read_on": "2026-11-28",
+   "notice_read_by": "the Owner's local session, in a browser, 28 Nov 2026 23:34-23:41 UTC, word for word (entered by W1730, merged round M06)",
+   "use_w1956": "the byte check and the renderer (W1956): an AI's Arabic quote is shown only as this text's own bytes for the words it cites, read from the one file dataset_pins names by its sha256 (the same pins as scripts/quran_content_scan.py's DATASET_PINS, under docs/, knowledge/ or agentic_core/, which the image copies), verbatim and with this notice; no file is pinned yet, so every quote is withheld",
+   "dataset_pins": {}
   },
   {
    "id": "quran-foundation-developer-terms",
@@ -613,6 +619,44 @@
     "found": "two saved answers of the foundation's public v4 API: _archive/ingest/sources/Religion/QuranEducation/quran_text/surah_1_verses_page_1.json (verses with verse_key, juz_number, page_number and words) and surah_1_metadata.json beside it (a chapter's metadata), with fetch_quran_api.py, the fetcher that wrote such answers to disk. No audio file, font or Mushaf image is tracked. Content addresses only in the listed modules. Arabic-script runs with vowel or Quranic marks in 38 tracked files, none of them a saved answer of the foundation's (registered by title for a reader to classify)",
     "taken_out": "the two saved answers and the fetcher, by literal path (w1722_apply.py); the working tree no longer holds them",
     "history": "searched, bounded: git log --all -S for five markers (\"verse_key\", \"text_uthmani\", \"audio_file\", \"chapter_recitations\", \"juz_number\"), paths and commits only, nothing printed. History KEEPS the two saved answers: they are in commit a27f491b (W555), which is the working copy's shallow boundary, so earlier history was not searched here. No history is rewritten (the Owner's ruling of 14 Oct); copies made while the repository was public cannot be recalled"
+   },
+   "packet_checked": {
+    "on": "2026-11-29",
+    "by": "round W1729 (merged round M14), FU-1909",
+    "what": "each requirement of the developer privacy packet the Owner read whole on 2026-11-22 (this row's read_by), set against what this tree publishes and does; the live site was not read (it serves the tree as of its last deploy), and this is a record of the check, not a claim of compliance or of legal sufficiency",
+    "requirements": [
+     {
+      "requirement": "a public Privacy Policy",
+      "state": "not met",
+      "basis": "the platform publishes no Privacy Policy of its own: no page or document of the tree is one. Its words are the solicitor's and the Owner's (FU-1817); this round drafts none"
+     },
+     {
+      "requirement": "public Terms of Use",
+      "state": "not met",
+      "basis": "the platform publishes no Terms of Use of its own; as for the Privacy Policy, they are FU-1817's"
+     },
+     {
+      "requirement": "a separate opt-in for religious data",
+      "state": "met for the platform's own records",
+      "basis": "W1729: with sign-in on, every Quran platform route that keeps something about a signed-in person (the trouble-spot cards, a review and its points, a portion, the practice facts) refuses and keeps nothing until that person's dated opt-in to the drafted wording stands (agentic_core/religious_domain/consent.py; the wording in docs/business/QEP_RELIGIOUS_DATA_OPT_IN_DRAFT.md, held for the Owner and the solicitor; no opt-in can be given until the Owner approves it, except by the Owner's own review accounts, hold H08). The server sends the publisher nothing about a person: its calls carry the platform's own credentials and a chapter and reciter number. The listening path is not free of personal data: when a person presses play, the browser fetches the recitation from the address the publisher returned, so the publisher's audio service sees the device's network address; the player and the opt-in wording say so before play (W1746, docs/PRIVACY_FACTS.json)"
+     },
+     {
+      "requirement": "token revocation",
+      "state": "not applicable",
+      "basis": "no person's token of the publisher's is held: no person signs in with the publisher. The server holds one access token of its own (the client-credentials grant), in process memory only, never on disk or in an answer, and drops it when the publisher refuses it (quran_foundation.py)"
+     },
+     {
+      "requirement": "deletion within 30 days, and within 90 days for backups",
+      "state": "met as the tree sets it",
+      "basis": "the learner's delete (DELETE /api/v1/qep/learner/{uid}, W852) removes the memorisation and award record at once, with any copy a corrupt read set aside; the deployment guide keeps a daily snapshot of the data disk for 14 days (docs/DEPLOYMENT.md step 5), inside 90. The dated opt-in record (the account's key, the dates and the wording's fingerprint) is kept after a delete until the solicitor advises (W1729's question 4). Whether the live machine's snapshot schedule is the guide's is not assessable from the tree"
+     },
+     {
+      "requirement": "a breach reported within 24 hours",
+      "state": "not met",
+      "basis": "docs/PRIVACY_EXPOSURE_RUNBOOK.md names no report to the publisher, or anyone, within 24 hours; a runbook step is the Owner's and the solicitor's to word"
+     }
+    ],
+    "production_order": "the Owner's order of 2026-11-22 is built into the listening path: QURAN_FOUNDATION_ENV set to production is used only once the Owner's dated sign-off of the Privacy Policy and Terms exists (python -m agentic_core.owner_records qep-privacy-terms-signoff release); applying to the publisher for production stays the Owner's act"
    }
   },
   {
@@ -625,14 +669,17 @@
    "nation": [
     "any"
    ],
-   "status": "named_not_read",
-   "says": "NOT READ. No page about the work has been read for this row: neither a library catalogue's record of its first publication nor a record of the translator's death. What the route serves rests on the platform's own reading (licence_basis), stated as the platform's and not as a page's. The text served is fetched for each request from the alquran.cloud edition named en.pickthall (row alquran-cloud-terms), never composed.",
-   "not_read": "a library catalogue's record of the work's first publication (the platform's reading gives 1930) and a record of the translator's death (the platform's reading gives 1936). W1722 (2026-11-28) could not read either: the session's network reaches no library catalogue (each refused at the network's proxy). What would change that: a session whose network allows a library catalogue, or the Owner's local session, reads both, enters page, read_on and read_by here and sets the status to current; FU-1889 closes then",
+   "status": "current",
+   "says": "Jisc Library Hub Discover holds 'The meaning of the glorious Koran : an explanatory translation', London : A.A. Knopf, 1930 (also Allen & Unwin, 1930), its translator's author heading giving 1875-1936; it holds nothing earlier than 1930. The text served is fetched for each request from the alquran.cloud edition named en.pickthall (row alquran-cloud-terms), never composed.",
+   "not_read": "any later edition's notes or introduction, which the route does not serve",
    "first_published": 1930,
-   "licence_basis": "public domain, as the platform reads it and not as any page read for this row says: the translator died in 1936, so the work left copyright in life-plus-70 countries at the end of 2006, and a work first published in the United States in 1930 entered the public domain there on 1 January 2026. Neither date has been read at a page (this row is named_not_read). This is not legal advice, and it covers the verse text only - not any later edition's notes.",
+   "licence_basis": "public domain in the UK and in the US, stated as these facts and their source: the work was first published in 1930, and its translator lived 1875-1936 (Jisc Library Hub Discover, read 2026-11-28). In the UK the term runs for the author's life and 70 years, which ended on 31 December 2006; in the US a work published in 1930 has a term of 95 years, which ended on 31 December 2025. No legal claim is made beyond these facts; this is not legal advice, and it covers the verse text only - not any later edition's notes.",
    "used_by": [
     "agentic_core/religious_domain/api.py"
-   ]
+   ],
+   "page": "https://discover.libraryhub.jisc.ac.uk/",
+   "read_on": "2026-11-28",
+   "read_by": "the Owner's local session, at Jisc Library Hub Discover, 28 Nov 2026 (entered by W1730, merged round M06; W1722 built the row and the route's reading of it)"
   },
   {
    "id": "alquran-cloud-terms",
@@ -647,8 +694,8 @@
    "page": "https://alquran.cloud/terms-and-conditions",
    "read_on": "2026-10-12",
    "read_by": "one research reader through a fetch that summarises the page; NOT re-read",
-   "says": "Shown as last updated 14 June 2026. No key; a soft limit per address; caching encouraged. Credit Tanzil and Quran Academy, and name translators. Recitations are described as free for non-commercial redistribution. The reader's summary was inconsistent on commercial use.",
-   "not_read": "the page itself by a second reader - re-read before any audio from this source is used; and which mushaf layout its page and juz metadata follow (W1236: the Owner ruled on 2026-11-22 that alquran.cloud is accepted as the layout source only if its terms and metadata, re-read, state the 604-page Madinah layout)",
+   "says": "Shown as last updated 14 June 2026. No key; a soft limit per address; caching encouraged. Credit Tanzil and Quran Academy, and name translators. Recitations are described as free for non-commercial redistribution. The reader's summary was inconsistent on commercial use. READ AGAIN 2026-11-28 (the Owner's local session): the terms, shown as last updated 13 November 2026, say the text may be used, stored and shown freely, kept exactly as it is, not mixed so as to be mistaken for the Quran, and credited to its source; translations remain their translators' copyright, each credited by name. Its metadata counts 604 pages, 30 juz, 240 hizb quarters, 7 manzils, 556 rukus, 15 sajdas, 114 surahs and 6236 ayahs; the layout the pages follow is NOT STATED in its spec, mushaf, juz, credits or terms pages. The measured page starts (1:1, 2:1, 2:6, 2:142, 2:253, 3:1, 78:1 and 112:1, and every juz starting a page) match the 604-page Madinah layout: an inference by measurement, not the source's statement.",
+   "not_read": "the page itself by a second reader - re-read before any audio from this source is used; and a statement of which mushaf layout its page and juz metadata follow: read for on 2026-11-28 and NOT STATED anywhere the source publishes (W1236: the Owner ruled on 2026-11-22 that alquran.cloud is accepted as the layout source only if its terms and metadata state the 604-page Madinah layout; they do not, so it is not accepted, and its pages match that layout by measurement only)",
    "used_by": [
     "agentic_core/religious_domain/api.py"
    ],
@@ -659,7 +706,10 @@
     "fetch the text and its editions without a key, within a soft limit per address",
     "keep a copy of what was fetched (caching is encouraged)",
     "on condition of crediting Tanzil and Quran Academy and naming the translators"
-   ]
+   ],
+   "layout": "layout not stated by the source; matches the 604-page Madinah layout by measurement",
+   "layout_read_on": "2026-11-28",
+   "layout_read_by": "the Owner's local session, in a browser, 28 Nov 2026 23:34-23:41 UTC, word for word (entered by W1730, merged round M06)"
   },
   {
    "id": "tarteel-recordings-help",
@@ -1216,7 +1266,10 @@
    "not_read": "the licence text itself; the application form; the nine principles an application is assessed against",
    "used_by": [
     "agentic_core/legal/judgment.py"
-   ]
+   ],
+   "address_shape": "https://caselaw.nationalarchives.gov.uk/{court}/{year}/{number} (for example /uksc/2023/1), with data.xml, data.pdf and press-summary beside it",
+   "address_shape_read_on": "2026-11-28",
+   "address_shape_read_by": "the Owner's local session, in a browser, 28 Nov 2026 23:34-23:41 UTC, word for word (entered by W1730, merged round M06)"
   },
   {
    "id": "legislation-gov-uk-reuse",
@@ -2235,11 +2288,62 @@
    "read_on": "2026-11-28",
    "read_by": "round W1807 (merged round M09), the page's GOV.UK content record read whole (www.gov.uk/api/content/help/terms-conditions), not through a summary",
    "says": "GOV.UK's content record gives it as last publicly updated 3 September 2024. Under 'Using GOV.UK content': 'Most content on GOV.UK is subject to Crown copyright protection and is published under the Open Government Licence ( OGL ), which also sets out which content is exempt.' 'If any content is not subject to Crown copyright protection or published under the OGL , we’ll usually credit the author or copyright holder.' 'You can reproduce content published on GOV.UK under the OGL as long as you follow the licence’s conditions.'",
-   "licence_says": "GOV.UK's terms say most content on GOV.UK is subject to Crown copyright protection and is published under the Open Government Licence, which also sets out which content is exempt, and that content not under Crown copyright or the OGL is usually credited to its author or copyright holder; the licence's own conditions were not read by this platform",
-   "not_read": "the Open Government Licence's own text and its conditions, at The National Archives' site, whose host the session's network refused on 2026-11-28; what would change that: a session whose network allows it, or the Owner's local session, reads it and records it here",
+   "licence_says": "GOV.UK's terms say most content on GOV.UK is subject to Crown copyright protection and is published under the Open Government Licence, which also sets out which content is exempt. The Open Government Licence v3.0, READ on 2026-11-28: worldwide, royalty-free, perpetual and non-exclusive; the information may be copied, published, adapted and exploited commercially; the source is acknowledged with the provider's attribution statement or, where none is given, 'Contains public sector information licensed under the Open Government Licence v3.0.', with a link to the licence where possible; it does not cover personal data, logos and the like, and nothing may suggest official status",
+   "not_read": "the licence's list of exemptions beyond those named here, and any provider's own attribution statement for a page this platform shows",
    "used_by": [
     "agentic_core/legal/guidance.py"
-   ]
+   ],
+   "licence_page": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+   "licence_read_on": "2026-11-28",
+   "licence_read_by": "the Owner's local session, in a browser, 28 Nov 2026 23:34-23:41 UTC, word for word (entered by W1730, merged round M06)"
+  },
+  {
+   "id": "nhs-when-to-call-999",
+   "names": [
+    "When to call 999 (the NHS website)"
+   ],
+   "kind": "official guidance",
+   "nation": [
+    "England"
+   ],
+   "status": "current",
+   "page": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/",
+   "read_on": "2026-11-29",
+   "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+   "says": "The page gives 'Page last reviewed: 3 February 2023' and 'Next review due: 3 February 2026', a date that has passed. '999 is for life-threatening emergencies like serious road traffic accidents, strokes and heart attacks.' Under how to help the ambulance crew: 'call 999 again if the person's condition changes'. Its footer gives Crown copyright and names no licence.",
+   "not_read": "the health service's pages for Wales, Scotland and Northern Ireland"
+  },
+  {
+   "id": "nhs-urgent-help-mental-health",
+   "names": [
+    "Where to get urgent help for mental health (the NHS website)"
+   ],
+   "kind": "official guidance",
+   "nation": [
+    "England"
+   ],
+   "status": "current",
+   "page": "https://www.nhs.uk/nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health/",
+   "read_on": "2026-11-29",
+   "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+   "says": "The page gives 'Page last reviewed: 23 October 2026' and 'Next review due: 23 October 2029'. 'If you need help for a mental health crisis or emergency, you should get immediate expert advice and assessment.' Under 'Immediate action required': 'Call 999 or go to A&E now if:', 'someone's life is at risk – for example, they have seriously injured themselves or taken an overdose'. Under 'Urgent advice': 'Get help from 111 online or call 111 and select the mental health option.' Its footer gives Crown copyright and names no licence.",
+   "not_read": "the health service's pages for Wales, Scotland and Northern Ireland"
+  },
+  {
+   "id": "nhs-when-to-use-111",
+   "names": [
+    "When to use NHS 111 online or call 111 (the NHS website)"
+   ],
+   "kind": "official guidance",
+   "nation": [
+    "England"
+   ],
+   "status": "current",
+   "page": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-use-111/",
+   "read_on": "2026-11-29",
+   "read_by": "round W1816, its page read whole at the NHS website on 2026-11-29 (the page's own text, not a summary); the health service's pages for Wales, Scotland and Northern Ireland were not read",
+   "says": "The page gives 'Page last reviewed: 14 November 2022' and 'Next review due: 14 November 2025', a date that has passed. 'NHS 111 can help if you think you need medical help right now.' Its footer gives Crown copyright and names no licence.",
+   "not_read": "the health service's pages for Wales, Scotland and Northern Ireland"
   },
   {
    "id": "open-justice-licence",
@@ -2251,12 +2355,15 @@
     "England",
     "Wales"
    ],
-   "status": "named_not_read",
-   "says": "NOT READ. The licence's own text has not been read. What a quoted judgment says of its licence is the service's permission page as row tna-find-case-law-permission records it (read 2026-10-13 through a fetch that summarises the page).",
-   "not_read": "the licence's text, its conditions and its attribution statement. W1807 (2026-11-28) could not read it: the service's host is refused by the session's network. What would change that: a session whose network allows the host, or the Owner's local session, reads it and enters page, read_on and read_by here",
+   "status": "current",
+   "says": "The Open Justice Licence v2.0, READ: worldwide, royalty-free and non-exclusive (not perpetual); the information may be copied, published, distributed and exploited commercially (adapting is not named); the current version is used, and a document no longer published, or replaced, is removed; hearings data is kept for at most two years; judicial restrictions on personal data are complied with; the attribution is 'Contains information licensed under the Open Justice - Licence v2.0.'; nothing suggests official status, misleads or misrepresents, and the dignity of the courts is regarded. EXCLUDED: 'computational analysis of the Information (including indexing by search engines)' needs a separate licence. Governed by the laws of England and Wales.",
+   "not_read": "whether the judgment route's strict check (one requested judgment's text compared with itself as fetched, with no index, search or bulk processing) is computational analysis under the exclusion: a question for the solicitor (docs/business/FORMATION_WORKPACK.md, question 11); the route stays as built meanwhile",
    "used_by": [
     "agentic_core/legal/judgment.py"
-   ]
+   ],
+   "page": "https://www.nationalarchives.gov.uk/doc/open-justice-licence/version/2/",
+   "read_on": "2026-11-28",
+   "read_by": "the Owner's local session, in a browser, 28 Nov 2026 23:34-23:41 UTC, word for word (entered by W1730, merged round M06); the licence's own address redirects to version 2"
   },
   {
    "id": "gov-student-finance",
@@ -2372,6 +2479,280 @@
    "status": "named_not_read",
    "says": "NOT READ. Education lists the framework 'Understanding by Design (UbD)' by name only (P5.12 clause 4); its publisher's page has not been read, so no page or date is given for it.",
    "not_read": "its publisher's pages could not be read from this session: the host is refused by the session's network (W1720, 2026-11-28). What would change that: a session whose network allows the host, or the Owner's local session, reads the publisher's page for the framework and enters page, read_on and read_by here, and sets the row current"
+  },
+  {
+   "id": "price-page-lovable",
+   "names": [
+    "Lovable"
+   ],
+   "kind": "a competitor's pricing page (the pricing evidence, section 36)",
+   "nation": [
+    "as served to the reading session"
+   ],
+   "status": "current",
+   "page": "https://lovable.dev/pricing",
+   "read_on": "2026-11-30",
+   "read_by": "round W1780, the publisher's own pricing page fetched whole on 2026-11-30 from the cloud session and its visible text read, not through a summary",
+   "says": "As the page states it, in US dollars, with a Monthly / Yearly toggle (yearly: '2 months free'): Free $0; Pro $25 / month (100 monthly credits); Business $50 / month (100 monthly credits); Enterprise by demo. The page does not say whether tax is included.",
+   "not_read": "the price as served in another country (a page may show another currency or figure by where it is read); the plan's terms, limits and allowances beyond its name and price; any sale code or offer beyond what is recorded here"
+  },
+  {
+   "id": "price-page-bolt",
+   "names": [
+    "Bolt"
+   ],
+   "kind": "a competitor's pricing page (the pricing evidence, section 36)",
+   "nation": [
+    "as served to the reading session"
+   ],
+   "status": "current",
+   "page": "https://bolt.new/pricing",
+   "read_on": "2026-11-30",
+   "read_by": "round W1780, the publisher's own pricing page fetched whole on 2026-11-30 from the cloud session and its visible text read, not through a summary",
+   "says": "As the page states it, in US dollars ('Save up to 28 % with yearly billing'): Free $0 /month; Pro $25 /month, billed monthly; Teams $30 /month per member, billed monthly. The page does not say whether tax is included.",
+   "not_read": "the price as served in another country (a page may show another currency or figure by where it is read); the plan's terms, limits and allowances beyond its name and price; any sale code or offer beyond what is recorded here"
+  },
+  {
+   "id": "price-page-replit",
+   "names": [
+    "Replit"
+   ],
+   "kind": "a competitor's pricing page (the pricing evidence, section 36)",
+   "nation": [
+    "as served to the reading session"
+   ],
+   "status": "current",
+   "page": "https://replit.com/pricing",
+   "read_on": "2026-11-30",
+   "read_by": "round W1780, the publisher's own pricing page fetched whole on 2026-11-30 from the cloud session and its visible text read, not through a summary",
+   "says": "As the page states it, in US dollars, with a Monthly / Yearly toggle ('Up to 10% off'): Core $20 shown beside '$18 / month, billed annually'; Pro $100 shown beside '$90 / month, billed annually'; Enterprise custom. The page says 'Prices are subject to tax depending on your location.'",
+   "not_read": "the price as served in another country (a page may show another currency or figure by where it is read); the plan's terms, limits and allowances beyond its name and price; any sale code or offer beyond what is recorded here"
+  },
+  {
+   "id": "price-page-base44",
+   "names": [
+    "Base44"
+   ],
+   "kind": "a competitor's pricing page (the pricing evidence, section 36)",
+   "nation": [
+    "as served to the reading session"
+   ],
+   "status": "current",
+   "page": "https://base44.com/pricing",
+   "read_on": "2026-11-30",
+   "read_by": "round W1780, the publisher's own pricing page fetched whole on 2026-11-30 from the cloud session and its visible text read, not through a summary",
+   "says": "As the page states it, in US dollars, its yearly view ('SAVE 20%'), each 'Billed annually': Starter $16 /mo; Builder $40 /mo; Pro $80 /mo; Elite $160 /mo; a free plan. A time-limited sale banner with a code was shown; the figures recorded are the plan prices shown, before any code. The page does not say whether tax is included.",
+   "not_read": "the price as served in another country (a page may show another currency or figure by where it is read); the plan's terms, limits and allowances beyond its name and price; any sale code or offer beyond what is recorded here"
+  },
+  {
+   "id": "price-page-liveplan",
+   "names": [
+    "LivePlan"
+   ],
+   "kind": "a competitor's pricing page (the pricing evidence, section 36)",
+   "nation": [
+    "as served to the reading session"
+   ],
+   "status": "current",
+   "page": "https://www.liveplan.com/pricing",
+   "read_on": "2026-11-30",
+   "read_by": "round W1780, the publisher's own pricing page fetched whole on 2026-11-30 from the cloud session and its visible text read, not through a summary",
+   "says": "As the page states it, in US dollars, each 'Paid annually' with '50% off your first year': Standard $15 shown beside $8 /mo; Premium $30 shown beside $15 /mo. The page does not say whether tax is included.",
+   "not_read": "the price as served in another country (a page may show another currency or figure by where it is read); the plan's terms, limits and allowances beyond its name and price; any sale code or offer beyond what is recorded here"
+  },
+  {
+   "id": "price-page-n8n",
+   "names": [
+    "n8n"
+   ],
+   "kind": "a competitor's pricing page (the pricing evidence, section 36)",
+   "nation": [
+    "as served to the reading session"
+   ],
+   "status": "current",
+   "page": "https://n8n.io/pricing/",
+   "read_on": "2026-11-30",
+   "read_by": "round W1780, the publisher's own pricing page fetched whole on 2026-11-30 from the cloud session and its visible text read, not through a summary",
+   "says": "As the page states it, in euros, each 'billed annually': Starter 20€ /mo (2.5K workflow executions); Pro 50€ /mo (10K); Business 667€ /mo (40K); Enterprise by contact. The page does not say whether tax is included.",
+   "not_read": "the price as served in another country (a page may show another currency or figure by where it is read); the plan's terms, limits and allowances beyond its name and price; any sale code or offer beyond what is recorded here"
+  },
+  {
+   "id": "price-page-zapier",
+   "names": [
+    "Zapier"
+   ],
+   "kind": "a competitor's pricing page (the pricing evidence, section 36)",
+   "nation": [
+    "as served to the reading session"
+   ],
+   "status": "current",
+   "page": "https://zapier.com/pricing",
+   "read_on": "2026-11-30",
+   "read_by": "round W1780, the publisher's own pricing page fetched whole on 2026-11-30 from the cloud session and its visible text read, not through a summary",
+   "says": "As the page states it, in US dollars (a currency selector is on the page): Free $0 /month; Professional 'Starting from $19.99 /month'; Team 'Starting from $69 /month'; Enterprise by contact. The page says 'Commit to annual payments for a lower monthly fee' and does not say beside these figures whether they are billed monthly or yearly, or whether tax is included.",
+   "not_read": "the price as served in another country (a page may show another currency or figure by where it is read); the plan's terms, limits and allowances beyond its name and price; any sale code or offer beyond what is recorded here"
+  },
+  {
+   "id": "price-page-shopify-uk",
+   "names": [
+    "Shopify"
+   ],
+   "kind": "a competitor's pricing page (the pricing evidence, section 36)",
+   "nation": [
+    "as served to the reading session"
+   ],
+   "status": "current",
+   "page": "https://www.shopify.com/uk/pricing",
+   "read_on": "2026-11-30",
+   "read_by": "round W1780, the publisher's own pricing page fetched whole on 2026-11-30 from the cloud session and its visible text read, not through a summary",
+   "says": "As the page states it, in pounds (GBP): Basic £25/mo paying monthly or £19/mo paying yearly; Grow £65/mo or £49/mo; Advanced £344/mo or £259/mo; Plus from £1,800/mo; 'Try 3 days free, then £1/month for 3 months'; card rates from 2% + 25p (Basic) to 1.3% + 25p (Plus). The page does not say whether VAT is included.",
+   "not_read": "the price as served in another country (a page may show another currency or figure by where it is read); the plan's terms, limits and allowances beyond its name and price; any sale code or offer beyond what is recorded here"
+  },
+  {
+   "id": "stripe-uk-card-fees",
+   "names": [
+    "Stripe UK card fees"
+   ],
+   "kind": "a payment provider's pricing page (an input to section 36's scenarios)",
+   "nation": [
+    "United Kingdom"
+   ],
+   "status": "current",
+   "page": "https://stripe.com/gb/pricing",
+   "read_on": "2026-11-30",
+   "read_by": "round W1780, the publisher's own pricing page fetched whole on 2026-11-30 from the cloud session and its visible text read, not through a summary",
+   "says": "As the page states it: '1.5% + 20p for standard UK cards', '2.8% + 20p for premium UK cards' and '2.5% + 20p for EU cards'; 'No setup fees, monthly fees, or hidden fees.'",
+   "not_read": "the fees for other methods, disputes, currency conversion and the custom package; whether VAT applies to the fee"
+  },
+  {
+   "id": "provider-model-prices",
+   "names": [
+    "the external model provider's published per-token prices"
+   ],
+   "kind": "a model provider's pricing page (for the usage ceiling, round W1784)",
+   "nation": [
+    "as served to the reading session"
+   ],
+   "status": "current",
+   "page": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "read_on": "2026-11-30",
+   "read_by": "round W1780, the publisher's own pricing page fetched whole on 2026-11-30 from the cloud session and its visible text read, not through a summary",
+   "says": "The page's model pricing table, in US dollars per million tokens (input / output), for the four current models it lists, each named here by the page's own description of it and not by its id: 'For demanding reasoning and long-horizon agentic work' $8 / $40; 'For long-running agentic coding and knowledge work' $4 / $20; 'The best combination of speed and intelligence' $2 / $10; 'For high-volume, latency-sensitive tasks such as classification, extraction, and routing' $0.10 / $0.50 for prompts up to 100,000 tokens and $0.50 / $2.50 for prompts over 100,000 tokens. As the catalogue's classes (this round's reading, for W1784 to rule): small is the high-volume model, medium the speed-and-intelligence model, and large the dearest of the four current models ($8 / $40), the $4 / $20 model lying between medium and large. The page also lists prompt-caching prices, older models (some priced above $8 / $40) and a fast mode priced higher; none of these is classed here.",
+   "not_read": "batch, fast-mode, long-context and regional prices beyond the table's two prompt-size rows; whether tax is added; the prices of any model the catalogue does not name by class"
+  },
+  {
+   "id": "provider-model-prices-verified",
+   "names": [
+    "the external model provider's published per-token prices, as verified"
+   ],
+   "kind": "a model provider's pricing page (for the usage ceiling, round W1784; review 1 of M34)",
+   "nation": [
+    "as served to the reading session"
+   ],
+   "status": "current",
+   "page": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "read_on": "2026-12-04",
+   "read_by": "the API claims check of 2026-12-04, the publisher's own pricing page read live and each figure quoted from it; carried into the catalogue by review 1 of M34",
+   "says": "For the one model whose prices the check confirmed (named here by no id): $4 / $20 per million tokens, input / output, at its standard rate; $8 / $40 in its fast mode; prompt-caching writes at $5 (five minutes) and $8 (an hour) and cache hits at $0.20; the batch interface at half price ($2 / $10). The catalogue's model_prices takes the standard rate and the fast mode's (the dearest per-token rate listed) and no other figure. The earlier reading's four-model table (its row provider-model-prices, 2026-11-30) is not confirmed by this check: its dearest figure, $8 / $40, is the price this check gives for the fast mode.",
+   "not_read": "the price of any other model, the model this platform is set to call among them; tax; regional multipliers beyond the one the check names (US-only inference at 1.1 times)"
+  },
+  {
+   "id": "highway-code-rules-for-pedestrians",
+   "names": [
+    "The Highway Code: rules for pedestrians (1 to 35)"
+   ],
+   "kind": "official guidance (a public footway, P5.19)",
+   "nation": [
+    "Great Britain"
+   ],
+   "status": "current",
+   "page": "https://www.gov.uk/guidance/the-highway-code/rules-for-pedestrians-1-to-35",
+   "read_on": "2026-11-30",
+   "read_by": "round W1780, the publisher's own page fetched whole on 2026-11-30 and its visible text read, not through a summary",
+   "says": "Shown as updated 22 October 2025. Rule 1: 'Pavements and footways (including any path along the side of a road) should be used if provided.' The page's rules 1 to 35 are for people on foot; the page does not mention robots, and no rule there permits a robot on a footway. The same day a text search of the statute book's own site for \"delivery robot\" returned no results, and the government site's own search for delivery robots on pavements returned no primary source among its first ten results.",
+   "not_read": "the Highway Code's other rules; any local authority's own rules; any primary source permitting a robot on a public footway (none was found)"
+  },
+  {
+   "id": "eu-machinery-regulation-2023-1230",
+   "names": [
+    "Regulation (EU) 2023/1230",
+    "the EU Machinery Regulation"
+   ],
+   "kind": "EU regulation (the physical-assets item, P5.19)",
+   "nation": [
+    "EU"
+   ],
+   "status": "named_not_read",
+   "says": "NOT READ. Its application date is not stated here: EUR-Lex, its publisher, could not be opened on 2026-10-13, and on 2026-11-30 the session's network proxy refused the host (403). Secondary pages give a date; none is entered, and no answer states one.",
+   "not_read": "the regulation's text and its application date: the publisher's page was refused on 2026-11-30 (the network proxy, 403)"
+  },
+  {
+   "id": "iso-10218-1",
+   "names": [
+    "ISO 10218-1"
+   ],
+   "kind": "robot-safety standard (the physical-assets item, P5.19)",
+   "nation": [
+    "International"
+   ],
+   "status": "named_not_read",
+   "says": "NOT READ. ISO 10218-1's current edition is not stated here. On 2026-10-13 the current editions of four robot-safety standards could not be read at the standards body's pages (which four was not recorded; this round names ISO 10218-1 among them), and on 2026-11-30 the session's network proxy refused the host (403). No edition or year is entered, and no answer states one.",
+   "not_read": "the standard's current edition, its status and its text: the publisher's page was refused on 2026-11-30 (the network proxy, 403)"
+  },
+  {
+   "id": "iso-10218-2",
+   "names": [
+    "ISO 10218-2"
+   ],
+   "kind": "robot-safety standard (the physical-assets item, P5.19)",
+   "nation": [
+    "International"
+   ],
+   "status": "named_not_read",
+   "says": "NOT READ. ISO 10218-2's current edition is not stated here. On 2026-10-13 the current editions of four robot-safety standards could not be read at the standards body's pages (which four was not recorded; this round names ISO 10218-2 among them), and on 2026-11-30 the session's network proxy refused the host (403). No edition or year is entered, and no answer states one.",
+   "not_read": "the standard's current edition, its status and its text: the publisher's page was refused on 2026-11-30 (the network proxy, 403)"
+  },
+  {
+   "id": "iso-13482",
+   "names": [
+    "ISO 13482"
+   ],
+   "kind": "robot-safety standard (the physical-assets item, P5.19)",
+   "nation": [
+    "International"
+   ],
+   "status": "named_not_read",
+   "says": "NOT READ. ISO 13482's current edition is not stated here. On 2026-10-13 the current editions of four robot-safety standards could not be read at the standards body's pages (which four was not recorded; this round names ISO 13482 among them), and on 2026-11-30 the session's network proxy refused the host (403). No edition or year is entered, and no answer states one.",
+   "not_read": "the standard's current edition, its status and its text: the publisher's page was refused on 2026-11-30 (the network proxy, 403)"
+  },
+  {
+   "id": "iso-ts-15066",
+   "names": [
+    "ISO/TS 15066"
+   ],
+   "kind": "robot-safety standard (the physical-assets item, P5.19)",
+   "nation": [
+    "International"
+   ],
+   "status": "named_not_read",
+   "says": "NOT READ. ISO/TS 15066's current edition is not stated here. On 2026-10-13 the current editions of four robot-safety standards could not be read at the standards body's pages (which four was not recorded; this round names ISO/TS 15066 among them), and on 2026-11-30 the session's network proxy refused the host (403). No edition or year is entered, and no answer states one.",
+   "not_read": "the standard's current edition, its status and its text: the publisher's page was refused on 2026-11-30 (the network proxy, 403)"
+  },
+  {
+   "id": "recitation-acoustic-model",
+   "names": [
+    "the acoustic model recitation scoring aligns a take with"
+   ],
+   "kind": "model licence",
+   "nation": [
+    "any"
+   ],
+   "status": "named_not_read",
+   "says": "NOT READ. No acoustic model has been named (the Owner's question 54): it is to be open-licensed, run on this machine and never an outside service, and never built, tuned or evaluated on the reference-audio publisher's content. Until this row is read and current with what its terms permit, recitation scoring assesses nothing on a real take.",
+   "not_read": "the model and its licence: a person enters here the model's publisher page, its licence and what it permits, and the digests of its files, which the setup step fetches to the machine when the licence forbids their being in the repository",
+   "used_by": [
+    "agentic_core/religious_domain/recitation_scoring/model.py"
+   ]
   }
  ]
 }

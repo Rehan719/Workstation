@@ -1,0 +1,1898 @@
+{
+ "answers": {
+  "/api/v1/vsb": {
+   "status": 200,
+   "body": {
+    "entities": [
+     {
+      "vsb_id": "vsb-a56ce3c2ab",
+      "name": "W1055 Repair Cafe",
+      "domain": "enterprise",
+      "status": "registered - not operating",
+      "stage": "",
+      "owner_id": "owner",
+      "created_at": "2026-11-29T02:33:19Z",
+      "has_board": true,
+      "entity_type": "waqf_ltd_hybrid",
+      "business_plan_scope": "vsb-a56ce3c2ab",
+      "has_native_swarm": true
+     },
+     {
+      "vsb_id": "vsb-fe30996160",
+      "name": "W1055 Tool Library",
+      "domain": "enterprise",
+      "status": "registered - not operating",
+      "stage": "",
+      "owner_id": "owner",
+      "created_at": "2026-11-29T02:33:18Z",
+      "has_board": true,
+      "entity_type": "waqf_ltd_hybrid",
+      "business_plan_scope": "vsb-fe30996160",
+      "has_native_swarm": true
+     }
+    ],
+    "total": 2
+   }
+  },
+  "/api/v1/mgmt/standards": {
+   "status": 200,
+   "body": {
+    "standards": [
+     {
+      "id": "iso9001",
+      "name": "ISO 9001",
+      "type": "QMS",
+      "description": "Quality Management Systems"
+     },
+     {
+      "id": "iso14001",
+      "name": "ISO 14001",
+      "type": "EMS",
+      "description": "Environmental Management Systems"
+     },
+     {
+      "id": "iso27001",
+      "name": "ISO/IEC 27001",
+      "type": "ISMS",
+      "description": "Information Security Management"
+     },
+     {
+      "id": "iso45001",
+      "name": "ISO 45001",
+      "type": "OH&S",
+      "description": "Occupational Health and Safety"
+     },
+     {
+      "id": "bsc",
+      "name": "Balanced Scorecard",
+      "type": "BMS",
+      "description": "Strategic performance management"
+     },
+     {
+      "id": "okr",
+      "name": "OKRs",
+      "type": "BMS",
+      "description": "Objectives and Key Results framework"
+     },
+     {
+      "id": "cmmi",
+      "name": "CMMI",
+      "type": "Process",
+      "description": "Capability Maturity Model Integration"
+     },
+     {
+      "id": "gdpr",
+      "name": "UK GDPR / GDPR",
+      "type": "Compliance",
+      "description": "Data protection compliance framework"
+     },
+     {
+      "id": "cyber_essentials",
+      "name": "Cyber Essentials",
+      "type": "Security",
+      "description": "UK government cybersecurity scheme"
+     }
+    ],
+    "total": 9,
+    "note": "A generated outline to complete and review - not a conformity assessment, and not a statement that anything is aligned to, compliant with or certified against a standard. This platform holds no standard's text; check the current edition at its publisher.",
+    "editions": {
+     "read_on": "2026-10-12",
+     "read_by": "round W676, in a browser at the publisher's pages",
+     "says": "the publisher lists 2026 editions of its quality and environmental management standards as current"
+    }
+   }
+  },
+  "/api/v1/bto/components": {
+   "status": 200,
+   "body": {
+    "components": [
+     {
+      "id": "entity",
+      "label": "Entity"
+     },
+     {
+      "id": "organism",
+      "label": "Organism"
+     },
+     {
+      "id": "vsb",
+      "label": "Virtual Sovereign Business"
+     },
+     {
+      "id": "csuite",
+      "label": "C-Suite"
+     },
+     {
+      "id": "coe",
+      "label": "Centers of Excellence"
+     },
+     {
+      "id": "domains",
+      "label": "Domains"
+     },
+     {
+      "id": "realms",
+      "label": "Realms"
+     },
+     {
+      "id": "products",
+      "label": "Products"
+     },
+     {
+      "id": "services",
+      "label": "Services"
+     }
+    ]
+   }
+  },
+  "/api/v1/deliverables/output-formats": {
+   "status": 200,
+   "body": {
+    "live": [
+     {
+      "id": "md",
+      "label": "Markdown",
+      "kind": "document"
+     },
+     {
+      "id": "html",
+      "label": "HTML document / website",
+      "kind": "website"
+     },
+     {
+      "id": "slides",
+      "label": "HTML presentation (slide deck)",
+      "kind": "presentation"
+     },
+     {
+      "id": "txt",
+      "label": "Plain text",
+      "kind": "document"
+     },
+     {
+      "id": "json",
+      "label": "Structured JSON",
+      "kind": "data"
+     },
+     {
+      "id": "video-html",
+      "label": "Self-playing video (animated HTML — auto-advancing scenes)",
+      "kind": "video",
+      "is_media_file": false,
+      "basis": "This format is an HTML page that plays its scenes in a browser. It is not a video file; no media encoder is present here, so mp4 is listed as not yet produced."
+     },
+     {
+      "id": "pdf",
+      "label": "PDF document",
+      "kind": "document"
+     },
+     {
+      "id": "docx",
+      "label": "Word document (.docx)",
+      "kind": "document"
+     },
+     {
+      "id": "pptx",
+      "label": "PowerPoint (.pptx)",
+      "kind": "presentation"
+     },
+     {
+      "id": "xlsx",
+      "label": "Excel spreadsheet (.xlsx)",
+      "kind": "data"
+     },
+     {
+      "id": "svg",
+      "label": "Vector summary card (.svg)",
+      "kind": "image"
+     },
+     {
+      "id": "png",
+      "label": "Image summary card (.png)",
+      "kind": "image"
+     }
+    ],
+    "live_ids": [
+     "md",
+     "html",
+     "slides",
+     "txt",
+     "json",
+     "video-html",
+     "pdf",
+     "docx",
+     "pptx",
+     "xlsx",
+     "svg",
+     "png"
+    ],
+    "catalogue_not_yet_produced": [
+     "mp4",
+     "mp3"
+    ],
+    "source": "agentic_core.omnimedia (the platform's own multimedia output factory)",
+    "note": "live = real in-house renders via /export?format=; catalogue = documented targets, not faked."
+   }
+  },
+  "/api/v1/economy/living-vsbs": {
+   "status": 200,
+   "body": {
+    "living_vsbs": [
+     {
+      "vsb_id": "vsb-a56ce3c2ab",
+      "name": "W1055 Repair Cafe",
+      "entity_type": "waqf_ltd_hybrid",
+      "domain": "enterprise",
+      "owner": "owner",
+      "registered_at": "2026-11-29T02:33:19Z",
+      "operating_cycles": 1,
+      "last_operated": "2026-11-29T02:33:19Z",
+      "status": "living",
+      "parent_vsb": null,
+      "lineage_state": "no_parent",
+      "lineage_generation": 0,
+      "lineage_basis": "no parent was stated, so this entity has NONE - which is a fact about it and not a field somebody forgot. An entity established directly by its founder is the root of its own lineage, which makes it generation 0.",
+      "auto_economy": true,
+      "auto_compliance": true,
+      "lifecycle_state": "juvenile",
+      "lifecycle_basis": "juvenile: operable, but NOT operated: the heartbeat's Self-run lever is off, so nothing runs its cycles",
+      "last_governance": {
+       "status": "passed",
+       "gate": "policy_pre_gate(sync)",
+       "screened": "intent_label",
+       "coverage_limit": "matches tokens inside an intent LABEL after normalising separators and case. A free-prose sentence of intent is NOT reliably screened here: `allowed: True` from this gate means no prohibited token was found in the label, never that the action was understood and cleared.",
+       "label_screened": "economy_distribution",
+       "at": "2026-11-29T02:33:19Z"
+      },
+      "establishment_cycles": 1,
+      "last_operated_by": "establishment",
+      "last_distributable": 0.0,
+      "last_visit_id": "e1ee4fedba7b",
+      "entity_status": "registered - not operating",
+      "entity_status_basis": "registered on the living roster — autonomous economy cycles are OFF (the heartbeat's Self-run lever is off); enable Self-run and start the heartbeat on the Heartbeat page for the organism to tend this VSB. None of its body was ever provided (concept, design, operations, commercialisation); this status is read from the review gates, the pending map and the heartbeat, and does not read whether a section was provided",
+      "status_basis": "'living' is this roster's word for 'registered here'. It does not say the entity is operating: `entity_status` is the entity's own derived status",
+      "compliance": {
+       "verdict": "review",
+       "screened_at": "2026-11-29T02:33:19Z",
+       "verdicts": [
+        {
+         "framework": "sharia_halal",
+         "status": "review",
+         "reason": "no engine covers this area — the haram-term screen matched nothing and no halal vocabulary is present; not a certification (engine ran and produced no finding here, so it backs no verdict)",
+         "coverage": "none"
+        },
+        {
+         "framework": "uk_legal",
+         "status": "review",
+         "reason": "no engine covers this area — keyword screen + employment-statute vocabulary matched nothing (jurisdiction UK / London); not legal advice (UK engine ran and produced no finding here, so it backs no verdict · audit 0a3b92a905fdf2d4… over the subject)",
+         "coverage": "none"
+        },
+        {
+         "framework": "regulatory",
+         "status": "not_assessed",
+         "reason": "keyword screen found no regulated-activity trigger — the absence of a trigger word is not a regulatory clearance; nothing here assessed this subject",
+         "coverage": "screen"
+        },
+        {
+         "framework": "ehs",
+         "status": "not_assessed",
+         "reason": "keyword screen found no hazard term — the absence of a hazard word is not an EHS clearance; nothing here assessed this subject",
+         "coverage": "screen"
+        },
+        {
+         "framework": "ethical",
+         "status": "not_assessed",
+         "reason": "human: not_assessed; environment: not_assessed; quality: not_assessed; value: not_assessed (engine ran and produced no finding here, so it backs no verdict)",
+         "coverage": "none",
+         "dimensions_not_assessed": [
+          "human",
+          "environment",
+          "quality",
+          "value"
+         ]
+        }
+       ],
+       "coverage_gaps": [
+        "ehs",
+        "ethical",
+        "regulatory",
+        "sharia_halal",
+        "uk_legal"
+       ],
+       "assessed_by": [],
+       "never_screened": false,
+       "history_unavailable": null
+      },
+      "economy_held": {
+       "held": false,
+       "reason": null,
+       "consequence": null,
+       "consequence_basis": null,
+       "outcome": null,
+       "last_visit_error": null,
+       "standing_decision": null
+      },
+      "operating_cycles_basis": "cycles this roster's operate step ran and booked, of which 1 was run by establishment as the entity's first cycle and not by the autonomous beat; a cycle run through any other path is posted to the books but not counted here",
+      "ledger_cycles": 1,
+      "ledger_cycles_basis": "counted on these books: one intake entry per metabolic cycle (1 carrying a distinct cycle token, 0 without one). Cycles run before intake entries carried a token are not distinguishable and are counted once each."
+     },
+     {
+      "vsb_id": "vsb-fe30996160",
+      "name": "W1055 Tool Library",
+      "entity_type": "waqf_ltd_hybrid",
+      "domain": "enterprise",
+      "owner": "owner",
+      "registered_at": "2026-11-29T02:33:18Z",
+      "operating_cycles": 1,
+      "last_operated": "2026-11-29T02:33:19Z",
+      "status": "living",
+      "parent_vsb": null,
+      "lineage_state": "no_parent",
+      "lineage_generation": 0,
+      "lineage_basis": "no parent was stated, so this entity has NONE - which is a fact about it and not a field somebody forgot. An entity established directly by its founder is the root of its own lineage, which makes it generation 0.",
+      "auto_economy": true,
+      "auto_compliance": true,
+      "lifecycle_state": "juvenile",
+      "lifecycle_basis": "juvenile: operable, but NOT operated: the heartbeat's Self-run lever is off, so nothing runs its cycles",
+      "last_governance": {
+       "status": "passed",
+       "gate": "policy_pre_gate(sync)",
+       "screened": "intent_label",
+       "coverage_limit": "matches tokens inside an intent LABEL after normalising separators and case. A free-prose sentence of intent is NOT reliably screened here: `allowed: True` from this gate means no prohibited token was found in the label, never that the action was understood and cleared.",
+       "label_screened": "economy_distribution",
+       "at": "2026-11-29T02:33:19Z"
+      },
+      "establishment_cycles": 1,
+      "last_operated_by": "establishment",
+      "last_distributable": 0.0,
+      "last_visit_id": "ed0e089f7530",
+      "entity_status": "registered - not operating",
+      "entity_status_basis": "registered on the living roster — autonomous economy cycles are OFF (the heartbeat's Self-run lever is off); enable Self-run and start the heartbeat on the Heartbeat page for the organism to tend this VSB. None of its body was ever provided (concept, design, operations, commercialisation); this status is read from the review gates, the pending map and the heartbeat, and does not read whether a section was provided",
+      "status_basis": "'living' is this roster's word for 'registered here'. It does not say the entity is operating: `entity_status` is the entity's own derived status",
+      "compliance": {
+       "verdict": "review",
+       "screened_at": "2026-11-29T02:33:18Z",
+       "verdicts": [
+        {
+         "framework": "sharia_halal",
+         "status": "review",
+         "reason": "no engine covers this area — the haram-term screen matched nothing and no halal vocabulary is present; not a certification (engine ran and produced no finding here, so it backs no verdict)",
+         "coverage": "none"
+        },
+        {
+         "framework": "uk_legal",
+         "status": "review",
+         "reason": "no engine covers this area — keyword screen + employment-statute vocabulary matched nothing (jurisdiction UK / London); not legal advice (UK engine ran and produced no finding here, so it backs no verdict · audit db7e66dbddd6b0fd… over the subject)",
+         "coverage": "none"
+        },
+        {
+         "framework": "regulatory",
+         "status": "not_assessed",
+         "reason": "keyword screen found no regulated-activity trigger — the absence of a trigger word is not a regulatory clearance; nothing here assessed this subject",
+         "coverage": "screen"
+        },
+        {
+         "framework": "ehs",
+         "status": "not_assessed",
+         "reason": "keyword screen found no hazard term — the absence of a hazard word is not an EHS clearance; nothing here assessed this subject",
+         "coverage": "screen"
+        },
+        {
+         "framework": "ethical",
+         "status": "not_assessed",
+         "reason": "human: not_assessed; environment: not_assessed; quality: not_assessed; value: not_assessed (engine ran and produced no finding here, so it backs no verdict)",
+         "coverage": "none",
+         "dimensions_not_assessed": [
+          "human",
+          "environment",
+          "quality",
+          "value"
+         ]
+        }
+       ],
+       "coverage_gaps": [
+        "ehs",
+        "ethical",
+        "regulatory",
+        "sharia_halal",
+        "uk_legal"
+       ],
+       "assessed_by": [],
+       "never_screened": false,
+       "history_unavailable": null
+      },
+      "economy_held": {
+       "held": false,
+       "reason": null,
+       "consequence": null,
+       "consequence_basis": null,
+       "outcome": null,
+       "last_visit_error": null,
+       "standing_decision": null
+      },
+      "operating_cycles_basis": "cycles this roster's operate step ran and booked, of which 1 was run by establishment as the entity's first cycle and not by the autonomous beat; a cycle run through any other path is posted to the books but not counted here",
+      "ledger_cycles": 1,
+      "ledger_cycles_basis": "counted on these books: one intake entry per metabolic cycle (1 carrying a distinct cycle token, 0 without one). Cycles run before intake entries carried a token are not distinguishable and are counted once each."
+     }
+    ],
+    "total": 2,
+    "history_unavailable": null,
+    "cycle_counts_basis": "`operating_cycles` is this roster's own tally; `ledger_cycles` is what the entity's books record. They differ whenever a cycle ran outside the roster.",
+    "note": "Established VSB enterprises the organism autonomously tends (paced virtual economy cycles on the circadian heartbeat). Virtual/simulated — no real funds.",
+    "autonomous_cycles": false,
+    "autonomous_cycles_note": "OFF — the heartbeat's Self-run lever is off: no roster cycle runs until both are on (the Heartbeat page)"
+   }
+  },
+  "/api/v1/vsb/vsb-fe30996160": {
+   "status": 200,
+   "body": {
+    "vsb_id": "vsb-fe30996160",
+    "name": "W1055 Tool Library",
+    "challenge": "W1055 made up: a tool library run by a residents' association",
+    "domain": "enterprise",
+    "realm": "enterprise",
+    "realm_used": "enterprise",
+    "realm_recognised": true,
+    "product": "reactor",
+    "product_label": "Reactor — rapid AI generation",
+    "product_source": "the default - no product was chosen",
+    "scope": "commercialise",
+    "owner_id": "owner",
+    "owner_stamped": true,
+    "owner_stamp_basis": "WORKSTATION_OWNER_ID is not set to an identity, so the record carries the role word 'owner': the one person this single-user deployment serves (no name is written in the code)",
+    "status": "registered - not operating",
+    "stage": null,
+    "genome_spec": {
+     "vsb_id": "vsb-fe30996160",
+     "origin": "genesis_journey",
+     "problem": "W1055 made up: a tool library run by a residents' association",
+     "domain": "enterprise",
+     "realm": "enterprise",
+     "realm_used": "enterprise",
+     "realm_recognised": true,
+     "product": "reactor",
+     "product_label": "Reactor — rapid AI generation",
+     "product_source": "the default - no product was chosen",
+     "concept": "",
+     "design": "",
+     "commercialisation": "",
+     "constitutional_alignment": null,
+     "constitutional_gate": {
+      "status": "allowed",
+      "screened": "intent + domain",
+      "content_screened": false,
+      "checkpoint": "CHK-1795919598977",
+      "scope": "intent + domain only — this gate screened the request's intent label against the prohibited list and its own constant attestation sentence. The delivery's content was NOT screened, so this verdict is not a judgement on what was produced."
+     }
+    },
+    "epigenetic_traits": {
+     "domain": "enterprise",
+     "origin": "genesis"
+    },
+    "generation": 0,
+    "established_through": "genesis_journey",
+    "established_through_basis": "established by the Genesis journey (POST /api/v1/genesis/establish or its streaming door), which keeps a journey record, evidence and review gates before the entity exists",
+    "ceo_specification": "",
+    "ceo_specification_source": "absent",
+    "swarm_config": {
+     "CEO": "AI CEO — W1055 Tool Library",
+     "CFO": "Financial modelling and capital allocation",
+     "CTO": "Technical architecture and system health",
+     "CMO": "Go-to-market and demand generation",
+     "CLO": "Legal and regulatory compliance",
+     "CoE": [
+      "Research",
+      "Design",
+      "Engineering",
+      "Science",
+      "Commercial",
+      "Compliance"
+     ]
+    },
+    "genesis_blueprint": {
+     "concept": "",
+     "design": "",
+     "commercialisation": ""
+    },
+    "genesis_journey": {
+     "research": "",
+     "operations": "",
+     "selected_candidate": {},
+     "stage_verifications": {},
+     "evidence_source": {
+      "source": "none",
+      "journey_id": null,
+      "basis": "no candidate or stage evidence was supplied"
+     }
+    },
+    "ai_provenance": {},
+    "review_gates": {
+     "stages": [],
+     "decisions": {}
+    },
+    "name_source": "founder",
+    "name_pending": false,
+    "body_pending": {
+     "concept": false,
+     "design": false,
+     "commercialisation": false,
+     "operations": false
+    },
+    "body_absent": {
+     "concept": true,
+     "design": true,
+     "commercialisation": true,
+     "operations": true
+    },
+    "ship_requested": false,
+    "governance": {
+     "status": "allowed",
+     "screened": "intent + domain",
+     "content_screened": false,
+     "checkpoint": "CHK-1795919598977",
+     "scope": "intent + domain only — this gate screened the request's intent label against the prohibited list and its own constant attestation sentence. The delivery's content was NOT screened, so this verdict is not a judgement on what was produced."
+    },
+    "created_at": "2026-11-29T02:33:18Z",
+    "board": {
+     "owner": "owner",
+     "chief": {
+      "title": "Chief of the Board — owner's standing charter, instructions and recorded decisions on the owned fabric (no twin model is trained; the Chief reports whether it is a modelled twin or a role)",
+      "fidelity_charter": "Represent the Owner precisely, effectively, efficiently, systematically and punctually — reflecting their exact wishes and instructions, perfectly understood and remembered, with due diligence, honesty, sincerity, loyalty, determination, resilience and perfectionism."
+     },
+     "directors": [
+      {
+       "id": "dir_strategy",
+       "title": "Director of Strategy & Vision",
+       "mandate": "Business plan, strategy, aims, mission, objectives — coherence with the Owner's vision."
+      },
+      {
+       "id": "dir_technology",
+       "title": "Director of Technology & Architecture",
+       "mandate": "Technical direction, architecture integrity, build quality, scalability."
+      },
+      {
+       "id": "dir_governance",
+       "title": "Director of Governance & Compliance",
+       "mandate": "Constitutional alignment, gaas.v5 gate, risk, change control, audit integrity."
+      },
+      {
+       "id": "dir_biomimetic",
+       "title": "Director of Biomimetic Systems",
+       "mandate": "Highest authority to monitor/change/control all VSB living processes (immune/nervous/genome/evolution)."
+      },
+      {
+       "id": "dir_operations",
+       "title": "Director of Operations & Delivery",
+       "mandate": "BTO, Build-to-Order, facilities management, operational delivery to timeline."
+      },
+      {
+       "id": "dir_finance",
+       "title": "Director of Finance & Capital",
+       "mandate": "Capital allocation, unit economics, commercial sustainability."
+      },
+      {
+       "id": "dir_evolution",
+       "title": "Director of Evolution & Learning",
+       "mandate": "Continual self-improvement; ties the Sovereign Evolution Office to board direction."
+      }
+     ],
+     "governance": "arms-length: AI CEO cannot instruct the board; board directs the AI CEO",
+     "vision_summary": "Commercialise: W1055 made up: a tool library run by a residents' association"
+    },
+    "economy": {
+     "entity_type": "waqf_ltd_hybrid",
+     "entity_name": "Waqf-Ltd Hybrid (recommended)",
+     "waterfall": {
+      "owner": 0.2,
+      "self_investment": 0.3,
+      "capital_fund": 0.2,
+      "user_projects": 0.15,
+      "charity": 0.15
+     },
+     "capital_preserved": true,
+     "currency": "WST (virtual)"
+    },
+    "living": {
+     "autonomous_operation": "registered on the living roster — autonomous economy cycles are OFF (the heartbeat's Self-run lever is off); enable Self-run and start the heartbeat on the Heartbeat page for the organism to tend this VSB",
+     "autonomous_cycles": false,
+     "virtual": true,
+     "read_at": "2026-11-29T02:33:19Z"
+    },
+    "business_plan_scope": "vsb-fe30996160",
+    "native_swarm": {
+     "cascade_id": "swarm-466d2c05",
+     "name": "W1055 Tool Library — delivery swarm",
+     "org": [
+      "Chief (the Owner's standing charter; no twin model is trained)",
+      "AI CEO",
+      "C-Suite",
+      "Centre of Excellence",
+      "Build-to-Order"
+     ],
+     "stages": [
+      "ai-ceo",
+      "c-suite",
+      "centre-of-excellence",
+      "build-to-order"
+     ],
+     "run": "/api/v1/resources/swarm/run",
+     "posture": "in-house-first"
+    },
+    "status_basis": "registered on the living roster — autonomous economy cycles are OFF (the heartbeat's Self-run lever is off); enable Self-run and start the heartbeat on the Heartbeat page for the organism to tend this VSB. None of its body was ever provided (concept, design, operations, commercialisation); this status is read from the review gates, the pending map and the heartbeat, and does not read whether a section was provided",
+    "stage_basis": "no §4 lifecycle stage is reached: the first section (concept) was never provided",
+    "body_provided": [],
+    "status_derived_at": "2026-11-29T02:33:19Z",
+    "owner_stamp": {
+     "stamped_at_creation": true,
+     "label": null,
+     "basis": "WORKSTATION_OWNER_ID is not set to an identity, so the record carries the role word 'owner': the one person this single-user deployment serves (no name is written in the code)"
+    },
+    "operating_means": null,
+    "founder_writable_sections": {
+     "concept": "POST /api/v1/vsb/vsb-fe30996160/concept",
+     "commercialisation": "POST /api/v1/vsb/vsb-fe30996160/body/commercialisation",
+     "design": "POST /api/v1/vsb/vsb-fe30996160/body/design",
+     "operations": "POST /api/v1/vsb/vsb-fe30996160/body/operations"
+    }
+   }
+  },
+  "/api/v1/business-plan?scope=vsb-fe30996160": {
+   "status": 200,
+   "body": {
+    "scope": "vsb-fe30996160",
+    "owner": "owner",
+    "executive_summary": "W1055 Tool Library is a VSB IDBO established to solve: W1055 made up: a tool library run by a residents' association.",
+    "concept": "Optimal solution concept for: W1055 made up: a tool library run by a residents' association",
+    "vision": "A waqf_ltd_hybrid VSB IDBO to commercialise this solution beneficently.",
+    "mission": "Deliver: W1055 made up: a tool library run by a residents' association",
+    "strategy": "Concept → Design → Commercialisation, governed by the Board (Chief — the Owner's standing charter; no twin model is trained) → AI CEO → C-Suite → CoE → BTO.",
+    "aims": [],
+    "objectives": [
+     {
+      "id": "obj-a12261f5",
+      "title": "Validate the concept",
+      "kpi": "",
+      "timeline": "",
+      "owner_role": "AI CEO",
+      "progress_pct": 0,
+      "status": "planned",
+      "reviews": [],
+      "draft": true,
+      "source": "establish_seed",
+      "created_at": "2026-11-29T02:33:18Z"
+     },
+     {
+      "id": "obj-72ee411e",
+      "title": "Deliver the design",
+      "kpi": "",
+      "timeline": "",
+      "owner_role": "AI CEO",
+      "progress_pct": 0,
+      "status": "planned",
+      "reviews": [],
+      "draft": true,
+      "source": "establish_seed",
+      "created_at": "2026-11-29T02:33:18Z"
+     },
+     {
+      "id": "obj-4299e34a",
+      "title": "Launch to market",
+      "kpi": "",
+      "timeline": "",
+      "owner_role": "AI CEO",
+      "progress_pct": 0,
+      "status": "planned",
+      "reviews": [],
+      "draft": true,
+      "source": "establish_seed",
+      "created_at": "2026-11-29T02:33:18Z"
+     }
+    ],
+    "updated_at": "2026-11-29T02:33:18Z",
+    "provenance": {
+     "evidence_level": "behaviour",
+     "evidence_level_number": 1,
+     "evidence_basis": "what came back for this input, and which resource gave it. Level 1 - inputs and outputs only; the highest level anything here reaches, and not a measurement of the resource beyond this answer",
+     "served_by": null,
+     "body_pending": [],
+     "name_source": "founder",
+     "field_sources": {
+      "executive_summary": "establish_template",
+      "concept": "establish_template",
+      "vision": "establish_template",
+      "mission": "establish_template",
+      "strategy": "establish_template"
+     },
+     "templated_fields": [
+      "executive_summary",
+      "vision",
+      "mission",
+      "strategy",
+      "concept"
+     ],
+     "opening_written_by": "code templates filled from the establish request — not the Chief, and not a model. Edit any field to replace it with your own; a model or the Chief has composed nothing here."
+    },
+    "roadmap": {
+     "living": true,
+     "phases": [
+      {
+       "timeline": "Unscheduled",
+       "progress_pct": 0,
+       "complete": false,
+       "count": 3,
+       "objectives": [
+        {
+         "id": "obj-a12261f5",
+         "title": "Validate the concept",
+         "progress_pct": 0,
+         "status": "planned",
+         "kpi": "",
+         "owner_role": "AI CEO"
+        },
+        {
+         "id": "obj-72ee411e",
+         "title": "Deliver the design",
+         "progress_pct": 0,
+         "status": "planned",
+         "kpi": "",
+         "owner_role": "AI CEO"
+        },
+        {
+         "id": "obj-4299e34a",
+         "title": "Launch to market",
+         "progress_pct": 0,
+         "status": "planned",
+         "kpi": "",
+         "owner_role": "AI CEO"
+        }
+       ]
+      }
+     ],
+     "phase_count": 1,
+     "objective_count": 3,
+     "overall_progress_pct": 0,
+     "current_phase": null,
+     "next_milestone": null,
+     "unscheduled_count": 3,
+     "unparsed_timelines": [],
+     "note": "Living roadmap derived from the plan's objectives — it updates as objectives progress. PHASES ARE IN TIME ORDER, parsed from each objective's timeline (Q1 2026 / 2026 Q1, a month and year, 2026-01, or a bare year). A timeline that does not parse is NOT a phase: those objectives are listed under Unscheduled, which is excluded from current_phase and next_milestone and counted in unscheduled_count — so the roadmap never drops them silently, and never claims an unplaceable objective comes next."
+    }
+   }
+  },
+  "/api/v1/economy/ledger/vsb-fe30996160": {
+   "status": 200,
+   "body": {
+    "vsb_id": "vsb-fe30996160",
+    "currency": "WST (virtual)",
+    "available": true,
+    "balances": {
+     "revenue": 0.0,
+     "reserves": 0.0,
+     "owner": 0.0,
+     "self_investment": 0.0,
+     "capital_fund": 0.0,
+     "user_projects": 0.0,
+     "charity": 0.0
+    },
+    "reserve_fund_wst": 0.0,
+    "balances_note": "'balances' is the cumulative legacy view (excludes transfers/closes); 'reserve_fund_wst' is the live double-entry reserve balance.",
+    "total_revenue": 0.0,
+    "totals_book": "pots",
+    "book_of_record": "double_entry",
+    "revenue_reconciliation": {
+     "book_of_record": "double_entry",
+     "revenue_double_entry_wst": 0,
+     "revenue_pots_wst": 0.0,
+     "difference_wst": 0.0,
+     "double_entry_began": null,
+     "pots_revenue_before_double_entry_wst": 0.0,
+     "pots_revenue_unposted_since_wst": 0,
+     "pots_revenue_unposted_since": [],
+     "basis": "the book of record is the double-entry book (Owner ruling 2026-10-12): it records 0 of revenue; the pots record 0.0. These books hold no double-entry posting at all, so none of the pots' revenue is on the book of record. Nothing is posted to close a gap here: it is said."
+    },
+    "revenue_entered": {
+     "by_entry": [],
+     "said_wst": 0,
+     "not_said_wst": 0.0,
+     "intakes_not_said": 0,
+     "basis": "Revenue on these books entered as each cycle's intake recorded it: no intake has said yet. Every distributed figure on these books - the owner's share, charity, the fund, the reserves - is a share of this revenue, so its value entered as the revenue did. Virtual WST only."
+    },
+    "total_distributed": 0.0,
+    "entry_count": 2,
+    "cycles_posted": 1,
+    "cycles_posted_basis": "counted on these books: one intake entry per metabolic cycle (1 carrying a distinct cycle token, 0 without one). Cycles run before intake entries carried a token are not distinguishable and are counted once each.",
+    "recent": [
+     {
+      "ts": "2026-11-29T02:33:19Z",
+      "account": "revenue",
+      "kind": "credit",
+      "amount": 0.0,
+      "memo": "cycle intake (revenue)",
+      "balance_after": 0.0,
+      "ref": "cyc-a81d03b01acd",
+      "entered_as": {}
+     },
+     {
+      "ts": "2026-11-29T02:33:19Z",
+      "account": "reserves",
+      "kind": "credit",
+      "amount": 0.0,
+      "memo": "homeostasis (prudential reserve)",
+      "balance_after": 0.0
+     }
+    ],
+    "disclaimer": "Virtual/simulated WST units — not real money."
+   }
+  },
+  "/api/v1/vsb/vsb-fe30996160/repo": {
+   "status": 404,
+   "body": {
+    "detail": "No repository generated for VSB vsb-fe30996160 yet."
+   }
+  },
+  "/api/v1/vsb/vsb-fe30996160/repo/ship": {
+   "status": 404,
+   "body": {
+    "detail": "No shipped repo for vsb-fe30996160 — POST /repo/ship first."
+   }
+  },
+  "/api/v1/deliverables?vsb_id=vsb-fe30996160": {
+   "status": 200,
+   "body": {
+    "deliverables": [],
+    "total": 0,
+    "truncated": false,
+    "total_basis": "every deliverable held: 0 of a 300-row cap, so none has been dropped"
+   }
+  },
+  "/api/v1/vsb/vsb-fe30996160/review-gates": {
+   "status": 200,
+   "body": {
+    "vsb_id": "vsb-fe30996160",
+    "mode": "Mode 3 — optional human review gates (set in the VSB genome)",
+    "stages": [],
+    "lifecycle": [
+     {
+      "id": "intake",
+      "name": "Challenge Intake",
+      "description": "CEO receives and decomposes the challenge"
+     },
+     {
+      "id": "research",
+      "name": "Research & Discovery",
+      "description": "Research CoE synthesises domain knowledge and evidence"
+     },
+     {
+      "id": "design",
+      "name": "Solution Design",
+      "description": "Design CoE architects the optimal solution"
+     },
+     {
+      "id": "build",
+      "name": "Build & Development",
+      "description": "Engineering CoE develops the solution via Factory"
+     },
+     {
+      "id": "validate",
+      "name": "Digital Twin Validation",
+      "description": "Science CoE validates solution in digital twin simulation"
+     },
+     {
+      "id": "commercialise",
+      "name": "Commercialisation",
+      "description": "Commercial CoE creates marketplace listing and launch plan"
+     },
+     {
+      "id": "genome",
+      "name": "Genome Encoding",
+      "description": "VSB constitution encoded in epigenetic registry"
+     },
+     {
+      "id": "launch",
+      "name": "VSB Entity Launch",
+      "description": "VSB entity created and operational"
+     }
+    ],
+    "statuses": [
+     {
+      "stage": "intake",
+      "gated": false,
+      "status": "not_gated",
+      "decision": null,
+      "blocks_progress": false
+     },
+     {
+      "stage": "research",
+      "gated": false,
+      "status": "not_gated",
+      "decision": null,
+      "blocks_progress": false
+     },
+     {
+      "stage": "design",
+      "gated": false,
+      "status": "not_gated",
+      "decision": null,
+      "blocks_progress": false
+     },
+     {
+      "stage": "build",
+      "gated": false,
+      "status": "not_gated",
+      "decision": null,
+      "blocks_progress": false
+     },
+     {
+      "stage": "validate",
+      "gated": false,
+      "status": "not_gated",
+      "decision": null,
+      "blocks_progress": false
+     },
+     {
+      "stage": "commercialise",
+      "gated": false,
+      "status": "not_gated",
+      "decision": null,
+      "blocks_progress": false
+     },
+     {
+      "stage": "genome",
+      "gated": false,
+      "status": "not_gated",
+      "decision": null,
+      "blocks_progress": false
+     },
+     {
+      "stage": "launch",
+      "gated": false,
+      "status": "not_gated",
+      "decision": null,
+      "blocks_progress": false
+     }
+    ],
+    "gated_count": 0,
+    "sealed_not_saved": [],
+    "sealed_not_saved_basis": "each is a version of this entity's review gates or a review decision that was sealed in the document-control ledger and then not saved; the sealed line is kept, and a line after it marks it",
+    "holds": [
+     "ship",
+     "repo",
+     "website",
+     "web app",
+     "phone app",
+     "board pack",
+     "repo cascade",
+     "evolve",
+     "evolution apply",
+     "cascade",
+     "swarm run",
+     "orchestrate",
+     "contract delivery"
+    ],
+    "not_held": [
+     "economy cycle"
+    ],
+    "holds_basis": "The heartbeat's own re-ship, evolve and evolution auto-apply are held as well. NOT held: the entity's economy cycle - a gate holds the ship, the board pack and the public surfaces, not the economy.",
+    "lifecycle_basis": "these 8 stages are the entity's GOVERNANCE lifecycle, a separate list from the Genesis journey's own stages (GET /api/v1/genesis/status). A gate here pauses the entity's lifecycle movers (ship, repo, website, web app, phone app, board pack, repo cascade, evolve, evolution apply, cascade, swarm run, orchestrate, contract delivery), not a journey stage; it does not hold the economy cycle; and every gate is OFF until the founder sets one"
+   }
+  },
+  "/api/v1/vsb/vsb-fe30996160/board-packs": {
+   "status": 200,
+   "body": {
+    "vsb_id": "vsb-fe30996160",
+    "board_packs": [],
+    "total": 0,
+    "versions": 0,
+    "note": "each assembly is filed; the version moves only when what the pack carries changes"
+   }
+  },
+  "/api/v1/vsb/vsb-fe30996160/board-pack": {
+   "status": 404,
+   "body": {
+    "detail": "No board pack assembled for VSB vsb-fe30996160 yet."
+   }
+  },
+  "/api/v1/vsb/vsb-fe30996160/board": {
+   "status": 200,
+   "body": {
+    "board": "W1055 Tool Library — Board of Directors",
+    "scope": "vsb-fe30996160",
+    "represents_owner": "owner",
+    "represents_owner_basis": "the entity record's owner",
+    "hierarchy": [
+     "Founder",
+     "Chief (the founder's charter)",
+     "Board of Directors",
+     "AI CEO",
+     "C-Suite",
+     "CoE",
+     "BTO",
+     "Operational Delivery"
+    ],
+    "chief": {
+     "title": "Chief of the Board — owner's standing charter, instructions and recorded decisions on the owned fabric (no twin model is trained; the Chief reports whether it is a modelled twin or a role)",
+     "fidelity_charter": "Represent the Owner precisely, effectively, efficiently, systematically and punctually — reflecting their exact wishes and instructions, perfectly understood and remembered, with due diligence, honesty, sincerity, loyalty, determination, resilience and perfectionism."
+    },
+    "directors": [
+     {
+      "id": "dir_strategy",
+      "title": "Director of Strategy & Vision",
+      "mandate": "Business plan, strategy, aims, mission, objectives — coherence with the Owner's vision."
+     },
+     {
+      "id": "dir_technology",
+      "title": "Director of Technology & Architecture",
+      "mandate": "Technical direction, architecture integrity, build quality, scalability."
+     },
+     {
+      "id": "dir_governance",
+      "title": "Director of Governance & Compliance",
+      "mandate": "Constitutional alignment, gaas.v5 gate, risk, change control, audit integrity."
+     },
+     {
+      "id": "dir_biomimetic",
+      "title": "Director of Biomimetic Systems",
+      "mandate": "Highest authority to monitor/change/control all VSB living processes (immune/nervous/genome/evolution)."
+     },
+     {
+      "id": "dir_operations",
+      "title": "Director of Operations & Delivery",
+      "mandate": "BTO, Build-to-Order, facilities management, operational delivery to timeline."
+     },
+     {
+      "id": "dir_finance",
+      "title": "Director of Finance & Capital",
+      "mandate": "Capital allocation, unit economics, commercial sustainability."
+     },
+     {
+      "id": "dir_evolution",
+      "title": "Director of Evolution & Learning",
+      "mandate": "Continual self-improvement; ties the Sovereign Evolution Office to board direction."
+     }
+    ],
+    "recent_directives": [],
+    "latest_owner_instruction": null,
+    "recent_directives_basis": "the last 0 row(s) of the board record, of every kind; 0 of them are the twin's unprompted restatements or their receipts, which are not instructions from the Owner",
+    "live_left_out": "the platform's live immune snapshot is the platform's, not this entity's, so it is left out of the founder's read; the administrator's Board read carries it"
+   }
+  },
+  "/api/v1/vsb/vsb-fe30996160/work-budget": {
+   "status": 200,
+   "body": {
+    "owner_id": "owner",
+    "vsb_id": "vsb-fe30996160",
+    "unit": "wall-clock seconds of recorded run time",
+    "levels": [
+     {
+      "level": "platform",
+      "capacity_seconds": 3600.0,
+      "seconds_spent": 0.0,
+      "headroom_seconds": 3600.0,
+      "platform_wide": true
+     },
+     {
+      "level": "owner",
+      "capacity_seconds": 3600.0,
+      "seconds_spent": 0.0,
+      "headroom_seconds": 3600.0,
+      "platform_wide": false
+     },
+     {
+      "level": "vsb",
+      "capacity_seconds": 3600.0,
+      "seconds_spent": 0.0,
+      "headroom_seconds": 3600.0,
+      "platform_wide": false
+     }
+    ],
+    "least_headroom_seconds": 3600.0,
+    "bound_by": [
+     "platform",
+     "owner",
+     "vsb"
+    ],
+    "capacity_basis": "DERIVED, never set: the stated 3600s per window, shared equally among the 1 owner(s) measured this window (this one counted), then among this owner's 1 entity measured this window (this one counted). The least headroom on the chain is reported, every level at that least is named, and a sibling's spend never enters an entity's own level. It is reported, not enforced: the S18.1 gate (gate()) reads the platform total, not an entity's own figure",
+    "store_incomplete": null,
+    "enforced": false,
+    "note": "reported, not enforced: the S18.1 gate (gate()) reads the platform total, not an entity's own figure",
+    "platform_wide": {
+     "figures": [
+      "the platform level: the seconds every person's runs spent this window",
+      "the count of owners measured this window, which divides the capacity into each owner's share (named in capacity_basis)"
+     ],
+     "basis": "declared platform-wide, as W1694 declares platform totals: each is a sum or a count over every person's runs, which names no one, and the least headroom on this entity's chain is read against it; no other owner's or entity's own figure is in this answer"
+    }
+   }
+  },
+  "/api/v1/vsb/vsb-a56ce3c2ab": {
+   "status": 200,
+   "body": {
+    "vsb_id": "vsb-a56ce3c2ab",
+    "name": "W1055 Repair Cafe",
+    "challenge": "W1055 made up: a repair cafe held once a month in a library",
+    "domain": "enterprise",
+    "realm": "enterprise",
+    "realm_used": "enterprise",
+    "realm_recognised": true,
+    "product": "reactor",
+    "product_label": "Reactor — rapid AI generation",
+    "product_source": "the default - no product was chosen",
+    "scope": "commercialise",
+    "owner_id": "owner",
+    "owner_stamped": true,
+    "owner_stamp_basis": "WORKSTATION_OWNER_ID is not set to an identity, so the record carries the role word 'owner': the one person this single-user deployment serves (no name is written in the code)",
+    "status": "registered - not operating",
+    "stage": null,
+    "genome_spec": {
+     "vsb_id": "vsb-a56ce3c2ab",
+     "origin": "genesis_journey",
+     "problem": "W1055 made up: a repair cafe held once a month in a library",
+     "domain": "enterprise",
+     "realm": "enterprise",
+     "realm_used": "enterprise",
+     "realm_recognised": true,
+     "product": "reactor",
+     "product_label": "Reactor — rapid AI generation",
+     "product_source": "the default - no product was chosen",
+     "concept": "",
+     "design": "",
+     "commercialisation": "",
+     "constitutional_alignment": null,
+     "constitutional_gate": {
+      "status": "allowed",
+      "screened": "intent + domain",
+      "content_screened": false,
+      "checkpoint": "CHK-1795919599026",
+      "scope": "intent + domain only — this gate screened the request's intent label against the prohibited list and its own constant attestation sentence. The delivery's content was NOT screened, so this verdict is not a judgement on what was produced."
+     }
+    },
+    "epigenetic_traits": {
+     "domain": "enterprise",
+     "origin": "genesis"
+    },
+    "generation": 0,
+    "established_through": "genesis_journey",
+    "established_through_basis": "established by the Genesis journey (POST /api/v1/genesis/establish or its streaming door), which keeps a journey record, evidence and review gates before the entity exists",
+    "ceo_specification": "",
+    "ceo_specification_source": "absent",
+    "swarm_config": {
+     "CEO": "AI CEO — W1055 Repair Cafe",
+     "CFO": "Financial modelling and capital allocation",
+     "CTO": "Technical architecture and system health",
+     "CMO": "Go-to-market and demand generation",
+     "CLO": "Legal and regulatory compliance",
+     "CoE": [
+      "Research",
+      "Design",
+      "Engineering",
+      "Science",
+      "Commercial",
+      "Compliance"
+     ]
+    },
+    "genesis_blueprint": {
+     "concept": "",
+     "design": "",
+     "commercialisation": ""
+    },
+    "genesis_journey": {
+     "research": "",
+     "operations": "",
+     "selected_candidate": {},
+     "stage_verifications": {},
+     "evidence_source": {
+      "source": "none",
+      "journey_id": null,
+      "basis": "no candidate or stage evidence was supplied"
+     }
+    },
+    "ai_provenance": {},
+    "review_gates": {
+     "stages": [],
+     "decisions": {}
+    },
+    "name_source": "founder",
+    "name_pending": false,
+    "body_pending": {
+     "concept": false,
+     "design": false,
+     "commercialisation": false,
+     "operations": false
+    },
+    "body_absent": {
+     "concept": true,
+     "design": true,
+     "commercialisation": true,
+     "operations": true
+    },
+    "ship_requested": false,
+    "governance": {
+     "status": "allowed",
+     "screened": "intent + domain",
+     "content_screened": false,
+     "checkpoint": "CHK-1795919599026",
+     "scope": "intent + domain only — this gate screened the request's intent label against the prohibited list and its own constant attestation sentence. The delivery's content was NOT screened, so this verdict is not a judgement on what was produced."
+    },
+    "created_at": "2026-11-29T02:33:19Z",
+    "board": {
+     "owner": "owner",
+     "chief": {
+      "title": "Chief of the Board — owner's standing charter, instructions and recorded decisions on the owned fabric (no twin model is trained; the Chief reports whether it is a modelled twin or a role)",
+      "fidelity_charter": "Represent the Owner precisely, effectively, efficiently, systematically and punctually — reflecting their exact wishes and instructions, perfectly understood and remembered, with due diligence, honesty, sincerity, loyalty, determination, resilience and perfectionism."
+     },
+     "directors": [
+      {
+       "id": "dir_strategy",
+       "title": "Director of Strategy & Vision",
+       "mandate": "Business plan, strategy, aims, mission, objectives — coherence with the Owner's vision."
+      },
+      {
+       "id": "dir_technology",
+       "title": "Director of Technology & Architecture",
+       "mandate": "Technical direction, architecture integrity, build quality, scalability."
+      },
+      {
+       "id": "dir_governance",
+       "title": "Director of Governance & Compliance",
+       "mandate": "Constitutional alignment, gaas.v5 gate, risk, change control, audit integrity."
+      },
+      {
+       "id": "dir_biomimetic",
+       "title": "Director of Biomimetic Systems",
+       "mandate": "Highest authority to monitor/change/control all VSB living processes (immune/nervous/genome/evolution)."
+      },
+      {
+       "id": "dir_operations",
+       "title": "Director of Operations & Delivery",
+       "mandate": "BTO, Build-to-Order, facilities management, operational delivery to timeline."
+      },
+      {
+       "id": "dir_finance",
+       "title": "Director of Finance & Capital",
+       "mandate": "Capital allocation, unit economics, commercial sustainability."
+      },
+      {
+       "id": "dir_evolution",
+       "title": "Director of Evolution & Learning",
+       "mandate": "Continual self-improvement; ties the Sovereign Evolution Office to board direction."
+      }
+     ],
+     "governance": "arms-length: AI CEO cannot instruct the board; board directs the AI CEO",
+     "vision_summary": "Commercialise: W1055 made up: a repair cafe held once a month in a library"
+    },
+    "economy": {
+     "entity_type": "waqf_ltd_hybrid",
+     "entity_name": "Waqf-Ltd Hybrid (recommended)",
+     "waterfall": {
+      "owner": 0.2,
+      "self_investment": 0.3,
+      "capital_fund": 0.2,
+      "user_projects": 0.15,
+      "charity": 0.15
+     },
+     "capital_preserved": true,
+     "currency": "WST (virtual)"
+    },
+    "living": {
+     "autonomous_operation": "registered on the living roster — autonomous economy cycles are OFF (the heartbeat's Self-run lever is off); enable Self-run and start the heartbeat on the Heartbeat page for the organism to tend this VSB",
+     "autonomous_cycles": false,
+     "virtual": true,
+     "read_at": "2026-11-29T02:33:19Z"
+    },
+    "business_plan_scope": "vsb-a56ce3c2ab",
+    "native_swarm": {
+     "cascade_id": "swarm-9f64c01c",
+     "name": "W1055 Repair Cafe — delivery swarm",
+     "org": [
+      "Chief (the Owner's standing charter; no twin model is trained)",
+      "AI CEO",
+      "C-Suite",
+      "Centre of Excellence",
+      "Build-to-Order"
+     ],
+     "stages": [
+      "ai-ceo",
+      "c-suite",
+      "centre-of-excellence",
+      "build-to-order"
+     ],
+     "run": "/api/v1/resources/swarm/run",
+     "posture": "in-house-first"
+    },
+    "status_basis": "registered on the living roster — autonomous economy cycles are OFF (the heartbeat's Self-run lever is off); enable Self-run and start the heartbeat on the Heartbeat page for the organism to tend this VSB. None of its body was ever provided (concept, design, operations, commercialisation); this status is read from the review gates, the pending map and the heartbeat, and does not read whether a section was provided",
+    "stage_basis": "no §4 lifecycle stage is reached: the first section (concept) was never provided",
+    "body_provided": [],
+    "status_derived_at": "2026-11-29T02:33:19Z",
+    "owner_stamp": {
+     "stamped_at_creation": true,
+     "label": null,
+     "basis": "WORKSTATION_OWNER_ID is not set to an identity, so the record carries the role word 'owner': the one person this single-user deployment serves (no name is written in the code)"
+    },
+    "operating_means": null,
+    "founder_writable_sections": {
+     "concept": "POST /api/v1/vsb/vsb-a56ce3c2ab/concept",
+     "commercialisation": "POST /api/v1/vsb/vsb-a56ce3c2ab/body/commercialisation",
+     "design": "POST /api/v1/vsb/vsb-a56ce3c2ab/body/design",
+     "operations": "POST /api/v1/vsb/vsb-a56ce3c2ab/body/operations"
+    }
+   }
+  },
+  "/api/v1/business-plan?scope=vsb-a56ce3c2ab": {
+   "status": 200,
+   "body": {
+    "scope": "vsb-a56ce3c2ab",
+    "owner": "owner",
+    "executive_summary": "W1055 Repair Cafe is a VSB IDBO established to solve: W1055 made up: a repair cafe held once a month in a library.",
+    "concept": "Optimal solution concept for: W1055 made up: a repair cafe held once a month in a library",
+    "vision": "A waqf_ltd_hybrid VSB IDBO to commercialise this solution beneficently.",
+    "mission": "Deliver: W1055 made up: a repair cafe held once a month in a library",
+    "strategy": "Concept → Design → Commercialisation, governed by the Board (Chief — the Owner's standing charter; no twin model is trained) → AI CEO → C-Suite → CoE → BTO.",
+    "aims": [],
+    "objectives": [
+     {
+      "id": "obj-13b7267d",
+      "title": "Validate the concept",
+      "kpi": "",
+      "timeline": "",
+      "owner_role": "AI CEO",
+      "progress_pct": 0,
+      "status": "planned",
+      "reviews": [],
+      "draft": true,
+      "source": "establish_seed",
+      "created_at": "2026-11-29T02:33:19Z"
+     },
+     {
+      "id": "obj-d4a273ac",
+      "title": "Deliver the design",
+      "kpi": "",
+      "timeline": "",
+      "owner_role": "AI CEO",
+      "progress_pct": 0,
+      "status": "planned",
+      "reviews": [],
+      "draft": true,
+      "source": "establish_seed",
+      "created_at": "2026-11-29T02:33:19Z"
+     },
+     {
+      "id": "obj-beaeb055",
+      "title": "Launch to market",
+      "kpi": "",
+      "timeline": "",
+      "owner_role": "AI CEO",
+      "progress_pct": 0,
+      "status": "planned",
+      "reviews": [],
+      "draft": true,
+      "source": "establish_seed",
+      "created_at": "2026-11-29T02:33:19Z"
+     }
+    ],
+    "updated_at": "2026-11-29T02:33:19Z",
+    "provenance": {
+     "evidence_level": "behaviour",
+     "evidence_level_number": 1,
+     "evidence_basis": "what came back for this input, and which resource gave it. Level 1 - inputs and outputs only; the highest level anything here reaches, and not a measurement of the resource beyond this answer",
+     "served_by": null,
+     "body_pending": [],
+     "name_source": "founder",
+     "field_sources": {
+      "executive_summary": "establish_template",
+      "concept": "establish_template",
+      "vision": "establish_template",
+      "mission": "establish_template",
+      "strategy": "establish_template"
+     },
+     "templated_fields": [
+      "executive_summary",
+      "vision",
+      "mission",
+      "strategy",
+      "concept"
+     ],
+     "opening_written_by": "code templates filled from the establish request — not the Chief, and not a model. Edit any field to replace it with your own; a model or the Chief has composed nothing here."
+    },
+    "roadmap": {
+     "living": true,
+     "phases": [
+      {
+       "timeline": "Unscheduled",
+       "progress_pct": 0,
+       "complete": false,
+       "count": 3,
+       "objectives": [
+        {
+         "id": "obj-13b7267d",
+         "title": "Validate the concept",
+         "progress_pct": 0,
+         "status": "planned",
+         "kpi": "",
+         "owner_role": "AI CEO"
+        },
+        {
+         "id": "obj-d4a273ac",
+         "title": "Deliver the design",
+         "progress_pct": 0,
+         "status": "planned",
+         "kpi": "",
+         "owner_role": "AI CEO"
+        },
+        {
+         "id": "obj-beaeb055",
+         "title": "Launch to market",
+         "progress_pct": 0,
+         "status": "planned",
+         "kpi": "",
+         "owner_role": "AI CEO"
+        }
+       ]
+      }
+     ],
+     "phase_count": 1,
+     "objective_count": 3,
+     "overall_progress_pct": 0,
+     "current_phase": null,
+     "next_milestone": null,
+     "unscheduled_count": 3,
+     "unparsed_timelines": [],
+     "note": "Living roadmap derived from the plan's objectives — it updates as objectives progress. PHASES ARE IN TIME ORDER, parsed from each objective's timeline (Q1 2026 / 2026 Q1, a month and year, 2026-01, or a bare year). A timeline that does not parse is NOT a phase: those objectives are listed under Unscheduled, which is excluded from current_phase and next_milestone and counted in unscheduled_count — so the roadmap never drops them silently, and never claims an unplaceable objective comes next."
+    }
+   }
+  },
+  "/api/v1/economy/ledger/vsb-a56ce3c2ab": {
+   "status": 200,
+   "body": {
+    "vsb_id": "vsb-a56ce3c2ab",
+    "currency": "WST (virtual)",
+    "available": true,
+    "balances": {
+     "revenue": 0.0,
+     "reserves": 0.0,
+     "owner": 0.0,
+     "self_investment": 0.0,
+     "capital_fund": 0.0,
+     "user_projects": 0.0,
+     "charity": 0.0
+    },
+    "reserve_fund_wst": 0.0,
+    "balances_note": "'balances' is the cumulative legacy view (excludes transfers/closes); 'reserve_fund_wst' is the live double-entry reserve balance.",
+    "total_revenue": 0.0,
+    "totals_book": "pots",
+    "book_of_record": "double_entry",
+    "revenue_reconciliation": {
+     "book_of_record": "double_entry",
+     "revenue_double_entry_wst": 0,
+     "revenue_pots_wst": 0.0,
+     "difference_wst": 0.0,
+     "double_entry_began": null,
+     "pots_revenue_before_double_entry_wst": 0.0,
+     "pots_revenue_unposted_since_wst": 0,
+     "pots_revenue_unposted_since": [],
+     "basis": "the book of record is the double-entry book (Owner ruling 2026-10-12): it records 0 of revenue; the pots record 0.0. These books hold no double-entry posting at all, so none of the pots' revenue is on the book of record. Nothing is posted to close a gap here: it is said."
+    },
+    "revenue_entered": {
+     "by_entry": [],
+     "said_wst": 0,
+     "not_said_wst": 0.0,
+     "intakes_not_said": 0,
+     "basis": "Revenue on these books entered as each cycle's intake recorded it: no intake has said yet. Every distributed figure on these books - the owner's share, charity, the fund, the reserves - is a share of this revenue, so its value entered as the revenue did. Virtual WST only."
+    },
+    "total_distributed": 0.0,
+    "entry_count": 2,
+    "cycles_posted": 1,
+    "cycles_posted_basis": "counted on these books: one intake entry per metabolic cycle (1 carrying a distinct cycle token, 0 without one). Cycles run before intake entries carried a token are not distinguishable and are counted once each.",
+    "recent": [
+     {
+      "ts": "2026-11-29T02:33:19Z",
+      "account": "revenue",
+      "kind": "credit",
+      "amount": 0.0,
+      "memo": "cycle intake (revenue)",
+      "balance_after": 0.0,
+      "ref": "cyc-71957894325d",
+      "entered_as": {}
+     },
+     {
+      "ts": "2026-11-29T02:33:19Z",
+      "account": "reserves",
+      "kind": "credit",
+      "amount": 0.0,
+      "memo": "homeostasis (prudential reserve)",
+      "balance_after": 0.0
+     }
+    ],
+    "disclaimer": "Virtual/simulated WST units — not real money."
+   }
+  },
+  "/api/v1/vsb/vsb-a56ce3c2ab/repo": {
+   "status": 404,
+   "body": {
+    "detail": "No repository generated for VSB vsb-a56ce3c2ab yet."
+   }
+  },
+  "/api/v1/vsb/vsb-a56ce3c2ab/repo/ship": {
+   "status": 404,
+   "body": {
+    "detail": "No shipped repo for vsb-a56ce3c2ab — POST /repo/ship first."
+   }
+  },
+  "/api/v1/deliverables?vsb_id=vsb-a56ce3c2ab": {
+   "status": 200,
+   "body": {
+    "deliverables": [],
+    "total": 0,
+    "truncated": false,
+    "total_basis": "every deliverable held: 0 of a 300-row cap, so none has been dropped"
+   }
+  },
+  "/api/v1/vsb/vsb-a56ce3c2ab/review-gates": {
+   "status": 200,
+   "body": {
+    "vsb_id": "vsb-a56ce3c2ab",
+    "mode": "Mode 3 — optional human review gates (set in the VSB genome)",
+    "stages": [],
+    "lifecycle": [
+     {
+      "id": "intake",
+      "name": "Challenge Intake",
+      "description": "CEO receives and decomposes the challenge"
+     },
+     {
+      "id": "research",
+      "name": "Research & Discovery",
+      "description": "Research CoE synthesises domain knowledge and evidence"
+     },
+     {
+      "id": "design",
+      "name": "Solution Design",
+      "description": "Design CoE architects the optimal solution"
+     },
+     {
+      "id": "build",
+      "name": "Build & Development",
+      "description": "Engineering CoE develops the solution via Factory"
+     },
+     {
+      "id": "validate",
+      "name": "Digital Twin Validation",
+      "description": "Science CoE validates solution in digital twin simulation"
+     },
+     {
+      "id": "commercialise",
+      "name": "Commercialisation",
+      "description": "Commercial CoE creates marketplace listing and launch plan"
+     },
+     {
+      "id": "genome",
+      "name": "Genome Encoding",
+      "description": "VSB constitution encoded in epigenetic registry"
+     },
+     {
+      "id": "launch",
+      "name": "VSB Entity Launch",
+      "description": "VSB entity created and operational"
+     }
+    ],
+    "statuses": [
+     {
+      "stage": "intake",
+      "gated": false,
+      "status": "not_gated",
+      "decision": null,
+      "blocks_progress": false
+     },
+     {
+      "stage": "research",
+      "gated": false,
+      "status": "not_gated",
+      "decision": null,
+      "blocks_progress": false
+     },
+     {
+      "stage": "design",
+      "gated": false,
+      "status": "not_gated",
+      "decision": null,
+      "blocks_progress": false
+     },
+     {
+      "stage": "build",
+      "gated": false,
+      "status": "not_gated",
+      "decision": null,
+      "blocks_progress": false
+     },
+     {
+      "stage": "validate",
+      "gated": false,
+      "status": "not_gated",
+      "decision": null,
+      "blocks_progress": false
+     },
+     {
+      "stage": "commercialise",
+      "gated": false,
+      "status": "not_gated",
+      "decision": null,
+      "blocks_progress": false
+     },
+     {
+      "stage": "genome",
+      "gated": false,
+      "status": "not_gated",
+      "decision": null,
+      "blocks_progress": false
+     },
+     {
+      "stage": "launch",
+      "gated": false,
+      "status": "not_gated",
+      "decision": null,
+      "blocks_progress": false
+     }
+    ],
+    "gated_count": 0,
+    "sealed_not_saved": [],
+    "sealed_not_saved_basis": "each is a version of this entity's review gates or a review decision that was sealed in the document-control ledger and then not saved; the sealed line is kept, and a line after it marks it",
+    "holds": [
+     "ship",
+     "repo",
+     "website",
+     "web app",
+     "phone app",
+     "board pack",
+     "repo cascade",
+     "evolve",
+     "evolution apply",
+     "cascade",
+     "swarm run",
+     "orchestrate",
+     "contract delivery"
+    ],
+    "not_held": [
+     "economy cycle"
+    ],
+    "holds_basis": "The heartbeat's own re-ship, evolve and evolution auto-apply are held as well. NOT held: the entity's economy cycle - a gate holds the ship, the board pack and the public surfaces, not the economy.",
+    "lifecycle_basis": "these 8 stages are the entity's GOVERNANCE lifecycle, a separate list from the Genesis journey's own stages (GET /api/v1/genesis/status). A gate here pauses the entity's lifecycle movers (ship, repo, website, web app, phone app, board pack, repo cascade, evolve, evolution apply, cascade, swarm run, orchestrate, contract delivery), not a journey stage; it does not hold the economy cycle; and every gate is OFF until the founder sets one"
+   }
+  },
+  "/api/v1/vsb/vsb-a56ce3c2ab/board-packs": {
+   "status": 200,
+   "body": {
+    "vsb_id": "vsb-a56ce3c2ab",
+    "board_packs": [],
+    "total": 0,
+    "versions": 0,
+    "note": "each assembly is filed; the version moves only when what the pack carries changes"
+   }
+  },
+  "/api/v1/vsb/vsb-a56ce3c2ab/board-pack": {
+   "status": 404,
+   "body": {
+    "detail": "No board pack assembled for VSB vsb-a56ce3c2ab yet."
+   }
+  },
+  "/api/v1/vsb/vsb-a56ce3c2ab/board": {
+   "status": 200,
+   "body": {
+    "board": "W1055 Repair Cafe — Board of Directors",
+    "scope": "vsb-a56ce3c2ab",
+    "represents_owner": "owner",
+    "represents_owner_basis": "the entity record's owner",
+    "hierarchy": [
+     "Founder",
+     "Chief (the founder's charter)",
+     "Board of Directors",
+     "AI CEO",
+     "C-Suite",
+     "CoE",
+     "BTO",
+     "Operational Delivery"
+    ],
+    "chief": {
+     "title": "Chief of the Board — owner's standing charter, instructions and recorded decisions on the owned fabric (no twin model is trained; the Chief reports whether it is a modelled twin or a role)",
+     "fidelity_charter": "Represent the Owner precisely, effectively, efficiently, systematically and punctually — reflecting their exact wishes and instructions, perfectly understood and remembered, with due diligence, honesty, sincerity, loyalty, determination, resilience and perfectionism."
+    },
+    "directors": [
+     {
+      "id": "dir_strategy",
+      "title": "Director of Strategy & Vision",
+      "mandate": "Business plan, strategy, aims, mission, objectives — coherence with the Owner's vision."
+     },
+     {
+      "id": "dir_technology",
+      "title": "Director of Technology & Architecture",
+      "mandate": "Technical direction, architecture integrity, build quality, scalability."
+     },
+     {
+      "id": "dir_governance",
+      "title": "Director of Governance & Compliance",
+      "mandate": "Constitutional alignment, gaas.v5 gate, risk, change control, audit integrity."
+     },
+     {
+      "id": "dir_biomimetic",
+      "title": "Director of Biomimetic Systems",
+      "mandate": "Highest authority to monitor/change/control all VSB living processes (immune/nervous/genome/evolution)."
+     },
+     {
+      "id": "dir_operations",
+      "title": "Director of Operations & Delivery",
+      "mandate": "BTO, Build-to-Order, facilities management, operational delivery to timeline."
+     },
+     {
+      "id": "dir_finance",
+      "title": "Director of Finance & Capital",
+      "mandate": "Capital allocation, unit economics, commercial sustainability."
+     },
+     {
+      "id": "dir_evolution",
+      "title": "Director of Evolution & Learning",
+      "mandate": "Continual self-improvement; ties the Sovereign Evolution Office to board direction."
+     }
+    ],
+    "recent_directives": [
+     {
+      "directive_id": "dir-3378e062",
+      "owner": "owner",
+      "owner_source": "the entity record's owner (the entity's own route takes no owner from the request)",
+      "owner_as_requested": null,
+      "instruction": "W1055 made up: lend the ten most asked-for tools first and record every loan and return",
+      "unprompted": false,
+      "restated_kind": null,
+      "instruction_source": "supplied directly by the entity's founder, through the entity's own route",
+      "chief_directive": "_[Workstation native structured engine — owned, no external dependency]_\n\n## Owner Intent\nNative structured frame for 'Owner Intent' over: W1055 made up: lend the ten most asked-for tools first and record every loan and return (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- asked-for tools\n- most asked-for\n- record every\n- tools first\n- every loan\n\n## Board Directive\n- Validate the structured outputs above against the stated objective.\n- Route richer generation to a model resource (local-first; external only if enabled).\n- Iterate via the orchestrator's cascade for WITHHELD — no domain was declared for this call; record outcomes to memory/UEG.\n\n## Director Assignments\nNative structured frame for 'Director Assignments' over: W1055 made up: lend the ten most asked-for tools first and record every loan and return (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.\n- asked-for tools\n- most asked-for\n- record every\n- tools first\n- every loan\n\n## Success Criteria\nStructured measurement frame:\n- Candidate KPI from asked-for tools.\n- Candidate KPI from most asked-for.\n- Candidate KPI from record every.\n- Candidate KPI from tools first.\n- Each KPI needs a baseline, target, and cadence; tie to the objective above.",
+      "directive_reason": "the native floor composed this directive. It was told which words are yours and built a structured frame around them; it did not interpret them, so the text below is a frame, not the Chief's response to your instruction. Your instruction itself is recorded verbatim above",
+      "ceo_action_plan": "_[Workstation native structured engine — owned, no external dependency]_\n\n_Role the prompt asked for: AI CEO receiving a directive from the Board of Directors. The native floor takes no role - what follows is a frame, not that role's work._\n\n## Owner Intent\nNative structured frame for 'Owner Intent' over: W1055 made up: lend the ten most asked-for tools first and record every loan and return (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.). The list below is the request's most frequent terms, not findings about them.\n- asked-for tools\n- most asked-for\n- record every\n- tools first\n- every loan\n\n## Board Directive\n- Validate the structured outputs above against the stated objective.\n- Route richer generation to a model resource (local-first; external only if enabled).\n- Iterate via the orchestrator's cascade for WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.; record outcomes to memory/UEG.\n\n## Director Assignments\nNative structured frame for 'Director Assignments' over: W1055 made up: lend the ten most asked-for tools first and record every loan and return (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.). The list below is the request's most frequent terms, not findings about them.\n- asked-for tools\n- most asked-for\n- record every\n- tools first\n- every loan\n\n## Success Criteria\nStructured measurement frame:\n- Candidate KPI from asked-for tools.\n- Candidate KPI from most asked-for.\n- Candidate KPI from record every.\n- Candidate KPI from tools first.\n- Each KPI needs a baseline, target, and cadence; tie to the objective above.\n\n## Strategic Objectives\nNative structured frame for 'Strategic Objectives' over: W1055 made up: lend the ten most asked-for tools first and record every loan and return (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.). The list below is the request's most frequent terms, not findings about them.\n- asked-for tools\n- most asked-for\n- record every\n- tools first\n- every loan\n\n## Action Plan\n- Validate the structured outputs above against the stated objective.\n- Route richer generation to a model resource (local-first; external only if enabled).\n- Iterate via the orchestrator's cascade for WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.; record outcomes to memory/UEG.\n\n## Delegation\nNative structured frame for 'Delegation' over: W1055 made up: lend the ten most asked-for tools first and record every loan and return (domain: WITHHELD — no domain was declared for this call). The list below is the request's most frequent terms, not findings about them.). The list below is the request's most frequent terms, not findings about them.\n- asked-for tools\n- most asked-for\n- record every\n- tools first\n- every loan\n\n## KPIs & Review Cadence\nStructured measurement frame:\n- Candidate KPI from asked-for tools.\n- Candidate KPI from most asked-for.\n- Candidate KPI from record every.\n- Candidate KPI from tools first.\n- Each KPI needs a baseline, target, and cadence; tie to the objective above.",
+      "ceo_plan_reason": "the native floor composed this plan: a structured frame, not a plan the AI CEO produced. It yielded no readable objective, so your instruction was recorded as ONE objective on the living plan in its place.",
+      "business_plan_scope": "vsb-a56ce3c2ab",
+      "objectives_added": 1,
+      "objectives_parsed": 0,
+      "objectives_fallback": true,
+      "objectives_not_added_reason": null,
+      "ai_provenance": {
+       "posture": "in-house-first",
+       "served_by": {
+        "native": 2
+       },
+       "any_external": false,
+       "evidence_level": "behaviour",
+       "evidence_level_number": 1,
+       "evidence_basis": "what came back for this input, and which resource gave it. Level 1 - inputs and outputs only; the highest level anything here reaches, and not a measurement of the resource beyond this answer",
+       "served_by_agent": {
+        "board_chief": "native",
+        "board_ceo_delegate": "native"
+       }
+      },
+      "governance": {
+       "status": "allowed",
+       "checkpoint": "CHK-1795919599302",
+       "screened": "the declared intent, owner and scope labels of this request",
+       "covers_directive_content": false,
+       "basis": "the gaas.v5 pre-gate compares the DECLARED INTENT against a fixed list of prohibited intents and checks whether a declared human approval is outstanding. It does not read the directive's prose. A status of 'allowed' therefore means nothing on that list matched — it is not a judgement that the directive is constitutional."
+      },
+      "delegation_chain": [
+       "Chief",
+       "AI CEO"
+      ],
+      "delegation_chain_basis": "the tiers whose prompts ran for this directive. The C-Suite, CoE and BTO are NOT invoked by a directive; the org cascade runs them.",
+      "created_at": "2026-11-29T02:33:19Z",
+      "instructed_by": "owner",
+      "instructed_by_source": "the configured single-user owner (sign-in is off)"
+     }
+    ],
+    "latest_owner_instruction": {
+     "directive_id": "dir-3378e062",
+     "instruction": "W1055 made up: lend the ten most asked-for tools first and record every loan and return",
+     "created_at": "2026-11-29T02:33:19Z",
+     "business_plan_scope": "vsb-a56ce3c2ab"
+    },
+    "recent_directives_basis": "the last 1 row(s) of the board record, of every kind; 0 of them are the twin's unprompted restatements or their receipts, which are not instructions from the Owner",
+    "live_left_out": "the platform's live immune snapshot is the platform's, not this entity's, so it is left out of the founder's read; the administrator's Board read carries it"
+   }
+  },
+  "/api/v1/vsb/vsb-a56ce3c2ab/work-budget": {
+   "status": 200,
+   "body": {
+    "owner_id": "owner",
+    "vsb_id": "vsb-a56ce3c2ab",
+    "unit": "wall-clock seconds of recorded run time",
+    "levels": [
+     {
+      "level": "platform",
+      "capacity_seconds": 3600.0,
+      "seconds_spent": 0.063,
+      "headroom_seconds": 3599.937,
+      "platform_wide": true
+     },
+     {
+      "level": "owner",
+      "capacity_seconds": 3600.0,
+      "seconds_spent": 0.0,
+      "headroom_seconds": 3600.0,
+      "platform_wide": false
+     },
+     {
+      "level": "vsb",
+      "capacity_seconds": 3600.0,
+      "seconds_spent": 0.0,
+      "headroom_seconds": 3600.0,
+      "platform_wide": false
+     }
+    ],
+    "least_headroom_seconds": 3599.937,
+    "bound_by": [
+     "platform"
+    ],
+    "capacity_basis": "DERIVED, never set: the stated 3600s per window, shared equally among the 1 owner(s) measured this window (this one counted), then among this owner's 1 entity measured this window (this one counted). The least headroom on the chain is reported, every level at that least is named, and a sibling's spend never enters an entity's own level. It is reported, not enforced: the S18.1 gate (gate()) reads the platform total, not an entity's own figure",
+    "store_incomplete": null,
+    "enforced": false,
+    "note": "reported, not enforced: the S18.1 gate (gate()) reads the platform total, not an entity's own figure",
+    "platform_wide": {
+     "figures": [
+      "the platform level: the seconds every person's runs spent this window",
+      "the count of owners measured this window, which divides the capacity into each owner's share (named in capacity_basis)"
+     ],
+     "basis": "declared platform-wide, as W1694 declares platform totals: each is a sum or a count over every person's runs, which names no one, and the least headroom on this entity's chain is read against it; no other owner's or entity's own figure is in this answer"
+    }
+   }
+  }
+ },
+ "vsb_id": "vsb-a56ce3c2ab",
+ "other_id": "vsb-fe30996160",
+ "tending_off_ask": {
+  "auto_economy": false
+ },
+ "tending_off": {
+  "status": 200,
+  "body": {
+   "vsb_id": "vsb-a56ce3c2ab",
+   "changed": true,
+   "flags": {
+    "auto_economy": false,
+    "auto_compliance": true
+   },
+   "basis": "auto_economy on -> off, recorded as set by owner",
+   "rescreen": "the section 11 re-screen reads no entity flag: An entity may not opt out of being re-screened (section 11: compliance is continuous, not bolted on), so auto_compliance cannot be turned off."
+  }
+ },
+ "rescreen_refused": {
+  "status": 409,
+  "body": {
+   "detail": "An entity may not opt out of being re-screened (section 11: compliance is continuous, not bolted on), so auto_compliance cannot be turned off. Nothing was changed."
+  }
+ },
+ "tending_on": {
+  "status": 200,
+  "body": {
+   "vsb_id": "vsb-a56ce3c2ab",
+   "changed": true,
+   "flags": {
+    "auto_economy": true,
+    "auto_compliance": true
+   },
+   "basis": "auto_economy off -> on, recorded as set by owner",
+   "rescreen": "the section 11 re-screen reads no entity flag: An entity may not opt out of being re-screened (section 11: compliance is continuous, not bolted on), so auto_compliance cannot be turned off."
+  }
+ }
+}

@@ -6,7 +6,10 @@
 // view is still to come (W1958-W1959), so the Owner is not misled into reading these pages as a child's screens.
 // For every other account, and with sign-in off, the
 // answer has no review_account and nothing is drawn: the page is as before.
+// W1958 - 2026-11-29: the child's own view is built (child mode replaces the app for the child), and the guardian's
+// page (components/GuardianPanel) is drawn under an adult's notices.
 import React, { useEffect, useState } from 'react';
+import { GuardianPanel } from './GuardianPanel';
 
 type Notice = { child: string; said: string };
 type Review = { band: string; mode: string; said: string; child_view?: string; guardian_notices?: Notice[] };
@@ -38,12 +41,13 @@ export function ReviewBand() {
       <p data-testid="review-band-said">{review.said}</p>
       {review.mode === 'child' && (
         <p data-testid="review-band-child-view">
-          {typeof review.child_view === 'string' && review.child_view ? review.child_view : 'The child\'s own view is still to come.'}
+          {typeof review.child_view === 'string' && review.child_view ? review.child_view : 'Child mode: the child\'s own screens.'}
         </p>
       )}
       {notices.map(n => (
         <p key={n.child} data-testid="guardian-notice">{n.said}</p>
       ))}
+      {review.mode === 'adult' && notices.length > 0 && <GuardianPanel />}
     </div>
   );
 }

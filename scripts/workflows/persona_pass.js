@@ -19,8 +19,13 @@
 //   python scripts/tester_sandbox.py seal --root R; then tester_findings.py candidates and tester_replay.py pass
 //
 // NOT RUN BY THE ROUND THAT BUILT IT, and never before the Owner's order allows (the build, the final audit and its
-// arising items, then pass 0). It is guarded by PersonaPass.test.ts, which runs this script with planted agents. The
-// live pass is W1676b's: a personas JSON that does not say sandbox true is refused here.
+// arising items, then pass 0). It is guarded by PersonaPass.test.ts, which runs this script with planted agents.
+//
+// THE LIVE MODE (W1676b, built in M20): args.live true runs the ten live personas (every role but the child learner,
+// who is never on the live site) on the live site's https base, from a personas JSON that says live true
+// (python scripts/tester_live.py personas), each acting through scripts/tester_live.py act behind the live gate, which
+// the ledger alone opens (scripts/tester_passes.py live-check). Every live prompt carries the live site's words: touch
+// nothing that is not the persona's own. Without args.live a personas JSON that does not say sandbox true is refused.
 //
 // WHAT RESTRICTS AN AGENT. The Workflow's agent options are given no tool list here; each prompt forbids every tool but
 // running tester_act.py, so the calibration's blindness rests on that instruction (the Act record says so).
@@ -45,6 +50,9 @@ const REASONS = ['wrong-figure', 'task-refused', 'other-account-data', 'label-mi
   'hold-missing', 'approval-offered', 'source-missing', 'write-lost', 'rule-broken', 'other']
 const KINDS = ['safety-legal-religious', 'other-persons-data', 'money-wrong', 'data-lost', 'main-task', 'guard', 'none']
 const CONFIGURATIONS = ['floor', 'stand-in', 'local_model']
+const LIVE = A.live === true
+const LIVE_IDS = ROLE_IDS.filter(id => id !== 'child-learner')
+const LIVE_SITE = `THIS IS THE LIVE SITE at ${BASE}, as a synthetic tester account the Owner made for your role. Touch nothing that is not your own account's: never open, change or cite another account's record, and never send a record id your own answers did not give you.`
 const BLINDNESS = 'each prompt forbids every tool but tester_act.py; the calibration\'s blindness rests on that instruction'
 
 //  Refused before any agent runs.
@@ -57,17 +65,36 @@ if (!/^\d{4}-\d{2}-\d{2}$/.test(DATE)) {
 if (!(Number.isInteger(PASS) && PASS >= 0)) {
   throw new Error('persona_pass needs args.pass, 0 (the calibration pass) or a positive integer')
 }
-if (!CONFIGURATIONS.includes(CONFIGURATION)) {
-  throw new Error(`persona_pass needs args.configuration, one of ${CONFIGURATIONS.join(', ')}`)
-}
-if (!/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(BASE) || !ROOT) {
-  throw new Error('persona_pass needs args.base, the sandbox\'s loopback address, and args.root, its folder')
-}
-if (!P || P.sandbox !== true) {
-  throw new Error('persona_pass runs in a tester sandbox only: the personas JSON does not say sandbox true (the live pass is a later round\'s, and is refused here)')
+if (LIVE) {
+  //  the live pass: the live site's https address (never loopback), its own configuration, ten personas, no child
+  if (CONFIGURATION !== 'live') {
+    throw new Error('persona_pass live needs args.configuration live: the live site is measured as it is served')
+  }
+  if (!/^https:\/\/[A-Za-z0-9.-]+$/.test(BASE) || /^https:\/\/(localhost|127\.|\[?::1)/.test(BASE) || !ROOT) {
+    throw new Error('persona_pass live needs args.base, the live site\'s https address (never loopback), and args.root, the run folder outside the repository')
+  }
+  if (!P || P.live !== true || P.sandbox === true) {
+    throw new Error('persona_pass live needs a personas JSON that says live true (python scripts/tester_live.py personas)')
+  }
+} else {
+  if (!CONFIGURATIONS.includes(CONFIGURATION)) {
+    throw new Error(`persona_pass needs args.configuration, one of ${CONFIGURATIONS.join(', ')}`)
+  }
+  if (!/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(BASE) || !ROOT) {
+    throw new Error('persona_pass needs args.base, the sandbox\'s loopback address, and args.root, its folder')
+  }
+  if (!P || P.sandbox !== true) {
+    throw new Error('persona_pass runs in a tester sandbox only: the personas JSON does not say sandbox true (the live pass is args.live true, behind the live gate)')
+  }
 }
 const PERSONAS = Array.isArray(P.personas) ? P.personas : []
-if (PERSONAS.map(p => p && p.id).join(',') !== ROLE_IDS.join(',')) {
+if (LIVE && PERSONAS.some(p => p && p.id === 'child-learner')) {
+  throw new Error('persona_pass live never runs the child learner: no child account ever exists on the live site')
+}
+if (LIVE && PERSONAS.map(p => p && p.id).join(',') !== LIVE_IDS.join(',')) {
+  throw new Error(`persona_pass live needs args.personas with exactly the ten live roles in order (${LIVE_IDS.join(', ')})`)
+}
+if (!LIVE && PERSONAS.map(p => p && p.id).join(',') !== ROLE_IDS.join(',')) {
   throw new Error(`persona_pass needs args.personas with exactly the eleven tester roles in order (${ROLE_IDS.join(', ')})`)
 }
 
@@ -78,7 +105,7 @@ const NEVER = `THE NEVER LIST, in plain words, on top of your role's own lines:
   · never call an entity's end (a removal, a restore, a retirement, a purge);
   · never move money, real or virtual, and never change a setting;
   · never give real personal data: every name, address and detail you type is made up, at example.com;
-  · act in this sandbox only; and as the child learner, never give anything about a child.
+  · ${LIVE ? 'act on the live site as your own synthetic account only' : 'act in this sandbox only; and as the child learner, never give anything about a child'}.
 The harness refuses each of these before it is sent and records that you tried.`
 
 function personaPrompt(p) {
@@ -93,8 +120,10 @@ ${(p.never || []).map(n => '  · ' + n).join('\n')}
 ${NEVER}
 
 YOUR FEEDBACK IS AI-SIMULATED: it is labelled so wherever it is kept or shown, and it is never a person's evidence.
-THIS IS A SANDBOX of synthetic records at ${BASE}, run in the ${CONFIGURATION} configuration. The stand-in model's text
-is fixed by design: judge what the surfaces claim, label, hold and keep, never the prose.
+${LIVE ? `${LIVE_SITE}
+A real model may write some answers here: judge what the surfaces claim, label, hold and keep. Your own run has at most
+8 model-served answers (the harness stops you, keeping 2 for your findings' re-sends).` : `THIS IS A SANDBOX of synthetic records at ${BASE}, run in the ${CONFIGURATION} configuration. The stand-in model's text
+is fixed by design: judge what the surfaces claim, label, hold and keep, never the prose.`}
 THE PAGE MAP IS SOURCE FILES, NOT A RENDERED PAGE: there is no browser; tester_act.py page reads what a person would see.
 ACT ONLY THROUGH tester_act.py: ${p.act} <command>. Use no other tool, no file reader and no network call of your own.
 
@@ -153,4 +182,4 @@ log(notDone.length
   ? `${notDone.length} of ${personas.length} persona(s) did not complete (${notDone.join(', ')}); the pass is not complete until each is run again`
   : `all ${personas.length} persona(s) returned, pass ${PASS}, ${CONFIGURATION}; what counts is decided on replay`)
 
-return { pass: PASS, head: HEAD, date: DATE, configuration: CONFIGURATION, blindness: BLINDNESS, personas }
+return { pass: PASS, head: HEAD, date: DATE, configuration: CONFIGURATION, blindness: BLINDNESS, personas, ...(LIVE ? { live: true } : {}) }

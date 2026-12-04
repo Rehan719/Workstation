@@ -195,7 +195,10 @@ async def encode_genome(req: EncodeRequest):
     )
 
     # augment=False — W332: generation-class output that PERSISTS never gets cross-request recall
-    meta = await gateway.query_meta(prompt, agent="genome_encoder", augment=False, user_text=(chr(10).join(x for x in (req.description, req.entity_name) if isinstance(x, str) and x.strip()) or None))
+    #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the entity to encode, of the domain it names
+    from agentic_core.ai import data_class as _dc1754
+    with _dc1754.by_rule([req.domain], prompt):
+        meta = await gateway.query_meta(prompt, agent="genome_encoder", augment=False, user_text=(chr(10).join(x for x in (req.description, req.entity_name) if isinstance(x, str) and x.strip()) or None))
     raw = meta.get("output") or ""
     served_by = meta.get("served_by", "native")
     is_external = bool(meta.get("is_external"))

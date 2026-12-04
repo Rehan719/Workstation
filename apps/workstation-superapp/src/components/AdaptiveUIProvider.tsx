@@ -1,5 +1,8 @@
 import React, { useState, createContext, useContext, useEffect } from 'react';
 import { getPrefs, setPrefs } from '../lib/userPrefs';
+import { applyHighContrast } from '../lib/highContrast';   // W1776 (M29) - the learner's high contrast
+import { reminderOf, startReminders } from '../lib/reminders';   // W1776 (M29) - the browser's own reminder
+import { readDeviceHold } from '../lib/deviceHold';   // W1776 (M29) review 1 - both only where hold H27 opens
 
 // §9 (W357) — REAL adaptive UI, driven by the user's OWN stored preferences (was fabricated
 // constants + a dead updateProfile). fontScale genuinely enlarges the interface (an inline root
@@ -34,6 +37,29 @@ export const AdaptiveUIProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     const h = () => setUi(readState());
     window.addEventListener('ws:user-prefs', h);
     return () => window.removeEventListener('ws:user-prefs', h);
+  }, []);
+
+  //  W1776 (merged round M29) - high contrast on the document's root, and the practice reminder this browser
+  //  shows while the tab is open, each from the saved preferences and followed when they change
+  //  review 1: only while hold H27 opens for the account signed in now (the server's answer, read again at each change,
+  //  a sign-in or sign-out included); preferences that ask for neither read no hold and apply nothing
+  useEffect(() => {
+    let stop: () => void = () => undefined;
+    let live = true;
+    let asked = 0;
+    const follow = () => {
+      const p = getPrefs();
+      const ask = ++asked;
+      if (p.highContrast !== true && !reminderOf(p.reminder).on) { applyHighContrast(false); stop(); stop = () => undefined; return; }
+      void readDeviceHold().then(h => {
+        if (!live || ask !== asked) return;
+        const open = h.open === true;
+        applyHighContrast(open && p.highContrast === true); stop(); stop = open ? startReminders(reminderOf(p.reminder)) : () => undefined;
+      });
+    };
+    follow();
+    window.addEventListener('ws:user-prefs', follow);
+    return () => { live = false; window.removeEventListener('ws:user-prefs', follow); stop(); };
   }, []);
 
   const persist = (patch: Partial<ReturnType<typeof readState>>) => {

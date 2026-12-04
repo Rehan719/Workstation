@@ -6,6 +6,21 @@
 // fresh store (RatifiedPlanEntry.fixture.json, captured by w1105_capture.py): with sign-in off; for a made-up person
 // with no role; and for a made-up administrator who previews, is refused a fingerprint that is not the document's,
 // enters it, and edits one field by hand after.
+// Capture (W1769): RatifiedPlanEntry.fixture.json - its capture script is not kept; how it was captured: W1105 -
+// capture what the ratified plan entry reads and is answered (usage: w1105_capture.py TREE OUT). A fresh isolated
+// store with no model, the heartbeat stopped as the suite does. Two made-up people are written into this store's own
+// user list, an administrator and a person with no role; sign-in is turned on for this process only while they ask,
+// and off again after. Each answer is kept as {status, body}: preview_off GET /api/v1/business-plan/ratified/preview
+// with sign-in off: cannot be entered, and why preview_user GET .../ratified/preview the person with no role: the
+// plan is not theirs to read preview_admin GET .../ratified/preview the administrator: what would be entered
+// enter_stale POST .../ratified/enter a fingerprint that is not the document's entered POST .../ratified/enter the
+// fingerprint of the document shown preview_entered GET .../ratified/preview after entering: who entered it, when, on
+// what basis entered_again POST .../ratified/enter entering twice adds nothing twice edited POST
+// /api/v1/business-plan/set one field edited by hand, made-up text preview_edited GET .../ratified/preview the field
+// edited since is named The document is the repository's own (docs/business/BUSINESS_PLAN.md); no person's text is
+// typed but the edit's. Its script (w1105_capture.py) is not kept in the tree: it gives a switch a value in its own
+// process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through
+// monkeypatch.
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';

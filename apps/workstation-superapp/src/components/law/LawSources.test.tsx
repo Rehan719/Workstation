@@ -5,6 +5,10 @@
 // replaced by hand-made samples in the publishers' shapes (LawSources.fixture.json, captured by w1722's capture and
 // held to the routes by test_w1807): each panel draws the publisher, the date fetched and the licence, and each
 // refusal is the route's sentence, with no text shown.
+// Capture (W1769): LawSources.fixture.json - its capture script is not kept; how it was captured: W1807 - capture the
+// Law panels' answers through a replaced network (the hand-made samples in the publishers' shapes), for
+// components/law/LawSources.fixture.json. Run inside the tree with a fresh data root. Its script (w1722_capture.py)
+// is not kept in the tree: its code builds an address on an outside host.
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -92,8 +96,10 @@ describe('the Law page\'s guidance and judgment panels, rendered', () => {
       j.quoted.map(q => `${q.paragraph}. ${q.blocks.join('')}`));
     expect(screen.getByTestId('law-judgment-publisher').textContent).toBe(
       `Publisher: ${j.publisher} · ${j.address} · fetched ${j.fetched_at}`);
+    //  W1730 (M06's part 2), ON PURPOSE: the Open Justice Licence v2.0 was read on 2026-11-28, so its row is current
+    expect(j.licence.licence_text.status).toBe('current');
     expect(screen.getByTestId('law-judgment-licence').textContent).toBe(
-      `${licenceSaid(j.licence)} The licence's own text: not read by this platform (row ${j.licence.licence_text.row}).`);
+      `${licenceSaid(j.licence)} The licence's own text: read (row ${j.licence.licence_text.row}).`);
     expect(screen.getByTestId('law-judgment-fidelity').textContent).toBe(j.fidelity.basis);
     expect(screen.getByTestId('law-judgment-source').textContent).toContain(j.no_index);
   });
