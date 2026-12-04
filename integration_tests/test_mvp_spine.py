@@ -153533,7 +153533,8 @@ def _w1809_record_block(root):
     """P5.20's item in the delivery prompt, from its first line to P5.21's."""
     doc = (root / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
     i = doc.index(" P5.20 [chartered W723")
-    return doc[i:doc.index(" P5.21 [chartered W739", i)]
+    #  CHANGED ON PURPOSE (W1814, merged round M36, round 1814, 2026-11-30): P5.21 is done (base fix 2026-12-04)
+    return doc[i:doc.index(" P5.21 \u2705 DONE W1814 [chartered W739", i)]
 
 
 def test_w1809_a_withheld_item_is_screened_by_rule_and_nothing_reads_as_a_scholars_review(client, monkeypatch,
@@ -154112,11 +154113,17 @@ def test_w1814_the_tajwid_companion_is_held_its_rules_are_approved_texts_and_not
     users_p.write_text(json.dumps(us), encoding="utf-8")
     tok = client.post("/api/v1/auth/token", data={"username": ra, "password": f"w1728 a made-up password {tag}"})
     assert tok.status_code == 200 and _c1814.review_account_kind(us[ra]) == "owner-review", tok.text[:200]
-    for hdr, name in ((H["rev"], N["rev"]), ({"Authorization": f"Bearer {tok.json()['access_token']}"}, ra)):
+    #     BASE FIX (2026-12-04, after M40 and M36 landed together): M40 (W1809) landed first and refuses every review
+    #     account the Owner's command made at /decide before the tajwid door is reached, with its own sentence
+    #     (screening.NEVER_DECIDES); both refusals are right, so the Owner-made review account expects M40's and the
+    #     W1672 reviewer keeps M36's tajwid sentence
+    from agentic_core.religious_domain import screening as _scr1814
+    for hdr, name, word in ((H["rev"], N["rev"], sr.TAJWID_NOT_A_SCHOLAR),
+                            ({"Authorization": f"Bearer {tok.json()['access_token']}"}, ra, _scr1814.NEVER_DECIDES)):
         sr.add_scholar(name, "W1814 made-up rostered name", "stated for the guard", added_by="test_w1814")
         rr = client.post("/api/v1/scholar-review/decide", headers=hdr, json={
             "content_key": key, "scholar_id": name, "approve": True, "note": "w1814"})
-        assert (rr.status_code, rr.json().get("detail")) == (403, sr.TAJWID_NOT_A_SCHOLAR), (name, rr.text[:200])
+        assert (rr.status_code, rr.json().get("detail")) == (403, word), (name, rr.text[:200])
     assert review.read_bytes() == held and companion()["rules"] == [], "L1: a rostered non-scholar's approval"
     assert sr.decide(key, N["sch"], True, "w1814 from code")["ok"] is True
     assert companion()["rules"] == [], "L1: an approval recorded from code, not at /decide, was shown"
