@@ -136,7 +136,7 @@
   },
   {
    "id": "religion",
-   "holds": "the religion tools and the Quran platform's routes, and the memorisation extras (the review map, loop and segment, the plan file, method tips), and the circle's extras (the note pinned to a word, the attestation, the personal challenge, the shared total, the judged event), and recitation scoring (the stated scope, the on-machine pipeline), and a named author's lessons and their explanations (authoring, the published version, explanation requests)",
+   "holds": "the religion tools and the Quran platform's routes, and the memorisation extras (the review map, loop and segment, the plan file, method tips), and the circle's extras (the note pinned to a word, the attestation, the personal challenge, the shared total, the judged event), and recitation scoring (the stated scope, the on-machine pipeline), and a named author's lessons and their explanations (authoring, the published version, explanation requests), and the four tracks, the lesson player, the next lesson and the record of completion",
    "modules": [
     "agentic_core.api.religion",
     "agentic_core.religious_domain.api",
@@ -144,7 +144,8 @@
     "agentic_core.religious_domain.circle_extras",
     "agentic_core.religious_domain.recitation_scoring",
     "agentic_core.api.quran_quotes",
-    "agentic_core.religious_domain.authored_lessons.api"
+    "agentic_core.religious_domain.authored_lessons.api",
+    "agentic_core.religious_domain.authored_lessons.learning_api"
    ],
    "pages": []
   },

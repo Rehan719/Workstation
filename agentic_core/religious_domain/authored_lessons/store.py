@@ -56,7 +56,14 @@ DRAFT, IN_REVIEW = "draft", "in_review"
 COMMAND = "the Owner's command on the machine (authored_lessons.store name-author)"
 ID_RE = re.compile(r"L-[0-9a-f]{12}")
 KEY_RE = re.compile(r"(lesson|explanation):(L-[0-9a-f]{12})(?:\.([0-9a-z:-]{3,24}))?:v([0-9]{1,4})")
-MOST = {"track": 80, "objective": 300, "tradition": 120, "body": 6000}
+MOST = {"track": 80, "objective": 300, "tradition": 120, "body": 6000,
+        "activity": 300, "example": 1500}                 # W1906 - the player's activity and worked example
+#  W1906 (P6.3 clause 3) - the lesson player's parts, each optional: an activity, a worked example (English), the
+#  reference audio and a video, each of the last two named by the register row that must permit it
+PLAYER_FIELDS = ("activity", "example", "audio", "video")
+ROW_RE = re.compile(r"[a-z0-9][a-z0-9-]{0,79}")
+TRACK_NOT_OPEN = ("This lesson's track is not open (its texts' register rows do not permit teaching it, or no scholar is "
+                  "rostered for it), so it is not shown.")
 MOST_PASSAGES = 10
 MOST_VERSIONS = 50
 MOST_EXPLANATIONS = 50
@@ -324,7 +331,7 @@ def read_fields(doc: Any) -> Tuple[Optional[Dict[str, Any]], List[str]]:
     if not isinstance(doc, dict):
         return None, ["a lesson is sent as an object of its fields: track, objective, passages, tradition and body"]
     out, problems = {}, []
-    extra = [k for k in doc if k not in ("track", "objective", "passages", "tradition", "body")]
+    extra = [k for k in doc if k not in ("track", "objective", "passages", "tradition", "body") + PLAYER_FIELDS]
     if extra:
         problems.append(f"{len(extra)} field(s) a lesson does not have were sent, and none is kept")
     for f in ("track", "objective", "tradition"):
@@ -344,12 +351,53 @@ def read_fields(doc: Any) -> Tuple[Optional[Dict[str, Any]], List[str]]:
     if any(c is None for c in canon):
         problems.append("a passage is surah:ayah or surah:ayah:from-to in plain digits, the ayah within its surah")
     out["passages"] = list(dict.fromkeys(c for c in canon if c))
+    #  W1906 - the player's parts: each optional (absent, null or empty is absent), each part of the version's text
+    for f in ("activity", "example"):
+        if doc.get(f) in (None, ""):
+            continue
+        out[f] = _words(doc.get(f), MOST[f])
+        if out[f] is None:
+            problems.append(f"{f} is words, at most {MOST[f]} characters")
+            out.pop(f)
+    verses = {verse_of(p) for p in out["passages"]}
+    for f, keys in (("audio", ("register_row", "passage")), ("video", ("register_row",))):
+        m = doc.get(f)
+        if m in (None, "", {}):
+            continue
+        ok = (isinstance(m, dict) and set(m) == set(keys) and isinstance(m.get("register_row"), str)
+              and ROW_RE.fullmatch(m["register_row"]) is not None)
+        if ok and f == "audio":
+            ok = passage(m.get("passage")) is not None and verse_of(passage(m.get("passage"))) in verses
+        if not ok:
+            problems.append(f"{f} is an object of {' and '.join(keys)} only: the register row that must permit it"
+                            + (", and one of the lesson's verses (surah:ayah)" if f == "audio" else ""))
+            continue
+        out[f] = {"register_row": m["register_row"],
+                  **({"passage": verse_of(passage(m["passage"]))} if f == "audio" else {})}
     if any(holds_arabic(v) for k, v in doc.items() if isinstance(v, str)) or any(
-            holds_arabic(r) for r in (refs if isinstance(refs, list) else []) if isinstance(r, str)):
+            holds_arabic(r) for r in (refs if isinstance(refs, list) else []) if isinstance(r, str)) or any(
+            holds_arabic(x) for f in ("audio", "video") if isinstance(doc.get(f), dict)       # W1906
+            for x in list(doc[f].values()) + list(doc[f]) if isinstance(x, str)):
         problems.insert(0, NO_ARABIC)
     if out.get("track") and out["track"] not in ls.open_track_ids():
         problems.append(f"the track named is not an open lesson track: {ls.tracks_said()}")
     return (None, problems) if problems else (out, [])
+
+
+def _player_lines(v: Dict[str, Any]) -> List[str]:
+    """W1906 - the player's parts of a version, as the scholar reads them (none when the version has none, so a
+    version without them reads exactly as before)."""
+    out = []
+    if v.get("activity"):
+        out.append(f"Activity: {v['activity']}")
+    if v.get("example"):
+        out.append(f"Worked example: {v['example']}")
+    if isinstance(v.get("audio"), dict):
+        out.append(f"Reference audio: passage {v['audio'].get('passage')}, permitted by register row "
+                   f"{v['audio'].get('register_row')}")
+    if isinstance(v.get("video"), dict):
+        out.append(f"Video: permitted by register row {v['video'].get('register_row')}")
+    return [""] + out if out else []
 
 
 def review_text(rec: Dict[str, Any], v: Dict[str, Any]) -> str:
@@ -358,7 +406,7 @@ def review_text(rec: Dict[str, Any], v: Dict[str, Any]) -> str:
                       f"Objective: {v['objective']}",
                       "Passages (surah:ayah, by number; each verse is shown from its named edition): "
                       + ", ".join(v["passages"]),
-                      f"Tradition: {v['tradition']}", "", v["body"]])
+                      f"Tradition: {v['tradition']}", "", v["body"]] + _player_lines(v))
 
 
 def explanation_text(rec: Dict[str, Any], ex: Dict[str, Any], v: Dict[str, Any]) -> str:
@@ -425,9 +473,11 @@ def edit(user: Dict[str, Any], lid: str, doc: Any) -> Tuple[Dict[str, Any], str]
     with store_lock(_path(lid)):
         rec = _own(user, lid)
         last = rec["versions"][-1]
-        if all(last.get(k) == fields[k] for k in fields):
+        if all(last.get(k) == fields.get(k) for k in set(fields) | {k for k in PLAYER_FIELDS if k in last}):
             return rec, "nothing changed: the text is the version's text already"
         if last.get("state") == DRAFT:
+            for k in PLAYER_FIELDS:              # W1906 - a part left out of the edit is gone from the draft
+                last.pop(k, None)
             last.update(fields, written_at=_now())
             last["text_hash"] = _fp(review_text(rec, last))
             _save(rec)
@@ -577,6 +627,11 @@ def approval(content_key: str, text: str, track: Any, author: Any = None) -> Tup
     if (d.get("track") != track or not isinstance(on, dict) or track not in (on.get("tracks") or [])
             or ls._spell_of(on, track) != d.get("spell") or track not in ls.open_track_ids()):
         return False, NOT_ROSTERED_NOW
+    #  W1906 - a lesson on one of the four tracks is shown only while that track is open: its texts' register rows
+    #  permit teaching it and a scholar is rostered for it (authored_lessons/tracks.py)
+    from agentic_core.religious_domain.authored_lessons import tracks as _tracks
+    if str(track) in _tracks.TRACK_IDS and not _tracks.is_open(track):
+        return False, TRACK_NOT_OPEN
     #  review 2 - probed: published_body's sentence names the scholar's roster id beside their name, and with sign-in on
     #  that id is the scholar's account name, so every learner was told the account that approves religious content. The
     #  learner is told the roster's name, the day and the footing, never the account

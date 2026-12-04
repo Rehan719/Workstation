@@ -66,7 +66,9 @@ ROUTE_ROLES: Dict[str, Any] = {
                                                              "attestations": "educator_words",
                                                              #  W1905: the lessons this account wrote, its requests
                                                              "authored_lessons": "author_words",
-                                                             "explanation_requests": "learner_record"}),
+                                                             "explanation_requests": "learner_record",
+                                                             #  W1906: their completions and records of completion
+                                                             "lesson_completions": "learner_record"}),
     f"DELETE {_Q}/learner/{{uid}}": "learner_record",
     f"GET {_Q}/consent": "learner_record",
     f"POST {_Q}/consent/opt-in": "learner_record",
@@ -137,6 +139,14 @@ ROUTE_ROLES: Dict[str, Any] = {
     f"GET {_Q}/explanation-requests": ("learner_record", {"explanations": "scholar_approved"}),
     f"GET {_Q}/explanation-requests/{{explanation_request_id}}": ("learner_record",
                                                                 {"explanations": "scholar_approved"}),
+    #  W1906 (P6.3 clauses 2, 3, 5, 7): the tracks, the player, the next lesson, completions and the record (held)
+    f"GET {_Q}/tracks": "platform",
+    f"GET {_Q}/tracks/{{track_id}}": "platform",
+    f"GET {_Q}/player/{{qep_lesson_id}}": ("scholar_approved", {"lesson": "scholar_approved", "draft": "author_words"}),
+    f"POST {_Q}/player/{{qep_lesson_id}}/completion": "learner_record",
+    f"GET {_Q}/learning-goals": "platform",
+    f"GET {_Q}/next-lesson": "platform",
+    f"POST {_Q}/courses/{{course_id}}/completion-record": "learner_record",
     f"GET {_Q}/hifz/similar": ("platform", {"pairs": "platform", "shared_words": "scripture"}),
     f"POST {_Q}/hifz/portion": "learner_record",
     f"GET {_Q}/hifz/portions/{{uid}}": "learner_record",

@@ -83,14 +83,18 @@ def export_parts(key: str, user: Any) -> dict:
     account wrote as a named author, whole; each None when none is kept."""
     from agentic_core.religious_domain.authored_lessons import explanations as _ex
     from agentic_core.religious_domain.authored_lessons import store as _st
-    return {"explanation_requests": _ex.export_of(key), "authored_lessons": _st.export_of(user) or None}
+    from agentic_core.religious_domain.authored_lessons import completion as _cp
+    #  W1906 - and their lesson completions and records of completion (qep_lesson_completions)
+    return {"explanation_requests": _ex.export_of(key), "authored_lessons": _st.export_of(user) or None,
+            "lesson_completions": _cp.export_of(key)}
 
 
 def delete_parts(key: str) -> list:
     """The learner's own delete (DELETE /api/v1/qep/learner/{uid}): their explanation requests. A lesson they wrote as
     an author is not a learner's record: the account erasure takes it (retention.ERASERS)."""
     from agentic_core.religious_domain.authored_lessons import explanations as _ex
-    return _ex.delete_own(key)
+    from agentic_core.religious_domain.authored_lessons import completion as _cp
+    return _ex.delete_own(key) + _cp.delete_own(key)          # W1906 - and their completions
 
 
 from agentic_core.religious_domain.authored_lessons.api import router  # noqa: E402,F401  (the package's routes)

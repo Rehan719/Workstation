@@ -131,7 +131,7 @@
   {
    "id": "H09",
    "what": "learner-facing lessons, explanations, prompts, duas and method tips while no scholar is rostered",
-   "built_by": "P6.3, P6.6; the lessons about a verse: W1773 (merged round M24); method tips: W1908; lessons by a named author and their explanations: W1905",
+   "built_by": "P6.3, P6.6; the lessons about a verse: W1773 (merged round M24); method tips: W1908; lessons by a named author and their explanations: W1905; the lesson player's reviewer view: W1906",
    "built": true,
    "site": {
     "file": "agentic_core/religious_domain/lessons.py",
@@ -144,7 +144,7 @@
    "opens_for_review_accounts": true,
    "review_note": "shown as 'draft, not approved by a scholar' in a reviewer view only (question 52)",
    "held_text": "built, held from the public, ON for review-access accounts",
-   "built_part": "the lessons about a verse (GET /api/v1/qep/lessons): a review account also sees the lesson records about that verse a scholar has not approved, each marked 'draft, not approved by a scholar'; no lesson content exists. Explanations, prompts and duas are not built. Method tips (W1908, P6.4): GET /api/v1/qep/memorisation/tips shows a tip only in the exact text a rostered scholar approved at tip:<id>:v<n>, from the read method source's row (hifz-method-primary-text, not read), so none is shown; a review account sees each draft marked 'draft, not approved by a scholar'; no tip text is entered, and submitting one waits on W1905's versioned gate. Lessons written by a named author and their explanations (W1905, P6.3): GET /api/v1/qep/authored-lessons shows a lesson only in a version a rostered scholar approved at lesson:<id>:v<n>, and an explanation only at explanation:<id>.<passage>:v<n>; a review account sees each draft marked 'draft, not approved by a scholar', in a reviewer view; the learner's side is held from the public by its own hold"
+   "built_part": "the lessons about a verse (GET /api/v1/qep/lessons): a review account also sees the lesson records about that verse a scholar has not approved, each marked 'draft, not approved by a scholar'; no lesson content exists. Explanations, prompts and duas are not built. Method tips (W1908, P6.4): GET /api/v1/qep/memorisation/tips shows a tip only in the exact text a rostered scholar approved at tip:<id>:v<n>, from the read method source's row (hifz-method-primary-text, not read), so none is shown; a review account sees each draft marked 'draft, not approved by a scholar'; no tip text is entered, and submitting one waits on W1905's versioned gate. Lessons written by a named author and their explanations (W1905, P6.3): GET /api/v1/qep/authored-lessons shows a lesson only in a version a rostered scholar approved at lesson:<id>:v<n>, and an explanation only at explanation:<id>.<passage>:v<n>; a review account sees each draft marked 'draft, not approved by a scholar', in a reviewer view; the learner's side is held from the public by its own hold. The lesson player (W1906, P6.3): GET /api/v1/qep/player/{qep_lesson_id} plays a review account the version in review beside the approved one, marked 'draft, not approved by a scholar', in a reviewer view; the tracks, the player and the record of completion are held from the public by their own hold"
   },
   {
    "id": "H10",
@@ -548,6 +548,23 @@
    "released_on": null,
    "opens_for_review_accounts": true,
    "review_note": "virtual terms only: the page states the terms, the free list and an entity's month of AI work; no operating price is shown to a non-administrator, and nothing is charged or offered",
+   "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H37",
+   "what": "the Quran platform's four tracks, the lesson player, the next-lesson suggestion and the record of completion",
+   "built_by": "P6.3; W1906",
+   "built": true,
+   "site": {
+    "file": "agentic_core/religious_domain/authored_lessons/tracks.py",
+    "check": "_holds.is_open(\"H37\", u)",
+    "asked_by": "agentic_core/religious_domain/authored_lessons/learning_api.py (GET /api/v1/qep/tracks and /tracks/{track_id}, GET /api/v1/qep/player/{qep_lesson_id} and POST its /completion, GET /api/v1/qep/learning-goals and /next-lesson, POST /api/v1/qep/courses/{course_id}/completion-record), read by components/qep/TrackPage.tsx, components/qep/LessonPlayer.tsx and components/qep/LearningGoalSetting.tsx"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the Owner's dated release, once each track's texts are rows of the register of sources whose permits name teaching it and a scholar is rostered for it; each lesson is played only in a version a scholar approved",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "never for a child's account (adults only, Q-B1); a review account is played drafts in a reviewer view only, banded, and never approves or releases a lesson; its completions and records of completion carry the review mark and are left out of every total",
    "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]

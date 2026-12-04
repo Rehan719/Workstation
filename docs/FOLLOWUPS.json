@@ -35063,6 +35063,97 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P6.16 clause 3: the teachers and their marked recordings are the Owner's to supply (questions 53 and 62); the calibration is built without them"
+    },
+    {
+      "id": "FU-2174",
+      "title": "The Quran platform's four tracks have no pages that open only on licensed texts and a rostered reviewer",
+      "why": "P6.3 clause 2 (W1906's brief; decisions 13, 14 and 15): the tracks (reading foundations, Tajwid, Quranic Arabic, Tafsir) have no pages, and nothing says a track is open only once its texts are register rows permitting the use and a reviewer is rostered for it. ACCEPT: the four tracks in decision 13's order, each open only while every text it teaches from is a register row held current whose permits name teaching it and a scholar on the roster is rostered for it, else \"not open\" with what is missing; computed, never stored.",
+      "source": "W1906 (vision round, P6.3; 2026-12-04), from the vision items (elements V13(b), V15, V16)",
+      "found": "2026-12-04",
+      "files": [
+        "agentic_core/religious_domain/authored_lessons/tracks.py",
+        "apps/workstation-superapp/src/components/qep/TrackPage.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P6.3",
+      "status": "done",
+      "closed_by": "W1906",
+      "note": "",
+      "slot_source": "the vision item P6.3 (curriculum: four tracks, the player, paths, completion), built in its round W1906",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The Quran platform's four tracks have no pages that open only on licensed texts and a rostered reviewer\". Built in W1906 (vision round, P6.3 clauses 2, 3, 5 and 7; 2026-12-04; the brief W1906). agentic_core/religious_domain/authored_lessons/tracks.py holds the four tracks as a fixed list in decision 13's order (reading-foundations, tajwid, quranic-arabic, tafsir); each track's state is computed on every read: open only while every text it teaches from (its entries in the lesson schema's tracks, W1773) is a row of docs/SOURCES.json held current whose permits begin with the track's use (\"teach the lessons of the <Track> track\"), and a scholar on the roster is rostered for it in a current spell; otherwise \"not open\" naming \"no licensed text recorded for this track\" and/or \"no scholar rostered for this track\". Review 1 (2026-12-04): a text's row must also have been re-read within the register's review_days, and a roster entry counts only when its name is an account that could decide (never a review account, a tester's, an AI tester's, a reviewer's, the administrator's, a child's or a name with no account). GET /api/v1/qep/tracks and /tracks/{track_id} answer them (track_id CATALOGUE in the id census), with an open track's course and what the learner finished; at the base every track answers not open with both reasons. A lesson of a track not open is never shown or played (store.approval, player.played). The page is components/qep/TrackPage.tsx, mounted once in QEPStudio.tsx (rendered test qep/TrackPage.test.tsx). Held from the public under the tracks' hold (docs/HOLDS_REGISTER.json, found by its what), ON for the Owner's review accounts only, never for a child's account; drafts banded in a reviewer view under H09; held by test_w1906_tracks_open_only_on_rows_and_a_rostered_reviewer_and_completion_is_never_a_credential.",
+      "closed_on": "2026-12-04"
+    },
+    {
+      "id": "FU-2175",
+      "title": "There is no lesson player for an approved lesson, with a text equivalent of each part",
+      "why": "P6.3 clause 3 (W1906's brief): no page plays a lesson a scholar approved: its objective, passage and tradition, worked example or permitted reference audio, activity, a text equivalent, and video with captions where licensed. ACCEPT: only an approved version on an open track is played, part by part, each part with a text equivalent; audio only where its register row permits it, never cached; \"no licensed video\" without a licensed row; a review account sees drafts banded.",
+      "source": "W1906 (vision round, P6.3; 2026-12-04), from the vision items (elements V13(b), V15, V16)",
+      "found": "2026-12-04",
+      "files": [
+        "agentic_core/religious_domain/authored_lessons/player.py",
+        "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P6.3",
+      "status": "done",
+      "closed_by": "W1906",
+      "note": "",
+      "slot_source": "the vision item P6.3 (curriculum: four tracks, the player, paths, completion), built in its round W1906",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"There is no lesson player for an approved lesson, with a text equivalent of each part\". Built in W1906 (vision round, P6.3 clauses 2, 3, 5 and 7; 2026-12-04; the brief W1906). GET /api/v1/qep/player/{qep_lesson_id} (religious_domain/authored_lessons/player.py) plays a lesson only in the version a scholar on the roster approved in its exact text (W1905's gate) on an open track: the objective, each passage by number (its Arabic drawn from the verified source text by that number, the named rendering beside it), the tradition, the lesson, the worked example or the reference audio, the activity and the video, each with its text equivalent; audio only where the register row the lesson names is the row the reference recitation is fetched under (review 1), held current, and its permits name audio, fetched per request through W1774's one player and never cached (refused and said otherwise); \"no licensed video\" without a row permitting a video with captions; a review account also sees the version in review, banded \"draft, not approved by a scholar\" (H09). The lesson store takes the player's parts (activity, worked example, audio and video rows) as part of the text a scholar approves (store.py, review_text). components/qep/LessonPlayer.tsx draws it (rendered test qep/LessonPlayer.test.tsx: the text equivalents, the keyboard order, the draft band). Held from the public under the tracks' hold (docs/HOLDS_REGISTER.json, found by its what), ON for the Owner's review accounts only, never for a child's account; drafts banded in a reviewer view under H09; held by test_w1906_tracks_open_only_on_rows_and_a_rostered_reviewer_and_completion_is_never_a_credential.",
+      "closed_on": "2026-12-04"
+    },
+    {
+      "id": "FU-2176",
+      "title": "No next lesson is suggested from a learner's stated goal and completed lessons",
+      "why": "P6.3 clause 5 (W1906's brief): nothing suggests a next lesson. ACCEPT: a rule over the learner's stated goal (a fixed list chosen in Settings) and the lessons they finished, saying why; never an inferred profile or a model; with no stated goal it says so and offers the track order.",
+      "source": "W1906 (vision round, P6.3; 2026-12-04), from the vision items (elements V13(b), V15, V16)",
+      "found": "2026-12-04",
+      "files": [
+        "agentic_core/religious_domain/authored_lessons/path.py",
+        "agentic_core/religious_domain/authored_lessons/player.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.3",
+      "status": "done",
+      "closed_by": "W1906",
+      "note": "",
+      "slot_source": "the vision item P6.3 (curriculum: four tracks, the player, paths, completion), built in its round W1906",
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No next lesson is suggested from a learner's stated goal and completed lessons\". Built in W1906 (vision round, P6.3 clauses 2, 3, 5 and 7; 2026-12-04; the brief W1906). GET /api/v1/qep/next-lesson?goal= (religious_domain/authored_lessons/path.py) suggests the first lesson, in course order, of the first open track on the stated goal's path (a fixed list, GET /api/v1/qep/learning-goals, chosen in Settings through components/qep/LearningGoalSetting.tsx and kept with the learner's preferences) that the learner has not finished, saying why (\"Next in the Tajwid track after the lesson you finished on ...\"); with no goal it says so and offers the track order; no model is called and no other record is read. Held from the public under the tracks' hold (docs/HOLDS_REGISTER.json, found by its what), ON for the Owner's review accounts only, never for a child's account; drafts banded in a reviewer view under H09; held by test_w1906_tracks_open_only_on_rows_and_a_rostered_reviewer_and_completion_is_never_a_credential.",
+      "closed_on": "2026-12-04"
+    },
+    {
+      "id": "FU-2177",
+      "title": "The record of completion has no route a learner can reach on a recorded course completion",
+      "why": "P6.3 clause 7 (W1906's brief; A.12.2): qep_flagship.certifications() makes a record of completion only on a recorded course completion, but nothing records one and no route reaches it. ACCEPT: a completion fact per lesson; a course complete when every approved lesson of it is; a route that reaches certifications() and answers is_credential false with the sentence, naming the approved versions completed; another person's token reaches no record.",
+      "source": "W1906 (vision round, P6.3; 2026-12-04), from the vision items (elements V13(b), V15, V16)",
+      "found": "2026-12-04",
+      "files": [
+        "agentic_core/religious_domain/authored_lessons/completion.py",
+        "agentic_core/reactor/religion/qep_flagship.py",
+        "agentic_core/religious_domain/authored_lessons/player.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P6.3",
+      "status": "done",
+      "closed_by": "W1906",
+      "note": "",
+      "slot_source": "the vision item P6.3 (curriculum: four tracks, the player, paths, completion), built in its round W1906",
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The record of completion has no route a learner can reach on a recorded course completion\". Built in W1906 (vision round, P6.3 clauses 2, 3, 5 and 7; 2026-12-04; the brief W1906). POST /api/v1/qep/player/{qep_lesson_id}/completion keeps the fact that the learner finished a lesson's activity on the version played (after the opt-in; qep_lesson_completions/<key>.json, religious_domain/authored_lessons/completion.py), and POST /api/v1/qep/courses/{course_id}/completion-record reaches agentic_core/reactor/religion/qep_flagship.py certifications(), which now reads progress from the completion store alone and keeps the record there: refused (404) without the learner's completion of every lesson of the course; once made, is_credential false, \"a RECORD OF COMPLETION, not a credential\", and the approved versions completed, each on a version of the course's own track; its id is a record's (ROC-), and asked again it answers the record kept (review 1) (course_id DRIVEN in the id census: a second person's token reaches no record of another's). The export carries the completions and records; the learner's own delete and the account erasure remove them. Held from the public under the tracks' hold (docs/HOLDS_REGISTER.json, found by its what), ON for the Owner's review accounts only, never for a child's account; drafts banded in a reviewer view under H09; held by test_w1906_tracks_open_only_on_rows_and_a_rostered_reviewer_and_completion_is_never_a_credential.",
+      "closed_on": "2026-12-04"
     }
   ],
   "routes": [

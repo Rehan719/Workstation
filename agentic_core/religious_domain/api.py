@@ -1912,6 +1912,16 @@ from agentic_core.religious_domain import recitation_scoring as _rscoring; route
 from agentic_core.religious_domain import circle_extras as _m44; router.include_router(_m44.router)  # noqa: E402,E702
 #  W1905 (P6.3 clauses 1 and 6) - a named author's lessons and their explanations (religious_domain/authored_lessons)
 from agentic_core.religious_domain import authored_lessons as _m1905; router.include_router(_m1905.router)  # noqa: E402,E702
+#  W1906 (P6.3 clauses 2, 3, 5, 7) - the four tracks, the lesson player, the next lesson, the record of completion
+from agentic_core.religious_domain.authored_lessons import learning_api as _m1906; router.include_router(_m1906.router)  # noqa: E402,E702
+
+
+def reference_audio_row() -> str:
+    """W1906 review 1 - the register row the reference recitation (GET /recitation/audio) is fetched under: the only
+    row whose permits can let a lesson's player offer it (authored_lessons/player.py; this module is the publisher's
+    one importer, test_w1724)."""
+    from agentic_core.religious_domain import quran_foundation as _qf
+    return _qf.SOURCE_ROW
 
 
 _SIMILAR_MAX_SURAHS = 3

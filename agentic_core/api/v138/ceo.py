@@ -54,7 +54,10 @@ class ToolRegistry:
             "qep_learn_teach": self.qep_learn_teach,
             "qep_community": self.qep_community,
             "qep_analytics": self.qep_analytics,
-            "qep_certifications": self.qep_certifications,
+            #  W1906 review 2 (2026-12-04) - qep_certifications unregistered and removed: certifications() keeps a
+            #  record of completion in the learner's own file now (religious_domain/authored_lessons/completion.py),
+            #  so a tool naming any learner key was a write into another person's record; a learner asks for their
+            #  own at POST /api/v1/qep/courses/{course_id}/completion-record, after their opt-in, under the hold
             "qep_billing_donations": self.qep_billing_donations,
             "qep_guidance_assistant": self.qep_guidance_assistant,
             "qep_swarm_learning": self.qep_swarm_learning,
@@ -116,10 +119,6 @@ class ToolRegistry:
     async def qep_analytics(self, user_id: str):
         """v0.9: Analytics, Ratings & Reports."""
         return await qep_flagship_service.analytics_reports(user_id)
-
-    async def qep_certifications(self, user_id: str, course_id: str):
-        """v0.9: Certifications & Credentials."""
-        return await qep_flagship_service.certifications(user_id, course_id)
 
     async def qep_billing_donations(self):
         """v0.9: Secure Billing & Donations."""

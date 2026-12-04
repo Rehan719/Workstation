@@ -13,11 +13,11 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 320,
-  "pages": 194,
-  "rendered_test_files": 242,
-  "testids_declared": 1933,
-  "testids_exercised": 1230,
-  "testids_not_exercised": 703,
+  "pages": 197,
+  "rendered_test_files": 244,
+  "testids_declared": 1963,
+  "testids_exercised": 1248,
+  "testids_not_exercised": 715,
   "testid_templates": 104,
   "testid_templates_exercised": 57
  },
@@ -1548,6 +1548,16 @@
    "testids": 8,
    "testids_exercised": 7
   },
+  "apps/workstation-superapp/src/components/qep/LearningGoalSetting.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 0,
+   "testids": 2,
+   "testids_exercised": 0
+  },
   "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx": {
    "tests": 0,
    "seen": 0,
@@ -1555,8 +1565,18 @@
    "unclassified": 0,
    "driving_a_route": 0,
    "rendered_tests": 1,
-   "testids": 24,
+   "testids": 26,
    "testids_exercised": 13
+  },
+  "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 15,
+   "testids_exercised": 11
   },
   "apps/workstation-superapp/src/components/qep/MemorisationExtras.tsx": {
    "tests": 1,
@@ -1647,6 +1667,16 @@
    "rendered_tests": 4,
    "testids": 22,
    "testids_exercised": 18
+  },
+  "apps/workstation-superapp/src/components/qep/TrackPage.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 11,
+   "testids_exercised": 7
   },
   "apps/workstation-superapp/src/lib/i18n.tsx": {
    "tests": 2,
@@ -13113,6 +13143,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.test.tsx",
     "apps/workstation-superapp/src/pages/children/MemorisationPractice.arabic.test.tsx",
     "apps/workstation-superapp/src/pages/children/TeachingAids.arabic.test.tsx"
    ]
@@ -21480,6 +21511,13 @@
    "exercised": false,
    "queried_by": []
   },
+  "learning-goal-setting": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LearningGoalSetting.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "learning-limit": {
    "pages": [
     "apps/workstation-superapp/src/pages/governance/DeliveryMethod.tsx"
@@ -21633,6 +21671,13 @@
    "exercised": false,
    "queried_by": []
   },
+  "lesson-form-activity": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "lesson-form-body": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
@@ -21641,6 +21686,13 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/qep/LessonAuthoring.test.tsx"
    ]
+  },
+  "lesson-form-example": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonAuthoring.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "lesson-form-keep": {
    "pages": [
@@ -21690,6 +21742,47 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/qep/LessonAuthoring.test.tsx"
+   ]
+  },
+  "lesson-player": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "lesson-player-close": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "lesson-player-err": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.test.tsx"
+   ]
+  },
+  "lesson-player-finish": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.test.tsx"
+   ]
+  },
+  "lesson-player-msg": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.test.tsx"
    ]
   },
   "lesson-ratified": {
@@ -22637,6 +22730,31 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/TransformationDashboard.test.tsx"
+   ]
+  },
+  "next-lesson": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/TrackPage.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/TrackPage.test.tsx"
+   ]
+  },
+  "next-lesson-play": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/TrackPage.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "next-lesson-why": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/TrackPage.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/TrackPage.test.tsx"
    ]
   },
   "no-link": {
@@ -23669,6 +23787,49 @@
    "exercised": false,
    "queried_by": []
   },
+  "player-approved": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.test.tsx"
+   ]
+  },
+  "player-audio-refused": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.test.tsx"
+   ]
+  },
+  "player-draft": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "player-draft-band": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.test.tsx"
+   ]
+  },
+  "player-lesson": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.test.tsx"
+   ]
+  },
   "player-narration": {
    "pages": [
     "apps/workstation-superapp/src/pages/synthesis/PresentationPlayer.tsx"
@@ -23687,6 +23848,31 @@
     "apps/workstation-superapp/src/pages/synthesis/PresentationPlayer.test.tsx"
    ]
   },
+  "player-part": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.test.tsx"
+   ]
+  },
+  "player-passage": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.test.tsx"
+   ]
+  },
+  "player-passage-err": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "player-provenance": {
    "pages": [
     "apps/workstation-superapp/src/pages/synthesis/PresentationPlayer.tsx"
@@ -23694,6 +23880,24 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/synthesis/PresentationPlayer.test.tsx"
+   ]
+  },
+  "player-rendering": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.test.tsx"
+   ]
+  },
+  "player-text-equivalent": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/LessonPlayer.test.tsx"
    ]
   },
   "pnl-net-basis": {
@@ -23745,6 +23949,13 @@
    "queried_by": [
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx"
    ]
+  },
+  "pref-learning-goal": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/LearningGoalSetting.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "pref-reminder-allow": {
    "pages": [
@@ -27833,6 +28044,72 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/DomainTool.test.tsx"
+   ]
+  },
+  "track": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/TrackPage.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/TrackPage.test.tsx"
+   ]
+  },
+  "track-lesson-play": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/TrackPage.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "track-list": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/TrackPage.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "track-page": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/TrackPage.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "track-page-held": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/TrackPage.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/TrackPage.test.tsx"
+   ]
+  },
+  "track-record-ask": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/TrackPage.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/TrackPage.test.tsx"
+   ]
+  },
+  "track-record-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/TrackPage.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/TrackPage.test.tsx"
+   ]
+  },
+  "track-state": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/TrackPage.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/TrackPage.test.tsx"
    ]
   },
   "transfer-complete": {

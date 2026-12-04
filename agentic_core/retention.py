@@ -567,6 +567,13 @@ def _erase_explanation_requests(name, acct):
     return explanations.erase_person(name)
 
 
+def _erase_lesson_completions(name, acct):
+    """W1906 - the learner's lesson completions and records of completion (qep_lesson_completions), by their learner
+    key and owner_id."""
+    from agentic_core.religious_domain.authored_lessons import completion
+    return completion.erase_person(name)
+
+
 def _erase_children_practice(name, acct):
     """Review 1 of M36 - the adult's children's record (children_practice/, one file named by a digest of their
     account): their numbered children's practice, their written feedback and their children's circle, removed
@@ -670,6 +677,10 @@ ERASERS = {
     "qep_explanation_requests": ("a learner's requests for an explanation of a passage (W1905, held: the lessons' "
                                  "hold)", "the account's name (the learner key derived from it; owner_id)",
                                  _erase_explanation_requests),
+    "qep_lesson_completions": ("a learner's lesson completions (facts, never marks) and records of completion "
+                               "(W1906, held: the tracks' hold)",
+                               "the account's name (the learner key derived from it; owner_id)",
+                               _erase_lesson_completions),
     "children_practice": ("the children's record an adult keeps: their numbered children's practice, their written "
                           "feedback and their children's circle (W943-W947, W1814, W1815; held: holds H01-H03)",
                           "the account's name (the file is named by its digest)", _erase_children_practice),

@@ -42666,9 +42666,21 @@ def test_w594_the_owners_rulings_of_2026_10_05b_hold_in_code_and_in_canon(client
     # ── R9: a record of completion, and no credential and no dead verify link ──────────────────
     import asyncio as _aio594
     from agentic_core.reactor.religion.qep_flagship import qep_flagship_service as _s594b
-    _u = _s594b._get_user("w594-learner")
-    _u["progress"] = {"c1": {"completed": True, "completed_at": "2026-10-01"}}
-    _c594 = _aio594.run(_s594b.certifications("w594-learner", "c1"))
+    #  CHANGED ON PURPOSE (W1906, P6.3, round 1906, 2026-12-04): certifications() reads a
+    #  learner's progress from the completion store alone (religious_domain/authored_lessons/completion.py); the
+    #  service's own per-user progress is not read. A recorded completion of a made-up course stands in there, and the
+    #  record it keeps is handed back unkept; a course with no recorded completion is still refused
+    from agentic_core.religious_domain.authored_lessons import completion as _cp594
+    _was594 = (_cp594.course_progress, _cp594.keep_record)
+    _cp594.course_progress = lambda key, course: {"completed": True, "completed_at": "2026-10-01", "course": course,
+                                                  "versions": []} if (key, course) == ("w594-learner", "c1") else None
+    _cp594.keep_record = lambda key, entry: entry
+    try:
+        _c594 = _aio594.run(_s594b.certifications("w594-learner", "c1"))
+        _n594 = _aio594.run(_s594b.certifications("w594-learner", "c2"))
+    finally:
+        _cp594.course_progress, _cp594.keep_record = _was594
+    assert _n594["status"] == "NOT_RECORDED" and _n594["is_credential"] is False, _n594
     assert _c594["is_credential"] is False and _c594["status"] == "RECORDED", (
         "QEP still issues something shaped like a credential in its own name, with no body behind it",
         _c594)
@@ -48890,10 +48902,23 @@ def test_w639_a_utc_stamp_is_parsed_as_utc_and_a_layer_that_holds_content_is_cou
     assert "none is issued today" in _card639, _card639[-200:]
     #  and the claim would become true only if something wrote a completion: assert nothing does yet, so the
     #  day a course writer lands this leg goes red and the card is revisited rather than left stale
-    _writers639 = [str(p) for p in (__import__("pathlib").Path(__file__).resolve().parents[1] / "agentic_core").rglob("*.py")
-                   if "_archive" not in str(p) and '["completed"] = True' in p.read_text(encoding="utf-8", errors="replace")]
-    assert _writers639 == [], ("something now writes a course completion - the card's 'none is issued today' "
-                               "may have become false; re-read it", _writers639[:3])
+    #  CHANGED ON PURPOSE (W1906, P6.3, round 1906, 2026-12-04): review 2 - the census reads a
+    #  writer of a completion in either form (the literal, or a store keeping a record of completion, def keep_record),
+    #  and expects W1906's completion.py alone; its records reach only the accounts the tracks' hold opens for, so the
+    #  card's "none is issued today" holds for the public while that hold is not released
+    _root639 = __import__("pathlib").Path(__file__).resolve().parents[1]
+    _writers639 = sorted(p.relative_to(_root639).as_posix() for p in (_root639 / "agentic_core").rglob("*.py")
+                         if "_archive" not in p.as_posix() and any(
+                             m in p.read_text(encoding="utf-8", errors="replace")
+                             for m in ('["completed"] = True', "def keep_record(")))
+    assert _writers639 == ["agentic_core/religious_domain/authored_lessons/completion.py"], (
+        "something else now writes a course completion - the card's 'none is issued today' may have become false; "
+        "re-read it", _writers639[:3])
+    from agentic_core import holds as _h639
+    from agentic_core.religious_domain.authored_lessons import tracks as _tr639
+    assert not _h639.released(_tr639.HOLD), (
+        "the tracks' hold is released: records of completion reach the public, so the card's 'none is issued today' "
+        "is false; re-read it")
 
 
 def test_w640_a_translation_of_the_meanings_is_fetched_named_and_never_taken_for_the_quran(client, monkeypatch):
@@ -136465,7 +136490,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  their explanations (the published version, the explanation requests), built and held as a gate
     #  CHANGED ON PURPOSE (W1784, merged round M34, round 1784, 2026-12-04): H36, the commercial terms stated from the
     #  backend: the pricing page, the estimator and an entity's month of AI usage (W1784, W1785)
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 37)], list(rows)
+    #  CHANGED ON PURPOSE (W1906, P6.3, round 1906, 2026-12-04): H37, the Quran platform's four
+    #  tracks, the lesson player, the next lesson and the record of completion, built and held as a gate
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 38)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -144784,6 +144811,44 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         full["a"], full["b"])) if hid == _al1905.HOLD else _was1905(hid, user))
     for x in ("a", "b"):
         assert _st1905.main(["name-author", full[x], "--confirm", full[x]]) == 0, x
+    #  CHANGED ON PURPOSE (W1906, P6.3, round 1906, 2026-12-04): a course's record of
+    #  completion is driven: the tracks' hold opens for A and B only (as the lessons' hold above), one of the four tracks
+    #  is opened on a made-up licensed row with a made-up rostered scholar, and the recipe makes A's approved lesson on
+    #  it (entered attested, with the fingerprint of the text) and A's completion of it
+    from agentic_core.api import scholar_review as _sr1906
+    from agentic_core.religious_domain import lessons as _ls1906
+    from agentic_core.religious_domain import passages as _ps1906
+    from agentic_core.religious_domain.authored_lessons import completion as _cp1906
+    from agentic_core.religious_domain.authored_lessons import tracks as _tr1906
+    _was1906 = _h1905.is_open
+    monkeypatch.setattr(_h1905, "is_open", lambda hid, user: (isinstance(user, dict) and user.get("username") in (
+        full["a"], full["b"])) if hid == _tr1906.HOLD else _was1906(hid, user))
+    _ls1906.schema()["tracks"].append({"id": "tajwid", "register_row": "w1719-made-up-row-tajwid"})
+    _ps1906.register_rows()["w1719-made-up-row-tajwid"] = {"id": "w1719-made-up-row-tajwid", "status": "current",
+                                                           "permits": [_tr1906.use_of("tajwid")],
+                                                           "read_on": __import__("datetime").date.today().isoformat()}
+    #  W1906 review 1 - a roster entry opens a track only when its name is an account that could decide: the made-up
+    #  scholar is a person's own plain account in this test's users store
+    from agentic_core.auth import core as _core1906
+    _u1906 = _core1906._load_users()
+    _u1906["w1719-made-up-scholar"] = {"user_id": "w1719-made-up-scholar-id", "username": "w1719-made-up-scholar",
+                                       "role": "user", "created_at": "2026-12-04T00:00:00Z", "api_keys": []}
+    _core1906._save_users(_u1906)
+    _sr1906.add_scholar("w1719-made-up-scholar", "Made-up Scholar", "made up", added_by="w1719", tracks=["tajwid"])
+
+    def course1906():
+        """A's completion of the tajwid course (one approved lesson of A's, finished by A); the course's id."""
+        if _cp1906.course_progress(_cp1906.key_for(full["a"]), "tajwid") is None:
+            lid = (j(client.post("/api/v1/qep/authoring/lessons", headers=H["a"], json={
+                "track": "tajwid", "objective": f"w1719 made up {can}", "passages": ["2:255"],
+                "tradition": "a made-up tradition", "body": f"w1719 a made-up lesson {can}"})).get("lesson") or {}).get("id")
+            assert client.post(f"/api/v1/qep/authoring/lessons/{lid}/submit", headers=H["a"]).status_code == 200
+            k = _st1905.lesson_key(lid, 1)
+            seen = json.loads(_sr1906._review_path().read_text(encoding="utf-8"))[k]["body_hash"]
+            assert _sr1906._decide_any(k, "w1719-made-up-scholar", True, "", entered_by="w1719 made up",
+                                       attestation=_sr1906.ATTESTED, seen_hash=seen)["ok"]
+            assert client.post(f"/api/v1/qep/player/{lid}/completion", headers=H["a"]).status_code == 200
+        return "tajwid"
     webm = b"\x1a\x45\xdf\xa3\x9f\x42\x82\x84webm\x86\x86A_OPUS" + f"w1719 a made-up recording {can}".encode()
 
     def circle_rec(i):
@@ -144849,6 +144914,9 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
             "passage": "2:255"})).get("request") or {}).get("id"),
             lambda i: "/api/v1/qep/explanation-requests",
             lambda i: digest(_ex1905.path_for(_ex1905.key_for(full["a"])))),
+        #  CHANGED ON PURPOSE (W1906, P6.3, round 1906, 2026-12-04): the first learner's completion
+        "course_id": (course1906, lambda i: f"/api/v1/qep/tracks/{i}",
+                      lambda i: digest(_cp1906.path_for(_cp1906.key_for(full["a"])))),
     }
     assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
                                                      sorted(set(driven_kinds) ^ set(RECIPES)))
@@ -159419,3 +159487,357 @@ def test_w1952_a_rule_reaches_a_learner_only_when_the_generated_report_calls_it_
                             "pytorch_pickle"]) == 2
     finally:
         inside_b.unlink(missing_ok=True)
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1906 (vision round, P6.3 clauses 2, 3, 5 and 7; elements V13(b), V15, V16) - the four tracks open only on licensed
+#  texts and a rostered reviewer, the lesson player plays only an approved version with a text equivalent of each part,
+#  the next lesson follows the stated goal and the completions, and the record of completion is never a credential
+#  (held: the tracks' hold)
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+def _w1906_open(track, row, permits, status="current", texts=()):
+    """One of the four tracks given a text in this process (the schema and the register of sources _m24_tracks stood
+    in): a made-up register row with the given permits and status."""
+    from agentic_core.religious_domain import lessons as ls
+    from agentic_core.religious_domain import passages as ps
+    sch, rows = ls.schema(), ps.register_rows()
+    sch["tracks"] = [t for t in sch["tracks"] if t.get("id") != track] + [
+        {"id": track, "register_row": row, **({"texts": list(texts)} if texts else {})}]
+    rows[row] = {"id": row, "status": status, "permits": list(permits), "read_on": _w1906_today()}
+
+
+def _w1906_today():
+    """Review 1 - today's date, for a made-up row read today (a row not re-read within review_days opens nothing)."""
+    import datetime
+    return datetime.date.today().isoformat()
+
+
+def test_w1906_tracks_open_only_on_rows_and_a_rostered_reviewer_and_completion_is_never_a_credential(
+        client, monkeypatch, tmp_path):
+    """W1906 (P6.3 clauses 2, 3, 5 and 7; decisions 13-15; A.12.2).
+    L1 the tree as it is: each of the four tracks, in decision 13's order, answers "not open" naming what is missing;
+       a scholar rostered alone opens nothing, nor a text row that is not current or whose permits do not name teaching
+       the track; with a made-up licensed row and a made-up rostered scholar for one track, that track opens and only
+       it; a second text without the use shuts it again;
+    L2 the player plays only an approved version on an open track, part by part in order, every part with its text
+       equivalent; audio whose row does not permit it is refused, permitted audio is fetched per request and never
+       cached; video without a licensed row says "no licensed video"; a review account sees the draft banded; a track
+       shut since closes the player to a learner;
+    L3 the next lesson cites the stated goal and the lessons finished; no goal, no suggestion (the order offered); an
+       unrelated record changes nothing; no model is called (the gateway's methods counted during the requests);
+    L4 a record of completion is refused without the recorded completion of every lesson of the course; with it, it
+       carries is_credential false, the sentence and the approved versions completed, kept in the learner's own file
+       (a review account's marked); a second person's token reaches no record of another; export, own delete and the
+       account erasure carry or remove the completions;
+    L5 the hold row is in the register with its site; a public account, a tester, an AI tester, a child's account and
+       sign-in off see "held" with what opens it; on the Owner's dated release a public adult is played approved
+       versions only; the census classes the new routes; the retention register names the store."""
+    import json
+    import re
+    import time
+    from agentic_core import holds as _holds
+    from agentic_core import retention as _rt
+    from agentic_core import route_inventory as ri
+    from agentic_core.ai import gateway as _gw
+    from agentic_core.religious_domain.authored_lessons import completion as cp
+    from agentic_core.religious_domain.authored_lessons import learning_api as lapi
+    from agentic_core.religious_domain.authored_lessons import path as pa
+    from agentic_core.religious_domain.authored_lessons import player as pl
+    from agentic_core.religious_domain.authored_lessons import tracks as tr
+    from agentic_core.religious_domain.composed_text import VOICE_ARABIC_RE
+    (sr, al, st, ex, ra, core), N, H, _pw = _w1905_setup(client, monkeypatch, tmp_path)
+    monkeypatch.setattr(cp, "_dir", lambda: (tmp_path / "w1906_done").mkdir(exist_ok=True) or tmp_path / "w1906_done")
+    root = _m24_root()
+    Q = "/api/v1/qep"
+    assert st.main(["name-author", N["au"], "--confirm", N["au"]]) == 0
+    A = f"{Q}/authoring/lessons"
+
+    #  L5 (static) - the hold, the census, the register; the hold's id is read from the module, never typed
+    reg = {r["id"]: r for r in json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))["holds"]}
+    row = reg[tr.HOLD]
+    assert (row["what"], row["how"], row["released_on"], row["opens_for_review_accounts"], row["built"]) == (
+        tr.HOLD_WHAT, "gate", None, True, True), row
+    assert f'is_open("{tr.HOLD}", ' in (root / row["site"]["file"]).read_text(encoding="utf-8")
+    census = ri.id_census(client.app)
+    mine = {(r["method"], r["path"]): (r["class"], r["kind"]) for r in census
+            if re.search(r"/api/v1/qep/(tracks|player|courses)/", r["path"])}
+    assert mine == {("GET", f"{Q}/tracks/{{track_id}}"): (ri.CATALOGUE, "track_id"),
+                    ("GET", f"{Q}/player/{{qep_lesson_id}}"): (ri.DRIVEN, "qep_lesson_id"),
+                    ("POST", f"{Q}/player/{{qep_lesson_id}}/completion"): (ri.DRIVEN, "qep_lesson_id"),
+                    ("POST", f"{Q}/courses/{{course_id}}/completion-record"): (ri.DRIVEN, "course_id")}, mine
+    ret = {s["store"]: s for s in json.loads((root / "docs/RETENTION_REGISTER.json").read_text(encoding="utf-8"))["stores"]}
+    assert ret["qep_lesson_completions"]["period"]["says"] == "not decided: the Owner's"
+    assert "qep_lesson_completions" in _rt.ERASERS and ret["qep_lesson_completions"]["erasure"]["method"].startswith(
+        "agentic_core.retention.erase")
+
+    #  L5 - held: every route answers the held sentence (with what opens it) to each account the hold does not open for
+    routes = [("GET", f"{Q}/tracks"), ("GET", f"{Q}/tracks/tajwid"), ("GET", f"{Q}/player/L-000000000000"),
+              ("POST", f"{Q}/player/L-000000000000/completion"), ("GET", f"{Q}/learning-goals"),
+              ("GET", f"{Q}/next-lesson"), ("POST", f"{Q}/courses/tajwid/completion-record")]
+    for k in ("pub", "tst", "ait", "au", "adm", "rvw"):
+        for m, p in routes:
+            r = client.request(m, p, headers=H[k])
+            assert (r.status_code, r.json()) == (403, {"detail": tr.HELD}), (k, m, p, r.status_code, r.text[:200])
+    assert "What opens them: " + tr.OPENS_WHEN in tr.HELD
+    r = client.get(f"{Q}/tracks", headers=H["ch"])
+    assert r.status_code == 403 and set(r.json()) == {"detail"} and "child" in r.json()["detail"], r.text[:200]
+    assert tr.opens(core._load_users()[N["ch"]]) is False
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    assert all(client.request(m, p).status_code == 403 for m, p in routes)
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+
+    #  L1 - THE TREE AS IT IS: four tracks, decision 13's order, each not open with both pieces named
+    r = client.get(f"{Q}/tracks", headers=H["la"])
+    assert r.status_code == 200 and r.json()["content_role"] == "platform", r.text[:300]
+    got = r.json()["tracks"]
+    assert [t["id"] for t in got] == list(tr.TRACK_IDS) == ["reading-foundations", "tajwid", "quranic-arabic", "tafsir"]
+    assert [(t["state"], t["missing"], t["course"]) for t in got] == [(tr.NOT_OPEN, [tr.NO_TEXT, tr.NO_SCHOLAR], [])] * 4
+    assert r.json()["open"] == []
+
+    def states():
+        return {t["id"]: (t["state"], t["missing"]) for t in client.get(f"{Q}/tracks", headers=H["la"]).json()["tracks"]}
+    #  a scholar rostered alone opens nothing
+    sr.add_scholar(N["sch"], "Made-up Scholar SCH", "made up", added_by="w1906 test", tracks=["tajwid"])
+    assert states()["tajwid"] == (tr.NOT_OPEN, [tr.NO_TEXT])
+    #  a row whose permits do not name teaching the track, or that is not current, opens nothing
+    _w1906_open("tajwid", "w1906-made-up-row-t", ["show the text verbatim"])
+    assert states()["tajwid"] == (tr.NOT_OPEN, [tr.NO_TEXT])
+    _w1906_open("tajwid", "w1906-made-up-row-t", [tr.use_of("tajwid") + ", on the made-up terms"], status="replaced")
+    assert states()["tajwid"] == (tr.NOT_OPEN, [tr.NO_TEXT])
+    _w1906_open("tajwid", "w1906-made-up-row-t", [tr.use_of("tafsir")])
+    assert states()["tajwid"] == (tr.NOT_OPEN, [tr.NO_TEXT])
+    #  a row for another track, with no scholar for it, opens nothing either
+    _w1906_open("tafsir", "w1906-made-up-row-f", [tr.use_of("tafsir")])
+    assert states()["tafsir"] == (tr.NOT_OPEN, [tr.NO_SCHOLAR])
+    #  the licensed row and the rostered scholar: that track opens, and only it
+    _w1906_open("tajwid", "w1906-made-up-row-t", [tr.use_of("tajwid") + ", on the made-up terms"])
+    #  review 1 (2026-12-04) - a name on the roster that could never decide opens nothing: one of the Owner's review
+    #  accounts, a reviewer's (W1671), a tester's, an AI tester's, the administrator's, a child's, a name with no account
+    keep = sr.roster()
+    sr._save(sr._roster_path(), {})
+    for k in ("la", "rr", "rvw", "tst", "ait", "adm", "ch", "w1906-no-such-account"):
+        sr.add_scholar(N.get(k, k), f"Made-up {k}", "made up", added_by="w1906 test", tracks=["tajwid"])
+        assert states()["tajwid"] == (tr.NOT_OPEN, [tr.NO_SCHOLAR]), k
+        sr._save(sr._roster_path(), {})
+    sr._save(sr._roster_path(), keep)
+    #  review 1 - a licence row not re-read within the register's review period, or never dated, opens nothing
+    for stale in ("2020-01-01", None, "2999-01-01"):
+        _ps0 = __import__("agentic_core.religious_domain.passages", fromlist=["x"]).register_rows()["w1906-made-up-row-t"]
+        _ps0["read_on"] = stale
+        assert states()["tajwid"] == (tr.NOT_OPEN, [tr.NOT_RECHECKED]), stale
+        _ps0["read_on"] = _w1906_today()
+    assert states() == {"reading-foundations": (tr.NOT_OPEN, [tr.NO_TEXT, tr.NO_SCHOLAR]), "tajwid": (tr.OPEN, []),
+                        "quranic-arabic": (tr.NOT_OPEN, [tr.NO_TEXT, tr.NO_SCHOLAR]),
+                        "tafsir": (tr.NOT_OPEN, [tr.NO_SCHOLAR])}
+    assert tr.open_ids() == ["tajwid"]
+    #  review 2 (2026-12-04) - the only rostered scholar's access revoked (W1672: the account can never decide again):
+    #  the track shuts, and opens again when the access is back; the users store not read whole: nothing counts
+    _u2 = core._load_users()
+    _u2[N["sch"]][core.REVOKED] = {"at": "2026-12-04T00:00:00Z", "by": "w1906 test"}
+    core._save_users(_u2)
+    assert states()["tajwid"] == (tr.NOT_OPEN, [tr.NO_SCHOLAR])
+    _u2[N["sch"]].pop(core.REVOKED)
+    core._save_users(_u2)
+    assert states()["tajwid"] == (tr.OPEN, [])
+    _good2 = core._USER_STORE.read_bytes()
+    core._USER_STORE.write_bytes(b"{ not the users store")
+    try:
+        assert tr.state("tajwid")["missing"] == [tr.NO_SCHOLAR]
+    finally:
+        core._USER_STORE.write_bytes(_good2)
+    #  review 2 - the AI CEO's tool registry names no tool that makes or keeps a record of completion for a learner key
+    #  of its choosing (certifications() keeps the record in the learner's own file)
+    from agentic_core.api.v138 import ceo as _ceo1906
+    assert "qep_certifications" not in _ceo1906.ToolRegistry().tools and not hasattr(_ceo1906.ToolRegistry,
+                                                                                    "qep_certifications")
+    #  a second text it teaches from, without the use, shuts it again
+    _w1906_open("tajwid", "w1906-made-up-row-t", [tr.use_of("tajwid")], texts=["w1906-made-up-row-t2"])
+    from agentic_core.religious_domain import passages as _ps
+    _ps.register_rows()["w1906-made-up-row-t2"] = {"id": "w1906-made-up-row-t2", "status": "current", "permits": [],
+                                                   "read_on": _w1906_today()}
+    assert states()["tajwid"] == (tr.NOT_OPEN, [tr.NO_TEXT])
+    _ps.register_rows()["w1906-made-up-row-t2"]["permits"] = [tr.use_of("tajwid")]
+    assert states()["tajwid"] == (tr.OPEN, [])
+    assert client.get(f"{Q}/tracks/tajwid", headers=H["la"]).json()["track"]["state"] == tr.OPEN
+    assert client.get(f"{Q}/tracks/w1906-no-such-track", headers=H["la"]).status_code == 404
+
+    #  L2 - THE PLAYER: an author's lesson on the open track; audio named by a row that does not permit it
+    rows = _ps.register_rows()
+    rows["w1906-made-up-audio-no"] = {"id": "w1906-made-up-audio-no", "status": "current", "permits": ["show the text"]}
+    rows["w1906-made-up-audio-ok"] = {"id": "w1906-made-up-audio-ok", "status": "current",
+                                      "permits": ["fetch audio for each request, shown inside the app"]}
+    ar = _w1905_arabic(0x628, 0x633, 0x645)
+    for bad in ({"audio": {"register_row": "w1906-made-up-audio-no", "passage": "3:1"}},
+                {"audio": {"register_row": ar, "passage": "2:255"}}, {"video": {"register_row": "x", "address": "y"}},
+                {"activity": f"made-up {ar}"}, {"example": "x" * 1501}):
+        r = client.post(A, json=_w1905_lesson(track="tajwid", **bad), headers=H["au"])
+        assert r.status_code == 422 and ar not in r.text, (sorted(bad), r.status_code, r.text[:200])
+    lesson = dict(track="tajwid", objective="w1906 made up: recall the verse after hearing it",
+                  activity="w1906 made up: say the verse from memory, then check it",
+                  example="w1906 made-up worked example in English",
+                  audio={"register_row": "w1906-made-up-audio-no", "passage": "2:255"})
+    r = client.post(A, json=_w1905_lesson(**lesson), headers=H["au"])
+    assert r.status_code == 200, r.text[:300]
+    lid = r.json()["lesson"]["id"]
+    assert client.post(f"{A}/{lid}/submit", headers=H["au"]).status_code == 200
+    key1 = st.lesson_key(lid, 1)
+    assert "Activity: w1906 made up" in json.loads(sr._review_path().read_text(encoding="utf-8"))[key1]["body"]
+
+    def decide(key):
+        seen = json.loads(sr._review_path().read_text(encoding="utf-8"))[key]["body_hash"]
+        r = client.post("/api/v1/scholar-review/decide", json={"content_key": key, "scholar_id": N["sch"],
+                                                              "approve": True, "seen_hash": seen}, headers=H["sch"])
+        assert r.status_code == 200, r.text[:300]
+    #  before a decision: a learner is played nothing; a review account the draft, banded
+    r = client.get(f"{Q}/player/{lid}", headers=H["la"])
+    assert r.status_code == 200 and r.json()["lesson"] is None, r.text[:300]
+    d = r.json()["draft"]
+    assert (d["marked"], d["band"], d["version"]) == (st.DRAFT_MARK, _holds.BAND, 1), d
+    was_released = _holds.released
+    monkeypatch.setattr(_holds, "released", lambda hid: True if hid == tr.HOLD else was_released(hid))
+    r = client.get(f"{Q}/player/{lid}", headers=H["pub"])                    # the Owner's dated release (made up)
+    rn = client.get(f"{Q}/player/L-000000000000", headers=H["pub"])
+    assert (r.status_code, r.text) == (rn.status_code, rn.text) == (404, json.dumps({"detail": pl.NOT_PLAYED},
+                                                                                    separators=(",", ":"))), r.text[:200]
+    decide(key1)
+    r = client.get(f"{Q}/player/{lid}", headers=H["pub"])
+    assert r.status_code == 200 and "draft" not in r.json() and r.json()["content_role"] == "scholar_approved", r.text[:300]
+    played = r.json()["lesson"]
+    assert [p["part"] for p in played["parts"]] == ["objective", "passage", "passage", "tradition", "lesson", "example",
+                                                    "audio", "activity", "video"], played["parts"]
+    assert all(isinstance(p["text_equivalent"], str) and p["text_equivalent"].strip() for p in played["parts"])
+    parts = {p["part"]: p for p in played["parts"]}
+    assert (parts["audio"]["permitted"], parts["audio"]["refused"]) == (False, pl.AUDIO_REFUSED), parts["audio"]
+    assert (parts["video"]["licensed"], parts["video"]["said"]) == (False, pl.NO_VIDEO) == (False, "no licensed video")
+    assert [p["source"] for p in played["parts"] if p["part"] == "passage"] == [f"{Q}/ayah/2/255", f"{Q}/ayah/1/1"]
+    assert not VOICE_ARABIC_RE.search(r.text), "the player's answer carries Arabic script"
+    assert N["au"] not in r.text and N["sch"] not in r.text and "Made-up Scholar SCH" in played["approved"]
+    #  an edit naming audio its row permits: version 2 in review; the learner still played version 1, "newer" said
+    #  review 1 - a row that permits audio but is not the one the reference recitation is fetched under offers none
+    assert pl.audio_permitted({"register_row": "w1906-made-up-audio-ok", "passage": "2:255"}) is False
+    assert pl.audio_permitted({"register_row": pl.audio_row(), "passage": "2:255"}) is True
+    r = client.put(f"{A}/{lid}", json=_w1905_lesson(**{**lesson, "audio": {"register_row": pl.audio_row(),
+                                                                            "passage": "2:255"}}), headers=H["au"])
+    assert r.status_code == 200 and [v["version"] for v in r.json()["lesson"]["versions"]] == [1, 2], r.text[:300]
+    r = client.get(f"{Q}/player/{lid}", headers=H["la"])
+    assert (r.json()["lesson"]["version"], r.json()["lesson"]["newer"], r.json()["draft"]["version"]) == (
+        1, st.NEWER_IN_REVIEW, 2), r.text[:300]
+    assert client.get(f"{Q}/player/{lid}", headers=H["pub"]).json().get("draft") is None
+    decide(st.lesson_key(lid, 2))
+    au = {p["part"]: p for p in client.get(f"{Q}/player/{lid}", headers=H["pub"]).json()["lesson"]["parts"]}["audio"]
+    assert (au["permitted"], au["cached"], au["verse"], au["said"]) == (True, False, "2:255", pl.AUDIO_SAID), au
+    #  review 1 - the publisher's row out of the register's current rows: the audio is refused, said
+    _was_st = rows[pl.audio_row()]["status"]
+    rows[pl.audio_row()]["status"] = "replaced"
+    au = {p["part"]: p for p in client.get(f"{Q}/player/{lid}", headers=H["pub"]).json()["lesson"]["parts"]}["audio"]
+    assert (au["permitted"], au["refused"]) == (False, pl.AUDIO_REFUSED), au
+    rows[pl.audio_row()]["status"] = _was_st
+    #  a track shut since: the learner is played nothing (as for no lesson); the review account sees the draft only
+    rows["w1906-made-up-row-t2"]["status"] = "replaced"
+    assert client.get(f"{Q}/player/{lid}", headers=H["pub"]).status_code == 404
+    assert client.get(f"{Q}/player/{lid}", headers=H["la"]).json()["lesson"] is None
+    assert client.get(f"{Q}/authored-lessons/{lid}", headers=H["la"]).json()["lesson"] is None   # W1905's view too
+    rows["w1906-made-up-row-t2"]["status"] = "current"
+    monkeypatch.setattr(_holds, "released", was_released)
+
+    #  a second lesson on the same track, made a second later (the course's order is the order lessons were made)
+    time.sleep(1.05)
+    r = client.post(A, json=_w1905_lesson(**{**lesson, "objective": "w1906 made up: the second lesson",
+                                             "passages": ["1:1"], "audio": None}), headers=H["au"])
+    lid2 = r.json()["lesson"]["id"]
+    assert client.post(f"{A}/{lid2}/submit", headers=H["au"]).status_code == 200
+    decide(st.lesson_key(lid2, 1))
+    page = client.get(f"{Q}/tracks/tajwid", headers=H["la"]).json()["track"]
+    assert [c["id"] for c in page["course"]] == [lid, lid2], page
+
+    #  L3 - THE NEXT LESSON: the stated goal and the completions only; no model
+    calls = []
+    for m in ("query", "query_meta", "stream", "stream_meta"):
+        monkeypatch.setattr(_gw.ModelGateway, m, lambda self, *a, _m=m, **k: calls.append(_m))
+    r = client.get(f"{Q}/next-lesson", headers=H["la"])
+    assert r.status_code == 200 and r.json()["lesson"] is None and r.json()["why"] == pa.NO_GOAL, r.text[:300]
+    assert [o["id"] for o in r.json()["order"]] == list(tr.TRACK_IDS)
+    assert client.get(f"{Q}/next-lesson", params={"goal": "w1906-a-made-up-goal"}, headers=H["la"]).status_code == 422
+    assert [g["id"] for g in client.get(f"{Q}/learning-goals", headers=H["la"]).json()["goals"]] == list(pa.GOALS)
+    r = client.get(f"{Q}/next-lesson", params={"goal": "recite-with-tajwid"}, headers=H["la"])
+    assert r.json()["lesson"]["id"] == lid and "Recite with Tajwid" in r.json()["why"], r.text[:300]
+    assert "first lesson in the Tajwid track" in r.json()["why"] and "Reading foundations: not open" in json.dumps(
+        client.get(f"{Q}/tracks", headers=H["la"]).json()), r.json()["why"]
+    #  finishing needs the opt-in (W1729); a lesson not played is not finished; then the fact, once
+    F = f"{Q}/player/{lid}/completion"
+    assert client.post(F, headers=H["la"]).status_code == 409 and not list(cp._dir().glob("*.json"))
+    for k in ("la", "lb"):
+        _m33_opt_in(client, H[k])
+    assert client.post(f"{Q}/player/L-000000000000/completion", headers=H["la"]).status_code == 404
+    r = client.post(F, headers=H["la"])
+    assert r.status_code == 200 and r.json()["completion"]["version"] == 2 and r.json()["said"] == cp.FINISHED, r.text
+    assert r.json()["completion"][core.REVIEW_MARK] == "owner-review" and not re.search(r'"(score|mark|rank|grade)"', r.text)
+    assert client.post(F, headers=H["la"]).json()["completion"] == r.json()["completion"]
+    r = client.get(f"{Q}/next-lesson", params={"goal": "recite-with-tajwid"}, headers=H["la"])
+    want = r.json()
+    assert want["lesson"]["id"] == lid2 and want["why"] == (
+        "Next in the Tajwid track after the lesson you finished on \"w1906 made up: recall the verse after hearing it\", "
+        "for your stated goal: Recite with Tajwid."), want
+    #  an unrelated record of the learner's (an explanation request) and another learner's completion change nothing
+    assert client.post(f"{Q}/explanation-requests", json={"passage": "1:1"}, headers=H["la"]).status_code == 200
+    assert client.post(f"{Q}/player/{lid2}/completion", headers=H["lb"]).status_code == 200
+    assert client.get(f"{Q}/next-lesson", params={"goal": "recite-with-tajwid"}, headers=H["la"]).json() == want
+    assert calls == [], ("L3: a model was called for a suggestion", calls)
+    r = client.get(f"{Q}/next-lesson", params={"goal": "understand-the-meaning"}, headers=H["la"])
+    assert r.json()["lesson"] is None and "Tafsir: not open" in r.json()["why"], r.text[:300]
+
+    #  L4 - THE RECORD OF COMPLETION: refused without every lesson's completion; never a credential
+    C = f"{Q}/courses/tajwid/completion-record"
+    r = client.post(C, headers=H["la"])
+    assert r.status_code == 404 and r.json()["detail"].startswith(lapi.NO_RECORD), r.text[:300]
+    assert client.post(f"{Q}/player/{lid2}/completion", headers=H["la"]).status_code == 200
+    r = client.post(C, headers=H["la"])
+    assert r.status_code == 200 and r.json()["content_role"] == "learner_record", r.text[:300]
+    rec = r.json()["record"]
+    assert (rec["is_credential"], r.json()["is_credential"], rec["status"]) == (False, False, "RECORDED"), rec
+    assert '"is_credential": true' not in json.dumps(r.json()) and "not a credential" in r.json()["said"]
+    assert [(v["lesson"], v["version"]) for v in rec["evidence"]["versions"]] == [(lid, 2), (lid2, 1)], rec["evidence"]
+    kept = json.loads(cp.path_for(cp.key_for(N["la"])).read_text(encoding="utf-8"))
+    assert [x["id"] for x in kept["records"]] == [rec["completion_record_id"]] and kept["records"][0][core.REVIEW_MARK]
+    assert "certificate_id" not in r.text and "verify_url" not in r.text
+    #  review 1 - the record reads as a record, never a certificate issued; asked again, the record already kept
+    assert rec["completion_record_id"].startswith("ROC-") and "CERT-" not in r.text and "issued_at" not in r.text, rec
+    r2 = client.post(C, headers=H["la"])
+    assert r2.status_code == 200 and r2.json()["record"] == rec, (r2.text[:300], rec)
+    assert len(json.loads(cp.path_for(cp.key_for(N["la"])).read_text(encoding="utf-8"))["records"]) == 1
+    #  a second person's token reaches no record of another's: B has finished one lesson of the course only
+    rb = client.post(C, headers=H["lb"])
+    rn = client.post(f"{Q}/courses/w1906-no-such-course/completion-record", headers=H["lb"])
+    assert rb.status_code == rn.status_code == 404 and rec["completion_record_id"] not in rb.text, rb.text[:300]
+    #  review 1 - every refusal reads alike: not completed, an unknown course, an id of another shape
+    rx = client.post(f"{Q}/courses/X_w1906/completion-record", headers=H["lb"])
+    assert (rb.status_code, rb.text) == (rn.status_code, rn.text) == (rx.status_code, rx.text), (rb.text, rx.text)
+    assert lid not in rb.text and N["la"] not in rb.text
+    assert client.post(f"{Q}/courses/tafsir/completion-record", headers=H["la"]).status_code == 404
+    #  export, own delete, erasure
+    ex_la = client.get(f"{Q}/learner/{N['la']}/export", headers=H["la"]).json()
+    assert [f["lesson"] for f in ex_la["lesson_completions"]["facts"]] == [lid, lid2]
+    assert ex_la["lesson_completions"]["records"][0]["id"] == rec["completion_record_id"]
+    assert ex_la["content_roles"]["lesson_completions"] == "learner_record"
+    ex_lb = client.get(f"{Q}/learner/{N['lb']}/export", headers=H["lb"]).json()
+    assert rec["completion_record_id"] not in json.dumps(ex_lb) and [f["lesson"] for f in ex_lb["lesson_completions"]["facts"]] == [lid2]
+    r = client.delete(f"{Q}/learner/{N['la']}", headers=H["la"])
+    assert r.status_code == 200 and "lesson completions and records of completion" in r.json()["removed"], r.text[:300]
+    assert not cp.path_for(cp.key_for(N["la"])).exists()
+    assert _rt.ERASERS["qep_lesson_completions"][2](N["lb"], None) == 1
+    assert not list(cp._dir().glob("*.json"))
+
+    #  review 1 (2026-12-04) - A LESSON MOVED TO ANOTHER TRACK: finished on Tajwid, then edited onto Tafsir and approved
+    #  there; the Tajwid fact completes nothing on Tafsir (no record, not finished on its page, suggested there afresh)
+    assert client.post(f"{Q}/player/{lid}/completion", headers=H["lb"]).status_code == 200
+    sr.add_scholar(N["sch"], "Made-up Scholar SCH", "made up", added_by="w1906 test", tracks=["tajwid", "tafsir"])
+    r = client.put(f"{A}/{lid}", json=_w1905_lesson(**{**lesson, "track": "tafsir", "audio": None}), headers=H["au"])
+    assert r.status_code == 200 and [v["version"] for v in r.json()["lesson"]["versions"]] == [1, 2, 3], r.text[:300]
+    decide(st.lesson_key(lid, 3))
+    page = client.get(f"{Q}/tracks/tafsir", headers=H["lb"]).json()["track"]
+    assert (page["state"], [c["id"] for c in page["course"]], page["finished"]["finished"],
+            page["finished"]["complete"]) == (tr.OPEN, [lid], [], False), page
+    r = client.post(f"{Q}/courses/tafsir/completion-record", headers=H["lb"])
+    assert (r.status_code, r.text) == (rn.status_code, rn.text), r.text[:300]
+    r = client.get(f"{Q}/next-lesson", params={"goal": "understand-the-meaning"}, headers=H["lb"])
+    assert r.json()["lesson"]["id"] == lid and "first lesson in the Tafsir track" in r.json()["why"], r.text[:300]

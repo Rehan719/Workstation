@@ -12,7 +12,7 @@ import { ApprovedExplanations, ExplainRequest, type Explanation } from './Explai
 //    of its passages; a version already put to the scholars is never changed (an edit is a new version).
 //  Passages are named by number (surah:ayah or surah:ayah:from-to), never by their Arabic.
 type Version = { version: number; track: string; objective: string; passages: string[]; tradition: string; body: string;
-  state?: string };
+  state?: string; activity?: string; example?: string };   // W1906 - the player's activity and worked example
 type Shown = Version & { id: string; author: string; approved: string; newer?: string; explanations: Explanation[] };
 type Draft = Version & { id: string; author: string; marked: string; band: string; state: string };
 type Listing = { lessons: Shown[]; said: string; drafts?: Draft[]; band?: string; drafts_basis?: string };
@@ -21,7 +21,7 @@ type Own = { id: string; versions: Version[]; decisions: { of: string; decision:
 type Authoring = { lessons: Own[]; requested: { passage: string; learners: number }[]; tracks: string; basis: string };
 
 const said = (e: unknown) => (e instanceof ApiError ? e.detail : errorMessage(e));
-const EMPTY = { track: '', objective: '', passages: '', tradition: '', body: '' };
+const EMPTY = { track: '', objective: '', passages: '', tradition: '', body: '', activity: '', example: '' };
 
 export const LessonAuthoring: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
   const [list, setList] = useState<Listing | null>(null);
@@ -58,7 +58,8 @@ export const LessonAuthoring: React.FC<{ signedIn: boolean }> = ({ signedIn }) =
   const edit = (l: Own) => {
     const v = l.versions[l.versions.length - 1];
     setEditing(l.id);
-    setForm({ track: v.track, objective: v.objective, passages: v.passages.join(', '), tradition: v.tradition, body: v.body });
+    setForm({ track: v.track, objective: v.objective, passages: v.passages.join(', '), tradition: v.tradition, body: v.body,
+      activity: v.activity ?? '', example: v.example ?? '' });
   };
 
   if (!signedIn) return null;
@@ -124,6 +125,13 @@ export const LessonAuthoring: React.FC<{ signedIn: boolean }> = ({ signedIn }) =
             ))}
             <label className="block">body, in English
               <textarea data-testid="lesson-form-body" value={form.body} onChange={e => setForm({ ...form, body: e.target.value })} />
+            </label>
+            {/* W1906 - the lesson player's activity and worked example, each optional and part of the text approved */}
+            <label className="block">activity (what the learner does; optional)
+              <input data-testid="lesson-form-activity" value={form.activity} onChange={e => setForm({ ...form, activity: e.target.value })} />
+            </label>
+            <label className="block">worked example, in English (optional)
+              <textarea data-testid="lesson-form-example" value={form.example} onChange={e => setForm({ ...form, example: e.target.value })} />
             </label>
             <button type="button" data-testid="lesson-form-keep" onClick={() => void keep()} className="underline">
               {editing ? 'Keep the edit' : 'Keep as a draft'}</button>

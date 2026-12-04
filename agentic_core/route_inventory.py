@@ -140,6 +140,12 @@ KINDS["qep_lesson_id"] = (DRIVEN, "a named author's lesson (W1905): the first au
                                   "person's token reads and edits none of it; a version a scholar on the roster "
                                   "approved is read by every account the lessons' hold opens to, by design")
 KINDS["explanation_request_id"] = (DRIVEN, "a learner's request for an explanation of a passage (W1905)")
+#  W1906 (P6.3 clauses 2, 7) - a course's record of completion is the caller's own, driven as a second person by
+#  test_w1719_'s recipe (the first learner's completion of a course); a track page names one of four fixed tracks
+KINDS["course_id"] = (DRIVEN, "a course, a track's course (W1906): its record of completion is made from the caller's "
+                              "own completions only; a second person's token reaches no record of the first's")
+KINDS["track_id"] = (CATALOGUE, "one of the four fixed tracks of religious_domain/authored_lessons/tracks.py (W1906): "
+                                "the same page for every account the hold opens for, with the caller's own completions")
 #  one route's own class, where it is not its parameter's (each with why)
 ROUTE_CLASS = {
     ("DELETE", "/api/v1/kept/{page}/{rowid}"): KINDS["rowid"],
