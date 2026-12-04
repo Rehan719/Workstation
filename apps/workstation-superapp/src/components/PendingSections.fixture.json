@@ -1,0 +1,217 @@
+{
+ "vsb_id": "vsb-w1767-capture",
+ "offer_floor": {
+  "status": 200,
+  "body": {
+   "vsb_id": "vsb-w1767-capture",
+   "composer": {
+    "serves": false,
+    "who": null,
+    "data_class": "person_entered",
+    "kept_in": null,
+    "said": "Nothing was composed, and nothing was written: only the deterministic floor would serve this section, and the floor never writes an entity's section. It waits on a model: no model is running on this server, and no outside model is set up (the Owner's external-AI switch is off)."
+   },
+   "basis": "Composing is the founder's act: nothing here runs on its own (decision 17 of the Retry 9 assessment). A pending section is composed only by a model that serves it, chosen by the one per-domain rule (agentic_core/ai/data_class.py): religion and care stay on the platform's own model even with the external switch on (the Owner's ruling 4 of 2026-11-27). The floor never fills a section, and a section the founder wrote is never replaced.",
+   "sections": [
+    {
+     "section": "concept",
+     "state": "pending",
+     "said": "Pending: the floor served this section at establishment, so nothing of it was kept.",
+     "offers": [
+      "write"
+     ],
+     "waits_on": "Nothing was composed, and nothing was written: only the deterministic floor would serve this section, and the floor never writes an entity's section. It waits on a model: no model is running on this server, and no outside model is set up (the Owner's external-AI switch is off). You can write it yourself now."
+    },
+    {
+     "section": "design",
+     "state": "pending",
+     "said": "Pending: the floor served this section at establishment, so nothing of it was kept.",
+     "offers": [
+      "write"
+     ],
+     "waits_on": "Nothing was composed, and nothing was written: only the deterministic floor would serve this section, and the floor never writes an entity's section. It waits on a model: no model is running on this server, and no outside model is set up (the Owner's external-AI switch is off). You can write it yourself now."
+    },
+    {
+     "section": "commercialisation",
+     "state": "pending",
+     "said": "Pending: the floor served this section at establishment, so nothing of it was kept.",
+     "offers": [
+      "write"
+     ],
+     "waits_on": "Nothing was composed, and nothing was written: only the deterministic floor would serve this section, and the floor never writes an entity's section. It waits on a model: no model is running on this server, and no outside model is set up (the Owner's external-AI switch is off). You can write it yourself now."
+    },
+    {
+     "section": "operations",
+     "state": "absent",
+     "said": "Not provided at establishment: nothing was supplied, so no model was asked to write it.",
+     "offers": [
+      "write"
+     ],
+     "waits_on": "Your own words."
+    }
+   ]
+  }
+ },
+ "compose_floor": {
+  "status": 409,
+  "body": {
+   "detail": "Nothing was composed, and nothing was written: only the deterministic floor would serve this section, and the floor never writes an entity's section. It waits on a model: no model is running on this server, and no outside model is set up (the Owner's external-AI switch is off)."
+  }
+ },
+ "offer_local": {
+  "status": 200,
+  "body": {
+   "vsb_id": "vsb-w1767-capture",
+   "composer": {
+    "serves": true,
+    "who": "the platform's own model (a local model on this server)",
+    "data_class": "person_entered",
+    "kept_in": null,
+    "said": "A pending section would be composed by the platform's own model (a local model on this server)."
+   },
+   "basis": "Composing is the founder's act: nothing here runs on its own (decision 17 of the Retry 9 assessment). A pending section is composed only by a model that serves it, chosen by the one per-domain rule (agentic_core/ai/data_class.py): religion and care stay on the platform's own model even with the external switch on (the Owner's ruling 4 of 2026-11-27). The floor never fills a section, and a section the founder wrote is never replaced.",
+   "sections": [
+    {
+     "section": "concept",
+     "state": "pending",
+     "said": "Pending: the floor served this section at establishment, so nothing of it was kept.",
+     "offers": [
+      "compose",
+      "write"
+     ],
+     "waits_on": "Your click: A pending section would be composed by the platform's own model (a local model on this server). Or write it yourself."
+    },
+    {
+     "section": "design",
+     "state": "pending",
+     "said": "Pending: the floor served this section at establishment, so nothing of it was kept.",
+     "offers": [
+      "compose",
+      "write"
+     ],
+     "waits_on": "Your click: A pending section would be composed by the platform's own model (a local model on this server). Or write it yourself."
+    },
+    {
+     "section": "commercialisation",
+     "state": "pending",
+     "said": "Pending: the floor served this section at establishment, so nothing of it was kept.",
+     "offers": [
+      "compose",
+      "write"
+     ],
+     "waits_on": "Your click: A pending section would be composed by the platform's own model (a local model on this server). Or write it yourself."
+    },
+    {
+     "section": "operations",
+     "state": "absent",
+     "said": "Not provided at establishment: nothing was supplied, so no model was asked to write it.",
+     "offers": [
+      "write"
+     ],
+     "waits_on": "Your own words."
+    }
+   ]
+  }
+ },
+ "composed": {
+  "status": 200,
+  "body": {
+   "vsb_id": "vsb-w1767-capture",
+   "section": "design",
+   "text": "W1767 made up: the design is a shared kitchen with one oven rota and a weekly order list.",
+   "source": "model",
+   "provenance": {
+    "who": "the platform's own model (a local model on this server)",
+    "served_by": "ollama",
+    "is_external": false,
+    "data_class": "person_entered",
+    "kept_in": null,
+    "arabic": null,
+    "composed_at": "2026-11-30T05:45:27Z",
+    "by": "the founder's click (POST /api/v1/vsb/{vsb_id}/body/{section}/compose)"
+   },
+   "screen": {
+    "screened": false,
+    "overall": null,
+    "basis": "NOT SCREENED: the entity is not on the living roster, so there is no history to record a verdict in"
+   },
+   "body_pending": {
+    "concept": true,
+    "design": false,
+    "commercialisation": true,
+    "operations": false
+   },
+   "body_absent": {
+    "concept": false,
+    "design": false,
+    "commercialisation": false,
+    "operations": true
+   },
+   "status": "body pending",
+   "status_basis": "2 body section(s) still await the owned model: commercialisation, concept. 1 of its 4 body sections were never provided (operations); this status is read from the review gates, the pending map and the heartbeat, and does not read whether a section was provided",
+   "stage": null,
+   "stage_basis": "no §4 lifecycle stage is reached: the first section (concept) still awaits the owned model, and 1 later section(s) are composed out of order (design) - a later section does not carry this entity past an earlier one",
+   "ai_provenance": {
+    "served_by": {
+     "ollama": 1
+    },
+    "any_external": false,
+    "evidence_level": "behaviour",
+    "evidence_level_number": 1,
+    "evidence_basis": "what came back for this input, and which resource gave it. Level 1 - inputs and outputs only; the highest level anything here reaches, and not a measurement of the resource beyond this answer"
+   }
+  }
+ },
+ "offer_after": {
+  "status": 200,
+  "body": {
+   "vsb_id": "vsb-w1767-capture",
+   "composer": {
+    "serves": true,
+    "who": "the platform's own model (a local model on this server)",
+    "data_class": "person_entered",
+    "kept_in": null,
+    "said": "A pending section would be composed by the platform's own model (a local model on this server)."
+   },
+   "basis": "Composing is the founder's act: nothing here runs on its own (decision 17 of the Retry 9 assessment). A pending section is composed only by a model that serves it, chosen by the one per-domain rule (agentic_core/ai/data_class.py): religion and care stay on the platform's own model even with the external switch on (the Owner's ruling 4 of 2026-11-27). The floor never fills a section, and a section the founder wrote is never replaced.",
+   "sections": [
+    {
+     "section": "concept",
+     "state": "pending",
+     "said": "Pending: the floor served this section at establishment, so nothing of it was kept.",
+     "offers": [
+      "compose",
+      "write"
+     ],
+     "waits_on": "Your click: A pending section would be composed by the platform's own model (a local model on this server). Or write it yourself."
+    },
+    {
+     "section": "design",
+     "state": "composed",
+     "said": "Composed by the platform's own model (a local model on this server) at the founder's click (2026-11-30T05:45:27Z).",
+     "offers": [],
+     "waits_on": null
+    },
+    {
+     "section": "commercialisation",
+     "state": "pending",
+     "said": "Pending: the floor served this section at establishment, so nothing of it was kept.",
+     "offers": [
+      "compose",
+      "write"
+     ],
+     "waits_on": "Your click: A pending section would be composed by the platform's own model (a local model on this server). Or write it yourself."
+    },
+    {
+     "section": "operations",
+     "state": "absent",
+     "said": "Not provided at establishment: nothing was supplied, so no model was asked to write it.",
+     "offers": [
+      "write"
+     ],
+     "waits_on": "Your own words."
+    }
+   ]
+  }
+ }
+}

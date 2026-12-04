@@ -1,21 +1,21 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 533,
+  "tests_naming_a_page": 535,
   "of_them_driving_no_route": 109,
-  "seen": 339,
+  "seen": 341,
   "source": 64,
   "unclassified": 130,
   "overridden": 1,
-  "scan_only_seen_claims": 337,
+  "scan_only_seen_claims": 339,
   "held_by_render": 4,
-  "pages": 187,
-  "rendered_test_files": 217,
-  "testids_declared": 1831,
-  "testids_exercised": 1149,
-  "testids_not_exercised": 682,
-  "testid_templates": 92,
-  "testid_templates_exercised": 46
+  "pages": 189,
+  "rendered_test_files": 220,
+  "testids_declared": 1843,
+  "testids_exercised": 1157,
+  "testids_not_exercised": 686,
+  "testid_templates": 103,
+  "testid_templates_exercised": 55
  },
  "overrides": {
   "test_t2_the_memorization_card_names_what_is_not_built": {
@@ -190,6 +190,16 @@
    "rendered_tests": 1,
    "testids": 3,
    "testids_exercised": 3
+  },
+  "apps/workstation-superapp/src/components/CockpitDomains.tsx": {
+   "tests": 1,
+   "seen": 1,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 1,
+   "rendered_tests": 1,
+   "testids": 7,
+   "testids_exercised": 4
   },
   "apps/workstation-superapp/src/components/DictateButton.tsx": {
    "tests": 1,
@@ -370,6 +380,16 @@
    "rendered_tests": 0,
    "testids": 2,
    "testids_exercised": 2
+  },
+  "apps/workstation-superapp/src/components/PendingSections.tsx": {
+   "tests": 1,
+   "seen": 1,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 1,
+   "rendered_tests": 2,
+   "testids": 4,
+   "testids_exercised": 4
   },
   "apps/workstation-superapp/src/components/PlanOpening.tsx": {
    "tests": 7,
@@ -1552,11 +1572,11 @@
    "testids_exercised": 3
   },
   "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx": {
-   "tests": 77,
-   "seen": 51,
+   "tests": 79,
+   "seen": 53,
    "source": 12,
    "unclassified": 14,
-   "driving_a_route": 58,
+   "driving_a_route": 60,
    "rendered_tests": 14,
    "testids": 116,
    "testids_exercised": 55
@@ -1772,13 +1792,13 @@
    "testids_exercised": 3
   },
   "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx": {
-   "tests": 60,
-   "seen": 38,
+   "tests": 61,
+   "seen": 39,
    "source": 10,
    "unclassified": 12,
-   "driving_a_route": 43,
+   "driving_a_route": 44,
    "rendered_tests": 9,
-   "testids": 83,
+   "testids": 84,
    "testids_exercised": 49
   },
   "apps/workstation-superapp/src/pages/synthesis/PresentationPlayer.tsx": {
@@ -5361,6 +5381,67 @@
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
+   ]
+  },
+  "test_w1767_a_pending_section_is_composed_by_the_rule_at_the_founders_click_and_never_by_the_floor": {
+   "pages": [
+    "apps/workstation-superapp/src/components/PendingSections.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
+   ],
+   "drives_route": true,
+   "kind": "seen",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.actions.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.board.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.chat.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.chief.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.compose.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.deliverables.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.richtext.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.ask.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.compose.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.draft.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.establish.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.floor.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
+   ]
+  },
+  "test_w1768_the_cockpit_reaches_every_domain_as_free_with_each_tools_tier_and_the_cell_runs_only_on_the_founders_click": {
+   "pages": [
+    "apps/workstation-superapp/src/components/CockpitDomains.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx"
+   ],
+   "drives_route": true,
+   "kind": "seen",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.actions.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.board.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.chat.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.chief.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.deliverables.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.domains.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.richtext.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx"
    ]
   },
   "test_w1772_quran_answers_carry_their_role_the_demo_learner_counts_nowhere_and_practice_is_kept_only_as_facts": {
@@ -14161,6 +14242,63 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.chief.test.tsx"
    ]
   },
+  "cockpit-domain-qep": {
+   "pages": [
+    "apps/workstation-superapp/src/components/CockpitDomains.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.domains.test.tsx"
+   ]
+  },
+  "cockpit-domains": {
+   "pages": [
+    "apps/workstation-superapp/src/components/CockpitDomains.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "cockpit-domains-basis": {
+   "pages": [
+    "apps/workstation-superapp/src/components/CockpitDomains.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.domains.test.tsx"
+   ]
+  },
+  "cockpit-domains-objectives": {
+   "pages": [
+    "apps/workstation-superapp/src/components/CockpitDomains.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "cockpit-domains-reading": {
+   "pages": [
+    "apps/workstation-superapp/src/components/CockpitDomains.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "cockpit-domains-records": {
+   "pages": [
+    "apps/workstation-superapp/src/components/CockpitDomains.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.domains.test.tsx"
+   ]
+  },
+  "cockpit-domains-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/components/CockpitDomains.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.domains.test.tsx"
+   ]
+  },
   "cockpit-draft-restored": {
    "pages": [
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx"
@@ -17249,6 +17387,13 @@
    ]
   },
   "genesis-pack-narrative": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "genesis-pending-sections": {
    "pages": [
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
    ],
@@ -21358,6 +21503,43 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "pending-sections": {
+   "pages": [
+    "apps/workstation-superapp/src/components/PendingSections.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.compose.test.tsx"
+   ]
+  },
+  "pending-sections-composer": {
+   "pages": [
+    "apps/workstation-superapp/src/components/PendingSections.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.compose.test.tsx"
+   ]
+  },
+  "pending-sections-message": {
+   "pages": [
+    "apps/workstation-superapp/src/components/PendingSections.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.compose.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.compose.test.tsx"
+   ]
+  },
+  "pending-sections-unread": {
+   "pages": [
+    "apps/workstation-superapp/src/components/PendingSections.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.compose.test.tsx"
+   ]
   },
   "pillar-checks": {
    "pages": [
@@ -26296,6 +26478,12 @@
    ],
    "exercised": false
   },
+  "cockpit-domain-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/CockpitDomains.tsx"
+   ],
+   "exercised": true
+  },
   "cockpit-pack-layer-": {
    "pages": [
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx"
@@ -26329,6 +26517,42 @@
   "deliverable-screened-": {
    "pages": [
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx"
+   ],
+   "exercised": false
+  },
+  "domains-cell-ask-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/CockpitDomains.tsx"
+   ],
+   "exercised": true
+  },
+  "domains-cell-message-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/CockpitDomains.tsx"
+   ],
+   "exercised": false
+  },
+  "domains-cell-proposal-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/CockpitDomains.tsx"
+   ],
+   "exercised": true
+  },
+  "domains-cell-ran-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/CockpitDomains.tsx"
+   ],
+   "exercised": true
+  },
+  "domains-cell-run-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/CockpitDomains.tsx"
+   ],
+   "exercised": true
+  },
+  "domains-objective-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/CockpitDomains.tsx"
    ],
    "exercised": false
   },
@@ -26467,6 +26691,30 @@
   "pay-run-": {
    "pages": [
     "apps/workstation-superapp/src/components/enterprise/PayRunsPanel.tsx"
+   ],
+   "exercised": true
+  },
+  "pending-compose-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/PendingSections.tsx"
+   ],
+   "exercised": true
+  },
+  "pending-section-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/PendingSections.tsx"
+   ],
+   "exercised": true
+  },
+  "pending-waits-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/PendingSections.tsx"
+   ],
+   "exercised": true
+  },
+  "pending-write-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/PendingSections.tsx"
    ],
    "exercised": true
   },

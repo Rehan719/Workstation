@@ -477,6 +477,23 @@
    "opens_for_review_accounts": true,
    "review_note": "never for a child's account (adults only; no child takes part or is placed); a review account sees and acts on its own records only and never approves, attests or releases anything: the educator named by the Owner's command attests, a scholar on the roster approves the wording",
    "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H33",
+   "what": "the entity cockpit's pending sections composed at the founder's click, and its Domains tab with the Instrument Cell on an objective",
+   "built_by": "P5.1; W1767, W1768 (merged round M31)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/vsb.py",
+    "check": "_holds.is_open(\"H33\", user)",
+    "asked_by": "agentic_core/api/vsb.py (GET /api/v1/vsb/{vsb_id}/body/compose, POST /api/v1/vsb/{vsb_id}/body/{section}/compose, GET /api/v1/vsb/{vsb_id}/domains, through _cockpit_entity1767), read by components/PendingSections.tsx and components/CockpitDomains.tsx"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the Owner's dated release, once both reviews of M31 have passed and the Owner has read a composed section of each domain",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "a review account composes only for its own entities and approves nothing; a religion or care entity's section is composed only by the platform's own model, whatever account asks",
+   "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]
 }

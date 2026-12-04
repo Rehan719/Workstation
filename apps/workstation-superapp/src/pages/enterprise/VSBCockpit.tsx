@@ -7,7 +7,7 @@ import { VBSSystemsPanel } from '../../components/VBSSystemsPanel';
 import { downloadExport } from '../../lib/download';
 import axios from 'axios';
 import { Card, Button, Badge } from '@workstation/ui';
-import { Building2, Crown, Users, Target, ShieldCheck, Workflow, Loader2, Play, Boxes, ScrollText, MessageCircle, Send, Coins, Mic, Volume2, Paperclip, Download } from 'lucide-react';
+import { Building2, Crown, Users, Target, ShieldCheck, Workflow, Loader2, Play, Boxes, ScrollText, MessageCircle, Send, Coins, Mic, Volume2, Paperclip, Download, Globe } from 'lucide-react';
 import { PlanOpening } from '../../components/PlanOpening';   // W505 (FU-074)
 import { layerSource } from './BusinessPlan';                  // W822 (FU-830) - one helper, both pages
 import { DictateButton } from '../../components/DictateButton';   // P3.30 (ledger v16 R3.14, R2.9)
@@ -23,6 +23,8 @@ import { InvoicesPanel } from '../../components/enterprise/InvoicesPanel';      
 import { converseDraft, dropDraft, keepDraft, takeDraft } from '../../lib/drafts';   // W1253 - Converse keeps what is written
 import { RichText } from '../../components/RichText';   // W1255 - a composed answer is rendered, never raw markdown
 import { voiceable } from '../../lib/arabicVoice';   // W1826 (M40) - no synthesised voice reads Arabic script
+import { PendingSections } from '../../components/PendingSections';   // W1767 (M31) - compose or write a pending section
+import { CockpitDomains } from '../../components/CockpitDomains';     // W1768 (M31) - the Domains tab
 
 // The VSB Enterprise Cockpit — interact with a generated living VSB IDBO Enterprise: its
 // organisational structure, the Chief's digital twin + Board, the living business plan
@@ -42,6 +44,7 @@ const TABS = [
   ['economy', 'Economy', Coins],
   ['transform', 'Transformation', Workflow],
   ['chat', 'Converse', MessageCircle],
+  ['domains', 'Domains', Globe],   // W1768 (M31) - every Domain and the Quran platform, as the server answers
 ] as const;
 const TAB_IDS = TABS.map(([id]) => id);
 
@@ -1010,10 +1013,15 @@ export const VSBCockpit: React.FC = () => {
                     <div className="mt-3 pt-3 border-t border-slate-800 space-y-3" data-testid="cockpit-body-sections">
                       <p className="text-[10px] font-black uppercase tracking-widest text-amber-400">Sections of this entity's body that are not written ({names.length})</p>
                       <p className="text-[10px] text-slate-500 leading-relaxed">Write any of them in your own words. The server records it as the founder's text, derives the status again, and marks a body that was already shipped as stale.</p>
+                      {/* W1767 (M31) - what each section waits on, and "Compose with the model" where the server says a model
+                          serves it (the founder's click); "Write it yourself" opens the box below */}
+                      <PendingSections vsbId={selected}
+                        onWrite={sec => document.getElementById(`cockpit-body-text-${sec}`)?.focus()}
+                        onComposed={() => { const id = selected; axios.get(`/api/v1/vsb/${id}`).then(d => { if (id === selectedRef.current) setDetail(d.data); }).catch(noteRead('the entity, after a section was composed')); }} />
                       {names.map(sec => (
                         <div key={sec} className="space-y-1.5" data-testid={`cockpit-body-section-${sec}`}>
                           <p className="text-[10px] font-bold text-slate-300">{sec} <span className="font-normal text-slate-500">— {pend[sec] ? 'awaiting the owned model' : 'never provided'}</span></p>
-                          <textarea aria-label={`Your own words for ${sec}`} value={bodyDraft[sec] ?? ''} onChange={e => setBodyDraft(d => ({ ...d, [sec]: e.target.value }))} rows={3}
+                          <textarea id={`cockpit-body-text-${sec}`} aria-label={`Your own words for ${sec}`} value={bodyDraft[sec] ?? ''} onChange={e => setBodyDraft(d => ({ ...d, [sec]: e.target.value }))} rows={3}
                             placeholder={`Write the ${sec} in your own words`}
                             className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-highlight/50" />
                           <div className="flex flex-wrap items-center gap-2">
@@ -2115,6 +2123,15 @@ export const VSBCockpit: React.FC = () => {
           )}
 
           {/* Converse — chat with the living VSB's avatar, grounded in this entity, in-house */}
+          {/* W1768 (M31) - the Domains tab: drawn from GET /api/v1/vsb/{id}/domains alone; the plan's objectives ask the
+              Instrument Cell, and only the founder's second click runs anything */}
+          {tab === 'domains' && selected && (
+            <Card className="p-6">
+              <CockpitDomains vsbId={selected} domain={detail?.domain}
+                objectives={((plan?.objectives || []) as Dict[]).map(o => String(o.title || '')).filter(Boolean)} />
+            </Card>
+          )}
+
           {tab === 'chat' && (
             <Card className="p-6 space-y-4">
               <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">

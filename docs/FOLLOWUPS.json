@@ -19757,7 +19757,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "measured in this round and not done in it",
-      "tier": 3
+      "tier": 3,
+      "batched_into": {
+        "round": "M47",
+        "file": "agentic_core/api/vsb.py",
+        "by": "W1767",
+        "on": "2026-12-04"
+      }
     },
     {
       "id": "FU-992",
@@ -30480,11 +30486,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1767",
       "note": "",
       "slot_source": "P5.1: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1648, W1649 (W1500)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The entity's Cockpit reaches no Domain, Law, agreements, GMP or Instrument Cell surface\". Built in W1768 (merged round M31, landed as W1767; 2026-11-30; the brief W1768). GET /api/v1/vsb/{vsb_id}/domains (it writes nothing) answers every Domain of taxonomy.DOMAINS and the Quran platform with the price catalogue's own free_always sentence (read from agentic_core/economy/price_catalogue.json through its loader: W1781 has landed, so no dated TODO), each Domain's tools with the tier of review each has reached (the x-review-tool each route declares, review_statement), and the caller's own agreements and assets whose concerns_entity names the entity (W1751); GMP records are said not listed (a GMP record names no entity: the row registered beside this close), and the Law matter clerk is said only on the Owner's own install (never on a production machine). The Cockpit's Domains tab (components/CockpitDomains.tsx) draws it in the server's words, each tool linking to its Domain's page; on each of the plan's objectives \"What would deliver this?\" asks the Instrument Cell (POST /api/v1/resources/cell/propose with the objective's words: nothing saved or run) and \"Run it\", the founder's second click, composes, runs and has the cell verify the run (the entity's Domain as the cell's usage area, so a religion or care entity is offered only what declares that area). Held from the public under the cockpit's hold (docs/HOLDS_REGISTER.json, found by its what), ON for the Owner's review accounts only: every other account is answered 423 with the hold's sentence; with sign-in off, the Owner. Another person's entity is answered exactly as an id that names no entity (404), first. Held by test_w1768_the_cockpit_reaches_every_domain_as_free_with_each_tools_tier_and_the_cell_runs_only_on_the_founders_click (L1-L5) and VSBCockpit.domains.test.tsx.",
+      "closed_on": "2026-12-04"
     },
     {
       "id": "FU-1982",
@@ -30525,11 +30535,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1767",
       "note": "",
       "slot_source": "P5.1: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1647 (W1500)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"No route composes an established entity's pending sections once a model serves; only the founder can write them\". Built in W1767 (merged round M31, with W1768; 2026-11-30; the brief W1767). POST /api/v1/vsb/{vsb_id}/body/{section}/compose composes one pending section of the caller's own entity at the founder's click (decision 17), with the model that serves, declared by the one per-domain rule over the entity's recorded domain (data_class.by_rule): refused 409 with the entity file unchanged when only the floor would serve (before the call, and again when the call came back from the floor), for a section the founder wrote (\"written by the founder; compose never replaces it\"), for a section not pending, and for a reply still carrying Arabic script after the gateway's rule (W738; every block of the script, read after NFKC folding); the entity is read again after the call, so a section the founder wrote while the model was composing is kept and two composes at once lose nothing; a religion or care entity's call never leaves the platform (ruling 4), so with only an outside model it is refused as the floor. The section is saved with its provenance (who served, the class, the founder's click), and the pending map, the status and the plan's pending list follow (founder_wrote_section and _tell_plan_founder_wrote take source=\"model\"; the CEO specification and the plan's concept follow only the founder's own words). GET /api/v1/vsb/{vsb_id}/body/compose says each section's state, what it waits on and what the founder may do; components/PendingSections.tsx draws it on the Cockpit's body view (its own box is the write door) and on the Genesis establishment summary (a link to the Cockpit): \"Compose with the model\" only where the server says a model serves, \"Write it yourself\", never run again. Held from the public under the cockpit's hold (docs/HOLDS_REGISTER.json, found by its what), ON for the Owner's review accounts only: every other account is answered 423 with the hold's sentence; with sign-in off, the Owner. Another person's entity is answered exactly as an id that names no entity (404), first. Held by test_w1767_a_pending_section_is_composed_by_the_rule_at_the_founders_click_and_never_by_the_floor (L1-L8) and VSBCockpit.compose.test.tsx, GenesisJourney.compose.test.tsx.",
+      "closed_on": "2026-12-04"
     },
     {
       "id": "FU-1984",
@@ -32937,10 +32951,10 @@
       "slot_source": "P5.1 (one tenant's journey, driven and read back from its stores), the item this row is under",
       "tier": 3,
       "batched_into": {
-        "round": "M31",
+        "round": "M45",
         "file": "agentic_core/api/genesis.py",
-        "by": "W1736",
-        "on": "2026-11-29"
+        "by": "W1767",
+        "on": "2026-12-04"
       }
     },
     {
@@ -34524,6 +34538,30 @@
       "because_means": "the work this row asked for was done in this round, not found already done",
       "close_note": "Its title: \"The Quran platform's vision appendix does not say, feature by feature, what is built, in which item it is planned, what a ruling excludes and what no item charters (P3.30 clause 1; ledger v17 R1.14, R1.16)\". Built in M44 (merged round, round W1828; 2026-11-30; the brief W1829). docs/WORKSTATION_IDBO_WHOLE_VISION.md's new A.6a re-states each of Appendix A's fifteen features as it stands on 2026-11-30, in the vision's own shape, each with at least one of four states: BUILT with the guard that proves it, PLANNED with its item of the plan and its round, EXCLUDED with the ruling and its date, NOT CHARTERED (the Owner's to charter); A.6's status notes are kept with a dated note, and docs/QURAN_EDUCATION_PLATFORM_VISION.md's section 9 points to A.6a; no feature is built by it; the guard holds every built feature's guard to exist in the suite and every planned one's item to be in the plan. Held from the public under the circle extras' hold (docs/HOLDS_REGISTER.json, found by its what) and, for the circle's parts, the teaching circle's hold H28: ON for the Owner's review accounts only, never for a child's account. Held by test_w1829_competitions_rank_nobody_the_judged_event_is_held_and_appendix_a_says_what_is_built.",
       "closed_on": "2026-12-04"
+    },
+    {
+      "id": "FU-2160",
+      "title": "A GMP record names no entity it concerns, so an entity's Cockpit cannot list the GMP records about it",
+      "why": "Found in W1768 (merged round M31, 2026-11-30). The brief asked the Cockpit's Domains tab to list the GMP records of the entity's founder that name it. agentic_core/science/gmp_signoff.py keeps a record under its maker and its id (W1713) with its kind and body only: no field says which entity it concerns, so GET /api/v1/vsb/{vsb_id}/domains lists none and says so (NOT_LISTED_GMP), rather than guessing from a record's words. ACCEPT: a GMP record may name one of its maker's own entities as what it concerns (as agreements and assets do, W1751: refused for another person's entity or none), the Domains route lists the caller's own records naming the entity, and a guard drives a second person's record as not listed.",
+      "source": "W1767 (merged round M31, with W1768; 2026-11-30), found while building",
+      "found": "2026-12-04",
+      "files": [
+        "agentic_core/science/gmp_signoff.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1 (one tenant, concept to commercial output): the entity's records reached from its Cockpit",
+      "tier": 3,
+      "batched_into": {
+        "round": "F03",
+        "file": "agentic_core/science/gmp_signoff.py",
+        "by": "W1767",
+        "on": "2026-12-04"
+      }
     }
   ],
   "routes": [

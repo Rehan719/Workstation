@@ -689,6 +689,11 @@ RESERVED_DOOR_SAID = {
                  "entity's name and the problem its founder stated, each on its own and together, with the screen "
                  "the Law draft form and the clerk use, before anything is composed or written; they do not read the "
                  "concept a journey composed or the entity's other records."),
+    #  W1767 (merged round M31) - an entity's pending section composed at the founder's click
+    "vsb_compose": ("An entity's pending section composed at the founder's click (POST "
+                    "/api/v1/vsb/{vsb_id}/body/{section}/compose) reads the entity's name, the problem its founder "
+                    "stated and each section the founder wrote, each on its own and together, with the screen the Law "
+                    "draft form and the clerk use, before anything is composed or written."),
     "vsb_evolve": ("An entity's evolution (POST /api/v1/vsb/{vsb_id}/evolve) reads its trigger and context, each on "
                    "its own and together, with the screen the Law draft form and the clerk use, before anything is "
                    "composed or stored; it does not read the entity's genome or records."),
@@ -895,6 +900,7 @@ RESERVED_DOORS = (
     ("POST /api/v1/vsb/{vsb_id}/website", "vsb_copy", "refused"),
     ("POST /api/v1/vsb/{vsb_id}/board-pack", "vsb_copy", "refused"),
     ("POST /api/v1/vsb/{vsb_id}/evolve", "vsb_evolve", "refused"),
+    ("POST /api/v1/vsb/{vsb_id}/body/{section}/compose", "vsb_compose", "refused"),   # W1767 (M31)
     ("POST /api/v1/genesis/journey", "genesis", "refused"), ("POST /api/v1/genesis/establish", "genesis", "refused"),
     ("POST /api/v1/genesis/establish/stream", "genesis", "refused"),
     ("POST /api/v1/forge/run", "forge", "refused"), ("POST /api/v1/forge/runs/{run_id}/rerun", "forge", "refused"),

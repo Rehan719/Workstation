@@ -1,0 +1,504 @@
+{
+ "vsb_id": "vsb-w1767-capture",
+ "domains": {
+  "status": 200,
+  "body": {
+   "vsb_id": "vsb-w1767-capture",
+   "domains": [
+    {
+     "domain": "religion",
+     "label": "Religion",
+     "page": "/religion",
+     "free_always": true,
+     "price_said": "QEP and every Domain are free always (P5.16, the Owner's ruling of 2026-10-12); the Domains are read from the taxonomy at load, never typed here",
+     "tools": [
+      {
+       "tool": "religion_fiqh",
+       "endpoint": "/api/v1/religion/fatwa-research",
+       "tier": "unreviewed",
+       "tier_label": "Unreviewed",
+       "tier_basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+      },
+      {
+       "tool": "religion_hadith",
+       "endpoint": "/api/v1/religion/hadith-study",
+       "tier": "unreviewed",
+       "tier_label": "Unreviewed",
+       "tier_basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+      },
+      {
+       "tool": "religion_halal",
+       "endpoint": "/api/v1/religion/halal-review",
+       "tier": "unreviewed",
+       "tier_label": "Unreviewed",
+       "tier_basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+      },
+      {
+       "tool": "religion_interfaith",
+       "endpoint": "/api/v1/religion/interfaith",
+       "tier": "unreviewed",
+       "tier_label": "Unreviewed",
+       "tier_basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+      },
+      {
+       "tool": "religion_tafsir",
+       "endpoint": "/api/v1/religion/quran-tafsir",
+       "tier": "unreviewed",
+       "tier_label": "Unreviewed",
+       "tier_basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+      }
+     ]
+    },
+    {
+     "domain": "science",
+     "label": "Science",
+     "page": "/science",
+     "free_always": true,
+     "price_said": "QEP and every Domain are free always (P5.16, the Owner's ruling of 2026-10-12); the Domains are read from the taxonomy at load, never typed here",
+     "tools": [
+      {
+       "tool": "science_experiment",
+       "endpoint": "/api/v1/science/experiment-design",
+       "tier": "unreviewed",
+       "tier_label": "Unreviewed",
+       "tier_basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+      },
+      {
+       "tool": "science_hypothesis",
+       "endpoint": "/api/v1/science/hypothesis",
+       "tier": "unreviewed",
+       "tier_label": "Unreviewed",
+       "tier_basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+      },
+      {
+       "tool": "science_literature",
+       "endpoint": "/api/v1/science/literature",
+       "tier": "unreviewed",
+       "tier_label": "Unreviewed",
+       "tier_basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+      },
+      {
+       "tool": "science_synthesiser",
+       "endpoint": "/api/v1/science/synthesise",
+       "tier": "unreviewed",
+       "tier_label": "Unreviewed",
+       "tier_basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+      }
+     ]
+    },
+    {
+     "domain": "education",
+     "label": "Education",
+     "page": "/education",
+     "free_always": true,
+     "price_said": "QEP and every Domain are free always (P5.16, the Owner's ruling of 2026-10-12); the Domains are read from the taxonomy at load, never typed here",
+     "tools": [
+      {
+       "tool": "education_assessment",
+       "endpoint": "/api/v1/education/assessment",
+       "tier": "unreviewed",
+       "tier_label": "Unreviewed",
+       "tier_basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+      },
+      {
+       "tool": "education_curriculum",
+       "endpoint": "/api/v1/education/curriculum",
+       "tier": "unreviewed",
+       "tier_label": "Unreviewed",
+       "tier_basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+      },
+      {
+       "tool": "education_feedback",
+       "endpoint": "/api/v1/education/feedback",
+       "tier": "unreviewed",
+       "tier_label": "Unreviewed",
+       "tier_basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+      },
+      {
+       "tool": "education_lesson_plan",
+       "endpoint": "/api/v1/education/lesson-plan",
+       "tier": "unreviewed",
+       "tier_label": "Unreviewed",
+       "tier_basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+      }
+     ]
+    },
+    {
+     "domain": "law",
+     "label": "Law",
+     "page": "/law",
+     "free_always": true,
+     "price_said": "QEP and every Domain are free always (P5.16, the Owner's ruling of 2026-10-12); the Domains are read from the taxonomy at load, never typed here",
+     "tools": [
+      {
+       "tool": "law_analyst",
+       "endpoint": "/api/v1/law/analyse",
+       "tier": "unreviewed",
+       "tier_label": "Unreviewed",
+       "tier_basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+      },
+      {
+       "tool": "law_generator",
+       "endpoint": "/api/v1/law/generate",
+       "tier": "unreviewed",
+       "tier_label": "Unreviewed",
+       "tier_basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+      },
+      {
+       "tool": "law_researcher",
+       "endpoint": "/api/v1/law/research",
+       "tier": "unreviewed",
+       "tier_label": "Unreviewed",
+       "tier_basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+      }
+     ]
+    },
+    {
+     "domain": "employment",
+     "label": "Employment",
+     "page": "/employment",
+     "free_always": true,
+     "price_said": "QEP and every Domain are free always (P5.16, the Owner's ruling of 2026-10-12); the Domains are read from the taxonomy at load, never typed here",
+     "tools": [
+      {
+       "tool": "career_generator",
+       "endpoint": "/api/v1/career/generate",
+       "tier": "unreviewed",
+       "tier_label": "Unreviewed",
+       "tier_basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+      },
+      {
+       "tool": "career_job_search",
+       "endpoint": "/api/v1/career/job-search",
+       "tier": "unreviewed",
+       "tier_label": "Unreviewed",
+       "tier_basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+      },
+      {
+       "tool": "career_classifier",
+       "endpoint": "/api/v1/career/uploads/auto",
+       "tier": "unreviewed",
+       "tier_label": "Unreviewed",
+       "tier_basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+      },
+      {
+       "tool": "employment_application",
+       "endpoint": "/api/v1/employment/application",
+       "tier": "unreviewed",
+       "tier_label": "Unreviewed",
+       "tier_basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+      },
+      {
+       "tool": "employment_career_path",
+       "endpoint": "/api/v1/employment/career-path",
+       "tier": "unreviewed",
+       "tier_label": "Unreviewed",
+       "tier_basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+      },
+      {
+       "tool": "employment_cover_letter",
+       "endpoint": "/api/v1/employment/cover-letter",
+       "tier": "unreviewed",
+       "tier_label": "Unreviewed",
+       "tier_basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+      },
+      {
+       "tool": "employment_cv",
+       "endpoint": "/api/v1/employment/cv",
+       "tier": "unreviewed",
+       "tier_label": "Unreviewed",
+       "tier_basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+      },
+      {
+       "tool": "employment_interview",
+       "endpoint": "/api/v1/employment/interview-prep",
+       "tier": "unreviewed",
+       "tier_label": "Unreviewed",
+       "tier_basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+      },
+      {
+       "tool": "employment_salary",
+       "endpoint": "/api/v1/employment/salary-negotiation",
+       "tier": "unreviewed",
+       "tier_label": "Unreviewed",
+       "tier_basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+      }
+     ]
+    },
+    {
+     "domain": "care",
+     "label": "Care",
+     "page": "/care",
+     "free_always": true,
+     "price_said": "QEP and every Domain are free always (P5.16, the Owner's ruling of 2026-10-12); the Domains are read from the taxonomy at load, never typed here",
+     "tools": [
+      {
+       "tool": "care_planner",
+       "endpoint": "/api/v1/care/care-plan",
+       "tier": "unreviewed",
+       "tier_label": "Unreviewed",
+       "tier_basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+      },
+      {
+       "tool": "care_handover",
+       "endpoint": "/api/v1/care/handover",
+       "tier": "unreviewed",
+       "tier_label": "Unreviewed",
+       "tier_basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+      },
+      {
+       "tool": "care_risk_assess",
+       "endpoint": "/api/v1/care/risk-assess",
+       "tier": "unreviewed",
+       "tier_label": "Unreviewed",
+       "tier_basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+      },
+      {
+       "tool": "care_safeguarding",
+       "endpoint": "/api/v1/care/safeguarding",
+       "tier": "unreviewed",
+       "tier_label": "Unreviewed",
+       "tier_basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
+      }
+     ]
+    }
+   ],
+   "qep": {
+    "name": "qep",
+    "label": "the Quran platform (QEP)",
+    "page": "/qep",
+    "free_always": true,
+    "price_said": "QEP and every Domain are free always (P5.16, the Owner's ruling of 2026-10-12); the Domains are read from the taxonomy at load, never typed here"
+   },
+   "records": {
+    "agreements": [],
+    "assets": [],
+    "said": "no records are listed: agreement and asset records are kept only for a signed-in person, and sign-in is off"
+   },
+   "not_listed": [
+    "GMP records are not listed: a GMP record names no entity it concerns, so none can be read as this entity's.",
+    "Law matters are not listed: the matter clerk keeps the Owner's own matter on this install, and it names no entity."
+   ],
+   "catalogue_version": "v1-ruled-2026",
+   "basis": "Read when asked, and nothing is written: each Domain from the taxonomy (agentic_core/taxonomy.py), what it costs from the price catalogue's free_always (agentic_core/economy/price_catalogue.json), each tool's tier of review from the review register (the x-review-tool its route declares), and the records that concern this entity from your own agreement and asset records whose concerns_entity names it.",
+   "wrote": false
+  }
+ },
+ "objective": "W1767 made up: a market analysis and a go-to-market plan for the bakery",
+ "propose_open": {
+  "status": 200,
+  "body": {
+   "objective": "W1767 made up: a market analysis and a go-to-market plan for the bakery",
+   "saved": false,
+   "ran": false,
+   "what_this_is": "a proposal: nothing was saved and nothing was run",
+   "limits": {
+    "max_stages": 12,
+    "ceiling": 12,
+    "ceiling_basis": "declared policy: a ceiling against a runaway composition. It is not derived from a measurement of what the organism can carry",
+    "attempts_per_resource": 1,
+    "attempts_basis": "each resource is attempted once per run; the fabric retries nothing"
+   },
+   "requirements_confirmed": false,
+   "selection": null,
+   "suggested_requirements": [
+    {
+     "capability": "go-to-market",
+     "first_declared_by": "bdp"
+    },
+    {
+     "capability": "market analysis",
+     "first_declared_by": "bdp"
+    }
+   ],
+   "suggestion_basis": "capability tags that appear as whole words in the objective. A tag match, not an understanding of the objective: confirm, change or replace them and send them back as required_capabilities",
+   "criteria": {
+    "criteria": [],
+    "counts": {
+     "met": 0,
+     "unmet": 0,
+     "not_assessed": 0
+    },
+    "all_met": false,
+    "all_met_basis": "true only when every stated criterion was assessed AND met; none stated is not met"
+   }
+  }
+ },
+ "propose_stated": {
+  "status": 200,
+  "body": {
+   "objective": "W1767 made up: a market analysis and a go-to-market plan for the bakery",
+   "saved": false,
+   "ran": false,
+   "what_this_is": "a proposal: nothing was saved and nothing was run",
+   "limits": {
+    "max_stages": 12,
+    "ceiling": 12,
+    "ceiling_basis": "declared policy: a ceiling against a runaway composition. It is not derived from a measurement of what the organism can carry",
+    "attempts_per_resource": 1,
+    "attempts_basis": "each resource is attempted once per run; the fabric retries nothing"
+   },
+   "requirements_confirmed": true,
+   "selection": {
+    "requirements": [
+     "go-to-market",
+     "market analysis"
+    ],
+    "selected": [
+     {
+      "id": "bdp",
+      "name": "Business Development Process",
+      "covers": [
+       "go-to-market",
+       "market analysis"
+      ],
+      "by_capability": {
+       "go-to-market": "go-to-market",
+       "market analysis": "market analysis"
+      },
+      "contract": {
+       "id": "bdp",
+       "inputs": {
+        "challenge": "str",
+        "domain": "str"
+       },
+       "inputs_basis": "the registry's declared parameters, each with its declared type or example; `required` lists the ones without which the fabric's handler runs nothing",
+       "takes_no_input": false,
+       "required": [],
+       "required_basis": "declared by the registration: no parameter is required to start it",
+       "needs": [
+        {
+         "kind": "module",
+         "module": "agentic_core.api.intelligence",
+         "attr": "run_intelligence_collected",
+         "why": "the handler collects the engine's staged stream through it"
+        },
+        {
+         "kind": "completion",
+         "why": "each stage is one completion; on the floor a stage is a scaffold composed from the request"
+        }
+       ],
+       "needs_declared": true,
+       "yields": "facility_run",
+       "when_run": "when run, it runs its engine and produces an output",
+       "persists": "nothing",
+       "persists_basis": "its engine function writes no store of its own; what the completion layer keeps about each call is not declared here",
+       "capabilities": [
+        "market analysis",
+        "business model",
+        "go-to-market",
+        "financial model",
+        "risk"
+       ],
+       "usable_in": [
+        "synthesis",
+        "design",
+        "commercialisation",
+        "build_to_order",
+        "forge"
+       ],
+       "equivalents": [],
+       "equivalents_basis": "registrations declaring the same endpoint as a status read; empty means the registry establishes no interchangeable resource"
+      },
+      "availability": {
+       "id": "bdp",
+       "state": "available",
+       "reason": "the fabric's real-resource handler has a branch for it",
+       "handler_kind": "facility_run",
+       "runs_engine": true,
+       "runs_engine_basis": "the fabric's real-resource handler has a branch for it",
+       "needs_declared": true,
+       "needs_state": "met",
+       "needs": [
+        {
+         "kind": "module",
+         "optional": false,
+         "why": "the handler collects the engine's staged stream through it",
+         "needs": "agentic_core.api.intelligence.run_intelligence_collected",
+         "met": true,
+         "basis": "imported at this call"
+        },
+        {
+         "kind": "completion",
+         "optional": false,
+         "why": "each stage is one completion; on the floor a stage is a scaffold composed from the request",
+         "needs": "an owned completion tier",
+         "met": true,
+         "served_first": "native",
+         "basis": "native is the first owned tier in the selection order read at this call; that is the deterministic floor, so this need is met WITHOUT a model"
+        }
+       ],
+       "needs_per_run": [],
+       "needs_basis": "2 declared need(s) checked at this call and met",
+       "needs_narrowed": [],
+       "needs_declared_none": false,
+       "checked": "available",
+       "checked_basis": "the fabric has a handler for it, and 2 declared need(s) checked at this call and met",
+       "endpoint_state": "served",
+       "endpoint_basis": "the declared endpoint and method are in the route table",
+       "endpoint_retired": false,
+       "endpoint_retired_basis": "no retirement switch is recorded for this path; whether its handler answers a real request is known only by calling it",
+       "not_checked": "whether its engine succeeds on a real input - that is known only by running it, and a run records it as its outcome"
+      }
+     }
+    ],
+    "uncovered": [],
+    "uncovered_basis": "no AVAILABLE registered resource declares a capability matching these; a requirement left here is not met by widening the match",
+    "excluded": [],
+    "method": "exhaustive: no set of fewer than 1 available resource(s) covers the coverable requirements, and among sets of 1 the one declaring the fewest capabilities was taken",
+    "needs_not_declared": [],
+    "needs_not_declared_basis": "these are proposed because the fabric has a handler for each; none declares what it needs, so nothing else about them was checked"
+   },
+   "alternatives": {
+    "bdp": []
+   },
+   "alternatives_basis": "declared equivalents are NAMED here; a proposal tries nothing. At RUN time the fabric tries one declared equivalent, once, when a status read fails (Owner ruling 2026-10-10) - never for a resource that runs an engine or writes, and never a second one",
+   "criteria": {
+    "criteria": [],
+    "counts": {
+     "met": 0,
+     "unmet": 0,
+     "not_assessed": 0
+    },
+    "all_met": false,
+    "all_met_basis": "true only when every stated criterion was assessed AND met; none stated is not met"
+   }
+  }
+ },
+ "composition": {
+  "status": 200,
+  "body": {
+   "id": "comp-5eda6f6a"
+  }
+ },
+ "run": {
+  "status": 200,
+  "body": {
+   "run_id": "cr-6b38a1de"
+  }
+ },
+ "verify": {
+  "status": 200,
+  "body": {
+   "run_id": "cr-6b38a1de",
+   "composition_id": "comp-5eda6f6a",
+   "criteria": [],
+   "counts": {
+    "met": 0,
+    "unmet": 0,
+    "not_assessed": 0
+   },
+   "all_met": false,
+   "all_met_basis": "true only when every stated criterion was assessed AND met; none stated is not met",
+   "criteria_source": "request",
+   "criteria_source_basis": "the criteria stated in this request. This run names no specification",
+   "specification": null,
+   "attempted": [
+    "bdp"
+   ],
+   "not_attempted": [],
+   "stand_ins": [],
+   "attempt_basis": "attempted: the fabric ran this resource's handler on this run and recorded what it did. Not attempted: it was composed and no handler ran for it on this run"
+  }
+ }
+}

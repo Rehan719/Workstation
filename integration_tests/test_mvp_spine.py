@@ -103456,7 +103456,10 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
     HELD_M11 = {("PUT", P + "/seats/{seat_id}/fill"): ("test_w1800", "test_w1207"),
                 ("POST", P + "/pay-runs/{run_id}/release"): ("test_w1801", "test_w1207"),
                 #  CHANGED ON PURPOSE by M28's base fix (W1803; 2026-11-29): a posting's reversal, driven in B2b
-                ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse"): ("test_w1803", "test_w1207")}
+                ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse"): ("test_w1803", "test_w1207"),
+                #  CHANGED ON PURPOSE (W1767, merged round M31, round 1767, 2026-11-30): the compose route, held (its
+                #  hold opens for review accounts: test_w1767 is its positive control)
+                ("POST", V + "/body/{section}/compose"): ("test_w1767", "test_w1207")}
     assert mixed == set(HELD) | set(HELD_M11), ("an entity route with a second path parameter is not named with the "
                                                 "test that holds it, or a named one is gone",
                                                 sorted(mixed ^ (set(HELD) | set(HELD_M11))))
@@ -103552,7 +103555,8 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
     M11_DRIVE = {("PUT", P + "/seats/{seat_id}/fill"): ({"seat_id": "dir_finance"}, {"kind": "none"}),
                  ("POST", P + "/pay-runs/{run_id}/release"): ({"run_id": "run-000000000000"}, None),
                  ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse"): (
-                     {"posting_id": "w1207-no-posting"}, {"reason": "w1207 a made-up reason"})}
+                     {"posting_id": "w1207-no-posting"}, {"reason": "w1207 a made-up reason"}),
+                 ("POST", V + "/body/{section}/compose"): ({"section": "design"}, None)}   # W1767 (M31)
     assert set(M11_DRIVE) == set(HELD_M11), "a held people route is not driven"
     for (method, tmpl), (fills, body) in M11_DRIVE.items():
         got = {}
@@ -136398,7 +136402,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  price terms and its export (W1783), built and held as a gate
     #  CHANGED ON PURPOSE (W1828, merged round M44, round 1828, 2026-11-30): H32, the Quran platform's circle
     #  extras (the note pinned to a word, the attestation, the challenge, the total, the judged event), a gate
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 33)], list(rows)
+    #  CHANGED ON PURPOSE (W1767, merged round M31, round 1767, 2026-11-30): H33, the entity cockpit's pending sections
+    #  and Domains tab, built and held as a gate
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 34)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -136417,7 +136423,8 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
                 p.name == "people.py" and 'holds.is_open("H26", ' in t) or (     # M11 - H26's gate
                 #  CHANGED ON PURPOSE (W1782, merged round M30, round 1782, 2026-11-30): the price-terms choice's gate
                 p.name == "pricing.py" and 'holds.is_open("H31", ' in t) or (
-                p.name == "wellbeing.py" and 'holds.is_open("H07", ' in t), p    # CHANGED ON PURPOSE (W1744, merged round M18, 2026-11-29): H07's
+                p.name == "wellbeing.py" and 'holds.is_open("H07", ' in t) or (    # CHANGED ON PURPOSE (W1744, merged round M18, 2026-11-29): H07's
+                p.name == "vsb.py" and 'holds.is_open("H33", ' in t), p    #  CHANGED ON PURPOSE (W1767, merged round M31, round 1767, 2026-11-30): H33's
         if "agentic_core/api/" in p.as_posix() or p.parent.name == "api":
             assert "review_accounts" not in t or p.name == "contribute.py", p
             assert not re.search(r"\.(make|revoke_all)\(", t) or "review_accounts" not in t, p
@@ -155586,3 +155593,439 @@ def test_w1829_competitions_rank_nobody_the_judged_event_is_held_and_appendix_a_
     for cid in ("qep-shared-total", "qep-judged-event"):
         assert (cov[cid]["state"], cov[cid]["driven_by"]) == ("journey", me) and \
             "built, held from the public, ON for review-access accounts" in cov[cid]["today"], cov[cid]
+
+
+# ═══ W1767 AND W1768 (merged round M31, "The entity cockpit: pending sections, the Domains tab"; P5.1) ══════════════════
+
+
+def _m31_users(client, monkeypatch, tmp_path, review, public=()):
+    """A made-up users store (sign-in on by monkeypatch only): `review` are review accounts as the Owner's command makes
+    them (the cockpit's hold opens for them), `public` plain accounts. Returns sign_in(name) -> headers."""
+    import json
+    import uuid
+    from agentic_core.auth import core
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    store = tmp_path / f"m31_users_{uuid.uuid4().hex[:6]}.json"
+    monkeypatch.setattr(core, "_USER_STORE", store)
+    monkeypatch.setattr(core, "_ATTEMPTS", {})
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    pw = f"m31 a made-up password {uuid.uuid4().hex[:6]}"
+    rows = {}
+    for n in list(review) + list(public):
+        rows[n] = {"user_id": f"{n}-id", "username": n, "role": "user", "hashed_password": core._pwd_ctx.hash(pw),
+                   "created_at": "2026-11-30T00:00:00Z", "api_keys": []}
+        if n in review:
+            rows[n].update({"account_kind": "owner-review", "review_made_by": core.REVIEW_MADE_BY,
+                            "review_mode": "adult"})
+    store.write_text(json.dumps(rows), encoding="utf-8")
+    cache = {}
+
+    def sign_in(n):
+        if n not in cache:
+            t = client.post("/api/v1/auth/token", data={"username": n, "password": pw})
+            assert t.status_code == 200, (n, t.status_code, t.text[:200])
+            cache[n] = {"Authorization": f"Bearer {t.json()['access_token']}"}
+        return cache[n]
+    return sign_in
+
+
+def _m31_floor_entity(vsb_id, name, domain, owner):
+    """A made-up entity as Genesis leaves one established while every stage was floor-served (W1242b): its own words,
+    its concept, design and commercialisation pending (the platform's pending stub in each), operations not provided."""
+    from agentic_core.api import vsb as _vsb
+    stub = "content pending the owned model — this enterprise has not yet composed its own {}"
+    _vsb._save_vsb({
+        "vsb_id": vsb_id, "name": name, "domain": domain, "owner_id": owner, "stage": "concept", "status": "body pending",
+        "realm": "enterprise", "challenge": f"m31: {name}, a made-up entity for this guard", "generation": 0,
+        "genesis_blueprint": {"concept": stub.format("concept"), "design": stub.format("design"),
+                              "commercialisation": stub.format("commercialisation")},
+        "body_pending": {"concept": True, "design": True, "commercialisation": True, "operations": False},
+        "body_absent": {"concept": False, "design": False, "commercialisation": False, "operations": True},
+        "ai_provenance": {"served_by": {"native": 9}}})
+    return _vsb._load_vsb(vsb_id)
+
+
+def _m31_same_as_unknown(r_real, r_none, real_id, none_id):
+    """Another person's entity is answered exactly as an id that names no entity: the status, and the body with the id."""
+    return r_real.status_code == r_none.status_code and r_real.text.replace(real_id, "X") == r_none.text.replace(
+        none_id, "X")
+
+
+def test_w1767_a_pending_section_is_composed_by_the_rule_at_the_founders_click_and_never_by_the_floor(
+        client, monkeypatch, tmp_path):
+    """W1767 (merged round M31; P5.1). Held here, with sign-in on and the external switch on in this process only (a
+    stand-in provider recording each call), made-up review accounts A and B and a made-up public account P:
+    L1 a commercial entity established floor-served: compose with the stand-in serving writes the section with its
+       provenance (who served, the class declared, the founder's click), and the pending state updates;
+    L2 only the floor (no model runs, the switch off): the offer says it waits on a model and offers write only; the
+       compose is 409 with the floor's sentence and the entity file byte-identical; and where a model was expected
+       and the call came back from the floor, the same;
+    L3 a founder-written section: 409 "written by the founder; compose never replaces it", the file unchanged;
+    L4 a care entity, and a religion entity, with the switch on and only an outside stand-in: the offer says no model
+       serves, the compose is 409 as the floor, nothing left the platform, the files unchanged;
+    L5 B composing (and reading the offer of) A's entity is answered exactly as for an id that names no entity;
+       P, a public account, is answered 423 with the hold's sentence, the file unchanged;
+    L6 a stand-in reply holding Arabic script (chr-built abjad letters): the gateway's rule withheld it, and nothing of
+       it is in what is saved; L6b (review 1) every other block of Arabic script (Extended-B and -C, the mathematical
+       Arabic letters, read after NFKC folding) is refused 409 with nothing written; L6c (review 2) Arabic spelled as
+       character references is refused alike; L4b (review 2) the offer reads the founder's own sections as the call
+       sends them, so an outside model is not offered for a call the rule keeps;
+    L8 (review 1) the entity is read again after the call: the founder's words written while the model was composing
+       are kept (409), two sections composed at once are both kept, and one section composed twice at once is saved
+       once (200 and 409).
+    The pages' offers (compose and write, never run again) are VSBCockpit.compose.test.tsx and
+    GenesisJourney.compose.test.tsx (vitest, one file each)."""
+    import json
+    import uuid
+    from agentic_core.api import vsb as _vsb
+    from agentic_core.religious_domain.composed_text import ARABIC_SCRIPT_RE
+    tag = uuid.uuid4().hex[:6]
+    A, B, P = f"m31-a-{tag}", f"m31-b-{tag}", f"m31-p-{tag}"
+    sign_in = _m31_users(client, monkeypatch, tmp_path, [A, B], public=[P])
+    com = _m31_floor_entity(f"vsb-m31c{tag}", "m31 bakery cooperative", "enterprise", A)["vsb_id"]
+    care = _m31_floor_entity(f"vsb-m31k{tag}", "m31 home visiting service", "care", A)["vsb_id"]
+    rel = _m31_floor_entity(f"vsb-m31r{tag}", "m31 study circle", "religion", A)["vsb_id"]
+    none = f"vsb-m31-none{tag}"
+    raw = lambda v: _vsb._vsb_path(v).read_bytes()
+    base = "/api/v1/vsb/"
+
+    #  L2 - ONLY THE FLOOR: nothing serves, so nothing is composed and nothing is written
+    monkeypatch.setenv("AI_DISABLE_LOCAL", "1")
+    monkeypatch.delenv("AI_ALLOW_EXTERNAL", raising=False)
+    offer = client.get(base + com + "/body/compose", headers=sign_in(A))
+    assert offer.status_code == 200, offer.text[:300]
+    o = offer.json()
+    rows = {s["section"]: s for s in o["sections"]}
+    assert o["composer"]["serves"] is False and o["composer"]["said"].startswith(_vsb.FLOOR_NEVER_COMPOSES), o
+    assert rows["design"]["state"] == "pending" and rows["design"]["offers"] == ["write"], rows["design"]
+    assert rows["design"]["waits_on"] and "waits on a model" in rows["design"]["waits_on"], rows["design"]
+    assert rows["operations"]["state"] == "absent" and rows["operations"]["offers"] == ["write"], rows["operations"]
+    assert not any("run again" in json.dumps(s).lower() for s in o["sections"]), o["sections"]
+    before = raw(com)
+    r = client.post(base + com + "/body/design/compose", headers=sign_in(A))
+    assert r.status_code == 409 and r.json()["detail"].startswith(_vsb.FLOOR_NEVER_COMPOSES), (r.status_code, r.text)
+    assert raw(com) == before, "the floor wrote the entity file"
+
+    #  W1744's reserved screen at the door: a founder's problem that asks for a reserved document is refused before
+    #  anything is composed or written
+    from agentic_core.legal import specialist as _sp
+    ask = _m31_floor_entity(f"vsb-m31s{tag}", "m31 house", "enterprise", A)
+    _vsb._save_vsb(dict(ask, challenge="Please draft a TR1 for the transfer of my house"))
+    before = raw(ask["vsb_id"])
+    r = client.post(base + ask["vsb_id"] + "/body/concept/compose", headers=sign_in(A))
+    assert r.status_code == 409 and _sp.RESERVED_DOOR_SAID["vsb_compose"] in r.text, (r.status_code, r.text[:300])
+    assert raw(ask["vsb_id"]) == before
+
+    #  L3 - A FOUNDER-WRITTEN SECTION IS NEVER REPLACED
+    w = client.post(base + com + "/body/commercialisation", headers=sign_in(A),
+                    json={"text": "m31 the founder's own commercialisation, in their words"})
+    assert w.status_code == 200, w.text[:300]
+    with monkeypatch.context() as mp:
+        sent, _out, _tools = _m27_switch_on(mp, planted="m31 a made-up composed commercialisation, long enough.")
+        before = raw(com)
+        r = client.post(base + com + "/body/commercialisation/compose", headers=sign_in(A))
+        assert r.status_code == 409 and r.json()["detail"] == (
+            f"commercialisation: {_vsb.FOUNDERS_WORDS_KEPT}. Nothing was composed."), (r.status_code, r.text)
+        assert raw(com) == before and sent == [], "a founder's section was replaced, or a call was made for it"
+        row = {s["section"]: s for s in client.get(base + com + "/body/compose", headers=sign_in(A)).json()["sections"]}
+        assert row["commercialisation"]["state"] == "founder" and row["commercialisation"]["offers"] == [], row
+
+        #  L4 - CARE AND RELIGION STAY ON THE PLATFORM: only an outside stand-in, so nothing serves them
+        for ent, said in ((care, "care and health material is not sent outside the platform"),
+                          (rel, "religious content is not sent outside the platform")):
+            sent.clear()
+            o = client.get(base + ent + "/body/compose", headers=sign_in(A)).json()
+            assert o["composer"]["serves"] is False and o["composer"]["data_class"] is None, o["composer"]
+            assert said in o["composer"]["said"], o["composer"]
+            assert {s["section"]: s for s in o["sections"]}["concept"]["offers"] == ["write"], o["sections"]
+            before = raw(ent)
+            r = client.post(base + ent + "/body/concept/compose", headers=sign_in(A))
+            assert r.status_code == 409 and r.json()["detail"].startswith(_vsb.FLOOR_NEVER_COMPOSES), r.text
+            assert raw(ent) == before and sent == [], (ent, "a kept entity's section was composed or sent", sent[:1])
+
+        #  L2 (again) - A MODEL WAS EXPECTED AND THE CALL CAME BACK FROM THE FLOOR: nothing is written either
+        com2 = _m31_floor_entity(f"vsb-m31f{tag}", "m31 second bakery", "enterprise", A)["vsb_id"]
+
+        async def _floor_meta(prompt, **_k):
+            return {"output": "m31 the floor's own frame around the founder's words", "served_by": "native",
+                    "is_external": False}
+        before = raw(com2)
+        with monkeypatch.context() as mp2:
+            mp2.setattr(_vsb.gateway, "query_meta", _floor_meta)
+            r = client.post(base + com2 + "/body/concept/compose", headers=sign_in(A))
+        assert r.status_code == 409 and r.json()["detail"].startswith(_vsb.FLOOR_NEVER_COMPOSES), (r.status_code, r.text)
+        assert raw(com2) == before, "a floor reply was written as the entity's section"
+
+        #  L1 - A COMMERCIAL ENTITY: the stand-in serves, at the founder's click; written with its provenance
+        sent.clear()
+        o = client.get(base + com + "/body/compose", headers=sign_in(A)).json()
+        assert o["composer"]["serves"] is True and o["composer"]["who"] == _vsb.OUTSIDE_MODEL, o["composer"]
+        assert {s["section"]: s for s in o["sections"]}["concept"]["offers"] == ["compose", "write"], o["sections"]
+        r = client.post(base + com + "/body/concept/compose", headers=sign_in(A))
+        assert r.status_code == 200, (r.status_code, r.text[:400])
+        got = r.json()
+        assert got["text"] == "m31 a made-up composed commercialisation, long enough." and got["source"] == "model"
+        assert {s["cls"] for s in sent} == {"person_entered"} and len(sent) == 1, sent
+        assert (got["provenance"]["who"], got["provenance"]["is_external"], got["provenance"]["data_class"]) == (
+            _vsb.OUTSIDE_MODEL, True, "person_entered"), got["provenance"]
+        rec = _vsb._load_vsb(com)
+        assert rec["body_pending"]["concept"] is False and rec["body_sources"]["concept"] == "model", rec["body_pending"]
+        assert rec["genesis_blueprint"]["concept"] == got["text"] and rec["body_pending"]["design"] is True
+        assert rec["body_provenance"]["concept"]["by"].startswith("the founder's click"), rec["body_provenance"]
+        rows = {s["section"]: s for s in client.get(base + com + "/body/compose", headers=sign_in(A)).json()["sections"]}
+        assert rows["concept"]["state"] == "composed" and rows["concept"]["offers"] == [], rows["concept"]
+        n_sent = len(sent)
+        again = client.post(base + com + "/body/concept/compose", headers=sign_in(A))
+        assert again.status_code == 409 and "not pending" in again.json()["detail"], again.text
+        assert len(sent) == n_sent, "a model was called for a section that is not pending"
+
+        #  L5 - ANOTHER PERSON'S ENTITY, AS NONE; THE PUBLIC, HELD
+        n_sent = len(sent)
+        for call, path in ((client.post, "/body/design/compose"), (client.get, "/body/compose")):
+            before = raw(com)
+            assert _m31_same_as_unknown(call(base + com + path, headers=sign_in(B)),
+                                        call(base + none + path, headers=sign_in(B)), com, none), path
+            assert raw(com) == before, path
+        pub = _m31_floor_entity(f"vsb-m31p{tag}", "m31 public bakery", "enterprise", P)["vsb_id"]
+        for call, path in ((client.post, "/body/design/compose"), (client.get, "/body/compose")):
+            before = raw(pub)
+            held = call(base + pub + path, headers=sign_in(P))
+            assert held.status_code == 423 and held.json()["detail"] == _vsb.COCKPIT_HELD, (path, held.text[:300])
+            assert raw(pub) == before, path
+        assert "held from the public" in _vsb.COCKPIT_HELD.lower() and len(sent) == n_sent, sent[n_sent:]
+
+    #  L6 - ARABIC SCRIPT IN A REPLY IS WITHHELD BY THE GATEWAY'S RULE, AND NOTHING OF IT IS SAVED
+    abjad = "".join(chr(c) for c in (0x627, 0x628, 0x62C, 0x62F))
+    with monkeypatch.context() as mp:
+        sent, _out, _tools = _m27_switch_on(mp, planted=f"m31 the design reads {abjad} {abjad} and then plain words.")
+        r = client.post(base + com + "/body/design/compose", headers=sign_in(A))
+        assert r.status_code == 200, (r.status_code, r.text[:400])
+        saved = _vsb._load_vsb(com)["genesis_blueprint"]["design"]
+        assert not ARABIC_SCRIPT_RE.search(saved) and not ARABIC_SCRIPT_RE.search(r.text), saved
+        assert "plain words" in saved and (r.json()["provenance"]["arabic"] or {}).get("arabic_passages_withheld") == 1, r.json()["provenance"]
+
+    #  L6b (review 1 of M31) - EVERY BLOCK OF ARABIC SCRIPT, READ AFTER NFKC FOLDING: Arabic Extended-B and -C and the
+    #  mathematical Arabic letters pass the gateway's rule (its five blocks); the route's second line refuses them
+    from agentic_core.religious_domain.composed_text import holds_arabic_script
+    for i, cps in enumerate(((0x870, 0x871, 0x872), (0x10EC2, 0x10EC3), (0x1EE00, 0x1EE01))):
+        ent = _m31_floor_entity(f"vsb-m31x{i}{tag}", "m31 wider bakery", "enterprise", A)["vsb_id"]
+        ar = "".join(chr(c) for c in cps)
+        with monkeypatch.context() as mp:
+            _m27_switch_on(mp, planted=f"m31 the design reads {ar} and then plain words.")
+            before = raw(ent)
+            r = client.post(base + ent + "/body/design/compose", headers=sign_in(A))
+        assert r.status_code == 409 and "Arabic script" in r.json()["detail"], ([hex(c) for c in cps], r.text[:300])
+        assert raw(ent) == before and not holds_arabic_script(r.text), [hex(c) for c in cps]
+
+    #  L6c (review 2 of M31) - ARABIC SPELLED AS CHARACTER REFERENCES (decimal, hex, nested) renders as Arabic in the
+    #  shipped repository's Markdown: refused 409, nothing written
+    for i, ref in enumerate(("".join(f"&#{0x628 + k};" for k in range(3)), "".join(f"&#x{0x628 + k:x};" for k in range(3)),
+                             "".join(f"&amp;#{0x628 + k};" for k in range(3)))):
+        ent = _m31_floor_entity(f"vsb-m31h{i}{tag}", "m31 referenced bakery", "enterprise", A)["vsb_id"]
+        with monkeypatch.context() as mp:
+            _m27_switch_on(mp, planted=f"m31 the design reads {ref} and then plain words.")
+            before = raw(ent)
+            r = client.post(base + ent + "/body/design/compose", headers=sign_in(A))
+        assert r.status_code == 409 and "Arabic script" in r.json()["detail"], (ref, r.status_code, r.text[:300])
+        assert raw(ent) == before, ref
+
+    #  L4b (review 2 of M31) - THE OFFER READS WHAT THE CALL SENDS: an enterprise whose founder wrote a section naming
+    #  religious study is not offered compose by an outside model (the rule keeps the call), and nothing leaves
+    taught = _m31_floor_entity(f"vsb-m31q{tag}", "m31 tutoring", "enterprise", A)["vsb_id"]
+    w = client.post(base + taught + "/body/design", headers=sign_in(A),
+                    json={"text": "m31 our design: Quran memorisation and tajweed classes for children at the mosque"})
+    assert w.status_code == 200, w.text[:300]
+    with monkeypatch.context() as mp:
+        sent, _out, _tools = _m27_switch_on(mp, planted="m31 a made-up composed concept, long enough to save.")
+        o = client.get(base + taught + "/body/compose", headers=sign_in(A)).json()
+        rows = {s["section"]: s for s in o["sections"]}
+        assert o["composer"]["serves"] is False and rows["concept"]["offers"] == ["write"], o["composer"]
+        before = raw(taught)
+        r = client.post(base + taught + "/body/concept/compose", headers=sign_in(A))
+        assert r.status_code == 409 and raw(taught) == before and sent == [], (r.status_code, r.text[:300], sent)
+
+    #  L8 (review 1 of M31) - THE ENTITY IS READ AGAIN AFTER THE CALL: the founder's words written while the model was
+    #  composing are kept, and two composes at once (two sections, or one section twice) lose nothing
+    import asyncio
+    mine = "m31 the founder's own design, written while the model was composing"
+    raced = _m31_floor_entity(f"vsb-m31w{tag}", "m31 raced bakery", "enterprise", A)["vsb_id"]
+    me = {"username": A, "user_id": f"{A}-id", "role": "user"}
+    with monkeypatch.context() as mp:
+        _m27_switch_on(mp)
+
+        async def _founder_writes_meanwhile(prompt, **_k):      # the founder's own route, while the call is out
+            w = await _vsb.record_vsb_body_section(raced, "design", _vsb.BodySectionRequest(text=mine), user=me)
+            assert w["source"] == "founder", w
+            return {"output": "m31 a model's design, long enough to save.", "served_by": "anthropic", "is_external": True}
+        mp.setattr(_vsb.gateway, "query_meta", _founder_writes_meanwhile)
+        r = client.post(base + raced + "/body/design/compose", headers=sign_in(A))
+    rec = _vsb._load_vsb(raced)
+    assert r.status_code == 409 and r.json()["detail"] == f"design: {_vsb.FOUNDERS_WORDS_KEPT}. Nothing was composed.", r.text
+    assert rec["genesis_blueprint"]["design"] == mine and rec["body_sources"]["design"] == "founder", rec["body_sources"]
+    twice = _m31_floor_entity(f"vsb-m31t{tag}", "m31 twice bakery", "enterprise", A)["vsb_id"]
+    with monkeypatch.context() as mp:
+        _m27_switch_on(mp)
+
+        async def _slow(prompt, **_k):
+            await asyncio.sleep(0.05)
+            return {"output": "m31 a model's section, long enough to save.", "served_by": "anthropic", "is_external": True}
+        mp.setattr(_vsb.gateway, "query_meta", _slow)
+
+        async def _at_once(*secs):
+            return await asyncio.gather(*[_vsb.compose_body_section(twice, s, user=me) for s in secs],
+                                        return_exceptions=True)
+        res = asyncio.run(_at_once("design", "commercialisation"))
+        assert all(isinstance(x, dict) for x in res), res
+        rec = _vsb._load_vsb(twice)
+        assert (rec["body_pending"]["design"], rec["body_pending"]["commercialisation"]) == (False, False), rec["body_pending"]
+        assert set(rec["body_provenance"]) == {"design", "commercialisation"}, rec["body_provenance"]
+        res = asyncio.run(_at_once("concept", "concept"))
+        assert sorted(getattr(x, "status_code", 200) for x in res) == [200, 409], res
+
+    #  L7 (static; the rendered cases are the two vitest files): both pages mount the one panel, the Cockpit with its own
+    #  box as the write door and Genesis with a link to it, and no page offers to run a section again
+    import pathlib
+    app = pathlib.Path(__file__).resolve().parents[1] / "apps/workstation-superapp/src"
+    cockpit = (app / "pages/enterprise/VSBCockpit.tsx").read_text(encoding="utf-8")
+    genesis = (app / "pages/synthesis/GenesisJourney.tsx").read_text(encoding="utf-8")
+    panel = (app / "components/PendingSections.tsx").read_text(encoding="utf-8")
+    assert "<PendingSections vsbId={selected}" in cockpit and "onWrite={sec => document.getElementById(" in cockpit
+    assert "<PendingSections vsbId={vsb.vsb_id} writeHref={`/vsb-cockpit?vsb=" in genesis
+    assert "s.offers.includes('compose')" in panel and "s.offers.includes('write')" in panel
+    assert "{busy === s.section ? 'Composing…' : 'Compose with the model'}" in panel
+    assert 'className="text-[10px] underline text-highlight">Write it yourself</a>' in panel
+    import re
+    assert not re.search(r"(?i)run (it )?again", panel), "the panel offers to run a section again"
+
+
+def test_w1768_the_cockpit_reaches_every_domain_as_free_with_each_tools_tier_and_the_cell_runs_only_on_the_founders_click(
+        client, monkeypatch, tmp_path):
+    """W1768 (merged round M31; P5.1). Held here, with sign-in on and made-up review accounts A and B:
+    L1 GET /vsb/{id}/domains for the founder: the six Domains (taxonomy.DOMAINS, in order) and the Quran platform, each
+       as the price catalogue's free_always says (its own sentence), each Domain's tools with the tier each has reached
+       (review_statement), and the entity's own agreements and assets by concerns_entity, read whole;
+    L2 B: answered exactly as for an id that names no entity; A's list holds none of B's records, not even one of B's
+       that names A's entity (planted in the store as a hand edit could);
+    L3 the route writes nothing: every file of the data root is byte-identical after it (but the hold's own count of a
+       review account's use, which agentic_core/holds.py keeps);
+    L4 the Instrument Cell: propose returns a proposal and runs nothing (the run store unchanged); the run happens only
+       on the founder's second call (compose and run, then verify reads it);
+    L5 static: no price word, no "free" and no figure typed in the route's block or the Domains tab.
+    The tab's drawing and the cell's two clicks are VSBCockpit.domains.test.tsx (vitest)."""
+    import datetime as _dt
+    import hashlib
+    import json
+    import pathlib
+    import re
+    import uuid
+    from agentic_core.api import vsb as _vsb
+    from agentic_core.api._review_tier import review_statement
+    from agentic_core.config import data_path
+    from agentic_core.economy import price_catalogue as _pc
+    from agentic_core.taxonomy import DOMAINS
+    root = pathlib.Path(__file__).resolve().parents[1]
+    tag = uuid.uuid4().hex[:6]
+    A, B = f"m31d-a-{tag}", f"m31d-b-{tag}"
+    sign_in = _m31_users(client, monkeypatch, tmp_path, [A, B])
+    EA = _m31_floor_entity(f"vsb-m31da{tag}", "m31 bakery", "enterprise", A)["vsb_id"]
+    EB = _m31_floor_entity(f"vsb-m31db{tag}", "m31 florist", "enterprise", B)["vsb_id"]
+    none = f"vsb-m31d-none{tag}"
+    yday = (_dt.date.today() - _dt.timedelta(days=1)).isoformat()
+    made = {}
+    for who, ent in ((A, EA), (B, EB)):
+        pids = []
+        for n in range(2):
+            r = client.post("/api/v1/agreements/parties", headers=sign_in(who), json={
+                "kind": "person", "name": f"M31 Example Person {n} {tag}", "read_from": "a made-up note (M31)",
+                "read_on": yday})
+            assert r.status_code == 200, r.text[:300]
+            pids.append(r.json()["party"]["id"])
+        ag = client.post("/api/v1/agreements", headers=sign_in(who), json={
+            "title": f"M31 a made-up agreement {who}", "text": "A made-up text.", "concerns_entity": ent,
+            "parties": [{"party_id": pids[0], "role": "supplier"}, {"party_id": pids[1], "role": "customer"}]})
+        assert ag.status_code == 200, ag.text[:300]
+        asset = client.post("/api/v1/assets", headers=sign_in(who), json={
+            "what": f"M31 a made-up delivery drone {who}", "kind": "drone", "owned_by": pids[0], "possessed_by": pids[1],
+            "agreement_id": ag.json()["id"], "concerns_entity": ent})
+        assert asset.status_code == 200, asset.text[:300]
+        made[who] = (ag.json()["id"], asset.json()["id"])
+
+    #  a record of B's that names A's entity, as a hand-edited store could hold (the routes refuse to make one): never
+    #  listed for A, whose own records are the only ones listed
+    from agentic_core.api import agreements as _ag
+
+    def _plant(rows):
+        src = next(a for a in rows if a.get("owner") == B)
+        rows.append(dict(src, id=f"{src['id']}-m31", concerns_entity=EA, title=f"M31 planted agreement {B}"))
+    _ag._mutate(_ag.AGREEMENTS, _plant)
+
+    #  L1 - EVERY DOMAIN AND QEP, AS THE CATALOGUE SAYS; EACH TOOL'S TIER; THE ENTITY'S OWN RECORDS
+    droot = pathlib.Path(data_path("x")).parent
+
+    from agentic_core.auth import review_accounts as _ra
+
+    def snapshot():
+        #  every file but the hold's own count of a review account's use (agentic_core/holds.py records it)
+        out = {}
+        for p in sorted(droot.rglob("*"))[:20000]:
+            if p.is_file() and p.name != _ra.USES_NAME:
+                out[str(p)] = hashlib.sha256(p.read_bytes()).hexdigest()
+        return out
+    before = snapshot()
+    r = client.get("/api/v1/vsb/" + EA + "/domains", headers=sign_in(A))
+    assert r.status_code == 200, (r.status_code, r.text[:400])
+    #  L3 - IT WRITES NOTHING
+    assert snapshot() == before, "the Domains route wrote a file"
+    got = r.json()
+    whole = json.dumps(got)
+    fa = _pc.load()["free_always"]
+    assert [d["domain"] for d in got["domains"]] == list(DOMAINS), got["domains"]
+    assert all(d["free_always"] is True and d["price_said"] == fa["basis"] for d in got["domains"]), got["domains"]
+    assert got["qep"]["free_always"] is True and got["qep"]["price_said"] == fa["basis"], got["qep"]
+    for d in got["domains"]:
+        assert d["tools"], (d["domain"], "no tool listed")
+        for t in d["tools"]:
+            st = review_statement(t["tool"])
+            assert (t["tier"], t["tier_label"]) == (st["tier"], st["label"]), t
+    assert [a["id"] for a in got["records"]["agreements"]] == [made[A][0]], got["records"]
+    assert [a["id"] for a in got["records"]["assets"]] == [made[A][1]], got["records"]
+    assert got["wrote"] is False and _vsb.NOT_LISTED_GMP in got["not_listed"], got["not_listed"]
+
+    #  L2 - ANOTHER PERSON: AS NONE; AND NONE OF B'S RECORDS IN A'S ANSWER
+    assert _m31_same_as_unknown(client.get("/api/v1/vsb/" + EA + "/domains", headers=sign_in(B)),
+                                client.get("/api/v1/vsb/" + none + "/domains", headers=sign_in(B)), EA, none)
+    assert made[B][0] not in whole and made[B][1] not in whole and f"made-up agreement {B}" not in whole
+    assert f"planted agreement {B}" not in whole and B not in whole, "another person's record was listed"
+
+    #  L4 - THE INSTRUMENT CELL: A PROPOSAL RUNS NOTHING; THE RUN IS THE FOUNDER'S SECOND CALL
+    runs = pathlib.Path(data_path("composition_runs.json"))
+    held = runs.read_bytes() if runs.exists() else None
+    objective = f"m31 a market analysis and a go-to-market plan for the bakery {tag}"
+    p1 = client.post("/api/v1/resources/cell/propose", headers=sign_in(A), json={"objective": objective})
+    assert p1.status_code == 200 and (p1.json()["saved"], p1.json()["ran"]) == (False, False), p1.text[:300]
+    caps = [s["capability"] for s in p1.json()["suggested_requirements"]]
+    p2 = client.post("/api/v1/resources/cell/propose", headers=sign_in(A),
+                     json={"objective": objective, "required_capabilities": caps})
+    assert p2.status_code == 200 and p2.json()["ran"] is False and p2.json()["selection"]["selected"], p2.text[:300]
+    assert (runs.read_bytes() if runs.exists() else None) == held, "a proposal ran something"
+    ids = [s["id"] for s in p2.json()["selection"]["selected"]]
+    c = client.post("/api/v1/resources/compose", headers=sign_in(A), json={"name": f"m31 {tag}", "resource_ids": ids})
+    assert c.status_code == 200, c.text[:300]
+    run = client.post(f"/api/v1/resources/compositions/{c.json()['id']}/run", headers=sign_in(A),
+                      json={"objective": objective})
+    assert run.status_code == 200 and run.json().get("run_id"), run.text[:300]
+    v = client.post("/api/v1/resources/cell/verify", headers=sign_in(A), json={"run_id": run.json()["run_id"],
+                                                                                "criteria": []})
+    assert v.status_code == 200 and v.json()["attempted"], v.text[:300]
+    assert objective in runs.read_text(encoding="utf-8"), "the founder's run is not in the run store"
+
+    #  L5 - STATIC: NOTHING OF A PRICE IS TYPED IN THE ROUTE OR THE TAB; the Cockpit mounts the tab as a tab of its own
+    cockpit = (root / "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx").read_text(encoding="utf-8")
+    assert "['domains', 'Domains', Globe]" in cockpit and "<CockpitDomains vsbId={selected}" in cockpit
+    src = (root / "agentic_core/api/vsb.py").read_text(encoding="utf-8")
+    block = src[src.index("DOMAINS_BASIS = ("):src.index("\n\ndef ", src.index("async def entity_domains("))]
+    tab = (root / "apps/workstation-superapp/src/components/CockpitDomains.tsx").read_text(encoding="utf-8")
+    for name, text in (("the route", block), ("the tab", tab)):
+        assert not re.search(r"(?i)\bfree\b|£|\$\s?\d|\bpence\b|\bGBP\b|\bprice of\b|\bcosts? \d", text), (
+            name, re.findall(r"(?i).{0,40}(?:\bfree\b|£|\bpence\b|\bGBP\b).{0,40}", text)[:3])

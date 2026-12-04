@@ -20,6 +20,7 @@ import { Technical } from '../../components/TechnicalDetails';   // W1257 - the 
 import { qualityBarPlain } from '../../lib/plainWords';   // W1257 - the quality bar in plain words
 import { RichText } from '../../components/RichText';   // W1255 - a stage's text is rendered, never raw markdown
 import { getPrefs } from '../../lib/userPrefs';
+import { PendingSections } from '../../components/PendingSections';   // W1767 (M31) - the establishment's pending sections
 import { AdultLearnersConfirm } from '../../components/AdultLearnersConfirm';   // W1261 (the Owner's ruling 4 of 2026-11-27)
 import {
   Sparkles, Loader2, AlertCircle, ChevronDown, ChevronUp,
@@ -1692,6 +1693,13 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                     {/* W646 (FU-681) — the status is the entity's derived one, not the word "Living" */}
                     Enterprise IDBO registered — {vsb.status ?? 'status not returned'} — dashboard {vsb.dashboard}
                   </p>
+                  {/* W1767 (M31) - a body left pending: each section's offer, compose with the model (where the server
+                      says one serves) or write it yourself in the Cockpit; never run again */}
+                  {Object.values(vsb.body_pending || {}).some(Boolean) && (
+                    <div className="mt-3" data-testid="genesis-pending-sections">
+                      <PendingSections vsbId={vsb.vsb_id} writeHref={`/vsb-cockpit?vsb=${encodeURIComponent(vsb.vsb_id)}`} />
+                    </div>
+                  )}
                   {/* W1757 (M19) - the establishment's own answer says the form chosen forms no company */}
                   {vsb.no_company_formed && (
                     <p className="text-[9px] text-slate-500 mt-1 leading-relaxed" data-testid="genesis-vsb-no-company-formed">{vsb.no_company_formed}</p>
