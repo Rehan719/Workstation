@@ -16,6 +16,7 @@ import { readScoringHold, SCORING_HELD, type ScoringHold } from '../lib/recitati
 import { forgetOwnRecord } from '../lib/offlinePack';   // W1776 (M29) - a deleted record leaves no offline copy
 import { ArabicLabel, passageWords } from './qep/ArabicLabel';   // W1826 (M40) - the Arabic kept from a synthesised voice
 import { CirclePanel } from './qep/CirclePanel';   // W1777, W1778 (M33) - the teaching circle (hold H28)
+import { QuotedText } from './qep/QuotedText';   // W1956 (P6.18) - an AI's quote drawn from the licensed dataset's bytes
 import { CircleTeaching } from './qep/CircleTeaching';   // W1828 (M44) - the note pinned to a word, the attestation (held)
 import { Competitions } from './qep/Competitions';   // W1829 (M44) - competitions that rank nobody (held)
 
@@ -602,7 +603,7 @@ export const QEPStudio: React.FC = () => {
               {lesson.floor_note && <p className="text-[9px] text-amber-200/70 italic mb-1.5">{lesson.floor_note}</p>}
               {lesson.lesson_plan == null
                 ? <p className="text-[11px] text-amber-200/80" data-testid="qep-lesson-withheld">{lesson.withheld_note || lesson.review_note || 'Withheld: this lesson has not been approved by a scholar.'}</p>
-                : <p className="text-[11px] text-slate-300 whitespace-pre-wrap max-h-40 overflow-y-auto">{lesson.lesson_plan}</p>}
+                : <QuotedText className="text-[11px] text-slate-300 whitespace-pre-wrap max-h-40 overflow-y-auto" text={lesson.lesson_plan} />}
               {/* W1772 (M14, FU-1927) - an approved lesson's label, from the answer: sources, that a model wrote it, the reviewer's role word, the version */}
               {lesson.lesson_plan != null && lesson.approved_label && (
                 <p data-testid="qep-lesson-label" className="text-[9px] text-slate-500 mt-1">

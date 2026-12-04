@@ -604,7 +604,8 @@ class ModelGateway:
             except Exception:
                 response = "[native engine unavailable]"
             from agentic_core.religious_domain.composed_text import apply_arabic_rule
-            response, _arabic738 = apply_arabic_rule(response, language)     # W738 - the fallback floor too
+            from agentic_core.ai import quran_arabic_gate as _qag1956             # W1956 - the gate before W738's rule
+            response, _arabic738 = apply_arabic_rule(_qag1956.gate_if_open(response, agent)[0], language)     # W738 - the fallback floor too
 
         _screen = screen_reason(response)
         if _screen:
@@ -748,11 +749,24 @@ class ModelGateway:
         from agentic_core.religious_domain.composed_text import ArabicStreamFilter, arabic_script_requested
         _keep = arabic_script_requested(language)
         _flt = ArabicStreamFilter()
+        #  W1956 (P6.18 clause 2) - for the Owner's review accounts (the hold), every token passes the gate's stream,
+        #  whatever the language: nothing of an Arabic run is let out until it has been compared with the source
+        from agentic_core.ai import quran_arabic_gate as _qag1956
+        _gate1956 = _qag1956.GateStream() if _qag1956.opened() else None
         _inner = self._stream_meta_inner(prompt, agent=agent, owner_id=owner_id, augment=augment,
                                          user_text=user_text, language=language,
                                          prefer_external=prefer_external, data_class=data_class, recall=recall)
         try:
             async for ev in _inner:
+                if "token" in ev and _gate1956 is not None:
+                    _t = _gate1956.feed(ev["token"])
+                    if _t:
+                        yield {"token": _t}
+                    continue
+                if ev.get("done") and _gate1956 is not None:
+                    _t = _gate1956.close()            # W1956 - what the gate held back, before the terminal frame
+                    if _t:
+                        yield {"token": _t}
                 if "token" in ev and not _keep:
                     _t = _flt.feed(ev["token"])
                     if _t:
@@ -812,12 +826,14 @@ class ModelGateway:
             return
         augmented = self._augment(prompt, owner_id=owner_id) if augment else prompt
         from agentic_core.religious_domain.composed_text import apply_arabic_rule      # W738
+        from agentic_core.ai import quran_arabic_gate as _qag1956      # W1956 - the gate before W738's rule
         from agentic_core.ai.user_context import load_preamble
         _preamble = load_preamble(owner_id)
         #  W1682 (FU-1941) - and on the stream path: a profile the one rule flags keeps every provider's check refused
         #  (data_class.kept_here, below), whatever the stream declares, and the terminal frame says why
         _kept1682s = _dc899.profile_kept_in(_preamble)
         augmented = _preamble + augmented
+        augmented = _qag1956.instructed(augmented)      # W1956 - quote the Qur'an by reference (review accounts only)
         from agentic_core.organism.self_healing import self_healer   # W323 — breaker on the stream path
         from agentic_core.ai.native.orchestrator import external_counted as _external_counted   # W870 (FU-1100)
 
@@ -899,7 +915,7 @@ class ModelGateway:
             F2: the first cut logged the raw text into tenant memory, then judged it). A streamed
             reply cannot be retracted, so the notice is a token every consumer sees; what is
             logged and remembered is the replacement, exactly as query_meta persists it."""
-            full, _arabic738s = apply_arabic_rule(full, language)          # W738 - before anything is kept
+            full, _arabic738s = apply_arabic_rule(_qag1956.gate_if_open(full, agent)[0], language)          # W738 - before anything is kept; W1956's gate first
             ok = validate_response(full)
             _log(full if ok else _NOTICE.strip(), served_by)
             return {"done": True, "served_by": served_by, "is_external": is_external,

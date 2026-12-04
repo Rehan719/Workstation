@@ -502,6 +502,10 @@ class NativeOrchestrator:
         #  says what was declared and what each check decided
         _checks899: List[Dict[str, Any]] = []
         _order1507: Dict[str, Any] = {}       # W1507 - a call that asks for an external: the order it was given
+        #  W1956 (P6.18 clause 1) - for the Owner's review accounts (the hold of agentic_core/ai/quran_arabic_gate.py),
+        #  the model is asked to quote the Qur'an by reference only; for every other account the prompt is as it was
+        from agentic_core.ai import quran_arabic_gate as _qag1956
+        prompt = _qag1956.instructed(prompt)
         with _dc899.declared(data_class):
             res = await self._complete(prompt, agent=agent, timeout=timeout, prefer_external=prefer_external,
                                        prefer=prefer, user_text=user_text, _dc_checks=_checks899,
@@ -511,10 +515,15 @@ class NativeOrchestrator:
         #  whenever one was reachable, whatever it asked. A refusal made no order, so it carries none
         if _order1507:
             res["prefer_external"] = _order1507
-        #  W738 - the Arabic rule, once, on whatever served (refusals carry no composed text)
+        #  W738 - the Arabic rule, once, on whatever served (refusals carry no composed text). W1956 (P6.18 clause 2): with
+        #  the Qur'an Arabic gate before it for the Owner's review accounts (quran_arabic_gate.ruled; exactly W738's rule
+        #  for every other account)
         if not res.get("refused"):
             from agentic_core.religious_domain.composed_text import apply_arabic_rule
-            res["output"], res["arabic"] = apply_arabic_rule(res.get("output"), language)
+            _out1956, _rec1956 = _qag1956.gate_if_open(res.get("output"), agent)
+            res["output"], res["arabic"] = apply_arabic_rule(_out1956, language)
+            if _rec1956 is not None:
+                res["arabic"] = {**res["arabic"], "quran_gate": _rec1956}
         return res
 
     async def _complete(self, prompt: str, agent: str = "assistant",

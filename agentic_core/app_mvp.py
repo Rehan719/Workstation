@@ -145,6 +145,12 @@ async def _horizon_observe(request, call_next):
         set_request_language((request.headers.get("accept-language") or "").split(",")[0])
     except Exception:          # noqa: BLE001 - a missing header must never fail a request
         pass
+    #  W1956 (P6.18) - the request's scope, so a block of the Qur'an Arabic gate is logged under its route's template
+    try:
+        from agentic_core.ai import quran_arabic_gate as _qag1956
+        _qag1956.set_request_scope(request.scope)
+    except Exception:          # noqa: BLE001 - never fails a request
+        pass
     #  W619 (FU-501) — the authenticated caller, resolved from the bearer token this layer already sees, so the
     #  domain tools (which declare no user dependency) apply THAT person's own profile. Resolution never fails a
     #  request and never grants anything: an unresolvable token leaves no user, and the route's own auth
@@ -675,6 +681,11 @@ app.include_router(kept_api.router, dependencies=[_Depends(_get_current_user)])
 #  answering 423 before any read or write until it opens (agentic_core/api/wellbeing.py)
 from agentic_core.api import wellbeing as wellbeing_api
 app.include_router(wellbeing_api.router, dependencies=[_Depends(_get_current_user)])
+
+#  W1956 (P6.18 clause 1) - the renderer's source: the licensed dataset's bytes for each passage an AI quoted by
+#  reference, for the Owner's review accounts only (its hold); every other account is answered 404, as a path not served
+from agentic_core.api import quran_quotes as quran_quotes_api
+app.include_router(quran_quotes_api.router, dependencies=[_Depends(_get_current_user)])
 
 # ── Health ────────────────────────────────────────────────────────────────────
 

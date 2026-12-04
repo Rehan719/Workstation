@@ -3087,6 +3087,25 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    }
+  },
+  {
+   "store": "quran_arabic_blocks.jsonl",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ai/quran_arabic_gate.py:log_path"
+   ],
+   "lives": [
+    "quran_arabic_blocks.jsonl"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: it is written only for the Owner's review accounts (hold), whose model answers carried Arabic the gate blocked; the drive's people are not review accounts",
+   "kept": "kept by rule as the record of model Arabic the gate blocked (W1956): the route, time, why, the sha256 and the bytes of each blocked run, for the Owner; never displayed",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
   }
  ],
  "pending": [

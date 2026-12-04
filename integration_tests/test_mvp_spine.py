@@ -114677,6 +114677,7 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
                             if isinstance(n, ast.Call) and fname(n.func) == "_script" and n.args
                             and isinstance(n.args[0], ast.Constant)})
     from agentic_core.api import _review_calibration as _cal
+    from agentic_core.ai import quran_arabic_gate as _qag1956     # W1956
     bounded = {
         "agentic_core/api/registers.py::_script": [t for t in _script_names if not (held(t) or said(t))],
         "agentic_core/api/registers.py::sources": [],        # the check's own ROOT, which is this root
@@ -114696,6 +114697,9 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  W1673 (2026-11-29), CHANGED ON PURPOSE: the tester sandbox check's containment test compares resolved paths
         #  (a path's parents) and opens nothing; the marker it bounds is read only inside the folder the variable names
         "agentic_core/auth/testers.py::_inside": [],
+        #  CHANGED ON PURPOSE (W1956, P6.18 clauses 1 and 2, round 1956, 2026-12-04): the gate's dataset file,
+        #  named by the licence row's dataset_pins under a folder the image copies (quran_arabic_gate.IMAGE_HELD)
+        "agentic_core/ai/quran_arabic_gate.py::dataset": [t for t in _qag1956.tracked_pins() if not held(t)],
     }
     assert set(variable) == set(bounded), ("a runtime load whose target this census cannot name is not in its table, or "
                                            "the table names one that is gone", sorted(set(variable) ^ set(bounded)))
@@ -136404,7 +136408,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  extras (the note pinned to a word, the attestation, the challenge, the total, the judged event), a gate
     #  CHANGED ON PURPOSE (W1767, merged round M31, round 1767, 2026-11-30): H33, the entity cockpit's pending sections
     #  and Domains tab, built and held as a gate
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 34)], list(rows)
+    #  CHANGED ON PURPOSE (W1956, P6.18 clauses 1 and 2, round 1956, 2026-12-04): H34, the AI quoting the Qur'an by reference
+    #  (the reference form, the renderer, the gate that blocks and logs), held as a gate
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 35)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -156480,3 +156486,333 @@ def test_w1951_scoring_stays_inside_its_stated_scope_on_the_machine_and_is_held(
     for case in ("draws nothing while held", "sends nothing until Send is pressed",
                  "sends the take once as WAV and draws each finding", "says the server refusal in its own words"):
         assert case in test_src, case
+
+
+# ══ W1956 (P6.18 clauses 1 and 2, "AI and Qur'an Arabic, part 1") ═════════════════════════════════════════════════
+#  One guard. Test Arabic is plain abjad letters built from code points (never a verse, never typed); the made-up dataset
+#  is written in the test's own temporary folder and pinned in this process only (never in the tracked pins).
+
+_W1956_QA_TITLE = ("The Arabic a model writes is not checked against the source: no model output is compared byte for byte "
+                   "with the licensed Quran text at a cited passage before a page shows it (P6.18 clauses 1 and 2)")
+_W1956_DATASET_TITLE = ("The licensed Quran text dataset is not in the tree and no file of it is pinned, so every Arabic "
+                        "quote an AI makes is withheld until the Owner supplies the file and its pin")
+
+
+def _w1956_dataset(tmp_path):
+    """A made-up dataset in Tanzil's text form (made-up abjad letters with ordinary vowels), under docs/ of a temporary
+    root whose register of sources is the tree's with the licence row's dataset_pins naming it: (its root, its pins, its
+    verses' words)."""
+    import hashlib
+    import json
+    import pathlib
+    real = pathlib.Path(__file__).resolve().parents[1]
+    fx = tmp_path / "w1956root"
+    (fx / "docs").mkdir(parents=True)
+    words = {(1, 1): ["".join(chr(c) for c in (0x628, 0x64E, 0x633)), "".join(chr(c) for c in (0x645, 0x64F, 0x644, 0x643)),
+                      "".join(chr(c) for c in (0x62D, 0x652, 0x645, 0x62F))],
+             (1, 2): ["".join(chr(c) for c in (0x639, 0x650, 0x644, 0x645)), "".join(chr(c) for c in (0x646, 0x64E, 0x648, 0x631))]}
+    text = "# a made-up dataset for test_w1956 (made-up abjad letters)\n" + "".join(
+        f"{s}|{a}|{' '.join(w)}\n" for (s, a), w in sorted(words.items()))
+    (fx / "docs/w1956-made-up.txt").write_bytes(text.encode("utf-8"))
+    pins = {"docs/w1956-made-up.txt": hashlib.sha256(text.encode("utf-8")).hexdigest()}
+    src = json.loads((real / "docs/SOURCES.json").read_text(encoding="utf-8"))
+    for r in src["rows"]:
+        if r.get("id") == "tanzil-text-licence":
+            r["dataset_pins"] = dict(pins)
+    (fx / "docs/SOURCES.json").write_text(json.dumps(src, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    return fx, pins, words
+
+
+def test_w1956_no_model_arabic_reaches_a_page_unless_it_is_the_dataset_s_bytes_at_its_id(client, monkeypatch, tmp_path):
+    """W1956 (P6.18 clauses 1 and 2; the Owner's ruling of 28 Nov 2026 ~20:45 UK, the safe form: the AI selects, quotes
+    and explains, the Arabic shown is always the verified source, the AI never writes new Qur'anic text). Held with
+    sign-in on in this process only (W1950's stores) and a made-up dataset pinned in this process only:
+    L1 BLOCKED AND LOGGED: for a review account, a model output (the floor's answer, planted) quoting a passage by its
+       reference with one letter changed, with a vowel mark taken away, with a letter as its presentation form, with an
+       Extended-B letter or Arabic-Indic digits, or with no reference at all, or written as JSON escapes or HTML
+       character references (review 1: three callers parse a model's JSON after the gate), reaches the page with no
+       Arabic and BLOCKED in its place; each block is in the Owner's log once with its route, why, the sha256 of its
+       bytes and the bytes, and the caller's name without what a request or a record put in it; the Owner's command
+       counts per route and never prints the bytes. The tracked pins are empty, so with the
+       tree's own dataset an exact quote is blocked too (fails closed). FAILS TODAY: the gate does not exist;
+    L2 AN EXACT QUOTE PASSES: the model's bytes are taken out and its reference stays; the renderer's route answers the
+       dataset's own bytes for that span (and its licence row), the tree's own answer says no dataset is pinned; a
+       format character inside the quote is not text; the stream lets out no Arabic token and ends with the whole
+       answer gated; with no grant (a user, the administrator), each answer is W738's rule exactly and the route is
+       a path not served (404); nothing is logged for them;
+    L3 EVERY CALLER IS WRAPPED: W738's rule is reached in the gateway and the orchestrator only through the gate
+       (quran_arabic_gate.ruled), its stream through GateStream; M27's census holds every caller (none undeclared), and
+       the only modules that build a provider's client themselves are the avatar's three (its image text only enters the
+       gateway's prompt, its transcription is checked, its voice refuses Arabic); the orchestrator driven directly, for a
+       review account, blocks too;
+    L4 THE RECORDS: the hold, found by its title, is built and held as a gate at the gate module, opening for review
+       accounts; the dataset's licence row names the gate among its users; the block log is a retention-register store;
+       the two rows are registered by title (the brief's, open or closed by W1956; the dataset's, owner-gated and open);
+       the renderer's sentences and reference form are the backend's; no file of the round carries Arabic or a register id."""
+    import asyncio
+    import hashlib
+    import importlib
+    import contextlib
+    import io
+    import json
+    import pathlib
+    import re
+    import uuid
+    from agentic_core.ai import quran_arabic_gate as qag
+    from agentic_core.ai.gateway import gateway as _gwo
+    from agentic_core.api import _ai_provenance as _prov
+    from agentic_core.auth import core, review_accounts as ra
+    from agentic_core.religious_domain import composed_text as ct
+    _orc = importlib.import_module("agentic_core.ai.native.orchestrator")
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    root = pathlib.Path(__file__).resolve().parents[1]
+    app = root / "apps/workstation-superapp/src"
+    tag = uuid.uuid4().hex[:6]
+    pw, N = _w1950_stores(client, monkeypatch, tmp_path, tag)
+    acct, why = ra.make(f"w1956-adult-{tag}", hashed=core._pwd_ctx.hash(pw), mode=ra.ADULT)
+    assert why is None and acct, why
+    N["adult"] = acct["username"]
+    heads = {}
+    for k in ("adult", "user", "adm"):
+        t = client.post("/api/v1/auth/token", data={"username": N[k], "password": pw})
+        assert t.status_code == 200, (k, t.status_code, t.text[:200])
+        heads[k] = {"Authorization": f"Bearer {t.json()['access_token']}"}
+    logp = tmp_path / "w1956_blocks.jsonl"
+    monkeypatch.setattr(qag, "log_path", lambda: logp)
+
+    def arabic_in(text):
+        return [hex(ord(c)) for c in str(text) if qag.is_arabic(c)]
+
+    def logged():
+        return [json.loads(x) for x in logp.read_text(encoding="utf-8").splitlines()] if logp.exists() else []
+
+    #  the tree pins no dataset: the licence row's dataset_pins (the gate's) and F01's DATASET_PINS (the scan's) are
+    #  the same pins, both empty, and the dataset the gate reads is none
+    import ast as _ast0
+    scan = _ast0.parse((root / "scripts/quran_content_scan.py").read_text(encoding="utf-8"))
+    scan_pins = [_ast0.literal_eval(n.value) for n in scan.body if isinstance(n, _ast0.AnnAssign)
+                 and getattr(n.target, "id", "") == "DATASET_PINS"]
+    assert scan_pins == [qag.tracked_pins()] == [{}] and qag.dataset() is None, scan_pins
+    assert all(str(k).startswith(qag.IMAGE_HELD) for k in scan_pins[0]), "a pinned file the image does not copy"
+    fx, pins, words = _w1956_dataset(tmp_path)
+    w = words[(1, 1)]
+    exact = " ".join(w[:2])
+    assert qag.dataset(pins=pins, root=fx) == {k: " ".join(v) for k, v in words.items()}
+    assert qag.dataset(root=fx) == qag.dataset(pins=pins, root=fx), "the licence row's pins are the ones read"
+    assert qag.dataset(pins={"docs/w1956-made-up.txt": "0" * 64}, root=fx) is None, "a file whose hash is not its pin"
+    assert qag.dataset(pins={**pins, "docs/other.txt": "0" * 64}, root=fx) is None, "two pinned files"
+    (fx / "data").mkdir()
+    (fx / "data/w1956-made-up.txt").write_bytes((fx / "docs/w1956-made-up.txt").read_bytes())
+    assert qag.dataset(pins={"data/w1956-made-up.txt": pins["docs/w1956-made-up.txt"]}, root=fx) is None, (
+        "a file in a folder the image does not copy")
+
+    planted = {"text": ""}
+
+    def _floor(prompt, agent, **kw):
+        return planted["text"]
+    monkeypatch.setattr(_orc.native_engine, "generate", _floor)
+
+    def ask(who, text):
+        planted["text"] = text
+        r = client.post("/api/ai/query", json={"message": "w1956 a made-up question about patience",
+                                                "agent": "w1956"}, headers=heads[who])
+        assert r.status_code == 200, (who, r.status_code, r.text[:300])
+        return r.json()["response"], r.text
+
+    one_letter = w[0] + " " + w[1][:-1] + chr(0x642)                     # the last letter of the second word changed
+    no_mark = w[0] + " " + "".join(c for c in w[1] if c != chr(0x64F))  # a vowel mark taken away
+    pform = w[0] + " " + chr(0xFEE3) + w[1][1:]                         # the first letter as its presentation form
+    cases = {"one letter changed": (f"Explained: {{{{quran:1:1:1-2}}}} {one_letter} and why.", "not_the_source", one_letter),
+             "a mark taken away": (f"Explained: {{{{quran:1:1:1-2}}}} {no_mark} and why.", "not_the_source", no_mark),
+             "a presentation form": (f"Explained: {{{{quran:1:1:1-2}}}} {pform} and why.", "not_the_source", pform),
+             "Extended-B": (f"A sign {chr(0x0889)}{chr(0x0898)} here.", "no_reference", chr(0x0889) + chr(0x0898)),
+             "Arabic-Indic digits": (f"Verse {chr(0x0662)}{chr(0x0665)}{chr(0x0665)} here.", "no_reference",
+                                     chr(0x0662) + chr(0x0665) + chr(0x0665)),
+             "no reference": (f"Explained: {exact} and why.", "no_reference", exact),
+             "JSON escapes": (f"Explained: {json.dumps(exact)[1:-1]} and why.", "no_reference", exact),
+             "HTML references": ("Explained: " + "".join(c if c == " " else f"&#{ord(c)};" for c in exact) + " and why.",
+                                 "no_reference", exact),
+             "a passage the source has not": (f"Explained: {{{{quran:1:9:1-2}}}} {exact} and why.", "no_passage", exact)}
+
+    #  L1 - with the made-up dataset pinned in this process: every case blocked and logged, nothing Arabic shown
+    monkeypatch.setattr(qag, "ROOT", fx)
+    for name, (text, why, run) in cases.items():
+        before = len(logged())
+        out, body = ask("adult", text)
+        assert qag.BLOCKED in out and arabic_in(body) == [] and "\\u06" not in body.lower(), (name, out[:200])
+        assert out.endswith("and why.") or out.endswith("here."), (name, out[-60:])
+        got = logged()[before:]
+        assert [(e["why"], e["route"], e["sha256"], e["bytes_hex"], e["hold"]) for e in got] == [
+            (why, "POST /api/ai/query", hashlib.sha256(run.encode("utf-8")).hexdigest(), run.encode("utf-8").hex(),
+             qag.HOLD)], (name, got)
+        assert all(re.fullmatch(r"[a-z_]+", e["agent"]) for e in got), (name, [e["agent"] for e in got])
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        assert qag.main(["blocks"]) == 0
+    said = buf.getvalue()
+    assert f"{len(cases):5d}  POST /api/ai/query" in said and arabic_in(said) == [], said[:300]
+    assert all(e["bytes_hex"] not in said for e in logged()), "the command printed a block's bytes"
+    assert qag.per_route() == {"POST /api/ai/query": len(cases)}
+    #  review 1 - the log's caller name keeps no id or typed words
+    assert [qag.agent_kind(a) for a in (f"vsb_evolution_{tag}0a1b2c", "avatar:a made-up context typed by a person",
+                                        "synthesis:stream:deck", "business_planner")] == [
+        "vsb_evolution", "avatar", "synthesis", "business_planner"]
+
+    #  L2 - an exact quote: the model's bytes go, its reference stays; a format character in it is not text
+    zw = chr(0x200D)
+    for text in (f"Explained: {{{{quran:1:1:1-2}}}} {exact} and why.",
+                 f"Explained: {{{{quran:1:1:1-2}}}} {w[0][:1]}{zw}{w[0][1:]} {w[1]} and why."):
+        before = len(logged())
+        out, body = ask("adult", text)
+        assert "{{quran:1:1:1-2}}" in out and qag.BLOCKED not in out and arabic_in(body) == [], out[:200]
+        assert len(logged()) == before
+    q = client.get("/api/v1/quran/quotes?refs=1:1:1-2,1:2:2-2,1:1:3-4", headers=heads["adult"])
+    assert q.status_code == 200, q.text[:300]
+    qa = q.json()
+    assert [(x["reference"], x["arabic"], x["withheld"]) for x in qa["quotes"]] == [
+        ("1:1:1-2", exact, None), ("1:2:2-2", words[(1, 2)][1], None), ("1:1:3-4", None, qag.NO_PASSAGE)], qa
+    assert qa["dataset_pinned"] is True and qa["source"]["row"] == "tanzil-text-licence" and "Tanzil" in qa["source"]["notice"]
+    assert client.get("/api/v1/quran/quotes?refs=1:1", headers=heads["adult"]).status_code == 422
+    #  the stream: no token carries Arabic; the terminal frame is the gated whole
+    _prov.set_request_user(N["adult"])
+    planted["text"] = f"Explained: {{{{quran:1:1:1-2}}}} {one_letter} then {{{{quran:1:1:1-2}}}} {exact} done."
+
+    async def _drain():
+        return [e async for e in _gwo.stream_meta("x", agent="w1956", user_text="w1956 a made-up question")]
+    ev = _ensure_loop().run_until_complete(_drain())
+    streamed = "".join(e.get("token", "") for e in ev)
+    assert arabic_in(streamed) == [] and arabic_in(json.dumps(ev, ensure_ascii=False)) == [], streamed[:200]
+    assert ev[-1]["done"] and ev[-1]["output"].count(qag.BLOCKED) == 1 and "{{quran:1:1:1-2}}" in ev[-1]["output"]
+    assert streamed.count(qag.BLOCKED) == 1 and streamed.rstrip().endswith("done."), streamed[-120:]
+    #  review 1 - an escaped run split across tokens is held until whole, then blocked: no token carries a part of it
+    esc = "a " + json.dumps(exact)[1:-1] + " b"
+    for cuts in ((3, 6, 9), (2, 4, 8, 13), tuple(range(1, len(esc)))):
+        gs = qag.GateStream(verses=None)
+        toks = [esc[i:j] for i, j in zip((0,) + cuts, cuts + (len(esc),))]
+        sent = [gs.feed(x) for x in toks] + [gs.close()]
+        assert "".join(sent) == qag.gate(esc, verses=None, log=False)[0] == f"a {qag.BLOCKED} b", (cuts, sent)
+        assert not any("\\" in s for s in sent), (cuts, sent)
+    #  review 2 - what review 1's reading of escapes left: an HTML reference with leading zeros is read; BLOCKED never
+    #  completes an escape not whole before it (it begins with "A", a hex digit: "\\u062" then a run became U+062A for
+    #  json.loads), in the gated whole or across a stream's parts; a nest of escapes deeper than READ_PASSES leaves no
+    #  escape; and the stream reads each character a bounded number of times (it read the whole text on every token)
+    import html as _html
+    zeros = "".join(f"&#x{'0' * 5}{ord(c):x};" for c in exact) + " " + "".join(f"&#{'0' * 6}{ord(c)} " for c in w[2])
+    out = qag.gate(f"z {{{{quran:1:1:1-2}}}} {zeros}end", verses=None, log=False)[0]
+    assert arabic_in(_html.unescape(out)) == [] and qag.BLOCKED in out, out
+    for lead in ("\\u062", "\\u06", "&#x62", "\\ud83b\\ude0"):
+        for after in (w[0], f"{{{{quran:1:1:1-2}}}} {one_letter}"):
+            text = f'{{"t": "a {lead}{after} b"}}'
+            whole = qag.gate(text, verses=None, log=False)[0]
+            for cuts in ((), (len(lead) + 7,), tuple(range(1, len(text)))):
+                gs = qag.GateStream(verses=None)
+                got = "".join([gs.feed(text[i:j]) for i, j in zip((0,) + cuts, cuts + (len(text),))] + [gs.close()])
+                assert got == whole and arabic_in(_html.unescape(got)) == [], (lead, cuts[:2], got, whole)
+                try:
+                    parsed = json.loads(got)["t"]
+                except ValueError:
+                    parsed = ""
+                assert arabic_in(parsed) == [] and arabic_in(_html.unescape(parsed)) == [], (lead, cuts[:2], got)
+    nest = "\\u06" + "\\u2" * 40 + "\\u200b" + "00b" * 40 + "27"
+    passes, real_unescaped = [], qag.unescaped
+    monkeypatch.setattr(qag, "unescaped", lambda t: passes.append(1) or real_unescaped(t))
+    out = qag.gate(f"n {nest} m", verses=None, log=False)[0]
+    assert len(passes) <= qag.READ_PASSES and "\\" not in out and arabic_in(out) == [], (len(passes), out[:80])
+    monkeypatch.setattr(qag, "unescaped", real_unescaped)
+    seen = {"arabic": 0, "read": 0}
+    real_is_arabic, real_readable = qag.is_arabic, qag.readable
+    monkeypatch.setattr(qag, "is_arabic", lambda c: seen.__setitem__("arabic", seen["arabic"] + 1) or real_is_arabic(c))
+    monkeypatch.setattr(qag, "readable", lambda t: seen.__setitem__("read", seen["read"] + len(str(t or "")))
+                        or real_readable(t))
+    for text in ("A plain sentence about planning, with no Arabic in it. " * 120, (w[0] + " " + w[1] + " ") * 300,
+                 json.dumps((w[0] + " ") * 300)[1:-1] + " x"):
+        whole = qag.gate(text, verses=None, log=False)[0]
+        seen.update(arabic=0, read=0)
+        gs = qag.GateStream(verses=None)
+        got = "".join([gs.feed(text[i:i + 3]) for i in range(0, len(text), 3)] + [gs.close()])
+        assert got == whole and seen["arabic"] + seen["read"] <= 12 * len(text), (len(text), seen)
+    monkeypatch.setattr(qag, "is_arabic", real_is_arabic)
+    monkeypatch.setattr(qag, "readable", real_readable)
+    #  L3 (driven) - the orchestrator called directly, for a review account, blocks too
+    planted["text"] = f"A line {one_letter}."
+    o = _ensure_loop().run_until_complete(_orc.orchestrator.complete("x", agent="w1956", prefer="native"))
+    assert qag.BLOCKED in o["output"] and arabic_in(o["output"]) == [] and o["arabic"]["quran_gate"]["blocked"] == 1
+    _prov.set_request_user("")
+    #  with the tree's own pins (none): an exact quote is blocked, and the renderer says no dataset is pinned
+    monkeypatch.setattr(qag, "ROOT", root)
+    out, body = ask("adult", f"Explained: {{{{quran:1:1:1-2}}}} {exact} and why.")
+    assert qag.BLOCKED in out and arabic_in(body) == [] and logged()[-1]["why"] == "no_dataset"
+    q0 = client.get("/api/v1/quran/quotes?refs=1:1:1-2", headers=heads["adult"]).json()
+    assert q0["dataset_pinned"] is False and q0["quotes"][0]["withheld"] == qag.NO_DATASET and q0["source"] is None
+    #  no grant: W738's rule exactly, the route a path not served, nothing logged
+    monkeypatch.setattr(qag, "ROOT", fx)
+    unserved = client.get("/api/v1/quran/w1956-not-a-route", headers=heads["user"])
+    n = len(logged())
+    for who in ("user", "adm"):
+        for text, _why, _run in list(cases.values()) + [(f"Explained: {{{{quran:1:1:1-2}}}} {exact} and why.", 0, 0)]:
+            out, _b = ask(who, text)
+            assert out == ct.apply_arabic_rule(text, None)[0], (who, out[:200])
+        r = client.get("/api/v1/quran/quotes?refs=1:1:1-2", headers=heads[who])
+        assert (r.status_code, r.json()) == (unserved.status_code, unserved.json()) == (404, {"detail": "Not Found"})
+    assert len(logged()) == n, "a block was logged for an account the hold does not open"
+    assert qag.ruled(f"x {exact}", "ur") == ct.apply_arabic_rule(f"x {exact}", "ur"), "no request: W738's rule exactly"
+
+    #  L3 - every caller is wrapped
+    gw_src = (root / "agentic_core/ai/gateway.py").read_text(encoding="utf-8")
+    orc_src = (root / "agentic_core/ai/native/orchestrator.py").read_text(encoding="utf-8")
+    calls = {rel: re.findall(r"apply_arabic_rule\(([^,]*),", s) for rel, s in (("gateway", gw_src), ("orchestrator", orc_src))}
+    assert calls == {"gateway": ["_qag1956.gate_if_open(response", "_qag1956.gate_if_open(full"],
+                     "orchestrator": ["_out1956"]}, ("W738's rule reached without the gate", calls)
+    assert '_out1956, _rec1956 = _qag1956.gate_if_open(res.get("output"), agent)' in orc_src
+    assert "_gate1956 = _qag1956.GateStream() if _qag1956.opened() else None" in gw_src
+    assert "_t = _gate1956.feed(ev[\"token\"])" in gw_src and "_t = _gate1956.close()" in gw_src
+    import ast as _ast
+    for node in _ast.walk(_ast.parse(orc_src)):
+        if isinstance(node, _ast.AsyncFunctionDef) and node.name in ("ensemble", "orchestrate_tree", "swarm"):
+            calls = {c.func.attr for c in _ast.walk(node) if isinstance(c, _ast.Call) and isinstance(c.func, _ast.Attribute)}
+            assert "complete" in calls and "_complete" not in calls, (node.name, "does not pass the gate's complete")
+    cen = _m27_census(root)
+    assert cen["undeclared"] == [] and len(cen["callers"]) >= 45, cen["undeclared"]
+    assert sorted({rel for rel, _l, _f in cen["direct"]}) == ["agentic_core/avatars/api.py"], cen["direct"]
+    assert sorted(f for _r, _l, f in cen["direct"]) == ["chat", "speak", "transcribe"], cen["direct"]
+    av = (root / "agentic_core/avatars/api.py").read_text(encoding="utf-8")
+    assert 'return {"text": _qag1956.checked(transcript.text, "avatar:transcribe")}' in av
+    assert "f\"{f'Image analysis: {image_note}\\n\\n' if image_note else ''}\"" in av and "_ar1826(request.text)" in av
+    mw = (root / "agentic_core/app_mvp.py").read_text(encoding="utf-8")
+    assert "_qag1956.set_request_scope(request.scope)" in mw
+
+    #  L4 - the records
+    from agentic_core import holds
+    rows = holds.rows()
+    hits = [k for k, r in rows.items() if r.get("what") == qag.HOLD_WHAT]
+    assert hits == [qag.HOLD], (hits, qag.HOLD)
+    h = rows[qag.HOLD]
+    assert (h["built"], h["how"], h["released_on"], h["opens_for_review_accounts"]) == (True, "gate", None, True), h
+    gate_src = (root / "agentic_core/ai/quran_arabic_gate.py").read_text(encoding="utf-8")
+    assert h["site"]["file"] == "agentic_core/ai/quran_arabic_gate.py" and h["site"]["check"] in gate_src
+    assert f'is_open("{qag.HOLD}", user)' in gate_src and h["held_text"] == holds.HELD_TEXT
+    src_rows = {r["id"]: r for r in json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))["rows"]}
+    assert "agentic_core/ai/quran_arabic_gate.py" in src_rows["tanzil-text-licence"]["used_by"]
+    assert src_rows["tanzil-text-licence"]["dataset_pins"] == {} and qag.DATASET_ROW == "tanzil-text-licence"
+    ret = {e["store"]: e for e in json.loads((root / "docs/RETENTION_REGISTER.json").read_text(encoding="utf-8"))["stores"]}
+    assert ret[qag.LOG_NAME]["writer"] == ["agentic_core/ai/quran_arabic_gate.py:log_path"]
+    reg = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+    qa_rows = [r for r in reg if r.get("title") == _W1956_QA_TITLE]
+    ds_rows = [r for r in reg if r.get("title") == _W1956_DATASET_TITLE]
+    assert len(qa_rows) == 1 and (qa_rows[0]["status"] == "open" or qa_rows[0].get("closed_by") == "W1956"), qa_rows
+    assert len(ds_rows) == 1 and ds_rows[0]["owner_gated"] is True and ds_rows[0]["status"] == "open", ds_rows
+    qt = (app / "components/qep/QuotedText.tsx").read_text(encoding="utf-8")
+    assert f"export const BLOCKED = '{qag.BLOCKED}';" in qt
+    assert "export const QURAN_REFERENCE = /" + qag.REFERENCE.pattern + "/g;" in qt
+    assert "QuotedText className=" in (app / "components/QEPStudio.tsx").read_text(encoding="utf-8")
+    vt = (app / "components/qep/QuotedText.test.tsx").read_text(encoding="utf-8")
+    assert f"const NO_DATASET = '{qag.NO_DATASET}';" in vt
+    for rel in ("agentic_core/ai/quran_arabic_gate.py", "agentic_core/api/quran_quotes.py",
+                "apps/workstation-superapp/src/components/qep/QuotedText.tsx",
+                "apps/workstation-superapp/src/components/qep/QuotedText.test.tsx"):
+        t = (root / rel).read_text(encoding="utf-8")
+        assert not _W1809_ARABIC.search(t) and not re.search(r"FU-\d", t), rel
+    for s in ("AUTH_ENABLED", "SELF_SERVE_SIGNUP", "AI_ALLOW_EXTERNAL", "REAL_MONEY_ENABLED", "SOLE_TRADER_PACK_ENABLED",
+              "QEP_SHARED_RECORDINGS_ENABLED"):
+        assert s not in gate_src.replace("AI_ALLOW_EXTERNAL off", ""), s

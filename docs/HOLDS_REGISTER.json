@@ -498,6 +498,23 @@
    "opens_for_review_accounts": true,
    "review_note": "a review account composes only for its own entities and approves nothing; a religion or care entity's section is composed only by the platform's own model, whatever account asks",
    "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H34",
+   "what": "the AI quoting the Qur'an by reference: the reference form, the renderer that inserts the licensed dataset's bytes, and the gate that blocks and logs any Arabic a model writes that is not those bytes",
+   "built_by": "P6.18 clauses 1 and 2; W1956",
+   "built": true,
+   "site": {
+    "file": "agentic_core/ai/quran_arabic_gate.py",
+    "check": "_holds.is_open(\"H34\", user)",
+    "asked_by": "agentic_core/ai/native/orchestrator.py (complete) and agentic_core/ai/gateway.py (the fallback floor, the stream and its terminal frame), through quran_arabic_gate.ruled and GateStream; agentic_core/api/quran_quotes.py (GET /api/v1/quran/quotes), read by components/qep/QuotedText.tsx"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "the licensed dataset is in the tree and pinned, a scholar has confirmed its edition, and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "a review account's model answers quote the Qur'an by reference and pass the gate (never a child's account); while no dataset is pinned every Arabic run is withheld and logged, and the renderer says no dataset is pinned; it approves and releases nothing",
+   "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]
 }

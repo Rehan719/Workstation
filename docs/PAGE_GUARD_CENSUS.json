@@ -1,19 +1,19 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 536,
+  "tests_naming_a_page": 537,
   "of_them_driving_no_route": 109,
   "seen": 341,
-  "source": 65,
+  "source": 66,
   "unclassified": 130,
   "overridden": 1,
   "scan_only_seen_claims": 339,
   "held_by_render": 4,
-  "pages": 190,
-  "rendered_test_files": 221,
-  "testids_declared": 1857,
-  "testids_exercised": 1164,
-  "testids_not_exercised": 693,
+  "pages": 191,
+  "rendered_test_files": 222,
+  "testids_declared": 1863,
+  "testids_exercised": 1169,
+  "testids_not_exercised": 694,
   "testid_templates": 103,
   "testid_templates_exercised": 55
  },
@@ -422,11 +422,11 @@
    "testids_exercised": 0
   },
   "apps/workstation-superapp/src/components/QEPStudio.tsx": {
-   "tests": 35,
+   "tests": 36,
    "seen": 19,
-   "source": 8,
+   "source": 9,
    "unclassified": 8,
-   "driving_a_route": 27,
+   "driving_a_route": 28,
    "rendered_tests": 6,
    "testids": 39,
    "testids_exercised": 22
@@ -950,6 +950,16 @@
    "rendered_tests": 1,
    "testids": 5,
    "testids_exercised": 2
+  },
+  "apps/workstation-superapp/src/components/qep/QuotedText.tsx": {
+   "tests": 1,
+   "seen": 0,
+   "source": 1,
+   "unclassified": 0,
+   "driving_a_route": 1,
+   "rendered_tests": 1,
+   "testids": 6,
+   "testids_exercised": 5
   },
   "apps/workstation-superapp/src/components/qep/RecitationScoring.tsx": {
    "tests": 2,
@@ -5960,6 +5970,23 @@
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/components/qep/RecitationScoring.test.tsx"
+   ]
+  },
+  "test_w1956_no_model_arabic_reaches_a_page_unless_it_is_the_dataset_s_bytes_at_its_id": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QEPStudio.tsx",
+    "apps/workstation-superapp/src/components/qep/QuotedText.tsx"
+   ],
+   "drives_route": true,
+   "kind": "source",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/QEPStudio.arabic.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
+    "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/QuotedText.test.tsx"
    ]
   },
   "test_w1958_a_child_sees_only_child_mode_with_its_guardians_consent_and_no_unknown_adult": {
@@ -23163,6 +23190,58 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx"
+   ]
+  },
+  "qep-quote": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/QuotedText.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "qep-quote-arabic": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/QuotedText.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/QuotedText.test.tsx"
+   ]
+  },
+  "qep-quote-pending": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/QuotedText.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/QuotedText.test.tsx"
+   ]
+  },
+  "qep-quote-source": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/QuotedText.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/QuotedText.test.tsx"
+   ]
+  },
+  "qep-quote-withheld": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/QuotedText.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/QuotedText.test.tsx"
+   ]
+  },
+  "qep-quoted-text": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/QuotedText.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/QuotedText.test.tsx"
    ]
   },
   "qep-reader-error": {

@@ -859,7 +859,9 @@ async def transcribe(file: UploadFile = File(...)):
             model="whisper-1",
             file=(file.filename or "audio.webm", audio_bytes),
         )
-        return {"text": transcript.text}
+        #  W1956 (P6.18 clause 2) - a model's text: gated for the Owner's review accounts, as it was for everyone else
+        from agentic_core.ai import quran_arabic_gate as _qag1956
+        return {"text": _qag1956.checked(transcript.text, "avatar:transcribe")}
     except Exception as e:
         raise HTTPException(status_code=503, detail=f"Voice transcription backend unavailable: {str(e)[:200]}")
 

@@ -481,6 +481,8 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - Naming the safeguarding lead (FU-2076, W1958): until you name one (your question 50's list), a child's
     "tell someone" message is kept in the queue and read by the administrator, and the child's page says so
     and shows the urgent routes. Recommended: name the lead before any real child is admitted.
+  - Supplying the licensed Quran text file for the AI's quotes (FU-2164, W1956): until it is in the tree and pinned,
+    every Arabic quote an AI makes is withheld; the scholar you engage confirms its edition. No tester or AI supplies it.
 - **Settled on 2026-11-20:** the five places that named your Windows home folder (FU-1286, closed W1180), each
   as you accepted that day: `venv/` was untracked on your machine (7afa4aa9, merged into `main-l1fsqo` at
   07fb9817), the folder kept on your disk; the three permissions in `.claude/settings.json` were removed in the

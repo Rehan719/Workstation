@@ -34624,6 +34624,51 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P6.16 clause 2: the model is the Owner's choice (question 54); the pipeline is built without it"
+    },
+    {
+      "id": "FU-2164",
+      "title": "The licensed Quran text dataset is not in the tree and no file of it is pinned, so every Arabic quote an AI makes is withheld until the Owner supplies the file and its pin",
+      "why": "Found in W1956 (2026-12-04). agentic_core/ai/quran_arabic_gate.py reads the verified Quran text only from the one file the licence row tanzil-text-licence pins in its dataset_pins by its sha256 (the same pins as F01's DATASET_PINS in scripts/quran_content_scan.py, held equal by the guard), under docs/, knowledge/ or agentic_core/ (which the image copies), in Tanzil's text form (SURAH|AYAH|TEXT a line, its notice kept), while the row is current. No such file is in the tree and both pins are empty, so every Arabic run a model writes is blocked and every reference the renderer is asked for answers that no licensed dataset is pinned: the feature fails closed. Supplying the file is the Owner's (an outside party's text, taken verbatim with its notice, as the licence requires); which edition and script it is (the riwayah, the Uthmani or simple text) is for the scholar the Owner's engagement row asks for to confirm. No tester or AI supplies or edits it. ACCEPT: the Owner adds the licensed file to the tree unchanged, under docs/ or knowledge/, its sha256 entered in the row's dataset_pins and DATASET_PINS by a round that names the file in the licence row; the gate's guard then drives an exact quote of it through a route and the content scan classes the file as the dataset.",
+      "source": "W1956 (P6.18 clauses 1 and 2; 2026-12-04), found while building",
+      "found": "2026-12-04",
+      "files": [
+        "scripts/quran_content_scan.py",
+        "agentic_core/ai/quran_arabic_gate.py",
+        "docs/SOURCES.json"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P6.18 clause 1 (the Arabic shown is the verified dataset's bytes); it waits on the Owner supplying the licensed file, and a scholar confirming its edition (the Owner's engagement row)",
+      "tier": 3
+    },
+    {
+      "id": "FU-2165",
+      "title": "The Arabic a model writes is not checked against the source: no model output is compared byte for byte with the licensed Quran text at a cited passage before a page shows it (P6.18 clauses 1 and 2)",
+      "why": "Registered by W1956's brief (P6.18 clauses 1 and 2, the Owner's ruling of 2026-11-28 about 20:45: an AI with Qur'an Arabic built in its safe form) and closed by the same round. Arabic script in a model's output was withheld on general routes, or kept and labelled for an Arabic-script language (W738), but nothing compared it with the verified source: no passage was cited by id, no renderer put the source's bytes in its place, and nothing logged what was withheld. ACCEPT: the AI quotes by reference and the renderer inserts the licensed dataset's bytes; every Arabic-script run in every model output on every route is checked byte for byte at its cited id, and with no id or no exact match is blocked, replaced by \"Arabic withheld: it did not match the source\" and logged for the Owner, never displayed; the AI never writes new Qur'anic text.",
+      "source": "W1956 (P6.18 clauses 1 and 2; 2026-12-04), registered by its brief and closed by it",
+      "found": "2026-12-04",
+      "files": [
+        "agentic_core/ai/quran_arabic_gate.py",
+        "agentic_core/ai/gateway.py",
+        "agentic_core/ai/native/orchestrator.py",
+        "agentic_core/api/quran_quotes.py",
+        "apps/workstation-superapp/src/components/qep/QuotedText.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P6.18",
+      "status": "done",
+      "closed_by": "W1956",
+      "note": "",
+      "slot_source": "P6.18 clauses 1 and 2, registered and built by W1956 (the draft plan item of 2026-11-28)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The Arabic a model writes is not checked against the source: no model output is compared byte for byte with the licensed Quran text at a cited passage before a page shows it (P6.18 clauses 1 and 2)\". Built in W1956 (2026-12-04; the brief W1956, P6.18 clauses 1 and 2): agentic_core/ai/quran_arabic_gate.py. An AI quotes a passage by reference, {{quran:SURAH:AYAH:FIRST-LAST}}, and the renderer (GET /api/v1/quran/quotes, drawn by components/qep/QuotedText.tsx in the studio's lesson outline) shows the licensed dataset's own bytes for that span with its licence row's notice, never the model's. The gate sits where W738's Arabic rule sits (the native orchestrator's complete, the gateway's fallback floor, its stream's terminal frame and every streamed token, and the avatar's transcription), so every caller in M27's census passes it: each run of Arabic script, read after the invisible and bidirectional format characters are taken out and recognised after NFKC folding over every Arabic block (Extended-B, the presentation forms and the Arabic-Indic digits among them), is compared byte for byte with the dataset at the reference written just before it; an exact quote stays as its reference, and any other run (no reference, a passage the source does not hold, one letter or one mark different, a mark taken away, a presentation form) is replaced by \"Arabic withheld: it did not match the source\" and logged (route, time, why, the sha256 and the bytes, kept for the Owner and never displayed), read by the Owner's command (python -m agentic_core.ai.quran_arabic_gate blocks, counts per route). The dataset is read only from the one file the licence row's dataset_pins names (the same pins as scripts/quran_content_scan.py's DATASET_PINS, held equal), under a folder the image copies, whose bytes hash to its pin: none is pinned in the tree, so until the Owner supplies it every model Arabic run is blocked (the row \"The licensed Quran text dataset is not in the tree and no file of it is pinned, so every Arabic quote an AI makes is withheld until the Owner supplies the file and its pin\", FU-2164, owner-gated). Built, held from the public, ON for review-access accounts (hold H34): for every other account each output is ruled byte for byte by W738's rule as before. Held by test_w1956_no_model_arabic_reaches_a_page_unless_it_is_the_dataset_s_bytes_at_its_id and the rendered test components/qep/QuotedText.test.tsx.",
+      "closed_on": "2026-12-04"
     }
   ],
   "routes": [

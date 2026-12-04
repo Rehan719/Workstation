@@ -142,7 +142,8 @@
     "agentic_core.religious_domain.api",
     "agentic_core.religious_domain.memorisation_extras",
     "agentic_core.religious_domain.circle_extras",
-    "agentic_core.religious_domain.recitation_scoring"
+    "agentic_core.religious_domain.recitation_scoring",
+    "agentic_core.api.quran_quotes"
    ],
    "pages": []
   },
