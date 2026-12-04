@@ -3,7 +3,8 @@
 // Drawn from GET /api/v1/vsb/{id}/domains alone (it writes nothing): every Domain and the Quran platform, each with the
 // price catalogue's own sentence beside it (this page types no price and no word of one), each Domain's tools with the
 // tier of review each has reached and a link to the Domain's page, the records that concern this entity (the caller's
-// own agreements and assets), and what is not listed, in the server's words.
+// own agreements, assets and - F03 (W1972) - GMP records, each GMP record with its QA state and never its body), and
+// what is not listed, in the server's words.
 //
 // THE INSTRUMENT CELL, ON AN OBJECTIVE: "What would deliver this?" is the founder's first click: POST
 // /api/v1/resources/cell/propose with the objective's own words (and, when the cell suggests capabilities, once more
@@ -18,7 +19,10 @@ type Tool = { tool: string; endpoint: string; tier: string; tier_label: string; 
 type DomainRow = { domain: string; label: string; page: string; free_always: boolean; price_said: string | null; tools: Tool[] };
 type Answer = {
   vsb_id: string; domains: DomainRow[]; qep: { name: string; label?: string; page: string; price_said: string | null };
-  records: { agreements: { id: string; title?: string }[]; assets: { id: string; what?: string }[]; said: string };
+  records: {
+    agreements: { id: string; title?: string }[]; assets: { id: string; what?: string }[]; said: string;
+    gmp?: { record_id: string; kind?: string; state?: string }[]; gmp_said?: string;   // F03 (W1972)
+  };
   not_listed: string[]; basis: string;
 };
 
@@ -136,6 +140,12 @@ export const CockpitDomains: React.FC<{ vsbId: string; objectives?: string[]; do
         <p className="text-[10px] text-slate-500">{answer.records.said}</p>
         {answer.records.agreements.map(a => <p key={a.id} className="text-[11px] text-slate-300">Agreement: {a.title || a.id}</p>)}
         {answer.records.assets.map(a => <p key={a.id} className="text-[11px] text-slate-300">Asset: {a.what || a.id}</p>)}
+        {answer.records.gmp_said && <p data-testid="cockpit-domains-gmp-said" className="text-[10px] text-slate-500">{answer.records.gmp_said}</p>}
+        {(answer.records.gmp || []).map(g => (
+          <p key={g.record_id} data-testid="cockpit-domains-gmp" className="text-[11px] text-slate-300">
+            GMP record: {g.record_id}{g.kind ? ` (${g.kind})` : ''}{g.state ? ` - ${g.state}` : ''}
+          </p>
+        ))}
         {answer.not_listed.map(s => <p key={s} className="text-[10px] text-slate-500">{s}</p>)}
       </div>
       <div data-testid="cockpit-domains-objectives" className="space-y-2">

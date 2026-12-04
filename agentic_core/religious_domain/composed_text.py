@@ -121,8 +121,16 @@ def withhold_arabic(composed: Any) -> Tuple[str, Dict[str, Any]]:
     """(text with every run of Arabic script replaced by WITHHELD_MARK, a record of what was done).
 
     For text a model or the floor COMPOSED on a general route. Never call it on what a person typed, and never on
-    text fetched from a sourced edition - those are not composed. The record is the same shape every time."""
-    text = str(composed or "")
+    text fetched from a sourced edition - those are not composed. The record is the same shape every time.
+
+    F03 (W1972; W1956 review 1's note 4) - ARABIC WRITTEN AS AN ESCAPE IS ARABIC. A model's JSON \\uXXXX escapes and
+    HTML numeric references were read here as the characters they are written with, and three routes parse that JSON
+    after this rule (the v310 business plan, the career classifier, the synthesis decks), so an escaped run reached an
+    ordinary person's page as Arabic unchecked. Each escape that stands for an Arabic-script character is read first as
+    that character (quran_arabic_gate.arabic_escapes_read, the gate's own reading of an escape), so the run is withheld
+    with this rule's mark; every other escape is left as it was written."""
+    from agentic_core.ai.quran_arabic_gate import arabic_escapes_read
+    text = arabic_escapes_read(str(composed or ""), ARABIC_SCRIPT_RE.match)
     runs = _ARABIC_RUN_RE.findall(text)
     if not runs:
         return text, withheld_record(0)
@@ -184,7 +192,9 @@ def apply_arabic_rule(composed: Any, language: Any = None) -> Tuple[str, Dict[st
     text = str(composed or "")
     if arabic_script_requested(language):
         base = str(language).split("-")[0].strip().lower()
-        if ARABIC_SCRIPT_RE.search(text) and AI_ARABIC_LABEL not in text:
+        #  F03 (W1972) - Arabic written as escapes is labelled as Arabic written as letters is (the text kept as it is)
+        from agentic_core.ai.quran_arabic_gate import arabic_escapes_read
+        if ARABIC_SCRIPT_RE.search(arabic_escapes_read(text, ARABIC_SCRIPT_RE.match)) and AI_ARABIC_LABEL not in text:
             return (text + "\n\n" + AI_ARABIC_LABEL,
                     {**withheld_record(0), "labelled": True, "language": base,
                      "basis": (f"the request asked for {base}, which is written in Arabic script, so the composed "

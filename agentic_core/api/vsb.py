@@ -2378,10 +2378,15 @@ async def compose_body_section(vsb_id: str, section: str, user: dict | None = De
 DOMAINS_BASIS = ("Read when asked, and nothing is written: each Domain from the taxonomy (agentic_core/taxonomy.py), "
                  "what it costs from the price catalogue's free_always (agentic_core/economy/price_catalogue.json), "
                  "each tool's tier of review from the review register (the x-review-tool its route declares), and the "
-                 "records that concern this entity from your own agreement and asset records whose concerns_entity "
+                 "records that concern this entity from your own agreement, asset and GMP records whose concerns_entity "
                  "names it.")
-NOT_LISTED_GMP = ("GMP records are not listed: a GMP record names no entity it concerns, so none can be read as this "
-                  "entity's.")
+#  F03 (W1972; the row W1767 found) - a GMP record may now name the entity it concerns (science/gmp_signoff.py), so the
+#  caller's own GMP records naming this entity are listed (id, kind, QA state; never a body) and are no longer said to
+#  be unlistable. With sign-in off the records kept without an owner are the one person's, so they are listed too.
+GMP_SAID = ("GMP records: your own records whose concerns_entity names this entity, each with its QA state; a record's "
+            "body is shown only where QA released it, on the record itself.")
+RECORDS_OFF_SAID = ("agreement and asset records are kept only for a signed-in person, and sign-in is off, so none is "
+                    "listed; GMP records that name this entity are listed")
 NOT_LISTED_LAW = ("Law matters are not listed: the matter clerk keeps the Owner's own matter on this install, and it "
                   "names no entity.")
 
@@ -2421,6 +2426,14 @@ async def entity_domains(vsb_id: str, request: Request, user: dict | None = Depe
     from agentic_core.auth.core import auth_enabled as _auth_on1768
     me = user.get("username") if (_auth_on1768() and isinstance(user, dict)) else None
     records: dict = {"agreements": [], "assets": []}
+    from agentic_core.science import gmp_signoff as _gmp1972
+    try:
+        records["gmp"] = _gmp1972.concerning(vsb_id, me)                    # F03 (W1972) - the caller's own
+        records["gmp_said"] = GMP_SAID
+    except Exception as _e1972:                                             # the store could not be read whole: said
+        records["gmp"] = []
+        records["gmp_said"] = ("GMP records are not listed: the GMP store could not be read whole "
+                               f"({type(_e1972).__name__}).")
     if me:
         from agentic_core.api import agreements as _ag1768, assets as _as1768
         parties, ags = _ag1768._read(_ag1768.PARTIES), _ag1768._read(_ag1768.AGREEMENTS)
@@ -2430,10 +2443,9 @@ async def entity_domains(vsb_id: str, request: Request, user: dict | None = Depe
                              if a.get("owner") == me and a.get("concerns_entity") == vsb_id]
         records["said"] = "your own records whose concerns_entity names this entity"
     else:
-        records["said"] = ("no records are listed: agreement and asset records are kept only for a signed-in person, "
-                           "and sign-in is off")
+        records["said"] = RECORDS_OFF_SAID                                 # F03 (W1972)
     from agentic_core.api import law as _law1768
-    not_listed = [NOT_LISTED_GMP] + ([NOT_LISTED_LAW] if _law1768.matter_served_here() else [])
+    not_listed = [NOT_LISTED_LAW] if _law1768.matter_served_here() else []      # F03 (W1972) - GMP records are listed
     return {"vsb_id": vsb_id, "domains": domains, "qep": qep, "records": records, "not_listed": not_listed,
             "catalogue_version": cat.get("unrecorded_reads_as"), "basis": DOMAINS_BASIS, "wrote": False}
 

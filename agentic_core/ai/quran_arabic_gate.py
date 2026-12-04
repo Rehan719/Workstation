@@ -260,6 +260,29 @@ def unescaped(text: str) -> str:
     return _ESCAPE.sub(one, text)
 
 
+def arabic_escapes_read(text: str, reads=None) -> str:
+    """F03 (W1972; W1956 review 1's note 4) - for W738's public rule: the text with each escape that stands for an
+    Arabic-script character (as READS reads one: W738's own pattern there, so only what that rule withholds is written
+    out; is_arabic when none is given) written as that character, every other escape left exactly as it was written (a
+    format character's escape too: the public rule reads no format character). business_plan, career and
+    the synthesis decks parse a model's JSON after W738's rule, so an escaped run reached the page as Arabic unchecked;
+    read so, the run is withheld like any other. An escape decodes to a character that writes no escape, so one pass
+    reads them all."""
+    def one(m: "re.Match") -> str:
+        if m.group(1):
+            cp = 0x10000 + ((int(m.group(1), 16) - 0xD800) << 10) + (int(m.group(2), 16) - 0xDC00)
+        elif m.group(5):
+            cp = int(m.group(5))
+        else:
+            cp = int(m.group(3) or m.group(4), 16)
+        if cp > 0x10FFFF or 0xD800 <= cp < 0xE000:
+            return m.group(0)
+        ch = chr(cp)
+        return ch if (reads or is_arabic)(ch) else m.group(0)
+    s = str(text or "")
+    return _ESCAPE.sub(one, s) if ("\\" in s or "&" in s) else s
+
+
 READ_PASSES = 16
 
 

@@ -1,22 +1,22 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 542,
-  "of_them_driving_no_route": 110,
-  "seen": 344,
+  "tests_naming_a_page": 543,
+  "of_them_driving_no_route": 111,
+  "seen": 345,
   "source": 67,
   "unclassified": 131,
   "overridden": 1,
-  "scan_only_seen_claims": 338,
+  "scan_only_seen_claims": 339,
   "held_by_render": 21,
   "open_clause_legs": 21,
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 18,
-  "scan_only_no_open_clause": 320,
+  "scan_only_no_open_clause": 321,
   "pages": 197,
-  "rendered_test_files": 245,
-  "testids_declared": 1965,
-  "testids_exercised": 1250,
+  "rendered_test_files": 247,
+  "testids_declared": 1969,
+  "testids_exercised": 1254,
   "testids_not_exercised": 715,
   "testid_templates": 104,
   "testid_templates_exercised": 57
@@ -495,6 +495,7 @@
   "test_w1970_every_marked_arabic_run_is_classified_without_calling_any_scripture_and_a_provisions_list_block_and_closing_words_are_shown",
   "test_w1971_a_lesson_awaiting_a_scholar_is_screened_beside_the_queue_and_nothing_is_approved_or_stored",
   "test_w1971_the_childrens_pages_and_the_religion_hubs_sourced_arabic_are_hidden_from_a_synthesised_voice",
+  "test_w1972_the_companions_voice_input_takes_no_arabic_and_draws_no_microphone_on_the_quran_pages",
   "test_w456_tafsir_tab_completes_section_11_both_ways",
   "test_w457_care_scoring_computes_both_ways",
   "test_w458_disabled_is_not_failed_and_status_follows_success",
@@ -824,9 +825,9 @@
    "source": 0,
    "unclassified": 0,
    "driving_a_route": 1,
-   "rendered_tests": 1,
-   "testids": 7,
-   "testids_exercised": 4
+   "rendered_tests": 2,
+   "testids": 9,
+   "testids_exercised": 6
   },
   "apps/workstation-superapp/src/components/DictateButton.tsx": {
    "tests": 2,
@@ -1267,6 +1268,16 @@
    "rendered_tests": 1,
    "testids": 12,
    "testids_exercised": 11
+  },
+  "apps/workstation-superapp/src/components/avatar/AvatarWidget.tsx": {
+   "tests": 1,
+   "seen": 1,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 3,
+   "testids": 2,
+   "testids_exercised": 2
   },
   "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx": {
    "tests": 14,
@@ -6378,6 +6389,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/CockpitDomains.gmp.test.tsx",
     "apps/workstation-superapp/src/components/qep/RecitationScoring.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.actions.test.tsx",
@@ -7095,6 +7107,19 @@
     "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx"
+   ],
+   "clause": "no open item's clause"
+  },
+  "test_w1972_the_companions_voice_input_takes_no_arabic_and_draws_no_microphone_on_the_quran_pages": {
+   "pages": [
+    "apps/workstation-superapp/src/components/avatar/AvatarWidget.tsx"
+   ],
+   "drives_route": false,
+   "kind": "seen",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/avatar/AvatarWidget.voice.test.tsx",
+    "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
+    "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx"
    ],
    "clause": "no open item's clause"
   },
@@ -13675,6 +13700,15 @@
     "apps/workstation-superapp/src/pages/Settings.test.tsx"
    ]
   },
+  "avatar-figure-no-voice": {
+   "pages": [
+    "apps/workstation-superapp/src/components/avatar/AvatarWidget.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/avatar/AvatarWidget.voice.test.tsx"
+   ]
+  },
   "avatar-grounded-in": {
    "pages": [
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx"
@@ -13747,6 +13781,15 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "avatar-voice-off": {
+   "pages": [
+    "apps/workstation-superapp/src/components/avatar/AvatarWidget.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/avatar/AvatarWidget.voice.test.tsx"
+   ]
   },
   "ayah-translation": {
    "pages": [
@@ -15913,6 +15956,24 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.domains.test.tsx"
+   ]
+  },
+  "cockpit-domains-gmp": {
+   "pages": [
+    "apps/workstation-superapp/src/components/CockpitDomains.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/CockpitDomains.gmp.test.tsx"
+   ]
+  },
+  "cockpit-domains-gmp-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/CockpitDomains.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/CockpitDomains.gmp.test.tsx"
    ]
   },
   "cockpit-domains-objectives": {

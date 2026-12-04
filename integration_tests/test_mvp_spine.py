@@ -78893,7 +78893,9 @@ def test_w919_fu742_the_windows_start_path_names_only_what_exists_and_starts_the
     assert "python -m venv venv" in setup and r".\venv\Scripts\python.exe -m pip install -r requirements.txt" in setup
 
     #  set-up installs what CI installs, from files that exist, and copies an .env whose switches are all off
-    assert "pip install -r requirements.txt" in spine and "run: npm install" in spine
+    #  CHANGED ON PURPOSE (W1972, found-row round F03, 2026-12-04; MQ28): CI installs the image's floor (the pinned list
+    #  without the GPU learning stack, by the Dockerfile's own filter), so set-up's whole list is a superset of it
+    assert "pip install --no-deps -r requirements-floor.txt" in spine and "run: npm install" in spine
     assert "{ npm install }" in setup and (root / "requirements.txt").is_file() and (root / "package-lock.json").is_file()
     #  W1755: set-up makes the .env from .env.example with its ENVIRONMENT line set to development (test_lane_l_w1755
     #  runs that step), not a plain copy
@@ -120115,9 +120117,11 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     assert set(spine) == {"name", True, "env", "concurrency", "jobs"} and set(docs) == {"name", True, "concurrency",
                                                                                           "jobs"}, (sorted(map(str, spine)),
                                                                                                     sorted(map(str, docs)))
+    #  CHANGED ON PURPOSE (W1972, found-row round F03, 2026-12-04; MQ28): the three install steps install the image's
+    #  floor with the Dockerfile's own filter (test_w1972_ holds the text), the Windows one in bash: their content moves
     base_steps = {
         "backend": [("actions/checkout@v4", "19a6bf0668d5"), ("actions/setup-python@v5", "ee8a8309fa42"),
-                    ("Install dependencies (pip / requirements.txt + test deps)", "6c1c844d723d"),
+                    ("Install dependencies (pip / requirements.txt + test deps)", "b3810807d945"),
                     ("Boot check", "96b0adb5ff74"),
                     #  W1739 (merged round M23, 2026-11-29), ON PURPOSE: the suite step sets the stall watchdog's
                     #  folder and its own limit, and the upload of the stacks on a failure follows it (FU-301)
@@ -120125,7 +120129,7 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
                     ("Upload the stall watchdog's stacks (Linux, only when the suite failed)", "48a65ac7b5f6")],
         "backend-windows": [("Keep line endings as committed (as on the Owner's machine)", "9917fbf02a02"),
                             ("actions/checkout@v4", "19a6bf0668d5"), ("actions/setup-python@v5", "ee8a8309fa42"),
-                            ("Install dependencies (the same list the Linux job installs)", "f914654c3629"),
+                            ("Install dependencies (the same list the Linux job installs)", "3e6316f615c4"),
                             #  W1739 (M23), ON PURPOSE: the same watchdog, limit and upload as the Linux job
                             ("Boot check", "96b0adb5ff74"), ("Integration suite", "d82cce12b44a"),
                             ("Upload the stall watchdog's stacks (Windows, only when the suite failed)",
@@ -120133,7 +120137,7 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
         "import-integrity": [("actions/checkout@v4", "766ebdf12b41"), ("actions/setup-python@v5", "ee8a8309fa42"),
                              ("Check import integrity", "8f803f9b55f6")],
         "browser-smoke": [("actions/checkout@v4", "766ebdf12b41"), ("actions/setup-python@v5", "ee8a8309fa42"),
-                          ("actions/setup-node@v4", "44551d461430"), ("Install backend dependencies", "819a0d8a477a"),
+                          ("actions/setup-node@v4", "44551d461430"), ("Install backend dependencies", "2a048d5dc503"),
                           ("Install workspace dependencies", "d84b2b52abd0"),
                           ("Build the frontend (the backend serves this dist)", "2fffe19890a1"),
                           ("Install Chromium for Playwright", "a5de68a5fc77"),
@@ -134712,6 +134716,8 @@ def test_w1711_a_removed_name_goes_to_no_one_else_a_reviewers_records_stay_a_rev
         "agentic_core/api/board.py": "told by the history: a board record carries it (owner)",
         "agentic_core/api/swarm.py": "told by the history: a curation carries it (by)",
         "agentic_core/api/resource_fabric.py": "told by the history: a reservation carries it (owner_id)",
+        #  CHANGED ON PURPOSE (W1972, found-row round F03, 2026-12-04; W2502's brief): a twin is stamped with its maker
+        "agentic_core/api/digital_twin.py": "told by the history: a twin carries it (owner_id)",
         "agentic_core/organism/reconfiguration.py": "a reviewer is refused every write here (REVIEWER_REFUSED: "
                                                     "POST /api/v1/organism/config/update and reset)",
         "agentic_core/api/genesis.py": "told by the history: an entity carries it (owner_id), and vsb.py marks it at save",
@@ -144960,6 +144966,12 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         #  CHANGED ON PURPOSE (W1906, P6.3, round 1906, 2026-12-04): the first learner's completion
         "course_id": (course1906, lambda i: f"/api/v1/qep/tracks/{i}",
                       lambda i: digest(_cp1906.path_for(_cp1906.key_for(full["a"])))),
+        #  CHANGED ON PURPOSE (W1972, found-row round F03, 2026-12-04; W2502's brief): a person's digital twin, made by
+        #  A; its read, scenario and optimisation are driven as B (route_inventory.TWIN_ROUTES, the DRIVEN "model_id")
+        "model_id": (lambda: j(client.post("/api/v1/twin/model", headers=H["a"], json={
+            "system_name": f"twin {can}", "system_description": f"a made-up system {can}"})).get("model_id"),
+            lambda i: f"/api/v1/twin/models/{i}",
+            lambda i: digest(__import__("agentic_core.api.digital_twin", fromlist=["x"])._twin_path(i))),
     }
     assert sorted(driven_kinds) == sorted(RECIPES), ("L1: a DRIVEN kind has no recipe, or a recipe no kind",
                                                      sorted(set(driven_kinds) ^ set(RECIPES)))
@@ -156115,6 +156127,20 @@ def test_w1767_a_pending_section_is_composed_by_the_rule_at_the_founders_click_a
                 _withheld_by_gate1767(r, ent)
                 assert ref not in _vsb._load_vsb(ent)["genesis_blueprint"]["design"], ref
                 continue
+            #  CHANGED ON PURPOSE (W1972, found-row round F03, 2026-12-04): with the gate closed, W738's rule reads a
+            #  decimal or hex reference as the Arabic it stands for and withholds it with its mark (counted once), so the
+            #  route's second line sees no Arabic: 200, no Arabic saved, no gate record; the nested form stays 409
+            if state == "closed" and i < 2:
+                import html as _html1972
+                from agentic_core.religious_domain.composed_text import WITHHELD_MARK as _mark1972
+                assert r.status_code == 200, (ref, r.status_code, r.text[:300])
+                saved = _vsb._load_vsb(ent)["genesis_blueprint"]["design"]
+                ar = r.json()["provenance"]["arabic"] or {}
+                assert _mark1972 in saved and "plain words" in saved and ref not in saved, (ref, saved)
+                assert not holds_arabic_script(_html1972.unescape(saved)) and not holds_arabic_script(
+                    _html1972.unescape(json.dumps(_vsb._load_vsb(ent), ensure_ascii=False))), (ref, saved)
+                assert ar.get("arabic_passages_withheld") == 1 and "quran_gate" not in ar, (ref, ar)
+                continue
             assert r.status_code == 409 and "Arabic script" in r.json()["detail"], (ref, r.status_code, r.text[:300])
             assert raw(ent) == before, ref
 
@@ -156278,7 +156304,10 @@ def test_w1768_the_cockpit_reaches_every_domain_as_free_with_each_tools_tier_and
             assert (t["tier"], t["tier_label"]) == (st["tier"], st["label"]), t
     assert [a["id"] for a in got["records"]["agreements"]] == [made[A][0]], got["records"]
     assert [a["id"] for a in got["records"]["assets"]] == [made[A][1]], got["records"]
-    assert got["wrote"] is False and _vsb.NOT_LISTED_GMP in got["not_listed"], got["not_listed"]
+    #  CHANGED ON PURPOSE (W1972, found-row round F03, 2026-12-04): a GMP record names the entity it concerns now, so
+    #  GMP records are listed (test_w1972_ holds them), not said to be unlistable
+    assert got["wrote"] is False and got["records"]["gmp"] == [] and not any(
+        s.startswith("GMP records are not listed") for s in got["not_listed"]), got["not_listed"]
 
     #  L2 - ANOTHER PERSON: AS NONE; AND NONE OF B'S RECORDS IN A'S ANSWER
     assert _m31_same_as_unknown(client.get("/api/v1/vsb/" + EA + "/domains", headers=sign_in(B)),
@@ -160517,3 +160546,561 @@ def test_w1787_a_priced_deliverable_is_sold_in_virtual_wst_as_a_revenue_event_an
         r = [x for k, x in rows.items() if k.startswith(t)]
         assert len(r) == 1 and (r[0]["status"], r[0]["slot"]) == ("open", "P5.1"), r
     assert not [r for r in rows.values() if r.get("slot") == "P5.2" and r.get("status") == "open"]
+
+
+# ══ W1972 (found-row round F03, "Found rows 3": the digital twin store's owner (W2502, moved from O01 by CONSOLIDATION 2),
+#  CI installs the image's floor (MQ28), and the rows batched into F03: a GMP record names the entity it concerns (W1767's
+#  row), the companion's voice input (review 1 of F02's row), and W738's public rule reads Arabic written as an escape
+#  (W1956 review 1's note 4)). Rows are read from the register by title or by the round they were batched into, never by
+#  a typed id. Test Arabic is plain letters built from char codes (never a verse, never typed).
+
+def _w1972_root():
+    import pathlib
+    return pathlib.Path(__file__).resolve().parents[1]
+
+
+def _w1972_row(title_start):
+    """The register's one row whose title starts so: open, or closed by W1972."""
+    import json
+    reg = json.loads((_w1972_root() / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
+    hit = [r for r in reg["items"] if isinstance(r, dict) and str(r.get("title", "")).startswith(title_start)]
+    assert len(hit) == 1, (title_start, [r.get("id") for r in hit])
+    r = hit[0]
+    assert r["status"] == "open" or (r["status"], r.get("closed_by")) == ("done", "W1972"), (r["id"], r["status"])
+    return r
+
+
+def test_w2502_a_twin_is_its_owners_and_another_person_meets_the_same_404_as_an_unknown_id(client, tmp_path,
+                                                                                         monkeypatch):
+    """W2502 (built in F03, W1972; P12.3; moved from O01 by CONSOLIDATION 2, check (b)). The twin router is mounted for
+    every signed-in account and a twin had no owner: the list named every twin, a read gave any twin whole, and a
+    scenario or an optimisation loaded any id (the scenario writing itself into it). Held, with sign-in on (monkeypatch)
+    and made-up accounts A, B and an administrator, the gateway patched to a fixed floor answer:
+    L1 B's list holds none of A's twins; B's read, scenario and optimisation of A's id answer 404 with the bytes of an
+       id that names no twin (after the id), never 403, and A's twin's bytes are unchanged; an id that is a path is
+       answered the same;
+    L2 A reads, simulates and optimises A's own; the administrator reads every twin; a twin with no owner (made before
+       this round) is the administrator's only, and kept; with sign-in off the one person reaches every twin;
+    L3 every answer and stored twin carries level "descriptive";
+    L4 the organism's signals after the calls hold the twin's id and none of A's words (system, scenario, objective);
+    L5 the isolation census names the five routes, the three keyed on a twin's id DRIVEN by test_w1719_'s recipe; the
+       erasure removes A's own twins and keeps the others; GET /export gives A's twins whole and none of anyone else's;
+       the cascade's structural twin is stamped with its maker and its entity, and the erasure keeps it; an
+       administrator's export holds their own twins only (review 1); each of A's model calls is kept under A's name
+       in the gateway (review 2), so the erasure reaches the log and the memory store too;
+    L6 (review 1) the cascade's run list (GET /api/v1/transformation/orchestrate/runs) holds only the runs whose scope
+       the caller may reach: B's holds none of A's (scope, objective, id), A's holds A's, the administrator's holds
+       every run and the record that cannot be read, which no one else is told of."""
+    import json
+    import uuid
+    from agentic_core import retention as _rt
+    from agentic_core import route_inventory as ri
+    from agentic_core.api import digital_twin as DT
+    from agentic_core.organism.nervous import nervous
+    store = tmp_path / "w2502_twins"
+    store.mkdir()
+    monkeypatch.setattr(DT, "_TWIN_STORE", store)
+    FLOOR = "## System Boundary\nw2502 a fixed floor answer: the boundary, the components and the loops"
+
+    kept_as = []                                      # review 2: the owner each model call is kept under
+
+    async def fixed(prompt, agent="assistant", **kw):
+        kept_as.append((agent, kw.get("owner_id")))
+        return {"output": FLOOR, "served_by": "native", "is_external": False}
+    monkeypatch.setattr(DT.gateway, "query_meta", fixed)
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w2502", ("a", "b"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    H = {k: sign_in(k) for k in full}
+    can = f"w2502c{uuid.uuid4().hex[:10]}"
+    words = {"system": f"w2502 system {can}", "scenario": f"w2502 scenario {can}", "objective": f"w2502 objective {can}"}
+
+    r = client.post("/api/v1/twin/model", headers=H["a"], json={
+        "system_name": words["system"], "system_description": f"a made-up system of two ovens {can}"})
+    assert r.status_code == 200, r.text[:300]
+    made = r.json()
+    mid = made["model_id"]
+    path = DT._twin_path(mid)
+    stored = json.loads(path.read_text(encoding="utf-8"))
+    assert stored["owner_id"] == full["a"], ("the twin is not stamped with its maker", stored.get("owner_id"))
+    a_bytes = path.read_bytes()
+    none = "twin-0000000000"
+    assert not DT._twin_path(none).exists()
+
+    #  L1. ANOTHER PERSON MEETS AN UNKNOWN ID
+    def same(rb, rn, i, n):
+        return rb.status_code == rn.status_code == 404 and rb.text.replace(i, "<ID>") == rn.text.replace(n, "<ID>")
+    lb = client.get("/api/v1/twin/models", headers=H["b"])
+    assert lb.status_code == 200 and mid not in lb.text and can not in lb.text, ("L1: B's list names A's twin", lb.text[:300])
+    assert lb.json()["total"] == 0 and lb.json()["models"] == [], lb.json()
+    calls = {
+        "read": lambda i, h: client.get(f"/api/v1/twin/models/{i}", headers=h),
+        "simulate": lambda i, h: client.post("/api/v1/twin/simulate", headers=h, json={
+            "model_id": i, "scenario_name": f"w2502 B's scenario {can}", "scenario_description": "made up"}),
+        "optimise": lambda i, h: client.post("/api/v1/twin/optimise", headers=h, json={
+            "model_id": i, "optimisation_objective": f"w2502 B's objective {can}"}),
+    }
+    for name, call in calls.items():
+        rb, rn = call(mid, H["b"]), call(none, H["b"])
+        assert same(rb, rn, mid, none), ("L1: B's " + name + " of A's twin is not an unknown id's answer",
+                                         rb.status_code, rb.text[:200], rn.status_code, rn.text[:200])
+        assert rb.json() == {"detail": f"Model {mid} not found."} and can not in rb.text, rb.text[:200]
+        assert path.read_bytes() == a_bytes, ("L1: B's " + name + " changed A's twin")
+    for odd in ("../users", "twin-0000000000.json", "a/b"):
+        ro = client.post("/api/v1/twin/simulate", headers=H["b"], json={
+            "model_id": odd, "scenario_name": "x", "scenario_description": "x"})
+        assert ro.status_code == 404 and ro.json() == {"detail": f"Model {odd} not found."}, (odd, ro.text[:200])
+    #  an id that is a path names no twin, to the administrator too (a file beside the store is never read as one)
+    (tmp_path / "w2502-outside.json").write_text(json.dumps({"model_id": "w2502-outside", "system_name": "outside",
+                                                             "model_spec": "x", "simulations": []}), encoding="utf-8")
+    ro = client.post("/api/v1/twin/simulate", headers=H["adm"], json={
+        "model_id": "../w2502-outside", "scenario_name": "x", "scenario_description": "x"})
+    assert ro.status_code == 404 and ro.json() == {"detail": "Model ../w2502-outside not found."}, ro.text[:200]
+
+    #  L2. THE OWNER, THE ADMINISTRATOR, A TWIN WITH NO OWNER, SIGN-IN OFF
+    ra = client.get(f"/api/v1/twin/models/{mid}", headers=H["a"])
+    assert ra.status_code == 200 and words["system"] in ra.text, ra.text[:200]
+    sa = client.post("/api/v1/twin/simulate", headers=H["a"], json={
+        "model_id": mid, "scenario_name": words["scenario"], "scenario_description": f"a second oven {can}"})
+    oa = client.post("/api/v1/twin/optimise", headers=H["a"], json={
+        "model_id": mid, "optimisation_objective": words["objective"]})
+    assert sa.status_code == 200 and oa.status_code == 200, (sa.text[:200], oa.text[:200])
+    #  review 2: A's model calls are kept under A's name in the gateway's log and memory store, so the erasure that
+    #  removes A's twins reaches them too (the deliverables' gap, not repeated here); B's refused calls reached no model
+    mine = [a for a, o in kept_as if o == full["a"]]
+    assert sorted(mine) == ["digital_twin_modeller", "digital_twin_optimiser", "digital_twin_simulator"] and \
+        len(kept_as) == 3, ("L5: a twin's model call is not kept under its maker", kept_as)
+    after = json.loads(path.read_text(encoding="utf-8"))
+    assert after["owner_id"] == full["a"] and len(after["simulations"]) == 1, after
+    legacy = "twin-w2502legacy"
+    DT._save_twin({"model_id": legacy, "system_name": f"w2502 legacy {can}", "model_spec": "a made-up twin",
+                   "simulations": []})
+    adm_list = client.get("/api/v1/twin/models", headers=H["adm"]).json()
+    assert {mid, legacy} <= {m["model_id"] for m in adm_list["models"]}, adm_list
+    assert client.get(f"/api/v1/twin/models/{mid}", headers=H["adm"]).status_code == 200
+    assert client.get(f"/api/v1/twin/models/{legacy}", headers=H["adm"]).status_code == 200
+    for k in ("a", "b"):
+        assert same(client.get(f"/api/v1/twin/models/{legacy}", headers=H[k]),
+                    client.get(f"/api/v1/twin/models/{none}", headers=H[k]), legacy, none), ("L2: a legacy twin", k)
+        assert legacy not in client.get("/api/v1/twin/models", headers=H[k]).text, k
+    la = client.get("/api/v1/twin/models", headers=H["a"]).json()
+    assert [m["model_id"] for m in la["models"]] == [mid], la
+    assert DT._twin_path(legacy).is_file(), "L2: a legacy twin was removed"
+
+    #  L3. THE LEVEL
+    for what, body in (("made", made), ("read", ra.json()), ("list row", la["models"][0]), ("simulate", sa.json()),
+                       ("optimise", oa.json()), ("stored", after), ("stored scenario", after["simulations"][0])):
+        assert body.get("level") == "descriptive", ("L3: no level", what, json.dumps(body)[:200])
+    assert la["level"] == "descriptive" and "not an executable model" in ra.json()["level_basis"], la
+    leg = client.get(f"/api/v1/twin/models/{legacy}", headers=H["adm"]).json()       # stored before: no level kept
+    assert leg["level"] == "descriptive" and "not an executable model" in leg["level_basis"], leg
+
+    #  L4. THE SIGNALS CARRY THE TWIN'S ID, NOT THE PERSON'S WORDS
+    sig = json.dumps(nervous.recent_signals(500))
+    assert f"twin {mid}" in sig, "L4: no twin signal carries the twin's id"
+    assert can not in sig and not any(w in sig for w in words.values()), ("L4: a person's words in the signal feed",
+                                                                           [w for w in words.values() if w in sig])
+
+    #  L5. THE CENSUS, THE ERASURE, THE EXPORT, THE CASCADE'S TWIN
+    assert ri.TWIN_ROUTES == (("GET", "/api/v1/twin/models"), ("POST", "/api/v1/twin/model"),
+                              ("GET", "/api/v1/twin/models/{model_id}"), ("POST", "/api/v1/twin/simulate"),
+                              ("POST", "/api/v1/twin/optimise")), ri.TWIN_ROUTES
+    mounted = {(m, r.path) for r in client.app.routes if hasattr(r, "methods") for m in (r.methods or ())}
+    assert set(ri.TWIN_ROUTES) <= mounted, sorted(set(ri.TWIN_ROUTES) - mounted)
+    census = {(x["method"], x["path"]): x for x in ri.id_census(client.app)}
+    for k in ri.TWIN_ROUTES[2:]:
+        assert (census[k]["class"], census[k]["kind"]) == (ri.DRIVEN, "model_id"), census[k]
+    spine = (_w1972_root() / "integration_tests/test_mvp_spine.py").read_text(encoding="utf-8")
+    w1719 = spine[spine.index("def test_w1719_every_route_keyed_on_a_record_id"):]
+    w1719 = w1719[:w1719.index("\ndef ", 10)]
+    assert '"model_id": (lambda: j(client.post("/api/v1/twin/model", headers=H["a"]' in w1719, "L5: no recipe"
+    ex_a = client.get("/api/v1/twin/export", headers=H["a"])
+    ex_b = client.get("/api/v1/twin/export", headers=H["b"])
+    assert ex_a.status_code == ex_b.status_code == 200, (ex_a.text[:200], ex_b.text[:200])
+    assert [t["model_id"] for t in ex_a.json()["twins"]] == [mid] and words["system"] in ex_a.text, ex_a.text[:300]
+    assert ex_a.json()["twins"][0]["simulations"][0]["scenario_name"] == words["scenario"], ex_a.text[:300]
+    assert ex_b.json()["twins"] == [] and can not in ex_b.text and legacy not in ex_a.text, ex_b.text[:300]
+    ex_adm = client.get("/api/v1/twin/export", headers=H["adm"])         # review 1: their own, not every person's
+    assert ex_adm.status_code == 200 and ex_adm.json()["twins"] == [] and mid not in ex_adm.text and \
+        can not in ex_adm.text and legacy not in ex_adm.text, ("L5: an administrator's export", ex_adm.text[:300])
+    from agentic_core.api import transformation_orchestration as _to
+    req = type("R", (), {"scope": "vsb-w2502-entity", "domain": "enterprise"})()
+    tw = _to._generate_vsb_twin(req, {"title": "w2502"}, [], [], {}, {}, owner={"username": full["a"], "role": "user"})
+    cas = json.loads(DT._twin_path(tw["model_id"]).read_text(encoding="utf-8"))
+    assert (cas["owner_id"], cas["entity_scope"], cas["level"]) == (full["a"], "vsb-w2502-entity", "descriptive"), cas
+    rb = client.post("/api/v1/twin/model", headers=H["b"], json={"system_name": "w2502 B's", "system_description": "x"})
+    bid = rb.json()["model_id"]
+    assert "digital_twins" in _rt.ERASERS and _rt.ERASERS["digital_twins"][2](full["a"], {}) == 1
+    assert not path.exists() and DT._twin_path(bid).exists() and DT._twin_path(legacy).exists() and \
+        DT._twin_path(tw["model_id"]).exists(), "L5: the erasure took a twin it does not own, or left A's"
+    reg = {e["store"]: e for e in _rt.load_register()["stores"]}["digital_twins"]
+    assert "owner_id" in reg["holds"] and reg["erasure"]["key"] == "the account's name (owner_id)", reg
+    assert reg["export"].startswith("GET /api/v1/twin/export"), reg
+
+    #  L6 (review 1). THE CASCADE'S RUNS ARE THEIR SCOPE'S
+    runs_dir = tmp_path / "w2502_runs"
+    runs_dir.mkdir()
+    monkeypatch.setattr(_to, "_RUNS", runs_dir)
+    ea = _m31_floor_entity(f"vsb-w2502a{uuid.uuid4().hex[:8]}", "w2502 a made-up bakery", "enterprise", full["a"])["vsb_id"]
+    for tid, scope in ((f"tr-w2502-a-{can}", ea), (f"tr-w2502-p-{can}", "workstation")):
+        (runs_dir / f"{tid}.json").write_text(json.dumps({
+            "transformation_id": tid, "scope": scope, "objective": f"w2502 objective {tid}",
+            "created_at": "2026-12-04T00:00:00Z"}), encoding="utf-8")
+    (runs_dir / f"tr-w2502-unreadable-{can}.json").write_text("{", encoding="utf-8")
+    seen = {k: client.get("/api/v1/transformation/orchestrate/runs", headers=H[k]) for k in ("a", "b", "adm")}
+    assert all(r.status_code == 200 for r in seen.values()), {k: r.text[:200] for k, r in seen.items()}
+    assert [x["scope"] for x in seen["a"].json()["runs"]] == [ea] and seen["a"].json()["unreadable"] == 0, seen["a"].text
+    assert seen["b"].json() == {"runs": [], "total": 0, "unreadable": 0, "unreadable_records": []} and \
+        ea not in seen["b"].text and can not in seen["b"].text, ("L6: B's run list", seen["b"].text[:300])
+    adm_runs = seen["adm"].json()
+    assert sorted(x["scope"] for x in adm_runs["runs"]) == sorted([ea, "workstation"]) and adm_runs["unreadable"] == 1, \
+        adm_runs
+
+    #  L2 (sign-in off): the one person reaches every twin
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    assert client.get(f"/api/v1/twin/models/{bid}").status_code == 200
+    assert {bid, legacy} <= {m["model_id"] for m in client.get("/api/v1/twin/models").json()["models"]}
+
+
+def test_w1972_ci_installs_the_images_floor_with_the_dockerfiles_own_filter():
+    """F03 (W1972; MQ28, CONSOLIDATION 2 check (e)). CI installed the whole pinned list three times, torch, torchsde,
+    triton and the CUDA libraries among it, which no runner can use and the image never installs (the floor ruling of
+    2026-10-12; Dockerfile, W1128). Held: the Dockerfile's filter is read from the Dockerfile, and each of spine.yml's
+    three install steps runs that very text, then installs the floor as the image does (--no-deps); no step installs
+    the whole list; the Windows step runs in bash, so the filter runs as written; the filter leaves out the 21 GPU pins
+    and nothing else."""
+    import re
+    import yaml
+    root = _w1972_root()
+    df = (root / "Dockerfile").read_text(encoding="utf-8")
+    m = re.findall(r"RUN (grep -v -E '[^'\n]+' requirements\.txt) > requirements-floor\.txt", df)
+    assert len(m) == 1, ("the Dockerfile's filter is not there once", m)
+    filt = m[0]
+    raw = (root / ".github/workflows/spine.yml").read_text(encoding="utf-8")
+    assert raw.count(filt + " > requirements-floor.txt") == 3, ("the three steps do not run the Dockerfile's filter",
+                                                              raw.count(filt))
+    assert "-r requirements.txt" not in raw, "a step still installs the whole pinned list"
+    wf = yaml.safe_load(raw)
+    steps = {("backend", "Install dependencies (pip / requirements.txt + test deps)"): None,
+             ("backend-windows", "Install dependencies (the same list the Linux job installs)"): "bash",
+             ("browser-smoke", "Install backend dependencies"): None}
+    readers = [(j, s.get("name")) for j, job in wf["jobs"].items() for s in job["steps"]
+               if "requirements" in str(s.get("run") or "")]
+    assert sorted(readers) == sorted(steps), ("the steps that read a requirements file", readers)
+    for (job, name), shell in steps.items():
+        s = next(x for x in wf["jobs"][job]["steps"] if x.get("name") == name)
+        lines = [ln.strip() for ln in str(s["run"]).splitlines()]
+        i = lines.index(filt + " > requirements-floor.txt")
+        assert lines[i + 1] == "pip install --no-deps -r requirements-floor.txt", (job, lines)
+        assert s.get("shell") == shell, (job, s.get("shell"))
+    gpu = re.compile(re.search(r"'(\^\([^']+)'", filt).group(1))
+    pins = [ln for ln in (root / "requirements.txt").read_text(encoding="utf-8").splitlines() if "==" in ln]
+    out = sorted(ln.split("==")[0] for ln in pins if gpu.match(ln))
+    assert {"torch", "torchsde", "triton"} <= set(out) and len(out) == 21, out
+    assert all(n in ("torch", "torchsde", "triton") or n.startswith(("nvidia-", "cuda-")) for n in out), out
+
+
+def test_w1972_a_gmp_record_names_the_entity_it_concerns_and_its_cockpit_lists_the_owners_own(client, monkeypatch,
+                                                                                            tmp_path):
+    """F03 (W1972; the row W1767 found, P5.1). A GMP record named no entity, so an entity's Cockpit could not list the
+    GMP records about it. Held, with sign-in on and made-up review accounts A and B:
+    L1 A's record may name A's entity (kept on the record); naming B's entity or an id that names none is refused 404
+       with one sentence for both, and nothing is kept;
+    L2 the Domains route lists A's own GMP records naming the entity (id, kind, QA state; never a body) and says so;
+       B's record naming B's entity, a record of B's naming A's entity (planted, as a hand edit could) and A's record
+       naming nothing are not listed; GMP records are no longer said to be unlistable;
+    L3 B's Domains call on A's entity is answered as for an id that names no entity."""
+    import json
+    import uuid
+    from agentic_core.api import vsb as _vsb
+    from agentic_core.science import gmp_signoff as _g
+    _w1972_row("A GMP record names no entity it concerns")
+    tag = uuid.uuid4().hex[:6]
+    A, B = f"w1972g-a-{tag}", f"w1972g-b-{tag}"
+    sign_in = _m31_users(client, monkeypatch, tmp_path, [A, B])
+    EA = _m31_floor_entity(f"vsb-w1972ga{tag}", "w1972 bakery", "enterprise", A)["vsb_id"]
+    EB = _m31_floor_entity(f"vsb-w1972gb{tag}", "w1972 florist", "enterprise", B)["vsb_id"]
+    none = f"vsb-w1972g-none{tag}"
+    body = f"a made-up batch record {tag}"
+
+    def submit(who, rid, about):
+        return client.post("/api/v1/science/gmp/records", headers=sign_in(who), json={
+            "record_id": rid, "kind": "batch_record", "body": f"{body} {who}",
+            **({"concerns_entity": about} if about is not None else {})})
+    #  L1
+    ra = submit(A, f"BR-a1-{tag}", EA)
+    assert ra.status_code == 200 and ra.json()["record"]["concerns_entity"] == EA, ra.text[:300]
+    r_other, r_none = submit(A, f"BR-a2-{tag}", EB), submit(A, f"BR-a3-{tag}", none)
+    assert r_other.status_code == r_none.status_code == 404, (r_other.text[:200], r_none.text[:200])
+    assert r_other.text.replace(EB, "X") == r_none.text.replace(none, "X"), (r_other.text, r_none.text)
+    assert _g.lookup(f"BR-a2-{tag}", A) is None and _g.lookup(f"BR-a3-{tag}", A) is None, "a refused record was kept"
+    assert submit(A, f"BR-a4-{tag}", None).status_code == 200
+    assert submit(B, f"BR-b1-{tag}", EB).status_code == 200
+
+    def plant(recs):
+        recs[_g.record_key(f"BR-b9-{tag}", B)] = {"record_id": f"BR-b9-{tag}", "kind": "deviation", "body": "planted",
+                                                  "state": "pending_qa", "owner_id": B, "concerns_entity": EA}
+    with _g.store_lock(_g._p("records")):
+        recs = _g._load("records")
+        plant(recs)
+        _g.atomic_write_json(_g._p("records"), recs)
+    #  L2
+    r = client.get(f"/api/v1/vsb/{EA}/domains", headers=sign_in(A))
+    assert r.status_code == 200, r.text[:300]
+    got = r.json()
+    whole = json.dumps(got)
+    assert got["records"]["gmp"] == [{"record_id": f"BR-a1-{tag}", "kind": "batch_record", "state": "pending_qa",
+                                      "submitted_at": ra.json()["record"]["submitted_at"], "concerns_entity": EA}], got
+    assert got["records"]["gmp_said"] == _vsb.GMP_SAID and body not in whole and B not in whole, whole[:400]
+    assert f"BR-a4-{tag}" not in whole and f"BR-b9-{tag}" not in whole and f"BR-b1-{tag}" not in whole, whole[:400]
+    assert not any(s.startswith("GMP records are not listed") for s in got["not_listed"]), got["not_listed"]
+    assert not hasattr(_vsb, "NOT_LISTED_GMP"), "the sentence that GMP records name no entity is still there"
+    #  L3
+    assert _m31_same_as_unknown(client.get(f"/api/v1/vsb/{EA}/domains", headers=sign_in(B)),
+                                client.get(f"/api/v1/vsb/{none}/domains", headers=sign_in(B)), EA, none)
+
+
+def test_w1972_the_companions_voice_input_takes_no_arabic_and_draws_no_microphone_on_the_quran_pages():
+    """F03 (W1972; M29's microphone ruling; the row review 1 of F02 found, P5.17). The avatar's microphone, on every
+    page, took Arabic by voice and listened on the religion hub and the Quran platform's pages. Held in the code (the
+    rendered test components/avatar/AvatarWidget.voice.test.tsx drives the widget on the hook):
+    L1 the hook reads the dictation button's own functions (arabicDictation, heardArabic), no second copy;
+    L2 before anything listens or records, startRecording refuses an Arabic-script dictation language and a page where
+       the companion does not listen; both paths check the words for Arabic before anything is sent;
+    L3 the pages: the religion hub, the Quran platform's pages and the children's pages; the widget draws no microphone
+       there and says why; a voice started elsewhere is dropped on a move there."""
+    import re
+    _w1972_row("The companion's voice input (the avatar's microphone")
+    app = _w1972_root() / "apps/workstation-superapp/src"
+    hook = (app / "hooks/useAvatarSession.ts").read_text(encoding="utf-8")
+    widget = (app / "components/avatar/AvatarWidget.tsx").read_text(encoding="utf-8")
+    test = (app / "components/avatar/AvatarWidget.voice.test.tsx").read_text(encoding="utf-8")
+    assert "import { arabicDictation, heardArabic } from '../components/DictateButton';" in hook
+    assert "ARABIC_SCRIPT_LANGUAGES" not in hook and not re.search(r"\\u06|\\u{1", hook), "a second Arabic list"
+    start = hook[hook.index("const startRecording = useCallback(async () => {"):hook.index("const stopRecording")]
+    first = [start.index(s) for s in ("if (!voiceAllowedRef.current) { setNotice(VOICE_OFF_HERE); return; }",
+                                      "if (arabicDictation(voiceLang)) { setNotice(VOICE_NOT_FOR_ARABIC); return; }")]
+    for later in ("signInNow()", "new SR()", "getUserMedia", "new MediaRecorder"):
+        assert all(f < start.index(later) for f in first), ("L2: something listens before the checks", later)
+    assert start.count("heardArabic(") == 2 and start.index("heardArabic(") < start.index(
+        "sendLatest.current(text)"), "L2: a path sends before its Arabic check"
+    tr = start[start.index("axios.post('/api/v1/avatar/transcribe'"):]
+    assert tr.index("heardArabic(") < tr.index("sendLatest.current(text)"), "L2: the transcription is sent unread"
+    assert start.count("voiceAllowedRef.current") == 4, "L3: a voice started elsewhere is not dropped on a move"
+    assert tr.index("if (!voiceAllowedRef.current) return;") < tr.index("sendLatest.current(text)"), \
+        "L3 (review 1): a transcription that comes back after a move is sent"
+    path_rule = hook[hook.index("const routerPath = "):hook.index("export const voiceOffHere")]
+    assert "String.fromCharCode(parseInt(h, 16))" in path_rule and "return p.toLowerCase()" in path_rule and \
+        "routerPath(pathname)" in hook, "L3 (review 1): the path is not read as the router reads it"
+    assert "export const VOICE_OFF_PREFIXES = ['/religion', '/qep', '/children/'];" in hook
+    assert "if (voiceAllowed === false) {" in widget and 'data-testid="avatar-voice-off"' in widget
+    nomic = widget[widget.index("if (voiceAllowed === false) {"):widget.index("  return (\n    <div", widget.index(
+        "if (voiceAllowed === false) {") + 40)]
+    assert "<button" not in nomic and "toggleRecording" not in nomic and "<Mic" not in nomic, nomic
+    for case in ("draws no microphone on the religion hub", "does not listen, nor record",
+                 "never sends a transcript holding Arabic script", "never sends a transcription holding Arabic",
+                 "stops when the person moves onto a Quran page",
+                 "transcription comes back after a move onto a Quran page is not sent", "'/Religion', '/%72eligion'"):
+        assert case in test, case
+
+
+def test_w1972_w738s_public_rule_reads_arabic_written_as_an_escape(client, monkeypatch):
+    """F03 (W1972; W1956 review 1's note 4: a found row, religious). W738's public rule (composed_text) read a model's
+    JSON \\uXXXX escapes and HTML numeric references as the characters they are written with, and the v310 business
+    plan, the career classifier and the synthesis decks parse that JSON after the rule: an escaped run reached an
+    ordinary person's page as Arabic unchecked. Held:
+    L1 the rule: a run written as JSON escapes (a surrogate pair's form too, for no Arabic it is not), as HTML
+       references (hex and decimal, with or without the semicolon) is withheld with the rule's mark and counted; the
+       text parses as JSON still and holds no Arabic once parsed or unescaped; every other escape is left as written;
+       an Arabic-script request labels escaped Arabic as it labels Arabic letters;
+    L2 a census caller driven: the career classifier, as an ordinary person with sign-in off, its model answering JSON
+       with an escaped run: the answer, read whole, holds no Arabic and the mark is there."""
+    import html
+    import json
+    from agentic_core.religious_domain import composed_text as ct
+    _w1972_row("W738's public Arabic rule reads only literal characters")
+    letters = "".join(chr(c) for c in (0x627, 0x644, 0x628))
+    esc = "".join(f"\\u{ord(c):04x}" for c in letters)
+    ESC = "".join(f"\\u{ord(c):04X}" for c in letters)
+    dec = "".join(f"&#{ord(c)};" for c in letters)
+    hexr = "".join(f"&#x{ord(c):x}" for c in letters)
+    has = lambda t: bool(ct.ARABIC_SCRIPT_RE.search(t))   # noqa: E731
+    for name, written in (("json", esc), ("JSON upper", ESC), ("html decimal", dec), ("html hex, no semicolon", hexr)):
+        doc = json.dumps({"title": "a plan", "body": "x"}).replace('"x"', f'"before {written} after \\u00e9"')
+        out, rec = ct.withhold_arabic(doc)
+        assert rec["arabic_passages_withheld"] == 1 and ct.WITHHELD_MARK in out, (name, out[:200], rec)
+        parsed = json.loads(out)
+        assert not has(json.dumps(parsed, ensure_ascii=False)) and not has(html.unescape(out)), (name, out[:200])
+        assert parsed["body"].endswith("after " + chr(0xe9)), (name, parsed)
+        out2, rec2 = ct.apply_arabic_rule(doc, "en")
+        assert out2 == out and rec2["arabic_passages_withheld"] == 1, name
+        lab, lrec = ct.apply_arabic_rule(doc, "ur")
+        assert lrec["labelled"] is True and lab == doc + "\n\n" + ct.AI_ARABIC_LABEL, (name, lrec)
+    for page in (f"<p>{dec}</p>", f"<p>{hexr}</p>"):                    # HTML references with no backslash about
+        out, rec = ct.withhold_arabic(page)
+        assert rec["arabic_passages_withheld"] == 1 and not has(html.unescape(out)), (page, out)
+    plain = 'a "quote" \\u00e9 \\u200b &#233; &amp; \\n'
+    assert ct.withhold_arabic(plain) == (plain, ct.withheld_record(0)), "an escape that is not Arabic was changed"
+
+    import importlib
+    _orc = importlib.import_module("agentic_core.ai.native.orchestrator")
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    reply = json.dumps({"category": "cv_history", "confidence": 0.9, "reasoning": "x"}).replace(
+        '"x"', f'"a made-up reason {esc}"')
+    monkeypatch.setattr(_orc.native_engine, "generate", lambda prompt, agent, **kw: reply)
+    r = client.post("/api/v1/career/uploads/auto", files={"file": ("w1972.txt", b"a made-up cv line", "text/plain")})
+    assert r.status_code == 200, r.text[:300]
+    text = r.text
+    assert not has(text) and not has(json.dumps(r.json(), ensure_ascii=False)) and not has(html.unescape(text)), text[:400]
+    assert esc not in text and ct.WITHHELD_MARK in r.json()["classification"]["reasoning"], r.json()["classification"]
+
+
+def test_w1972_the_local_models_up_check_waits_for_a_slow_list_and_asks_again_before_a_case_falls_to_the_floor(
+        monkeypatch):
+    """F03 (W1972; found on the Owner's machine, 4 Dec 2026, registered by title). The local runtime's up-check read
+    /api/tags with a one-second timeout and cached the answer 30 s; on a CPU-only machine, right after a long generation,
+    the list took 1.7-3.1 s, so the model read as down for 30 s and cases fell to the floor (the Care calibration run was
+    refused three times). Held against a made-up stand-in runtime on this machine (no model of anyone's):
+    L1 the up-check's timeout is one named constant, five seconds, on both reads of the list; none is one second;
+    L2 a list that takes two seconds after a generation still reads as up, and every case of a set is served by the
+       local model, though the cache said down before the first;
+    L3 a runtime that is truly down: the case falls to the floor, answered exactly as when the up-check says down
+       (output, server, disclosures), and nothing reads it as up;
+    L4 an up-check a caller replaced is not second-guessed (its down stands);
+    L5 (review 1) a read of the list that ran out of time is not read again by the re-check before the cache's time is
+       up (each such read holds its caller for the whole timeout);
+    L6 (review 2) one registry.select reads the list once, whether it answers or runs out of time: the up-check and
+       the model list each read it, and an up reading emptied the list's cache, so a select read it three times on the
+       caller's thread (the event loop, from a route: 9.4 s held for a list that answers in 3 s)."""
+    import asyncio
+    import http.server
+    import importlib
+    import json
+    import re
+    import threading
+    import time
+    from agentic_core.ai.native import model_resource as _mr
+    _o = importlib.import_module("agentic_core.ai.native.orchestrator")
+    from agentic_core.organism import self_healing as _shm
+    _w1972_row("The local model's up-check reads a slow model list as down")
+    src = (_w1972_root() / "agentic_core/ai/native/model_resource.py").read_text(encoding="utf-8")
+    #  L1
+    assert _mr.UP_CHECK_TIMEOUT_S == 5.0 and src.count("/api/tags\", timeout=UP_CHECK_TIMEOUT_S)") == 1, "L1"
+    assert not re.search(r"/api/tags\", timeout=1(\.0)?\)", src), "L1: a one-second read of the list is left"
+
+    state = {"slow": False, "tags": 0, "generated": 0}
+
+    class Runtime(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def _send(self, body: bytes):
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            state["tags"] += 1
+            if state.get("hang"):
+                time.sleep(1.0)                     # review 1: a runtime that does not answer in time
+            if state["slow"]:
+                time.sleep(2.0)                     # as measured on the Owner's machine after a long generation
+            self._send(json.dumps({"models": [{"name": "w1972-made-up:latest", "digest": "w1972"}]}).encode())
+
+        def do_POST(self):
+            self.rfile.read(int(self.headers.get("Content-Length") or 0))
+            state["generated"] += 1
+            state["slow"] = True
+            self._send((json.dumps({"response": "w1972 a made-up local answer", "done": False}) + "\n" +
+                        json.dumps({"response": "", "done": True, "eval_count": 5, "prompt_eval_count": 7}) + "\n"
+                        ).encode())
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Runtime)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    port = srv.server_address[1]
+    monkeypatch.setenv("AI_DISABLE_LOCAL", "")
+    monkeypatch.delenv("AI_ALLOW_EXTERNAL", raising=False)
+    monkeypatch.setenv("OLLAMA_URL", f"http://127.0.0.1:{port}/api/generate")
+    monkeypatch.setattr(_o, "_breaker_open", lambda name: False)
+    monkeypatch.setattr(_shm.self_healer, "is_open", lambda *a, **k: False)
+    monkeypatch.setattr(_shm.self_healer, "record_failure", lambda *a, **k: None)
+    monkeypatch.setattr(_shm.self_healer, "record_success", lambda *a, **k: None)
+    for k, v in (("at", 0.0), ("up", False), ("waited", False)):
+        monkeypatch.setitem(_mr._OLLAMA_CACHE, k, v)
+    for k, v in (("at", 0.0), ("models", []), ("digests", {}), ("capabilities", {})):
+        monkeypatch.setitem(_mr._MODELS_CACHE, k, v)
+    loop = _ensure_loop()
+    try:
+        #  L2. A SLOW LIST AFTER A GENERATION IS STILL A RUNTIME THAT ANSWERS
+        state["slow"] = True
+        t0 = time.monotonic()
+        assert _mr.ollama_up() is True and time.monotonic() - t0 >= 1.9, "L2: a two-second list read as down"
+        served = []
+        for i in range(4):
+            #  the cache says down, as it did on the Owner's machine for 30 s after one slow read
+            monkeypatch.setitem(_mr._OLLAMA_CACHE, "at", time.monotonic() - 5.0)
+            monkeypatch.setitem(_mr._OLLAMA_CACHE, "up", False)
+            r = loop.run_until_complete(_o.orchestrator.complete(f"w1972 a made-up case {i}", agent="w1972_case"))
+            served.append(str(r.get("served_by")))
+            assert "w1972 a made-up local answer" in r["output"], (i, r.get("served_by"), r["output"][:200])
+        assert all(s.startswith("ollama") for s in served) and state["generated"] == 4, (served, state)
+        assert _mr._OLLAMA_CACHE["up"] is True
+        #  L4. A REPLACED UP-CHECK STANDS: with the runtime answering, a caller's own "down" is not asked again
+        monkeypatch.setattr(_mr, "ollama_up", lambda: False)
+        monkeypatch.setitem(_mr._OLLAMA_CACHE, "at", time.monotonic() - 5.0)
+        monkeypatch.setitem(_mr._OLLAMA_CACHE, "up", False)
+        tags = state["tags"]
+        assert _mr.ollama_recheck() is False and state["tags"] == tags, "L4: a replaced up-check was second-guessed"
+        r = loop.run_until_complete(_o.orchestrator.complete("w1972 a made-up case, replaced", agent="w1972_case"))
+        assert r["served_by"] == "native" and state["generated"] == 4, (r.get("served_by"), state)
+        monkeypatch.setattr(_mr, "ollama_up", _mr._OWN_UP)
+        #  L5 (review 1). A READ THAT RAN OUT OF TIME IS NOT READ AGAIN AT ONCE: each such read holds its caller for the
+        #  whole timeout (on the event loop, from a route), and it is stamped when it starts, so nothing else spaced them
+        monkeypatch.setattr(_mr, "UP_CHECK_TIMEOUT_S", 0.3)
+        state["hang"] = True
+        for k, v in (("at", 0.0), ("up", False), ("waited", False)):
+            monkeypatch.setitem(_mr._OLLAMA_CACHE, k, v)
+        assert _mr.ollama_up() is False and _mr._OLLAMA_CACHE.get("waited") is True, _mr._OLLAMA_CACHE
+        tags = state["tags"]
+        monkeypatch.setitem(_mr._OLLAMA_CACHE, "at", time.monotonic() - 5.0)
+        assert [_mr.ollama_recheck() for _ in range(3)] == [False] * 3 and state["tags"] == tags, \
+            ("L5: a read that ran out of time was read again at once", state["tags"] - tags)
+        state["hang"] = False
+        monkeypatch.setattr(_mr, "UP_CHECK_TIMEOUT_S", 5.0)
+        #  L6 (review 2). ONE READ OF THE LIST PER SELECT, both caches empty: a runtime that answers, one that hangs
+        state["slow"] = False
+        for hang in (False, True):
+            state["hang"] = hang
+            monkeypatch.setattr(_mr, "UP_CHECK_TIMEOUT_S", 0.3 if hang else 5.0)
+            for k, v in (("at", 0.0), ("up", False), ("waited", False)):
+                monkeypatch.setitem(_mr._OLLAMA_CACHE, k, v)
+            monkeypatch.setitem(_mr._MODELS_CACHE, "at", 0.0)
+            tags = state["tags"]
+            order = _mr.registry.select()
+            assert state["tags"] - tags == 1, ("L6: one select read the list more than once", hang, state["tags"] - tags)
+            assert ("ollama" in order) is (not hang) and _mr._OLLAMA_CACHE["up"] is (not hang), (hang, order)
+            assert _mr.local_models() == ([] if hang else ["w1972-made-up"]) and state["tags"] - tags == 1, hang
+            #  the up-check first, then the list: still one read
+            for k, v in (("at", 0.0), ("up", False), ("waited", False)):
+                monkeypatch.setitem(_mr._OLLAMA_CACHE, k, v)
+            monkeypatch.setitem(_mr._MODELS_CACHE, "at", 0.0)
+            tags = state["tags"]
+            assert _mr.ollama_up() is (not hang) and _mr.local_models() == ([] if hang else ["w1972-made-up"]), hang
+            assert state["tags"] - tags == 1, ("L6: the up-check and the list read it twice", hang, state["tags"] - tags)
+        state["hang"] = False
+        monkeypatch.setattr(_mr, "UP_CHECK_TIMEOUT_S", 5.0)
+    finally:
+        srv.shutdown()
+        srv.server_close()
+    #  L3. TRULY DOWN: THE FLOOR, AS BEFORE
+    monkeypatch.setitem(_mr._OLLAMA_CACHE, "at", time.monotonic() - 5.0)
+    monkeypatch.setitem(_mr._OLLAMA_CACHE, "up", False)
+    monkeypatch.setitem(_mr._OLLAMA_CACHE, "waited", False)
+    down = loop.run_until_complete(_o.orchestrator.complete("w1972 a made-up case down", agent="w1972_case"))
+    assert down["served_by"] == "native" and _mr._OLLAMA_CACHE["up"] is False, down.get("served_by")
+    monkeypatch.setattr(_mr, "ollama_up", lambda: False)
+    said = loop.run_until_complete(_o.orchestrator.complete("w1972 a made-up case down", agent="w1972_case"))
+    keep = ("output", "served_by", "is_external", "model_tokens", "model_tokens_basis", "arabic")
+    assert {k: down.get(k) for k in keep} == {k: said.get(k) for k in keep}, "L3: the floor's answer changed"
+    assert "ollama" not in json.dumps(down.get("resources_tried") or [], default=str), down.get("resources_tried")

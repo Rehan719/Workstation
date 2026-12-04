@@ -57,10 +57,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      #  F03 (W1972, MQ28; CONSOLIDATION 2, check (e)) - THE IMAGE'S FLOOR. CI installed the whole pinned list, torch,
+      #  torchsde, triton and the CUDA libraries among it, which no runner can use and the image never ships (the floor
+      #  ruling of 2026-10-12; Dockerfile, W1128). Each of the three install steps takes the Dockerfile's own filter, word
+      #  for word (test_w1972_ holds the two the same text), and installs the floor as the image does: --no-deps, since
+      #  requirements.txt pins the whole resolved set and camel-tools names torch as a dependency.
       - name: Install dependencies (pip / requirements.txt + test deps)
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          grep -v -E '^(torch|torchsde|triton|nvidia-[a-z0-9-]+|cuda-[a-z0-9-]+)==' requirements.txt > requirements-floor.txt
+          pip install --no-deps -r requirements-floor.txt
           pip install pytest          # dev/test-only dependency (not in the runtime requirements Render installs)
           # W622 (FU-416, Owner-approved 2026-10-07) — the suite ran SERIALLY on CI (48.8 min measured in W589 against
           # ~13 locally at -n 4) because xdist was never installed. Pinned to the version every local round runs.
@@ -122,10 +128,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      #  F03 (W1972) - the image's floor, as the Linux job installs it; in bash, so the Dockerfile's filter runs as written
       - name: Install dependencies (the same list the Linux job installs)
+        shell: bash
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          grep -v -E '^(torch|torchsde|triton|nvidia-[a-z0-9-]+|cuda-[a-z0-9-]+)==' requirements.txt > requirements-floor.txt
+          pip install --no-deps -r requirements-floor.txt
           pip install pytest
           pip install pytest-xdist==3.8.0
       - name: Boot check
@@ -194,10 +203,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      #  F03 (W1972) - the image's floor, as the backend job installs it
       - name: Install backend dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          grep -v -E '^(torch|torchsde|triton|nvidia-[a-z0-9-]+|cuda-[a-z0-9-]+)==' requirements.txt > requirements-floor.txt
+          pip install --no-deps -r requirements-floor.txt
       - name: Install workspace dependencies
         run: npm install
       - name: Build the frontend (the backend serves this dist)

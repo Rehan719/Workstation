@@ -304,6 +304,7 @@ class GmpRecordRequest(BaseModel):
     record_id: str
     kind: str = "batch_record"
     body: str
+    concerns_entity: str | None = None   # F03 (W1972) - one of the maker's own entities, as agreements and assets
 
 
 class GmpSignRequest(BaseModel):
@@ -360,7 +361,11 @@ async def gmp_submit(req: GmpRecordRequest, user: dict | None = Depends(get_curr
     """W1713 (FU-1969) - the record is its maker's: kept under the signed-in person (with sign-in on)."""
     from agentic_core.science import gmp_signoff
     _owner1713, _admin1713 = _gmp_whose(user if isinstance(user, dict) else None)
-    res = gmp_signoff.submit(req.record_id, req.kind, req.body, owner_id=_owner1713)
+    #  F03 (W1972; the row W1767 found) - what the record concerns: one of the maker's own entities, read for them
+    #  before anything is kept (another person's entity and an id that names none: refused 404 with one sentence)
+    from agentic_core.api.agreements import concerns_entity as _concerns1972
+    _about1972 = _concerns1972(req.concerns_entity, user if isinstance(user, dict) else None)
+    res = gmp_signoff.submit(req.record_id, req.kind, req.body, owner_id=_owner1713, concerns_entity=_about1972)
     if not res["ok"]:
         raise HTTPException(status_code=422, detail=res)
     return res

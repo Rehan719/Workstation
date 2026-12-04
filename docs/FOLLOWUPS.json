@@ -34769,8 +34769,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1972",
       "note": "",
       "slot_source": "P5.1 (one tenant, concept to commercial output): the entity's records reached from its Cockpit",
       "tier": 3,
@@ -34779,7 +34779,11 @@
         "file": "agentic_core/science/gmp_signoff.py",
         "by": "W1767",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A GMP record names no entity it concerns, so an entity's Cockpit cannot list the GMP records about it\". Built in W1972 (found-row round F03, 2026-12-04), as the row's ACCEPT asks: POST /api/v1/science/gmp/records takes concerns_entity, one of the maker's own entities, read for them by agreements.concerns_entity before anything is kept (another person's entity and an id that names none are refused 404 with one sentence for both), and kept on the record (science/gmp_signoff.py). GET /api/v1/vsb/{id}/domains lists the caller's own GMP records naming the entity (gmp_signoff.concerning: id, kind, QA state, when submitted; never a body) with GMP_SAID, and no longer says GMP records are unlistable; with sign-in off the records kept without an owner (the one person's) are listed. The Cockpit's Domains tab draws them (components/CockpitDomains.tsx; rendered test CockpitDomains.gmp.test.tsx); the fixture carries the route's new words. Held by test_w1972_a_gmp_record_names_the_entity_it_concerns_and_its_cockpit_lists_the_owners_own (a second person's record, a planted record of theirs naming the first person's entity, and a record naming nothing, none listed).",
+      "closed_on": "2026-12-04"
     },
     {
       "id": "FU-2161",
@@ -34995,8 +34999,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1972",
       "note": "",
       "slot_source": "the Quran platform's item (P5.17): M29's microphone ruling, found in review 1 of found-row round F02 (W1971)",
       "tier": 3,
@@ -35005,7 +35009,11 @@
         "file": "apps/workstation-superapp/src/hooks/useAvatarSession.ts",
         "by": "W1971",
         "on": "2026-12-04"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The companion's voice input (the avatar's microphone, drawn on every page, the religion hub and the Quran platform's pages included) takes Arabic by voice\". Built in W1972 (found-row round F03, 2026-12-04), under M29's microphone ruling: hooks/useAvatarSession.ts's startRecording, before anything listens or records, does not listen while the dictation language is Arabic or another written in Arabic script (DictateButton's arabicDictation, read, not copied), and on the religion hub, the Quran platform's pages and the children's pages (VOICE_OFF_PREFIXES) it does not listen at all: no on-device speech engine is known to this app, so none serves there. A transcript holding Arabic script (DictateButton's heardArabic) is never sent, from the browser's recogniser or after the recorder's transcription; a voice started on another page is stopped on a move onto one of those pages and nothing heard is sent, a transcription that comes back after the move included (review 1); the pages are read as the router reads a path, without regard to case and with its escapes read (review 1: '/Religion' drew the hub with its microphone). components/avatar/AvatarWidget.tsx draws no microphone on those pages (the figure, and the reason said). The cockpit's own chat recogniser (fixed to British English) is unchanged. Rendered test components/avatar/AvatarWidget.voice.test.tsx (the widget on the real hook). Held by test_w1972_the_companions_voice_input_takes_no_arabic_and_draws_no_microphone_on_the_quran_pages.",
+      "closed_on": "2026-12-04"
     },
     {
       "id": "FU-2171",
@@ -35162,6 +35170,207 @@
       "because_means": "the work this row asked for was done in this round, not found already done",
       "close_note": "Its title: \"The record of completion has no route a learner can reach on a recorded course completion\". Built in W1906 (vision round, P6.3 clauses 2, 3, 5 and 7; 2026-12-04; the brief W1906). POST /api/v1/qep/player/{qep_lesson_id}/completion keeps the fact that the learner finished a lesson's activity on the version played (after the opt-in; qep_lesson_completions/<key>.json, religious_domain/authored_lessons/completion.py), and POST /api/v1/qep/courses/{course_id}/completion-record reaches agentic_core/reactor/religion/qep_flagship.py certifications(), which now reads progress from the completion store alone and keeps the record there: refused (404) without the learner's completion of every lesson of the course; once made, is_credential false, \"a RECORD OF COMPLETION, not a credential\", and the approved versions completed, each on a version of the course's own track; its id is a record's (ROC-), and asked again it answers the record kept (review 1) (course_id DRIVEN in the id census: a second person's token reaches no record of another's). The export carries the completions and records; the learner's own delete and the account erasure remove them. Held from the public under the tracks' hold (docs/HOLDS_REGISTER.json, found by its what), ON for the Owner's review accounts only, never for a child's account; drafts banded in a reviewer view under H09; held by test_w1906_tracks_open_only_on_rows_and_a_rostered_reviewer_and_completion_is_never_a_credential.",
       "closed_on": "2026-12-04"
+    },
+    {
+      "id": "FU-2178",
+      "title": "The digital twin store has no owner: any signed-in person lists, reads and runs another's twins",
+      "why": "Found by W2502's check (P12.3), CONSOLIDATION 2 check (b), 2026-12-04. The twin router is mounted for every signed-in account (agentic_core/app_mvp.py, dependencies get_current_user only) and a twin had no owner: GET /api/v1/twin/models listed every stored twin's id, system name, domain and type; GET /models/{id} returned any twin whole, the person's system description and the model's text among it; POST /simulate and /optimise loaded any id, and /simulate wrote the scenario back into that twin. Reproduction: with sign-in on, A makes a twin; B's list names it, B reads it whole, and B's scenario is written into it. ACCEPT: each route takes the user; a twin is stamped with its maker; the list holds only the twins the caller may reach; a read, a scenario and an optimisation of another's twin answer 404 with the body of an unknown id (never 403); a twin with no owner is the administrator's only and kept; the isolation census drives the routes as a second person.",
+      "source": "W2502's brief (P12.3), moved to F03 by CONSOLIDATION 2 (4 Dec 2026, check (b)); built in W1972",
+      "found": "2026-12-04",
+      "files": [
+        "agentic_core/api/digital_twin.py",
+        "agentic_core/app_mvp.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "done",
+      "closed_by": "W1972",
+      "note": "",
+      "slot_source": "P4.1: isolation between accounts (W324's rule), found by the lab's check and built in F03",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The digital twin store has no owner: any signed-in person lists, reads and runs another's twins\". Built in W1972 (found-row round F03, 2026-12-04; W2502's brief): agentic_core/api/digital_twin.py's five routes take the signed-in person; a twin made is stamped owner_id (request_owner_id); the list holds only the twins the caller may reach (user_can_access); a read, a scenario and an optimisation of a twin the caller may not reach, or of an id of any other shape than a plain name, answer 404 \"Model {id} not found.\" exactly as an unknown id (W324's rule: never 403), and nothing is written into it; a twin with no owner is the administrator's only under sign-in and is kept; sign-in off is unguarded. The transformation cascade's structural twin is stamped with who ran it and the entity it was written for. Every answer and stored twin says its level (\"descriptive\"). The erasure removes the person's own twins (retention.ERASERS \"digital_twins\"; the cascade's entity twin is kept with the entity's records), GET /api/v1/twin/export gives them whole (an administrator's export too holds only their own twins: review 1), and the retention register's entry says so. Each of a twin's model calls is kept under its maker's name in the gateway's log and memory store, so the erasure reaches them too (review 2). The isolation census (route_inventory.TWIN_ROUTES) names the five routes; the three keyed on an id are DRIVEN by test_w1719_'s model_id recipe. Held by test_w2502_a_twin_is_its_owners_and_another_person_meets_the_same_404_as_an_unknown_id and test_w1719_.",
+      "closed_on": "2026-12-04"
+    },
+    {
+      "id": "FU-2179",
+      "title": "Twin calls put the person's system and scenario words into the organism's signal feed",
+      "why": "Found by W2502's check (P12.3), 2026-12-04. Every twin call fired a nervous signal (and a recorded operation) whose payload was the person's system name, scenario name or optimisation objective (agentic_core/api/digital_twin.py). The feed is administrator-only and in memory (W505), so this is minimisation, not a leak. ACCEPT: each payload carries the twin's id, never the person's words.",
+      "source": "W2502's brief (P12.3), moved to F03 by CONSOLIDATION 2; built in W1972",
+      "found": "2026-12-04",
+      "files": [
+        "agentic_core/api/digital_twin.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "done",
+      "closed_by": "W1972",
+      "note": "",
+      "slot_source": "P4.1: data minimisation, the twin store's row (W2502's brief)",
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Twin calls put the person's system and scenario words into the organism's signal feed\". Built in W1972 (found-row round F03, 2026-12-04): each twin call's signal and recorded operation carries \"twin <id>\" (the id is made before the model is asked, so the first signal carries it too); the person's words stay in their own twin. Held by test_w2502_a_twin_is_its_owners_and_another_person_meets_the_same_404_as_an_unknown_id (L4: the feed after the calls holds the id and none of the person's words).",
+      "closed_on": "2026-12-04"
+    },
+    {
+      "id": "FU-2180",
+      "title": "W738's public Arabic rule reads only literal characters: Arabic a model writes as JSON or HTML escapes reaches an ordinary person's page unchecked",
+      "why": "Found in review 1 of W1956 (2026-12-04, note 4) and recorded for F03 in the arising list. W738's public rule (religious_domain/composed_text.py) read only literal characters, and three census callers parse a model's JSON after it (api/v310/business.py's plan, api/career.py's classifier, synthesis/api.py's decks): a run of Arabic written as JSON \\uXXXX escapes or HTML numeric references passed the rule and reached an ordinary person's page as Arabic (driven in that review: an ordinary account's plan carried it). W1956's gate reads escapes (quran_arabic_gate.unescaped/readable), but only where its hold opens. ACCEPT: W738's rule reads an escape that stands for Arabic as the character it is, so the run is withheld (or labelled, for an Arabic-script request); a guard drives one caller with an escaped run.",
+      "source": "W1956 review 1 (note 4, for F03); built in W1972 (found-row round F03)",
+      "found": "2026-12-04",
+      "files": [
+        "agentic_core/religious_domain/composed_text.py",
+        "agentic_core/ai/quran_arabic_gate.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P2.41",
+      "status": "done",
+      "closed_by": "W1972",
+      "note": "",
+      "slot_source": "P2.41: W738's faith-content rule on every door (the row W738 closed), found by W1956's review 1",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"W738's public Arabic rule reads only literal characters: Arabic a model writes as JSON or HTML escapes reaches an ordinary person's page unchecked\". Built in W1972 (found-row round F03, 2026-12-04): composed_text.withhold_arabic first reads each escape that stands for a character of W738's own pattern (quran_arabic_gate.arabic_escapes_read: JSON \\uXXXX and surrogate pairs, HTML hex and decimal references with or without the semicolon) as that character, so the run is withheld with the rule's mark; every other escape is left exactly as written, so the text still parses. apply_arabic_rule labels escaped Arabic for an Arabic-script request as it labels Arabic letters. Every caller of the rule takes it (the three census callers among them). The rule's blocks are unchanged (Extended-B and the astral blocks stay with the next religious round, as the arising note says). Held by test_w1972_w738s_public_rule_reads_arabic_written_as_an_escape (the career classifier driven with an escaped run, its answer read whole).",
+      "closed_on": "2026-12-04"
+    },
+    {
+      "id": "FU-2181",
+      "title": "The local model's up-check reads a slow model list as down: right after a long generation the model reads as down for 30 seconds and cases fall to the floor",
+      "why": "Found on the Owner's machine on 2026-12-04. The local runtime's up-check (agentic_core/ai/native/model_resource.py, ollama_up and local_models) read /api/tags with a one-second timeout and cached the answer 30 seconds. On a CPU-only machine, right after a long generation, /api/tags answered in 1.7 to 3.1 seconds, so the model read as down for the next 30 seconds and cases fell to the floor: the Care calibration run was refused three times (\"no model served N of the set's cases\"). ACCEPT: a longer up-check timeout, one named constant; before a case falls to the floor because the cached state says down, one fresh re-check; the floor's refusal and every disclosure unchanged; never up when it is not; a guard with a stand-in runtime whose list answers in two seconds after a generation, and one truly down.",
+      "source": "the Owner's machine, 4 Dec 2026 (the Care calibration run), sent to F03 by the coordinator; built in W1972",
+      "found": "2026-12-04",
+      "files": [
+        "agentic_core/ai/native/model_resource.py",
+        "agentic_core/ai/gateway.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P3.32",
+      "status": "done",
+      "closed_by": "W1972",
+      "note": "",
+      "slot_source": "P3.32: the local model serves what it can (model_resource.py's rows), found on the Owner's machine",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The local model's up-check reads a slow model list as down: right after a long generation the model reads as down for 30 seconds and cases fall to the floor\". Built in W1972 (found-row round F03, 2026-12-04): model_resource.UP_CHECK_TIMEOUT_S (5 s) bounds both reads of the model list; registry.select and the gateway's stream ask ollama_recheck() before a call is left to the floor, which reads the list once more, fresh, only when the down state is the cache's (at least RECHECK_AFTER_S old) and the up-check is the module's own; a fresh up re-reads the model list. A runtime that is down stays down and the floor answers as before, word for word. Held by test_w1972_the_local_models_up_check_waits_for_a_slow_list_and_asks_again_before_a_case_falls_to_the_floor (a stand-in runtime whose list takes two seconds after each generation: four cases served by the local model from a cached down state; truly down: the floor's answer unchanged). Review 1: a read that ran out of time is not read again by the re-check before the cache's own 30 seconds are up (each such read holds its caller for the whole timeout, on the event loop from a route; it is stamped when it starts, so nothing else spaced them), held by the same guard's L5. Review 2: one read of the list writes both caches (the up-check's and the model list's), so a select reads it once, not three times (held by L6); the read still runs on the caller's thread, the event loop from a route, which a row found by review 2 leaves open.",
+      "closed_on": "2026-12-04"
+    },
+    {
+      "id": "FU-2182",
+      "title": "The transformation cascade's run list names every person's runs: any signed-in person reads another's entity id, objective and run times",
+      "why": "Found in review 1 of W1972 (2026-12-04). GET /api/v1/transformation/orchestrate/runs took no person (agentic_core/api/transformation_orchestration.py, orchestrate_runs; the router is mounted for every signed-in account): with sign-in on it listed the fifty newest runs of every person, each with its scope (another person's entity id), its objective (their words) and when it ran, though the run itself is held to its scope's owner (W1075). Reproduction: with sign-in on, A runs the cascade on A's entity; B's run list names A's entity and objective. ACCEPT: a run is listed only to a caller who may reach its scope (business_plan.caller_may_reach); a record that cannot be read is named only to whoever reaches every scope.",
+      "source": "review 1 of W1972 (found-row round F03), 2026-12-04; built in W1972",
+      "found": "2026-12-04",
+      "files": [
+        "agentic_core/api/transformation_orchestration.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "done",
+      "closed_by": "W1972",
+      "note": "",
+      "slot_source": "P4.1: isolation between accounts (W324's rule), found by review 1 of F03",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The transformation cascade's run list names every person's runs: any signed-in person reads another's entity id, objective and run times\". Built in W1972 (found-row round F03, 2026-12-04, review 1): orchestrate_runs takes the signed-in person and lists a run only when the caller may reach its scope (business_plan.caller_may_reach, the rule W1075 holds the run itself to; each scope read once per call), the fifty newest of those; a record that cannot be read names no scope, so it is said only to an administrator (sign-in off: the one person). Held by test_w2502_a_twin_is_its_owners_and_another_person_meets_the_same_404_as_an_unknown_id (L6: B's list is empty and names none of A's run, A's holds A's, the administrator's holds every run and the unreadable record).",
+      "closed_on": "2026-12-04"
+    },
+    {
+      "id": "FU-2183",
+      "title": "The forge's run list names every person's runs: any signed-in person reads another's run names, pipelines and usage areas, and reruns another's run by its id",
+      "why": "Found in review 2 of W1972 (2026-12-04), sweeping agentic_core/api for list routes that take no person. GET /api/v1/forge/runs (agentic_core/api/forge.py, forge_runs; the router is mounted for every signed-in account) lists the fifty newest runs of the forge store (forge_runs.json) with each run's id, name (by default the first fifty characters of its objective), pipeline, usage area and time. The store keeps no owner, so with sign-in on a second person lists the first person's runs, and POST /api/v1/forge/runs/{run_id}/rerun runs any of them again under its original objective and answers the new run whole, the objective (the person's words) among it. No erasure reaches the store (agentic_core/retention.py names none). Reproduction: with sign-in on, A runs the forge; B's run list names A's run, and B's rerun of its id answers A's objective. ACCEPT: a run is stamped with its maker; the list and the rerun reach only the caller's own runs (another's id answered 404 as an unknown one, never 403; unowned legacy runs the administrator's only; sign-in off unguarded); the erasure removes a person's runs; a guard drives B against A's run.",
+      "source": "review 2 of W1972 (found-row round F03), 2026-12-04",
+      "found": "2026-12-04",
+      "files": [
+        "agentic_core/api/forge.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1: isolation between accounts (W324's rule), found by review 2 of F03"
+    },
+    {
+      "id": "FU-2184",
+      "title": "The portfolio forecast is composed from every person's project titles and kept once for everyone: any signed-in person reads a forecast written about another's projects",
+      "why": "Found in review 2 of W1972 (2026-12-04). POST /api/v1/intelligence/forecasts (agentic_core/api/products.py, compose_intelligence_forecast) reads every person's projects (projects.api._all_projects, no owner filter) and puts the first five titles and stages into the model's prompt; the forecast is kept once (forecasts_cache.json), and GET /api/v1/intelligence/forecasts answers it to every signed-in account. With sign-in on, a person reads a forecast written from another person's project titles, and the forecast another composed replaces their own. Reproduction: with sign-in on, A makes a project; B composes the forecast (A's title is in its prompt); A's GET reads the forecast B composed. ACCEPT: the forecast reads only the caller's own projects (user_can_access, as GET /api/v1/projects lists them) and a kept forecast is its composer's; a guard drives a second person.",
+      "source": "review 2 of W1972 (found-row round F03), 2026-12-04",
+      "found": "2026-12-04",
+      "files": [
+        "agentic_core/api/products.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1: isolation between accounts, found by review 2 of F03"
+    },
+    {
+      "id": "FU-2185",
+      "title": "Four platform readings count or name every person's records to any signed-in account: realm discovery, the portfolio insights, the vitals and the evolution proposals",
+      "why": "Found in review 2 of W1972 (2026-12-04). GET /api/realms/v2/discover (agentic_core/api/v290/realms.py) lists every realm record with its maker's account name (creator_id) and every distinct realm named on any person's project; GET /api/v1/intelligence/insights (agentic_core/api/products.py) counts every person's projects by stage, realm and status; GET /api/v1/biometrics/status and the vitals broadcast (agentic_core/app_mvp.py) count every person's projects; POST /api/v191/evolution/proposals/generate (agentic_core/api/v191/evolution.py) puts a person's context into the prompt of proposals that GET /proposals and /history answer to every signed-in account. None answers a project's title, but each tells one account something of another's records. ACCEPT: each reads the caller's own records, or says it is the platform's reading and names no account; a guard drives a second person.",
+      "source": "review 2 of W1972 (found-row round F03), 2026-12-04",
+      "found": "2026-12-04",
+      "files": [
+        "agentic_core/api/v290/realms.py",
+        "agentic_core/api/products.py",
+        "agentic_core/app_mvp.py",
+        "agentic_core/api/v191/evolution.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.1: isolation between accounts, found by review 2 of F03",
+      "tier": 3
+    },
+    {
+      "id": "FU-2186",
+      "title": "The synthesis studio's website preview runs a model's scripts and styles, so Arabic a model writes in code reaches the page past W738's rule",
+      "why": "Found in review 2 of W1972 (2026-12-04), checking for any reader that renders or decodes a model's text past W738's rule. The synthesis studio's website output is a page a model writes whole (agentic_core/synthesis/api.py, the website prompts), and pages/synthesis/SynthesisStudio.tsx draws it in an iframe from srcDoc with sandbox allow-scripts. W738's rule (with W1972's escape reading) reads literal Arabic, JSON \\uXXXX escapes and HTML numeric references; a script's code-point escape, a style sheet's escape in generated content, or a letter a script builds from its number is not text the rule can read, and the preview draws it as Arabic. No other reader was found rendering a model's text as HTML or decoding it twice (no innerHTML or Markdown renderer in the app; the change-control and business-plan readers resolve references only to refuse). ACCEPT: the preview runs no script a model wrote and draws no generated style content (or refuses a page that builds text by code); a rendered test with a made-up page writing a letter by each route.",
+      "source": "review 2 of W1972 (found-row round F03), 2026-12-04",
+      "found": "2026-12-04",
+      "files": [
+        "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.tsx",
+        "agentic_core/synthesis/api.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P2.41",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P2.41: W738's faith-content rule on every door, found by review 2 of F03"
+    },
+    {
+      "id": "FU-2187",
+      "title": "The local runtime's model list is read on the event loop: while the runtime hangs, one call every 30 seconds holds every request for up to five seconds",
+      "why": "Found in review 2 of W1972 (2026-12-04). registry.select (agentic_core/ai/native/model_resource.py) and the stream's in_house_reachable (agentic_core/ai/gateway.py) read the local runtime's /api/tags with a blocking call, and both are called inside async code (the orchestrator's complete, agentic_core/ai/native/orchestrator.py, and the gateway's stream), so the read holds the server's event loop and every request waits on it. W1972 raised the read's timeout to five seconds so that a slow list is not read as down, and its review 2 made one read serve both caches; measured with a made-up stand-in runtime, a list answering in 3 s holds the loop 3.3 s and a hung one 5.2 s, once per 30 s (2.4 s at the base, which read the slow list as down). ACCEPT: the list is read off the event loop (asyncio.to_thread at the async callers, or a refresh in the background), so no request waits on the up-check; never up when the runtime did not answer with a model; a guard measures the loop's longest hold with a stand-in runtime that hangs.",
+      "source": "review 2 of W1972 (found-row round F03), 2026-12-04",
+      "found": "2026-12-04",
+      "files": [
+        "agentic_core/ai/native/orchestrator.py",
+        "agentic_core/ai/gateway.py",
+        "agentic_core/ai/native/model_resource.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P3.32",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P3.32: the local model serves what it can, found by review 2 of F03"
     }
   ],
   "routes": [

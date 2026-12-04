@@ -167,7 +167,7 @@ def served_identity_of(served_by: str | None) -> dict:
 def in_house_reachable() -> bool:
     """W1242 (OWNER RULING 2026-11-22) - whether an in-house model can be reached for a stream: the local model is not
     turned off (AI_DISABLE_LOCAL), its breaker is closed, and the local runtime answers with a model pulled
-    (model_resource.ollama_up, a probe with a one-second timeout, cached). With none reachable and the Owner's switch
+    (model_resource.ollama_up, a probe with a five-second timeout, UP_CHECK_TIMEOUT_S, cached; F03: rechecked once, fresh, when the cache says down). With none reachable and the Owner's switch
     on, the stream tries an external provider before the floor; with one reachable, the local model is tried first and
     a caller that did not ask is answered by the floor if it fails, as on the query path."""
     if os.getenv("AI_DISABLE_LOCAL", "").lower() in ("1", "true", "yes"):
@@ -177,7 +177,8 @@ def in_house_reachable() -> bool:
         if _sh1242.is_open("ollama"):
             return False
         from agentic_core.ai.native import model_resource as _mr1242
-        return bool(_mr1242.ollama_up())
+        #  F03 (W1972) - the cached state says down: one fresh check before the stream is left to the floor
+        return bool(_mr1242.ollama_up()) or bool(_mr1242.ollama_recheck())
     except Exception:                             # noqa: BLE001 - not known to be reachable is not reachable
         return False
 

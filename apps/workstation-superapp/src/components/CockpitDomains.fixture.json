@@ -273,14 +273,15 @@
    "records": {
     "agreements": [],
     "assets": [],
-    "said": "no records are listed: agreement and asset records are kept only for a signed-in person, and sign-in is off"
+    "said": "agreement and asset records are kept only for a signed-in person, and sign-in is off, so none is listed; GMP records that name this entity are listed",
+    "gmp": [],
+    "gmp_said": "GMP records: your own records whose concerns_entity names this entity, each with its QA state; a record's body is shown only where QA released it, on the record itself."
    },
    "not_listed": [
-    "GMP records are not listed: a GMP record names no entity it concerns, so none can be read as this entity's.",
     "Law matters are not listed: the matter clerk keeps the Owner's own matter on this install, and it names no entity."
    ],
    "catalogue_version": "v1-ruled-2026",
-   "basis": "Read when asked, and nothing is written: each Domain from the taxonomy (agentic_core/taxonomy.py), what it costs from the price catalogue's free_always (agentic_core/economy/price_catalogue.json), each tool's tier of review from the review register (the x-review-tool its route declares), and the records that concern this entity from your own agreement and asset records whose concerns_entity names it.",
+   "basis": "Read when asked, and nothing is written: each Domain from the taxonomy (agentic_core/taxonomy.py), what it costs from the price catalogue's free_always (agentic_core/economy/price_catalogue.json), each tool's tier of review from the review register (the x-review-tool its route declares), and the records that concern this entity from your own agreement, asset and GMP records whose concerns_entity names it.",
    "wrote": false
   }
  },

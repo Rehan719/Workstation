@@ -721,6 +721,12 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "holds": "per owner (owner_id: the account's name since W1972; a twin made before it has none and is the administrator's): the system a person described (its name and description), the model's text, each scenario's name, description, parameters and what served it, and the twin's level (descriptive); a twin the transformation cascade wrote for an entity also names that entity (entity_scope)",
+   "erasure": {
+    "method": "agentic_core.retention.erase: the person's digital twins (W1972), each whole with its scenarios; a twin the transformation cascade wrote for an entity is kept with that entity's records, and a twin with no owner is nobody's to erase and is kept",
+    "key": "the account's name (owner_id)"
+   },
+   "export": "GET /api/v1/twin/export answers the person with each of their own twins whole (W1972)",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",

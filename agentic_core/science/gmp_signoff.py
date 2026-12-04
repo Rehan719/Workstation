@@ -15,6 +15,12 @@ and is kept under its bare id: with sign-in on it is an administrator's. submit 
 the records under one hold of the store's lock, so two writers never lose each other's record. What is NOT per person:
 the QA roster (the administrator's, one for the platform) and the signatory id, which is still a field of the request
 checked only for being on the roster (FU-963: nothing here verifies who signed).
+
+F03 (W1972; the row W1767 found) - WHAT A RECORD CONCERNS. A GMP record may name one of its maker's own entities of this
+platform as what it concerns (concerns_entity), as agreements and assets do (W1751): read for the maker by the route
+(agreements.concerns_entity: another person's entity and an id that names none are refused with one sentence), kept on
+the record, and read by the entity's Cockpit (GET /api/v1/vsb/{id}/domains lists the caller's own GMP records naming
+that entity: concerning()). It is a note of which enterprise the record is about; it releases nothing and binds no one.
 """
 from __future__ import annotations
 
@@ -75,9 +81,11 @@ def add_signatory(signatory_id: str, name: str, role: str, added_by: str) -> Dic
     return {"ok": True, "reason": "added", "detail": f"{signatory_id} is on the QA roster"}
 
 
-def submit(record_id: str, kind: str, body: str, owner_id: Optional[str] = None) -> Dict[str, Any]:
+def submit(record_id: str, kind: str, body: str, owner_id: Optional[str] = None,
+           concerns_entity: Optional[str] = None) -> Dict[str, Any]:
     """W1713 (FU-1969) - OWNER_ID is the maker (None with sign-in off): the record is kept under it, and the whole
-    read-modify-write is one hold of the store's lock."""
+    read-modify-write is one hold of the store's lock. F03 (W1972): CONCERNS_ENTITY, already read for the maker by the
+    route, is kept on the record (none named: no field)."""
     if not str(record_id or "").strip() or not str(body or "").strip():
         return {"ok": False, "record": None, "reason": "incomplete", "detail": "a GMP record has an id and a body"}
     if _SEP in str(record_id):
@@ -88,7 +96,8 @@ def submit(record_id: str, kind: str, body: str, owner_id: Optional[str] = None)
         recs[key] = {"record_id": record_id, "kind": str(kind or "batch_record"), "body": body,
                      "body_hash": _hash(body), "state": PENDING,
                      "submitted_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                     **({"owner_id": owner_id} if owner_id else {})}
+                     **({"owner_id": owner_id} if owner_id else {}),
+                     **({"concerns_entity": concerns_entity} if concerns_entity else {})}       # F03 (W1972)
         atomic_write_json(_p("records"), recs)
     return {"ok": True, "record": recs[key], "reason": "submitted", "detail": "awaiting QA sign-off"}
 
@@ -119,6 +128,22 @@ def sign(record_id: str, signatory_id: str, approve: bool, note: str = "",
                signer_identity_verified=False, sign_requested_by=requested_by)
         atomic_write_json(_p("records"), recs)
     return {"ok": True, "record": rec, "reason": "signed" if approve else "rejected", "detail": f"recorded by {signatory_id}"}
+
+
+def concerning(entity_id: str, owner_id: Optional[str]) -> list:
+    """F03 (W1972) - the caller's own records that name ENTITY_ID as what they concern, as an entity's Cockpit lists
+    them: id, kind, state and when submitted; never the body (a body is shown only where QA released it, by released()).
+    OWNER_ID None is sign-in off: the records kept without an owner (the one person's). An administrator lists their own,
+    as for agreements and assets."""
+    out = []
+    for rec in _load("records").values():
+        if not isinstance(rec, dict) or rec.get("concerns_entity") != entity_id:
+            continue
+        if (rec.get("owner_id") or None) != (owner_id or None):
+            continue
+        out.append({"record_id": rec.get("record_id"), "kind": rec.get("kind"), "state": rec.get("state"),
+                    "submitted_at": rec.get("submitted_at"), "concerns_entity": entity_id})
+    return sorted(out, key=lambda r: (str(r.get("submitted_at") or ""), str(r.get("record_id") or "")))
 
 
 def lookup(record_id: str, owner_id: Optional[str] = None, admin: bool = False) -> Optional[Dict[str, Any]]:

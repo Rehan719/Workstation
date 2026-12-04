@@ -6,6 +6,7 @@ import { axiosDetail, errorMessage } from '../lib/api';   // W1011 - a refusal's
 import { getPrefs } from '../lib/userPrefs';
 import { signInNow, stillSignedIn } from '../lib/outputHistory';   // W1700 - the sign-in a message is sent under
 import { voiceable } from '../lib/arabicVoice';   // W1826 (M40) - no synthesised voice reads Arabic script
+import { arabicDictation, heardArabic } from '../components/DictateButton';   // F03 (W1972) - the dictation button's own reads
 
 export interface AvatarSuggestedArea {
   route: string;    // WHITELISTED backend catalogue — only real platform routes
@@ -115,9 +116,42 @@ const routeToContext = (pathname: string): string => {
  */
 export type AiStatus = 'online' | 'offline' | 'checking';
 
+//  F03 (W1972; M29's microphone ruling, the row review 1 of F02 found) - THE COMPANION'S VOICE INPUT TAKES NO ARABIC
+//  AND DOES NOT LISTEN ON THE QURAN PAGES. The avatar's microphone (drawn by AvatarWidget in the footer of every page)
+//  starts the browser's speech recognition, which may send the voice to its maker's speech service, or records the voice
+//  and posts it to /api/v1/avatar/transcribe. So, as the dictation button (components/DictateButton.tsx, read with its
+//  own functions, never a second copy):
+//  - while the dictation language is Arabic, or another written in Arabic script, it does not listen and records nothing;
+//  - a transcript holding Arabic script (read as the dictation button reads it) is never sent, from either path;
+//  - on the religion hub, the Quran platform's pages and the children's pages it draws no microphone at all: the voice
+//    is taken there only by an on-device speech engine (the Owner's question 40, as recommended), and this app knows of
+//    none, so none serves.
+export const VOICE_OFF_PREFIXES = ['/religion', '/qep', '/children/'];
+export const VOICE_OFF_HERE = 'No voice input on this page: the companion does not listen on the religion hub, the '
+  + 'Quran platform\'s pages or the children\'s pages, because no on-device speech engine serves here. Type to the companion instead.';
+export const VOICE_NOT_FOR_ARABIC = 'The companion does not take Arabic script by voice, so it does not listen while the '
+  + 'dictation language is Arabic or another language written in Arabic script. Type to the companion instead.';
+export const VOICE_HEARD_ARABIC = 'Nothing was sent: the companion does not take Arabic by voice. Type the words instead.';
+//  review 1: the path as the router matches it - the router reads a path without regard to case and with its escapes
+//  read ('/Religion' and '/%72eligion' draw the religion hub), so it is read so here (and a repeated slash as one)
+const routerPath = (pathname: string): string => {
+  //  each escape of a plain character is read as that character (the pages' own paths are plain characters)
+  const p = String(pathname ?? '').replace(/%([0-7][0-9a-fA-F])/g, (_m, h: string) => String.fromCharCode(parseInt(h, 16)));
+  return p.toLowerCase().replace(/\/{2,}/g, '/');
+};
+export const voiceOffHere = (pathname: string): boolean => {
+  const path = routerPath(pathname);
+  return VOICE_OFF_PREFIXES.some(p => p.endsWith('/') ? path.startsWith(p) : (path === p || path.startsWith(`${p}/`) || path.startsWith(`${p}-`)));
+};
+
 export function useAvatarSession() {
   const location = useLocation();
   const context = routeToContext(location.pathname);
+  const voiceAllowed = !voiceOffHere(location.pathname);       // F03 (W1972) - no microphone on the Quran pages
+  //  F03 (W1972) - read when the words or the recording come back: a voice started on another page and still heard
+  //  after a move onto one of those pages is dropped there, never sent nor posted to be transcribed
+  const voiceAllowedRef = useRef(voiceAllowed);
+  voiceAllowedRef.current = voiceAllowed;
 
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [messages, setMessages] = useState<AvatarMessage[]>([]);
@@ -369,6 +403,11 @@ export function useAvatarSession() {
     //  sign-out and another sign-in in this tab the words went into the next person's conversation. Now, before the
     //  recording is sent and again when the words come, nothing of them goes when the sign-in they were heard under is
     //  no longer held (the same token, or one issued to the same account), which is said beside the input.
+    //  F03 (W1972) - before anything listens or records: not on the Quran pages, and not in an Arabic-script language
+    if (!voiceAllowedRef.current) { setNotice(VOICE_OFF_HERE); return; }
+    //  P3.6 clause (3) — dictation has its own preference, wider than the interface list
+    const voiceLang = getPrefs().dictationLanguage || getPrefs().language || 'en-US';
+    if (arabicDictation(voiceLang)) { setNotice(VOICE_NOT_FOR_ARABIC); return; }
     const heardAs = signInNow();
     const stillHeard = (): boolean => {
       if (stillSignedIn(heardAs)) return true;
@@ -379,12 +418,13 @@ export function useAvatarSession() {
     if (SR) {
       try {
         const rec = new SR();
-        //  P3.6 clause (3) — dictation has its own preference, wider than the interface list
-        rec.lang = getPrefs().dictationLanguage || getPrefs().language || 'en-US';
+        rec.lang = voiceLang;
         rec.interimResults = false;
         rec.maxAlternatives = 1;
         rec.onresult = (ev: any) => {
           const text = ev.results?.[0]?.[0]?.transcript || '';
+          if (!voiceAllowedRef.current) { setRecording(false); return; }   // F03 (W1972) - moved onto a Quran page
+          if (text && heardArabic(text)) { setRecording(false); setNotice(VOICE_HEARD_ARABIC); return; }   // F03 (W1972)
           if (text && !stillHeard()) { setRecording(false); return; }   // W1700 (review 2) - before the words go
           if (text) sendLatest.current(text);
           setRecording(false);
@@ -416,12 +456,16 @@ export function useAvatarSession() {
         stream.getTracks().forEach(t => t.stop());
         micAnalyserRef.current = null;
         if (!stillHeard()) return;   // W1700 (review 2) - before the recording is sent to be transcribed
+        if (!voiceAllowedRef.current) { audioChunksRef.current = []; return; }   // F03 (W1972) - moved onto a Quran page: the recording is not posted, nor kept
         const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
         setTranscribing(true);
         try {
           const formData = new FormData();
           formData.append('file', blob, 'recording.webm');
           const resp = await axios.post('/api/v1/avatar/transcribe', formData);
+          audioChunksRef.current = [];
+          if (!voiceAllowedRef.current) return;   // review 1 - moved onto a Quran page while it was transcribed: not sent
+          if (heardArabic(String(resp.data?.text ?? ''))) { setNotice(VOICE_HEARD_ARABIC); return; }   // F03 (W1972) - never sent
           const text: string = resp.data.text;
           if (text && !stillHeard()) return;   // W1700 (review 2) - and after the transcription's wait
           if (text) sendLatest.current(text);
@@ -444,6 +488,11 @@ export function useAvatarSession() {
     mediaRecorderRef.current?.stop();
     setRecording(false);
   }, []);
+
+  //  F03 (W1972) - a move onto a page where the companion does not listen stops any listening at once
+  useEffect(() => {
+    if (!voiceAllowed && recording) stopRecording();
+  }, [voiceAllowed, recording, stopRecording]);
 
   const toggleRecording = useCallback(() => {
     if (recording) stopRecording(); else startRecording();
@@ -513,6 +562,7 @@ export function useAvatarSession() {
     sending,
     recording,
     transcribing,
+    voiceAllowed,   // F03 (W1972) - false on the Quran pages: no microphone is drawn
     speakReplies, setSpeakReplies,
     speaking,
     pendingImage, setPendingImage,

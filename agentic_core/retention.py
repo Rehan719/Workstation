@@ -646,6 +646,21 @@ def _erase_seats(name, acct):
         return n
 
 
+def _erase_twins(name, acct):
+    """F03 (W1972) - the person's digital twins (digital_twins/, one file per twin, owner_id since W1972): each twin they
+    made is removed whole, with its scenarios. A twin the transformation cascade wrote for an entity (it names the entity
+    in entity_scope) is that entity's record and is kept with it (decision 19); a twin with no owner is nobody's to
+    erase and is kept. Every file is read whole first: one that cannot be read stops the erasure here, said."""
+    from agentic_core.api import digital_twin as dt
+    n = 0
+    for p in sorted(pathlib.Path(dt._TWIN_STORE).glob("*.json")):
+        doc = _strict(p, {}, dict)
+        if doc.get("owner_id") == name and not doc.get("entity_scope"):
+            p.unlink()
+            n += 1
+    return n
+
+
 def _erase_rows(store, field, prefix=""):
     def run(name, acct):
         from agentic_core.config import data_path
@@ -704,12 +719,16 @@ ERASERS = {
                                "the account's name (the owner key)", _erase_model_usage),
     "pricing_terms_kept.json": ("nothing: an entity's first price terms, kept when it left the roster (W1786), name an "
                                 "entity and a version and no person", "none (it names no person)", _erase_kept_terms),
+    "digital_twins": ("the person's digital twins, each whole with its scenarios (W1972); a twin the transformation "
+                      "cascade wrote for an entity is kept with that entity's records", "the account's name (owner_id)",
+                      _erase_twins),
 }
 ERASE_ORDER = tuple(ERASERS)
 #  what the erasure keeps, with its reason (the register's entries say the same)
 KEPT = {
     "entity records": ("every entity record the person owns, whole: vsb_entities, business_plans, deliverables, "
-                       "living_vsbs, the board packs and the cascades, " + ENTITY_KEPT),
+                       "living_vsbs, the board packs and the cascades (with the structural twin a cascade wrote for "
+                       "its entity, W1972), " + ENTITY_KEPT),
     "ledger postings": "the economy's postings and the Capital Fund: a past record is never repriced or removed",
     "the UEG chain": "a hash chain: an entry removed breaks it (verify_chain still verifies; its count does not fall)",
     "the native AI log": "ueg_native_ai.log is a hash chain too: a line removed breaks it",

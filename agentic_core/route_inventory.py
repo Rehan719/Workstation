@@ -156,6 +156,16 @@ ROUTE_CLASS = {
     ("GET", "/api/v260/user/recommendations"): (RETIRED, "W692: retired with the preferences route, 410 to everyone"),
     ("POST", "/api/v260/user/activity"): (RETIRED, "W692: retired with the preferences route, 410 to everyone"),
 }
+#  F03 (W1972; W2502's brief) - THE DIGITAL TWIN STORE IS ITS OWNERS': its five routes (agentic_core/api/digital_twin.py).
+#  The three keyed on a twin's id (a read, a scenario, an optimisation) are DRIVEN by test_w1719_'s "model_id" recipe (a
+#  twin the first person made, read, simulated and optimised as the second person); the parameter's other routes keep
+#  model_id's own class. A route here carries its kind as a third member, so the drive finds its recipe.
+TWIN_ROUTES = (("GET", "/api/v1/twin/models"), ("POST", "/api/v1/twin/model"), ("GET", "/api/v1/twin/models/{model_id}"),
+               ("POST", "/api/v1/twin/simulate"), ("POST", "/api/v1/twin/optimise"))
+_TWIN_WHY = ("a person's digital twin (W1972): another person's id is answered 404 as an id that names no twin, and "
+             "nothing is written into it")
+for _m, _p in TWIN_ROUTES[2:]:
+    ROUTE_CLASS[(_m, _p)] = (DRIVEN, _TWIN_WHY, "model_id")
 #  fields of a body or query that are not a record's id
 NOT_A_RECORD = {"owner_id"}
 
@@ -194,8 +204,8 @@ def id_census(app=None) -> list:
         for method in sorted(route.methods or ()):
             row = {"method": method, "path": route.path, "params": pn, "fields": [] if pn else named}
             if (method, route.path) in ROUTE_CLASS:
-                row["class"], row["why"] = ROUTE_CLASS[(method, route.path)]
-                row["kind"] = None
+                row["class"], row["why"], *_kind = ROUTE_CLASS[(method, route.path)]
+                row["kind"] = _kind[0] if _kind else None            # F03 (W1972) - a route's own kind, when named
             elif any(_entityish(n) for n in keyed) and method in ("GET", "POST"):
                 row.update({"class": ENTITY, "kind": next(n for n in keyed if _entityish(n)),
                             "why": "an entity's id: test_w1075_ drives it as a second person"})

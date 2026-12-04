@@ -18,6 +18,13 @@ from typing import Any, Dict, List, Optional
 
 _OLLAMA_CACHE = {"at": 0.0, "up": False}
 _OLLAMA_TTL = 30.0
+#  F03 (W1972; found on the Owner's machine, 4 Dec 2026) - HOW LONG THE LOCAL RUNTIME'S MODEL LIST MAY TAKE BEFORE IT IS
+#  READ AS NOT ANSWERING. One second was too short: on a CPU-only machine, right after a long generation, /api/tags
+#  answered in 1.7 to 3.1 s, so the model read as down for the next 30 s (the cache) and cases fell to the floor (the
+#  Care calibration run was refused three times for it). Five seconds; and a call about to be served by the floor
+#  because the CACHED state says down asks once more, fresh (ollama_recheck), first. Nothing is reported up that did not
+#  answer with a model.
+UP_CHECK_TIMEOUT_S = 5.0
 
 
 def external_allowed() -> bool:
@@ -55,18 +62,89 @@ def ollama_up() -> bool:
     now = time.monotonic()
     if now - _OLLAMA_CACHE["at"] < _OLLAMA_TTL:
         return _OLLAMA_CACHE["up"]
-    up = False
+    return _probe_up()
+
+
+def _probe_up() -> bool:
+    """One read of the runtime's model list now (UP_CHECK_TIMEOUT_S), written to the cache (and to the model list's:
+    _take_tags)."""
+    _take_tags(time.monotonic())
+    return bool(_OLLAMA_CACHE["up"])
+
+
+def _take_tags(now: float) -> None:
+    """F03 (W1972, review 2) - ONE READ OF THE MODEL LIST, FOR BOTH CACHES. The up-check (_OLLAMA_CACHE) and the model
+    list (_MODELS_CACHE) each read /api/tags on their own, and an up reading after a down one emptied the list's cache,
+    so one registry.select (local_models, ollama_up, then the list again) read it three times, each on the caller's
+    thread: the event loop, from a route. Measured with a made-up stand-in runtime whose list answers in 3 s, the loop
+    was held 9.4 s (2.4 s before this round's longer timeout); with one that hangs, 10.4 s. Each read now writes both
+    caches, stamped when it started, so a select holds its caller for one read at most (the list's own time, never past
+    UP_CHECK_TIMEOUT_S)."""
+    up, waited = False, False
+    models: List[str] = []
+    digests: Dict[str, str] = {}
+    caps: Dict[str, List[str]] = {}
+    #  W854 - whether this read of the runtime succeeded: an empty list from a runtime that did not answer
+    #  is not a runtime that holds nothing
+    _read926, _why926 = False, "no answer"
     try:
         import httpx
-        r = httpx.get(f"{_ollama_base()}/api/tags", timeout=1.0)
+        r = httpx.get(f"{_ollama_base()}/api/tags", timeout=UP_CHECK_TIMEOUT_S)
+        _why926 = f"HTTP {r.status_code}"
+        _rows = (r.json().get("models") or []) if r.status_code == 200 else []
         # A server that merely responds is not enough — it must have a model pulled, or it
         # cannot serve a completion. Requiring a model avoids burning the per-call read
         # timeout on a server that will only fail, keeping the in-house path snappy.
-        up = r.status_code == 200 and bool(r.json().get("models"))
-    except Exception:
-        up = False
-    _OLLAMA_CACHE.update(at=now, up=up)
-    return up
+        up = r.status_code == 200 and bool(_rows)
+        if r.status_code == 200:
+            _read926 = True
+            models = [m.get("name", "").split(":")[0] if ":latest" in m.get("name", "") else m.get("name", "")
+                      for m in _rows]
+            models = sorted({m for m in models if m})
+            #  W841 - the build each name is, read from the same list (a name is not a build)
+            for m in _rows:
+                n = str(m.get("name") or "")
+                short = n.split(":")[0] if ":latest" in n else n
+                if short and m.get("digest"):
+                    digests[short] = str(m.get("digest"))
+                #  W846 - the capabilities the runtime states for each model, from the same row
+                if short and isinstance(m.get("capabilities"), list):
+                    caps[short] = [str(c) for c in m["capabilities"]]
+    except Exception as e:                       # noqa: BLE001 - not answering with a model is down
+        models, digests, caps = [], {}, {}
+        _read926, _why926 = False, e.__class__.__name__
+        #  review 1 - a read that ran out of time (the runtime hung, or answered past UP_CHECK_TIMEOUT_S) is not read
+        #  again by ollama_recheck before the cache's own time is up: each such read holds the caller for the whole
+        #  timeout, on the event loop when the caller is a route
+        waited = "Timeout" in type(e).__name__
+    waited = waited or time.monotonic() - now >= UP_CHECK_TIMEOUT_S
+    _OLLAMA_CACHE.update(at=now, up=up, waited=waited)
+    _MODELS_CACHE.update(at=now, models=models, digests=digests, capabilities=caps, read=_read926, why=_why926)
+
+
+def ollama_recheck() -> bool:
+    """F03 (W1972) - ONE FRESH CHECK before a call falls to the floor because the CACHED state says the local runtime is
+    down: the model list is read now and the cache takes the answer. Up only when the runtime answered with a model; a
+    runtime that is down is still down (a refused connection is read at once). Not asked again when the down reading
+    is not the cache's (made under RECHECK_AFTER_S ago, by this very call), when there is no reading, or when the
+    up-check is not this module's own (a caller that replaced ollama_up has given its answer)."""
+    if os.getenv("AI_DISABLE_LOCAL", "").lower() in ("1", "true", "yes"):
+        return False
+    if globals().get("ollama_up") is not _OWN_UP or not _OLLAMA_CACHE.get("at") or _OLLAMA_CACHE.get("up"):
+        return False
+    #  review 1 - the down reading ran out of time: a fresh read would most likely hold the caller as long again, and
+    #  with nothing to space them every call bound for the floor would (the reading is stamped when it starts, so a
+    #  timed-out one is already older than RECHECK_AFTER_S); it stands until the cache's own time is up
+    if _OLLAMA_CACHE.get("waited"):
+        return False
+    if time.monotonic() - _OLLAMA_CACHE["at"] < RECHECK_AFTER_S:
+        return False
+    return _probe_up()
+
+
+_OWN_UP = ollama_up
+#  a down reading younger than this was made by the call now asking: it is not read again at once
+RECHECK_AFTER_S = 1.0
 
 
 _MODELS_CACHE = {"at": 0.0, "models": [], "digests": {},      # W841 (FU-1087) - each build's digest, same fetch
@@ -81,36 +159,8 @@ def local_models() -> List[str]:
     now = time.monotonic()
     if now - _MODELS_CACHE["at"] < _OLLAMA_TTL:
         return list(_MODELS_CACHE["models"])
-    models: List[str] = []
-    digests: Dict[str, str] = {}
-    caps: Dict[str, List[str]] = {}
-    #  W854 (FU-926) - whether this read of the runtime succeeded: an empty list from a runtime that did not answer
-    #  is not a runtime that holds nothing
-    _read926, _why926 = False, "no answer"
-    try:
-        import httpx
-        r = httpx.get(f"{_ollama_base()}/api/tags", timeout=1.0)
-        _why926 = f"HTTP {r.status_code}"
-        if r.status_code == 200:
-            _read926 = True
-            _rows = r.json().get("models") or []
-            models = [m.get("name", "").split(":")[0] if ":latest" in m.get("name", "") else m.get("name", "")
-                      for m in _rows]
-            models = sorted({m for m in models if m})
-            #  W841 (FU-1087) - the build each name is, read from the same list (a name is not a build)
-            for m in _rows:
-                n = str(m.get("name") or "")
-                short = n.split(":")[0] if ":latest" in n else n
-                if short and m.get("digest"):
-                    digests[short] = str(m.get("digest"))
-                #  W846 (FU-1129) - the capabilities the runtime states for each model, from the same row
-                if short and isinstance(m.get("capabilities"), list):
-                    caps[short] = [str(c) for c in m["capabilities"]]
-    except Exception as _e926:
-        models, digests, caps = [], {}, {}
-        _read926, _why926 = False, _e926.__class__.__name__
-    _MODELS_CACHE.update(at=now, models=models, digests=digests, capabilities=caps, read=_read926, why=_why926)
-    return models
+    _take_tags(now)                    # F03 (W1972, review 2) - the one read, for both caches
+    return list(_MODELS_CACHE["models"])
 
 
 def local_estate_reading() -> Dict[str, Any]:
@@ -777,7 +827,8 @@ class ModelResourceRegistry:
         order`), ahead of a running local model, on the query path."""
         avail = {r["name"]: r for r in self.available()}
         order: List[str] = []
-        if avail["ollama"]["available"]:
+        #  F03 (W1972) - the cached state says down: one fresh check before the call is left to the floor
+        if avail["ollama"]["available"] or ollama_recheck():
             order.append("ollama")            # owned, self-hosted, real model — preferred
         # external accelerants only if allowed; placed AFTER owned local always, and before the floor only when asked
         externals = [n for n in ("anthropic", "openai") if avail[n]["available"]]
