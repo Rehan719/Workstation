@@ -744,6 +744,24 @@
    "today": "on the Law page, a signed-in person says where an asset would be used - in a workplace, on a road, on a public footway, in the air or somewhere else - and is shown the rows of the register of sources for that use, each with what it says, the date it was read, by whom and what was not read; where no source permitting the use was found, the record says so in those words; nothing says whether the law permits the use (built in W1084)"
   },
   {
+   "id": "law-premises",
+   "domain": "Law",
+   "subject": "Recording the right to occupy premises as the document states it",
+   "nation": "Any: the record states no rule of law; the statute's row shown is England and Wales",
+   "state": "journey",
+   "driven_by": "test_w1810_a_right_to_occupy_is_recorded_as_the_document_states_it_each_term_against_its_clause",
+   "today": "on the Law page, inside an agreement record, a signed-in person enters the right to occupy as the document states it (licence, lease or not stated, the term, a break, repair, insurance, consent for use and for alteration), each against the clause it was read from with who and when; a term not entered is said as not entered and nothing is inferred; a change is made from the record's hash and, before the execution is recorded, ends an approval of the agreement; the statute's row and the review's row are shown as read, and no renewal right is stated for anyone; nothing is kept before sign-in, and nothing here is legal advice (built in lane L, W1810)"
+  },
+  {
+   "id": "law-equipment-arrangements",
+   "domain": "Law",
+   "subject": "Recording an equipment arrangement as the document states it",
+   "nation": "Any: the record states no rule of law and no accounting treatment",
+   "state": "journey",
+   "driven_by": "test_w1811_an_equipment_arrangement_is_recorded_as_stated_and_its_accounting_is_handed_on_never_inferred",
+   "today": "on the Law page, inside an agreement record, a signed-in person enters an equipment arrangement as the document states it (purchase, hire, lease, hire-purchase, a service subscription or not stated; who owns, possesses, maintains and insures it; what is returned and when), each against the clause it was read from with who and when; the supplier's label is kept as a label; the arrangement names an asset record of theirs and the asset's page names it, its six facts unchanged; the accounting treatment is never inferred and is handed to the entity's money item with the reporting regime as stated; nothing is kept before sign-in, and nothing here is legal, tax or accounting advice (built in lane L, W1811)"
+  },
+  {
    "id": "law-agreement-obligations",
    "domain": "Law",
    "subject": "What the enterprise's agreement obliges, and when, and what waits on a person",

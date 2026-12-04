@@ -8,6 +8,10 @@
 //  route's reason. Each read and each action says its own failure, in its own place.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { apiJson, errorMessage } from '../lib/api';
+import PremisesPanel from './law/PremisesPanel';
+import type { Premises } from './law/PremisesPanel';
+import EquipmentPanel from './law/EquipmentPanel';
+import type { Equipment } from './law/EquipmentPanel';
 
 const BASE = '/api/v1/agreements';
 const NAMES: Record<string, string> = {
@@ -23,7 +27,9 @@ type Fact = { state: string; recorded: boolean; said?: string; by?: string; at?:
   entered_at?: string; [k: string]: any };
 type Agreement = { id: string; title: string; parties: any[]; versions: any[]; current: { version: number; hash: string };
   facts: Fact[]; not_legal_advice?: string;
-  obligations?: any[]; notice?: any; text_kept?: any; date_basis?: string };   // W1086 (P5.18 clauses 3 and 7)
+  obligations?: any[]; notice?: any; text_kept?: any; date_basis?: string;   // W1086 (P5.18 clauses 3 and 7)
+  premises?: Premises;   // W1810 (P5.18 clause 5)
+  equipment?: Equipment };   // W1811 (P5.18 clause 6)
 
 //  one fact, said as the route recorded it: who and when, and what it holds; a fact not recorded says so
 function FactLine({ f }: { f: Fact }) {
@@ -350,6 +356,16 @@ export default function AgreementsPanel() {
                   {errs.notice && <p data-testid="agreement-error-notice" className="text-[11px] text-rose-300">{errs.notice}</p>}
                 </div>
               )}
+              {/* W1810 (P5.18 clause 5) - the right to occupy, as the document states it, each term against its clause */}
+              <PremisesPanel agreementId={open.id} premises={open.premises} ended={ended} onRecorded={(a: Agreement) => {
+                show(a);
+                if (openId.current === a.id) readList();
+              }} />
+              {/* W1811 (P5.18 clause 6) - equipment arrangements as the document states them, the treatment handed on */}
+              <EquipmentPanel agreementId={open.id} equipment={open.equipment} ended={ended} onRecorded={(a: Agreement) => {
+                show(a);
+                if (openId.current === a.id) readList();
+              }} />
               {open.text_kept && (
                 <p data-testid="agreement-text-kept" className="text-[10px] text-slate-500">
                   {`${open.text_kept.chars} of the ${open.text_kept.of} characters of the text are kept. ${open.text_kept.basis}`}

@@ -1,0 +1,1233 @@
+{
+  "captured_on": "2026-11-29",
+  "about": "W1810 - the agreement routes' own answers on made-up parties, captured on a scratch store by the lane's capture script; nothing is legal advice.",
+  "off": {
+    "status": 403,
+    "body": {
+      "detail": "Nothing is kept here before sign-in: an agreement record holds its parties, real persons and registered bodies, and the Owner's ruling of 2026-10-12 builds after sign-in anything that keeps something about a person. Sign-in is the Owner's switch."
+    }
+  },
+  "parties_two": {
+    "status": 200,
+    "body": {
+      "parties": [
+        {
+          "id": "pty-92723f344c",
+          "kind": "person",
+          "name": "Bo W1810-Madeup",
+          "registered_on": null,
+          "registered_number": null,
+          "read_from": "the made-up draft's signature block (W1810)",
+          "read_on": "2026-11-28",
+          "entered_by": "w1810-made-up-person",
+          "entered_at": "2026-11-29T01:15:42Z",
+          "checked_by_this_platform": false,
+          "basis": "As entered by w1810-made-up-person, read from the made-up draft's signature block (W1810) on 2026-11-28. This platform did not check it against any register or document."
+        },
+        {
+          "id": "pty-83b636a6fa",
+          "kind": "registered_body",
+          "name": "W1810 Made-up Landlord Ltd",
+          "registered_on": "a made-up register (W1810)",
+          "registered_number": "W1810-0001",
+          "read_from": "the made-up register's page for it (W1810)",
+          "read_on": "2026-11-28",
+          "entered_by": "w1810-made-up-person",
+          "entered_at": "2026-11-29T01:15:42Z",
+          "checked_by_this_platform": false,
+          "basis": "As entered by w1810-made-up-person, read from the made-up register's page for it (W1810) on 2026-11-28. This platform did not check it against any register or document."
+        }
+      ],
+      "kept": true,
+      "total": 2,
+      "not_legal_advice": "Nothing here is legal advice, and this platform is not a solicitor."
+    }
+  },
+  "draft": {
+    "status": 200,
+    "body": {
+      "id": "agr-bb79a81172",
+      "title": "W1810 made-up occupation agreement",
+      "owner": "w1810-made-up-person",
+      "parties": [
+        {
+          "party_id": "pty-83b636a6fa",
+          "role": "grantor",
+          "party": {
+            "id": "pty-83b636a6fa",
+            "kind": "registered_body",
+            "name": "W1810 Made-up Landlord Ltd",
+            "registered_on": "a made-up register (W1810)",
+            "registered_number": "W1810-0001",
+            "read_from": "the made-up register's page for it (W1810)",
+            "read_on": "2026-11-28",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z",
+            "checked_by_this_platform": false,
+            "basis": "As entered by w1810-made-up-person, read from the made-up register's page for it (W1810) on 2026-11-28. This platform did not check it against any register or document."
+          },
+          "signatories": []
+        },
+        {
+          "party_id": "pty-92723f344c",
+          "role": "occupier",
+          "party": {
+            "id": "pty-92723f344c",
+            "kind": "person",
+            "name": "Bo W1810-Madeup",
+            "registered_on": null,
+            "registered_number": null,
+            "read_from": "the made-up draft's signature block (W1810)",
+            "read_on": "2026-11-28",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z",
+            "checked_by_this_platform": false,
+            "basis": "As entered by w1810-made-up-person, read from the made-up draft's signature block (W1810) on 2026-11-28. This platform did not check it against any register or document."
+          },
+          "signatories": []
+        }
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "hash": "sha256:5f67d51dab0333c45fcbf4a52b4865c43de28e9e795e341ce447caf10f1135ef",
+          "by": "w1810-made-up-person",
+          "at": "2026-11-29T01:15:42Z",
+          "text": "A made-up text of an occupation agreement (W1810)."
+        }
+      ],
+      "current": {
+        "version": 1,
+        "hash": "sha256:5f67d51dab0333c45fcbf4a52b4865c43de28e9e795e341ce447caf10f1135ef"
+      },
+      "obligations": [],
+      "notice": {
+        "known": false,
+        "said": "The notice period is not known: none has been entered from the text."
+      },
+      "text_kept": {
+        "chars": 50,
+        "of": 50,
+        "basis": "The text is kept whole, as data, on this machine: no instruction in it is followed, and nothing of it is sent to an outside service."
+      },
+      "date_basis": "A date here is a person's entry from the text: none is computed by this platform, and none is taken from a model.",
+      "premises": {
+        "recorded": false,
+        "said": "No premises record is entered: nothing about a right to occupy is recorded on this agreement.",
+        "names": {
+          "kind": "Licence or lease",
+          "term": "The term",
+          "break": "A break",
+          "repair": "Repair",
+          "insurance": "Insurance",
+          "consent_for_use": "Consent for use",
+          "consent_for_alteration": "Consent for alteration"
+        }
+      },
+      "facts": [
+        {
+          "state": "drafted",
+          "recorded": true,
+          "by": "w1810-made-up-person",
+          "at": "2026-11-29T01:15:42Z",
+          "version": 1,
+          "hash": "sha256:5f67d51dab0333c45fcbf4a52b4865c43de28e9e795e341ce447caf10f1135ef"
+        },
+        {
+          "state": "reviewed",
+          "recorded": false,
+          "reviews": [],
+          "said": "No review is recorded."
+        },
+        {
+          "state": "approved",
+          "recorded": false,
+          "said": "No approval of the current text is recorded.",
+          "ended_approvals": []
+        },
+        {
+          "state": "executed",
+          "recorded": false,
+          "said": "No execution is recorded."
+        },
+        {
+          "state": "in_force",
+          "recorded": false,
+          "said": "That it is in force is not recorded."
+        },
+        {
+          "state": "ended",
+          "recorded": false,
+          "said": "No end is recorded."
+        }
+      ],
+      "not_legal_advice": "Nothing here is legal advice, and this platform is not a solicitor."
+    }
+  },
+  "list_one": {
+    "status": 200,
+    "body": {
+      "agreements": [
+        {
+          "id": "agr-bb79a81172",
+          "title": "W1810 made-up occupation agreement",
+          "version": 1,
+          "hash": "sha256:5f67d51dab0333c45fcbf4a52b4865c43de28e9e795e341ce447caf10f1135ef",
+          "parties": [
+            {
+              "role": "grantor",
+              "name": "W1810 Made-up Landlord Ltd"
+            },
+            {
+              "role": "occupier",
+              "name": "Bo W1810-Madeup"
+            }
+          ],
+          "facts": [
+            {
+              "state": "drafted",
+              "recorded": true,
+              "by": "w1810-made-up-person",
+              "at": "2026-11-29T01:15:42Z"
+            },
+            {
+              "state": "reviewed",
+              "recorded": false
+            },
+            {
+              "state": "approved",
+              "recorded": false
+            },
+            {
+              "state": "executed",
+              "recorded": false
+            },
+            {
+              "state": "in_force",
+              "recorded": false
+            },
+            {
+              "state": "ended",
+              "recorded": false
+            }
+          ]
+        }
+      ],
+      "kept": true,
+      "total": 1,
+      "internal_service_contracts": {
+        "what_these_are": "Service contracts between two entities of this platform, priced in virtual units (WST): records of this platform's own economy, not agreements with an outside party, and never listed as one. Neither side of one is a person in law.",
+        "route": "/api/v1/economy/contracts",
+        "contracts": [],
+        "total": 0,
+        "unread": null
+      },
+      "not_legal_advice": "Nothing here is legal advice, and this platform is not a solicitor."
+    }
+  },
+  "read_none": {
+    "status": 200,
+    "body": {
+      "id": "agr-bb79a81172",
+      "title": "W1810 made-up occupation agreement",
+      "owner": "w1810-made-up-person",
+      "parties": [
+        {
+          "party_id": "pty-83b636a6fa",
+          "role": "grantor",
+          "party": {
+            "id": "pty-83b636a6fa",
+            "kind": "registered_body",
+            "name": "W1810 Made-up Landlord Ltd",
+            "registered_on": "a made-up register (W1810)",
+            "registered_number": "W1810-0001",
+            "read_from": "the made-up register's page for it (W1810)",
+            "read_on": "2026-11-28",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z",
+            "checked_by_this_platform": false,
+            "basis": "As entered by w1810-made-up-person, read from the made-up register's page for it (W1810) on 2026-11-28. This platform did not check it against any register or document."
+          },
+          "signatories": []
+        },
+        {
+          "party_id": "pty-92723f344c",
+          "role": "occupier",
+          "party": {
+            "id": "pty-92723f344c",
+            "kind": "person",
+            "name": "Bo W1810-Madeup",
+            "registered_on": null,
+            "registered_number": null,
+            "read_from": "the made-up draft's signature block (W1810)",
+            "read_on": "2026-11-28",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z",
+            "checked_by_this_platform": false,
+            "basis": "As entered by w1810-made-up-person, read from the made-up draft's signature block (W1810) on 2026-11-28. This platform did not check it against any register or document."
+          },
+          "signatories": []
+        }
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "hash": "sha256:5f67d51dab0333c45fcbf4a52b4865c43de28e9e795e341ce447caf10f1135ef",
+          "by": "w1810-made-up-person",
+          "at": "2026-11-29T01:15:42Z",
+          "text": "A made-up text of an occupation agreement (W1810)."
+        }
+      ],
+      "current": {
+        "version": 1,
+        "hash": "sha256:5f67d51dab0333c45fcbf4a52b4865c43de28e9e795e341ce447caf10f1135ef"
+      },
+      "obligations": [],
+      "notice": {
+        "known": false,
+        "said": "The notice period is not known: none has been entered from the text."
+      },
+      "text_kept": {
+        "chars": 50,
+        "of": 50,
+        "basis": "The text is kept whole, as data, on this machine: no instruction in it is followed, and nothing of it is sent to an outside service."
+      },
+      "date_basis": "A date here is a person's entry from the text: none is computed by this platform, and none is taken from a model.",
+      "premises": {
+        "recorded": false,
+        "said": "No premises record is entered: nothing about a right to occupy is recorded on this agreement.",
+        "names": {
+          "kind": "Licence or lease",
+          "term": "The term",
+          "break": "A break",
+          "repair": "Repair",
+          "insurance": "Insurance",
+          "consent_for_use": "Consent for use",
+          "consent_for_alteration": "Consent for alteration"
+        }
+      },
+      "facts": [
+        {
+          "state": "drafted",
+          "recorded": true,
+          "by": "w1810-made-up-person",
+          "at": "2026-11-29T01:15:42Z",
+          "version": 1,
+          "hash": "sha256:5f67d51dab0333c45fcbf4a52b4865c43de28e9e795e341ce447caf10f1135ef"
+        },
+        {
+          "state": "reviewed",
+          "recorded": false,
+          "reviews": [],
+          "said": "No review is recorded."
+        },
+        {
+          "state": "approved",
+          "recorded": false,
+          "said": "No approval of the current text is recorded.",
+          "ended_approvals": []
+        },
+        {
+          "state": "executed",
+          "recorded": false,
+          "said": "No execution is recorded."
+        },
+        {
+          "state": "in_force",
+          "recorded": false,
+          "said": "That it is in force is not recorded."
+        },
+        {
+          "state": "ended",
+          "recorded": false,
+          "said": "No end is recorded."
+        }
+      ],
+      "not_legal_advice": "Nothing here is legal advice, and this platform is not a solicitor."
+    }
+  },
+  "no_clause": {
+    "status": 400,
+    "body": {
+      "detail": "The clause the term was read from is needed, and none was given, so nothing was kept."
+    }
+  },
+  "entered": {
+    "status": 200,
+    "body": {
+      "id": "agr-bb79a81172",
+      "title": "W1810 made-up occupation agreement",
+      "owner": "w1810-made-up-person",
+      "parties": [
+        {
+          "party_id": "pty-83b636a6fa",
+          "role": "grantor",
+          "party": {
+            "id": "pty-83b636a6fa",
+            "kind": "registered_body",
+            "name": "W1810 Made-up Landlord Ltd",
+            "registered_on": "a made-up register (W1810)",
+            "registered_number": "W1810-0001",
+            "read_from": "the made-up register's page for it (W1810)",
+            "read_on": "2026-11-28",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z",
+            "checked_by_this_platform": false,
+            "basis": "As entered by w1810-made-up-person, read from the made-up register's page for it (W1810) on 2026-11-28. This platform did not check it against any register or document."
+          },
+          "signatories": []
+        },
+        {
+          "party_id": "pty-92723f344c",
+          "role": "occupier",
+          "party": {
+            "id": "pty-92723f344c",
+            "kind": "person",
+            "name": "Bo W1810-Madeup",
+            "registered_on": null,
+            "registered_number": null,
+            "read_from": "the made-up draft's signature block (W1810)",
+            "read_on": "2026-11-28",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z",
+            "checked_by_this_platform": false,
+            "basis": "As entered by w1810-made-up-person, read from the made-up draft's signature block (W1810) on 2026-11-28. This platform did not check it against any register or document."
+          },
+          "signatories": []
+        }
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "hash": "sha256:5f67d51dab0333c45fcbf4a52b4865c43de28e9e795e341ce447caf10f1135ef",
+          "by": "w1810-made-up-person",
+          "at": "2026-11-29T01:15:42Z",
+          "text": "A made-up text of an occupation agreement (W1810)."
+        }
+      ],
+      "current": {
+        "version": 1,
+        "hash": "sha256:5f67d51dab0333c45fcbf4a52b4865c43de28e9e795e341ce447caf10f1135ef"
+      },
+      "obligations": [],
+      "notice": {
+        "known": false,
+        "said": "The notice period is not known: none has been entered from the text."
+      },
+      "text_kept": {
+        "chars": 50,
+        "of": 50,
+        "basis": "The text is kept whole, as data, on this machine: no instruction in it is followed, and nothing of it is sent to an outside service."
+      },
+      "date_basis": "A date here is a person's entry from the text: none is computed by this platform, and none is taken from a model.",
+      "premises": {
+        "recorded": true,
+        "version": 1,
+        "hash": "sha256:efd972314775210515dcc468c418e4bca0d89bfda9e6e23099da5d04a3ff8aa2",
+        "terms": {
+          "kind": {
+            "as_stated": "lease",
+            "clause": "clause 1.1",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z"
+          },
+          "term": {
+            "as_stated": "five years from 1 March 2026",
+            "clause": "clause 2",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z"
+          },
+          "break": {
+            "as_stated": "the occupier may end it on the third anniversary on six months' notice",
+            "clause": "clause 9",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z"
+          },
+          "repair": {
+            "as_stated": "the occupier keeps the inside in repair",
+            "clause": "clause 5.2",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z"
+          },
+          "insurance": {
+            "as_stated": "the grantor insures the building",
+            "clause": "clause 6",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z"
+          },
+          "consent_for_use": {
+            "as_stated": "use as offices only, other uses with the grantor's consent",
+            "clause": "clause 4",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z"
+          }
+        },
+        "not_entered": [
+          "consent_for_alteration"
+        ],
+        "not_entered_said": "Not entered from the document.",
+        "names": {
+          "kind": "Licence or lease",
+          "term": "The term",
+          "break": "A break",
+          "repair": "Repair",
+          "insurance": "Insurance",
+          "consent_for_use": "Consent for use",
+          "consent_for_alteration": "Consent for alteration"
+        },
+        "history": [],
+        "basis": "Each term is as a person entered it from the document, against the clause it was read from: nothing is inferred from another term, no date is computed, and this platform does not decide whether this is a licence or a lease.",
+        "renewal": {
+          "rows": [
+            {
+              "id": "lta-1954-part-2",
+              "names": [
+                "Landlord and Tenant Act 1954 Part II"
+              ],
+              "kind": "statute",
+              "nation": [
+                "England",
+                "Wales"
+              ],
+              "page": "https://www.legislation.gov.uk/ukpga/Eliz2/2-3/56/part/II",
+              "read_on": "2026-11-28",
+              "read_by": "round W1810 (lane L, the Owner's local session), the publisher's own page read in a browser on 2026-11-28 between 23:43 and 23:46 UTC, not through a summary; the page said it was up to date with all changes known to be in force on or before 27 November 2026, and that there are changes that may be brought into force at a future date",
+              "says": "Part II as the publisher shows it, up to date to 27 November 2026. It applies to a tenancy where the property comprised in it is or includes premises occupied by the tenant for the purposes of a business the tenant carries on, or for those and other purposes (s.23(1)); a business includes a trade, profession or employment and any activity carried on by a body of persons (s.23(2)). Such a tenancy does not come to an end unless it is terminated in accordance with Part II, and either party may apply to the court for a new tenancy where the landlord has given notice under s.25 or the tenant has made a request under s.26 (s.24(1)). Grounds on which a landlord may oppose an application are listed in s.30(1), among them disrepair from the tenant's failure to repair, persistent delay in paying rent, other substantial breaches, alternative accommodation, the sub-letting of part, and an intention to demolish or reconstruct. A new tenancy is on the terms agreed or, failing agreement, as the court determines, and one for a term of years certain does not exceed fifteen years (s.33). The persons who will be landlord and tenant under a tenancy to be granted for a term of years certain may agree that ss.24 to 28 are excluded, and the agreement is void unless the landlord has served a notice in the form, or substantially the form, set out in Schedule 1 to the Regulatory Reform (Business Tenancies) (England and Wales) Order 2003 and the requirements of Schedule 2 to it are met (s.38A(1), (3)); an agreement to surrender is treated in the same way (s.38A(2), (4)). Part II does not apply to the tenancies listed in s.43(1), among them agricultural holdings, farm business tenancies and mining leases, nor to a tenancy granted for a term certain not exceeding six months unless it provides for renewal or extension beyond six months or the tenant, with any predecessor in the business, has been in occupation for more than twelve months (s.43(3)).",
+              "not_read": "Read in the text: s.23(1), (1A), (2), (3) and (4); s.24(1) to (2C) and the start of s.24(3)(a); s.30(1)(a) to (f); s.33; s.38A(1) to (4); s.43(1)(a) to (d) and s.43(3). Everything else in Part II was read by heading only, not in the text: sections 24A to 24D, 25 to 29B, 31 to 37A, 38 and 39 to 46, and the parts of the sections above not listed as read. The publisher's annotations were set aside, and the 2003 Order that s.38A names was not read. Nothing here says whether Part II applies to any tenancy.",
+              "stands": "current",
+              "recently_checked": true
+            },
+            {
+              "id": "lawcom-business-tenancies-renewal",
+              "names": [
+                "Landlord and Tenant Act 1954 Part II",
+                "right to renew a business tenancy"
+              ],
+              "kind": "law reform project",
+              "nation": [
+                "England",
+                "Wales"
+              ],
+              "page": "https://lawcom.gov.uk/project/business-tenancies-the-right-to-renew/",
+              "read_on": "2026-11-20",
+              "read_by": "round W1177, the Law Commission's own page read whole on 2026-11-20, not through a summary; first entered by a research reader of round W711 through a fetch that summarised the page",
+              "says": "The Law Commission's project page on Part 2 of the Landlord and Tenant Act 1954: the first consultation paper was published on 19 November 2024 and its consultation ended on 19 February 2025; an interim statement of provisional conclusions followed in June 2025; the second consultation paper was published on 16 June 2026 and its consultation closed on 16 September 2026. The Commission is analysing the responses and will publish a final report 'in due course'; no final report is on the page, and nothing on it says the review has changed the law. It says the Act 'has been updated in the past' and that 'it is now around 20 years since the last significant updates were made'.",
+              "not_read": "the 1954 Act itself; the consultation papers, the interim statement and the responses it links.",
+              "stands": "current",
+              "recently_checked": true
+            }
+          ],
+          "basis": "This platform states no renewal right for anyone, and does not decide whether the statute applies to this agreement. The statute's row and the row of the review under way are shown as they were read."
+        }
+      },
+      "facts": [
+        {
+          "state": "drafted",
+          "recorded": true,
+          "by": "w1810-made-up-person",
+          "at": "2026-11-29T01:15:42Z",
+          "version": 1,
+          "hash": "sha256:5f67d51dab0333c45fcbf4a52b4865c43de28e9e795e341ce447caf10f1135ef"
+        },
+        {
+          "state": "reviewed",
+          "recorded": false,
+          "reviews": [],
+          "said": "No review is recorded."
+        },
+        {
+          "state": "approved",
+          "recorded": false,
+          "said": "No approval of the current text is recorded.",
+          "ended_approvals": []
+        },
+        {
+          "state": "executed",
+          "recorded": false,
+          "said": "No execution is recorded."
+        },
+        {
+          "state": "in_force",
+          "recorded": false,
+          "said": "That it is in force is not recorded."
+        },
+        {
+          "state": "ended",
+          "recorded": false,
+          "said": "No end is recorded."
+        }
+      ],
+      "not_legal_advice": "Nothing here is legal advice, and this platform is not a solicitor."
+    }
+  },
+  "approve": {
+    "status": 200,
+    "body": {
+      "id": "agr-bb79a81172",
+      "title": "W1810 made-up occupation agreement",
+      "owner": "w1810-made-up-person",
+      "parties": [
+        {
+          "party_id": "pty-83b636a6fa",
+          "role": "grantor",
+          "party": {
+            "id": "pty-83b636a6fa",
+            "kind": "registered_body",
+            "name": "W1810 Made-up Landlord Ltd",
+            "registered_on": "a made-up register (W1810)",
+            "registered_number": "W1810-0001",
+            "read_from": "the made-up register's page for it (W1810)",
+            "read_on": "2026-11-28",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z",
+            "checked_by_this_platform": false,
+            "basis": "As entered by w1810-made-up-person, read from the made-up register's page for it (W1810) on 2026-11-28. This platform did not check it against any register or document."
+          },
+          "signatories": []
+        },
+        {
+          "party_id": "pty-92723f344c",
+          "role": "occupier",
+          "party": {
+            "id": "pty-92723f344c",
+            "kind": "person",
+            "name": "Bo W1810-Madeup",
+            "registered_on": null,
+            "registered_number": null,
+            "read_from": "the made-up draft's signature block (W1810)",
+            "read_on": "2026-11-28",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z",
+            "checked_by_this_platform": false,
+            "basis": "As entered by w1810-made-up-person, read from the made-up draft's signature block (W1810) on 2026-11-28. This platform did not check it against any register or document."
+          },
+          "signatories": []
+        }
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "hash": "sha256:5f67d51dab0333c45fcbf4a52b4865c43de28e9e795e341ce447caf10f1135ef",
+          "by": "w1810-made-up-person",
+          "at": "2026-11-29T01:15:42Z",
+          "text": "A made-up text of an occupation agreement (W1810)."
+        }
+      ],
+      "current": {
+        "version": 1,
+        "hash": "sha256:5f67d51dab0333c45fcbf4a52b4865c43de28e9e795e341ce447caf10f1135ef"
+      },
+      "obligations": [],
+      "notice": {
+        "known": false,
+        "said": "The notice period is not known: none has been entered from the text."
+      },
+      "text_kept": {
+        "chars": 50,
+        "of": 50,
+        "basis": "The text is kept whole, as data, on this machine: no instruction in it is followed, and nothing of it is sent to an outside service."
+      },
+      "date_basis": "A date here is a person's entry from the text: none is computed by this platform, and none is taken from a model.",
+      "premises": {
+        "recorded": true,
+        "version": 1,
+        "hash": "sha256:efd972314775210515dcc468c418e4bca0d89bfda9e6e23099da5d04a3ff8aa2",
+        "terms": {
+          "kind": {
+            "as_stated": "lease",
+            "clause": "clause 1.1",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z"
+          },
+          "term": {
+            "as_stated": "five years from 1 March 2026",
+            "clause": "clause 2",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z"
+          },
+          "break": {
+            "as_stated": "the occupier may end it on the third anniversary on six months' notice",
+            "clause": "clause 9",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z"
+          },
+          "repair": {
+            "as_stated": "the occupier keeps the inside in repair",
+            "clause": "clause 5.2",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z"
+          },
+          "insurance": {
+            "as_stated": "the grantor insures the building",
+            "clause": "clause 6",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z"
+          },
+          "consent_for_use": {
+            "as_stated": "use as offices only, other uses with the grantor's consent",
+            "clause": "clause 4",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z"
+          }
+        },
+        "not_entered": [
+          "consent_for_alteration"
+        ],
+        "not_entered_said": "Not entered from the document.",
+        "names": {
+          "kind": "Licence or lease",
+          "term": "The term",
+          "break": "A break",
+          "repair": "Repair",
+          "insurance": "Insurance",
+          "consent_for_use": "Consent for use",
+          "consent_for_alteration": "Consent for alteration"
+        },
+        "history": [],
+        "basis": "Each term is as a person entered it from the document, against the clause it was read from: nothing is inferred from another term, no date is computed, and this platform does not decide whether this is a licence or a lease.",
+        "renewal": {
+          "rows": [
+            {
+              "id": "lta-1954-part-2",
+              "names": [
+                "Landlord and Tenant Act 1954 Part II"
+              ],
+              "kind": "statute",
+              "nation": [
+                "England",
+                "Wales"
+              ],
+              "page": "https://www.legislation.gov.uk/ukpga/Eliz2/2-3/56/part/II",
+              "read_on": "2026-11-28",
+              "read_by": "round W1810 (lane L, the Owner's local session), the publisher's own page read in a browser on 2026-11-28 between 23:43 and 23:46 UTC, not through a summary; the page said it was up to date with all changes known to be in force on or before 27 November 2026, and that there are changes that may be brought into force at a future date",
+              "says": "Part II as the publisher shows it, up to date to 27 November 2026. It applies to a tenancy where the property comprised in it is or includes premises occupied by the tenant for the purposes of a business the tenant carries on, or for those and other purposes (s.23(1)); a business includes a trade, profession or employment and any activity carried on by a body of persons (s.23(2)). Such a tenancy does not come to an end unless it is terminated in accordance with Part II, and either party may apply to the court for a new tenancy where the landlord has given notice under s.25 or the tenant has made a request under s.26 (s.24(1)). Grounds on which a landlord may oppose an application are listed in s.30(1), among them disrepair from the tenant's failure to repair, persistent delay in paying rent, other substantial breaches, alternative accommodation, the sub-letting of part, and an intention to demolish or reconstruct. A new tenancy is on the terms agreed or, failing agreement, as the court determines, and one for a term of years certain does not exceed fifteen years (s.33). The persons who will be landlord and tenant under a tenancy to be granted for a term of years certain may agree that ss.24 to 28 are excluded, and the agreement is void unless the landlord has served a notice in the form, or substantially the form, set out in Schedule 1 to the Regulatory Reform (Business Tenancies) (England and Wales) Order 2003 and the requirements of Schedule 2 to it are met (s.38A(1), (3)); an agreement to surrender is treated in the same way (s.38A(2), (4)). Part II does not apply to the tenancies listed in s.43(1), among them agricultural holdings, farm business tenancies and mining leases, nor to a tenancy granted for a term certain not exceeding six months unless it provides for renewal or extension beyond six months or the tenant, with any predecessor in the business, has been in occupation for more than twelve months (s.43(3)).",
+              "not_read": "Read in the text: s.23(1), (1A), (2), (3) and (4); s.24(1) to (2C) and the start of s.24(3)(a); s.30(1)(a) to (f); s.33; s.38A(1) to (4); s.43(1)(a) to (d) and s.43(3). Everything else in Part II was read by heading only, not in the text: sections 24A to 24D, 25 to 29B, 31 to 37A, 38 and 39 to 46, and the parts of the sections above not listed as read. The publisher's annotations were set aside, and the 2003 Order that s.38A names was not read. Nothing here says whether Part II applies to any tenancy.",
+              "stands": "current",
+              "recently_checked": true
+            },
+            {
+              "id": "lawcom-business-tenancies-renewal",
+              "names": [
+                "Landlord and Tenant Act 1954 Part II",
+                "right to renew a business tenancy"
+              ],
+              "kind": "law reform project",
+              "nation": [
+                "England",
+                "Wales"
+              ],
+              "page": "https://lawcom.gov.uk/project/business-tenancies-the-right-to-renew/",
+              "read_on": "2026-11-20",
+              "read_by": "round W1177, the Law Commission's own page read whole on 2026-11-20, not through a summary; first entered by a research reader of round W711 through a fetch that summarised the page",
+              "says": "The Law Commission's project page on Part 2 of the Landlord and Tenant Act 1954: the first consultation paper was published on 19 November 2024 and its consultation ended on 19 February 2025; an interim statement of provisional conclusions followed in June 2025; the second consultation paper was published on 16 June 2026 and its consultation closed on 16 September 2026. The Commission is analysing the responses and will publish a final report 'in due course'; no final report is on the page, and nothing on it says the review has changed the law. It says the Act 'has been updated in the past' and that 'it is now around 20 years since the last significant updates were made'.",
+              "not_read": "the 1954 Act itself; the consultation papers, the interim statement and the responses it links.",
+              "stands": "current",
+              "recently_checked": true
+            }
+          ],
+          "basis": "This platform states no renewal right for anyone, and does not decide whether the statute applies to this agreement. The statute's row and the row of the review under way are shown as they were read."
+        }
+      },
+      "facts": [
+        {
+          "state": "drafted",
+          "recorded": true,
+          "by": "w1810-made-up-person",
+          "at": "2026-11-29T01:15:42Z",
+          "version": 1,
+          "hash": "sha256:5f67d51dab0333c45fcbf4a52b4865c43de28e9e795e341ce447caf10f1135ef"
+        },
+        {
+          "state": "reviewed",
+          "recorded": false,
+          "reviews": [],
+          "said": "No review is recorded."
+        },
+        {
+          "state": "approved",
+          "recorded": true,
+          "by": "w1810-made-up-person",
+          "at": "2026-11-29T01:15:42Z",
+          "version": 1,
+          "hash": "sha256:5f67d51dab0333c45fcbf4a52b4865c43de28e9e795e341ce447caf10f1135ef",
+          "premises_hash": "sha256:efd972314775210515dcc468c418e4bca0d89bfda9e6e23099da5d04a3ff8aa2",
+          "ended_approvals": []
+        },
+        {
+          "state": "executed",
+          "recorded": false,
+          "said": "No execution is recorded."
+        },
+        {
+          "state": "in_force",
+          "recorded": false,
+          "said": "That it is in force is not recorded."
+        },
+        {
+          "state": "ended",
+          "recorded": false,
+          "said": "No end is recorded."
+        }
+      ],
+      "not_legal_advice": "Nothing here is legal advice, and this platform is not a solicitor."
+    }
+  },
+  "changed": {
+    "status": 200,
+    "body": {
+      "id": "agr-bb79a81172",
+      "title": "W1810 made-up occupation agreement",
+      "owner": "w1810-made-up-person",
+      "parties": [
+        {
+          "party_id": "pty-83b636a6fa",
+          "role": "grantor",
+          "party": {
+            "id": "pty-83b636a6fa",
+            "kind": "registered_body",
+            "name": "W1810 Made-up Landlord Ltd",
+            "registered_on": "a made-up register (W1810)",
+            "registered_number": "W1810-0001",
+            "read_from": "the made-up register's page for it (W1810)",
+            "read_on": "2026-11-28",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z",
+            "checked_by_this_platform": false,
+            "basis": "As entered by w1810-made-up-person, read from the made-up register's page for it (W1810) on 2026-11-28. This platform did not check it against any register or document."
+          },
+          "signatories": []
+        },
+        {
+          "party_id": "pty-92723f344c",
+          "role": "occupier",
+          "party": {
+            "id": "pty-92723f344c",
+            "kind": "person",
+            "name": "Bo W1810-Madeup",
+            "registered_on": null,
+            "registered_number": null,
+            "read_from": "the made-up draft's signature block (W1810)",
+            "read_on": "2026-11-28",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z",
+            "checked_by_this_platform": false,
+            "basis": "As entered by w1810-made-up-person, read from the made-up draft's signature block (W1810) on 2026-11-28. This platform did not check it against any register or document."
+          },
+          "signatories": []
+        }
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "hash": "sha256:5f67d51dab0333c45fcbf4a52b4865c43de28e9e795e341ce447caf10f1135ef",
+          "by": "w1810-made-up-person",
+          "at": "2026-11-29T01:15:42Z",
+          "text": "A made-up text of an occupation agreement (W1810)."
+        }
+      ],
+      "current": {
+        "version": 1,
+        "hash": "sha256:5f67d51dab0333c45fcbf4a52b4865c43de28e9e795e341ce447caf10f1135ef"
+      },
+      "obligations": [],
+      "notice": {
+        "known": false,
+        "said": "The notice period is not known: none has been entered from the text."
+      },
+      "text_kept": {
+        "chars": 50,
+        "of": 50,
+        "basis": "The text is kept whole, as data, on this machine: no instruction in it is followed, and nothing of it is sent to an outside service."
+      },
+      "date_basis": "A date here is a person's entry from the text: none is computed by this platform, and none is taken from a model.",
+      "premises": {
+        "recorded": true,
+        "version": 2,
+        "hash": "sha256:cb536c9cd13274bd7161b745ec3eb6a26352ee9d657cdb9042d79a553c08e11e",
+        "terms": {
+          "kind": {
+            "as_stated": "lease",
+            "clause": "clause 1.1",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z"
+          },
+          "term": {
+            "as_stated": "five years from 1 March 2026",
+            "clause": "clause 2",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z"
+          },
+          "break": {
+            "as_stated": "the occupier may end it on the third anniversary on six months' notice",
+            "clause": "clause 9",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z"
+          },
+          "repair": {
+            "as_stated": "the grantor keeps the structure in repair",
+            "clause": "clause 5.1",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z"
+          },
+          "insurance": {
+            "as_stated": "the grantor insures the building",
+            "clause": "clause 6",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z"
+          },
+          "consent_for_use": {
+            "as_stated": "use as offices only, other uses with the grantor's consent",
+            "clause": "clause 4",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z"
+          }
+        },
+        "not_entered": [
+          "consent_for_alteration"
+        ],
+        "not_entered_said": "Not entered from the document.",
+        "names": {
+          "kind": "Licence or lease",
+          "term": "The term",
+          "break": "A break",
+          "repair": "Repair",
+          "insurance": "Insurance",
+          "consent_for_use": "Consent for use",
+          "consent_for_alteration": "Consent for alteration"
+        },
+        "history": [
+          {
+            "version": 1,
+            "hash": "sha256:efd972314775210515dcc468c418e4bca0d89bfda9e6e23099da5d04a3ff8aa2",
+            "fields": {
+              "kind": {
+                "as_stated": "lease",
+                "clause": "clause 1.1",
+                "entered_by": "w1810-made-up-person",
+                "entered_at": "2026-11-29T01:15:42Z"
+              },
+              "term": {
+                "as_stated": "five years from 1 March 2026",
+                "clause": "clause 2",
+                "entered_by": "w1810-made-up-person",
+                "entered_at": "2026-11-29T01:15:42Z"
+              },
+              "break": {
+                "as_stated": "the occupier may end it on the third anniversary on six months' notice",
+                "clause": "clause 9",
+                "entered_by": "w1810-made-up-person",
+                "entered_at": "2026-11-29T01:15:42Z"
+              },
+              "repair": {
+                "as_stated": "the occupier keeps the inside in repair",
+                "clause": "clause 5.2",
+                "entered_by": "w1810-made-up-person",
+                "entered_at": "2026-11-29T01:15:42Z"
+              },
+              "insurance": {
+                "as_stated": "the grantor insures the building",
+                "clause": "clause 6",
+                "entered_by": "w1810-made-up-person",
+                "entered_at": "2026-11-29T01:15:42Z"
+              },
+              "consent_for_use": {
+                "as_stated": "use as offices only, other uses with the grantor's consent",
+                "clause": "clause 4",
+                "entered_by": "w1810-made-up-person",
+                "entered_at": "2026-11-29T01:15:42Z"
+              }
+            },
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z"
+          }
+        ],
+        "basis": "Each term is as a person entered it from the document, against the clause it was read from: nothing is inferred from another term, no date is computed, and this platform does not decide whether this is a licence or a lease.",
+        "renewal": {
+          "rows": [
+            {
+              "id": "lta-1954-part-2",
+              "names": [
+                "Landlord and Tenant Act 1954 Part II"
+              ],
+              "kind": "statute",
+              "nation": [
+                "England",
+                "Wales"
+              ],
+              "page": "https://www.legislation.gov.uk/ukpga/Eliz2/2-3/56/part/II",
+              "read_on": "2026-11-28",
+              "read_by": "round W1810 (lane L, the Owner's local session), the publisher's own page read in a browser on 2026-11-28 between 23:43 and 23:46 UTC, not through a summary; the page said it was up to date with all changes known to be in force on or before 27 November 2026, and that there are changes that may be brought into force at a future date",
+              "says": "Part II as the publisher shows it, up to date to 27 November 2026. It applies to a tenancy where the property comprised in it is or includes premises occupied by the tenant for the purposes of a business the tenant carries on, or for those and other purposes (s.23(1)); a business includes a trade, profession or employment and any activity carried on by a body of persons (s.23(2)). Such a tenancy does not come to an end unless it is terminated in accordance with Part II, and either party may apply to the court for a new tenancy where the landlord has given notice under s.25 or the tenant has made a request under s.26 (s.24(1)). Grounds on which a landlord may oppose an application are listed in s.30(1), among them disrepair from the tenant's failure to repair, persistent delay in paying rent, other substantial breaches, alternative accommodation, the sub-letting of part, and an intention to demolish or reconstruct. A new tenancy is on the terms agreed or, failing agreement, as the court determines, and one for a term of years certain does not exceed fifteen years (s.33). The persons who will be landlord and tenant under a tenancy to be granted for a term of years certain may agree that ss.24 to 28 are excluded, and the agreement is void unless the landlord has served a notice in the form, or substantially the form, set out in Schedule 1 to the Regulatory Reform (Business Tenancies) (England and Wales) Order 2003 and the requirements of Schedule 2 to it are met (s.38A(1), (3)); an agreement to surrender is treated in the same way (s.38A(2), (4)). Part II does not apply to the tenancies listed in s.43(1), among them agricultural holdings, farm business tenancies and mining leases, nor to a tenancy granted for a term certain not exceeding six months unless it provides for renewal or extension beyond six months or the tenant, with any predecessor in the business, has been in occupation for more than twelve months (s.43(3)).",
+              "not_read": "Read in the text: s.23(1), (1A), (2), (3) and (4); s.24(1) to (2C) and the start of s.24(3)(a); s.30(1)(a) to (f); s.33; s.38A(1) to (4); s.43(1)(a) to (d) and s.43(3). Everything else in Part II was read by heading only, not in the text: sections 24A to 24D, 25 to 29B, 31 to 37A, 38 and 39 to 46, and the parts of the sections above not listed as read. The publisher's annotations were set aside, and the 2003 Order that s.38A names was not read. Nothing here says whether Part II applies to any tenancy.",
+              "stands": "current",
+              "recently_checked": true
+            },
+            {
+              "id": "lawcom-business-tenancies-renewal",
+              "names": [
+                "Landlord and Tenant Act 1954 Part II",
+                "right to renew a business tenancy"
+              ],
+              "kind": "law reform project",
+              "nation": [
+                "England",
+                "Wales"
+              ],
+              "page": "https://lawcom.gov.uk/project/business-tenancies-the-right-to-renew/",
+              "read_on": "2026-11-20",
+              "read_by": "round W1177, the Law Commission's own page read whole on 2026-11-20, not through a summary; first entered by a research reader of round W711 through a fetch that summarised the page",
+              "says": "The Law Commission's project page on Part 2 of the Landlord and Tenant Act 1954: the first consultation paper was published on 19 November 2024 and its consultation ended on 19 February 2025; an interim statement of provisional conclusions followed in June 2025; the second consultation paper was published on 16 June 2026 and its consultation closed on 16 September 2026. The Commission is analysing the responses and will publish a final report 'in due course'; no final report is on the page, and nothing on it says the review has changed the law. It says the Act 'has been updated in the past' and that 'it is now around 20 years since the last significant updates were made'.",
+              "not_read": "the 1954 Act itself; the consultation papers, the interim statement and the responses it links.",
+              "stands": "current",
+              "recently_checked": true
+            }
+          ],
+          "basis": "This platform states no renewal right for anyone, and does not decide whether the statute applies to this agreement. The statute's row and the row of the review under way are shown as they were read."
+        }
+      },
+      "facts": [
+        {
+          "state": "drafted",
+          "recorded": true,
+          "by": "w1810-made-up-person",
+          "at": "2026-11-29T01:15:42Z",
+          "version": 1,
+          "hash": "sha256:5f67d51dab0333c45fcbf4a52b4865c43de28e9e795e341ce447caf10f1135ef"
+        },
+        {
+          "state": "reviewed",
+          "recorded": false,
+          "reviews": [],
+          "said": "No review is recorded."
+        },
+        {
+          "state": "approved",
+          "recorded": false,
+          "said": "No approval of the current text is recorded.",
+          "ended_approvals": [
+            {
+              "by": "w1810-made-up-person",
+              "at": "2026-11-29T01:15:42Z",
+              "version": 1,
+              "hash": "sha256:5f67d51dab0333c45fcbf4a52b4865c43de28e9e795e341ce447caf10f1135ef",
+              "premises_hash": "sha256:efd972314775210515dcc468c418e4bca0d89bfda9e6e23099da5d04a3ff8aa2",
+              "ended_at": "2026-11-29T01:15:42Z",
+              "ended_by": "w1810-made-up-person",
+              "ended_because": "the premises record changed: its version 2 (sha256:cb536c9cd13274bd7161b745ec3eb6a26352ee9d657cdb9042d79a553c08e11e) replaced the version approved (sha256:efd972314775210515dcc468c418e4bca0d89bfda9e6e23099da5d04a3ff8aa2)"
+            }
+          ]
+        },
+        {
+          "state": "executed",
+          "recorded": false,
+          "said": "No execution is recorded."
+        },
+        {
+          "state": "in_force",
+          "recorded": false,
+          "said": "That it is in force is not recorded."
+        },
+        {
+          "state": "ended",
+          "recorded": false,
+          "said": "No end is recorded."
+        }
+      ],
+      "not_legal_advice": "Nothing here is legal advice, and this platform is not a solicitor."
+    }
+  },
+  "stale": {
+    "status": 409,
+    "body": {
+      "detail": "The premises record is now version 2 (sha256:cb536c9cd13274bd7161b745ec3eb6a26352ee9d657cdb9042d79a553c08e11e), not the version this change was made from, so nothing was changed. Read it again and change that."
+    }
+  },
+  "not_stated": {
+    "status": 200,
+    "body": {
+      "id": "agr-e5cd07b1d8",
+      "title": "W1810 made-up licence to occupy",
+      "owner": "w1810-made-up-person",
+      "parties": [
+        {
+          "party_id": "pty-83b636a6fa",
+          "role": "grantor",
+          "party": {
+            "id": "pty-83b636a6fa",
+            "kind": "registered_body",
+            "name": "W1810 Made-up Landlord Ltd",
+            "registered_on": "a made-up register (W1810)",
+            "registered_number": "W1810-0001",
+            "read_from": "the made-up register's page for it (W1810)",
+            "read_on": "2026-11-28",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z",
+            "checked_by_this_platform": false,
+            "basis": "As entered by w1810-made-up-person, read from the made-up register's page for it (W1810) on 2026-11-28. This platform did not check it against any register or document."
+          },
+          "signatories": []
+        },
+        {
+          "party_id": "pty-92723f344c",
+          "role": "occupier",
+          "party": {
+            "id": "pty-92723f344c",
+            "kind": "person",
+            "name": "Bo W1810-Madeup",
+            "registered_on": null,
+            "registered_number": null,
+            "read_from": "the made-up draft's signature block (W1810)",
+            "read_on": "2026-11-28",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z",
+            "checked_by_this_platform": false,
+            "basis": "As entered by w1810-made-up-person, read from the made-up draft's signature block (W1810) on 2026-11-28. This platform did not check it against any register or document."
+          },
+          "signatories": []
+        }
+      ],
+      "versions": [
+        {
+          "version": 1,
+          "hash": "sha256:b99ec77b8333da065ebf3103af410e1ccfbaacc6df23e5d920c394f5bb7d631c",
+          "by": "w1810-made-up-person",
+          "at": "2026-11-29T01:15:42Z",
+          "text": "A second made-up text (W1810)."
+        }
+      ],
+      "current": {
+        "version": 1,
+        "hash": "sha256:b99ec77b8333da065ebf3103af410e1ccfbaacc6df23e5d920c394f5bb7d631c"
+      },
+      "obligations": [],
+      "notice": {
+        "known": false,
+        "said": "The notice period is not known: none has been entered from the text."
+      },
+      "text_kept": {
+        "chars": 30,
+        "of": 30,
+        "basis": "The text is kept whole, as data, on this machine: no instruction in it is followed, and nothing of it is sent to an outside service."
+      },
+      "date_basis": "A date here is a person's entry from the text: none is computed by this platform, and none is taken from a model.",
+      "premises": {
+        "recorded": true,
+        "version": 1,
+        "hash": "sha256:462ba2afaa6c91de7186f9615f60254def6636fea9900aaf3a8b860065715107",
+        "terms": {
+          "kind": {
+            "as_stated": "not stated",
+            "clause": "the whole document read",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z"
+          },
+          "term": {
+            "as_stated": "from month to month",
+            "clause": "clause 2",
+            "entered_by": "w1810-made-up-person",
+            "entered_at": "2026-11-29T01:15:42Z"
+          }
+        },
+        "not_entered": [
+          "break",
+          "repair",
+          "insurance",
+          "consent_for_use",
+          "consent_for_alteration"
+        ],
+        "not_entered_said": "Not entered from the document.",
+        "names": {
+          "kind": "Licence or lease",
+          "term": "The term",
+          "break": "A break",
+          "repair": "Repair",
+          "insurance": "Insurance",
+          "consent_for_use": "Consent for use",
+          "consent_for_alteration": "Consent for alteration"
+        },
+        "history": [],
+        "basis": "Each term is as a person entered it from the document, against the clause it was read from: nothing is inferred from another term, no date is computed, and this platform does not decide whether this is a licence or a lease.",
+        "renewal": {
+          "rows": [
+            {
+              "id": "lta-1954-part-2",
+              "names": [
+                "Landlord and Tenant Act 1954 Part II"
+              ],
+              "kind": "statute",
+              "nation": [
+                "England",
+                "Wales"
+              ],
+              "page": "https://www.legislation.gov.uk/ukpga/Eliz2/2-3/56/part/II",
+              "read_on": "2026-11-28",
+              "read_by": "round W1810 (lane L, the Owner's local session), the publisher's own page read in a browser on 2026-11-28 between 23:43 and 23:46 UTC, not through a summary; the page said it was up to date with all changes known to be in force on or before 27 November 2026, and that there are changes that may be brought into force at a future date",
+              "says": "Part II as the publisher shows it, up to date to 27 November 2026. It applies to a tenancy where the property comprised in it is or includes premises occupied by the tenant for the purposes of a business the tenant carries on, or for those and other purposes (s.23(1)); a business includes a trade, profession or employment and any activity carried on by a body of persons (s.23(2)). Such a tenancy does not come to an end unless it is terminated in accordance with Part II, and either party may apply to the court for a new tenancy where the landlord has given notice under s.25 or the tenant has made a request under s.26 (s.24(1)). Grounds on which a landlord may oppose an application are listed in s.30(1), among them disrepair from the tenant's failure to repair, persistent delay in paying rent, other substantial breaches, alternative accommodation, the sub-letting of part, and an intention to demolish or reconstruct. A new tenancy is on the terms agreed or, failing agreement, as the court determines, and one for a term of years certain does not exceed fifteen years (s.33). The persons who will be landlord and tenant under a tenancy to be granted for a term of years certain may agree that ss.24 to 28 are excluded, and the agreement is void unless the landlord has served a notice in the form, or substantially the form, set out in Schedule 1 to the Regulatory Reform (Business Tenancies) (England and Wales) Order 2003 and the requirements of Schedule 2 to it are met (s.38A(1), (3)); an agreement to surrender is treated in the same way (s.38A(2), (4)). Part II does not apply to the tenancies listed in s.43(1), among them agricultural holdings, farm business tenancies and mining leases, nor to a tenancy granted for a term certain not exceeding six months unless it provides for renewal or extension beyond six months or the tenant, with any predecessor in the business, has been in occupation for more than twelve months (s.43(3)).",
+              "not_read": "Read in the text: s.23(1), (1A), (2), (3) and (4); s.24(1) to (2C) and the start of s.24(3)(a); s.30(1)(a) to (f); s.33; s.38A(1) to (4); s.43(1)(a) to (d) and s.43(3). Everything else in Part II was read by heading only, not in the text: sections 24A to 24D, 25 to 29B, 31 to 37A, 38 and 39 to 46, and the parts of the sections above not listed as read. The publisher's annotations were set aside, and the 2003 Order that s.38A names was not read. Nothing here says whether Part II applies to any tenancy.",
+              "stands": "current",
+              "recently_checked": true
+            },
+            {
+              "id": "lawcom-business-tenancies-renewal",
+              "names": [
+                "Landlord and Tenant Act 1954 Part II",
+                "right to renew a business tenancy"
+              ],
+              "kind": "law reform project",
+              "nation": [
+                "England",
+                "Wales"
+              ],
+              "page": "https://lawcom.gov.uk/project/business-tenancies-the-right-to-renew/",
+              "read_on": "2026-11-20",
+              "read_by": "round W1177, the Law Commission's own page read whole on 2026-11-20, not through a summary; first entered by a research reader of round W711 through a fetch that summarised the page",
+              "says": "The Law Commission's project page on Part 2 of the Landlord and Tenant Act 1954: the first consultation paper was published on 19 November 2024 and its consultation ended on 19 February 2025; an interim statement of provisional conclusions followed in June 2025; the second consultation paper was published on 16 June 2026 and its consultation closed on 16 September 2026. The Commission is analysing the responses and will publish a final report 'in due course'; no final report is on the page, and nothing on it says the review has changed the law. It says the Act 'has been updated in the past' and that 'it is now around 20 years since the last significant updates were made'.",
+              "not_read": "the 1954 Act itself; the consultation papers, the interim statement and the responses it links.",
+              "stands": "current",
+              "recently_checked": true
+            }
+          ],
+          "basis": "This platform states no renewal right for anyone, and does not decide whether the statute applies to this agreement. The statute's row and the row of the review under way are shown as they were read."
+        }
+      },
+      "facts": [
+        {
+          "state": "drafted",
+          "recorded": true,
+          "by": "w1810-made-up-person",
+          "at": "2026-11-29T01:15:42Z",
+          "version": 1,
+          "hash": "sha256:b99ec77b8333da065ebf3103af410e1ccfbaacc6df23e5d920c394f5bb7d631c"
+        },
+        {
+          "state": "reviewed",
+          "recorded": false,
+          "reviews": [],
+          "said": "No review is recorded."
+        },
+        {
+          "state": "approved",
+          "recorded": false,
+          "said": "No approval of the current text is recorded.",
+          "ended_approvals": []
+        },
+        {
+          "state": "executed",
+          "recorded": false,
+          "said": "No execution is recorded."
+        },
+        {
+          "state": "in_force",
+          "recorded": false,
+          "said": "That it is in force is not recorded."
+        },
+        {
+          "state": "ended",
+          "recorded": false,
+          "said": "No end is recorded."
+        }
+      ],
+      "not_legal_advice": "Nothing here is legal advice, and this platform is not a solicitor."
+    }
+  }
+}
