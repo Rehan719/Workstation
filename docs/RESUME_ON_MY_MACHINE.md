@@ -400,6 +400,12 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     in the register of sources, every real take is answered "not assessed"; the teachers' marked
     recordings (W1952) and a scholar's reading of the scope's wording (question 53) wait on the people you
     name.
+  - Supplying the recitations marked by qualified teachers (FU-2173, W1952): the set in the data folder
+    (recitation_calibration_set.json, never committed), recordings kept off the
+    repository, each with its reciter's consent record, at least two teachers with the qualification you
+    enter for each, and each rule instance marked by two or more of them; then
+    `python scripts/recitation_calibration.py generate --audio-dir <the recordings' folder>` and `check` on
+    this machine. Until then no rule is calibrated and no finding may reach a learner.
   - After the first deploy, the channel test and the price test the canvas names first, each your act; the same
     row carries three measures the metrics document defers, not yet scheduled (FU-1839).
   - The price test (FU-1839), as you ruled on 2026-11-27: model C is the launch hypothesis, and the test compares

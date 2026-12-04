@@ -29,8 +29,13 @@ export interface ScoringHold {
   hear_yourself_said?: string;         // the sentence shown beside the recorder while scoring is open
   most_seconds?: number;
 }
-export interface Finding { rule: string; word: number; from_ms: number; to_ms: number; confidence: number; calibrated: false; said: string }
-export interface RuleLine { rule: string; label: string; family: string; instances: number; checked: number; findings: number; not_checked?: string }
+//  W1952: a finding is calibrated only where the server's generated calibration report calibrates its rule; each rule
+//  line says so in the server's words, and whether a learner would be shown it (never decided here)
+export interface Finding { rule: string; word: number; from_ms: number; to_ms: number; confidence: number; calibrated: boolean; said: string }
+export interface RuleLine {
+  rule: string; label: string; family: string; instances: number; checked: number; findings: number; not_checked?: string;
+  calibrated?: boolean; calibration_said?: string; shown_to_a_learner?: boolean; for_the_scholar?: number;
+}
 export interface ScoringResult {
   verse: string; band: string; rules: RuleLine[]; findings: Finding[]; not_assessed_said: string;
   calibration_said: string; teacher_said: string; kept_said: string; human_recitation_said: string;

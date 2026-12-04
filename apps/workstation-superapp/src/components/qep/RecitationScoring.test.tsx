@@ -87,6 +87,30 @@ describe('RecitationScoring: held, sent once at the learner\'s choice, every fin
     expect(document.body.textContent).not.toMatch(/rank|leaderboard|overall/i);
   });
 
+  //  W1952: each rule line says its calibration in the server's words; a finding says not calibrated unless the
+  //  server marked it calibrated (from its generated report), and a reading left for the scholar is said
+  it('draws each rule\'s calibration in the server\'s words and never calls a finding calibrated on its own (W1952)', async () => {
+    vi.stubGlobal('OfflineAudioContext', FakeOffline);
+    const rules = [
+      { ...RESULT.rules[0], calibrated: false, shown_to_a_learner: false, for_the_scholar: 1, calibration_said: 'made-up: no report calibrates this rule, so a learner is not shown it' },
+      { rule: 'qalqalah_sakin', label: 'qalqalah (made-up label)', family: 'qalqalah', instances: 1, checked: 1, findings: 1, calibrated: true, shown_to_a_learner: true, calibration_said: 'made-up: calibrated on 250 instances' },
+      { rule: 'ghunnah_ikhfa', label: 'ikhfa (made-up label)', family: 'ghunnah', instances: 0, checked: 0, findings: 0 },
+    ];
+    const findings = [RESULT.findings[0], { rule: 'qalqalah_sakin', word: 5, from_ms: 2000, to_ms: 2100, confidence: 0.8, calibrated: true, said: 'made-up calibrated finding.' }];
+    serve({ status: 200, body: { ...RESULT, rules, findings } });
+    render(<RecitationScoring verseRef="2:7" take={madeUpTake()} hold={OPEN} />);
+    fireEvent.click(screen.getByTestId('recitation-send'));
+    await waitFor(() => expect(screen.getAllByTestId('recitation-rule-calibration').length).toBe(3));
+    const cells = screen.getAllByTestId('recitation-rule-calibration').map(c => c.textContent);
+    expect(cells[0]).toBe('Not calibrated. made-up: no report calibrates this rule, so a learner is not shown it 1 instance(s) here wait for a scholar\'s reading and are never calibrated.');
+    expect(cells[1]).toBe('made-up: calibrated on 250 instances');
+    expect(cells[2]).toBe('Not calibrated. Not calibrated: the server did not say.');
+    const shown = screen.getAllByTestId('recitation-finding').map(f => f.textContent);
+    expect(shown[0]).toContain('Confidence 0.59, not calibrated');
+    expect(shown[1]).toContain('Confidence 0.80.');
+    expect(shown[1]).not.toContain('not calibrated');
+  });
+
   it('says the server refusal in its own words and draws no finding', async () => {
     vi.stubGlobal('OfflineAudioContext', FakeOffline);
     serve({ status: 503, body: { detail: 'Nothing was assessed: no acoustic model is installed on this machine (made-up).' } });

@@ -49,10 +49,11 @@ export const RecitationScoring: React.FC<{ verseRef: string; take: Blob | null; 
           <p data-testid="recitation-result-teacher" className="text-[9px] font-bold text-amber-200">{result.teacher_said}</p>
           <table className="mt-1 text-[9px] text-slate-300">
             <caption className="sr-only">Each rule of the stated scope for verse {result.verse}: instances, checked, findings</caption>
-            <thead><tr><th scope="col">Rule</th><th scope="col">In the verse</th><th scope="col">Checked</th><th scope="col">Findings</th></tr></thead>
+            <thead><tr><th scope="col">Rule</th><th scope="col">In the verse</th><th scope="col">Checked</th><th scope="col">Findings</th><th scope="col">Calibration</th></tr></thead>
             <tbody>
               {result.rules.map(r => (
-                <tr key={r.rule} data-testid="recitation-rule"><td>{r.label}</td><td>{r.instances}</td><td>{r.checked}</td><td>{r.findings}{r.not_checked ? ` (${r.not_checked})` : ''}</td></tr>
+                <tr key={r.rule} data-testid="recitation-rule"><td>{r.label}</td><td>{r.instances}</td><td>{r.checked}</td><td>{r.findings}{r.not_checked ? ` (${r.not_checked})` : ''}</td>
+                  <td data-testid="recitation-rule-calibration">{r.calibrated === true ? '' : 'Not calibrated. '}{r.calibration_said ?? 'Not calibrated: the server did not say.'}{r.for_the_scholar ? ` ${r.for_the_scholar} instance(s) here wait for a scholar's reading and are never calibrated.` : ''}</td></tr>
               ))}
             </tbody>
           </table>
@@ -60,7 +61,7 @@ export const RecitationScoring: React.FC<{ verseRef: string; take: Blob | null; 
           <ul>
             {result.findings.map((f, i) => (
               <li key={`${f.rule}-${f.word}-${f.from_ms}-${i}`} data-testid="recitation-finding" className="text-[9px] text-slate-200">
-                Word {f.word}, {sec(f.from_ms)}-{sec(f.to_ms)} s: {f.said} Confidence {f.confidence.toFixed(2)}{f.calibrated ? '' : ', not calibrated'}.
+                Word {f.word}, {sec(f.from_ms)}-{sec(f.to_ms)} s: {f.said} Confidence {f.confidence.toFixed(2)}{f.calibrated === true ? '' : ', not calibrated'}.
               </li>
             ))}
           </ul>

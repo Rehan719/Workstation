@@ -15,7 +15,7 @@ from typing import Callable, Dict, List, Tuple
 
 import numpy as np
 
-from agentic_core.religious_domain.recitation_scoring import audio, scope
+from agentic_core.religious_domain.recitation_scoring import audio, calibration, scope
 from agentic_core.religious_domain.recitation_scoring.phonemes import CLASSES, Passage
 
 #  starting values (not calibrated)
@@ -54,15 +54,24 @@ def _p(ctx, ui) -> float:
     return float(np.exp(ctx.logp[a:b, CLASSES.index(ctx.passage.units[ui].cls)]).mean())
 
 
-def _finding(rule, word, a_ms, b_ms, conf, said):
+def _finding(rule, word, a_ms, b_ms, conf, said, reading=None):
+    """W1952: calibrated only where the generated report calibrates the rule and the instance's reading is not one the
+    scholar has still to confirm; then the confidence is its reliability bin's observed share and the sentence ends
+    with the agreement measured, in place of NOT_CALIBRATED."""
+    c = float(min(1.0, max(0.0, conf)))
+    cal = reading not in calibration.FOR_THE_SCHOLAR and calibration.is_calibrated(rule)
+    if cal:
+        c = calibration.confidence_for(rule, c)
+        said = said[:-len(NOT_CALIBRATED) - 1] + calibration.said_for(rule) + "."
     return scope.check_finding({"rule": rule, "word": int(word), "from_ms": int(a_ms), "to_ms": max(int(a_ms), int(b_ms)),
-                                "confidence": round(float(min(1.0, max(0.0, conf))), 2), "calibrated": False,
-                                "said": said})
+                                "confidence": round(c, 2), "calibrated": bool(cal), "said": said})
 
 
 def measure_count(ctx_spans, passage, hop_ms) -> float | None:
+    #  W1952: a word's last short vowel where the reciter may stop (a pause sign, the verse's end) is not a basis: a
+    #  reciter who stops drops it, and its frame would pull the count down (W1951's review 2, left for W1952)
     short = [(b - a) * hop_ms for (a, b), u in zip(ctx_spans, passage.units)
-             if u.kind == "v" and u.counts == 1.0 and b > a]
+             if u.kind == "v" and u.counts == 1.0 and b > a and u.reading != calibration.MAY_DROP]
     return float(np.median(short)) if len(short) >= MIN_SHORT_VOWELS else None
 
 
@@ -89,7 +98,8 @@ def _length_rule(rule_id):
             if off > 0:
                 said = (f"{r['label']}: held for about {counts:.1f} counts, where {lo:g} to {hi:g} are accepted"
                         f"{extra}. {NOT_CALIBRATED}.")
-                found.append(_finding(rule_id, u.word, _ms(ctx, a), _ms(ctx, b), min(1.0, off) * _p(ctx, ui), said))
+                found.append(_finding(rule_id, u.word, _ms(ctx, a), _ms(ctx, b), min(1.0, off) * _p(ctx, ui), said,
+                                    reading=u.reading))
         return checked, found
     return detect
 
@@ -114,7 +124,7 @@ def _qalqalah(ctx: Context):
             said = (f"{scope.rule('qalqalah_sakin')['label']}: no release heard after the letter's closure (the peak "
                     f"measured {rise:.1f} times the closure, below {BURST_RISE:g}). {NOT_CALIBRATED}.")
             found.append(_finding("qalqalah_sakin", u.word, _ms(ctx, a), _ms(ctx, b),
-                                  (1.0 - rise / BURST_RISE) * _p(ctx, ui), said))
+                                  (1.0 - rise / BURST_RISE) * _p(ctx, ui), said, reading=u.reading))
     return checked, found
 
 

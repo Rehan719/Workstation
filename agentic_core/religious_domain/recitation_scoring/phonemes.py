@@ -43,7 +43,7 @@ from agentic_core.religious_domain.composed_text import VOICE_ARABIC_RE
 #  letters, by code point
 HAMZA, ALEF_MADDA, ALEF_HAMZA_A, WAW_HAMZA, ALEF_HAMZA_B, YA_HAMZA = 0x0621, 0x0622, 0x0623, 0x0624, 0x0625, 0x0626
 ALEF, TA_MARBUTA, ALEF_WASLA, MAKSURA, WAW, YA = 0x0627, 0x0629, 0x0671, 0x0649, 0x0648, 0x064A
-NOON, MEEM, BA, TATWEEL = 0x0646, 0x0645, 0x0628, 0x0640
+NOON, MEEM, BA, TATWEEL, HEH = 0x0646, 0x0645, 0x0628, 0x0640, 0x0647
 CONSONANT = {0x0628: "b", 0x062A: "t", 0x0629: "t", 0x062B: "th", 0x062C: "j", 0x062D: "hh", 0x062E: "kh",
              0x062F: "d", 0x0630: "dh", 0x0631: "r", 0x0632: "z", 0x0633: "s", 0x0634: "sh", 0x0635: "ss",
              0x0636: "dd", 0x0637: "tt", 0x0638: "zz", 0x0639: "ain", 0x063A: "gh", 0x0641: "f", 0x0642: "q",
@@ -85,6 +85,9 @@ class Unit:
     kind: str                      # "c" a consonant, "v" a vowel
     counts: float                  # the expected length in counts (a consonant 1, doubled 2; a vowel 1, a madd its own)
     rule: Optional[str] = None     # the scoped rule this unit is an instance of, if any
+    #  W1952: a reading left for the scholar (calibration.FOR_THE_SCHOLAR: never calibrated until it is confirmed), or
+    #  calibration.MAY_DROP (a last short vowel where the reciter may stop: not a basis of the count)
+    reading: Optional[str] = None
 
 
 @dataclass
@@ -315,6 +318,8 @@ def derive(text: str, from_dataset: bool = False) -> Passage:
         if wj == wi:
             if _is_hamza(cp, marks):
                 units[ui].rule, units[ui].counts = "madd_connected", 4.5
+                if ci == 0 and words[wi][0][0] in (YA, HEH) and SUP_ALEF in words[wi][0][1]:
+                    units[ui].reading = "joined_vocative"      # W1952: separated in the books; for the scholar
             elif _sakin(marks) or SHADDA in marks:
                 units[ui].rule, units[ui].counts = "madd_necessary", 6.0
             else:
@@ -340,9 +345,17 @@ def derive(text: str, from_dataset: bool = False) -> Passage:
             units[ui].rule, units[ui].counts = "ghunnah_ikhfa", 2.0
         elif cp in IDGHAM_WITH_GHUNNAH and wj != wi and not _is_hamza(cp, marks):
             units[ui].rule, units[ui].counts = "ghunnah_idgham", 2.0
+            if cp in (YA, WAW) and SHADDA not in marks:
+                units[ui].reading = "idgham_no_shaddah"        # W1952: measured on the noon alone; for the scholar
     for ui, wi, ci in qal:
         if next_sounded(wi, ci) is not None:           # a qalqalah letter ending the verse is a stop: not assessed
             units[ui].rule = "qalqalah_sakin"
+    #  W1952: the last short vowel of a word where the reciter may stop (a pause sign, the verse's end) may be dropped
+    ends = {wi + 1 for wi in stops} | ({units[-1].word} if units else set())
+    for w in ends:
+        last = [u for u in units if u.word == w]
+        if last and last[-1].kind == "v" and last[-1].counts == 1.0 and not last[-1].rule:
+            last[-1].reading = "may_drop_at_stop"
     return Passage(units=units, words=len(tokens), from_dataset=bool(from_dataset),
                    instances=[i for i, u in enumerate(units) if u.rule])
 

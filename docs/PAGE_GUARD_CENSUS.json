@@ -15,8 +15,8 @@
   "scan_only_no_open_clause": 320,
   "pages": 194,
   "rendered_test_files": 242,
-  "testids_declared": 1932,
-  "testids_exercised": 1229,
+  "testids_declared": 1933,
+  "testids_exercised": 1230,
   "testids_not_exercised": 703,
   "testid_templates": 104,
   "testid_templates_exercised": 57
@@ -1615,8 +1615,8 @@
    "unclassified": 0,
    "driving_a_route": 2,
    "rendered_tests": 1,
-   "testids": 14,
-   "testids_exercised": 7
+   "testids": 15,
+   "testids_exercised": 8
   },
   "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx": {
    "tests": 7,
@@ -25905,6 +25905,15 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "recitation-rule-calibration": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/RecitationScoring.test.tsx"
+   ]
   },
   "recitation-scoring": {
    "pages": [

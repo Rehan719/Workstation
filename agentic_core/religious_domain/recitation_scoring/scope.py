@@ -15,8 +15,10 @@ SCOPE_FILE = pathlib.Path(__file__).resolve().with_name("scope.json")
 FINDING_KEYS = ("rule", "word", "from_ms", "to_ms", "confidence", "calibrated", "said")
 CLAIM = re.compile(r"calibrat|agree|teacher|scholar|\bscor|\bmark|\brank|percent|%|\bgrade|compar|learner|"
                    r"\baverage|\btotal|\bout of\b|\bbetter\b|\bworse\b|\bbest\b|\bpass(ed)?\b|\bfail", re.I)
-NOT_CALIBRATED = ("not calibrated: no qualified teachers' marks have been supplied, so this confidence is the "
-                  "measure's own, not agreement with a teacher")
+#  W1952: said of a finding on any rule the generated calibration report does not calibrate (today every rule: the
+#  teachers' set is not supplied); a calibrated rule's finding ends with calibration.said_for(rule) instead
+NOT_CALIBRATED = ("not calibrated: no generated report calibrates this rule against qualified teachers' marks, so this "
+                  "confidence is the measure's own, not agreement with a teacher")
 
 
 class OutOfScope(ValueError):
@@ -58,16 +60,24 @@ def check_finding(f) -> dict:
     c = f["confidence"]
     if not (isinstance(c, float) and 0.0 <= c <= 1.0):
         raise OutOfScope("a finding carries no confidence in [0, 1]")
-    if f["calibrated"] is not False:
-        raise OutOfScope("no rule is calibrated in version 1: the teachers' marks are not supplied")
-    #  review 1: the sentence is part of the finding - it ends by saying it is not calibrated (so no sentence claims a
-    #  calibration the gate would refuse as a field) and holds no Arabic (a word is named by its number)
+    #  W1952: calibrated only where the generated calibration report calibrates the rule (calibration.state computes
+    #  every figure again from its set first); a flag set anywhere else is refused
+    from agentic_core.religious_domain.recitation_scoring import calibration as _cal
+    if f["calibrated"] is True and _cal.is_calibrated(f["rule"]):
+        ending = _cal.said_for(f["rule"])
+    elif f["calibrated"] is False:
+        ending = NOT_CALIBRATED
+    else:
+        raise OutOfScope("a finding is calibrated only when the generated calibration report calibrates its rule")
+    #  review 1: the sentence is part of the finding - it ends by saying whether it is calibrated (so no sentence
+    #  claims a calibration the gate would refuse as a field) and holds no Arabic (a word is named by its number)
     said = f["said"]
-    if not (isinstance(said, str) and said.endswith(NOT_CALIBRATED + ".") and said.count(NOT_CALIBRATED) == 1):
-        raise OutOfScope("a finding's sentence does not end by saying it is not calibrated")
+    if not (isinstance(said, str) and said.endswith(ending + ".") and said.count(ending) == 1
+            and (ending == NOT_CALIBRATED or NOT_CALIBRATED not in said)):
+        raise OutOfScope("a finding's sentence does not end by saying whether it is calibrated")
     #  review 2: what comes before that ending makes no claim the fields could not: no calibration or agreement, no
     #  mark, score, grade, rank, total or average, and no comparison with anyone
-    if CLAIM.search(said[:-len(NOT_CALIBRATED) - 1]):
+    if CLAIM.search(said[:-len(ending) - 1]):
         raise OutOfScope("a finding's sentence claims a calibration, a mark, a rank or a comparison")
     from agentic_core.religious_domain.composed_text import VOICE_ARABIC_RE
     if VOICE_ARABIC_RE.search(unicodedata.normalize("NFKC", said)):

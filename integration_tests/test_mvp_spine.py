@@ -70087,7 +70087,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     "scripts/qep_journey.mjs",
                     #  W1755 (M21, 2026-11-29) - the release machine's caps measure refuses a run where no route
                     #  answered, writing no record
-                    "scripts/release_caps_measure.py"]
+                    "scripts/release_caps_measure.py",
+                    #  CHANGED ON PURPOSE (W1952, P6.16 clause 3, round 1952, 2026-12-04): recitation scoring's calibration report: generate
+                    #  and check refuse a set or a report that holds nothing ("examined nothing")
+                    "scripts/recitation_calibration.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -70139,7 +70142,9 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         "scripts/tester_findings.py": "judges a pass's candidates (refuses a judge with no replay record)",
         "scripts/tester_passes.py": "the passes' ledger and the Owner's report",
         #  W1676b (M20, round 1790)
-        "scripts/tester_live.py": "the live pass's gate, session and re-send (refuses a live check that does not allow)"}
+        "scripts/tester_live.py": "the live pass's gate, session and re-send (refuses a live check that does not allow)",
+        #  CHANGED ON PURPOSE (W1952, P6.16 clause 3, round 1952, 2026-12-04): the Owner's command for the speech model's slot (OQ19)
+        "scripts/recitation_model_setting.py": "writes the Owner's model setting outside the tree, and shows the slot"}
     _tracked = _sp.run(["git", "ls-files", "scripts/*.py", "scripts/round_tools/*.py", "scripts/*.mjs"],
                        cwd=_root, capture_output=True, text=True, check=True).stdout.split()
     assert _tracked, "git listed no scripts, so the census examined nothing"
@@ -114696,6 +114701,7 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
                             and isinstance(n.args[0], ast.Constant)})
     from agentic_core.api import _review_calibration as _cal
     from agentic_core.ai import quran_arabic_gate as _qag1956     # W1956
+    from agentic_core.religious_domain.recitation_scoring import calibration as _rcal1952     # W1952
     bounded = {
         "agentic_core/api/registers.py::_script": [t for t in _script_names if not (held(t) or said(t))],
         "agentic_core/api/registers.py::sources": [],        # the check's own ROOT, which is this root
@@ -114718,6 +114724,15 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  CHANGED ON PURPOSE (W1956, P6.18 clauses 1 and 2, round 1956, 2026-12-04): the gate's dataset file,
         #  named by the licence row's dataset_pins under a folder the image copies (quran_arabic_gate.IMAGE_HELD)
         "agentic_core/ai/quran_arabic_gate.py::dataset": [t for t in _qag1956.tracked_pins() if not held(t)],
+        #  CHANGED ON PURPOSE (W1952, P6.16 clause 3, round 1952, 2026-12-04): recitation scoring's calibration
+        #  reads the tracked (made-up) report from calibration.ROOT (the tree's root), at one fixed path under
+        #  docs/, which the image copies (review 2: the teachers' set and the report from it are the data folder's);
+        #  with it missing, no rule is calibrated (it fails closed)
+        "agentic_core/religious_domain/recitation_scoring/calibration.py::state": [
+            t for t in (_rcal1952.REPORT,) if not held(t)],
+        #  review 2: the model slot's inside-the-repository check stats the tree's own root (and the folders
+        #  above a model file the Owner names) to compare them by identity; it loads no file
+        "agentic_core/religious_domain/recitation_scoring/model.py::inside_the_tree": [],
     }
     assert set(variable) == set(bounded), ("a runtime load whose target this census cannot name is not in its table, or "
                                            "the table names one that is gone", sorted(set(variable) ^ set(bounded)))
@@ -158856,3 +158871,551 @@ def test_w2600_phases_7_to_12_are_in_the_plan_103_items_each_parsed_and_the_fina
     assert living.count("- **2026-12-04 (W2600)**") == 1 and "\r\n- **2026-12-04 (W2600)**" in living
     #  L9
     assert not [r["id"] for r in reg["items"] if "W2600" in str(r.get("found", "")) + str(r.get("source", ""))]
+
+
+_W1952_X = "agentic_core/religious_domain/recitation_scoring/"
+_W1952_NEW = [_W1952_X + "calibration.py", "scripts/recitation_calibration.py", "scripts/recitation_model_setting.py",
+              "docs/RECITATION_CALIBRATION_SET.schema.json", "docs/RECITATION_CALIBRATION.json"]
+
+
+def _w1952_set(n, rule="madd_natural", marks_by=(("T01", "teacher"), ("T02", "teacher")), agree=True, reading=None,
+               every=4, stray=None):
+    """A made-up calibration set (ids only, no person) of n instances of one rule, one per made-up recording, and the
+    pipeline's verdicts on them: an error every fourth instance (or every `every`), the pipeline flagging the same (or
+    not, agree=False); review 2: stray, a confidence the pipeline flags the first instance with although the teachers
+    mark it as written (a bin of one wrong finding)."""
+    recs, marks, verdicts = [], [], {}
+    for i in range(1, n + 1):
+        rid = f"R{i:04d}"
+        err = i % every == 0
+        recs.append({"id": rid, "reciter": "P01", "consent_record": f"C{i:04d}", "consent_covers": ["calibration"],
+                     "verse": "2:7", "audio": f"{rid}.wav", "audio_sha256": f"{i:064x}"})
+        for by, role in marks_by:
+            marks.append({"recording": rid, "rule": rule, "word": 1, "nth": 1, "by": by, "role": role,
+                          "verdict": "error" if err else "as_written"})
+        flagged = err if agree else (i % 3 == 0)
+        conf = 0.75 if flagged else 0.0
+        if stray is not None and i == 1:
+            flagged, conf = True, stray
+        verdicts[rid] = [{"rule": rule, "word": 1, "nth": 1, "checked": True, "flagged": flagged,
+                          "confidence": conf, "reading": reading if i == 1 else None}]
+    doc = {"about": "made up for test_w1952: no recording, reciter or teacher is real", "version": 1, "made_up": False,
+           "teachers": [{"id": "T01", "qualification": "made-up qualification one", "entered_by": "owner",
+                         "independent": True},
+                        {"id": "T02", "qualification": "made-up qualification two", "entered_by": "owner",
+                         "independent": True}],
+           "recordings": recs, "marks": marks}
+    return doc, verdicts
+
+
+def _w1952_table(a, b, c, d):
+    """Review 2: a made-up set of a+b+c+d instances two made-up teachers marked (a: both an error, b: the first only,
+    c: the second only, d: neither), the pipeline flagging what the first teacher marked."""
+    doc, ver = _w1952_set(a + b + c + d)
+    kinds = ["a"] * a + ["b"] * b + ["c"] * c + ["d"] * d
+    marks = []
+    for m in doc["marks"]:
+        k = kinds[int(m["recording"][1:]) - 1]
+        err = k in ("a", "b") if m["by"] == "T01" else k in ("a", "c")
+        marks.append(dict(m, verdict="error" if err else "as_written"))
+    for rid, items in ver.items():
+        k = kinds[int(rid[1:]) - 1]
+        items[0].update(flagged=k in ("a", "b"), confidence=0.75 if k in ("a", "b") else 0.0)
+    return dict(doc, marks=marks), ver
+
+
+def _w1952_write(root, doc, verdicts, cal, edit=None):
+    """The set and its GENERATED report (cal.build_report, as the script writes it) in a made-up DATA FOLDER (review 2:
+    the teachers' set and the report from it live there only, never in the tree)."""
+    import json
+    root.mkdir(parents=True, exist_ok=True)
+    raw = (json.dumps(doc, indent=1) + "\n").encode("utf-8")
+    (root / cal.SET_FILE).write_bytes(raw)
+    rep = cal.build_report(doc, cal.SET, cal.sha256(raw), verdicts, {"row": "made-up", "installed": True, "said": "x"})
+    if edit:
+        edit(rep)
+    (root / cal.REPORT_FILE).write_text(cal.dumps(rep), encoding="utf-8")
+    cal._cache["key"] = None
+    return rep
+
+
+def test_w1952_a_rule_reaches_a_learner_only_when_the_generated_report_calls_it_calibrated(client, monkeypatch, tmp_path):
+    """W1952 (P6.16 clause 3; two reviews: religious, records). Held here:
+    L0 THE FILES: no Arabic, invisible character, typed register row id or switch in any file the round added; the
+       calibration and the model slot reach no network module and write nothing; the schema's rules are the scope's,
+       its shape closed (ids only).
+    L1 THE FLAG COMES ONLY FROM THE GENERATED REPORT: the tracked report is the script's own (check ok), made up and
+       saying so, every rule uncalibrated; a flag or a figure set by hand calibrates nothing; a report generated from a
+       supplied set that meets the threshold calibrates its rule, and only then may a finding on it be calibrated, its
+       confidence its bin's, and only then does the rule reach a learner (learner_view, the route's rule lines).
+    L2 THE COUNT: 199 instances meeting every other part of the threshold leave the rule uncalibrated; 200 do not; an
+       instance whose reading waits for the scholar is not counted, and a finding on it is never calibrated.
+    L3 ONLY A TEACHER'S MARK COUNTS: a review_mark, the Owner's mark and a mark by no listed teacher count for nothing.
+    And the readings W1951's review 2 left for W1952 (tagged by code point; the count's basis), and the Owner's answer
+    to OQ19: the model slot is filled only by the Owner's setting outside the tree, and says NOT_NAMED or NO_RUNTIME
+    without one, as W1951's did."""
+    import json
+    import pathlib
+    import re
+    import subprocess
+    import sys
+    import unicodedata
+    import uuid
+    import base64
+    from agentic_core import holds
+    from agentic_core.auth import core as _ac
+    from agentic_core.religious_domain import api as q
+    from agentic_core.religious_domain import composed_text as ct
+    from agentic_core.religious_domain import recitation_scoring as rs
+    from agentic_core.religious_domain.recitation_scoring import (audio, calibration as cal, detectors, fixtures,
+                                                                  model, phonemes, pipeline, scope)
+    root = pathlib.Path(__file__).resolve().parents[1]
+
+    #  L0 - THE FILES
+    src = {rel: (root / rel).read_text(encoding="utf-8") for rel in _W1952_NEW}
+    for rel, t in src.items():
+        assert not ct.VOICE_ARABIC_RE.search(unicodedata.normalize("NFKC", t)), f"L0: Arabic typed into {rel}"
+        assert not any(unicodedata.category(ch) == "Cf" for ch in t), f"L0: an invisible character in {rel}"
+        assert not re.search(r"FU-\d+", t), f"L0: {rel} names a register row by a typed id"
+        assert not re.search(r"(AUTH_ENABLED|SELF_SERVE_SIGNUP|AI_ALLOW_EXTERNAL|REAL_MONEY_ENABLED|SOLE_TRADER_PACK_ENABLED"
+                             r")\w*\W{0,4}[=:]\s*[\"']?(1|true|True|yes|on)\b", t), rel
+    for rel in (_W1952_X + "calibration.py", _W1952_X + "model.py"):
+        mods, attrs, calls, _ = _w1951_reach((root / rel).read_text(encoding="utf-8"))
+        for m in ("httpx", "requests", "urllib", "socket", "aiohttp", "subprocess", "agentic_core.ai"):
+            assert not [x for x in mods if x == m or x.startswith(m + ".")], f"L0: {rel} imports {m}"
+        assert not {"data_path", "write_bytes", "write_text", "atomic_write_json"} & (attrs | calls), rel
+        assert not {"open", "print", "exec", "eval", "__import__"} & calls, rel
+        assert "fixtures" not in attrs | calls and not [m for m in mods if m.endswith("fixtures")], rel
+    schema = json.loads(src["docs/RECITATION_CALIBRATION_SET.schema.json"])
+    assert schema["additionalProperties"] is False and schema["properties"]["marks"]["items"]["additionalProperties"] is False
+    assert schema["properties"]["marks"]["items"]["properties"]["rule"]["enum"] == list(scope.RULES)
+    assert schema["properties"]["teachers"]["items"]["properties"]["entered_by"] == {"const": "owner"}
+    assert (cal.MIN_INSTANCES, cal.MIN_KAPPA, cal.WITHIN) == (200, 0.6, 0.05) and "question 53" in cal.THRESHOLD_SAID
+
+    #  L1 - the tracked report: the script's own, made up and saying so, nothing calibrated
+    rep = json.loads(src["docs/RECITATION_CALIBRATION.json"])
+    assert rep["generated_by"] == cal.GENERATED_BY and rep["made_up"] is True and rep["said"] == cal.MADE_UP
+    assert rep["set"]["supplied"] is False and rep["model"]["installed"] is False
+    assert rep["about"].startswith("MADE-UP REPORT") and all(r["made_up"] is True for r in rep["rules"])  # review 1
+    assert [r["rule"] for r in rep["rules"]] == list(scope.RULES)
+    assert all(r["calibrated"] is False and r["status"] == "uncalibrated" and r["reasons"] for r in rep["rules"])
+    assert all(r["reasons"][0].startswith("made-up audio and made-up marks") for r in rep["rules"])
+    assert rep["set"]["not_counted"]["review_mark"] > 0 and rep["set"]["not_counted"]["not_a_listed_teacher"] > 0
+    chk = subprocess.run([sys.executable, "scripts/recitation_calibration.py", "check"], cwd=root, capture_output=True,
+                         text=True, timeout=600)
+    assert chk.returncode == 0 and chk.stdout.startswith("ok: "), (chk.stdout[-400:], chk.stderr[-400:])
+    cal._cache["key"] = None
+    assert cal.state()["calibrated"] == {} and cal.state()["said"] == cal.MADE_UP
+    good = {"rule": "madd_natural", "word": 1, "from_ms": 10, "to_ms": 20, "confidence": 0.5, "calibrated": False,
+            "said": f"made-up. {scope.NOT_CALIBRATED}."}
+    assert scope.check_finding(dict(good)) == good
+    for bad in (dict(good, calibrated=True), dict(good, calibrated=None), dict(good, calibrated=1)):
+        with pytest.raises(scope.OutOfScope):
+            scope.check_finding(bad)
+
+    #  a report in a made-up root: the set and the report GENERATED from it (build_report, as the script writes)
+    made = tmp_path / "w1952-data"
+    no_data = tmp_path / "w1952-no-data"
+    no_data.mkdir()
+    monkeypatch.setattr(cal, "_data_dir", lambda: made)
+    doc, ver = _w1952_set(200)
+    rep = _w1952_write(made, doc, ver, cal)
+    nat = {r["rule"]: r for r in rep["rules"]}["madd_natural"]
+    assert nat["calibrated"] is True and nat["instances"] == 200 and nat["pipeline_kappa_lowest"] == 1.0, nat["reasons"]
+    assert sorted(cal.state()["calibrated"]) == ["madd_natural"] and cal.is_calibrated("madd_natural")
+    assert not cal.is_calibrated("qalqalah_sakin") and cal.confidence_for("madd_natural", 0.75) == 1.0
+    assert cal.confidence_for("madd_natural", 0.45) == 1.0      # review 2: a bin under MIN_BIN: the pooled share
+    ok = dict(good, calibrated=True, said=f"made-up. {cal.said_for('madd_natural')}.")
+    assert scope.check_finding(dict(ok)) == ok
+    for bad in (dict(ok, rule="qalqalah_sakin"), dict(ok, said=f"made-up. {scope.NOT_CALIBRATED}."),
+                dict(good, said=f"made-up. {cal.said_for('madd_natural')}."),
+                dict(ok, said=f"agreement 0.99. {cal.said_for('madd_natural')}.")):
+        with pytest.raises(scope.OutOfScope):
+            scope.check_finding(bad)
+    #     a flag or a figure set by hand: nothing calibrated (the server computes every figure again)
+    for edit in (lambda d: [r.update(calibrated=True, status="calibrated", reasons=[]) for r in d["rules"]
+                            if r["rule"] == "qalqalah_sakin"],
+                 lambda d: [r.update(teachers_kappa=0.9) for r in d["rules"] if r["rule"] == "madd_natural"],
+                 lambda d: d["verdicts"]["R0004"][0].update(flagged=False),
+                 lambda d: d.update(generated_by="typed"),
+                 lambda d: d["set"].update(sha256="0" * 64),
+                 lambda d: d["set"].update(named="docs/RECITATION_CALIBRATION_SET.json"),     # review 2
+                 #  review 1: verdicts the report says no installed model gave are not believed
+                 lambda d: d["model"].update(installed=False)):
+        _w1952_write(made, doc, ver, cal, edit=edit)
+        assert cal.state()["calibrated"] == {}, cal.state()["said"]
+    _w1952_write(made, doc, ver, cal, edit=lambda d: d.update(made_up=True))
+    assert cal.state() == {"calibrated": {}, "said": cal.MADE_UP, "made_up": True}
+    (made / cal.REPORT_FILE).unlink()
+    cal._cache["key"] = None
+    #  review 2: the set supplied in the data folder but no report from it: nothing calibrated, and said so (the
+    #  tracked made-up report is not read as the set's)
+    assert cal.state()["calibrated"] == {} and cal.state()["said"] == cal.NOT_YET
+
+    #  L2 - 199 instances: uncalibrated; an instance left for the scholar is not counted
+    doc199, ver199 = _w1952_set(199)
+    rep = _w1952_write(made, doc199, ver199, cal)
+    nat = {r["rule"]: r for r in rep["rules"]}["madd_natural"]
+    assert nat["calibrated"] is False and nat["reasons"] == ["199 instances marked by two or more teachers and checked "
+                                                             "by the pipeline, fewer than 200"], nat["reasons"]
+    assert nat["pipeline_kappa_lowest"] == 1.0 and cal.state()["calibrated"] == {}
+    docs_, vers_ = _w1952_set(200, rule="ghunnah_idgham", reading="idgham_no_shaddah")
+    rep = _w1952_write(made, docs_, vers_, cal)
+    idg = {r["rule"]: r for r in rep["rules"]}["ghunnah_idgham"]
+    assert (idg["calibrated"], idg["instances"], idg["for_the_scholar"]) == (False, 199, 1), idg
+    docb, verb = _w1952_set(200, agree=False)
+    rep = _w1952_write(made, docb, verb, cal)
+    nat = {r["rule"]: r for r in rep["rules"]}["madd_natural"]
+    assert nat["calibrated"] is False and any("below 0.6" in x for x in nat["reasons"]), nat["reasons"]
+
+    #  L3 - only a listed teacher's mark counts
+    for marks_by in ((("T01", "teacher"), ("T02", "review_mark")), (("T01", "teacher"), ("owner", "teacher")),
+                     (("T01", "teacher"), ("T77", "teacher")), (("owner", "review_mark"), ("T02", "review_mark"))):
+        d3, v3 = _w1952_set(200, marks_by=marks_by)
+        rep = _w1952_write(made, d3, v3, cal)
+        r3 = {r["rule"]: r for r in rep["rules"]}["madd_natural"]
+        assert r3["calibrated"] is False and r3["instances"] == 0 and cal.state()["calibrated"] == {}, marks_by
+        assert sum(rep["set"]["not_counted"].values()) >= 200, rep["set"]["not_counted"]
+    assert cal.check_set(dict(d3, teachers=[{"id": "T01", "qualification": "made-up", "entered_by": "a reviewer"}]))
+    assert cal.check_set(dict(d3, reciter_name="Made-up Name"))                 # no field outside the shape
+    #  review 1: a mark's author, a teacher's independence, the same audio twice, a free word in what consent covers
+    named = [dict(m, by="Made-up Name") if i == 0 else m for i, m in enumerate(doc["marks"])]
+    assert cal.check_set(dict(doc, marks=named)) and not cal.check_set(doc)
+    assert cal.check_set(dict(doc, teachers=[dict(x, independent=False) for x in doc["teachers"]]))
+    assert cal.check_set(dict(doc, teachers=[{k: v for k, v in x.items() if k != "independent"} for x in doc["teachers"]]))
+    twice = [dict(r, audio_sha256=doc["recordings"][0]["audio_sha256"]) if i == 1 else r
+             for i, r in enumerate(doc["recordings"])]
+    assert any("same digest" in x for x in cal.check_set(dict(doc, recordings=twice)))
+    covers = [dict(r, consent_covers=["calibration", "Made-up Name"]) if i == 0 else r for i, r in enumerate(doc["recordings"])]
+    assert cal.check_set(dict(doc, recordings=covers))
+    assert schema["properties"]["teachers"]["items"]["properties"]["independent"] == {
+        "const": True, "description": schema["properties"]["teachers"]["items"]["properties"]["independent"]["description"]}
+
+    #  REVIEW 2 (records) - the threshold's edges, the set's place, a reciter's withdrawal
+    #     a kappa of 0.59996 (rounds to 0.6) is below 0.6: compared exactly
+    d_, v_ = _w1952_table(79, 20, 20, 81)
+    rep = _w1952_write(made, d_, v_, cal)
+    nat = {r["rule"]: r for r in rep["rules"]}["madd_natural"]
+    assert nat["pipeline_kappa_lowest"] == 0.6 and cal.kappa_exact([(True, True)] * 79 + [(True, False)] * 20 + [
+        (False, True)] * 20 + [(False, False)] * 81) < cal.Fraction(3, 5)
+    assert nat["calibrated"] is False and [x for x in nat["reasons"] if "below 0.6" in x], nat["reasons"]
+    assert len(nat["reasons"]) == 1 and cal.state()["calibrated"] == {}, nat["reasons"]
+    #     200 instances in full agreement, but only 5 errors: too few for a kappa to mean anything
+    d_, v_ = _w1952_set(200, every=40)
+    rep = _w1952_write(made, d_, v_, cal)
+    nat = {r["rule"]: r for r in rep["rules"]}["madd_natural"]
+    assert nat["pipeline_kappa_lowest"] == 1.0 and nat["calibrated"] is False and nat["majority_error"] == 5
+    assert any("too few" in x for x in nat["reasons"]) and cal.state()["calibrated"] == {}, nat["reasons"]
+    #     a bin holding one marked finding never sets a finding's confidence (0.0 from one wrong flag): the pooled share
+    d_, v_ = _w1952_set(200, stray=0.95)
+    rep = _w1952_write(made, d_, v_, cal)
+    nat = {r["rule"]: r for r in rep["rules"]}["madd_natural"]
+    assert nat["calibrated"] is True and nat["reliability"]["bins"][9]["n"] == 1, nat
+    assert cal.confidence_for("madd_natural", 0.95) == nat["reliability"]["pooled_error_share"] > 0.9
+    #     "at least" is said rounded down
+    assert cal.said_for("madd_natural").count("at least 0.98,") == 1, cal.said_for("madd_natural")
+    #     the teachers' set lives in the data folder only: nothing in the tree is a set or a report from one, and a
+    #     tracked report claiming a supplied set calibrates nothing
+    ls = subprocess.run(["git", "ls-files"], cwd=root, capture_output=True, text=True, timeout=120).stdout.splitlines()
+    assert not [x for x in ls if re.search(r"(?i)(^|/)recitation_calibration_set\.json$", x)
+                or re.search(r"(^|/)recitation_calibration\.json$", x)], "review 2: the teachers' set is tracked"
+    assert not (root / "docs/RECITATION_CALIBRATION_SET.json").exists()
+    fake_tree = tmp_path / "w1952-tree"
+    (fake_tree / "docs").mkdir(parents=True)
+    (fake_tree / cal.REPORT).write_bytes((made / cal.REPORT_FILE).read_bytes())
+    monkeypatch.setattr(cal, "ROOT", fake_tree)
+    monkeypatch.setattr(cal, "_data_dir", lambda: no_data)
+    cal._cache["key"] = None
+    assert cal.state() == {"calibrated": {}, "said": cal.TRACKED_REAL, "made_up": None}
+    monkeypatch.setattr(cal, "ROOT", root)
+    monkeypatch.setattr(cal, "_data_dir", lambda: made)
+    cal._cache["key"] = None
+    import importlib.util as _ilu
+    import contextlib as _cl
+    import io as _io
+    spec_ = _ilu.spec_from_file_location("_w1952_gen", root / "scripts/recitation_calibration.py")
+    gen = _ilu.module_from_spec(spec_)
+    spec_.loader.exec_module(gen)
+    assert gen.cal is cal
+    real_in_tree = root / "docs" / f"w1952-never-real-{uuid.uuid4().hex[:6]}.json"
+    never_out = root / "docs" / f"w1952-never-{uuid.uuid4().hex[:6]}.json"
+    try:
+        real_in_tree.write_bytes((made / cal.REPORT_FILE).read_bytes())
+        with _cl.redirect_stdout(_io.StringIO()) as said_:
+            rc_ = gen.generate(str(never_out))
+            written_ = never_out.exists()
+            assert gen.check(str(made / cal.REPORT_FILE)) == 0
+            assert gen._check(real_in_tree) == 1
+    finally:
+        real_in_tree.unlink(missing_ok=True)
+        never_out.unlink(missing_ok=True)
+    assert rc_ == 2 and not written_, "review 2: a report from the teachers' set written into the tree"
+    assert "never in the repository" in said_.getvalue() and "data folder only" in said_.getvalue()
+    #     a reciter's export and withdrawal: their recordings and marks out of the set, the report deleted, their audio
+    #     deleted from the folder given; nothing calibrated until the report is generated again
+    d_, v_ = _w1952_set(200)
+    d_["recordings"][0]["reciter"] = d_["recordings"][1]["reciter"] = "P02"
+    _w1952_write(made, d_, v_, cal)
+    assert cal.is_calibrated("madd_natural")
+    takes = tmp_path / "w1952-takes"
+    takes.mkdir()
+    (takes / "R0001.wav").write_bytes(b"made-up take")
+    with _cl.redirect_stdout(_io.StringIO()) as said_:
+        assert gen.main(["export", "--reciter", "P02"]) == 0
+    out_ = json.loads(said_.getvalue())
+    assert [r["id"] for r in out_["recordings"]] == ["R0001", "R0002"] and len(out_["marks"]) == 4
+    with _cl.redirect_stdout(_io.StringIO()) as said_:
+        assert gen.main(["withdraw", "--reciter", "P02", "--audio-dir", str(takes)]) == 0
+        assert gen.main(["withdraw", "--reciter", "Made-up Name"]) == 2
+    left_ = json.loads((made / cal.SET_FILE).read_text(encoding="utf-8"))
+    assert not [r for r in left_["recordings"] if r["reciter"] == "P02"] and len(left_["recordings"]) == 198
+    assert not [m for m in left_["marks"] if m["recording"] in ("R0001", "R0002")] and len(left_["marks"]) == 396
+    assert not (made / cal.REPORT_FILE).exists() and not (takes / "R0001.wav").exists(), said_.getvalue()
+    assert "R0002.wav" in said_.getvalue() and not cal.check_set(left_)
+    assert cal.state()["calibrated"] == {} and cal.state()["said"] == cal.NOT_YET
+    #     the retention register names both data-folder stores, with withdraw
+    reg_ = {e["store"]: e for e in json.loads((root / "docs/RETENTION_REGISTER.json").read_text(encoding="utf-8"))["stores"]}
+    assert "withdraw --reciter" in reg_[cal.SET_FILE]["kept"] and "withdraw" in reg_[cal.REPORT_FILE]["kept"]
+
+    #  the route, with the calibrated report: a learner would be shown the calibrated rule only
+    _w1952_write(made, doc, ver, cal)
+    p = phonemes.derive(_w1951_made_up_verse())
+    rule_at = {u.rule: i for i, u in enumerate(p.units) if u.rule}
+    stand = fixtures.StandIn()
+    tag = uuid.uuid4().hex[:6]
+    _w1950_stores(client, monkeypatch, tmp_path, tag)
+    cache = {"ayah_2_7_quran-uthmani": {"fetched_at": "made-up", "data": {"data": {"text": _w1951_made_up_verse()}}}}
+    monkeypatch.setattr(q, "_cache_read", lambda name: cache.get(name))
+    wav = audio.to_wav(fixtures.take(p, counts={rule_at["madd_natural"]: 1}, no_release=(rule_at["qalqalah_sakin"],)))
+    body = {"take_wav_base64": base64.b64encode(wav).decode("ascii")}
+    S = "/api/v1/qep/recitation-scoring"
+    opened = {f"w1952-r-{tag}"}
+    monkeypatch.setattr(holds, "is_open", lambda hold, u: hold == rs.HOLD and isinstance(u, dict)
+                        and u.get("username") in opened)
+    monkeypatch.setattr(model, "load", lambda: (stand, "a made-up model, for this test only"))
+    try:
+        for who, extra in ((f"w1952-r-{tag}", {}), (f"w1952-p-{tag}", {}), (f"w1952-r-{tag}", {"review_mode": "child"})):
+            client.app.dependency_overrides[_ac.get_current_user] = lambda who=who, extra=extra: {
+                "username": who, "user_id": f"id-{who}", "role": "user", **extra}
+            r = client.post(f"{S}/score/2/7", json=body)
+            if who in opened and not extra:
+                assert r.status_code == 200, r.text[:300]
+                ans = r.json()
+            else:
+                assert (r.status_code, r.text) == (403, json.dumps({"detail": rs.HELD}, separators=(",", ":"))), r.text
+        client.app.dependency_overrides[_ac.get_current_user] = lambda: {
+            "username": f"w1952-r-{tag}", "user_id": "x", "role": "user"}
+        sc = client.get(f"{S}/scope").json()
+    finally:
+        client.app.dependency_overrides.pop(_ac.get_current_user, None)
+    assert sc["calibration"] == cal.summary() and sc["calibration"]["calibrated_rules"] == ["madd_natural"]
+    whole = json.dumps(ans, ensure_ascii=False)
+    assert not ct.holds_arabic_script(whole) and "rank" not in whole.lower()
+    lines = {r["rule"]: r for r in ans["rules"]}
+    assert [k for k, r in lines.items() if r["shown_to_a_learner"]] == ["madd_natural"], lines
+    assert lines["madd_natural"]["calibration_said"].startswith(cal.said_for("madd_natural"))
+    assert all(r["calibration_said"].startswith("not calibrated") for k, r in lines.items() if k != "madd_natural")
+    got = {f["rule"]: f for f in ans["findings"]}
+    assert set(got) == {"madd_natural", "qalqalah_sakin"}, ans["findings"]
+    assert got["madd_natural"]["calibrated"] is True and got["madd_natural"]["said"].endswith(cal.said_for("madd_natural") + ".")
+    assert got["qalqalah_sakin"]["calibrated"] is False and got["qalqalah_sakin"]["said"].endswith(scope.NOT_CALIBRATED + ".")
+    seen = pipeline.learner_view(ans)
+    assert [r["rule"] for r in seen["rules"]] == ["madd_natural"] and [f["rule"] for f in seen["findings"]] == ["madd_natural"]
+    #     review 2: a result claiming a rule calibrated that the report does not calibrate carries nothing to a learner
+    forged = {**ans, "rules": [dict(r, calibrated=True, shown_to_a_learner=True) for r in ans["rules"]],
+              "findings": [dict(f, calibrated=True) for f in ans["findings"]]}
+    assert [r["rule"] for r in pipeline.learner_view(forged)["rules"]] == ["madd_natural"]
+    assert {f["rule"] for f in pipeline.learner_view(forged)["findings"]} == {"madd_natural"}
+    assert ans["calibrated"] is False and ans["calibration"]["calibrated_rules"] == ["madd_natural"]
+    #     with the tracked (made-up) report again: nothing reaches a learner
+    monkeypatch.setattr(cal, "_data_dir", lambda: no_data)
+    cal._cache["key"] = None
+    res = pipeline.run(p, fixtures.take(p, counts={rule_at["madd_natural"]: 1}), stand)
+    assert pipeline.learner_view(res)["rules"] == [] and pipeline.learner_view(res)["findings"] == []
+    assert all(f["calibrated"] is False for f in res["findings"]) and res["findings"]
+
+    #  W1951's readings left for W1952, by code point: tagged for the scholar, never calibrated; the count's basis
+    c = chr
+    F, D, K, SH, SK, SA, MD = c(0x064E), c(0x064F), c(0x0650), c(0x0651), c(0x0652), c(0x0670), c(0x0653)
+
+    def tags(words):
+        return [(u.rule, u.reading) for u in phonemes.derive(" ".join(words)).units if u.rule or u.reading]
+    assert ("ghunnah_idgham", "idgham_no_shaddah") in tags([c(0x0645) + K + c(0x0646) + SK, c(0x064A) + F + c(0x0642) + D])
+    assert ("ghunnah_idgham", None) in tags([c(0x0645) + K + c(0x0646), c(0x0645) + SH + F + c(0x0642) + D])
+    assert ("madd_connected", "joined_vocative") in tags([c(0x064A) + F + SA + MD + c(0x0623) + F + c(0x0646) + D,
+                                                          c(0x0642) + F + c(0x0644) + F])
+    assert ("madd_connected", None) in tags([c(0x0645) + F + c(0x0644) + F + SA + MD + c(0x0626) + K + c(0x0643) + F,
+                                             c(0x0642) + F + c(0x0644) + F])
+    w2 = c(0x0642) + F + c(0x0644) + F
+    pz = phonemes.derive(" ".join([w2, c(0x06D7), w2, c(0x06D7), w2, c(0x06D7), w2]))
+    assert [(u.word, u.reading) for u in pz.units if u.reading] == [(w, cal.MAY_DROP) for w in (1, 3, 5, 7)]
+    #     a reciter who stops drops those vowels: their one frame no longer pulls the take's count down
+    spans = [(0, 1) if u.reading else (0, 10) for u in pz.units]
+    assert detectors.measure_count(spans, pz, 10) == 100.0
+    monkeypatch.setattr(cal, "_data_dir", lambda: made)
+    _w1952_write(made, *_w1952_set(200, rule="ghunnah_idgham"), cal)
+    assert cal.is_calibrated("ghunnah_idgham")
+    f = detectors._finding("ghunnah_idgham", 1, 0, 10, 0.5, f"made-up. {scope.NOT_CALIBRATED}.", reading="idgham_no_shaddah")
+    assert f["calibrated"] is False
+    assert detectors._finding("ghunnah_idgham", 1, 0, 10, 0.5, f"made-up. {scope.NOT_CALIBRATED}.")["calibrated"] is True
+    monkeypatch.setattr(cal, "_data_dir", lambda: no_data)
+    cal._cache["key"] = None
+
+    #  OQ19 (the Owner's answer, 4 Dec): the slot is the Owner's register entry in the data folder; every digest is
+    #  checked before anything could load; NOT_NAMED / DIGEST_MISMATCH / NO_RUNTIME, and nothing is ever unpickled
+    monkeypatch.undo()
+    from agentic_core.religious_domain.recitation_scoring import model as model_
+    mods, attrs, calls, _ = _w1951_reach((root / (_W1952_X + "model.py")).read_text(encoding="utf-8"))
+    assert not [m for m in mods if m.split(".")[0] in ("torch", "pickle", "joblib", "dill", "importlib", "safetensors")]
+    assert not {"import_module", "load_state_dict", "from_pretrained", "unpickle"} & (attrs | calls), "L0: the slot loads"
+    entry_at = tmp_path / "w1952-data" / model_.REGISTER_FILE
+    monkeypatch.setattr(model_, "_register_path", lambda: entry_at)
+    assert model_.load() == (None, model_.NOT_NAMED)
+    mr = [r for r in json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))["rows"] if r["id"] == model_.ROW][0]
+    assert mr["status"] == "named_not_read" and not [h for h in re.findall(r"\b[0-9a-f]{64}\b", json.dumps(mr))]
+    outside = tmp_path / "w1952-made-up-model"
+    outside.mkdir()
+    weights = outside / "made-up-weights.bin"
+    weights.write_bytes(b"made-up weights, no model")
+    (outside / "made-up-config.json").write_bytes(b"{}")
+    manifest = outside / "made-up-manifest.txt"
+    manifest.write_text("".join(f"{cal.sha256((outside / n).read_bytes())}  {n}\n"
+                                for n in ("made-up-weights.bin", "made-up-config.json")), encoding="utf-8")
+    good = {"name": "made-up", "licence_page": "https://example.com/made-up", "permits": "made-up",
+            "licence_read_by": "owner", "weights": weights.as_posix(), "weights_sha256": cal.sha256(weights.read_bytes()),
+            "manifest": manifest.as_posix(), "manifest_sha256": cal.sha256(manifest.read_bytes()),
+            "format": "pytorch_pickle"}
+    entry_at.parent.mkdir(exist_ok=True)
+    for doc_, want in (({}, model_.NOT_NAMED), (dict(good, licence_read_by="a reviewer"), model_.NOT_NAMED),
+                       (dict(good, weights_sha256="0" * 64), model_.DIGEST_MISMATCH),
+                       (dict(good, weights=(outside / "gone.bin").as_posix()), model_.DIGEST_MISMATCH),
+                       (dict(good, manifest_sha256="0" * 64), model_.DIGEST_MISMATCH),
+                       (good, model_.NO_RUNTIME)):
+        entry_at.write_text(json.dumps(doc_), encoding="utf-8")
+        model_._verified["key"] = None
+        assert model_.load() == (None, want), doc_
+    #  review 1: a listed file changed AFTER the files were verified (the cache must see it), no manifest, an empty
+    #  manifest, a relative path, a file inside the repository, a listed name climbing out: none loads
+    entry_at.write_text(json.dumps(good), encoding="utf-8")
+    model_._verified["key"] = None
+    assert model_.load() == (None, model_.NO_RUNTIME)
+    (outside / "made-up-config.json").write_bytes(b"{changed}")     # a file the manifest lists, changed
+    assert model_.load() == (None, model_.DIGEST_MISMATCH), "review 1: the cache hid a listed file's change"
+    (outside / "made-up-config.json").write_bytes(b"{}")
+    empty = outside / "made-up-empty.txt"
+    empty.write_bytes(b"")
+    climb = outside / "made-up-climb.txt"
+    climb.write_text(f"{cal.sha256(b'{}')}  ../{outside.name}/made-up-config.json\n", encoding="utf-8")
+    inside_w = root / "docs" / f"w1952-never-weights-{uuid.uuid4().hex[:6]}.bin"
+    try:
+        inside_w.write_bytes(weights.read_bytes())
+        for doc_ in (dict(good, manifest=None, manifest_sha256=None),
+                     dict(good, manifest=empty.as_posix(), manifest_sha256=cal.sha256(b"")),
+                     dict(good, manifest=climb.as_posix(), manifest_sha256=cal.sha256(climb.read_bytes())),
+                     dict(good, weights=pathlib.Path(os.path.relpath(weights)).as_posix()),   # the same file, relative
+                     dict(good, weights=inside_w.as_posix())):
+            entry_at.write_text(json.dumps(doc_), encoding="utf-8")
+            model_._verified["key"] = None
+            assert model_.load() == (None, model_.DIGEST_MISMATCH), doc_
+    finally:
+        inside_w.unlink(missing_ok=True)
+    (outside / "made-up-config.json").write_bytes(b"{changed}")
+    model_._verified["key"] = None
+    manifest_ok = cal.sha256(manifest.read_bytes()) == good["manifest_sha256"]
+    assert manifest_ok and model_.load() == (None, model_.DIGEST_MISMATCH)
+    assert model_.said() == {"row": model_.ROW, "installed": False, "said": model_.DIGEST_MISMATCH}
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("_w1952_setting", root / "scripts/recitation_model_setting.py")
+    st = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(st)
+    monkeypatch.setattr(st.model, "_register_path", lambda: entry_at)
+    entry_at.unlink()
+    inside = root / "docs" / f"w1952-never-a-model-{tag}.bin"
+    try:
+        inside.write_bytes(b"made-up")
+        assert st.main(["write", "--name", "made-up", "--licence-page", "made-up", "--permits", "made-up",
+                        "--weights", inside.as_posix(), "--manifest", manifest.as_posix(), "--format",
+                        "pytorch_pickle"]) == 2 and not entry_at.exists()
+    finally:
+        inside.unlink(missing_ok=True)
+    (outside / "made-up-config.json").write_bytes(b"{}")
+    assert st.main(["write", "--name", "made-up", "--licence-page", "made-up", "--permits", "made-up", "--weights",
+                    weights.as_posix(), "--manifest", manifest.as_posix(), "--format", "pytorch_pickle"]) == 0
+    wrote = json.loads(entry_at.read_text(encoding="utf-8"))
+    assert wrote["weights_sha256"] == good["weights_sha256"] and "weights_only=True" in wrote["safe_loading"]
+    model_._verified["key"] = None
+    assert model_.load() == (None, model_.NO_RUNTIME)
+
+    #  REVIEW 2 - the slot: a pipe or a device named in the entry or the manifest never hangs the check; a listed file
+    #  swapped for another of the same size and time is hashed again; Windows device and stream names refused; a file
+    #  over the bound refused; the repository under another letter case or through a symlinked parent refused
+    import threading
+
+    def _load_within(seconds=30):
+        got = []
+        th = threading.Thread(target=lambda: got.append(model_.load()), daemon=True)
+        th.start()
+        th.join(seconds)
+        assert not th.is_alive(), "review 2: the slot's check hangs on what a path names"
+        return got[0]
+
+    def _entry(**kw):
+        entry_at.write_text(json.dumps(dict(good, **kw)), encoding="utf-8")
+        model_._verified["key"] = None
+
+    def _listing(name, lines):
+        f = outside / name
+        f.write_text("".join(lines), encoding="utf-8")
+        return {"manifest": f.as_posix(), "manifest_sha256": cal.sha256(f.read_bytes())}
+    if hasattr(os, "mkfifo"):
+        pipe = outside / "made-up-pipe.bin"
+        os.mkfifo(pipe)
+        _entry(weights=pipe.as_posix())
+        assert _load_within() == (None, model_.DIGEST_MISMATCH)
+        _entry(**_listing("made-up-pipe-list.txt", [f"{'0' * 64}  made-up-pipe.bin\n"]))
+        assert _load_within() == (None, model_.DIGEST_MISMATCH)
+        _entry(manifest=pipe.as_posix())
+        assert _load_within() == (None, model_.DIGEST_MISMATCH)
+    if pathlib.Path("/dev/zero").exists():
+        (outside / "made-up-endless.bin").symlink_to("/dev/zero")
+        _entry(**_listing("made-up-endless-list.txt", [f"{'0' * 64}  made-up-endless.bin\n"]))
+        assert _load_within() == (None, model_.DIGEST_MISMATCH)
+    for odd in ("nul", "con.txt", "COM1", "made-up-config.json:stream", "sub/aux"):
+        _entry(**_listing("made-up-odd-list.txt", [f"{cal.sha256(b'{}')}  {odd}\n"]))
+        assert _load_within() == (None, model_.DIGEST_MISMATCH), odd
+    _entry()
+    assert _load_within() == (None, model_.NO_RUNTIME)
+    cfg = outside / "made-up-config.json"
+    before = cfg.stat()
+    cfg.write_bytes(b"[]")                                   # the same size, other bytes, its time set back
+    os.utime(cfg, ns=(before.st_atime_ns, before.st_mtime_ns))
+    assert cfg.stat().st_size == before.st_size and cfg.stat().st_mtime_ns == before.st_mtime_ns
+    assert _load_within() == (None, model_.DIGEST_MISMATCH), "review 2: the cache hid a file swapped back in time"
+    cfg.write_bytes(b"{}")
+    monkeypatch.setattr(model_, "MAX_FILE_BYTES", 8)
+    _entry()
+    assert _load_within() == (None, model_.DIGEST_MISMATCH)
+    monkeypatch.setattr(model_, "MAX_FILE_BYTES", 8 * 1024 ** 3)
+    _entry()
+    assert _load_within() == (None, model_.NO_RUNTIME)
+    fake_repo = tmp_path / "W1952Repo"
+    fake_repo.mkdir()
+    monkeypatch.setattr(model_, "_tree", lambda: fake_repo)
+    assert model_.inside_the_tree(tmp_path / "w1952repo" / "weights.bin")              # another letter case
+    assert model_.inside_the_tree(fake_repo / "weights.bin") and not model_.inside_the_tree(outside / "x.bin")
+    monkeypatch.setattr(model_, "_tree", lambda: root)
+    link = tmp_path / "w1952-link-to-the-tree"
+    link.symlink_to(root, target_is_directory=True)
+    inside_b = root / "docs" / f"w1952-never-b-{tag}.bin"
+    try:
+        inside_b.write_bytes(b"made-up")
+        assert model_.inside_the_tree(link / "docs" / inside_b.name)
+        assert st.main(["write", "--name", "made-up", "--licence-page", "made-up", "--permits", "made-up", "--weights",
+                        (link / "docs" / inside_b.name).as_posix(), "--manifest", manifest.as_posix(), "--format",
+                        "pytorch_pickle"]) == 2
+        if hasattr(os, "mkfifo"):
+            assert st.main(["write", "--name", "made-up", "--licence-page", "made-up", "--permits", "made-up",
+                            "--weights", pipe.as_posix(), "--manifest", manifest.as_posix(), "--format",
+                            "pytorch_pickle"]) == 2
+    finally:
+        inside_b.unlink(missing_ok=True)

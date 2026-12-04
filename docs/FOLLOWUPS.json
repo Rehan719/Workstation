@@ -35022,6 +35022,47 @@
         "by": "W1973",
         "on": "2026-12-04"
       }
+    },
+    {
+      "id": "FU-2172",
+      "title": "Recitation scoring has no calibration: no rule's agreement with qualified teachers' marks is measured, and nothing keeps an uncalibrated rule from a learner",
+      "why": "P6.16 clause 3 (W1952's brief; the Owner's ruling of 28 Nov 2026 ~20:45 UK, \"carefully calibrated validated verified\"): every finding says \"not calibrated\", but nothing measures a rule's agreement with qualified teachers, nothing says when a rule may be relied on, and nothing keeps an uncalibrated rule from a learner. ACCEPT: a set's shape (recordings with their reciter's consent record, each instance marked by two or more teachers, ids only); per rule, Cohen's kappa of the pipeline with each teacher and of the teachers with each other; the threshold (question 53); the confidence calibrated on the same set; a generated report the flag is read from, never typed; every rule uncalibrated until the set is supplied; a reviewer's or the Owner's mark never counted.",
+      "source": "W1952 (review-access round, P6.16 clause 3; 2026-12-04), from the review-access items",
+      "found": "2026-12-04",
+      "files": [
+        "agentic_core/religious_domain/recitation_scoring/calibration.py",
+        "scripts/recitation_calibration.py",
+        "docs/RECITATION_CALIBRATION.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P6.16",
+      "status": "done",
+      "closed_by": "W1952",
+      "note": "",
+      "slot_source": "the plan item P6.16 (recitation scoring), clause 3, built in its round W1952",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"Recitation scoring has no calibration: no rule's agreement with qualified teachers' marks is measured, and nothing keeps an uncalibrated rule from a learner\". Built in W1952 (P6.16 clause 3; 2026-12-04; the brief W1952). religious_domain/recitation_scoring/calibration.py checks a set in the shape of docs/RECITATION_CALIBRATION_SET.schema.json (ids only), counts only a listed teacher's mark (a review_mark, the Owner's or a reviewer's counts for nothing), and computes per rule Cohen's kappa of the pipeline with each teacher and of each pair of teachers, the threshold (at least 200 instances, the pipeline's lowest kappa at least 0.6 and within 0.05 of the teachers': question 53) and the confidence's reliability bins; scripts/recitation_calibration.py generates docs/RECITATION_CALIBRATION.json (today on made-up audio and marks, saying so: every rule uncalibrated) and checks it, and from the teachers' set (kept in the data folder, never in the tree) a report in the data folder; the server believes a flag only after computing every figure again from the set and the verdicts (a hand-set flag calibrates nothing); the gate refuses a calibrated finding the report does not calibrate, and pipeline.learner_view keeps only calibrated rules. The readings W1951's review 2 left for the scholar are counted apart and never calibrated. Held by test_w1952_a_rule_reaches_a_learner_only_when_the_generated_report_calls_it_calibrated.",
+      "closed_on": "2026-12-04"
+    },
+    {
+      "id": "FU-2173",
+      "title": "The set of recitations marked by qualified teachers that recitation scoring is calibrated on is not supplied: no recordings with their reciters' consent, no teachers named with their qualifications, no marks",
+      "why": "Registered by W1952 (P6.16 clause 3; the Owner's questions 53 and 62). The calibration is built and tested on made-up audio and made-up marks; no rule is calibrated, so no finding may reach a learner, until the Owner supplies the set in the data folder (recitation_calibration_set.json, never in the tree) in the shape of docs/RECITATION_CALIBRATION_SET.schema.json: recordings (their audio kept outside the tree) each with its reciter's consent record covering calibration, at least two qualified teachers named by id with each qualification as the Owner enters it and the Owner's statement that each is independent (one person listed once, not the Owner, a reviewer, a tester or an AI account, marking without seeing the pipeline's verdicts), and every rule instance marked by at least two of them, at least 200 instances of a rule for it to count; then scripts/recitation_calibration.py generate on the machine where the acoustic model is installed. No tester, AI or review account marks an instance. ACCEPT: the set supplied, the report generated from it and its check ok; held by test_w1952_a_rule_reaches_a_learner_only_when_the_generated_report_calls_it_calibrated.",
+      "source": "W1952 (review-access round, P6.16 clause 3; 2026-12-04), from the review-access items",
+      "found": "2026-12-04",
+      "files": [
+        "docs/RECITATION_CALIBRATION_SET.schema.json",
+        "agentic_core/religious_domain/recitation_scoring/calibration.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P6.16 clause 3: the teachers and their marked recordings are the Owner's to supply (questions 53 and 62); the calibration is built without them"
     }
   ],
   "routes": [

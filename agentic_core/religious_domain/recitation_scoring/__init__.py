@@ -42,6 +42,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from agentic_core.auth.core import get_current_user
 from agentic_core.religious_domain import roles as _roles
 from agentic_core.religious_domain.recitation_scoring import audio as _audio
+from agentic_core.religious_domain.recitation_scoring import calibration as _calibration
 from agentic_core.religious_domain.recitation_scoring import model as _model
 from agentic_core.religious_domain.recitation_scoring import phonemes as _phonemes
 from agentic_core.religious_domain.recitation_scoring import pipeline as _pipeline
@@ -94,7 +95,7 @@ async def recitation_scoring_scope(user: dict | None = Depends(get_current_user)
     said = {"hold": HOLD, "open": bool(opened), "said": _holds.BAND if opened else HELD, "opens_when": OPENS_WHEN,
             "basis": (f"the holds register's row {HOLD}, decided for the account signed in by the server")}
     if opened:
-        said.update(scope=_scope.summary(), model=_model.said(), calibrated=False,
+        said.update(scope=_scope.summary(), model=_model.said(), calibrated=False, calibration=_calibration.summary(),
                     calibration_said=_pipeline.CALIBRATION_SAID, teacher_said=_pipeline.TEACHER_SAID,
                     kept=False, kept_said=_pipeline.KEPT_SAID, human_recitation_said=_pipeline.HUMAN_SAID,
                     hear_yourself_said=HEAR_SAID, most_seconds=_audio.MOST_SECONDS)
