@@ -155836,40 +155836,100 @@ def test_w1767_a_pending_section_is_composed_by_the_rule_at_the_founders_click_a
             assert raw(pub) == before, path
         assert "held from the public" in _vsb.COCKPIT_HELD.lower() and len(sent) == n_sent, sent[n_sent:]
 
-    #  L6 - ARABIC SCRIPT IN A REPLY IS WITHHELD BY THE GATEWAY'S RULE, AND NOTHING OF IT IS SAVED
-    abjad = "".join(chr(c) for c in (0x627, 0x628, 0x62C, 0x62F))
-    with monkeypatch.context() as mp:
-        sent, _out, _tools = _m27_switch_on(mp, planted=f"m31 the design reads {abjad} {abjad} and then plain words.")
-        r = client.post(base + com + "/body/design/compose", headers=sign_in(A))
+    #  moved on purpose 2026-12-04: W1956's gate withholds first. The cockpit is served (sign-in on) only to the review
+    #  accounts its hold H33 opens, and the same accounts open W1956's Qur'an Arabic gate, which reads every completion
+    #  before W738's rule and the route's second line do: every run of Arabic script (its nine blocks after NFKC, escapes
+    #  read) with no reference and no pinned dataset is replaced by the gate's sentence and logged for the Owner. So
+    #  L6, L6b and L6c are each driven twice: as served (the gate open: withheld by the gate, said in the text and in the
+    #  provenance, nothing of it saved) and with the gate closed (as with sign-in off, or a register whose gate row opens
+    #  nothing: W738's rule and the route's second line exactly as M31 pinned them, so neither line is left unguarded)
+    from agentic_core.ai import quran_arabic_gate as _qag1767
+    from agentic_core.religious_domain.composed_text import holds_arabic_script
+
+    def _gate1767(mp, state):
+        if state == "closed":
+            mp.setattr(_qag1767, "opened", lambda: False)
+
+    def _withheld_by_gate1767(r, ent, runs=1):
+        """200; the gate's sentence in place of the run; no Arabic in the reply or anywhere in the entity; the gate's
+        record in the provenance shown and kept counts the runs; W738's rule, after it, counts none."""
         assert r.status_code == 200, (r.status_code, r.text[:400])
-        saved = _vsb._load_vsb(com)["genesis_blueprint"]["design"]
+        rec = _vsb._load_vsb(ent)
+        saved = rec["genesis_blueprint"]["design"]
+        for t in (r.text, json.dumps(rec, ensure_ascii=False)):
+            assert not ARABIC_SCRIPT_RE.search(t) and not holds_arabic_script(t), t[:300]
+        ar = r.json()["provenance"]["arabic"] or {}
+        qg = ar.get("quran_gate") or {}
+        assert "plain words" in saved and saved.count(_qag1767.BLOCKED) == runs, saved
+        assert (qg.get("arabic_runs"), qg.get("blocked"), qg.get("quoted_by_reference"), qg.get("blocked_why")) == (
+            runs, runs, 0, ["no_reference"]), ar
+        assert ar.get("arabic_passages_withheld") == 0, ar          # the gate saw it first: counted once, not twice
+        assert rec["body_provenance"]["design"]["arabic"] == ar, "the record kept is not the one shown"
+
+    _logp = _qag1767.log_path()
+
+    def _logged1767():
+        return _logp.read_text(encoding="utf-8").splitlines() if _logp.is_file() else []
+
+    #  L6 - ARABIC SCRIPT IN A REPLY IS WITHHELD BEFORE IT IS SAVED (by the gate as served; by the gateway's rule with
+    #  the gate closed), AND NOTHING OF IT IS SAVED
+    abjad = "".join(chr(c) for c in (0x627, 0x628, 0x62C, 0x62F))
+    for state in ("open", "closed"):
+        ent = com if state == "open" else _m31_floor_entity(f"vsb-m31g{tag}", "m31 gated bakery", "enterprise", A)["vsb_id"]
+        n_log = len(_logged1767())
+        with monkeypatch.context() as mp:
+            _gate1767(mp, state)
+            sent, _out, _tools = _m27_switch_on(mp, planted=f"m31 the design reads {abjad} {abjad} and then plain words.")
+            r = client.post(base + ent + "/body/design/compose", headers=sign_in(A))
+        logged = _logged1767()[n_log:]
+        if state == "open":
+            _withheld_by_gate1767(r, ent)
+            assert len(logged) == 1 and json.loads(logged[0])["why"] == "no_reference", logged
+            assert "{section}" in json.loads(logged[0])["route"] and ent not in logged[0], logged
+            continue
+        assert r.status_code == 200 and logged == [], (r.status_code, r.text[:400], logged)
+        saved = _vsb._load_vsb(ent)["genesis_blueprint"]["design"]
         assert not ARABIC_SCRIPT_RE.search(saved) and not ARABIC_SCRIPT_RE.search(r.text), saved
         assert "plain words" in saved and (r.json()["provenance"]["arabic"] or {}).get("arabic_passages_withheld") == 1, r.json()["provenance"]
+        assert "quran_gate" not in (r.json()["provenance"]["arabic"] or {}), r.json()["provenance"]
 
     #  L6b (review 1 of M31) - EVERY BLOCK OF ARABIC SCRIPT, READ AFTER NFKC FOLDING: Arabic Extended-B and -C and the
-    #  mathematical Arabic letters pass the gateway's rule (its five blocks); the route's second line refuses them
-    from agentic_core.religious_domain.composed_text import holds_arabic_script
-    for i, cps in enumerate(((0x870, 0x871, 0x872), (0x10EC2, 0x10EC3), (0x1EE00, 0x1EE01))):
-        ent = _m31_floor_entity(f"vsb-m31x{i}{tag}", "m31 wider bakery", "enterprise", A)["vsb_id"]
-        ar = "".join(chr(c) for c in cps)
-        with monkeypatch.context() as mp:
-            _m27_switch_on(mp, planted=f"m31 the design reads {ar} and then plain words.")
-            before = raw(ent)
-            r = client.post(base + ent + "/body/design/compose", headers=sign_in(A))
-        assert r.status_code == 409 and "Arabic script" in r.json()["detail"], ([hex(c) for c in cps], r.text[:300])
-        assert raw(ent) == before and not holds_arabic_script(r.text), [hex(c) for c in cps]
+    #  mathematical Arabic letters pass the gateway's rule (its five blocks); the gate (its nine blocks) withholds them as
+    #  served, and with the gate closed the route's second line refuses them
+    for state in ("open", "closed"):
+        for i, cps in enumerate(((0x870, 0x871, 0x872), (0x10EC2, 0x10EC3), (0x1EE00, 0x1EE01))):
+            ent = _m31_floor_entity(f"vsb-m31x{i}{state[0]}{tag}", "m31 wider bakery", "enterprise", A)["vsb_id"]
+            ar = "".join(chr(c) for c in cps)
+            with monkeypatch.context() as mp:
+                _gate1767(mp, state)
+                _m27_switch_on(mp, planted=f"m31 the design reads {ar} and then plain words.")
+                before = raw(ent)
+                r = client.post(base + ent + "/body/design/compose", headers=sign_in(A))
+            if state == "open":
+                _withheld_by_gate1767(r, ent)
+                continue
+            assert r.status_code == 409 and "Arabic script" in r.json()["detail"], ([hex(c) for c in cps], r.text[:300])
+            assert raw(ent) == before and not holds_arabic_script(r.text), [hex(c) for c in cps]
 
     #  L6c (review 2 of M31) - ARABIC SPELLED AS CHARACTER REFERENCES (decimal, hex, nested) renders as Arabic in the
-    #  shipped repository's Markdown: refused 409, nothing written
-    for i, ref in enumerate(("".join(f"&#{0x628 + k};" for k in range(3)), "".join(f"&#x{0x628 + k:x};" for k in range(3)),
-                             "".join(f"&amp;#{0x628 + k};" for k in range(3)))):
-        ent = _m31_floor_entity(f"vsb-m31h{i}{tag}", "m31 referenced bakery", "enterprise", A)["vsb_id"]
-        with monkeypatch.context() as mp:
-            _m27_switch_on(mp, planted=f"m31 the design reads {ref} and then plain words.")
-            before = raw(ent)
-            r = client.post(base + ent + "/body/design/compose", headers=sign_in(A))
-        assert r.status_code == 409 and "Arabic script" in r.json()["detail"], (ref, r.status_code, r.text[:300])
-        assert raw(ent) == before, ref
+    #  shipped repository's Markdown: decimal and hex are read and withheld by the gate as served; the nested form (an
+    #  escaped ampersand, which the gate does not read) and, with the gate closed, every form are refused 409 by the
+    #  route's second line, nothing written
+    for state in ("open", "closed"):
+        for i, ref in enumerate(("".join(f"&#{0x628 + k};" for k in range(3)), "".join(f"&#x{0x628 + k:x};" for k in range(3)),
+                                 "".join(f"&amp;#{0x628 + k};" for k in range(3)))):
+            ent = _m31_floor_entity(f"vsb-m31h{i}{state[0]}{tag}", "m31 referenced bakery", "enterprise", A)["vsb_id"]
+            with monkeypatch.context() as mp:
+                _gate1767(mp, state)
+                _m27_switch_on(mp, planted=f"m31 the design reads {ref} and then plain words.")
+                before = raw(ent)
+                r = client.post(base + ent + "/body/design/compose", headers=sign_in(A))
+            if state == "open" and i < 2:
+                _withheld_by_gate1767(r, ent)
+                assert ref not in _vsb._load_vsb(ent)["genesis_blueprint"]["design"], ref
+                continue
+            assert r.status_code == 409 and "Arabic script" in r.json()["detail"], (ref, r.status_code, r.text[:300])
+            assert raw(ent) == before, ref
 
     #  L4b (review 2 of M31) - THE OFFER READS WHAT THE CALL SENDS: an enterprise whose founder wrote a section naming
     #  religious study is not offered compose by an outside model (the rule keeps the call), and nothing leaves
