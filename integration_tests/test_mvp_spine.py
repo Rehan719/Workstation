@@ -88287,7 +88287,8 @@ def test_w1069_fu1256_the_scholar_review_panel_says_the_roster_and_the_queue_onl
     assert '{roster === null\n          ? <p className="text-[11px] text-slate-500" data-testid="pack-roster-unread">' in pack
     #  the rendered test, and a fixture with no composed religious text, no Arabic and nothing approved
     t = (src / "ScholarReviewPanel.test.tsx").read_text(encoding="utf-8")
-    assert t.count("\n  it('") == 6, t.count("\n  it('")
+    #  CHANGED ON PURPOSE (W1814, merged round M36, round 1814, 2026-11-30): the tajwid rule's fingerprint case (base fix 2026-12-04)
+    assert t.count("\n  it('") == 7, t.count("\n  it('")
     raw = (src / "ScholarReviewPanel.fixture.json").read_text(encoding="utf-8")
     assert not re.search(r"[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]", raw), "the fixture holds Arabic"
     fx = json.loads(raw)
