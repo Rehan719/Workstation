@@ -42049,9 +42049,14 @@ def test_w593_p220_bcdef_a_claim_names_what_actually_did_it():
         "that nothing looked up is shown as a frame", _wh)
     for _s in ("Points of Convergence", "Points of Divergence"):
         assert _s in _wh, ("a comparative section nothing compared is still rendered", _s, _wh)
-    #  the headings are built FROM THE REQUEST, so a fixed list would miss them
-    assert any("charity" in s for s in _wh), (
-        "the withheld list does not carry the headings this route builds per call", _wh)
+    #  the headings are built FROM THE REQUEST, so a fixed list would miss them. Pin moved on purpose (4 Dec 2026):
+    #  W1821 (P5.12 clause 1) made the topic the person's material, so the headings name "the topic" without
+    #  repeating its words; the per-call part is now each tradition the request names
+    for _t in ("Islam", "Christianity"):
+        assert any(s.startswith(f"{_t}'s Perspective") for s in _wh), (
+            "the withheld list does not carry the headings this route builds per call", _t, _wh)
+    assert not any("charity" in s for s in _wh + [_if["analysis"]]), (
+        "the person's topic is repeated in a heading (W1821: the topic is material, not a heading)", _wh)
     assert "## " not in _if["analysis"], (
         "a research heading survives in the analysis after withholding", _if["analysis"][:200])
 
@@ -65287,6 +65292,14 @@ def test_w703_the_business_documents_are_labelled_drafts_that_name_only_what_exi
         public = d.parent.name == "public"   # W963: a public-facing draft
         assert _w703_faults(text, root, plan_slots, row_ids, routes, public) == [], (
             d.name, _w703_faults(text, root, plan_slots, row_ids, routes, public))
+        #  Pin moved on purpose (4 Dec 2026): W1729 (merged round M14) put the religious-data opt-in wording here
+        #  (religious_domain.consent.WORDING_DOC). It is a fingerprinted wording, not a statement list: its body is the
+        #  words between the markers, which no label may touch, and its notes to the Owner and the solicitor are few.
+        #  It is held to every one of those notes being labelled (and to the faults above) instead of to ten
+        if d.name == "QEP_RELIGIOUS_DATA_OPT_IN_DRAFT.md":
+            notes = text.split("## For the Owner and the solicitor", 1)[1].split("\n- ")[1:]
+            assert notes and all("[" in b for b in notes), (d.name, "a note to the Owner is not labelled", notes)
+            continue
         assert len([b for b in text.split("\n- ") if "[" in b]) >= 10, (d.name, "too few labelled statements to be a document")
 
     canvas = (root / "docs/business/BUSINESS_MODEL_CANVAS.md").read_text(encoding="utf-8")
@@ -65664,6 +65677,7 @@ def test_w708_three_more_files_state_the_level_and_a_block_nothing_served_states
     import asyncio
     from agentic_core.ai.native import orchestrator as _orch
     _real = _orch.complete
+    _had_instance_attr = "complete" in vars(_orch)
     try:
         async def _replied(prompt, **k):
             return {"output": "a placeholder reply", "served_by": "ollama:w708", "is_external": False}
@@ -65677,7 +65691,13 @@ def test_w708_three_more_files_state_the_level_and_a_block_nothing_served_states
         b = asyncio.run(_pr.run_reactor_sim("general", {}, "w708"))
         assert b["served_by"] == _ap.REFUSAL_GATE and b["evidence_level"] is None and b["evidence_basis"].startswith("REFUSED"), b
     finally:
-        _orch.complete = _real
+        #  4 Dec 2026 - restore the CLASS method, as W475 does: assigning the bound copy back pinned it on the instance
+        #  and shadowed every later class-level patch in the same worker (test_w1744's captures patch
+        #  NativeOrchestrator.complete, so its factory door composed on the real floor after this test under -n 4)
+        if _had_instance_attr:
+            _orch.complete = _real
+        else:
+            vars(_orch).pop("complete", None)
 
     #  4. THE CENSUS agrees, file by file: all of each file's blocks now state a level
     inv = client.get("/api/v1/native-ai/evidence-levels/routers").json()
