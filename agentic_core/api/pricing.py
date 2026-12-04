@@ -33,6 +33,13 @@ W1783 (merged round M30, P5.2; decision 2 and 5 of 2026-11-27):
     GET  /api/v1/pricing/choice?vsb_id=...           the entity's recorded choices and its terms now (the export)
 A choice of a version not in force (v2 while proposed) is refused; a choice takes effect from the next UTC month; a
 repeated request id adds nothing. Every answer says nothing is charged, with the five gates and charged_now false.
+W1786 (merged round M38; decision 4): v2 is in force for new entities from the day that round states (v2's
+effective_from, written in the round, never the day it was applied: review 1 of M38), and an existing entity's owner may
+choose it. The catalogue view says a version in force is in force and that its operating fee is still a hypothesis under
+test, not offered and not charged (decision 2, P5.5's amended words, unchanged). The would-bill view counts each entity
+under the terms it is under (its choice, else what it was made under): an entity under v1 has no operating fee and is
+never counted under v2; a choice's free months count from its month, once per entity (OQ21). GET /pricing/choice also
+answers the terms kept for the entity when it left the roster (its export).
 """
 from __future__ import annotations
 
@@ -218,6 +225,9 @@ async def declare_cost(req: DeclaredCost, user: dict | None = Depends(get_curren
         raise HTTPException(status_code=422, detail="Not declared: a cost says what it is made of.")
     if not math.isfinite(req.cost_wst):
         raise HTTPException(status_code=422, detail="Not declared: the cost is not a finite amount.")
+    if round(float(req.cost_wst), 2) <= 0:
+        #  review 2 of M38: the cost is kept to the cent; one that rounds to nothing would price the deliverable at nothing
+        raise HTTPException(status_code=422, detail="Not declared: the cost rounds to nothing at two decimal places.")
     _refuse_if_not_for_sale(_deliverable_of(req.vsb_id, req.deliverable_id, user))
     deliverable_terms(req.vsb_id)                        # a refused catalogue refuses before anything is written
     entry = {"vsb_id": req.vsb_id, "deliverable_id": req.deliverable_id, "cost_wst": round(float(req.cost_wst), 2),
@@ -297,6 +307,18 @@ def _owners_entity(vsb_id: str, user: Any, held: bool = True) -> str:
     return vid
 
 
+def _in_force_said_1786(v: Dict[str, Any]) -> str:
+    """W1786: how an administrator is shown a version in force: open to new entities or closed to them (and in force
+    for those under it), and, for a flat operating fee, that the fee is a hypothesis under test, not offered and not
+    charged (decision 2)."""
+    shut = v.get("closed_to_new_entities_from")
+    said = (f"in force from {v.get('effective_from')}; closed to new entities from {shut}, in force for every entity "
+            f"under it" if shut else f"in force from {v.get('effective_from')}, open to new entities")
+    if (v.get("operation") or {}).get("mode") == "flat_per_entity":
+        said += "; its operating fee is a hypothesis under test: " + NOT_OFFERED
+    return said
+
+
 @pricing_router.get("/catalogue")
 async def price_catalogue_view(admin: dict = Depends(require_admin)):
     """Every version with its status and figures, for administrators only (decision 2: the operating price is shown as
@@ -305,7 +327,7 @@ async def price_catalogue_view(admin: dict = Depends(require_admin)):
         cat = _pc.load()
     except _pc.CatalogueRefused as e:
         raise HTTPException(status_code=503, detail=e.said() + ". Nothing is shown and nothing is charged.")
-    versions = [{**v, "shown_as": ("in force" if v["status"] == "operative" else
+    versions = [{**v, "shown_as": (_in_force_said_1786(v) if v["status"] == "operative" else
                                    "a hypothesis under test: " + NOT_OFFERED if v["status"] == "proposed" else
                                    "held: no figures")} for v in cat["versions"]]
     return _uncharged(versions=versions, unrecorded_reads_as=cat["unrecorded_reads_as"],
@@ -341,9 +363,10 @@ async def chosen_terms(vsb_id: str, user: dict | None = Depends(get_current_user
     try:
         rows = _ch.of_entity(vid)
         now = _pc.terms_of(vid)
+        kept = _ch.kept_terms(vid)                       # W1786: the terms kept when it left the roster, if it did
     except (StoreUnavailable, _pc.CatalogueRefused) as e:
         raise HTTPException(status_code=503, detail=f"{e}. Nothing is shown and nothing is charged.")
-    return _uncharged(vsb_id=vid, choices=rows, terms_now=now)
+    return _uncharged(vsb_id=vid, choices=rows, terms_now=now, terms_kept=kept)
 
 
 # ── W1784 and W1785 (merged round M34, P5.2 and P3.32): the usage read, the terms on every surface ──────────────────
@@ -510,6 +533,30 @@ async def pricing_estimate(commercial: bool = True, distributing: bool = True,
                                             "hypothesis under test, shown to administrators only"))
 
 
+def _anchor_1786(r: Dict[str, Any], t: Dict[str, Any], cat: Dict[str, Any], now: str) -> Dict[str, Any]:
+    """W1786: where an entity's free months count from under the flat version: its establishment when it was made under
+    it, else the month its owner's choice came into force, with no free months when it was under terms with free
+    months before (OQ21, once per entity)."""
+    from agentic_core.economy import billing_months as _bm
+    from agentic_core.economy import price_choices as _ch
+    if t["source"] != "choice":
+        return {"anchor": "establishment"}
+    choices = _ch.of_entity(str(r.get("vsb_id")))
+    #  review 2 of M38: the instant the view's terms were read at (one clock read for the row), not a second read
+    now_in = max((c for c in choices if c["effective_from"] <= _pc._instant(now)),
+                 key=lambda c: (c["effective_from"], c["at"], choices.index(c)))   # review 1 of M38: recorded order
+    bu = r.get("born_under")
+    born = (bu.get("version") if isinstance(bu, dict) else None) if "born_under" in r else cat["unrecorded_reads_as"]
+    if "born_under" in r and not born:
+        raise _bm.NotKnown("the terms it was made under were not recorded at its registration")
+    free = {x["id"] for x in cat["versions"] if (x.get("operation") or {}).get("mode") == "flat_per_entity"
+            and (x["operation"].get("free_months") or {}).get("following_full_months")}
+    given = _bm.free_months_given_before(born, [c for c in choices if c is not now_in and c["effective_from"]
+                                                <= now_in["effective_from"]], now_in["effective_from"],
+                                         lambda vid: vid in free)
+    return {"anchor": "choice", "from_at": now_in["effective_from"], "free_given": given}
+
+
 @pricing_router.get("/would-bill")
 async def would_bill(admin: dict = Depends(require_admin)):
     """W1785 (FU-1976): administrators only. What the catalogue's flat operating fee would bill each entity for this UTC
@@ -534,16 +581,30 @@ async def would_bill(admin: dict = Depends(require_admin)):
     for r in [r for r in roster.values() if isinstance(r, dict)][:500]:
         row = {"vsb_id": r.get("vsb_id"), "name": r.get("name"), "label": HYPOTHETICAL}
         try:
+            #  W1786: each entity under the terms it is under now (never moved to v2: decision 5); an entity under
+            #  terms with no operating fee would bill nothing, and its row says under which terms
+            t = _pc.terms_of(r, now)
+            if t["version"] != v["id"]:
+                tv = _pc.version(t["version"])
+                if (tv.get("operation") or {}).get("mode") != "flat_per_entity":
+                    row.update(terms=t["version"], terms_source=t["source"], billable=False, would_bill_pence=0,
+                               why=f"under {t['version']} ({t['says']}), which takes no operating fee")
+                    rows.append(row)
+                    continue
+                raise _bm.NotKnown(f"its terms ({t['version']}) are not the version this view counts")
             f = _quote._facts(r)
             if f.get("non_distributing") is None or f.get("apex") is None:
                 raise _bm.NotKnown("its form or whether it is the apex could not be read")
             m = _bm.months(v, established_at=r.get("registered_at"), history=r.get("lifecycle_history") or (),
-                           through=now, registered=True, distributing=not f["non_distributing"], apex=f["apex"])[-1]
-            row.update(month=m["month"], billable=m["billable"], why=m["why"],
-                       would_bill_pence=price if m["billable"] else 0)
+                           through=now, registered=True, distributing=not f["non_distributing"], apex=f["apex"],
+                           **_anchor_1786(r, t, cat, now))[-1]
+            row.update(terms=t["version"], terms_source=t["source"], month=m["month"], billable=m["billable"],
+                       why=m["why"], would_bill_pence=price if m["billable"] else 0)
             billable += 1 if m["billable"] else 0
         except (_bm.NotKnown, ValueError, TypeError) as e:
             row.update(billable=None, would_bill_pence=None, why=f"not known: {str(e)[:160]}")
+        except _pc.CatalogueRefused as e:                 # its terms could not be read: never counted on a guess
+            row.update(billable=None, would_bill_pence=None, why=f"not known: {'; '.join(e.reasons)[:160]}")
         rows.append(row)
     return _uncharged(label=HYPOTHETICAL, says=WOULD_BILL_SAYS, version=v["id"], status=v["status"],
                       shown_as="a hypothesis under test: " + NOT_OFFERED,

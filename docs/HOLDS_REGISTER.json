@@ -566,6 +566,23 @@
    "opens_for_review_accounts": true,
    "review_note": "never for a child's account (adults only, Q-B1); a review account is played drafts in a reviewer view only, banded, and never approves or releases a lesson; its completions and records of completion carry the review mark and are left out of every total",
    "held_text": "built, held from the public, ON for review-access accounts"
+  },
+  {
+   "id": "H38",
+   "what": "a sale of a listing made from an entity's deliverable, at the price read from its declared cost, in virtual WST: the seller's revenue event and the cost posted once (P5.2's sale piece)",
+   "built_by": "P5.2; W1786, W1787 (merged round M38, round W1786)",
+   "built": true,
+   "site": {
+    "file": "agentic_core/api/marketplace.py",
+    "check": "holds.is_open(\"H38\", user if isinstance(user, dict) else None)",
+    "asked_by": "POST /api/v1/marketplace/listings/{listing_id}/purchase for a listing made from an entity's deliverable, before anything is read or debited; a hand listing is not held"
+   },
+   "how": "gate",
+   "opens_to_the_public_when": "sign-in on for the public, both reviews of M38 passed and the Owner's dated release",
+   "released_on": null,
+   "opens_for_review_accounts": true,
+   "review_note": "virtual WST only: the buyer's token ledger is debited, the seller's entity records the sale as a revenue event and the deliverable's declared cost once; no real money moves",
+   "held_text": "built, held from the public, ON for review-access accounts"
   }
  ]
 }

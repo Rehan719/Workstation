@@ -29684,10 +29684,14 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1786",
       "note": "NOTE 2026-11-27 (W1500, the Retry 9 assessment, section 36): two rows of the assessment's part 3 are merged into this row rather than registered, since it already holds their work: prices, the fee and the margin carrying no version or effective date, and the terms an entity was born under not being on its record. Their acceptance legs join this row's: a syntax-tree leg proves the fee rate and the generation price are assigned from the catalogue's loader; every v1 output is byte-identical (a golden snapshot of W1124's grid); a new registration's born_under names the catalogue version open at that instant and every fee posting carries its terms; a record made before reads as UNRECORDED, read as v1-ruled-2026, and the read leaves its bytes unchanged; no Domain or QEP offer validates; and no pricing module imports a payments module. The rounds are W1626 to W1629, W1633, W1636 and W1639 of docs/V45_ROUNDS_PREP.md. OWNER RULING 2026-11-27 (afternoon; the recommendations accepted) (W1501), decisions 4 to 6: the terms open to new entities only, on the day round W1636 lands, after decisions 1 to 3 and not before; an entity established before then keeps the superseded terms (version v1) unless its owner chooses model C; the first billable month is the fourth full UTC calendar month after the month of establishment, and a month can be billed if the entity was active at any moment in it. Nothing is charged under either set of terms until the five gates of decision 1 are met (P5.16). Proposed by the round design, not ruled: today's terms become version v1-ruled-2026 of one tracked catalogue, unchanged in every figure, before anything else moves. NOTE 2026-11-30 (W1781, merged round M26, with W1780): part 1 built. agentic_core/economy/price_catalogue.json holds today's ruled terms as version v1-ruled-2026 (generation once, 9900 pence, waived for a non-distributing entity, the credit rule; entity_fee a profit share taken first at \"0.25\", WST, exempt non-distributing and the apex; deliverable_pricing the cost over one less the reserve and a margin of \"0.20\"; operation none; VAT not determined), pinned by its sha256 digest, with f-success-plan entered as held with no figures; its loader agentic_core/economy/price_catalogue.py validates eight rules by hand and refuses, never defaults. PLATFORM_FEE_RATE, PLATFORM_FEE_RULING, PRICE_GBP, CREDIT_RULE and PLATFORM_MARGIN are assigned from the loader (an AST leg), platform_fee_of, the generation statement and the price arithmetic read the catalogue's modes on each call, and every v1 output equals a golden snapshot of W1124's grid and W1123's arithmetic made on the base; a refused catalogue answers 503 with its reasons and posts no fee. Held by test_w1781_one_versioned_catalogue_holds_todays_ruled_terms_and_every_output_is_unchanged. Left for the later rounds: born_under and the terms on each fee posting, the quote engine in integer pence, model C as v2. NOTE 2026-11-30 (W1782, merged round M30, with W1783): parts 2 and 3 built. Part 2 (W1782): a new registration's record carries born_under {version, digest, at}; every cycle's fee posting carries terms {version, digest} and its version's own memo; a price's answer names its terms; a record made before reads \"UNRECORDED, read as v1-ruled-2026\" (price_catalogue.terms_of), never written back; agentic_core/economy/quote.py, the quote engine in integer pence (Decimal, ROUND_HALF_UP, no float, VAT not determined, nothing charged), builds the Genesis panel's statement byte-identically. Part 3 (W1783): v2-free-build-flat-operate (model C) entered as a new entry, proposed with no effective date, its digest pinned in price_catalogue.PINS (the loader refuses the tracked file with a pinned version edited in place); GET /api/v1/pricing/catalogue answers administrators only. Held by test_w1782_every_record_names_the_price_version_it_was_made_under_and_the_quote_engine_works_in_pence and test_w1783_model_c_is_entered_as_the_owners_hypothesis_and_billable_months_follow_the_counting_rules. Left for the later rounds: the fair-use allowance (W1784), the surfaces (W1785), v2's effective date and v1 closed to new entities (W1786, which moves the pins with their reason).",
-      "slot_source": "P5.2, the Owner's ruling 2 of 2026-11-27 (W1260): P5.2 is the open item for a price derived and never typed, and P5.16, which ruled what is charged, is done"
+      "slot_source": "P5.2, the Owner's ruling 2 of 2026-11-27 (W1260): P5.2 is the open item for a price derived and never typed, and P5.16, which ruled what is charged, is done",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1786 (merged round M38, absorbing W1786's brief; parts 1-3 in M26, M30 and M34): one tracked, versioned price catalogue holds v1-ruled-2026 and model C (v2) beside it, each pinned by its digest, the fee mode a version selects; v2 is in force for new entities from the day W1786 states (decision 4), read from the file, v1 closed to new entities that day and in force for every entity made under it; an existing entity moves only by its owner's choice (decision 5), in force from the next UTC month; nothing earlier is repriced; held by test_w1786_model_c_is_in_force_for_new_entities_from_the_day_it_landed_and_every_posting_reconciles (L1, L2, L4), its blinds seen red in W1786",
+      "closed_on": "2026-12-04"
     },
     {
       "id": "FU-1945",
@@ -30486,11 +30490,15 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1786",
       "note": "",
       "slot_source": "P5.2: the Retry 9 assessment of 2026-11-27 (section 36) places it there, with its round W1638 (W1500)",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built in W1786 (merged round M38): scripts/pricing_reconcile.py, read only, recomputes every platform-fee posting from its cycle's recorded intake, costs and reserve under the rule of the version it names (an untagged posting read as v1-ruled-2026 and said so), and lists any posting that differs, any posting or entity whose terms cannot be resolved (no guess), and any posting made under other terms than the entity's then; docs/DEPLOYMENT.md names it as the Owner's server step; held by test_w1786_model_c_is_in_force_for_new_entities_from_the_day_it_landed_and_every_posting_reconciles (L3: the data root's bytes unchanged), its blinds seen red in W1786",
+      "closed_on": "2026-12-04"
     },
     {
       "id": "FU-1980",
@@ -34422,11 +34430,11 @@
       ],
       "severity": "medium",
       "owner_gated": false,
-      "slot": "P5.2",
+      "slot": "P5.1",
       "status": "open",
       "closed_by": null,
       "note": "NOTE 2026-11-30 (W1782, merged round M30): the Genesis price is now built by the quote engine (agentic_core/economy/quote.py), whose answer carries conditions_before_any_charge.gates, the five gates each with its state (the first four with no record on the platform, the Owner's switch read). The panel's statement is kept byte-identical (the round's rule: every v1 output unchanged, M26's golden snapshot), so it still names three: the row stays open for the round that changes what the panel shows (the pricing surfaces, W1785), whose guard reads /api/v1/genesis/price whole.",
-      "slot_source": "P5.2: the price catalogue's first round (W1781, merged round M26) found it"
+      "slot_source": "P5.1: moved from P5.2 when W1786 (merged round M38) marked P5.2 done; to be built and closed in M45 by W1824 (the one-tenant journey's money round, which reads the Genesis price), before W1825 marks P5.1 done (review 2 of M38)"
     },
     {
       "id": "FU-2148",
@@ -34961,11 +34969,11 @@
       ],
       "severity": "low",
       "owner_gated": false,
-      "slot": "P5.2",
+      "slot": "P5.1",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P5.2: the commercial terms on every surface (W1785's brief, built in merged round M34)",
+      "slot_source": "P5.1: moved from P5.2 when W1786 (merged round M38) marked P5.2 done; the Genesis panel and the Cockpit are surfaces of the tenant's journey, which P5.1's rounds build",
       "tier": 3,
       "batched_into": {
         "round": "M46",

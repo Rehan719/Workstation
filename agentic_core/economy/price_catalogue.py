@@ -41,6 +41,14 @@ at a labelled exchange rate, the limit in micro-units and the digest of the pric
 to its words (R7). v2's pin moved with it (CHANGED ON PURPOSE: v2 is proposed, so no entity is under it). The tally
 and the ceiling are economy/usage.py's; price_run(class, tokens) prices one run, upper bounds said.
 
+W1786 (merged round M38, P5.2; decision 4 of 2026-11-27): model C is in force for new entities from the day the round
+that put it in force states (written in the round, never read from the clock of the day it was applied: review 1 of
+M38): v2 operative, its effective_from that day; v1 closed to new entities from the same day and operative for every
+entity under it. Both pins moved with the reason; the digests the two versions had before are kept in EARLIER_DIGESTS,
+so a record made then (a born_under stamp, a fee posting's terms) still names a version the catalogue holds
+(digest_names). R5 also refuses a version closed to new entities while not operative, and a closing that leaves a day on
+which no version is open to a new entity.
+
 Nothing here writes the file: there is no runtime writer. Nothing here charges, posts or calls a payment provider;
 GBP figures are integer pence, and a rate is a decimal string read through Decimal, never a float in the file.
 """
@@ -164,10 +172,15 @@ def _is_day(s: str) -> bool:
 #  version whose digest differs, so production refuses it too"). Checked for the tracked file; a test catalogue in tmp
 #  is not pinned. v1 as ruled (W1781); v2 as entered by W1783; the success plan as held (W1781).
 PINS = {
-    "v1-ruled-2026": "sha256:34507f21d9f47e21ed616d680a132342277df43ce19f30919b388a6c5f6dc7e4",
+    #  CHANGED ON PURPOSE (W1786, merged round M38, 2026-12-04): v1 is closed to new entities from the day model C
+    #  came into force (decision 4); its terms are unchanged and it stays operative for every entity under it. Its
+    #  digest as ruled before is kept in EARLIER_DIGESTS
+    "v1-ruled-2026": "sha256:9df3c5e4fd3315078c345cb92ffa1e01dac4d204a9a0c458313b56d0a5bbaa46",
     #  CHANGED ON PURPOSE (W1784, merged round M34, 2026-12-04): v2 carries the fair-use allowance (W1784 enters it,
-    #  as W1783's notes said it must); v2 is proposed, so no entity is under it and no record names its old digest
-    "v2-free-build-flat-operate": "sha256:c57cbefafd47b26d1140acf2d23e63a31e2f730e96fef66436fe9e91822e9b65",
+    #  as W1783's notes said it must); v2 is proposed, so no entity is under it and no record names its old digest.
+    #  CHANGED ON PURPOSE (W1786, merged round M38, 2026-12-04): v2 is operative for new entities from that day
+    #  (decision 4); its terms are unchanged; its digest as entered is kept in EARLIER_DIGESTS
+    "v2-free-build-flat-operate": "sha256:c7bdef83bca28ac3e47a51599b35cd0665701b5bd38bfb3c2de72d2e8459c1be",
     "f-success-plan": "sha256:e981f79fc0b9eeb58e4d14e2e590794cac47f5892d7ec8def494d07a85932f48",
 }
 #  W1784: the provider's prices as verified on 2026-12-04 (model_prices), pinned as the versions are; a new reading is
@@ -175,6 +188,21 @@ PINS = {
 #  ON PURPOSE by review 1 of M34: the reading of 2026-11-30 carried prices the verified reading does not confirm
 PRICES_PIN = "sha256:326f2aa570b4a096362d9bb257bc6404b30430c41ff8a5a39ea6806e72d4e244"
 TRACKED = PATH
+#  W1786: the digest each version had before an act a round recorded on it (v1's closing to new entities, v2's coming
+#  into force). A record made before the act (a born_under stamp, a fee posting's terms, a choice) names the digest of
+#  the version then; it is that version still, never repriced and never written back
+EARLIER_DIGESTS = {
+    "v1-ruled-2026": ("sha256:34507f21d9f47e21ed616d680a132342277df43ce19f30919b388a6c5f6dc7e4",),
+    "v2-free-build-flat-operate": ("sha256:c57cbefafd47b26d1140acf2d23e63a31e2f730e96fef66436fe9e91822e9b65",),
+}
+
+
+def digest_names(vid: Any, dg: Any, version_now: Optional[Dict[str, Any]] = None) -> bool:
+    """W1786: whether a record's digest names the version `vid` (its digest now, or one EARLIER_DIGESTS keeps)."""
+    if not isinstance(dg, str) or not isinstance(vid, str):
+        return False
+    now = version_now or {}
+    return (now.get("id") == vid and dg == now.get("digest")) or dg in EARLIER_DIGESTS.get(vid, ())
 
 
 class CatalogueRefused(Exception):
@@ -326,6 +354,10 @@ def validate(doc: Any, pins: Optional[Dict[str, str]] = None) -> List[str]:
             out.append(f"R5: {vid}: a proposed version carries an effective date")
         if v.get("closed_to_new_entities_from") is not None and not _is_date(v.get("closed_to_new_entities_from")):
             out.append(f"R5: {vid}: closed_to_new_entities_from is not a date")
+        #  W1786: only a version in force is closed to new entities (a proposed or held one is open to none)
+        elif v.get("closed_to_new_entities_from") is not None and (
+                st != "operative" or not _is_date(v.get("effective_from"))):
+            out.append(f"R5: {vid}: it is closed to new entities while not operative")
         if st != "held":
             rl = v.get("rulings")
             if not (isinstance(rl, list) and rl and all(isinstance(r, dict) and _is_date(r.get("on"))
@@ -334,6 +366,16 @@ def validate(doc: Any, pins: Optional[Dict[str, str]] = None) -> List[str]:
     operative = [v.get("id") for v in vs if v.get("status") == "operative"]
     if not operative:
         out.append("R5: no version is operative")
+    #  W1786: a version closed to new entities from a day leaves another open that day (operative, in effect, not
+    #  closed), so no day comes when a new entity can be made under nothing
+    opens = [v for v in vs if v.get("status") == "operative" and _is_date(v.get("effective_from"))
+             and (v.get("closed_to_new_entities_from") is None or _is_date(v.get("closed_to_new_entities_from")))]
+    for v in opens:
+        shut = v.get("closed_to_new_entities_from")
+        if shut and not any(w is not v and w["effective_from"] <= shut and (
+                w.get("closed_to_new_entities_from") is None or shut < w["closed_to_new_entities_from"]) for w in opens):
+            out.append(f"R5: {v.get('id')}: closed to new entities from {shut} with no other version open to them "
+                       f"that day")
     if doc.get("unrecorded_reads_as") not in operative:
         out.append(f"R5: unrecorded_reads_as ({doc.get('unrecorded_reads_as')!r}) is not an operative version")
     #  R6 integer pence and decimal-string rates; no float
@@ -781,6 +823,11 @@ def terms_of(entity: Any = None, at: Any = None, path: Optional[Path] = None) ->
         #  review 1 of M30: a record that carries a born_under which is not a stamp is not the old shape (no born_under
         #  at all): it is not read as UNRECORDED, read as v1, which the record never said
         raise TermsUnknown([f"this entity's record carries a born_under that is not a stamp ({type(bu).__name__})"])
+    if isinstance(bu, dict) and bu.get("kept_terms_unread"):
+        #  W1786: the terms kept when the entity left the roster could not be read when it came back: not read as the
+        #  version open that day, which would move an entity made under v1 to model C on a guess
+        raise TermsUnknown(["the terms this entity was made under, kept when it left the roster, could not be read "
+                            "when it was registered again"])
     if isinstance(bu, dict) and bu.get("version"):
         return answer(str(bu["version"]), "born_under", f"made under {bu['version']}",
                       f"the version open to a new entity when it was registered ({bu.get('at')}), recorded then")
@@ -871,3 +918,30 @@ def price_run(model_class: Optional[str], tokens: int, prices: Dict[str, Any]) -
     micro = int((Decimal(tokens) * Decimal(rate) / Decimal(1000000)).to_integral_value(rounding=ROUND_CEILING))
     return {"model_class": cls, "micro_usd": micro, "rate_micro_usd_per_million": rate, "upper_bound": True,
             "priced_at": prices["digest"], "basis": "; ".join(said)}
+
+
+# ── W1786 (merged round M38): the rollback drill's later version ─────────────────────────────────────────────────────
+def with_later_version(doc: Dict[str, Any], restating: str, new_id: str, effective_from: str,
+                       why: str) -> Dict[str, Any]:
+    """A copy of the catalogue `doc` with one version added after the others: `new_id`, restating the terms of
+    `restating` (its generation, operation, entity fee, deliverable pricing and tax, as they stand), operative from
+    `effective_from` for new entities, with a ruling saying why, and its own digest. The rollback a later round would
+    make, and the drill W1786's guard runs on a test copy: every earlier version is left as it is (its digest
+    unchanged), so no record made under one is repriced; nothing is written here. Raises ValueError when the source
+    version is not there, the id is taken, or the day is not a day after every earlier version's effective date."""
+    out = copy.deepcopy(dict(doc))
+    vs = out.get("versions") or []
+    src = next((v for v in vs if isinstance(v, dict) and v.get("id") == restating), None)
+    if src is None or any(isinstance(v, dict) and v.get("id") == new_id for v in vs):
+        raise ValueError("the version to restate is not in the catalogue, or the new id is taken")
+    if not _is_day(str(effective_from)) or any(isinstance(v, dict) and _is_date(v.get("effective_from"))
+                                               and v["effective_from"] >= effective_from for v in vs):
+        raise ValueError("a later version takes effect after every earlier one")
+    later = {"id": new_id, "status": "operative", "ruled_by": src.get("ruled_by"),
+             "provenance": f"restates {restating}'s terms, operative for new entities from {effective_from}",
+             "effective_from": effective_from, "closed_to_new_entities_from": None,
+             "rulings": [{"on": effective_from, "item": "rollback", "says": str(why)}],
+             **{b: copy.deepcopy(src[b]) for b in TERM_BLOCKS if b in src}}
+    later["digest"] = digest(later)
+    out["versions"] = list(vs) + [later]
+    return out

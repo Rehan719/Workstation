@@ -9,8 +9,17 @@ its free months count). A request id already recorded for the entity adds nothin
 request id naming another version is refused.
 
 Only a version in force can be chosen: operative, its effective date reached, and not closed to new entities. A
-proposed or held version (v2 until a later round puts it in force; the success plan) is refused "cannot be chosen
-until it is in force". The route (api/pricing.py, POST /api/v1/pricing/choice) answers the entity's owner only and is
+proposed or held version (the success plan) is refused "cannot be chosen until it is in force". W1786 (merged round
+M38) put v2 in force (decision 4): an existing entity's owner may now choose it, in force from the next UTC month; v1,
+closed to new entities from that day, cannot be chosen by an entity not under it. An entity under v1 now may choose v1
+again before its choice of v2 comes into force (review 1 of M38: decision 5 keeps it on v1 unless its owner chooses C,
+and the latest choice for a month is the one in force); once v2 is in force for it, v1 is closed to it.
+
+W1786 also keeps an entity's first terms across its leaving the roster (pricing_terms_kept.json, KEPT_STORE): the roster
+row is deleted on deregister, and a later register would otherwise stamp the version open that day, moving an entity
+made under v1 to v2, which decision 5 forbids. deregister keeps the record's born_under (or that it had none) here
+first, once; register reads it back. The store names an entity and a version, never a person; it is never edited by a
+route, and its export is the entity's GET /api/v1/pricing/choice. The route (api/pricing.py, POST /api/v1/pricing/choice) answers the entity's owner only and is
 held from the public (docs/HOLDS_REGISTER.json, the price-terms row).
 
 The person's erasure (agentic_core/retention.py) replaces their name in the records they made with "an erased
@@ -78,9 +87,10 @@ def of_entity(vsb_id: str) -> List[Dict[str, Any]]:
 
 
 def in_force(vsb_id: str, at: str) -> Optional[Dict[str, Any]]:
-    """The latest recorded choice whose month has begun at `at`, or None."""
-    rows = [r for r in of_entity(vsb_id) if str(r.get("effective_from") or "9999") <= at]
-    return max(rows, key=lambda r: (str(r.get("effective_from")), str(r.get("at")))) if rows else None
+    """The latest recorded choice whose month has begun at `at`, or None. Review 1 of M38: two choices recorded in the
+    same second are told apart by the order they were recorded in (the store is append-only), the later winning."""
+    rows = [(i, r) for i, r in enumerate(of_entity(vsb_id)) if str(r.get("effective_from") or "9999") <= at]
+    return max(rows, key=lambda x: (str(x[1].get("effective_from")), str(x[1].get("at")), x[0]))[1] if rows else None
 
 
 def choosable(version: Dict[str, Any], day: str) -> Optional[str]:
@@ -95,6 +105,15 @@ def choosable(version: Dict[str, Any], day: str) -> Optional[str]:
     if closed and day >= closed:
         return f"the version {vid} is closed to new choices from {closed}; nothing was recorded"
     return None
+
+
+def _under_now(vsb_id: str, vid: str, when: str, path: Any = None) -> bool:
+    """Review 1 of M38: whether the entity's terms at `when` are the version `vid` (a refused read is not)."""
+    from agentic_core.economy import price_catalogue as _pc
+    try:
+        return _pc.terms_of(vsb_id, when, path)["version"] == vid
+    except _pc.CatalogueRefused:
+        return False
 
 
 def record(vsb_id: str, vid: str, request_id: str, by: str, at: Optional[str] = None,
@@ -127,6 +146,12 @@ def record(vsb_id: str, vid: str, request_id: str, by: str, at: Optional[str] = 
                 raise ChoiceRefused(409, (f"the request id {rid!r} already recorded a choice of {same[0].get('version')} "
                                           f"for this entity; nothing was recorded"))
             return {"record": dict(same[0]), "added": False}
+        if why and v.get("closed_to_new_entities_from") and v.get("status") == "operative" and _under_now(
+                vsb_id, vid, when, path):
+            #  review 1 of M38: a version closed to new entities stays in force for every entity under it (decision 5),
+            #  so an entity under it now may choose it again before a choice it made of another version comes into
+            #  force: the later choice for that month is the one in force, and the entity keeps its terms
+            why = None
         if why:
             raise ChoiceRefused(409, why)
         #  review 2 of M30: a choice of the terms the entity is already under from that month changes nothing but
@@ -146,6 +171,69 @@ def record(vsb_id: str, vid: str, request_id: str, by: str, at: Optional[str] = 
         d["choices"].append(rec)
         atomic_write_json(p, d)
     return {"record": dict(rec), "added": True}
+
+
+# ── W1786: an entity's first terms, kept across its leaving the roster ─────────────────────────────────────────────
+KEPT_STORE = "pricing_terms_kept.json"
+
+
+def _kept_path():
+    from agentic_core.config import data_path
+    return data_path(KEPT_STORE)
+
+
+def _kept_read() -> Dict[str, Any]:
+    """The kept-terms store, whole, or StoreUnavailable (never read as "nothing kept"); one not yet written is empty."""
+    from agentic_core.config import StoreUnavailable, read_json_strict
+    p = _kept_path()
+    d = read_json_strict(p, {"kept": {}}, expect=dict)
+    kept = d.get("kept") if isinstance(d, dict) else None
+    if not isinstance(kept, dict) or not all(
+            isinstance(k, str) and isinstance(v, dict) and isinstance(v.get("had_born_under"), bool)
+            and (isinstance(v.get("born_under"), dict) or (not v["had_born_under"] and v.get("born_under") is None))
+            and isinstance(v.get("kept_at"), str) and _INSTANT.match(v["kept_at"]) for k, v in kept.items()):
+        raise StoreUnavailable(p, "it is not a record of kept terms in its shape")
+    return d
+
+
+def kept_terms(vsb_id: str) -> Optional[Dict[str, Any]]:
+    """The first terms kept for an entity that left the roster, or None; StoreUnavailable when it cannot be read whole."""
+    rec = _kept_read()["kept"].get(str(vsb_id))
+    return dict(rec) if rec else None
+
+
+def keep_first_terms(vsb_id: str, record: Dict[str, Any]) -> Dict[str, Any]:
+    """Called by living_vsbs.deregister before the roster row goes: the row's born_under (or that it had none) is kept,
+    the first time only (a second leaving keeps the first terms). Raises StoreUnavailable, so the row is not removed
+    while its terms cannot be kept."""
+    from agentic_core.config import atomic_write_json, store_lock
+    p = _kept_path()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with store_lock(p):
+        d = _kept_read()
+        have = d["kept"].get(str(vsb_id))
+        if have:
+            return dict(have)
+        had = isinstance(record, dict) and "born_under" in record
+        rec = {"born_under": record.get("born_under") if had else None, "had_born_under": had,
+               "kept_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+               "basis": ("the terms this entity was made under, kept when it left the roster (W1786): a later "
+                         "registration of the same entity is made under them, never under the version open that day "
+                         "(decision 5: an existing entity keeps its terms unless its owner chooses)")}
+        if had and not isinstance(rec["born_under"], dict):
+            #  a record whose born_under is not a stamp is not read as one (terms_of refuses it): kept as unread
+            rec.update(born_under={"version": None, "digest": None, "at": None, "kept_terms_unread": True,
+                                   "basis": "its record carried a born_under that was not a stamp"})
+        d["kept"][str(vsb_id)] = rec
+        atomic_write_json(p, d)
+    return dict(rec)
+
+
+def erase_kept(name: str) -> int:
+    """retention.erase for the kept-terms store: it names an entity and a version, never a person, so nothing of a
+    person is there to erase (0); read whole first, so a store that cannot be read is said, not passed over."""
+    _kept_read()
+    return 0
 
 
 def erase_person(name: str) -> int:

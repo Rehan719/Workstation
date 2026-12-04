@@ -16,6 +16,10 @@ The rules (2026-11-27, decision 6 with C8 and C9; the version's terms, which pri
 - A yearly offer's year is twelve billable months: it extends by each month in it that is free for being paused
   throughout.
 - Under a version whose operation is none (v1-ruled-2026) no month is billable.
+- W1786 (merged round M38; the Owner's question OQ21, built as recommended: once per entity): the free months are given
+  once per entity. An entity that was under a version with free months before (made under one, or a choice of one in
+  force for a month) gets none when it comes back to one by a later choice (free_given; free_months_given_before);
+  otherwise switching terms back and forth would give free months without end.
 """
 from __future__ import annotations
 
@@ -95,9 +99,10 @@ def _terms(version: Dict[str, Any]) -> Optional[Dict[str, Any]]:
 
 def months(version: Dict[str, Any], *, established_at: Any, history: Iterable[Dict[str, Any]] = (),
            through: Any, registered: bool = True, distributing: bool = True, apex: bool = False,
-           anchor: str = "establishment", from_at: Any = None) -> List[Dict[str, Any]]:
+           anchor: str = "establishment", from_at: Any = None, free_given: bool = False) -> List[Dict[str, Any]]:
     """Each UTC month from the anchor's month to `through`'s, with free, billable and why. `anchor` "establishment"
-    counts from established_at (C8); "choice" counts from `from_at`, the first instant a choice is in force."""
+    counts from established_at (C8); "choice" counts from `from_at`, the first instant a choice is in force.
+    `free_given` (W1786, OQ21): a choice by an entity whose free months were given once already has none."""
     op = _terms(version)
     life = spans(established_at, history)
     first = month_of(from_at if anchor == "choice" else established_at)
@@ -108,6 +113,8 @@ def months(version: Dict[str, Any], *, established_at: Any, history: Iterable[Di
     #  the month of establishment is free and not counted, then `full` free months; a choice's own month is the first
     #  of its `full` free months (it begins at the month's first instant)
     free_run = full if anchor == "choice" else 1 + full
+    if free_given and anchor == "choice":
+        free_run = 0                             # W1786 (OQ21): the free months are given once per entity
     out = []
     ym, k = first, 0
     while ym <= last and k < _CAP:
@@ -132,7 +139,10 @@ def months(version: Dict[str, Any], *, established_at: Any, history: Iterable[Di
             row["why"] = "paused (dormant or retired) throughout the month: free (C9)"
         else:
             row["billable"] = True
-            row["why"] = "active at a moment in the month (C9), after the free months (C8): billable"
+            row["why"] = ("active at a moment in the month (C9), after the free months (C8): billable"
+                          if not (free_given and anchor == "choice" and k < full) else
+                          "active at a moment in the month (C9): billable; its free months (C8) were given once "
+                          "already, when it was first under terms with free months (once per entity: OQ21)")
         out.append(row)
         ym, k = add(ym, 1), k + 1
     return out
@@ -155,3 +165,19 @@ def year_of(version: Dict[str, Any], *, start_at: Any, established_at: Any,
         ym = add(ym, 1)
     return {"start": seen[0]["month"], "end": seen[-1]["month"] if counted == 12 else None,
             "calendar_months": len(seen) if counted == 12 else None, "extended_by": paused, "months": seen}
+
+
+def free_months_given_before(born_version: Optional[str], choices: Iterable[Dict[str, Any]], from_at: Any,
+                             has_free_months) -> bool:
+    """W1786 (OQ21: once per entity) - whether an entity was under a version with free months before the choice in force
+    from `from_at`: made under one (`born_version`), or an earlier recorded choice of one that came into force (the
+    latest choice recorded for a month is the one in force from it; a choice overtaken before its month began never
+    was). `has_free_months(version id)` says whether a version gives free months. Pure: nothing is read or written."""
+    if born_version and has_free_months(born_version):
+        return True
+    start = instant(from_at)
+    in_force: Dict[str, Dict[str, Any]] = {}
+    for c in sorted((c for c in choices or () if isinstance(c, dict)),
+                    key=lambda c: (str(c.get("effective_from")), str(c.get("at")))):
+        in_force[str(c.get("effective_from"))] = c
+    return any(instant(month) < start and has_free_months(str(c.get("version"))) for month, c in in_force.items())

@@ -1,11 +1,11 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 541,
+  "tests_naming_a_page": 542,
   "of_them_driving_no_route": 110,
   "seen": 344,
   "source": 67,
-  "unclassified": 130,
+  "unclassified": 131,
   "overridden": 1,
   "scan_only_seen_claims": 338,
   "held_by_render": 21,
@@ -14,9 +14,9 @@
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 320,
   "pages": 197,
-  "rendered_test_files": 244,
-  "testids_declared": 1963,
-  "testids_exercised": 1248,
+  "rendered_test_files": 245,
+  "testids_declared": 1965,
+  "testids_exercised": 1250,
   "testids_not_exercised": 715,
   "testid_templates": 104,
   "testid_templates_exercised": 57
@@ -889,11 +889,11 @@
    "testids_exercised": 5
   },
   "apps/workstation-superapp/src/components/GenerationPrice.tsx": {
-   "tests": 2,
+   "tests": 3,
    "seen": 0,
    "source": 0,
-   "unclassified": 2,
-   "driving_a_route": 2,
+   "unclassified": 3,
+   "driving_a_route": 3,
    "rendered_tests": 1,
    "testids": 7,
    "testids_exercised": 7
@@ -1849,11 +1849,11 @@
    "testids_exercised": 8
   },
   "apps/workstation-superapp/src/pages/Pricing.tsx": {
-   "tests": 1,
+   "tests": 2,
    "seen": 1,
    "source": 0,
-   "unclassified": 0,
-   "driving_a_route": 1,
+   "unclassified": 1,
+   "driving_a_route": 2,
    "rendered_tests": 1,
    "testids": 31,
    "testids_exercised": 22
@@ -2409,14 +2409,14 @@
    "testids_exercised": 8
   },
   "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.tsx": {
-   "tests": 10,
+   "tests": 11,
    "seen": 7,
    "source": 2,
-   "unclassified": 1,
-   "driving_a_route": 8,
-   "rendered_tests": 1,
-   "testids": 13,
-   "testids_exercised": 8
+   "unclassified": 2,
+   "driving_a_route": 9,
+   "rendered_tests": 2,
+   "testids": 15,
+   "testids_exercised": 10
   },
   "apps/workstation-superapp/src/pages/organism/HeartbeatMonitor.tsx": {
    "tests": 14,
@@ -3952,6 +3952,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.price.test.tsx",
     "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.test.tsx"
    ],
    "clause": "no open item's clause"
@@ -5729,6 +5730,7 @@
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.test.tsx",
+    "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.price.test.tsx",
     "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.ask.test.tsx",
@@ -6548,6 +6550,21 @@
     "apps/workstation-superapp/src/pages/Pricing.test.tsx"
    ],
    "clause": "no open item's clause"
+  },
+  "test_w1786_model_c_is_in_force_for_new_entities_from_the_day_it_landed_and_every_posting_reconciles": {
+   "pages": [
+    "apps/workstation-superapp/src/components/GenerationPrice.tsx",
+    "apps/workstation-superapp/src/pages/Pricing.tsx",
+    "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.tsx"
+   ],
+   "drives_route": true,
+   "kind": "unclassified",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/GenerationPrice.test.tsx",
+    "apps/workstation-superapp/src/pages/Pricing.test.tsx",
+    "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.price.test.tsx",
+    "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.test.tsx"
+   ]
   },
   "test_w1795_the_method_learns_only_from_closed_rows_and_says_which_rounds_recorded_nothing_learned": {
    "pages": [
@@ -7452,6 +7469,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
     "apps/workstation-superapp/src/pages/BTOCatalog.test.tsx",
+    "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.price.test.tsx",
     "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.test.tsx"
    ],
    "clause": "no open item's clause"
@@ -7667,6 +7685,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx",
     "apps/workstation-superapp/src/pages/governance/ComplianceChecker.test.tsx",
+    "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.price.test.tsx",
     "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.ask.test.tsx",
@@ -7903,6 +7922,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.form.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx",
     "apps/workstation-superapp/src/pages/governance/ConstitutionalUI.test.tsx",
+    "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.price.test.tsx",
     "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismDashboard.held.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismDashboard.test.tsx",
@@ -7939,6 +7959,7 @@
     "apps/workstation-superapp/src/pages/governance/ConstitutionalUI.test.tsx",
     "apps/workstation-superapp/src/pages/governance/GovernanceHub.test.tsx",
     "apps/workstation-superapp/src/pages/governance/GovernanceHub.withheld.test.tsx",
+    "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.price.test.tsx",
     "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.nested.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.test.tsx",
@@ -8116,6 +8137,7 @@
     "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx",
     "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.test.tsx",
     "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.window.test.tsx",
+    "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.price.test.tsx",
     "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.ask.test.tsx",
@@ -8880,6 +8902,7 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
+    "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.price.test.tsx",
     "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.test.tsx"
    ],
    "clause": "no open item's clause"
@@ -10851,6 +10874,7 @@
    "drives_route": true,
    "kind": "unclassified",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.price.test.tsx",
     "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.test.tsx"
    ]
   },
@@ -12206,6 +12230,7 @@
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/pages/create/CreatorStudio.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
+    "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.price.test.tsx",
     "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.test.tsx",
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.realm.test.tsx",
     "apps/workstation-superapp/src/pages/projects/ProjectsHub.test.tsx"
@@ -17389,6 +17414,15 @@
    "exercised": false,
    "queried_by": []
   },
+  "drawer-price-read": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.price.test.tsx"
+   ]
+  },
   "due-calendar": {
    "pages": [
     "apps/workstation-superapp/src/pages/SoleTraderDue.tsx"
@@ -21954,12 +21988,22 @@
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.loop.test.tsx"
    ]
   },
+  "listing-price-read": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.price.test.tsx"
+   ]
+  },
   "listing-unpriced": {
    "pages": [
     "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.tsx"
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.price.test.tsx",
     "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.test.tsx"
    ]
   },

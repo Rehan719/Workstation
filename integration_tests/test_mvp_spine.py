@@ -63391,7 +63391,35 @@ def test_the_windows_job_runs_the_same_suite_and_is_required():
         assert (co.get("with") or {}).get("fetch-depth") == 0
 
 
+#  CHANGED ON PURPOSE (W1786, merged round M38, 2026-12-04): model C is in force for new entities from the day W1786
+#  states (decision 4; that day is read from the catalogue, never typed here). The guards that drive v1-ruled-2026's terms
+#  call this first. quotes=False (review 1 of M38: the guards whose subject is an existing entity): the entity is
+#  stamped as made the day before model C opened while model C stays open to new entities, which is the world after
+#  the round lands, so they prove an existing entity keeps v1 (its fee, its page, its Cockpit line, its cycle) with v2
+#  in force. quotes=True (the guards that quote what a NEW entity is told: the generation price and its credit, the
+#  estimate, the statement, a new record's stamp): a new entity is made or quoted as on the day before model C opened,
+#  as every entity registered before that day was. The tracked catalogue is read as it stands (its pins hold).
+def _w1786_before_model_c(monkeypatch, quotes=True):
+    from datetime import date, timedelta
+    from agentic_core.economy import living_vsbs as _lv
+    from agentic_core.economy import price_catalogue as _pc
+    opened = _pc.version("v2-free-build-flat-operate")["effective_from"]
+    assert opened, "model C has no effective date in the tracked catalogue"
+    before = (date.fromisoformat(opened) - timedelta(days=1)).isoformat()
+    if not quotes:
+        assert _pc.operative_for_new_entity()["id"] == "v2-free-build-flat-operate", "model C is not open"
+        monkeypatch.setattr(_lv, "_born_under", lambda at: _pc.born_under(f"{before}T12:00:00Z"))
+        return before
+    as_now = _pc.operative_for_new_entity
+
+    def as_before(at=None, path=None):
+        return as_now(before if _pc._day(at) >= opened else at, path)
+    monkeypatch.setattr(_pc, "operative_for_new_entity", as_before)
+    return before
+
+
 def test_price_of_generating_an_entity_is_stated_once_and_nothing_is_charged(client, monkeypatch):
+    _w1786_before_model_c(monkeypatch)        # CHANGED ON PURPOSE (W1786): a new entity is made as the day before model C opened
     #  OWNER RULING 2026-10-13: ninety-nine pounds once, credited against the first profit share, waived for a
     #  non-distributing entity - and NOTHING charged until three things exist.
     from agentic_core.economy import generation_price as gp
@@ -70115,7 +70143,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     "scripts/release_caps_measure.py",
                     #  CHANGED ON PURPOSE (W1952, P6.16 clause 3, round 1952, 2026-12-04): recitation scoring's calibration report: generate
                     #  and check refuse a set or a report that holds nothing ("examined nothing")
-                    "scripts/recitation_calibration.py"]
+                    "scripts/recitation_calibration.py",
+                    #  CHANGED ON PURPOSE (W1786, merged round M38, 2026-12-04): the fee postings' reconciliation
+                    #  refuses a data root holding no roster and no ledger ("examined nothing", exit 2)
+                    "scripts/pricing_reconcile.py"]
 
     def _emitted(src):
         """The strings a module can print or return - its docstrings left out, since a docstring saying the tool
@@ -92605,7 +92636,7 @@ def test_w1123_fu1279_a_price_is_the_declared_cost_by_the_ruled_formula_and_the_
     assert client.get("/api/v1/economy/price", params=q).json()["price_wst"] == 75.0
 
 
-def test_w1124_fu1057_the_platform_fee_is_a_quarter_of_the_profit_taken_first_and_the_split_applies_to_what_remains(client):
+def test_w1124_fu1057_the_platform_fee_is_a_quarter_of_the_profit_taken_first_and_the_split_applies_to_what_remains(client, monkeypatch):
     """FU-1057 part 1 (W1124), P5.16 clauses 3 and 4. OWNER RULING 2026-10-12: each generated entity pays 25% of its
     profit for updates and maintenance, TAKEN FIRST - the profit being the cycle's own figure (revenue less declared
     costs less the prudential reserve, never below zero) - the fee one ledger line the entity's owner can see, and the
@@ -92620,6 +92651,7 @@ def test_w1124_fu1057_the_platform_fee_is_a_quarter_of_the_profit_taken_first_an
     - the apex and a non-distributing form pay none, and their split is over the whole profit;
     - an unregistered simulation's fee is shown and never posted, and its split is over what remains;
     - nothing is credited for the price of generating an entity, because nothing has been charged for one."""
+    _w1786_before_model_c(monkeypatch, quotes=False)   # CHANGED ON PURPOSE (W1786): made before C opened
     from agentic_core.economy.ledger import VirtualLedger
     from agentic_core.economy.metabolism import PLATFORM_FEE_RATE, EconomicMetabolism
     assert PLATFORM_FEE_RATE == 0.25
@@ -92699,7 +92731,7 @@ def test_w1124_fu1057_the_platform_fee_is_a_quarter_of_the_profit_taken_first_an
     assert fee_lines("w1124-unregistered-scope") == []
 
 
-def test_w1125_fu1057_the_economy_page_shows_the_profit_the_platform_fee_and_what_the_split_was_over(client):
+def test_w1125_fu1057_the_economy_page_shows_the_profit_the_platform_fee_and_what_the_split_was_over(client, monkeypatch):
     """FU-1057 part 2 (W1125), P5.16. The ACCEPT asks that the cycle's answer AND the entity's page show profit, fee and
     the base the split used. W1124 put them in the cycle's answer and the board pack; no page drew them. The VSB Economy
     page now draws the fee and what the split was over beside the distributable profit, with the fee's own sentence,
@@ -92711,6 +92743,7 @@ def test_w1125_fu1057_the_economy_page_shows_the_profit_the_platform_fee_and_wha
       carries the 1,750; each compared with a live answer on every field of the fee;
     - the page draws each of them where the rendered test reads them;
     - the cockpit's latest cycle, which its rendered tests do not run, is its own row."""
+    _w1786_before_model_c(monkeypatch, quotes=False)   # CHANGED ON PURPOSE (W1786): made before C opened
     import json
     import pathlib
     root = pathlib.Path(__file__).resolve().parents[1]
@@ -93911,7 +93944,7 @@ def test_w1138_fu1287_the_logs_folder_the_platform_writes_follows_the_data_root(
     assert "row FU-1287" not in brief and "the drill found nothing written outside the data disk and `/tmp` (W1138" in brief
 
 
-def test_w1139_fu1281_the_cockpits_latest_cycle_says_the_platform_fee_and_what_the_split_was_over(client):
+def test_w1139_fu1281_the_cockpits_latest_cycle_says_the_platform_fee_and_what_the_split_was_over(client, monkeypatch):
     """FU-1281 (W1139), P5.16. W1125 drew the platform's fee and what the entity's split was over on the VSB Economy
     page. The cockpit's latest cycle named the intake, the costs, the reserve and the distributable profit, and not the
     fee taken first, so its stages read short of the profit by the fee; its rendered tests ran no cycle that succeeded.
@@ -93923,6 +93956,7 @@ def test_w1139_fu1281_the_cockpits_latest_cycle_says_the_platform_fee_and_what_t
       typed into the cockpit's field; the cycle posts a quarter of its 8,000 profit and the split is over the 6,000
       that remains; each figure the card draws, and every field of the fee, compared with a live answer;
     - the cockpit draws the fee, what the split was over and the fee's sentence where the rendered test reads them."""
+    _w1786_before_model_c(monkeypatch, quotes=False)   # CHANGED ON PURPOSE (W1786): made before C opened
     import json
     import pathlib
     root = pathlib.Path(__file__).resolve().parents[1]
@@ -103189,7 +103223,7 @@ def test_w1195c_p515_a_run_is_held_to_what_its_reviewer_is_shown_and_a_reply_in_
     assert hashlib.sha256(tracked.read_bytes()).hexdigest() == before, "the tracked results file was written"
 
 
-def test_w1204_an_entity_repository_says_no_terms_have_been_chosen_and_the_generation_credit_carries_forward(client):
+def test_w1204_an_entity_repository_says_no_terms_have_been_chosen_and_the_generation_credit_carries_forward(client, monkeypatch):
     """FU-1880 and FU-1881 (W1204), P3.30. What the Owner ruled on 2026-11-22 is said where it is read. D-TERMS: the
     Owner accepted that, until the solicitor answers (FU-1817), each entity repository's README says no terms have been
     chosen, and a handed-over repository said nothing about its terms. D-CREDIT: the Owner ruled at P5.16 that the
@@ -103216,6 +103250,7 @@ def test_w1204_an_entity_repository_says_no_terms_have_been_chosen_and_the_gener
         now: GenerationPrice.fixture.json both ways and GenesisJourney.fixture.json's price whole, and every captured
         fee's credit; the panel draws credit_basis under that field;
     T7. the register: FU-1880 and FU-1881 are on P3.30, low, open or closed by W1204 as built."""
+    _w1786_before_model_c(monkeypatch)        # CHANGED ON PURPOSE (W1786): a new entity is made as the day before model C opened
     import ast
     import io
     import json
@@ -114150,7 +114185,10 @@ def test_w1501_the_owners_afternoon_rulings_of_2026_11_27_are_recorded_where_rea
             #  CHANGED ON PURPOSE (W1716, merged round M12, 2026-11-29): decision 14's hold (FU-1887) and decision 19's
             #  entity record (FU-1863) are built by a build round, not by the ruling, and close in W1716's close step;
             #  the ruling's note on each row stands
-            rid in ("FU-1887", "FU-1863") and r["status"] == "done" and r.get("closed_by") == "W1716"), (
+            rid in ("FU-1887", "FU-1863") and r["status"] == "done" and r.get("closed_by") == "W1716") or (
+            #  CHANGED ON PURPOSE (W1786, merged round M38, 2026-12-04): model C's catalogue row is built and closes in
+            #  W1786's part 2 (P5.2 done); the ruling's note on the row stands
+            rid == "FU-1944" and r["status"] == "done" and r.get("closed_by") == "W1786"), (
             rid, r["status"], "the ruling closes nothing")
         assert (r.get("note") or "").count(rm) == 1, (rid, "does not carry this round's note once")
         said = r["note"].split(rm, 1)[1]
@@ -124326,6 +124364,7 @@ def test_w1695_a_cycle_scores_names_and_records_only_ventures_its_entitys_owner_
     9. A RECORD THE STORES NO LONGER HOLD (review 1): once A deletes A's project, the twin's earlier position in it is
        still withheld, not named, in the portfolio and in the board pack (a record in no harvest is read as naming
        no owner: administrators only)."""
+    _w1786_before_model_c(monkeypatch, quotes=False)   # CHANGED ON PURPOSE (W1786): made before C opened
     import json
     import os
     import time
@@ -136492,7 +136531,9 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
     #  backend: the pricing page, the estimator and an entity's month of AI usage (W1784, W1785)
     #  CHANGED ON PURPOSE (W1906, P6.3, round 1906, 2026-12-04): H37, the Quran platform's four
     #  tracks, the lesson player, the next lesson and the record of completion, built and held as a gate
-    assert list(rows) == [f"H{i:02d}" for i in range(1, 38)], list(rows)
+    #  CHANGED ON PURPOSE (W1786, merged round M38, 2026-12-04): H38, a sale of a listing made from an entity's
+    #  deliverable, in virtual WST (P5.2's sale piece), built and held as a gate
+    assert list(rows) == [f"H{i:02d}" for i in range(1, 39)], list(rows)
     assert {k for k, r in rows.items() if r["opens_for_review_accounts"] is not True} == {"H10", "H25"}
     assert all(r["released_on"] is None for r in rows.values())
     built = {k: r for k, r in rows.items() if r["built"]}
@@ -136512,6 +136553,8 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
                 #  CHANGED ON PURPOSE (W1782, merged round M30, round 1782, 2026-11-30): the price-terms choice's gate
                 p.name == "pricing.py" and 'holds.is_open("H31", ' in t) or (
                 p.name == "wellbeing.py" and 'holds.is_open("H07", ' in t) or (    # CHANGED ON PURPOSE (W1744, merged round M18, 2026-11-29): H07's
+                #  CHANGED ON PURPOSE (W1786, merged round M38, 2026-12-04): the entity sale's gate
+                p.name == "marketplace.py" and 'holds.is_open("H38", ' in t) or (
                 p.name == "vsb.py" and 'holds.is_open("H33", ' in t), p    #  CHANGED ON PURPOSE (W1767, merged round M31, round 1767, 2026-11-30): H33's
         if "agentic_core/api/" in p.as_posix() or p.parent.name == "api":
             assert "review_accounts" not in t or p.name == "contribute.py", p
@@ -153444,14 +153487,20 @@ _G1781 = {
 
 
 #  review 1 of M26: v1-ruled-2026's digest as ruled, pinned (the tracked file's own digest is only self-consistency)
-_W1781_V1_PIN = "sha256:34507f21d9f47e21ed616d680a132342277df43ce19f30919b388a6c5f6dc7e4"
+#  CHANGED ON PURPOSE (W1786, merged round M38, 2026-12-04): model C is in force for new entities from that day (decision 4);
+#  v1-ruled-2026's digest moved with it (v1 closed to new entities), its earlier digest kept in
+#  price_catalogue.EARLIER_DIGESTS; price_catalogue.PINS holds the same
+_W1781_V1_PIN = "sha256:9df3c5e4fd3315078c345cb92ffa1e01dac4d204a9a0c458313b56d0a5bbaa46"
 #  CHANGED ON PURPOSE (W1782, merged round M30, round 1782, 2026-11-30): v2-free-build-flat-operate's digest as entered
 #  (model C, proposed), pinned beside v1's; price_catalogue.PINS holds the same, so the loader refuses it
 #  edited in place (review 2 of M26). A round that must move it (W1786 puts v2 in force) moves it here.
 #  CHANGED ON PURPOSE (W1784, merged round M34, round 1784, 2026-12-04): v2 carries the fair-use allowance (W1784 enters
 #  it, as W1783's notes said it must); v2 is proposed, so no entity is under it and no record names the
 #  old digest; price_catalogue.PINS moves with it.
-_W1783_V2_PIN = "sha256:c57cbefafd47b26d1140acf2d23e63a31e2f730e96fef66436fe9e91822e9b65"
+#  CHANGED ON PURPOSE (W1786, merged round M38, 2026-12-04): model C is in force for new entities from that day (decision 4);
+#  v2-free-build-flat-operate's digest moved with it (v2 in force), its earlier digest kept in
+#  price_catalogue.EARLIER_DIGESTS; price_catalogue.PINS holds the same
+_W1783_V2_PIN = "sha256:c7bdef83bca28ac3e47a51599b35cd0665701b5bd38bfb3c2de72d2e8459c1be"
 
 
 def _w1781_variant(tmp_path, name, change, redigest=True, raw=None):
@@ -153487,6 +153536,7 @@ def test_w1781_one_versioned_catalogue_holds_todays_ruled_terms_and_every_output
        M26), and the fee read alone shows no fee and circulates none; a margin that leaves no price answers 503;
     L6 free_always.domains is taxonomy.DOMAINS, expanded at load; no Domain name is typed in the file; nothing writes
        the catalogue, imports a payments module or sets the real-money switch."""
+    _w1786_before_model_c(monkeypatch)        # CHANGED ON PURPOSE (W1786): a new entity is made as the day before model C opened
     import ast
     import hashlib
     import json
@@ -154739,6 +154789,7 @@ def test_w1782_every_record_names_the_price_version_it_was_made_under_and_the_qu
        generation conditions and the five gates each with its state;
     L5 the Genesis panel's statement equals M26's golden (made on the base before the catalogue) and comes from quote():
        its body calls the engine and generation_price.py types no price figure; /genesis/price serves it."""
+    _w1786_before_model_c(monkeypatch)        # CHANGED ON PURPOSE (W1786): a new entity is made as the day before model C opened
     import ast
     import copy
     import hashlib
@@ -154977,16 +155028,22 @@ def test_w1783_model_c_is_entered_as_the_owners_hypothesis_and_billable_months_f
     cat = _pc.load()
     assert [v["id"] for v in cat["versions"]] == [_W1782_V1, _W1782_V2, "f-success-plan"]
     v2 = _pc.version(_W1782_V2)
-    assert (v2["status"], v2["effective_from"], v2["closed_to_new_entities_from"]) == ("proposed", None, None), v2
+    #  CHANGED ON PURPOSE (W1786, merged round M38, 2026-12-04): model C is in force for new entities from the day W1786 states (decision 4),
+    #  read from the file; v1 is closed to new entities from the same day
+    assert (v2["status"], v2["effective_from"], v2["closed_to_new_entities_from"]) == (
+        "operative", _pc.version(_W1782_V1)["closed_to_new_entities_from"], None), v2
+    assert v2["effective_from"] and v2["rulings"][-1]["item"] == "decision 4, in force", v2["rulings"][-1]
     assert v2["provenance"] == "owner-ruled 2026-11-27 as the launch hypothesis"
-    assert [r["item"] for r in v2["rulings"]] == ["ruling 2 (model C)", "decision 1", "decision 2", "decision 3",
-                                                  "decision 4", "decision 5", "decision 6 (C8, C9)"]
-    assert all(r["on"] == "2026-11-27" for r in v2["rulings"])
+    assert [r["item"] for r in v2["rulings"][:-1]] == ["ruling 2 (model C)", "decision 1", "decision 2",
+                                                       "decision 3", "decision 4", "decision 5",
+                                                       "decision 6 (C8, C9)"]
+    assert all(r["on"] == "2026-11-27" for r in v2["rulings"][:-1])   # W1786: the last is the day it opened
     assert v2["digest"] == _W1783_V2_PIN == _pc.PINS[_W1782_V2] and _pc.PINS[_W1782_V1] == _W1781_V1_PIN
     op = v2["operation"]
     assert [(o["id"], o["price_pence"]) for o in op["offers"]] == [("operate_monthly", 1200), ("operate_yearly", 12000)]
     assert (v2["generation"], v2["entity_fee"]["mode"]) == ({"mode": "free"}, "none")
-    assert _pc.operative_for_new_entity("2027-06-01")["id"] == _W1782_V1, "a proposed version opened to new entities"
+    #  CHANGED ON PURPOSE (W1786, merged round M38, 2026-12-04): a new entity is made under model C
+    assert _pc.operative_for_new_entity("2027-06-01")["id"] == _W1782_V2, "model C is not open to new entities"
     edited = _w1783_variant(tmp_path, "edited", lambda d: _w1783_v2(d)["tax"].update(reason="a reason edited in place"))
     monkeypatch.setattr(_pc, "PATH", edited)
     assert _pc.load()["versions"][1]["tax"]["reason"] == "a reason edited in place"   # a test file is not pinned
@@ -155029,7 +155086,7 @@ def test_w1783_model_c_is_entered_as_the_owners_hypothesis_and_billable_months_f
     adm = client.get("/api/v1/pricing/catalogue")                     # sign-in off: the Owner's own install
     assert adm.status_code == 200, adm.text[:300]
     body = adm.json()
-    assert [(v["id"], v["status"]) for v in body["versions"]] == [(_W1782_V1, "operative"), (_W1782_V2, "proposed"),
+    assert [(v["id"], v["status"]) for v in body["versions"]] == [(_W1782_V1, "operative"), (_W1782_V2, "operative"),
                                                                    ("f-success-plan", "held")]
     assert "not offered and not charged" in body["versions"][1]["shown_as"] and body["charged_now"] is False
     full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w1783", ("a", "b", "c"))
@@ -155079,6 +155136,11 @@ def test_w1783_model_c_is_entered_as_the_owners_hypothesis_and_billable_months_f
     assert bm.name(bm.add((2027, 12), 1)) == "2028-01" and _ch.next_month("2027-12-31T23:59:59Z") == "2028-01-01T00:00:00Z"
 
     #  L5. the choice
+    #  CHANGED ON PURPOSE (W1786, merged round M38, 2026-12-04): an entity made before model C opened chooses
+    #  it; the refusal of a version not in force is driven on a test catalogue with v2 proposed
+    _w1786_before_model_c(monkeypatch)
+    monkeypatch.setattr(_pc, "PATH", _w1783_variant(tmp_path, "proposed", lambda d: (_w1783_v2(d).update(
+        status="proposed", effective_from=None), d["versions"][0].update(closed_to_new_entities_from=None))))
     vid = _w1782_establish(client, "chooses")
     store = _ch._path()
     r = client.post("/api/v1/pricing/choice", json={"vsb_id": vid, "version": _W1782_V2, "request_id": "w1783-r1"})
@@ -155188,7 +155250,7 @@ def test_w1783_model_c_is_entered_as_the_owners_hypothesis_and_billable_months_f
     psrc = (root / "agentic_core/api/pricing.py").read_text(encoding="utf-8")
     assert hr[0]["site"]["check"] in psrc and psrc.count(f'is_open("{_pr.HOLD_ID}", ') == 1
     monkeypatch.undo()
-    assert _pc.load()["versions"][1]["status"] == "proposed", "the tracked catalogue was changed"
+    assert _pc.load()["versions"][1]["status"] == "operative", "the tracked catalogue was changed"   # W1786
 
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -157857,6 +157919,7 @@ def test_w1785_every_commercial_term_is_the_servers_text_and_the_operating_price
     L5 the pages (vitest, one file at a time, outside this test): this test holds that each is there with its capture;
     L6 census: the pricing page types no currency amount, price word or "free" outside a server field (a bounded scan
        of its string literals and JSX text), and App.tsx defines /pricing once."""
+    _w1786_before_model_c(monkeypatch)        # CHANGED ON PURPOSE (W1786): a new entity is made as the day before model C opened
     import json
     import pathlib
     import re
@@ -159841,3 +159904,616 @@ def test_w1906_tracks_open_only_on_rows_and_a_rostered_reviewer_and_completion_i
     assert (r.status_code, r.text) == (rn.status_code, rn.text), r.text[:300]
     r = client.get(f"{Q}/next-lesson", params={"goal": "understand-the-meaning"}, headers=H["lb"])
     assert r.json()["lesson"]["id"] == lid and "first lesson in the Tafsir track" in r.json()["why"], r.text[:300]
+
+
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+#  W1786 and W1787 (merged round M38, "Pricing 4: model C opens, a sale in virtual WST"; round 1786; P5.2).
+#  W1786: model C in force for new entities from the day the round states (decision 4), v1 kept for every entity
+#  under it; a read-only reconciliation of every fee posting; the rollback drill; the completion census (FU-1944,
+#  FU-1979). W1787: a listing made from an entity's deliverable takes its price from the formula on read, and its sale
+#  in virtual WST is a revenue event the books consume, the declared cost posted once; P5.2's completion record.
+# ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+_W1786_V1_BEFORE = "sha256:34507f21d9f47e21ed616d680a132342277df43ce19f30919b388a6c5f6dc7e4"
+_W1786_V2_BEFORE = "sha256:c57cbefafd47b26d1140acf2d23e63a31e2f730e96fef66436fe9e91822e9b65"
+
+
+def _w1786_day_after(day, n=1):
+    from datetime import date, timedelta
+    return (date.fromisoformat(day) + timedelta(days=n)).isoformat()
+
+
+def _w1786_files(root):
+    """Every file under a root with the sha256 of its bytes (the reconcile leg's proof that nothing was written)."""
+    import hashlib
+    return {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in sorted(root.rglob("*")) if p.is_file()}
+
+
+def test_w1786_model_c_is_in_force_for_new_entities_from_the_day_it_landed_and_every_posting_reconciles(
+        client, monkeypatch, tmp_path):
+    """W1786 (P5.2; FU-1944, FU-1979; decision 4 of 2026-11-27, decision 5, ruling 2; OQ21 as recommended). Held:
+    L1 the tracked catalogue: v2 operative with an effective_from (a day, read from the file, never typed here), v1
+       operative and closed to new entities from that day, each with its dated ruling; each digest valid and its pin
+       (moved on purpose), the digests before kept in EARLIER_DIGESTS; nothing else in either version changed (each
+       read back to its earlier digest); R5 refuses a closing while a version is not operative, or one that leaves no
+       version open to a new entity;
+    L2 a registration from that day is born under v2, one dated the day before under v1; an existing v1 entity stays v1
+       (its cycle posts v1's fee, tagged v1) until its owner's choice, which now succeeds and takes effect next month,
+       and which it may undo by choosing v1 again before that month (review 1 of M38); a v2 entity cannot choose v1
+       (closed); an entity that leaves the roster and comes back keeps its first terms,
+       and a kept-terms store that cannot be read refuses its terms; the free months are given once per entity (OQ21);
+       the would-bill view counts a v1 entity under v1 (no fee) and a v2 entity under v2; with sign-in on a founder of a
+       v2 entity is shown no operating figure;
+    L3 the reconcile script on a made-up data root: every tagged posting reconciles (an untagged one read as v1, one
+       naming v1's digest before its closing), one altered by hand is listed, an unresolvable entity and a posting with
+       an unknown digest are listed, exit 1; a clean root exits 0, an empty one 2; the root's bytes are unchanged;
+    L4 the rollback drill on a test catalogue: a v3 restating v1 with a later date; every earlier digest and record
+       unchanged, a registration after v3's date born under v3, before it under v2; an existing entity's terms as
+       they were;
+    L5 the census: no literal price outside the catalogue in the pricing modules and pages; no pricing module imports
+       the payments rails or stripe; no Domain or QEP module imports pricing; every price answer says charged_now
+       false."""
+    import ast
+    import json
+    import pathlib
+    import re
+    import subprocess
+    import sys
+    from agentic_core import holds
+    from agentic_core.api import pricing as _pr
+    from agentic_core.economy import billing_months as _bm
+    from agentic_core.economy import living_vsbs as _lv
+    from agentic_core.economy import price_catalogue as _pc
+    from agentic_core.economy import price_choices as _ch
+    from agentic_core.economy.metabolism import EconomicMetabolism
+    from agentic_core.economy.ledger import VirtualLedger
+    root = pathlib.Path(__file__).resolve().parents[1]
+    V1, V2 = "v1-ruled-2026", "v2-free-build-flat-operate"
+
+    #  L1. in force from a day read from the file; v1 closed to new entities from it; pins moved, earlier kept
+    tracked = root / "agentic_core/economy/price_catalogue.json"
+    raw = json.loads(tracked.read_text(encoding="utf-8"))
+    assert _pc.validate(_pc._parse(tracked.read_text(encoding="utf-8")), pins=_pc.PINS) == []
+    v1, v2 = _pc.version(V1), _pc.version(V2)
+    day = v2["effective_from"]
+    assert isinstance(day, str) and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", day), day
+    assert (v2["status"], v1["status"], v1["closed_to_new_entities_from"], v2["closed_to_new_entities_from"]) == (
+        "operative", "operative", day, None), (v1["closed_to_new_entities_from"], v2)
+    assert raw["unrecorded_reads_as"] == V1 and v1["effective_from"] == "2026-10-12"
+    r2, r1 = v2["rulings"][-1], v1["rulings"][-1]
+    assert (r2["on"], r2["item"], r1["on"], r1["item"]) == (day, "decision 4, in force", day,
+                                                            "decision 4, closed to new entities"), (r1, r2)
+    assert f"effective for new entities from {day} (decision 4)" in r2["says"] and f"from {day}" in r1["says"]
+    for v in (v1, v2):
+        assert v["digest"] == _pc.digest(v) == _pc.PINS[v["id"]], v["id"]
+    assert (_pc.PINS[V1], _pc.PINS[V2]) == (_W1781_V1_PIN, _W1783_V2_PIN), "the spine's pins were not moved with it"
+    assert _pc.EARLIER_DIGESTS == {V1: (_W1786_V1_BEFORE,), V2: (_W1786_V2_BEFORE,)}, _pc.EARLIER_DIGESTS
+    #     nothing else in either version moved: undoing exactly the two acts gives the digests before
+    b1 = {**{k: x for k, x in v1.items() if k != "digest"}, "closed_to_new_entities_from": None,
+          "rulings": v1["rulings"][:-1]}
+    b2 = {**{k: x for k, x in v2.items() if k != "digest"}, "status": "proposed", "effective_from": None,
+          "rulings": v2["rulings"][:-1]}
+    assert (_pc.digest(b1), _pc.digest(b2)) == (_W1786_V1_BEFORE, _W1786_V2_BEFORE), "a term changed with the date"
+    assert _pc.digest_names(V1, _W1786_V1_BEFORE, v1) and _pc.digest_names(V1, v1["digest"], v1)
+    assert not _pc.digest_names(V1, _W1786_V2_BEFORE, v1) and not _pc.digest_names("v9", v1["digest"], v1)
+    for fault, change in (("no other version open", lambda d: d["versions"][1].update(
+                              effective_from=_w1786_day_after(day, 3))),
+                          ("closed while proposed", lambda d: d["versions"][1].update(
+                              status="proposed", effective_from=None, closed_to_new_entities_from=day))):
+        doc = json.loads(tracked.read_text(encoding="utf-8"))
+        change(doc)
+        for v in doc["versions"]:
+            v["digest"] = _pc.digest(v)
+        got = [r for r in _pc.validate(doc) if r.startswith("R5")]
+        assert got, (fault, _pc.validate(doc))
+
+    #  L2. a registration's day decides its terms; an existing entity keeps v1 until its owner chooses
+    from datetime import datetime, timezone
+    today = datetime.now(timezone.utc).date().isoformat()
+    assert today >= day, "the catalogue says model C opens on a day still to come"
+    assert _pc.born_under(f"{day}T00:00:00Z")["version"] == V2
+    before = _w1786_day_after(day, -1)
+    assert _pc.born_under(f"{before}T23:59:59Z")["version"] == V1
+    assert _pc.operative_for_new_entity()["id"] == V2
+    new = _w1782_establish(client, "w1786-new")
+    assert (_lv._load()[new]["born_under"]["version"], _pc.terms_of(new)["version"]) == (V2, V2)
+    old = _w1782_establish(client, "w1786-old")
+    rec = dict(_lv._load()[old])
+    rec["born_under"] = _pc.born_under(f"{before}T12:00:00Z")              # made the day before model C opened
+    _w1782_roster_put(old, rec)
+    assert (_pc.terms_of(old)["version"], _pc.terms_of(old)["source"]) == (V1, "born_under")
+    for vid, posted in ((old, True), (new, False)):
+        EconomicMetabolism(vid, "ltd").run_cycle(1000.0, 200.0)
+        fees = [p for p in VirtualLedger(vid)._data.get("postings", []) if p.get("source") == "cycle_platform_fee"]
+        assert bool(fees) is posted, (vid, fees)
+        if posted:
+            assert fees[0]["amount"] == 150.0 and fees[0]["terms"] == {"version": V1, "digest": v1["digest"]}, fees
+    ch = client.post("/api/v1/pricing/choice", json={"vsb_id": old, "version": V2, "request_id": "w1786-c1"})
+    assert ch.status_code == 200 and ch.json()["charged_now"] is False, ch.text[:300]
+    eff = ch.json()["effective_from"]
+    assert eff == _ch.next_month(ch.json()["choice"]["at"]) and eff > f"{today}T23:59:59Z"
+    assert (_pc.terms_of(old)["version"], _pc.terms_of(old, eff)["version"], _pc.terms_of(old, eff)["source"]) == (
+        V1, V2, "choice")
+    back = client.post("/api/v1/pricing/choice", json={"vsb_id": new, "version": V1, "request_id": "w1786-c2"})
+    assert back.status_code == 409 and "closed to new choices" in back.text and _ch.of_entity(new) == [], back.text
+    #     review 1 of M38: an entity under v1 may choose v1 again before its choice of v2 comes into force (decision 5:
+    #     it keeps v1 unless its owner chooses C; the latest choice for a month is the one in force)
+    undo = client.post("/api/v1/pricing/choice", json={"vsb_id": old, "version": V1, "request_id": "w1786-c3"})
+    assert undo.status_code == 200 and undo.json()["effective_from"] == eff, undo.text[:300]
+    assert (_pc.terms_of(old)["version"], _pc.terms_of(old, eff)["version"]) == (V1, V1)
+    assert len(_ch.of_entity(old)) == 2 and _ch.of_entity(new) == []
+    #     two choices recorded in the same second: the later recorded is the one in force (review 1 of M38)
+    tie = _w1782_establish(client, "w1786-tie")
+    rec = dict(_lv._load()[tie])
+    rec["born_under"] = _pc.born_under(f"{before}T12:00:00Z")
+    _w1782_roster_put(tie, rec)
+    same = f"{today}T10:00:00Z"
+    _ch.record(tie, V2, "w1786-t1", "w1786-owner", at=same)
+    _ch.record(tie, V1, "w1786-t2", "w1786-owner", at=same)
+    assert _pc.terms_of(tie, _ch.next_month(same))["version"] == V1, _ch.of_entity(tie)
+    #     an entity that leaves the roster and comes back keeps its first terms (review 2 of M30's item for W1786)
+    left = _w1782_establish(client, "w1786-left")
+    rec = dict(_lv._load()[left])
+    rec["born_under"] = _pc.born_under(f"{before}T09:00:00Z")
+    _w1782_roster_put(left, rec)
+    assert _lv.deregister(left) is True and left not in _lv._load()
+    _lv.register(left, name="W1786 back", entity_type="ltd", owner="w1786-owner")
+    assert (_lv._load()[left]["born_under"], _pc.terms_of(left)["version"]) == (rec["born_under"], V1)
+    assert _ch.kept_terms(left)["born_under"] == rec["born_under"]
+    unrec = _w1782_establish(client, "w1786-unrecorded")
+    rec_u = {k: x for k, x in _lv._load()[unrec].items() if k != "born_under"}
+    _w1782_roster_put(unrec, rec_u)
+    assert _lv.deregister(unrec) and "born_under" not in _lv.register(unrec, name="u", entity_type="ltd")
+    assert _pc.terms_of(unrec)["source"] == "unrecorded"
+    kept = _ch._kept_path()
+    good = kept.read_bytes()
+    gone = _w1782_establish(client, "w1786-gone")
+    assert _lv.deregister(gone)
+    kept.write_text("{not json", encoding="utf-8")
+    _lv.register(gone, name="g", entity_type="ltd")
+    try:
+        _pc.terms_of(gone)
+        raise AssertionError("an entity whose kept terms could not be read was read under a guessed version")
+    except _pc.TermsUnknown:
+        pass
+    try:
+        _lv.deregister(new)
+        raise AssertionError("an entity left the roster while its terms could not be kept")
+    except Exception as e:                                           # noqa: BLE001 - StoreUnavailable
+        assert new in _lv._load(), e
+    kept.write_bytes(good)
+    #     OQ21: the free months are given once per entity
+    flat = lambda vid: vid == V2                                     # noqa: E731
+    first = [{"version": V2, "effective_from": "2027-02-01T00:00:00Z", "at": "2027-01-10T00:00:00Z"}]
+    again = first + [{"version": "v3-x", "effective_from": "2027-05-01T00:00:00Z", "at": "2027-04-02T00:00:00Z"},
+                     {"version": V2, "effective_from": "2027-08-01T00:00:00Z", "at": "2027-07-03T00:00:00Z"}]
+    assert _bm.free_months_given_before(V1, first[:0], "2027-02-01T00:00:00Z", flat) is False
+    assert _bm.free_months_given_before(V1, again[:2], "2027-08-01T00:00:00Z", flat) is True
+    assert _bm.free_months_given_before(V2, [], "2027-08-01T00:00:00Z", flat) is True
+    overtaken = [{"version": V2, "effective_from": "2027-02-01T00:00:00Z", "at": "2027-01-10T00:00:00Z"},
+                 {"version": V1, "effective_from": "2027-02-01T00:00:00Z", "at": "2027-01-20T00:00:00Z"}]
+    assert _bm.free_months_given_before(V1, overtaken, "2027-08-01T00:00:00Z", flat) is False, "never in force"
+    m = _bm.months(v2, established_at="2026-12-01T00:00:00Z", through="2027-10-31T00:00:00Z", anchor="choice",
+                   from_at="2027-08-01T00:00:00Z", free_given=True)
+    assert [r["billable"] for r in m] == [True, True, True] and "once per entity" in m[0]["why"], m
+    m = _bm.months(v2, established_at="2026-12-01T00:00:00Z", through="2027-05-31T00:00:00Z", anchor="choice",
+                   from_at="2027-02-01T00:00:00Z")
+    assert [r["free"] for r in m] == [True, True, True, False], m
+    wb = client.get("/api/v1/pricing/would-bill")                    # sign-in off: the Owner's own install
+    assert wb.status_code == 200 and wb.json()["charged_now"] is False, wb.text[:300]
+    rows = {r["vsb_id"]: r for r in wb.json()["entities"]}
+    assert (rows[old]["terms"], rows[old]["billable"], rows[old]["would_bill_pence"]) == (V1, False, 0), rows[old]
+    assert "which takes no operating fee" in rows[old]["why"] and "month" not in rows[old], rows[old]
+    assert (rows[new]["terms"], rows[new]["terms_source"]) == (V2, "born_under") and rows[new]["billable"] is False
+    assert "month of establishment" in rows[new]["why"], rows[new]
+    #     with sign-in on, a founder of a v2 entity is shown no operating figure (decision 2, P5.5's words unchanged)
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w1786", ("a",))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    H = {k: sign_in(k) for k in ("a",)}
+    review = {full["a"]}
+    real_open = holds.is_open
+    monkeypatch.setattr(holds, "is_open", lambda hid, u: (isinstance(u, dict) and u.get("username") in review)
+                        or real_open(hid, u))
+    va = _w1782_establish(client, "w1786-founder", headers=H["a"])
+    assert _pc.terms_of(va)["version"] == V2
+    seen = []
+    for url in ("/api/v1/pricing/terms", f"/api/v1/pricing/usage/{va}", "/api/v1/pricing/estimate",
+                f"/api/v1/pricing/choice?vsb_id={va}", "/api/v1/genesis/price"):
+        r = client.get(url, headers=H["a"])
+        assert r.status_code == 200, (url, r.status_code, r.text[:200])
+        seen.append(r.text)
+        for figure in (r"\b1200\b", r"\b12000\b", r"\b12 pounds\b", r"\b120 pounds\b", "operate_monthly",
+                       "operate_yearly", r"\b12\.00\b", r"\b0\.20\b", r"\b1\.30\b", "a fifth"):
+            assert not re.search(figure, r.text), (url, figure)
+        assert json.dumps(r.json()).count('"charged_now": true') == 0, url
+    assert client.get("/api/v1/pricing/would-bill", headers=H["a"]).status_code == 403
+    monkeypatch.delenv("AUTH_ENABLED")
+
+    #  L3. the reconcile script, read only, on a made-up data root
+    made = tmp_path / "w1786_root"
+    (made / "economy").mkdir(parents=True)
+    ents = {}
+
+    def entity(tag, stamp="v1"):
+        vid = _w1782_establish(client, f"w1786-r-{tag}")
+        r = dict(_lv._load()[vid])
+        if stamp == "v1":
+            r["born_under"] = _pc.born_under(f"{before}T08:00:00Z")
+        elif stamp is None:
+            r.pop("born_under")
+        elif stamp == "v9":
+            r["born_under"] = {"version": "v9-not-in-the-catalogue", "digest": "sha256:" + "0" * 64,
+                               "at": f"{before}T08:00:00Z"}
+        _w1782_roster_put(vid, r)
+        ents[tag] = (vid, r)
+        if stamp != "v9":
+            EconomicMetabolism(vid, "ltd").run_cycle(1000.0, 200.0)
+        return vid
+
+    for tag, stamp in (("ok", "v1"), ("altered", "v1"), ("old", None), ("c", "v2"), ("bogus", "v1"),
+                       ("earlier", "v1"), ("v9", "v9")):
+        entity(tag, stamp)
+    (made / "living_vsbs.json").write_text(json.dumps({vid: r for vid, r in ents.values()}), encoding="utf-8")
+    for tag, (vid, _r) in ents.items():
+        src = _lv._ledger_path(vid)
+        if not src.exists():
+            continue
+        L = json.loads(src.read_text(encoding="utf-8"))
+        for p in L["postings"]:
+            if p.get("source") != "cycle_platform_fee":
+                continue
+            if tag == "altered":
+                p["amount"] = 140.0                                  # altered by hand
+            elif tag == "old":
+                p.pop("terms", None)                                 # made before postings named their terms
+            elif tag == "bogus":
+                p["terms"] = {"version": V1, "digest": "sha256:" + "f" * 64}
+            elif tag == "earlier":
+                p["terms"] = {"version": V1, "digest": _W1786_V1_BEFORE}
+        (made / "economy" / src.name).write_text(json.dumps(L), encoding="utf-8")
+    snap = _w1786_files(made)
+
+    def reconcile(r, *more):
+        p = subprocess.run([sys.executable, str(root / "scripts/pricing_reconcile.py"), "--data-root", str(r), "--json",
+                            *more], cwd=root, capture_output=True, text=True, timeout=300)
+        return p.returncode, (json.loads(p.stdout) if p.stdout.strip().startswith("{") else p.stdout + p.stderr)
+
+    rc, out = reconcile(made)
+    assert rc == 1 and isinstance(out, dict), (rc, out if isinstance(out, str) else "")
+    vid_of = {vid: tag for tag, (vid, _r) in ents.items()}
+    assert sorted(vid_of[x["vsb_id"]] for x in out["reconciled"]) == ["earlier", "ok", "old"], out["reconciled"]
+    assert [vid_of[x["vsb_id"]] for x in out["differs"]] == ["altered"], out["differs"]
+    assert (out["differs"][0]["posted_wst"], out["differs"][0]["expected_wst"]) == (140.0, 150.0), out["differs"]
+    assert [vid_of[x["vsb_id"]] for x in out["unresolved"]] == ["bogus"] and "not guessed" in out["unresolved"][0]["why"]
+    assert [vid_of[x["vsb_id"]] for x in out["entities_unresolved"]] == ["v9"], out["entities_unresolved"]
+    old_row = next(x for x in out["reconciled"] if vid_of[x["vsb_id"]] == "old")
+    assert old_row["terms"] == "UNRECORDED, read as v1-ruled-2026" and out["writes"] == "nothing", old_row
+    assert out["postings"] == 5 and not out["terms_differ"], out
+    assert _w1786_files(made) == snap, "the reconcile script wrote to the data root"
+    clean = tmp_path / "w1786_clean"
+    (clean / "economy").mkdir(parents=True)
+    (clean / "living_vsbs.json").write_text(json.dumps({ents["ok"][0]: ents["ok"][1]}), encoding="utf-8")
+    (clean / "economy" / f"{ents['ok'][0]}_ledger.json").write_bytes(
+        (made / "economy" / f"{ents['ok'][0]}_ledger.json").read_bytes())
+    rc, out = reconcile(clean)
+    assert rc == 0 and len(out["reconciled"]) == 1 and out["listed"] == 0, out
+    empty = tmp_path / "w1786_empty"
+    empty.mkdir()
+    rc, said = reconcile(empty)
+    assert rc == 2 and "examined nothing" in said and list(empty.iterdir()) == [], said
+    tree = ast.parse((root / "scripts/pricing_reconcile.py").read_text(encoding="utf-8"))
+    writes = [n.func.attr if isinstance(n.func, ast.Attribute) else getattr(n.func, "id", "")
+              for n in ast.walk(tree) if isinstance(n, ast.Call)]
+    assert not {"write_text", "write_bytes", "atomic_write_json", "mutate_json", "unlink", "replace", "mkdir",
+                "rename", "dump"} & set(writes), set(writes)
+    assert not [n for n in ast.walk(tree) if isinstance(n, ast.Constant) and n.value in ("w", "wb", "a", "ab")]
+    dep = " ".join((root / "docs/DEPLOYMENT.md").read_text(encoding="utf-8").split())
+    assert "python scripts/pricing_reconcile.py --data-root" in dep and "It writes nothing." in dep
+
+    #  L4. the rollback drill: a later version restating v1, on a test catalogue
+    later_day = _w1786_day_after(day, 30)
+    drill_doc = _pc.with_later_version(raw, V1, "v3-rollback-drill", later_day,
+                                       "the rollback drill (W1786): v1's terms restated for new entities")
+    drill = tmp_path / "w1786_drill.json"
+    drill.write_text(json.dumps(drill_doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    loaded = _pc.load(drill)
+    by = {v["id"]: v for v in loaded["versions"]}
+    for v in raw["versions"]:
+        assert by[v["id"]] == v and by[v["id"]]["digest"] == _pc.digest(v), ("an earlier version moved", v["id"])
+    v3 = by["v3-rollback-drill"]
+    assert all(v3[b] == v1[b] for b in _pc.TERM_BLOCKS) and v3["effective_from"] == later_day
+    roster_before = _lv._STORE.read_bytes()
+    ledger_before = _lv._ledger_path(old).read_bytes()
+    assert _pc.born_under(f"{_w1786_day_after(later_day)}T00:00:00Z", drill)["version"] == "v3-rollback-drill"
+    assert _pc.born_under(f"{_w1786_day_after(day)}T00:00:00Z", drill)["version"] == V2
+    assert (_pc.terms_of(new, None, drill)["version"], _pc.terms_of(left, None, drill)["version"]) == (V2, V1)
+    assert (_lv._STORE.read_bytes(), _lv._ledger_path(old).read_bytes()) == (roster_before, ledger_before)
+    assert tracked.read_text(encoding="utf-8") == json.dumps(raw, indent=1, ensure_ascii=False) + "\n"
+
+    #  L5. the census
+    figs = set()
+
+    def collect(o, k=""):
+        if isinstance(o, dict):
+            for kk, vv in o.items():
+                collect(vv, kk)
+        elif isinstance(o, list):
+            for vv in o:
+                collect(vv, k)
+        elif isinstance(o, int) and not isinstance(o, bool) and (k.endswith("_pence") or k.endswith("_micro_usd")):
+            figs.add(o)
+    collect(raw)
+    pounds = {p // 100 for p in figs if p % 100 == 0 and p < 10 ** 6}
+    assert {1200, 9900, 12000} <= figs and {12, 99, 120} <= pounds, (figs, pounds)
+    words = re.compile(r"(?:£\s?|\bGBP\s?)([0-9][0-9,]*)|\b([0-9]+) pounds\b")
+    pricing_mods = ["agentic_core/economy/price_catalogue.py", "agentic_core/economy/quote.py",
+                    "agentic_core/economy/generation_price.py", "agentic_core/economy/billing_months.py",
+                    "agentic_core/economy/price_choices.py", "agentic_core/economy/usage.py",
+                    "agentic_core/economy/metabolism.py", "agentic_core/economy/revenue.py",
+                    "agentic_core/api/pricing.py", "agentic_core/api/marketplace.py"]
+    typed = []
+    for rel in pricing_mods + ["agentic_core/api/genesis.py", "agentic_core/api/economy.py"]:
+        t = ast.parse((root / rel).read_text(encoding="utf-8"))
+        cut = {id(n.lower) for n in ast.walk(t) if isinstance(n, ast.Slice)} | \
+              {id(n.upper) for n in ast.walk(t) if isinstance(n, ast.Slice)}
+        for n in ast.walk(t):
+            if not isinstance(n, ast.Constant) or id(n) in cut:
+                continue
+            if rel in pricing_mods and isinstance(n.value, int) and not isinstance(n.value, bool) and n.value in figs:
+                typed.append((rel, n.lineno, n.value))
+            if isinstance(n.value, str):
+                typed += [(rel, n.lineno, a or b) for a, b in words.findall(n.value)
+                          if int((a or b).replace(",", "")) in pounds]
+    for rel in ("apps/workstation-superapp/src/pages/Pricing.tsx", "apps/workstation-superapp/src/components/GenerationPrice.tsx",
+                "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.tsx"):
+        txt = (root / rel).read_text(encoding="utf-8")
+        typed += [(rel, m.group(0)) for m in re.finditer(r"£\s?[0-9]|\b[0-9]+ pounds\b|\b(?:1200|9900|12000)\b", txt)]
+    assert not typed, ("a price is typed outside the catalogue", typed)
+    for rel in pricing_mods:
+        t = ast.parse((root / rel).read_text(encoding="utf-8"))
+        names = [n.module or "" for n in ast.walk(t) if isinstance(n, ast.ImportFrom)] + \
+                [a.name for n in ast.walk(t) if isinstance(n, ast.Import) for a in n.names] + \
+                [f"{n.module}.{a.name}" for n in ast.walk(t) if isinstance(n, ast.ImportFrom) for a in n.names]
+        assert not [x for x in names if "v310.payments" in x or "stripe" in x.lower()], (rel, names)
+    pricing_names = ("price_catalogue", "economy.quote", "economy.usage", "billing_months", "price_choices",
+                     "generation_price", "api.pricing")
+    domain = [p for p in (root / "agentic_core/religious_domain").rglob("*.py")] + \
+             [root / f"agentic_core/api/{n}.py" for n in ("religion", "science", "education", "law", "employment",
+                                                          "care", "care_reviewer", "education_reviewer",
+                                                          "law_reviewer", "qep_analytics", "qep_children",
+                                                          "qep_intelligence")]
+    assert len(domain) > 20
+    for p in domain:
+        t = ast.parse(p.read_text(encoding="utf-8"))
+        names = [n.module or "" for n in ast.walk(t) if isinstance(n, ast.ImportFrom)] + \
+                [f"{n.module}.{a.name}" for n in ast.walk(t) if isinstance(n, ast.ImportFrom) for a in n.names] + \
+                [a.name for n in ast.walk(t) if isinstance(n, ast.Import) for a in n.names]
+        assert not [x for x in names if any(k in x for k in pricing_names)], (p.relative_to(root).as_posix(), names)
+    for url in ("/api/v1/genesis/price", "/api/v1/pricing/estimate", "/api/v1/pricing/terms", "/api/v1/pricing/catalogue",
+                f"/api/v1/pricing/choice?vsb_id={old}", "/api/v1/pricing/would-bill"):
+        r = client.get(url)
+        assert r.status_code == 200 and r.json()["charged_now"] is False, (url, r.text[:200])
+    cat = client.get("/api/v1/pricing/catalogue").json()
+    shown = {v["id"]: v["shown_as"] for v in cat["versions"]}
+    assert shown[V2].startswith(f"in force from {day}") and "not offered and not charged" in shown[V2], shown
+    assert f"closed to new entities from {day}" in shown[V1], shown
+
+
+def test_w1787_a_priced_deliverable_is_sold_in_virtual_wst_as_a_revenue_event_and_its_cost_is_posted_once(
+        client, monkeypatch, tmp_path):
+    """W1787 (P5.2; OWNER RULING 2026-09-27, 2026-11-19 FU-1185, 2026-11-22). Two made-up founders (seller and buyer),
+    sign-in on, a fresh data root. Held:
+    L1 a deliverable declared at 60 WST, listed from its entity: the listing reads 100 WST with the basis (the
+       arithmetic, the terms, the declared cost), on the list and by its id; with no declared cost it reads "not
+       priced: its cost is not declared" and cannot be bought (409, the buyer's balance unchanged);
+    L2 a hand price on such a listing is refused 409 naming the rule, and nothing is written (also its entity, its
+       priced flag or what it was made from); a hand listing keeps today's behaviour;
+    L3 the purchase: the buyer's ledger debited 100 (the seller's untouched, a user_id naming the seller ignored); the
+       seller's revenue event 100 and cost event 60, each naming the receipt; the receipt says virtual WST and names
+       both; the next cycle consumes them and its distributable is the price's own 20 WST, as W1123 computes;
+    L4 a second sale posts revenue again and no second cost (already on the books, said);
+    L5 a waterfall change moves the split of what the price leaves, not the price;
+    L1b (review 2 of M38) the listing's price read names no account (the declaration's author left out);
+    L5b (review 2 of M38) its own owner buying it is refused 409, no figure, nothing moved; a cost rounding to nothing
+       is not declared; a cost re-declared after the first sale is sold at but not posted again, said on the receipt;
+    L6 the plan: P5.2 done by W1786 with its completion record naming each clause's guard; PLAN NOW no longer lists it;
+       FU-1944 and FU-1979 closed by W1786; the two later rows that rode it moved to P5.1, open."""
+    import json
+    import pathlib
+    import re
+    from agentic_core.api import business_plan as _bp
+    from agentic_core.api import pricing as _pr
+    from agentic_core.commercial.token_ledger import TokenLedger
+    from agentic_core.economy import living_vsbs as _lv
+    from agentic_core.economy import revenue as _rv
+    from agentic_core.economy.ledger import VirtualLedger
+    root = pathlib.Path(__file__).resolve().parents[1]
+    from agentic_core import holds
+    from agentic_core.api import marketplace as _mk
+    full, run, sign_in = _m12_people(client, monkeypatch, tmp_path, "w1787", ("seller", "buyer", "other"))
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    H = {k: sign_in(k) for k in ("seller", "buyer", "other")}
+    S, Bh = H["seller"], H["buyer"]
+    review = {full["seller"], full["buyer"]}
+    real_open = holds.is_open
+    monkeypatch.setattr(holds, "is_open", lambda hid, u: (hid == _mk.HOLD_ID_1787 and isinstance(u, dict)
+                                                          and u.get("username") in review) or real_open(hid, u))
+    vid = _w1782_establish(client, "w1787-seller", headers=S)
+    plan = _bp._load(vid)
+    plan["objectives"] = [{"title": "W1787 sell a made-up print", "kpi": "one sale a month"}]
+    _bp._save(plan)
+    ids = []
+    for title in ("W1787 Poster", "W1787 Flyer"):
+        r = client.post("/api/v1/deliverables/produce", headers=S, json={
+            "type": "report", "title": title, "vsb_id": vid, "brief": "a made-up print", "content": "# made up",
+            "source_served_by": "w1787-guard"})
+        assert r.status_code == 200, r.text[:300]
+        ids.append(r.json()["id"])
+    poster, flyer = ids
+    assert client.post("/api/v1/economy/deliverable-cost", headers=S, json={
+        "vsb_id": vid, "deliverable_id": poster, "cost_wst": 60, "made_of": "two hours of made-up work"}).status_code == 200
+    listed = client.post(f"/api/v1/marketplace/listings/from-entity/{vid}", headers=S)
+    assert listed.status_code == 200 and listed.json()["listed_count"] == 2, listed.text[:300]
+    assert "not priced: its cost is not declared" in listed.json()["basis"]
+    stored = {json.loads(p.read_text(encoding="utf-8"))["source_deliverable_id"]: p
+              for p in pathlib.Path(_mk._LISTINGS_DIR).glob("*.json")
+              if json.loads(p.read_text(encoding="utf-8")).get("source_deliverable_id") in ids}
+    assert all(json.loads(p.read_text(encoding="utf-8"))["price_wst"] == 0.0 for p in stored.values()), "a price typed"
+
+    #  L1. read on every read
+    all_ = {l["source_deliverable_id"]: l for l in client.get("/api/v1/marketplace/listings", headers=Bh).json()
+            if l.get("source_deliverable_id") in ids}
+    lp, lf = all_[poster], all_[flyer]
+    assert (lp["price_wst"], lp["priced"], lf["price_wst"], lf["priced"]) == (100.0, True, 0.0, False), (lp, lf)
+    one = client.get(f"/api/v1/marketplace/listings/{lp['id']}", headers=Bh).json()
+    drop = lambda x: {**x, "price_read": {k: v for k, v in x["price_read"].items() if k != "computed_at"}}  # noqa: E731
+    assert drop(one) == drop(lp), "the listing by its id is not the listing the list gives"
+    ar = lp["price_read"]["arithmetic"]
+    assert (ar["price_wst"], ar["cost_wst"], ar["reserve_wst"], ar["distributable_profit_wst"]) == (100.0, 60.0, 20.0,
+                                                                                                    20.0), ar
+    assert ar["ruling"].startswith("OWNER RULING 2026-11-19 (FU-1185)") and lp["price_read"]["declared_cost"]["cost_wst"] == 60.0
+    #  review 2 of M38: every reader sees the listing: the declaration's author (an account name) is not in it
+    assert "declared_by" not in lp["price_read"]["declared_cost"] and full["seller"] not in json.dumps(
+        lp["price_read"]), lp["price_read"]
+    assert lp["price_read"]["terms"]["version"] == "v2-free-build-flat-operate", lp["price_read"]["terms"]
+    assert lf["price_says"].startswith("not priced: its cost is not declared") and "NOT PRICED" in lf["price_basis"]
+    tl = lambda u: (TokenLedger().get_ledger_report(u).get("balance"))      # noqa: E731
+    TokenLedger().initialize_user(full["buyer"])
+    b_pre = tl(full["buyer"])
+    no = client.post(f"/api/v1/marketplace/listings/{lf['id']}/purchase", headers=Bh, json={"quantity": 1})
+    assert no.status_code == 409 and "not priced: its cost is not declared" in no.text, no.text[:300]
+    assert tl(full["buyer"]) == b_pre and _rv.peek_pending(vid)["events"] == 0, "an unpriced listing was bought"
+
+    #  L2. a hand price is refused, nothing written
+    for patch in ({"price_wst": 5}, {"priced": True}, {"vsb_id": "w1787-elsewhere"}, {"price_basis": "set by hand"}):
+        before = stored[poster].read_bytes()
+        r = client.patch(f"/api/v1/marketplace/listings/{lp['id']}", headers=S, json=patch)
+        assert r.status_code == 409 and "never typed (P5.2)" in r.text, (patch, r.status_code, r.text[:200])
+        assert stored[poster].read_bytes() == before, patch
+    r = client.patch(f"/api/v1/marketplace/listings/{lp['id']}", headers=S, json={"source_deliverable_id": flyer,
+                                                                                    "name": "W1787 Poster, renamed"})
+    assert r.status_code == 200 and r.json()["source_deliverable_id"] == poster and r.json()["price_wst"] == 100.0
+    hand = client.post("/api/v1/marketplace/listings", headers=S, json={"name": "W1787 a hand listing", "price_wst": 7})
+    assert hand.status_code == 200 and hand.json()["price_wst"] == 7, hand.text[:300]
+    hp = client.patch(f"/api/v1/marketplace/listings/{hand.json()['id']}", headers=S, json={"price_wst": 9})
+    assert hp.status_code == 200 and hp.json()["price_wst"] == 9 and "price_read" not in hp.json(), hp.text[:300]
+
+    #  L3. the sale: the buyer pays, the seller's books record the revenue and the cost once, the cycle consumes both
+    TokenLedger().initialize_user(full["seller"])
+    TokenLedger().initialize_user(full["other"])
+    o0 = tl(full["other"])
+    held = client.post(f"/api/v1/marketplace/listings/{lp['id']}/purchase", headers=H["other"], json={"quantity": 1})
+    assert held.status_code == 423 and held.json()["detail"] == _mk.HELD_1787, held.text[:300]
+    assert tl(full["other"]) == o0 and _rv.peek_pending(vid)["events"] == 0, "a held sale moved money"
+    hr = [r for r in json.loads((root / "docs/HOLDS_REGISTER.json").read_text(encoding="utf-8"))["holds"]
+          if r.get("what") == _mk.HOLD_WHAT_1787]
+    assert [r["id"] for r in hr] == [_mk.HOLD_ID_1787] and _mk.HOLD_ID_1787 != "H00", hr
+    assert (hr[0]["built"], hr[0]["how"], hr[0]["opens_for_review_accounts"], hr[0]["released_on"]) == (
+        True, "gate", True, None), hr[0]
+    b0, s0 = tl(full["buyer"]), tl(full["seller"])
+    pending0 = _rv.peek_pending(vid)
+    sale = client.post(f"/api/v1/marketplace/listings/{lp['id']}/purchase", headers=Bh,
+                       json={"quantity": 1, "user_id": full["seller"]})
+    assert sale.status_code == 200, sale.text[:300]
+    rc = sale.json()
+    assert (round(b0 - tl(full["buyer"]), 2), tl(full["seller"])) == (100.0, s0), "the buyer did not pay, or another did"
+    assert (rc["user_id"], rc["total_cost_wst"], rc["currency"], rc["virtual"], rc["real_money"]) == (
+        full["buyer"], 100.0, "WST (virtual)", True, False), rc
+    evs = {e["id"]: e for e in _rv._read_rows() if e.get("vsb_id") == vid and e.get("ref") == rc["receipt_id"]}
+    assert set(evs) == {rc["revenue_event"]["id"], rc["cost_event"]["id"]}, (evs, rc)
+    rev, cost = evs[rc["revenue_event"]["id"]], evs[rc["cost_event"]["id"]]
+    assert (rev["kind"], rev["amount_wst"], rev["source"], rev["consumed"]) == ("revenue", 100.0, "marketplace_sale", False)
+    assert (cost["kind"], cost["amount_wst"], cost["source"], cost["deliverable_key"]) == (
+        "cost", 60.0, "marketplace_sale_cost", f"{vid}/{poster}"), cost
+    from agentic_core.config import data_path
+    on_disk = json.loads(data_path("marketplace/receipts", f"{rc['receipt_id']}.json").read_text(encoding="utf-8"))
+    assert on_disk == rc, "the receipt on disk is not the one answered"
+    assert "no real money moved" in rc["says"] and "posted once" in rc["cost_basis"]
+    pend = _rv.peek_pending(vid)
+    assert (round(pend["revenue"] - pending0["revenue"], 2), round(pend["costs"] - pending0["costs"], 2)) == (100.0, 60.0)
+    monkeypatch.delenv("AUTH_ENABLED")
+    out = _lv.operate_vsb(vid)
+    assert (out or {}).get("cycle_ran") is True, out
+    assert _rv.peek_pending(vid)["events"] == 0, "the cycle left the sale's events pending"
+    posts = VirtualLedger(vid)._data.get("postings", [])
+    last = max(i for i, p in enumerate(posts) if p.get("source") == "cycle_intake")
+    cyc = posts[last:]
+    got = {p["source"]: p["amount"] for p in cyc if p["source"] in ("cycle_intake", "cycle_costs", "cycle_reserve")}
+    assert got == {"cycle_intake": 100.0, "cycle_costs": 60.0, "cycle_reserve": 20.0}, got
+    dist = round(sum(p["amount"] for p in cyc if p["source"] == "cycle_distribution"), 2)
+    assert dist == _pr.ARITHMETIC(60.0, {"x": 1.0})["distributable_profit_wst"] == 20.0, dist
+    assert not [p for p in cyc if p["source"] == "cycle_platform_fee"], "a v2 entity was charged the v1 fee"
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+
+    #  L4. a second sale: revenue again, no second cost
+    again = client.post(f"/api/v1/marketplace/listings/{lp['id']}/purchase", headers=Bh, json={"quantity": 1})
+    assert again.status_code == 200, again.text[:300]
+    a2 = again.json()
+    assert a2["cost_event"] is None and "already on the books" in a2["cost_basis"] and cost["id"] in a2["cost_basis"]
+    costs = [e for e in _rv._read_rows() if e.get("deliverable_key") == f"{vid}/{poster}"]
+    assert len(costs) == 1 and a2["revenue_event"]["amount_wst"] == 100.0, costs
+
+    #  L5. the waterfall moves the split, not the price
+    p0 = client.get(f"/api/v1/marketplace/listings/{lp['id']}", headers=Bh).json()
+    wf = client.get("/api/v1/economy/waterfall", headers=S, params={"vsb_id": vid}).json()["waterfall"]
+    keys = sorted(wf)
+    moved = dict(wf)
+    shift = round(min(0.05, float(moved[keys[0]])), 2)
+    moved[keys[0]] = round(float(moved[keys[0]]) - shift, 4)
+    moved[keys[1]] = round(float(moved[keys[1]]) + shift, 4)
+    w = client.post("/api/v1/economy/waterfall", headers=S, json={"vsb_id": vid, "entity_type": "ltd",
+                                                                   "proportions": {k: float(x) for k, x in moved.items()}})
+    assert w.status_code == 200, w.text[:300]
+    p1 = client.get(f"/api/v1/marketplace/listings/{lp['id']}", headers=Bh).json()
+    assert p1["price_wst"] == p0["price_wst"] == 100.0
+    s_0, s_1 = (p["price_read"]["arithmetic"]["split_of_distributable_wst"] for p in (p0, p1))
+    assert s_0 != s_1 and round(sum(s_1.values()), 2) == 20.0, (s_0, s_1)
+
+    #  review 2 of M38: the entity's own owner buying it is refused, with no figure, and nothing moves; a cost that
+    #  rounds to nothing is not declared (no price of nothing); a cost re-declared after the first sale is not posted
+    #  again, and the receipt says the books' figure stands
+    s_pre, n_ev = tl(full["seller"]), len(_rv._read_rows())
+    own = client.post(f"/api/v1/marketplace/listings/{lp['id']}/purchase", headers=S, json={"quantity": 1})
+    assert own.status_code == 409 and own.json()["detail"] == _mk.SELF_SALE_1787, own.text[:300]
+    assert not re.search(r"[0-9]", _mk.SELF_SALE_1787) and tl(full["seller"]) == s_pre and len(_rv._read_rows()) == n_ev
+    tiny = client.post("/api/v1/economy/deliverable-cost", headers=S, json={
+        "vsb_id": vid, "deliverable_id": flyer, "cost_wst": 0.004, "made_of": "almost nothing"})
+    assert tiny.status_code == 422 and "rounds to nothing" in tiny.text, tiny.text[:300]
+    assert client.get(f"/api/v1/marketplace/listings/{lf['id']}", headers=Bh).json()["priced"] is False
+    assert client.post("/api/v1/economy/deliverable-cost", headers=S, json={
+        "vsb_id": vid, "deliverable_id": poster, "cost_wst": 66, "made_of": "two hours and a reprint"}).status_code == 200
+    third = client.post(f"/api/v1/marketplace/listings/{lp['id']}/purchase", headers=Bh, json={"quantity": 1})
+    assert third.status_code == 200 and third.json()["cost_event"] is None, third.text[:300]
+    assert (third.json()["total_cost_wst"], third.json()["revenue_event"]["amount_wst"]) == (110.0, 110.0), third.json()
+    assert "differs from the 60.0 WST on the books, which stands" in third.json()["cost_basis"], third.json()["cost_basis"]
+    assert len([e for e in _rv._read_rows() if e.get("deliverable_key") == f"{vid}/{poster}"]) == 1
+    monkeypatch.delenv("AUTH_ENABLED")
+
+    #  L6. P5.2 done with its record
+    from agentic_core import plan_followups as fu
+    plan_txt = (root / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
+    item = [i for i in fu.plan_items(plan_txt) if i["slot"] == "P5.2"]
+    assert len(item) == 1 and item[0]["done"] and item[0]["done_by"] == "W1786", item
+    assert " P5.2 ✅ DONE W1786 [OWNER ruling 2026-09-27] A PRICE IN WST" in plan_txt
+    rec = plan_txt[plan_txt.index("COMPLETION RECORD (P5.2; W1786"):]
+    rec = rec[:rec.index("\n P5.3 ")]
+    spine = (root / "integration_tests/test_mvp_spine.py").read_text(encoding="utf-8")
+    named = re.findall(r"test_w[0-9]+[a-z0-9_]*", rec)
+    for g in ("test_w939_p52_", "test_w1123_fu1279_", "test_w1786_model_c_", "test_w1787_a_priced_deliverable_"):
+        assert any(n.startswith(g) for n in named), g
+    for n in named:
+        assert f"\ndef {n}(" in spine, ("the record names a guard the spine does not hold", n)
+    for clause in ("recomputed", "waterfall", "null", "revenue event", "2026-11-22"):
+        assert clause in rec, clause
+    plan_now = plan_txt[plan_txt.index("<!-- plannow:begin"):plan_txt.index("<!-- plannow:end")]
+    assert not re.search(r"\bP5\.2 [0-9]+/[0-9]+", plan_now), "PLAN NOW still lists P5.2 open"
+    rows = {r["title"]: r for r in json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+            if isinstance(r, dict)}
+    for t in ("No price catalogue or quote engine holds model C",
+              "No reconciliation shows that every fee posting matches its version's rule"):
+        r = [x for k, x in rows.items() if k.startswith(t)]
+        assert len(r) == 1 and (r[0]["status"], r[0]["closed_by"]) == ("done", "W1786"), r
+    for t in ("The generation price's statement names three conditions", "The Cockpit draws no terms and usage panel"):
+        r = [x for k, x in rows.items() if k.startswith(t)]
+        assert len(r) == 1 and (r[0]["status"], r[0]["slot"]) == ("open", "P5.1"), r
+    assert not [r for r in rows.values() if r.get("slot") == "P5.2" and r.get("status") == "open"]

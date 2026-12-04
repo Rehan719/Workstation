@@ -35,7 +35,7 @@
    "status": "operative",
    "ruled_by": "the Owner",
    "effective_from": "2026-10-12",
-   "closed_to_new_entities_from": null,
+   "closed_to_new_entities_from": "2026-12-04",
    "rulings": [
     {
      "on": "2026-09-27",
@@ -66,6 +66,11 @@
      "on": "2026-11-22",
      "item": "P5.16",
      "says": "the generation price, once charged, is credited against the platform's fees as they fall due, from the first, and carried forward until it is used up, with no conversion while money is virtual"
+    },
+    {
+     "on": "2026-12-04",
+     "item": "decision 4, closed to new entities",
+     "says": "closed to new entities from 2026-12-04, the day v2-free-build-flat-operate came into force for them (decision 4); it stays operative for every entity made under it or read as made under it, until its owner chooses otherwise (decision 5), and no posting made under it is repriced (ruling 2)"
     }
    ],
    "generation": {
@@ -107,14 +112,14 @@
     "vat": "not_determined",
     "reason": "no VAT figure is computed or shown until an accountant's view on VAT and the books is held (the third gate before any charge)"
    },
-   "digest": "sha256:34507f21d9f47e21ed616d680a132342277df43ce19f30919b388a6c5f6dc7e4"
+   "digest": "sha256:9df3c5e4fd3315078c345cb92ffa1e01dac4d204a9a0c458313b56d0a5bbaa46"
   },
   {
    "id": "v2-free-build-flat-operate",
-   "status": "proposed",
+   "status": "operative",
    "ruled_by": "the Owner",
    "provenance": "owner-ruled 2026-11-27 as the launch hypothesis",
-   "effective_from": null,
+   "effective_from": "2026-12-04",
    "closed_to_new_entities_from": null,
    "rulings": [
     {
@@ -151,6 +156,11 @@
      "on": "2026-11-27",
      "item": "decision 6 (C8, C9)",
      "says": "the month of establishment and the next three full UTC calendar months are free, the fourth the first billable (C8); a month can be billed if the entity was active at any moment in it, and a month paused throughout is free (C9)"
+    },
+    {
+     "on": "2026-12-04",
+     "item": "decision 4, in force",
+     "says": "effective for new entities from 2026-12-04 (decision 4): the day stated by the round that puts model C in force (W1786), the day its recommendation was accepted; an entity registered from that day under a tree carrying the round is made under this version (one stamped before keeps its stamp), an existing entity keeps v1-ruled-2026 unless its owner chooses this version (decision 5), and nothing earlier is repriced (ruling 2)"
     }
    ],
    "generation": {
@@ -218,7 +228,7 @@
     "vat": "not_determined",
     "reason": "no VAT figure is computed or shown until an accountant's view on VAT and the books is held (the third gate before any charge)"
    },
-   "digest": "sha256:c57cbefafd47b26d1140acf2d23e63a31e2f730e96fef66436fe9e91822e9b65"
+   "digest": "sha256:c7bdef83bca28ac3e47a51599b35cd0665701b5bd38bfb3c2de72d2e8459c1be"
   },
   {
    "id": "f-success-plan",

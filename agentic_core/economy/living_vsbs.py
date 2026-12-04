@@ -449,8 +449,35 @@ def register(vsb_id: str, name: str = "", entity_type: str = "waqf_ltd_hybrid",
                          #  open to a new entity at this instant, with its digest. A record made before carries none
                          #  and reads "UNRECORDED, read as v1-ruled-2026" (price_catalogue.terms_of), never written back
                          "born_under": _born_under(_at)}
+            #  W1786 (merged round M38) - an entity that left the roster and comes back keeps the terms it was first
+            #  made under (its stamp, or no stamp: UNRECORDED, read as v1), never the version open today
+            _first = _first_terms(vsb_id, _at)
+            if _first is _NO_STAMP:
+                d[vsb_id].pop("born_under")
+            elif _first is not None:
+                d[vsb_id]["born_under"] = _first
             _save(d)
         return d[vsb_id]
+
+
+_NO_STAMP = object()
+
+
+def _first_terms(vsb_id: str, at: str) -> Any:
+    """W1786 - the terms kept for this entity when it left the roster (price_choices.keep_first_terms): its stamp,
+    _NO_STAMP when its record had none, None when nothing is kept. NOTHING THROWS (register's rule): a kept-terms store
+    that cannot be read is recorded on the stamp, and terms_of refuses to read such a record (no guess)."""
+    try:
+        from agentic_core.economy import price_choices as _ch1786
+        kept = _ch1786.kept_terms(vsb_id)
+    except Exception as e:                       # noqa: BLE001 - said on the record, never guessed
+        logger.error("register: the kept price terms could not be read for %s (%s)", vsb_id, type(e).__name__)
+        return {"version": None, "digest": None, "at": at, "kept_terms_unread": True,
+                "basis": (f"the terms kept when this entity left the roster could not be read ({type(e).__name__}); "
+                          f"no version is recorded and none is guessed")}
+    if kept is None:
+        return None
+    return dict(kept["born_under"]) if kept["had_born_under"] else _NO_STAMP
 
 
 def _born_under(at: str) -> Dict[str, Any]:
@@ -480,6 +507,11 @@ def deregister(vsb_id: str) -> bool:
         d = _load()
         if vsb_id not in d:
             return False
+        #  W1786 (merged round M38) - the terms the entity was made under are kept before its row goes, so a later
+        #  registration of it is not made under the version open that day; a store that cannot keep them raises
+        #  here, and the row stays
+        from agentic_core.economy import price_choices as _ch1786
+        _ch1786.keep_first_terms(vsb_id, d[vsb_id])
         del d[vsb_id]
         _save(d)
     return True

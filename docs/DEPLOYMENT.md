@@ -1064,6 +1064,22 @@ The payments rails (`agentic_core/api/v310/payments.py`) operate in modes
   the recommendation stands: **swap the local `.env` to a `sk_test_` key.** Never commit `.env` (it
   is gitignored), never set `STRIPE_LIVE_ENABLED`, and never deploy the live key to Render.
 
+### The fee postings reconciled, read only (W1786)
+
+Model C is in force for new entities from the day round W1786 states (the Owner's decision 4 of 2026-11-27): the
+date is v2's `effective_from` in `agentic_core/economy/price_catalogue.json`, and v1 is closed to new entities from the
+same day while it stays in force for every entity made under it. To check that every virtual platform-fee posting
+matches the rule of the price version it names, run on the server, as often as wanted:
+
+    python scripts/pricing_reconcile.py --data-root "$DATA_DIR"          # add --json for the whole answer
+
+It writes nothing. For each fee posting it recomputes the fee from that cycle's recorded intake, costs and reserve
+under the posting's own version (a posting from before postings named their terms is read as v1-ruled-2026 and said
+so), and lists any posting that differs (an amount altered by hand), any posting or entity whose terms cannot be
+resolved (never guessed), and any posting made under other terms than the entity's at the time. Exit 0: everything
+reconciles; 1: something is listed for a person to read; 2: it examined nothing or could not read the catalogue.
+Nothing is repaired: a listed posting is a person's to look into. Money stays virtual.
+
 ## Watching the deploy: an outage is alerted, route failures are recorded
 
 Every route failure is recorded in the outcome ledger (`agentic_core/api/operational_excellence.py`) and in the

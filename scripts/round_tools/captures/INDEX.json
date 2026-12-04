@@ -1245,6 +1245,14 @@
     "scripts/round_tools/captures/w1040_capture.py"
    ]
   },
+  "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.price.fixture.json": {
+   "written_by": [
+    "W1786"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/w1787_capture.py"
+   ]
+  },
   "apps/workstation-superapp/src/pages/organism/HeartbeatMonitor.fixture.json": {
    "written_by": [
     "W911"

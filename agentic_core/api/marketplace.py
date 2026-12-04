@@ -11,6 +11,15 @@ Routes (all under /api/v1/marketplace):
 
 Also exposes:
   GET /api/v230/marketplace/products — backward-compat alias for old frontend calls
+
+W1787 (merged round M38, P5.2; OWNER RULING 2026-09-27 and 2026-11-22): a listing made from an entity's deliverable
+(/listings/from-entity, keyed by source_deliverable_id) carries no typed price. Every read gives its price from
+pricing.price_of on that read (W1123's formula over the deliverable's declared cost, under the entity's terms), with
+the basis; with no declared cost it reads "not priced: its cost is not declared" and cannot be bought; a hand price
+on it is refused 409 (hand listings keep their behaviour). Its sale, in virtual WST and under the purchase's one
+lock, records a revenue event for the seller's entity naming the receipt and, unless the deliverable's cost is
+already on the books, the declared cost as a cost event naming the receipt (revenue.record_sale); the next cycle
+consumes both. The receipt says virtual WST and names both events. Nothing here charges real money.
 """
 from __future__ import annotations
 
@@ -325,6 +334,108 @@ _rename_seeds_to_the_catalogue()
 _seed_from_catalog()
 
 
+# ── W1787: the price of a listing made from an entity's deliverable, read on every read ──────────────────────
+NOT_PRICED_NO_COST = "not priced: its cost is not declared"
+PRICE_RULE_1787 = ("a listing made from an entity's deliverable takes its price from the deliverable's declared cost by "
+                   "the ruled formula (OWNER RULING 2026-11-19, FU-1185), read on every read; it is never typed (P5.2)")
+
+
+#  the holds register's row for the sale (docs/HOLDS_REGISTER.json), found there by HOLD_WHAT_1787: with sign-in on,
+#  buying a listing made from an entity's deliverable is answered for the Owner's review accounts only, every other
+#  account 423 before anything is debited; with sign-in off (the Owner's own install) it is answered
+HOLD_ID_1787 = "H38"
+HOLD_WHAT_1787 = ("a sale of a listing made from an entity's deliverable, at the price read from its declared cost, in "
+                  "virtual WST: the seller's revenue event and the cost posted once (P5.2's sale piece)")
+#  review 2 of M38: a sale is between two parties; the entity's own owner (or the listing's maker) buying it would book
+#  as the entity's revenue what its owner paid itself, and spend the deliverable's one cost posting on no sale
+SELF_SALE_1787 = ("Not bought: this listing was made from an entity's deliverable, and the account buying it owns the "
+                  "entity or made the listing. A sale is recorded as the entity's revenue from a buyer, so its own "
+                  "owner buying it is refused. Nothing was charged.")
+HELD_1787 = ("Held from the public: buying a listing made from an entity's deliverable is built and ON for the Owner's "
+             "review accounts only (its row of the holds register); this account is not one of those. Nothing was "
+             "charged.")
+
+
+def _held_1787(user) -> None:
+    from agentic_core import holds
+    from agentic_core.auth.core import auth_enabled
+    if auth_enabled() and not holds.is_open("H38", user if isinstance(user, dict) else None):
+        raise HTTPException(status_code=423, detail=HELD_1787)
+
+
+def _own_sale_1787(listing: "Listing", buyer_id: str) -> bool:
+    """Review 2 of M38: whether the buyer (the id the purchase is bound to) made the listing or owns its entity. An
+    entity whose record cannot be read is judged by the listing's maker alone (its owner made it, at from-entity)."""
+    if str(buyer_id or "") == str(listing.creator_id or ""):
+        return True
+    try:
+        from agentic_core.api.vsb import _load_vsb
+        vsb = _load_vsb(str(listing.vsb_id)) or {}
+    except Exception:                            # noqa: BLE001 - the maker's id above still decides
+        return False
+    return bool(vsb.get("owner_id")) and str(vsb.get("owner_id")) == str(buyer_id or "")
+
+
+def _from_entity(listing: "Listing") -> bool:
+    return bool(listing.source_deliverable_id) and bool(listing.vsb_id) and listing.origin == "vsb"
+
+
+def _entity_price(listing: "Listing") -> dict:
+    """The price of an entity's listing now: {priced, price_wst, price_basis, price_read}. Never typed and never a
+    default: an absent cost, a deliverable that is gone or not for sale (P5.5), or inputs that cannot be read leave it
+    not priced, with the reason."""
+    from fastapi import HTTPException as _HE
+    from agentic_core.api import pricing as _pr
+    vid, did = str(listing.vsb_id), str(listing.source_deliverable_id)
+    read = {"from": "pricing.price_of", "vsb_id": vid, "deliverable_id": did, "rule": PRICE_RULE_1787}
+
+    def unpriced(why: str, **more) -> dict:
+        #  the record says NOT PRICED, and that this is the absence of a price, not a price of zero (P3.7, W586)
+        return {"priced": False, "price_wst": 0.0, "price_says": why,
+                "price_basis": (f"NOT PRICED - {why[len('not priced: '):] if why.startswith('not priced: ') else why}. "
+                                "This is the absence of a price, not a price of zero"),
+                "price_read": {**read, **more, "price_wst": None}}
+    try:
+        from agentic_core.api import deliverables as _dl
+        d = next((x for x in _dl._load() if isinstance(x, dict) and str(x.get("id") or "") == did
+                  and str(x.get("vsb_id") or "") == vid), None)
+    except Exception as exc:                     # noqa: BLE001 - said, never priced on a guess
+        return unpriced(f"not priced: the entity's deliverables could not be read ({type(exc).__name__})")
+    if d is None:
+        return unpriced("not priced: the deliverable this listing was made from is not on the entity's record")
+    from agentic_core.economy.not_for_sale import named_exclusion
+    ex = named_exclusion(d)
+    if ex:
+        return unpriced(f"not priced: this deliverable names {ex['what']}, which is not for sale (P5.5)")
+    try:
+        p = _pr.price_of(vid, did)
+    except _HE as exc:
+        return unpriced(f"not priced: its price could not be read ({str(exc.detail)[:200]})")
+    if p.get("price_wst") is None:
+        return unpriced(NOT_PRICED_NO_COST + " (a deliverable whose cost is missing has no price; its owner declares it "
+                        "at POST /api/v1/economy/deliverable-cost)", missing=p.get("missing"), terms=p.get("terms"))
+    if not (isinstance(p["price_wst"], (int, float)) and p["price_wst"] > 0):
+        #  review 2 of M38: a declared cost that rounds to nothing gives a price of nothing, which is not a price (P3.7)
+        return unpriced("not priced: its declared cost rounds to nothing, so the formula gives no price above zero",
+                        terms=p.get("terms"))
+    #  review 2 of M38: every reader of the marketplace sees this, so the declaration's author (an account name) is left
+    #  out; the cost, what it is made of and when it was declared are the price's inputs (its basis)
+    cost = {k: v for k, v in ((p.get("inputs") or {}).get("cost") or {}).items() if k != "declared_by"}
+    return {"priced": True, "price_wst": p["price_wst"], "price_says": f"{p['price_wst']} WST (virtual), read now",
+            "price_basis": (f"{p['price_wst']} WST (virtual), read now from the declared cost of {cost.get('cost_wst')} "
+                            f"WST by the ruled formula: " + str(p["arithmetic"].get("basis") or "")),
+            "price_read": {**read, "price_wst": p["price_wst"], "arithmetic": p["arithmetic"], "terms": p.get("terms"),
+                           "declared_cost": cost, "computed_at": p.get("computed_at")}}
+
+
+def _shown(listing: "Listing") -> dict:
+    """A listing as every read answers it: an entity's listing with its price read now (W1787); others as stored."""
+    out = listing.model_dump()
+    if _from_entity(listing):
+        out.update(_entity_price(listing))
+    return out
+
+
 # ── Endpoints ─────────────────────────────────────────────────────────────────
 
 @router.get("/api/v1/marketplace/listings")
@@ -342,7 +453,7 @@ async def list_marketplace_listings(
     if search:
         q = search.lower()
         listings = [l for l in listings if q in l.name.lower() or q in l.description.lower() or any(q in t for t in l.tags)]
-    return [l.model_dump() for l in listings if l.status != "draft"]
+    return [_shown(l) for l in listings if l.status != "draft"]
 
 
 def _require_vsb_attribution(vsb_id: str, user: dict | None) -> None:
@@ -528,9 +639,9 @@ async def list_entity_products(vsb_id: str,
             category=str(d.get("type") or "Product").title(),
             price_wst=0.0,
             priced=False,
-            price_basis=("NOT PRICED - this product was listed from the entity's own deliverables and "
-                         "nothing has priced it. What an entity charges is the Owner's to set; a default "
-                         "here would read as a price somebody chose"),
+            #  W1787: nothing is typed; every read gives the price from the declared cost by the ruled formula
+            price_basis=("its price is read on every read from the deliverable's declared cost by the ruled formula "
+                         "(OWNER RULING 2026-11-19); nothing typed here"),
             tier="Standard",
             tags=[t for t in (str(d.get("type") or ""),) if t],
             creator_id=request_owner_id(user, str(d.get("owner_id") or "the entity")),
@@ -558,9 +669,10 @@ async def list_entity_products(vsb_id: str,
         "held_by_the_screen": held,
         "basis": (
             f"{len(created)} of {len(produced)} product(s) this entity produced were listed; "
-            f"{len(skipped)} were already on the marketplace. EVERY listing is created UNPRICED with a "
-            f"reason saying so - nothing here sets a price, because what an entity charges is the Owner's "
-            f"to decide and a default would read as a price somebody chose. "
+            f"{len(skipped)} were already on the marketplace. No listing carries a typed price: each "
+            f"one's price is read on every read from its deliverable's declared cost by the ruled formula "
+            f"(W1787, OWNER RULING 2026-11-19), and one whose cost is not declared reads "
+            f"'{NOT_PRICED_NO_COST}' and cannot be bought. "
             + (f"{len(held)} were HELD off the marketplace by the §11 screen." if held else
                "None was held by the §11 screen.")
             if produced else
@@ -580,7 +692,7 @@ async def get_listing(listing_id: str, user: dict | None = Depends(get_current_u
     listing = _load(listing_id)
     if listing.status in _NOT_ADVERTISED and not user_can_access(user, listing.creator_id):
         raise HTTPException(status_code=404, detail=f"Listing {listing_id} not found")
-    return listing.model_dump()
+    return _shown(listing)
 
 
 #  W1751 - the statuses the public list leaves out (draft, held), so a read by id answers them to their maker only
@@ -597,6 +709,14 @@ async def update_listing(listing_id: str, patch: dict,
     # by patch; re-pointing vsb_id requires ownership of the TARGET entity.
     if not user_can_access(user, listing.creator_id):
         raise HTTPException(status_code=404, detail=f"Listing {listing_id} not found")
+    #  W1787 (P5.2): a listing made from an entity's deliverable takes its price from the formula on read; a hand price,
+    #  or a move to another entity that would read another's costs, is refused, nothing written
+    if _from_entity(listing):
+        typed = sorted(k for k in ("price_wst", "priced", "price_basis", "vsb_id") if k in patch)
+        if typed:
+            raise HTTPException(status_code=409, detail=(
+                f"Not changed: {', '.join(typed)} cannot be set on this listing. The rule: {PRICE_RULE_1787}. "
+                f"Declare the deliverable's cost instead (POST /api/v1/economy/deliverable-cost)."))
     if "vsb_id" in patch and patch.get("vsb_id") != listing.vsb_id:
         _require_vsb_attribution(str(patch.get("vsb_id") or ""), user)
     # W444 — the raw-dict patch was applied via setattr with NO validation: price_wst "free"
@@ -607,7 +727,9 @@ async def update_listing(listing_id: str, patch: dict,
     # W444 refuter catch: origin/route are PROVENANCE ('catalog' asserts derivation from a real
     # registered product) — an owner could forge them by patch; immutable now.
     _immutable = ("id", "created_at", "certified", "creator_id", "sales_count",
-                  "compliance", "status", "origin", "route")
+                  "compliance", "status", "origin", "route",
+                  #  W1787: what a listing was made from is provenance too: never re-pointed by a patch
+                  "source_deliverable_id")
     allowed = {k: v for k, v in patch.items() if k not in _immutable and hasattr(listing, k)}
     if "price_wst" in allowed:
         try:
@@ -628,7 +750,7 @@ async def update_listing(listing_id: str, patch: dict,
         listing.compliance = _screen_listing(listing.name, listing.description, listing.tags)
         listing.status = ("held" if listing.compliance.get("hold")
                           else ("active" if listing.status == "held" else listing.status))
-    return _save(listing).model_dump()
+    return _shown(_save(listing))
 
 
 @router.delete("/api/v1/marketplace/listings/{listing_id}")
@@ -714,6 +836,15 @@ async def purchase_listing(listing_id: str, req: PurchaseRequest,
                             detail=f"Listing is {listing.status} — not offered for sale.")
 
     total_cost = listing.price_wst * req.quantity
+    #  W1787 (P5.2): an entity's listing is bought at its price read now, never a typed one; not priced, not bought
+    _sale1787 = None
+    if _from_entity(listing):
+        _held_1787(_buyer1751)                   # W1787: held from the public before anything is read or debited
+        if _own_sale_1787(listing, req.user_id):  # review 2 of M38: not a sale to its own owner
+            raise HTTPException(status_code=409, detail=SELF_SALE_1787)
+        _p1787 = _entity_price(listing)
+        if not _p1787["priced"]:
+            raise HTTPException(status_code=409, detail=f"Not bought: {_p1787['price_says']}; it cannot be bought.")
 
     # §12 (W348) — the WHOLE virtual-WST purchase sequence is SERIALISED under one cross-process
     # lock, with the balance loaded FRESH inside it: previously each request constructed its own
@@ -735,6 +866,14 @@ async def purchase_listing(listing_id: str, req: PurchaseRequest,
         if listing.status != "active":   # W444 — re-checked inside the lock like the others
             raise HTTPException(status_code=409,
                                 detail=f"Listing is {listing.status} — not offered for sale.")
+        #  W1787 - the price is read again inside the lock: the cost declared now is the one sold at and posted
+        if _from_entity(listing):
+            _p1787 = _entity_price(listing)
+            if not _p1787["priced"]:
+                raise HTTPException(status_code=409,
+                                    detail=f"Not bought: {_p1787['price_says']}; it cannot be bought.")
+            total_cost = round(_p1787["price_wst"] * req.quantity, 2)
+            _sale1787 = _p1787
         # W505 (FU-017) — what was actually charged, so a later failure can give it back exactly once.
         # A free listing never enters a refund path at all.
         _charged = 0.0
@@ -767,16 +906,39 @@ async def purchase_listing(listing_id: str, req: PurchaseRequest,
             raise HTTPException(status_code=503, detail=(
                 f"The sale could not be recorded ({type(_save_err).__name__}).{_note}")) from None
 
-    receipt = {
-        "receipt_id": uuid.uuid4().hex[:16],
-        "listing_id": listing_id,
-        "listing_name": listing.name,
-        "user_id": req.user_id,
-        "quantity": req.quantity,
-        "total_cost_wst": total_cost,
-        "purchased_at": time.time(),
-        "status": "confirmed",
-    }
+        receipt = {
+            "receipt_id": uuid.uuid4().hex[:16],
+            "listing_id": listing_id,
+            "listing_name": listing.name,
+            "user_id": req.user_id,
+            "quantity": req.quantity,
+            "total_cost_wst": total_cost,
+            "purchased_at": time.time(),
+            "status": "confirmed",
+        }
+        if _sale1787 is not None:
+            #  W1787 (P5.2; OWNER RULING 2026-11-22) - still under the purchase's one lock, after the debit: the receipt
+            #  is written, then the sale is recorded as the seller's revenue event and, once per deliverable, its
+            #  declared cost as a cost event, both naming the receipt; the receipt then names both
+            _rdir = data_path("marketplace/receipts")
+            receipt.update(currency="WST (virtual)", virtual=True, real_money=False,
+                           price_wst=_sale1787["price_wst"], price_read=_sale1787["price_read"])
+            try:
+                _rdir.mkdir(parents=True, exist_ok=True)
+                atomic_write_json(_rdir / f"{receipt['receipt_id']}.json", receipt)
+            except Exception as _rcpt_err:
+                _note = await _refund_or_record(_ledger, req.user_id, _charged,
+                                                f"the receipt for listing {listing_id} could not be written")
+                raise HTTPException(status_code=503, detail=(
+                    f"Your purchase was charged and the sale recorded, but no receipt could be written "
+                    f"({type(_rcpt_err).__name__}).{_note}")) from None
+            receipt.update(_record_sale_1787(listing, _sale1787, receipt, req.quantity))
+            try:
+                atomic_write_json(_rdir / f"{receipt['receipt_id']}.json", receipt)
+            except Exception as _again:                 # the receipt stands; the answer names the events
+                logger.error("marketplace: receipt %s could not be rewritten with its events (%s)",
+                             receipt["receipt_id"], type(_again).__name__)
+            return receipt
     # Persist receipt
     receipts_dir = data_path("marketplace/receipts")
     # W505 (FU-017) — the last step that can strand a charge. The listing already records the sale here,
@@ -792,6 +954,7 @@ async def purchase_listing(listing_id: str, req: PurchaseRequest,
             f"({type(_rcpt_err).__name__}).{_note}")) from None
 
     # W293 (§12×§5) — a sale of a VSB-attributed listing is RECOGNISED as that VSB's revenue: the
+    # (W1787: a listing made from an entity's deliverable never reaches here; its sale is recorded under the lock)
     # same WST the buyer's TokenLedger deducted feeds the seller's next autonomous economy cycle
     # (two ledgers, one flow, counted once per side). Best-effort — recognition failure never
     # breaks the purchase.
@@ -820,6 +983,46 @@ async def purchase_listing(listing_id: str, req: PurchaseRequest,
     return receipt
 
 
+def _record_sale_1787(listing: "Listing", sale: dict, receipt: dict, quantity: int) -> dict:
+    """W1787: the sale's events (revenue.record_sale), or, when they could not be written, the miss said loudly on the
+    receipt and in the UEG, as W348 said a recognition failure: the buyer was charged and the sale stands."""
+    from agentic_core.api.pricing import _key
+    cost = (sale["price_read"].get("declared_cost") or {}).get("cost_wst")
+    key = _key(str(listing.vsb_id), str(listing.source_deliverable_id))
+    try:
+        from agentic_core.economy.revenue import record_sale
+        ev = record_sale(str(listing.vsb_id), round(sale["price_wst"] * quantity, 2), receipt["receipt_id"], key,
+                         float(cost), note=f"sale of '{listing.name}' x{quantity} (virtual WST)")
+    except Exception as exc:                     # noqa: BLE001 - said on the receipt and in the UEG, never swallowed
+        try:
+            from agentic_core.gaas.v5 import UEGLogger
+            UEGLogger().log({"type": "marketplace.recognition_failed", "receipt_id": receipt["receipt_id"],
+                             "vsb_id": listing.vsb_id, "amount_wst": receipt["total_cost_wst"],
+                             "error": str(exc)[:160]})
+        except Exception:
+            pass
+        return {"revenue_recognition_failed": str(exc)[:160]}
+    before = ev["cost_on_the_books"]
+    #  review 2 of M38: a cost re-declared after the first sale is not posted again (once per deliverable); the receipt
+    #  says so when the cost declared now differs from the one on the books
+    redeclared = (before is not None and isinstance(before.get("amount_wst"), (int, float))
+                  and round(float(before["amount_wst"]), 2) != round(float(cost), 2))
+    return {"revenue_recognised_for": listing.vsb_id,
+            "revenue_event": {"id": ev["revenue"]["id"], "amount_wst": ev["revenue"]["amount_wst"],
+                              "source": ev["revenue"]["source"], "ref": ev["revenue"]["ref"]},
+            "cost_event": ({"id": ev["cost"]["id"], "amount_wst": ev["cost"]["amount_wst"],
+                            "source": ev["cost"]["source"], "ref": ev["cost"]["ref"]} if ev["cost"] else None),
+            "cost_basis": (f"the deliverable's declared cost ({cost} WST) is posted once, at this sale, naming this "
+                           f"receipt" if ev["cost"] else
+                           f"the deliverable's declared cost is already on the books (event {before['id']}, receipt "
+                           f"{before.get('ref')}), so it is not posted again"
+                           + (f"; the cost declared now ({cost} WST) differs from the {before['amount_wst']} WST on the "
+                              f"books, which stands: a deliverable's cost is posted once, at its first sale"
+                              if redeclared else "")),
+            "says": ("virtual WST: the buyer's ledger was debited and the seller's entity records the sale as revenue "
+                     "its next cycle consumes; no real money moved")}
+
+
 # ── Backward-compat alias (old frontend calls /api/v230/marketplace/products) ─
 
 @router.get("/api/v230/marketplace/products")
@@ -831,7 +1034,7 @@ async def marketplace_products_v230() -> list[dict]:
             "id": l.id,
             "name": l.name,
             "author": l.author,
-            "price": l.price_wst,
+            "price": _shown(l)["price_wst"],
             "category": l.category,
             "certified": l.certified,
             "description": l.description,

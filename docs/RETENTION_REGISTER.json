@@ -1903,6 +1903,30 @@
    }
   },
   {
+   "store": "pricing_terms_kept.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/economy/price_choices.py:_kept_path"
+   ],
+   "lives": [
+    "pricing_terms_kept.json"
+   ],
+   "reached": false,
+   "why_not_reached": "it names no person: an entity's id and the price version it was made under (its born_under stamp, or that it had none), kept when the entity leaves the roster (W1786); the retention drive's made-up person deregisters no entity",
+   "holds": "per entity that left the roster: the stamp of the price version it was made under (version, digest, instant) or that its record carried none, when it was kept, and why; written once, never edited",
+   "erasure": {
+    "method": "agentic_core.retention.erase: nothing: an entity's first price terms, kept when it left the roster (W1786), name an entity and a version and no person",
+    "key": "none (it names no person)"
+   },
+   "export": "GET /api/v1/pricing/choice?vsb_id=... answers the entity's owner with the terms kept for it",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
    "store": "projects",
    "kind": "data_path",
    "writer": [
