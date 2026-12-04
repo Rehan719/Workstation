@@ -64,7 +64,7 @@ interface Deliverable {
 //  test_lane_e_w1760 holds this to); the page's own words (what failed, the status) come after that line, never before it.
 export const URGENT_FIRST = 'If anyone is in immediate danger, call 999 now.';
 export function urgentFirst(said: string, e: unknown): string {
-  const detail = e instanceof ApiError ? String(e.detail ?? '') : '';
+  const detail = e instanceof ApiError ? e.detail : '';   // ApiError's detail is already text (lib/api reads it through bodyDetail)
   return detail.startsWith(URGENT_FIRST) && said.includes(detail)
     ? `${URGENT_FIRST} ${said.replace(detail, detail.slice(URGENT_FIRST.length).trim())}` : said;
 }
