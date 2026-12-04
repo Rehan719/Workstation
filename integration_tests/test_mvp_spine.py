@@ -153914,7 +153914,12 @@ def test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_nod
     assert hub_t.count('where=" (both on the Memorization tab)"') == 3 and "label: 'Memorization'" in hub_t
     tag_re = re.compile(r"<(p|span|div)\b(?:[^<>{}]|\{[^{}]*\})*>")
     pages = {"components/QEPStudio.tsx": 4, "components/HifzPractice.tsx": 3, "pages/domains/QEPReligionHub.tsx": 3,
-             "components/HearYourself.tsx": 1}
+             "components/HearYourself.tsx": 1,
+             #  CHANGED ON PURPOSE (W1971, found-row round F02, 2026-12-04): widened to the three pages the row W1809
+             #  found showing sourced Arabic (the religion hub's research results, the children's memorisation practice
+             #  and teaching aids), each node aria-hidden with its label just before it
+             "pages/domains/ReligionHub.tsx": 1, "pages/children/MemorisationPractice.tsx": 1,
+             "pages/children/TeachingAids.tsx": 1}
     for rel, n in pages.items():
         t = (app / rel).read_text(encoding="utf-8")
         nodes = [m for m in tag_re.finditer(t) if "font-arabic" in m.group(0) or 'lang="ar"' in m.group(0)]
@@ -157736,3 +157741,391 @@ def test_w1785_every_commercial_term_is_the_servers_text_and_the_operating_price
     assert not found, ("the pricing page types a price, an amount or a term the server says", found[:5])
     app = (src / "App.tsx").read_text(encoding="utf-8")
     assert len(re.findall(r'<Route path="/pricing"', app)) == 1, "App.tsx does not define /pricing once"
+
+
+# ══ W1971 (found-row round F02, "Found rows 2": the religion hub's dictation, the children's pages' Arabic for screen ═══
+#  readers, lessons awaiting a scholar not screened; the rows batched into F02, found by M29's W1775 and M40's W1809).
+#  One guard per row. Test Arabic is plain abjad letters built from char codes (never a verse, never typed). The rows are
+#  read from the register by the round they were batched into, never by a typed id.
+
+def _w1971_rows():
+    """The rows batched into F02 (by their batched_into round): each open, or closed by W1971."""
+    import json
+    import pathlib
+    reg = json.loads((pathlib.Path(__file__).resolve().parents[1] / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))
+    rows = [r for r in reg["items"] if isinstance(r, dict) and (r.get("batched_into") or {}).get("round") == "F02"]
+    assert len(rows) == 3, [r.get("id") for r in rows]
+    for r in rows:
+        assert r["status"] == "open" or (r["status"], r.get("closed_by")) == ("done", "W1971"), (r["id"], r["status"])
+    return rows
+
+
+def _w1971_row(rows, file_end, title_start):
+    hit = [r for r in rows if any(f.endswith(file_end) for f in r["files"]) and r["title"].startswith(title_start)]
+    assert len(hit) == 1, (file_end, title_start, [r["id"] for r in hit])
+    return hit[0]
+
+
+def _w1971_src(rel):
+    import pathlib
+    return (pathlib.Path(__file__).resolve().parents[1] / "apps/workstation-superapp/src" / rel).read_text(encoding="utf-8")
+
+
+def _w1971_tags(text, name):
+    """Each JSX element <name ...> of a file, as its opening tag's text (attributes with {...} values read whole)."""
+    import re
+    out, i = [], 0
+    while True:
+        i = text.find(f"<{name}", i)
+        if i < 0:
+            return out
+        if not re.match(r"[\s/>]", text[i + len(name) + 1]):
+            i += 1
+            continue
+        depth, j = 0, i
+        while j < len(text):
+            c = text[j]
+            depth += c == "{"
+            depth -= c == "}"
+            if c == ">" and depth == 0:
+                break
+            j += 1
+        out.append(text[i:j + 1])
+        i = j + 1
+
+
+def test_w1971_dictation_never_takes_religious_text_or_arabic_by_voice():
+    """W1971 (F02; the row W1775 found: the religion hub's domain tools offer the browser's voice dictation on the page
+    that holds the Quran studio). M29's microphone ruling: dictation never takes religious text or Arabic by voice.
+    L1 the religion hub's four tools each set DomainTool's `dictation` off, and DomainTool draws the button only where
+       it is on (on by default, every other form unchanged); the hub draws no other DomainTool and no DictateButton;
+    L2 the button never enters a transcript holding Arabic script: the check comes before onTranscript, reads the text as
+       the voice does (NFKC, invisible and bidi characters left out) by lib/arabicVoice.ts's ranges (the backend's
+       VOICE_ARABIC_RANGES), and says so; it does not listen while the dictation language is Arabic or another written
+       in Arabic script (review 2: Urdu, offered in Settings, and the rest, by primary subtag or script);
+    L3 every file drawing the button is outside the religious and children's surfaces; no file of the Quran platform's
+       surface or of the children's pages draws DomainTool with dictation on;
+    L4 the rendered tests hold it (the hub with a stand-in recogniser draws no button on any tool; the same form outside
+       does; Arabic, presentation forms, mathematical letters, a bidi mark inside, Extended-B, Arabic digits and the
+       Arabic signs Unicode files as format characters - the end-of-ayah marks among them - are never entered);
+    L5 the row (by its batched round and its files) is open or closed by W1971. FAILS TODAY: no `dictation`."""
+    import re
+    hub = _w1971_src("pages/domains/ReligionHub.tsx")
+    tools = _w1971_tags(hub, "DomainTool")
+    assert len(tools) == 4 and all("dictation={false}" in t for t in tools), [t[:120] for t in tools]
+    assert "<DictateButton" not in hub and "DictateButton" not in _code_only(hub)
+    dt = _w1971_src("components/DomainTool.tsx")
+    assert "  dictation?: boolean;\n" in dt and "emergencyFirst = false, dictation = true, adultLearners" in dt
+    drawn = _w1971_tags(dt, "DictateButton")
+    assert len(drawn) == 1 and "{dictation && <DictateButton lang=" in dt, drawn
+    db = _w1971_src("components/DictateButton.tsx")
+    code = _code_only(db)
+    assert "import { holdsArabicScript } from '../lib/arabicVoice';" in db
+    #  review 1: only what does not show is left out (a format character outside the voice's ranges, the byte-order
+    #  mark); the Arabic format characters (end-of-ayah marks, number signs, Extended-B's marks) stay and are read
+    assert "holdsArabicScript(Array.from(String(text ?? '').normalize('NFKC')).filter(shows).join(''))" in code
+    assert ("const shows = (c: string): boolean => !INVISIBLE.test(c) || (c !== BYTE_ORDER_MARK && holdsArabicScript(c));"
+            in code and "const INVISIBLE = /\\p{Cf}/u;" in code and "const BYTE_ORDER_MARK = '\\uFEFF';" in code)
+    on = code[code.index("rec.onresult = "):code.index("rec.onend = ")]
+    assert on.index("if (text && heardArabic(text)) { setErr(NO_ARABIC_BY_VOICE); return; }") < on.index(
+        "if (text) onTranscript(text);"), on
+    assert code.index("if (arabicDictation(lang)) return ") < code.index("const toggle = "), "it listens first"
+    #  review 2: no language written in Arabic script is listened to (Urdu is offered in Settings beside Arabic)
+    assert ("ARABIC_SCRIPT_LANGUAGES.includes(tag.split(/[-_]/)[0].toLowerCase()) || likelyScript(tag) === 'Arab';"
+            in code and "const ARABIC_SCRIPT_LANGUAGES = ['ar', " in code)
+    langs = code[code.index("const ARABIC_SCRIPT_LANGUAGES = ["):code.index("];", code.index("const ARABIC_SCRIPT_LANGUAGES"))]
+    assert all(f"'{x}'" in langs for x in ("ar", "ur", "fa", "ps", "sd", "ks", "ckb", "ug")), langs
+    assert "return loc.script ?? loc.maximize().script ?? '';" in code
+    assert "Dictation does not take Arabic script by voice" in db and "Nothing was entered" in db
+    #  L3 - who draws the button, and no religious or children's surface takes text by voice
+    app_files = {}
+    import pathlib
+    src = pathlib.Path(__file__).resolve().parents[1] / "apps/workstation-superapp/src"
+    for p in sorted(src.rglob("*.tsx")):
+        if "node_modules" in p.parts or ".test." in p.name:
+            continue
+        app_files[p.relative_to(src).as_posix()] = p.read_text(encoding="utf-8")
+    drawers = sorted(rel for rel, t in app_files.items() if _w1971_tags(_code_only(t), "DictateButton"))
+    assert drawers == ["components/DomainTool.tsx", "pages/enterprise/BoardOfDirectors.tsx",
+                       "pages/enterprise/VSBCockpit.tsx", "pages/synthesis/GenesisJourney.tsx"], drawers
+    religious = re.compile(r"(^pages/children/|^components/qep/|QEP|Qep|Hifz|HearYourself|Religion|Quran|Tajwid)")
+    for rel, t in app_files.items():
+        if religious.search(rel):
+            for tag in _w1971_tags(_code_only(t), "DomainTool"):
+                assert "dictation={false}" in tag, (rel, tag[:120])
+    #  L4 - the rendered tests
+    vt = _w1971_src("pages/domains/ReligionHub.dictation.test.tsx")
+    assert "expect(screen.queryByRole('button', { name: 'Dictate by voice' })).toBeNull();" in vt
+    assert "await waitFor(() => expect(screen.getByRole('button', { name: 'Dictate by voice' })).toBeTruthy());" in vt
+    dv = _w1971_src("components/DictateButton.arabic.test.tsx")
+    for held in ("expect(got).not.toHaveBeenCalled();", "String.fromCodePoint(0x1EE01, 0x1EE02)",
+                 "String.fromCharCode(0x0628, 0x200F, 0x062A)", "String.fromCharCode(0x0889)",
+                 "String.fromCharCode(0x0663, 0x0664)", "String.fromCharCode(0x06DD)}12", "String.fromCharCode(0x0890)",
+                 "expect(made).toHaveLength(0);", "String.fromCharCode(0x0628 + (n % 4), 0x062A, 0x062B)",
+                 "render(<DictateButton onTranscript={vi.fn()} lang=\"ur-PK\" />);",
+                 "for (const lang of ['ur-PK', 'fa-IR', 'ps-AF', 'sd', 'ckb-IQ', 'pa-Arab', 'az-IR', 'und-Arab', "):
+        assert held in dv, held
+    for t in (hub, dt, db, vt, dv):
+        assert not _W1809_ARABIC.search(t)
+    #  L5 - the row
+    _w1971_row(_w1971_rows(), "components/DictateButton.tsx", "The religion hub's domain tools offer")
+
+
+def test_w1971_the_childrens_pages_and_the_religion_hubs_sourced_arabic_are_hidden_from_a_synthesised_voice(client):
+    """W1971 (F02; the row W1809 found: the children's memorisation practice and teaching aids, and the Religion hub's
+    research results, show sourced Arabic a screen reader's voice reads).
+    L1 each node of sourced Arabic on the three pages is aria-hidden, a label just before it naming the passage by its
+       numbers; the hub's label points to the human recitation by the control's own words and says where it is (the
+       Quran studio on the hub's QEP Flagship tab, which draws it under the headings the label names); passageWords
+       reads the tafsir's "Surah s:a" and its ranges; W1826's census (test_w1826) is widened to the three pages;
+    L2 a children's page has no recitation control, so its label's words are the pack's: one new wording line for each
+       tool in approval_pack.CHILDREN_TOOLS, saying no recitation is offered there, served on each route's screen,
+       holding no Arabic; the pack's fingerprint moves with them (no earlier approval covers them), and both routes stay
+       held (423) while the gate is shut; the screens' fixture carries the pack's words;
+    L3 the rendered tests drive each page (made-up letters from char codes: nothing Arabic is voiced; held, no label);
+    L4 the row (by its batched round and its files) is open or closed by W1971. FAILS TODAY: no wording line."""
+    import json
+    import pathlib
+    import re
+    from agentic_core.api import qep_children as qc
+    from agentic_core.religious_domain import approval_pack as ap
+    root = pathlib.Path(__file__).resolve().parents[1]
+    tools = {t["id"]: t for t in ap.CHILDREN_TOOLS}
+    mem, sheet = tools["memorisation-practice"]["wording"], tools["teaching-aids"]["wording"]
+    assert len(mem) == 6 and len(sheet) == 5, (len(mem), len(sheet))
+    assert mem[5].endswith("no recitation is offered on this screen.") and "synthesised voice" in mem[5], mem[5]
+    assert sheet[4].endswith("no recitation is offered on this sheet.") and "synthesised voice" in sheet[4], sheet[4]
+    for w in (mem[5], sheet[4]):
+        assert not _W1809_ARABIC.search(w) and "{" not in w and "fetched from the named edition" in w, w
+    assert qc._screen(qc.MEMORISATION)["wording"] == mem
+    #  the pack's fingerprint moves with the new words, so a scholar's earlier approval does not cover them
+    bare = [dict(t, wording=t["wording"][:-1]) if t["id"] in ("memorisation-practice", "teaching-aids") else t
+            for t in ap.CHILDREN_TOOLS]
+    assert ap.pack_hash(ap.RULES, bare, []) != ap.pack_hash(ap.RULES, ap.CHILDREN_TOOLS, [])
+    #  the gate stays: shut here (sign-in off), both routes answer 423 before anything is read
+    for url in ("/api/v1/qep/children/memorisation/1/2", "/api/v1/qep/children/teaching/sheet/1?from_ayah=2&to_ayah=3"):
+        r = client.get(url)
+        assert r.status_code == 423 and "Arabic" not in r.text, (url, r.status_code, r.text[:200])
+    fx = json.loads(_w1971_src("pages/children/ChildrenScreens.fixture.json"))
+    for k in ("memorisation", "memorisation_next", "memorisation_whole"):
+        assert fx["open"][k]["body"]["screen"]["wording"] == mem, k
+    assert fx["open"]["sheet"]["body"]["screen"]["wording"] == sheet
+    assert fx["open"]["sheet"]["body"]["screen"]["sentences"][4] == sheet[4]
+
+    #  L1 - every node of sourced Arabic on the three pages, aria-hidden and labelled just before
+    tag_re = re.compile(r"<(p|span|div)\b(?:[^<>{}]|\{[^{}]*\})*>")
+    for rel, label in (("pages/domains/ReligionHub.tsx", "<ArabicLabel passage={passageWords(String(r.reference ?? ''))} "
+                                                         "where={HUB_RECITATION_WHERE} />"),
+                       ("pages/children/MemorisationPractice.tsx",
+                        '<span className="sr-only" data-testid="arabic-label">{`${passageWords(p.ref)}: ${w[5]}`}</span>'),
+                       ("pages/children/TeachingAids.tsx",
+                        '<span className="sr-only" data-testid="arabic-label">{`${passageWords(v.ref)}: ${said[4]}`}</span>')):
+        t = _w1971_src(rel)
+        nodes = [m for m in tag_re.finditer(t) if 'lang="ar"' in m.group(0) or "font-arabic" in m.group(0)]
+        assert len(nodes) == 1, (rel, [m.group(0)[:80] for m in nodes])
+        m = nodes[0]
+        assert 'aria-hidden="true"' in m.group(0), (rel, m.group(0)[:120])
+        before = t[max(0, m.start() - 300):m.start()]
+        assert label in before, (rel, before[-200:])
+        assert "import { passageWords } from '../../components/qep/ArabicLabel';" in t or \
+            "import { ArabicLabel, passageWords } from '../../components/qep/ArabicLabel';" in t, rel
+        assert not _W1809_ARABIC.search(t), rel
+    hub = _w1971_src("pages/domains/ReligionHub.tsx")
+    assert ("const HUB_RECITATION_WHERE = \" (both in the Quran Education Platform, on this hub's QEP Flagship tab)\";"
+            in hub and "<QEPStudio />" in hub and "QEP Flagship</button>" in hub)
+    studio = _w1971_src("components/QEPStudio.tsx")
+    assert "<Brain size={14} /> Hifz — spaced repetition" in studio and "<HifzPractice " in studio
+    assert "<Eye size={14} /> Hidden verse</h3>" in _w1971_src("components/HifzPractice.tsx")
+    lab = _w1971_src("components/qep/ArabicLabel.tsx")
+    assert ("const m = /^\\s*(?:surah\\s+)?(\\d{1,3})(?::(\\d{1,3})(?:\\s*[-\\u2013]\\s*(\\d{1,3}))?)?\\s*$/i.exec("
+            in lab and "if (m[3]) return `surah ${m[1]}, ayahs ${m[2]} to ${m[3]}`;" in lab)
+    #  W1826's census, widened to the three pages
+    spine = (root / "integration_tests/test_mvp_spine.py").read_text(encoding="utf-8")
+    w1826 = spine[spine.index("def test_w1826_"):spine.index("def test_w1826_") + 12000]
+    for page in ('"pages/domains/ReligionHub.tsx": 1', '"pages/children/MemorisationPractice.tsx": 1',
+                 '"pages/children/TeachingAids.tsx": 1'):
+        assert page in w1826, page
+
+    #  L3 - the rendered tests
+    for rel, held in (("pages/domains/ReligionHub.arabic.test.tsx", "expect(label.startsWith('The Arabic of surah 2, ayahs 1 to 3, from its sourced edition,')).toBe(true);"),
+                      ("pages/children/MemorisationPractice.arabic.test.tsx", "expect(node.previousElementSibling?.textContent).toBe(`surah 1, ayah 2: ${w[5]}`);"),
+                      ("pages/children/TeachingAids.arabic.test.tsx", "expect(label?.textContent).toBe(`surah 1, ayah ${i + 2}: ${said[4]}`);")):
+        t = _w1971_src(rel)
+        assert held in t and "expect(voiced(" in t and ").filter(holdsArabicScript)).toEqual([]);" in t, rel
+        assert "String.fromCharCode(0x0628 + (n % 4), 0x062A, 0x062B)" in t and not _W1809_ARABIC.search(t), rel
+    for rel in ("pages/children/MemorisationPractice.arabic.test.tsx", "pages/children/TeachingAids.arabic.test.tsx"):
+        assert "expect(screen.queryByTestId('arabic-label')).toBeNull();" in _w1971_src(rel), rel
+    #  L4 - the row
+    _w1971_row(_w1971_rows(), "pages/children/TeachingAids.tsx", "The children's memorisation practice")
+
+
+def test_w1971_a_lesson_awaiting_a_scholar_is_screened_beside_the_queue_and_nothing_is_approved_or_stored(
+        client, monkeypatch, tmp_path):
+    """W1971 (F02; the row W1809 found: a lesson awaiting a scholar is not screened). Sign-in on in this process only
+    (monkeypatch), every store this test's own; planted lesson records (made-up; Arabic only as made-up letters):
+    L1 a review account on the roster reads the queue: beside its items, each lesson record awaiting a scholar (in_review),
+       as the store keeps it, listed by lesson id, with its screen: the same rules and words as an item's (the flags its
+       rules raise, each automated and saying what it could not check; its passage attached with its register rows, a
+       passage named twice counted once), the changed-text rule said as not read; no screen repeats the Arabic or says
+       anything was approved, released, cleared or verified; a draft, a returned and a publishable lesson are not listed;
+       (review 2) the Arabic rule reads every block of Arabic script (Extended-B, -C, the Arabic signs filed as format
+       characters), a byte-order mark alone is not Arabic, and a letter mark does not hide an unresolved passage;
+    L2 nothing is stored or changed: the lesson store's and the review store's bytes are unchanged, the items' screens
+       and order are as before; no model is asked (the gateway raising is never reached);
+    L3 the administrator, a viewer and sign-in off read the queue as before (no lessons, no screen); an unreadable lesson
+       store lists none and says so, the items' screens unchanged; (review 1) a review account off the roster, which
+       reads no item, reads no lesson, and once the hold is released a viewer reads none either, while the scholar does;
+    L4 the scholar's page draws the lessons with the same screen and no decision of its own (its rendered test);
+    L5 the row (by its batched round and its files) is open or closed by W1971. FAILS TODAY: no lessons beside."""
+    import json
+    import re
+    import uuid
+    from agentic_core.ai import gateway as _gw
+    from agentic_core.api import scholar_review as sr
+    from agentic_core.auth import core, review_accounts as ra
+    from agentic_core.religious_domain import lessons as ls
+    from agentic_core.religious_domain import screening as scr
+    if not core._AUTH_DEPS_OK:
+        pytest.skip("auth crypto deps not installed")
+    tag = uuid.uuid4().hex[:6]
+    pw, N = _w1950_stores(client, monkeypatch, tmp_path, tag)
+    store_path = tmp_path / "qep_lessons.json"
+    monkeypatch.setattr(ls, "_store_path", lambda: store_path)
+    acct, why = ra.make(f"w1971-adult-{tag}", hashed=core._pwd_ctx.hash(pw), mode=ra.ADULT)
+    assert why is None and acct, why
+    N["adult"] = acct["username"]
+    sr.add_scholar(N["adult"], "a made-up scholar", "made up for this test", "admin")
+    heads = {}
+    for k in ("adm", "view", "adult"):
+        t = client.post("/api/v1/auth/token", data={"username": N[k], "password": pw})
+        assert t.status_code == 200, (k, t.status_code, t.text[:200])
+        heads[k] = {"Authorization": f"Bearer {t.json()['access_token']}"}
+
+    ar = chr(0x628) + chr(0x62A) + chr(0x62B)
+    p12 = "quran-uthmani/hafs-an-asim/1:2"
+
+    def lesson(lid, state, **kw):
+        return {"lesson_id": lid, "version": 1, "author_id": "w1971-made-up-author", "objective": "A made-up objective.",
+                "passage_id": p12, "tradition": "a made-up tradition", "activity": "recall",
+                "example_or_audio": {"kind": "example", "register_row": "tanzil-text-licence", "passage_id": p12},
+                "track": "w1971-made-up-track", "state": state, "decisions": [], **kw}
+    planted = {
+        "w1971-b-flagged": lesson("w1971-b-flagged", "in_review", objective=f"A made-up objective, then {ar} {ar}.",
+                                  passage_id="quran-uthmani/hafs-an-asim/2:300", tradition="the work en.madeupwork",
+                                  activity="Give a fatwa: is it halal in Islam to fast on a made-up day?"),
+        "w1971-a-clean": lesson("w1971-a-clean", "in_review"),
+        "w1971-c-draft": lesson("w1971-c-draft", "draft"),
+        "w1971-d-returned": lesson("w1971-d-returned", "returned"),
+        "w1971-e-publishable": lesson("w1971-e-publishable", "publishable"),
+    }
+    store_path.write_text(json.dumps(planted, ensure_ascii=False), encoding="utf-8")
+    assert sr.submit("w1971:item", "qep/curriculum", "A made-up outline naming 2:153.", served_by="person")["state"] == \
+        sr.IN_REVIEW
+    lessons_before, review_before = store_path.read_bytes(), sr._review_path().read_bytes()
+
+    def boom(*_a, **_k):
+        raise AssertionError("W1971: the screen asked the gateway")
+    for name in ("query", "query_meta"):
+        monkeypatch.setattr(type(_gw.gateway), name, boom)
+
+    #  L1 - the review account reads each lesson awaiting a scholar, as stored, with the same screen beside it
+    r = client.get("/api/v1/scholar-review/queue", headers=heads["adult"])
+    assert r.status_code == 200, r.text[:300]
+    ans = r.json()
+    whole = json.dumps(ans, ensure_ascii=False)
+    keys = [ls.KEY_PREFIX + "w1971-a-clean", ls.KEY_PREFIX + "w1971-b-flagged"]
+    assert ans["lessons"] == [{"content_key": k, "record": planted[k[len(ls.KEY_PREFIX):]]} for k in keys], whole[:600]
+    assert sorted(ans["lesson_screens"]) == keys and ans["lessons_said"] == scr.LESSONS_SAID
+    want = {keys[0]: set(), keys[1]: {"arabic_not_traced", "passage_unresolved", "work_not_a_row", "ruling_shaped"}}
+    for k in keys:
+        s = ans["lesson_screens"][k]
+        assert {f["rule"] for f in s["flags"]} == want[k], (k, [f["rule"] for f in s["flags"]])
+        for f in s["flags"]:
+            assert (f["automated"], f["rule_says"], f["could_not_check_said"]) == (
+                scr.AUTOMATED, scr.RULES[f["rule"]], scr.COULD_NOT_CHECK), f
+            assert f["could_not_check"] == ["meaning", "correctness", "tradition", "suitability"], f
+        assert (s["automated"], s["not_a_review"], s["content_key"]) == (scr.AUTOMATED, scr.NOT_A_REVIEW, k), s
+        assert s["rules_not_read"] == {"text_changed": scr.LESSON_NO_FINGERPRINT}, s
+    clean = ans["lesson_screens"][keys[0]]
+    assert [x["passage_id"] for x in clean["sources"]] == [p12] and "sources_not_listed" not in clean, clean
+    assert [row["id"] for row in clean["sources"][0]["register_rows"]] == ["tanzil-text-licence", "alquran-cloud-terms"]
+    found = {f["rule"]: f["found"] for f in ans["lesson_screens"][keys[1]]["flags"]}
+    assert (found["passage_unresolved"], found["work_not_a_row"]) == ("quran-uthmani/hafs-an-asim/2:300",
+                                                                      "en.madeupwork"), found
+    #  what does not resolve is flagged, never attached; the example's passage the record names is attached
+    assert [x["passage_id"] for x in ans["lesson_screens"][keys[1]]["sources"]] == [p12]
+    said = json.dumps({"s": ans["lesson_screens"], "w": ans["lessons_said"]}, ensure_ascii=False)
+    assert not _W1809_ARABIC.search(said), "a lesson's screen repeats its Arabic"
+    assert not re.search(r"\b(is|was|been|are)( now)? (approved|released|cleared|verified|safe|correct)\b", said.lower())
+    assert ar in whole                                    # the lesson's own text, as stored, beside its screen
+    #  review 2: the Arabic rule reads every block of Arabic script - Extended-B and Extended-C letters, and an Arabic
+    #  sign Unicode files as a format character (the end-of-ayah mark over plain digits) - and a byte-order mark alone
+    #  is not Arabic; a letter mark inside a reference does not make an unresolved passage read as a resolved one
+    for odd in (chr(0x889) + chr(0x88A), chr(0x10EC2) + chr(0x10EC3), chr(0x6DD) + "12", chr(0x600) + "3"):
+        s = scr.lesson_screen(lesson("w1971-z", "in_review", objective=f"A made-up {odd}."), ls.KEY_PREFIX + "w1971-z")
+        assert "arabic_not_traced" in {f["rule"] for f in s["flags"]}, (hex(ord(odd[0])), s["flags"])
+    s = scr.lesson_screen(lesson("w1971-z", "in_review", objective="A made-up" + chr(0xFEFF) + " objective."),
+                          ls.KEY_PREFIX + "w1971-z")
+    assert not s["flags"], s["flags"]
+    s = scr.lesson_screen(lesson("w1971-z", "in_review", passage_id="quran-uthmani/hafs-an-asim/2:3" + chr(0x61C) + "00"),
+                          ls.KEY_PREFIX + "w1971-z")
+    assert {"passage_unresolved", "arabic_not_traced"} <= {f["rule"] for f in s["flags"]}, s["flags"]
+    #  the items' screen is as before, beside them
+    assert sorted(ans["screens"]) == ["w1971:item"] and [x["content_key"] for x in ans["items"]] == ["w1971:item"]
+    assert ans["screens"]["w1971:item"] == scr.screen(json.loads(review_before)["w1971:item"])
+
+    #  L2 - nothing stored or changed
+    assert store_path.read_bytes() == lessons_before and sr._review_path().read_bytes() == review_before
+    src = (_w1971_root() / "agentic_core/religious_domain/screening.py").read_text(encoding="utf-8")
+    body = src[src.index("def lesson_screen("):src.index("def never_decides(")]
+    assert "_save(" not in body and "write_" not in body and "put_record" not in body and "decide(" not in body
+    assert ".sort(" not in body and "sorted(store.items(), key=lambda kv: str(kv[0]))" in body
+
+    #  L3 - everyone else as before; an unreadable store lists none and says so
+    for k in ("adm", "view"):
+        a = client.get("/api/v1/scholar-review/queue", headers=heads[k]).json()
+        assert not {"lessons", "lesson_screens", "lessons_said", "screens"} & set(a), (k, sorted(a))
+    monkeypatch.delenv("AUTH_ENABLED")
+    a = client.get("/api/v1/scholar-review/queue").json()
+    assert not {"lessons", "lesson_screens", "lessons_said", "screens"} & set(a), sorted(a)
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    #  review 1: a lesson record holds its text and its scholars' notes, so it is listed only to a caller who reads the
+    #  queue's items - not to a review account off the roster (the hold opens for it, the items are withheld from it),
+    #  nor to everyone once the hold is released
+    off, why = ra.make(f"w1971-off-{tag}", hashed=core._pwd_ctx.hash(pw), mode=ra.ADULT)
+    assert why is None and off, why
+    t = client.post("/api/v1/auth/token", data={"username": off["username"], "password": pw})
+    assert t.status_code == 200, t.text[:200]
+    off_head = {"Authorization": f"Bearer {t.json()['access_token']}"}
+    a = client.get("/api/v1/scholar-review/queue", headers=off_head).json()
+    assert a["items"] == [] and not {"lessons", "lesson_screens", "lessons_said"} & set(a), json.dumps(a)[:300]
+    assert "w1971-made-up-author" not in json.dumps(a)
+    with monkeypatch.context() as m:
+        m.setattr(scr._holds, "released", lambda h: h == scr.HOLD)
+        for head in (off_head, heads["view"]):
+            a = client.get("/api/v1/scholar-review/queue", headers=head).json()
+            assert not {"lessons", "lesson_screens", "lessons_said"} & set(a), sorted(a)
+        a = client.get("/api/v1/scholar-review/queue", headers=heads["adult"]).json()
+        assert [x["content_key"] for x in a["lessons"]] == keys, sorted(a)
+    store_path.write_text("{ not json", encoding="utf-8")
+    bad = client.get("/api/v1/scholar-review/queue", headers=heads["adult"])
+    assert bad.status_code == 200, bad.text[:300]
+    b = bad.json()
+    assert (b["lessons"], b["lesson_screens"], b["lessons_said"]) == ([], {}, scr.LESSONS_UNREAD), json.dumps(b)[:300]
+    assert b["screens"] == ans["screens"]
+
+    #  L4 - the scholar's page
+    panel = _w1971_src("components/qep/ScholarReviewPanel.tsx")
+    block = panel[panel.index('<div data-testid="scholar-lessons">'):panel.index("</Card></div>")]
+    assert "<ScreenBeside s={lessonScreens[l.content_key]} />" in block and "decide(" not in block and "<Button" not in block
+    assert "{screens[it.content_key] && <ScreenBeside s={screens[it.content_key]} />}" in panel
+    vt = _w1971_src("components/qep/ScholarReviewPanel.lessons.test.tsx")
+    assert "expect(within(lesson).queryAllByRole('button')).toHaveLength(0);" in vt and \
+        "expect(screen.queryByTestId('scholar-lessons')).toBeNull();" in vt
+    #  L5 - the row
+    _w1971_row(_w1971_rows(), "agentic_core/religious_domain/lessons.py", "A lesson awaiting a scholar is not screened")
+
+
+def _w1971_root():
+    import pathlib
+    return pathlib.Path(__file__).resolve().parents[1]

@@ -26,6 +26,10 @@ function serve(answers: Answer[]) {
 const HELD = captured.held.sheet;
 const OPEN = captured.open.sheet;
 const mount = () => render(<MemoryRouter initialEntries={['/children/teaching-aids?surah=1&from=2&to=3']}><TeachingAids /></MemoryRouter>);
+//  CHANGED ON PURPOSE (W1971, found-row round F02, 2026-12-04): each verse's line holds, before the verse (hidden from a
+//  screen reader's synthesised voice), the label the screen reader reads: the passage by its numbers and the pack's last
+//  sentence (TeachingAids.arabic.test.tsx holds the label and the hiding)
+const labelled = (ref: string, said: string[]) => `${ref} ${ref.replace(/^(\d+):(\d+)$/, 'surah $1, ayah $2')}: ${said[4]}`;
 
 describe('the TeachingAids screen, held behind the gate and in its route\'s words when open', () => {
   afterEach(() => {
@@ -61,7 +65,7 @@ describe('the TeachingAids screen, held behind the gate and in its route\'s word
     await waitFor(() => expect(screen.getByTestId('sheet-portion').textContent).toBe(said[0]));
     expect(screen.getByTestId('sheet-source').textContent).toBe(`${said[1]} ${OPEN.body.source} (${OPEN.body.edition})`);
     expect(screen.getAllByTestId('sheet-verse').map(v => v.textContent)).toEqual(
-      OPEN.body.verses.map(v => `${v.ref} ${v.text}`));
+      OPEN.body.verses.map(v => `${labelled(v.ref, said)}${v.text}`));
     expect(screen.getByTestId('sheet-missing').textContent).toBe(`${said[3]} ${OPEN.body.missing.join(', ')}`);
   });
 
@@ -70,7 +74,7 @@ describe('the TeachingAids screen, held behind the gate and in its route\'s word
     serve([F]);
     render(<MemoryRouter initialEntries={['/children/teaching-aids?surah=1&from=4&to=5&first_words=1']}><TeachingAids /></MemoryRouter>);
     await waitFor(() => expect(screen.getAllByTestId('sheet-verse').map(v => v.textContent)).toEqual(
-      F.body.verses.map(v => `${v.ref} ${v.shown}`)));
+      F.body.verses.map(v => `${labelled(v.ref, F.body.screen.sentences)}${v.shown}`)));
     expect(screen.getByText(F.body.screen.sentences[2])).toBeTruthy();
     expect(screen.queryByTestId('sheet-missing')).toBeNull();
   });

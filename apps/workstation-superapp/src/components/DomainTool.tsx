@@ -132,6 +132,9 @@ interface DomainToolProps {
   // W1733 (FU-1824, P5.13) - an answer whose text opens with the emergency line: the text is drawn first, and the
   // provenance badge, the tier box and the other notes after it. Every other form keeps its order.
   emergencyFirst?: boolean;
+  //  F02 (W1971; M29's microphone ruling, the row W1775 found) - the browser's voice dictation beside the form's main
+  //  box: off where the form takes religious text (the religion hub's tools), so religious text is never taken by voice
+  dictation?: boolean;
   // W1708 review 1 (FU-2006) - "Refine this output" is offered, or a sentence in its place says it is not: off where the
   // route refuses every refine of the form's answer, as for the Care page's four tools (POST /api/v1/refine sends a Care
   // tool's draft back to its form), so the card never offers an act that always refuses
@@ -209,7 +212,7 @@ export const REFINE_NOT_OFFERED = ('Refine is not offered for this tool\'s answe
   + 'the checks this form applies, and with the refiner\'s tier of review, not this tool\'s. To change it, change what '
   + 'you supply on the form above and run it again.');
 
-const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoint, fields, resultKey, submitLabel = 'Generate', renderExtra, claimable = true, renderFirst, emergencyFirst = false, adultLearners = false, refinable = true }) => {
+const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoint, fields, resultKey, submitLabel = 'Generate', renderExtra, claimable = true, renderFirst, emergencyFirst = false, dictation = true, adultLearners = false, refinable = true }) => {
   //  P3.6 clause (1) — this surface READS the translation; the fallback is the English it hardcoded
   const { t } = useT();
   const navigate = useNavigate();
@@ -492,7 +495,7 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
           <AttachDocument
             hint="your own data — research, reviews, notes (read in-browser, stays with this request)"
             onText={block => setForm(prev => ({ ...prev, [primary]: appendDocBlock(prev[primary], block) }))} />
-          <DictateButton lang={getPrefs().dictationLanguage || getPrefs().language || 'en-US'} onTranscript={text => setForm(prev => ({ ...prev, [primary]: (prev[primary] ? prev[primary] + ' ' : '') + text }))} />
+          {dictation && <DictateButton lang={getPrefs().dictationLanguage || getPrefs().language || 'en-US'} onTranscript={text => setForm(prev => ({ ...prev, [primary]: (prev[primary] ? prev[primary] + ' ' : '') + text }))} />}
         </div>
       )}
 

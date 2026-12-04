@@ -1,19 +1,19 @@
 {
  "about": "W1738 (FU-399 part 112): written by scripts/page_guard_census.py --write, never by hand; the rule is the script's docstring",
  "totals": {
-  "tests_naming_a_page": 537,
-  "of_them_driving_no_route": 109,
-  "seen": 341,
-  "source": 66,
+  "tests_naming_a_page": 541,
+  "of_them_driving_no_route": 110,
+  "seen": 344,
+  "source": 67,
   "unclassified": 130,
   "overridden": 1,
-  "scan_only_seen_claims": 339,
+  "scan_only_seen_claims": 342,
   "held_by_render": 4,
   "pages": 194,
-  "rendered_test_files": 225,
-  "testids_declared": 1924,
-  "testids_exercised": 1209,
-  "testids_not_exercised": 715,
+  "rendered_test_files": 231,
+  "testids_declared": 1931,
+  "testids_exercised": 1217,
+  "testids_not_exercised": 714,
   "testid_templates": 104,
   "testid_templates_exercised": 56
  },
@@ -62,11 +62,11 @@
  ],
  "by_page": {
   "apps/workstation-superapp/src/App.tsx": {
-   "tests": 33,
-   "seen": 17,
+   "tests": 34,
+   "seen": 18,
    "source": 5,
    "unclassified": 11,
-   "driving_a_route": 23,
+   "driving_a_route": 24,
    "rendered_tests": 0,
    "testids": 0,
    "testids_exercised": 0
@@ -77,7 +77,7 @@
    "source": 1,
    "unclassified": 1,
    "driving_a_route": 0,
-   "rendered_tests": 11,
+   "rendered_tests": 13,
    "testids": 0,
    "testids_exercised": 0
   },
@@ -202,22 +202,22 @@
    "testids_exercised": 4
   },
   "apps/workstation-superapp/src/components/DictateButton.tsx": {
-   "tests": 1,
+   "tests": 2,
    "seen": 0,
-   "source": 0,
+   "source": 1,
    "unclassified": 1,
    "driving_a_route": 1,
-   "rendered_tests": 0,
-   "testids": 0,
-   "testids_exercised": 0
+   "rendered_tests": 1,
+   "testids": 2,
+   "testids_exercised": 2
   },
   "apps/workstation-superapp/src/components/DomainTool.tsx": {
-   "tests": 37,
+   "tests": 38,
    "seen": 28,
-   "source": 6,
+   "source": 7,
    "unclassified": 3,
    "driving_a_route": 28,
-   "rendered_tests": 6,
+   "rendered_tests": 7,
    "testids": 23,
    "testids_exercised": 19
   },
@@ -289,14 +289,14 @@
    "driving_a_route": 5,
    "rendered_tests": 1,
    "testids": 11,
-   "testids_exercised": 9
+   "testids_exercised": 10
   },
   "apps/workstation-superapp/src/components/HifzPractice.tsx": {
-   "tests": 13,
-   "seen": 8,
+   "tests": 14,
+   "seen": 9,
    "source": 1,
    "unclassified": 4,
-   "driving_a_route": 11,
+   "driving_a_route": 12,
    "rendered_tests": 4,
    "testids": 33,
    "testids_exercised": 22
@@ -422,11 +422,11 @@
    "testids_exercised": 0
   },
   "apps/workstation-superapp/src/components/QEPStudio.tsx": {
-   "tests": 36,
-   "seen": 19,
+   "tests": 37,
+   "seen": 20,
    "source": 9,
    "unclassified": 8,
-   "driving_a_route": 28,
+   "driving_a_route": 29,
    "rendered_tests": 6,
    "testids": 39,
    "testids_exercised": 22
@@ -852,14 +852,14 @@
    "testids_exercised": 19
   },
   "apps/workstation-superapp/src/components/qep/ArabicLabel.tsx": {
-   "tests": 1,
-   "seen": 1,
+   "tests": 2,
+   "seen": 2,
    "source": 0,
    "unclassified": 0,
-   "driving_a_route": 1,
+   "driving_a_route": 2,
    "rendered_tests": 0,
    "testids": 1,
-   "testids_exercised": 0
+   "testids_exercised": 1
   },
   "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.tsx": {
    "tests": 7,
@@ -1012,14 +1012,14 @@
    "testids_exercised": 7
   },
   "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.tsx": {
-   "tests": 7,
-   "seen": 5,
+   "tests": 8,
+   "seen": 6,
    "source": 1,
    "unclassified": 1,
-   "driving_a_route": 7,
-   "rendered_tests": 3,
-   "testids": 17,
-   "testids_exercised": 13
+   "driving_a_route": 8,
+   "rendered_tests": 4,
+   "testids": 22,
+   "testids_exercised": 18
   },
   "apps/workstation-superapp/src/lib/i18n.tsx": {
    "tests": 2,
@@ -1192,11 +1192,11 @@
    "testids_exercised": 8
   },
   "apps/workstation-superapp/src/pages/Pricing.tsx": {
-   "tests": 0,
-   "seen": 0,
+   "tests": 1,
+   "seen": 1,
    "source": 0,
    "unclassified": 0,
-   "driving_a_route": 0,
+   "driving_a_route": 1,
    "rendered_tests": 1,
    "testids": 31,
    "testids_exercised": 22
@@ -1292,14 +1292,14 @@
    "testids_exercised": 2
   },
   "apps/workstation-superapp/src/pages/children/MemorisationPractice.tsx": {
-   "tests": 0,
-   "seen": 0,
+   "tests": 2,
+   "seen": 2,
    "source": 0,
    "unclassified": 0,
-   "driving_a_route": 0,
-   "rendered_tests": 1,
-   "testids": 4,
-   "testids_exercised": 3
+   "driving_a_route": 2,
+   "rendered_tests": 2,
+   "testids": 5,
+   "testids_exercised": 4
   },
   "apps/workstation-superapp/src/pages/children/OwnPastChallenge.tsx": {
    "tests": 0,
@@ -1342,14 +1342,14 @@
    "testids_exercised": 7
   },
   "apps/workstation-superapp/src/pages/children/TeachingAids.tsx": {
-   "tests": 0,
-   "seen": 0,
+   "tests": 2,
+   "seen": 2,
    "source": 0,
    "unclassified": 0,
-   "driving_a_route": 0,
-   "rendered_tests": 1,
-   "testids": 4,
-   "testids_exercised": 4
+   "driving_a_route": 2,
+   "rendered_tests": 2,
+   "testids": 5,
+   "testids_exercised": 5
   },
   "apps/workstation-superapp/src/pages/coe/KnowledgeHub.tsx": {
    "tests": 7,
@@ -1522,12 +1522,12 @@
    "testids_exercised": 2
   },
   "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx": {
-   "tests": 15,
-   "seen": 11,
-   "source": 0,
+   "tests": 18,
+   "seen": 13,
+   "source": 1,
    "unclassified": 4,
-   "driving_a_route": 11,
-   "rendered_tests": 2,
+   "driving_a_route": 13,
+   "rendered_tests": 4,
    "testids": 13,
    "testids_exercised": 1
   },
@@ -1542,9 +1542,9 @@
    "testids_exercised": 1
   },
   "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.tsx": {
-   "tests": 18,
+   "tests": 19,
    "seen": 12,
-   "source": 0,
+   "source": 1,
    "unclassified": 6,
    "driving_a_route": 17,
    "rendered_tests": 1,
@@ -1622,9 +1622,9 @@
    "testids_exercised": 3
   },
   "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx": {
-   "tests": 79,
+   "tests": 80,
    "seen": 53,
-   "source": 12,
+   "source": 13,
    "unclassified": 14,
    "driving_a_route": 60,
    "rendered_tests": 14,
@@ -1842,9 +1842,9 @@
    "testids_exercised": 3
   },
   "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx": {
-   "tests": 61,
+   "tests": 62,
    "seen": 39,
-   "source": 10,
+   "source": 11,
    "unclassified": 12,
    "driving_a_route": 44,
    "rendered_tests": 9,
@@ -2164,6 +2164,8 @@
     "apps/workstation-superapp/src/pages/domains/EducationHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.arabic.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx",
@@ -2290,10 +2292,13 @@
     "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx"
    ]
@@ -2310,7 +2315,8 @@
     "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
-    "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx"
+    "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx"
    ]
   },
   "test_rel_refine_the_gate_reads_the_rewrite_and_a_withheld_rewrite_is_not_saved": {
@@ -2571,6 +2577,8 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
@@ -3009,6 +3017,8 @@
     "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.arabic.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx",
@@ -3224,6 +3234,7 @@
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ChangeControlAgency.test.tsx"
    ]
   },
@@ -3663,6 +3674,7 @@
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.sections.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.withheld.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx"
@@ -3991,7 +4003,8 @@
     "apps/workstation-superapp/src/components/WhereHelpIs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx",
-    "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx"
+    "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx"
    ]
   },
   "test_w1167_p511_a_subject_that_is_regulated_advice_is_its_row_and_a_route_to_an_authorised_person": {
@@ -4039,7 +4052,8 @@
     "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
-    "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx"
+    "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx"
    ]
   },
   "test_w1170_p511_no_named_act_is_shown_in_a_law_answer_unless_it_resolves_against_a_held_source": {
@@ -4071,7 +4085,8 @@
     "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx",
     "apps/workstation-superapp/src/pages/domains/EducationHub.adult.test.tsx",
     "apps/workstation-superapp/src/pages/domains/EducationHub.numbers.test.tsx",
-    "apps/workstation-superapp/src/pages/domains/EducationHub.test.tsx"
+    "apps/workstation-superapp/src/pages/domains/EducationHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx"
    ]
   },
   "test_w1172_p511_the_platform_says_what_it_is_not_and_the_law_domain_fetches_nothing_on_a_timer": {
@@ -4422,6 +4437,7 @@
     "apps/workstation-superapp/src/pages/developers/Generator.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
     "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.actions.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.board.test.tsx",
@@ -4473,6 +4489,7 @@
     "apps/workstation-superapp/src/pages/domains/EducationHub.adult.test.tsx",
     "apps/workstation-superapp/src/pages/domains/EducationHub.numbers.test.tsx",
     "apps/workstation-superapp/src/pages/domains/EducationHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.nested.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.firststep.test.tsx",
@@ -4545,6 +4562,7 @@
     "apps/workstation-superapp/src/pages/domains/EducationHub.adult.test.tsx",
     "apps/workstation-superapp/src/pages/domains/EducationHub.numbers.test.tsx",
     "apps/workstation-superapp/src/pages/domains/EducationHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.ask.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.draft.test.tsx",
@@ -4613,6 +4631,8 @@
     "apps/workstation-superapp/src/pages/domains/EducationHub.adult.test.tsx",
     "apps/workstation-superapp/src/pages/domains/EducationHub.numbers.test.tsx",
     "apps/workstation-superapp/src/pages/domains/EducationHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.nested.test.tsx",
@@ -4777,6 +4797,7 @@
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.ask.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.draft.test.tsx",
@@ -4869,6 +4890,7 @@
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.test.tsx",
     "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
@@ -4926,6 +4948,7 @@
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.sections.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.withheld.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx",
@@ -4970,7 +4993,8 @@
     "apps/workstation-superapp/src/pages/Deliverables.urgent.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.test.tsx",
-    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx"
    ]
   },
   "test_w1712_no_page_of_another_site_acts_on_the_owners_own_platform_a_read_writes_nothing_and_the_socket_asks": {
@@ -5204,7 +5228,8 @@
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
-    "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx"
+    "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx"
    ]
   },
   "test_w1746_the_privacy_facts_are_measured_and_the_cheap_minimisations_hold": {
@@ -5344,6 +5369,8 @@
     "apps/workstation-superapp/src/pages/domains/EducationHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/EmploymentHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx"
@@ -5597,6 +5624,8 @@
     "apps/workstation-superapp/src/pages/domains/EducationHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/EmploymentHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx"
@@ -5630,6 +5659,17 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/components/qep/PlanFile.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReviewMap.test.tsx"
+   ]
+  },
+  "test_w1785_every_commercial_term_is_the_servers_text_and_the_operating_price_is_an_administrators_only": {
+   "pages": [
+    "apps/workstation-superapp/src/App.tsx",
+    "apps/workstation-superapp/src/pages/Pricing.tsx"
+   ],
+   "drives_route": true,
+   "kind": "seen",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/pages/Pricing.test.tsx"
    ]
   },
   "test_w1795_the_method_learns_only_from_closed_rows_and_says_which_rounds_recorded_nothing_learned": {
@@ -5726,6 +5766,7 @@
    "drives_route": true,
    "kind": "unclassified",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/DictateButton.arabic.test.tsx",
     "apps/workstation-superapp/src/components/HearYourself.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.arabic.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
@@ -5743,6 +5784,8 @@
     "apps/workstation-superapp/src/pages/Settings.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.arabic.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
@@ -5886,7 +5929,10 @@
     "apps/workstation-superapp/src/components/QEPStudio.tsx",
     "apps/workstation-superapp/src/components/qep/ArabicLabel.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.tsx",
+    "apps/workstation-superapp/src/pages/children/MemorisationPractice.tsx",
+    "apps/workstation-superapp/src/pages/children/TeachingAids.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx"
    ],
    "drives_route": true,
@@ -5905,8 +5951,16 @@
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.loop.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
+    "apps/workstation-superapp/src/pages/children/MemorisationPractice.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/children/MemorisationPractice.test.tsx",
+    "apps/workstation-superapp/src/pages/children/TeachingAids.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/children/TeachingAids.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.arabic.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.actions.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.board.test.tsx",
@@ -5951,6 +6005,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/CircleTeaching.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx"
@@ -6041,6 +6096,99 @@
     "apps/workstation-superapp/src/components/StatutePanel.test.tsx"
    ]
   },
+  "test_w1971_a_lesson_awaiting_a_scholar_is_screened_beside_the_queue_and_nothing_is_approved_or_stored": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.tsx"
+   ],
+   "drives_route": true,
+   "kind": "seen",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx"
+   ]
+  },
+  "test_w1971_dictation_never_takes_religious_text_or_arabic_by_voice": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DictateButton.tsx",
+    "apps/workstation-superapp/src/components/DomainTool.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.tsx"
+   ],
+   "drives_route": false,
+   "kind": "source",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/DictateButton.arabic.test.tsx",
+    "apps/workstation-superapp/src/components/DomainTool.education.test.tsx",
+    "apps/workstation-superapp/src/components/DomainTool.failures.test.tsx",
+    "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx",
+    "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
+    "apps/workstation-superapp/src/components/DomainTool.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.actions.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.board.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.chat.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.chief.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.deliverables.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.richtext.test.tsx",
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.ask.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.draft.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.establish.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.floor.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.gates.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.memory.test.tsx",
+    "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.test.tsx"
+   ]
+  },
+  "test_w1971_the_childrens_pages_and_the_religion_hubs_sourced_arabic_are_hidden_from_a_synthesised_voice": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HifzPractice.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.tsx",
+    "apps/workstation-superapp/src/components/qep/ArabicLabel.tsx",
+    "apps/workstation-superapp/src/pages/children/MemorisationPractice.tsx",
+    "apps/workstation-superapp/src/pages/children/TeachingAids.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx"
+   ],
+   "drives_route": true,
+   "kind": "seen",
+   "rendered_tests": [
+    "apps/workstation-superapp/src/components/HifzPractice.arabic.test.tsx",
+    "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
+    "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx",
+    "apps/workstation-superapp/src/components/HifzPractice.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.arabic.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.consent.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
+    "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
+    "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/pages/children/MemorisationPractice.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/children/MemorisationPractice.test.tsx",
+    "apps/workstation-superapp/src/pages/children/TeachingAids.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/children/TeachingAids.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx"
+   ]
+  },
   "test_w423_domainshub_tool_counts_match_what_is_wired": {
    "pages": [
     "apps/workstation-superapp/src/pages/domains/DomainsHub.tsx"
@@ -6096,6 +6244,8 @@
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx"
    ]
@@ -6116,7 +6266,8 @@
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.test.tsx",
-    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx"
    ]
   },
   "test_w458_disabled_is_not_failed_and_status_follows_success": {
@@ -6501,6 +6652,8 @@
     "apps/workstation-superapp/src/pages/domains/CareHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx",
     "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx"
    ]
@@ -6623,6 +6776,7 @@
     "apps/workstation-superapp/src/pages/MyWork.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/MyWork.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.ask.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.draft.test.tsx",
@@ -6972,6 +7126,7 @@
     "apps/workstation-superapp/src/pages/developers/DigitalReactor.test.tsx",
     "apps/workstation-superapp/src/pages/developers/Incubator.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/CapitalDashboard.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
     "apps/workstation-superapp/src/pages/evolution/SovereignEvolution.test.tsx",
@@ -7036,6 +7191,8 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx"
    ]
@@ -7100,6 +7257,8 @@
    "drives_route": false,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
@@ -7205,7 +7364,8 @@
     "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
-    "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx"
+    "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx"
    ]
   },
   "test_w506_fu265_every_atp_reader_carries_the_qualifier_and_no_reader_claims_it_is_live": {
@@ -7381,7 +7541,8 @@
     "apps/workstation-superapp/src/pages/MyWork.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/MyWork.test.tsx",
     "apps/workstation-superapp/src/pages/developers/Factory.test.tsx",
-    "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx"
+    "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx"
    ]
   },
   "test_w534_the_preflight_stops_reading_comparisons_as_keys_and_qms_discloses_its_store": {
@@ -7560,6 +7721,8 @@
     "apps/workstation-superapp/src/pages/Deliverables.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.urgent.test.tsx",
     "apps/workstation-superapp/src/pages/cognitive/Introspection.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
@@ -7747,6 +7910,8 @@
     "apps/workstation-superapp/src/pages/domains/EducationHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/EmploymentHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/LawHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx"
@@ -7796,6 +7961,7 @@
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.ask.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.draft.test.tsx",
@@ -7835,7 +8001,8 @@
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/components/LearnTeachModule.test.tsx",
-    "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx"
+    "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx"
    ]
   },
   "test_w597_p31_develop_produces_a_checkable_artefact_and_can_fail_on_it": {
@@ -8219,6 +8386,7 @@
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.actions.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.board.test.tsx",
@@ -8294,6 +8462,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.ask.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.draft.test.tsx",
@@ -8413,6 +8582,7 @@
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.arabic.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/organism/HeartbeatMonitor.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.nested.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.test.tsx"
@@ -8469,7 +8639,8 @@
     "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
-    "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx"
+    "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx"
    ]
   },
   "test_w646_a_label_states_the_entitys_status_and_synthesis_says_only_what_the_person_instructed": {
@@ -8630,6 +8801,7 @@
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.ask.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.draft.test.tsx",
@@ -8757,7 +8929,8 @@
     "apps/workstation-superapp/src/pages/OperationalExcellence.notfinished.test.tsx",
     "apps/workstation-superapp/src/pages/OperationalExcellence.test.tsx",
     "apps/workstation-superapp/src/pages/TransformationDashboard.test.tsx",
-    "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx"
+    "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx"
    ]
   },
   "test_w667_a_typed_threat_is_recorded_as_typed_and_a_lever_nothing_can_act_on_is_not_implemented": {
@@ -8787,6 +8960,7 @@
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.withheld.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx",
@@ -8868,6 +9042,8 @@
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.arabic.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.test.tsx",
@@ -8998,7 +9174,8 @@
     "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
-    "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx"
+    "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx"
    ]
   },
   "test_w690_the_review_records_are_on_the_governance_page_and_every_sentence_is_the_servers": {
@@ -9192,6 +9369,8 @@
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.arabic.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx"
    ]
@@ -9268,7 +9447,8 @@
     "apps/workstation-superapp/src/pages/AIToolsCatalogue.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
-    "apps/workstation-superapp/src/pages/domains/DomainsHub.test.tsx"
+    "apps/workstation-superapp/src/pages/domains/DomainsHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx"
    ]
   },
   "test_w739_the_scholar_sees_and_decides_the_childrens_tools_as_one_pack": {
@@ -9282,6 +9462,7 @@
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.sections.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.withheld.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx"
@@ -9599,6 +9780,7 @@
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.ask.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.draft.test.tsx",
@@ -9616,6 +9798,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx"
@@ -9737,6 +9920,7 @@
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.ask.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.draft.test.tsx",
@@ -9821,7 +10005,8 @@
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
     "apps/workstation-superapp/src/pages/domains/EducationHub.adult.test.tsx",
     "apps/workstation-superapp/src/pages/domains/EducationHub.numbers.test.tsx",
-    "apps/workstation-superapp/src/pages/domains/EducationHub.test.tsx"
+    "apps/workstation-superapp/src/pages/domains/EducationHub.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx"
    ]
   },
   "test_w818_a_development_action_is_said_to_be_given_not_acted_on": {
@@ -9993,7 +10178,8 @@
     "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
-    "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx"
+    "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx"
    ]
   },
   "test_w843_the_held_out_set_measures_injection_no_source_malformed_output_and_unsupported_claims": {
@@ -10396,7 +10582,8 @@
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
-    "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx"
+    "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx"
    ]
   },
   "test_w926_fu399_the_board_page_is_guarded_by_a_render_and_a_refused_read_is_never_drawn_as_a_standing": {
@@ -10762,6 +10949,7 @@
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/ResourceFabric.test.tsx"
    ]
   },
@@ -10844,7 +11032,8 @@
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.test.tsx",
-    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx"
    ]
   },
   "test_w977_p522_the_final_audits_workflow_is_handed_the_census_and_joined_into_one_record": {
@@ -11685,10 +11874,15 @@
   "arabic-label": {
    "pages": [
     "apps/workstation-superapp/src/components/HearYourself.tsx",
-    "apps/workstation-superapp/src/components/qep/ArabicLabel.tsx"
+    "apps/workstation-superapp/src/components/qep/ArabicLabel.tsx",
+    "apps/workstation-superapp/src/pages/children/MemorisationPractice.tsx",
+    "apps/workstation-superapp/src/pages/children/TeachingAids.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/MemorisationPractice.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/children/TeachingAids.arabic.test.tsx"
+   ]
   },
   "archive-search-citation-basis": {
    "pages": [
@@ -14003,11 +14197,13 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/children/CircleTotal.test.tsx",
+    "apps/workstation-superapp/src/pages/children/MemorisationPractice.arabic.test.tsx",
     "apps/workstation-superapp/src/pages/children/MemorisationPractice.test.tsx",
     "apps/workstation-superapp/src/pages/children/OwnPastChallenge.test.tsx",
     "apps/workstation-superapp/src/pages/children/PrivateReflection.test.tsx",
     "apps/workstation-superapp/src/pages/children/SelfCheckIn.test.tsx",
     "apps/workstation-superapp/src/pages/children/TajwidCompanion.test.tsx",
+    "apps/workstation-superapp/src/pages/children/TeachingAids.arabic.test.tsx",
     "apps/workstation-superapp/src/pages/children/TeachingAids.test.tsx"
    ]
   },
@@ -15702,6 +15898,24 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "dictate-not-for-arabic": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DictateButton.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DictateButton.arabic.test.tsx"
+   ]
+  },
+  "dictate-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DictateButton.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DictateButton.arabic.test.tsx"
+   ]
   },
   "directive-defaulted": {
    "pages": [
@@ -20574,6 +20788,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/pages/children/MemorisationPractice.arabic.test.tsx",
     "apps/workstation-superapp/src/pages/children/MemorisationPractice.test.tsx"
    ]
   },
@@ -25074,6 +25289,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx"
@@ -25085,6 +25301,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx"
    ]
   },
@@ -25104,12 +25321,22 @@
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx"
    ]
   },
+  "scholar-item-rule-not-read": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx"
+   ]
+  },
   "scholar-item-screen": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.tsx"
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx"
    ]
   },
@@ -25126,7 +25353,44 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx"
+   ]
+  },
+  "scholar-lesson": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx"
+   ]
+  },
+  "scholar-lesson-key": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx"
+   ]
+  },
+  "scholar-lessons": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx"
+   ]
+  },
+  "scholar-lessons-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx"
    ]
   },
   "scholar-queue-basis": {
@@ -25396,6 +25660,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/pages/children/TeachingAids.arabic.test.tsx",
     "apps/workstation-superapp/src/pages/children/TeachingAids.test.tsx"
    ]
   },

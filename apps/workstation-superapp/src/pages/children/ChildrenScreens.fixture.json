@@ -62,7 +62,8 @@
       "Nothing here listens to you or marks you.",
       "Show the next word",
       "Show the whole verse",
-      "This verse is shown as it was fetched from:"
+      "This verse is shown as it was fetched from:",
+      "The Arabic shown here is the verse as fetched from the named edition. A screen reader's synthesised voice does not read it out, and no recitation is offered on this screen."
      ],
      "run_by": "a parent or teacher, on their own screen, sitting with the child. The adult chooses the verse; the child does not sign in and is not named",
      "steps": [
@@ -104,7 +105,8 @@
       "Nothing here listens to you or marks you.",
       "Show the next word",
       "Show the whole verse",
-      "This verse is shown as it was fetched from:"
+      "This verse is shown as it was fetched from:",
+      "The Arabic shown here is the verse as fetched from the named edition. A screen reader's synthesised voice does not read it out, and no recitation is offered on this screen."
      ],
      "run_by": "a parent or teacher, on their own screen, sitting with the child. The adult chooses the verse; the child does not sign in and is not named",
      "steps": [
@@ -148,7 +150,8 @@
       "Nothing here listens to you or marks you.",
       "Show the next word",
       "Show the whole verse",
-      "This verse is shown as it was fetched from:"
+      "This verse is shown as it was fetched from:",
+      "The Arabic shown here is the verse as fetched from the named edition. A screen reader's synthesised voice does not read it out, and no recitation is offered on this screen."
      ],
      "run_by": "a parent or teacher, on their own screen, sitting with the child. The adult chooses the verse; the child does not sign in and is not named",
      "steps": [
@@ -284,13 +287,15 @@
       "Portion: surah {surah}, verses {from_ayah} to {to_ayah}.",
       "Each verse is shown as it was fetched from:",
       "Say the rest of each verse from memory.",
-      "Not available, so not shown:"
+      "Not available, so not shown:",
+      "The Arabic on this sheet is each verse as fetched from the named edition. A screen reader's synthesised voice does not read it out, and no recitation is offered on this sheet."
      ],
      "sentences": [
       "Portion: surah 1, verses 2 to 3.",
       "Each verse is shown as it was fetched from:",
       "Say the rest of each verse from memory.",
-      "Not available, so not shown:"
+      "Not available, so not shown:",
+      "The Arabic on this sheet is each verse as fetched from the named edition. A screen reader's synthesised voice does not read it out, and no recitation is offered on this sheet."
      ],
      "run_by": "a teacher, or a parent teaching, signed in on their own account and preparing a lesson",
      "steps": [
@@ -341,13 +346,15 @@
       "Portion: surah {surah}, verses {from_ayah} to {to_ayah}.",
       "Each verse is shown as it was fetched from:",
       "Say the rest of each verse from memory.",
-      "Not available, so not shown:"
+      "Not available, so not shown:",
+      "The Arabic on this sheet is each verse as fetched from the named edition. A screen reader's synthesised voice does not read it out, and no recitation is offered on this sheet."
      ],
      "sentences": [
       "Portion: surah 1, verses 4 to 5.",
       "Each verse is shown as it was fetched from:",
       "Say the rest of each verse from memory.",
-      "Not available, so not shown:"
+      "Not available, so not shown:",
+      "The Arabic on this sheet is each verse as fetched from the named edition. A screen reader's synthesised voice does not read it out, and no recitation is offered on this sheet."
      ],
      "run_by": "a teacher, or a parent teaching, signed in on their own account and preparing a lesson",
      "steps": [

@@ -13,9 +13,12 @@ export const RECITATION_POINTER = 'to hear it, a human reciter\'s recitation pla
   + 'shown with a verse opened for review under the Hifz heading or practised under "Hidden verse"';
 
 //  "2:255" -> "surah 2, ayah 255"; "2" -> "surah 2"; anything else is said as the reference it is
+//  F02 (W1971): the religion hub's tafsir says its reference "Surah 2:255" or "Surah 2:255-257" (an en dash or a hyphen),
+//  read as "surah 2, ayah 255" and "surah 2, ayahs 255 to 257"
 export function passageWords(ref: string): string {
-  const m = /^\s*(\d{1,3})(?::(\d{1,3}))?\s*$/.exec(String(ref ?? ''));
+  const m = /^\s*(?:surah\s+)?(\d{1,3})(?::(\d{1,3})(?:\s*[-\u2013]\s*(\d{1,3}))?)?\s*$/i.exec(String(ref ?? ''));
   if (!m) return String(ref ?? '');
+  if (m[3]) return `surah ${m[1]}, ayahs ${m[2]} to ${m[3]}`;
   return m[2] ? `surah ${m[1]}, ayah ${m[2]}` : `surah ${m[1]}`;
 }
 

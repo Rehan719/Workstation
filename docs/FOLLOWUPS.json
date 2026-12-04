@@ -33800,8 +33800,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1971",
       "note": "",
       "slot_source": "the Quran platform's item (P5.17): found while building its restart round R6 and later item e in merged round M29",
       "tier": 3,
@@ -33810,7 +33810,11 @@
         "file": "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx",
         "by": "W1775",
         "on": "2026-11-30"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The religion hub's domain tools offer the browser's voice dictation on the page that holds the Quran studio, and nothing there says where the browser sends the voice\". Built in W1971 (found-row round F02, 2026-12-04), under M29's microphone ruling (dictation never takes religious text or Arabic by voice), the ACCEPT's second way: the button is left out of the religion hub's tools. components/DomainTool.tsx gains `dictation` (on by default, every other form unchanged) and pages/domains/ReligionHub.tsx sets it off on all four of its tools, so the page that holds the Quran studio draws no dictation button. Beyond the row: components/DictateButton.tsx never enters a transcript holding Arabic script (read as the voice reads it: folded with NFKC, invisible and bidi characters left out, by lib/arabicVoice.ts's ranges, the backend's VOICE_ARABIC_RANGES) and says so, and does not listen while the dictation language is Arabic or another language written in Arabic script (review 2: Urdu is offered). The sentence on where the browser sends the voice (the ACCEPT's first way) was not added: the button is not on the hub. Rendered tests: ReligionHub.dictation.test.tsx (the hub, a stand-in recogniser, no button on any tool; the same form outside the hub draws it) and DictateButton.arabic.test.tsx. Held by test_w1971_dictation_never_takes_religious_text_or_arabic_by_voice.",
+      "closed_on": "2026-12-04"
     },
     {
       "id": "FU-2128",
@@ -34304,8 +34308,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1971",
       "note": "",
       "slot_source": "the Quran platform's item (P5.17 clause 6): found while building it in merged round M40",
       "tier": 3,
@@ -34314,7 +34318,11 @@
         "file": "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx",
         "by": "W1809",
         "on": "2026-11-30"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"The children's memorisation practice and teaching aids, and the Religion hub's research results, show sourced Arabic that a screen reader's synthesised voice reads, with no pointer to the human recitation\". Built in W1971 (found-row round F02, 2026-12-04): each node of sourced Arabic on the three pages is aria-hidden with a label just before it naming the passage by its numbers, nothing transliterated. The religion hub's tafsir result points to the human recitation by the control's own words and says it is in the Quran studio on the hub's QEP Flagship tab (components/qep/ArabicLabel.tsx; passageWords now reads the tafsir's \"Surah s:a\" and its ranges). A children's page has no recitation control, so its label's words are the pack's: one new wording line for memorisation practice and one for teaching aids (religious_domain/approval_pack.py), saying no recitation is offered there, served on each route's screen and drawn before the verse; the pack's fingerprint moves, so no earlier approval covers the new words, which wait for the scholar's and the safeguarding review's sign-off with the pack, and the children's gate stays held (423). W1826's census (test_w1826) is widened to the three pages. Rendered tests: ReligionHub.arabic, MemorisationPractice.arabic and TeachingAids.arabic .test.tsx. Held by test_w1971_the_childrens_pages_and_the_religion_hubs_sourced_arabic_are_hidden_from_a_synthesised_voice.",
+      "closed_on": "2026-12-04"
     },
     {
       "id": "FU-2151",
@@ -34329,8 +34337,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.20",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W1971",
       "note": "",
       "slot_source": "P5.20 clause 8: found while building it in merged round M40",
       "tier": 3,
@@ -34339,7 +34347,11 @@
         "file": "agentic_core/religious_domain/screening.py",
         "by": "W1809",
         "on": "2026-11-30"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Its title: \"A lesson awaiting a scholar is not screened: the automated screen reads the review store's items, and the lesson records wait in their own store\". Built in W1971 (found-row round F02, 2026-12-04): religious_domain/screening.py lists each lesson record awaiting a scholar (lessons.py's store, state in_review) beside the scholar review queue's items, as the store keeps it and by lesson id, with the same screen beside it (screen()'s rules and words over the record's own fields, its passage id as its reference) under the same hold and only to a caller who reads the queue's items (review 1: a lesson record holds its text and its scholars' notes); the rule on a text changed since it was queued is said as not read for a record that carries no queued fingerprint. The screen flags and attaches sources only: it never approves, edits, orders or stores anything, and asks no model; an unreadable lesson store lists none and says so; a source named twice is now counted once. components/qep/ScholarReviewPanel.tsx draws the lessons and their screens under \"Lessons awaiting a scholar\", with no decision of its own (a lesson is still decided only by a scholar rostered for its track). Held by test_w1971_a_lesson_awaiting_a_scholar_is_screened_beside_the_queue_and_nothing_is_approved_or_stored (a planted lesson).",
+      "closed_on": "2026-12-04"
     },
     {
       "id": "FU-2152",
@@ -34767,6 +34779,31 @@
         "round": "M46",
         "file": "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx",
         "by": "W1784",
+        "on": "2026-12-04"
+      }
+    },
+    {
+      "id": "FU-2170",
+      "title": "The companion's voice input (the avatar's microphone, drawn on every page, the religion hub and the Quran platform's pages included) takes Arabic by voice",
+      "why": "Found in review 1 of W1971 (found-row round F02, 2026-12-04). hooks/useAvatarSession.ts's startRecording, drawn by components/avatar/AvatarWidget.tsx in the Shell's footer on every page, starts the browser's speech recognition in the dictation language (Arabic among the choices) or, where there is none, records the voice and posts it to /api/v1/avatar/transcribe; the words heard are sent to the companion as they are. W1971 made the dictation button refuse Arabic and left it off the religion hub's tools (M29's microphone ruling: dictation never takes religious text or Arabic by voice), but the companion's own voice input was left as it was: it takes Arabic by voice on the pages that hold the Quran studio, through a speech service the platform cannot say is on the device (the Owner's question 40, as recommended: voice and the companion on the Quran pages only where an on-device speech engine serves, never Arabic, never listening to recitation). The cockpit's chat (pages/enterprise/VSBCockpit.tsx) has a recogniser of its own too, set to British English. ACCEPT: the companion's voice input does not listen while the dictation language is Arabic, never sends a transcript holding Arabic script (read as the dictation button reads it) and never posts a recording to be transcribed then; and on the religion hub and the Quran platform's pages it draws no microphone unless an on-device engine serves; held by a rendered test of the widget and the hook.",
+      "source": "W1971 (found-row round F02), review 1, found while reviewing",
+      "found": "2026-12-04",
+      "files": [
+        "apps/workstation-superapp/src/hooks/useAvatarSession.ts",
+        "apps/workstation-superapp/src/components/avatar/AvatarWidget.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Quran platform's item (P5.17): M29's microphone ruling, found in review 1 of found-row round F02 (W1971)",
+      "tier": 3,
+      "batched_into": {
+        "round": "F03",
+        "file": "apps/workstation-superapp/src/hooks/useAvatarSession.ts",
+        "by": "W1971",
         "on": "2026-12-04"
       }
     }

@@ -22,6 +22,15 @@ scholar (state in_review), a record made when the queue is read and never stored
   - Its words: AUTOMATED, NOT_A_REVIEW and COULD_NOT_CHECK, the same on every screen.
 No flag clears anything: an item with no flag was not found sound, only not caught by these rules.
 
+A LESSON AWAITING A SCHOLAR (F02, W1971; the row W1809 found). A lesson record (religious_domain/lessons.py, keys
+beginning qep-lesson:) is decided through the same /decide route but waits in its own store. Each one put to the
+scholars rostered for its track (state in_review) is listed beside the queue's items, as the store keeps it, with the
+same screen beside it: the same rules and the same words, read over the record's own fields (its passage id as its
+reference). A lesson record carries no fingerprint recorded when it was put to a scholar, so the changed-text rule is
+said as not read for it (LESSON_NO_FINGERPRINT): each decision binds the record's version and its hash. The lessons are
+listed by their id, as the store keeps them; the screen does not order them. Under the same hold as the items, and
+only to a caller who reads the items (review 1: a lesson record holds its text and its scholars' notes).
+
 THE ORDER (ORDER_RULE). Items awaiting a scholar come first, those with a flag before those with none, each oldest
 first; items already decided follow, newest first, as the queue listed them before. A stated rule over the flags and
 the day queued: never a judgment of an item's worth, and never a ranking of a scholar.
@@ -42,6 +51,7 @@ gateway, a model or the network.
 """
 from __future__ import annotations
 
+import json
 import re
 import unicodedata
 from typing import Any, Dict, List, Optional
@@ -62,6 +72,15 @@ NOT_A_REVIEW = ("This screen is automated by Workstation's rules. It is not a sc
 ORDER_RULE = ("Items awaiting a scholar come first: those with an automated flag before those with none, each oldest "
               "first; items already decided follow, newest first. The order is a stated rule over the flags and the "
               "day each item was queued, not a judgment of any item.")
+#  F02 (W1971) - the lessons awaiting a scholar, beside the queue
+LESSONS_SAID = ("Lesson records put to the scholars rostered for their track wait in their own store, not in the review "
+                "store; each one awaiting a scholar is listed here, as the store keeps it, with the same automated screen "
+                "beside it. They are listed by lesson id: the screen does not order them. A lesson is decided only by a "
+                "scholar on the roster rostered for its track.")
+LESSON_NO_FINGERPRINT = ("A lesson record carries no fingerprint recorded when it was put to a scholar, so the rule on a "
+                         "text changed since it was queued is not read for it: each decision binds the record's version "
+                         "and its hash.")
+LESSONS_UNREAD = "The lesson store could not be read, so no lesson awaiting a scholar is listed here."
 NEVER_DECIDES = ("A review account the Owner's command made never approves or returns religious content, on the "
                  "roster or not: it sees what is held, and only a scholar on the roster decides. Nothing was recorded.")
 
@@ -120,7 +139,7 @@ def screen(rec: Dict[str, Any]) -> Dict[str, Any]:
     nothing, calls no model and fetches nothing."""
     from agentic_core.api.scholar_review import body_hash
     from agentic_core.religious_domain import passages as _passages
-    from agentic_core.religious_domain.composed_text import ARABIC_SCRIPT_RE, _ARABIC_RUN_RE, faith_ruling_refusal
+    from agentic_core.religious_domain.composed_text import VOICE_ARABIC_RE, _VOICE_RUN_RE, faith_ruling_refusal
     t = _tables()
     body = rec.get("body") if isinstance(rec.get("body"), str) else ""
     reference = str(rec.get("reference") or "")
@@ -132,12 +151,15 @@ def screen(rec: Dict[str, Any]) -> Dict[str, Any]:
     folded = "".join(c for c in folded if unicodedata.category(c) != "Cf")
     sources: List[Dict[str, Any]] = []
     flags: List[Dict[str, Any]] = []
-    named = 0
+    named: List[Dict[str, Any]] = []
 
     def attach(src: Dict[str, Any]) -> None:
-        nonlocal named
-        named += 1
-        if len(sources) < _SOURCES_MOST and src not in sources:
+        #  F02 (W1971): a source named twice (a lesson's passage and its example the same verse) is one source; it was
+        #  counted again as a source "named, not listed"
+        if src in named:
+            return
+        named.append(src)
+        if len(sources) < _SOURCES_MOST:
             sources.append(src)
 
     #  passage ids the item names (edition/riwayah/surah:ayah)
@@ -184,7 +206,13 @@ def screen(rec: Dict[str, Any]) -> Dict[str, Any]:
         attach({"kind": "edition", "edition": ed, "register_rows": _rows(t["rows"][ed]),
                 "basis": "an edition this item names, with the register rows its text comes from"})
 
-    runs = len(_ARABIC_RUN_RE.findall(folded)) if ARABIC_SCRIPT_RE.search(folded) else 0
+    #  F02 review 2: the Arabic rule reads every block of Arabic script (composed_text's voice ranges: Extended-B and the
+    #  astral blocks too), and the format characters inside those ranges (the end-of-ayah marks, the number signs,
+    #  Extended-B's marks above, the letter mark), which the other rules leave out, are Arabic for it; the byte-order mark
+    #  is not
+    arabic = "".join(c for c in unicodedata.normalize("NFKC", text)
+                     if unicodedata.category(c) != "Cf" or (c != "\ufeff" and VOICE_ARABIC_RE.match(c)))
+    runs = len(_VOICE_RUN_RE.findall(arabic)) if VOICE_ARABIC_RE.search(arabic) else 0
     if runs:
         flags.append(_flag("arabic_not_traced", f"{runs} run(s) of Arabic script"))
     if unresolved:
@@ -204,8 +232,8 @@ def screen(rec: Dict[str, Any]) -> Dict[str, Any]:
         flags.append(_flag("text_changed", "the recorded fingerprint and the text's own differ"))
     out = {"content_key": rec.get("content_key"), "sources": sources, "flags": flags, "automated": AUTOMATED,
            "not_a_review": NOT_A_REVIEW, "could_not_check": list(NOT_CHECKED), "could_not_check_said": COULD_NOT_CHECK}
-    if named > len(sources):
-        out["sources_not_listed"] = named - len(sources)
+    if len(named) > len(sources):
+        out["sources_not_listed"] = len(named) - len(sources)
     if len(reference + "\n" + body) > _SCAN_MOST:
         out["read_up_to"] = f"the rules read the item's first {_SCAN_MOST} characters and no further"
     return out
@@ -253,7 +281,50 @@ def queue_answer(out: Dict[str, Any], recs: Dict[str, Any], user) -> Dict[str, A
     return {**out, "items": ordered(recs, screens), "screens": screens,
             "screening": {"automated": AUTOMATED, "not_a_review": NOT_A_REVIEW, "order_rule": ORDER_RULE,
                           "rules": dict(RULES), "could_not_check": list(NOT_CHECKED),
-                          "could_not_check_said": COULD_NOT_CHECK, "held_text": _holds.HELD_TEXT}}
+                          "could_not_check_said": COULD_NOT_CHECK, "held_text": _holds.HELD_TEXT},
+            **(lessons_beside() if _reads_items(user) else {})}
+
+
+def _reads_items(user) -> bool:
+    """F02 review 1 - the lessons are listed only to a caller who reads the queue's items (scholar_review._reader: the
+    administrator, a scholar on the roster, or everyone with sign-in off). A lesson record holds its text and its
+    scholars' notes, which no one else reads: a review account off the roster, and everyone once the hold is released,
+    read the items' screen as before and no lesson. A reader not read lists none."""
+    try:
+        from agentic_core.api.scholar_review import _reader
+        return bool(_reader(user))
+    except Exception:                       # noqa: BLE001 - a reader not read lists no lesson
+        return False
+
+
+def lesson_screen(rec: Dict[str, Any], key: str) -> Dict[str, Any]:
+    """F02 (W1971) - the screen of one lesson record awaiting a scholar: screen() over the record's own fields (its
+    passage id as its reference, every other field but its state and decisions as its text), the same rules and words.
+    Reads the record; writes nothing."""
+    from agentic_core.api.scholar_review import body_hash
+    body = "\n".join(f"{k}: {v if isinstance(v, str) else json.dumps(v, ensure_ascii=False, sort_keys=True)}"
+                     for k, v in sorted(rec.items(), key=lambda kv: str(kv[0]))
+                     if k not in ("state", "decisions", "passage_id"))
+    passage = rec.get("passage_id") if isinstance(rec.get("passage_id"), str) else ""
+    out = screen({"content_key": key, "surface": "lesson", "reference": passage, "body": body,
+                  "body_hash": body_hash(body)})
+    out["rules_not_read"] = {"text_changed": LESSON_NO_FINGERPRINT}
+    return out
+
+
+def lessons_beside() -> Dict[str, Any]:
+    """F02 (W1971) - the lesson records awaiting a scholar (state in_review), each as the store keeps it with its key,
+    and the screen of each by its key; listed by lesson id. A store not read lists none and says so."""
+    from agentic_core.api.scholar_review import IN_REVIEW
+    from agentic_core.religious_domain import lessons as _lessons
+    try:
+        store = _lessons._load()
+    except Exception:                       # noqa: BLE001 - a store not read lists nothing, and says so
+        return {"lessons": [], "lesson_screens": {}, "lessons_said": LESSONS_UNREAD}
+    waiting = [(_lessons.KEY_PREFIX + str(k), r) for k, r in sorted(store.items(), key=lambda kv: str(kv[0]))
+               if isinstance(r, dict) and r.get("state") == IN_REVIEW]
+    return {"lessons": [{"content_key": key, "record": dict(r)} for key, r in waiting],
+            "lesson_screens": {key: lesson_screen(r, key) for key, r in waiting}, "lessons_said": LESSONS_SAID}
 
 
 def never_decides(user) -> Optional[str]:

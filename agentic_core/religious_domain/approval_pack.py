@@ -88,7 +88,13 @@ CHILDREN_TOOLS: List[Dict[str, Any]] = [
                  "Nothing here listens to you or marks you.",
                  "Show the next word",
                  "Show the whole verse",
-                 "This verse is shown as it was fetched from:"],
+                 "This verse is shown as it was fetched from:",
+                 #  F02 (W1971; the row W1809 found) - read by a screen reader before the verse, which is hidden from its
+                 #  synthesised voice; the screen puts the passage's numbers before it. New words for the scholar and the
+                 #  safeguarding review to sign off with the pack: the pack's fingerprint moves, so no earlier approval
+                 #  covers it, and the gate stays held (423) until the pack is approved and released again
+                 ("The Arabic shown here is the verse as fetched from the named edition. A screen reader's synthesised "
+                  "voice does not read it out, and no recitation is offered on this screen.")],
      "arabic_from": ("the verse as fetched from alquran.cloud, edition quran-uthmani, with the edition and its "
                      "provenance named beside it. Nothing is generated, and a verse that cannot be fetched is not "
                      "shown."),
@@ -147,7 +153,10 @@ CHILDREN_TOOLS: List[Dict[str, Any]] = [
      "wording": ["Portion: surah {surah}, verses {from_ayah} to {to_ayah}.",
                  "Each verse is shown as it was fetched from:",
                  "Say the rest of each verse from memory.",
-                 "Not available, so not shown:"],
+                 "Not available, so not shown:",
+                 #  F02 (W1971) - read by a screen reader before each verse, hidden from its synthesised voice (as above)
+                 ("The Arabic on this sheet is each verse as fetched from the named edition. A screen reader's synthesised "
+                  "voice does not read it out, and no recitation is offered on this sheet.")],
      "arabic_from": ("each verse as fetched from alquran.cloud, edition quran-uthmani, with the edition named on "
                      "the sheet. Nothing is generated, and a verse that cannot be fetched is named as missing and "
                      "not shown."),

@@ -14,6 +14,7 @@ import { DomainTool } from '../../components/DomainTool';
 import { toolsFor } from '../../lib/toolRegistry';
 import { useTab } from '../../lib/useTab';   // W1027 - the tab is in the address
 import { errorMessage } from '../../lib/api';   // W1027 - a failed read said as what it was
+import { ArabicLabel, passageWords } from '../../components/qep/ArabicLabel';   // F02 (W1971) - the Arabic kept from a synthesised voice
 
 interface Madhab { id: string; name: string; region: string; founder: string }
 
@@ -40,6 +41,12 @@ const MODEL_ANSWER_RULE = 'When a model serves instead, everything it composes i
 const TAFSIR_FLOOR_RULE = 'When only the deterministic floor is serving, no study notes are written: the notes, a translation and a transliteration are withheld, and the result names them.';
 
 const RELIGION_TABS = ['wisdom', 'dialogue', 'tafsir', 'halal', 'hadith', 'qep'] as const;
+
+//  F02 (W1971; the rows W1775 and W1809 found) - THIS HUB TAKES RELIGIOUS TEXT, SO NOTHING HERE TAKES IT BY VOICE: its four
+//  tools draw no dictation button (M29's microphone ruling; DomainTool's `dictation`). And the sourced Arabic a research
+//  tool shows is aria-hidden, labelled just before with its passage and where a human recitation is: the Quran studio
+//  on this hub's QEP Flagship tab, which draws "Listen to a reference recitation" under the headings the label names.
+const HUB_RECITATION_WHERE = " (both in the Quran Education Platform, on this hub's QEP Flagship tab)";
 
 export const ReligionHub: React.FC = () => {
   const T = toolsFor('/religion');   // W470 — the one tool registry the front doors count from
@@ -176,6 +183,7 @@ export const ReligionHub: React.FC = () => {
                         WITHHELD rather than framed: the run says so on its face. {MODEL_ANSWER_RULE}</>}
                       endpoint="/api/v1/religion/fatwa-research"
                       resultKey="research"
+                      dictation={false}
                       submitLabel="Research question"
                       renderExtra={(r: any) => (
                         <div className="space-y-2" data-testid="fiqh-extra">
@@ -209,13 +217,17 @@ export const ReligionHub: React.FC = () => {
                         not drawn from them, and never a substitute for a teacher. {TAFSIR_FLOOR_RULE} {MODEL_ANSWER_RULE}</>}
                       endpoint="/api/v1/religion/quran-tafsir"
                       resultKey="tafsir"
+                      dictation={false}
                       submitLabel="Generate tafsir"
                       renderExtra={(r: any) => (
                         <div className="space-y-2" data-testid="tafsir-extra">
                           {/* W456 (P1.8, §11 rules 2/4/5) — the sourced Arabic, its source, the reference, the range cap and the floor note reach the screen */}
                           <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">{r.reference}</p>
                           {r.arabic_text ? (
-                            <p dir="rtl" lang="ar" className="text-xl leading-loose text-white bg-slate-950 border border-slate-900 rounded-xl p-4 whitespace-pre-wrap">{r.arabic_text}</p>
+                            <>
+                              <ArabicLabel passage={passageWords(String(r.reference ?? ''))} where={HUB_RECITATION_WHERE} />
+                              <p aria-hidden="true" dir="rtl" lang="ar" className="text-xl leading-loose text-white bg-slate-950 border border-slate-900 rounded-xl p-4 whitespace-pre-wrap">{r.arabic_text}</p>
+                            </>
                           ) : (
                             <p className="text-[10px] text-amber-400 font-bold">The authoritative Arabic source is unreachable — the Arabic is never AI-generated, so none is shown.</p>
                           )}
@@ -255,6 +267,7 @@ export const ReligionHub: React.FC = () => {
                       description={<>Describe a product and this screens your declared ingredients against the terms that commonly require verification — in-house, deterministic. It <span className="text-aura">flags</span>; it never clears, and it is not certification. Where the owned model is unavailable some sections are withheld rather than guessed, and the result says which. {MODEL_ANSWER_RULE}</>}
                       endpoint="/api/v1/religion/halal-review"
                       resultKey="assessment"
+                      dictation={false}
                       submitLabel="Screen ingredients"
                       renderExtra={(r: any) => {
                         const scr = r?.ingredient_screen;
@@ -315,6 +328,7 @@ export const ReligionHub: React.FC = () => {
                         and a qualified scholar. {MODEL_ANSWER_RULE}</>}
                       endpoint="/api/v1/religion/hadith-study"
                       resultKey="study"
+                      dictation={false}
                       submitLabel="Study hadith"
                       renderExtra={(r: any) => (
                         <div className="space-y-2" data-testid="hadith-extra">
